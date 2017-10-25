@@ -27,4 +27,9 @@ end
 
 group :development, :test do
   gem 'dotenv-rails', '~> 2.2.1'
+  gem 'rspec-rails', '~> 3.7.1'
+end
+
+group :test do
+  gem 'shoulda-matchers', '~> 3.1.2'
 end
