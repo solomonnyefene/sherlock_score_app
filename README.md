@@ -1,24 +1,43 @@
-# README
+# Score
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+Setup
+---
 
-Things you may want to cover:
+Install application dependencies:
 
-* Ruby version
+```sh
+$ bundle install
+```
 
-* System dependencies
+Initialize the database:
 
-* Configuration
+```sh
+$ bin/rake db:create && bin/rake db:migrate
+```
 
-* Database creation
+Setup your environment variables:
 
-* Database initialization
+```sh
+$ echo "PASSWORD_PEPPER=somethingfancy" > .env
+```
 
-* How to run the test suite
+Server
+---
 
-* Services (job queues, cache servers, search engines, etc.)
+Run the server:
 
-* Deployment instructions
+```sh
+$ open http://localhost:3000 && bin/rails s
+```
 
-* ...
+Tests
+---
+
+```sh
+$ bin/rspec
+```
+
+Deployment
+---
+
+?
