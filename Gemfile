@@ -10,6 +10,9 @@ ruby '2.4.2', patchlevel: '198'
 gem 'rails', '~> 5.1.4'
 gem 'pg', '~> 0.18'
 
+gem 'devise', '~> 4.3.0'
+gem 'devise-encryptable', '~> 0.2.0'
+gem 'devise-argon2', '~> 1.0.2'
 gem 'jbuilder', '~> 2.5'
 gem 'pry', '~> 0.11.2'
 gem 'puma', '~> 3.7'
@@ -20,4 +23,8 @@ group :development do
   gem 'listen', '>= 3.0.5', '< 3.2'
   gem 'spring'
   gem 'spring-watcher-listen', '~> 2.0.0'
+end
+
+group :development, :test do
+  gem 'dotenv-rails', '~> 2.2.1'
 end
