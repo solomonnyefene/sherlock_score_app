@@ -4,7 +4,8 @@ import {
   BrowserRouter as Router,
   Route,
   Link
-} from 'react-router-dom'
+} from 'react-router-dom';
+import Dashboard from 'dashboard';
 
 const Home = () => (
   <div>
@@ -55,17 +56,33 @@ const Topics = ({ match }) => (
 const App = () => (
   <Router>
     <div>
-      <ul>
-        <li><Link to="/">Home</Link></li>
-        <li><Link to="/about">About</Link></li>
-        <li><Link to="/topics">Topics</Link></li>
-      </ul>
+      <header className="app">
+        <nav className="primary">
+          <ul>
+            <li className="logo"><Link to="/">logo</Link></li>
 
-      <hr/>
+            <li className="settings"><Link to="/settings">Company</Link></li>
+            <li className="sources"><Link to="/sources">Sources</Link></li>
+          </ul>
+        </nav>
+        <nav className="secondary">
+          <ul>
+            <li className="score"><Link to="/score">score</Link></li>
+            <li className="dashboard"><Link to="/dashboard">Dashboard</Link></li>
+            <li className="people"><Link to="/people">People</Link></li>
+            <li className="activity"><Link to="/activity">Activity</Link></li>
+            <li className="segmentation"><Link to="/segmentation">Segmentation</Link></li>
+            <li className="populations"><Link to="/populations">Populations</Link></li>
+
+            <li className="search"><Link to="/search">search</Link></li>
+          </ul>
+        </nav>
+      </header>
 
       <Route exact path="/" component={Home}/>
       <Route path="/about" component={About}/>
       <Route path="/topics" component={Topics}/>
+      <Route path="/dashboard" component={Dashboard}/>
     </div>
   </Router>
 )
@@ -73,6 +90,6 @@ const App = () => (
 document.addEventListener('DOMContentLoaded', () => {
   ReactDOM.render(
     <App />,
-    document.body.appendChild(document.createElement('div')),
+    document.querySelector('main').appendChild(document.createElement('div')),
   );
 });
