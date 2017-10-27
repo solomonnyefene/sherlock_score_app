@@ -1,118 +1,96 @@
 /* We'll probably want to move this to app/javascript/dashboard */
 
-.dashboard {
+.dashboard-container {
   display: grid;
-  grid-template-columns: 25px 1fr 25px 1fr 25px 1fr 25px;
-  grid-template-rows: 25px 250px 25px 250px 25px 250px 25px;
-}
+  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-rows: 250px 250px 250px;
+  grid-gap: 25px;
+  padding: 25px;
 
-.summary {
-  grid-column-start: 2;
-  grid-column-end: 3;
-  grid-row-start: 2;
-  grid-row-end: 3;
-  background: #fff;
-  padding: 20px;
-  border:1px solid #dcdcdc;
-}
-
-.distribution {
-  grid-column-start: 4;
-  grid-column-end: 7;
-  grid-row-start: 2;
-  grid-row-end: 3;
-  background: #fff;
-  padding: 20px;
-  border:1px solid #dcdcdc;
-}
-
-.top {
-  grid-column-start: 2;
-  grid-column-end: 7;
-  grid-row-start: 4;
-  grid-row-end: 5;
-  display: grid;
-  grid-template-columns: 1fr 25px 1fr;
-  grid-template-rows: 250px;
-
-  .people {
-    grid-column-start: 1;
-    grid-column-end: 2;
-    grid-row-start: 1;
-    grid-row-end: 1;
+  .cell {
     background: #fff;
     padding: 20px;
-    border:1px solid #dcdcdc;
-  }
-
-  .accounts {
-    grid-column-start: 3;
-    grid-column-end: 4;
-    grid-row-start: 1;
-    grid-row-end: 1;
-    background: #fff;
-    padding: 20px;
-    border:1px solid #dcdcdc;
-  }
-}
-
-.engagement {
-  grid-column-start: 2;
-  grid-column-end: 7;
-  grid-row-start: 6;
-  grid-row-end: 7;
-  background: #fff;
-  padding: 20px;
-  border:1px solid #dcdcdc;
-}
-
-@media only screen and (max-width: 900px) {
-  .dashboard {
-    grid-template-columns: 25px 1fr 25px;
-    grid-template-rows: 25px 250px 25px 250px 25px 250px 25px 250px 25px 250px 25px;
+    border: 1px solid #dcdcdc;
+    border-radius: 5px;
   }
 
   .summary {
-    grid-column-start: 2;
-    grid-column-end: 3;
-    grid-row-start: 2;
-    grid-row-end: 3;
+    grid-row: 1;
+    grid-column: 1 / 2;
   }
 
   .distribution {
-    grid-column-start: 2;
-    grid-column-end: 3;
-    grid-row-start: 4;
-    grid-row-end: 5;
+    grid-row: 1;
+    grid-column: 2 / 4;
   }
 
   .top {
-    grid-column-start: 2;
-    grid-column-end: 3;
-    grid-row-start: 6;
-    grid-row-end: 9;
-    grid-template-columns: 1fr;
-    grid-template-rows: 250px 25px 250px;
+    grid-row: 2;
+    grid-column: 1 / 4;
+
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 250px;
+    grid-gap: 25px;
 
     .people {
-      grid-column-start: 1;
-      grid-column-end: 1;
-      grid-row-start: 1;
-      grid-row-end: 2;
+      grid-row: 1;
+      grid-column: 1 / 2;
     }
 
     .accounts {
-      grid-column-start: 1;
-      grid-column-end: 1;
-      grid-row-start: 3;
-      grid-row-end: 4;
+      grid-row: 1;
+      grid-column: 2 / 3;
     }
   }
 
   .engagement {
-    grid-column-start: 2;
-    grid-column-end: 3;
-    grid-row-start: 10;
-    grid-row-end: 11;
+    grid-row: 3;
+    grid-column: 1 / 4;
+
+    background: #fff;
+    padding: 20px;
+    border:1px solid #dcdcdc;
+  }
+}
+
+@media only screen and (max-width: 900px) {
+  .dashboard-container {
+    grid-template-columns: 1fr;
+    grid-template-rows: 250px 250px 250px 250px 250px;
+
+    .summary {
+      grid-row: 1;
+      grid-column: 1;
+    }
+
+    .distribution {
+      grid-row: 2;
+      grid-column: 1;
+    }
+
+    .top {
+      grid-row: 3;
+      grid-column: 1;
+
+      grid-template-columns: 1fr;
+      grid-template-rows: 250px 250px;
+      grid-gap: 25px;
+
+      .people {
+        grid-row: 1;
+        grid-column: 1;
+      }
+
+      .accounts {
+        grid-row: 2;
+        grid-column: 1;
+      }
+    }
+
+    .engagement {
+      grid-row: 5;
+      grid-column: 1;
+    }
   }
 }
