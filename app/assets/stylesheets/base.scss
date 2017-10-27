@@ -12,6 +12,9 @@ a {
 
 header.app {
   background: #fff;
+  position: relative;
+  overflow: hidden;
+  height: 114px;
 
   li {
     float: left;
