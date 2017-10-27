@@ -56,25 +56,25 @@ const Topics = ({ match }) => (
 const App = () => (
   <Router>
     <div>
-      <header class="app">
-        <nav class="primary">
+      <header className="app">
+        <nav className="primary">
           <ul>
-            <li class="logo"><a href="/">logo</a></li>
+            <li className="logo"><Link to="/">logo</Link></li>
 
-            <li class="settings"><a href="/settings">Company</a></li>
-            <li class="sources"><a href="/sources">Sources</a></li>
+            <li className="settings"><Link to="/settings">Company</Link></li>
+            <li className="sources"><Link to="/sources">Sources</Link></li>
           </ul>
         </nav>
-        <nav class="secondary">
+        <nav className="secondary">
           <ul>
-            <li class="score"><a href="/score">score</a></li>
-            <li class="dashboard"><Link to="/dashboard">Dashboard</Link></li>
-            <li class="people"><a href="/people">People</a></li>
-            <li class="activity"><a href="/activity">Activity</a></li>
-            <li class="segmentation"><a href="/segmentation">Segmentation</a></li>
-            <li class="populations"><a href="/populations">Populations</a></li>
+            <li className="score"><Link to="/score">score</Link></li>
+            <li className="dashboard"><Link to="/dashboard">Dashboard</Link></li>
+            <li className="people"><Link to="/people">People</Link></li>
+            <li className="activity"><Link to="/activity">Activity</Link></li>
+            <li className="segmentation"><Link to="/segmentation">Segmentation</Link></li>
+            <li className="populations"><Link to="/populations">Populations</Link></li>
 
-            <li class="search"><a href="/search">search</a></li>
+            <li className="search"><Link to="/search">search</Link></li>
           </ul>
         </nav>
       </header>
