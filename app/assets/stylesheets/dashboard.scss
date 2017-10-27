@@ -3,13 +3,17 @@
 .dashboard-container {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
-  grid-template-rows: 250px 250px 250px;
+  grid-template-rows: 500px 250px 250px;
   grid-gap: 25px;
   padding: 25px;
 
+  .header {
+    border-bottom: 1px solid #dcdcdc;
+    padding: 20px;
+  }
+
   .cell {
     background: #fff;
-    padding: 20px;
     border: 1px solid #dcdcdc;
     border-radius: 5px;
   }
@@ -17,6 +21,10 @@
   .summary {
     grid-row: 1;
     grid-column: 1 / 2;
+
+    .donut {
+      transform: scale(.6);
+    }
   }
 
   .distribution {
@@ -47,10 +55,6 @@
   .engagement {
     grid-row: 3;
     grid-column: 1 / 4;
-
-    background: #fff;
-    padding: 20px;
-    border:1px solid #dcdcdc;
   }
 }
 

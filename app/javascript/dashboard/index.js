@@ -1,25 +1,28 @@
-import React from 'react'
+import React from 'react';
+import Header from './header';
+import Donut from './donut';
 
 const Dashboard = () => (
   <div className="dashboard-container">
     <div className="summary cell">
-      <h1>Summary</h1>
+      <Header label="Summary" />
+      <Donut percent={80} />
     </div>
     <div className="distribution cell">
-      <h1>Score distribution</h1>
+      <Header label="Score distribution" />
     </div>
 
     <div className="top">
       <div className="people cell">
-        <h1>Top people</h1>
+        <Header label="Top people" />
       </div>
       <div className="accounts cell">
-        <h1>Top accounts</h1>
+        <Header label="Top accounts" />
       </div>
     </div>
 
     <div className="engagement cell">
-      <h1>Engagement score breakdown</h1>
+      <Header label="Engagement score breakdown" />
     </div>
   </div>
 )
