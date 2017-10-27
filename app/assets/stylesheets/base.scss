@@ -1,0 +1,79 @@
+@import url('https://fonts.googleapis.com/css?family=Lato:100,300,400,700,900');
+
+body {
+  font-family: 'Lato', sans-serif;
+  background: #f7f9fc;
+}
+
+a {
+  color: #5496e4;
+  text-decoration: none;
+}
+
+header.app {
+  background: #fff;
+
+  li {
+    float: left;
+
+    a {
+      display: inline-block;
+      padding: 0 20px;
+      color: #acacac;
+    }
+  }
+
+  nav.primary {
+    height: 50px;
+    border-bottom: 3px solid #dcdcdc;
+    line-height: 50px;
+
+    a {
+      height: 50px;
+    }
+
+    .logo {
+      img {
+        position: relative;
+        top: 9px;
+      }
+    }
+
+    .settings {
+      float: right;
+      border-left: 1px solid #dcdcdc;
+    }
+
+    .sources {
+      float: right;
+    }
+  }
+
+  nav.secondary {
+    height: 60px;
+    border-bottom: 1px solid #dcdcdc;
+    line-height: 60px;
+
+    a {
+      height: 60px;
+    }
+
+    .score {
+      border-right: 1px solid #dcdcdc;
+    }
+
+    .search {
+      float: right;
+    }
+  }
+}
+
+main {
+  min-height: 100vh;
+}
+
+footer.app {
+  border-top: 1px solid #dcdcdc;
+  background: #fff;
+  padding: 30px;
+}
