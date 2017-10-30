@@ -8,7 +8,7 @@ const pieData = percent => {
   ];
 };
 
-const Header = ({percent}) => (
+const Donut = ({percent}) => (
   <PieChart width={250} height={250} style={{margin:'50px auto'}}>
     <Pie data={pieData(percent)} dataKey="value" cx="50%" cy="50%" startAngle={-270} animationDuration={300} innerRadius={60} outerRadius={80} />
     <text x={125} y={125} style={{fontSize:'50px', fontWeight:'bold'}} fill="#4e566b" textAnchor='middle'  dominantBaseline="central">
@@ -17,4 +17,4 @@ const Header = ({percent}) => (
   </PieChart>
 )
 
-export default Header;
+export default Donut;
