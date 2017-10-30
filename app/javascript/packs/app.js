@@ -6,6 +6,7 @@ import {
   Link
 } from 'react-router-dom';
 import Dashboard from 'dashboard';
+import People from 'people';
 
 const Home = () => (
   <div>
@@ -83,6 +84,7 @@ const App = () => (
       <Route path="/about" component={About}/>
       <Route path="/topics" component={Topics}/>
       <Route path="/dashboard" component={Dashboard}/>
+      <Route path="/people" component={People}/>
     </div>
   </Router>
 )
