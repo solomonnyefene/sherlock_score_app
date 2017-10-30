@@ -10,6 +10,7 @@
     "react-router-dom": "^4.2.2"
   },
   "devDependencies": {
+    "react-virtualized": "^9.12.0",
     "webpack-dev-server": "^2.9.3",
     "webpack-merge": "^4.1.0"
   }
