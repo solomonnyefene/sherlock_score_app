@@ -1,12 +1,20 @@
 import React from 'react';
 import Header from './header';
 import Donut from '../components/donut';
+import Dash from '../components/dash';
 
 const Dashboard = () => (
   <div className="dashboard-container">
     <div className="summary cell">
       <Header label="Summary" />
-      <Donut percent={30} />
+
+      <h3>Avg Engagement Score</h3>
+      <Donut percent={80} />
+
+      <div class="divider"></div>
+
+      <h3>Active Users</h3>
+      <Dash />
     </div>
     <div className="distribution cell">
       <Header label="Score distribution" />
