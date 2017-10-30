@@ -1,12 +1,12 @@
 import React from 'react';
 import Header from './header';
-import Donut from './donut';
+import Donut from '../components/donut';
 
 const Dashboard = () => (
   <div className="dashboard-container">
     <div className="summary cell">
       <Header label="Summary" />
-      <Donut percent={80} />
+      <Donut percent={30} />
     </div>
     <div className="distribution cell">
       <Header label="Score distribution" />
