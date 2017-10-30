@@ -1,0 +1,116 @@
+/* We'll probably want to move this to app/javascript/dashboard */
+
+.dashboard-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-rows: 600px 250px 250px;
+  grid-gap: 25px;
+  padding: 25px;
+
+  .header {
+    border-bottom: 1px solid #dcdcdc;
+    padding: 20px;
+  }
+
+  .cell {
+    background: #fff;
+    border: 1px solid #dcdcdc;
+    border-radius: 5px;
+  }
+
+  .summary {
+    grid-row: 1;
+    grid-column: 1 / 2;
+    text-align: center;
+
+    .header {
+      margin-bottom: 45px;
+      text-align: left;
+    }
+
+    .donut {
+      transform: scale(.6);
+    }
+
+    .divider {
+      border-top: 1px solid #dcdcdc;
+      margin: 10px 40px 70px 40px;
+    }
+
+    h3 {
+      text-transform:uppercase;
+      font-size: 14px;
+    }
+  }
+
+  .distribution {
+    grid-row: 1;
+    grid-column: 2 / 4;
+  }
+
+  .top {
+    grid-row: 2;
+    grid-column: 1 / 4;
+
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 250px;
+    grid-gap: 25px;
+
+    .people {
+      grid-row: 1;
+      grid-column: 1 / 2;
+    }
+
+    .accounts {
+      grid-row: 1;
+      grid-column: 2 / 3;
+    }
+  }
+
+  .engagement {
+    grid-row: 3;
+    grid-column: 1 / 4;
+  }
+}
+
+@media only screen and (max-width: 900px) {
+  .dashboard-container {
+    grid-template-columns: 1fr;
+    grid-template-rows: 250px 250px 250px 250px 250px;
+
+    .summary {
+      grid-row: 1;
+      grid-column: 1;
+    }
+
+    .distribution {
+      grid-row: 2;
+      grid-column: 1;
+    }
+
+    .top {
+      grid-row: 3;
+      grid-column: 1;
+
+      grid-template-columns: 1fr;
+      grid-template-rows: 250px 250px;
+      grid-gap: 25px;
+
+      .people {
+        grid-row: 1;
+        grid-column: 1;
+      }
+
+      .accounts {
+        grid-row: 2;
+        grid-column: 1;
+      }
+    }
+
+    .engagement {
+      grid-row: 5;
+      grid-column: 1;
+    }
+  }
+}

@@ -3,6 +3,7 @@
 body {
   font-family: 'Lato', sans-serif;
   background: #f7f9fc;
+  color: #4e566b;
 }
 
 a {
@@ -12,6 +13,9 @@ a {
 
 header.app {
   background: #fff;
+  position: relative;
+  overflow: hidden;
+  height: 114px;
 
   li {
     float: left;
