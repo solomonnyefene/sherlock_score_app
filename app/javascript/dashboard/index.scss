@@ -1,16 +1,9 @@
-/* We'll probably want to move this to app/javascript/dashboard */
-
-.dashboard-container {
+.dashboardContainer {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
   grid-template-rows: 600px 250px 250px;
   grid-gap: 25px;
   padding: 25px;
-
-  .header {
-    border-bottom: 1px solid #dcdcdc;
-    padding: 20px;
-  }
 
   .cell {
     background: #fff;
@@ -23,7 +16,7 @@
     grid-column: 1 / 2;
     text-align: center;
 
-    .header {
+    header {
       margin-bottom: 45px;
       text-align: left;
     }
@@ -75,7 +68,7 @@
 }
 
 @media only screen and (max-width: 900px) {
-  .dashboard-container {
+  .dashboardContainer {
     grid-template-columns: 1fr;
     grid-template-rows: 250px 250px 250px 250px 250px;
 

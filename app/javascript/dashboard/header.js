@@ -1,11 +1,12 @@
 import React from 'react';
+import style from './header.scss';
 
 // Todo: We'll probably want to make this a common component rather than a dashboard specific component
 
 const Header = ({label}) => (
-  <div className="header">
+  <header className={ style.header }>
     <h1>{label}</h1>
-  </div>
+  </header>
 )
 
 export default Header;
