@@ -1,4 +1,4 @@
-class HomeController < AuthenticatedController
+class HomeController < KmAuthenticatedController
   def index
 
   end

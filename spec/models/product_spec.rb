@@ -1,0 +1,13 @@
+require 'rails_helper'
+
+RSpec.describe Product do
+  describe 'associations' do
+    it { expect(subject).to belong_to :account }
+  end
+
+  describe 'validations' do
+    it { expect(subject).to validate_presence_of :account_id }
+    it { expect(subject).to validate_presence_of :km_product_id }
+    it { expect(subject).to validate_presence_of :km_auth_token }
+  end
+end

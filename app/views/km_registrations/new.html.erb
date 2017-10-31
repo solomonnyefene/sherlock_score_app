@@ -1,0 +1,4 @@
+<%= form_tag(km_registrations_path) do %>
+  <%= select_tag :timezone, options_for_select(timezones) %>
+  <%= submit_tag 'Save' %>
+<% end %>
