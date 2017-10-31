@@ -1,0 +1,67 @@
+.header {
+  background: #fff;
+  position: relative;
+  overflow: hidden;
+  height: 114px;
+
+  li {
+    float: left;
+
+    a {
+      display: inline-block;
+      padding: 0;
+      margin: 0 25px;
+      color: #acacac;
+    }
+  }
+
+  nav.primary {
+    height: 50px;
+    border-bottom: 3px solid #dcdcdc;
+    line-height: 50px;
+
+    a {
+      height: 50px;
+    }
+
+    .logo {
+      img {
+        position: relative;
+        top: 9px;
+      }
+    }
+
+    .settings {
+      float: right;
+      border-left: 1px solid #dcdcdc;
+    }
+
+    .sources {
+      float: right;
+    }
+  }
+
+  nav.secondary {
+    height: 60px;
+    border-bottom: 1px solid #dcdcdc;
+    line-height: 60px;
+
+    a {
+      height: 60px;
+    }
+
+    .active {
+      border-bottom: 4px solid #4b90e2;
+      color: #4b90e2;
+      height: 56px;
+    }
+
+    .score {
+      border-right: 1px solid #dcdcdc;
+    }
+
+    .search {
+      float: right;
+    }
+  }
+}
