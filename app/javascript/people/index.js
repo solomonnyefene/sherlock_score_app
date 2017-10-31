@@ -1,6 +1,7 @@
 import React, { Component } from 'react'
 import style from './index.scss'
-import { AutoSizer, MultiGrid } from 'react-virtualized'
+import { AutoSizer, ColumnSizer, MultiGrid } from 'react-virtualized'
+import 'react-virtualized/styles.css';
 
 const tableHeaders = [
   'Identity',
@@ -9,7 +10,10 @@ const tableHeaders = [
   'Saved Report',
   'Invited Teammate',
   'Created Campaign',
-  'Sent Message'
+  'Sent Message',
+  'Another One',
+  'Another Two',
+  'Another Three'
 ]
 const fake = [
   {},
@@ -40,6 +44,7 @@ const fake = [
   { avatar: '', identity: 'gabe', score: 80, ranReport: 20, savedReport: 80, invitedTeammate: 5, createdCampaign: 1, sentMessage: 4 }
 ]
 
+
 class People extends Component {
   constructor(props) {
     super(props)
@@ -53,21 +58,22 @@ class People extends Component {
 
     this.renderCell = this.renderCell.bind(this)
   }
-  renderCell({ columnIndex, key, rowIndex, style }) {
-    // If we're in row
+  renderCell({ columnIndex, key, rowIndex, style: defaultStyles }) {
+    // If we're in row 0 dispaly the header.
     if (rowIndex === 0) {
       return (
         <div
+          className={ style.tableHeader }
           key={key}
-          style={style}>
+          style={defaultStyles}>
           { tableHeaders[columnIndex] }
         </div>
       )
     }
 
     return (
-      <div key={key} style={style}>
-        {columnIndex}, {rowIndex}
+      <div className={ style.tableCell } key={key} style={defaultStyles}>
+        { rowIndex }
       </div>
     );
   }
@@ -81,17 +87,27 @@ class People extends Component {
           <h1 className={ style.count }>1337 Active Users</h1>
           <AutoSizer disableHeight>
             {({ width }) => (
+              <ColumnSizer
+                columnMinWidth={100}
+                columnCount={4}
+                key="GridColumnSizer"
+                width={width}>
+                {({adjustedWidth, columnWidth, registerChild}) => (
                   <MultiGrid
                     { ...this.state }
                     cellRenderer={this.renderCell}
-                    columnWidth={75}
+                    columnWidth={columnWidth}
                     columnCount={tableHeaders.length}
+                    classNameTopLeftGrid={ style.fixedGrid }
+                    classNameBottomLeftGrid={ style.fixedGrid  }
                     enableFixedColumnScroll
                     enableFixedRowScroll
                     height={300}
                     rowHeight={40}
                     rowCount={100}
-                    width={width} />
+                    width={adjustedWidth} />
+                )}
+              </ColumnSizer>
             )}
           </AutoSizer>
         </div>

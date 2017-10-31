@@ -19,10 +19,36 @@
     width: 100%;
     background-color: #FFFFFF;
     border: 1px solid #DCDCDC;
+
     h1.count {
       font-size: 18px;
       color: #51596D;
-      margin: 32px;
+      padding: 32px;
+      border-bottom: 1px solid #DCDCDC;
     }
+
+    .tableHeader {
+      text-align: center;
+      background-color: #F4F4F4;
+      font-weight: bold;
+      display: flex;
+      justify-content: center;
+      flex-direction: column;
+    }
+
+    .tableCell {
+      text-align: center;
+      display: flex;
+      justify-content: center;
+      flex-direction: column;
+    }
+
+
+    .fixedGrid {
+      z-index: 5;
+      border-right: 1px solid #DCDCDC;
+      box-shadow: 16px 0 16px -16px #ACACAC;
+    }
+
   }
 }
