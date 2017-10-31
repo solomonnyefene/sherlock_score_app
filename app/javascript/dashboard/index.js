@@ -1,9 +1,11 @@
 import React from 'react';
 import Header from './header';
-import Donut from '../components/donut';
-import Dash from '../components/dash';
 import style from './index.scss';
 import classNames from 'classnames';
+
+import Donut from '../components/donut';
+import Dash from '../components/dash';
+import BarChart from '../components/bar_chart';
 
 const Dashboard = () => (
   <div className={ style.dashboardContainer }>
@@ -20,6 +22,9 @@ const Dashboard = () => (
     </div>
     <div className={classNames(style.distribution, style.cell)}>
       <Header label="Score distribution" />
+
+      <h3>People</h3>
+      <BarChart data={null} />
     </div>
 
     <div className={ style.top }>
