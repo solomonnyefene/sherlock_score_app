@@ -1,16 +1,23 @@
 import React, { Component } from 'react'
 import classNames from 'classnames'
-import style from './index.scss'
 import { AutoSizer, ColumnSizer, ScrollSync, Grid } from 'react-virtualized'
-import scrollbarSize from 'utils/scrollbarSize'
+import scrollbarSize from 'utils/scrollbarSize' // Necessary?
+import style from './index.scss'
 import 'react-virtualized/styles.css';
 
-const LEFT_COLOR_FROM = hexToRgb('#471061');
-const LEFT_COLOR_TO = hexToRgb('#BC3959');
-const TOP_COLOR_FROM = hexToRgb('#000000');
-const TOP_COLOR_TO = hexToRgb('#333333');
+// Table height in pixels
+const TABLE_HEIGHT = 500
+const ROW_HEIGHT = 56
 
-const gridHeaders = [
+// Overscan values - how many rows
+// or cols to render above/below/beside
+// the visible grid.
+const OVERSCAN_COL_COUNT = 0
+const OVERSCAN_ROW_COUNT = 5
+
+// The Header text of the people table.
+// Table column === index
+const GRID_HEADERS = [
   'Identity',
   'Score',
   'Ran Report',
@@ -23,102 +30,125 @@ const gridHeaders = [
   'Another Three'
 ]
 
-const dataSchmata = [
-  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
-  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
-  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
-  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
-  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
-  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
-  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
-  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
-  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
-  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
-  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
-  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
-  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
-  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
-  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
-  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
-  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
-  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
-  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
-  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
-  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
-  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
-  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
-  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
-  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
-  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
-  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
-  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
-  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
+// Just some fake data
+const DATA_SCHMATA = [
+  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 88, 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
+  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 88, 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
+  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 88, 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
+  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 88, 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
+  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 88, 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
+  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 88, 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
+  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 88, 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
+  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 88, 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
+  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 88, 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
+  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 88, 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
+  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 88, 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
+  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 88, 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
+  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 88, 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
+  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 88, 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
+  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 88, 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
+  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 88, 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
+  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 88, 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
+  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 88, 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
+  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 88, 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
+  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 88, 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
+  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 88, 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
+  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 88, 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
+  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 88, 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
+  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 88, 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
+  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 88, 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
+  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 88, 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
+  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 88, 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
+  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 88, 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
+  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 88, 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
 ]
 
+export default class People extends Component {
 
-class People extends Component {
   constructor(props) {
     super(props)
 
-    this.state = {
-      columnWidth: 75,
-      columnCount: gridHeaders.length,
-      height: 300,
-      overscanColumnCount: 0,
-      overscanRowCount: 5,
-      rowHeight: 56,
-      rowCount: dataSchmata.length,
-    }
-
-    this.renderRightGridHeaderCells = this.renderRightGridHeaderCells.bind(this)
-    this._renderBodyCell = this._renderBodyCell.bind(this);
-
-  }
-  _renderBodyCell({columnIndex, key, rowIndex, style: defaultStyle }) {
-    if (columnIndex < 2) {
-      return;
-    }
-
-    return (
-      <div className={ style.tableCell } key={ key } style={ defaultStyle }>
-        2
-      </div>
-    )
+    this.renderRightGridHeaderCell = this.renderRightGridHeaderCell.bind(this)
   }
 
-  renderRightGridHeaderCells({ columnIndex, key, rowIndex, style }) {
-    if (columnIndex < 2) {
+  /**
+   * A special method used the top-right grid
+   * that return null for the first two columns since
+   * those two columns are handled by the left grid.
+   */
+  renderRightGridHeaderCell({ columnIndex, key, rowIndex, style }) {
+    // Skip out on rendering the first two cols.
+    if (columnIndex < 2)
       return
-    }
 
-    this.renderHeaderCell({ columnIndex, key, rowIndex, style })
+    return this.renderHeaderCell({ columnIndex, key, rowIndex, style })
   }
 
+  /**
+   * Returns the general cell header elements, bro.
+   */
   renderHeaderCell({ columnIndex, key, rowIndex, style: defaultStyle }) {
     return (
       <div className={ style.tableHeader } key={key} style={ defaultStyle }>
-        { gridHeaders[columnIndex] }
+        { GRID_HEADERS[columnIndex] }
       </div>
     )
   }
 
+  /**
+   * Returns the element for any body cell in the right
+   * body grid. @NOTE References dummy data, this will need
+   * to be replaced with the actual query result from store.
+   */
+  renderRightGridBodyCell({columnIndex, key, rowIndex, style: defaultStyle }) {
+    // Skips the first two columns since those are fixed
+    // and handled by the Left Grid.
+    if (columnIndex < 2)
+      return
+
+    return (
+      <div className={ style.tableCell } key={ key } style={ defaultStyle }>
+        { DATA_SCHMATA[rowIndex][columnIndex] }
+      </div>
+    )
+  }
+
+  /**
+   * Returns the element for the fixed left grid. Depending on
+   * the column index it returns a formatted identity cell
+   * or a formatted score cell
+   */
   renderLeftGridBodyCell({ columnIndex, key, rowIndex, style: defaultStyle }) {
     if (columnIndex === 0) {
+      // Pull dummy data.
+      // @TODO Get from query results in store.
+      const avatarUrl = DATA_SCHMATA[rowIndex][0]
+      const id = DATA_SCHMATA[rowIndex][1]
+
+      // Format that identity cell, bro.
       return (
         <div className={ classNames(style.tableCell, style.tableIdentityCell) } key={ key } style={ defaultStyle }>
-          <img src="https://api.adorable.io/avatars/40/abott@adorable.png" />
-          gsamson@kissmetrics.com
+          <img src={ avatarUrl } />
+          { id }
         </div>
       )
     }
 
+    // Pull from dummy data.
+    // @TODO Pull from store
+    const score = DATA_SCHMATA[rowIndex][2]
+
+    // Format the score cell
     return (
       <div className={ style.tableCell } key={ key } style={ defaultStyle }>
-        88
+        { score }
       </div>
     )
   }
 
+  /**
+   * Returns the fixed widths for the first two columns.
+   */
   calculateColumnWidth({ index }) {
     // Returns a 300px width value if the column is the Identity column.
     if ( index === 0 ) {
@@ -129,25 +159,13 @@ class People extends Component {
     return 200
   }
 
-  _renderLeftSideCell({columnIndex, key, rowIndex, style}) {
-    return (
-      <div  key={key} style={style}>
-        {`R${rowIndex}, C${columnIndex}`}
-      </div>
-    );
-  }
-
+  // Huge render function.
   render() {
 
-    const {
-      columnCount,
-      columnWidth,
-      height,
-      overscanColumnCount,
-      overscanRowCount,
-      rowHeight,
-      rowCount,
-    } = this.state
+    // @NOTE These values will need to be derived from the
+    // query data!
+    const columnCount = GRID_HEADERS.length
+    const rowCount = DATA_SCHMATA.length
 
     return [
       <div className={ style.header }>
@@ -178,8 +196,8 @@ class People extends Component {
                     cellRenderer={this.renderHeaderCell}
                     className={style.HeaderGrid}
                     width={500}
-                    height={rowHeight}
-                    rowHeight={rowHeight}
+                    height={ROW_HEIGHT}
+                    rowHeight={ROW_HEIGHT}
                     columnWidth={this.calculateColumnWidth}
                     rowCount={1}
                     columnCount={2}
@@ -187,16 +205,16 @@ class People extends Component {
                 </div>
                 <div
                   className={ classNames(style.leftGrid, style.bottomGrid) }
-                  style={{ top: rowHeight }}>
+                  style={{ top: ROW_HEIGHT }}>
                   <Grid
-                    overscanColumnCount={overscanColumnCount}
-                    overscanRowCount={overscanRowCount}
+                    overscanColumnCount={OVERSCAN_COL_COUNT}
+                    overscanRowCount={OVERSCAN_ROW_COUNT}
                     cellRenderer={this.renderLeftGridBodyCell}
                     columnWidth={this.calculateColumnWidth}
                     columnCount={2}
                     className={style.gridComponent}
-                    height={height - scrollbarSize()}
-                    rowHeight={rowHeight}
+                    height={TABLE_HEIGHT - scrollbarSize()}
+                    rowHeight={ROW_HEIGHT}
                     rowCount={rowCount}
                     scrollTop={scrollTop}
                     width={500}
@@ -208,7 +226,7 @@ class People extends Component {
                       <div>
                         <div
                           style={{
-                            height: rowHeight,
+                            height: ROW_HEIGHT,
                             width,
                           }}>
                           <ColumnSizer
@@ -228,10 +246,10 @@ class People extends Component {
                                 return columnWidth
                               }}
                               columnCount={columnCount}
-                              height={rowHeight}
-                              overscanColumnCount={overscanColumnCount}
-                              cellRenderer={this.renderHeaderCell}
-                              rowHeight={rowHeight}
+                              height={ROW_HEIGHT}
+                              overscanColumnCount={OVERSCAN_COL_COUNT}
+                              cellRenderer={this.renderRightGridHeaderCell}
+                              rowHeight={ROW_HEIGHT}
                               rowCount={1}
                               scrollLeft={scrollLeft}
                               width={adjustedWidth} />
@@ -240,7 +258,7 @@ class People extends Component {
                         </div>
                         <div
                           style={{
-                            height,
+                            TABLE_HEIGHT,
                             width: width - scrollbarSize(),
                           }}>
                           <ColumnSizer
@@ -261,12 +279,12 @@ class People extends Component {
                                 return columnWidth
                               }}
                               columnCount={columnCount}
-                              height={height}
+                              height={TABLE_HEIGHT}
                               onScroll={onScroll}
-                              overscanColumnCount={overscanColumnCount}
-                              overscanRowCount={overscanRowCount}
-                              cellRenderer={this._renderBodyCell}
-                              rowHeight={rowHeight}
+                              overscanColumnCount={OVERSCAN_COL_COUNT}
+                              overscanRowCount={OVERSCAN_ROW_COUNT}
+                              cellRenderer={ this.renderRightGridBodyCell }
+                              rowHeight={ROW_HEIGHT}
                               rowCount={rowCount}
                               width={adjustedWidth} />
                             )}
@@ -284,34 +302,4 @@ class People extends Component {
       </div>
     ]
   }
-
 }
-
-
-function hexToRgb(hex) {
-  const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-  return result
-    ? {
-        r: parseInt(result[1], 16),
-        g: parseInt(result[2], 16),
-        b: parseInt(result[3], 16),
-      }
-    : null;
-}
-
-/**
- * Ported from sass implementation in C
- * https://github.com/sass/libsass/blob/0e6b4a2850092356aa3ece07c6b249f0221caced/functions.cpp#L209
- */
-function mixColors(color1, color2, amount) {
-  const weight1 = amount;
-  const weight2 = 1 - amount;
-
-  const r = Math.round(weight1 * color1.r + weight2 * color2.r);
-  const g = Math.round(weight1 * color1.g + weight2 * color2.g);
-  const b = Math.round(weight1 * color1.b + weight2 * color2.b);
-
-  return {r, g, b};
-}
-
-export default People
