@@ -10,7 +10,6 @@
     a {
       display: inline-block;
       padding: 0;
-      margin: 0 25px;
       color: #acacac;
     }
   }
@@ -22,21 +21,25 @@
 
     a {
       height: 50px;
+      margin-right: 25px;
     }
 
     .logo {
       img {
         position: relative;
         top: 9px;
+        margin-left: 20px;
       }
     }
 
     .settings {
       float: right;
+      padding-left: 25px;
       border-left: 1px solid #dcdcdc;
     }
 
-    .sources {
+    .sources,
+    .destinations {
       float: right;
     }
   }
@@ -48,6 +51,7 @@
 
     a {
       height: 60px;
+      margin-left: 25px;
     }
 
     .active {
@@ -58,10 +62,44 @@
 
     .score {
       border-right: 1px solid #dcdcdc;
+      padding-right: 25px;
+
+      button {
+        background: #eeeeee;
+        padding: 7px 10px 5px 15px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: bold;
+        color: #565e72;
+        margin-left: 25px;
+
+        i {
+          margin-left: 3px;
+        }
+      }
+
+      i {
+        vertical-align: middle;
+        margin-left: 7px;
+      }
     }
 
     .search {
       float: right;
+      margin-right: 25px;
+
+      input {
+        padding: 7px;
+        border: 2px solid #f2f2f2;
+        border-radius: 5px;
+        width: 190px;
+
+        &::placeholder {
+          color: #d8d8d8;
+        }
+      }
     }
   }
 }
