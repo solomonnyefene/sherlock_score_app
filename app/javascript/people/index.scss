@@ -1,3 +1,9 @@
+/*
+ * The structure of the SASS file reflects the
+ * structure of components in index.js - nesting
+ * is mirrored.
+ */
+
 .header {
   height: 80px;
   line-height: 80px;
@@ -7,14 +13,17 @@
   display: flex;
   justify-content: center;
   flex-direction: column;
+
   h1.title {
     font-size: 20px;
     color: #51596D;
   }
+
 }
 
 .container {
   padding: 32px;
+
   .activeUsers {
     width: 100%;
     background-color: #FFFFFF;
@@ -26,19 +35,50 @@
       margin: 32px;
     }
 
+    // People Table
     .masterGrid {
       position: relative;
       display: flex;
       flex-direction: row;
 
+      // General cell header and body
+      // styling.
+      .tableHeader {
+        text-align: center;
+        background-color: #F4F4F4;
+        color: #51596D;
+        font-weight: bold;
+        display: flex;
+        justify-content: center;
+        flex-direction: column;
+        border-top: 1px solid #DCDCDC;
+        border-bottom: 1px solid #DCDCDC;
+      }
+
+      .tableCell {
+        text-align: center;
+        display: flex;
+        justify-content: center;
+        flex-direction: row;
+        align-items: center;
+      }
+
+      .tableIdentityCell {
+        img {
+          height: 30px;
+          width: 30px;
+          margin: 0px 12px;
+          border-radius: 50%;
+        }
+      }
+
+      // Layout of the multigrid.
       .leftGrid {
         flex: 0 0 75px;
         z-index: 10;
         box-shadow: 16px 0 16px -16px #ACACAC;
 
         &.topGrid {
-          color: #51596D;
-          background-color: #F4F4F4;
           position: absolute;
           left: 0;
           top: 0;
@@ -49,6 +89,10 @@
           left: 0;
           /* Top value defined in runtime. */
           background-color: #FFFFFF;
+
+          .gridComponent {
+            overflow: hidden;
+          }
         }
 
       }
@@ -57,99 +101,18 @@
         display: flex;
         flex-direction: column;
         flex: 1 1 auto;
-        .headerCells {
-          overflow: hidden !important;
+
+        .headerGrid {
+          width: 100%;
+          overflow: hidden;
         }
-        .bodyCells {
+
+        .bodyGrid {
           width: 100%;
         }
       }
 
     }
 
-    .tableHeader {
-      text-align: center;
-      background-color: #F4F4F4;
-      color: #51596D;
-      font-weight: bold;
-      display: flex;
-      justify-content: center;
-      flex-direction: column;
-      border-top: 1px solid #DCDCDC;
-      border-bottom: 1px solid #DCDCDC;
-    }
-
-    .tableCell {
-      text-align: center;
-      display: flex;
-      justify-content: center;
-      flex-direction: row;
-      align-items: center;
-    }
-
-    .tableIdentityCell {
-      img {
-        height: 30px;
-        width: 30px;
-        margin: 0px 12px;
-        border-radius: 50%;
-      }
-    }
-
-    .fixedGrid {
-      z-index: 5;
-      border-right: 1px solid #DCDCDC;
-      box-shadow: 16px 0 16px -16px #ACACAC;
-    }
-
   }
-}
-
-.GridRow {
-  position: relative;
-  display: flex;
-  flex-direction: row;
-}
-.GridColumn {
-  display: flex;
-  flex-direction: column;
-  flex: 1 1 auto;
-}
-.LeftSideGridContainer {
-  flex: 0 0 150px;
-  z-index: 10;
-}
-
-.LeftSideGrid {
-  overflow: hidden !important;
-}
-.HeaderGrid {
-  width: 100%;
-  overflow: hidden !important;
-}
-.BodyGrid {
-  width: 100%;
-}
-
-.evenRow {
-}
-.oddRow {
-  background-color: rgba(0, 0, 0, .1);
-}
-
-.cell,
-.headerCell,
-.leftCell {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-  padding: 0 .5em;
-}
-.headerCell,
-.leftCell {
-  font-weight: bold;
 }

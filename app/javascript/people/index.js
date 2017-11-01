@@ -194,7 +194,7 @@ class People extends Component {
                     cellRenderer={this.renderLeftGridBodyCell}
                     columnWidth={this.calculateColumnWidth}
                     columnCount={2}
-                    className={style.LeftSideGrid}
+                    className={style.gridComponent}
                     height={height - scrollbarSize()}
                     rowHeight={rowHeight}
                     rowCount={rowCount}
@@ -202,7 +202,7 @@ class People extends Component {
                     width={500}
                   />
                 </div>
-                <div className={style.GridColumn}>
+                <div className={style.rightGrid}>
                   <AutoSizer disableHeight>
                     {( {width }) => (
                       <div>
@@ -217,7 +217,7 @@ class People extends Component {
                             width={width}>
                             {({ adjustedWidth, columnWidth, registerChild }) => (
                             <Grid
-                              className={style.HeaderGrid}
+                              className={style.headerGrid}
                               columnWidth={({ index }) => {
                                 if (index === 0) {
                                   return 300
@@ -250,7 +250,7 @@ class People extends Component {
                             {({ adjustedWidth, columnWidth, registerChild }) => (
                             <Grid
                               ref={ registerChild }
-                              className={style.BodyGrid}
+                              className={style.bodyGrid}
                               columnWidth={({ index }) => {
                                 if (index === 0) {
                                   return 300
