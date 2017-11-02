@@ -1,10 +1,10 @@
 import React, { Component } from 'react'
 import classNames from 'classnames'
 import { AutoSizer, ColumnSizer, ScrollSync, Grid } from 'react-virtualized'
-import scrollbarSize from 'utils/scrollbarSize' // Necessary?
 import MaterialIcon from 'material-icons-react'
 import style from './index.scss'
 import 'react-virtualized/styles.css';
+
 
 // Table height in pixels
 const TABLE_HEIGHT = 500
@@ -246,7 +246,6 @@ export default class People extends Component {
 
   // Huge render function.
   render() {
-
     // @NOTE These values will need to be derived from the
     // query data!
     const columnCount = GRID_HEADERS.length
@@ -298,7 +297,7 @@ export default class People extends Component {
                     columnWidth={this.calculateColumnWidth}
                     columnCount={2}
                     className={style.gridComponent}
-                    height={TABLE_HEIGHT - scrollbarSize()}
+                    height={TABLE_HEIGHT}
                     rowHeight={ROW_HEIGHT}
                     rowCount={rowCount}
                     scrollTop={scrollTop}
@@ -345,7 +344,7 @@ export default class People extends Component {
                         <div
                           style={{
                             TABLE_HEIGHT,
-                            width: width - scrollbarSize(),
+                            width
                           }}>
                           <ColumnSizer
                             columnMinWidth={200}
