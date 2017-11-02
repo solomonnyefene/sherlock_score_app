@@ -8,6 +8,7 @@ import {
 
 import Dashboard from 'dashboard';
 import People from 'people';
+import SegmentsOverview from 'segments/overview'
 import Header from '../components/layout/header';
 import Footer from '../components/layout/footer';
 
@@ -26,6 +27,7 @@ const App = () => (
         <Route exact path="/" component={Home}/>
         <Route path="/dashboard" component={Dashboard}/>
         <Route path="/people" component={People}/>
+        <Route path="/segments" component={SegmentsOverview}/>
       </main>
 
       <Footer />

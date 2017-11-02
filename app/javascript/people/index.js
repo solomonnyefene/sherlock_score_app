@@ -5,7 +5,6 @@ import MaterialIcon from 'material-icons-react'
 import style from './index.scss'
 import 'react-virtualized/styles.css';
 
-
 // Table height in pixels
 const TABLE_HEIGHT = 500
 const ROW_HEIGHT = 56

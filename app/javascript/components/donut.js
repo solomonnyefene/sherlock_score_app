@@ -33,3 +33,4 @@ const Donut = ({percent}) => (
 )
 
 export default Donut;
+export { pieData }
