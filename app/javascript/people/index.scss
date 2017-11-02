@@ -44,13 +44,15 @@
       // General cell header and body
       // styling.
       .tableHeader {
+        cursor: pointer;
         text-align: center;
         background-color: #F4F4F4;
         color: #51596D;
         font-weight: bold;
         display: flex;
+        align-items: center;
         justify-content: center;
-        flex-direction: column;
+        flex-direction: row;
         border-top: 1px solid #DCDCDC;
         border-bottom: 1px solid #DCDCDC;
       }

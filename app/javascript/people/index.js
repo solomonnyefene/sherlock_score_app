@@ -2,6 +2,7 @@ import React, { Component } from 'react'
 import classNames from 'classnames'
 import { AutoSizer, ColumnSizer, ScrollSync, Grid } from 'react-virtualized'
 import scrollbarSize from 'utils/scrollbarSize' // Necessary?
+import MaterialIcon from 'material-icons-react'
 import style from './index.scss'
 import 'react-virtualized/styles.css';
 
@@ -30,45 +31,122 @@ const GRID_HEADERS = [
   'Another Three'
 ]
 
-// Just some fake data
-const DATA_SCHMATA = [
-  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 88, 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
-  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 88, 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
-  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 88, 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
-  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 88, 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
-  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 88, 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
-  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 88, 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
-  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 88, 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
-  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 88, 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
-  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 88, 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
-  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 88, 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
-  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 88, 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
-  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 88, 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
-  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 88, 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
-  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 88, 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
-  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 88, 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
-  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 88, 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
-  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 88, 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
-  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 88, 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
-  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 88, 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
-  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 88, 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
-  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 88, 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
-  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 88, 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
-  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 88, 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
-  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 88, 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
-  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 88, 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
-  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 88, 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
-  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 88, 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
-  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 88, 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
-  [ 'https://api.adorable.io/avatars/40/abott@adorable.png', 'gsamson@kissmetrics.com', 88, 80, 20, 80, 5, 1, 4, 20, 88, 5 ],
-]
+// Just some fake data taken from the KM score page.
+// The `columns` array reflects the grid order: score, ran report, saved report...
+const DATA_SCHMATA = [{
+  "__kmid": 18641723,
+  "identity": "gsamson@kissmetrics.com",
+  "columns": [838, 80, null, 80, 5, 1, 4, 20, 88, 5]
+}, {
+  "__kmid": 23862349,
+  "identity": "gsamson@kissmetrics.com",
+  "columns": [805, 80, 220, 80, 35, 1, 4, 240, 898, 5]
+}, {
+  "__kmid": 5340021,
+  "identity": "gsamson@kissmetrics.com",
+  "columns": [88, 80, 240, 80, 5, 1, 4, 20, 88, 5]
+}, {
+  "__kmid": 28870615,
+  "identity": "gsamson@kissmetrics.com",
+  "columns": [88, 80, 20, 80, 5, 1, 4, 20, 868, 53]
+}, {
+  "__kmid": 22204483,
+  "identity": "gsamson@kissmetrics.com",
+  "columns": [88, 80, 230, 80, 5, 1, 4, 20, 88, 5]
+}, {
+  "__kmid": 29270167,
+  "identity": "gsamson@kissmetrics.com",
+  "columns": [88, 80, 20, 80, 5, 1, 4, 20, 88, 5]
+}, {
+  "__kmid": 31116644,
+  "identity": "gsamson@kissmetrics.com",
+  "columns": [88, 80, 20, 80, 5, 1, 44, 20, 88, 5]
+}, {
+  "__kmid": 38850764,
+  "identity": "gsamson@kissmetrics.com",
+  "columns": [88, 80, 20, 80, 5, 1, 4, 230, 88, 5]
+}, {
+  "__kmid": 27556983,
+  "identity": "gsamson@kissmetrics.com",
+  "columns": [88, 80, 250, 80, 5, 1, 4, 20, 88, 5]
+}, {
+  "__kmid": 39248794,
+  "identity": "gsamson@kissmetrics.com",
+  "columns": [88, 80, 207, 80, 5, 1, 4, 20, 88, 5]
+}]
 
 export default class People extends Component {
 
   constructor(props) {
     super(props)
 
+    this.state = {
+      data: DATA_SCHMATA, // Naturally sorted list.
+      sortBy: 1, // Column index - default to score
+      sortOrder: 'desc', // Default to desc
+    }
+
+    this.onSort = this.onSort.bind(this)
     this.renderRightGridHeaderCell = this.renderRightGridHeaderCell.bind(this)
+    this.renderHeaderCell = this.renderHeaderCell.bind(this)
+    this.renderRightGridBodyCell = this.renderRightGridBodyCell.bind(this)
+    this.renderLeftGridBodyCell = this.renderLeftGridBodyCell.bind(this)
+  }
+
+  componentWillUpdate(nextProps, nextState) {
+    const {
+      sortBy: prevSortBy,
+      sortOrder: prevSortOrder
+    } = this.state
+
+    // Only resort if needed.
+    if (
+      nextState.sortBy !== prevSortBy ||
+      nextState.sortOrder !== prevSortOrder
+    ) {
+      let { data, sortBy, sortOrder } = nextState
+
+      data = data.sort((a, b) => {
+        // Sorting by identity if the column is 0
+        if (sortBy === 0) {
+          return a.identity > b.identity
+        }
+
+        // Else sorting by a column which is an assumed integer.
+        const column = sortBy - 1 // We offset bc columns doesn't include identity.
+        return a.columns[column] - b.columns[column]
+      })
+
+      if (sortOrder === 'desc') {
+        data = data.reverse()
+      }
+
+      this.setState({
+        data
+      })
+    }
+  }
+
+  onSort(columnIndex) {
+    const {
+      sortBy: prevSortBy,
+      sortOrder: prevSortOrder
+    } = this.state
+
+    // Change the sort order if they're clicking
+    // on the current sortBy column.
+    if (prevSortBy === columnIndex) {
+      this.setState(prevState => ({
+        sortOrder: prevSortOrder === 'asc' ? 'desc' : 'asc'
+      }))
+
+      return
+    }
+
+    this.setState(prevState => ({
+      sortBy: columnIndex,
+      sortOrder: 'desc' // Default to desc
+    }))
   }
 
   /**
@@ -88,9 +166,16 @@ export default class People extends Component {
    * Returns the general cell header elements, bro.
    */
   renderHeaderCell({ columnIndex, key, rowIndex, style: defaultStyle }) {
+    // Figure out who has the icon and what direction it should be going.
+    let icon
+    if (columnIndex === this.state.sortBy) {
+      const direction = this.state.sortOrder === 'asc' ? 'arrow_drop_up' : 'arrow_drop_down'
+      icon = <MaterialIcon icon={direction} />
+    }
+
     return (
-      <div className={ style.tableHeader } key={key} style={ defaultStyle }>
-        { GRID_HEADERS[columnIndex] }
+      <div onClick={() => this.onSort(columnIndex)} className={ style.tableHeader } key={key} style={ defaultStyle }>
+        { GRID_HEADERS[columnIndex] } { icon }
       </div>
     )
   }
@@ -108,7 +193,7 @@ export default class People extends Component {
 
     return (
       <div className={ style.tableCell } key={ key } style={ defaultStyle }>
-        { DATA_SCHMATA[rowIndex][columnIndex] }
+        { this.state.data[rowIndex].columns[columnIndex - 1] || '0' }
       </div>
     )
   }
@@ -122,8 +207,8 @@ export default class People extends Component {
     if (columnIndex === 0) {
       // Pull dummy data.
       // @TODO Get from query results in store.
-      const avatarUrl = DATA_SCHMATA[rowIndex][0]
-      const id = DATA_SCHMATA[rowIndex][1]
+      const avatarUrl = 'https://api.adorable.io/avatars/40/abott@adorable.png'
+      const id = this.state.data[rowIndex].identity
 
       // Format that identity cell, bro.
       return (
@@ -136,7 +221,7 @@ export default class People extends Component {
 
     // Pull from dummy data.
     // @TODO Pull from store
-    const score = DATA_SCHMATA[rowIndex][2]
+    const score = this.state.data[rowIndex].columns[0]
 
     // Format the score cell
     return (
