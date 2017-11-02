@@ -1,7 +1,9 @@
 import React from 'react';
-import Header from './header';
 import style from './index.scss';
 import classNames from 'classnames';
+
+import Header from './header';
+import TopUsers from './top_users';
 
 import Donut from '../components/donut';
 import Dash from '../components/dash';
@@ -27,17 +29,9 @@ const Dashboard = () => (
       <BarChart data={null} />
     </div>
 
-    <div className={ style.top }>
-      <div className={classNames(style.people, style.cell)}>
-        <Header label="Top people" />
-      </div>
-      <div className={classNames(style.accounts, style.cell)}>
-        <Header label="Top accounts" />
-      </div>
-    </div>
-
-    <div className={classNames(style.engagement, style.cell)}>
-      <Header label="Engagement score breakdown" />
+    <div className={classNames(style.topUsers, style.cell)}>
+      <Header label="Top users" />
+      <TopUsers />
     </div>
   </div>
 )
