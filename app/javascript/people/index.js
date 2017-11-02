@@ -302,6 +302,7 @@ export default class People extends Component {
                     rowHeight={ROW_HEIGHT}
                     rowCount={rowCount}
                     scrollTop={scrollTop}
+                    onScroll={onScroll}
                     width={500}
                   />
                 </div>
@@ -365,6 +366,7 @@ export default class People extends Component {
                               }}
                               columnCount={columnCount}
                               height={TABLE_HEIGHT}
+                              scrollTop={scrollTop}
                               onScroll={onScroll}
                               overscanColumnCount={OVERSCAN_COL_COUNT}
                               overscanRowCount={OVERSCAN_ROW_COUNT}
