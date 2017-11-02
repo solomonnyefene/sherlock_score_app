@@ -1,8 +1,9 @@
 import React from 'react'
+import { pieData } from 'components/donut'
+import { PieChart, Pie } from 'recharts';
 import styles from './overview.scss'
 import { Grid, AutoSizer } from 'react-virtualized'
 import 'react-virtualized/styles.css'
-import Donut from 'components/donut'
 
 const GRID_HEADERS = [
   'Segment',
@@ -28,15 +29,33 @@ const headerRender = ({ columnIndex, rowIndex, key, style: defaultStyle }) =>
   </div>
 
 const cellRenderer = ({ columnIndex, rowIndex, key, style: defaultStyle }) => {
-  let donut
+  let sidekick // Piechart or Percentage
+
+  // Add a pie chart for score.
   if (columnIndex === 1) {
     const avgScore = SEGMENTS[rowIndex].avgScore
-    donut = <Donut percent={ avgScore / 100 } />
+    console.log(pieData)
+    sidekick = (
+      <div className={ styles.donut }>
+        <PieChart width={30} height={30}>
+          <Pie data={pieData(avgScore)} cx="50%" cy="50%" startAngle={-270} innerRadius={5} outerRadius={10} animationDuration={300} />
+        </PieChart>
+      </div>
+    )
   }
+
+  // Add a percentage for active users
+  if (columnIndex === 2) {
+    const activeUsers = SEGMENTS[rowIndex].activeUsers
+    const totalUsers = SEGMENTS[rowIndex].totalUsers
+    const percentage = Math.floor((activeUsers / totalUsers) * 100)
+    sidekick = ` (${ percentage }%)`
+  }
+
   return (
     <div className={ styles.tableCell } key={key} style={defaultStyle}>
       { SEGMENTS[rowIndex][Object.keys(SEGMENTS[0])[columnIndex]] }
-      { donut }
+      { sidekick }
     </div>
   )
 }
