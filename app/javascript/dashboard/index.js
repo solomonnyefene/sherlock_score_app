@@ -33,7 +33,7 @@ const Dashboard = () => (
       <div className={classNames(style.distribution, style.cell)}>
         <Header label="Score distribution" />
 
-        <h3>People</h3>
+        <h3>Active users</h3>
         <BarChart data={null} />
       </div>
 
