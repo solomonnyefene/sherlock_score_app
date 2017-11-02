@@ -1,7 +1,6 @@
 import React from 'react';
 import { AutoSizer, Table, Column, ColumnSizer, Grid } from 'react-virtualized';
 import classNames from 'classnames';
-import scrollbarSize from 'utils/scrollbarSize';
 import 'react-virtualized/styles.css';
 
 import style from './top_users.scss';
