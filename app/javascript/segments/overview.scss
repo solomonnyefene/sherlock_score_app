@@ -25,8 +25,37 @@
 }
 
 .content {
-  height: 900px;
-  width: 100%;
   padding: 32px;
+
+  .segments {
+    width: 100%;
+    background-color: #FFFFFF;
+    border: 1px solid #DCDCDC;
+
+    // General cell header and body
+    // styling.
+    .tableHeader {
+      cursor: pointer;
+      text-align: left;
+      background-color: #F4F4F4;
+      color: #51596D;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      padding-left: 16px;
+      flex-direction: row;
+      border-bottom: 1px solid #DCDCDC;
+      text-transform: uppercase;
+    }
+
+    .tableCell {
+      padding-left: 16px;
+      border-bottom: 1px solid #DCDCDC;
+      text-align: left;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+    }
+  }
 }
 
