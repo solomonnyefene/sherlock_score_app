@@ -106,7 +106,7 @@
 
         .headerGrid {
           width: 100%;
-          overflow: hidden;
+          overflow-x: hidden !important;
         }
 
         .bodyGrid {
