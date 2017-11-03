@@ -1,3 +1,14 @@
+@import './cell.scss';
+
+.topUsers {
+  grid-row: 2;
+  grid-column: 1 / 4;
+
+  header {
+    margin-bottom: 0;
+  }
+}
+
 .tableCell {
   padding: 0 25px;
   line-height: 40px;
