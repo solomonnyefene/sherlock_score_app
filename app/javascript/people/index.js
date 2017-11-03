@@ -5,6 +5,8 @@ import MaterialIcon from 'material-icons-react'
 import style from './index.scss'
 import 'react-virtualized/styles.css';
 
+import Heading from 'components/layout/heading';
+
 // Table height in pixels
 const TABLE_HEIGHT = 500
 const ROW_HEIGHT = 56
@@ -251,9 +253,7 @@ export default class People extends Component {
     const rowCount = DATA_SCHMATA.length
 
     return [
-      <div className={ style.header }>
-        <h1 className={ style.title }>People</h1>
-      </div>,
+      <Heading>People</Heading>,
       <div className={ style.container }>
         <div className={ style.activeUsers }>
           <h1 className={ style.count }>1337 Active Users</h1>

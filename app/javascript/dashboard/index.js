@@ -5,17 +5,19 @@ import classNames from 'classnames';
 import Header from './header';
 import TopUsers from './top_users';
 
-import Donut from '../components/donut';
-import Dash from '../components/dash';
-import BarChart from '../components/bar_chart';
-import Button from '../components/button';
+import Donut from 'components/donut';
+import Dash from 'components/dash';
+import BarChart from 'components/bar_chart';
+import Button from 'components/button';
+import Heading from 'components/layout/heading';
 
 const Dashboard = () => (
   <div>
+    <Heading>Score dashboard</Heading>
     <div className={classNames(style.psa, style.cell)}>
       <h1>Configure your score</h1>
       <p>You're almost there. Just tell us what your key events are and we'll score your users.</p>
-      <Button href="/score/config">Configure score</Button>
+      <Button href="/score">Configure score</Button>
     </div>
 
     <div className={ style.dashboardContainer }>

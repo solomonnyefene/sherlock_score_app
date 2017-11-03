@@ -1,0 +1,15 @@
+.header {
+  height: 80px;
+  line-height: 80px;
+  background-color: #FFFFFF;
+  padding-left: 32px;
+  border-bottom: 1px solid #DCDCDC;
+  display: flex;
+  justify-content: center;
+  flex-direction: column;
+
+  h1.title {
+    font-size: 20px;
+    color: #51596D;
+  }
+}
