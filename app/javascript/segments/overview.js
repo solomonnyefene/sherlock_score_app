@@ -1,9 +1,11 @@
-import React from 'react'
+import React from 'react';
 import { pieData } from 'components/donut'
 import { PieChart, Pie } from 'recharts';
-import styles from './overview.scss'
-import { Grid, AutoSizer } from 'react-virtualized'
-import 'react-virtualized/styles.css'
+import styles from './overview.scss';
+import { Grid, AutoSizer } from 'react-virtualized';
+import 'react-virtualized/styles.css';
+
+import Heading from 'components/layout/heading';
 
 const GRID_HEADERS = [
   'Segment',
@@ -61,10 +63,7 @@ const cellRenderer = ({ columnIndex, rowIndex, key, style: defaultStyle }) => {
 }
 
 const Overview = () => [
-  <div className={ styles.header }>
-    <h1 className={ styles.title }>Segments</h1>
-    <button className={ styles.create }>Create segment</button>
-  </div>,
+  <Heading>Segments</Heading>,
   <div className={ styles.content }>
     <div className={ styles.segments }>
       <AutoSizer disableHeight>
