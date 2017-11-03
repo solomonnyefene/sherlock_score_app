@@ -4,7 +4,7 @@ FactoryBot.factories.each do |factory|
   RSpec.describe "The #{factory.name} factory" do
 
     if factory.name == :score
-      let(:qapi_endpoint) { 'https://query.kissmetrics.com/v3/queries/validate' }
+      let(:qapi_endpoint) { "#{ENV['KM_QUERY_API_URI']}/v3/queries/validate" }
       let(:status) { 200 }
       let(:response) { { status: status } }
 

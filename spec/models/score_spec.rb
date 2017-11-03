@@ -11,7 +11,7 @@ RSpec.describe Score do
 
     describe 'config' do
       let(:config) { {} }
-      let(:qapi_endpoint) { 'https://query.kissmetrics.com/v3/queries/validate' }
+      let(:qapi_endpoint) { "#{ENV['KM_QUERY_API_URI']}/v3/queries/validate" }
       let(:status) { 200 }
       let(:response) { { status: status } }
 

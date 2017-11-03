@@ -2,7 +2,7 @@ class Ability
   include CanCan::Ability
 
   def initialize(user)
-    user ||= User.new # guest user (not logged in)
+    return false unless user
 
     alias_action :create, :read, :update, :destroy, to: :crud
 

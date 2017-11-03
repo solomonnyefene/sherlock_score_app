@@ -3,7 +3,7 @@ require 'rails_helper'
 RSpec.describe ScoresController do
   let(:json) { Oj.load(response.body, symbol_keys: true) }
   let(:user) { create(:user) }
-  let(:qapi_endpoint) { 'https://query.kissmetrics.com/v3/queries/validate' }
+  let(:qapi_endpoint) { "#{ENV['KM_QUERY_API_URI']}/v3/queries/validate" }
 
   context '#index' do
     subject { get '/scores', as: :json }

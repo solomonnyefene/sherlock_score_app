@@ -10,17 +10,13 @@ class ScoresController < KmAuthenticatedController
   end
 
   def create
-    if @score.save
-      # whoot!
-    else
+    unless @score.save
       render_error status: 404, messages: @score.errors.full_messages
     end
   end
 
   def update
-    if @score.update(update_params)
-      # whoot!
-    else
+    unless @score.update(update_params)
       render_error status: 404, messages: @score.errors.full_messages
     end
   end
