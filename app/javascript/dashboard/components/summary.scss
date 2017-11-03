@@ -1,0 +1,23 @@
+@import './cell.scss';
+
+.summary {
+  grid-row: 1;
+  grid-column: 1 / 2;
+  text-align: center;
+
+  .donut {
+    transform: scale(.6);
+  }
+
+  .divider {
+    border-top: 1px solid #dcdcdc;
+    margin: 10px 40px 70px 40px;
+  }
+}
+
+@media only screen and (max-width: 900px) {
+  .summary {
+    grid-row: 1;
+    grid-column: 1;
+  }
+}

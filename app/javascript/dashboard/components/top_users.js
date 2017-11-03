@@ -4,6 +4,7 @@ import classNames from 'classnames';
 import 'react-virtualized/styles.css';
 
 import style from './top_users.scss';
+import Header from './header';
 
 const TABLE_HEADERS = [ 'Identity', 'Score' ];
 const USERS = [
@@ -69,48 +70,52 @@ const headerCellRenderer = ({columnIndex, key, rowIndex, style: defaultStyle }) 
 }
 
 const TopUsers = () => (
-  <AutoSizer disableHeight>
-    {( { width }) => (
-      <div>
-        <Grid
-          cellRenderer={headerCellRenderer}
-          className={style.HeaderGrid}
-          width={width-2}
-          height={40}
-          rowHeight={40}
-          columnWidth={({ index }) => {
-            if (index === 0) {
-              return (width-2)/3;
-            } else if (index === 1) {
-              return (width-2)/3*2;
-            }
+  <div className={classNames(style.topUsers, style.cell)}>
+    <Header label="Top users" />
+    
+    <AutoSizer disableHeight>
+      {( { width }) => (
+        <div>
+          <Grid
+            cellRenderer={headerCellRenderer}
+            className={style.HeaderGrid}
+            width={width-2}
+            height={40}
+            rowHeight={40}
+            columnWidth={({ index }) => {
+              if (index === 0) {
+                return (width-2)/3;
+              } else if (index === 1) {
+                return (width-2)/3*2;
+              }
 
-            return (width-2);
-          }}
-          rowCount={1}
-          columnCount={2}
-        />
-        <Grid
-          columnWidth={({ index }) => {
-            if (index === 0) {
-              return (width-2)/3;
-            } else if (index === 1) {
-              return (width-2)/3*2;
-            }
+              return (width-2);
+            }}
+            rowCount={1}
+            columnCount={2}
+          />
+          <Grid
+            columnWidth={({ index }) => {
+              if (index === 0) {
+                return (width-2)/3;
+              } else if (index === 1) {
+                return (width-2)/3*2;
+              }
 
-            return (width-2);
-          }}
-          columnCount={USERS.length}
-          height={300}
-          overscanColumnCount={10}
-          cellRenderer={cellRenderer}
-          rowHeight={60}
-          rowCount={USERS.length}
-          width={(width-2)}
-        />
-      </div>
-    )}
-  </AutoSizer>
+              return (width-2);
+            }}
+            columnCount={USERS.length}
+            height={300}
+            overscanColumnCount={10}
+            cellRenderer={cellRenderer}
+            rowHeight={60}
+            rowCount={USERS.length}
+            width={(width-2)}
+          />
+        </div>
+      )}
+    </AutoSizer>
+  </div>
 )
 
 export default TopUsers;
