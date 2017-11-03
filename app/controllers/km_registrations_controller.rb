@@ -24,7 +24,7 @@ class KmRegistrationsController < AuthenticatedController
   end
 
   def register_with_km
-    @payload = ::CAR.register!(timezone: timezone).payload
+    @payload = Kissmetrics::CAR.register!(timezone: timezone).payload
 
     unable_to_register if payload.blank?
   end

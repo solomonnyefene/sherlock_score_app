@@ -3,6 +3,7 @@ require 'rails_helper'
 RSpec.describe Product do
   describe 'associations' do
     it { expect(subject).to belong_to :account }
+    it { expect(subject).to have_many :scores }
   end
 
   describe 'validations' do

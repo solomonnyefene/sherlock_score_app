@@ -7,7 +7,7 @@ module Rescueable
     rescue_from ::JWT::DecodeError, with: :unauthorized
     rescue_from ::JWT::InvalidIssuerError, with: :unauthorized
     rescue_from ::JWT::InvalidAudError, with: :unauthorized
-    rescue_from ::UnauthorizedError, with: :unauthorized
+    rescue_from ::CanCan::AccessDenied, with: :forbidden
     rescue_from ::ActiveRecord::RecordNotFound, with: :not_found
   end
 
@@ -23,6 +23,10 @@ module Rescueable
 
   def unauthorized
     render_error(status: 401, messages: ['Unauthorized'])
+  end
+
+  def forbidden(e)
+    render_error(status: 403, messages: [e.message])
   end
 
   def not_found(exception)

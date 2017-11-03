@@ -1,0 +1,4 @@
+{
+  id: score.id,
+  config: score.config
+}

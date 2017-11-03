@@ -10,17 +10,21 @@ ruby '2.4.2', patchlevel: '198'
 gem 'rails', '~> 5.1.4'
 gem 'pg', '~> 0.18'
 
+gem 'cancancan', '~> 2.0.0'
 gem 'devise', '~> 4.3.0'
 gem 'devise-encryptable', '~> 0.2.0'
 gem 'devise-argon2', '~> 1.0.2'
 gem 'faraday', '~> 0.13.1'
-gem 'jbuilder', '~> 2.5'
+gem 'faraday_middleware', '~> 0.12.2'
+gem 'hashie', '~> 3.5.6'
+gem 'jb', '~> 0.4.1'
 gem 'jwt', '~> 2.1.0'
 gem 'oj', '~> 3.3.9'
 gem 'pry', '~> 0.11.2'
 gem 'puma', '~> 3.7'
 gem 'sass-rails', '~> 5.0'
 gem 'uglifier', '>= 1.3.0'
+gem 'webmock', '~> 3.1.0'
 gem 'webpacker', '~> 3.0'
 gem 'webpacker-react', '~> 0.3.2'
 
@@ -33,6 +37,7 @@ end
 
 group :development, :test do
   gem 'dotenv-rails', '~> 2.2.1'
+  gem 'factory_bot_rails', '~> 4.8.2'
   gem 'rspec-rails', '~> 3.7.1'
 end
 
