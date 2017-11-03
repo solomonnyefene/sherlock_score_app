@@ -1,0 +1,27 @@
+class Score < ApplicationRecord
+  belongs_to :product
+
+  validates :product, presence: true
+  validates :config, presence: true
+  validate :json_schema, if: :product
+
+  private
+
+  def qapi
+    @qapi ||= Kissmetrics::QAPI.new(product: product)
+  end
+
+  def json_schema
+    response = qapi.validate(type: 'engagement_score', params: config)
+
+    response[:messages].to_a.each do |message|
+      errors.add(:base, message)
+    end
+  rescue Faraday::ParsingError
+    errors.add(:base, 'Invalid or malformed engagement score config')
+  rescue Kissmetrics::QAPI::BadRequest, Kissmetrics::QAPI::Error => e
+    e.message.split(Kissmetrics::QAPI::RaiseHttpException::DELIMITER).each do |message|
+      errors.add(:base, message)
+    end
+  end
+end

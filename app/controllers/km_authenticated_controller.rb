@@ -4,7 +4,14 @@ class KmAuthenticatedController < AuthenticatedController
   private
 
   def register_with_km
-    redirect_to new_km_registration_path
+    respond_to do |format|
+      format.html { redirect_to new_km_registration_path }
+      format.json do
+        render_error status: 403, messages: [
+          "Forbidden. Before proceeding, register at #{km_registrations_path.inspect}"
+        ]
+      end
+    end
   end
 
   # NOTE: If we move away from the single product model, we will have to
