@@ -6,6 +6,8 @@ import 'react-virtualized/styles.css';
 import style from './top_users.scss';
 import Header from './header';
 
+import Donut from 'components/donut.js';
+
 const TABLE_HEADERS = [ 'Identity', 'Score' ];
 const USERS = [
   [ { name: null, image: null }, { score: null } ],
@@ -44,6 +46,7 @@ const BlankScore = () => {
   return (
     <div className={ style.blankScore }>
       <div className={ style.score }></div>
+      <Donut className={style.donut} percent={null} radius={12} strokeWidth={6} showNum={false} />
     </div>
   );
 }

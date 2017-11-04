@@ -1,13 +1,13 @@
 @import './cell.scss';
 
+.donut {
+  margin: 40px auto;
+}
+
 .summary {
   grid-row: 1;
   grid-column: 1 / 2;
   text-align: center;
-
-  .donut {
-    transform: scale(.6);
-  }
 
   .divider {
     border-top: 1px solid #dcdcdc;

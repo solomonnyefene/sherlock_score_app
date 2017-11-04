@@ -50,8 +50,14 @@
   .score {
     display: inline-block;
     vertical-align: middle;
-    width: 80px;
+    width: 30px;
     height: 8px;
     background: #d8d8d8;
+  }
+
+  .donut {
+    display: inline-block;
+    top: 8px;
+    margin-left: 8px;
   }
 }
