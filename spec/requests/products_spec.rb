@@ -1,0 +1,44 @@
+require 'rails_helper'
+
+RSpec.describe ProductsController do
+  let(:json) { Oj.load(response.body, symbol_keys: true) }
+  let(:user) { create(:user) }
+
+  context '#index' do
+    subject { get '/products', as: :json }
+
+    it_behaves_like :authenticated_endpoints
+
+    context 'when authorized' do
+      before(:each) { sign_in(user) }
+
+      it_behaves_like :registered_endpoints
+
+      context 'when registered with Kissmetrics' do
+        let(:user) { create(:user, :registered) }
+
+        context 'when products exist' do
+          let(:product) { user.products.first }
+
+          before do
+            another_user = create(:user)
+            another_account = create(:account)
+            create(:accounts_user, user: another_user, account: another_account)
+            create(:product, account: another_account)
+          end
+
+          it "renders the user's products only" do
+            subject
+
+            expect(json).to eq([
+              {
+                id: product.id,
+                token: product.km_auth_token
+              }
+            ])
+          end
+        end
+      end
+    end
+  end
+end

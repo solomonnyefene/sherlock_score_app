@@ -1,0 +1,4 @@
+{
+  id: product.id,
+  token: product.km_auth_token
+}
