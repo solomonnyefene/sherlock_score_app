@@ -12,7 +12,7 @@ const Summary = () => (
     <Header label="Summary" />
 
     <h3>Avg Engagement Score</h3>
-    <Donut percent={null} />
+    <Donut percent={null} radius={100} strokeWidth={20} className={ style.donut } />
 
     <div className={ style.divider }></div>
 
