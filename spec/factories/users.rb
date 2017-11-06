@@ -1,6 +1,6 @@
 FactoryBot.define do
   factory :user do
-    email 'blah@blah.com'
+    email
     password 'password123'
 
     trait :registered do

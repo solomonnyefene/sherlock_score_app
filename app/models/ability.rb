@@ -13,5 +13,15 @@ class Ability
         }
       }
     }
+
+    can :read, Product, account: {
+      accounts_users: {
+        user_id: user.id
+      }
+    }
+
+    can :read, Account, accounts_users: {
+      user_id: user.id
+    }
   end
 end
