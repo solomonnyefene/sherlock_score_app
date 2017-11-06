@@ -6,16 +6,20 @@ import style from './index.scss'
 import 'react-virtualized/styles.css';
 
 import Heading from 'components/layout/heading';
+import Faker from 'faker';
+
+import Donut from 'components/donut.js';
 
 // Table height in pixels
-const TABLE_HEIGHT = 500
-const ROW_HEIGHT = 56
+const TABLE_HEIGHT = 500;
+const ROW_HEIGHT = 80;
+const ROW_HEADER_HEIGHT = 38;
 
 // Overscan values - how many rows
 // or cols to render above/below/beside
 // the visible grid.
-const OVERSCAN_COL_COUNT = 0
-const OVERSCAN_ROW_COUNT = 5
+const OVERSCAN_COL_COUNT = 0;
+const OVERSCAN_ROW_COUNT = 5;
 
 // The Header text of the people table.
 // Table column === index
@@ -34,47 +38,30 @@ const GRID_HEADERS = [
 
 // Just some fake data taken from the KM score page.
 // The `columns` array reflects the grid order: score, ran report, saved report...
-const DATA_SCHMATA = [{
-  "__kmid": 18641723,
-  "identity": "gsamson@kissmetrics.com",
-  "columns": [838, 80, null, 80, 5, 1, 4, 20, 88, 5]
-}, {
-  "__kmid": 23862349,
-  "identity": "gsamson@kissmetrics.com",
-  "columns": [805, 80, 220, 80, 35, 1, 4, 240, 898, 5]
-}, {
-  "__kmid": 5340021,
-  "identity": "gsamson@kissmetrics.com",
-  "columns": [88, 80, 240, 80, 5, 1, 4, 20, 88, 5]
-}, {
-  "__kmid": 28870615,
-  "identity": "gsamson@kissmetrics.com",
-  "columns": [88, 80, 20, 80, 5, 1, 4, 20, 868, 53]
-}, {
-  "__kmid": 22204483,
-  "identity": "gsamson@kissmetrics.com",
-  "columns": [88, 80, 230, 80, 5, 1, 4, 20, 88, 5]
-}, {
-  "__kmid": 29270167,
-  "identity": "gsamson@kissmetrics.com",
-  "columns": [88, 80, 20, 80, 5, 1, 4, 20, 88, 5]
-}, {
-  "__kmid": 31116644,
-  "identity": "gsamson@kissmetrics.com",
-  "columns": [88, 80, 20, 80, 5, 1, 44, 20, 88, 5]
-}, {
-  "__kmid": 38850764,
-  "identity": "gsamson@kissmetrics.com",
-  "columns": [88, 80, 20, 80, 5, 1, 4, 230, 88, 5]
-}, {
-  "__kmid": 27556983,
-  "identity": "gsamson@kissmetrics.com",
-  "columns": [88, 80, 250, 80, 5, 1, 4, 20, 88, 5]
-}, {
-  "__kmid": 39248794,
-  "identity": "gsamson@kissmetrics.com",
-  "columns": [88, 80, 207, 80, 5, 1, 4, 20, 88, 5]
-}]
+const DATA_SCHMATA = [];
+for(let i=0;i<50;i++){
+  let gender = ['men', 'women'][Math.floor(Math.random() * 2)];
+  let profileInt = Math.floor(Math.random() * 75);
+  let avatarUrl = `https://randomuser.me/api/portraits/${gender}/${profileInt}.jpg`;
+
+  DATA_SCHMATA.push({
+    "__kmid": Math.floor(Math.random() * 1000000),
+    "identity": Faker.internet.email(),
+    "avatar": avatarUrl,
+    "columns": [
+      Math.floor(Math.random() * 100),
+      Math.floor(Math.random() * 100),
+      Math.floor(Math.random() * 100),
+      Math.floor(Math.random() * 100),
+      Math.floor(Math.random() * 100),
+      Math.floor(Math.random() * 100),
+      Math.floor(Math.random() * 100),
+      Math.floor(Math.random() * 100),
+      Math.floor(Math.random() * 100),
+      Math.floor(Math.random() * 100)
+    ]
+  });
+}
 
 export default class People extends Component {
 
@@ -171,12 +158,14 @@ export default class People extends Component {
     let icon
     if (columnIndex === this.state.sortBy) {
       const direction = this.state.sortOrder === 'asc' ? 'arrow_drop_up' : 'arrow_drop_down'
-      icon = <MaterialIcon icon={direction} />
+      icon = <MaterialIcon icon={direction}  />
     }
+    defaultStyle['height'] -= 2;
 
     return (
       <div onClick={() => this.onSort(columnIndex)} className={ style.tableHeader } key={key} style={ defaultStyle }>
-        { GRID_HEADERS[columnIndex] } { icon }
+        <div className={ style.label }>{ GRID_HEADERS[columnIndex] }</div>
+        { icon }
       </div>
     )
   }
@@ -208,26 +197,27 @@ export default class People extends Component {
     if (columnIndex === 0) {
       // Pull dummy data.
       // @TODO Get from query results in store.
-      const avatarUrl = 'https://api.adorable.io/avatars/40/abott@adorable.png'
-      const id = this.state.data[rowIndex].identity
+      const id = this.state.data[rowIndex].identity;
+      const avatarUrl = this.state.data[rowIndex].avatar;
 
       // Format that identity cell, bro.
       return (
         <div className={ classNames(style.tableCell, style.tableIdentityCell) } key={ key } style={ defaultStyle }>
-          <img src={ avatarUrl } />
-          { id }
+          <div className={ style.img } style={{backgroundImage:`url(${avatarUrl})`}}></div>
+          <div className={ style.email }>{ id }</div>
         </div>
       )
     }
 
     // Pull from dummy data.
     // @TODO Pull from store
-    const score = this.state.data[rowIndex].columns[0]
+    const score = this.state.data[rowIndex].columns[0];
 
     // Format the score cell
     return (
       <div className={ style.tableCell } key={ key } style={ defaultStyle }>
-        { score }
+        <div className={ style.score }>{ score }</div>
+        <Donut className={style.donut} percent={score} radius={12} strokeWidth={6} showNum={false} />
       </div>
     )
   }
@@ -274,21 +264,18 @@ export default class People extends Component {
             return (
               <div className={style.masterGrid}>
                 <div
-                  className={ classNames(style.leftGrid, style.topGrid) }>
+                  className={ classNames(style.leftGrid, style.topGrid) }
+                >
                   <Grid
                     cellRenderer={this.renderHeaderCell}
                     className={style.HeaderGrid}
                     width={500}
-                    height={ROW_HEIGHT}
-                    rowHeight={ROW_HEIGHT}
+                    height={ROW_HEADER_HEIGHT}
+                    rowHeight={ROW_HEADER_HEIGHT}
                     columnWidth={this.calculateColumnWidth}
                     rowCount={1}
                     columnCount={2}
                   />
-                </div>
-                <div
-                  className={ classNames(style.leftGrid, style.bottomGrid) }
-                  style={{ top: ROW_HEIGHT }}>
                   <Grid
                     overscanColumnCount={OVERSCAN_COL_COUNT}
                     overscanRowCount={OVERSCAN_ROW_COUNT}
@@ -310,7 +297,7 @@ export default class People extends Component {
                       <div>
                         <div
                           style={{
-                            height: ROW_HEIGHT,
+                            height: ROW_HEADER_HEIGHT,
                             width,
                           }}>
                           <ColumnSizer
@@ -330,10 +317,10 @@ export default class People extends Component {
                                 return columnWidth
                               }}
                               columnCount={columnCount}
-                              height={ROW_HEIGHT}
+                              height={ROW_HEADER_HEIGHT}
                               overscanColumnCount={OVERSCAN_COL_COUNT}
                               cellRenderer={this.renderRightGridHeaderCell}
-                              rowHeight={ROW_HEIGHT}
+                              rowHeight={ROW_HEADER_HEIGHT}
                               rowCount={1}
                               scrollLeft={scrollLeft}
                               width={adjustedWidth} />
