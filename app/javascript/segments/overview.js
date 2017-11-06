@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { Component } from 'react';
 import { pieData } from 'components/donut'
 import { PieChart, Pie } from 'recharts';
+import MaterialIcon from 'material-icons-react';
 import styles from './overview.scss';
 import { Grid, AutoSizer } from 'react-virtualized';
 import 'react-virtualized/styles.css';
@@ -15,91 +16,173 @@ const GRID_HEADERS = [
 ]
 
 const SEGMENTS = [
-  { name: 'Highly engaged', avgScore: 88, activeUsers: 22, totalUsers: 44 },
-  { name: 'Engaged', avgScore: 77, activeUsers: 22, totalUsers: 44 },
-  { name: 'Passive', avgScore: 55, activeUsers: 22, totalUsers: 44 },
-  { name: 'Unengaged', avgScore: 40, activeUsers: 22, totalUsers: 44 },
-  { name: 'In danger', avgScore: 18, activeUsers: 22, totalUsers: 44 },
+  [ 'Highly engaged', 88, 22, 44 ],
+  [ 'Engaged', 77, 22, 44 ],
+  [ 'Passive', 55, 22, 44 ],
+  [ 'Unengaged', 40, 22, 44 ],
+  [ 'In danger', 18, 22, 44 ],
 ]
 
 const ROW_HEIGHT = 56
 const TABLE_HEIGHT = SEGMENTS.length * ROW_HEIGHT
 
-const headerRender = ({ columnIndex, rowIndex, key, style: defaultStyle }) =>
-  <div className={ styles.tableHeader } key={key} style={defaultStyle}>
-    { GRID_HEADERS[columnIndex] }
-  </div>
+/**
+ * @NOTE 16px are subtracted from the calculated width to account for
+ * padding in .tableCell and .tableHeader
+ * @TODO Move width calculation to a function.
+ */
+class Overview extends Component {
+  constructor(props) {
+    super(props)
 
-const cellRenderer = ({ columnIndex, rowIndex, key, style: defaultStyle }) => {
-  let sidekick // Piechart or Percentage
+    this.onSort = this.onSort.bind(this)
+    this.renderHeader = this.renderHeader.bind(this)
+    this.renderCell = this.renderCell.bind(this)
 
-  // Add a pie chart for score.
-  if (columnIndex === 1) {
-    const avgScore = SEGMENTS[rowIndex].avgScore
-    console.log(pieData)
-    sidekick = (
-      <div className={ styles.donut }>
-        <PieChart width={30} height={30}>
-          <Pie data={pieData(avgScore)} cx="50%" cy="50%" startAngle={-270} innerRadius={5} outerRadius={10} animationDuration={300} />
-        </PieChart>
+    this.state = {
+      data: SEGMENTS,
+      sortBy: 1, // Default to avg score
+      sortOrder: 'desc' // Default to desc
+    }
+  }
+  componentWillUpdate(nextProps, nextState) {
+    const {
+      sortBy: prevSortBy,
+      sortOrder: prevSortOrder
+    } = this.state
+
+    // Only resort if needed.
+    if (
+      nextState.sortBy !== prevSortBy ||
+      nextState.sortOrder !== prevSortOrder
+    ) {
+      let { data, sortBy, sortOrder } = nextState
+
+      data = data.sort((a, b) => {
+        // Column 0 is the name aka a string.
+        if (sortBy === 0)
+          return a[sortBy] > b[sortBy]
+
+        return a[sortBy] - b[sortBy]
+      })
+
+      if (sortOrder === 'desc') {
+        data = data.reverse()
+      }
+
+      this.setState({
+        data
+      })
+    }
+  }
+  onSort(columnIndex) {
+    const {
+      sortBy: prevSortBy,
+      sortOrder: prevSortOrder
+    } = this.state
+
+    // Change the sort order if they're clicking
+    // on the current sortBy column.
+    if (prevSortBy === columnIndex) {
+      this.setState(prevState => ({
+        sortOrder: prevSortOrder === 'asc' ? 'desc' : 'asc'
+      }))
+
+      return
+    }
+
+    this.setState(prevState => ({
+      sortBy: columnIndex,
+      sortOrder: 'desc' // Default to desc
+    }))
+  }
+  renderCell({ columnIndex, rowIndex, key, style: defaultStyle }) {
+      let sidekick // Piechart or Percentage
+
+      // Add a pie chart for score.
+      if (columnIndex === 1) {
+        const avgScore = SEGMENTS[rowIndex][1]
+        sidekick = (
+          <div className={ styles.donut }>
+            <PieChart width={30} height={30}>
+              <Pie data={pieData(avgScore)} cx="50%" cy="50%" startAngle={-270} innerRadius={5} outerRadius={10} animationDuration={300} />
+            </PieChart>
+          </div>
+        )
+      }
+
+      // Add a percentage for active users
+      if (columnIndex === 2) {
+        const activeUsers = SEGMENTS[rowIndex][2]
+        const totalUsers = SEGMENTS[rowIndex][3]
+        const percentage = Math.floor((activeUsers / totalUsers) * 100)
+        sidekick = ` (${ percentage }%)`
+      }
+
+      return (
+        <div className={ styles.tableCell } key={key} style={defaultStyle}>
+          { SEGMENTS[rowIndex][columnIndex] }
+          { sidekick }
+        </div>
+      )
+  }
+  renderHeader({ columnIndex, rowIndex, key, style: defaultStyle }) {
+    // Figure out who has the icon and what direction it should be going.
+    let icon
+    if (columnIndex === this.state.sortBy) {
+      const direction = this.state.sortOrder === 'asc' ? 'arrow_drop_up' : 'arrow_drop_down'
+      icon = <MaterialIcon icon={direction} />
+    }
+
+    return (
+      <div
+        onClick={ () => this.onSort(columnIndex) }
+        className={ styles.tableHeader } key={key} style={defaultStyle}>
+        { GRID_HEADERS[columnIndex] } { icon }
       </div>
     )
   }
+  render() {
+    return [
+      <Heading>Segments</Heading>,
+      <div className={ styles.content }>
+        <div className={ styles.segments }>
+          <AutoSizer disableHeight>
+            {({ width }) => [
+              <Grid
+                  cellRenderer={this.renderHeader}
+                  columnCount={4}
+                  columnWidth={({ index }) => {
+                    if (index === 0) {
+                      return (width * .4) - 16
+                    }
 
-  // Add a percentage for active users
-  if (columnIndex === 2) {
-    const activeUsers = SEGMENTS[rowIndex].activeUsers
-    const totalUsers = SEGMENTS[rowIndex].totalUsers
-    const percentage = Math.floor((activeUsers / totalUsers) * 100)
-    sidekick = ` (${ percentage }%)`
-  }
+                    return (width * .2) - 16
+                  }}
+                  height={ROW_HEIGHT}
+                  rowCount={1}
+                  rowHeight={ROW_HEIGHT}
+                  width={width} />,
+              <Grid
+                  cellRenderer={this.renderCell}
+                  columnCount={4}
+                  columnWidth={({ index }) => {
+                    if (index === 0) {
+                      return (width * .4) - 16
+                    }
 
-  return (
-    <div className={ styles.tableCell } key={key} style={defaultStyle}>
-      { SEGMENTS[rowIndex][Object.keys(SEGMENTS[0])[columnIndex]] }
-      { sidekick }
-    </div>
-  )
-}
-
-const Overview = () => [
-  <Heading>Segments</Heading>,
-  <div className={ styles.content }>
-    <div className={ styles.segments }>
-      <AutoSizer disableHeight>
-        {({ width }) => [
-          <Grid
-              cellRenderer={headerRender}
-              columnCount={4}
-              columnWidth={({ index }) => {
-                if (index === 0) {
-                  return width * .39
-                }
-
-                return width * .19
-              }}
-              height={ROW_HEIGHT}
-              rowCount={1}
-              rowHeight={ROW_HEIGHT}
-              width={width} />,
-          <Grid
-              cellRenderer={cellRenderer}
-              columnCount={4}
-              columnWidth={({ index }) => {
-                if (index === 0) {
-                  return width * .39
-                }
-
-                return width * .19
-              }}
-              height={TABLE_HEIGHT}
-              rowCount={SEGMENTS.length}
-              rowHeight={ROW_HEIGHT}
-              width={width} />
-        ]}
-      </AutoSizer>
-    </div>
+                    return (width * .2) - 16
+                  }}
+                  height={TABLE_HEIGHT}
+                  rowCount={SEGMENTS.length}
+                  rowHeight={ROW_HEIGHT}
+                  width={width} />
+            ]}
+          </AutoSizer>
+        </div>
   </div>
 ]
+  }
+}
 
 export default Overview
