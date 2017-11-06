@@ -1,5 +1,5 @@
 import React, { Component } from 'react';
-import { pieData } from 'components/donut'
+import { pieData } from 'components/donut';
 import { PieChart, Pie } from 'recharts';
 import MaterialIcon from 'material-icons-react';
 import styles from './overview.scss';
@@ -7,6 +7,8 @@ import { Grid, AutoSizer } from 'react-virtualized';
 import 'react-virtualized/styles.css';
 
 import Heading from 'components/layout/heading';
+
+import Donut from 'components/donut.js';
 
 const GRID_HEADERS = [
   'Segment',
@@ -23,8 +25,9 @@ const SEGMENTS = [
   [ 'In danger', 18, 22, 44 ],
 ]
 
-const ROW_HEIGHT = 56
-const TABLE_HEIGHT = SEGMENTS.length * ROW_HEIGHT
+const ROW_HEIGHT = 80;
+const ROW_HEADER_HEIGHT = 38;
+const TABLE_HEIGHT = SEGMENTS.length * ROW_HEIGHT;
 
 /**
  * @NOTE 16px are subtracted from the calculated width to account for
@@ -103,11 +106,7 @@ class Overview extends Component {
       if (columnIndex === 1) {
         const avgScore = SEGMENTS[rowIndex][1]
         sidekick = (
-          <div className={ styles.donut }>
-            <PieChart width={30} height={30}>
-              <Pie data={pieData(avgScore)} cx="50%" cy="50%" startAngle={-270} innerRadius={5} outerRadius={10} animationDuration={300} />
-            </PieChart>
-          </div>
+          <Donut className={styles.donut} percent={SEGMENTS[rowIndex][1]} radius={12} strokeWidth={6} showNum={false} />
         )
       }
 
@@ -133,55 +132,64 @@ class Overview extends Component {
       const direction = this.state.sortOrder === 'asc' ? 'arrow_drop_up' : 'arrow_drop_down'
       icon = <MaterialIcon icon={direction} />
     }
+    defaultStyle['height'] -= 2;
 
     return (
       <div
         onClick={ () => this.onSort(columnIndex) }
-        className={ styles.tableHeader } key={key} style={defaultStyle}>
-        { GRID_HEADERS[columnIndex] } { icon }
+        className={ styles.tableHeader } key={key} style={defaultStyle}
+      >
+        <div className={ styles.label }>{ GRID_HEADERS[columnIndex] }</div>
+        { icon }
       </div>
     )
   }
   render() {
-    return [
-      <Heading>Segments</Heading>,
-      <div className={ styles.content }>
-        <div className={ styles.segments }>
-          <AutoSizer disableHeight>
-            {({ width }) => [
-              <Grid
-                  cellRenderer={this.renderHeader}
-                  columnCount={4}
-                  columnWidth={({ index }) => {
-                    if (index === 0) {
-                      return (width * .4) - 16
-                    }
+    return (
+      <div>
+        <Heading>Segments</Heading>
+        <div className={ styles.content }>
+          <div className={ styles.segments }>
+            <AutoSizer disableHeight>
+              {({ width }) => (
+                <div>
+                  <Grid
+                    cellRenderer={this.renderHeader}
+                    columnCount={4}
+                    columnWidth={({ index }) => {
+                      if (index === 0) {
+                        return (width * .4) - 2;
+                      }
 
-                    return (width * .2) - 16
-                  }}
-                  height={ROW_HEIGHT}
-                  rowCount={1}
-                  rowHeight={ROW_HEIGHT}
-                  width={width} />,
-              <Grid
-                  cellRenderer={this.renderCell}
-                  columnCount={4}
-                  columnWidth={({ index }) => {
-                    if (index === 0) {
-                      return (width * .4) - 16
-                    }
+                      return (width * .2);
+                    }}
+                    height={ROW_HEADER_HEIGHT}
+                    rowCount={1}
+                    rowHeight={ROW_HEADER_HEIGHT}
+                    width={width}
+                  />
+                  <Grid
+                    cellRenderer={this.renderCell}
+                    columnCount={4}
+                    columnWidth={({ index }) => {
+                      if (index === 0) {
+                        return (width * .4) - 2;
+                      }
 
-                    return (width * .2) - 16
-                  }}
-                  height={TABLE_HEIGHT}
-                  rowCount={SEGMENTS.length}
-                  rowHeight={ROW_HEIGHT}
-                  width={width} />
-            ]}
-          </AutoSizer>
+                      return (width * .2);
+                    }}
+                    height={TABLE_HEIGHT}
+                    rowCount={SEGMENTS.length}
+                    rowHeight={ROW_HEIGHT}
+                    width={width}
+                  />
+                </div>
+              )}
+            </AutoSizer>
+          </div>
         </div>
-  </div>
-]
+      </div>
+    )
   }
 }
 
