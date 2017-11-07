@@ -1,9 +1,114 @@
-.container {
+.fixedContainer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 80px;
   background: #fff;
-  min-height: 100vh;
+  z-index: 100;
+}
+
+.container {
+  position: relative;
+  top: -114px; /* hack to slide container over nav */
+  margin-bottom: -114px;
+  background: #fff;
+  min-height: 120vh;
+  padding-top: 100px;
 
   .sliders {
+    position: relative;
     width: 600px;
     margin: 50px auto 0 auto;
+
+    .tabs {
+      position: absolute;
+      top: 0;
+      left: -195px;
+      width: 150px;
+
+      button {
+        font-size: 14px;
+        width: 150px;
+        height: 40px;
+        border: none;
+        background: #fff;
+        color: #b9b9b9;
+        border-radius: 3px;
+        cursor: pointer;
+      }
+
+      button.active {
+        background: #eaf5f7;
+        color: #7fb1e9;
+      }
+    }
+
+    .filterContainer {
+      .heading {
+        border-bottom: none;
+      }
+    }
+
+    .heading {
+      position: relative;
+      font-size: 20px;
+      font-weight: bold;
+      color: #51596D;
+      padding-bottom: 25px;
+      margin-bottom: 15px;
+      border-bottom: 1px solid #dcdcdc;
+
+      .engagementContainer {
+        font-size: 16px;
+        color: #858b99;
+        position: absolute;
+        top: -6px;
+        right: 0;
+
+        input {
+          font-weight: bold;
+          color: #696d77;
+          width: 25px;
+          height: 20px;
+          padding: 7px;
+          text-align: center;
+          font-size: 16px;
+          border: 1px solid #e7e7e7;
+          border-radius: 5px;
+          margin-right: 5px;
+        }
+      }
+    }
+  }
+
+  .buttonContainer {
+    position: absolute;
+    top: 0;
+    right: 0;
+
+    a {
+      cursor: pointer;
+    }
+
+    .cancel {
+      font-size: 14px;
+      font-weight: 400;
+      background: #d0d0d0;
+      color: #ffffff;
+      padding: 15px 25px;
+      border-radius: 3px;
+      margin-right: 15px;
+    }
+
+    .save {
+      font-size: 14px;
+      font-weight: 400;
+      background: #4b90e2;
+      color: #fff;
+      padding: 15px 25px;
+      border-radius: 3px;
+      margin-right: 25px;
+    }
   }
 }

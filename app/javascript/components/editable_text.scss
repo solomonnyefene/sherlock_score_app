@@ -1,0 +1,42 @@
+.container {
+  position: relative;
+
+  pre,
+  input {
+    position: relative;
+    color: #3d465e;
+    font-size: 30px;
+    font-family: Lato, sans-serif;
+    font-weight: 800;
+    padding: 7px 0 7px 7px;
+    border: none;
+    background: transparent;
+    font-weight: bold;
+    z-index: 10;
+    transition: background 300ms ease-in-out;
+  }
+
+  span {
+    color: #b1b1b1;
+    font-size: 16px;
+    font-weight: 400;
+    position: absolute;
+    top: 50%;
+    transform: translate(-101%, -50%);
+    z-index: 9;
+  }
+
+  pre {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    padding: 0;
+    line-height: 1;
+    visibility: hidden;
+  }
+
+  input:focus {
+    background: #ffffff;
+  }
+}
