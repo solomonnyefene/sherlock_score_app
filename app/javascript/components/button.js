@@ -1,10 +1,11 @@
 import React from 'react';
 import style from './button.scss';
+import { Link } from 'react-router-dom';
 
-const Button = ({children, ...props}) => (
-  <a className={ style.button } {...props}>
+const Button = ({children, to='#', ...props}) => (
+  <Link to={to} className={ style.button } {...props}>
     {children}
-  </a>
+  </Link>
 )
 
 export default Button;
