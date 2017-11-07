@@ -19,6 +19,15 @@ const Score = () => (
     </Heading>
 
     <div className={ style.sliders }>
+      <div className={ style.tabs }>
+        <button className={ style.active }>Configure score</button>
+        <button>Filter users</button>
+      </div>
+
+      <div className={ style.heading }>
+        Configure score
+      </div>
+
       <Slider
         name="Ran report - funnel"
         value={5}
