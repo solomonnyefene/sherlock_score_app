@@ -10,13 +10,15 @@ import Button from 'components/button';
 
 const Score = () => (
   <div className={ style.container }>
-    <Heading>
-      <EditableText />
-      <div className={ style.buttonContainer }>
-        <Button className={ style.cancel }>Cancel</Button>
-        <Button className={ style.save }>Save and update</Button>
-      </div>
-    </Heading>
+    <div className={ style.fixedContainer }>
+      <Heading>
+        <EditableText />
+        <div className={ style.buttonContainer }>
+          <Button className={ style.cancel }>Cancel</Button>
+          <Button className={ style.save }>Save and update</Button>
+        </div>
+      </Heading>
+    </div>
 
     <div className={ style.sliders }>
       <div className={ style.tabs }>
