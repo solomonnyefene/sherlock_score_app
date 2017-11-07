@@ -1,0 +1,95 @@
+$white: #ffffff;
+$primaryTextColor: #000000;
+$progressBarBackgroundColor: #e0e0e0;
+$green: #45c29e;
+$lightTextColor: #aaa;
+
+.container {
+  position: relative;
+  margin: 0;
+  padding: 15px 60px 0 0;
+  list-style: none;
+}
+
+.header {
+  margin-bottom: 4px;
+  color: $primaryTextColor;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.bar {
+  position: relative;
+  top: -15px;
+  height: 5px;
+  background: $progressBarBackgroundColor;
+}
+
+.fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 75%;
+  height: 5px;
+  background: $green;
+}
+
+// position:relative and top:-12px are used to line up bar with ranged input
+.label {
+  display: inline-block;
+  position: relative;
+  top: -12px;
+  width: 50%;
+  margin: 0;
+  padding: 0;
+  color: $lightTextColor;
+  font-size: 10px;
+  font-weight: 700;
+
+  &:nth-of-type(2) {
+    text-align: right;
+  }
+}
+
+.value {
+  position: absolute;
+  top: 33px;
+  right: 0;
+  color: $primaryTextColor;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.rangeInput {
+  -webkit-appearance: none;
+  position: relative;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  z-index: 10;
+}
+
+@mixin thumb {
+  width: 17px;
+  height: 17px;
+  border: 0;
+  border-radius: 100%;
+  background: $green;
+  cursor: pointer;
+  transform: translate(-2px, -2px);
+  -webkit-appearance: none;
+}
+
+// the following rules cannot be comma separated
+.rangeInput::-webkit-slider-thumb {
+  @include thumb;
+}
+
+.rangeInput::-moz-range-thumb {
+  @include thumb;
+}
+
+.rangeInput::-ms-thumb {
+  @include thumb;
+}

@@ -1,11 +1,65 @@
 import React from 'react';
+import { noop } from 'underscore';
+
+import style from './index.scss';
 
 import Heading from 'components/layout/heading';
+import Slider from 'components/slider';
 
 const Score = () => (
-  <div>
-    <Heading>Score config</Heading>
-    <h1>Score</h1>
+  <div className={ style.container }>
+    <Heading>Score configuration</Heading>
+
+    <div className={ style.sliders }>
+      <Slider
+        name="Ran report - funnel"
+        value={5}
+        min={0}
+        max={10}
+        step={.0001}
+        trackLabels={[
+          'Slightly important',
+          'Very important'
+        ]}
+        onChange={noop}
+      />
+      <Slider
+        name="Ran report - activity"
+        value={5}
+        min={0}
+        max={10}
+        step={.0001}
+        trackLabels={[
+          'Slightly important',
+          'Very important'
+        ]}
+        onChange={noop}
+      />
+      <Slider
+        name="Ran report - power"
+        value={5}
+        min={0}
+        max={10}
+        step={.0001}
+        trackLabels={[
+          'Slightly important',
+          'Very important'
+        ]}
+        onChange={noop}
+      />
+      <Slider
+        name="Campaigns - created message"
+        value={5}
+        min={0}
+        max={10}
+        step={.0001}
+        trackLabels={[
+          'Slightly important',
+          'Very important'
+        ]}
+        onChange={noop}
+      />
+    </div>
   </div>
 )
 
