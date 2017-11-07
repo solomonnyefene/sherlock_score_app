@@ -21,7 +21,9 @@ class EditableText extends Component {
   }
 
   componentDidMount() {
-    this._updateWidth();
+    setTimeout(() => {
+      this._updateWidth();
+    },0);
   }
 
   _onPress (e) {
