@@ -33,8 +33,8 @@ class Score extends Component {
           <Heading>
             <EditableText />
             <div className={ style.buttonContainer }>
-              <Button href="/dashboard" className={ style.cancel }>Cancel</Button>
-              <Button href="/dashboard" className={ style.save }>Save and update</Button>
+              <Button to="/dashboard" className={ style.cancel }>Cancel</Button>
+              <Button to="/dashboard" className={ style.save }>Save and update</Button>
             </div>
           </Heading>
         </div>
