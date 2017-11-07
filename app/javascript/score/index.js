@@ -5,10 +5,13 @@ import style from './index.scss';
 
 import Heading from 'components/layout/heading';
 import Slider from 'components/slider';
+import EditableText from 'components/editable_text';
 
 const Score = () => (
   <div className={ style.container }>
-    <Heading>Score configuration</Heading>
+    <Heading>
+      <EditableText />
+    </Heading>
 
     <div className={ style.sliders }>
       <Slider
