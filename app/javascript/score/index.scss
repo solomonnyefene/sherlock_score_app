@@ -1,6 +1,6 @@
 .container {
   position: relative;
-  top: -114px;
+  top: -114px; /* hack to slide container over nav */
   margin-bottom: -114px;
   background: #fff;
   min-height: 120vh;
@@ -34,12 +34,34 @@
     }
 
     .heading {
+      position: relative;
       font-size: 20px;
       font-weight: bold;
       color: #51596D;
       padding-bottom: 25px;
       margin-bottom: 15px;
       border-bottom: 1px solid #dcdcdc;
+
+      .engagementContainer {
+        font-size: 16px;
+        color: #858b99;
+        position: absolute;
+        top: -6px;
+        right: 0;
+
+        input {
+          font-weight: bold;
+          color: #696d77;
+          width: 25px;
+          height: 20px;
+          padding: 7px;
+          text-align: center;
+          font-size: 16px;
+          border: 1px solid #e7e7e7;
+          border-radius: 5px;
+          margin-right: 5px;
+        }
+      }
     }
   }
 

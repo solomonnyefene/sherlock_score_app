@@ -26,6 +26,10 @@ const Score = () => (
 
       <div className={ style.heading }>
         Configure score
+
+        <div className={ style.engagementContainer }>
+          <input type="text" value="30" /> day engagement score
+        </div>
       </div>
 
       <Slider
