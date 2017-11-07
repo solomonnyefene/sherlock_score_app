@@ -23,7 +23,7 @@ class EditableText extends Component {
   componentDidMount() {
     setTimeout(() => {
       this._updateWidth();
-    },0);
+    },10);
   }
 
   _onPress (e) {

@@ -6,11 +6,16 @@ import style from './index.scss';
 import Heading from 'components/layout/heading';
 import Slider from 'components/slider';
 import EditableText from 'components/editable_text';
+import Button from 'components/button';
 
 const Score = () => (
   <div className={ style.container }>
     <Heading>
       <EditableText />
+      <div className={ style.buttonContainer }>
+        <Button className={ style.cancel }>Cancel</Button>
+        <Button className={ style.save }>Save and update</Button>
+      </div>
     </Heading>
 
     <div className={ style.sliders }>

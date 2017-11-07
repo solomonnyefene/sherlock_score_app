@@ -6,4 +6,34 @@
     width: 600px;
     margin: 50px auto 0 auto;
   }
+
+  .buttonContainer {
+    position: absolute;
+    top: 0;
+    right: 0;
+
+    a {
+      cursor: pointer;
+    }
+
+    .cancel {
+      font-size: 14px;
+      font-weight: 400;
+      background: #d0d0d0;
+      color: #ffffff;
+      padding: 10px 20px;
+      border-radius: 3px;
+      margin-right: 10px;
+    }
+
+    .save {
+      font-size: 14px;
+      font-weight: 400;
+      background: #4b90e2;
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 3px;
+      margin-right: 25px;
+    }
+  }
 }
