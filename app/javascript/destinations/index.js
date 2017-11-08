@@ -2,7 +2,7 @@ import React, { Component } from 'react'
 import styles from './index.scss'
 
 import Heading from 'components/layout/heading'
-import { Route } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import MaterialIcon from 'material-icons-react'
 
 import segmentIcon from './segment.png'
@@ -13,8 +13,10 @@ const integrations = [
   { id: 'slack', name: 'Slack', description: 'Something cool happens when you connect Slack.', icon: slackIcon }
 ]
 
-const Destination = ({ name, description, icon }) =>
-<div className={ styles.destination }>
+// @TODO some logic to link to connect or configure depending
+// on the state.
+const Destination = ({ id, name, description, icon }) =>
+<div onClick={() => { window.location = `/destinations/${ id }/connect` }} className={ styles.destination }>
   <div className={ styles.icon } style={{ backgroundImage:`url(${ icon })` }}></div>
   <div>
     <h1 className={ styles.name }>{ name }</h1>

@@ -37,13 +37,11 @@ export default class ConfigureDestination extends Component {
         <div className={ styles.content }>
           <Success />
           <div className={ styles.card }>
-            <h1 className={ styles.title }>Connect to { integration.name }</h1>
+            <h1 className={ styles.title }>Configure { integration.name }</h1>
             <span className={ styles.description }>
-              { integration.description }
+              Please select which score profiles you'd like to sync.
             </span>
-            <Button>
-              Connect to { integration.name }
-            </Button>
+            <div className={ styles.score }>Paying SaaS users</div>
           </div>
         </div>
       </div>
