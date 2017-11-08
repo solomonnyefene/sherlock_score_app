@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20171103141150) do
+ActiveRecord::Schema.define(version: 20171108182534) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
@@ -29,6 +29,18 @@ ActiveRecord::Schema.define(version: 20171103141150) do
     t.datetime "updated_at", null: false
     t.index ["account_id"], name: "index_accounts_users_on_account_id"
     t.index ["user_id"], name: "index_accounts_users_on_user_id"
+  end
+
+  create_table "connections", force: :cascade do |t|
+    t.string "source"
+    t.decimal "source_version"
+    t.integer "product_id"
+    t.integer "monitored_segment_count", default: 0
+    t.json "config"
+    t.json "credentials"
+    t.boolean "active", default: true
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "products", force: :cascade do |t|
