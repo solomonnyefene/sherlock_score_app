@@ -10,6 +10,7 @@ import Dashboard from 'dashboard';
 import People from 'people';
 import SegmentsOverview from 'segments/overview';
 import Score from 'score';
+import Destinations from 'destinations'
 import Header from '../components/layout/header';
 import Footer from '../components/layout/footer';
 
@@ -30,6 +31,7 @@ const App = () => (
         <Route path="/people" component={People} />
         <Route path="/segments" component={SegmentsOverview} />
         <Route path="/score" component={Score} />
+        <Route path="/destinations" component={Destinations} />
       </main>
 
       <Footer />
