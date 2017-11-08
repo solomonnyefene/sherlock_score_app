@@ -2,6 +2,7 @@ import React, { Component } from 'react'
 import styles from './index.scss'
 
 import Heading from 'components/layout/heading'
+import { Route } from 'react-router-dom';
 import MaterialIcon from 'material-icons-react'
 
 import segmentIcon from './segment.png'

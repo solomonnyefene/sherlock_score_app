@@ -2,6 +2,7 @@ import React from 'react'
 import ReactDOM from 'react-dom';
 import {
   BrowserRouter as Router,
+  IndexRoute,
   Route,
   Link
 } from 'react-router-dom';
@@ -10,7 +11,8 @@ import Dashboard from 'dashboard';
 import People from 'people';
 import SegmentsOverview from 'segments/overview';
 import Score from 'score';
-import Destinations from 'destinations'
+import Destinations from 'destinations';
+import ConnectDestination from 'destinations/connect';
 import Header from '../components/layout/header';
 import Footer from '../components/layout/footer';
 
@@ -31,7 +33,8 @@ const App = () => (
         <Route path="/people" component={People} />
         <Route path="/segments" component={SegmentsOverview} />
         <Route path="/score" component={Score} />
-        <Route path="/destinations" component={Destinations} />
+        <Route exact path="/destinations" component={Destinations} />
+        <Route path="/destinations/:integrationId/connect" component={ConnectDestination} />
       </main>
 
       <Footer />
