@@ -8,6 +8,7 @@ import {
 
 import Dashboard from 'dashboard';
 import People from 'people';
+import Accounts from 'accounts';
 import SegmentsOverview from 'segments/overview';
 import Score from 'score';
 import Header from '../components/layout/header';
@@ -28,6 +29,7 @@ const App = () => (
         <Route exact path="/" component={Home} />
         <Route path="/dashboard" component={Dashboard} />
         <Route path="/people" component={People} />
+        <Route path="/account-overview" component={Accounts} />
         <Route path="/segments" component={SegmentsOverview} />
         <Route path="/score" component={Score} />
       </main>

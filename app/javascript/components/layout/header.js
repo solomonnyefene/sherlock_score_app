@@ -43,6 +43,14 @@ const Header = () => (
         </li>
         <li>
           <NavLink
+            to="/account-overview"
+            activeClassName={ style.active }
+          >
+            Accounts
+          </NavLink>
+        </li>
+        <li>
+          <NavLink
             to="/segments"
             activeClassName={ style.active }
           >
