@@ -1,0 +1,62 @@
+.content {
+  padding: 32px;
+
+  h1.count {
+    font-size: 18px;
+    color: #51596D;
+    margin: 30px;
+  }
+
+  .segments {
+    width: 100%;
+    background-color: #FFFFFF;
+    border: 1px solid #DCDCDC;
+
+    // General cell header and body
+    // styling.
+    .tableHeader {
+      cursor: pointer;
+      text-align: left;
+      background-color: #F4F4F4;
+      color: #51596D;
+      font-weight: bold;
+      padding-left: 30px;
+      border-bottom: 1px solid #DCDCDC;
+      font-size: 14px;
+      text-transform: uppercase;
+      line-height: 38px;
+      user-select: none;
+
+      .label {
+        display: inline-block;
+        vertical-align: middle;
+      }
+
+      i {
+        vertical-align: middle;
+      }
+    }
+
+    .tableCell {
+      padding-left: 30px;
+      border-bottom: 1px solid #DCDCDC;
+      text-align: left;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+
+      &:nth-child(5n+1) {
+        font-weight: bold;
+      }
+    }
+
+    .donut {
+      margin-left: 8px;
+
+      text {
+        display: none;
+      }
+    }
+  }
+}
+
