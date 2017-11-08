@@ -13,6 +13,7 @@ import SegmentsOverview from 'segments/overview';
 import Score from 'score';
 import Destinations from 'destinations';
 import ConnectDestination from 'destinations/connect';
+import ConfigureDestination from 'destinations/configure';
 import Header from '../components/layout/header';
 import Footer from '../components/layout/footer';
 
@@ -34,7 +35,8 @@ const App = () => (
         <Route path="/segments" component={SegmentsOverview} />
         <Route path="/score" component={Score} />
         <Route exact path="/destinations" component={Destinations} />
-        <Route path="/destinations/:integrationId/connect" component={ConnectDestination} />
+        <Route exact path="/destinations/:integrationId/connect" component={ConnectDestination} />
+        <Route exact path="/destinations/:integrationId/configure" component={ConfigureDestination} />
       </main>
 
       <Footer />

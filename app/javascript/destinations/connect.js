@@ -12,23 +12,15 @@ const integrations = [
   { id: 'slack', name: 'Slack', description: 'Something cool happens when you connect Slack.', icon: slackIcon }
 ]
 
-const Destination = ({ name, description, icon }) =>
-<div className={ styles.destination }>
-  <div className={ styles.icon } style={{ backgroundImage:`url(${ icon })` }}></div>
-  <div>
-    <h1 className={ styles.name }>{ name }</h1>
-    <span className={ styles.description }>
-      { description }
-    </span>
-  </div>
-  <span className={ styles.arrow }>
-    <MaterialIcon icon="keyboard_arrow_right" size={48} />
-  </span>
-</div>
-
-export default class Destinations extends Component {
+export default class ConnectDestination extends Component {
   render() {
-    const integration = integrations.find(i => i.id === this.props.match.params.integrationId)
+    const {
+      match: {
+        params: { integrationId }
+      }
+    } = this.props
+
+    const integration = integrations.find(i => i.id === integrationId)
     return (
       <div>
         <Heading><Link to="/destinations">Destinations</Link> / { integration.name }</Heading>
