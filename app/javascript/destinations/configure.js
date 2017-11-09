@@ -43,15 +43,37 @@ export default class ConfigureDestination extends Component {
               Please select which score profiles you'd like to sync.
             </span>
             <div className={ styles.score }>
-              <span className={ styles.arrow }>
-                <MaterialIcon icon="keyboard_arrow_right" size={18} />
-              </span>
-              <h2>Paying SaaS users</h2>
-              <Toggle
-                className={ styles.toggle }
-                icons={false}
-                defaultChecked={false}
-                onChange={console.log} />
+              <div className={ styles.header }>
+                <span className={ styles.arrow }>
+                  <MaterialIcon icon="keyboard_arrow_right" size={18} />
+                </span>
+                <h2>Paying SaaS users</h2>
+                <Toggle
+                  className={ styles.toggle }
+                  icons={false}
+                  defaultChecked={false}
+                  onChange={console.log} />
+              </div>
+            </div>
+
+            <div className={ styles.score }>
+              <div className={ styles.header }>
+                <span className={ styles.arrow }>
+                  <MaterialIcon icon="keyboard_arrow_down" size={18} />
+                </span>
+                <h2>Trial users</h2>
+                <Toggle
+                  className={ styles.toggle }
+                  icons={false}
+                  defaultChecked={true}
+                  onChange={console.log} />
+              </div>
+              <div className={ styles.options }>
+                <p>Which users would you like to send?</p>
+              </div>
+              <div className={ styles.footer }>
+                <Button disabled>Save Configuration</Button>
+              </div>
             </div>
           </div>
         </div>
