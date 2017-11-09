@@ -1,4 +1,5 @@
 import React, { Component } from 'react';
+import { Link } from 'react-router-dom';
 import { pieData } from 'components/donut';
 import { PieChart, Pie } from 'recharts';
 import MaterialIcon from 'material-icons-react';
@@ -108,19 +109,26 @@ class Accounts extends Component {
     }))
   }
   renderCell({ columnIndex, rowIndex, key, style: defaultStyle }) {
-      let sidekick; // Piechart or Percentage
+      let sidekick;
+      let label = ( <span>{ ACCOUNTS[rowIndex].columns[columnIndex] }</span> );
 
-      // Add a pie chart for score.
+      if (columnIndex === 0) {
+        let company = ACCOUNTS[rowIndex].columns[columnIndex];
+        label = (
+          <Link to={`/account/${company}`}>{company}</Link>
+        );
+      }
+
       if (columnIndex === 1) {
         const percent = ACCOUNTS[rowIndex].columns[1];
         sidekick = (
           <Donut className={styles.donut} percent={percent} radius={12} strokeWidth={6} showNum={false} />
-        )
+        );
       }
 
       return (
         <div className={ styles.tableCell } key={key} style={defaultStyle}>
-          { ACCOUNTS[rowIndex].columns[columnIndex] }
+          { label }
           { sidekick }
         </div>
       )

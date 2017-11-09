@@ -1,7 +1,9 @@
 import React from 'react';
 import { PieChart, Pie, Label } from 'recharts';
 
-const pieData = percent => {
+import styles from './donut.scss';
+
+const pieData = ({ percent, fillColor=null }) => {
   let color = '#3ecca3';
   let fill = percent;
   if (percent < 80){ color='#4b90e2' }
@@ -12,33 +14,53 @@ const pieData = percent => {
     color='#dfdfdf';
     fill=80;
   }
+  if (fillColor){ color=fillColor }
 
   return [
-    { name: 'Space', value: 100-fill, v: 0, fill:'#f4f4f4' },
+    { name: 'Space', value: 100-fill, v: 0, fill:'rgba(0,0,0,.08)' },
     { name: 'Fill', value: fill, v: 0, fill:color }
   ];
 };
 
-const renderDash = ({ showNum, radius, strokeWidth }) => {
+const renderNum = ({ percent, showNum, radius, strokeWidth, textColor }) => {
   if (showNum === false){
     return false;
   }
+  if (percent === null){
+    return (
+      <rect x={radius} y={radius} width={radius} height={strokeWidth} style={{transform:'translate(-50%,-50%)'}} fill='#dfdfdf' />
+    );
+  }
 
   return (
-    <rect x={radius} y={radius} width={radius} height={strokeWidth} style={{transform:'translate(-50%,-50%)'}} fill='#dfdfdf' />
+    <text x={radius} y={radius} style={{fontSize:radius*.45+'px', fontWeight:'bold'}} fill={textColor} textAnchor='middle'  dominantBaseline="central">
+      {percent}
+    </text>
   );
 };
 
-const Donut = ({percent, radius=125, strokeWidth=20, showNum=true, ...props}) => (
+const renderTopLabel = ({ radius, topLabel, textColor }) => {
+  return (
+    <text x={radius} y={radius*.60} style={{fontSize:radius*.15+'px', fontWeight:'bold'}} fill={textColor} textAnchor='middle'  dominantBaseline="central">
+      {topLabel}
+    </text>
+  );
+};
+
+const renderBottomLabel = ({ radius, bottomLabel, textColor }) => {
+  return (
+    <text x={radius} y={radius*1.4} style={{fontSize:radius*.15+'px'}} fill={textColor} textAnchor='middle'  dominantBaseline="central">
+      {bottomLabel}
+    </text>
+  );
+};
+
+const Donut = ({percent, radius=125, strokeWidth=20, showNum=true, fillColor=null, textColor='#4e566b', topLabel=null, bottomLabel=null, ...props}) => (
   <PieChart width={radius*2} height={radius*2} {...props}>
-    <Pie data={pieData(percent)} dataKey="value" cx="50%" cy="50%" startAngle={-270} animationDuration={300} innerRadius={radius-strokeWidth} outerRadius={radius} />
-    {percent !== null ?
-      <text x={radius} y={radius} style={{fontSize:'50px', fontWeight:'bold'}} fill="#4e566b" textAnchor='middle'  dominantBaseline="central">
-        {percent}
-      </text>
-    :
-      renderDash({ showNum, radius, strokeWidth })
-    }
+    <Pie data={pieData({ percent, fillColor })} dataKey="value" cx="50%" cy="50%" startAngle={-270} animationDuration={300} innerRadius={radius-strokeWidth} outerRadius={radius} />
+    {renderNum({ percent, showNum, radius, strokeWidth, textColor })}
+    {topLabel !== null && renderTopLabel({ radius, topLabel, textColor })}
+    {bottomLabel !== null && renderBottomLabel({ radius, bottomLabel, textColor })}
   </PieChart>
 )
 
