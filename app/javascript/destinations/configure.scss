@@ -1,0 +1,118 @@
+// This is a global definition for react-toggle.
+:global {
+  @import '~react-toggle/style';
+
+  .react-toggle-track {
+    width: 58px;
+    height: 32px;
+    background-color: #DCDCDC;
+  }
+
+  .react-toggle:hover:not(.react-toggle--disabled) .react-toggle-track {
+    background-color: darken(#DCDCDC, 10%);
+  }
+
+  .react-toggle--checked .react-toggle-track {
+    background-color: #45C29E;
+  }
+
+  .react-toggle-thumb {
+    width: 30px;
+    height: 30px;
+    border: 1px solid #DCDCDC;
+  }
+
+  .react-toggle--checked .react-toggle-thumb {
+    border-color: #45C29E;
+  }
+}
+
+.success {
+  font-size: 16px;
+  padding: 16px;
+  background-color: #E6F3F3;
+  color: #4BC19F;
+  margin-bottom: 32px;
+  width: auto;
+  border: 1px solid #4BC19F;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+
+  .icon {
+    margin-right: 12px;
+  }
+}
+
+.content {
+  padding: 32px;
+
+  .card {
+    padding: 32px;
+    background-color: #FFFFFF;
+    border: 1px solid #DCDCDC;
+
+    h1.title {
+      display: block;
+      font-size: 20px;
+      margin-bottom: 16px;
+    }
+
+    span.description {
+      display: block;
+      font-size: 16px;
+      margin-bottom: 24px;
+    }
+  }
+
+  .score {
+    background-color: #FFFFFF;
+    width: 50%;
+    margin: 16px 0px;
+    border: 1px solid #DCDCDC;
+    box-shadow: 0 0 4px rgba(0, 0, 0, 0.075);
+    display: flex;
+    flex-direction: column;
+
+    .header {
+      padding: 24px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      h2 {
+        font-size: 18px;
+      }
+
+      .arrow {
+        margin-right: 12px;
+        height: 18px;
+        width: 18px;
+      }
+
+      .toggle {
+        margin-left: auto;
+      }
+    }
+
+    .options {
+      padding: 24px;
+      border-top: 1px solid #DCDCDC;
+      border-bottom: 1px solid #DCDCDC;
+
+      p {
+        font-size: 16px;
+      }
+    }
+
+    .footer {
+      padding: 24px;
+      display: flex;
+      justify-content: flex-end;
+
+      a {
+        font-size: 16px;
+      }
+    }
+  }
+}
