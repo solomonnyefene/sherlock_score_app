@@ -41,11 +41,31 @@
         font-size: 16px;
       }
 
-      .arrow {
-        height: 48px;
-        width: 48px;
-        color: #DCDCDC;
+      .right {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
         margin-left: auto;
+
+        .circle {
+          background-color: #4BC19F;
+          border-radius: 50%;
+          width: 12px;
+          height: 12px;
+          margin-right: 4px;
+        }
+
+        .count {
+          font-size: 14px;
+          line-height: 14px;
+          margin-right: 16px;
+        }
+
+        .arrow {
+          height: 48px;
+          width: 48px;
+          color: #DCDCDC;
+        }
       }
     }
   }

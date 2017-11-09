@@ -1,26 +1,23 @@
 import React, { Component } from 'react'
 import styles from './connect.scss'
+import integrations from './integrations'
 import { Link } from 'react-router-dom'
 import Heading from 'components/layout/heading'
 import Button from 'components/button'
 import MaterialIcon from 'material-icons-react'
-import segmentIcon from './segment.png'
-import slackIcon from './slack.png'
-
-const integrations = [
-  { id: 'segment', name: 'Segment', description: 'Send Sherlock data back to Segment and send it to any Segment destination', icon: segmentIcon },
-  { id: 'slack', name: 'Slack', description: 'Something cool happens when you connect Slack.', icon: slackIcon }
-]
 
 export default class ConnectDestination extends Component {
   render() {
+    // Get the integration ID from the url.
     const {
       match: {
         params: { integrationId }
       }
     } = this.props
 
+    // Find the integration based on the ID.
     const integration = integrations.find(i => i.id === integrationId)
+
     return (
       <div>
         <Heading><Link to="/destinations">Destinations</Link> / { integration.name }</Heading>
