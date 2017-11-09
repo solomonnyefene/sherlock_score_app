@@ -1,0 +1,67 @@
+.cell {
+  background: #fff;
+  border: 1px solid #dcdcdc;
+  border-radius: 5px;
+}
+
+.container {
+  display: grid;
+  grid-template-columns: 315px 1fr;
+  grid-gap: 25px;
+  padding: 0 25px;
+  margin-bottom: 25px;
+
+  .stats {
+    grid-column: 1;
+
+    h1 {
+      height: 40px;
+      background: #f7f7f7;
+      padding: 0 25px;
+      line-height: 40px;
+      border-bottom: 1px solid #dcdcdc;
+      margin-bottom: 20px;
+      border-radius: 5px 5px 0 0;
+    }
+
+    ul {
+      padding: 0 0 25px 25px;
+
+      li {
+        height: 40px;
+      }
+
+      .trait {
+        line-height: 40px;
+        width: 50%;
+        float: left;
+        font-weight: bold;
+      }
+      .value {
+        line-height: 40px;
+        width: 50%;
+        float: left;
+      }
+    }
+  }
+
+  .people {
+    grid-column: 2;
+
+    h1.count {
+      font-size: 18px;
+      color: #51596D;
+      margin: 32px;
+    }
+  }
+}
+
+.donut {
+  display: inline-block;
+  top: 8px;
+  margin-left: 8px;
+
+  text {
+    display: none;
+  }
+}

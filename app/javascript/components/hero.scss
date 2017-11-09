@@ -1,0 +1,33 @@
+.container {
+  position: relative;
+  background: #4e566b;
+  height: 230px;
+  margin: 25px;
+  border-radius: 5px;
+
+  .nameContainer {
+    position: absolute;
+    left: 50px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #fff;
+
+    h1 {
+      font-size: 24px;
+      font-weight: 400;
+      margin-bottom: 10px;
+    }
+
+    p {
+      font-size: 12px;
+      font-weight: 400;
+    }
+  }
+
+  .scoreContainer {
+    position: absolute;
+    top: 50%;
+    right: 50px;
+    transform: translateY(-50%);
+  }
+}

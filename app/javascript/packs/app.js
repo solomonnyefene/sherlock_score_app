@@ -10,6 +10,7 @@ import {
 import Dashboard from 'dashboard';
 import People from 'people';
 import Accounts from 'accounts';
+import AccountDetails from 'accounts/details';
 import SegmentsOverview from 'segments/overview';
 import Score from 'score';
 import Destinations from 'destinations';
@@ -34,6 +35,7 @@ const App = () => (
         <Route path="/dashboard" component={Dashboard} />
         <Route path="/people" component={People} />
         <Route path="/account-overview" component={Accounts} />
+        <Route path="/account/:company" component={AccountDetails} />
         <Route path="/segments" component={SegmentsOverview} />
         <Route path="/score" component={Score} />
         <Route exact path="/destinations" component={Destinations} />

@@ -1,0 +1,71 @@
+import React, { Component } from 'react';
+import styles from './details.scss';
+import { Link } from 'react-router-dom';
+import classNames from 'classnames';
+
+import Hero from 'components/hero';
+import Donut from 'components/donut';
+import FixedTable from 'components/fixed_table';
+
+export default class AccountDetails extends Component {
+  render() {
+    const {
+      match: {
+        params: { company }
+      }
+    } = this.props;
+
+    // .people is a duplicate of the table on the People tab. Should be a component.
+    return (
+      <div>
+        <Hero header={company} subHeader="Created 20 days ago" score={70} />
+
+        <div className={styles.container}>
+          <div className={styles.stats}>
+            <div className={styles.cell}>
+              <h1>Traits</h1>
+              <ul>
+                <li>
+                  <div className={styles.trait}>
+                    Active users
+                  </div>
+                  <div className={styles.value}>
+                    10
+                  </div>
+                </li>
+                <li>
+                  <div className={styles.trait}>
+                    Avg score
+                  </div>
+                  <div className={styles.value}>
+                    70 <Donut className={styles.donut} percent={70} radius={12} strokeWidth={6} showNum={false} />
+                  </div>
+                </li>
+                <li>
+                  <div className={styles.trait}>
+                    Total users
+                  </div>
+                  <div className={styles.value}>
+                    22
+                  </div>
+                </li>
+                <li>
+                  <div className={styles.trait}>
+                    Created at
+                  </div>
+                  <div className={styles.value}>
+                    2017-11-02
+                  </div>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <div className={classNames(styles.people, styles.cell)}>
+            <h1 className={ styles.count }>1337 Active Users</h1>
+            <FixedTable />
+          </div>
+        </div>
+      </div>
+    )
+  }
+}
