@@ -1,4 +1,5 @@
 import React, { Component } from 'react'
+import Toggle from 'react-toggle'
 import styles from './configure.scss'
 import { Link } from 'react-router-dom'
 import Heading from 'components/layout/heading'
@@ -41,7 +42,17 @@ export default class ConfigureDestination extends Component {
             <span className={ styles.description }>
               Please select which score profiles you'd like to sync.
             </span>
-            <div className={ styles.score }>Paying SaaS users</div>
+            <div className={ styles.score }>
+              <span className={ styles.arrow }>
+                <MaterialIcon icon="keyboard_arrow_right" size={18} />
+              </span>
+              <h2>Paying SaaS users</h2>
+              <Toggle
+                className={ styles.toggle }
+                icons={false}
+                defaultChecked={false}
+                onChange={console.log} />
+            </div>
           </div>
         </div>
       </div>
