@@ -1,25 +1,28 @@
-.content {
-  padding: 32px;
+:global {
+  @import '~react-virtualized/styles';
 
-  .segments {
-    width: 100%;
-    background-color: #FFFFFF;
-    border: 1px solid #DCDCDC;
+  .ReactVirtualized__Table__headerRow {
+    background-color: #F4F4F4;
+    border-bottom: 1px solid #DCDCDC;
+    height: 38px;
+    line-height: 38px;
+  }
 
-    // General cell header and body
-    // styling.
-    .tableHeader {
+  // Override the defauls.
+  .ReactVirtualized__Table__headerColumn,
+  .ReactVirtualized__Table__headerColumn:first-of-type {
       cursor: pointer;
       text-align: left;
-      background-color: #F4F4F4;
       color: #51596D;
       font-weight: bold;
-      padding-left: 16px;
-      border-bottom: 1px solid #DCDCDC;
       font-size: 14px;
       text-transform: uppercase;
-      line-height: 38px;
       user-select: none;
+      height: 38px;
+      line-height: 38px;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
 
       .label {
         display: inline-block;
@@ -29,20 +32,33 @@
       i {
         vertical-align: middle;
       }
-    }
+  }
 
-    .tableCell {
-      padding-left: 16px;
+  .ReactVirtualized__Table__row {
+    &:not(:last-child) {
       border-bottom: 1px solid #DCDCDC;
-      text-align: left;
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-
-      &:nth-child(4n+1) {
-        font-weight: bold;
-      }
+      line-height: 38px;
+      cursor: pointer;
     }
+  }
+
+  .ReactVirtualized__Table__rowColumn {
+    padding: 16px 0px;
+    text-align: left;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+
+  }
+}
+
+.content {
+  padding: 32px;
+
+  .segments {
+    width: 100%;
+    background-color: #FFFFFF;
+    border: 1px solid #DCDCDC;
 
     .donut {
       margin-left: 8px;
@@ -50,6 +66,17 @@
       text {
         display: none;
       }
+    }
+
+    .arrow {
+      position: absolute;
+      right: 16px;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      height: 48px;
+      width: 48px;
+      color: #DCDCDC;
     }
   }
 }
