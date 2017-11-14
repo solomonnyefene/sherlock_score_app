@@ -1,4 +1,4 @@
-class OauthController < AuthorizedController
+class OauthController < AuthenticatedController
   def create
     auth = request.env['omniauth.auth']
     puts auth
@@ -11,6 +11,10 @@ class OauthController < AuthorizedController
     @oauth_provider.update_authorization(token)
 
     redirect_to "#{ENV['OAUTH_FULL_HOST']}/external_data/#{auth.provider}"
+  end
+
+  def on_failure
+    puts params[:failure]
   end
 
   private

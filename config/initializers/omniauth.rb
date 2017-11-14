@@ -14,8 +14,11 @@ end
 Rails.application.config.middleware.use OmniAuth::Builder do
   configure do |config|
     config.path_prefix = '/destinations/auth'
-    config.full_host = 'localhost:3000'
+    config.full_host = 'http://localhost:3000'
+
   end
+
+  on_failure { |env| OauthController.on_failure(:failure).call(env) }
 
   provider :slack,
            ENV['SLACK_OAUTH_CLIENT_ID'],
@@ -24,5 +27,5 @@ Rails.application.config.middleware.use OmniAuth::Builder do
              'chat:write:bot',
              'channels:read',
              'groups:read'
-           ].join(' ')
+           ].join('12')
 end
