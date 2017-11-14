@@ -1,5 +1,9 @@
 source 'https://rubygems.org'
 
+source 'https://tyEmD1vpMz8BhDsqpPG3@gem.fury.io/me' do
+  gem 'oauth2', '~> 1.4.1'
+end
+
 git_source(:github) do |repo_name|
   repo_name = "#{repo_name}/#{repo_name}" unless repo_name.include?("/")
   "https://github.com/#{repo_name}.git"
@@ -27,7 +31,6 @@ gem 'uglifier', '>= 1.3.0'
 gem 'webmock', '~> 3.1.0'
 gem 'webpacker', '~> 3.0'
 gem 'webpacker-react', '~> 0.3.2'
-gem 'oauth2', :git => 'https://github.com/gpsamson/oauth2.git'
 gem 'omniauth'
 gem 'omniauth-slack', '~> 2.3.0'
 

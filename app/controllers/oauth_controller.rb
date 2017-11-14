@@ -21,7 +21,7 @@ class OauthController < AuthenticatedController
     strategy = request.env['omniauth.error.strategy']
     provider = provider_name_from_oauth_strategy_class(strategy.class)
 
-    redirect_to "#{ENV['OAUTH_FULL_HOST']}/destinations/#{ provider }/connect?error=#{ error.code }"
+    redirect_to "#{ENV['OAUTH_FULL_HOST']}/destinations/#{ provider }/connect?error=#{ error.code || error.error }"
   end
 
   private
