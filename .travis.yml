@@ -10,12 +10,27 @@ addons:
     packages:
       - heroku-toolbelt
 
+cache:
+  bundler: true
+  directories:
+    - $HOME/docker
+
+before_cache:
+  # Save tagged docker images
+  - >
+    mkdir -p $HOME/docker && docker images -a --filter='dangling=false' --format '{{.Repository}}:{{.Tag}} {{.ID}}'
+    | xargs -n 2 -t sh -c 'test -e $HOME/docker/$1.tar.gz || docker save $0 | gzip -2 > $HOME/docker/$1.tar.gz'
+
 install:
   - heroku plugins:install heroku-container-registry
   - docker login --username=_ --password=$(heroku auth:token) registry.heroku.com
 
+before_script:
+  # Load cached docker images
+  - if [[ -d $HOME/docker ]]; then ls $HOME/docker/*.tar.gz | xargs -I {file} sh -c "zcat {file} | docker load"; fi
+
 script:
-  - docker build -f Dockerfile.prod -t sherlock/score-app-rails .
+  - docker build  -f Dockerfile.prod --build-arg SECRET_KEY_BASE=$SECRET_KEY_BASE -t sherlock/score-app-rails .
   - docker tag sherlock/score-app-rails registry.heroku.com/sherlock-preview-server/web
   - docker push registry.heroku.com/sherlock-preview-server/web
 
