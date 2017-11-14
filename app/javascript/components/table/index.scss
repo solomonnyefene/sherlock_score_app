@@ -1,0 +1,9 @@
+:global .ReactVirtualized__Table .ReactVirtualized__Table__headerColumn:first-of-type,
+:global .ReactVirtualized__Table .ReactVirtualized__Table__rowColumn:first-of-type {
+  margin-left: 25px;
+}
+
+:global .ReactVirtualized__Table .ReactVirtualized__Table__headerColumn:last-of-type,
+:global .ReactVirtualized__Table .ReactVirtualized__Table__rowColumn:last-of-type {
+  margin-right: 25px;
+}
