@@ -252,7 +252,7 @@ DEPENDENCIES
   devise-encryptable (~> 0.2.0)
   dotenv-rails (~> 2.2.1)
   factory_bot_rails (~> 4.8.2)
-  faraday (~> 0.13.0)
+  faraday (~> 0.13.1)
   faraday_middleware (~> 0.12.2)
   foreman
   hashie (~> 3.5.6)

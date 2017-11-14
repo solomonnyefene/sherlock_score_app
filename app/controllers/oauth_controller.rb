@@ -1,8 +1,6 @@
 class OauthController < AuthenticatedController
   def create
     auth = request.env['omniauth.auth']
-    puts auth
-    return
     klass = "Oauth::#{auth.provider.classify}".safe_constantize
     return unless klass
 
@@ -19,7 +17,7 @@ class OauthController < AuthenticatedController
     # Figure out who the provider is. This isn't passed anywhere.
     # Thanks to https://gist.github.com/jiggneshhgohel/4a79aa26cb628533fe132295cffc45b2
     strategy = request.env['omniauth.error.strategy']
-    provider = provider_name_from_oauth_strategy_class(strategy.class)
+    provider = strategy.class.name.demodulize.downcase
 
     redirect_to "#{ENV['OAUTH_FULL_HOST']}/destinations/#{ provider }/connect?error=#{ error.code || error.error }"
   end
@@ -29,9 +27,4 @@ class OauthController < AuthenticatedController
   def oauth_product
     current_product || current_account.default_product
   end
-
-  def provider_name_from_oauth_strategy_class(oauth_strategy_clazz)
-    oauth_strategy_clazz.name.split('::').last.downcase || ''
-  end
-
 end
