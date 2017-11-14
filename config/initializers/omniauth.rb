@@ -10,12 +10,10 @@ module OmniAuth
   end
 end
 
-
 Rails.application.config.middleware.use OmniAuth::Builder do
   configure do |config|
-    config.path_prefix = '/destinations/auth'
-    config.full_host = 'http://localhost:3000'
-
+    config.path_prefix = '/destinations/auth' # No need for an ENV var.
+    config.full_host = ENV['OAUTH_FULL_HOST']
   end
 
   on_failure { |env| OauthController.action(:error).call(env) }
