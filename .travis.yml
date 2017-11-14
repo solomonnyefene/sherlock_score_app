@@ -15,6 +15,10 @@ install:
   - docker login --username=_ --password=$(heroku auth:token) registry.heroku.com
 
 script:
-  - docker build -t sherlock/score-app-rails .
+  - docker build -f Dockerfile.prod -t sherlock/score-app-rails .
   - docker tag sherlock/score-app-rails registry.heroku.com/sherlock-preview-server/web
   - docker push registry.heroku.com/sherlock-preview-server/web
+
+branches:
+  only:
+  - master
