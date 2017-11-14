@@ -1,0 +1,20 @@
+sudo: required
+
+services:
+  - docker
+
+addons:
+  apt:
+    sources:
+      - heroku
+    packages:
+      - heroku-toolbelt
+
+install:
+  - heroku plugins:install heroku-container-registry
+  - docker login --username=_ --password=$(heroku auth:token) registry.heroku.com
+
+script:
+  - docker build -t sherlock/score-app-rails .
+  - docker tag sherlock/score-app-rails registry.heroku.com/sherlock-preview-server/web
+  - docker push registry.heroku.com/sherlock-preview-server/web
