@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20171114063713) do
+ActiveRecord::Schema.define(version: 20171114211721) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
@@ -32,8 +32,7 @@ ActiveRecord::Schema.define(version: 20171114063713) do
   end
 
   create_table "connections", force: :cascade do |t|
-    t.string "source"
-    t.decimal "source_version"
+    t.decimal "provider_version"
     t.integer "product_id"
     t.integer "monitored_segment_count", default: 0
     t.json "config"
@@ -42,7 +41,6 @@ ActiveRecord::Schema.define(version: 20171114063713) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "provider"
-    t.string "uid"
   end
 
   create_table "products", force: :cascade do |t|
