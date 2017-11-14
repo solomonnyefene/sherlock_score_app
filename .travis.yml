@@ -1,5 +1,9 @@
 sudo: required
 
+branches:
+  only:
+  - master
+
 services:
   - docker
 
@@ -30,10 +34,5 @@ before_script:
   - if [[ -d $HOME/docker ]]; then ls $HOME/docker/*.tar.gz | xargs -I {file} sh -c "zcat {file} | docker load"; fi
 
 script:
-  - docker build  -f Dockerfile.prod --build-arg SECRET_KEY_BASE=$SECRET_KEY_BASE -t sherlock/score-app-rails .
-  - docker tag sherlock/score-app-rails registry.heroku.com/sherlock-preview-server/web
+  - docker build  -f Dockerfile.prod --build-arg SECRET_KEY_BASE=$SECRET_KEY_BASE -t registry.heroku.com/sherlock-preview-server/web .
   - docker push registry.heroku.com/sherlock-preview-server/web
-
-branches:
-  only:
-  - master
