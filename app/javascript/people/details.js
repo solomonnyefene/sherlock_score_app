@@ -5,7 +5,7 @@ import classNames from 'classnames';
 
 import Hero from 'components/hero';
 import Donut from 'components/donut';
-import FixedTable from 'components/fixed_table';
+import Table from 'components/table';
 
 import Faker from 'faker';
 
@@ -78,8 +78,8 @@ export default class AccountDetails extends Component {
             </div>
           </div>
           <div className={classNames(styles.people, styles.cell)}>
-            <h1 className={ styles.count }>1337 Active Users</h1>
-            <FixedTable />
+            <h1 className={ styles.breakdown }>Engagement score breakdown</h1>
+            <Table />
           </div>
         </div>
       </div>
