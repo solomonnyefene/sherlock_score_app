@@ -18,7 +18,7 @@ Rails.application.config.middleware.use OmniAuth::Builder do
 
   end
 
-  on_failure { |env| OauthController.action(:failure).call(env) }
+  on_failure { |env| OauthController.action(:error).call(env) }
 
   provider :slack,
            ENV['SLACK_OAUTH_CLIENT_ID'],
@@ -27,5 +27,5 @@ Rails.application.config.middleware.use OmniAuth::Builder do
              'chat:write:bot',
              'channels:read',
              'groups:read'
-           ].join('12')
+           ].join(',')
 end

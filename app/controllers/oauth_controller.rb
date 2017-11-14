@@ -13,13 +13,15 @@ class OauthController < AuthenticatedController
     redirect_to "#{ENV['OAUTH_FULL_HOST']}/external_data/#{auth.provider}"
   end
 
-  def failure
-    puts 'hi'
-    puts request.env['omniauth']
-    puts 'from env'
-    puts params
-    puts 'and params'
-    redirect_to "#{ENV['OAUTH_FULL_HOST']}/destinations/#{  }"
+  def error
+    error = request.env['omniauth.error']
+
+    # Figure out who the provider is. This isn't passed anywhere.
+    # Thanks to https://gist.github.com/jiggneshhgohel/4a79aa26cb628533fe132295cffc45b2
+    strategy = request.env['omniauth.error.strategy']
+    provider = provider_name_from_oauth_strategy_class(strategy.class)
+
+    redirect_to "#{ENV['OAUTH_FULL_HOST']}/destinations/#{ provider }/connect?error=#{ error.code }"
   end
 
   private
@@ -27,4 +29,9 @@ class OauthController < AuthenticatedController
   def oauth_product
     current_product || current_account.default_product
   end
+
+  def provider_name_from_oauth_strategy_class(oauth_strategy_clazz)
+    oauth_strategy_clazz.name.split('::').last.downcase || ''
+  end
+
 end
