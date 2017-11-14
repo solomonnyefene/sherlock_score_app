@@ -40,5 +40,5 @@ script:
   - docker build  -f Dockerfile.prod --build-arg SECRET_KEY_BASE=$SECRET_KEY_BASE -t registry.heroku.com/sherlock-preview-server/web .
   - docker push registry.heroku.com/sherlock-preview-server/web
 
- notifications:
-    slack: km:nhbSDlrPk0kARC9Ekc0ewSe7
+notifications:
+  slack: km:nhbSDlrPk0kARC9Ekc0ewSe7
