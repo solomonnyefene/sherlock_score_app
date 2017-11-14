@@ -1,5 +1,6 @@
 sudo: required
 
+# Only build one master branch merges.
 branches:
   only:
   - master
@@ -7,6 +8,7 @@ branches:
 services:
   - docker
 
+# Install the Heroku CLI.
 addons:
   apt:
     sources:
@@ -17,22 +19,23 @@ addons:
 cache:
   bundler: true
   directories:
-    - $HOME/docker
+    - $HOME/docker # We <3 caches.
 
 before_cache:
-  # Save tagged docker images
+  # Cache the docker image layers before Travis caches their own stuff.
   - >
     mkdir -p $HOME/docker && docker images -a --filter='dangling=false' --format '{{.Repository}}:{{.Tag}} {{.ID}}'
     | xargs -n 2 -t sh -c 'test -e $HOME/docker/$1.tar.gz || docker save $0 | gzip -2 > $HOME/docker/$1.tar.gz'
 
 install:
-  - heroku plugins:install heroku-container-registry
+  # Login to docker using the Heroku credentials.
   - docker login --username=_ --password=$(heroku auth:token) registry.heroku.com
 
 before_script:
-  # Load cached docker images
+  # Load cached docker images before we build.
   - if [[ -d $HOME/docker ]]; then ls $HOME/docker/*.tar.gz | xargs -I {file} sh -c "zcat {file} | docker load"; fi
 
 script:
+  # Build the image and push the heroku preview server.
   - docker build  -f Dockerfile.prod --build-arg SECRET_KEY_BASE=$SECRET_KEY_BASE -t registry.heroku.com/sherlock-preview-server/web .
   - docker push registry.heroku.com/sherlock-preview-server/web
