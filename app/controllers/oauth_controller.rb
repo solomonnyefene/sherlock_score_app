@@ -13,8 +13,13 @@ class OauthController < AuthenticatedController
     redirect_to "#{ENV['OAUTH_FULL_HOST']}/external_data/#{auth.provider}"
   end
 
-  def on_failure
-    puts params[:failure]
+  def failure
+    puts 'hi'
+    puts request.env['omniauth']
+    puts 'from env'
+    puts params
+    puts 'and params'
+    redirect_to "#{ENV['OAUTH_FULL_HOST']}/destinations/#{  }"
   end
 
   private

@@ -18,7 +18,7 @@ Rails.application.config.middleware.use OmniAuth::Builder do
 
   end
 
-  on_failure { |env| OauthController.on_failure(:failure).call(env) }
+  on_failure { |env| OauthController.action(:failure).call(env) }
 
   provider :slack,
            ENV['SLACK_OAUTH_CLIENT_ID'],
