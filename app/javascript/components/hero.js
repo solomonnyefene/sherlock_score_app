@@ -1,5 +1,6 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
+import classNames from 'classnames';
 
 import styles from './hero.scss';
 
@@ -13,11 +14,21 @@ export default class Hero extends Component {
   };
 
   render () {
-    const { header, subHeader, score=0 } = this.props;
+    const { header, subHeader, score=0, avatar=false } = this.props;
+
+    const nameContainer = classNames( styles.nameContainer, {
+      [styles.withAvatar]: avatar !== false
+    });
 
     return (
       <div className={styles.container}>
-        <div className={styles.nameContainer}>
+        <div className={nameContainer}>
+          {avatar !== false && (
+            <div
+              className={styles.avatar}
+              style={{ backgroundImage: `url(${avatar})` }}
+            ></div>
+          )}
           <h1>{header}</h1>
           <p>{subHeader}</p>
         </div>
