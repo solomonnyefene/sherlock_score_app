@@ -49,7 +49,9 @@ export default class Select extends Component {
       [styles.active]: expanded
     });
 
-    const valueClasses = classNames(styles.value, valueClass);
+    const valueClasses = classNames(styles.value, valueClass, {
+      [styles.active]: expanded
+    });
 
     return (
       <div className={ styles.container }>

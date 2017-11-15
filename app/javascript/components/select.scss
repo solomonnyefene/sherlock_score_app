@@ -4,6 +4,19 @@
   cursor: pointer;
   user-select: none;
 
+  .value {
+    i {
+      position: relative;
+      transition: all 200ms ease-in-out;
+    }
+
+    &.active {
+      i {
+        transform: rotate(180deg);
+      }
+    }
+  }
+
   .dropdown {
     position: absolute;
     bottom: -9999px;
