@@ -12,7 +12,6 @@ module Oauth
 
       connection.update(
         provider: auth['provider'],
-        provider_version: '',
         product_id: @product.id,
         user_id: @user.id,
         config: {
