@@ -59,7 +59,7 @@ export default class Select extends Component {
           className={valueClasses}
           onClick={() => this.setState({ expanded: !expanded })}
         >
-          { currentValue }
+          <span>{ currentValue }</span>
           <MaterialIcon icon="arrow_drop_down" size={22} />
         </div>
         <div className={dropdownClasses}>

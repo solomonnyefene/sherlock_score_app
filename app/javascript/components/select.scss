@@ -5,8 +5,13 @@
   user-select: none;
 
   .value {
+    span {
+      vertical-align: middle;
+    }
+
     i {
       position: relative;
+      vertical-align: middle;
       transition: all 200ms ease-in-out;
     }
 
