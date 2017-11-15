@@ -12,6 +12,7 @@ import People from 'people';
 import PersonDetails from 'people/details';
 import Accounts from 'accounts';
 import AccountDetails from 'accounts/details';
+import Activity from 'activity';
 import SegmentsOverview from 'segments/overview';
 import SegmentsDetail from 'segments/detail';
 import Score from 'score';
@@ -39,6 +40,7 @@ const App = () => (
         <Route path="/person/:email" component={PersonDetails} />
         <Route path="/account-overview" component={Accounts} />
         <Route path="/account/:company" component={AccountDetails} />
+        <Route path="/activity" component={Activity} />
         <Route exact path="/segments" component={SegmentsOverview} />
         <Route exact path="/segments/:segmentId" component={SegmentsDetail} />
         <Route path="/score" component={Score} />
