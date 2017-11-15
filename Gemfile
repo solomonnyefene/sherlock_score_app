@@ -32,6 +32,7 @@ gem 'webmock', '~> 3.1.0'
 gem 'webpacker', '~> 3.0'
 gem 'webpacker-react', '~> 0.3.2'
 gem 'omniauth'
+gem 'omniauth-facebook'
 gem 'omniauth-slack', '~> 2.3.0'
 
 group :development do
