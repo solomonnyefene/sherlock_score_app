@@ -1,17 +1,21 @@
 class OauthController < AuthenticatedController
   def create
     auth = request.env['omniauth.auth']
+
     klass = "Oauth::#{auth.provider.classify}".safe_constantize
     return unless klass
 
     @oauth_provider = klass.new(request, params, current_user)
-    token = @oauth_provider.request_token
-    @oauth_provider.update_authorization(token)
+    token = @oauth_provider.request_token # Why?
+    @oauth_provider.update_connection(token) # Should up date connection with credentials
 
-    redirect_to "#{ENV['OAUTH_FULL_HOST']}/external_data/#{auth.provider}"
+    redirect_to "#{ ENV['OAUTH_FULL_HOST'] }/destinations/#{ auth.provider }/config"
   end
 
+  # Redirects the user back the the connection screen with params
+  # to display and error message.
   def error
+        puts current_user.products.first.id
     error = request.env['omniauth.error']
 
     # Figure out who the provider is. This isn't passed anywhere.
@@ -20,8 +24,6 @@ class OauthController < AuthenticatedController
     strategy = request.env['omniauth.error.strategy']
     provider = strategy.class.name.demodulize.downcase
 
-    redirect_to "#{ ENV['OAUTH_FULL_HOST'] }/destinations/#{ provider }/connect?error=#{ error.code || error.error }"
+    redirect_to "#{ ENV['OAUTH_FULL_HOST'] }/destinations/#{ provider }/connect?error=#{ error.code ? error.code : error.error }"
   end
-
-  private
 end

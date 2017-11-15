@@ -6,17 +6,18 @@ module Oauth
       @request = request
       @params = params
       @user = user
+      @product = user.products.first # Products need to be sessionized.
     end
 
     def request_token
       raise NotImplementedError
     end
 
-    def authorization
+    def connection
       raise NotImplementedError
     end
 
-    def update_authorization(_access_token)
+    def update_connection(_access_token)
       raise NotImplementedError
     end
   end

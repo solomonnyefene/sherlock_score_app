@@ -22,6 +22,7 @@ Rails.application.config.middleware.use OmniAuth::Builder do
            ENV['SLACK_OAUTH_CLIENT_ID'],
            ENV['SLACK_OAUTH_CLIENT_SECRET'],
            scope: [
+             'bot',
              'chat:write:bot',
              'channels:read',
              'groups:read'
