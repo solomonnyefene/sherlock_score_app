@@ -3,7 +3,8 @@ Rails.application.routes.draw do
   devise_for :users
 
   # A callback for our Omniauth providers.
-  get '/destinations/auth/:provider/callback', to: 'oauth#create'
+  # Is there a better way to write these routes?
+  get '/destinations/auth/:provider/callback', to: 'oauth#authorize'
 
   resources :accounts, only: :index, defaults: { format: :json }
   resources :km_registrations, only: [:new, :create], path: :registrations

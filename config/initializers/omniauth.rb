@@ -1,5 +1,9 @@
 module OmniAuth
   module Strategies
+
+    # tell OmniAuth to load our segment strategy.
+    autoload :Segment, Rails.root.join('lib', 'omniauth', 'strategies', 'segment')
+
     class Slack < OmniAuth::Strategies::OAuth2
       private
 
@@ -17,6 +21,11 @@ Rails.application.config.middleware.use OmniAuth::Builder do
   end
 
   on_failure { |env| OauthController.action(:error).call(env) }
+
+
+  # @TODO Build the segment source strategy out to
+  # take in the app name, version, etc.?
+  provider OmniAuth::Strategies::Segment
 
   provider :slack,
            ENV['SLACK_OAUTH_CLIENT_ID'],

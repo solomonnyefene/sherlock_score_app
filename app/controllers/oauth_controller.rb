@@ -1,6 +1,15 @@
 class OauthController < AuthenticatedController
-  def create
+  def authorize
     auth = request.env['omniauth.auth']
+    puts auth.nil?
+
+    # Route constraints aren't working for our custom Segment
+    # strategy so we have to do a conditional here that redirects
+    # if the provider doesn't exist.
+    if auth.nil?
+      redirect_to '/destinations'
+      return
+    end
 
     klass = "Oauth::#{auth.provider.classify}".safe_constantize
     return unless klass
@@ -15,8 +24,7 @@ class OauthController < AuthenticatedController
   # Redirects the user back the the connection screen with params
   # to display and error message.
   def error
-        puts current_user.products.first.id
-    error = request.env['omniauth.error']
+    error_type = request.env['omniauth.error.type']
 
     # Figure out who the provider is. This isn't passed anywhere.
     # Thanks to https://gist.github.com/jiggneshhgohel/4a79aa26cb628533fe132295cffc45b2
@@ -24,6 +32,8 @@ class OauthController < AuthenticatedController
     strategy = request.env['omniauth.error.strategy']
     provider = strategy.class.name.demodulize.downcase
 
-    redirect_to "#{ ENV['OAUTH_FULL_HOST'] }/destinations/#{ provider }/connect?error=#{ error.code ? error.code : error.error }"
+    redirect_to "#{ ENV['OAUTH_FULL_HOST'] }/destinations/#{ provider }/connect?error=#{ error_type }"
   end
+
+
 end
