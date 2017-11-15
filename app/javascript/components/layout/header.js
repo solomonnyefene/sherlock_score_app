@@ -4,6 +4,8 @@ import style from './header.scss';
 
 import MaterialIcon from 'material-icons-react';
 
+import Select from 'components/select';
+
 const Header = () => (
   <header className={ style.header }>
     <nav className={ style.primary }>
@@ -18,10 +20,7 @@ const Header = () => (
     <nav className={ style.secondary }>
       <ul>
         <li className={ style.score }>
-          <button>
-            Paid SaaS User
-            <MaterialIcon icon="arrow_drop_down" size={22} />
-          </button>
+          <Select value="Paid SaaS users" options={['Paid SaaS users', 'Trial users', 'Campaigns users']} valueClass={style.select} />
           <MaterialIcon icon="settings" size={22} color="#9c9c9c" />
 
         </li>
