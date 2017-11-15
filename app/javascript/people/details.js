@@ -35,7 +35,7 @@ const SEGMENTS = [
   [ 'Created campaign', 18, 22, 44 ]
 ];
 
-export default class AccountDetails extends Component {
+export default class PersonDetails extends Component {
   render() {
     const {
       match: {
