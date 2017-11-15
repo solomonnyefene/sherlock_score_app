@@ -32,7 +32,7 @@ class OauthController < AuthenticatedController
     strategy = request.env['omniauth.error.strategy']
     provider = strategy.class.name.demodulize.downcase
 
-    redirect_to "#{ ENV['OAUTH_FULL_HOST'] }/destinations/#{ provider }/connect?error=#{ error_type }"
+    redirect_to "#{ ENV['OAUTH_FULL_HOST'] }/destinations?error=#{ error_type }&provider=#{ provider }"
   end
 
 
