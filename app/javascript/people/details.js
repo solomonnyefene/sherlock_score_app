@@ -9,6 +9,32 @@ import Table from 'components/table';
 
 import Faker from 'faker';
 
+const COLUMNS = [
+  {
+    name: 'Event',
+    type: 'bold',
+    size: 2
+  },
+  {
+    name: 'Weight'
+  },
+  {
+    name: 'Total Events'
+  },
+  {
+    name: '% of Total Score',
+    type: 'percent'
+  }
+]
+
+const SEGMENTS = [
+  [ 'Ran report', 88, 45, 80 ],
+  [ 'Saved report', 77, 22, 44 ],
+  [ 'Invited teammate', 55, 22, 21 ],
+  [ 'Exported report', 40, 22, 44 ],
+  [ 'Created campaign', 18, 22, 44 ]
+];
+
 export default class AccountDetails extends Component {
   render() {
     const {
@@ -79,7 +105,7 @@ export default class AccountDetails extends Component {
           </div>
           <div className={classNames(styles.people, styles.cell)}>
             <h1 className={ styles.breakdown }>Engagement score breakdown</h1>
-            <Table />
+            <Table columns={COLUMNS} data={SEGMENTS} />
           </div>
         </div>
       </div>
