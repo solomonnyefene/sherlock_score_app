@@ -11,8 +11,7 @@ module Oauth
       auth = request.env['omniauth.auth']
 
       connection.update(
-        provider: auth['provider'],
-        provider_version: '',
+        provider: 'segment',
         product_id: @product.id,
         user_id: @user.id,
         # @NOTE These are the bot credentials. We throw the
