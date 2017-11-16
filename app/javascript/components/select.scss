@@ -24,7 +24,7 @@
 
   .dropdown {
     position: absolute;
-    bottom: -9999px;
+    bottom: -5px;
     left: -9999px;
     background: #fff;
     padding: 17px 50px 17px 20px;
@@ -39,7 +39,6 @@
 
     &.active {
       left: 0;
-      bottom: -5px;
       opacity: 1;
       transform: translate(0, 100%) scale(1); 
       z-index: 999;
