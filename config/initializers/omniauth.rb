@@ -1,0 +1,39 @@
+module OmniAuth
+  module Strategies
+
+    # tell OmniAuth to load our segment strategy.
+    autoload :Segment, Rails.root.join('lib', 'omniauth', 'strategies', 'segment')
+
+    class Slack < OmniAuth::Strategies::OAuth2
+      private
+
+      def callback_url
+        options[:redirect_uri] || (full_host + script_name + callback_path)
+      end
+    end
+  end
+end
+
+Rails.application.config.middleware.use OmniAuth::Builder do
+  configure do |config|
+    config.path_prefix = '/destinations/auth' # No need for an ENV var.
+    config.full_host = ENV['OAUTH_FULL_HOST']
+  end
+
+  on_failure { |env| OauthController.action(:error).call(env) }
+
+
+  # @TODO Build the segment source strategy out to
+  # take in the app name, version, etc.?
+  provider OmniAuth::Strategies::Segment
+  provider :facebook, ENV['FACEBOOK_APP_ID'], ENV['FACEBOOK_APP_SECRET']
+  provider :slack,
+           ENV['SLACK_OAUTH_CLIENT_ID'],
+           ENV['SLACK_OAUTH_CLIENT_SECRET'],
+           scope: [
+             'bot',
+             'chat:write:bot',
+             'channels:read',
+             'groups:read'
+           ].join(',')
+end
