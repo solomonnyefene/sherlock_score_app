@@ -19,7 +19,7 @@ module Oauth
           team_name: auth.extra['raw_info.team'],
           user_name: auth.extra['raw_info.user'],
           team_id: auth.extra['raw_info.team_id'],
-          user_id: auth.extra['raw_infow.user_id'],
+          user_id: auth.extra['raw_info.user_id'],
           bot_user_id: auth.extra['bot_info.bot_user_id']
         },
         # @NOTE These are the bot credentials. We throw the

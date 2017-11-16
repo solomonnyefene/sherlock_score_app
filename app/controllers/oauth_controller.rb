@@ -7,7 +7,7 @@ class OauthController < AuthenticatedController
     # strategy so we have to do a conditional here that redirects
     # if the provider doesn't exist.
     if auth.nil?
-      redirect_to '/destinations'
+      redirect_to '/destinations' if auth.nil?
       return
     end
 
