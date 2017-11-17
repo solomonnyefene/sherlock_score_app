@@ -1,10 +1,5 @@
 import React, { Component } from 'react'
-import styles from './index.scss'
 import providers from 'modules/connections/providers'
-import { Link } from 'react-router-dom'
-import Heading from 'components/layout/heading'
-import Button from 'components/button'
-import MaterialIcon from 'material-icons-react'
 
 const PROVIDER_COMPONENTS = {
   segment: () => System.import('./segment').then(module => module.default)
@@ -38,7 +33,7 @@ class Connect extends Component {
     const { provider, ProviderComponent } = this.state
 
     if (ProviderComponent) {
-      return <ProviderComponent provider={provider} />
+      return <ProviderComponent {...this.props} provider={provider} />
     }
 
     return null

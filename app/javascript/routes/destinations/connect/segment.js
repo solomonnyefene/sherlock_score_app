@@ -3,20 +3,50 @@ import { Link } from 'react-router-dom'
 import Heading from 'components/layout/heading'
 import Button from 'components/button'
 import MaterialIcon from 'material-icons-react'
-import styles from './index.scss'
+import withStore from 'higher_orders/with_store'
+import connectSegmentStore from 'modules/connections/connect/segment_store'
+import { UPDATE_WRITE_KEY } from 'modules/connections/connect/segment_reactions'
+import styles from './segment.scss'
 
 class ConnectSegment extends Component {
+  constructor(props) {
+    super(props)
+
+    this.onSave = this.onSave.bind(this)
+  }
+  onWriteKey(e) {
+    connectSegmentStore.emit(UPDATE_WRITE_KEY, e.target.value).now
+  }
+  onSave() {
+    const { history, provider, connectSegmentStoreData } = this.props
+    const { writeKey } = connectSegmentStoreData
+    window.location = `/destinations/auth/${ provider }/callback?write_key=${ writeKey }`
+  }
   render() {
+    const {
+      provider,
+      connectSegmentStoreData: {
+        allProviders,
+        writeKey
+      }
+    } = this.props
+
+    const { readableName, description } = allProviders.find(p => p.name === provider)
+
     return (
       <div>
-        <Heading><Link to="/destinations">Destinations</Link> / Segment</Heading>
+        <Heading><Link to="/destinations">Destinations</Link> / Connect to { readableName }</Heading>
         <div className={ styles.content }>
           <div className={ styles.card }>
-            <h1 className={ styles.title }>Connect to Segment</h1>
             <span className={ styles.description }>
-              hi i'm desc
+              To send Sherlock data back to Segment enter your write key.
             </span>
-            <Button>
+            <input
+              value={ writeKey }
+              onChange={this.onWriteKey}
+              className={ styles.writeKey }
+              placeholder="Enter Segment write key" type="text" />
+            <Button onClick={this.onSave} className={ styles.connectButton }>
               Connect to Segment
             </Button>
           </div>
@@ -26,4 +56,4 @@ class ConnectSegment extends Component {
   }
 }
 
-export default ConnectSegment
+export default withStore({ connectSegmentStore })(ConnectSegment)
