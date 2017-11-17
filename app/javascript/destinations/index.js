@@ -1,39 +1,36 @@
 import React, { Component } from 'react'
 import styles from './index.scss'
-import integrations from './integrations'
+import integrations from './providers'
 
 import Heading from 'components/layout/heading'
+import Button from 'components/button'
 import { Link } from 'react-router-dom'
-import MaterialIcon from 'material-icons-react'
-
-
-// @TODO some logic to link to connect or configure depending
-// on the state.
-const Destination = ({ id, name, description, icon }) =>
-<div key={id} onClick={() => { window.location = `/destinations/${ id }/connect` }} className={ styles.destination }>
-  <div className={ styles.icon } style={{ backgroundImage:`url(${ icon })` }}></div>
-  <div>
-    <h1 className={ styles.name }>{ name }</h1>
-    <span className={ styles.description }>
-      { description }
-    </span>
-  </div>
-  <div className={ styles.right }>
-    <div className={ styles.circle } />
-    <span className={ styles.count }>
-      1 score profile synced
-    </span>
-    <span className={ styles.arrow }>
-      <MaterialIcon icon="keyboard_arrow_right" size={48} />
-    </span>
-  </div>
-</div>
+import Destination from './components/destination'
 
 export default class Destinations extends Component {
+  constructor(props) {
+    super(props)
+    this.state = {
+      connections: []
+    }
+  }
+  componentDidMount() {
+    // @TODO Proper error handling.
+    // Loads the products connections from API.
+    fetch('/connections', {
+      credentials: 'same-origin'
+    })
+    .then(response => response.json())
+    .then(connections => this.setState({ connections }))
+    .catch(e => alert(e.message))
+  }
   render() {
 
     // Map the integrations to destination components.
-    const destinations = integrations.map(i => <Destination {...i} />)
+    const destinations = integrations.map(i => {
+      const connection = this.state.connections.find(c => c.provider === i.name) // Corresponding record?
+      return <Destination {...i} {...connection} />
+    })
 
     return (
       <div>

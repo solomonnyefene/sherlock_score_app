@@ -1,8 +1,7 @@
 class ConnectionsController < AuthenticatedController
-  respond_to :json
-
   def index
-    respond_with Connection.find_by(product_id: product.id)
+    @connections = Connection.where(product_id: product.id)
+    puts @connections
   end
 
   private
