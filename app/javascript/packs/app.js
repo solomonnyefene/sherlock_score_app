@@ -21,6 +21,7 @@ import ConnectDestination from 'destinations/connect';
 import ConfigureDestination from 'destinations/configure';
 import Header from '../components/layout/header';
 import Footer from '../components/layout/footer';
+import Test from 'test';
 
 const Home = () => (
   <div>
@@ -47,6 +48,7 @@ const App = () => (
         <Route exact path="/destinations" component={Destinations} />
         <Route exact path="/destinations/:integrationId/connect" component={ConnectDestination} />
         <Route exact path="/destinations/:integrationId/configure" component={ConfigureDestination} />
+        <Route path="/test" component={Test} />
       </main>
 
       <Footer />
