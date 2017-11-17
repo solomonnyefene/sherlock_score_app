@@ -4,32 +4,31 @@ import integrations from './providers'
 
 import Heading from 'components/layout/heading'
 import Button from 'components/button'
-import { Link } from 'react-router-dom'
+import withStore from 'higher_orders/with_store'
 import Destination from './components/destination'
 
-export default class Destinations extends Component {
-  constructor(props) {
-    super(props)
-    this.state = {
-      connections: []
-    }
-  }
+import connectionsStore from 'modules/connections/store'
+import { FETCH_CONNECTIONS } from 'modules/connections/reactions'
+
+class Destinations extends Component {
   componentDidMount() {
-    // @TODO Proper error handling.
-    // Loads the products connections from API.
-    fetch('/connections', {
-      credentials: 'same-origin'
-    })
-    .then(response => response.json())
-    .then(connections => this.setState({ connections }))
-    .catch(e => alert(e.message))
+    connectionsStore.emit(FETCH_CONNECTIONS)
   }
   render() {
+    const {
+      connectionsStoreData: {
+        allProviders,
+        data: {
+          providers: connectionProviders,
+          byProvider: connecionsByProvider
+        }
+      }
+    } = this.props
 
     // Map the integrations to destination components.
-    const destinations = integrations.map(i => {
-      const connection = this.state.connections.find(c => c.provider === i.name) // Corresponding record?
-      return <Destination {...i} {...connection} />
+    const destinations = allProviders.map(p => {
+      const connection = connecionsByProvider[p.name] // Corresponding record?
+      return <Destination provider={p} connection={connection} />
     })
 
     return (
@@ -44,3 +43,5 @@ export default class Destinations extends Component {
     )
   }
 }
+
+export default withStore({ connectionsStore })(Destinations)

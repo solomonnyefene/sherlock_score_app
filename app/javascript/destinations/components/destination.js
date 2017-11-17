@@ -16,19 +16,19 @@ class Destination extends Component {
   }
   onConnectClick(e) {
     e.preventDefault()
-    const { id, name } = this.props
+    const { name } = this.props.provider
     window.location = `/destinations/auth/${ name }`
   }
   onConfigureClick(e) {
     e.preventDefault()
-    const { id, provider } = this.props
+    const { id, provider } = this.props.connection
 
     if (id) {
       window.location = `/destinations/${ provider }/configure`
     }
   }
   renderScoreCount() {
-    const { monitored_segment_count } = this.props
+    const { monitored_segment_count } = this.props.connection
     return (
       <div className={ styles.right }>
         <div className={ styles.circle } />
@@ -42,7 +42,7 @@ class Destination extends Component {
     )
   }
   renderConnect() {
-    const { readableName } = this.props
+    const { readableName } = this.props.provider
     return (
       <div className={ styles.right }>
         <Button onClick={this.onConnectClick}>Connect { readableName }</Button>
@@ -50,14 +50,15 @@ class Destination extends Component {
     )
   }
   render() {
+    const { provider, connection } = this.props
     const {
-      id,
+      name,
       icon,
       readableName,
       description
-    } = this.props
+    } = provider
     return (
-      <div key={id} onClick={this.onConfigureClick} className={ classNames(styles.destination, { [styles.connected]: !!id }) }>
+      <div key={name} onClick={this.onConfigureClick} className={ classNames(styles.destination, { [styles.connected]: !!connection }) }>
         <div className={ styles.icon } style={{ backgroundImage:`url(${ icon })` }}></div>
         <div>
           <h1 className={ styles.name }>{ readableName }</h1>
@@ -65,7 +66,7 @@ class Destination extends Component {
             { description }
           </span>
         </div>
-        { id
+        { connection
           ? this.renderScoreCount()
           : this.renderConnect() }
       </div>
