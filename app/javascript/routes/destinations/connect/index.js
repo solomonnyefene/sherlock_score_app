@@ -1,50 +1,47 @@
 import React, { Component } from 'react'
 import styles from './index.scss'
-import integrations from 'modules/connections/providers'
+import providers from 'modules/connections/providers'
 import { Link } from 'react-router-dom'
 import Heading from 'components/layout/heading'
 import Button from 'components/button'
 import MaterialIcon from 'material-icons-react'
 
-const ALLOWED_PROVIDERS = ['segment']
+const PROVIDER_COMPONENTS = {
+  segment: () => System.import('./segment').then(module => module.default)
+}
 
 class Connect extends Component {
+  constructor(props) {
+    super(props)
+
+    this.state = {
+      provider: null,
+      ProviderComponent: null
+    }
+  }
   componentWillMount() {
     const { history, match } = this.props
     const { params: { provider } } = match
+    const componentLoader = PROVIDER_COMPONENTS[provider]
 
-    // Redirect if this provider has no custom connect screen.
-    if (ALLOWED_PROVIDERS.indexOf(provider) === -1) {
-      history.replace({ pathname: '/destinations' })
+    // Redirect if this provider has no connect component.
+    if (!componentLoader) {
+      return history.replace({ pathname: '/destinations' })
     }
+
+    // Load the component and update the state.
+    componentLoader()
+      .then(ProviderComponent => this.setState({ provider, ProviderComponent }))
+      .catch(err => alert(err))
   }
   render() {
-    // Get the integration ID from the url.
-    const {
-      match: {
-        params: { integrationId }
-      }
-    } = this.props
+    const { provider, ProviderComponent } = this.state
 
-    // Find the integration based on the ID.
-    const integration = integrations.find(i => i.id === integrationId)
+    if (ProviderComponent) {
+      return <ProviderComponent provider={provider} />
+    }
 
-    return (
-      <div>
-        <Heading><Link to="/destinations">Destinations</Link> / { integration.name }</Heading>
-        <div className={ styles.content }>
-          <div className={ styles.card }>
-            <h1 className={ styles.title }>Connect to { integration.name }</h1>
-            <span className={ styles.description }>
-              { integration.description }
-            </span>
-            <Button>
-              Connect to { integration.name }
-            </Button>
-          </div>
-        </div>
-      </div>
-    )
+    return null
   }
 }
 

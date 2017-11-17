@@ -1,4 +1,4 @@
-import Destinations from './index'
+import Destinations from './list'
 import ConnectDestination from './connect'
 
 export {

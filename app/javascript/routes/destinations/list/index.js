@@ -1,14 +1,11 @@
 import React, { Component } from 'react'
-import styles from './index.scss'
-import integrations from './providers'
-
 import Heading from 'components/layout/heading'
 import Button from 'components/button'
 import withStore from 'higher_orders/with_store'
-import Destination from './components/destination'
-
 import connectionsStore from 'modules/connections/store'
 import { FETCH_CONNECTIONS } from 'modules/connections/reactions'
+import Destination from './destination'
+import styles from './index.scss'
 
 class Destinations extends Component {
   componentDidMount() {
@@ -25,9 +22,9 @@ class Destinations extends Component {
       }
     } = this.props
 
-    // Map the integrations to destination components.
+    // Map the providers to destination components.
     const destinations = allProviders.map(p => {
-      const connection = connecionsByProvider[p.name] // Corresponding record?
+      const connection = connecionsByProvider[p.name]
       return <Destination provider={p} connection={connection} />
     })
 

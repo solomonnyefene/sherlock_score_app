@@ -16,8 +16,7 @@ import Activity from 'activity';
 import SegmentsOverview from 'segments/overview';
 import SegmentsDetail from 'segments/detail';
 import Score from 'score';
-import Destinations from 'destinations';
-import { ConnectDestination } from 'routes/destinations'
+import { Destinations, ConnectDestination } from 'routes/destinations';
 import ConfigureDestination from 'destinations/configure';
 import Header from '../components/layout/header';
 import Footer from '../components/layout/footer';
