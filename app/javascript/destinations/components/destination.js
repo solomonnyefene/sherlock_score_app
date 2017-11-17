@@ -1,28 +1,30 @@
 import React, { Component } from 'react'
+import classNames from 'classnames'
 import styles from './destination.scss'
 
 import MaterialIcon from 'material-icons-react'
+import Button from 'components/Button'
 
 class Destination extends Component {
   constructor(props) {
     super(props)
 
-    this.onClick = this.onClick.bind(this)
+    this.onConnectClick = this.onConnectClick.bind(this)
+    this.onConfigureClick = this.onConfigureClick.bind(this)
     this.renderScoreCount = this.renderScoreCount.bind(this)
     this.renderConnect = this.renderConnect.bind(this)
   }
-  /**
-   * Redirects to either the Auth endpoint or the configuration
-   * endpoints depending on an existing connection record for
-   * this provider.
-   */
-  onClick(e) {
+  onConnectClick(e) {
+    e.preventDefault()
+    const { id, name } = this.props
+    window.location = `/destinations/auth/${ name }`
+  }
+  onConfigureClick(e) {
     e.preventDefault()
     const { id, provider } = this.props
+
     if (id) {
       window.location = `/destinations/${ provider }/configure`
-    } else {
-      window.location = `/destinations/auth/${ provider }`
     }
   }
   renderScoreCount() {
@@ -31,7 +33,7 @@ class Destination extends Component {
       <div className={ styles.right }>
         <div className={ styles.circle } />
         <span className={ styles.count }>
-        <i>{ monitored_segment_count } score profile synced</i>
+          { monitored_segment_count } score profile synced
         </span>
         <span className={ styles.arrow }>
           <MaterialIcon icon="keyboard_arrow_right" size={48} />
@@ -42,7 +44,9 @@ class Destination extends Component {
   renderConnect() {
     const { readableName } = this.props
     return (
-      <i>Connect { readableName }</i>
+      <div className={ styles.right }>
+        <Button onClick={this.onConnectClick}>Connect { readableName }</Button>
+      </div>
     )
   }
   render() {
@@ -53,7 +57,7 @@ class Destination extends Component {
       description
     } = this.props
     return (
-      <div key={id} onClick={this.onClick} className={ styles.destination }>
+      <div key={id} onClick={this.onConfigureClick} className={ classNames(styles.destination, { [styles.connected]: !!id }) }>
         <div className={ styles.icon } style={{ backgroundImage:`url(${ icon })` }}></div>
         <div>
           <h1 className={ styles.name }>{ readableName }</h1>
