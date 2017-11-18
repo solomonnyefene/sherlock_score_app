@@ -3,7 +3,7 @@ import classNames from 'classnames'
 import styles from './destination.scss'
 
 import MaterialIcon from 'material-icons-react'
-import Button from 'components/Button'
+import Button from 'components/button'
 
 class Destination extends Component {
   constructor(props) {
