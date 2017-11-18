@@ -1,6 +1,6 @@
 import React, { Component } from 'react'
 import styles from './connect.scss'
-import integrations from './integrations'
+import integrations from './providers'
 import { Link } from 'react-router-dom'
 import Heading from 'components/layout/heading'
 import Button from 'components/button'
