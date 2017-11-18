@@ -1,4 +1,4 @@
-import { object, pluck } from 'underscore'
+import { object } from 'underscore'
 import store from './store'
 
 export const FETCH_CONNECTIONS = 'connections:fetchConnections'
@@ -12,7 +12,7 @@ const fetchConnections = () => {
 
       // Normalize our data.
       const providers = connections.map(c => c.provider)
-      const byProvider = object(pluck('provider'), connections)
+      const byProvider = object(providers, connections)
 
       // We want to overwrite any current data in state.
       state.set('data', {
