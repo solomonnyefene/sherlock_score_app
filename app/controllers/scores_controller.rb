@@ -1,24 +1,18 @@
 class ScoresController < KmAuthenticatedController
   load_and_authorize_resource
 
-  def index
+  def index; end
 
-  end
-
-  def show
-
-  end
+  def show; end
 
   def create
-    unless @score.save
-      render_error status: 404, messages: @score.errors.full_messages
-    end
+    !@score.save &&
+      render_error(status: 404, messages: @score.errors.full_messages)
   end
 
   def update
-    unless @score.update(update_params)
-      render_error status: 404, messages: @score.errors.full_messages
-    end
+    !@score.update(update_params) &&
+      render_error(status: 404, messages: @score.errors.full_messages)
   end
 
   private

@@ -31,11 +31,11 @@ module Kissmetrics
       if successful?
         Rails.logger.info("Communication with core-app-rails was successful: response_status=#{status}")
       else
-        Rails.logger.error <<-eos.squish
+        Rails.logger.error <<-ERROR.squish
           There was an error communicating with core-app-rails:
           response_status=#{status}
           response_body=#{body}
-        eos
+        ERROR
       end
     end
   end

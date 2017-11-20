@@ -27,14 +27,14 @@ module OmniAuth
         if !write_key || write_key.blank?
           fail!(:invalid_credentials)
         else
-          self.write_key  = write_key
+          self.write_key = write_key
           super
         end
       end
 
       def credentials
-        hash = {
-          "access_token" => self.write_key
+        {
+          'access_token' => write_key
         }
       end
     end

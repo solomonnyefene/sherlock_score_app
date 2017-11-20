@@ -1,12 +1,12 @@
 module Oauth
   class Slack < Oauth::Base
-    def request_token
-    end
+    def request_token; end
 
     def connection
       @connection ||= slack_connection
     end
 
+    # rubocop:disable Metrics/AbcSize
     def update_connection(_)
       auth = request.env['omniauth.auth']
 
@@ -30,6 +30,7 @@ module Oauth
         }
       )
     end
+    # rubocop:enable Metrics/AbcSize
 
     private
 
@@ -38,7 +39,7 @@ module Oauth
       Connection.find_or_initialize_by(
         product_id: @product.id,
         provider: 'slack',
-        user_id: @user.id,
+        user_id: @user.id
       )
     end
   end

@@ -6,9 +6,9 @@ class KmRegistrationsController < AuthenticatedController
   rescue_from ActiveRecord::RecordNotSaved, with: :unable_to_register
   rescue_from ActiveRecord::RecordInvalid, with: :unable_to_register
 
-  def new
+  attr_reader :payload
 
-  end
+  def new; end
 
   def create
     account = current_user.accounts.create(account_params)
@@ -39,9 +39,5 @@ class KmRegistrationsController < AuthenticatedController
 
   def product_params
     { km_product_id: payload[:product_id], km_auth_token: payload[:token] }
-  end
-
-  def payload
-    @payload
   end
 end

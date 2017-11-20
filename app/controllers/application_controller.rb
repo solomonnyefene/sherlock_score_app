@@ -5,7 +5,7 @@ class ApplicationController < ActionController::Base
 
   private
 
-  def after_sign_up_path_for(resource)
+  def after_sign_up_path_for(_resource)
     new_km_registration_path
   end
 end

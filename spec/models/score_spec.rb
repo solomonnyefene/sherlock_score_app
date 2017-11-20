@@ -40,10 +40,11 @@ RSpec.describe Score do
         it 'has descriptive error messages' do
           subject.valid?
 
-          expect(subject.errors.full_messages).to eq([
-            'Too many weighted events (max is 20)',
-            'Event weights contain duplicate filters'
-          ])
+          expect(subject.errors.full_messages)
+            .to eq([
+                     'Too many weighted events (max is 20)',
+                     'Event weights contain duplicate filters'
+                   ])
         end
       end
 

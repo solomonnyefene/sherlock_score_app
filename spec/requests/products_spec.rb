@@ -30,12 +30,13 @@ RSpec.describe ProductsController do
           it "renders the user's products only" do
             subject
 
-            expect(json).to eq([
-              {
-                id: product.id,
-                token: product.km_auth_token
-              }
-            ])
+            expect(json)
+              .to eq([
+                       {
+                         id: product.id,
+                         token: product.km_auth_token
+                       }
+                     ])
           end
         end
       end

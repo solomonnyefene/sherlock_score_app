@@ -5,7 +5,7 @@ source 'https://tyEmD1vpMz8BhDsqpPG3@gem.fury.io/me' do
 end
 
 git_source(:github) do |repo_name|
-  repo_name = "#{repo_name}/#{repo_name}" unless repo_name.include?("/")
+  repo_name = "#{repo_name}/#{repo_name}" unless repo_name.include?('/')
   "https://github.com/#{repo_name}.git"
 end
 
@@ -46,6 +46,7 @@ group :development, :test do
   gem 'dotenv-rails', '~> 2.2.1'
   gem 'factory_bot_rails', '~> 4.8.2'
   gem 'rspec-rails', '~> 3.7.1'
+  gem 'rubocop', require: nil
 end
 
 group :test do

@@ -1,7 +1,6 @@
 module Oauth
   class Facebook < Oauth::Base
-    def request_token
-    end
+    def request_token; end
 
     def connection
       @connection ||= facebook_connection
@@ -15,7 +14,7 @@ module Oauth
         user_id: @user.id,
         credentials: {
           access_token: auth.credentials['token'],
-          expires_at: Time.at(auth.credentials['expires_at']).utc,
+          expires_at: Time.at(auth.credentials['expires_at']).utc
         }
       )
     end

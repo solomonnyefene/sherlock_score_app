@@ -1,0 +1,46 @@
+AllCops:
+  Include:
+    - '**/*.gemspec'
+    - '**/Rakefile'
+  Exclude:
+    - 'Gemfile'
+    - 'config/**/*'
+    - 'db/**/*'
+    - 'log/**/*'
+    - 'public/**/*'
+    - 'tmp/**/*'
+    - 'doc/**/*'
+    - 'coverage/**/*'
+    - 'bin/**/*'
+    - 'vendor/**/*'
+    - 'app/models/ability.rb'
+    - 'core-db/**/*'
+    - 'node_modules/**/*'
+    - 'scripts/km_send'
+  TargetRubyVersion: 2.4
+
+Style/Alias:
+  EnforcedStyle: prefer_alias_method
+Style/BracesAroundHashParameters:
+  Enabled: false
+Style/Documentation:
+  Enabled: false
+Style/FrozenStringLiteralComment:
+  Enabled: false
+Metrics/LineLength:
+  Enabled: false
+Metrics/MethodLength:
+  Max: 20
+Metrics/AbcSize:
+  Max: 20
+Metrics/ClassLength:
+  CountComments: false
+  Max: 200
+Layout/IndentHash:
+  Enabled: false
+Rails/TimeZone:
+  Enabled: false
+Style/SingleLineBlockParams:
+  Enabled: false
+Metrics/BlockLength:
+  Enabled: false
