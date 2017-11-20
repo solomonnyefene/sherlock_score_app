@@ -1,3 +1,24 @@
+@import './components/cell.scss';
+
+header.engagementHeader {
+  padding: 30px 40px;
+  border-bottom: 0;
+  position: relative;
+}
+
+.selectContainer {
+  position: absolute;
+  top: 50%;
+  right: 40px;
+  transform: translateY(-50%);
+  z-index: 99;
+}
+
+.engagementOverTime {
+  margin: 25px 25px 0 25px;
+  padding-bottom: 30px;
+}
+
 .dashboardContainer {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
