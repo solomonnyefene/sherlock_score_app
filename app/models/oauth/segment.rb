@@ -1,7 +1,6 @@
 module Oauth
   class Segment < Oauth::Base
-    def request_token
-    end
+    def request_token; end
 
     def connection
       @connection ||= segment_connection
@@ -30,7 +29,7 @@ module Oauth
       Connection.find_or_initialize_by(
         product_id: @product.id,
         provider: 'segment',
-        user_id: @user.id,
+        user_id: @user.id
       )
     end
   end

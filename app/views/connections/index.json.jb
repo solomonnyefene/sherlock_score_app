@@ -1,4 +1,4 @@
-@connections.map { |connection|
+@connections.map do |connection|
   {
     id: connection.id,
     product_id: connection.product_id,
@@ -11,5 +11,4 @@
     },
     config: connection.config
   }
-}
-
+end

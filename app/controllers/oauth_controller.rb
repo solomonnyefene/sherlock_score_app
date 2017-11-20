@@ -18,7 +18,7 @@ class OauthController < AuthenticatedController
     token = @oauth_provider.request_token # Why?
     @oauth_provider.update_connection(token) # Should up date connection with credentials
 
-    redirect_to "#{ ENV['OAUTH_FULL_HOST'] }/destinations/#{ auth.provider }/config"
+    redirect_to "#{ENV['OAUTH_FULL_HOST']}/destinations/#{auth.provider}/config"
   end
 
   # Redirects the user back the the connection screen with params
@@ -32,8 +32,6 @@ class OauthController < AuthenticatedController
     strategy = request.env['omniauth.error.strategy']
     provider = strategy.class.name.demodulize.downcase
 
-    redirect_to "#{ ENV['OAUTH_FULL_HOST'] }/destinations?error=#{ error_type }&provider=#{ provider }"
+    redirect_to "#{ENV['OAUTH_FULL_HOST']}/destinations?error=#{error_type}&provider=#{provider}"
   end
-
-
 end

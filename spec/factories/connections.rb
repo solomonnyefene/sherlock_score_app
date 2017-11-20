@@ -1,11 +1,11 @@
 FactoryBot.define do
   factory :connection do
-    source "MyString"
-    source_version "9.99"
-    product_id 1
+    product
     monitored_segment_count 1
-    config ""
-    credentials ""
+    config ''
+    credentials ''
     active false
+    provider 'kissmetrics'
+    user
   end
 end

@@ -40,12 +40,13 @@ RSpec.describe ScoresController do
           it "renders the user's scores only" do
             subject
 
-            expect(json).to eq([
-              {
-                id: @users_score.id,
-                config: @users_score.config.deep_symbolize_keys
-              }
-            ])
+            expect(json)
+              .to eq([
+                       {
+                         id: @users_score.id,
+                         config: @users_score.config.deep_symbolize_keys
+                       }
+                     ])
           end
         end
       end
@@ -69,9 +70,8 @@ RSpec.describe ScoresController do
           it 'renders an error' do
             subject
 
-            expect(json).to eq(status: 404, messages: [
-              "Couldn't find Score with 'id'=1"
-            ])
+            expect(json)
+              .to eq(status: 404, messages: ["Couldn't find Score with 'id'=1"])
           end
         end
 
@@ -167,7 +167,7 @@ RSpec.describe ScoresController do
             {
               product_id: product.id,
               config: {
-                lookback: 1234567,
+                lookback: 1_234_567,
                 event_weights: [
                   {
                     weight: 9,
@@ -183,7 +183,6 @@ RSpec.describe ScoresController do
 
           it 'returns a 204' do
             subject
-
             expect(json[:id]).to be_a(Integer)
             expect(json[:config]).to eq(params[:config])
           end
@@ -195,9 +194,9 @@ RSpec.describe ScoresController do
           let(:product) { user.products.first }
           let(:params) do
             {
-              product_id: 999999,
+              product_id: 999_999,
               config: {
-                lookback: 1234567,
+                lookback: 1_234_567,
                 event_weights: [
                   {
                     weight: 9,
@@ -318,7 +317,7 @@ RSpec.describe ScoresController do
                         weight: 9
                       }
                     ],
-                    lookback: 1234567
+                    lookback: 1_234_567
                   }
                 }
               end
@@ -336,7 +335,7 @@ RSpec.describe ScoresController do
               let(:qapi_response) { { status: status } }
               let(:params) do
                 {
-                  product_id: 31415,
+                  product_id: 31_415,
                   config: {
                     event_weights: [
                       {
@@ -347,7 +346,7 @@ RSpec.describe ScoresController do
                         weight: 9
                       }
                     ],
-                    lookback: 1234567
+                    lookback: 1_234_567
                   }
                 }
               end
@@ -355,7 +354,7 @@ RSpec.describe ScoresController do
               it 'returns a 204' do
                 subject
 
-                expect(@score.reload.product_id).to_not eq 31415
+                expect(@score.reload.product_id).to_not eq 31_415
                 expect(@score.reload.product_id).to eq product.id
               end
             end

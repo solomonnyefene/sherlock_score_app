@@ -11,8 +11,6 @@ module Kissmetrics
       CarResponse.new(raw_response)
     end
 
-    private
-
     def self.log(message, level = :info)
       Rails.logger.send(level, "CAR: #{message}")
     end

@@ -12,7 +12,7 @@ FactoryBot.define do
             weight: 1
           }
         ],
-        lookback: 1234567
+        lookback: 123_456_7
       }
     end
   end

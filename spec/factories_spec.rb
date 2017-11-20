@@ -2,7 +2,6 @@ require 'rails_helper'
 
 FactoryBot.factories.each do |factory|
   RSpec.describe "The #{factory.name} factory" do
-
     if factory.name == :score
       let(:qapi_endpoint) { "#{ENV['KM_QUERY_API_URI']}/v3/queries/validate" }
       let(:status) { 200 }

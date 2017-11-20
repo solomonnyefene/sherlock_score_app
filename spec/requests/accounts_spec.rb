@@ -29,11 +29,8 @@ RSpec.describe AccountsController do
           it "renders the user's accounts only" do
             subject
 
-            expect(json).to eq([
-              {
-                id: account.id
-              }
-            ])
+            expect(json)
+              .to eq([{ id: account.id }])
           end
         end
       end
