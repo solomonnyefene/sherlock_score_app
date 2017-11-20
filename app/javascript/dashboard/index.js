@@ -10,10 +10,22 @@ import Distribution from './components/distribution';
 import Summary from './components/summary';
 import ConfigureScore from './components/configure_score';
 
+import Select from 'components/select';
+import LineChart from 'components/charts/line';
+
 const Dashboard = () => (
   <div>
     <Heading>Score dashboard</Heading>
     <ConfigureScore />
+
+    <div className={classNames(style.engagementOverTime, style.cell)}>
+      <Header label="Engagement score over time" styles={style.engagementHeader}>
+        <div className={style.selectContainer}>
+          <Select value="Last 30 days" options={['Last 30 days', 'Last 60 days', 'Last 90 days']} />
+        </div>
+      </Header>
+      <LineChart />
+    </div>
 
     <div className={ style.dashboardContainer }>
       <Summary />
