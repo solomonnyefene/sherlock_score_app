@@ -1,8 +1,8 @@
 class Connection < ApplicationRecord
   belongs_to :product
+  belongs_to :user
 
   validates :provider, presence: true
-  validates :product_id, presence: true
-  validates :user_id, presence: true
-  validates :active, presence: true
+  validates :product, presence: true
+  validates :user, presence: true
 end
