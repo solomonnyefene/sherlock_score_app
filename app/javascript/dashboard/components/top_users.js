@@ -1,124 +1,122 @@
-import React from 'react';
+import React, { Component } from 'react';
 import { AutoSizer, Table, Column, ColumnSizer, Grid } from 'react-virtualized';
 import classNames from 'classnames';
 import 'react-virtualized/styles.css';
 
-import style from './top_users.scss';
-import Header from './header';
+import styles from './top_users.scss';
 
-import Donut from 'components/donut.js';
+import { numeric, percentage, round } from 'util/format';
+import TableWithQuery from 'views/query_boxes/table_with_query';
+import IdentityResult from 'components/identity_result';
+import NumericalChangeIndicator from 'components/numerical_change_indicator';
 
-const TABLE_HEADERS = [ 'Identity', 'Score' ];
-const USERS = [
-  [ { name: null, image: null }, { score: null } ],
-  [ { name: null, image: null }, { score: null } ],
-  [ { name: null, image: null }, { score: null } ],
-  [ { name: null, image: null }, { score: null } ],
-  [ { name: null, image: null }, { score: null } ]
+const RELATIVE_TO_DATE = {
+  type: 'preset',
+  preset: 'last_30_days'
+};
+
+const MOCK_SCORE_CONFIG = {
+  event_weights: [
+    {
+      weight: 1,
+      filter: {
+        type: 'event',
+        event: 'ran report'
+      }
+    }
+  ],
+  lookback: 604800000
+};
+
+const getRankQuery = config => {
+  const subject = JSON.parse(JSON.stringify(MOCK_SCORE_CONFIG))
+  const relative = JSON.parse(JSON.stringify(MOCK_SCORE_CONFIG))
+
+  relative.relative_to = RELATIVE_TO_DATE;
+
+  return {
+    params: {
+      type: 'group',
+      filter: {
+        type: 'or',
+        operands: subject.event_weights.map(({ filter }) => filter)
+      },
+      calculations: [
+        {
+          type: 'engagement_score',
+          subject
+        },
+        {
+          type: 'rank',
+          subject: {
+            index: 0
+          },
+          reverse: true
+        },
+        {
+          type: 'engagement_score',
+          subject: relative
+        }
+      ]
+    },
+    options: {
+      sort: 2,
+      order: 'asc',
+      limit: 10,
+      offset: 0
+    }
+  };
+};
+
+const RANK_DESCRIPTORS = [
+  {
+    field: 'identity',
+    label: 'Identity',
+    render: ({ identity, __kmid }) => (
+      <IdentityResult identity={identity} __kmid={__kmid} styles={styles} />
+    )
+  },
+  {
+    field: 'columns_2',
+    label: 'Rank',
+    numeric: true,
+    formatter: numeric,
+    render: ({ columns: [, rank] }) => numeric(rank)
+  },
+  {
+    field: 'columns_1',
+    label: 'Score',
+    numeric: true,
+    formatter: numeric,
+    render: ({ columns: [score] }) => numeric(score)
+  },
+  {
+    field: 'columns_3',
+    label: '% change vs last 30 days',
+    numeric: true,
+    formatter: percentage,
+    render: ({ columns: [score,, oldScore] }) => {
+      const change = round((score - oldScore) / (oldScore || 1));
+
+      return <NumericalChangeIndicator value={change} formatter={percentage} />;
+    }
+  }
 ];
 
-const identityColumn = ({ name, image }) => {
-  return (
-    <div>
-      {(image && name) ? <BlankIdentity /> : <BlankIdentity />}
-    </div>
-  );
+class TopUsers extends Component {
+  render () {
+    const { config } = this.props; // TODO: pass in config
+    const rankQuery = getRankQuery(config);
+
+    return (
+      <TableWithQuery
+        title="Top users"
+        name="topUsers"
+        query={rankQuery}
+        columnDescriptors={RANK_DESCRIPTORS}
+      />
+    );
+  }
 }
-
-const scoreColumn = ({ score }) => {
-  return (
-    <div>
-      {score ? <BlankScore /> : <BlankScore />}
-    </div>
-  );
-}
-
-const BlankIdentity = () => {
-  return (
-    <div className={ style.blankIdentity }>
-      <div className={ style.avatar }></div>
-      <div className={ style.name }></div>
-    </div>
-  );
-}
-
-const BlankScore = () => {
-  return (
-    <div className={ style.blankScore }>
-      <div className={ style.score }></div>
-      <Donut className={style.donut} percent={null} radius={12} strokeWidth={6} showNum={false} />
-    </div>
-  );
-}
-
-const cellRenderer = ({columnIndex, key, rowIndex, style: defaultStyle }) => {
-  const Cell = columnIndex === 0 ? identityColumn : scoreColumn;
-
-  return (
-    <div className={ style.tableCell } key={ key } style={ defaultStyle }>
-      <Cell {...USERS[rowIndex][columnIndex]} />
-    </div>
-  );
-}
-
-const headerCellRenderer = ({columnIndex, key, rowIndex, style: defaultStyle }) => {
-  const Cell = columnIndex === 0 ? identityColumn : scoreColumn;
-  defaultStyle['height'] -= 2;
-
-  return (
-    <div className={ classNames(style.tableCell, style.headerCell) } key={ key } style={ defaultStyle }>
-      {TABLE_HEADERS[columnIndex]}
-    </div>
-  );
-}
-
-const TopUsers = () => (
-  <div className={classNames(style.topUsers, style.cell)}>
-    <Header label="Top users" />
-    
-    <AutoSizer disableHeight>
-      {( { width }) => (
-        <div>
-          <Grid
-            cellRenderer={headerCellRenderer}
-            className={style.HeaderGrid}
-            width={width-2}
-            height={40}
-            rowHeight={40}
-            columnWidth={({ index }) => {
-              if (index === 0) {
-                return (width-2)/3;
-              } else if (index === 1) {
-                return (width-2)/3*2;
-              }
-
-              return (width-2);
-            }}
-            rowCount={1}
-            columnCount={2}
-          />
-          <Grid
-            columnWidth={({ index }) => {
-              if (index === 0) {
-                return (width-2)/3;
-              } else if (index === 1) {
-                return (width-2)/3*2;
-              }
-
-              return (width-2);
-            }}
-            columnCount={USERS.length}
-            height={300}
-            overscanColumnCount={10}
-            cellRenderer={cellRenderer}
-            rowHeight={60}
-            rowCount={USERS.length}
-            width={(width-2)}
-          />
-        </div>
-      )}
-    </AutoSizer>
-  </div>
-)
 
 export default TopUsers;

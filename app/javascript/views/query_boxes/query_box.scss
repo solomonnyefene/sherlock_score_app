@@ -1,0 +1,47 @@
+$grayLight: #e1e1e1;
+$siteBackground: #ffffff;
+$tableBorderColor: $grayLight;
+
+.queryBox {
+  display: inline-block;
+  width: 100%;
+
+  > :global(.well--container) {
+    border: 1px solid $tableBorderColor;
+  }
+
+  :global(.well--header) {
+    border: 0;
+    background-color: $siteBackground;
+  }
+
+  :global(.well--body) {
+    padding: 0;
+    border: 0;
+  }
+
+  :global(.well--body table) {
+    border: 0;
+  }
+
+  :global(.well--body table th) {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+    text-align: right;
+  }
+
+  :global(.well--body table th:nth-child(1)) {
+    text-align: left;
+  }
+
+  :global(.well--body table td) {
+    border-right: 0;
+    border-left: 0;
+    border-radius: 0;
+  }
+
+  .errorContainer,
+  .progressContainer {
+    padding: 0 20px 20px;
+  }
+}

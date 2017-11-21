@@ -1,0 +1,44 @@
+@mixin fontSmoothing {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+$black: #272727;
+$black60: #7e7e7e;
+
+$_completionColor: $black60;
+$_completionRateColor: $black;
+
+.container {
+  position: relative;
+  margin-bottom: 20px;
+}
+
+.progressContainer {
+  max-width: 360px;
+  margin: 0 auto;
+}
+
+.headline {
+  @include fontSmoothing;
+  margin-bottom: 0;
+  font-size: 16px;
+}
+
+.completion {
+  margin-top: 0;
+  color: $_completionColor;
+}
+
+.completionRate {
+  display: inline-block;
+  margin: 0 6px;
+  color: $_completionRateColor;
+}
+
+.cancelButton {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  color: $_completionColor;
+}

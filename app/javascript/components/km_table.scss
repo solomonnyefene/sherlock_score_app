@@ -1,0 +1,227 @@
+$grayLight: #e1e1e1;
+$grayLightest: #f4f4f4;
+$grayMid: #a3a3a3;
+$grayDark: #3d466e;
+$blue: #3e54ff;
+
+$siteBackground: #ffffff;
+$primaryTab: $blue;
+
+$tableBorderColor: $grayLight;
+$tableHeaderBackgroundColor: $grayLightest;
+$tableHeaderTextColor: $grayMid;
+$tableBodyTextColor: $grayDark;
+
+$tableBorder: 1px solid $tableBorderColor;
+$tableBorderRadius: 4px;
+
+@mixin ellipsis(
+  $width: 100%,
+  $display: inline-block
+) {
+  display: $display;
+  max-width: $width;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  word-wrap: normal;
+}
+
+// Base Styles
+
+.tableContainer {
+  position: relative;
+}
+
+.table {
+  position: static;
+  width: 100%;
+  color: $tableBodyTextColor;
+  font-size: 16px;
+  text-align: left;
+  border-collapse: separate;
+  table-layout: fixed;
+
+  @media screen and (min-width: 1440px) {
+    font-size: 16px;
+  }
+}
+
+.tr:hover > .td {
+  background: $tableHeaderBackgroundColor;
+}
+
+.td {
+  border-left: 1px solid mix($tableBorderColor, $tableHeaderBackgroundColor, 25%);
+}
+
+.th,
+.td {
+  padding: 1em;
+  border-top: $tableBorder;
+  background: $siteBackground;
+
+  &:first-child {
+    border-left: $tableBorder;
+  }
+
+  &:last-child {
+    border-right: $tableBorder;
+  }
+}
+
+.tdBorderless {
+  padding: 0.125em 1em;
+  border-top: 0;
+}
+
+.th {
+  padding: 1em 1em 0.75em;
+  background: $tableHeaderBackgroundColor;
+  color: $tableBodyTextColor;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  vertical-align: top;
+}
+
+.numericValue {
+  text-align: right;
+}
+
+.numericValue:first-child {
+  text-align: right;
+}
+
+.firstRow {
+  > :first-child {
+    border-top-left-radius: $tableBorderRadius;
+  }
+
+  > :last-child {
+    border-top-right-radius: $tableBorderRadius;
+  }
+}
+
+.lastRow {
+  .th,
+  .td {
+    border-bottom: $tableBorder;
+  }
+
+  > :first-child {
+    border-bottom-left-radius: $tableBorderRadius;
+  }
+
+  > :last-child {
+    border-bottom-right-radius: $tableBorderRadius;
+  }
+}
+
+.tableSortable {
+  position: relative;
+  padding-right: 2.5em;
+  cursor: pointer;
+  user-select: none;
+
+  &:hover {
+    color: $tableBodyTextColor;
+  }
+}
+
+.tableSortIcon {
+  position: absolute;
+  right: 1em;
+  color: $tableHeaderTextColor;
+  line-height: inherit;
+}
+
+.subheading {
+  color: $tableHeaderTextColor;
+  font-weight: normal;
+  text-transform: none;
+}
+
+.cellSorted {
+  border-bottom: 2px solid $primaryTab;
+
+  .tableSortIcon {
+    color: inherit;
+  }
+}
+
+.expandedRowCell {
+  padding: 1em;
+  border: $tableBorder;
+  border-bottom: 0;
+  background: $siteBackground;
+}
+
+// Property-specific styles
+
+$fixedFirstColumnWidth: 270px;
+
+%affix {
+  position: absolute;
+  top: auto;
+  left: 0;
+  width: $fixedFirstColumnWidth;
+  transform: translateZ(0); // Fix chrome bug where these sometimes just DISAPPEAR
+  border-right: $tableBorder;
+}
+
+.tableFixed { // <Table fixedFirstCol />
+
+  $headerHeight: 69px;
+  $cellHeight: 57px;
+
+  margin-bottom: 1em;
+  margin-left: $fixedFirstColumnWidth;
+  border-right: $tableBorder;
+  overflow-x: auto;
+
+  .table {
+    table-layout: auto;
+  }
+
+  a {
+    color: $primaryTab;
+  }
+
+  .th,
+  .td {
+    border-right: 0;
+    border-top-right-radius: 0;
+    border-bottom-left-radius: 0;
+    white-space: nowrap;
+  }
+
+  .firstRow {
+    .th,
+    .td {
+      height: $headerHeight;
+    }
+
+    > :first-child {
+      @extend %affix;
+      height: $headerHeight + 1px;
+    }
+  }
+
+  .td {
+    height: $cellHeight;
+
+    &:first-child {
+      @extend %affix;
+      @include ellipsis($fixedFirstColumnWidth);
+    }
+
+    &:nth-child(2) {
+      border-left: 0;
+    }
+  }
+
+  .lastRow > :first-child {
+    height: $cellHeight + 1px;
+  }
+}
