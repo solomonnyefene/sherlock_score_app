@@ -1,0 +1,49 @@
+@mixin fontSmoothing {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+$black60: #7e7e7e;
+$black90: #3d3d3d;
+$zumthor: #cfd9dc;
+
+$emptyStateIcon: $zumthor;
+$emptyStateHeadline: $black90;
+$emptyStateDescription: $black60;
+
+.container {
+  text-align: center;
+
+  :global(.well--body) {
+    padding: 30px 0;
+  }
+}
+
+.icon {
+  color: $emptyStateIcon;
+  font-size: 110px;
+}
+
+.headline {
+  color: $emptyStateHeadline;
+  font-weight: 600;
+  line-height: 32px;
+}
+
+.description {
+  margin-bottom: 8px;
+  color: $emptyStateDescription;
+  font-size: 14px;
+  line-height: 22px;
+
+  &:last-child {
+    margin-bottom: 24px;
+  }
+}
+
+.link {
+  @include fontSmoothing;
+  display: inline-block;
+  border: 0;
+  font-weight: bold;
+}

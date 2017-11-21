@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Component } from 'react';
 import style from './index.scss';
 import classNames from 'classnames';
 
@@ -13,26 +13,47 @@ import ConfigureScore from './components/configure_score';
 import Select from 'components/select';
 import LineChart from 'components/charts/line';
 
-const Dashboard = () => (
-  <div>
-    <Heading>Score dashboard</Heading>
-    <ConfigureScore />
+import queryMount from 'query/mount';
+import { MOCK_PRODUCT_ID, MOCK_PRODUCT_CREDENTIALS } from 'config';
 
-    <div className={classNames(style.engagementOverTime, style.cell)}>
-      <Header label="Engagement score over time" styles={style.engagementHeader}>
-        <div className={style.selectContainer}>
-          <Select value="Last 30 days" options={['Last 30 days', 'Last 60 days', 'Last 90 days']} />
+const QUERY = 'topUsers';
+
+const mockProduct = {
+  id: MOCK_PRODUCT_ID,
+  getQueryAuth () {
+    return `Basic ${MOCK_PRODUCT_CREDENTIALS}`;
+  },
+  get (key) {
+    return this[key];
+  }
+};
+
+class Dashboard extends Component {
+  componentWillMount () {
+    queryMount(QUERY, 'people_search', mockProduct);
+  }
+
+  render () {
+    return (
+      <div>
+        <Heading>Score dashboard</Heading>
+        <ConfigureScore />
+        <div className={classNames(style.engagementOverTime, style.cell)}>
+          <Header label="Engagement score over time" styles={style.engagementHeader}>
+            <div className={style.selectContainer}>
+              <Select value="Last 30 days" options={['Last 30 days', 'Last 60 days', 'Last 90 days']} />
+            </div>
+          </Header>
+          <LineChart />
         </div>
-      </Header>
-      <LineChart />
-    </div>
-
-    <div className={ style.dashboardContainer }>
-      <Summary />
-      <Distribution />
-      <TopUsers />
-    </div>
-  </div>
-)
+        <div className={style.dashboardContainer}>
+          <Summary />
+          <Distribution />
+          <TopUsers />
+        </div>
+      </div>
+    );
+  }
+}
 
 export default Dashboard;

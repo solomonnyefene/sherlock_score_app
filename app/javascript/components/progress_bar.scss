@@ -1,0 +1,15 @@
+$black20: #d4d4d4;
+$blue: #3E54FF;
+$green: #39C99C;
+
+.bar {
+  background-color: $black20;
+}
+
+.progress {
+  background-color: $blue;
+
+  &.green {
+    background-color: $green;
+  }
+}

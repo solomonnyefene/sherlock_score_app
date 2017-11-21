@@ -1,0 +1,25 @@
+$black40: #a9a9a9;
+$green: #39c99c;
+$red: #ff7c64;
+
+$changeNeutralColor: $black40;
+$changePositiveColor: $green;
+$changeNegativeColor: $red;
+
+.default {
+  color: $changeNeutralColor;
+}
+
+.greaterThan {
+  color: $changePositiveColor;
+}
+
+.lessThan {
+  color: $changeNegativeColor;
+}
+
+.icon {
+  position: relative;
+  bottom: 0.1em;
+  margin-right: 0.1em;
+}

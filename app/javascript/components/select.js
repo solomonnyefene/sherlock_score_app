@@ -6,10 +6,8 @@ import classNames from 'classnames';
 import MaterialIcon from 'material-icons-react';
 import styles from './select.scss';
 
-
 export default class Select extends Component {
   static propTypes = {
-    value: PropTypes.string,
     options: PropTypes.array,
     onChange: PropTypes.func,
     valueClass: PropTypes.string,

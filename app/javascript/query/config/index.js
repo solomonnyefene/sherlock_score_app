@@ -4,6 +4,9 @@ const QUERY_CONFIGS = {
   default: {},
   people_count: {
     formatter: ({ data }) => ({ data })
+  },
+  people_search: {
+    formatter: ({ data, metadata, pagination }) => ({ pagination, data, metadata })
   }
 };
 
@@ -21,7 +24,7 @@ const defaultConfig = {
     message: undefined
   }),
   params: {},
-  formatter: response => response.data // response.toJS
+  formatter: response => response // response.toJS
 };
 
 function extendQueryConfig (config) {
