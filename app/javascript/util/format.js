@@ -1,4 +1,7 @@
 import { isFinite, isNaN, isNull } from 'underscore';
+import moment from 'moment';
+
+const DEFAULT_DATE_FORMAT = 'll';
 
 export const percentage = function (num, { maxDigits = 2, nanString = '-', zeroString, ignoreMinNonZero = false } = {}) {
   const { pow, round } = Math;
@@ -44,4 +47,8 @@ export const round = function (num = 0, precision = 2) {
   const multiple = Math.pow(10, precision);
 
   return Math.round(num * multiple) / multiple;
+};
+
+export const date = function (date, format = DEFAULT_DATE_FORMAT) {
+  return moment(date).format(format);
 };

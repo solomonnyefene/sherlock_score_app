@@ -1,4 +1,6 @@
 import { mapObject, identity } from 'underscore';
+import ScoreOverTime from './score_over_time';
+import SegmentOverTime from './segment_over_time';
 
 const QUERY_CONFIGS = {
   default: {},
@@ -7,7 +9,9 @@ const QUERY_CONFIGS = {
   },
   people_search: {
     formatter: ({ data, metadata, pagination }) => ({ pagination, data, metadata })
-  }
+  },
+  segment_over_time: SegmentOverTime,
+  score_over_time: ScoreOverTime
 };
 
 const defaultConfig = {

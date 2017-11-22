@@ -16,7 +16,9 @@ import LineChart from 'components/charts/line';
 import queryMount from 'query/mount';
 import { MOCK_PRODUCT_ID, MOCK_PRODUCT_CREDENTIALS } from 'config';
 
-const QUERY = 'topUsers';
+const TOP_USERS = 'topUsers';
+const AVERAGE_SCORE = 'averageScore';
+const ACTIVE_USERS = 'activeUsers';
 
 const mockProduct = {
   id: MOCK_PRODUCT_ID,
@@ -30,7 +32,9 @@ const mockProduct = {
 
 class Dashboard extends Component {
   componentWillMount () {
-    queryMount(QUERY, 'people_search', mockProduct);
+    queryMount(TOP_USERS, 'people_search', mockProduct);
+    queryMount(AVERAGE_SCORE, 'score_over_time', mockProduct);
+    queryMount(ACTIVE_USERS, 'segment_over_time', mockProduct);
   }
 
   render () {
