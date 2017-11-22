@@ -19,6 +19,8 @@ import { MOCK_PRODUCT_ID, MOCK_PRODUCT_CREDENTIALS } from 'config';
 const TOP_USERS = 'topUsers';
 const AVERAGE_SCORE = 'averageScore';
 const ACTIVE_USERS = 'activeUsers';
+const QUANTILES = 'quantiles';
+const QUANTILE_COUNTS = 'quantileCounts';
 
 const mockProduct = {
   id: MOCK_PRODUCT_ID,
@@ -35,6 +37,8 @@ class Dashboard extends Component {
     queryMount(TOP_USERS, 'people_search', mockProduct);
     queryMount(AVERAGE_SCORE, 'score_over_time', mockProduct);
     queryMount(ACTIVE_USERS, 'segment_over_time', mockProduct);
+    queryMount(QUANTILES, 'score_quantiles', mockProduct);
+    queryMount(QUANTILE_COUNTS, 'score_counts', mockProduct);
   }
 
   render () {
