@@ -43,6 +43,11 @@ class App extends Component {
     productMount()
   }
   render() {
+    const routeProps = {
+      store: this.props.appStoreData,
+      hub: appStore.getEventHub()
+    }
+
     return (
       <Router>
         <div>
@@ -59,7 +64,7 @@ class App extends Component {
             <Route exact path="/segments" component={SegmentsOverview} />
             <Route exact path="/segments/:segmentId" component={SegmentsDetail} />
             <Route path="/score" component={Score} />
-            <Route exact path="/destinations" component={Destinations} />
+            <Route exact path="/destinations" render={props => <Destinations {...props} {...routeProps} />} />
             <Route exact path="/destinations/:provider/connect" component={ConnectDestination} />
             <Route exact path="/destinations/:integrationId/configure" component={ConfigureDestination} />
             <Route path="/test" component={Test} />
