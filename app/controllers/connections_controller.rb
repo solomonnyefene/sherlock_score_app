@@ -1,12 +1,11 @@
 class ConnectionsController < AuthenticatedController
   def index
-    @connections = Connection.where(product_id: product.id)
-    puts @connections
+    @connections = Connection.where(product_params)
   end
 
   private
 
-  def product
-    @product ||= current_user.products.first
+  def product_params
+    params.permit(:product_id)
   end
 end
