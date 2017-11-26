@@ -23,6 +23,7 @@ import Test from 'test'
 import withStore from 'higher_orders/with_store'
 import appStore from 'modules/store'
 import authMount from 'modules/auth/mount'
+import accountMount from 'modules/account/mount'
 
 const Home = () => (
   <div>
@@ -33,6 +34,7 @@ const Home = () => (
 class App extends Component {
   componentWillMount() {
     authMount()
+    accountMount()
   }
   render() {
     return (

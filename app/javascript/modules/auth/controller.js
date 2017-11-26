@@ -1,8 +1,8 @@
-import store from '../store'
+import store from 'modules/store'
 
 const SCAR_COOKIE_NAME = '_score_app_rails_session'
-const LOGIN = 'auth:login'
-const FETCH_CURRENT_USER = 'auth:fetchCurrentUser'
+export const LOGIN = 'auth:login'
+export const FETCH_CURRENT_USER = 'auth:fetchCurrentUser'
 
 // Singleton, bro.
 let instance = null
@@ -25,7 +25,7 @@ class AuthController {
 
   fetchCurrentUser() {
     let state = store.get().auth
-    state = state.set('fetchingCurrentUser', true)
+    state = state.set('fetching', true)
 
     // There's a session, big whoop. Load the user object and emit
     // a "login" event.
@@ -43,12 +43,12 @@ class AuthController {
 
         return response.json()
       })
-      .then(({ data: { user } }) => {
+      .then(({ data: { currentUser } }) => {
         state = state.set({
-          fetching: false,
-          currentUser: user
+          currentUser,
+          fetching: false
         })
-        store.emit(LOGIN, user)
+        store.emit(LOGIN, currentUser)
       })
       .catch(err => {
         console.error(err)

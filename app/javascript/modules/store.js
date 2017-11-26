@@ -1,9 +1,10 @@
 import Freezer from 'freezer-js'
 import { authState } from './auth'
+import { accountState } from './account'
 
-console.log(authState)
 const store = new Freezer({
-  auth: authState
+  auth: authState,
+  account: accountState
 })
 
 export default store
