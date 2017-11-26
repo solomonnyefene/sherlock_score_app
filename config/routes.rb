@@ -6,6 +6,9 @@ Rails.application.routes.draw do
   # Is there a better way to write these routes?
   get '/destinations/auth/:provider/callback', to: 'oauth#authorize'
 
+  # An endpoint to get the current user object.
+  get '/me', to: 'me#index'
+
   resources :accounts, only: :index, defaults: { format: :json }
   resources :km_registrations, only: [:new, :create], path: :registrations
   resources :products, only: :index, defaults: { format: :json }
