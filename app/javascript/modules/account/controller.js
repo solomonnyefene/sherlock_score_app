@@ -8,7 +8,7 @@ export const FETCH_ACCOUNTS_SUCCESS = 'account:fetchAccountsByUserId::success'
 // Singleton, bro.
 let instance = null
 
-class AuthController {
+class AccountController {
   constructor() {
     if (!instance) {
       instance = this
@@ -53,7 +53,7 @@ class AuthController {
 
         // Push our updates.
         const { currentAccountId } = state.set(updates)
-        store.emit(FETCH_ACCOUNTS_SUCCESS, currentAccountId)
+        store.emit(FETCH_ACCOUNTS_SUCCESS, ids)
       })
       .catch(err => {
         console.error(err)
@@ -66,4 +66,4 @@ class AuthController {
   }
 }
 
-export default AuthController
+export default AccountController

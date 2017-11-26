@@ -24,6 +24,7 @@ import withStore from 'higher_orders/with_store'
 import appStore from 'modules/store'
 import authMount from 'modules/auth/mount'
 import accountMount from 'modules/account/mount'
+import productMount from 'modules/product/mount'
 
 const Home = () => (
   <div>
@@ -32,9 +33,14 @@ const Home = () => (
 )
 
 class App extends Component {
+  /**
+   * Init any app-level modules we need here. Most of these modules
+   * listen to each other and/or do some things in the constructor.
+   */
   componentWillMount() {
     authMount()
     accountMount()
+    productMount()
   }
   render() {
     return (
