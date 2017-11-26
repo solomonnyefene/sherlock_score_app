@@ -20,7 +20,7 @@ import Header from './layout/header'
 import Footer from './layout/footer'
 import Test from 'test'
 
-import withStore from 'higher_order/with_store'
+import withStore from 'higher_orders/with_store'
 import appStore from 'modules/store'
 import authMount from 'modules/auth/mount'
 
