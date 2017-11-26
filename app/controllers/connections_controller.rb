@@ -1,11 +1,18 @@
 class ConnectionsController < AuthenticatedController
+  load_and_authorize_resource :product
+  load_and_authorize_resource :connection, :through => :product
+
   def index
-    @connections = Connection.where(product_params)
+    @connections = connections
   end
 
   private
 
-  def product_params
-    params.permit(:product_id)
+  def product
+    @product
+  end
+
+  def connections
+    @product.connections
   end
 end
