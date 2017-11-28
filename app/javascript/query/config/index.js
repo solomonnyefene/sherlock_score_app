@@ -11,7 +11,13 @@ const QUERY_CONFIGS = {
     formatter: ({ data, metadata, pagination }) => ({ pagination, data, metadata })
   },
   segment_over_time: SegmentOverTime,
-  score_over_time: ScoreOverTime
+  score_over_time: ScoreOverTime,
+  score_quantiles: {
+    formatter: ({ data, metadata, pagination }) => ({ pagination, data, metadata })
+  },
+  score_counts: {
+    formatter: ({ data, metadata, pagination }) => ({ pagination, data, metadata })
+  }
 };
 
 const defaultConfig = {
