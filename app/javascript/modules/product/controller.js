@@ -47,7 +47,6 @@ class ProductController {
 
         // Set a default product if none is set.
         if (!state.currentProductId) {
-          // Uhh, if no product exist we're fucked.
           updates.currentProductId = ids[0]
         }
 

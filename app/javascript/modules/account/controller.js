@@ -47,7 +47,6 @@ class AccountController {
 
         // Set a default account if none is set.
         if (!state.currentAccountId) {
-          // Uhh, if no accounts exist we're fucked.
           updates.currentAccountId = ids[0]
         }
 
