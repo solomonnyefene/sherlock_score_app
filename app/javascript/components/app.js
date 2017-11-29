@@ -1,0 +1,82 @@
+import React, { Component } from 'react'
+import {
+  BrowserRouter as Router,
+  IndexRoute,
+  Route,
+  Link
+} from 'react-router-dom'
+import Dashboard from 'dashboard'
+import People from 'people'
+import PersonDetails from 'people/details'
+import Accounts from 'accounts'
+import AccountDetails from 'accounts/details'
+import Activity from 'activity'
+import SegmentsOverview from 'segments/overview'
+import SegmentsDetail from 'segments/detail'
+import Score from 'score'
+import { Destinations, ConnectDestination } from 'routes/destinations'
+import ConfigureDestination from 'destinations/configure'
+import Header from './layout/header'
+import Footer from './layout/footer'
+import Test from 'test'
+
+import withStore from 'higher_orders/with_store'
+import appStore from 'modules/store'
+import authMount from 'modules/auth/mount'
+import accountMount from 'modules/account/mount'
+import productMount from 'modules/product/mount'
+
+const Home = () => (
+  <div>
+    <h2>Home</h2>
+  </div>
+)
+
+class App extends Component {
+  /**
+   * Init any app-level modules we need here. Most of these modules
+   * listen to each other and/or do some things in the constructor.
+   */
+  componentWillMount() {
+    authMount()
+    accountMount()
+    productMount()
+  }
+  render() {
+    const routeProps = {
+      store: this.props.appStoreData,
+      hub: appStore.getEventHub()
+    }
+
+    return (
+      <Router>
+        <div>
+          <Header />
+
+          <main>
+            <Route exact path="/" component={Home} />
+            <Route path="/dashboard" component={Dashboard} />
+            <Route path="/people" component={People} />
+            <Route path="/person/:email" component={PersonDetails} />
+            <Route path="/account-overview" component={Accounts} />
+            <Route path="/account/:company" component={AccountDetails} />
+            <Route path="/activity" component={Activity} />
+            <Route exact path="/segments" component={SegmentsOverview} />
+            <Route exact path="/segments/:segmentId" component={SegmentsDetail} />
+            <Route path="/score" component={Score} />
+            <Route exact path="/destinations" render={props => <Destinations {...props} {...routeProps} />} />
+            <Route exact path="/destinations/:provider/connect" component={ConnectDestination} />
+            <Route exact path="/destinations/:integrationId/configure" component={ConfigureDestination} />
+            <Route path="/test" component={Test} />
+          </main>
+
+          <Footer />
+        </div>
+      </Router>
+    )
+  }
+}
+
+export default withStore({
+  appStore
+})(App)
