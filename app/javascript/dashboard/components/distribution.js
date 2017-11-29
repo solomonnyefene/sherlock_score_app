@@ -58,6 +58,7 @@ const getQuantilesCountQuery = (scoreRanges = [], score) => ({
 });
 
 const LABELS = ['Highly Engaged', 'Engaged', 'Passive', 'Unengaged', 'In Danger'];
+const BAR_COLORS = ['#5ec29f', '#4a90e1', '#f2e335', '#f4aa33', '#ea4049'];
 
 class Distribution extends Component {
   componentDidMount () {
@@ -79,7 +80,7 @@ class Distribution extends Component {
     const data = people.map((datum, index) => ({
       name: LABELS[index],
       value: datum,
-      fill: '#e4e4e4'
+      fill: BAR_COLORS[index]
     }));
 
     return (
@@ -113,13 +114,16 @@ class Distribution extends Component {
     const progress = 0.5 * (quantileProgress + countsProgress);
 
     return (
-      <div className={styles.progressContainer}>
-        <InlineProgress
-          className={styles.progress}
-          headline="Loading..."
-          progress={progress}
-          maxProgress={1.0}
-        />
+      <div className={classNames(styles.distribution, styles.cell)}>
+        <Header label="Score distribution" />
+        <div className={styles.progressContainer}>
+          <InlineProgress
+            className={styles.progress}
+            headline="Loading..."
+            progress={progress}
+            maxProgress={1.0}
+          />
+        </div>
       </div>
     );
   }

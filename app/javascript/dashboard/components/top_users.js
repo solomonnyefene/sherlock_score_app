@@ -3,6 +3,7 @@ import { AutoSizer, Table, Column, ColumnSizer, Grid } from 'react-virtualized';
 import classNames from 'classnames';
 import 'react-virtualized/styles.css';
 
+import Header from './header';
 import styles from './top_users.scss';
 
 import { numeric, percentage, round } from 'util/format';
@@ -109,12 +110,14 @@ class TopUsers extends Component {
     const rankQuery = getRankQuery(config);
 
     return (
-      <TableWithQuery
-        title="Top users"
-        name="topUsers"
-        query={rankQuery}
-        columnDescriptors={RANK_DESCRIPTORS}
-      />
+      <div className={classNames(styles.topUsers, styles.cell)}>
+        <Header label="Top users" />
+        <TableWithQuery
+          name="topUsers"
+          query={rankQuery}
+          columnDescriptors={RANK_DESCRIPTORS}
+        />
+      </div>
     );
   }
 }
