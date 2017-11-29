@@ -4,8 +4,8 @@ import Heading from 'components/layout/heading'
 import Button from 'components/button'
 import MaterialIcon from 'material-icons-react'
 import withStore from 'higher_orders/with_store'
-import connectSegmentStore from 'modules/connections/connect/segment_store'
-import { UPDATE_WRITE_KEY } from 'modules/connections/connect/segment_reactions'
+import connectSegmentStore from 'modules/connection/connect/segment_store'
+import { UPDATE_WRITE_KEY } from 'modules/connection/connect/segment_reactions'
 import styles from './segment.scss'
 
 class ConnectSegment extends Component {
