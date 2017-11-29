@@ -83,13 +83,10 @@ class Distribution extends Component {
       fill: BAR_COLORS[index]
     }));
 
-    return (
-      <div className={classNames(styles.distribution, styles.cell)}>
-        <Header label="Score distribution" />
-        <h3>Active users</h3>
-        <BarChart data={data} />
-      </div>
-    );
+    return [
+      <h3>Active users</h3>,
+      <BarChart data={data} />
+    ];
   }
 
   _renderCompleted () {
@@ -114,30 +111,33 @@ class Distribution extends Component {
     const progress = 0.5 * (quantileProgress + countsProgress);
 
     return (
-      <div className={classNames(styles.distribution, styles.cell)}>
-        <Header label="Score distribution" />
-        <div className={styles.progressContainer}>
-          <InlineProgress
-            className={styles.progress}
-            headline="Loading..."
-            progress={progress}
-            maxProgress={1.0}
-          />
-        </div>
+      <div className={styles.progressContainer}>
+        <InlineProgress
+          className={styles.progress}
+          headline="Loading..."
+          progress={progress}
+          maxProgress={1.0}
+        />
       </div>
     );
   }
 
   render () {
+    let content = this._renderProgress();
     if (queryCompleted(QUANTILES) && queryCompleted(QUANTILE_COUNTS)) {
-      return this._renderCompleted();
+      content = this._renderCompleted();
     }
 
     if (queryErrored(QUANTILES) || queryErrored(QUANTILE_COUNTS)) {
-      return this._renderError();
+      content = this._renderError();
     }
 
-    return this._renderProgress();
+    return (
+      <div className={classNames(styles.distribution, styles.cell)}>
+        <Header label="Score distribution" />
+        {content}
+      </div>
+    );
   }
 }
 
