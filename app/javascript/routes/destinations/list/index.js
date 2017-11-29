@@ -1,23 +1,23 @@
 import React, { Component } from 'react'
 import Heading from 'components/layout/heading'
 import Button from 'components/button'
-import withStore from 'higher_orders/with_store'
-import connectionsStore from 'modules/connections/store'
-import { FETCH_CONNECTIONS } from 'modules/connections/reactions'
+import baseConnectionMount from 'modules/connection/base_mount'
 import Destination from './destination'
 import styles from './index.scss'
 
 class Destinations extends Component {
-  componentDidMount() {
-    connectionsStore.emit(FETCH_CONNECTIONS)
+  componentWillMount() {
+    baseConnectionMount()
   }
   render() {
     const {
-      connectionsStoreData: {
-        allProviders,
-        data: {
-          providers: connectionProviders,
-          byProvider: connecionsByProvider
+      store: {
+        connection: {
+          allProviders,
+          data: {
+            providers: connectionProviders,
+            byProvider: connecionsByProvider
+          }
         }
       }
     } = this.props
@@ -41,4 +41,4 @@ class Destinations extends Component {
   }
 }
 
-export default withStore({ connectionsStore })(Destinations)
+export default Destinations

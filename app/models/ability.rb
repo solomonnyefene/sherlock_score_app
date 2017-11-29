@@ -23,5 +23,13 @@ class Ability
     can :read, Account, accounts_users: {
       user_id: user.id
     }
+
+    can :crud, Connection, product: {
+      account: {
+        accounts_users: {
+          user_id: user.id
+        }
+      }
+    }
   end
 end
