@@ -48,6 +48,22 @@
     }
 
     .tableIdentityCell {
+      .avatar {
+        width: 30px;
+        height: 30px;
+        display: inline-block;
+        vertical-align: middle;
+        line-height: 1;
+        margin-right: 10px;
+        background: #f2f2f2;
+        border-radius: 100%;
+
+        img {
+          width: 30px;
+          height: 30px;
+        }
+      }
+
       .img {
         height: 30px;
         width: 30px;

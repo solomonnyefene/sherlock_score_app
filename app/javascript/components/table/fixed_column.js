@@ -12,19 +12,13 @@ import Hero from 'components/hero';
 import Button from 'components/button';
 import Donut from 'components/donut';
 import MaterialIcon from 'material-icons-react';
+import Avatar from 'components/avatar';
 
-import Faker from 'faker';
-
-// Table height in pixels
 const TABLE_HEIGHT = 500;
 const ROW_HEIGHT = 80;
 const ROW_HEADER_HEIGHT = 38;
-
-// Overscan values - how many rows
-// or cols to render above/below/beside
-// the visible grid.
-const OVERSCAN_COL_COUNT = 0;
-const OVERSCAN_ROW_COUNT = 5;
+const OVERSCAN_COL_COUNT = 5;
+const OVERSCAN_ROW_COUNT = 10;
 
 export default class FixedColumn extends Component {
   static propTypes = {
@@ -39,32 +33,16 @@ export default class FixedColumn extends Component {
     onRowClick: noop
   };
 
-  constructor(props) {
-    super(props)
+  renderRightGridHeaderCell = ({ columnIndex, key, rowIndex, style }) => {
+    const header = this.renderHeaderCell({ columnIndex, key, rowIndex, style });
 
-    this.renderRightGridHeaderCell = this.renderRightGridHeaderCell.bind(this)
-    this.renderHeaderCell = this.renderHeaderCell.bind(this)
-    this.renderRightGridBodyCell = this.renderRightGridBodyCell.bind(this)
-    this.renderLeftGridBodyCell = this.renderLeftGridBodyCell.bind(this)
+    if (columnIndex < 2){
+      return null;
+    }
+    return header;
   }
 
-  /**
-   * A special method used the top-right grid
-   * that return null for the first two columns since
-   * those two columns are handled by the left grid.
-   */
-  renderRightGridHeaderCell({ columnIndex, key, rowIndex, style }) {
-    // Skip out on rendering the first two cols.
-    if (columnIndex < 2)
-      return
-
-    return this.renderHeaderCell({ columnIndex, key, rowIndex, style })
-  }
-
-  /**
-   * Returns the general cell header elements, bro.
-   */
-  renderHeaderCell({ columnIndex, key, rowIndex, style: defaultStyle }) {
+  renderHeaderCell = ({ columnIndex, key, rowIndex, style: defaultStyle }) => {
     const { headers } = this.props;
     defaultStyle['height'] -= 2;
 
@@ -75,18 +53,12 @@ export default class FixedColumn extends Component {
     )
   }
 
-  /**
-   * Returns the element for any body cell in the right
-   * body grid. @NOTE References dummy data, this will need
-   * to be replaced with the actual query result from store.
-   */
-  renderRightGridBodyCell({columnIndex, key, rowIndex, style: defaultStyle }) {
-    const { data } = this.props;
 
-    // Skips the first two columns since those are fixed
-    // and handled by the Left Grid.
-    if (columnIndex < 2)
-      return
+  renderRightGridBodyCell = ({columnIndex, key, rowIndex, style: defaultStyle }) => {
+    const { data } = this.props;
+    if (columnIndex < 2){
+      return null;
+    }
 
     return (
       <div className={ styles.tableCell } key={ key } style={ defaultStyle }>
@@ -95,34 +67,21 @@ export default class FixedColumn extends Component {
     )
   }
 
-  /**
-   * Returns the element for the fixed left grid. Depending on
-   * the column index it returns a formatted identity cell
-   * or a formatted score cell
-   */
-  renderLeftGridBodyCell({ columnIndex, key, rowIndex, style: defaultStyle }) {
+  renderLeftGridBodyCell = ({ columnIndex, key, rowIndex, style: defaultStyle }) => {
     const { data } = this.props;
 
     if (columnIndex === 0) {
       // @TODO Get from query results in store.
       const id = data[rowIndex].identity;
-      // const avatarUrl = data[rowIndex].avatar;
-
-      let gender = ['men', 'women'][Math.floor(Math.random() * 2)];
-      let profileInt = Math.floor(Math.random() * 75);
-      let avatarUrl = `https://randomuser.me/api/portraits/${gender}/${profileInt}.jpg`;
 
       // Format that identity cell, bro.
       return (
         <Link to={`/person/${id}`} className={ classNames(styles.tableCell, styles.tableIdentityCell) } key={ key } style={ defaultStyle }>
-          <div className={ styles.img } style={{backgroundImage:`url(${avatarUrl})`}}></div>
+          <Avatar className={ styles.avatar } email={id} />
           <div className={ styles.email }>{ id }</div>
         </Link>
       )
     }
-
-    // Pull from dummy data.
-    // @TODO Pull from store
     const score = data[rowIndex].columns[0];
 
     // Format the score cell
@@ -134,17 +93,12 @@ export default class FixedColumn extends Component {
     )
   }
 
-  /**
-   * Returns the fixed widths for the first two columns.
-   */
   calculateColumnWidth({ index }) {
-    // Returns a 300px width value if the column is the Identity column.
     if ( index === 0 ) {
       return 300
     }
 
-    // Returns a 200px width value for other columns aka the Score column.
-    return 200
+    return 200;
   }
 
   render() {
@@ -152,7 +106,6 @@ export default class FixedColumn extends Component {
     const columnCount = headers.length;
     const rowCount = data.length;
 
-    // .people is a duplicate of the table on the People tab. Should be a component.
     return (
       <div className={styles.container}>
         <ScrollSync>
