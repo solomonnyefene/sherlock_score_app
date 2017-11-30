@@ -58,6 +58,7 @@ const getQuantilesCountQuery = (scoreRanges = [], score) => ({
 });
 
 const LABELS = ['Highly Engaged', 'Engaged', 'Passive', 'Unengaged', 'In Danger'];
+const BAR_COLORS = ['#5ec29f', '#4a90e1', '#f2e335', '#f4aa33', '#ea4049'];
 
 class Distribution extends Component {
   componentDidMount () {
@@ -79,16 +80,13 @@ class Distribution extends Component {
     const data = people.map((datum, index) => ({
       name: LABELS[index],
       value: datum,
-      fill: '#e4e4e4'
+      fill: BAR_COLORS[index]
     }));
 
-    return (
-      <div className={classNames(styles.distribution, styles.cell)}>
-        <Header label="Score distribution" />
-        <h3>Active users</h3>
-        <BarChart data={data} />
-      </div>
-    );
+    return [
+      <h3>Active users</h3>,
+      <BarChart data={data} />
+    ];
   }
 
   _renderCompleted () {
@@ -125,15 +123,21 @@ class Distribution extends Component {
   }
 
   render () {
+    let content = this._renderProgress();
     if (queryCompleted(QUANTILES) && queryCompleted(QUANTILE_COUNTS)) {
-      return this._renderCompleted();
+      content = this._renderCompleted();
     }
 
     if (queryErrored(QUANTILES) || queryErrored(QUANTILE_COUNTS)) {
-      return this._renderError();
+      content = this._renderError();
     }
 
-    return this._renderProgress();
+    return (
+      <div className={classNames(styles.distribution, styles.cell)}>
+        <Header label="Score distribution" />
+        {content}
+      </div>
+    );
   }
 }
 
