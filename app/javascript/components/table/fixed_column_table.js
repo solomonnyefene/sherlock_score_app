@@ -1,18 +1,17 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
-import styles from './fixed_column.scss';
+import styles from './fixed_column_table.scss';
 import { Link } from 'react-router-dom';
 import classNames from 'classnames';
 import { AutoSizer, ColumnSizer, ScrollSync, Grid } from 'react-virtualized';
 import 'react-virtualized/styles.css';
 import { noop } from 'underscore';
 
-import Heading from 'components/layout/heading';
-import Hero from 'components/hero';
-import Button from 'components/button';
 import Donut from 'components/donut';
 import MaterialIcon from 'material-icons-react';
 import Avatar from 'components/avatar';
+
+import { CELLS } from './cells';
 
 const TABLE_HEIGHT = 500;
 const ROW_HEIGHT = 80;
@@ -23,72 +22,42 @@ const OVERSCAN_ROW_COUNT = 10;
 export default class FixedColumn extends Component {
   static propTypes = {
     data: PropTypes.array,
-    headers: PropTypes.array,
+    columns: PropTypes.array,
     onRowClick: PropTypes.func
   };
 
   static defaultProps = {
     data: [],
-    headers: [],
+    columns: [],
     onRowClick: noop
   };
 
-  renderRightGridHeaderCell = ({ columnIndex, key, rowIndex, style }) => {
-    const header = this.renderHeaderCell({ columnIndex, key, rowIndex, style });
-
-    if (columnIndex < 2){
-      return null;
-    }
-    return header;
-  }
-
   renderHeaderCell = ({ columnIndex, key, rowIndex, style: defaultStyle }) => {
-    const { headers } = this.props;
+    const { columns } = this.props;
     defaultStyle['height'] -= 2;
 
     return (
       <div className={ styles.tableHeader } key={key} style={ defaultStyle }>
-        <div className={ styles.label }>{ headers[columnIndex] }</div>
+        <div className={ styles.label }>{ columns[columnIndex].name }</div>
       </div>
     )
   }
 
 
-  renderRightGridBodyCell = ({columnIndex, key, rowIndex, style: defaultStyle }) => {
-    const { data } = this.props;
-    if (columnIndex < 2){
-      return null;
+  renderCell = ({columnIndex, key, rowIndex, style: defaultStyle }) => {
+    const { data, columns } = this.props;
+    const columnType = columns[columnIndex].type || 'normal';
+    const Cell = CELLS[columnType];
+
+    let cellData = data[rowIndex].columns[columnIndex - 1] || '0';
+
+    if (columnIndex === 0){
+      cellData = data[rowIndex].identity;
     }
 
     return (
       <div className={ styles.tableCell } key={ key } style={ defaultStyle }>
-        { data[rowIndex].columns[columnIndex - 1] || '0' }
-      </div>
-    )
-  }
-
-  renderLeftGridBodyCell = ({ columnIndex, key, rowIndex, style: defaultStyle }) => {
-    const { data } = this.props;
-
-    if (columnIndex === 0) {
-      // @TODO Get from query results in store.
-      const id = data[rowIndex].identity;
-
-      // Format that identity cell, bro.
-      return (
-        <Link to={`/person/${id}`} className={ classNames(styles.tableCell, styles.tableIdentityCell) } key={ key } style={ defaultStyle }>
-          <Avatar className={ styles.avatar } email={id} />
-          <div className={ styles.email }>{ id }</div>
-        </Link>
-      )
-    }
-    const score = data[rowIndex].columns[0];
-
-    // Format the score cell
-    return (
-      <div className={ styles.tableCell } key={ key } style={ defaultStyle }>
-        <div className={ styles.score }>{ score }</div>
-        <Donut className={styles.donut} percent={score} radius={12} strokeWidth={6} showNum={false} />
+        <Cell cellData={ cellData } />
       </div>
     )
   }
@@ -102,8 +71,8 @@ export default class FixedColumn extends Component {
   }
 
   render() {
-    const { data, headers } = this.props;
-    const columnCount = headers.length;
+    const { data, columns } = this.props;
+    const columnCount = columns.length;
     const rowCount = data.length;
 
     return (
@@ -139,7 +108,7 @@ export default class FixedColumn extends Component {
                   <Grid
                     overscanColumnCount={OVERSCAN_COL_COUNT}
                     overscanRowCount={OVERSCAN_ROW_COUNT}
-                    cellRenderer={this.renderLeftGridBodyCell}
+                    cellRenderer={this.renderCell}
                     columnWidth={this.calculateColumnWidth}
                     columnCount={2}
                     className={styles.gridComponent}
@@ -179,7 +148,7 @@ export default class FixedColumn extends Component {
                               columnCount={columnCount}
                               height={ROW_HEADER_HEIGHT}
                               overscanColumnCount={OVERSCAN_COL_COUNT}
-                              cellRenderer={this.renderRightGridHeaderCell}
+                              cellRenderer={this.renderHeaderCell}
                               rowHeight={ROW_HEADER_HEIGHT}
                               rowCount={1}
                               scrollLeft={scrollLeft}
@@ -215,7 +184,7 @@ export default class FixedColumn extends Component {
                               onScroll={onScroll}
                               overscanColumnCount={OVERSCAN_COL_COUNT}
                               overscanRowCount={OVERSCAN_ROW_COUNT}
-                              cellRenderer={ this.renderRightGridBodyCell }
+                              cellRenderer={ this.renderCell }
                               rowHeight={ROW_HEIGHT}
                               rowCount={rowCount}
                               width={adjustedWidth} />

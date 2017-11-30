@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import styles from './index.scss';
 
-import Table from 'components/table/fixed_column';
+import FixedColumnTable from 'components/table/fixed_column_table';
 import Heading from 'components/layout/heading';
 
 import Faker from 'faker';
@@ -214,19 +214,36 @@ const query = {
   }
 }
 
-// The Header text of the people table.
-// Table column === index
-const GRID_HEADERS = [
-  'Identity',
-  'Score',
-  'Ab test report',
-  'Activity report',
-  'Cohort report',
-  'Funnel report',
-  'Metric over time',
-  'Metric segmentation table',
-  'Metric segmentation table',
-  'People'
+const COLUMNS = [
+  {
+    name: 'Identity',
+    type: 'identity'
+  },
+  {
+    name: 'Score',
+    type: 'donut'
+  },
+  {
+    name: 'Ab test report'
+  },
+  {
+    name: 'Activity report'
+  },
+  {
+    name: 'Cohort report'
+  },
+  {
+    name: 'Funnel report'
+  },
+  {
+    name: 'Metric over time'
+  },
+  {
+    name: 'Metric segmentation table'
+  },
+  {
+    name: 'People'
+  }
 ];
 
 export default class People extends Component {
@@ -236,7 +253,7 @@ export default class People extends Component {
 
   _renderTable ({ name, [name]: { results: { data } } }) {
     return (
-      <Table data={data} headers={GRID_HEADERS} />
+      <FixedColumnTable data={data} columns={COLUMNS} />
     );
   }
 
