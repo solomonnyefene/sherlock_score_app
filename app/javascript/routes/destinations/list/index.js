@@ -1,13 +1,14 @@
 import React, { Component } from 'react'
 import Heading from 'components/layout/heading'
 import Button from 'components/button'
-import baseConnectionMount from 'modules/connection/base_mount'
+import mountBaseReactions, { FETCH_BY_CONTEXT } from 'modules/connection/reactions/base'
 import Destination from './destination'
 import styles from './index.scss'
 
 class Destinations extends Component {
   componentWillMount() {
-    baseConnectionMount()
+    mountBaseReactions()
+    this.props.hub(FETCH_BY_CONTEXT)
   }
   render() {
     const {
@@ -15,8 +16,10 @@ class Destinations extends Component {
         connection: {
           allProviders,
           data: {
-            providers: connectionProviders,
-            byProvider: connecionsByProvider
+            connections: {
+              providers: connectionProviders,
+              byProvider: connecionsByProvider
+            }
           }
         }
       }
