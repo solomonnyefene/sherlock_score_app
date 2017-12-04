@@ -1,14 +1,13 @@
 import React, { Component } from 'react'
 import Heading from 'components/layout/heading'
 import Button from 'components/button'
-import mountBaseReactions, { FETCH_BY_CONTEXT } from 'modules/connection/reactions/base'
+import mountBaseReactions from 'modules/connection/reactions/base'
 import Destination from './destination'
 import styles from './index.scss'
 
 class Destinations extends Component {
   componentWillMount() {
-    mountBaseReactions()
-    this.props.hub.emit(FETCH_BY_CONTEXT)
+    mountBaseReactions() // Loads connections by default.
   }
   render() {
     const {

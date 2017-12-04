@@ -6,11 +6,13 @@ import allProviders from './providers'
 const INITIAL_STATE = {
   allProviders, // All possible connections
   data: { // Normalized connections for said product
-    providers: [],
-    byProvider: {}
-  },
-  fetching: false,
-  error: null
+    connections: {
+      fetching: false,
+      error: null,
+      providers: [],
+      byProvider: {}
+    }
+  }
 }
 
 export default INITIAL_STATE

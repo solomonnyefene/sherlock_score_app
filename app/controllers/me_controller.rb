@@ -6,7 +6,7 @@ class MeController < AuthenticatedController
     render json: {
       success: true,
       data: {
-        user: current_user
+        currentUser: current_user
       }
     }, status: 200
   end
