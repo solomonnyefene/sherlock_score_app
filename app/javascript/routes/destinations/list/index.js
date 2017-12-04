@@ -8,7 +8,7 @@ import styles from './index.scss'
 class Destinations extends Component {
   componentWillMount() {
     mountBaseReactions()
-    this.props.hub(FETCH_BY_CONTEXT)
+    this.props.hub.emit(FETCH_BY_CONTEXT)
   }
   render() {
     const {
