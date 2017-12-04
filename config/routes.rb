@@ -7,7 +7,7 @@ Rails.application.routes.draw do
   get '/destinations/auth/:provider/callback', to: 'oauth#authorize'
 
   # An endpoint to get the current user object.
-  resource :me, only: :index
+  get '/me', to: 'me#get'
 
   resources :accounts, only: :index, defaults: { format: :json }
   resources :km_registrations, only: [:new, :create], path: :registrations

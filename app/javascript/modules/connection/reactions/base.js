@@ -8,7 +8,7 @@ const mount = function mount() {
 
 const fetchConnectionsByContext = function fetchConnectionsByContext() {
   const currentProductId = store.get().product.currentProductId
-  fetch('/connections', {
+  fetch(`product/${currentProductId}/connections`, {
     credentials: 'same-origin'
   })
     .then(response => response.json())
