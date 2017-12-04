@@ -8,6 +8,7 @@ import Notification from 'components/notification'
 import MaterialIcon from 'material-icons-react'
 import qs from 'qs'
 import Score from './score'
+import mountBaseReactions from 'modules/connection/reactions/base'
 
 const providerComponentsLoaders = {
   slack: () => import('./slack').then(m => m.default)
@@ -24,6 +25,7 @@ class ConfigureDestination extends Component {
     }
   }
   componentWillMount() {
+    mountBaseReactions()
     this.loadProviderComponents()
   }
   loadProviderComponents() {

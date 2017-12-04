@@ -12,6 +12,9 @@ const INITIAL_STATE = {
       providers: [],
       byProvider: {}
     }
+  },
+  ui: {
+    configure: {}
   }
 }
 

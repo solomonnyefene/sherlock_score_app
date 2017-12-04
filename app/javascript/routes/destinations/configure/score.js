@@ -3,7 +3,7 @@ import MaterialIcon from 'material-icons-react'
 import Button from 'components/button'
 import styles from './index.scss'
 
-//import mountReactions from 'modules/connection/reactions/configure_score'
+import { MOUNT_SCORE } from 'modules/connection/reactions/base'
 
 /**
  * The <Score /> component has two states. A read state that lists
@@ -17,7 +17,7 @@ import styles from './index.scss'
  */
 class Score extends Component {
   componentWillMount() {
-    //mountReactions(this.props.scoreId)
+    this.props.hub.emit(MOUNT_SCORE, this.props.scoreId)
   }
 
   render () {

@@ -13,8 +13,8 @@ Rails.application.routes.draw do
   resources :km_registrations, only: [:new, :create], path: :registrations
   resources :products, only: :index, defaults: { format: :json } do
     resources :connections, only: [:index], defaults: { format: :json }
+    resources :scores, except: [:new, :edit, :destroy], defaults: { format: :json }
   end
-  resources :scores, except: [:new, :edit, :destroy], defaults: { format: :json }
 
   get '*path', to: 'home#index'
 end

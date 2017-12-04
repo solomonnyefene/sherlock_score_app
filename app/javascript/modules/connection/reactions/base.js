@@ -1,7 +1,10 @@
 import store from 'modules/store'
 import { object } from 'underscore'
 
-const UPDATE = 'update'
+const UPDATE = 'update' // App event.
+const MOUNT_SCORE = 'connection/MOUNT_SCORE'
+const ADD_CONFIGURATION = 'connection/ADD_CONFIGURATION'
+const CANCEL_CONFIGURATION = 'connection/CANCEL_CONFIGURATION'
 
 const mount = function mount() {
   // Product context listener.
@@ -13,6 +16,11 @@ const mount = function mount() {
       fetchByProductId(state.currentProductId)
     }
   })
+
+  // Exlicit listeners.
+  store.on(MOUNT_SCORE, mountUIState)
+  store.on(ADD_CONFIGURATION, addConfiguration)
+  store.on(CANCEL_CONFIGURATION, cancelConfiguration)
 }
 
 const fetchByProductId = function fetchByProductId(productId) {
@@ -38,4 +46,30 @@ const fetchByProductId = function fetchByProductId(productId) {
     .catch(e => alert(e.message))
 }
 
+
+const mountUIState = scoreId => store.get().connection.ui.configure.set(scoreId, { view: 'list', expanded: true })
+
+const addConfiguration = function addConfiguration(scoreId, existingConfig) {
+  const uiState = store.get().connection.ui.configure
+  const scoreState = uiState.set(scoreId, {
+    view: 'configure',
+    formState: {
+      ...existingConfig
+    }
+  })
+}
+
+const cancelConfiguration = function cancelConfiguration(scoreId) {
+  const uiState = store.get().connection.ui.configure
+  const scoreState = uiState.set(scoreId, {
+    view: 'list',
+    formState: {}
+  })
+}
+
 export default mount
+export {
+  MOUNT_SCORE,
+  ADD_CONFIGURATION,
+  CANCEL_CONFIGURATION
+}

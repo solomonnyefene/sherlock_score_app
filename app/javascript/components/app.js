@@ -14,8 +14,7 @@ import Activity from 'activity'
 import SegmentsOverview from 'segments/overview'
 import SegmentsDetail from 'segments/detail'
 import Score from 'score'
-import { Destinations, ConnectDestination } from 'routes/destinations'
-import ConfigureDestination from 'destinations/configure'
+import { Destinations, ConnectDestination, ConfigureDestination } from 'routes/destinations'
 import Header from './layout/header'
 import Footer from './layout/footer'
 import Test from 'test'
@@ -66,7 +65,7 @@ class App extends Component {
             <Route path="/score" component={Score} />
             <Route exact path="/destinations" render={props => <Destinations {...props} {...routeProps} />} />
             <Route exact path="/destinations/:provider/connect" component={ConnectDestination} />
-            <Route exact path="/destinations/:integrationId/configure" component={ConfigureDestination} />
+            <Route exact path="/destinations/:provider/configure" render={props => <ConfigureDestination {...props} {...routeProps} />} />
             <Route path="/test" component={Test} />
           </main>
 

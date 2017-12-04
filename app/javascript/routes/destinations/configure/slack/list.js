@@ -1,12 +1,9 @@
 import React, { Component } from 'react'
 import Button from 'components/button'
-import mountReactions, { ADD_CONFIGURATION } from 'modules/connection/reactions/configure_slack'
+import { ADD_CONFIGURATION } from 'modules/connection/reactions/base'
 import styles from '../index.scss'
 
 class SlackConfigurationList extends Component {
-  componentWillMount() {
-    mountReactions()
-  }
   render() {
     const { hub, scoreId } = this.props
     return [
