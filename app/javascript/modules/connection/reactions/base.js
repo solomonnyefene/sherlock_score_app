@@ -54,6 +54,7 @@ const addConfiguration = function addConfiguration(scoreId, existingConfig) {
   const scoreState = uiState.set(scoreId, {
     view: 'configure',
     formState: {
+      step: 1,
       ...existingConfig
     }
   })
