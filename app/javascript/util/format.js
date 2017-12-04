@@ -3,6 +3,10 @@ import moment from 'moment';
 
 const DEFAULT_DATE_FORMAT = 'll';
 
+export const pluralize = function (num, singular, plural = `${singular}s`) {
+  return num === 1 ? singular : plural;
+};
+
 export const percentage = function (num, { maxDigits = 2, nanString = '-', zeroString, ignoreMinNonZero = false } = {}) {
   const { pow, round } = Math;
 
@@ -51,4 +55,40 @@ export const round = function (num = 0, precision = 2) {
 
 export const date = function (date, format = DEFAULT_DATE_FORMAT) {
   return moment(date).format(format);
+};
+
+export const humanize = function (camelcaseOrSnakeCaseField) {
+  return String(camelcaseOrSnakeCaseField)
+    .replace(/([a-z])([A-Z])/g, '$1_$2')
+    .replace(/[-_\s]+/g, ' ')
+    .toLowerCase();
+};
+
+export const titleize = function (string) {
+  if (!string) {
+    return '';
+  }
+
+  string = String(string);
+
+  return string[0].toUpperCase() + string.substring(1);
+};
+
+export const dateRange = function (startDate, endDate, format = DEFAULT_DATE_FORMAT, separator = '-', rangePrefix = '', timezone) {
+  let startMoment = moment(startDate);
+  let endMoment = moment(endDate);
+
+  if (timezone) {
+    startMoment = startMoment.tz(timezone);
+    endMoment = endMoment.tz(timezone);
+  }
+
+  const startDateFormatted = startMoment.format(format);
+  const endDateFormatted = endMoment.format(format);
+
+  if (startDateFormatted === endDateFormatted) {
+    return startDateFormatted;
+  } else {
+    return `${rangePrefix && `${rangePrefix} `}${startDateFormatted} ${separator} ${endDateFormatted}`;
+  }
 };

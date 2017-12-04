@@ -1,0 +1,17 @@
+@import 'lib/ui_common/theme';
+
+.footer {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  background-color: $siteBackground;
+
+  .right {
+    float: right;
+  }
+
+  .button {
+    margin-right: 10px;
+  }
+}
