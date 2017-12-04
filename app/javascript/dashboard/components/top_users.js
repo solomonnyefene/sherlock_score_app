@@ -111,7 +111,7 @@ class TopUsers extends Component {
 
     return (
       <div className={classNames(styles.topUsers, styles.cell)}>
-        <Header label="Top users" />
+        <Header styles={styles.header} label="Top users" />
         <TableWithQuery
           name="topUsers"
           query={rankQuery}
