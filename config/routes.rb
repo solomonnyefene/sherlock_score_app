@@ -14,6 +14,10 @@ Rails.application.routes.draw do
   resources :products, only: :index, defaults: { format: :json } do
     resources :connections, only: [:index], defaults: { format: :json }
     resources :scores, except: [:new, :edit, :destroy], defaults: { format: :json }
+
+    member do
+      get 'slack_channels', to: 'connections#get_slack_channels'
+    end
   end
 
   get '*path', to: 'home#index'

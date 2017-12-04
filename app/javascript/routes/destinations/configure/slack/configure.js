@@ -4,7 +4,7 @@ import styles from '../index.scss'
 import configureStyles from './configure.scss'
 import { CANCEL_CONFIGURATION } from 'modules/connection/reactions/base'
 import mountSlackReactions, {
-  PREV_STEP, NEXT_STEP
+  PREV_STEP, NEXT_STEP, FETCH_SLACK_CHANNELS
 } from 'modules/connection/reactions/slack'
 
 class Configure extends Component {
@@ -18,6 +18,7 @@ class Configure extends Component {
   }
   componentWillMount() {
     mountSlackReactions()
+    this.props.hub.emit(FETCH_SLACK_CHANNELS)
     // @TODO Load slack channels
   }
   handleCancel() {
