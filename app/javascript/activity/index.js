@@ -5,7 +5,7 @@ import classNames from 'classnames';
 
 import Heading from 'components/layout/heading';
 import Donut from 'components/donut';
-import Table from 'components/table';
+import Table from 'components/table/simple';
 import Select from 'components/select';
 
 import Faker from 'faker';
@@ -48,7 +48,7 @@ export default class Activity extends Component {
             <div className={ styles.dateRange }>Last 30 days</div>
             <Select value="Scored events" options={['Scored events', 'Non-scored events', 'All events']} />
           </h1>
-          <Table columns={COLUMNS} data={SEGMENTS} />
+          <Table columns={COLUMNS} data={SEGMENTS} fixedColumn={true} />
         </div>
       </div>
     ]

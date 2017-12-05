@@ -1,0 +1,17 @@
+.fixedColumn { 
+  overflow-x:scroll;
+  overflow-y:visible;
+  width:250px;
+  margin-left: 120px;
+
+  td:first-child {
+    position: fixed;
+    left: 5px
+  }
+}
+
+
+td, th {
+    padding: 5px 20px;
+    width: 100px;
+}
