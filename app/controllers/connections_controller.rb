@@ -27,7 +27,7 @@ class ConnectionsController < AuthenticatedController
     slack_connection = product.connections.where(provider: 'slack').first
     slack = Providers::Slack.new(slack_connection.config, slack_connection.credentials)
     response = slack.fetch_channels
-    puts response
+
     render json: {
       success: true,
       data: {
