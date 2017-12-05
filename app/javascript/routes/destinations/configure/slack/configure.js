@@ -44,7 +44,10 @@ class Configure extends Component {
     this.props.hub.emit(NEXT_STEP, this.props.scoreId)
   }
   handleSave() {
-    this.props.hub.emit(SAVE_CONFIGURATION, this.props.scoreId)
+    this.props.hub.emit(SAVE_CONFIGURATION, {
+      scoreId: this.props.scoreId,
+      connectionId: this.props.connectionId
+    })
   }
   handleSegmentsListChange(e) {
     this.props.hub.emit(FORM_QUANTILES_UPDATE, parseInt(e.target.value))

@@ -48,7 +48,12 @@ class ConfigureDestination extends Component {
     const {
       store: {
         connection: {
-          allProviders
+          allProviders,
+          data: {
+            connections: {
+              byProvider: connectionsByProvider
+            }
+          }
         }
       },
       // Router related stuff
@@ -59,6 +64,7 @@ class ConfigureDestination extends Component {
     } = this.props
 
     const provider = allProviders.find(i => i.name === providerParam)
+    const connection = connectionsByProvider[provider.name]
 
     // Handle the success query param. This is set after a user firs
     // connects a destination. This logic should be moved to the connection
@@ -70,7 +76,7 @@ class ConfigureDestination extends Component {
     }
 
     // @TODO Get score IDs from state.
-    const scores = [1].map(scoreId => <Score { ...this.state } {...this.props} scoreId={scoreId} />)
+    const scores = [4].map(scoreId => <Score { ...this.state } {...this.props} scoreId={scoreId} connection={connection} />)
 
     return (
       <div>

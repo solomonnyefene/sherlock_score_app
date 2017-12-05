@@ -23,6 +23,7 @@ class Score extends Component {
   render () {
     const {
       scoreId,
+      connection = {}, // Cheap
       store,
       hub,
       ProviderComponents
@@ -45,10 +46,10 @@ class Score extends Component {
         { !ProviderComponents && 'Loading' }
         { ProviderComponents
           && view === 'list'
-          && <ProviderComponents.List store={store} hub={hub} scoreId={scoreId} /> }
+          && <ProviderComponents.List store={store} hub={hub} scoreId={scoreId} connectionId={connection.id} /> }
         { ProviderComponents
           && view === 'configure'
-          && <ProviderComponents.Configure store={store} hub={hub} scoreId={scoreId} /> }
+          && <ProviderComponents.Configure store={store} hub={hub} scoreId={scoreId} connectionId={connection.id} /> }
 
       </div>
     )

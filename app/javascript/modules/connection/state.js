@@ -17,6 +17,12 @@ const INITIAL_STATE = {
       error: null,
       providers: [],
       byProvider: {}
+    },
+    monitoredSegments: {
+      fetching: false,
+      error: null,
+      scoreIds: [],
+      byScoreId: {}
     }
   },
   ui: {

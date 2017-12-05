@@ -17,7 +17,7 @@ class Destinations extends Component {
           data: {
             connections: {
               providers: connectionProviders,
-              byProvider: connecionsByProvider
+              byProvider: connectionsByProvider
             }
           }
         }
@@ -26,7 +26,7 @@ class Destinations extends Component {
 
     // Map the providers to destination components.
     const destinations = allProviders.map(p => {
-      const connection = connecionsByProvider[p.name]
+      const connection = connectionsByProvider[p.name]
       return <Destination provider={p} connection={connection} />
     })
 

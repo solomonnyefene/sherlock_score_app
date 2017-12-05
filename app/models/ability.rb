@@ -31,5 +31,13 @@ class Ability
         }
       }
     }
+
+    can :crud, MonitoredSegment, product: {
+      account: {
+        accounts_users: {
+          user_id: user.id
+        }
+      }
+    }
   end
 end

@@ -1,6 +1,8 @@
 class Score < ApplicationRecord
   belongs_to :product
 
+  has_many :monitored_segments
+
   validates :product, presence: true
   validates :config, presence: true
   validate :json_schema, if: :product
