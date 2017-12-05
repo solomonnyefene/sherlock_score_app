@@ -1,0 +1,40 @@
+.stepContainer {
+  p {
+    margin-bottom: 16px !important;
+  }
+
+  .segmentList {
+    padding: 16px;
+    background-color: #F4F4F4;
+    border-radius: 4px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    .segment {
+      margin: 4px 8px;
+      label {
+        margin-left: 4px;
+      }
+    }
+  }
+
+  .channelList {
+    > div {
+      padding: 16px;
+      background-color: #F4F4F4;
+      border-radius: 4px;
+      list-style: square;
+      margin-bottom: 8px;
+    }
+
+    .selector {
+      display: flex;
+      flex-direction: row;
+
+      a {
+        padding: 0 4px;
+        margin: 0 4px;
+      }
+    }
+  }
+}

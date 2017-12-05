@@ -7,14 +7,21 @@ Rails.application.routes.draw do
   get '/destinations/auth/:provider/callback', to: 'oauth#authorize'
 
   # An endpoint to get the current user object.
-  resource :me, only: :index
+  get '/me', to: 'me#get'
 
   resources :accounts, only: :index, defaults: { format: :json }
   resources :km_registrations, only: [:new, :create], path: :registrations
   resources :products, only: :index, defaults: { format: :json } do
-    resources :connections, only: [:index], defaults: { format: :json }
+    get 'slack_channels', to: 'connections#get_slack_channels', member: true
+    resources :connections, only: [:index, :create], defaults: { format: :json }
+    resources :monitored_segments, only: [:create], defaults: { format: :json }
+    resources :scores, except: [:new, :edit, :destroy], defaults: { format: :json }
   end
-  resources :scores, except: [:new, :edit, :destroy], defaults: { format: :json }
+
+  resources :monitored_segments, only: [:show, :update, :destroy], defaults: { format: :json }
+  resources :connections, only: [], defaults: { format: :json } do
+    resources :monitored_segments, only: [:show, :create], defaults: { format: :json }, member: true
+  end
 
   get '*path', to: 'home#index'
 end

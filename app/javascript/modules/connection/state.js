@@ -6,11 +6,28 @@ import allProviders from './providers'
 const INITIAL_STATE = {
   allProviders, // All possible connections
   data: { // Normalized connections for said product
-    providers: [],
-    byProvider: {}
+    slackChannels: {
+      fetching: false,
+      error: null,
+      productIds: [],
+      byProductId: {}
+    },
+    connections: {
+      fetching: false,
+      error: null,
+      providers: [],
+      byProvider: {}
+    },
+    monitoredSegments: {
+      fetching: false,
+      error: null,
+      scoreIds: [],
+      byScoreId: {}
+    }
   },
-  fetching: false,
-  error: null
+  ui: {
+    configure: {}
+  }
 }
 
 export default INITIAL_STATE

@@ -1,13 +1,13 @@
 import React, { Component } from 'react'
 import Heading from 'components/layout/heading'
 import Button from 'components/button'
-import baseConnectionMount from 'modules/connection/base_mount'
+import mountBaseReactions from 'modules/connection/reactions/base'
 import Destination from './destination'
 import styles from './index.scss'
 
 class Destinations extends Component {
   componentWillMount() {
-    baseConnectionMount()
+    mountBaseReactions() // Loads connections by default.
   }
   render() {
     const {
@@ -15,8 +15,10 @@ class Destinations extends Component {
         connection: {
           allProviders,
           data: {
-            providers: connectionProviders,
-            byProvider: connecionsByProvider
+            connections: {
+              providers: connectionProviders,
+              byProvider: connectionsByProvider
+            }
           }
         }
       }
@@ -24,7 +26,7 @@ class Destinations extends Component {
 
     // Map the providers to destination components.
     const destinations = allProviders.map(p => {
-      const connection = connecionsByProvider[p.name]
+      const connection = connectionsByProvider[p.name]
       return <Destination provider={p} connection={connection} />
     })
 
