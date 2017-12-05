@@ -10,7 +10,7 @@ const Avatar = ({ email, className }) => {
 
   return (
     <div className={classes}>
-      <Gravatar size={75} email={email} default='blank' className={styles.avatar} />
+      <Gravatar size={35} email={email} default='blank' className={styles.avatar} />
     </div>
   );
 };

@@ -24,6 +24,27 @@
   font-weight: bold;
 }
 
+.avatar {
+  display: inline-block;
+  vertical-align: middle;
+  width: 30px;
+  height: 30px;
+  background: #d8d8d8;
+  border-radius: 100%;
+  margin-right: 15px;
+}
+
+.identity {
+  width: 220px;
+  overflow: hidden;
+  position: relative;
+  display: inline-block;
+  text-overflow: ellipsis;
+  line-height: 18px;
+  vertical-align: middle;
+  color: #6f7687;
+}
+
 .blankIdentity {
   line-height: 60px;
 

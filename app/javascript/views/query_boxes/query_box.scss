@@ -28,6 +28,7 @@ $tableBorderColor: $grayLight;
 
   :global(.well--body table th:nth-child(1)) {
     text-align: left;
+    width: 28%;
   }
 
   :global(.well--body table td) {
