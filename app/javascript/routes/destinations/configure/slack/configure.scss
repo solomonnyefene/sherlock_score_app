@@ -19,10 +19,22 @@
   }
 
   .channelList {
-    padding: 16px;
-    background-color: #F4F4F4;
-    border-radius: 4px;
-    list-style: square;
-    margin-bottom: 8px;
+    > div {
+      padding: 16px;
+      background-color: #F4F4F4;
+      border-radius: 4px;
+      list-style: square;
+      margin-bottom: 8px;
+    }
+
+    .selector {
+      display: flex;
+      flex-direction: row;
+
+      a {
+        padding: 0 4px;
+        margin: 0 4px;
+      }
+    }
   }
 }

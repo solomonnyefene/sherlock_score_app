@@ -14,11 +14,12 @@ class ConnectionsController < AuthenticatedController
 
   def get_slack_channels
     slack = Providers::Slack.new(connection.config, connection.credentials)
-    channels = slack.fetch_channels
+    response = slack.fetch_channels
+    puts response
     render json: {
       success: true,
       data: {
-        slackChannels: channels
+        slackChannels: response['channels']
       }
     }
   end

@@ -5,6 +5,7 @@ const UPDATE = 'update' // App event.
 const MOUNT_SCORE = 'connection/MOUNT_SCORE'
 const ADD_CONFIGURATION = 'connection/ADD_CONFIGURATION'
 const CANCEL_CONFIGURATION = 'connection/CANCEL_CONFIGURATION'
+const SAVE_CONFIGURATION = 'connection/SAVE_CONFIGURATION'
 
 const mount = function mount() {
   // Product context listener.
@@ -21,6 +22,7 @@ const mount = function mount() {
   store.on(MOUNT_SCORE, mountUIState)
   store.on(ADD_CONFIGURATION, addConfiguration)
   store.on(CANCEL_CONFIGURATION, cancelConfiguration)
+  store.on(SAVE_CONFIGURATION, saveConfiguration)
 }
 
 const fetchByProductId = function fetchByProductId(productId) {
@@ -55,6 +57,8 @@ const addConfiguration = function addConfiguration(scoreId, existingConfig) {
     view: 'configure',
     formState: {
       step: 1,
+      quantiles: [],
+      channels: [],
       ...existingConfig
     }
   })
@@ -68,9 +72,15 @@ const cancelConfiguration = function cancelConfiguration(scoreId) {
   })
 }
 
+const saveConfiguration = scoreId => {
+  const config = store.get().connection.ui.configure[scoreId].formState
+  console.log(config)
+}
+
 export default mount
 export {
   MOUNT_SCORE,
   ADD_CONFIGURATION,
-  CANCEL_CONFIGURATION
+  CANCEL_CONFIGURATION,
+  SAVE_CONFIGURATION
 }

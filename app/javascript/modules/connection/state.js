@@ -9,8 +9,8 @@ const INITIAL_STATE = {
     slackChannels: {
       fetching: false,
       error: null,
-      connectionIds: [],
-      byConnectionId: {}
+      productIds: [],
+      byProductId: {}
     },
     connections: {
       fetching: false,
