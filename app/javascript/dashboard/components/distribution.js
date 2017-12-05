@@ -134,7 +134,7 @@ class Distribution extends Component {
 
     return (
       <div className={classNames(styles.distribution, styles.cell)}>
-        <Header label="Score distribution" />
+        <Header styles={styles.header} label="Score distribution" />
         {content}
       </div>
     );

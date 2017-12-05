@@ -1,7 +1,13 @@
 import React, { Component } from 'react';
 import classNames from 'classnames';
 import OverTimeTile from 'views/query_boxes/over_time_tile';
+import ActiveUsersTile from 'views/query_boxes/active_users_tile';
+import SummaryTile from 'views/query_boxes/summary_tile';
 import { runQuery } from 'query/component_interface';
+
+import Header from './header';
+import Donut from 'components/donut';
+import Dash from 'components/dash';
 
 import style from './summary.scss';
 
@@ -82,13 +88,18 @@ class Summary extends Component {
   render () {
     return (
       <div className={classNames(style.summary, style.cell)}>
-        <OverTimeTile
+        <Header styles={style.header} label="Summary" />
+
+        <SummaryTile
           name={AVERAGE_SCORE}
           title=" "
           description="Average score"
           autoRun={false}
         />
-        <OverTimeTile
+
+        <div className={ style.divider }></div>
+
+        <ActiveUsersTile
           name={ACTIVE_USERS}
           title=" "
           description="Active users"

@@ -6,10 +6,6 @@ $tableBorderColor: $grayLight;
   display: inline-block;
   width: 100%;
 
-  > :global(.well--container) {
-    border: 1px solid $tableBorderColor;
-  }
-
   :global(.well--header) {
     border: 0;
     background-color: $siteBackground;
