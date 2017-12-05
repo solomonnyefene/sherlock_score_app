@@ -1,5 +1,5 @@
 import store from 'modules/store'
-import { object } from 'underscore'
+import { object, pick } from 'underscore'
 
 const UPDATE = 'update' // App event.
 const MOUNT_SCORE = 'connection/MOUNT_SCORE'
@@ -57,7 +57,7 @@ const addConfiguration = function addConfiguration(scoreId, existingConfig) {
     view: 'configure',
     formState: {
       step: 1,
-      quantiles: [],
+      quantile: null,
       channels: [],
       ...existingConfig
     }
@@ -73,8 +73,34 @@ const cancelConfiguration = function cancelConfiguration(scoreId) {
 }
 
 const saveConfiguration = scoreId => {
-  const config = store.get().connection.ui.configure[scoreId].formState
-  console.log(config)
+  const currentProductId = store.get().product.currentProductId
+  const formState = store.get().connection.ui.configure[scoreId].formState
+  const dirtyConfig = formState.set('isSaving', true)
+  const config = pick(dirtyConfig, ['quantile', 'channels', 'id'])
+  const request = config.id
+    ? fetch( `/connections/${ config.id }`, { method: 'PATCH', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(config)  })
+    : fetch( `/products/${ currentProductId }/connections`, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(config)  })
+
+  request
+    .then(r => r.json())
+    .then(({ success, error, data: { connection } }) => {
+      if (error) {
+        throw new Error(error)
+      }
+
+      // Update stale data.
+      const staleConnections = store.get().connection.data.connections.byProductId[connection.product_id]
+      const staleIndex = staleConnections.findIndex(c => c.product_id === connection.product_id)
+      const updatedConnectons = staleConnections.splice(staleIndex, 1, connection)
+
+      // Update status.
+      const staleFormState = store.get().connection.ui.configure[scoreId].formState
+      const updatedFormState = staleFormState.set('isSaving', false)
+    })
+    .catch(err => {
+      console.error(err)
+      alert(err.message)
+    })
 }
 
 export default mount

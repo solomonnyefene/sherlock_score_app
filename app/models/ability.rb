@@ -14,7 +14,7 @@ class Ability
       }
     }
 
-    can :read, Product, account: {
+    can [:read, :get_slack_channels], Product, account: {
       accounts_users: {
         user_id: user.id
       }
@@ -24,7 +24,7 @@ class Ability
       user_id: user.id
     }
 
-    can :crud, Connection, product: {
+    can [:crud, :get_slack_channels], Connection, product: {
       account: {
         accounts_users: {
           user_id: user.id

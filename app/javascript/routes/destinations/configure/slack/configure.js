@@ -47,11 +47,7 @@ class Configure extends Component {
     this.props.hub.emit(SAVE_CONFIGURATION, this.props.scoreId)
   }
   handleSegmentsListChange(e) {
-    this.props.hub.emit(FORM_QUANTILES_UPDATE, {
-      scoreId: this.props.scoreId,
-      quantile: parseInt(e.target.name),
-      type: e.target.checked ? 'add' : 'remove'
-    })
+    this.props.hub.emit(FORM_QUANTILES_UPDATE, parseInt(e.target.value))
   }
   handleChannelSelect(e) {
     this.props.hub.emit(CHANNEL_SELECT_CHANGE, e.target.value)
@@ -61,21 +57,18 @@ class Configure extends Component {
   }
   renderStep1() {
     const { scoreId, store } = this.props
-    console.log(store)
-    const { quantiles } = store.connection.ui.configure[scoreId].formState
-    console.log(quantiles)
+    const { quantile } = store.connection.ui.configure[scoreId].formState
+
     return (
       <div className={ configureStyles.stepContainer }>
         <p>What segments do you want to send to Slack?</p>
         <div className={ configureStyles.segmentList }>
           { SEGMENTS.map(s => (
             <div className={ configureStyles.segment }>
-              <input
-                onChange={ this.handleSegmentsListChange }
-                checked={ !!quantiles.find(q => q === s.quantile) }
-                name={ s.quantile }
-                type="checkbox" />
-              <label htmlFor={ s.quantile }>{ s.name }</label>
+            <label>
+              <input type="radio" value={ s.quantile } checked={ quantile === s.quantile } onChange={ this.handleSegmentsListChange } />
+              { s.name }
+            </label>
             </div>
           )) }
         </div>

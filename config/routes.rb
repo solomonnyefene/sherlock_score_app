@@ -12,13 +12,13 @@ Rails.application.routes.draw do
   resources :accounts, only: :index, defaults: { format: :json }
   resources :km_registrations, only: [:new, :create], path: :registrations
   resources :products, only: :index, defaults: { format: :json } do
-    resources :connections, only: [:index], defaults: { format: :json }
+    get 'slack_channels', to: 'connections#get_slack_channels', member: true
+    resources :connections, only: [:index, :create], defaults: { format: :json }
     resources :scores, except: [:new, :edit, :destroy], defaults: { format: :json }
-
-    member do
-      get 'slack_channels', to: 'connections#get_slack_channels'
-    end
   end
+
+  resources :connections, only: [:show, :update, :destroy], defaults: { format: :json }
+
 
   get '*path', to: 'home#index'
 end

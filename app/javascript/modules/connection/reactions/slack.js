@@ -15,7 +15,7 @@ const mount = function mount(scoreId) {
   store.on(PREV_STEP, prevStep)
   store.on(NEXT_STEP, nextStep)
   store.on(FETCH_SLACK_CHANNELS, fetchSlackChannels)
-  store.on(FORM_QUANTILES_UPDATE, updateFormQuantiles)
+  store.on(FORM_QUANTILES_UPDATE, updateFormQuantile(scoreId))
   store.on(CHANNEL_SELECT_CHANGE, updateSelectedChannel(scoreId))
   store.on(ADD_CHANNEL, addChannel(scoreId))
 }
@@ -57,15 +57,9 @@ const fetchSlackChannels = () => {
   })
 }
 
-const updateFormQuantiles = ({ scoreId, type, quantile }) => {
+const updateFormQuantile = scoreId => quantile => {
   const formState = store.get().connection.ui.configure[scoreId].formState
-
-  if (type === 'add') {
-    formState.quantiles.push(quantile)
-  } else if (type === 'remove') {
-    const index = formState.quantiles.indexOf(quantile)
-    formState.quantiles.splice(index, 1)
-  }
+  formState.set('quantile', quantile)
 }
 
 const updateSelectedChannel = scoreId => channel =>
