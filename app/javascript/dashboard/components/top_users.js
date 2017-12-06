@@ -63,7 +63,7 @@ const getRankQuery = config => {
     options: {
       sort: 2,
       order: 'asc',
-      limit: 10,
+      limit: 50,
       offset: 0
     }
   };

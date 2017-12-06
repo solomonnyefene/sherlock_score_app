@@ -4,6 +4,8 @@ import { min } from 'underscore';
 import Select from 'components/km_select';
 import Pagination from 'components/pagination';
 
+import styles from './paginator.scss';
+
 
 const RESULTS_PER_PAGE = [
   { key: 10, name: '10' },
@@ -31,13 +33,8 @@ class Paginator extends Component {
 
   render () {
     return (
-      <div className={classNames('pagination-editor')}>
-        <strong>Showing</strong>
-        <Select
-          options={RESULTS_PER_PAGE}
-          onChange={this._setResultsPerPage}
-          value={this.props.perPage}
-        />
+      <div className={styles.paginator}>
+        <strong>Showing:</strong>
         {this._renderResultsRange()}
         <Pagination {...this.props} />
       </div>
