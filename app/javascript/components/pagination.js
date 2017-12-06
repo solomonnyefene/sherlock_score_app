@@ -1,6 +1,9 @@
 import React, { Component } from 'react';
+import classNames from 'classnames';
 import _ from 'underscore';
-import Icon from 'components/icon';
+import MaterialIcon from 'material-icons-react';
+
+import styles from './pagination.scss';
 
 const preventDefault = function (event) {
   ev.preventDefault();
@@ -30,14 +33,18 @@ class Pagination extends Component {
       prevHandler = this._onPageChange.bind(this, currentPage - 1);
     }
 
+    const previousClasses = classNames(styles.pageNumber, styles.first, {
+      [styles.disabled]: isFirst
+    });
+
     return (
-      <li key='prev' className={className}>
+      <li key='prev' className={previousClasses}>
         <a role='button' href='javascript://' tabIndex='0'
           className='pagination--link'
           onClick={prevHandler}
           aria-disabled={isFirst}
           aria-label='Previous'>
-          <Icon icon={Icon.PAGE_PREV} />
+          <MaterialIcon icon="keyboard_arrow_left" size={18} />
         </a>
       </li>
     );
@@ -81,8 +88,12 @@ class Pagination extends Component {
         pageNumberHandler = this._onPageChange.bind(this, pageIndex);
       }
 
+      const numberClasses = classNames(styles.pageNumber, {
+        [styles.active]: isCurrent
+      });
+
       pageNumberElements.push(
-        <li key={pageIndex} className={className}>
+        <li key={pageIndex} className={numberClasses}>
           <a role='button'
              href='javascript://'
              className='pagination--link'
@@ -111,14 +122,16 @@ class Pagination extends Component {
       nextHandler = this._onPageChange.bind(this, currentPage + 1);
     }
 
+    const nextClasses = classNames(styles.pageNumber, styles.last);
+
     return (
-      <li key='next' className={className}>
+      <li key='next' className={nextClasses}>
         <a role='button' href='javascript://' tabIndex='0'
           className='pagination--link'
           onClick={nextHandler}
           aria-disabled={isLast}
           aria-label='Next'>
-          <Icon icon={Icon.PAGE_NEXT} />
+          <MaterialIcon icon="keyboard_arrow_right" size={18} />
         </a>
       </li>
     );
@@ -132,7 +145,7 @@ class Pagination extends Component {
     }
 
     return (
-      <ul className="buttongroup buttongroup-toggle pagination" aria-label='Pagination'>
+      <ul className={styles.pagination} aria-label='Pagination'>
         {this._renderPrevious()}
         {this._renderPageNumbers()}
         {this._renderNext()}
