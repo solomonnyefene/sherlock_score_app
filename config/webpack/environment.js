@@ -1,5 +1,16 @@
-const { environment } = require('@rails/webpacker')
-const merge = require('webpack-merge')
+const { environment } = require('@rails/webpacker');
+const webpack = require('webpack');
+const merge = require('webpack-merge');
+const dotenv = require('dotenv');
+
+const dotenvFiles = [
+  '.env'
+]
+dotenvFiles.forEach((dotenvFile) => {
+  dotenv.config({ path: dotenvFile, silent: true })
+});
+
+environment.plugins.set('Environment', new webpack.EnvironmentPlugin(JSON.parse(JSON.stringify(process.env))));
 
 const myCssLoaderOptions = {
   modules: true,
@@ -7,8 +18,8 @@ const myCssLoaderOptions = {
   localIdentName: '[folder]__[local]___[hash:base64:5]'
 }
 
-const CSSLoader = environment.loaders.get('style').use.find(el => el.loader === 'css-loader')
+const CSSLoader = environment.loaders.get('style').use.find(el => el.loader === 'css-loader');
 
-CSSLoader.options = merge(CSSLoader.options, myCssLoaderOptions)
+CSSLoader.options = merge(CSSLoader.options, myCssLoaderOptions);
 
-module.exports = environment
+module.exports = environment;
