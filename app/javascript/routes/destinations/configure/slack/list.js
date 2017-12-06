@@ -1,43 +1,37 @@
 import React, { Component } from 'react'
 import Button from 'components/button'
-import { ADD_CONFIGURATION } from 'modules/connection/reactions/base'
+import mountReactions, { ADD_CONFIGURATION } from 'modules/connection/reactions/base'
 import styles from '../index.scss'
 import listStyles from './list.scss'
 import MaterialIcon from 'material-icons-react'
 import Toggle from 'react-toggle'
 
+const QUANTILE_NAMES = [
+  'Highly Engaged',
+  'Engaged',
+  'Passive',
+  'Unengaged',
+  'In Danger'
+].reverse()
+
 class Configuration extends Component {
   renderRealtime(props) {
     const {
-      isAll,
-      segmentName,
-      channels, // @TODO Hook to Slack to keep channel names up to date.
+      segment_type,
+      segment,
+      config, // @TODO Hook to Slack to keep channel names up to date.
      } = props
-     const channelNames = channels.map(c => '#' + c.name).join(', ')
+     const channelNames = config.map(c => '#' + c.name).join(', ')
+     const isAll = segment_type === 'all_quantiles'
+     const segmentName = QUANTILE_NAMES[segment - 1]
 
      return <span>Send <b>realtime</b> notifications about { isAll && <b>all</b> } new { !isAll && <b>{ segmentName }</b> } users to <b>{ channelNames }</b>.</span>
   }
-  renderScheduled(props) {
-    const {
-      isAll,
-      segmentName,
-      channels, // @TODO Hook to Slack to keep channel names up to date.
-      type,
-      frequency,
-      time,
-     } = props
-
-     const channelNames = channels.map(c => '#' + c.name).join(', ')
-
-     return <span>Send <b>{ frequency } { time }</b> summaries about { isAll && <b>all</b> } new { !isAll && <b>{ segmentName }</b> } users to <b>{ channelNames }</b>.</span>
-  }
   render() {
-    const summary = this.props.type === 'realtime' ? this.renderRealtime(this.props) : this.renderScheduled(this.props)
-
     return (
       <div className={ listStyles.configuration }>
         <div className={ listStyles.summary }>
-          { summary }
+          { this.renderRealtime(this.props) }
         </div>
         <div className={ listStyles.actions }>
           <Toggle className={ listStyles.toggle } />
@@ -54,8 +48,18 @@ class Configuration extends Component {
 }
 
 class SlackConfigurationList extends Component {
+  componentWillMount() {
+    mountReactions()
+  }
   render() {
-    const { hub, scoreId } = this.props
+    const { hub, scoreId, store } = this.props
+    const {
+      connection: {
+        data: { monitoredSegments: { byScoreId } }
+      }
+    } = store
+
+    const monitoredSegments = byScoreId[scoreId] || []
 
     const fakeConfigs = [{
       isAll: true,
@@ -67,7 +71,7 @@ class SlackConfigurationList extends Component {
       type: 'realtime'
     }]
 
-    const configurations = fakeConfigs.map(c => <Configuration {...c} />)
+    const configurations = monitoredSegments.map(ms => <Configuration {...ms} />)
 
     return [
       <div className={ styles.options }>

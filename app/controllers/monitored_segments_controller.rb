@@ -4,6 +4,12 @@ class MonitoredSegmentsController < AuthenticatedController
   skip_before_action :verify_authenticity_token, :only => :create # per https://github.com/GeekPark/gpk_account/issues/183
 
   def index
+    render json: {
+      success: true,
+      data: {
+        monitoredSegments: connection.monitored_segments
+      }
+    }
   end
 
   def create
@@ -13,13 +19,6 @@ class MonitoredSegmentsController < AuthenticatedController
       data: {
         monitoredSegment: monitored_segment
       }
-    }
-  end
-
-  def show
-    render json: {
-      success: true,
-      data: connection
     }
   end
 
