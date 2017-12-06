@@ -8,9 +8,7 @@ class MonitoredSegmentResultWorker
   ]
 
   include Sidekiq::Worker
-
   sidekiq_options queue: 'sherlock'
-
 
   def perform(message)
     # The Redis command to push to queue.
@@ -45,6 +43,10 @@ class MonitoredSegmentResultWorker
     'HARCODED SCORE NAME'
   end
 
+  def people
+    result['people'].map { | person | person['identity'] }
+  end
+
   def provider_message(provider)
     Oj.generate({
       score_id: monitored_segment.score_id,
@@ -54,7 +56,7 @@ class MonitoredSegmentResultWorker
       segment_type: monitored_segment.segment_type,
       connection_id: monitored_segment.connection_id,
       config: monitored_segment.config[provider],
-      people: result['people']
+      people: people
     })
   end
 end
