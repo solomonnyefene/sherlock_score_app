@@ -83,7 +83,7 @@ class Configure extends Component {
     const currentProductId = this.props.store.product.currentProductId
     const channels = this.props.store.connection.data.slackChannels.byProductId[currentProductId]
 
-    const channelList = formState.channels.map(c => <div>{ c.name }</div>)
+    const channelList = formState.channels.map(c => <div className={ configureStyles.channel }>{ c.name }</div>)
     return (
       <div className={ configureStyles.stepContainer }>
         <p>Which channels do you want these segments sent to?</p>
