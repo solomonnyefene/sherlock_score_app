@@ -1,3 +1,5 @@
+require 'sidekiq/web'
+
 Rails.application.routes.draw do
   root to: 'home#index'
   devise_for :users
@@ -22,6 +24,8 @@ Rails.application.routes.draw do
   resources :connections, only: [], defaults: { format: :json } do
     resources :monitored_segments, only: [:show, :create], defaults: { format: :json }, member: true
   end
+
+  mount Sidekiq::Web => '/sidekiq'
 
   get '*path', to: 'home#index'
 end
