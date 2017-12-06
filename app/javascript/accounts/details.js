@@ -21,47 +21,11 @@ export default class AccountDetails extends Component {
         <Hero header={company} subHeader="Created 20 days ago" score={70} />
 
         <div className={styles.container}>
-          <div className={styles.stats}>
-            <div className={styles.cell}>
-              <h1>Traits</h1>
-              <ul>
-                <li>
-                  <div className={styles.trait}>
-                    Active users
-                  </div>
-                  <div className={styles.value}>
-                    10
-                  </div>
-                </li>
-                <li>
-                  <div className={styles.trait}>
-                    Avg score
-                  </div>
-                  <div className={styles.value}>
-                    70 <Donut className={styles.donut} percent={70} radius={12} strokeWidth={6} showNum={false} />
-                  </div>
-                </li>
-                <li>
-                  <div className={styles.trait}>
-                    Total users
-                  </div>
-                  <div className={styles.value}>
-                    22
-                  </div>
-                </li>
-                <li>
-                  <div className={styles.trait}>
-                    Created at
-                  </div>
-                  <div className={styles.value}>
-                    2017-11-02
-                  </div>
-                </li>
-              </ul>
-            </div>
-          </div>
           <div className={classNames(styles.people, styles.cell)}>
-            <h1 className={ styles.count }>1337 Active Users</h1>
+            <h1 className={ styles.count }>
+              <span className={ styles.activeUsers }>1,337 Active Users</span>
+              <span className={ styles.totalUsers }>5,023 total</span>
+            </h1>
             <FixedTable />
           </div>
         </div>
