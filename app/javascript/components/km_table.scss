@@ -47,27 +47,15 @@ $tableBorderRadius: 4px;
   }
 }
 
-.tr:hover > .td {
-  background: $tableHeaderBackgroundColor;
-}
-
 .td {
   border-left: 1px solid mix($tableBorderColor, $tableHeaderBackgroundColor, 25%);
 }
 
 .th,
 .td {
-  padding: 1em;
-  border-top: $tableBorder;
+  padding: 15px 25px;
+  border-bottom: $tableBorder;
   background: $siteBackground;
-
-  &:first-child {
-    border-left: $tableBorder;
-  }
-
-  &:last-child {
-    border-right: $tableBorder;
-  }
 }
 
 .tdBorderless {
@@ -76,10 +64,10 @@ $tableBorderRadius: 4px;
 }
 
 .th {
-  padding: 1em 1em 0.75em;
+  padding: 12px 25px;
   background: $tableHeaderBackgroundColor;
   color: $tableBodyTextColor;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   text-transform: uppercase;
   vertical-align: top;
