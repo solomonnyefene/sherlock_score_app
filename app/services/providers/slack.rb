@@ -10,6 +10,12 @@ module Providers
       @credentials = credentials
     end
 
+    def send_message(message)
+      post('/api/chat.postMessage', message.merge({
+        token: credentials['access_token'],
+      }))
+    end
+
     def fetch_channels
       post('/api/channels.list', {
         token: credentials['access_token'],
