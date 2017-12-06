@@ -15,40 +15,80 @@ class SlackWorker
 
     @slack = Providers::Slack.new(connection.config, connection.credentials)
 
-    channels.each do |channel|
-      people.each do | person |
-        slack_message = {
-          icon_url: 'https://cdn.dribbble.com/users/1110694/screenshots/3201285/sherlock_dribbble.png',
-          username: "sherlockbot",
-          channel: channel['id'],
-          text: "`#{ person }` is *#{ QUANTILE_NAMES[quantile] }*"
-        }
-
-        @slack.send_message slack_message
-      end
+    config['channels'].each do | channel |
+      channel_id = channel['id']
+      response = @slack.send_message realtime_message(channel_id)
+      puts response
     end
-
   end
 
   private
 
-  def message
-    @message
+  def realtime_message(channel_id)
+    count = people.length
+    noun = count === 1 ? 'person' : 'people'
+    verb = count === 1 ? 'is' : 'are'
+    {
+      icon_url: 'https://cdn.dribbble.com/users/1110694/screenshots/3201285/sherlock_dribbble.png',
+      username: "sherlockbot",
+      channel: channel_id,
+      text: "What's up, Holmes! #{ count } new #{ noun } #{ verb } *#{ segment_name }*.",
+      attachments: Oj.generate([
+          {
+            color: "#46CBA4",
+            fields: [
+                  {
+                    title: "Score Profile",
+                    value: score_name,
+                    short: true
+                  },
+                   {
+                    title: "Segment Name",
+                    value: segment_name,
+                    short: true
+                  },
+                  {
+                    title: noun.capitalize,
+                    value: truncated_people,
+                    short: false
+                  }
+
+              ]
+          }
+      ])
+    }
+  end
+
+  def result
+    @result ||= Oj.load(@message)
   end
 
   def connection
-    @connection ||= Connection.find(message['connection_id'])
+    @connection ||= Connection.find(result['connection_id'])
   end
 
-  def channels
-    message['segment_config']
+  def config
+    result['config']
   end
 
   def people
-    message['people']
+    result['people']
   end
 
-  def quantile
-    message['segment']  - 1
+  def segment_name
+    result['segment_name']
+  end
+
+  def score_name
+    result['score_name']
+  end
+
+  def truncated_people
+    first_four = people.slice(0, 4).join(', ')
+
+    return first_four if people.length <= 4
+
+    remaining = people.length - 4
+    "#{ first_four }, +#{ remaining } more"
   end
 end

@@ -1,20 +1,28 @@
 class MonitoredSegmentResultWorker
+  QUANTILE_NAMES = [
+    'Unengaged',
+    'In Danger',
+    'Passive',
+    'Engaged',
+    'Highly Engaged'
+  ]
+
   include Sidekiq::Worker
 
   sidekiq_options queue: 'sherlock'
 
 
   def perform(message)
-    # Oj.generate({class:"MonitoredSegmentResultWorker",args:[Oj.generate({people:["gsamson@kissmetrics"]})],retry:true})
+    # The Redis command to push to queue.
+    # lpush queue:sherlock "{\"class\":\"MonitoredSegmentResultWorker\",\"args\":[\"{\\\"people\\\":[\\\"gsamson@kissmetrics\\\"],\\\"sherlock_id\\\":6}\"],\"retry\":true}"
+
     @message = message
 
-    # Constructs a message that includes everything BUT credentials.
-    monitored_segments.each do |monitored_segment|
-      connection_message = connection_worker_message(monitored_segment)
-      klass = "#{connection_message[:provider]}Worker".camelize.safe_constantize
+    monitored_segment.config.each do | provider, provider_config |
+      klass = "#{ provider }Worker".camelize.safe_constantize
       return unless klass
-      puts klass
-      klass.perform_async(connection_message)
+
+      klass.perform_async(provider_message provider)
     end
   end
 
@@ -24,17 +32,29 @@ class MonitoredSegmentResultWorker
     @result ||= Oj.load(@message)
   end
 
-  def monitored_segments
-    @monitored_segments ||= MonitoredSegment.find(result['sherlock_ids'])
+  def monitored_segment
+    @monitored_segment ||= MonitoredSegment.find(result['sherlock_id'])
   end
 
-  def connection_worker_message(monitored_segment)
-    {
-      provider: monitored_segment.connection.provider,
+  def segment_name
+    QUANTILE_NAMES[monitored_segment.segment - 1]
+  end
+
+  def score_name
+    # TODO Pull from the score record.
+    'HARCODED SCORE NAME'
+  end
+
+  def provider_message(provider)
+    Oj.generate({
+      score_id: monitored_segment.score_id,
+      score_name: score_name,
       segment: monitored_segment.segment,
-      connection_id: monitored_segment.connection.id,
-      segment_config: monitored_segment.config,
+      segment_name: segment_name,
+      segment_type: monitored_segment.segment_type,
+      connection_id: monitored_segment.connection_id,
+      config: monitored_segment.config[provider],
       people: result['people']
-    }
+    })
   end
 end
