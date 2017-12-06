@@ -1,0 +1,4 @@
+:queues:
+  - sherlock
+  - sherlock_slack
+  - default
