@@ -3,7 +3,6 @@ import { last, isNumber } from 'underscore';
 import { Model } from 'backbone';
 import moment from 'moment';
 import SessionStorage from 'lib/session_storage';
-
 import BaseCollection from 'collections/base_collection';
 import BaseModel from './base_model';
 import Period from 'models/period';

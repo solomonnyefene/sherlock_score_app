@@ -9,14 +9,14 @@ const SearchHighlighter = createClass({
       throw new Error('Must provide a formatter.');
     }
     this._formatter = formatter;
-  }
+  },
 
   setSearch (search) {
     const split = search.split('').map(escape);
     const regex = ('^(.*?)(' + split.join(')(.*?)(') + ')(.*)$');
 
     this._match = new RegExp(regex, 'i');
-  }
+  },
 
   highlight (text) {
     var match = text.match(this._match);

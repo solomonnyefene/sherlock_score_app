@@ -1,7 +1,7 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import { noop } from 'underscore';
-import { NewButton } from 'components/core';
+import NewButton from 'components/core/new_button';
 
 import styles from './footer.scss';
 

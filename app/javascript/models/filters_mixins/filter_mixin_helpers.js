@@ -1,4 +1,6 @@
-import { Event, Property, ProxyParticle } from 'models/particles';
+import Event from 'models/event';
+import Property from 'models/property';
+import ProxyParticle from 'models/proxy_particle';
 import { noop } from 'underscore';
 
 function parseParticle (particleName, attrs, product, attrName, parseLegacy) {

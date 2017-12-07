@@ -1,11 +1,12 @@
+import PropTypes from 'prop-types';
 import classNames from 'classnames';
 import $ from 'jquery';
 import { omit, result, noop } from 'underscore';
-import React, { Component, PropTypes } from 'react';
+import React, { Component } from 'react';
 import ReactDOM from 'react-dom';
 import Popup from './popup';
 import Icon from './icon';
-import PickerList, { renderItemName } from './picker_list';
+import PickerList from './picker_list';
 
 import styles from './picker.scss';
 
@@ -124,7 +125,7 @@ class Picker extends Component {
     return (
       <div className={containerClasses}>
         <label onClick={e => this.toggle(e)} className={classNames(labelClasses)}>
-          <span>{renderItemName(selectedItem, this.props)}</span>
+          <span>{PickerList.renderItemName(selectedItem, this.props)}</span>
         </label>
         {this._renderPopup()}
         <Icon className={styles.pickerChevron} icon={Icon.CHEVRON_DOWN} />

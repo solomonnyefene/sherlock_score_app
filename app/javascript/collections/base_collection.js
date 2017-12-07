@@ -7,10 +7,11 @@ var BaseCollection = Backbone.Collection.extend({
     this._loadingDeferred = null;
   },
 
-  load: function () {
+  load: function (options) {
     if (!this._loadingDeferred) {
       this._loadingDeferred = this.fetch({
-        reset: true
+        reset: true,
+        ...options
       });
     }
 
@@ -24,6 +25,10 @@ var BaseCollection = Backbone.Collection.extend({
 
     if (resp.data) {
       return resp.data;
+    }
+
+    if (this.product) {
+      resp.map(model => model.product = this.product);
     }
 
     return resp;

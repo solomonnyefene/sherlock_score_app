@@ -2,13 +2,17 @@ import { Model } from 'backbone';
 import Filters from 'models/filters';
 
 const EventWeight = Model.extend({
-  initialize ({ filter }, { product }) {
-    this._product = product;
+  initialize ({ filter }, options = {}) {
+    this._product = (options.product || (this.collection || {})._product);
+
+    if (!this._product) {
+      throw new Error('Product required to instantiate Event Weights');
+    }
 
     if (filter instanceof Filters.Filter) {
       this.set({ filter });
     } else {
-      this.set({ filter: Filters.parse(filter, product) });
+      this.set({ filter: Filters.parse(filter, this._product) });
     }
   },
 

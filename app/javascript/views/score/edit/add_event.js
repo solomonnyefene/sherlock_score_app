@@ -1,6 +1,8 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
-import { Picker, NewButton, Icon } from 'components/core';
+import Picker from 'components/core/picker';
+import NewButton from 'components/core/new_button';
+import Icon from 'components/core/icon';
 
 import styles from './add_event.scss';
 
@@ -33,7 +35,7 @@ class AddEvent extends Component {
         <Picker
           items={unweighted}
           keyField='id'
-          labelField='utf8_display_name'
+          labelField='name'
           defaultLabel='Select an event'
           onChange={event => this._addEvent(event)}
           small
@@ -56,7 +58,7 @@ class AddEvent extends Component {
       <NewButton
         theme="link"
         className={styles.addEvent}
-        onClick={() => this.setState({ dropdown: true })}
+        onClick={(e) => this.setState({ dropdown: true })}
         disabled={isDisabled}
       >
         <Icon icon={Icon.ADD} className={styles.addIcon} />

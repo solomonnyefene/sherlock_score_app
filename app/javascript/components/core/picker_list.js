@@ -1,8 +1,9 @@
+import PropTypes from 'prop-types';
 import classNames from 'classnames';
 import $ from 'jquery';
 import _ from 'underscore';
 import { Collection } from 'backbone';
-import React, { Component, PropTypes } from 'react';
+import React, { Component } from 'react';
 import ReactDOM from 'react-dom';
 import SearchController from 'util/search_controller';
 import Keycodes from 'util/keycodes';

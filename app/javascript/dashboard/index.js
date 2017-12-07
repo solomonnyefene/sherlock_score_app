@@ -1,3 +1,4 @@
+import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import style from './index.scss';
 import classNames from 'classnames';
@@ -33,7 +34,15 @@ const mockProduct = {
 };
 
 class Dashboard extends Component {
+  static propTypes = {
+    product: PropTypes.object.isRequired,
+    score: PropTypes.object.isRequired,
+    events: PropTypes.object.isRequired
+  };
+
   componentWillMount () {
+    // TODO:  const { product } = this.props;
+
     queryMount(TOP_USERS, 'people_search', mockProduct);
     queryMount(AVERAGE_SCORE, 'score_over_time', mockProduct);
     queryMount(ACTIVE_USERS, 'segment_over_time', mockProduct);
@@ -42,10 +51,12 @@ class Dashboard extends Component {
   }
 
   render () {
+    const { product, score, events } = this.props;
+
     return (
       <div>
         <Heading>Score dashboard</Heading>
-        <ConfigureScore />
+        <ConfigureScore product={product} score={score} events={events} />
         <div className={classNames(style.engagementOverTime, style.cell)}>
           <Header label="Engagement score over time" styles={style.engagementHeader}>
             <div className={style.selectContainer}>

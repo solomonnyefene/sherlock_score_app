@@ -1,23 +1,26 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import classNames from 'classnames';
-import Button from 'components/button';
+import Button from 'components/core/new_button';
 import Header from './header';
+import Slideout from 'components/core/slideout';
+import ScoreSlideout from 'views/score/edit/slideout';
 
 import style from './configure_score.scss';
 
 class ConfigureScore extends Component {
   static propTypes = {
+    product: PropTypes.object.isRequired,
     score: PropTypes.object.isRequired,
     events: PropTypes.object.isRequired
   };
 
   _closePanel () {
-    this.slideout.close();
+    this._slideout.close();
   }
 
   _openPanel () {
-    this.slideout.open();
+    this._slideout.open();
   }
 
   render () {
@@ -28,10 +31,9 @@ class ConfigureScore extends Component {
         <h1>Configure your score</h1>
         <p>You're almost there. Just tell us what your key events are and we'll score your users.</p>
         <Button onClick={() => this._openPanel()}>Configure score</Button>
-        <Slideout ref={el => this.slideout = el}>
+        <Slideout ref={el => this._slideout = el}>
           <ScoreSlideout
             score={score}
-            config={score.getMetricConfig()}
             events={events}
             onCancel={() => this._closePanel()}
           />

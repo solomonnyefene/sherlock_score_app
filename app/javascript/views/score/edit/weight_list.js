@@ -3,7 +3,7 @@ import React, { Component } from 'react';
 import EmptyState from 'components/empty_state';
 import WeightItem from './weight_item';
 import AddEvent from './add_event';
-import { BackboneConnections } from 'higher_orders';
+import BackboneConnections from 'higher_orders/backbone_connections';
 
 import styles from './weights.scss';
 

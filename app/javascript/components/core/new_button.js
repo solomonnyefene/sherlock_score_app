@@ -1,7 +1,6 @@
 import PropTypes from 'prop-types';
 import React from 'react';
 import classNames from 'classnames';
-import { withLinkTo } from 'higher_orders';
 import _ from 'underscore';
 
 import styles from './new_button.scss';
@@ -88,4 +87,4 @@ NewButton.propTypes = {
   tooltip: PropTypes.string
 };
 
-export default withLinkTo(NewButton);
+export default NewButton;

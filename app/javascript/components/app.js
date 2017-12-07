@@ -42,6 +42,7 @@ class App extends Component {
     productMount()
   }
   render() {
+    const { product } = this.props;
     const routeProps = {
       store: this.props.appStoreData,
       hub: appStore.getEventHub()
@@ -54,7 +55,7 @@ class App extends Component {
 
           <main>
             <Route exact path="/" component={Home} />
-            <Route path="/dashboard" component={Dashboard} />
+            <Route path="/dashboard" component={() => <Dashboard product={product} />} />
             <Route path="/people" component={People} />
             <Route path="/person/:email" component={PersonDetails} />
             <Route path="/account-overview" component={Accounts} />

@@ -3,13 +3,21 @@ import Backbone from 'backbone';
 import { createClass } from 'util/classify';
 import ValidationContext from 'util/validation_context';
 import Period from 'models/period';
-import {
-  BaseMixin, EventMixin, PropertyMixin, FrequencyMixin, FunnelDisallowedMixin,
-  DateRangeMixin, RawDateRangeMixin, ValueMixin, EventWithPropertyMixin,
-  MessageMixin, CohortMixin, ABTestMixin, PathMixin, PopulationMixin,
-  ProxyParticleMixin
-} from './filters_mixins';
-import { ProxyParticle } from 'models/particles';
+import BaseMixin from './filters_mixins/base_mixin';
+import EventMixin from './filters_mixins/event_mixin';
+import PropertyMixin from './filters_mixins/property_mixin';
+import FrequencyMixin from './filters_mixins/frequency_mixin';
+import FunnelDisallowedMixin from './filters_mixins/funnel_disallowed_mixin';
+import DateRangeMixin from './filters_mixins/date_range_mixin';
+import RawDateRangeMixin from './filters_mixins/raw_date_range_mixin';
+import ValueMixin from './filters_mixins/value_mixin';
+import EventWithPropertyMixin from './filters_mixins/event_with_property_mixin';
+import CohortMixin from './filters_mixins/cohort_mixin';
+import ABTestMixin from './filters_mixins/ab_test_mixin';
+import PathMixin from './filters_mixins/path_mixin';
+import PopulationMixin from './filters_mixins/population_mixin';
+import ProxyParticleMixin from './filters_mixins/proxy_particle_mixin';
+import ProxyParticle from 'models/proxy_particle';
 import { mapKeys } from 'util/object';
 
 const V2_TO_V3_MAPPINGS = {
@@ -725,15 +733,6 @@ const Filters = (function () {
   Filter.defineFilter('current_value', [BaseMixin, PropertyMixin, ValueMixin, FunnelDisallowedMixin]);
   Filter.defineFilter('population', [BaseMixin, PopulationMixin]);
   Filter.defineFilter('proxyParticle', [ProxyParticleMixin, FrequencyMixin, DateRangeMixin]);
-
-  // message filters
-  Filter.defineFilter('message_delivered', [BaseMixin, MessageMixin, DateRangeMixin]);
-  Filter.defineFilter('message_received', [BaseMixin, MessageMixin, DateRangeMixin]);
-  Filter.defineFilter('message_opened', [BaseMixin, MessageMixin, DateRangeMixin]);
-  Filter.defineFilter('message_clicked', [BaseMixin, MessageMixin, DateRangeMixin]);
-  Filter.defineFilter('message_bounce', [BaseMixin, MessageMixin, DateRangeMixin]);
-  Filter.defineFilter('message_dropped', [BaseMixin, MessageMixin, DateRangeMixin]);
-  Filter.defineFilter('message_converted', [BaseMixin, MessageMixin, DateRangeMixin]);
 
   // "view people" filters
   Filter.defineFilter('ab_test', [ABTestMixin, RawDateRangeMixin, FunnelDisallowedMixin]);

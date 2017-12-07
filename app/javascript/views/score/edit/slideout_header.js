@@ -1,8 +1,8 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
-import { Select } from 'components/core';
+import Select from 'components/core/select';
 import PageHeader from 'views/page_header';
-import { BackboneConnections } from 'higher_orders';
+import BackboneConnections from 'higher_orders/backbone_connections';
 
 import styles from './header.scss';
 

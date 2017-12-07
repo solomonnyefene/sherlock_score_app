@@ -4,8 +4,12 @@ import EventWeight from './event_weight';
 const EventWeights = Collection.extend({
   model: EventWeight,
 
-  initialize (models, { product }) {
-    this._product = product;
+  initialize (models, options = {}) {
+    this._product = options.product;
+
+    if (!this._product) {
+      throw new Error('Product required to instantiate Event Weights');
+    }
   },
 
   getWeights () {

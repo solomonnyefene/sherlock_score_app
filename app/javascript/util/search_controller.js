@@ -10,12 +10,12 @@ const SearchController = createClass({
     this._options = _.defaults(options || {}, {
       textField: 'name'
     });
-  }
+  },
 
   setItems (items = []) {
     this._items = items.slice();
     this.setSearch(this._searchText);
-  }
+  },
 
   setSearch (search) {
     var items = this._items;
@@ -32,15 +32,15 @@ const SearchController = createClass({
 
     this._searchText = search;
     this.trigger('change', this._arrangedItems);
-  }
+  },
 
   getArrangedItems () {
     return this._arrangedItems.slice();
-  }
+  },
 
   _searchIsContinuous (search) {
     return search.length > 0 && search.indexOf(this._searchText) === 0;
-  }
+  },
 
   _filterAndSortItems (search, items) {
     var regex = '^(.*?)' + search.split('').map(escape).join('(.*?)'),

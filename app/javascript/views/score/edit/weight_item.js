@@ -1,6 +1,6 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
-import { Slider } from 'components/core';
+import Slider from 'components/core/slider';
 
 const MIN_WEIGHT = 0;
 const MAX_WEIGHT = 10;

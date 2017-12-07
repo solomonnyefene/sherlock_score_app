@@ -1,0 +1,249 @@
+@import '../../lib/ui_common/theme';
+
+// Base button
+%button {
+  display: inline-block;
+  margin: 0;
+  transition: 0.15s ease-in-out;
+  border: 1px solid;
+  border-radius: 4px;
+  font-size: 15px;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-font-smoothing: antialiased;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+
+// Button theme mixin
+@mixin buttonTheme($color, $activeColor, $textColor, $textColorActive) {
+  @extend %button;
+
+  border-color: $color;
+  background: $color;
+  color: $textColor;
+
+  &:hover,
+  &:active {
+    border-color: $activeColor;
+    background: $activeColor;
+    color: $textColorActive;
+  }
+
+  &:focus {
+    outline: 0;
+  }
+
+  &[disabled] {
+    cursor: not-allowed;
+    opacity: 0.65;
+
+    &:hover {
+      border-color: $color;
+      background: $color;
+      color: $textColor;
+    }
+  }
+
+  &.selected {
+    cursor: default;
+    opacity: 1;
+  }
+}
+
+@mixin showGrayDisabled() {
+  &[disabled],
+  &[disabled]:hover {
+    border-color: $buttonDisabled;
+    background: $buttonDisabled;
+    color: $buttonDisabledTextColor;
+  }
+}
+
+// Themes
+.primary {
+  @include buttonTheme(
+    $buttonPrimary,
+    $buttonPrimaryActive,
+    $buttonTextColor,
+    $buttonPrimaryTextColorActive
+  );
+  @include showGrayDisabled;
+}
+
+.mono {
+  @include buttonTheme(
+    $buttonMono,
+    $buttonMonoActive,
+    $buttonMonoTextColor,
+    $buttonPrimaryTextColorActive
+  );
+  @include showGrayDisabled;
+}
+
+.black {
+  @include buttonTheme(
+      $buttonBlack,
+      $buttonBlackActive,
+      $buttonBlackTextColor,
+      $buttonBlackTextColorActive
+  );
+  @include showGrayDisabled;
+}
+
+.secondary {
+  @include buttonTheme(
+    $buttonSecondary,
+    $buttonSecondaryActive,
+    $buttonSecondaryTextColor,
+    $buttonSecondaryTextColorActive
+  );
+  @include showGrayDisabled;
+
+  // Unique border for secondary buttons
+  border-color: $buttonSecondaryActive;
+}
+
+.tertiary {
+  @include buttonTheme(
+    $buttonTertiary,
+    $buttonTertiaryActive,
+    $buttonTertiaryTextColor,
+    $buttonTertiaryTextColorActive
+  );
+  @include showGrayDisabled;
+}
+
+.success {
+  @include buttonTheme(
+    $buttonSuccess,
+    $buttonSuccessActive,
+    $buttonSuccessTextColor,
+    $buttonSuccessTextColorActive
+  );
+  @include showGrayDisabled;
+}
+
+.warning {
+  @include buttonTheme(
+    $buttonWarning,
+    $buttonWarningActive,
+    $buttonWarningTextColor,
+    $buttonWarningTextColorActive
+  );
+  @include showGrayDisabled;
+}
+
+.danger {
+  @include buttonTheme(
+    $buttonDanger,
+    $buttonDangerActive,
+    $buttonDangerTextColor,
+    $buttonDangerTextColorActive
+  );
+  @include showGrayDisabled;
+}
+
+.link {
+  @include buttonTheme(
+    $buttonLink,
+    $buttonLinkActive,
+    $buttonLinkTextColor,
+    $buttonLinkTextColorActive
+  );
+
+  border-radius: 0;
+}
+
+.linkMuted {
+  @include buttonTheme(
+    $buttonLinkMuted,
+    $buttonLinkMutedActive,
+    $buttonLinkMutedTextColor,
+    $buttonLinkMutedTextColorActive
+  );
+
+  border-radius: 0;
+}
+
+// Only for use in areas of the app that maintain prior branding
+.legacyPrimary {
+  @include buttonTheme(
+    $buttonLegacyPrimary,
+    $buttonLegacyPrimaryActive,
+    $buttonLegacyPrimaryTextColor,
+    $buttonLegacyPrimaryTextColorActive
+  );
+  @include showGrayDisabled;
+}
+
+.legacySuccess {
+  @include buttonTheme(
+    $buttonLegacySuccess,
+    $buttonLegacySuccessActive,
+    $buttonLegacySuccessTextColor,
+    $buttonLegacySuccessTextColorActive
+  );
+  @include showGrayDisabled;
+}
+
+.legacyLink {
+  @include buttonTheme(
+    $buttonLegacyLink,
+    $buttonLegacyLinkActive,
+    $buttonLegacyLinkTextColor,
+    $buttonLegacyLinkTextColorActive
+  );
+
+  border-radius: 0;
+}
+
+// Sizes
+.small:not(.link):not(.linkMuted) {
+  padding: 5px 10px;
+  font-size: 11px;
+
+  // Excluding links, small buttons always get primary color on hover/active states
+  &:hover,
+  &:active {
+    border-color: $buttonPrimary;
+    background: $buttonPrimary;
+    color: $buttonPrimaryTextColor;
+  }
+}
+
+.medium {
+  padding: 6px 15px 8px;
+}
+
+.large {
+  padding: 12px 20px 14px;
+}
+
+.fullWidth {
+  width: 100%;
+}
+
+.tooltip {
+  &::before,
+  &::after {
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  &::before {
+    left: -250px;
+    width: 240px;
+    height: auto;
+    white-space: initial;
+  }
+
+  &::after {
+    left: -10px;
+    border-top: 5px solid transparent;
+    border-bottom: 5px solid transparent;
+    border-left: 5px solid $tooltipBackground;
+  }
+}

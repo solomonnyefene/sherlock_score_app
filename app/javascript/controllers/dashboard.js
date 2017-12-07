@@ -1,10 +1,21 @@
+import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import Index from 'dashboard/index';
 import Product from 'models/product';
+import Scores from 'collections/scores';
 import Score from 'models/score';
 import { MOCK_PRODUCT_ID, MOCK_PRODUCT_CREDENTIALS } from 'config';
 
+const DEFAULT_CONFIG = {
+  lookback: 604800000,
+  event_weights: []
+};
+
 class Dashboard extends Component {
+  static propTypes = {
+    product: PropTypes.object.isRequired
+  };
+
   state = {
     product: null,
     score: null,
@@ -12,21 +23,25 @@ class Dashboard extends Component {
   };
 
   componentDidMount () {
-    const mockProduct = new Product({
-      id: MOCK_PRODUCT_ID,
-      query_api_auth: MOCK_PRODUCT_CREDENTIALS
-    });
-    const score = new Score(mockProduct);
+    this._beforeAction();
+  }
 
-    Promise.all([
-      mockProduct,
-      score,
-      mockProduct.getEvents().fetch()
-    ]).then(function () {
+  _beforeAction () {
+    const { product } = this.props;
+    const scores = new Scores(null, { product });
+    const events = product.getEvents();
 
+    events.load({
+      headers: {
+        'Authorization': product.getQueryAuth()
+      }
+    }).then(() => {
+      return scores.fetch();
+    }).then(() => {
+      const score = scores.at(0) || new Score(DEFAULT_CONFIG, { product });
+
+      this.setState({ product, score, events });
     });
-    // fetch score
-    // fetch events
   }
 
   render () {

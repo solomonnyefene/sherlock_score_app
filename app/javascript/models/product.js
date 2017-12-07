@@ -4,6 +4,7 @@ import Event from 'models/event';
 import Property from 'models/property';
 import DeferredUtil from 'util/deferred';
 import ProductFilter from 'models/product_filter';
+import Score from 'models/score';
 
 const PRODUCT_MODELS = {
   Event,

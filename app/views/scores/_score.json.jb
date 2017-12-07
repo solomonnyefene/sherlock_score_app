@@ -1,4 +1,5 @@
 {
   id: score.id,
+  product_id: score.product_id,
   config: score.config
 }
