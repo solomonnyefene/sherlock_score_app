@@ -1,0 +1,54 @@
+import PropTypes from 'prop-types';
+import React, { Component } from 'react';
+import Select from 'components/core/select';
+import PageHeader from 'views/page_header';
+import BackboneConnections from 'higher_orders/backbone_connections';
+
+import styles from './header.scss';
+
+const OPTIONS = [
+  { key: 7, name: '7' },
+  { key: 14, name: '14' },
+  { key: 30, name: '30' }
+];
+
+class ScoreSlideoutHeader extends Component {
+  static propTypes = {
+    config: PropTypes.object.isRequired
+  };
+
+  _select ({ key }) {
+    const { config } = this.props;
+
+    config.setLookbackInDays(key);
+  }
+
+  _renderLookback () {
+    const { config } = this.props;
+
+    return (
+      <div>
+        <Select
+          options={OPTIONS}
+          containerClass={styles.lookbackContainer}
+          className={styles.lookback}
+          onChange={e => this._select(e)}
+          value={config.getLookbackInDays()}
+        />
+        <span className={styles.label}>day engagement score</span>
+      </div>
+    );
+  }
+
+  render () {
+    return (
+      <div className={styles.header}>
+        <PageHeader title="Configure Score" pageNav={this._renderLookback()} />
+      </div>
+    );
+  }
+}
+
+export default BackboneConnections([
+  { propName: 'config', props: ['lookback'] }
+], ScoreSlideoutHeader);

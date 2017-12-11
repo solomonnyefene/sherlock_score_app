@@ -3,7 +3,7 @@ import { noop, result } from 'underscore';
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import { findDOMNode } from 'react-dom';
-import Icon, { SORT, SORT_DESCENDING, SORT_ASCENDING } from './icon';
+import Icon from 'components/core/icon';
 
 import styles from './km_table.scss';
 
@@ -128,10 +128,10 @@ class Table extends Component {
     const { sortReversed } = this.props;
 
     if (this._isCurrentColumn(column)) {
-      return <Icon icon={sortReversed ? SORT_DESCENDING : SORT_ASCENDING} />;
+      return <Icon icon={sortReversed ? Icon.SORT_DESCENDING : Icon.SORT_ASCENDING} />;
     }
 
-    return <Icon icon={SORT} />;
+    return <Icon icon={Icon.SORT} />;
   }
 
   _renderBody () {

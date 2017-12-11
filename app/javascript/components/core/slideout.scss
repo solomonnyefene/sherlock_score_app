@@ -1,0 +1,23 @@
+@import './../../lib/ui_common/theme.scss';
+
+@keyframes slide {
+  from {
+    right: -600px;
+  }
+
+  to {
+    right: 0;
+  }
+}
+
+.slideout {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 600px;
+  background-color: $siteBackground;
+  z-index: 10;
+  animation-name: slide;
+  animation-duration: 500ms;
+}

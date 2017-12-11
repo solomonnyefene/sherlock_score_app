@@ -21,8 +21,8 @@ class Score < ApplicationRecord
     end
   rescue Faraday::ParsingError
     errors.add(:base, 'Invalid or malformed engagement score config')
-  rescue Kissmetrics::QAPI::BadRequest, Kissmetrics::QAPI::Error => e
-    e.message.split(Kissmetrics::QAPI::RaiseHttpException::DELIMITER).each do |message|
+  rescue ::Kissmetrics::QAPI::BadRequest, ::Kissmetrics::QAPI::Error => e
+    e.message.split(::Kissmetrics::QAPI::RaiseHttpException::DELIMITER).each do |message|
       errors.add(:base, message)
     end
   end

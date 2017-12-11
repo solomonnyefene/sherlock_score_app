@@ -1,0 +1,162 @@
+@mixin font-smoothing {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@mixin fontSmoothing {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@mixin smallHeading($fontSize: 10px) {
+  font-size: $fontSize;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+@mixin xAxisCenter {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+@mixin yAxisCenter {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+@mixin hidden {
+  opacity: 0;
+  visibility: hidden;
+}
+
+@mixin visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+@mixin fullPageFixed {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+
+@mixin textOverflow {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@mixin hideScrollBars {
+  -ms-overflow-style: none; // hide scrollbar for IE 10+
+
+  // hide scrollbar for webkit
+  &::-webkit-scrollbar {
+    height: 0;
+    width: 0;
+  }
+}
+
+@mixin fixedTableRow($first-width, $last-width, $padding: 0 20px) {
+  th:first-child,
+  td:first-child {
+    position: absolute;
+    width: $first-width;
+    left: 0;
+    padding: $padding;
+  }
+
+  th:last-child,
+  td:last-child {
+    position: absolute;
+    width: $last-width;
+    right: 0;
+    padding: $padding;
+  }
+}
+
+@mixin numberBadge($width: 16px, $height: 16px, $bgColor: $white, $bordercolor: $tableBorderColor) {
+  display: inline-block;
+  width: $width;
+  height: $height;
+  min-width: $width;
+  border: 1px solid $bordercolor;
+  border-radius: 50%;
+  background: $bgColor;
+  text-align: center;
+}
+
+@mixin variationDot($margin: 6px) {
+  display: inline-block;
+  position: relative;
+  top: 1px;
+  width: 12px;
+  height: 12px;
+  margin-right: $margin;
+  border-radius: 100%;
+  background-color: rgba($dataSummaryBorderColor, 0.1);
+}
+
+@mixin flexCenter($justifyContent: flex-start) {
+  display: flex;
+  align-items: center;
+  justify-content: $justifyContent;
+}
+
+/**
+ * Ideally, the mixin below would be used to rework our base form styles
+ * in order to provide global consistency.
+ * @todo Incorporate into global changes
+ **/
+@mixin normalized-form-element($correction: 0) {
+  line-height: 1.42857143;
+  padding: 7px + $correction 30px 7px + $correction 12px;
+  height: $formElementHeight + $correction;
+}
+
+%unstyled-list {
+  display: block;
+  padding: 0;
+  margin: 0;
+  list-style-type: none;
+}
+
+@mixin fade-color($color) {
+  background: lighten(desaturate($color, 5%), 40%);
+}
+
+.mute {
+  opacity: 0.6;
+}
+
+/*
+ * The silent class hides elements from screen readers
+ */
+
+.silent {
+  speak: none;
+}
+
+/*
+ * The Visually Hidden class hides elements from the screen
+ * but keeps them accessible for screen readers
+ */
+
+.visually-hidden {
+  position: absolute;
+  height: 1px;
+  width: 1px;
+  overflow: hidden;
+  text-indent: 100%;
+  background-color: transparent !important;
+  border-color: transparent !important;
+  color: transparent !important;
+}
+
+.visible {
+  display: block !important;
+  visibility: visible !important;
+}

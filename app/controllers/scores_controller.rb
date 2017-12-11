@@ -1,7 +1,10 @@
 class ScoresController < KmAuthenticatedController
+  load_and_authorize_resource :product
   load_and_authorize_resource
 
-  def index; end
+  def index
+    @scores = @product.scores
+  end
 
   def show; end
 
