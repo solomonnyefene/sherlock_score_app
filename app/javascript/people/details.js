@@ -5,27 +5,28 @@ import classNames from 'classnames';
 
 import Hero from 'components/hero';
 import Donut from 'components/donut';
-import Table from 'components/table';
 
 import Faker from 'faker';
 
-const COLUMNS = [
-  {
-    name: 'Event',
-    type: 'bold',
-    size: 2
+import IdentityResult from 'components/identity_result';
+import { numeric, percentage, round } from 'util/format';
+import Percent from 'components/table/cells/percent'
+import NumericalChangeIndicator from 'components/numerical_change_indicator';
+import Table from 'components/km_table';
+import QueryBox from 'views/query_boxes/query_box'
+
+import queryMount from 'query/mount'
+import { MOCK_PRODUCT_ID, MOCK_PRODUCT_CREDENTIALS } from 'config'
+
+const mockProduct = {
+  id: MOCK_PRODUCT_ID,
+  getQueryAuth () {
+    return `Basic ${MOCK_PRODUCT_CREDENTIALS}`
   },
-  {
-    name: 'Weight'
-  },
-  {
-    name: 'Total Events'
-  },
-  {
-    name: '% of Total Score',
-    type: 'percent'
+  get (key) {
+    return this[key]
   }
-]
+}
 
 const SEGMENTS = [
   [ 'Ran report', 88, 45, 80 ],
@@ -35,8 +36,193 @@ const SEGMENTS = [
   [ 'Created campaign', 18, 22, 44 ]
 ];
 
+const GLOBAL_FILTER = {
+  type: 'or',
+  operands: [
+    {
+      type: 'event',
+      event: 'ran report',
+      date_range: {
+        type: 'preset',
+        preset: 'last_30_days'
+      }
+    }
+  ]
+}
+
+const SCORE = {
+  event_weights: [
+    {
+      weight: 1,
+      filter: {
+        type: 'event',
+        event: 'ran report',
+        date_range: {
+          type: 'preset',
+          preset: 'last_30_days'
+        }
+      }
+    },
+    {
+      weight: 1,
+      filter: {
+        type: 'event',
+        event: 'saved report',
+        date_range: {
+          type: 'preset',
+          preset: 'last_30_days'
+        }
+      }
+    },
+    {
+      weight: 1,
+      filter: {
+        type: 'event',
+        event: 'team member added',
+        date_range: {
+          type: 'preset',
+          preset: 'last_30_days'
+        }
+      }
+    },
+    {
+      weight: 1,
+      filter: {
+        type: 'event',
+        event: 'exported report',
+        date_range: {
+          type: 'preset',
+          preset: 'last_30_days'
+        }
+      }
+    }
+  ],
+  lookback: 604800000
+}
+
+const SCORE_BREAKDOWN = 'scoreBreakdown'
+const peopleSearchQuery = id => ({
+  params: {
+    "type": "identity",
+    "identity": id,
+    "calculations": [
+      {
+        "type": "engagement_score",
+        "subject": SCORE
+      },
+      {
+        "type": "total_times_in_range",
+        "label": "Ran Report",
+        "subject": {
+          "negate": false,
+          "type": "event",
+          "event": 'ran report',
+          "date_range": {
+            "type": "preset",
+            preset: 'last_30_days'
+          }
+        }
+      },
+      {
+        "type": "total_times_in_range",
+        "label": "Saved Report",
+        "subject": {
+          "negate": false,
+          "type": "event",
+          "event": 'saved report',
+          "date_range": {
+            "type": "preset",
+            preset: 'last_30_days'
+          }
+        }
+      },
+      {
+        "type": "total_times_in_range",
+        "label": "Team member added",
+        "subject": {
+          "negate": false,
+          "type": "event",
+          "event": 'team member added',
+          "date_range": {
+            "type": "preset",
+            preset: 'last_30_days'
+          }
+        }
+      },
+      {
+        "type": "total_times_in_range",
+        "label": "Exported report",
+        "subject": {
+          "negate": false,
+          "type": "event",
+          "event": 'exported report',
+          "date_range": {
+            "type": "preset",
+            preset: 'last_30_days'
+          }
+        }
+      }
+    ]
+  }
+})
+
+const EVENT_NAMES = [
+  'Ran Report',
+  'Saved Report',
+  'Team Member Added',
+  'Exported Report'
+]
+
+const COLUMNS = [
+  {
+    field: 'event',
+    label: 'Event',
+    render: (_, columnIndex) => (
+      EVENT_NAMES[columnIndex]
+    )
+  },
+  {
+    field: 'weight',
+    label: 'Weight',
+    numeric: true,
+    formatter: numeric,
+    render: () => 12
+  },
+  {
+    field: 'total_events',
+    label: 'Total Events',
+    numeric: true,
+    formatter: numeric,
+    render: (eventCount) => eventCount
+  },
+  {
+    field: 'percent_of_score',
+    label: '% of Total Score',
+    render: (eventCount) => {
+      const value = ( eventCount * 1 ) / 587
+      return <Percent cellData={value} />
+    }
+  }
+];
+
 export default class PersonDetails extends Component {
+  componentWillMount() {
+    queryMount(SCORE_BREAKDOWN, 'people_search', mockProduct)
+  }
+
+  _renderTable ({ name, [name]: { results: { data } } }) {
+    console.log(data)
+    const [{
+      columns: [ totalScore, ...events ],
+      identity,
+      __kmid
+    }] = data
+
+    return <Table columnDescriptors={COLUMNS} rows={events} />
+  }
+
   render() {
+    console.log(peopleSearchQuery('joe@lucidchart.com'))
     const {
       match: {
         params: { email }
@@ -64,7 +250,7 @@ export default class PersonDetails extends Component {
                 </li>
               </ul>
             </div>
-            
+
             <div className={styles.cell}>
               <h1>Traits</h1>
               <ul>
@@ -105,7 +291,7 @@ export default class PersonDetails extends Component {
           </div>
           <div className={classNames(styles.people, styles.cell)}>
             <h1 className={ styles.breakdown }>Engagement score breakdown</h1>
-            <Table columns={COLUMNS} data={SEGMENTS} />
+            <QueryBox name={SCORE_BREAKDOWN} query={peopleSearchQuery('joe@lucidchart.com')} renderer={this._renderTable} />
           </div>
         </div>
       </div>
