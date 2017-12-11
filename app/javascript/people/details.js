@@ -44,7 +44,7 @@ const GLOBAL_FILTER = {
       event: 'ran report',
       date_range: {
         type: 'preset',
-        preset: 'last_30_days'
+        preset: 'last_7_days'
       }
     }
   ]
@@ -59,7 +59,7 @@ const SCORE = {
         event: 'ran report',
         date_range: {
           type: 'preset',
-          preset: 'last_30_days'
+          preset: 'last_7_days'
         }
       }
     },
@@ -70,7 +70,7 @@ const SCORE = {
         event: 'saved report',
         date_range: {
           type: 'preset',
-          preset: 'last_30_days'
+          preset: 'last_7_days'
         }
       }
     },
@@ -81,7 +81,7 @@ const SCORE = {
         event: 'team member added',
         date_range: {
           type: 'preset',
-          preset: 'last_30_days'
+          preset: 'last_7_days'
         }
       }
     },
@@ -92,7 +92,7 @@ const SCORE = {
         event: 'exported report',
         date_range: {
           type: 'preset',
-          preset: 'last_30_days'
+          preset: 'last_7_days'
         }
       }
     }
@@ -119,7 +119,7 @@ const peopleSearchQuery = id => ({
           "event": 'ran report',
           "date_range": {
             "type": "preset",
-            preset: 'last_30_days'
+            preset: 'last_7_days'
           }
         }
       },
@@ -132,7 +132,7 @@ const peopleSearchQuery = id => ({
           "event": 'saved report',
           "date_range": {
             "type": "preset",
-            preset: 'last_30_days'
+            preset: 'last_7_days'
           }
         }
       },
@@ -145,7 +145,7 @@ const peopleSearchQuery = id => ({
           "event": 'team member added',
           "date_range": {
             "type": "preset",
-            preset: 'last_30_days'
+            preset: 'last_7_days'
           }
         }
       },
@@ -158,7 +158,7 @@ const peopleSearchQuery = id => ({
           "event": 'exported report',
           "date_range": {
             "type": "preset",
-            preset: 'last_30_days'
+            preset: 'last_7_days'
           }
         }
       }
@@ -186,7 +186,7 @@ const COLUMNS = [
     label: 'Weight',
     numeric: true,
     formatter: numeric,
-    render: () => 12
+    render: () => 1
   },
   {
     field: 'total_events',
@@ -199,8 +199,11 @@ const COLUMNS = [
     field: 'percent_of_score',
     label: '% of Total Score',
     render: (eventCount) => {
-      const value = ( eventCount * 1 ) / 587
-      return <Percent cellData={value} />
+      console.log(eventCount)
+      const dec = ( eventCount * 1 ) / 651
+      console.log(dec)
+      const percentage = Math.trunc(dec * 100)
+      return <Percent cellData={percentage} />
     }
   }
 ];
