@@ -2,6 +2,7 @@ import $ from 'jquery';
 import React from 'react'
 import ReactDOM from 'react-dom';
 import App from 'components/app';
+import Product from 'models/product';
 
 document.addEventListener('DOMContentLoaded', () => {
   const productJSON = window.Score.product || {};
