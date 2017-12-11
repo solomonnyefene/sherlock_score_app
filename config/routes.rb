@@ -24,7 +24,7 @@ Rails.application.routes.draw do
     resources :monitored_segments, only: [:index, :create], defaults: { format: :json }, member: true
   end
 
-  post 'connections/monitored_segment_result', to: 'connections#monitored_segment_result'
+  post 'connections/monitored_segment_result', to: 'monitored_segment_result#index', defaults: { format: :json }
 
   mount Sidekiq::Web => '/sidekiq'
 
