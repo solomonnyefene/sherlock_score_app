@@ -21,6 +21,10 @@ class ConnectionsController < AuthenticatedController
     }
   end
 
+  def monitored_segment_result
+    # Job fanout?
+  end
+
   private
 
   def product
