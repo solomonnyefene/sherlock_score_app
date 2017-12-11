@@ -1,0 +1,15 @@
+@import '../../../lib/ui_common/theme.scss';
+
+.label {
+  color: $lightTextColor;
+}
+
+.lookback {
+  margin: 0;
+  padding: 5px 10px;
+}
+
+.lookbackContainer {
+  display: inline-block;
+  margin: 0 10px;
+}

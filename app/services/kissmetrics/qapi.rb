@@ -1,4 +1,29 @@
-require_relative './qapi_errors'
+module Kissmetrics
+  class QAPI
+    class Error < StandardError; end
+    class BadRequest < ::Kissmetrics::QAPI::Error; end
+    class RaiseHttpException < Faraday::Middleware
+      DELIMITER = '; '.freeze
+
+      def call(env)
+        @app.call(env).on_complete do |response|
+          error = if response[:body].is_a?(Hash) && response[:body][:messages]
+                    response[:body][:messages].join(DELIMITER)
+                  else
+                    response[:body].to_s
+                  end
+
+          case response[:status].to_i
+          when 400
+            raise(::Kissmetrics::QAPI::BadRequest, error)
+          when 401...600
+            raise(::Kissmetrics::QAPI::Error, error)
+          end
+        end
+      end
+    end
+  end
+end
 
 module Kissmetrics
   class QAPI
@@ -10,7 +35,7 @@ module Kissmetrics
 
     def validate(type:, params:)
       post('/v3/queries/validate', {
-        product_id: product.km_product_id,
+        product_id: ENV['MOCK_PRODUCT_ID'] || product.km_product_id,
         query_type: type,
         query_params: params
       })
@@ -29,9 +54,6 @@ module Kissmetrics
     def request(method, path, params = {}, headers = {})
       response = connection.send(method) do |request|
         request.path = path
-        request.headers['User-Agent'] = ENV['SCORE_APP_USER_AGENT']
-        request.headers['Authorization'] = "Bearer #{product.km_auth_token}"
-        request.headers['Content-Type'] = 'application/json'
         request.headers.merge(headers)
         request.body = Oj.dump(params, mode: :compat)
       end
@@ -49,6 +71,9 @@ module Kissmetrics
         conn.use Kissmetrics::QAPI::RaiseHttpException
         conn.use FaradayMiddleware::Mashify
         conn.use Faraday::Response::ParseJson
+        conn.headers['Authorization'] = "Basic #{ENV['MOCK_PRODUCT_CREDENTIALS'] || product.km_auth_token}"
+        conn.headers['User-Agent'] = ENV['SCORE_APP_USER_AGENT']
+        conn.response :logger
         conn.adapter Faraday.default_adapter
       end
     end

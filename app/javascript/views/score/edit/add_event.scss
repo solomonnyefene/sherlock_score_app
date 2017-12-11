@@ -1,0 +1,16 @@
+@import '../../../lib/ui_common/theme';
+
+.addEvent {
+  padding: 20px 0 0;
+}
+
+.addIcon {
+  margin-right: 7px;
+}
+
+.eventPickerContainer {
+  width: 100%;
+  padding: 10px;
+  border-radius: 4px;
+  background-color: $altBodyBackground;
+}

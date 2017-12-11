@@ -5,25 +5,25 @@ import {
   Route,
   Link
 } from 'react-router-dom'
-import Dashboard from 'dashboard'
-import People from 'people'
-import PersonDetails from 'people/details'
-import Accounts from 'accounts'
-import AccountDetails from 'accounts/details'
-import Activity from 'activity'
-import SegmentsOverview from 'segments/overview'
-import SegmentsDetail from 'segments/detail'
-import Score from 'score'
-import { Destinations, ConnectDestination, ConfigureDestination } from 'routes/destinations'
-import Header from './layout/header'
-import Footer from './layout/footer'
-import Test from 'test'
+import Dashboard from '../controllers/dashboard';
+import People from 'people';
+import PersonDetails from 'people/details';
+import Accounts from 'accounts';
+import AccountDetails from 'accounts/details';
+import Activity from 'activity';
+import SegmentsOverview from 'segments/overview';
+import SegmentsDetail from 'segments/detail';
+import Score from 'score';
+import { Destinations, ConnectDestination, ConfigureDestination } from 'routes/destinations';
+import Header from './layout/header';
+import Footer from './layout/footer';
+import Test from 'test';
 
-import withStore from 'higher_orders/with_store'
-import appStore from 'modules/store'
-import authMount from 'modules/auth/mount'
-import accountMount from 'modules/account/mount'
-import productMount from 'modules/product/mount'
+import withStore from 'higher_orders/with_store';
+import appStore from 'modules/store';
+import authMount from 'modules/auth/mount';
+import accountMount from 'modules/account/mount';
+import productMount from 'modules/product/mount';
 
 const Home = () => (
   <div>
@@ -42,6 +42,7 @@ class App extends Component {
     productMount()
   }
   render() {
+    const { product } = this.props;
     const routeProps = {
       store: this.props.appStoreData,
       hub: appStore.getEventHub()
@@ -54,7 +55,7 @@ class App extends Component {
 
           <main>
             <Route exact path="/" component={Home} />
-            <Route path="/dashboard" component={Dashboard} />
+            <Route path="/dashboard" component={() => <Dashboard product={product} />} />
             <Route path="/people" component={People} />
             <Route path="/person/:email" component={PersonDetails} />
             <Route path="/account-overview" component={Accounts} />
