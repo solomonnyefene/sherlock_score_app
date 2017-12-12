@@ -13,6 +13,8 @@ export default class Table extends Component {
   static propTypes = {
     columns: PropTypes.array,
     data: PropTypes.array,
+    rowIndex: PropTypes.number,
+    onSort: PropTypes.func,
     onRowClick: PropTypes.func,
     fixedColumn: PropTypes.bool,
     tableWidth: PropTypes.number
@@ -21,6 +23,8 @@ export default class Table extends Component {
   static defaultProps = {
     columns: [],
     data: [],
+    rowIndex: null,
+    onSort: noop,
     onRowClick: noop,
     fixedColumn: false,
     tableWidth: null
@@ -54,12 +58,10 @@ export default class Table extends Component {
   }
 
   render() {
-    const { columns, data, fixedColumn } = this.props;
+    const { columns, data, fixedColumn, onSort=noop, rowIndex, onRowClick } = this.props;
     const tableClasses = classNames(styles.table, {
       [styles.fixedColumn]: fixedColumn
     });
-
-    console.log(columns);
 
     return (
       <AutoSizer disableHeight>
@@ -70,11 +72,11 @@ export default class Table extends Component {
 
               <table style={{ width: this._tableWidth(width) }}>
                 <thead>
-                  <HeaderRow columns={columns} />
+                  <HeaderRow columns={columns} onSort={onSort} />
                 </thead>
                 <tbody>
                   {data.map((column, index) => (
-                    <Row key={index} columns={columns} rowData={column} />
+                    <Row key={index} columns={columns} rowData={column} rowIndex={index} onRowClick={onRowClick} />
                   ))}
                 </tbody>
               </table>

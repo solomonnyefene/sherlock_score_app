@@ -58,7 +58,16 @@ const SEGMENTS = [
   [ 'Created campaign 4', 18, 22, 4.6, 44 ]
 ];
 
+
 export default class Activity extends Component {
+  _sort (index) {
+    console.log('sorting: '+index);
+  }
+
+  _rowClick (rowIndex) {
+    console.log('row click: '+rowIndex);
+  }
+
   render() {
     return [
       <Heading>Activity</Heading>,
@@ -68,7 +77,7 @@ export default class Activity extends Component {
             <div className={ styles.dateRange }>Last 30 days</div>
             <Select value="Scored events" options={['Scored events', 'Non-scored events', 'All events']} />
           </h1>
-          <Table columns={COLUMNS} data={SEGMENTS} fixedColumn={false} />
+          <Table columns={COLUMNS} data={SEGMENTS} fixedColumn={true} />
         </div>
       </div>
     ]
