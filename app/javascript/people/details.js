@@ -1,25 +1,18 @@
-import React, { Component } from 'react';
-import styles from './details.scss';
-import { Link } from 'react-router-dom';
-import classNames from 'classnames';
+import React, { Component } from 'react'
+import styles from './details.scss'
+import { Link } from 'react-router-dom'
+import classNames from 'classnames'
+import Hero from 'components/hero'
+import Faker from 'faker'
 
-import Hero from 'components/hero';
-import Donut from 'components/donut';
-
-import Faker from 'faker';
-
-import IdentityResult from 'components/identity_result';
-import { numeric, percentage, round } from 'util/format';
-import Percent from 'components/table/cells/percent'
+import { numeric, percentage, round } from 'util/format'
 import ProgressBar from 'components/progress_bar'
-import NumericalChangeIndicator from 'components/numerical_change_indicator';
-import Table from 'components/km_table';
+import Table from 'components/km_table'
 import QueryBox from 'views/query_boxes/query_box'
 import { sortBy } from 'underscore'
 
 import Scores from 'collections/scores'
 import Score from 'models/score'
-
 import queryMount from 'query/mount'
 
 const format = (config, data = []) => {
@@ -37,7 +30,6 @@ const format = (config, data = []) => {
 
   return sortBy(rows, ({ total = 0, weight = 0 }) => -weight * total);
 }
-
 
 const DEFAULT_CONFIG = {
      product_id: 1,
@@ -85,13 +77,13 @@ const getBreakdownQuery = ({ config, identity }) => ({
 })
 
 const SCORE_OVER_TIME = 'scoreOverTime'
-const getScoreOverTimeQuery = ({}) => ({
+const getScoreOverTimeQuery = ({ config, identity }) => ({
   params: {
     global_filter: {
       "type": "property",
       "property": 0,
       "comparison_mode": "contains",
-      "comparison_string": "joe@lucidchart.com"
+      "comparison_string": identity
     },
     time_period: 'day',
     date_range: {
@@ -138,7 +130,7 @@ export default class PersonDetails extends Component {
     super(props)
 
     this._beforeAction = this._beforeAction.bind(this)
-    this._renderAverageScore = this._renderAverageScore.bind(this)
+    this._renderHeader = this._renderHeader.bind(this)
     this._renderTable = this._renderTable.bind(this)
 
     this.state = {
@@ -172,14 +164,23 @@ export default class PersonDetails extends Component {
     });
   }
 
-  _renderAverageScore({ name, [name]: { results: { data } } }) {
+  _renderHeader({ name, [name]: { results: { data } } }) {
+    const {
+      match: {
+        params: { email }
+      }
+    } = this.props
+
+    // Calc avg score.
     const allScoreSum = data.map(d => d.value).reduce((sum, score) => sum + score, 0)
     const avgTotalScore = allScoreSum / data.length
     const avgNormalizedScore = Math.trunc(avgTotalScore / 10)
-    const gender = ['men', 'women'][Math.floor(Math.random() * 2)];
-    const profileInt = Math.floor(Math.random() * 75);
-    const avatarUrl = `https://randomuser.me/api/portraits/${gender}/${profileInt}.jpg`;
-    return <Hero header={Faker.name.findName()} subHeader={'joe@lucidchart.com'} score={avgNormalizedScore} avatar={avatarUrl} />
+
+    const gender = ['men', 'women'][Math.floor(Math.random() * 2)]
+    const profileInt = Math.floor(Math.random() * 75)
+    const avatarUrl = `https://randomuser.me/api/portraits/${gender}/${profileInt}.jpg`
+
+    return <Hero header={Faker.name.findName()} subHeader={email} score={avgNormalizedScore} avatar={avatarUrl} />
   }
 
   _renderTable ({ name, [name]: { results: { data } } }) {
@@ -238,6 +239,7 @@ export default class PersonDetails extends Component {
   }
 
   render() {
+    const { score } = this.state
     const {
       product,
       match: {
@@ -245,18 +247,14 @@ export default class PersonDetails extends Component {
       }
     } = this.props
 
-    if (!this.state.score)
+    if (!score)
       return 'Loading...'
 
-    const config = this.state.score.getConfig()
-    const gender = ['men', 'women'][Math.floor(Math.random() * 2)];
-    const profileInt = Math.floor(Math.random() * 75);
-    const avatarUrl = `https://randomuser.me/api/portraits/${gender}/${profileInt}.jpg`;
+    const config = score.getConfig()
 
-    // .people is a duplicate of the table on the People tab. Should be a component.
     return (
       <div>
-        <QueryBox name={SCORE_OVER_TIME} query={getScoreOverTimeQuery({ config, identity: email })} renderer={this._renderAverageScore} />
+        <QueryBox name={SCORE_OVER_TIME} query={getScoreOverTimeQuery({ config, identity: email })} renderer={this._renderHeader} />
 
         <div className={styles.container}>
           <div className={styles.stats}>
@@ -276,34 +274,42 @@ export default class PersonDetails extends Component {
               <ul>
                 <li>
                   <div className={styles.trait}>
-                    Active users
+                    Name
                   </div>
                   <div className={styles.value}>
-                    10
+                    Lenny Hu
                   </div>
                 </li>
                 <li>
                   <div className={styles.trait}>
-                    Avg score
+                    Email
                   </div>
                   <div className={styles.value}>
-                    70 <Donut className={styles.donut} percent={70} radius={12} strokeWidth={6} showNum={false} />
+                    { email }
                   </div>
                 </li>
                 <li>
                   <div className={styles.trait}>
-                    Total users
+                    Company
                   </div>
                   <div className={styles.value}>
-                    22
+                    ACME Company
                   </div>
                 </li>
                 <li>
                   <div className={styles.trait}>
-                    Created at
+                    Title
                   </div>
                   <div className={styles.value}>
-                    2017-11-02
+                    Designer
+                  </div>
+                </li>
+                <li>
+                  <div className={styles.trait}>
+                    Created At
+                  </div>
+                  <div className={styles.value}>
+                    2017-01-02
                   </div>
                 </li>
               </ul>
