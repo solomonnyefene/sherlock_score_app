@@ -143,7 +143,7 @@ const ScoreConfig = BaseModel.extend({
   },
 
   getNames () {
-    return invoke(this.getEvents(), 'getDisplayName');
+    return invoke(this.getEvents(), 'getName');
   },
 
   getTotals () {

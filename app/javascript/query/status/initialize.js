@@ -19,7 +19,7 @@ function initialize (query) {
   request.sendInitialize({
     data: {
       ...query.options.toJS(),
-      product_id: product.get('id'),
+      product_id: product.get('km_product_id'),
       query_type: query.type,
       query_params: query.params.toJS(),
       source: 'front_end',

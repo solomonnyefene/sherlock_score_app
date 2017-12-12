@@ -11,227 +11,183 @@ import Faker from 'faker';
 import IdentityResult from 'components/identity_result';
 import { numeric, percentage, round } from 'util/format';
 import Percent from 'components/table/cells/percent'
+import ProgressBar from 'components/progress_bar'
 import NumericalChangeIndicator from 'components/numerical_change_indicator';
 import Table from 'components/km_table';
 import QueryBox from 'views/query_boxes/query_box'
+import { sortBy } from 'underscore'
+
+import Scores from 'collections/scores'
+import Score from 'models/score'
 
 import queryMount from 'query/mount'
-import { MOCK_PRODUCT_ID, MOCK_PRODUCT_CREDENTIALS } from 'config'
 
-const mockProduct = {
-  id: MOCK_PRODUCT_ID,
-  getQueryAuth () {
-    return `Basic ${MOCK_PRODUCT_CREDENTIALS}`
-  },
-  get (key) {
-    return this[key]
-  }
+const format = (config, data = []) => {
+  const totals = data.reduce((memo, datum) => {
+    memo[datum.name.toLowerCase()] = datum.num_times;
+
+    return memo;
+  }, {});
+
+  const rows = config.asRows().map(row => {
+    row.total = totals[row.event] || 0;
+
+    return row;
+  });
+
+  return sortBy(rows, ({ total = 0, weight = 0 }) => -weight * total);
 }
 
-const SEGMENTS = [
-  [ 'Ran report', 88, 45, 80 ],
-  [ 'Saved report', 77, 22, 44 ],
-  [ 'Invited teammate', 55, 22, 21 ],
-  [ 'Exported report', 40, 22, 44 ],
-  [ 'Created campaign', 18, 22, 44 ]
-];
 
-const GLOBAL_FILTER = {
-  type: 'or',
-  operands: [
-    {
-      type: 'event',
-      event: 'ran report',
-      date_range: {
-        type: 'preset',
-        preset: 'last_7_days'
-      }
-    }
-  ]
+const DEFAULT_CONFIG = {
+     product_id: 1,
+     config: {
+       lookback: 604800000,
+       event_weights: [
+         {
+           weight: 1,
+           filter: {
+             type: 'event',
+             event: 'ran report',
+             dateRange: {
+               type: 'preset',
+               preset: 'ever'
+             }
+           }
+         },
+         {
+          weight: 1,
+          filter: {
+            type: 'event',
+            event: 'exported report',
+            dateRange: {
+              type: 'preset',
+              preset: 'ever'
+            }
+          }
+        }
+       ]
+     }
 }
 
-const SCORE = {
-  event_weights: [
-    {
-      weight: 1,
-      filter: {
-        type: 'event',
-        event: 'ran report',
-        date_range: {
-          type: 'preset',
-          preset: 'last_7_days'
-        }
-      }
-    },
-    {
-      weight: 1,
-      filter: {
-        type: 'event',
-        event: 'saved report',
-        date_range: {
-          type: 'preset',
-          preset: 'last_7_days'
-        }
-      }
-    },
-    {
-      weight: 1,
-      filter: {
-        type: 'event',
-        event: 'team member added',
-        date_range: {
-          type: 'preset',
-          preset: 'last_7_days'
-        }
-      }
-    },
-    {
-      weight: 1,
-      filter: {
-        type: 'event',
-        event: 'exported report',
-        date_range: {
-          type: 'preset',
-          preset: 'last_7_days'
-        }
-      }
-    }
-  ],
-  lookback: 604800000
-}
-
-const SCORE_BREAKDOWN = 'scoreBreakdown'
-const peopleSearchQuery = id => ({
+const SCORE_BREAKDOWN = 'breakdown'
+const getBreakdownQuery = ({ config, identity }) => ({
   params: {
-    "type": "identity",
-    "identity": id,
-    "calculations": [
-      {
-        "type": "engagement_score",
-        "subject": SCORE
-      },
-      {
-        "type": "total_times_in_range",
-        "label": "Ran Report",
-        "subject": {
-          "negate": false,
-          "type": "event",
-          "event": 'ran report',
-          "date_range": {
-            "type": "preset",
-            preset: 'last_7_days'
-          }
-        }
-      },
-      {
-        "type": "total_times_in_range",
-        "label": "Saved Report",
-        "subject": {
-          "negate": false,
-          "type": "event",
-          "event": 'saved report',
-          "date_range": {
-            "type": "preset",
-            preset: 'last_7_days'
-          }
-        }
-      },
-      {
-        "type": "total_times_in_range",
-        "label": "Team member added",
-        "subject": {
-          "negate": false,
-          "type": "event",
-          "event": 'team member added',
-          "date_range": {
-            "type": "preset",
-            preset: 'last_7_days'
-          }
-        }
-      },
-      {
-        "type": "total_times_in_range",
-        "label": "Exported report",
-        "subject": {
-          "negate": false,
-          "type": "event",
-          "event": 'exported report',
-          "date_range": {
-            "type": "preset",
-            preset: 'last_7_days'
-          }
-        }
-      }
-    ]
+    filter: {
+        identity,
+        "type": "identity",
+    },
+    dateRange: config.getLookbackAsPeriodJSON(),
+    events: config.getEvents().map(event => event.get('index'))
   }
 })
 
-const EVENT_NAMES = [
-  'Ran Report',
-  'Saved Report',
-  'Team Member Added',
-  'Exported Report'
-]
+export default class PersonDetails extends Component {
+  constructor(props) {
+    super(props)
 
-const COLUMNS = [
-  {
-    field: 'event',
-    label: 'Event',
-    render: (_, columnIndex) => (
-      EVENT_NAMES[columnIndex]
-    )
-  },
-  {
-    field: 'weight',
-    label: 'Weight',
-    numeric: true,
-    formatter: numeric,
-    render: () => 1
-  },
-  {
-    field: 'total_events',
-    label: 'Total Events',
-    numeric: true,
-    formatter: numeric,
-    render: (eventCount) => eventCount
-  },
-  {
-    field: 'percent_of_score',
-    label: '% of Total Score',
-    render: (eventCount) => {
-      console.log(eventCount)
-      const dec = ( eventCount * 1 ) / 651
-      console.log(dec)
-      const percentage = Math.trunc(dec * 100)
-      return <Percent cellData={percentage} />
+    this._beforeAction = this._beforeAction.bind(this)
+    this._renderTable = this._renderTable.bind(this)
+
+    this.state = {
+      product: null,
+      score: null,
+      events: null
     }
   }
-];
 
-export default class PersonDetails extends Component {
   componentWillMount() {
-    queryMount(SCORE_BREAKDOWN, 'people_search', mockProduct)
+    this._beforeAction()
+    queryMount(SCORE_BREAKDOWN, 'popular_events', this.props.product)
+  }
+
+  _beforeAction () {
+    const { product } = this.props;
+    const scores = new Scores(null, { product });
+    const events = product.getEvents();
+
+    events.load({
+      headers: {
+        'Authorization': product.getQueryAuth()
+      }
+    }).then(() => {
+      return scores.fetch();
+    }).then(() => {
+      const score = scores.at(0) || new Score(DEFAULT_CONFIG, { product });
+
+      this.setState({ product, score, events });
+    });
   }
 
   _renderTable ({ name, [name]: { results: { data } } }) {
-    console.log(data)
-    const [{
-      columns: [ totalScore, ...events ],
-      identity,
-      __kmid
-    }] = data
+    const rows = format(this.state.score.getConfig(), data);
+    const BREAKDOWN_DESCRIPTORS = [
+      {
+        field: 'event',
+        label: 'Event',
+        render: ({ event }) => (
+          'EVENT NAME'
+        )
+      },
+      {
+        field: 'weight',
+        label: 'Weight',
+        numeric: true,
+        formatter: numeric
+      },
+      {
+        field: 'total',
+        label: 'Total Events',
+        numeric: true,
+        formatter: numeric
+      },
+      {
+        field: 'total',
+        label: 'Total Score',
+        numeric: true,
+        formatter: numeric,
+        render: ({ total = 0, weight = 0 }) => numeric(total * weight)
+      },
+      {
+        field: 'total',
+        label: '% of Total Score',
+        numeric: true,
+        formatter: percentage,
+        render: ({ total = 0, weight = 0 }) => {
+          const score = total * weight;
+          const sum = rows.reduce((memo, { total, weight }) => memo += total * weight, 0);
 
-    return <Table columnDescriptors={COLUMNS} rows={events} />
+          return (
+            <div>
+              <span className={styles.percentage}>{percentage(score / sum)}</span>
+              <div className={styles.progressBar}>
+                <ProgressBar now={score / sum} />
+              </div>
+            </div>
+          );
+        }
+      }
+    ];
+
+    return (
+      <div>
+        <Table columnDescriptors={BREAKDOWN_DESCRIPTORS} rows={rows} />
+      </div>
+    )
   }
 
   render() {
-    console.log(peopleSearchQuery('joe@lucidchart.com'))
     const {
+      product,
       match: {
         params: { email }
       }
-    } = this.props;
+    } = this.props
 
+    if (!this.state.score)
+      return 'Loading...'
+
+    const config = this.state.score.getConfig()
     const gender = ['men', 'women'][Math.floor(Math.random() * 2)];
     const profileInt = Math.floor(Math.random() * 75);
     const avatarUrl = `https://randomuser.me/api/portraits/${gender}/${profileInt}.jpg`;
@@ -294,7 +250,7 @@ export default class PersonDetails extends Component {
           </div>
           <div className={classNames(styles.people, styles.cell)}>
             <h1 className={ styles.breakdown }>Engagement score breakdown</h1>
-            <QueryBox name={SCORE_BREAKDOWN} query={peopleSearchQuery('joe@lucidchart.com')} renderer={this._renderTable} />
+            <QueryBox name={SCORE_BREAKDOWN} query={getBreakdownQuery({ config, identity: 'joe@lucidchart.com' })} renderer={this._renderTable} />
           </div>
         </div>
       </div>
