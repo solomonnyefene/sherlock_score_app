@@ -73,12 +73,63 @@ const DEFAULT_CONFIG = {
 const SCORE_BREAKDOWN = 'breakdown'
 const getBreakdownQuery = ({ config, identity }) => ({
   params: {
-    filter: {
-        identity,
-        "type": "identity",
+    "global_filter": {
+      "type": "property",
+      "property": 0,
+      "comparison_mode": "contains",
+      "comparison_string": identity
     },
-    dateRange: config.getLookbackAsPeriodJSON(),
+    date_range: config.getLookbackAsPeriodJSON(),
     events: config.getEvents().map(event => event.get('index'))
+  }
+})
+
+const SCORE_OVER_TIME = 'scoreOverTime'
+const getScoreOverTimeQuery = ({}) => ({
+  params: {
+    global_filter: {
+      "type": "property",
+      "property": 0,
+      "comparison_mode": "contains",
+      "comparison_string": "joe@lucidchart.com"
+    },
+    time_period: 'day',
+    date_range: {
+      type: 'preset',
+      preset: 'last_30_days'
+    },
+    score: {
+      lookback: 604800000,
+      event_weights: [
+        {
+          weight: 1,
+          filter: {
+            type: 'event',
+            event: 'ran report',
+            dateRange: {
+              type: 'preset',
+              preset: 'ever'
+            }
+          }
+        },
+        {
+         weight: 1,
+         filter: {
+           type: 'event',
+           event: 'exported report',
+           dateRange: {
+             type: 'preset',
+             preset: 'ever'
+           }
+         }
+       }
+      ]
+    }
+  },
+  options: {
+    limit: 10000,
+    order: null,
+    sort: null
   }
 })
 
@@ -87,6 +138,7 @@ export default class PersonDetails extends Component {
     super(props)
 
     this._beforeAction = this._beforeAction.bind(this)
+    this._renderAverageScore = this._renderAverageScore.bind(this)
     this._renderTable = this._renderTable.bind(this)
 
     this.state = {
@@ -98,6 +150,7 @@ export default class PersonDetails extends Component {
 
   componentWillMount() {
     this._beforeAction()
+    queryMount(SCORE_OVER_TIME, 'score_over_time', this.props.product)
     queryMount(SCORE_BREAKDOWN, 'popular_events', this.props.product)
   }
 
@@ -119,15 +172,23 @@ export default class PersonDetails extends Component {
     });
   }
 
+  _renderAverageScore({ name, [name]: { results: { data } } }) {
+    const allScoreSum = data.map(d => d.value).reduce((sum, score) => sum + score, 0)
+    const avgTotalScore = allScoreSum / data.length
+    const avgNormalizedScore = Math.trunc(avgTotalScore / 10)
+    const gender = ['men', 'women'][Math.floor(Math.random() * 2)];
+    const profileInt = Math.floor(Math.random() * 75);
+    const avatarUrl = `https://randomuser.me/api/portraits/${gender}/${profileInt}.jpg`;
+    return <Hero header={Faker.name.findName()} subHeader={'joe@lucidchart.com'} score={avgNormalizedScore} avatar={avatarUrl} />
+  }
+
   _renderTable ({ name, [name]: { results: { data } } }) {
     const rows = format(this.state.score.getConfig(), data);
     const BREAKDOWN_DESCRIPTORS = [
       {
         field: 'event',
         label: 'Event',
-        render: ({ event }) => (
-          'EVENT NAME'
-        )
+        render: ({ event }) => event
       },
       {
         field: 'weight',
@@ -195,7 +256,7 @@ export default class PersonDetails extends Component {
     // .people is a duplicate of the table on the People tab. Should be a component.
     return (
       <div>
-        <Hero header={Faker.name.findName()} subHeader={email} score={70} avatar={avatarUrl} />
+        <QueryBox name={SCORE_OVER_TIME} query={getScoreOverTimeQuery({ config, identity: email })} renderer={this._renderAverageScore} />
 
         <div className={styles.container}>
           <div className={styles.stats}>
@@ -250,7 +311,7 @@ export default class PersonDetails extends Component {
           </div>
           <div className={classNames(styles.people, styles.cell)}>
             <h1 className={ styles.breakdown }>Engagement score breakdown</h1>
-            <QueryBox name={SCORE_BREAKDOWN} query={getBreakdownQuery({ config, identity: 'joe@lucidchart.com' })} renderer={this._renderTable} />
+            <QueryBox name={SCORE_BREAKDOWN} query={getBreakdownQuery({ config, identity: email })} renderer={this._renderTable} />
           </div>
         </div>
       </div>

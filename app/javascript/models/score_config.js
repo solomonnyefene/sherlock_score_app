@@ -143,6 +143,8 @@ const ScoreConfig = BaseModel.extend({
   },
 
   getNames () {
+    // @NOTE This used to be `display_name` but QAPI doesn't
+    // return display names.
     return invoke(this.getEvents(), 'getName');
   },
 
