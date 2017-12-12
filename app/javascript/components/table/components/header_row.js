@@ -1,9 +1,19 @@
 import React from 'react';
 
+const Cell = ({ column, name }) => {
+  const columnWidth = column.width || 200;
+
+  return (
+    <td style={{ width: columnWidth }}>
+      {name}
+    </td>
+  );
+}
+
 const HeaderRow = ({ columns }) => (
   <tr>
     {columns.map((column, index) => (
-      <td key={index}>{ column.name }</td>
+      <Cell key={index} column={column} name={column.name} />
     ))}
   </tr>
 )

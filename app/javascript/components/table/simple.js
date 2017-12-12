@@ -26,25 +26,59 @@ export default class Table extends Component {
     tableWidth: null
   };
 
+  _containerWidth (width) {
+    const { tableWidth } = this.props;
+    return tableWidth || width-2;
+  }
+
+  _tableWidth (width) {
+    const { columns, fixedColumn } = this.props;
+    if (!fixedColumn) {
+      return '100%';
+    }
+
+    let tableWidth = columns.slice(1).reduce((sum, column) => {
+      return sum + (column.width || 200);
+    }, 0);
+
+    return tableWidth;
+  }
+
+  _firstColumnWidth () {
+    const { columns, fixedColumn } = this.props;
+    if (!fixedColumn) {
+      return 0;
+    }
+
+    return (columns[0].width || 200) + 25;
+  }
+
   render() {
-    const { columns, data, tableWidth, fixedColumn } = this.props;
-    const tableClasses = classNames({ fixedColumn });
+    const { columns, data, fixedColumn } = this.props;
+    const tableClasses = classNames(styles.table, {
+      [styles.fixedColumn]: fixedColumn
+    });
+
+    console.log(columns);
 
     return (
       <AutoSizer disableHeight>
         {({ width }) => (
-          <div className={tableClasses} style={{ width: tableWidth || width }}>
-            <table style={{ width: tableWidth || width }}>
-              <thead>
-                <HeaderRow columns={columns} />
-              </thead>
+          <div className={tableClasses} style={{ width: this._containerWidth(width) }}>
+            <div className={styles.scroller} style={{ marginLeft: this._firstColumnWidth() }}>
+              <div className={styles.shadow} style={{ width: this._firstColumnWidth() }}></div>
 
-              <tbody>
-                {columns.map((column, index) => (
-                  <Row key={index} columns={columns} rowData={data[index]} />
-                ))}
-              </tbody>
-            </table>
+              <table style={{ width: this._tableWidth(width) }}>
+                <thead>
+                  <HeaderRow columns={columns} />
+                </thead>
+                <tbody>
+                  {data.map((column, index) => (
+                    <Row key={index} columns={columns} rowData={column} />
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
       </AutoSizer>
