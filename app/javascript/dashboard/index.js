@@ -15,23 +15,12 @@ import Select from 'components/select';
 import LineChart from 'components/charts/line';
 
 import queryMount from 'query/mount';
-import { MOCK_PRODUCT_ID, MOCK_PRODUCT_CREDENTIALS } from 'config';
 
 const TOP_USERS = 'topUsers';
 const AVERAGE_SCORE = 'averageScore';
 const ACTIVE_USERS = 'activeUsers';
 const QUANTILES = 'quantiles';
 const QUANTILE_COUNTS = 'quantileCounts';
-
-const mockProduct = {
-  id: MOCK_PRODUCT_ID,
-  getQueryAuth () {
-    return `Basic ${MOCK_PRODUCT_CREDENTIALS}`;
-  },
-  get (key) {
-    return this[key];
-  }
-};
 
 class Dashboard extends Component {
   static propTypes = {
@@ -41,13 +30,13 @@ class Dashboard extends Component {
   };
 
   componentWillMount () {
-    // TODO:  const { product } = this.props;
+    const { product } = this.props;
 
-    queryMount(TOP_USERS, 'people_search', mockProduct);
-    queryMount(AVERAGE_SCORE, 'score_over_time', mockProduct);
-    queryMount(ACTIVE_USERS, 'segment_over_time', mockProduct);
-    queryMount(QUANTILES, 'score_quantiles', mockProduct);
-    queryMount(QUANTILE_COUNTS, 'score_counts', mockProduct);
+    queryMount(TOP_USERS, 'people_search', product);
+    queryMount(AVERAGE_SCORE, 'score_over_time', product);
+    queryMount(ACTIVE_USERS, 'segment_over_time', product);
+    queryMount(QUANTILES, 'score_quantiles', product);
+    queryMount(QUANTILE_COUNTS, 'score_counts', product);
   }
 
   render () {
@@ -66,9 +55,9 @@ class Dashboard extends Component {
           <LineChart />
         </div>
         <div className={style.dashboardContainer}>
-          <Summary />
-          <Distribution />
-          <TopUsers />
+          <Summary score={score} />
+          <Distribution score={score} />
+          <TopUsers score={score} />
         </div>
       </div>
     );
