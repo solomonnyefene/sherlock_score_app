@@ -1,3 +1,4 @@
+import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import { AutoSizer, Table, Column, ColumnSizer, Grid } from 'react-virtualized';
 import classNames from 'classnames';
@@ -10,28 +11,20 @@ import { numeric, percentage, round } from 'util/format';
 import TableWithQuery from 'views/query_boxes/table_with_query';
 import IdentityResult from 'components/identity_result';
 import NumericalChangeIndicator from 'components/numerical_change_indicator';
+import Period from 'models/period';
 
-const RELATIVE_TO_DATE = {
-  type: 'preset',
-  preset: 'last_30_days'
-};
-
-const MOCK_SCORE_CONFIG = {
-  event_weights: [
-    {
-      weight: 1,
-      filter: {
-        type: 'event',
-        event: 'ran report'
-      }
-    }
-  ],
-  lookback: 604800000
-};
+const RELATIVE_TO_DATE = Period.lastXDays(30).toJSON();
 
 const getRankQuery = config => {
-  const subject = JSON.parse(JSON.stringify(MOCK_SCORE_CONFIG))
-  const relative = JSON.parse(JSON.stringify(MOCK_SCORE_CONFIG))
+  const subject = config.toJSON();
+  const relative = config.toJSON();
+  const period = config.getLookbackAsPeriodJSON();
+  const operands = config.getFilters().map(filter => {
+    const json = filter.toJSON();
+    json.date_range = period;
+
+    return json;
+  });
 
   relative.relative_to = RELATIVE_TO_DATE;
 
@@ -40,7 +33,7 @@ const getRankQuery = config => {
       type: 'group',
       filter: {
         type: 'or',
-        operands: subject.event_weights.map(({ filter }) => filter)
+        operands
       },
       calculations: [
         {
@@ -105,9 +98,13 @@ const RANK_DESCRIPTORS = [
 ];
 
 class TopUsers extends Component {
+  static propTypes = {
+    score: PropTypes.object.isRequired
+  };
+
   render () {
-    const { config } = this.props;
-    const rankQuery = getRankQuery(config);
+    const { score } = this.props;
+    const rankQuery = getRankQuery(score.getConfig());
 
     return (
       <div className={classNames(styles.topUsers, styles.cell)}>

@@ -1,3 +1,4 @@
+import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import classNames from 'classnames';
 import Header from './header';
@@ -13,35 +14,10 @@ const QUANTILES = 'quantiles';
 const QUANTILE_COUNTS = 'quantileCounts'
 const NUM_QUANTILES = 5;
 
-const DEFAULT_FILTER = {
-  type: 'event',
-  event: 'ran report',
-  date_range: {
-    type: 'preset',
-    preset: 'last_30_days'
-  }
-};
-
-const DEFAULT_SCORE = {
-  event_weights: [
-    {
-      weight: 1,
-      filter: DEFAULT_FILTER
-    }
-  ],
-  lookback: 604800000
-};
-
-const getQuantilesQuery = config => ({
+const getQuantilesQuery = score => ({
   params: {
     quantiles: NUM_QUANTILES,
-    global_filter: {
-      type: 'or',
-      operands: [
-        DEFAULT_FILTER
-      ]
-    },
-    score: DEFAULT_SCORE
+    score
   },
   options: {
     sort: null,
@@ -61,13 +37,18 @@ const LABELS = ['Highly Engaged', 'Engaged', 'Passive', 'Unengaged', 'In Danger'
 const BAR_COLORS = ['#5ec29f', '#4a90e1', '#f2e335', '#f4aa33', '#ea4049'];
 
 class Distribution extends Component {
-  componentDidMount () {
-    const { config } = this.props; // TODO: pass config in
+  static propTypes = {
+    score: PropTypes.object.isRequired
+  };
 
-    runQuery(QUANTILES, getQuantilesQuery(config)).then(() => {
+  componentDidMount () {
+    const { score } = this.props;
+    const config = score.getConfig();
+
+    runQuery(QUANTILES, getQuantilesQuery(config.toJSON())).then(() => {
       const [{ quantile_ranges }] = this.props[QUANTILES].results.data;
 
-      runQuery(QUANTILE_COUNTS, getQuantilesCountQuery(quantile_ranges, DEFAULT_SCORE));
+      runQuery(QUANTILE_COUNTS, getQuantilesCountQuery(quantile_ranges, config.toJSON()));
     });
   }
 
