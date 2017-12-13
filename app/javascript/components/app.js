@@ -25,11 +25,26 @@ import authMount from 'modules/auth/mount';
 import accountMount from 'modules/account/mount';
 import productMount from 'modules/product/mount';
 
+import RouteHelper from './route_helper'
+
 const Home = () => (
   <div>
     <h2>Home</h2>
   </div>
 )
+
+const ROUTES = [
+  {
+    path: '/dashboard',
+    exact: true,
+    component: Home
+  },
+  {
+    path: '/people',
+    exact: true,
+    component: 'controllers/people'
+  }
+]
 
 class App extends Component {
   /**
@@ -56,6 +71,7 @@ class App extends Component {
           <Header />
           <main>
             <Route exact path="/" component={Home} />
+            <Route exact path="/homie" render={props => <RouteHelper component={Home} preloaders={['getEvents']} {...props} {...routeProps}  />} />
             <Route path="/dashboard" component={() => <Dashboard product={product} />} />
             <Route path="/people" component={() => <People product={product} />} />
             <Route path="/person/:email" render={props => <PersonDetails {...props} {...routeProps} />} />
