@@ -4,6 +4,15 @@ import SegmentOverTime from './segment_over_time';
 
 const QUERY_CONFIGS = {
   default: {},
+  activity: {
+    formatter: ({ data = [], metadata, pagination }) => {
+      const results = (data[0] || {}).results || [];
+
+      results.forEach((result, index) => result.index = index);
+
+      return { pagination, metadata, data: results };
+    }
+  },
   people_count: {
     formatter: ({ data }) => ({ data })
   },
