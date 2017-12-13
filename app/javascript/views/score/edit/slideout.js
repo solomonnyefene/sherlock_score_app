@@ -18,7 +18,7 @@ class ScoreSlideout extends Component {
   _save () {
     const { score } = this.props;
 
-    score.removeUnweighted();
+    score.getConfig().removeUnweighted();
     score.save().then(
       () => this._notice.show(SAVED_SUCCESSFULLY, 'success'),
       () => this._notice.show(ERROR_SAVING, 'error')
