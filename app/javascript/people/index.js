@@ -1,274 +1,109 @@
 import React, { Component } from 'react';
-import styles from './index.scss';
-
 import Table from 'components/table/simple';
 import Heading from 'components/layout/heading';
-
 import Faker from 'faker';
-
-import QueryBox from 'views/query_boxes/query_box';
-
+import TableWithQuery from 'views/query_boxes/table_with_query';
+import IdentityResult from 'components/identity_result';
+import { numeric } from 'util/format';
 import queryMount from 'query/mount';
-import { MOCK_PRODUCT_ID, MOCK_PRODUCT_CREDENTIALS } from 'config';
 
-const mockProduct = {
-  id: MOCK_PRODUCT_ID,
-  getQueryAuth () {
-    return `Basic ${MOCK_PRODUCT_CREDENTIALS}`;
-  },
-  get (key) {
-    return this[key];
-  }
-};
+import styles from './index.scss';
 
 const ACTIVE_USERS = 'activeUsers';
 
-const query = {
-  "params": {
-    "type": "group",
-    "filter": {
-      "type": "and",
-      "operands": [
+const getActiveUserQuery = config => {
+  const subject = config.toJSON();
+  const period = config.getLookbackAsPeriodJSON();
+  const operands = config.getFilters().map(filter => {
+    const json = filter.toJSON();
+
+    json.date_range = period;
+
+    return json;
+  });
+  const calculations = operands.map(operand => {
+    return {
+      type: 'total_times_in_range',
+      subject: operand
+    };
+  });
+
+  return {
+    params: {
+      type: 'group',
+      filter: {
+        type: 'or',
+        operands
+      },
+      calculations: [
         {
-          "type": "event",
-          "negate": false,
-          "event": 832,
-          "frequency_occurrence": "at_least",
-          "frequency_value": 1
-        }
-      ],
-      "date_range": {
-        "date_range_id": "last_7_days"
+          type: 'engagement_score',
+          subject
+        },
+        ...calculations
+      ]
+    }
+  };
+};
+
+const getColumnDescriptors = config => {
+  const events = config.getEvents();
+  const descriptors = [
+    {
+      field: 'identity',
+      label: 'Identity',
+      render ({ identity, __kmid }) {
+        return <IdentityResult identity={identity} __kmid={__kmid} styles={styles} />;
       }
     },
-    "calculations": [
-      {
-        "type": "engagement_score",
-        "subject": {
-          "event_weights": [
-            {
-              "weight": 1,
-              "filter": {
-                "type": "event",
-                "event": 832
-              }
-            },
-            {
-              "weight": 1,
-              "filter": {
-                "type": "event",
-                "event": 3765
-              }
-            },
-            {
-              "weight": 1,
-              "filter": {
-                "type": "event",
-                "event": 3499
-              }
-            },
-            {
-              "weight": 1,
-              "filter": {
-                "type": "event",
-                "event": 3500
-              }
-            },
-            {
-              "weight": 1,
-              "filter": {
-                "type": "event",
-                "event": 3495
-              }
-            },
-            {
-              "weight": 1,
-              "filter": {
-                "type": "event",
-                "event": 3501
-              }
-            },
-            {
-              "weight": 1,
-              "filter": {
-                "type": "event",
-                "event": 3360
-              }
-            },
-            {
-              "weight": 1,
-              "filter": {
-                "type": "event",
-                "event": 3845
-              }
-            }
-          ],
-          "lookback": 604800000
-        }
-      },
-      {
-        "type": "total_times_in_range",
-        "subject": {
-          "type": "event",
-          "event": 832,
-          "negate": false,
-          "frequency_occurrence": "at_least",
-          "frequency_value": 1,
-          "date_range": {
-            "date_range_id": "last_7_days"
-          }
-        }
-      },
-      {
-        "type": "total_times_in_range",
-        "subject": {
-          "type": "event",
-          "event": 3765,
-          "negate": false,
-          "frequency_occurrence": "at_least",
-          "frequency_value": 1,
-          "date_range": {
-            "date_range_id": "last_7_days"
-          }
-        }
-      },
-      {
-        "type": "total_times_in_range",
-        "subject": {
-          "type": "event",
-          "event": 3499,
-          "negate": false,
-          "frequency_occurrence": "at_least",
-          "frequency_value": 1,
-          "date_range": {
-            "date_range_id": "last_7_days"
-          }
-        }
-      },
-      {
-        "type": "total_times_in_range",
-        "subject": {
-          "type": "event",
-          "event": 3500,
-          "negate": false,
-          "frequency_occurrence": "at_least",
-          "frequency_value": 1,
-          "date_range": {
-            "date_range_id": "last_7_days"
-          }
-        }
-      },
-      {
-        "type": "total_times_in_range",
-        "subject": {
-          "type": "event",
-          "event": 3495,
-          "negate": false,
-          "frequency_occurrence": "at_least",
-          "frequency_value": 1,
-          "date_range": {
-            "date_range_id": "last_7_days"
-          }
-        }
-      },
-      {
-        "type": "total_times_in_range",
-        "subject": {
-          "type": "event",
-          "event": 3501,
-          "negate": false,
-          "frequency_occurrence": "at_least",
-          "frequency_value": 1,
-          "date_range": {
-            "date_range_id": "last_7_days"
-          }
-        }
-      },
-      {
-        "type": "total_times_in_range",
-        "subject": {
-          "type": "event",
-          "event": 3360,
-          "negate": false,
-          "frequency_occurrence": "at_least",
-          "frequency_value": 1,
-          "date_range": {
-            "date_range_id": "last_7_days"
-          }
-        }
-      },
-      {
-        "type": "total_times_in_range",
-        "subject": {
-          "type": "event",
-          "event": 3845,
-          "negate": false,
-          "frequency_occurrence": "at_least",
-          "frequency_value": 1,
-          "date_range": {
-            "date_range_id": "last_7_days"
-          }
-        }
+    {
+      field: 'columns_1',
+      label: 'Score',
+      numeric: true,
+      formatter: numeric,
+      render ({ columns: [score] }) {
+        return numeric(score);
       }
-    ]
-  }
-}
+    }
+  ];
 
-const COLUMNS = [
-  {
-    name: 'Identity',
-    type: 'identity',
-    width: 400
-  },
-  {
-    name: 'Score',
-    type: 'donut'
-  },
-  {
-    name: 'Ab test report'
-  },
-  {
-    name: 'Activity report'
-  },
-  {
-    name: 'Cohort report'
-  },
-  {
-    name: 'Funnel report'
-  },
-  {
-    name: 'Metric over time'
-  },
-  {
-    name: 'Metric segmentation table'
-  },
-  {
-    name: 'People'
-  }
-];
+  events.map(event => {
+    const index = descriptors.length;
+
+    descriptors.push({
+      field: `columns_${index}`,
+      label: event.getName(),
+      numeric: true,
+      formatter: numeric,
+      render ({ columns = [] }) {
+        return numeric(columns[index - 1]);
+      }
+    });
+  });
+
+  return descriptors;
+};
 
 export default class People extends Component {
   componentWillMount () {
-    queryMount(ACTIVE_USERS, 'people_search', mockProduct);
-  }
+    const { product } = this.props;
 
-  _renderTable ({ name, [name]: { results: { data } } }) {
-    const tableData = data.map(r => [r.identity, ...r.columns]);
-
-    return (
-      <Table data={tableData} columns={COLUMNS} fixedColumn={true} />
-    );
+    queryMount(ACTIVE_USERS, 'people_search', product);
   }
 
   render() {
-    return [
+    const { score } = this.props;
+    const config = score.getConfig();
+
+    return (
       <Heading>People</Heading>,
-      <div className={ styles.container }>
-        <div className={ styles.activeUsers }>
-          <h1 className={ styles.count }>1337 Active Users</h1>
-          <QueryBox name={ACTIVE_USERS} query={query} renderer={this._renderTable} />
-        </div>
+      <div className={styles.container}>
+        <TableWithQuery
+          name={ACTIVE_USERS}
+          query={getActiveUserQuery(config)}
+          columnDescriptors={getColumnDescriptors(config)}
+        />
       </div>
-    ]
+    );
   }
 }
