@@ -14,6 +14,7 @@ import { sortBy, object, pairs } from 'underscore'
 import Scores from 'collections/scores'
 import Score from 'models/score'
 import queryMount from 'query/mount'
+import { toCapitalizedWords } from 'util/casing'
 
 const format = (config, data = []) => {
   const totals = data.reduce((memo, datum) => {
@@ -216,7 +217,7 @@ export default class PersonDetails extends Component {
     const profileInt = Math.floor(Math.random() * 75)
     const avatarUrl = `https://randomuser.me/api/portraits/${gender}/${profileInt}.jpg`
 
-    return <Hero header={Faker.name.findName()} subHeader={email} score={avgNormalizedScore} avatar={avatarUrl} />
+    return <Hero header={email} subHeader={email} score={avgNormalizedScore} avatar={avatarUrl} />
   }
 
   _renderTable ({ name, [name]: { results: { data } } }) {
@@ -290,7 +291,7 @@ export default class PersonDetails extends Component {
     const listItems = pairs(defaultTraits).map(([ name, value ]) => (
       <li>
         <div className={styles.trait}>
-          { name }
+          { toCapitalizedWords(name) }
         </div>
         <div className={styles.value}>
           { value }
