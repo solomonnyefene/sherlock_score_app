@@ -1,4 +1,4 @@
-import { isFinite, isNaN, isNull } from 'underscore';
+import { isFinite, isNaN, isNull, isNumber } from 'underscore';
 import moment from 'moment';
 
 const DEFAULT_DATE_FORMAT = 'll';
@@ -92,3 +92,15 @@ export const dateRange = function (startDate, endDate, format = DEFAULT_DATE_FOR
     return `${rangePrefix && `${rangePrefix} `}${startDateFormatted} ${separator} ${endDateFormatted}`;
   }
 };
+
+export const ratio = function (numerator, denominator = 1.0, { nanString = '-', maxDigits = 2, cap } = {}) {
+  if (!isNumber(numerator)) {
+    return nanString;
+  } else {
+    const quotient = numerator / denominator;
+    const result = isNumber(cap) ? Math.min(cap, quotient) : quotient;
+
+    return result.toFixed(maxDigits);
+  }
+};
+
