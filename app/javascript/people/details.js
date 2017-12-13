@@ -9,7 +9,7 @@ import { numeric, percentage, round } from 'util/format'
 import ProgressBar from 'components/progress_bar'
 import Table from 'components/km_table'
 import QueryBox from 'views/query_boxes/query_box'
-import { sortBy } from 'underscore'
+import { sortBy, object, pairs } from 'underscore'
 
 import Scores from 'collections/scores'
 import Score from 'models/score'
@@ -31,6 +31,14 @@ const format = (config, data = []) => {
   return sortBy(rows, ({ total = 0, weight = 0 }) => -weight * total);
 }
 
+// Based on Segment out of the box traits.
+const DEFAULT_TRAIT_NAMES = [
+  'name',
+  'email',
+  'company',
+  'title',
+  'createdAt'
+]
 const DEFAULT_CONFIG = {
      product_id: 1,
      config: {
@@ -68,7 +76,7 @@ const getBreakdownQuery = ({ config, identity }) => ({
     "global_filter": {
       "type": "property",
       "property": 0,
-      "comparison_mode": "contains",
+      "comparison_mode": "equals",
       "comparison_string": identity
     },
     date_range: config.getLookbackAsPeriodJSON(),
@@ -82,7 +90,7 @@ const getScoreOverTimeQuery = ({ config, identity }) => ({
     global_filter: {
       "type": "property",
       "property": 0,
-      "comparison_mode": "contains",
+      "comparison_mode": "equals",
       "comparison_string": identity
     },
     time_period: 'day',
@@ -125,6 +133,22 @@ const getScoreOverTimeQuery = ({ config, identity }) => ({
   }
 })
 
+const TRAITS = 'traits'
+const getPeopleSearch = ({ config, identity, traits }) => ({
+  params: {
+    identity,
+    type: 'identity',
+    calculations: traits.map(t => ({
+      label: t.get('name'),
+      type: 'last_value_in_range',
+      subject: {
+        type: 'property',
+        property: t.get('index')
+      }
+    }))
+  }
+})
+
 export default class PersonDetails extends Component {
   constructor(props) {
     super(props)
@@ -132,11 +156,13 @@ export default class PersonDetails extends Component {
     this._beforeAction = this._beforeAction.bind(this)
     this._renderHeader = this._renderHeader.bind(this)
     this._renderTable = this._renderTable.bind(this)
+    this._renderTraits = this._renderTraits.bind(this)
 
     this.state = {
       product: null,
       score: null,
-      events: null
+      events: null,
+      properties: null
     }
   }
 
@@ -144,27 +170,37 @@ export default class PersonDetails extends Component {
     this._beforeAction()
     queryMount(SCORE_OVER_TIME, 'score_over_time', this.props.product)
     queryMount(SCORE_BREAKDOWN, 'popular_events', this.props.product)
+    queryMount(TRAITS, 'people_search', this.props.product)
   }
 
   _beforeAction () {
     const { product } = this.props;
     const scores = new Scores(null, { product });
     const events = product.getEvents();
+    const properties = product.getProperties()
 
-    events.load({
-      headers: {
-        'Authorization': product.getQueryAuth()
-      }
-    }).then(() => {
+    Promise.all([
+      properties.load({
+        headers: {
+          'Authorization': product.getQueryAuth()
+        }
+      }),
+      events.load({
+        headers: {
+          'Authorization': product.getQueryAuth()
+        }
+      })
+    ]).then(() => {
       return scores.fetch();
     }).then(() => {
       const score = scores.at(0) || new Score(DEFAULT_CONFIG, { product });
-
-      this.setState({ product, score, events });
+      const availableTraits = product
+        .getPropertiesByNames(DEFAULT_TRAIT_NAMES)
+      this.setState({ product, score, events, properties, availableTraits });
     });
   }
 
-  _renderHeader({ name, [name]: { results: { data } } }) {
+  _renderHeader ({ name, [name]: { results: { data } } }) {
     const {
       match: {
         params: { email }
@@ -238,8 +274,35 @@ export default class PersonDetails extends Component {
     )
   }
 
+  _renderTraits ({ name, [name]: { results: { data } } }) {
+    const { availableTraits } = this.state
+    const [{
+      identity,
+      columns: availableTraitValues
+    }] = data
+
+    const availableTraitNames = availableTraits.map(t => t.get('name'))
+    const defaultTraits = {
+      ...object(DEFAULT_TRAIT_NAMES.map(name => ([ name, null ]))),
+      ...object(availableTraitNames, availableTraitValues)
+    }
+
+    const listItems = pairs(defaultTraits).map(([ name, value ]) => (
+      <li>
+        <div className={styles.trait}>
+          { name }
+        </div>
+        <div className={styles.value}>
+          { value }
+        </div>
+      </li>
+    ))
+
+    return <ul>{ listItems }</ul>
+  }
+
   render() {
-    const { score } = this.state
+    const { score, availableTraits } = this.state
     const {
       product,
       match: {
@@ -271,48 +334,7 @@ export default class PersonDetails extends Component {
 
             <div className={styles.cell}>
               <h1>Traits</h1>
-              <ul>
-                <li>
-                  <div className={styles.trait}>
-                    Name
-                  </div>
-                  <div className={styles.value}>
-                    Lenny Hu
-                  </div>
-                </li>
-                <li>
-                  <div className={styles.trait}>
-                    Email
-                  </div>
-                  <div className={styles.value}>
-                    { email }
-                  </div>
-                </li>
-                <li>
-                  <div className={styles.trait}>
-                    Company
-                  </div>
-                  <div className={styles.value}>
-                    ACME Company
-                  </div>
-                </li>
-                <li>
-                  <div className={styles.trait}>
-                    Title
-                  </div>
-                  <div className={styles.value}>
-                    Designer
-                  </div>
-                </li>
-                <li>
-                  <div className={styles.trait}>
-                    Created At
-                  </div>
-                  <div className={styles.value}>
-                    2017-01-02
-                  </div>
-                </li>
-              </ul>
+              <QueryBox name={TRAITS} query={getPeopleSearch({ config, identity: email, traits: availableTraits })} renderer={this._renderTraits} />
             </div>
           </div>
           <div className={classNames(styles.people, styles.cell)}>

@@ -73,7 +73,7 @@ const Product = BaseModel.extend({
     return Property.collectionForProduct(this);
   },
 
-  getPropertiesByNames: function (names) {
+  getPropertiesByNames: function (names, allowNulls) {
     const properties = Property.collectionForProduct(this);
     const foundProperties = [];
 
