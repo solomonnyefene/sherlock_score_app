@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import styles from './index.scss';
 
-import FixedColumnTable from 'components/table/fixed_column_table';
+import Table from 'components/table/simple';
 import Heading from 'components/layout/heading';
 
 import Faker from 'faker';
@@ -217,7 +217,8 @@ const query = {
 const COLUMNS = [
   {
     name: 'Identity',
-    type: 'identity'
+    type: 'identity',
+    width: 400
   },
   {
     name: 'Score',
@@ -252,8 +253,10 @@ export default class People extends Component {
   }
 
   _renderTable ({ name, [name]: { results: { data } } }) {
+    const tableData = data.map(r => [r.identity, ...r.columns]);
+
     return (
-      <FixedColumnTable data={data} columns={COLUMNS} />
+      <Table data={tableData} columns={COLUMNS} fixedColumn={true} />
     );
   }
 
