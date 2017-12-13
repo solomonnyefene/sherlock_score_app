@@ -1,6 +1,7 @@
 import Backbone from 'backbone';
 import ParticleBase from 'models/particle_base';
 import ValidationContext from 'util/validation_context';
+import { QUERY_API_V3_ROOT } from 'config';
 
 var DEFAULT_TYPE = 'automatic';
 
@@ -71,8 +72,7 @@ var Property = ParticleBase.extend({
   ],
 
   collectionOptions: function (product, config) {
-    var url = '/app/products/' + product.get('guid') + '/properties.json?per_page=65535';
-
+    var url = `${QUERY_API_V3_ROOT}products/${product.get('km_product_id')}/properties?limit=100000`
     if (config.showHidden) {
       url += '&show_hidden=1';
     }

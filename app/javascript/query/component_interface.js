@@ -18,7 +18,7 @@ export const runAdHocQuery = (queryType, product, options) => {
   return runQuery(queryName, options);
 };
 
-export const runQuery = (queryName, { params, options, progressHandler } = {}) => {
+export const runQuery = (queryName, { globalFilter, params, options, progressHandler } = {}) => {
   const query = getQuery(queryName);
 
   if (!query) {

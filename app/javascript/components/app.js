@@ -45,8 +45,9 @@ class App extends Component {
   render() {
     const { product } = this.props;
     const routeProps = {
+      product,
       store: this.props.appStoreData,
-      hub: appStore.getEventHub()
+      hub: appStore.getEventHub(),
     }
 
     return (
@@ -57,7 +58,7 @@ class App extends Component {
             <Route exact path="/" component={Home} />
             <Route path="/dashboard" component={() => <Dashboard product={product} />} />
             <Route path="/people" component={() => <People product={product} />} />
-            <Route path="/person/:email" component={PersonDetails} />
+            <Route path="/person/:email" render={props => <PersonDetails {...props} {...routeProps} />} />
             <Route path="/account-overview" component={Accounts} />
             <Route path="/account/:company" component={AccountDetails} />
             <Route path="/activity" component={Activity} />
