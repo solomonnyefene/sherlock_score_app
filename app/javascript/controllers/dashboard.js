@@ -4,7 +4,6 @@ import Index from 'dashboard/index';
 import Product from 'models/product';
 import Scores from 'collections/scores';
 import Score from 'models/score';
-import { MOCK_PRODUCT_ID, MOCK_PRODUCT_CREDENTIALS } from 'config';
 
 const DEFAULT_CONFIG = {
   lookback: 604800000,
