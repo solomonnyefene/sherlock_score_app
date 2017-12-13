@@ -41,11 +41,8 @@ const ScoreConfig = BaseModel.extend({
     const event_weights = this.getWeightedEventWeights();
 
     return {
-      product_id: this._product.id,
-      config: {
-        lookback,
-        event_weights
-      }
+      lookback,
+      event_weights
     };
   },
 

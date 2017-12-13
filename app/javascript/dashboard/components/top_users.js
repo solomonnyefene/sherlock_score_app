@@ -106,7 +106,7 @@ const RANK_DESCRIPTORS = [
 
 class TopUsers extends Component {
   render () {
-    const { config } = this.props; // TODO: pass in config
+    const { config } = this.props;
     const rankQuery = getRankQuery(config);
 
     return (

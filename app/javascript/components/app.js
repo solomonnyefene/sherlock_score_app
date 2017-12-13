@@ -6,7 +6,7 @@ import {
   Link
 } from 'react-router-dom'
 import Dashboard from '../controllers/dashboard';
-import People from 'people';
+import People from '../controllers/people';
 import PersonDetails from 'people/details';
 import Accounts from 'accounts';
 import AccountDetails from 'accounts/details';
@@ -41,6 +41,7 @@ class App extends Component {
     accountMount()
     productMount()
   }
+
   render() {
     const { product } = this.props;
     const routeProps = {
@@ -52,11 +53,10 @@ class App extends Component {
       <Router>
         <div>
           <Header />
-
           <main>
             <Route exact path="/" component={Home} />
             <Route path="/dashboard" component={() => <Dashboard product={product} />} />
-            <Route path="/people" component={People} />
+            <Route path="/people" component={() => <People product={product} />} />
             <Route path="/person/:email" component={PersonDetails} />
             <Route path="/account-overview" component={Accounts} />
             <Route path="/account/:company" component={AccountDetails} />
@@ -70,7 +70,6 @@ class App extends Component {
             <Route exact path="/destinations/:provider/configure" render={props => <ConfigureDestination {...props} {...routeProps} />} />
             <Route path="/test" component={Test} />
           </main>
-
           <Footer />
         </div>
       </Router>
