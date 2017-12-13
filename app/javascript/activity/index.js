@@ -1,85 +1,154 @@
+import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import styles from './index.scss';
 import { Link } from 'react-router-dom';
 import classNames from 'classnames';
-
+import { difference } from 'underscore';
+import { numeric, titleize, ratio, round } from 'util/format';
 import Heading from 'components/layout/heading';
-import Donut from 'components/donut';
-import Table from 'components/table/simple';
-import Select from 'components/select';
+import TableWithQuery from 'views/query_boxes/table_with_query';
+import Select from 'components/km_select';
+import queryMount from 'query/mount';
+import { runQuery } from 'query/component_interface';
 
-import Faker from 'faker';
-
-const COLUMNS = [
-  {
-    name: 'Event',
-    type: 'bold',
-    width: 300
-  },
-  {
-    name: 'Active Users',
-    width: 300
-  },
-  {
-    name: 'Total Events',
-    width: 300
-  },
-  {
-    name: 'Times per user',
-    width: 300
-  },
-  {
-    name: 'Avg score of users',
-    type: 'donut',
-    width: 300
-  }
-]
-
-const SEGMENTS = [
-  [ 'Ran report', 88, 45, 5.6, 80 ],
-  [ 'Saved report', 77, 22, 4.3, 44 ],
-  [ 'Invited teammate', 55, 22, 6.8, 21 ],
-  [ 'Exported report', 40, 22, 2.1, 44 ],
-  [ 'Created campaign', 18, 22, 4.6, 44 ],
-  [ 'Ran report 2', 88, 45, 5.6, 80 ],
-  [ 'Saved report 2', 77, 22, 4.3, 44 ],
-  [ 'Invited teammate 2', 55, 22, 6.8, 21 ],
-  [ 'Exported report 2', 40, 22, 2.1, 44 ],
-  [ 'Created campaign 2', 18, 22, 4.6, 44 ],
-  [ 'Ran report 3', 88, 45, 5.6, 80 ],
-  [ 'Saved report 3', 77, 22, 4.3, 44 ],
-  [ 'Invited teammate 3', 55, 22, 6.8, 21 ],
-  [ 'Exported report 3', 40, 22, 2.1, 44 ],
-  [ 'Created campaign 3', 18, 22, 4.6, 44 ],
-  [ 'Ran report 4', 88, 45, 5.6, 80 ],
-  [ 'Saved report 4', 77, 22, 4.3, 44 ],
-  [ 'Invited teammate 4', 55, 22, 6.8, 21 ],
-  [ 'Exported report 4', 40, 22, 2.1, 44 ],
-  [ 'Created campaign 4', 18, 22, 4.6, 44 ]
+const OPTIONS = [
+  { name: 'Scored events', key: 'scored' },
+  { name: 'Non-scored events', key: 'unscored' },
+  { name: 'All events', key: 'all' }
 ];
 
+const getColumnDescriptors = events => {
+  return [
+    {
+      field: 'event',
+      label: 'Event',
+      render ({ index }) {
+        return titleize(events[index].getName());
+      }
+    },
+    {
+      field: 'num_people',
+      label: 'Active Users',
+      numeric: true,
+      formatter: numeric,
+      render ({ num_people }) {
+        return numeric(num_people.total);
+      }
+    },
+    {
+      field: 'num_times',
+      label: 'Total Events',
+      numeric: true,
+      formatter: numeric,
+      render ({ num_times }) {
+        return numeric(num_times.total);
+      }
+    },
+    {
+      field: 'avg_times',
+      label: 'Times per user',
+      numeric: true,
+      formatter: numeric,
+      render ({ num_times, num_people }) {
+        return numeric(ratio(num_times.total, num_people.total));
+      }
+    },
+    {
+      field: 'avg_score',
+      label: 'Avg score of users',
+      numeric: true,
+      formatter: numeric,
+      render ({ average_per_person }) {
+        return numeric(round(average_per_person.total));
+      }
+    }
+  ];
+};
+
+const getQuery = (events = [], period) => {
+  const conditions = events.map(event => ({
+    type: 'event',
+    event: event.get('index'),
+    negate: false,
+    date_range: period
+  }))
+
+  return {
+    params: {
+      conditions,
+      segments: []
+    }
+  };
+};
 
 export default class Activity extends Component {
-  _sort (index) {
-    console.log('sorting: '+index);
+  state = {
+    query: 'scored'
+  };
+
+  static propTypes = {
+    score: PropTypes.object.isRequired,
+    product: PropTypes.object.isRequired,
+    events: PropTypes.object.isRequired
+  };
+
+  componentWillMount () {
+    const { product } = this.props;
+
+    queryMount('scored', 'activity', product);
+    queryMount('unscored', 'activity', product);
+    queryMount('all', 'activity', product);
   }
 
-  _rowClick (rowIndex) {
-    console.log('row click: '+rowIndex);
+  componentDidMount () {
+    const { query } = this.state;
+
+    this._issueQuery(query);
+  }
+
+  _issueQuery (query) {
+    const { score } = this.props;
+    const period = score.getConfig().getLookbackAsPeriodJSON();
+
+    runQuery(query, getQuery(this._getEvents(query), period));
+  }
+
+  _getEvents (query) {
+    const { score, events } = this.props;
+    const config = score.getConfig();
+
+    switch (query) {
+      case 'scored': return config.getEvents();
+      case 'unscored': return difference(config.getEvents(), events.models);
+      case 'all': return events.models;
+    }
+  }
+
+  _updateQuery (query) {
+    this._issueQuery(query);
+    this.setState({ query });
   }
 
   render() {
-    return [
+    const { score } = this.props;
+    const { query } = this.state;
+    const config = score.getConfig();
+
+    return (
       <Heading>Activity</Heading>,
-      <div className={ styles.container }>
-        <div className={ styles.activeUsers }>
-          <h1 className={ styles.events }>
-            <div className={ styles.dateRange }>Last 30 days</div>
-            <Select value="Scored events" options={['Scored events', 'Non-scored events', 'All events']} />
+      <div className={styles.container}>
+        <div className={styles.activeUsers}>
+          <h1 className={styles.events}>
+            <div className={styles.dateRange}>{config.getLookbackAsPeriod().humanize()}</div>
+            <Select options={OPTIONS} onChange={({ key }) => this._updateQuery(key)} />
           </h1>
-          <Table columns={COLUMNS} data={SEGMENTS} fixedColumn={true} />
+          <TableWithQuery
+            name={query}
+            columnDescriptors={getColumnDescriptors(this._getEvents(query))}
+            autoRun={false}
+          />
         </div>
       </div>
-    ]
+    );
   }
 }

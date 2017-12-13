@@ -10,7 +10,7 @@ import People from 'people';
 import PersonDetails from 'people/details';
 import Accounts from 'accounts';
 import AccountDetails from 'accounts/details';
-import Activity from 'activity';
+import Activity from '../controllers/activity';
 import SegmentsOverview from 'segments/overview';
 import SegmentsDetail from 'segments/detail';
 import Score from 'score';
@@ -60,7 +60,7 @@ class App extends Component {
             <Route path="/person/:email" component={PersonDetails} />
             <Route path="/account-overview" component={Accounts} />
             <Route path="/account/:company" component={AccountDetails} />
-            <Route path="/activity" component={Activity} />
+            <Route path="/activity" component={() => <Activity product={product} />} />
             <Route exact path="/segments" component={SegmentsOverview} />
             <Route exact path="/quantiles/:quantile" component={SegmentsDetail} />
             <Route exact path="/segments/:segmentId" component={SegmentsDetail} />
