@@ -226,7 +226,7 @@ export default class PersonDetails extends Component {
       {
         field: 'event',
         label: 'Event',
-        render: ({ event }) => event
+        render: ({ event }) => toCapitalizedWords(event)
       },
       {
         field: 'weight',
