@@ -32,55 +32,50 @@ const NUM_QUANTILES = 5
 const QUANTILES = 'quantiles'
 const ACTIVE_USERS_BY_QUANTILE = 'activeUserByQuantile'
 
-const quantilesQuery = {
+const quantilesQuery = ({ scoreConfig }) => ({
   params: {
     quantiles: NUM_QUANTILES,
     global_filter: {
       type: 'or',
-      operands: [
-        {
-          type: 'event',
-          event: 'ran report',
-          date_range: {
-            type: 'preset',
-            preset: 'last_30_days'
-          }
-        }
-      ]
+      operands: scoreConfig.getFilters().map(filter => {
+        const json = filter.toJSON();
+        json.date_range = scoreConfig.getLookbackAsPeriodJSON();
+
+        return json;
+      })
     },
-    score: {
-      event_weights: [
-        {
-          weight: 1,
-          filter: {
-            type: 'event',
-            event: 'ran report',
-            date_range: {
-              type: 'preset',
-              preset: 'last_30_days'
-            }
-          }
-        }
-      ],
-      lookback: 604800000
-    }
+    score: scoreConfig.toJSON()
   },
   options: {
     sort: null,
     order: null,
     limit: 1000
   }
-}
+})
 
 const activeUsersByQuantileQuery = ({ scoreConfig, quantileRangeMin, quantileRangeMax })  => ({
   "params": {
-    "type": "group",
-    "filter": {
-      "type": "engagement_score",
-      "score": scoreConfig.toJSON(),
-      "comparison_mode": "in_range",
-      "comparison_range_min": quantileRangeMin,
-      "comparison_range_max": quantileRangeMax,
+    type: 'group',
+    filter: {
+      type: 'and',
+      operands: [
+        {
+          "type": "engagement_score",
+          "score": scoreConfig.toJSON(),
+          "comparison_mode": "in_range",
+          "comparison_range_min": quantileRangeMin,
+          "comparison_range_max": quantileRangeMax,
+        },
+        {
+          type: 'or',
+          operands: scoreConfig.getFilters().map(filter => {
+            const json = filter.toJSON();
+            json.date_range = scoreConfig.getLookbackAsPeriodJSON();
+
+            return json;
+          })
+        }
+      ]
     },
     "calculations": [
       {
@@ -96,6 +91,9 @@ const activeUsersByQuantileQuery = ({ scoreConfig, quantileRangeMin, quantileRan
         }
       }))
     ]
+  },
+  options: {
+    limit: 1000
   }
 })
 
@@ -174,7 +172,11 @@ class SegmentsDetail extends Component {
     const quantile = parseInt(quantileString)
 
     const [ quantileRangeMin, quantileRangeMax ] = quantile_ranges[quantile - 1]
-    const query = activeUsersByQuantileQuery({ quantileRangeMin, quantileRangeMax, scoreConfig: score.getConfig() })
+    const query = activeUsersByQuantileQuery({
+      quantileRangeMin: Math.trunc(quantileRangeMin),
+      quantileRangeMax: Math.trunc(quantileRangeMax),
+      scoreConfig: score.getConfig()
+    })
 
     return <QueryBox name={ACTIVE_USERS_BY_QUANTILE} query={query} renderer={this._renderTable} />
   }
@@ -193,7 +195,7 @@ class SegmentsDetail extends Component {
         <Heading><Link to="/segments">Segments</Link> / { quantileName }</Heading>
         <div className={ styles.content }>
           <div className={ styles.card }>
-            <QueryBox name={QUANTILES} query={quantilesQuery} renderer={this._renderPeopleQueryBox} />
+            <QueryBox name={QUANTILES} query={quantilesQuery({ scoreConfig: score.getConfig() })} renderer={this._renderPeopleQueryBox} />
           </div>
         </div>
       </div>
