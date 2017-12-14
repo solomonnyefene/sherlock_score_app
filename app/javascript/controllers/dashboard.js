@@ -37,7 +37,7 @@ class Dashboard extends Component {
     }).then(() => {
       return scores.fetch();
     }).then(() => {
-      const score = scores.at(0) || new Score(DEFAULT_CONFIG, { product });
+      const score = scores.at(0) || new Score({ product_id: product.get('id'), ...DEFAULT_CONFIG }, { product });
 
       this.setState({ product, score, events });
     });
