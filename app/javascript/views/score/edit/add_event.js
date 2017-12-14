@@ -2,7 +2,6 @@ import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import Picker from 'components/core/picker';
 import NewButton from 'components/core/new_button';
-import Icon from 'components/core/icon';
 
 import styles from './add_event.scss';
 
@@ -61,8 +60,7 @@ class AddEvent extends Component {
         onClick={(e) => this.setState({ dropdown: true })}
         disabled={isDisabled}
       >
-        <Icon icon={Icon.ADD} className={styles.addIcon} />
-        Add an event
+        + Add event
       </NewButton>
     );
   }
