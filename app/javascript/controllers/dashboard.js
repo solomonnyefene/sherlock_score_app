@@ -6,7 +6,6 @@ import Scores from 'collections/scores';
 import Score from 'models/score';
 
 const DEFAULT_CONFIG = {
-  product_id: 1,
   lookback: 604800000,
   event_weights: []
 };
@@ -38,7 +37,7 @@ class Dashboard extends Component {
     }).then(() => {
       return scores.fetch();
     }).then(() => {
-      const score = scores.at(0) || new Score(DEFAULT_CONFIG, { product });
+      const score = scores.at(0) || new Score({ product_id: product.get('id'), ...DEFAULT_CONFIG }, { product });
 
       this.setState({ product, score, events });
     });
