@@ -6,6 +6,7 @@ import Scores from 'collections/scores';
 import Score from 'models/score';
 
 const DEFAULT_CONFIG = {
+  product_id: 1,
   lookback: 604800000,
   event_weights: []
 };
