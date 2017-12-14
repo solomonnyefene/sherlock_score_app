@@ -11,7 +11,7 @@ import PersonDetails from 'people/details';
 import Accounts from 'accounts';
 import AccountDetails from 'accounts/details';
 import Activity from '../controllers/activity';
-import SegmentsOverview from 'segments/overview';
+import SegmentsOverview from '../controllers/segments_overview';
 import SegmentsDetail from 'segments/detail';
 import Score from 'score';
 import { Destinations, ConnectDestination, ConfigureDestination } from 'routes/destinations';
@@ -78,8 +78,8 @@ class App extends Component {
             <Route path="/account-overview" component={Accounts} />
             <Route path="/account/:company" component={AccountDetails} />
             <Route path="/activity" component={() => <Activity product={product} />} />
-            <Route exact path="/segments" component={SegmentsOverview} />
-            <Route exact path="/quantiles/:quantile" component={SegmentsDetail} />
+            <Route exact path="/segments" component={() => <SegmentsOverview product={product} />} />
+            <Route exact path="/quantiles/:quantile" render={props => <SegmentsDetail {...props} {...routeProps} />} />
             <Route exact path="/segments/:segmentId" component={SegmentsDetail} />
             <Route path="/score" component={Score} />
             <Route exact path="/destinations" render={props => <Destinations {...props} {...routeProps} />} />
