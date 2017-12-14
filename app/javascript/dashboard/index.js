@@ -22,6 +22,9 @@ const ACTIVE_USERS = 'activeUsers';
 const QUANTILES = 'quantiles';
 const QUANTILE_COUNTS = 'quantileCounts';
 
+import getEvents from 'components/decorators/get_events'
+
+@getEvents({ loader: <h1>Loading</h1> })
 class Dashboard extends Component {
   static propTypes = {
     product: PropTypes.object.isRequired,
