@@ -41,9 +41,21 @@ class ScoreSlideoutHeader extends Component {
   }
 
   render () {
+    const { config } = this.props;
+
     return (
       <div className={styles.header}>
-        <PageHeader title="Configure Score" pageNav={this._renderLookback()} />
+        <h3>Configure Score</h3>
+        <div className={styles.selectBox}>
+          <Select
+            options={OPTIONS}
+            containerClass={styles.lookbackContainer}
+            className={styles.lookback}
+            onChange={e => this._select(e)}
+            value={config.getLookbackInDays()}
+          />
+          <span className={styles.label}>day engagement score</span>
+        </div>
       </div>
     );
   }

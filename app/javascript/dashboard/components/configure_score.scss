@@ -16,3 +16,10 @@
     margin: 10px 0 30px;
   }
 }
+
+.configureButton {
+  position: absolute;
+  top: 50%;
+  right: 25px;
+  transform: translateY(-50%);
+}
