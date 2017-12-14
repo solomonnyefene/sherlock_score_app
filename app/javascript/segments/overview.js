@@ -1,155 +1,143 @@
+import PropTypes from 'prop-types';
 import React, { Component } from 'react';
-import { pieData } from 'components/donut';
-import MaterialIcon from 'material-icons-react';
 import styles from './overview.scss';
-import { Table, AutoSizer, Column } from 'react-virtualized';
-
 import Heading from 'components/layout/heading';
-import Donut from 'components/donut.js';
+import queryMount from 'query/mount';
+import { runQuery, queryCompleted, queryErrored, queryProgress } from 'query/component_interface';
+import InlineProgress from 'components/inline_progress';
+import EmptyState from 'components/empty_state';
+import withQueries from 'higher_orders/with_queries';
+import Table from 'components/km_table';
+import { titleize, numeric } from 'util/format';
 
+const NUM_QUANTILES = 5;
+const BINS = 'bins';
+const QUANTILES = 'quantiles';
 
-const SEGMENTS = [
-  [ 'Highly engaged', 88, 22, 44 ],
-  [ 'Engaged', 77, 22, 44 ],
-  [ 'Passive', 55, 22, 44 ],
-  [ 'Unengaged', 40, 22, 44 ],
-  [ 'In danger', 18, 22, 44 ],
-]
+const getQuantilesQuery = score => ({
+  params: {
+    quantiles: NUM_QUANTILES,
+    score
+  },
+  options: {
+    sort: null,
+    order: null,
+    limit: 1000
+  }
+});
 
-const ROW_HEIGHT = 70;
-const ROW_HEADER_HEIGHT = 38;
-const TABLE_HEIGHT = SEGMENTS.length * ROW_HEIGHT + ROW_HEADER_HEIGHT;
+const getQuantilesCountQuery = (scoreRanges = [], score) => ({
+  params: {
+    scoreRanges,
+    score
+  }
+});
 
-/**
- * @NOTE 16px are subtracted from the calculated width to account for
- * padding in .tableCell and .tableHeader
- * @TODO Move width calculation to a function.
- */
+const DESCRIPTORS = [
+  {
+    field: 'name',
+    label: 'Quantile',
+    render ({ name }) {
+      return titleize(name);
+    }
+  },
+  {
+    field: 'value',
+    label: 'Active Users',
+    numeric: true,
+    formatter: numeric,
+    render ({ value }) {
+      return numeric(value);
+    }
+  },
+];
+
+const LABELS = ['Highly Engaged', 'Engaged', 'Passive', 'Unengaged', 'In Danger'];
+
 class Overview extends Component {
-  constructor(props) {
-    super(props)
+  static propTypes = {
+    score: PropTypes.object.isRequired,
+    product: PropTypes.object.isRequired
+  };
 
-    this.onSort = this.onSort.bind(this)
+  componentDidMount () {
+    const { score } = this.props;
+    const config = score.getConfig();
 
-    this.state = {
-      data: SEGMENTS,
-      sortBy: 1, // Default to avg score
-      sortOrder: 'DESC' // Default to desc
-    }
+    runQuery(BINS, getQuantilesQuery(config.toJSON())).then(() => {
+      const [{ quantile_ranges }] = this.props[BINS].results.data;
+
+      runQuery(QUANTILES, getQuantilesCountQuery(quantile_ranges, config.toJSON()));
+    });
   }
-  componentWillUpdate(nextProps, nextState) {
-    const {
-      sortBy: prevSortBy,
-      sortDirection: prevSortDirection
-    } = this.state
 
-    // Only resort if needed.
-    if (
-      nextState.sortBy !== prevSortBy ||
-      nextState.sortDirection !== prevSortDirection
-    ) {
-      let { data, sortBy, sortDirection } = nextState
-
-      data = data.sort((a, b) => {
-        // Column 0 is the name aka a string.
-        if (sortBy === 0)
-          return a[sortBy] > b[sortBy]
-
-        return a[sortBy] - b[sortBy]
-      })
-
-      if (sortDirection === 'DESC') {
-        data = data.reverse()
-      }
-
-      this.setState({
-        data
-      })
-    }
+  _renderEmptyResults () {
+    return <EmptyState description="Your query returned no results." />;
   }
-  onSort({ sortBy, sortDirection }) {
-    const {
-      sortBy: prevSortBy,
-      sortDirection: prevSortDirection
-    } = this.state
 
-    // Change the sort order if they're clicking
-    // on the current sortBy column.
-    if (prevSortBy === sortBy) {
-      this.setState(prevState => ({
-        sortDirection: prevSortDirection === 'ASC' ? 'DESC' : 'ASC' // @TODO Use react-virtualized constants
-      }))
+  _renderResults () {
+    const [{ people = [] }] = this.props[QUANTILES].results.data;
+    const data = people.map((value, index) => ({
+      name: LABELS[index], value
+    }));
 
-      return
+    return <Table columnDescriptors={DESCRIPTORS} rows={data} />;
+  }
+
+  _renderCompleted () {
+    const { [QUANTILES]: { results: { data = [] } } } = this.props;
+
+    if (!data.length) {
+      return this._renderEmptyResults();
     }
 
-    this.setState(prevState => ({
-      sortBy,
-      sortDirection: 'DESC' // Default to desc
-    }))
+    return this._renderResults();
   }
-  render() {
-    const {
-      data,
-      sortBy,
-      sortDirection
-    } = this.state
+
+  _renderError () {
+    const message = this.props[QUANTILES].message || this.props[BINS].message;
+
+    return <div className={styles.errorContainer}><p>{message}</p></div>;
+  }
+
+  _renderProgress () {
+    const quantileProgress = queryProgress(QUANTILES) || 0;
+    const countsProgress = queryProgress(BINS) || 0;
+    const progress = 0.5 * (quantileProgress + countsProgress);
+
+    return (
+      <div className={styles.progressContainer}>
+        <InlineProgress
+          className={styles.progress}
+          headline="Loading..."
+          progress={progress}
+          maxProgress={1.0}
+        />
+      </div>
+    );
+  }
+
+  render () {
+    let content = this._renderProgress();
+
+    if (queryCompleted(QUANTILES) && queryCompleted(BINS)) {
+      content = this._renderCompleted();
+    }
+
+    if (queryErrored(QUANTILES) || queryErrored(BINS)) {
+      content = this._renderError();
+    }
+
     return (
       <div>
         <Heading>Segments</Heading>
-        <div className={ styles.content }>
-          <div className={ styles.segments }>
-            <AutoSizer disableHeight>
-              {({ width }) => (
-                <Table
-                  width={width}
-                  height={TABLE_HEIGHT}
-                  headerHeight={ROW_HEADER_HEIGHT}
-                  onRowClick={() => { window.location = '/segments/SEGMENT_ID' }}
-                  sort={this.onSort}
-                  sortBy={sortBy}
-                  sortDirection={sortDirection}
-                  rowHeight={ROW_HEIGHT}
-                  rowCount={SEGMENTS.length}
-                  rowGetter={({ index }) => data[index]}>
-                  <Column
-                    label='Name'
-                    dataKey={0}
-                    width={width * .4} />
-                  <Column
-                    width={width * .2}
-                    label='Avg Score'
-                    dataKey={1}
-                    cellRenderer={({ cellData, rowData }) => [
-                        <span>{ cellData }</span>,
-                        <Donut className={styles.donut} percent={rowData[1]} radius={12} strokeWidth={6} showNum={false} />
-                    ]} />
-                  <Column
-                    width={width * .2}
-                    label='Active Users'
-                    dataKey={2}
-                    cellRenderer={({ cellData, rowData }) => {
-                      const percentage = Math.floor((rowData[2] / rowData[3]) * 100)
-                      return (
-                        <span>{ cellData } ({ percentage }%)</span>
-                      )
-                    }} />
-                  <Column
-                    width={width * .2}
-                    label='Total Users'
-                    dataKey={3} />
-                  <Column
-                    className={ styles.arrow }
-                    cellRenderer={() => <MaterialIcon color="#DCDCDC" icon="keyboard_arrow_right" size={48} />}
-                    />
-                </Table>
-              )}
-            </AutoSizer>
-          </div>
-        </div>
+        {content}
       </div>
-    )
+    );
   }
 }
 
-export default Overview
+export default withQueries([
+  { name: QUANTILES },
+  { name: BINS }
+])(Overview);
