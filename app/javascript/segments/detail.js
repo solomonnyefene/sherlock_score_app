@@ -15,6 +15,11 @@ import Scores from 'collections/scores'
 
 import { toCapitalizedWords } from 'util/casing'
 
+const DEFAULT_CONFIG = {
+  event_weights: [],
+  lookback: 2592000000
+}
+
 const QUANTILE_NAMES = [
   'Highly Engaged',
   'Engaged',
