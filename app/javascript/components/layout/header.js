@@ -19,11 +19,6 @@ const Header = () => (
     </nav>
     <nav className={ style.secondary }>
       <ul>
-        <li className={ style.score }>
-          <Select value="Paid SaaS users" options={['Paid SaaS users', 'Trial users', 'Campaigns users']} valueClass={style.select} />
-          <MaterialIcon icon="settings" size={22} color="#9c9c9c" />
-
-        </li>
         <li>
           <NavLink
             to="/dashboard"

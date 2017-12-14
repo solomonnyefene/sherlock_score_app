@@ -44,16 +44,7 @@ class Dashboard extends Component {
 
     return (
       <div>
-        <Heading>Score dashboard</Heading>
         <ConfigureScore product={product} score={score} events={events} />
-        <div className={classNames(style.engagementOverTime, style.cell)}>
-          <Header label="Engagement score over time" styles={style.engagementHeader}>
-            <div className={style.selectContainer}>
-              <Select value="Last 30 days" options={['Last 30 days', 'Last 60 days', 'Last 90 days']} />
-            </div>
-          </Header>
-          <LineChart />
-        </div>
         <div className={style.dashboardContainer}>
           <Summary score={score} />
           <Distribution score={score} />
