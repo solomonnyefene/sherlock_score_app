@@ -11,7 +11,9 @@ import { runQuery, queryCompleted, queryErrored, queryProgress } from 'query/com
 import QueryBox from 'views/query_boxes/query_box'
 
 import queryMount from 'query/mount'
-import { MOCK_PRODUCT_ID, MOCK_PRODUCT_CREDENTIALS } from 'config'
+import Scores from 'collections/scores'
+
+import { toCapitalizedWords } from 'util/casing'
 
 const QUANTILE_NAMES = [
   'Highly Engaged',
@@ -20,16 +22,6 @@ const QUANTILE_NAMES = [
   'Unengaged',
   'In Danger',
 ].reverse()
-
-const mockProduct = {
-  id: MOCK_PRODUCT_ID,
-  getQueryAuth () {
-    return `Basic ${MOCK_PRODUCT_CREDENTIALS}`
-  },
-  get (key) {
-    return this[key]
-  }
-}
 
 const NUM_QUANTILES = 5
 const QUANTILES = 'quantiles'
@@ -75,315 +67,94 @@ const quantilesQuery = {
   }
 }
 
-const activeUsersByQuantileQuery = ({ quantileRangeMin, quantileRangeMax })  => ({
+const activeUsersByQuantileQuery = ({ scoreConfig, quantileRangeMin, quantileRangeMax })  => ({
   "params": {
     "type": "group",
     "filter": {
-      "type": "and",
-      "operands": [
-        {
-          type: 'event',
-          event: 'ran report',
-          date_range: {
-            type: 'preset',
-            preset: 'last_30_days'
-          }
-        },
-        {
-          "type": "engagement_score",
-          "score": {
-            "event_weights": [
-              {
-                "weight": 1,
-                "filter": {
-                  "type": "event",
-                  "event": 832
-                }
-              },
-              {
-                "weight": 1,
-                "filter": {
-                  "type": "event",
-                  "event": 3765
-                }
-              },
-              {
-                "weight": 1,
-                "filter": {
-                  "type": "event",
-                  "event": 3499
-                }
-              },
-              {
-                "weight": 1,
-                "filter": {
-                  "type": "event",
-                  "event": 3500
-                }
-              },
-              {
-                "weight": 1,
-                "filter": {
-                  "type": "event",
-                  "event": 3495
-                }
-              },
-              {
-                "weight": 1,
-                "filter": {
-                  "type": "event",
-                  "event": 3501
-                }
-              },
-              {
-                "weight": 1,
-                "filter": {
-                  "type": "event",
-                  "event": 3360
-                }
-              },
-              {
-                "weight": 1,
-                "filter": {
-                  "type": "event",
-                  "event": 3845
-                }
-              }
-            ],
-            "lookback": 604800000
-          },
-          "comparison_mode": "in_range",
-          "comparison_range_min": quantileRangeMin,
-          "comparison_range_max": quantileRangeMax
-        },
-      ],
-      "date_range": {
-        "date_range_id": "last_7_days"
-      }
+      "type": "engagement_score",
+      "score": scoreConfig.toJSON(),
+      "comparison_mode": "in_range",
+      "comparison_range_min": quantileRangeMin,
+      "comparison_range_max": quantileRangeMax,
     },
     "calculations": [
       {
         "type": "engagement_score",
-        "subject": {
-          "event_weights": [
-            {
-              "weight": 1,
-              "filter": {
-                "type": "event",
-                "event": 832
-              }
-            },
-            {
-              "weight": 1,
-              "filter": {
-                "type": "event",
-                "event": 3765
-              }
-            },
-            {
-              "weight": 1,
-              "filter": {
-                "type": "event",
-                "event": 3499
-              }
-            },
-            {
-              "weight": 1,
-              "filter": {
-                "type": "event",
-                "event": 3500
-              }
-            },
-            {
-              "weight": 1,
-              "filter": {
-                "type": "event",
-                "event": 3495
-              }
-            },
-            {
-              "weight": 1,
-              "filter": {
-                "type": "event",
-                "event": 3501
-              }
-            },
-            {
-              "weight": 1,
-              "filter": {
-                "type": "event",
-                "event": 3360
-              }
-            },
-            {
-              "weight": 1,
-              "filter": {
-                "type": "event",
-                "event": 3845
-              }
-            }
-          ],
-          "lookback": 604800000
-        }
+        "subject": scoreConfig.toJSON()
       },
-      {
+      ...scoreConfig.getEvents().map(event => ({
         "type": "total_times_in_range",
         "subject": {
           "type": "event",
-          "event": 832,
-          "negate": false,
-          "frequency_occurrence": "at_least",
-          "frequency_value": 1,
-          "date_range": {
-            "date_range_id": "last_7_days"
-          }
+          "event": event.getIndex(),
+          "date_range": scoreConfig.getLookbackAsPeriodJSON()
         }
-      },
-      {
-        "type": "total_times_in_range",
-        "subject": {
-          "type": "event",
-          "event": 3765,
-          "negate": false,
-          "frequency_occurrence": "at_least",
-          "frequency_value": 1,
-          "date_range": {
-            "date_range_id": "last_7_days"
-          }
-        }
-      },
-      {
-        "type": "total_times_in_range",
-        "subject": {
-          "type": "event",
-          "event": 3499,
-          "negate": false,
-          "frequency_occurrence": "at_least",
-          "frequency_value": 1,
-          "date_range": {
-            "date_range_id": "last_7_days"
-          }
-        }
-      },
-      {
-        "type": "total_times_in_range",
-        "subject": {
-          "type": "event",
-          "event": 3500,
-          "negate": false,
-          "frequency_occurrence": "at_least",
-          "frequency_value": 1,
-          "date_range": {
-            "date_range_id": "last_7_days"
-          }
-        }
-      },
-      {
-        "type": "total_times_in_range",
-        "subject": {
-          "type": "event",
-          "event": 3495,
-          "negate": false,
-          "frequency_occurrence": "at_least",
-          "frequency_value": 1,
-          "date_range": {
-            "date_range_id": "last_7_days"
-          }
-        }
-      },
-      {
-        "type": "total_times_in_range",
-        "subject": {
-          "type": "event",
-          "event": 3501,
-          "negate": false,
-          "frequency_occurrence": "at_least",
-          "frequency_value": 1,
-          "date_range": {
-            "date_range_id": "last_7_days"
-          }
-        }
-      },
-      {
-        "type": "total_times_in_range",
-        "subject": {
-          "type": "event",
-          "event": 3360,
-          "negate": false,
-          "frequency_occurrence": "at_least",
-          "frequency_value": 1,
-          "date_range": {
-            "date_range_id": "last_7_days"
-          }
-        }
-      },
-      {
-        "type": "total_times_in_range",
-        "subject": {
-          "type": "event",
-          "event": 3845,
-          "negate": false,
-          "frequency_occurrence": "at_least",
-          "frequency_value": 1,
-          "date_range": {
-            "date_range_id": "last_7_days"
-          }
-        }
-      }
+      }))
     ]
   }
 })
 
-const COLUMNS = [
-  {
-    name: 'Identity',
-    type: 'identity'
-  },
-  {
-    name: 'Score',
-    type: 'donut'
-  },
-  {
-    name: 'Ab test report'
-  },
-  {
-    name: 'Activity report'
-  },
-  {
-    name: 'Cohort report'
-  },
-  {
-    name: 'Funnel report'
-  },
-  {
-    name: 'Metric over time'
-  },
-  {
-    name: 'Metric segmentation table'
-  },
-  {
-    name: 'People'
-  }
-];
-
 class SegmentsDetail extends Component {
+
+  state = {
+    score: null
+  }
+
   constructor(props) {
     super(props)
 
+    this._beforeAction = this._beforeAction.bind(this)
     this._renderTable = this._renderTable.bind(this)
     this._renderPeopleQueryBox = this._renderPeopleQueryBox.bind(this)
   }
 
   componentWillMount() {
-    queryMount(QUANTILES, 'score_quantiles', mockProduct)
-    queryMount(ACTIVE_USERS_BY_QUANTILE, 'people_search', mockProduct)
+    const { product } = this.props
+
+    this._beforeAction()
+    queryMount(QUANTILES, 'score_quantiles', product)
+    queryMount(ACTIVE_USERS_BY_QUANTILE, 'people_search', product)
+  }
+
+  _beforeAction() {
+    const { product } = this.props;
+    const scores = new Scores(null, { product });
+    const events = product.getEvents();
+    const properties = product.getProperties()
+
+    events.load({
+      headers: {
+        'Authorization': product.getQueryAuth()
+      }
+    }).then(() => {
+      return scores.fetch();
+    }).then(() => {
+      const score = scores.at(0) || new Score(DEFAULT_CONFIG, { product });
+
+      this.setState({ product, score, events });
+    });
   }
 
   _renderTable ({ name, [name]: { results: { data } } }) {
+    const { score } = this.state
     const { match: { params: { quantile: quantileString } } } = this.props
 
     const quantile = parseInt(quantileString)
     const quantileName = QUANTILE_NAMES[quantile - 1]
+
+    const COLUMNS = [
+      {
+        name: 'Identity',
+        type: 'identity'
+      },
+      {
+        name: 'Score',
+        type: 'donut'
+      },
+      ...score.getConfig().getEvents().map(e => ({
+        name: toCapitalizedWords(e.get('name'))
+      }))
+    ]
 
     return [
       <h1 className={ styles.count }>{ data.length } { quantileName } Active Users</h1>,
@@ -392,19 +163,25 @@ class SegmentsDetail extends Component {
   }
 
   _renderPeopleQueryBox({ name, [name]: { results: { data: [{ quantile_ranges }] } } }) {
+    const { score } = this.state
     const { match: { params: { quantile: quantileString } } } = this.props
 
     const quantile = parseInt(quantileString)
 
     const [ quantileRangeMin, quantileRangeMax ] = quantile_ranges[quantile - 1]
-    const query = activeUsersByQuantileQuery({ quantileRangeMin, quantileRangeMax })
+    const query = activeUsersByQuantileQuery({ quantileRangeMin, quantileRangeMax, scoreConfig: score.getConfig() })
 
     return <QueryBox name={ACTIVE_USERS_BY_QUANTILE} query={query} renderer={this._renderTable} />
   }
 
   render() {
+    const { score } = this.state
     const { match: { params: { quantile } } } = this.props
     const quantileName = QUANTILE_NAMES[quantile - 1]
+
+    if (!score) {
+      return 'Loading...'
+    }
 
     return (
       <div>
