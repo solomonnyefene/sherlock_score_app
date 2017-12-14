@@ -18,12 +18,18 @@
 }
 
 .list {
-  padding: 0;
   clear: both;
 }
 
 .item {
+  padding: 0 25px;
   border-top: 1px solid $altBodyBackground;
   border-bottom: 1px solid $altBodyBackground;
   list-style: none;
+  text-align: left;
+}
+
+.addBox {
+  padding: 0 25px;
+  text-align: left;
 }

@@ -26,8 +26,6 @@ class WeightList extends Component {
 
     return (
       <div>
-        <span className={styles.events}>EVENT</span>
-        <span className={styles.weight}>WEIGHT</span>
         <ul className={styles.list}>
           {weighted.map(event =>
             <li key={event.get('id')} className={styles.item}>
@@ -45,7 +43,9 @@ class WeightList extends Component {
     return (
       <div>
         {this._renderWeights()}
-        <AddEvent events={events} config={config} />
+        <div className={styles.addBox}>
+          <AddEvent events={events} config={config} />
+        </div>
       </div>
     );
   }

@@ -1,7 +1,27 @@
 @import '../../../lib/ui_common/theme.scss';
 
+.header {
+  position: relative;
+  text-align: left;
+  padding: 25px;
+  border-bottom: 1px solid #e0e0e0;
+
+  h3 {
+    font-size: 20px;
+  }
+
+  .selectBox {
+    position: absolute;
+    top: 25px;
+    right: 25px;
+    text-align: right;
+  }
+}
+
 .label {
   color: $lightTextColor;
+  font-size: 13px;
+  font-weight: bold;
 }
 
 .lookback {

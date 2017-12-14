@@ -17,7 +17,7 @@
   bottom: 0;
   width: 600px;
   background-color: $siteBackground;
-  z-index: 10;
+  z-index: 10000;
   animation-name: slide;
   animation-duration: 500ms;
 }

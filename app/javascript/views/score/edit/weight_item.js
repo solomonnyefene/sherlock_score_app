@@ -1,10 +1,10 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
-import Slider from 'components/core/slider';
+import Slider from 'components/slider';
 
 const MIN_WEIGHT = 0;
 const MAX_WEIGHT = 10;
-const SLIDER_STEP = 1;
+const SLIDER_STEP = .0001;
 const TRACK_LABELS = [
   'Slightly important',
   'Very important'
@@ -28,7 +28,7 @@ class WeightItem extends Component {
         max={MAX_WEIGHT}
         step={SLIDER_STEP}
         value={weight}
-        name={event.getDisplayName()}
+        name={event.get('name')}
         onChange={newWeight => config.weigh(event, newWeight)}
         trackLabels={TRACK_LABELS}
       />
