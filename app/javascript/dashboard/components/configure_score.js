@@ -6,6 +6,8 @@ import Header from './header';
 import Slideout from 'components/core/slideout';
 import ScoreSlideout from 'views/score/edit/slideout';
 
+import Heading from 'components/layout/heading';
+
 import style from './configure_score.scss';
 
 class ConfigureScore extends Component {
@@ -25,12 +27,21 @@ class ConfigureScore extends Component {
 
   render () {
     const { score, events } = this.props;
+    const scoreEventCount = score.getConfig().get('event_weights').length;
 
     return (
-      <div className={classNames(style.configureScore, style.cell)}>
-        <h1>Configure your score</h1>
-        <p>You're almost there. Just tell us what your key events are and we'll score your users.</p>
-        <Button onClick={() => this._openPanel()}>Configure score</Button>
+      <div>
+        <Heading>
+          Score dashboard
+          {scoreEventCount > 0 && <Button className={style.configureButton} onClick={() => this._openPanel()}>Configure score</Button>}
+        </Heading>
+        {scoreEventCount === 0 && (
+          <div className={classNames(style.configureScore, style.cell)}>
+            <h1>Configure your score</h1>
+            <p>You're almost there. Just tell us what your key events are and we'll score your users.</p>
+            <Button onClick={() => this._openPanel()}>Configure score</Button>
+          </div>
+        )}
         <Slideout ref={el => this._slideout = el}>
           <ScoreSlideout
             score={score}
