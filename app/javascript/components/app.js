@@ -25,8 +25,6 @@ import authMount from 'modules/auth/mount';
 import accountMount from 'modules/account/mount';
 import productMount from 'modules/product/mount';
 
-import RouteHelper from './route_helper'
-
 const Home = () => (
   <div>
     <h2>Home</h2>
