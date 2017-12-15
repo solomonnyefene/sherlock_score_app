@@ -1,5 +1,6 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
+import { times } from 'underscore';
 import classNames from 'classnames';
 import Header from './header';
 import BarChart from 'components/bar_chart';
@@ -13,6 +14,7 @@ import styles from './distribution.scss';
 const QUANTILES = 'quantiles';
 const QUANTILE_COUNTS = 'quantileCounts'
 const NUM_QUANTILES = 5;
+const NUM_BINS = 5;
 
 const getQuantilesQuery = score => ({
   params: {
@@ -47,8 +49,22 @@ class Distribution extends Component {
 
     runQuery(QUANTILES, getQuantilesQuery(config.toJSON())).then(() => {
       const [{ quantile_ranges }] = this.props[QUANTILES].results.data;
+      const [min, max] = this._getExtent(quantile_ranges);
+      const ranges = this._getBins(min, max);
 
-      runQuery(QUANTILE_COUNTS, getQuantilesCountQuery(quantile_ranges, config.toJSON()));
+      runQuery(QUANTILE_COUNTS, getQuantilesCountQuery(ranges.reverse(), config.toJSON()));
+    });
+  }
+
+  _getExtent (quantiles) {
+    return [quantiles[0][0], quantiles[NUM_QUANTILES - 1][1]];
+  }
+
+  _getBins (min, max) {
+    const size = Math.ceil((max - min) / NUM_BINS);
+
+    return times(NUM_BINS, index => {
+      return [min + (index * size), ((index + 1) * size) - 1];
     });
   }
 
