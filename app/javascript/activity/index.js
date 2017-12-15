@@ -10,6 +10,7 @@ import TableWithQuery from 'views/query_boxes/table_with_query';
 import Select from 'components/km_select';
 import queryMount from 'query/mount';
 import { runQuery } from 'query/component_interface';
+import getScore from 'components/decorators/get_score';
 
 const OPTIONS = [
   { name: 'Scored events', key: 'scored' },
@@ -81,6 +82,7 @@ const getQuery = (events = [], period) => {
   };
 };
 
+@getScore({ loader: 'Loading score...' })
 export default class Activity extends Component {
   state = {
     query: 'scored'

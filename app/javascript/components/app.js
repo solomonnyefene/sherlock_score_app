@@ -10,7 +10,7 @@ import People from '../controllers/people';
 import PersonDetails from 'people/details';
 import Accounts from 'accounts';
 import AccountDetails from 'accounts/details';
-import Activity from '../controllers/activity';
+import Activity from '../activity';
 import SegmentsOverview from '../controllers/segments_overview';
 import SegmentsDetail from 'segments/detail';
 import Score from 'score';
