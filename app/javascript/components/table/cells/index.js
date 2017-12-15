@@ -1,5 +1,6 @@
 import Bold from './bold';
 import Percent from './percent';
+import PercentChange from './percent_change';
 import Donut from './donut';
 import Normal from './normal';
 import Identity from './identity';
@@ -7,6 +8,7 @@ import Identity from './identity';
 export const CELLS = {
   bold: Bold,
   percent: Percent,
+  percentChange: PercentChange,
   donut: Donut,
   normal: Normal,
   identity: Identity

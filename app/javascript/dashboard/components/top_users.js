@@ -1,6 +1,5 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
-import { AutoSizer, Table, Column, ColumnSizer, Grid } from 'react-virtualized';
 import classNames from 'classnames';
 import 'react-virtualized/styles.css';
 
@@ -8,10 +7,13 @@ import Header from './header';
 import styles from './top_users.scss';
 
 import { numeric, percentage, round } from 'util/format';
+import QueryBox from 'views/query_boxes/query_box';
 import TableWithQuery from 'views/query_boxes/table_with_query';
 import IdentityResult from 'components/identity_result';
 import NumericalChangeIndicator from 'components/numerical_change_indicator';
 import Period from 'models/period';
+
+import Table from 'components/table/simple';
 
 const RELATIVE_TO_DATE = Period.lastXDays(30).toJSON();
 
@@ -62,45 +64,43 @@ const getRankQuery = config => {
   };
 };
 
-const RANK_DESCRIPTORS = [
+const COLUMNS = [
   {
-    field: 'identity',
-    label: 'Identity',
-    render: ({ identity, __kmid }) => (
-      <IdentityResult identity={identity} __kmid={__kmid} styles={styles} />
-    )
+    name: 'Identity',
+    type: 'identity',
+    width: 400
   },
   {
-    field: 'columns_2',
-    label: 'Rank',
-    numeric: true,
-    formatter: numeric,
-    render: ({ columns: [, rank] }) => numeric(rank)
+    name: 'Rank'
   },
   {
-    field: 'columns_1',
-    label: 'Score',
-    numeric: true,
-    formatter: numeric,
-    render: ({ columns: [score] }) => numeric(score)
+    name: 'Score',
+    type: 'donut'
   },
   {
-    field: 'columns_3',
-    label: '% change vs last 30 days',
-    numeric: true,
-    formatter: percentage,
-    render: ({ columns: [score,, oldScore] }) => {
-      const change = round((score - oldScore) / (oldScore || 1));
-
-      return <NumericalChangeIndicator value={change} formatter={percentage} />;
-    }
+    name: '% change vs last 30 days',
+    type: 'percentChange',
+    width: 200
   }
-];
+]
 
 class TopUsers extends Component {
   static propTypes = {
     score: PropTypes.object.isRequired
   };
+
+  _renderTable ({ name, [name]: { results: { data } } }) {
+    const tableData = data.map(r => {
+      const rank = r.columns[1];
+      const score = r.columns[0];
+      const oldScore = r.columns[2];
+      return [r.identity, rank, score, [score, oldScore]];
+    });
+
+    return (
+      <Table data={tableData} columns={COLUMNS} />
+    );
+  }
 
   render () {
     const { score } = this.props;
@@ -109,11 +109,7 @@ class TopUsers extends Component {
     return (
       <div className={classNames(styles.topUsers, styles.cell)}>
         <Header styles={styles.header} label="Top users" />
-        <TableWithQuery
-          name="topUsers"
-          query={rankQuery}
-          columnDescriptors={RANK_DESCRIPTORS}
-        />
+        <QueryBox name="topUsers" query={rankQuery} renderer={this._renderTable} />
       </div>
     );
   }
