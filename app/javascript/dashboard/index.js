@@ -24,7 +24,7 @@ const QUANTILE_COUNTS = 'quantileCounts';
 
 import getScore from 'components/decorators/get_score'
 
-@getScore({ loader: <h1>Loading score</h1> })
+@getScore({ loader: <h1>Loading...</h1> })
 class Dashboard extends Component {
   static propTypes = {
     product: PropTypes.object.isRequired,
