@@ -5,7 +5,7 @@ import {
   Route,
   Link
 } from 'react-router-dom'
-import Dashboard from '../controllers/dashboard';
+import Dashboard from '../dashboard';
 import People from '../controllers/people';
 import PersonDetails from 'people/details';
 import Accounts from 'accounts';
@@ -71,7 +71,6 @@ class App extends Component {
           <Header />
           <main>
             <Route exact path="/" component={Home} />
-            <Route exact path="/homie" render={props => <RouteHelper component={Home} preloaders={['getEvents']} {...props} {...routeProps}  />} />
             <Route path="/dashboard" component={() => <Dashboard product={product} />} />
             <Route path="/people" component={() => <People product={product} />} />
             <Route path="/person/:email" render={props => <PersonDetails {...props} {...routeProps} />} />
