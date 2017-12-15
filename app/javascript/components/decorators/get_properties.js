@@ -1,10 +1,10 @@
 import React, { Component } from 'react'
 import PropTypes from 'prop-types'
 
-const getEvents =
+const getProperties =
   ({ loader = null } = {}) =>
     ComposedComponent =>
-      class GetEvents extends Component {
+      class GetProperties extends Component {
         static propTypes = {
           product: PropTypes.object.isRequired
         }
@@ -38,4 +38,4 @@ const getEvents =
         }
       }
 
-export default getEvents
+export default getProperties
