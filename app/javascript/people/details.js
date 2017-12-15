@@ -13,6 +13,8 @@ import { sortBy, object, pairs } from 'underscore'
 
 import Scores from 'collections/scores'
 import Score from 'models/score'
+import getProperties from 'components/decorators/get_properties'
+import getScore from 'components/decorators/get_score'
 import queryMount from 'query/mount'
 import { toCapitalizedWords } from 'util/casing'
 
@@ -40,36 +42,6 @@ const DEFAULT_TRAIT_NAMES = [
   'title',
   'createdAt'
 ]
-const DEFAULT_CONFIG = {
-     product_id: 1,
-     config: {
-       lookback: 604800000,
-       event_weights: [
-         {
-           weight: 1,
-           filter: {
-             type: 'event',
-             event: 'ran report',
-             dateRange: {
-               type: 'preset',
-               preset: 'ever'
-             }
-           }
-         },
-         {
-          weight: 1,
-          filter: {
-            type: 'event',
-            event: 'exported report',
-            dateRange: {
-              type: 'preset',
-              preset: 'ever'
-            }
-          }
-        }
-       ]
-     }
-}
 
 const SCORE_BREAKDOWN = 'breakdown'
 const getBreakdownQuery = ({ config, identity }) => ({
@@ -150,57 +122,26 @@ const getPeopleSearch = ({ config, identity, traits }) => ({
   }
 })
 
+@getProperties({ loader: 'Loading properties...' })
+@getScore({ loader: 'Loading score...' })
 export default class PersonDetails extends Component {
   constructor(props) {
     super(props)
 
-    this._beforeAction = this._beforeAction.bind(this)
     this._renderHeader = this._renderHeader.bind(this)
     this._renderTable = this._renderTable.bind(this)
     this._renderTraits = this._renderTraits.bind(this)
 
     this.state = {
-      product: null,
-      score: null,
-      events: null,
-      properties: null
+      availableTraits: props.product.getPropertiesByNames(DEFAULT_TRAIT_NAMES)
     }
   }
 
   componentWillMount() {
-    this._beforeAction()
     queryMount(SCORE_OVER_TIME, 'score_over_time', this.props.product)
     queryMount(SCORE_BREAKDOWN, 'popular_events', this.props.product)
     queryMount(TRAITS, 'people_search', this.props.product)
   }
-
-  _beforeAction () {
-    const { product } = this.props;
-    const scores = new Scores(null, { product });
-    const events = product.getEvents();
-    const properties = product.getProperties()
-
-    Promise.all([
-      properties.load({
-        headers: {
-          'Authorization': product.getQueryAuth()
-        }
-      }),
-      events.load({
-        headers: {
-          'Authorization': product.getQueryAuth()
-        }
-      })
-    ]).then(() => {
-      return scores.fetch();
-    }).then(() => {
-      const score = scores.at(0) || new Score(DEFAULT_CONFIG, { product });
-      const availableTraits = product
-        .getPropertiesByNames(DEFAULT_TRAIT_NAMES)
-      this.setState({ product, score, events, properties, availableTraits });
-    });
-  }
-
   _renderHeader ({ name, [name]: { results: { data } } }) {
     const {
       match: {
@@ -221,7 +162,7 @@ export default class PersonDetails extends Component {
   }
 
   _renderTable ({ name, [name]: { results: { data } } }) {
-    const rows = format(this.state.score.getConfig(), data);
+    const rows = format(this.props.score.getConfig(), data);
     const BREAKDOWN_DESCRIPTORS = [
       {
         field: 'event',
@@ -303,8 +244,9 @@ export default class PersonDetails extends Component {
   }
 
   render() {
-    const { score, availableTraits } = this.state
+    const { availableTraits } = this.state
     const {
+      score,
       product,
       match: {
         params: { email }

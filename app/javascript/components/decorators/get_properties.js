@@ -2,7 +2,7 @@ import React, { Component } from 'react'
 import PropTypes from 'prop-types'
 
 const getEvents =
-  ({ loader = null }) =>
+  ({ loader = null } = {}) =>
     ComposedComponent =>
       class GetEvents extends Component {
         static propTypes = {
