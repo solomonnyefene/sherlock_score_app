@@ -6,7 +6,7 @@ import TableWithQuery from 'views/query_boxes/table_with_query';
 import IdentityResult from 'components/identity_result';
 import { numeric } from 'util/format';
 import queryMount from 'query/mount';
-import getScore from 'components/decorators/get_score'
+import getScore from 'components/decorators/get_score';
 
 import styles from './index.scss';
 

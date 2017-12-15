@@ -31,23 +31,8 @@ class SegmentsOverview extends Component {
 
   _beforeAction () {
     const { product } = this.props;
-    const scores = new Scores(null, { product });
-    const events = product.getEvents();
-
-    events.load({
-      headers: {
-        'Authorization': product.getQueryAuth()
-      }
-    }).then(() => {
-      return scores.fetch();
-    }).then(() => {
-      const score = scores.at(0) || new Score(DEFAULT_CONFIG, { product });
-
-      queryMount(BINS, 'score_quantiles', product);
-      queryMount(QUANTILES, 'score_counts', product);
-
-      this.setState({ product, score, events });
-    });
+    queryMount(BINS, 'score_quantiles', product);
+    queryMount(QUANTILES, 'score_counts', product);
   }
 
   render () {
