@@ -5,7 +5,7 @@ import {
   Route,
   Link
 } from 'react-router-dom'
-import Dashboard from '../controllers/dashboard';
+import Dashboard from '../dashboard';
 import People from '../controllers/people';
 import PersonDetails from 'people/details';
 import Accounts from 'accounts';
