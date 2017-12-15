@@ -1,4 +1,5 @@
 import React, { Component } from 'react'
+import PropTypes from 'prop-types'
 import Scores from 'collections/scores'
 import Score from 'models/score'
 import getEvents from './get_events'
@@ -13,6 +14,11 @@ const getScore =
     ComposedComponent =>
       @getEvents({ loader })
         class GetScore extends Component {
+          static propTypes = {
+            product: PropTypes.object.isRequired,
+            events: PropTypes.object.isRequired
+          }
+
           state = {
             score: null
           }

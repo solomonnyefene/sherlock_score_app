@@ -1,9 +1,14 @@
 import React, { Component } from 'react'
+import PropTypes from 'prop-types'
 
 const getEvents =
   ({ loader = null }) =>
     ComposedComponent =>
       class GetEvents extends Component {
+        static propTypes = {
+          product: PropTypes.object.isRequired
+        }
+
         state = {
           events: null
         }
