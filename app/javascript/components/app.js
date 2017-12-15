@@ -33,19 +33,6 @@ const Home = () => (
   </div>
 )
 
-const ROUTES = [
-  {
-    path: '/dashboard',
-    exact: true,
-    component: Home
-  },
-  {
-    path: '/people',
-    exact: true,
-    component: 'controllers/people'
-  }
-]
-
 class App extends Component {
   /**
    * Init any app-level modules we need here. Most of these modules
