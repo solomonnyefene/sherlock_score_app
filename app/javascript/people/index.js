@@ -1,9 +1,12 @@
 import React, { Component } from 'react';
+import classNames from 'classnames';
 import Table from 'components/table/simple';
 import Heading from 'components/layout/heading';
 import Faker from 'faker';
 import TableWithQuery from 'views/query_boxes/table_with_query';
 import IdentityResult from 'components/identity_result';
+import QueryBox from 'views/query_boxes/query_box';
+import QueryPaginator from 'components/query_paginator';
 import { numeric } from 'util/format';
 import queryMount from 'query/mount';
 import getScore from 'components/decorators/get_score';
@@ -47,50 +50,46 @@ const getActiveUserQuery = config => {
   };
 };
 
-const getColumnDescriptors = config => {
-  const events = config.getEvents();
-  const descriptors = [
-    {
-      field: 'identity',
-      label: 'Identity',
-      render ({ identity, __kmid }) {
-        return <IdentityResult identity={identity} __kmid={__kmid} styles={styles} />;
-      }
-    },
-    {
-      field: 'columns_1',
-      label: 'Score',
-      numeric: true,
-      formatter: numeric,
-      render ({ columns: [score] }) {
-        return numeric(score);
-      }
-    }
-  ];
-
-  events.map(event => {
-    const index = descriptors.length;
-
-    descriptors.push({
-      field: `columns_${index}`,
-      label: event.getName(),
-      numeric: true,
-      formatter: numeric,
-      render ({ columns = [] }) {
-        return numeric(columns[index - 1]);
-      }
-    });
-  });
-
-  return descriptors;
-};
+const COLUMNS = [
+  {
+    name: 'Identity',
+    type: 'identity',
+    width: 400
+  },
+  {
+    name: 'Score',
+    type: 'donut'
+  }
+];
 
 @getScore({ loader: 'Loading score...' })
 export default class People extends Component {
   componentWillMount () {
-    const { product } = this.props;
+    const { product, score } = this.props;
+    const config = score.getConfig();
+    const events = config.getEvents();
 
     queryMount(ACTIVE_USERS, 'people_search', product);
+
+    events.map(event => {
+      COLUMNS.push({
+        name: event.getName()
+      });
+    });
+  }
+
+  _renderTable ({ name, [name]: { results: { data, pagination } } }) {
+    const tableData = data.map(r => {
+      const score = r.columns[0];
+      return [r.identity, score, ...r.columns.slice(1)];
+    });
+
+    return (
+      <div>
+        <h1>{numeric(pagination.total)} Active Users</h1>
+        <Table data={tableData} columns={COLUMNS} fixedColumn={true} />
+      </div>
+    );
   }
 
   render() {
@@ -98,13 +97,15 @@ export default class People extends Component {
     const config = score.getConfig();
 
     return (
-      <Heading>People</Heading>,
-      <div className={styles.container}>
-        <TableWithQuery
-          name={ACTIVE_USERS}
-          query={getActiveUserQuery(config)}
-          columnDescriptors={getColumnDescriptors(config)}
-        />
+      <div>
+        <Heading>People</Heading>
+        
+        <div className={styles.container}>
+          <div className={styles.activeUsers}>
+            <QueryBox name={ACTIVE_USERS} query={getActiveUserQuery(config)} renderer={this._renderTable} />
+            <QueryPaginator name={ACTIVE_USERS} />
+          </div>
+        </div>
       </div>
     );
   }

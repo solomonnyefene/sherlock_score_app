@@ -67,4 +67,7 @@ td, th {
   line-height: 60px;
   padding: 0 0 0 25px;
   border-bottom: 1px solid #f6f6f6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
