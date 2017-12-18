@@ -12,6 +12,7 @@ import QueryBox from 'views/query_boxes/query_box'
 
 import queryMount from 'query/mount'
 import Scores from 'collections/scores'
+import getScore from 'components/decorators/get_score'
 
 import { toCapitalizedWords } from 'util/casing'
 
@@ -97,16 +98,11 @@ const activeUsersByQuantileQuery = ({ scoreConfig, quantileRangeMin, quantileRan
   }
 })
 
+@getScore({ loader: 'Loading score...' })
 class SegmentsDetail extends Component {
-
-  state = {
-    score: null
-  }
-
   constructor(props) {
     super(props)
 
-    this._beforeAction = this._beforeAction.bind(this)
     this._renderTable = this._renderTable.bind(this)
     this._renderPeopleQueryBox = this._renderPeopleQueryBox.bind(this)
   }
@@ -114,32 +110,12 @@ class SegmentsDetail extends Component {
   componentWillMount() {
     const { product } = this.props
 
-    this._beforeAction()
     queryMount(QUANTILES, 'score_quantiles', product)
     queryMount(ACTIVE_USERS_BY_QUANTILE, 'people_search', product)
   }
 
-  _beforeAction() {
-    const { product } = this.props;
-    const scores = new Scores(null, { product });
-    const events = product.getEvents();
-    const properties = product.getProperties()
-
-    events.load({
-      headers: {
-        'Authorization': product.getQueryAuth()
-      }
-    }).then(() => {
-      return scores.fetch();
-    }).then(() => {
-      const score = scores.at(0) || new Score(DEFAULT_CONFIG, { product });
-
-      this.setState({ product, score, events });
-    });
-  }
-
   _renderTable ({ name, [name]: { results: { data } } }) {
-    const { score } = this.state
+    const { score } = this.props
     const { match: { params: { quantile: quantileString } } } = this.props
 
     const quantile = parseInt(quantileString)
@@ -166,8 +142,7 @@ class SegmentsDetail extends Component {
   }
 
   _renderPeopleQueryBox({ name, [name]: { results: { data: [{ quantile_ranges }] } } }) {
-    const { score } = this.state
-    const { match: { params: { quantile: quantileString } } } = this.props
+    const { score, match: { params: { quantile: quantileString } } } = this.props
 
     const quantile = parseInt(quantileString)
 
@@ -182,8 +157,7 @@ class SegmentsDetail extends Component {
   }
 
   render() {
-    const { score } = this.state
-    const { match: { params: { quantile } } } = this.props
+    const { score, match: { params: { quantile } } } = this.props
     const quantileName = QUANTILE_NAMES[quantile - 1]
 
     if (!score) {

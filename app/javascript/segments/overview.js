@@ -9,6 +9,8 @@ import EmptyState from 'components/empty_state';
 import withQueries from 'higher_orders/with_queries';
 import Table from 'components/km_table';
 import { titleize, numeric } from 'util/format';
+import getScore from 'components/decorators/get_score';
+import mountQueries from 'components/decorators/mount_queries';
 
 const NUM_QUANTILES = 5;
 const BINS = 'bins';
@@ -54,6 +56,15 @@ const DESCRIPTORS = [
 
 const LABELS = ['Highly Engaged', 'Engaged', 'Passive', 'Unengaged', 'In Danger'];
 
+@getScore({ loader: 'Loading score...' })
+@mountQueries([
+  [ BINS, 'score_quantiles' ],
+  [ QUANTILES, 'score_counts' ]
+])
+@withQueries([
+  { name: QUANTILES },
+  { name: BINS }
+])
 class Overview extends Component {
   static propTypes = {
     score: PropTypes.object.isRequired,
@@ -137,7 +148,4 @@ class Overview extends Component {
   }
 }
 
-export default withQueries([
-  { name: QUANTILES },
-  { name: BINS }
-])(Overview);
+export default Overview;

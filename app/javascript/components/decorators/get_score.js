@@ -10,7 +10,7 @@ const DEFAULT_CONFIG = {
 }
 
 const getScore =
-  ({ loader = null }) =>
+  ({ loader = null } = {}) =>
     ComposedComponent =>
       @getEvents({ loader })
         class GetScore extends Component {

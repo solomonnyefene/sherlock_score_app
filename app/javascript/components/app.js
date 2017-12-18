@@ -6,12 +6,12 @@ import {
   Link
 } from 'react-router-dom'
 import Dashboard from '../dashboard';
-import People from '../controllers/people';
+import People from '../people';
 import PersonDetails from 'people/details';
 import Accounts from 'accounts';
 import AccountDetails from 'accounts/details';
-import Activity from '../controllers/activity';
-import SegmentsOverview from '../controllers/segments_overview';
+import Activity from '../activity';
+import SegmentsOverview from '../segments/overview';
 import SegmentsDetail from 'segments/detail';
 import Score from 'score';
 import { Destinations, ConnectDestination, ConfigureDestination } from 'routes/destinations';
