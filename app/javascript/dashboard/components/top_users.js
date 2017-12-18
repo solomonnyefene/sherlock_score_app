@@ -8,6 +8,7 @@ import styles from './top_users.scss';
 
 import { numeric, percentage, round } from 'util/format';
 import QueryBox from 'views/query_boxes/query_box';
+import QueryPaginator from 'components/query_paginator';
 import TableWithQuery from 'views/query_boxes/table_with_query';
 import IdentityResult from 'components/identity_result';
 import NumericalChangeIndicator from 'components/numerical_change_indicator';
@@ -110,6 +111,7 @@ class TopUsers extends Component {
       <div className={classNames(styles.topUsers, styles.cell)}>
         <Header styles={styles.header} label="Top users" />
         <QueryBox name="topUsers" query={rankQuery} renderer={this._renderTable} />
+        <QueryPaginator name="topUsers" />
       </div>
     );
   }
