@@ -102,11 +102,7 @@ class Overview extends Component {
     });
 
     return (
-      <div className={styles.content}>
-        <div className={styles.segments}>
-          <Table columns={COLUMNS} data={data} />
-        </div>
-      </div>
+      <Table columns={COLUMNS} data={data} />
     );
   }
 
@@ -132,14 +128,12 @@ class Overview extends Component {
     const progress = 0.5 * (quantileProgress + countsProgress);
 
     return (
-      <div className={styles.progressContainer}>
-        <InlineProgress
-          className={styles.progress}
-          headline="Loading..."
-          progress={progress}
-          maxProgress={1.0}
-        />
-      </div>
+      <InlineProgress
+        className={styles.progress}
+        headline="Loading..."
+        progress={progress}
+        maxProgress={1.0}
+      />
     );
   }
 
@@ -157,7 +151,11 @@ class Overview extends Component {
     return (
       <div>
         <Heading>Segments</Heading>
-        {content}
+        <div className={styles.content}>
+          <div className={styles.segments}>
+            {content}
+          </div>
+        </div>
       </div>
     );
   }
