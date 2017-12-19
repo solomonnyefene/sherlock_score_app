@@ -7,7 +7,7 @@ import { runQuery, queryCompleted, queryErrored, queryProgress } from 'query/com
 import InlineProgress from 'components/inline_progress';
 import EmptyState from 'components/empty_state';
 import withQueries from 'higher_orders/with_queries';
-import Table from 'components/km_table';
+import Table from 'components/table/simple';
 import { titleize, numeric } from 'util/format';
 import getScore from 'components/decorators/get_score';
 import mountQueries from 'components/decorators/mount_queries';
@@ -54,6 +54,15 @@ const DESCRIPTORS = [
   },
 ];
 
+const COLUMNS = [
+  {
+    name: 'Segment'
+  },
+  {
+    name: 'Active Users'
+  }
+]
+
 const LABELS = ['Highly Engaged', 'Engaged', 'Passive', 'Unengaged', 'In Danger'];
 
 @getScore({ loader: 'Loading score...' })
@@ -88,11 +97,13 @@ class Overview extends Component {
 
   _renderResults () {
     const [{ people = [] }] = this.props[QUANTILES].results.data;
-    const data = people.map((value, index) => ({
-      name: LABELS[index], value
-    }));
+    const data = people.map((value, index) => {
+      return [LABELS[index], value];
+    });
 
-    return <Table columnDescriptors={DESCRIPTORS} rows={data} />;
+    return (
+      <Table columns={COLUMNS} data={data} />
+    );
   }
 
   _renderCompleted () {
@@ -117,14 +128,12 @@ class Overview extends Component {
     const progress = 0.5 * (quantileProgress + countsProgress);
 
     return (
-      <div className={styles.progressContainer}>
-        <InlineProgress
-          className={styles.progress}
-          headline="Loading..."
-          progress={progress}
-          maxProgress={1.0}
-        />
-      </div>
+      <InlineProgress
+        className={styles.progress}
+        headline="Loading..."
+        progress={progress}
+        maxProgress={1.0}
+      />
     );
   }
 
@@ -142,7 +151,11 @@ class Overview extends Component {
     return (
       <div>
         <Heading>Segments</Heading>
-        {content}
+        <div className={styles.content}>
+          <div className={styles.segments}>
+            {content}
+          </div>
+        </div>
       </div>
     );
   }
