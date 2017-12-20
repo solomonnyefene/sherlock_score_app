@@ -31,3 +31,21 @@
     }
   }
 }
+
+.plus {
+  color: #5ec29f;
+  font-weight: bold;
+
+  &:before {
+    content: "+";
+  }
+}
+
+.minus {
+  color: #ea4049;
+  font-weight: bold;
+}
+
+.new {
+  font-weight: bold;
+}
