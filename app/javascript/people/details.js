@@ -58,53 +58,29 @@ const getBreakdownQuery = ({ config, identity }) => ({
 })
 
 const SCORE_OVER_TIME = 'scoreOverTime'
-const getScoreOverTimeQuery = ({ config, identity }) => ({
-  params: {
-    global_filter: {
-      "type": "property",
-      "property": 0,
-      "comparison_mode": "equals",
-      "comparison_string": identity
+const getScoreOverTimeQuery = ({ config, identity }) => {
+  const subject = config.toJSON();
+  const period = config.getLookbackAsPeriodJSON();
+
+  return {
+    params: {
+      global_filter: {
+        "type": "property",
+        "property": 0,
+        "comparison_mode": "equals",
+        "comparison_string": identity
+      },
+      time_period: 'day',
+      date_range: config.getLookbackAsPeriod(),
+      score: subject
     },
-    time_period: 'day',
-    date_range: {
-      type: 'preset',
-      preset: 'last_30_days'
-    },
-    score: {
-      lookback: 604800000,
-      event_weights: [
-        {
-          weight: 1,
-          filter: {
-            type: 'event',
-            event: 'ran report',
-            dateRange: {
-              type: 'preset',
-              preset: 'ever'
-            }
-          }
-        },
-        {
-         weight: 1,
-         filter: {
-           type: 'event',
-           event: 'exported report',
-           dateRange: {
-             type: 'preset',
-             preset: 'ever'
-           }
-         }
-       }
-      ]
+    options: {
+      limit: 10000,
+      order: null,
+      sort: null
     }
-  },
-  options: {
-    limit: 10000,
-    order: null,
-    sort: null
   }
-})
+}
 
 const TRAITS = 'traits'
 const getPeopleSearch = ({ config, identity, traits }) => ({
@@ -149,16 +125,12 @@ export default class PersonDetails extends Component {
       }
     } = this.props
 
-    // Calc avg score.
-    const allScoreSum = data.map(d => d.value).reduce((sum, score) => sum + score, 0)
-    const avgTotalScore = allScoreSum / data.length
-    const avgNormalizedScore = Math.trunc(avgTotalScore / 10)
-
+    const score = data[data.length - 1].value
     const gender = ['men', 'women'][Math.floor(Math.random() * 2)]
     const profileInt = Math.floor(Math.random() * 75)
     const avatarUrl = `https://randomuser.me/api/portraits/${gender}/${profileInt}.jpg`
 
-    return <Hero header={email} subHeader={email} score={avgNormalizedScore} avatar={avatarUrl} />
+    return <Hero header={email} subHeader={email} score={score} avatar={avatarUrl} />
   }
 
   _renderTable ({ name, [name]: { results: { data } } }) {
