@@ -5,10 +5,22 @@ const PercentChange = ({ cellData, rowData }) => {
   const current = cellData[0];
   const original = cellData[1];
   const change = Math.round((current - original) / (original || 1));
+  let changeText = `${change}%`;
+  let changeClass = change > 0 ? styles.plus : styles.minus;
+
+  if (change === 0){
+    changeText = '-';
+    changeClass = '';
+  }
+
+  if (original === null){
+    changeText = 'new';
+    changeClass = styles.new;
+  }
 
   return (
     <div className={ styles.container }>
-      { change }%
+      <span className={changeClass}>{ changeText }</span>
     </div>
   );
 }
