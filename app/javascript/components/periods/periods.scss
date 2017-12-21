@@ -1,0 +1,78 @@
+@import '../../lib/ui_common/theme.scss';
+
+.container {
+  height: 125px;
+}
+
+%calendar {
+  position: absolute;
+  top: 6px;
+  bottom: 0;
+  border: 1px solid $calendarBorder;
+  background-color: $siteBackground;
+}
+
+.onePane {
+  @extend %calendar;
+
+  left: -168px;
+  width: 170px;
+}
+
+.threePanes {
+  @extend %calendar;
+
+  left: -498px;
+  width: 500px;
+}
+
+.field {
+  display: inline-block;
+}
+
+.duration {
+  width: 20px;
+  max-width: 20px;
+}
+
+// scss-lint:disable PseudoElement
+.date {
+  width: 80px;
+
+  &::-webkit-calendar-picker-indicator {
+    display: none;
+  }
+
+  &::-webkit-clear-button {
+    display: none;
+  }
+
+  &::-webkit-inner-spin-button {
+    display: none;
+  }
+
+  &:focus {
+    width: 110px;
+
+    &::-webkit-clear-button {
+      display: block;
+    }
+
+    &::-webkit-inner-spin-button {
+      display: block;
+    }
+  }
+}
+// scss-lint:enable PseudoElement
+
+.date,
+.duration {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid $periodPickerInputBorder;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  outline: none;
+  text-align: center;
+}

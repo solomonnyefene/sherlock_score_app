@@ -80,10 +80,12 @@ class Distribution extends Component {
       fill: BAR_COLORS[index]
     }));
 
-    return [
-      <h3>Active users</h3>,
-      <BarChart data={data} />
-    ];
+    return (
+      <div>
+        <h3>Active users</h3>,
+        <BarChart data={data} />
+      </div>
+    );
   }
 
   _renderCompleted () {

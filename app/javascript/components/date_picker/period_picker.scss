@@ -1,0 +1,33 @@
+@import '../../lib/ui_common/theme.scss';
+
+.periodPicker {
+  :global(.popup--children) {
+    padding: 10px 0 10px 10px;
+  }
+
+  :global(.split-button-label span) {
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+}
+
+.header {
+  color: $calendarOptgroup;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.options {
+  padding: 5px 0;
+}
+
+.option {
+  list-style: none;
+}
+
+.radio {
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
+}

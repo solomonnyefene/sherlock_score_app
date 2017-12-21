@@ -1,0 +1,13 @@
+// todo: import z-index and background-color
+
+.popupContainer {
+  position: absolute;
+  top: 0px;
+  height: 400px;
+  width: 100%;
+  z-index: 10;
+  margin-top: 115px;
+  padding: 20px;
+  background-color: #ffffff;
+  border-bottom: 1px solid #eee;
+}
