@@ -1,6 +1,6 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
-import { times } from 'underscore';
+import { times, invoke } from 'underscore';
 import classNames from 'classnames';
 import Header from './header';
 import BarChart from 'components/bar_chart';
@@ -35,8 +35,7 @@ const getQuantilesCountQuery = (scoreRanges = [], score) => ({
   }
 });
 
-const LABELS = ['Highly Engaged', 'Engaged', 'Passive', 'Unengaged', 'In Danger'];
-const BAR_COLORS = ['#5ec29f', '#4a90e1', '#f2e335', '#f4aa33', '#ea4049'];
+const BAR_COLORS = ['#ea4049', '#f4aa33', '#f2e335', '#4a90e1', '#5ec29f'];
 
 class Distribution extends Component {
   static propTypes = {
@@ -52,7 +51,7 @@ class Distribution extends Component {
       const [min, max] = this._getExtent(quantile_ranges);
       const ranges = this._getBins(min, max);
 
-      runQuery(QUANTILE_COUNTS, getQuantilesCountQuery(ranges.reverse(), config.toJSON()));
+      runQuery(QUANTILE_COUNTS, getQuantilesCountQuery(ranges, config.toJSON()));
     });
   }
 
@@ -73,9 +72,14 @@ class Distribution extends Component {
   }
 
   _renderResults () {
+    const [{ quantile_ranges }] = this.props[QUANTILES].results.data;
+    const [min, max] = this._getExtent(quantile_ranges);
+    const ranges = this._getBins(min, max);
+    const labels = invoke(ranges, 'join', '-');
+
     const [{ people = [] }] = this.props[QUANTILE_COUNTS].results.data;
     const data = people.map((datum, index) => ({
-      name: LABELS[index],
+      name: labels[index],
       value: datum,
       fill: BAR_COLORS[index]
     }));
