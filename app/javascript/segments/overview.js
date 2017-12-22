@@ -31,7 +31,16 @@ const getQuantilesQuery = score => ({
 const getQuantilesCountQuery = (scoreRanges = [], score) => ({
   params: {
     scoreRanges,
-    score
+    score: score.toJSON(),
+    global_filter: {
+      type: 'or',
+      operands: score.getFilters().map(filter => {
+        const json = filter.toJSON();
+        json.date_range = score.getLookbackAsPeriodJSON();
+
+        return json;
+      })
+    }
   }
 });
 
@@ -87,7 +96,7 @@ class Overview extends Component {
     runQuery(BINS, getQuantilesQuery(config.toJSON())).then(() => {
       const [{ quantile_ranges }] = this.props[BINS].results.data;
 
-      runQuery(QUANTILES, getQuantilesCountQuery(quantile_ranges, config.toJSON()));
+      runQuery(QUANTILES, getQuantilesCountQuery(quantile_ranges, config));
     });
   }
 
