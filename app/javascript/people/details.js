@@ -125,7 +125,7 @@ export default class PersonDetails extends Component {
       }
     } = this.props
 
-    const score = data[data.length - 1].value
+    const score = data.length ? data[data.length - 1].value : 0
     const gender = ['men', 'women'][Math.floor(Math.random() * 2)]
     const profileInt = Math.floor(Math.random() * 75)
     const avatarUrl = `https://randomuser.me/api/portraits/${gender}/${profileInt}.jpg`
