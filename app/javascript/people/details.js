@@ -71,7 +71,7 @@ const getScoreOverTimeQuery = ({ config, identity }) => {
         "comparison_string": identity
       },
       time_period: 'day',
-      date_range: config.getLookbackAsPeriod(),
+      date_range: config.getLookbackAsPeriodJSON(),
       score: subject
     },
     options: {
