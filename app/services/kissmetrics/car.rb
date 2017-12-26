@@ -1,6 +1,7 @@
 module Kissmetrics
   class CAR
     REGISTRATION_ENDPOINT = '/app/score_app/registrations'.freeze
+    MSI_ENDPOINT = '/app/score_app/monitored_segment_integrations'.freeze
 
     extend Tokenable
 
@@ -9,6 +10,18 @@ module Kissmetrics
       raw_response = post(REGISTRATION_ENDPOINT, timezone: timezone)
 
       CarResponse.new(raw_response)
+    end
+
+    def self.createMSI!()
+    end
+
+    def self.updateMSI()
+    end
+
+    def self.destroyMSI()
+    end
+
+    def self.getMSI()
     end
 
     def self.log(message, level = :info)
