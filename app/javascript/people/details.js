@@ -59,11 +59,12 @@ const getBreakdownQuery = ({ config, identity }) => ({
 
 const SCORE_OVER_TIME = 'scoreOverTime'
 const getScoreOverTimeQuery = ({ config, identity }) => {
-  const subject = config.toJSON();
+  const score = config.toJSON();
   const period = config.getLookbackAsPeriodJSON();
 
   return {
     params: {
+      score,
       global_filter: {
         "type": "property",
         "property": 0,
@@ -72,7 +73,6 @@ const getScoreOverTimeQuery = ({ config, identity }) => {
       },
       time_period: 'day',
       date_range: config.getLookbackAsPeriodJSON(),
-      score: subject
     },
     options: {
       limit: 10000,
