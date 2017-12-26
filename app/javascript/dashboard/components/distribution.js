@@ -82,7 +82,7 @@ class Distribution extends Component {
 
     return (
       <div>
-        <h3>Active users</h3>,
+        <h3>Active users</h3>
         <BarChart data={data} />
       </div>
     );

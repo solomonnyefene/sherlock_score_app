@@ -2,6 +2,7 @@ import React from 'react';
 import createReactClass from 'create-react-class'
 import _ from 'underscore';
 import classNames from 'classnames';
+// import styles from './split_button.scss';
 
 const SplitButton = createReactClass({
   getDefaultProps: function () {
