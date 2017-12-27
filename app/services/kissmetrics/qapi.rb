@@ -41,6 +41,18 @@ module Kissmetrics
       })
     end
 
+    def create_monitored_segment
+    end
+
+    def update_monitored_segment
+    end
+
+    def delete_monitored_segment
+    end
+
+    def get_monitored_segments
+    end
+
     private
 
     def log(message, level = :info)
