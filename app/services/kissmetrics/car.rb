@@ -15,18 +15,26 @@ module Kissmetrics
     def self.create_monitored_segment_integrations(params)
       log 'Creating new Monitored Segment Integration with Kissmetrics.'
       raw_response = post(MSI_ENDPOINT, params)
+
+      CarResponse.new(raw_response)
     end
 
-    def self.update_monitored_segment_integration()
+    def self.update_monitored_segment_integration(params)
+      log 'Updating a Monitored Segment Integration with Kissmetrics.'
+      raw_response = put(MSI_ENDPOINT, params)
+
+      CarResponse.new(raw_response)
     end
 
     def self.delete_monitored_segment_integration(id)
+      log 'Deleting a Monitored Segment Integration with Kissmetrics.'
       raw_response = delete("#{MSI_ENDPOINT}/#{id}")
 
       CarResponse.new(raw_response)
     end
 
     def self.get_monitored_segment_integrations(product_id)
+      log 'Getting Monitored Segment Integrations from Kissmetrics.'
       raw_response = get(MSI_ENDPOINT, product_id: product_id)
 
       CarResponse.new(raw_response)
@@ -71,6 +79,16 @@ module Kissmetrics
         request.url url
         request.headers['User-Agent'] = ENV['SCORE_APP_USER_AGENT']
         request.headers['Authorization'] = token_auth.encode_credentials(token)
+      end
+    end
+
+    def self.put(url, params = {})
+      connection.put do |request|
+        request.url url
+        request.headers['User-Agent'] = ENV['SCORE_APP_USER_AGENT']
+        request.headers['Authorization'] = token_auth.encode_credentials(token)
+        request.headers['Content-Type'] = 'application/json'
+        request.body = Oj.dump(params, mode: :compat)
       end
     end
 
