@@ -12,16 +12,24 @@ module Kissmetrics
       CarResponse.new(raw_response)
     end
 
-    def self.createMSI!()
+    def self.createMSI(params)
+      log 'Creating new Monitored Segment Integration with Kissmetrics.'
+      raw_response = post(MSI_ENDPOINT, params)
     end
 
     def self.updateMSI()
     end
 
-    def self.destroyMSI()
+    def self.deleteMSI(id)
+      raw_response = delete("#{MSI_ENDPOINT}/#{id}")
+
+      CarResponse.new(raw_response)
     end
 
-    def self.getMSI()
+    def self.getMSI(product_id)
+      raw_response = get(MSI_ENDPOINT, product_id: product_id)
+
+      CarResponse.new(raw_response)
     end
 
     def self.log(message, level = :info)
@@ -40,6 +48,14 @@ module Kissmetrics
       )
     end
 
+    def self.get(url, params = {})
+      connection.get do |request|
+        request.url url, params
+        request.headers['User-Agent'] = ENV['SCORE_APP_USER_AGENT']
+        request.headers['Authorization'] = token_auth.encode_credentials(token)
+      end
+    end
+
     def self.post(url, params = {})
       connection.post do |request|
         request.url url
@@ -47,6 +63,14 @@ module Kissmetrics
         request.headers['Authorization'] = token_auth.encode_credentials(token)
         request.headers['Content-Type'] = 'application/json'
         request.body = Oj.dump(params, mode: :compat)
+      end
+    end
+
+    def self.delete(url)
+      connection.delete do |request|
+        request.url url
+        request.headers['User-Agent'] = ENV['SCORE_APP_USER_AGENT']
+        request.headers['Authorization'] = token_auth.encode_credentials(token)
       end
     end
 
