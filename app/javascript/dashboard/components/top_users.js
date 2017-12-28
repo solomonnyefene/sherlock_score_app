@@ -19,8 +19,9 @@ import Table from 'components/table/simple';
 const RELATIVE_TO_DATE = Period.lastXDays(30).toJSON();
 
 const getRankQuery = config => {
-  const subject = config.toJSON();
-  const relative = config.toJSON();
+  const rawScore = config.toJSON();
+  const subject = config.toParams();
+  const relative = config.toParams();
   const period = config.getLookbackAsPeriodJSON();
   const operands = config.getFilters().map(filter => {
     const json = filter.toJSON();
@@ -41,7 +42,7 @@ const getRankQuery = config => {
       calculations: [
         {
           type: 'engagement_score',
-          subject
+          subject: rawScore
         },
         {
           type: 'rank',
@@ -49,6 +50,10 @@ const getRankQuery = config => {
             index: 0
           },
           reverse: true
+        },
+        {
+          type: 'engagement_score',
+          subject
         },
         {
           type: 'engagement_score',
@@ -93,8 +98,8 @@ class TopUsers extends Component {
   _renderTable ({ name, [name]: { results: { data } } }) {
     const tableData = data.map(r => {
       const rank = r.columns[1];
-      const score = r.columns[0];
-      const oldScore = r.columns[2];
+      const score = r.columns[2];
+      const oldScore = r.columns[3];
       return [r.identity, rank, score, [score, oldScore]];
     });
 
