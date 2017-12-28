@@ -33,7 +33,15 @@ const ScoreConfig = BaseModel.extend({
   },
 
   toParams () {
-    return {};
+    const lookback = this.getLookback();
+    const event_weights = this.getWeightedEventWeights();
+
+    return {
+      lookback,
+      event_weights,
+      censor_at: this.get('censor_at'),
+      rescale: this.has('censor_at')
+    };
   },
 
   toJSON () {

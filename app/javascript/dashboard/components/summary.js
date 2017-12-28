@@ -62,7 +62,7 @@ class Summary extends Component {
     const { score } = this.props;
     const config = score.getConfig();
 
-    runQuery(AVERAGE_SCORE, getScoreOverTime(config));
+    runQuery(AVERAGE_SCORE, getScoreOverTime(config.toParams()));
     runQuery(ACTIVE_USERS, getActiveUserQuery(config));
   }
 
