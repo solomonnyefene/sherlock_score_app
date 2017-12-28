@@ -66,7 +66,7 @@ const getScore =
                 const [censor_at = 1, _max] = last(quantile_ranges) || [];
                 const rounded_censor_at = Math.round(censor_at)
 
-                config.set({ censor_at, rescale: true });
+                config.set({ censor_at: rounded_censor_at, rescale: true });
                 this.setState({ score });
               });
             })
