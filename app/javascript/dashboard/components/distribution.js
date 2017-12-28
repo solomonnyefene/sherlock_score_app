@@ -46,12 +46,12 @@ class Distribution extends Component {
     const { score } = this.props;
     const config = score.getConfig();
 
-    runQuery(QUANTILES, getQuantilesQuery(config.toJSON())).then(() => {
+    runQuery(QUANTILES, getQuantilesQuery(config.toParams())).then(() => {
       const [{ quantile_ranges }] = this.props[QUANTILES].results.data;
       const [min, max] = this._getExtent(quantile_ranges);
       const ranges = this._getBins(min, max);
 
-      runQuery(QUANTILE_COUNTS, getQuantilesCountQuery(ranges, config.toJSON()));
+      runQuery(QUANTILE_COUNTS, getQuantilesCountQuery(ranges, config.toParams()));
     });
   }
 
@@ -84,10 +84,12 @@ class Distribution extends Component {
       fill: BAR_COLORS[index]
     }));
 
-    return [
-      <h3>Active users</h3>,
-      <BarChart data={data} />
-    ];
+    return (
+      <div>
+        <h3>Active users</h3>
+        <BarChart data={data} />
+      </div>
+    );
   }
 
   _renderCompleted () {
