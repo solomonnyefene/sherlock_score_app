@@ -64,6 +64,7 @@ const getScore =
               runQuery(CENSOR, getQuantilesQuery(config.toParams())).then(response => {
                 const { quantile_ranges = [] } = response.results.data[0] || {};
                 const [censor_at = 1, _max] = last(quantile_ranges) || [];
+                const rounded_censor_at = Math.round(censor_at)
 
                 config.set({ censor_at, rescale: true });
                 this.setState({ score });
