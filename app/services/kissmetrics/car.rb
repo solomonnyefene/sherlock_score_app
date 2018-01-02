@@ -12,28 +12,28 @@ module Kissmetrics
       CarResponse.new(raw_response)
     end
 
-    def self.create_monitored_segment_integrations(params)
+    def self.create_monitored_segment_integrations!(params)
       log 'Creating new Monitored Segment Integration with Kissmetrics.'
       raw_response = post(MSI_ENDPOINT, params)
 
       CarResponse.new(raw_response)
     end
 
-    def self.update_monitored_segment_integration(params)
+    def self.update_monitored_segment_integration!(params)
       log 'Updating a Monitored Segment Integration with Kissmetrics.'
       raw_response = put(MSI_ENDPOINT, params)
 
       CarResponse.new(raw_response)
     end
 
-    def self.delete_monitored_segment_integration(id)
+    def self.delete_monitored_segment_integration!(id)
       log 'Deleting a Monitored Segment Integration with Kissmetrics.'
       raw_response = delete("#{MSI_ENDPOINT}/#{id}")
 
       CarResponse.new(raw_response)
     end
 
-    def self.get_monitored_segment_integrations(product_id)
+    def self.get_monitored_segment_integrations!(product_id)
       log 'Getting Monitored Segment Integrations from Kissmetrics.'
       raw_response = get(MSI_ENDPOINT, product_id: product_id)
 
