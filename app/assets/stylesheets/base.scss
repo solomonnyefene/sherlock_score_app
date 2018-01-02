@@ -4,6 +4,10 @@ body {
   font-family: 'Lato', sans-serif;
   background: #f7f9fc;
   color: #4e566b;
+
+  &.noscroll {
+    overflow: hidden;
+  }
 }
 
 a {

@@ -19,10 +19,12 @@ class ConfigureScore extends Component {
 
   _closePanel () {
     this._slideout.close();
+    document.body.classList.remove("noscroll");
   }
 
   _openPanel () {
     this._slideout.open();
+    document.body.classList.add("noscroll");
   }
 
   render () {
