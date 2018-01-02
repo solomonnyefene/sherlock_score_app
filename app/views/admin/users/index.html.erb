@@ -1,0 +1,71 @@
+<style>
+  body {
+    padding: 25px;
+  }
+
+  h1 {
+    font-size: 30px;
+    padding: 25px 0;
+  }
+
+  table {
+    width:100%;
+  }
+
+  td {
+    padding: 10px;
+    border: 1px solid #ccc;
+    white-space: nowrap;
+    max-width: 300px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+</style>
+
+<h1>Admin: Users</h1>
+
+<table>
+  <tr>
+    <td>Account Number</td>
+    <td>Email</td>
+    <td>Signup Date</td>
+    <td>KM Product Id</td>
+    <td>KM Auth Token</td>
+    <td>Impersonate</td>
+  </tr>
+
+  <% @users.each do |user| %>
+    <tr>
+      <td><%= user.id %></td>
+      <td><%= user.email %></td>
+      <td><%= user.created_at.to_s.split(' ')[0] %></td>
+      <td
+        class="product_id"
+        data-email="<%= user.email %>"
+      ><%= user.products.first.km_product_id %></td>
+      <td><%= user.products.first.km_auth_token %></td>
+      <td><a href="/admin/become/<%= user.id %>">login</a></td>
+    </tr>
+  <% end %>
+</table>
+
+<script>
+  function modifyProductId (el) {
+    var user = el.target;
+    var id = prompt(`${user.dataset.email} - KM Product id`);
+
+    fetch("/", {
+      method: "POST",
+      body: {
+        test: 123
+      }
+    });
+
+    user.innerText = id;
+  }
+
+  var productIds = document.querySelectorAll(".product_id");
+  for (i = 0; i < productIds.length; ++i) {
+    productIds[i].addEventListener("click", modifyProductId, false);
+  }
+</script>
