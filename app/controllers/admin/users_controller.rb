@@ -8,7 +8,7 @@ class Admin::UsersController < ApplicationController
   end
 
   def index
-    @users = User.all
+    @users = User.joins(:products).merge(Product.all)
   end
 
   def become
