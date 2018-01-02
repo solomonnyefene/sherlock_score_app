@@ -41,9 +41,14 @@
       <td><%= user.created_at.to_s.split(' ')[0] %></td>
       <td
         class="product_id"
+        data-id="<%= user.id %>"
         data-email="<%= user.email %>"
       ><%= user.products.first.km_product_id %></td>
-      <td><%= user.products.first.km_auth_token %></td>
+      <td
+        class="auth_token"
+        data-id="<%= user.id %>"
+        data-email="<%= user.email %>"
+      ><%= user.products.first.km_auth_token %></td>
       <td><a href="/admin/become/<%= user.id %>">login</a></td>
     </tr>
   <% end %>
@@ -52,20 +57,73 @@
 <script>
   function modifyProductId (el) {
     var user = el.target;
-    var id = prompt(`${user.dataset.email} - KM Product id`);
+    var email = user.dataset.email;
+    var user_id = user.dataset.id;
 
-    fetch("/", {
-      method: "POST",
-      body: {
-        test: 123
-      }
-    });
+    var id = prompt(`${email} - KM Product id`, user.innerText);
 
-    user.innerText = id;
+    if(id){
+      var myHeaders = new Headers();
+      var auth = window.btoa('<%= ENV['ADMIN_USER'] || "test" %>:<%= ENV['ADMIN_PASSWORD'] || "test" %>');
+      myHeaders.append("Authorization", `Basic ${auth}`);
+
+      var payload = {
+        km_product_id: id
+      };
+
+      var data = new FormData();
+      data.append( "json", JSON.stringify( payload ) );
+
+      fetch(`/admin/update_product/${user_id}`, {
+        method: "POST",
+        headers: myHeaders,
+        body: JSON.stringify({
+          km_product_id: id
+        })
+      });
+
+      user.innerText = id;
+    }
+  }
+
+  function modifyAuthToken (el) {
+    var user = el.target;
+    var email = user.dataset.email;
+    var user_id = user.dataset.id;
+
+    var token = prompt(`${email} - KM Auth Token`, user.innerText);
+
+    if(token) {
+      var myHeaders = new Headers();
+      var auth = window.btoa('<%= ENV['ADMIN_USER'] || "test" %>:<%= ENV['ADMIN_PASSWORD'] || "test" %>');
+      myHeaders.append("Authorization", `Basic ${auth}`);
+
+      var payload = {
+        km_auth_token: token
+      };
+
+      var data = new FormData();
+      data.append( "json", JSON.stringify( payload ) );
+
+      fetch(`/admin/update_product/${user_id}`, {
+        method: "POST",
+        headers: myHeaders,
+        body: JSON.stringify({
+          km_auth_token: token
+        })
+      });
+
+      user.innerText = token;
+    }
   }
 
   var productIds = document.querySelectorAll(".product_id");
   for (i = 0; i < productIds.length; ++i) {
     productIds[i].addEventListener("click", modifyProductId, false);
+  }
+
+  var authTokens = document.querySelectorAll(".auth_token");
+  for (i = 0; i < authTokens.length; ++i) {
+    authTokens[i].addEventListener("click", modifyAuthToken, false);
   }
 </script>
