@@ -1,7 +1,7 @@
 import React from 'react';
-import { ENTER } from 'util/keycodes';
+import Keycodes from 'util/keycodes';
 import { noop } from 'underscore';
-import { Tooltip } from 'views/help';
+import Help from 'views/help';
 import { pluralize } from 'util/format';
 import styles from './periods.scss';
 
@@ -19,7 +19,7 @@ const LastXDays = ({
   };
 
   const submitHandler = e => {
-    if (e.keyCode === ENTER) {
+    if (e.keyCode === Keycodes.ENTER) {
       onSubmit();
     }
   };
@@ -36,7 +36,7 @@ const LastXDays = ({
         onBlur={onBlur}
       />
       {` ${unitLabel}`}
-      {!hideTooltip && <Tooltip direction="top" message={definition.tooltip} />}
+      {!hideTooltip && <Help.Tooltip direction="top" message={definition.tooltip} />}
     </div>
   );
 };

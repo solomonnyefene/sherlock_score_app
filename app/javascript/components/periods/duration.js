@@ -1,6 +1,6 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
-import { Tooltip } from 'views/help';
+import Help from 'views/help';
 import { pluralize } from 'util/format';
 import styles from './periods.scss';
 
@@ -33,7 +33,7 @@ class Duration extends Component {
           value={value}
         />
         {' ' + `${unitLabel} ${suffix}`.trim()}
-        <Tooltip direction="top" message={tooltip} />
+        <Help.Tooltip direction="top" message={tooltip} />
       </div>
     );
   }

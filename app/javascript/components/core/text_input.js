@@ -1,7 +1,7 @@
 import React  from 'react';
 import createReactClass from 'create-react-class'
 import { clone } from 'underscore';
-import { ENTER } from 'util/keycodes';
+import Keycodes from 'util/keycodes';
 
 const TextInput = createReactClass({
   getDefaultProps: function () {
@@ -37,7 +37,7 @@ const TextInput = createReactClass({
     const { onSubmit, onKeyDown } = this.props;
 
     switch (event.keyCode) {
-      case ENTER:
+      case Keycodes.ENTER:
         onSubmit && onSubmit(this._getValue());
         break;
     }

@@ -99,5 +99,5 @@ test:
 production:
   <<: *default
   database: score-app-rails_production
-  # username: score-app-rails
-  # password: <%= ENV['SCORE-APP-RAILS_DATABASE_PASSWORD'] %>
+  username: score-app-rails
+  password: <%= ENV['SCORE-APP-RAILS_DATABASE_PASSWORD'] %>
