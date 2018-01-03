@@ -94,7 +94,6 @@ const FilterItemDetails = createReactClass({
     const hasValue = filter.hasMixin('value');
     const isEventWithProperty = filter.hasMixin('event_with_property');
     const showMixin = FilterOptions.showMixin(this.props.options, 'value');
-
     if (hasValue && !isEventWithProperty && showMixin) {
       return this._renderEditor();
     }
@@ -213,9 +212,5 @@ const FilterItemDetails = createReactClass({
     );
   }
 });
-
-FilterItemDetails.contextTypes = {
-  app: PropTypes.object.isRequired
-};
 
 export default FilterItemDetails;

@@ -113,20 +113,14 @@ const FilterItem = createReactClass({
   },
 
   _typeOptions () {
-    const { app } = this.context;
     const { options } = this.props;
     const { type: selectedType } = this.state;
-    const account = app.getAccount();
 
     return _.select(FILTER_TYPES, function (filterType) {
-      const { type, featureFlag } = filterType;
+      const { type } = filterType;
 
       if (selectedType === type) {
         return true;
-      }
-
-      if (featureFlag && !account.hasAccessToFeature(featureFlag)) {
-        return false;
       }
 
       return _.contains(options.filterTypes, type);
@@ -172,7 +166,7 @@ const FilterItem = createReactClass({
 
       return (
         <div className="filter-view--mixin">
-          <Picker.Picker
+          <Picker
             containerClass="kms-picker-container filter-condition--picker-container"
             groups={groupedTypes}
             keyField="key"
@@ -239,9 +233,5 @@ const FilterItem = createReactClass({
     );
   }
 });
-
-FilterItem.contextTypes = {
-  app: PropTypes.object
-};
 
 export default FilterItem;

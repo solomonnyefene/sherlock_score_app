@@ -34,8 +34,7 @@ function modifyProperties (product, props) {
   };
 }
 
-const EventPicker = (props, { app }) => {
-  const product = app.getProduct();
+const EventPicker = (props, { product }) => {
 
   return (
     <Picker
@@ -48,8 +47,7 @@ const EventPicker = (props, { app }) => {
   );
 };
 
-const PropertyPicker = (props, { app }) => {
-  const product = app.getProduct();
+const PropertyPicker = (props, { product }) => {
   const passedProps = modifyProperties(product, props);
   let properties = product.getProperties();
   const { onlyProperties = [] } = props;
@@ -73,8 +71,7 @@ const PropertyPicker = (props, { app }) => {
   );
 };
 
-const CampaignPicker = (props, { app }) => {
-  const product = app.getProduct();
+const CampaignPicker = (props, { product }) => {
 
   return (
     <Picker
@@ -87,8 +84,7 @@ const CampaignPicker = (props, { app }) => {
   );
 };
 
-const MessagePicker = (props, { app }) => {
-  const product = app.getProduct();
+const MessagePicker = (props, { product }) => {
   const { campaign } = props;
   let messages = product.getMessages();
 
@@ -107,8 +103,7 @@ const MessagePicker = (props, { app }) => {
   );
 };
 
-const PopulationPicker = (props, { app }) => {
-  const product = app.getProduct();
+const PopulationPicker = (props, { product }) => {
   let populations = product.getFilters();
   const { showAllPopulations = false, excludePopulations = [] } = props;
 
@@ -131,12 +126,12 @@ const PopulationPicker = (props, { app }) => {
   );
 };
 
-EventPicker.contextTypes = { app: PropTypes.object };
-PropertyPicker.contextTypes = { app: PropTypes.object };
-PopulationPicker.contextTypes = { app: PropTypes.object };
+EventPicker.contextTypes = { product: PropTypes.object };
+PropertyPicker.contextTypes = { product: PropTypes.object };
+PopulationPicker.contextTypes = { product: PropTypes.object };
 
-CampaignPicker.contextTypes = { app: PropTypes.object };
-MessagePicker.contextTypes = { app: PropTypes.object };
+CampaignPicker.contextTypes = { product: PropTypes.object };
+MessagePicker.contextTypes = { product: PropTypes.object };
 
 export default {
   EventPicker,
