@@ -41,14 +41,46 @@ module Kissmetrics
       })
     end
 
+    def create_monitored_segment(monitored_segment)
+      post('/v3/monitored_segments', monitored_segment)
+    end
+
+    def update_monitored_segment(monitored_segment_id, updates)
+      put("/v3/monitored_segments/#{monitored_segment_id}", updates)
+    end
+
+    def delete_monitored_segment(monitored_segment_id)
+      delete("/v3/monitored_segments/#{monitored_segment_id}")
+    end
+
+    def get_monitored_segment(monitored_segment_id)
+      get("/v3/monitored_segments/#{monitored_segment_id}")
+    end
+
+    def get_monitored_segments
+      get("/v3/products/#{ENV['MOCK_PRODUCT_ID'] || product.km_product_id}/monitored_segments")
+    end
+
     private
 
     def log(message, level = :info)
       Rails.logger.send(level, "QAPI: #{message}")
     end
 
+    def get(path, params = {}, headers = {})
+      request(:get, path, params, headers)
+    end
+
     def post(path, params = {}, headers = {})
       request(:post, path, params, headers)
+    end
+
+    def put(path, params = {}, headers = {})
+      request(:put, path, params, headers)
+    end
+
+    def delete(path, params = {}, headers = {})
+      request(:delete, path, params, headers)
     end
 
     def request(method, path, params = {}, headers = {})

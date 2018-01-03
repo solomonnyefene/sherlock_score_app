@@ -71,7 +71,7 @@ class SlackConfigurationList extends Component {
       type: 'realtime'
     }]
 
-    const configurations = monitoredSegments.map(ms => <Configuration {...ms} />)
+    const configurations = fakeConfigs.map(ms => <Configuration {...ms} />)
 
     return [
       <div className={ styles.options }>
