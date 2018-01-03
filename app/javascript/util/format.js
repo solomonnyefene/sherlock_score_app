@@ -104,3 +104,23 @@ export const ratio = function (numerator, denominator = 1.0, { nanString = '-', 
   }
 };
 
+export const hyphenate = function (string) {
+  return String(string).replace(/[_\s]/g, '-');
+};
+
+export const oxfordify = function (list, separator) {
+  var last;
+
+  separator = separator || 'and';
+
+  if (list.length > 2) {
+    list = list.slice();
+    last = list.pop();
+
+    return list.join(', ') + ', ' + separator + ' ' + last;
+  } else if (list.length) {
+    return list.join(' ' + separator + ' ');
+  } else {
+    return '';
+  }
+};
