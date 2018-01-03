@@ -10,10 +10,12 @@ class Slideout extends Component {
 
   open () {
     this.setState({ open: true });
+    document.body.classList.add("noscroll");
   }
 
   close () {
     this.setState({ open: false });
+    document.body.classList.remove("noscroll");
   }
 
   render () {
