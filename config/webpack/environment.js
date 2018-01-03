@@ -12,4 +12,14 @@ dotenvFiles.forEach((dotenvFile) => {
 
 environment.plugins.set('Environment', new webpack.EnvironmentPlugin(JSON.parse(JSON.stringify(process.env))));
 
+const myCssLoaderOptions = {
+  modules: true,
+  sourceMap: true,
+  localIdentName: '[folder]__[local]___[hash:base64:5]'
+}
+
+const CSSLoader = environment.loaders.get('sass').use.find(el => el.loader === 'css-loader');
+
+CSSLoader.options = merge(CSSLoader.options, myCssLoaderOptions);
+
 module.exports = environment;
