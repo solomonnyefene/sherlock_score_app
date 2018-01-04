@@ -1,4 +1,5 @@
-import React, { Component } from 'react'
+import PropTypes from 'prop-types';
+import React, { Component } from 'react';
 import {
   BrowserRouter as Router,
   IndexRoute,
@@ -42,6 +43,12 @@ class App extends Component {
     productMount()
   }
 
+  getChildContext() {
+    const { product } = this.props;
+
+    return { product };
+  }
+
   render() {
     const { product } = this.props;
     const routeProps = {
@@ -77,6 +84,10 @@ class App extends Component {
     )
   }
 }
+
+App.childContextTypes = {
+  product: PropTypes.object
+};
 
 export default withStore({
   appStore

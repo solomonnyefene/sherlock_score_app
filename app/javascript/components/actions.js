@@ -1,6 +1,6 @@
 import React from 'react';
 import createReactClass from 'create-react-class'
-import { map, contains } from 'underscore';
+import { contains } from 'underscore';
 import { hyphenate, titleize } from 'util/format';
 import Icon from 'components/core/icon';
 import TooltipButton from 'components/core/tooltip_button';
@@ -92,7 +92,7 @@ const Actions = createReactClass({
   render () {
     return (
       <span className={this.props.className}>
-        {map(ACTION_TYPES, this._renderAction)}
+        {ACTION_TYPES.map(this._renderAction)}
       </span>
     );
   }
