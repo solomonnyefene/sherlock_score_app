@@ -2,7 +2,7 @@ class Connection < ApplicationRecord
   belongs_to :product
   belongs_to :user
 
-  has_many :monitored_segments
+  has_many :connection_configs
 
   validates :provider, presence: true
   validates :product, presence: true
