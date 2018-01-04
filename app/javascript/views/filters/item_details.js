@@ -12,6 +12,7 @@ import PeriodEditor from './editors/period_editor';
 import Frequency from 'views/filters/editors/frequency_occurrence_editor';
 import EventWithProperty from 'views/filters/editors/event_with_property_editor';
 import PopulatedValuesEditor from './editors/populated_values_editor';
+import MaterialIcon from 'material-icons-react'
 
 const MAXIMUM_DEPTH = 2;
 
@@ -176,7 +177,7 @@ const FilterItemDetails = createReactClass({
           onClick={() => this._setFilterProps({ withProperty: true })}
           title="Add property to this event"
         >
-          <Icon icon={Icon.NEST} iconHover />
+          <MaterialIcon icon="navigate_next" size={20} />
         </TooltipButton>
       );
     }

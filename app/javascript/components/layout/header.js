@@ -20,10 +20,10 @@ const Header = () => (
     </nav>
     <nav className={ style.secondary }>
       <ul>
-        <li>
+        <li className={ style.navItem }>
           <EditFilterButton />
         </li>
-        <li>
+        <li className={ style.navItem }>
           <NavLink
             to="/dashboard"
             activeClassName={ style.active }
@@ -31,7 +31,7 @@ const Header = () => (
             Dashboard
           </NavLink>
         </li>
-        <li>
+        <li className={ style.navItem }>
           <NavLink
             to="/people"
             activeClassName={ style.active }
@@ -39,7 +39,7 @@ const Header = () => (
             People
           </NavLink>
         </li>
-        <li>
+        <li className={ style.navItem }>
           <NavLink
             to="/account-overview"
             activeClassName={ style.active }
@@ -47,7 +47,7 @@ const Header = () => (
             Accounts
           </NavLink>
         </li>
-        <li>
+        <li className={ style.navItem }>
           <NavLink
             to="/activity"
             activeClassName={ style.active }
@@ -55,7 +55,7 @@ const Header = () => (
             Activity
           </NavLink>
         </li>
-        <li>
+        <li className={ style.navItem }>
           <NavLink
             to="/segments"
             activeClassName={ style.active }
