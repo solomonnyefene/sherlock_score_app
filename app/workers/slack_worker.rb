@@ -24,7 +24,7 @@ class SlackWorker
 
     @config['channels'].each do | channel |
       channel_id = channel['id']
-      # response = @slack.send_message realtime_message channel_id
+      response = @slack.send_message realtime_message channel_id
       # @TODO Error handling, boi.
     end
   end
