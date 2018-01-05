@@ -3,7 +3,7 @@
 .popupContainer {
   position: absolute;
   top: 0px;
-  height: 400px;
+  height: calc(100vh - 236px);
   width: calc(100vw - 35px);
   left: calc(-100vw + 180px);
   z-index: 10;
@@ -11,6 +11,7 @@
   padding: 20px;
   background-color: #ffffff;
   border-bottom: 1px solid #eee;
+  overflow: auto;
 }
 
 .filterButton {
