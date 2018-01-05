@@ -17,6 +17,7 @@
   margin-left: 10px;
 }
 
+.split-button,
 .kms-select-container {
   border: 1px solid #D4D4D4;
   border-radius: 3px;
@@ -54,6 +55,7 @@
   height: 33px;
 }
 
+.split-button:after,
 .kms-picker-container:after,
 .kms-select-container:after {
   background-image: url(data:image/svg+xml;base64,PHN2ZyBpZD0iTGF5ZXJfMSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB2aWV3Qm94PSIwIDAgNiAxMCI+CiAgPHN0eWxlPgogICAgLnN0MHtmaWxsOiMyNDJFMzU7fQogIDwvc3R5bGU+CiAgPHBhdGggY2xhc3M9InN0MCIgZD0iTTMgNy4xTC4yIDQuM2wuNy0uN0wzIDUuN2wyLjEtMi4xLjcuN3oiLz4KPC9zdmc+Cg==);
@@ -197,7 +199,7 @@
   padding: 2px;
 }
 
-select, .select, .select-container, .picker, .picker-label {
+.split-button, select, .select, .select-container, .picker, .picker-label {
   position: relative;
   margin-right: 1em;
   padding: 0;
@@ -215,6 +217,17 @@ select, .select, .select-container, .picker, .picker-label {
   -webkit-transition: all 0.2s ease;
   -moz-transition: all 0.2s ease;
   transition: all 0.2s ease;
+}
+
+.split-button {
+  background: #fff;
+  padding: 0 40px 0 12px;
+  font-size: 15px;
+  height: 37px;
+
+  i {
+    display: none;
+  }
 }
 
 .picker-label {
@@ -408,4 +421,13 @@ select, .select, .select-container, .picker, .picker-label {
   display: inline-block;
   padding: 0 10px;
   line-height: 36px;
+}
+
+.condition-separator {
+  visibility: hidden;
+  height: 20px;
+}
+
+.kms-icon-button-fork {
+  display: none;
 }
