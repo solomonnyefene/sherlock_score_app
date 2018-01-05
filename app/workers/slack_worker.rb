@@ -19,7 +19,7 @@ class SlackWorker
     @payload = payload
     @config = config
     @connection_id = connection_id
-    return
+
     @slack = Providers::Slack.new(connection.config, connection.credentials)
 
     @config['channels'].each do | channel |
