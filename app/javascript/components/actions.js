@@ -5,16 +5,17 @@ import { hyphenate, titleize } from 'util/format';
 import Icon from 'components/core/icon';
 import TooltipButton from 'components/core/tooltip_button';
 import styles from './actions.scss';
+import MaterialIcon from 'material-icons-react'
 
 var ACTION_ICONS = {
-  'add another nested': Icon.ADD,
-  'edit': Icon.EDIT,
-  'clone': Icon.CLONE,
-  'more': Icon.NEST,
-  'nest': Icon.NEST,
-  'fork': Icon.FORK,
-  'delete': Icon.TRASH,
-  'remove': Icon.CLOSE
+  'add another nested': 'add',
+  'edit': 'mode_edit',
+  'clone': 'content_copy',
+  'more': 'navigate_next',
+  'nest': 'navigate_next',
+  'fork': 'call_split',
+  'delete': 'delete_forever',
+  'remove': 'clear'
 };
 
 var ACTION_TYPES = [
@@ -83,7 +84,7 @@ const Actions = createReactClass({
           title={this._getLabel(action)}
           additionalClassNames={additionalClasses.join(' ')}
         >
-          <Icon icon={ACTION_ICONS[action]} iconHover />
+          <MaterialIcon icon={ACTION_ICONS[action]} size={18} />
         </TooltipButton>
       );
     }

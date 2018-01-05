@@ -3,7 +3,7 @@
   position: relative;
   height: 114px;
 
-  li {
+  li.navItem {
     float: left;
 
     a {
@@ -24,6 +24,8 @@
     }
 
     .logo {
+      float: left;
+      
       img {
         position: relative;
         top: 9px;
