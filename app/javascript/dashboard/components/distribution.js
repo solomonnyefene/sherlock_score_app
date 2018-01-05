@@ -13,8 +13,8 @@ import styles from './distribution.scss';
 
 const QUANTILES = 'quantiles';
 const QUANTILE_COUNTS = 'quantileCounts'
-const NUM_QUANTILES = 5;
-const NUM_BINS = 5;
+const NUM_QUANTILES = 4;
+const NUM_BINS = 4;
 
 const getQuantilesQuery = score => ({
   params: {
@@ -35,7 +35,7 @@ const getQuantilesCountQuery = (scoreRanges = [], score) => ({
   }
 });
 
-const BAR_COLORS = ['#ea4049', '#f4aa33', '#f2e335', '#4a90e1', '#5ec29f'];
+const BAR_COLORS = [ '#f4aa33', '#f2e335', '#4a90e1', '#5ec29f'];
 
 class Distribution extends Component {
   static propTypes = {
