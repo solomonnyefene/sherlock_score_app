@@ -11,6 +11,7 @@ import Table from 'components/table/simple';
 import { titleize, numeric } from 'util/format';
 import getScore from 'components/decorators/get_score';
 import mountQueries from 'components/decorators/mount_queries';
+import EditFilterButton from 'views/filters/edit_filter_button';
 
 const NUM_QUANTILES = 5;
 const BINS = 'bins';
@@ -159,7 +160,12 @@ class Overview extends Component {
 
     return (
       <div>
-        <Heading>Segments</Heading>
+        <Heading>
+          Segments
+          <div className={styles.editContainer}>
+            <EditFilterButton />
+          </div>
+        </Heading>
         <div className={styles.content}>
           <div className={styles.segments}>
             {content}

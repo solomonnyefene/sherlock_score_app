@@ -9,7 +9,7 @@ class EditFilterButton extends Component {
   render () {
     return (
       <PopupButton
-        title={<MaterialIcon icon="settings" />}
+        title={<button className={styles.filterButton}>Create segment</button>}
         icon={false}
         buttonProps={{ theme: 'link' }}
         ref={component => this._popup = component}

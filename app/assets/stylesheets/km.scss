@@ -403,5 +403,10 @@ select, .select, .select-container, .picker, .picker-label {
   padding: 9px 30px 9px 12px;
   height: 35px;
   padding-top: 6px;
-  top: -2px;
+  font-size: 16px;
+  font-weight: normal;
+  height: 35px;
+  display: inline-block;
+  padding: 0 10px;
+  line-height: 36px;
 }
