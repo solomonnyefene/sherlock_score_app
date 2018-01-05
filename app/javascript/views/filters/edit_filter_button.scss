@@ -4,10 +4,21 @@
   position: absolute;
   top: 0px;
   height: 400px;
-  width: 100%;
+  width: calc(100vw - 35px);
+  left: calc(-100vw + 180px);
   z-index: 10;
   margin-top: 1px;
   padding: 20px;
   background-color: #ffffff;
   border-bottom: 1px solid #eee;
+}
+
+.filterButton {
+  background: #5496e4;
+  color: #ffffff;
+  padding: 6px 15px 8px;;
+  border-radius: 4px;
+  font-size: 15px;
+  border: none;
+  cursor: pointer;
 }

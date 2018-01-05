@@ -1,7 +1,6 @@
 import React from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import style from './header.scss';
-import EditFilterButton from 'views/filters/edit_filter_button';
 
 import MaterialIcon from 'material-icons-react';
 
@@ -20,9 +19,6 @@ const Header = () => (
     </nav>
     <nav className={ style.secondary }>
       <ul>
-        <li className={ style.navItem }>
-          <EditFilterButton />
-        </li>
         <li className={ style.navItem }>
           <NavLink
             to="/dashboard"
