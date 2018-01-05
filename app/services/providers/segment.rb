@@ -1,0 +1,64 @@
+module Providers
+  class Segment
+    API_URL = 'https://api.segment.io'.freeze
+    INTEGRATION_NAME = 'Sherlock'
+    INTEGRATON_VERSION = '1.0.0'
+
+    attr_reader :write_key
+
+    def initialize(write_key)
+      @write_key = write_key
+    end
+
+    def batch(requests)
+      log 'Sending batch requests'
+      post('v1/batch', {
+        batch: requests,
+        context: context
+      })
+    end
+
+    private
+
+    def context
+      {
+        integration: {
+          name: INTEGRATION_NAME,
+          version: INTEGRATON_VERSION
+        }
+      }
+    end
+
+    def log(message, level = :info)
+      Rails.logger.send(level, "Segment: #{message}")
+    end
+
+    def post(path, params = {}, headers = {})
+      request(:post, path, params, headers)
+    end
+
+    def request(method, path, params = {}, headers = {})
+      response = connection.send(method) do |request|
+        request.path = path
+        request.headers.merge(headers)
+        request.body = params
+      end
+
+      response.body
+    rescue Faraday::ParsingError => e
+      log("#{method.to_s.upcase} #{path}: #{e}", :error)
+
+      raise
+    end
+
+    def connection
+      @connection ||= Faraday.new(url: API_URL) do |conn|
+        conn.request :json
+        conn.basic_auth(write_key, '')
+        conn.use FaradayMiddleware::Mashify
+        conn.use Faraday::Response::ParseJson
+        conn.adapter Faraday.default_adapter
+      end
+    end
+  end
+end

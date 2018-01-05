@@ -1,23 +1,30 @@
 class SlackWorker
+  SLACK_ATTACHMENT_SIZE_LIMIT = 7000
   QUANTILE_NAMES = [
-    'Unengaged',
-    'In Danger',
-    'Passive',
-    'Engaged',
-    'Highly Engaged'
+    'Least Engaged', # 0 - 24
+    'Passive', # 25 - 49
+    'Engaged', # 50 - 74
+    'Most Engaged' # 75 -100
+  ]
+
+  SCORE_RANGES = [
+    '0 - 24',
+    '25 - 49',
+    '50 - 74',
+    '75 - 100'
   ]
   include Sidekiq::Worker
 
-  sidekiq_options queue: 'sherlock_slack'
-
-  def perform(message)
-    @message = message
+  def perform(connection_id, config, payload)
+    @payload = payload
+    @config = config
+    @connection_id = connection_id
 
     @slack = Providers::Slack.new(connection.config, connection.credentials)
 
-    config['channels'].each do | channel |
+    @config['channels'].each do | channel |
       channel_id = channel['id']
-      response = @slack.send_message realtime_message(channel_id)
+      response = @slack.send_message realtime_message channel_id
       # @TODO Error handling, boi.
     end
   end
@@ -38,13 +45,13 @@ class SlackWorker
             color: "#46CBA4",
             fields: [
                   {
-                    title: "Score Profile",
-                    value: score_name,
-                    short: true
-                  },
-                   {
                     title: "Segment Name",
                     value: segment_name,
+                    short: true
+                  },
+                  {
+                    title: "Score Range",
+                    value: score_range,
                     short: true
                   },
                   {
@@ -59,36 +66,39 @@ class SlackWorker
     }
   end
 
-  def result
-    @result ||= Oj.load(@message)
-  end
-
   def connection
-    @connection ||= Connection.find(result['connection_id'])
-  end
-
-  def config
-    result['config']
+    @connection ||= Connection.find(@connection_id)
   end
 
   def people
-    result['people']
+    @payload['people']
+  end
+
+  def parameters
+    @payload['parameters']
   end
 
   def segment_name
-    result['segment_name']
+    # TODO Custom segments!
+    if parameters['bucket']
+      bucket_name = QUANTILE_NAMES[parameters['bucket'] - 1]
+      return "<https://sherlock-preview-server.herokuapp.com|#{ bucket_name }>"
+    end
   end
 
-  def score_name
-    result['score_name']
+  def score_range
+    # TODO Custom segments!
+    if parameters['bucket']
+      SCORE_RANGES[parameters['bucket'] - 1]
+    end
   end
 
   def truncated_people
-    first_four = people.slice(0, 4).join(', ')
+    first_ten = people.slice(0, 10).map{ |p| p['identity'] }.join(', ')
 
-    return first_four if people.length <= 4
+    return first_ten if people.length <= 10
 
-    remaining = people.length - 4
-    "#{ first_four }, +#{ remaining } more"
+    remaining = people.length - 10
+    "#{ first_ten }, +#{ remaining } more"
   end
 end
