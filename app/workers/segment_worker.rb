@@ -1,4 +1,11 @@
 class SegmentWorker
+  QUANTILE_NAMES = [
+    'Least Engaged', # 0 - 24
+    'Passive', # 25 - 49
+    'Engaged', # 50 - 74
+    'Most Engaged' # 75 -100
+  ]
+
   include Sidekiq::Worker
 
   def perform(product_id, config, payload)
@@ -6,28 +13,39 @@ class SegmentWorker
     @config = config
     @product_id = product_id
 
-    puts connection.credentials
-    puts 'Hello from Segment Worker!'
-
     @segment = Providers::Segment.new(connection.credentials['access_token'])
 
-    send_traits
+    response = send_traits
   end
 
   private
 
+  def people
+    @payload['people']
+  end
+
+  def quantile
+    @payload['parameters']['bucket']
+  end
+
+
   def send_traits
-    @segment.batch([
-      segment_trait,
-      score_trait
-    ])
+    requests = people.map do |p|
+      traits p['identity']
+    end
+
+    logger.info requests
+
+    @segment.batch(requests)
   end
 
   def traits(userId)
     {
-      type: 'track',
+      type: 'identify',
       userId: userId,
-      traits: {}
+      traits: {
+        sherlock_segment: QUANTILE_NAMES[quantile - 1]
+      }
     }
   end
 

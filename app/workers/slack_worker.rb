@@ -19,9 +19,9 @@ class SlackWorker
     @payload = payload
     @config = config
     @connection_id = connection_id
-
-    @slack = Providers::Slack.new(connection.config, connection.credentials)
     return
+    @slack = Providers::Slack.new(connection.config, connection.credentials)
+
     @config['channels'].each do | channel |
       channel_id = channel['id']
       # response = @slack.send_message realtime_message channel_id

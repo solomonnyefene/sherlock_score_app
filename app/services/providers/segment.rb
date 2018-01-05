@@ -1,5 +1,5 @@
 module Providers
-  class Slack
+  class Segment
     API_URL = 'https://api.segment.io'.freeze
     INTEGRATION_NAME = 'Sherlock'
     INTEGRATON_VERSION = '1.0.0'
@@ -7,12 +7,13 @@ module Providers
     attr_reader :write_key
 
     def initialize(write_key)
-      @write_key = config
+      @write_key = write_key
     end
 
-    def batch(requests, context = context)
+    def batch(requests)
+      log 'Sending batch requests'
       post('v1/batch', {
-        batch: batch
+        batch: requests,
         context: context
       })
     end
@@ -39,8 +40,6 @@ module Providers
     def request(method, path, params = {}, headers = {})
       response = connection.send(method) do |request|
         request.path = path
-        request.headers['Content-Type'] = 'application/json'
-        request.headers['Authorization'] = Base64.encode64("#{write_key}:")
         request.headers.merge(headers)
         request.body = params
       end
@@ -54,6 +53,8 @@ module Providers
 
     def connection
       @connection ||= Faraday.new(url: API_URL) do |conn|
+        conn.request :json
+        conn.basic_auth(write_key, '')
         conn.use FaradayMiddleware::Mashify
         conn.use Faraday::Response::ParseJson
         conn.adapter Faraday.default_adapter
