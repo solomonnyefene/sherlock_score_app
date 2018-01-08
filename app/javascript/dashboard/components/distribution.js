@@ -1,6 +1,6 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
-import { times, invoke } from 'underscore';
+import { times, invoke, reverse } from 'underscore';
 import classNames from 'classnames';
 import Header from './header';
 import BarChart from 'components/bar_chart';
@@ -11,10 +11,21 @@ import { runQuery, queryCompleted, queryErrored, queryProgress } from 'query/com
 
 import styles from './distribution.scss';
 
+const LABELS = [
+  'Least Engaged', // 0 - 24
+  'Passive', // 25 - 49
+  'Engaged', // 50 - 74
+  'Most Engaged' // 75 -100
+].reverse();
+
 const QUANTILES = 'quantiles';
 const QUANTILE_COUNTS = 'quantileCounts'
 const NUM_QUANTILES = 4;
 const NUM_BINS = 4;
+
+const toPercent = (decimal, fixed = 0) => {
+	return `${(decimal * 100).toFixed(fixed)}%`;
+};
 
 const getQuantilesQuery = score => ({
   params: {
@@ -35,7 +46,7 @@ const getQuantilesCountQuery = (scoreRanges = [], score) => ({
   }
 });
 
-const BAR_COLORS = [ '#f4aa33', '#f2e335', '#4a90e1', '#5ec29f'];
+const BAR_COLORS = [ '#f4aa33', '#f2e335', '#4a90e1', '#5ec29f'].reverse();
 
 class Distribution extends Component {
   static propTypes = {
@@ -49,9 +60,8 @@ class Distribution extends Component {
     runQuery(QUANTILES, getQuantilesQuery(config.toParams())).then(() => {
       const [{ quantile_ranges }] = this.props[QUANTILES].results.data;
       const [min, max] = this._getExtent(quantile_ranges);
-      const ranges = this._getBins(min, max);
 
-      runQuery(QUANTILE_COUNTS, getQuantilesCountQuery(ranges, config.toParams()));
+      runQuery(QUANTILE_COUNTS, getQuantilesCountQuery(quantile_ranges, config.toParams()));
     });
   }
 
@@ -63,7 +73,7 @@ class Distribution extends Component {
     const size = Math.ceil((max - min) / NUM_BINS);
 
     return times(NUM_BINS, index => {
-      return [min + (index * size), ((index + 1) * size) - 1];
+      return [min + (index * size) - 1, ((index + 1) * size)];
     });
   }
 
@@ -72,22 +82,18 @@ class Distribution extends Component {
   }
 
   _renderResults () {
-    const [{ quantile_ranges }] = this.props[QUANTILES].results.data;
-    const [min, max] = this._getExtent(quantile_ranges);
-    const ranges = this._getBins(min, max);
-    const labels = invoke(ranges, 'join', '-');
-
-    const [{ people = [] }] = this.props[QUANTILE_COUNTS].results.data;
-    const data = people.map((datum, index) => ({
-      name: labels[index],
-      value: datum,
+    const [{ people = [] }] = this.props[QUANTILE_COUNTS].results.data.toJS();
+    const totalPeople = people.reduce((s, v) => s + v, 0)
+    const data = people.reverse().map((datum, index) => ({
+      name: `${ LABELS[index] } (${ toPercent(datum / totalPeople, 1) })`,
+      value: datum / totalPeople,
       fill: BAR_COLORS[index]
     }));
 
     return (
       <div>
         <h3>Active users</h3>
-        <BarChart data={data} />
+        <BarChart data={data} tickFormatter={toPercent} />
       </div>
     );
   }
