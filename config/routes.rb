@@ -22,9 +22,8 @@ Rails.application.routes.draw do
     resources :scores, except: [:new, :edit, :destroy], defaults: { format: :json }
   end
 
-  resources :monitored_segments, only: [:show, :update, :destroy], defaults: { format: :json }
-  resources :connections, only: [], defaults: { format: :json } do
-    resources :monitored_segments, only: [:index, :create], defaults: { format: :json }, member: true
+  namespace :connections do
+     post 'monitored_segment_results', to: 'monitored_segment_result#index', defaults: { format: :json }
   end
 
   namespace :admin do

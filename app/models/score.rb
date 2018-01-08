@@ -1,7 +1,7 @@
 class Score < ApplicationRecord
   belongs_to :product
 
-  has_many :monitored_segments
+  has_many :connection_configs
 
   validates :product, presence: true
   validates :config, presence: true
