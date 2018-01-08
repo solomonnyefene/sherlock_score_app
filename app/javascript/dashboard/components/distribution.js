@@ -1,6 +1,6 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
-import { times, invoke, reverse } from 'underscore';
+import { times, invoke } from 'underscore';
 import classNames from 'classnames';
 import Header from './header';
 import BarChart from 'components/bar_chart';
@@ -59,21 +59,8 @@ class Distribution extends Component {
 
     runQuery(QUANTILES, getQuantilesQuery(config.toParams())).then(() => {
       const [{ quantile_ranges }] = this.props[QUANTILES].results.data;
-      const [min, max] = this._getExtent(quantile_ranges);
 
       runQuery(QUANTILE_COUNTS, getQuantilesCountQuery(quantile_ranges, config.toParams()));
-    });
-  }
-
-  _getExtent (quantiles) {
-    return [quantiles[0][0], quantiles[NUM_QUANTILES - 1][1]];
-  }
-
-  _getBins (min, max) {
-    const size = Math.ceil((max - min) / NUM_BINS);
-
-    return times(NUM_BINS, index => {
-      return [min + (index * size) - 1, ((index + 1) * size)];
     });
   }
 
