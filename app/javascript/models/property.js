@@ -72,7 +72,7 @@ var Property = ParticleBase.extend({
   ],
 
   collectionOptions: function (product, config) {
-    var url = `${QUERY_API_V3_ROOT}products/${product.get('km_product_id')}/properties?limit=100000`
+    var url = `${QUERY_API_V3_ROOT}products/${product.get('km_product_id')}/properties?limit=100000&show_hidden=0`
     if (config.showHidden) {
       url += '&show_hidden=1';
     }
