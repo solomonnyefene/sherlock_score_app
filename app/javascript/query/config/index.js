@@ -36,7 +36,8 @@ const defaultConfig = {
   options: {
     sort: 1,
     order: 'desc',
-    limit: 20
+    limit: 20,
+    cache_max_age: 86400
   },
   validator: (/* queryRef.toJS */) => ({
     valid: true,
