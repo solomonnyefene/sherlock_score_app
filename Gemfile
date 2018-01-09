@@ -13,6 +13,7 @@ ruby '2.4.2', patchlevel: '198'
 
 gem 'rails', '~> 5.1.4'
 gem 'pg', '~> 0.18'
+gem 'mysql2', '~> 0.3.20'
 
 gem 'cancancan', '~> 2.0.0'
 gem 'devise', '~> 4.3.0'
