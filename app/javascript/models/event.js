@@ -100,7 +100,7 @@ const Event = ParticleBase.extend({
 }, {
   collectionOptions: function (product, config) {
     return {
-      url: `${QUERY_API_V3_ROOT}products/${product.get('km_product_id')}/events?limit=100000&show_hidden=0`
+      url: `${QUERY_API_V3_ROOT}products/${product.get('km_product_id')}/events?limit=100000&show_hidden=${config.showHidden ? 1 : 0}`
     };
   },
 
