@@ -2,15 +2,7 @@ import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import styles from './overview.scss';
 import Heading from 'components/layout/heading';
-import queryMount from 'query/mount';
-import { runQuery, queryCompleted, queryErrored, queryProgress } from 'query/component_interface';
-import InlineProgress from 'components/inline_progress';
-import EmptyState from 'components/empty_state';
-import withQueries from 'higher_orders/with_queries';
 import Table from 'components/table/simple';
-import { titleize, numeric } from 'util/format';
-import getScore from 'components/decorators/get_score';
-import mountQueries from 'components/decorators/mount_queries';
 import EditFilterButton from 'views/filters/edit_filter_button';
 
 const COLUMNS = [
