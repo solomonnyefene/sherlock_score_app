@@ -69,15 +69,30 @@ class MeController < AuthenticatedController
       0
     ]
 
-    segment_counts = [
-      users.select {|user| user[1] >= percentiles[0] }.count,
-      users.select {|user| (user[1] < percentiles[0] and user[1] >= percentiles[1]) }.count,
-      users.select {|user| (user[1] < percentiles[1] and user[1] >= percentiles[2]) }.count,
-      users.select {|user| (user[1] < percentiles[2] and user[1] >= percentiles[3]) }.count
+    segments = [
+      users.select {|user| user[1] >= percentiles[0] },
+      users.select {|user| (user[1] < percentiles[0] and user[1] >= percentiles[1]) },
+      users.select {|user| (user[1] < percentiles[1] and user[1] >= percentiles[2]) },
+      users.select {|user| (user[1] < percentiles[2] and user[1] >= percentiles[3]) }
     ]
 
+    segment_data = []
+    segments.each do |segment|
+      sum = 0
+      segment.each{ |el| sum += el[1] }
+      avg = (sum / segment.count) / (top * 0.9) * 100
+      if avg > 100
+        avg = 100
+      end
+
+      segment_data << {
+        count: segment.count,
+        average: avg.to_i
+      }
+    end
+
     render json: {
-      segments: segment_counts
+      segments: segment_data
     }
   end
 end

@@ -13,63 +13,16 @@ import getScore from 'components/decorators/get_score';
 import mountQueries from 'components/decorators/mount_queries';
 import EditFilterButton from 'views/filters/edit_filter_button';
 
-const NUM_QUANTILES = 5;
-const BINS = 'bins';
-const QUANTILES = 'quantiles';
-
-const getQuantilesQuery = score => ({
-  params: {
-    quantiles: NUM_QUANTILES,
-    score
-  },
-  options: {
-    sort: null,
-    order: null,
-    limit: 1000
-  }
-});
-
-const getQuantilesCountQuery = (scoreRanges = [], score) => ({
-  params: {
-    scoreRanges,
-    score: score.toJSON(),
-    global_filter: {
-      type: 'or',
-      operands: score.getFilters().map(filter => {
-        const json = filter.toJSON();
-        json.date_range = score.getLookbackAsPeriodJSON();
-
-        return json;
-      })
-    }
-  }
-});
-
-const DESCRIPTORS = [
-  {
-    field: 'name',
-    label: 'Quantile',
-    render ({ name }) {
-      return titleize(name);
-    }
-  },
-  {
-    field: 'value',
-    label: 'Active Users',
-    numeric: true,
-    formatter: numeric,
-    render ({ value }) {
-      return numeric(value);
-    }
-  },
-];
-
 const COLUMNS = [
   {
     name: 'Segment'
   },
   {
     name: 'Active Users'
+  },
+  {
+    name: 'Avg Score',
+    type: 'donut'
   }
 ]
 
@@ -77,7 +30,6 @@ const LABELS = ['Most Engaged', 'Engaged', 'Passive', 'Least Engaged'];
 
 class Overview extends Component {
   static propTypes = {
-    score: PropTypes.object.isRequired,
     product: PropTypes.object.isRequired
   };
 
@@ -107,7 +59,8 @@ class Overview extends Component {
         let segments = data.segments.map((segment, index) => {
           return [
             LABELS[index],
-            segment
+            segment.count,
+            segment.average
           ]
         });
 
