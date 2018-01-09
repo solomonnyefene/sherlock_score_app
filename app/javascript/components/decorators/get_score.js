@@ -6,9 +6,11 @@ import Score from 'models/score'
 import getEvents from './get_events'
 import queryMount from 'query/mount';
 import { runQuery, queryCompleted, queryErrored, queryProgress } from 'query/component_interface';
+import { TODAY } from 'models/period_types';
 
 const DEFAULT_CONFIG = {
   lookback: 604800000,
+  relative_to: TODAY,
   event_weights: []
 }
 
