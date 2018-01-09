@@ -21,7 +21,7 @@ task :test_score => :environment do
   GROUP BY user_id
   ORDER BY score DESC
   LIMIT 20", as: :array).each do |row|
-  
+
     puts row[0]
   end
 end
