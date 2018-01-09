@@ -12,7 +12,7 @@ import PeriodEditor from './editors/period_editor';
 import Frequency from 'views/filters/editors/frequency_occurrence_editor';
 import EventWithProperty from 'views/filters/editors/event_with_property_editor';
 import PopulatedValuesEditor from './editors/populated_values_editor';
-import MaterialIcon from 'material-icons-react'
+import MaterialIcon from 'material-icons-react';
 
 const MAXIMUM_DEPTH = 2;
 
@@ -204,7 +204,6 @@ const FilterItemDetails = createReactClass({
           {this._renderValueEditor()}
           {this._renderFrequency()}
           {this.props.editing && this._renderPeriod()}
-          {this._renderWithPropertyEditorButton()}
         </div>
         {this._renderEventWithPropertyEditor()}
         {!this.props.editing && this._renderPeriod()}

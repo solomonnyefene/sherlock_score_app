@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20171205072750) do
+ActiveRecord::Schema.define(version: 20180104174755) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
@@ -31,6 +31,15 @@ ActiveRecord::Schema.define(version: 20171205072750) do
     t.index ["user_id"], name: "index_accounts_users_on_user_id"
   end
 
+  create_table "connection_configs", force: :cascade do |t|
+    t.integer "score_id", null: false
+    t.integer "connection_id", null: false
+    t.integer "custom_segment_id"
+    t.integer "bucket"
+    t.integer "km_monitored_segment_id"
+    t.json "config"
+  end
+
   create_table "connections", force: :cascade do |t|
     t.decimal "provider_version"
     t.integer "product_id", null: false
@@ -42,17 +51,6 @@ ActiveRecord::Schema.define(version: 20171205072750) do
     t.datetime "updated_at", null: false
     t.string "provider", null: false
     t.string "user_id", null: false
-  end
-
-  create_table "monitored_segments", force: :cascade do |t|
-    t.integer "score_id", null: false
-    t.integer "connection_id", null: false
-    t.integer "km_id"
-    t.integer "segment_type", null: false
-    t.integer "segment"
-    t.json "config"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
   end
 
   create_table "products", force: :cascade do |t|

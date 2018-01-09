@@ -14,7 +14,7 @@ var ACTION_ICONS = {
   'more': 'navigate_next',
   'nest': 'navigate_next',
   'fork': 'call_split',
-  'delete': 'delete_forever',
+  'delete': 'clear',
   'remove': 'clear'
 };
 
