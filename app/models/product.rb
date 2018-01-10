@@ -6,4 +6,8 @@ class Product < ApplicationRecord
   validates :account_id, presence: true
   validates :km_product_id, presence: true
   validates :km_auth_token, presence: true
+
+  def to_logfmt
+    "product_id=#{id} km_product_id=#{km_product_id}"
+  end
 end

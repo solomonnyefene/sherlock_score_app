@@ -6,14 +6,7 @@ class Ability
 
     alias_action :create, :read, :update, :destroy, to: :crud
 
-    can :crud, Score do |score|
-      AccountsUser.find_by(
-        account_id: score.product.account.id,
-        user_id: user.id
-      ).present?
-    end
-
-    can :read, Product, account: {
+    can :crud, Product, account: {
       accounts_users: {
         user_id: user.id
       }

@@ -1,6 +1,6 @@
 class ScoresController < KmAuthenticatedController
   load_and_authorize_resource :product
-  load_and_authorize_resource
+  load_resource :score, through: :product
 
   def index
     @scores = @product.scores
@@ -9,6 +9,8 @@ class ScoresController < KmAuthenticatedController
   def show; end
 
   def create
+    authorize! :create, @score.product
+
     !@score.save &&
       render_error(status: 404, messages: @score.errors.full_messages)
   end

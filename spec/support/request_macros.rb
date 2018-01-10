@@ -1,5 +1,6 @@
 module RequestMacros
   include Warden::Test::Helpers
+  include Tokenable
 
   def self.included(base)
     base.before(:each) { Warden.test_mode! }

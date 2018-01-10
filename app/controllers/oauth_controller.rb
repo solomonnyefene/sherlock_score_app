@@ -1,7 +1,6 @@
 class OauthController < AuthenticatedController
   def authorize
     auth = request.env['omniauth.auth']
-    puts auth
 
     # Route constraints aren't working for our custom Segment
     # strategy so we have to do a conditional here that redirects
