@@ -36,8 +36,7 @@ const defaultConfig = {
   options: {
     sort: 1,
     order: 'desc',
-    limit: 20,
-    cache_max_age: 86400
+    limit: 20
   },
   validator: (/* queryRef.toJS */) => ({
     valid: true,
@@ -48,7 +47,10 @@ const defaultConfig = {
 };
 
 function extendQueryConfig (config) {
-  return Object.assign({}, defaultConfig, config);
+  var result = Object.assign({}, defaultConfig, config);
+  // cache_max_age is one day unless otherwise specified
+  result.options.cache_max_age = result.options.cache_max_age || 24 * 60 * 60;
+  return result;
 }
 
 export default mapObject(QUERY_CONFIGS, config => extendQueryConfig(config));
