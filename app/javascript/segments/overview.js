@@ -35,9 +35,9 @@ class Overview extends Component {
   componentDidMount () {
     let token = document.querySelector('[name=csrf-token]').getAttribute('content');
 
-    fetch('http://localhost:3000/segment_counts', {
+    fetch('/segment_counts', {
       method: 'GET',
-      headers: { 
+      headers: {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
         'X-Requested-With': 'XMLHttpRequest',
