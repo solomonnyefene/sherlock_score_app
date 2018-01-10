@@ -22,7 +22,7 @@ install:
 
 script:
   # Build the image and push the heroku preview server.
-  - docker build  -f Dockerfile.prod --build-arg SECRET_KEY_BASE=$SECRET_KEY_BASE --build-arg MOCK_PRODUCT_CREDENTIALS=$MOCK_PRODUCT_CREDENTIALS --build-arg MOCK_PRODUCT_ID=$MOCK_PRODUCT_ID -t registry.heroku.com/sherlock-preview-server/web .
+  - docker build  -f Dockerfile.prod --build-arg SECRET_KEY_BASE=$SECRET_KEY_BASE --build-arg MOCK_PRODUCT_CREDENTIALS=$MOCK_PRODUCT_CREDENTIALS --build-arg MOCK_PRODUCT_ID=$MOCK_PRODUCT_ID --build-arg CLEARDB_DATABASE_URL=$CLEARDB_DATABASE_URL -t registry.heroku.com/sherlock-preview-server/web .
   - docker push registry.heroku.com/sherlock-preview-server/web
 
 notifications:
