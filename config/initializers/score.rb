@@ -1,1 +1,1 @@
-SCORE_DB = Mysql2::Client.new(ENV['CLEARDB_DATABASE_URL'] || { host: "localhost", username: "root", database: "score" })
+SCORE_DB = Mysql2::Client.new({ host: ENV['CLEARDB_HOST'] || "localhost", username: ENV['CLEARDB_USERNAME'] || "root", database: ENV['CLEARDB_DATABASE'] || "score" , password: ENV['CLEARDB_PASSWORD'] || nil})
