@@ -3,6 +3,7 @@ FROM ruby:2.4.2
 ARG SECRET_KEY_BASE
 ARG MOCK_PRODUCT_ID
 ARG MOCK_PRODUCT_CREDENTIALS
+ARG CLEARDB_DATABASE_URL
 
 RUN apt-get update -qq && apt-get install -y build-essential libpq-dev
 
@@ -36,7 +37,7 @@ ENV RAILS_ENV production
 ENV RACK_ENV production
 
 # Precompile Rails assets. We set a dummy secret key
-RUN SECRET_KEY_BASE=${SECRET_KEY_BASE} MOCK_PRODUCT_ID=${MOCK_PRODUCT_ID} MOCK_PRODUCT_CREDENTIALS=${MOCK_PRODUCT_CREDENTIALS} bundle exec rake assets:precompile
+RUN SECRET_KEY_BASE=${SECRET_KEY_BASE} MOCK_PRODUCT_ID=${MOCK_PRODUCT_ID} MOCK_PRODUCT_CREDENTIALS=${MOCK_PRODUCT_CREDENTIALS} CLEARDB_DATABASE_URL=${CLEARDB_DATABASE_URL} bundle exec rake assets:precompile
 
 # Start puma
 CMD bash -c "bin/rake db:migrate && bundle exec puma -C config/puma.rb"
