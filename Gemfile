@@ -36,7 +36,6 @@ gem 'omniauth'
 gem 'omniauth-facebook'
 gem 'omniauth-slack', '~> 2.3.0'
 gem 'sidekiq'
-gem 'rack-cors', '~> 1.0.2'
 
 group :development do
   gem 'listen', '>= 3.0.5', '< 3.2'
