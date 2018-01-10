@@ -4,9 +4,10 @@ RSpec.describe ScoresController do
   let(:json) { Oj.load(response.body, symbol_keys: true) }
   let(:user) { create(:user) }
   let(:qapi_endpoint) { "#{ENV['KM_QUERY_API_URI']}/v3/queries/validate" }
+  let(:product) { create(:product) }
 
   context '#index' do
-    subject { get '/scores', as: :json }
+    subject { get "/products/#{product.id}/scores", as: :json }
 
     it_behaves_like :authenticated_endpoints
 
@@ -40,13 +41,15 @@ RSpec.describe ScoresController do
           it "renders the user's scores only" do
             subject
 
-            expect(json)
-              .to eq([
-                       {
-                         id: @users_score.id,
-                         config: @users_score.config.deep_symbolize_keys
-                       }
-                     ])
+            expect(json).to eq(
+              [
+                {
+                  id: @users_score.id,
+                  product_id: product.id,
+                  config: @users_score.config.deep_symbolize_keys
+                }
+              ]
+            )
           end
         end
       end
@@ -54,7 +57,7 @@ RSpec.describe ScoresController do
   end
 
   context '#show' do
-    subject { get '/scores/1', as: :json }
+    subject { get "/products/#{product.id}/scores/10000", as: :json }
 
     it_behaves_like :authenticated_endpoints
 
@@ -65,13 +68,13 @@ RSpec.describe ScoresController do
 
       context 'when registered with Kissmetrics' do
         let(:user) { create(:user, :registered) }
+        let(:product) { user.products.first }
 
         context 'when the score does not exist' do
-          it 'renders an error' do
+          it 'returns a 404 Not Found' do
             subject
 
-            expect(json)
-              .to eq(status: 404, messages: ["Couldn't find Score with 'id'=1"])
+            expect(json).to eq(status: 404, messages: ["Couldn't find Score"])
           end
         end
 
@@ -86,17 +89,17 @@ RSpec.describe ScoresController do
             )
           end
 
-          subject { get "/scores/#{score.id}" }
+          subject { get "/products/#{product.id}/scores/#{score.id}" }
 
           context 'but does not belong to the user' do
             let(:score) { create(:score) }
 
-            it 'renders an error' do
+            it 'returns a 404 Not Found' do
               subject
 
               expect(json).to eq(
-                status: 403,
-                messages: ['You are not authorized to access this page.']
+                status: 404,
+                messages: ["Couldn't find Score"]
               )
             end
           end
@@ -110,6 +113,7 @@ RSpec.describe ScoresController do
 
               expect(json).to eq(
                 id: score.id,
+                product_id: score.product_id,
                 config: score.config.deep_symbolize_keys
               )
             end
@@ -122,7 +126,10 @@ RSpec.describe ScoresController do
   context '#create' do
     let(:params) { {} }
     let(:user) { create(:user) }
-    subject { post '/scores', params: params, as: :json }
+
+    subject do
+      post "/products/#{product.id}/scores", params: params, as: :json
+    end
 
     it_behaves_like :authenticated_endpoints
 
@@ -187,38 +194,6 @@ RSpec.describe ScoresController do
             expect(json[:config]).to eq(params[:config])
           end
         end
-
-        context 'when score is valid but for another product' do
-          let(:status) { 200 }
-          let(:qapi_response) { { status: status } }
-          let(:product) { user.products.first }
-          let(:params) do
-            {
-              product_id: 999_999,
-              config: {
-                lookback: 1_234_567,
-                event_weights: [
-                  {
-                    weight: 9,
-                    filter: {
-                      type: 'event',
-                      event: 'visited site'
-                    }
-                  }
-                ]
-              }
-            }
-          end
-
-          it 'returns a 403' do
-            subject
-
-            expect(json).to eq(
-              status: 403,
-              messages: ['You are not authorized to access this page.']
-            )
-          end
-        end
       end
     end
   end
@@ -226,7 +201,10 @@ RSpec.describe ScoresController do
   context '#update' do
     let(:params) { {} }
     let(:user) { create(:user) }
-    subject { put '/scores/1', params: params, as: :json }
+
+    subject do
+      put "/products/#{product.id}/scores/1000000", params: params, as: :json
+    end
 
     it_behaves_like :authenticated_endpoints
 
@@ -239,18 +217,22 @@ RSpec.describe ScoresController do
         let(:user) { create(:user, :registered) }
 
         context 'when score does not exist' do
+          let(:product) { user.products.first }
+
           it 'returns a 404' do
             subject
 
             expect(json).to eq(
               status: 404,
-              messages: ["Couldn't find Score with 'id'=1"]
+              messages: ["Couldn't find Score"]
             )
           end
         end
 
         context 'when score exists' do
-          subject { put "/scores/#{@score.id}", params: params, as: :json }
+          subject do
+            put "/products/#{product.id}/scores/#{@score.id}", params: params, as: :json
+          end
 
           before :each do
             stub_request(:post, qapi_endpoint).to_return(

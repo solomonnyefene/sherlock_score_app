@@ -43,8 +43,15 @@ class PopupButton extends Component {
   }
 
   _togglePopup (event) {
+    const { open } = this.state;
     this.popup.toggle(event);
     event.stopPropagation();
+
+    if (open){
+      document.body.classList.remove("noscroll");
+    } else {
+      document.body.classList.add("noscroll");
+    }
   }
 
   _popupStateChanged (open) {
@@ -59,10 +66,12 @@ class PopupButton extends Component {
 
   open () {
     this.popup.open();
+    document.body.classList.add("noscroll");
   }
 
   close () {
     this.popup.close();
+    document.body.classList.remove("noscroll");
   }
 
   render () {

@@ -12,6 +12,9 @@ import Icon from 'components/core/icon';
 import NewButton from 'components/core/new_button';
 import GlobalPeriodEditor from './editors/global_period_editor';
 import ErrorsFor from 'views/forms/errors_for';
+import MaterialIcon from 'material-icons-react';
+
+import styles from './list.scss';
 
 const LIST_TYPE_OPTIONS = [
   {
@@ -251,14 +254,14 @@ const FilterListEditor = createReactClass({
       }
 
       return (
-        <div className="empty-state-button-container">
+        <div className={styles.container}>
           <NewButton
             theme="link"
             className="filter-v2-list__add-condition"
             onClick={this._addFilter}
-            style={{ width, textAlign: 'left' }}
+            style={{ width }}
           >
-            <Icon icon={Icon.ADD} marginRight />
+            <MaterialIcon icon="add_circle_outline" size={24} />
             {addText}
           </NewButton>
         </div>
@@ -293,11 +296,15 @@ const FilterListEditor = createReactClass({
   },
 
   render () {
+    const filterListClasses = classNames('filter-v2-list', styles.filterList);
+
     if (this._isNested()) {
       return this._renderList();
     } else {
       return (
-        <div className='filter-v2-list'>
+        <div className={filterListClasses}>
+          <h2>Create a custom Segment</h2>
+          <p>Add rules to filter users</p>
           {this._renderOperator()}
           {this._renderList()}
         </div>

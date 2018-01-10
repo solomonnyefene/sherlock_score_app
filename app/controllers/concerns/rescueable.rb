@@ -9,6 +9,7 @@ module Rescueable
     rescue_from ::JWT::InvalidAudError, with: :unauthorized
     rescue_from ::CanCan::AccessDenied, with: :forbidden
     rescue_from ::ActiveRecord::RecordNotFound, with: :not_found
+    rescue_from ::Faraday::ParsingError, with: :bad_gateway
   end
 
   def render_error(**kwargs)
@@ -25,11 +26,18 @@ module Rescueable
     render_error(status: 401, messages: ['Unauthorized'])
   end
 
-  def forbidden(e)
-    render_error(status: 403, messages: [e.message])
+  def forbidden(exception)
+    render_error(status: 403, messages: [exception.message])
   end
 
   def not_found(exception)
-    render_error(status: 404, messages: [exception.message])
+    message = exception.message
+    message_without_database_information = message.split(' ').first(3).join(' ')
+
+    render_error(status: 404, messages: [message_without_database_information])
+  end
+
+  def bad_gateway(exception)
+    render_error(status: 502, messages: [exception.message])
   end
 end

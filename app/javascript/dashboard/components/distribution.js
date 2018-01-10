@@ -4,29 +4,22 @@ import { times, invoke } from 'underscore';
 import classNames from 'classnames';
 import Header from './header';
 import BarChart from 'components/bar_chart';
-import InlineProgress from 'components/inline_progress';
 import EmptyState from 'components/empty_state';
-import withQueries from 'higher_orders/with_queries';
-import { runQuery, queryCompleted, queryErrored, queryProgress } from 'query/component_interface';
+import QueryBox from 'views/query_boxes/query_box';
+import { percentage } from 'util/format';
 
 import styles from './distribution.scss';
 
-const QUANTILES = 'quantiles';
-const QUANTILE_COUNTS = 'quantileCounts'
-const NUM_QUANTILES = 5;
-const NUM_BINS = 5;
+const LABELS = [
+  'Most Engaged',
+  'Engaged',
+  'Passive',
+  'Least Engaged'
+];
 
-const getQuantilesQuery = score => ({
-  params: {
-    quantiles: NUM_QUANTILES,
-    score
-  },
-  options: {
-    sort: null,
-    order: null,
-    limit: 1000
-  }
-});
+const QUANTILE_COUNTS = 'quantileCounts';
+const SCORE_RANGES = [[1, 24], [25, 49], [50, 74], [75, 100]];
+const BAR_COLORS = [ '#5ec29f', '#4a90e1', '#f2e335', '#f4aa33' ];
 
 const getQuantilesCountQuery = (scoreRanges = [], score) => ({
   params: {
@@ -35,116 +28,51 @@ const getQuantilesCountQuery = (scoreRanges = [], score) => ({
   }
 });
 
-const BAR_COLORS = ['#ea4049', '#f4aa33', '#f2e335', '#4a90e1', '#5ec29f'];
-
 class Distribution extends Component {
   static propTypes = {
     score: PropTypes.object.isRequired
   };
 
-  componentDidMount () {
-    const { score } = this.props;
-    const config = score.getConfig();
-
-    runQuery(QUANTILES, getQuantilesQuery(config.toParams())).then(() => {
-      const [{ quantile_ranges }] = this.props[QUANTILES].results.data;
-      const [min, max] = this._getExtent(quantile_ranges);
-      const ranges = this._getBins(min, max);
-
-      runQuery(QUANTILE_COUNTS, getQuantilesCountQuery(ranges, config.toParams()));
-    });
-  }
-
-  _getExtent (quantiles) {
-    return [quantiles[0][0], quantiles[NUM_QUANTILES - 1][1]];
-  }
-
-  _getBins (min, max) {
-    const size = Math.ceil((max - min) / NUM_BINS);
-
-    return times(NUM_BINS, index => {
-      return [min + (index * size), ((index + 1) * size) - 1];
-    });
-  }
-
-  _renderEmptyResults () {
+  _renderEmptyResults = () => {
     return <EmptyState description="Your query returned no results." />;
   }
 
-  _renderResults () {
-    const [{ quantile_ranges }] = this.props[QUANTILES].results.data;
-    const [min, max] = this._getExtent(quantile_ranges);
-    const ranges = this._getBins(min, max);
-    const labels = invoke(ranges, 'join', '-');
-
-    const [{ people = [] }] = this.props[QUANTILE_COUNTS].results.data;
-    const data = people.map((datum, index) => ({
-      name: labels[index],
-      value: datum,
+  _renderResults = ([{ people = [] }]) => {
+    const totalPeople = people.reduce((s, v) => s + v, 0)
+    const data = people.reverse().map((datum, index) => ({
+      name: `${ LABELS[index] } (${ percentage(datum / totalPeople, 1) })`,
+      value: datum / totalPeople,
       fill: BAR_COLORS[index]
     }));
 
     return (
       <div>
         <h3>Active users</h3>
-        <BarChart data={data} />
+        <BarChart data={data} tickFormatter={percentage} />
       </div>
     );
   }
 
-  _renderCompleted () {
-    const { [QUANTILE_COUNTS]: { results: { data = [] } } } = this.props;
+  _renderCompleted = ({ name, [name]: { results: { data = [] } } }) => {
 
-    if (!data.length) {
+    if (!data.length || (data.people && !data.people.length)) {
       return this._renderEmptyResults();
     }
 
-    return this._renderResults();
-  }
-
-  _renderError () {
-    const message = this.props[QUANTILES].message || this.props[QUANTILE_COUNTS].message;
-
-    return <div className={styles.errorContainer}><p>{message}</p></div>;
-  }
-
-  _renderProgress () {
-    const quantileProgress = queryProgress(QUANTILES) || 0;
-    const countsProgress = queryProgress(QUANTILE_COUNTS) || 0;
-    const progress = 0.5 * (quantileProgress + countsProgress);
-
-    return (
-      <div className={styles.progressContainer}>
-        <InlineProgress
-          className={styles.progress}
-          headline="Loading..."
-          progress={progress}
-          maxProgress={1.0}
-        />
-      </div>
-    );
+    return this._renderResults(data.toJS());
   }
 
   render () {
-    let content = this._renderProgress();
-    if (queryCompleted(QUANTILES) && queryCompleted(QUANTILE_COUNTS)) {
-      content = this._renderCompleted();
-    }
-
-    if (queryErrored(QUANTILES) || queryErrored(QUANTILE_COUNTS)) {
-      content = this._renderError();
-    }
+    const { score } = this.props;
+    const config = score.getConfig();
 
     return (
       <div className={classNames(styles.distribution, styles.cell)}>
         <Header styles={styles.header} label="Score distribution" />
-        {content}
+        <QueryBox name={QUANTILE_COUNTS} query={getQuantilesCountQuery(SCORE_RANGES, config.toParams())} renderer={this._renderCompleted} />
       </div>
     );
   }
 }
 
-export default withQueries([
-  { name: QUANTILES },
-  { name: QUANTILE_COUNTS }
-])(Distribution);
+export default Distribution

@@ -5,6 +5,7 @@ import Filters from 'models/filters';
 import EventWeights from './event_weights';
 import EventWeight from './event_weight';
 import Period from 'models/period';
+import { TODAY } from 'models/period_types';
 
 const DAY_TO_MS = 24 * 60 * 60 * 1000;
 const MINIMUM_LOOKBACK = 0;
@@ -26,18 +27,20 @@ const ScoreConfig = BaseModel.extend({
     this._loadConfig(attributes);
   },
 
-  _loadConfig ({ lookback = DEFAULT_LOOKBACK, event_weights = [] }) {
+  _loadConfig ({ lookback = DEFAULT_LOOKBACK, relative_to = TODAY, event_weights = [] }) {
     const collection = new EventWeights(event_weights, { product: this._product });
 
-    this.set({ event_weights: collection, lookback });
+    this.set({ event_weights: collection, lookback, relative_to });
   },
 
   toParams () {
     const lookback = this.getLookback();
+    const relative_to = this.getRelativeTo();
     const event_weights = this.getWeightedEventWeights();
 
     return {
       lookback,
+      relative_to,
       event_weights,
       censor_at: this.get('censor_at'),
       rescale: this.has('censor_at')
@@ -46,10 +49,12 @@ const ScoreConfig = BaseModel.extend({
 
   toJSON () {
     const lookback = this.getLookback();
+    const relative_to = this.getRelativeTo();
     const event_weights = this.getWeightedEventWeights();
 
     return {
       lookback,
+      relative_to,
       event_weights
     };
   },
@@ -98,6 +103,10 @@ const ScoreConfig = BaseModel.extend({
     if (MINIMUM_LOOKBACK <= lookback && lookback <= MAXIMUM_LOOKBACK) {
       this.set({ lookback });
     }
+  },
+
+  getRelativeTo () {
+    return this.get('relative_to');
   },
 
   getEventWeights () {
