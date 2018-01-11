@@ -98,6 +98,8 @@ test:
 #
 production:
   <<: *default
-  database: score-app-rails_production
-  username: score-app-rails
-  password: <%= ENV['SCORE-APP-RAILS_DATABASE_PASSWORD'] %>
+  database: <%= ENV['PG_DATABASE'] %>
+  username: <%= ENV['PG_USER'] %>
+  password: <%= ENV['PG_PASSWORD'] %>
+  host: <%= ENV['PG_HOST'] %>
+  port: <%= ENV['PG_PORT'] %>
