@@ -30,7 +30,7 @@ const getQuantilesQuery = score => ({
 });
 
 const getScore =
-  ({ loader = null } = {}) =>
+  ({ loader = null, censor = false } = {}) =>
     ComposedComponent =>
       @getEvents({ loader })
         class GetScore extends Component {
@@ -63,14 +63,18 @@ const getScore =
               const config = score.getConfig();
 
               // calculate the value at the 90th percentile for winsorization
-              runQuery(CENSOR, getQuantilesQuery(config.toParams())).then(response => {
-                const { quantile_ranges = [] } = response.results.data[0] || {};
-                const [censor_at = 1, _max] = last(quantile_ranges) || [];
-                const rounded_censor_at = Math.round(censor_at)
+              if (censor) {
+                runQuery(CENSOR, getQuantilesQuery(config.toParams())).then(response => {
+                  const { quantile_ranges = [] } = response.results.data[0] || {};
+                  const [censor_at = 1, _max] = last(quantile_ranges) || [];
+                  const rounded_censor_at = Math.round(censor_at)
 
-                config.set({ censor_at: rounded_censor_at, rescale: true });
+                  config.set({ censor_at: rounded_censor_at, rescale: true });
+                  this.setState({ score });
+                });
+              } else {
                 this.setState({ score });
-              });
+              }
             })
           }
 

@@ -35,7 +35,7 @@ class Overview extends Component {
   componentDidMount () {
     let token = document.querySelector('[name=csrf-token]').getAttribute('content');
 
-    fetch('/segment_counts', {
+    fetch('/scores/1/segments', {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
@@ -47,8 +47,8 @@ class Overview extends Component {
     }).then(results => {
         return results.json();
       })
-      .then(data => {
-        let segments = data.segments.map((segment, index) => {
+      .then(({ data }) => {
+        let segments = data.map((segment, index) => {
           return [
             LABELS[index],
             segment.count,

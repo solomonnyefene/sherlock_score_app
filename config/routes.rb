@@ -13,10 +13,6 @@ Rails.application.routes.draw do
 
   # An endpoint to get the current user object.
   get '/me', to: 'me#get'
-  get '/top_users', to: 'me#top_users'
-  get '/segment_counts', to: 'me#segment_counts'
-  post '/activity', to: 'me#activity'
-
   resources :accounts, only: :index, defaults: { format: :json }
   resources :km_registrations, only: [:new, :create], path: :registrations
   resources :products, only: :index, defaults: { format: :json } do

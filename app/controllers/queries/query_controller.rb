@@ -1,6 +1,6 @@
 module Queries
   class QueryController < AuthenticatedController
-    load_resource :score
+    load_and_authorize_resource :score
     respond_to :json
 
     CENSORING_PERCENTILE = 0.9
