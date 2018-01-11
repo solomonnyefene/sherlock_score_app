@@ -26,6 +26,14 @@ Rails.application.routes.draw do
     resources :segments, only: :index, defaults: { format: :json }
   end
 
+  scope module: 'queries' do
+    resources :scores, only: [], defaults: { format: :json } do
+      get '/activity', to: 'activity#run'
+      get '/segments', to: 'segments#run'
+      get '/top_users', to: 'top_users#run'
+    end
+  end
+
   namespace :connections do
      post 'monitored_segment_results', to: 'monitored_segment_result#index', defaults: { format: :json }
   end
