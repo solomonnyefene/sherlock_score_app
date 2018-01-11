@@ -38,11 +38,11 @@ const COLUMNS = [
   }
 ];
 
-@getScore({ loader: 'Loading score...' })
 export default class Activity extends Component {
   constructor () {
     super();
     this.state = {
+      lookback_in_days: 7,
       activity: []
     };
   }
@@ -50,8 +50,8 @@ export default class Activity extends Component {
   componentDidMount () {
     let token = document.querySelector('[name=csrf-token]').getAttribute('content');
 
-    fetch('/activity', {
-      method: 'POST',
+    fetch('/scores/1/activity', {
+      method: 'GET',
       headers: {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
@@ -62,24 +62,22 @@ export default class Activity extends Component {
     }).then(results => {
         return results.json();
       })
-      .then(({ data }) => {
-        data.forEach(r => r.splice(3, 0, Math.round(r[2] / r[1], 1)))
-        this.setState({ activity: data });
+      .then(({ data: { lookback_in_days, activity } }) => {
+        activity.forEach(r => r.splice(3, 0, Math.round(r[2] / r[1], 1)))
+        this.setState({ activity, lookback_in_days });
       });
   }
 
   render() {
-    const { score } = this.props;
-    const { activity } = this.state;
-    const config = score.getConfig();
+    const { activity, lookback_in_days } = this.state;
 
     return (
       <Heading>Activity</Heading>,
       <div className={styles.container}>
         <div className={styles.activeUsers}>
           <h1 className={styles.events}>
-            <div className={styles.dateRange}>{config.getLookbackAsPeriod().humanize()}</div>
-            <Select options={OPTIONS} onChange={({ key }) => this._updateQuery(key)} />
+            <div className={styles.dateRange}>last { lookback_in_days } days</div>
+            <Select options={OPTIONS} onChange={console.log} />
           </h1>
           <Table
             columns={COLUMNS}
