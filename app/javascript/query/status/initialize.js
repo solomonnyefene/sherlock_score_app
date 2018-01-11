@@ -31,10 +31,10 @@ function initialize (query) {
   });
 }
 
-function processResponse (query, { responseJSON = {} }, status) {
+function processResponse (query, { responseJSON = {} }) {
   const { id, completed } = responseJSON;
 
-  if (!id || status === 'error') {
+  if (!id) {
     return query.set({
       status: 'error',
       message: 'There was an error running your query.'
