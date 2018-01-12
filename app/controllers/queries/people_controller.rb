@@ -28,12 +28,11 @@ module Queries
         FROM (
           SELECT
             ues.user_id,
-            ROUND(LEAST(SUM(ues.score), #{ quantile_score })/ #{ quantile_score } * 100, 1)AS normalized_score,
+            ROUND(LEAST(SUM(ues.score), #{ quantile_score })/ #{ quantile_score } * 100, 1) AS normalized_score,
             #{ sums.join(', ') }
           FROM user_event_scores ues
           WHERE ues.days_ago < #{ days_ago }
           GROUP BY ues.user_id, ues.event_id
-          ORDER BY normalized_score DESC
         ) as scores
         JOIN traits t
           ON t.name = 'email'
