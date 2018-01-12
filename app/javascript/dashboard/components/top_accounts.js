@@ -18,12 +18,6 @@ const COLUMNS = [
   {
     name: 'Avg Score',
     type: 'donut'
-  },
-  {
-    name: 'Active users'
-  },
-  {
-    name: 'Total users'
   }
 ];
 
