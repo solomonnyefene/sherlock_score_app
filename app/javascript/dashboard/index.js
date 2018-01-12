@@ -6,7 +6,7 @@ import classNames from 'classnames';
 import Heading from 'components/layout/heading';
 
 import Header from './components/header';
-import TopUsers from './components/top_users';
+import TopContainer from './components/top_container';
 import Distribution from './components/distribution';
 import Summary from './components/summary';
 import ConfigureScore from './components/configure_score';
@@ -51,7 +51,7 @@ class Dashboard extends Component {
         <div className={style.dashboardContainer}>
           <Summary score={score} />
           <Distribution score={score} />
-          <TopUsers score={score} />
+          <TopContainer />
         </div>
       </div>
     );
