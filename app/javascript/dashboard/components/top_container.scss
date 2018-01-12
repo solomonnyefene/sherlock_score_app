@@ -1,0 +1,15 @@
+@import './cell.scss';
+
+.topContainer {
+  grid-row: 2;
+  grid-column: 1 / 4;
+  position: relative;
+  min-height: 300px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-gap: 25px;
+
+  header {
+    margin-bottom: 0;
+  }
+}

@@ -1,7 +1,6 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import classNames from 'classnames';
-import 'react-virtualized/styles.css';
 
 import Header from './header';
 import styles from './top_users.scss';
@@ -14,9 +13,6 @@ const COLUMNS = [
     name: 'Identity',
     type: 'identity',
     width: 400
-  },
-  {
-    name: 'Rank'
   },
   {
     name: 'Score',
@@ -53,7 +49,6 @@ class TopUsers extends Component {
         data.map((row, index) => {
           userData.push([
             row[0],
-            offset + 1 + index,
             Math.round(row[1] * 100)
           ]);
         });
