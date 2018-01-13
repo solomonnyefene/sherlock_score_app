@@ -25,7 +25,7 @@ module Queries
       sql = "
         SELECT
           SQL_CALC_FOUND_ROWS scores.user_id,
-          tv.value as identity,
+          utrv.last_value as identity,
           scores.score as score,
           #{ selects.join(', ') }
         FROM (
@@ -37,13 +37,9 @@ module Queries
           WHERE ues.days_ago < #{ days_ago }
           GROUP BY ues.user_id, ues.event_id
         ) as scores
-        JOIN traits t
-          ON t.name = 'email'
-        LEFT JOIN user_trait_values utv
-          ON utv.user_id = scores.user_id
-          AND utv.trait_id = t.id
-        JOIN trait_values tv
-          ON tv.id = utv.last_value_id
+        JOIN user_traits_resolved_values utrv
+          ON utrv.user_id = scores.user_id
+            AND utrv.trait_name = 'email'
         ORDER BY `#{ sort_by }` #{ sort_direction }
         LIMIT #{ limit } OFFSET #{ offset };
         SELECT FOUND_ROWS() as total_active_users;
