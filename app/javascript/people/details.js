@@ -58,7 +58,6 @@ const getBreakdownDescriptors = product => ([
 ])
 
 @getEvents({ loader: 'Loading events...' })
-@getScore({ loader: 'Loading score...' })
 export default class PersonDetails extends Component {
   state = {
     event_breakdown: [],
