@@ -19,7 +19,7 @@ Rails.application.routes.draw do
     get 'slack_channels', to: 'connections#get_slack_channels', member: true
     resources :connections, only: [:index, :create], defaults: { format: :json }
     resources :scores, except: [:new, :edit, :destroy], defaults: { format: :json }
-    resources :segments, only: :index, defaults: { format: :json }
+    resources :segments, except: [:show, :new, :edit], defaults: { format: :json }
   end
 
   scope module: 'queries' do
