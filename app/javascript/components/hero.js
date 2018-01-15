@@ -34,7 +34,7 @@ export default class Hero extends Component {
         </div>
 
         <div className={styles.scoreContainer}>
-          <Donut percent={score} fillColor="#45c29e" textColor="#ffffff" topLabel="AVG SCORE" bottomLabel="View history" radius={70} strokeWidth={10} />
+          <Donut percent={score} fillColor="#45c29e" textColor="#ffffff" topLabel="SCORE" bottomLabel="View history" radius={70} strokeWidth={10} />
         </div>
       </div>
     );

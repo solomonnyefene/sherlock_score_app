@@ -2,15 +2,15 @@ module Queries
   class PeopleController < Queries::QueryController
     DEFAULT_LIMIT = 50.freeze
     DEFAULT_OFFSET = 0.freeze
-    DEFAULT_SORT_BY = 'score'
-    DEFAULT_SORT_DIRECTION = 'DESC'
+    DEFAULT_SORT_BY = 'score'.freeze
+    DEFAULT_SORT_DIRECTION = 'DESC'.freeze
 
     def run
       selects = []
       sums = []
 
       events.each do |event|
-        selects << "scores.#{ event }_count as `#{ event }`"
+        selects << "scores.`#{ event }`"
         sums << "
           SUM(
             CASE
@@ -18,7 +18,7 @@ module Queries
               THEN ues.count
               ELSE 0
             END
-          ) AS #{ event }_count
+          ) AS `#{ event }`
         "
       end
 
@@ -31,11 +31,12 @@ module Queries
         FROM (
           SELECT
             ues.user_id,
-            ROUND(LEAST(SUM(ues.score), #{ quantile_score })/ #{ quantile_score } * 100, 1) AS score,
+            ROUND(LEAST( SUM(ues.score) / #{ quantile_score }, 1) * 100, 1) AS score,
             #{ sums.join(', ') }
           FROM user_event_scores ues
           WHERE ues.days_ago < #{ days_ago }
-          GROUP BY ues.user_id, ues.event_id
+          GROUP BY ues.user_id
+          ORDER BY `#{ sort_by }` #{ sort_direction }
         ) as scores
         JOIN user_traits_resolved_values utrv
           ON utrv.user_id = scores.user_id
