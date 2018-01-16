@@ -1,0 +1,22 @@
+.container {
+  position: absolute;
+  bottom: 0;
+  left: 32px;
+  line-height: 20px;
+  font-size: 12px;
+  padding-bottom: 9px;
+
+  a {
+    color: #828695;
+    font-weight: normal;
+    text-transform: uppercase;
+    margin-right: 32px;
+    cursor: pointer;
+    padding-bottom: 8px;
+  }
+
+  a.active {
+    color: #4b90e2;
+    border-bottom: 4px solid #4b90e2;
+  }
+}

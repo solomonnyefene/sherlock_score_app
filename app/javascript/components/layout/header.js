@@ -29,10 +29,10 @@ const Header = () => (
         </li>
         <li className={ style.navItem }>
           <NavLink
-            to="/people"
+            to="/users"
             activeClassName={ style.active }
           >
-            People
+            Users
           </NavLink>
         </li>
         <li className={ style.navItem }>

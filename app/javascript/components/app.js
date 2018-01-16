@@ -7,8 +7,8 @@ import {
   Link
 } from 'react-router-dom'
 import Dashboard from '../dashboard';
-import People from '../people';
-import PersonDetails from 'people/details';
+import Users from '../users';
+import UserDetails from 'users/details';
 import Accounts from 'accounts';
 import AccountDetails from 'accounts/details';
 import Activity from '../activity';
@@ -64,8 +64,8 @@ class App extends Component {
           <main>
             <Route exact path="/" component={Home} />
             <Route path="/dashboard" component={() => <Dashboard product={product} />} />
-            <Route path="/people" component={() => <People product={product} />} />
-            <Route path="/person/:email" render={props => <PersonDetails {...props} {...routeProps} />} />
+            <Route path="/users" component={() => <Users product={product} />} />
+            <Route path="/user/:email" render={props => <UserDetails {...props} {...routeProps} />} />
             <Route path="/account-overview" component={Accounts} />
             <Route path="/account/:company" component={AccountDetails} />
             <Route path="/activity" component={() => <Activity product={product} />} />

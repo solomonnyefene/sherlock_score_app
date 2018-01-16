@@ -2,6 +2,7 @@ import React, { Component } from 'react';
 import classNames from 'classnames';
 import Table from 'components/table/simple';
 import Heading from 'components/layout/heading';
+import Subheading from 'components/layout/subheading';
 import Faker from 'faker';
 import TableWithQuery from 'views/query_boxes/table_with_query';
 import IdentityResult from 'components/identity_result';
@@ -12,6 +13,9 @@ import queryMount from 'query/mount';
 import getScore from 'components/decorators/get_score';
 
 import styles from './index.scss';
+import subheadingStyles from 'components/layout/subheading.scss';
+
+import ScatterChart from './components/scatter_chart';
 
 const ACTIVE_USERS = 'activeUsers';
 
@@ -63,7 +67,15 @@ const COLUMNS = [
 ];
 
 @getScore({ loader: 'Loading score...' })
-export default class People extends Component {
+export default class Users extends Component {
+
+  constructor () {
+    super();
+    this.state = {
+      activeTab: 'overview'
+    };
+  }
+
   componentWillMount () {
     const { product, score } = this.props;
     const config = score.getConfig();
@@ -93,17 +105,44 @@ export default class People extends Component {
   }
 
   render() {
+    const { activeTab } = this.state;
     const { score } = this.props;
     const config = score.getConfig();
 
+    const overviewLinkClass = classNames({ [subheadingStyles.active]: activeTab === 'overview' });
+    const insightsLinkClass = classNames({ [subheadingStyles.active]: activeTab === 'insights' });
+
+    const overviewClass = classNames({ [styles.hidden]: activeTab !== 'overview' });
+    const insightsClass = classNames({ [styles.hidden]: activeTab !== 'insights' });
+
     return (
       <div>
-        <Heading>People</Heading>
+        <Heading size="large">
+          Users
+          <Subheading>
+            <a
+              className={overviewLinkClass}
+              onClick={() => this.setState({ activeTab:'overview' })}
+            >Overview</a>
+            <a
+              className={insightsLinkClass}
+              onClick={() => this.setState({ activeTab:'insights' })}
+            >Insights</a>
+          </Subheading>
+        </Heading>
         
         <div className={styles.container}>
+
           <div className={styles.activeUsers}>
-            <QueryBox name={ACTIVE_USERS} query={getActiveUserQuery(config)} renderer={this._renderTable} />
-            <QueryPaginator name={ACTIVE_USERS} />
+            <div className={overviewClass}>
+              <QueryBox name={ACTIVE_USERS} query={getActiveUserQuery(config)} renderer={this._renderTable} />
+              <QueryPaginator name={ACTIVE_USERS} />
+            </div>
+
+            <div className={insightsClass}>
+              <h1>791 Active Users</h1>
+              <ScatterChart />
+            </div>
           </div>
         </div>
       </div>
