@@ -44,7 +44,8 @@ class SegmentsController < KmAuthenticatedController
   private
 
   def create_params
-    params.permit(:name, :filter_definition).merge(
+    params.permit(:name).merge(
+      filter_definition: params.require(:filter_definition).permit!,
       km_product_id: @product.km_product_id,
       score_segment: true
     ).to_h.deep_symbolize_keys
@@ -53,7 +54,8 @@ class SegmentsController < KmAuthenticatedController
   # ID and km_product_id are needed to generate the URL of the request to CAR,
   # but are not actually sent along as update params
   def update_params
-    params.permit(:id, :name, :filter_definition).merge(
+    params.permit(:id, :name).merge(
+      filter_definition: params.require(:filter_definition).permit!,
       km_product_id: @product.km_product_id
     ).to_h.deep_symbolize_keys
   end

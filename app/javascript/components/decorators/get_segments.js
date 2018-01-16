@@ -27,10 +27,7 @@ const getSegments =
               'X-CSRF-Token': token
             },
             credentials: 'same-origin'
-          }).then(results => {
-            return results.json();
-          })
-          .then(({ data }) => {
+          }).then(results => results.json()).then(({ data }) => {
             let segments = data.map((segment, index) => {
               return [
                 LABELS[index],

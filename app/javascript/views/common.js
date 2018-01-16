@@ -35,12 +35,11 @@ function modifyProperties (product, props) {
 }
 
 const EventPicker = (props, { product }) => {
-
   return (
     <Picker
       items={product.getEvents()}
       keyField='id'
-      labelField='utf8_display_name'
+      labelField='name'
       defaultLabel='Select an event'
       {...props}
     />
