@@ -31,7 +31,7 @@ module Queries
 
       # Calculate score history.
       score_over_time = (0..0).to_a.map do |day|
-        lookback = (day..(day + days_ago)).map{ |d| score_by_day.find{ |s| s["days_ago"] === d } }
+        lookback = (day..(day + (days_ago - 1))).map{ |d| score_by_day.find{ |s| s["days_ago"] === d } }
         raw_score = lookback.compact.reduce(0) { |sum, element| sum + element["total_raw_score"] }
         score = [(raw_score / quantile_score), 1.0].min
         { day: day, score: score, rawScore: raw_score }

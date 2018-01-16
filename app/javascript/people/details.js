@@ -99,7 +99,9 @@ export default class PersonDetails extends Component {
     const score = Math.round((day0 ? day0.score : 0) * 100)
 
     const emailTrait= traits.find(t => t.name === 'Email')
+    const nameTrait = traits.find(t => t.name === 'Name')
     const email = emailTrait ? emailTrait.lastValue : ''
+    const name = nameTrait ? nameTrait.lastValue : email
 
     const listItems = traits.map(({ name, firstValue, lastValue }) => (
       <li>
@@ -119,7 +121,7 @@ export default class PersonDetails extends Component {
     return (
       <div>
 
-        <Hero header={email} subHeader={email} score={score} avatar={avatarUrl} />
+        <Hero header={email} subHeader={name} score={score} avatar={avatarUrl} />
 
         <div className={styles.container}>
           <div className={styles.stats}>
