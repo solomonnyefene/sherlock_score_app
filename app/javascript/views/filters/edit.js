@@ -5,7 +5,7 @@ import FilterOptions from 'views/filters/filter_options';
 
 class EditFilter extends Component {
   render () {
-    const filter = new Filters.parse({type: 'and', operands: []});
+    const filter = new Filters.parse({ type: 'and', operands: [] });
 
     return (
       <FilterListView
