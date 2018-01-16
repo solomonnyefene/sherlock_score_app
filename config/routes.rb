@@ -27,6 +27,8 @@ Rails.application.routes.draw do
       get '/activity', to: 'activity#run'
       get '/segments', to: 'segments#run'
       get '/top_users', to: 'top_users#run'
+      get '/people', to: 'people#run'
+      get '/person/:user_id', to: 'person#run'
     end
   end
 

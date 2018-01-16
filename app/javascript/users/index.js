@@ -1,113 +1,110 @@
 import React, { Component } from 'react';
 import classNames from 'classnames';
 import Table from 'components/table/simple';
-import Heading from 'components/layout/heading';
 import Subheading from 'components/layout/subheading';
-import Faker from 'faker';
-import TableWithQuery from 'views/query_boxes/table_with_query';
-import IdentityResult from 'components/identity_result';
-import QueryBox from 'views/query_boxes/query_box';
-import QueryPaginator from 'components/query_paginator';
+import Heading from 'components/layout/heading';
 import { numeric } from 'util/format';
-import queryMount from 'query/mount';
-import getScore from 'components/decorators/get_score';
+import getEvents from 'components/decorators/get_events';
 
 import styles from './index.scss';
 import subheadingStyles from 'components/layout/subheading.scss';
 
 import ScatterChart from './components/scatter_chart';
 
-const ACTIVE_USERS = 'activeUsers';
-
-const getActiveUserQuery = config => {
-  const subject = config.toJSON();
-  const period = config.getLookbackAsPeriodJSON();
-  const operands = config.getFilters().map(filter => {
-    const json = filter.toJSON();
-
-    json.date_range = period;
-
-    return json;
-  });
-  const calculations = operands.map(operand => {
-    return {
-      type: 'total_times_in_range',
-      subject: operand
-    };
-  });
-
-  return {
-    params: {
-      type: 'group',
-      filter: {
-        type: 'or',
-        operands
-      },
-      calculations: [
-        {
-          type: 'engagement_score',
-          subject
-        },
-        ...calculations
-      ]
-    }
-  };
-};
-
 const COLUMNS = [
   {
     name: 'Identity',
     type: 'identity',
-    width: 400
+    width: 400,
+    render: ({ id, email }) => ({ id, email })
   },
   {
     name: 'Score',
-    type: 'donut'
+    type: 'donut',
+    render: ({ score }) => score
   }
 ];
 
-@getScore({ loader: 'Loading score...' })
-export default class Users extends Component {
-
+@getEvents({ loader: 'Loading events...' })
+export default class People extends Component {
   constructor () {
     super();
+
+    this.handleQueryResult = this.handleQueryResult.bind(this)
+    this.onSort = this.onSort.bind(this)
+
     this.state = {
-      activeTab: 'overview'
+      activeTab: 'overview',
+      eventIds: [],
+      people: [],
+      totalActiveUsers: 0,
+      sortBy: 'score',
+      sortDirection: 'DESC'
     };
   }
 
-  componentWillMount () {
-    const { product, score } = this.props;
-    const config = score.getConfig();
-    const events = config.getEvents();
+  componentDidMount () {
+    let token = document.querySelector('[name=csrf-token]').getAttribute('content');
 
-    queryMount(ACTIVE_USERS, 'people_search', product);
-
-    events.map(event => {
-      COLUMNS.push({
-        name: event.getName()
-      });
-    });
+    fetch('/scores/1/people', {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'X-Requested-With': 'XMLHttpRequest',
+        'X-CSRF-Token': token
+      },
+      credentials: 'same-origin'
+    })
+    .then(results => results.json())
+    .then(this.handleQueryResult);
   }
 
-  _renderTable ({ name, [name]: { results: { data, pagination } } }) {
-    const tableData = data.map(r => {
-      const score = r.columns[0];
-      return [r.identity, score, ...r.columns.slice(1)];
-    });
+  componentDidUpdate(prevProps, prevState) {
+    const { sortBy, sortDirection } = this.state
+    const { sortBy: prevSortBy, sortDirection: prevSortDirection } = prevState
 
-    return (
-      <div>
-        <h1>{numeric(pagination.total)} Active Users</h1>
-        <Table data={tableData} columns={COLUMNS} fixedColumn={true} />
-      </div>
-    );
+    if (sortBy !== prevSortBy || sortDirection !== prevSortDirection) {
+      let token = document.querySelector('[name=csrf-token]').getAttribute('content');
+
+          fetch(`/scores/1/people?sort_by=${ sortBy }&sort_direction=${ sortDirection }`, {
+            method: 'GET',
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json',
+              'X-Requested-With': 'XMLHttpRequest',
+              'X-CSRF-Token': token
+            },
+            credentials: 'same-origin'
+          })
+          .then(results => results.json())
+          .then(this.handleQueryResult);
+    }
+  }
+
+  handleQueryResult({ data: { eventIds, people, totalActiveUsers } }) {
+    this.setState({ eventIds, people, totalActiveUsers });
+  }
+
+  onSort(index) {
+    const { sortBy, sortDirection, eventIds } = this.state
+    switch(index) {
+      case 0:
+        return this.setState({ sortBy: 'identity', sortDirection: (sortBy === 'identity' && sortDirection === 'DESC') ? 'ASC' : 'DESC'  })
+      case 1:
+        return this.setState({ sortBy: 'score', sortDirection: (sortBy === 'score' && sortDirection === 'DESC') ? 'ASC' : 'DESC'  })
+      default:
+        return this.setState({ sortBy: eventIds[index - 2], sortDirection: (sortBy === eventIds[index - 2] && sortDirection === 'DESC') ? 'ASC' : 'DESC' })
+    }
   }
 
   render() {
-    const { activeTab } = this.state;
-    const { score } = this.props;
-    const config = score.getConfig();
+    const { activeTab, eventIds, people, totalActiveUsers } = this.state
+    const { product, events } = this.props
+    const columns = [
+      ...COLUMNS,
+      ...eventIds.map(id => ({ name: product.findEventByIndex(id).get('name'), render: (row) => row[id] }))
+    ]
 
     const overviewLinkClass = classNames({ [subheadingStyles.active]: activeTab === 'overview' });
     const insightsLinkClass = classNames({ [subheadingStyles.active]: activeTab === 'insights' });
@@ -130,18 +127,17 @@ export default class Users extends Component {
             >Insights</a>
           </Subheading>
         </Heading>
-        
+
         <div className={styles.container}>
 
           <div className={styles.activeUsers}>
             <div className={overviewClass}>
-              <QueryBox name={ACTIVE_USERS} query={getActiveUserQuery(config)} renderer={this._renderTable} />
-              <QueryPaginator name={ACTIVE_USERS} />
+              <Table onSort={this.onSort} data={people} columns={columns} fixedColumn={true} />
             </div>
 
             <div className={insightsClass}>
               <h1>791 Active Users</h1>
-              <ScatterChart />
+              { activeTab === 'insights' && <ScatterChart /> }
             </div>
           </div>
         </div>

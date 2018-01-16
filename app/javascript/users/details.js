@@ -3,236 +3,125 @@ import styles from './details.scss'
 import { Link } from 'react-router-dom'
 import classNames from 'classnames'
 import Hero from 'components/hero'
-import Faker from 'faker'
 
-import { numeric, percentage, round } from 'util/format'
-import ProgressBar from 'components/progress_bar'
-import Table from 'components/km_table'
-import QueryBox from 'views/query_boxes/query_box'
-import { sortBy, object, pairs } from 'underscore'
-
-import Scores from 'collections/scores'
-import Score from 'models/score'
-import getProperties from 'components/decorators/get_properties'
-import getScore from 'components/decorators/get_score'
-import queryMount from 'query/mount'
+import Table from 'components/table/simple'
+import getEvents from 'components/decorators/get_events'
 import { toCapitalizedWords } from 'util/casing'
 
-const format = (config, data = []) => {
-  const totals = data.reduce((memo, datum) => {
-    memo[datum.name.toLowerCase()] = datum.num_times;
-
-    return memo;
-  }, {});
-
-  const rows = config.asRows().map(row => {
-    row.total = totals[row.event] || 0;
-
-    return row;
-  });
-
-  return sortBy(rows, ({ total = 0, weight = 0 }) => -weight * total);
-}
-
-// Based on Segment out of the box traits.
-const DEFAULT_TRAIT_NAMES = [
-  'name',
-  'email',
-  'company',
-  'title',
-  'createdAt'
-]
-
-const SCORE_BREAKDOWN = 'breakdown'
-const getBreakdownQuery = ({ config, identity }) => ({
-  params: {
-    "global_filter": {
-      "type": "property",
-      "property": 0,
-      "comparison_mode": "equals",
-      "comparison_string": identity
-    },
-    date_range: config.getLookbackAsPeriodJSON(),
-    events: config.getEvents().map(event => event.get('index'))
-  }
-})
-
-const SCORE_OVER_TIME = 'scoreOverTime'
-const getScoreOverTimeQuery = ({ config, identity }) => {
-  const score = config.toJSON();
-  const period = config.getLookbackAsPeriodJSON();
-
-  return {
-    params: {
-      score,
-      global_filter: {
-        "type": "property",
-        "property": 0,
-        "comparison_mode": "equals",
-        "comparison_string": identity
-      },
-      time_period: 'day',
-      date_range: config.getLookbackAsPeriodJSON(),
-    },
-    options: {
-      limit: 10000,
-      order: null,
-      sort: null
-    }
-  }
-}
-
-const TRAITS = 'traits'
-const getPeopleSearch = ({ config, identity, traits }) => ({
-  params: {
-    identity,
-    type: 'identity',
-    calculations: traits.map(t => ({
-      label: t.get('name'),
-      type: 'last_value_in_range',
-      subject: {
-        type: 'property',
-        property: t.get('index')
-      }
-    }))
-  }
-})
-
-@getProperties({ loader: 'Loading properties...' })
-@getScore({ loader: 'Loading score...' })
+@getEvents({ loader: 'Loading events...' })
 export default class UserDetails extends Component {
-  constructor(props) {
-    super(props)
-
-    this._renderHeader = this._renderHeader.bind(this)
-    this._renderTable = this._renderTable.bind(this)
-    this._renderTraits = this._renderTraits.bind(this)
-
-    this.state = {
-      availableTraits: props.product.getPropertiesByNames(DEFAULT_TRAIT_NAMES)
-    }
+  state = {
+    event_breakdown: [],
+    score_over_time: [],
+    traits: []
   }
 
-  componentWillMount() {
-    queryMount(SCORE_OVER_TIME, 'score_over_time', this.props.product)
-    queryMount(SCORE_BREAKDOWN, 'popular_events', this.props.product)
-    queryMount(TRAITS, 'people_search', this.props.product)
+  componentWillMount () {
+    const { match: { params: { userId } } } = this.props
+    let token = document.querySelector('[name=csrf-token]').getAttribute('content');
+
+    fetch(`/scores/1/person/${ userId }`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'X-Requested-With': 'XMLHttpRequest',
+        'X-CSRF-Token': token
+      },
+      credentials: 'same-origin'
+    })
+    .then(results => results.json())
+    .then(this.handleQueryResult);
   }
-  _renderHeader ({ name, [name]: { results: { data } } }) {
-    const {
-      match: {
-        params: { email }
+
+  handleQueryResult = ({ data: { event_breakdown, score_over_time, traits } }) => {
+    this.setState({ event_breakdown, score_over_time, traits });
+  }
+
+  renderTable = () => {
+    const { score_over_time, event_breakdown } = this.state
+    const { product } = this.props
+
+    const day0 = score_over_time.find(s => s.day === 0)
+    const currentRawScore = Math.round((day0 ? day0.rawScore : 0))
+
+    const columns = [
+      {
+        name: 'Event',
+        render: ({ id }) => toCapitalizedWords(product.findEventByIndex(id).get('name'))
+      },
+      {
+        name: 'Total Events',
+        render: ({ totalCount }) => totalCount
+      },
+      {
+        name: 'Weight',
+        render: ({ weight }) => weight
+      },
+      {
+        name: 'Total Score',
+        render: ({ totalRawScore }) => totalRawScore
+      },
+      {
+        name: '% of Total Score',
+        type: 'percent',
+        render: ({ totalRawScore }) => Math.round((totalRawScore / currentRawScore) * 1000) / 10
       }
-    } = this.props
+    ]
 
-    const score = data.length ? data[data.length - 1].value : 0
-    const gender = ['men', 'women'][Math.floor(Math.random() * 2)]
-    const profileInt = Math.floor(Math.random() * 75)
-    const avatarUrl = `https://randomuser.me/api/portraits/${gender}/${profileInt}.jpg`
-
-    return <Hero header={email} subHeader={email} score={score} avatar={avatarUrl} />
+    return <Table columns={columns} data={event_breakdown} />
   }
 
-  _renderTable ({ name, [name]: { results: { data } } }) {
-    const rows = format(this.props.score.getConfig(), data);
-    const BREAKDOWN_DESCRIPTORS = [
-      {
-        field: 'event',
-        label: 'Event',
-        render: ({ event }) => toCapitalizedWords(event)
-      },
-      {
-        field: 'weight',
-        label: 'Weight',
-        numeric: true,
-        formatter: numeric
-      },
-      {
-        field: 'total',
-        label: 'Total Events',
-        numeric: true,
-        formatter: numeric
-      },
-      {
-        field: 'total',
-        label: 'Total Score',
-        numeric: true,
-        formatter: numeric,
-        render: ({ total = 0, weight = 0 }) => numeric(total * weight)
-      },
-      {
-        field: 'total',
-        label: '% of Total Score',
-        numeric: true,
-        formatter: percentage,
-        render: ({ total = 0, weight = 0 }) => {
-          const score = total * weight;
-          const sum = rows.reduce((memo, { total, weight }) => memo += total * weight, 0);
+  renderSegments = () => {
+    const { score_over_time } = this.state
+    const day0 = score_over_time.find(s => s.day === 0)
+    const score = Math.round((day0 ? day0.score : 0) * 100)
 
-          return (
-            <div>
-              <span className={styles.percentage}>{percentage(score / sum)}</span>
-              <div className={styles.progressBar}>
-                <ProgressBar now={score / sum} />
-              </div>
-            </div>
-          );
-        }
-      }
-    ];
-
-    return (
-      <div>
-        <Table columnDescriptors={BREAKDOWN_DESCRIPTORS} rows={rows} />
-      </div>
-    )
-  }
-
-  _renderTraits ({ name, [name]: { results: { data } } }) {
-    const { availableTraits } = this.state
-    const [{
-      identity,
-      columns: availableTraitValues
-    }] = data
-
-    const availableTraitNames = availableTraits.map(t => t.get('name'))
-    const defaultTraits = {
-      ...object(DEFAULT_TRAIT_NAMES.map(name => ([ name, null ]))),
-      ...object(availableTraitNames, availableTraitValues)
+    let link =  '/segments'
+    let name
+    if(75 <= score && score <= 100) {
+      name = 'Most Engaged'
+    } else if (50 <= score && score <= 74) {
+      name = 'Engaged'
+    } else if (25 <= score && score <= 49) {
+      name = 'Passive'
+    } else {
+      name = 'Least Engaged'
     }
 
-    const listItems = pairs(defaultTraits).map(([ name, value ]) => (
+    return <Link to={link}>{ name }</Link>
+  }
+
+  render() {
+    const { event_breakdown, score_over_time, traits } = this.state
+
+    const day0 = score_over_time.find(s => s.day === 0)
+    const score = Math.round((day0 ? day0.score : 0) * 100)
+
+    const emailTrait= traits.find(t => t.name === 'Email')
+    const nameTrait = traits.find(t => t.name === 'Name')
+    const email = emailTrait ? emailTrait.lastValue : ''
+    const name = nameTrait ? nameTrait.lastValue : email
+
+    const listItems = traits.map(({ name, firstValue, lastValue }) => (
       <li>
-        <div className={styles.trait}>
-          { toCapitalizedWords(name) }
+        <div title={name} className={styles.trait}>
+          { name }
         </div>
-        <div className={styles.value}>
-          { value }
+        <div title={lastValue} className={styles.value}>
+          { lastValue }
         </div>
       </li>
     ))
 
-    return <ul>{ listItems }</ul>
-  }
-
-  render() {
-    const { availableTraits } = this.state
-    const {
-      score,
-      product,
-      match: {
-        params: { email }
-      }
-    } = this.props
-
-    if (!score)
-      return 'Loading...'
-
-    const config = score.getConfig()
+    const gender = ['men', 'women'][Math.floor(Math.random() * 2)]
+    const profileInt = Math.floor(Math.random() * 75)
+    const avatarUrl = `https://randomuser.me/api/portraits/${gender}/${profileInt}.jpg`
 
     return (
       <div>
-        <QueryBox name={SCORE_OVER_TIME} query={getScoreOverTimeQuery({ config, identity: email })} renderer={this._renderHeader} />
+
+        <Hero header={email} subHeader={name} score={score} avatar={avatarUrl} />
 
         <div className={styles.container}>
           <div className={styles.stats}>
@@ -241,7 +130,7 @@ export default class UserDetails extends Component {
               <ul>
                 <li>
                   <div className={styles.trait}>
-                    <Link to="/segments">Engaged user</Link>
+                    { this.renderSegments() }
                   </div>
                 </li>
               </ul>
@@ -249,12 +138,16 @@ export default class UserDetails extends Component {
 
             <div className={styles.cell}>
               <h1>Traits</h1>
-              <QueryBox name={TRAITS} query={getPeopleSearch({ config, identity: email, traits: availableTraits })} renderer={this._renderTraits} />
+              <ul>
+                { listItems }
+              </ul>
             </div>
           </div>
           <div className={classNames(styles.people, styles.cell)}>
             <h1 className={ styles.breakdown }>Engagement score breakdown</h1>
-            <QueryBox name={SCORE_BREAKDOWN} query={getBreakdownQuery({ config, identity: email })} renderer={this._renderTable} />
+            <div>
+              { this.renderTable() }
+            </div>
           </div>
         </div>
       </div>

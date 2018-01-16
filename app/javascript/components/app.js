@@ -57,6 +57,10 @@ class App extends Component {
       hub: appStore.getEventHub(),
     }
 
+    /**
+     * See https://github.com/ReactTraining/react-router/blob/master/packages/react-router/docs/api/Route.md#route-render-methods
+     * to understand why you should use "render" prop instead of "component".
+     */
     return (
       <Router>
         <div>
@@ -65,11 +69,11 @@ class App extends Component {
             <Route exact path="/" component={Home} />
             <Route path="/dashboard" component={() => <Dashboard product={product} />} />
             <Route path="/users" component={() => <Users product={product} />} />
-            <Route path="/user/:email" render={props => <UserDetails {...props} {...routeProps} />} />
+            <Route path="/user/:userId" render={props => <UserDetails {...props} {...routeProps} />} />
             <Route path="/account-overview" component={Accounts} />
             <Route path="/account/:company" component={AccountDetails} />
             <Route path="/activity" component={() => <Activity product={product} />} />
-            <Route exact path="/segments" component={() => <SegmentsOverview product={product} />} />
+            <Route exact path="/segments" render={() => <SegmentsOverview product={product} />} />
             <Route exact path="/quantiles/:quantile" render={props => <SegmentsDetail {...props} {...routeProps} />} />
             <Route exact path="/segments/:segmentId" component={SegmentsDetail} />
             <Route path="/score" component={Score} />
