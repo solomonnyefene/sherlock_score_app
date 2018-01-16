@@ -34,7 +34,7 @@ module Queries
         lookback = (day..(day + days_ago)).map{ |d| score_by_day.find{ |s| s["days_ago"] === d } }
         raw_score = lookback.compact.reduce(0) { |sum, element| sum + element["total_raw_score"] }
         score = [(raw_score / quantile_score), 1.0].min
-        { day: day, score: score }
+        { day: day, score: score, rawScore: raw_score }
       end
 
       # TODO: Normalize query responses using JB.
@@ -87,8 +87,8 @@ module Queries
 
     def score_breakdown_query
       "SELECT event_id as id,
-        weight,
         SUM(count) AS totalCount,
+        weight,
         SUM(score) AS totalRawScore
       FROM user_event_scores
       WHERE days_ago < #{ days_ago }

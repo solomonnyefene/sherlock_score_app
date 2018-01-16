@@ -7,7 +7,7 @@ import Faker from 'faker'
 
 import { numeric, percentage, round } from 'util/format'
 import ProgressBar from 'components/progress_bar'
-import Table from 'components/km_table'
+import Table from 'components/table/simple'
 import QueryBox from 'views/query_boxes/query_box'
 import { sortBy, object, pairs, zip } from 'underscore'
 
@@ -18,44 +18,6 @@ import getScore from 'components/decorators/get_score'
 import queryMount from 'query/mount'
 import { toCapitalizedWords } from 'util/casing'
 import qs from 'qs'
-
-const getBreakdownDescriptors = product => ([
-  {
-    field: 'event',
-    label: 'Event',
-    render: ({ id }) => toCapitalizedWords(product.findEventByIndex(id).get('name'))
-  },
-  {
-    field: 'weight',
-    label: 'Weight',
-    numeric: true,
-    formatter: numeric,
-    render: ({ weight }) => weight
-  },
-  {
-    field: 'total',
-    label: 'Total Events',
-    numeric: true,
-    formatter: numeric,
-    render: ({ totalCount }) => totalCount
-  },
-  {
-    field: 'total',
-    label: 'Total Score',
-    numeric: true,
-    formatter: numeric,
-    render: ({ totalRawScore }) => totalRawScore
-  },
-  {
-    field: 'total',
-    label: '% of Total Score',
-    numeric: true,
-    formatter: percentage,
-    render: ({ total = 0, weight = 0 }) => {
-      return 0
-    }
-  }
-])
 
 @getEvents({ loader: 'Loading events...' })
 export default class PersonDetails extends Component {
@@ -93,15 +55,39 @@ export default class PersonDetails extends Component {
     this.setState({ event_breakdown, score_over_time, traits });
   }
 
-  _renderTable ({ name, [name]: { results: { data } } }) {
-    const rows = format(this.props.score.getConfig(), data);
+  renderTable (product, currentRawScore, eventBreakdown) {
+    const columns = [
+      {
+        name: 'Event',
+        render: ({ id }) => toCapitalizedWords(product.findEventByIndex(id).get('name'))
+      },
+      {
+        name: 'Total Events',
+        numeric: true,
+        formatter: numeric,
+        render: ({ totalCount }) => totalCount
+      },
+      {
+        name: 'Weight',
+        numeric: true,
+        formatter: numeric,
+        render: ({ weight }) => weight
+      },
+      {
+        name: 'Total Score',
+        numeric: true,
+        formatter: numeric,
+        render: ({ totalRawScore }) => totalRawScore
+      },
+      {
+        name: '% of Total Score',
+        numeric: true,
+        formatter: percentage,
+        render: ({ totalRawScore }) => Math.round((totalRawScore / currentRawScore) * 1000) / 10
+      }
+    ]
 
-
-    return (
-      <div>
-        <Table columnDescriptors={BREAKDOWN_DESCRIPTORS} rows={rows} />
-      </div>
-    )
+    return <Table columns={columns} data={eventBreakdown} />
   }
 
   render() {
@@ -110,6 +96,7 @@ export default class PersonDetails extends Component {
 
     const day0 = score_over_time.find(s => s.day === 0)
     const score = Math.round((day0 ? day0.score : 0) * 100)
+    const rawScore = Math.round((day0 ? day0.rawScore : 0))
 
     const listItems = traits.map(({ name, firstValue, lastValue }) => (
       <li>
@@ -154,7 +141,7 @@ export default class PersonDetails extends Component {
           <div className={classNames(styles.people, styles.cell)}>
             <h1 className={ styles.breakdown }>Engagement score breakdown</h1>
             <div>
-              <Table columnDescriptors={getBreakdownDescriptors(product)} rows={event_breakdown} />
+              { this.renderTable(product, rawScore, event_breakdown) }
             </div>
           </div>
         </div>
