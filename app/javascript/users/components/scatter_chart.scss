@@ -1,0 +1,159 @@
+.container {
+  border-top: 1px solid #e8e8e8;
+
+  h2 {
+    margin: 30px 0 0 30px;
+    font-size: 18px;
+  }
+}
+
+.chart {
+  position: relative;
+  width: calc(100% - 180px);
+  height: 350px;
+  margin: 50px 50px 110px 130px;
+
+  .dot {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 100%;
+    background: #99e0cb;
+    transform: translate(-50%, -50%);
+    z-index: 999;
+    cursor: pointer;
+
+    .tooltip {
+      display: none;
+      position: absolute;
+      top: 50%;
+      right: -10px;
+      background: #fff;
+      border: 1px solid #ededed;
+      border-radius: 3px;
+      transform: translate(100%, -50%);
+      box-shadow: 0 0 10px rgba(0,0,0,.1);
+      white-space: nowrap;
+
+      .email {
+        font-size: 12px;
+        padding: 15px 46px 15px 15px;
+        border-bottom: 1px solid #ededed;
+      }
+
+      .score,
+      .signUp {
+        font-size: 12px;
+        padding: 15px 15px 15px 46px;
+      }
+    }
+
+    &:hover {
+      z-index: 1000;
+      border: 4px solid #44c29e;
+
+      .tooltip {
+        display: block;
+      }
+    }
+  }
+
+  .yLabel {
+    position: absolute;
+    left: -170px;
+    top: 50%;
+    top: calc(50% + 50px);
+    transform: rotate(-90deg) translate(50%, -50%);
+    font-size: 16px;
+  }
+
+  .yAxis {
+    position: absolute;
+    top: 100%;
+    left: -10px;
+    right: -10px;
+    border-top: 1px dashed #eaeaea;
+
+    .label {
+      position: absolute;
+      top: 0;
+      left: -12px;
+      transform: translate(-100%, -50%);
+      font-size: 12px;
+    }
+
+    &:nth-child(1) {
+      border-top: 1px solid #eaeaea;
+    }
+    &:nth-child(2) {
+      top: 80%;
+    }
+    &:nth-child(3) {
+      top: 60%;
+    }
+    &:nth-child(4) {
+      top: 40%;
+    }
+    &:nth-child(5) {
+      top: 20%;
+    }
+    &:nth-child(6) {
+      top: 0;
+    }
+  }
+
+  .xLabel {
+    position: absolute;
+    bottom: -70px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 16px;
+  }
+
+  .xAxis {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+
+    .label {
+      position: absolute;
+      bottom: -15px;
+      left: 0;
+      transform: translate(-50%, 100%);
+      font-size: 12px;
+    }
+
+    &:nth-child(2) {
+      left: 20%;
+    }
+    &:nth-child(3) {
+      left: 40%;
+    }
+    &:nth-child(4) {
+      left: 60%;
+    }
+    &:nth-child(5) {
+      left: 80%;
+    }
+    &:nth-child(6) {
+      left: 100%;
+    }
+  }
+}
+
+.avatar {
+  width: 24px;
+  height: 24px;
+  display: inline-block;
+  vertical-align: middle;
+  line-height: 1;
+  margin-right: 7px;
+  background: #f2f2f2;
+  border-radius: 100%;
+
+  img {
+    width: 24px;
+    height: 24px;
+  }
+}

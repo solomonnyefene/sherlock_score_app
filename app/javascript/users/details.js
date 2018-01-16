@@ -100,7 +100,7 @@ const getPeopleSearch = ({ config, identity, traits }) => ({
 
 @getProperties({ loader: 'Loading properties...' })
 @getScore({ loader: 'Loading score...' })
-export default class PersonDetails extends Component {
+export default class UserDetails extends Component {
   constructor(props) {
     super(props)
 

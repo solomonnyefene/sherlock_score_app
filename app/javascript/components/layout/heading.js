@@ -1,10 +1,15 @@
 import React from 'react';
 import style from './heading.scss';
+import classNames from 'classnames';
 
-const Heading = ({ children }) => (
-  <div className={ style.header }>
-    <h1 className={ style.title }>{ children }</h1>
-  </div>
-)
+const Heading = ({ size='medium', children }) => {
+  const headerClasses = classNames(style.header, style[size]);
+
+  return (
+    <div className={ headerClasses }>
+      <h1 className={ style.title }>{ children }</h1>
+    </div>
+  );
+}
 
 export default Heading;
