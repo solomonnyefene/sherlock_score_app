@@ -67,8 +67,6 @@ class ScatterChart extends Component {
 
         <div className={styles.chart}>
           <div className={styles.axis}>
-            <h2 className={styles.yLabel}>Engagement score</h2>
-
             {[...Array(6)].map((num, index) => (
               <div key={index} className={styles.yAxis}>
                 <div className={styles.label}>
@@ -76,11 +74,11 @@ class ScatterChart extends Component {
                 </div>
               </div>
             ))}
+            
+            <h2 className={styles.yLabel}>Engagement score</h2>
           </div>
 
           <div className={styles.axis}>
-            <h2 className={styles.xLabel}>Days since signup</h2>
-
             {[...Array(6)].map((num, index) => (
               <div key={index} className={styles.xAxis}>
                 <div className={styles.label}>
@@ -88,6 +86,8 @@ class ScatterChart extends Component {
                 </div>
               </div>
             ))}
+
+            <h2 className={styles.xLabel}>Days since signup</h2>
           </div>
 
           {userData.map((user, index) => (
