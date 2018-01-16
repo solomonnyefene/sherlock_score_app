@@ -1,11 +1,15 @@
 import React, { Component } from 'react';
 import classNames from 'classnames';
 import Table from 'components/table/simple';
+import Subheading from 'components/layout/subheading';
 import Heading from 'components/layout/heading';
 import { numeric } from 'util/format';
 import getEvents from 'components/decorators/get_events';
 
 import styles from './index.scss';
+import subheadingStyles from 'components/layout/subheading.scss';
+
+import ScatterChart from './components/scatter_chart';
 
 const COLUMNS = [
   {
@@ -30,6 +34,7 @@ export default class People extends Component {
     this.onSort = this.onSort.bind(this)
 
     this.state = {
+      activeTab: 'overview',
       eventIds: [],
       people: [],
       totalActiveUsers: 0,
@@ -94,22 +99,45 @@ export default class People extends Component {
   }
 
   render() {
-    const { eventIds, people, totalActiveUsers } = this.state
+    const { activeTab, eventIds, people, totalActiveUsers } = this.state
     const { product, events } = this.props
     const columns = [
       ...COLUMNS,
       ...eventIds.map(id => ({ name: product.findEventByIndex(id).get('name'), render: (row) => row[id] }))
     ]
 
+    const overviewLinkClass = classNames({ [subheadingStyles.active]: activeTab === 'overview' });
+    const insightsLinkClass = classNames({ [subheadingStyles.active]: activeTab === 'insights' });
+
+    const overviewClass = classNames({ [styles.hidden]: activeTab !== 'overview' });
+    const insightsClass = classNames({ [styles.hidden]: activeTab !== 'insights' });
+
     return (
       <div>
-        <Heading>People</Heading>
+        <Heading size="large">
+          Users
+          <Subheading>
+            <a
+              className={overviewLinkClass}
+              onClick={() => this.setState({ activeTab:'overview' })}
+            >Overview</a>
+            <a
+              className={insightsLinkClass}
+              onClick={() => this.setState({ activeTab:'insights' })}
+            >Insights</a>
+          </Subheading>
+        </Heading>
 
         <div className={styles.container}>
+
           <div className={styles.activeUsers}>
-            <div>
-              <h1>{numeric(totalActiveUsers)} Active Users</h1>
+            <div className={overviewClass}>
               <Table onSort={this.onSort} data={people} columns={columns} fixedColumn={true} />
+            </div>
+
+            <div className={insightsClass}>
+              <h1>791 Active Users</h1>
+              { activeTab === 'insights' && <ScatterChart /> }
             </div>
           </div>
         </div>

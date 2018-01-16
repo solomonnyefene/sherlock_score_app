@@ -204,7 +204,7 @@ export default class AccountDetails extends Component {
 
       // Format that identity cell, bro.
       return (
-        <Link to={`/person/${id}`} className={ classNames(styles.tableCell, styles.tableIdentityCell) } key={ key } style={ defaultStyle }>
+        <Link to={`/user/${id}`} className={ classNames(styles.tableCell, styles.tableIdentityCell) } key={ key } style={ defaultStyle }>
           <div className={ styles.img } style={{backgroundImage:`url(${avatarUrl})`}}></div>
           <div className={ styles.email }>{ id }</div>
         </Link>

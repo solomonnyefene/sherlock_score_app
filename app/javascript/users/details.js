@@ -9,7 +9,7 @@ import getEvents from 'components/decorators/get_events'
 import { toCapitalizedWords } from 'util/casing'
 
 @getEvents({ loader: 'Loading events...' })
-export default class PersonDetails extends Component {
+export default class UserDetails extends Component {
   state = {
     event_breakdown: [],
     score_over_time: [],
