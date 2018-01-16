@@ -2,7 +2,7 @@ module Queries
   class PersonController < Queries::QueryController
     def run
       render status: 404, json: { messages:["User doesn't exist."] } and return if user_id.nil?
-      puts user_id
+
       crazy_query = traits_query + score_breakdown_query + score_by_day_query
       crazy_result = SCORE_DB.query(crazy_query)
 
