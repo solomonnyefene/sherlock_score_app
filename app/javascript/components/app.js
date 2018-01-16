@@ -69,7 +69,7 @@ class App extends Component {
             <Route exact path="/" component={Home} />
             <Route path="/dashboard" component={() => <Dashboard product={product} />} />
             <Route path="/people" render={props => <People product={product} />} />
-            <Route path="/person/:email" render={props => <PersonDetails {...props} {...routeProps} />} />
+            <Route path="/person/:userId" render={props => <PersonDetails {...props} {...routeProps} />} />
             <Route path="/account-overview" component={Accounts} />
             <Route path="/account/:company" component={AccountDetails} />
             <Route path="/activity" component={() => <Activity product={product} />} />

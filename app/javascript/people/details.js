@@ -3,21 +3,10 @@ import styles from './details.scss'
 import { Link } from 'react-router-dom'
 import classNames from 'classnames'
 import Hero from 'components/hero'
-import Faker from 'faker'
 
-import { numeric, percentage, round } from 'util/format'
-import ProgressBar from 'components/progress_bar'
 import Table from 'components/table/simple'
-import QueryBox from 'views/query_boxes/query_box'
-import { sortBy, object, pairs, zip } from 'underscore'
-
-import Scores from 'collections/scores'
-import Score from 'models/score'
 import getEvents from 'components/decorators/get_events'
-import getScore from 'components/decorators/get_score'
-import queryMount from 'query/mount'
 import { toCapitalizedWords } from 'util/casing'
-import qs from 'qs'
 
 @getEvents({ loader: 'Loading events...' })
 export default class PersonDetails extends Component {
@@ -28,16 +17,10 @@ export default class PersonDetails extends Component {
   }
 
   componentWillMount () {
-    const { match: { params: { email } } } = this.props
+    const { match: { params: { userId } } } = this.props
     let token = document.querySelector('[name=csrf-token]').getAttribute('content');
 
-    const { id } = qs.parse(location.search.substr(1))
-    const queryString = qs.stringify({
-      email,
-      user_id: id
-    })
-
-    fetch(`/scores/1/person?${ queryString }`, {
+    fetch(`/scores/1/person/${ userId }`, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
@@ -55,7 +38,13 @@ export default class PersonDetails extends Component {
     this.setState({ event_breakdown, score_over_time, traits });
   }
 
-  renderTable (product, currentRawScore, eventBreakdown) {
+  renderTable = () => {
+    const { score_over_time, event_breakdown } = this.state
+    const { product } = this.props
+
+    const day0 = score_over_time.find(s => s.day === 0)
+    const currentRawScore = Math.round((day0 ? day0.rawScore : 0))
+
     const columns = [
       {
         name: 'Event',
@@ -63,47 +52,61 @@ export default class PersonDetails extends Component {
       },
       {
         name: 'Total Events',
-        numeric: true,
-        formatter: numeric,
         render: ({ totalCount }) => totalCount
       },
       {
         name: 'Weight',
-        numeric: true,
-        formatter: numeric,
         render: ({ weight }) => weight
       },
       {
         name: 'Total Score',
-        numeric: true,
-        formatter: numeric,
         render: ({ totalRawScore }) => totalRawScore
       },
       {
         name: '% of Total Score',
-        numeric: true,
-        formatter: percentage,
+        type: 'percent',
         render: ({ totalRawScore }) => Math.round((totalRawScore / currentRawScore) * 1000) / 10
       }
     ]
 
-    return <Table columns={columns} data={eventBreakdown} />
+    return <Table columns={columns} data={event_breakdown} />
+  }
+
+  renderSegments = () => {
+    const { score_over_time } = this.state
+    const day0 = score_over_time.find(s => s.day === 0)
+    const score = Math.round((day0 ? day0.score : 0) * 100)
+
+    let link =  '/segments'
+    let name
+    if(75 <= score && score <= 100) {
+      name = 'Most Engaged'
+    } else if (50 <= score && score <= 74) {
+      name = 'Engaged'
+    } else if (25 <= score && score <= 49) {
+      name = 'Passive'
+    } else {
+      name = 'Least Engaged'
+    }
+
+    return <Link to={link}>{ name }</Link>
   }
 
   render() {
     const { event_breakdown, score_over_time, traits } = this.state
-    const { product, match: { params: { email } } } = this.props
 
     const day0 = score_over_time.find(s => s.day === 0)
     const score = Math.round((day0 ? day0.score : 0) * 100)
-    const rawScore = Math.round((day0 ? day0.rawScore : 0))
+
+    const emailTrait= traits.find(t => t.name === 'Email')
+    const email = emailTrait ? emailTrait.lastValue : ''
 
     const listItems = traits.map(({ name, firstValue, lastValue }) => (
       <li>
-        <div className={styles.trait}>
+        <div title={name} className={styles.trait}>
           { name }
         </div>
-        <div className={styles.value}>
+        <div title={lastValue} className={styles.value}>
           { lastValue }
         </div>
       </li>
@@ -125,7 +128,7 @@ export default class PersonDetails extends Component {
               <ul>
                 <li>
                   <div className={styles.trait}>
-                    <Link to="/segments">Engaged user</Link>
+                    { this.renderSegments() }
                   </div>
                 </li>
               </ul>
@@ -141,7 +144,7 @@ export default class PersonDetails extends Component {
           <div className={classNames(styles.people, styles.cell)}>
             <h1 className={ styles.breakdown }>Engagement score breakdown</h1>
             <div>
-              { this.renderTable(product, rawScore, event_breakdown) }
+              { this.renderTable() }
             </div>
           </div>
         </div>

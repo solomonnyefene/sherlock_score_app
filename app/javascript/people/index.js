@@ -2,13 +2,7 @@ import React, { Component } from 'react';
 import classNames from 'classnames';
 import Table from 'components/table/simple';
 import Heading from 'components/layout/heading';
-import Faker from 'faker';
-import TableWithQuery from 'views/query_boxes/table_with_query';
-import IdentityResult from 'components/identity_result';
-import QueryBox from 'views/query_boxes/query_box';
-import QueryPaginator from 'components/query_paginator';
 import { numeric } from 'util/format';
-import queryMount from 'query/mount';
 import getEvents from 'components/decorators/get_events';
 
 import styles from './index.scss';
@@ -17,11 +11,13 @@ const COLUMNS = [
   {
     name: 'Identity',
     type: 'identity',
-    width: 400
+    width: 400,
+    render: ({ id, email }) => ({ id, email })
   },
   {
     name: 'Score',
-    type: 'donut'
+    type: 'donut',
+    render: ({ score }) => score
   }
 ];
 
@@ -102,7 +98,7 @@ export default class People extends Component {
     const { product, events } = this.props
     const columns = [
       ...COLUMNS,
-      ...eventIds.map(id => ({ name: product.findEventByIndex(id).get('name') }))
+      ...eventIds.map(id => ({ name: product.findEventByIndex(id).get('name'), render: (row) => row[id] }))
     ]
 
     return (
@@ -113,7 +109,7 @@ export default class People extends Component {
           <div className={styles.activeUsers}>
             <div>
               <h1>{numeric(totalActiveUsers)} Active Users</h1>
-              <Table onSort={this.onSort} data={people.map(([ id, ...p ]) => p)} columns={columns} fixedColumn={true} />
+              <Table onSort={this.onSort} data={people} columns={columns} fixedColumn={true} />
             </div>
           </div>
         </div>

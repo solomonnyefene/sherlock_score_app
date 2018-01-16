@@ -119,11 +119,7 @@ module Queries
     end
 
     def user_id
-      if params[:user_id].nil?
-        user_id_result = SCORE_DB.query(user_id_query, as: :array)
-      end
-
-      @user_id ||= params[:user_id] || user_id_result.as_json[0][0]
+      @user_id ||= params[:user_id]
     end
   end
 end

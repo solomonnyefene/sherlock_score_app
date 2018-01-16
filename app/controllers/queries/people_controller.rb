@@ -24,8 +24,8 @@ module Queries
 
       sql = "
         SELECT
-          SQL_CALC_FOUND_ROWS scores.user_id,
-          utrv.last_value as identity,
+          SQL_CALC_FOUND_ROWS scores.user_id as id,
+          utrv.last_value as email,
           scores.score as score,
           #{ selects.join(', ') }
         FROM (
@@ -46,12 +46,12 @@ module Queries
         SELECT FOUND_ROWS() as total_active_users;
       "
 
-      result = SCORE_DB.query(sql, as: :array)
+      result = SCORE_DB.query(sql)
 
       # Toggle through multi results.
       people = result.as_json
       SCORE_DB.next_result
-      total_active_users = SCORE_DB.store_result.first.as_json
+      total_active_users = SCORE_DB.store_result.first.as_json['total_active_users']
 
       # TODO: Normalize query responses using JB.
       render json: {
@@ -59,7 +59,7 @@ module Queries
         data: {
           eventIds: events,
           people: people,
-          totalActiveUsers: total_active_users[0]
+          totalActiveUsers: total_active_users
         }
       }
     end
