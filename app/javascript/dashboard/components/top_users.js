@@ -20,7 +20,7 @@ const COLUMNS = [
 class TopUsers extends Component {
   render () {
     const { topUsers } = this.props;
-    const data = topUsers.map(user => [user.user_id, user.score * 100]);
+    const data = topUsers.map(user => [user.last_value, user.score * 100]);
 
     return (
       <div className={classNames(styles.topUsers, styles.cell)}>
