@@ -1,6 +1,9 @@
 module Kissmetrics
   module CAR
     class Response
+      TOKEN_AUTH_ERROR_RESPONSE = 'HTTP Token: Access denied.'.freeze
+      PARSE_ERROR = 'Could not parse response from server'.freeze
+
       attr_reader :status, :body
 
       include Tokenable
@@ -24,6 +27,15 @@ module Kissmetrics
 
       def json
         Oj.load(body, symbol_keys: true)
+      rescue Oj::ParseError => e
+        json_parse_error
+      end
+
+      def error_json
+        {
+          status: json[:status],
+          messages: json[:messages].map { |msg| "CAR: #{msg}" }
+        }
       end
 
       private
@@ -37,6 +49,14 @@ module Kissmetrics
             response_status=#{status}
             response_body=#{body}
           ERROR
+        end
+      end
+
+      def json_parse_error
+        if body.include?(TOKEN_AUTH_ERROR_RESPONSE)
+          { status: 401, messages: [TOKEN_AUTH_ERROR_RESPONSE] }
+        else
+          { status: 500, messages: [PARSE_ERROR] }
         end
       end
     end

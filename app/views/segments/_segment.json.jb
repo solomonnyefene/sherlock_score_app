@@ -1,0 +1,14 @@
+segment.slice(
+  :id,
+  :km_product_id,
+  :filter_definition,
+  :name,
+  :monitored_segment_integrations,
+  :created_at,
+  :updated_at,
+  :archived,
+  :last_cached_at,
+  :total,
+  :last_period_total,
+  :monitored_segment_id
+)
