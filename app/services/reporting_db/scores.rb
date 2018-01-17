@@ -10,8 +10,26 @@ module ReportingDB
       ).first.values.first
     end
 
-    def self.quantiles(bins: 5, lookback: 14)
-      []
+    def self.quantiles(bins: 4, lookback: 14)
+      query(
+        %{
+          SELECT COUNT(*) AS count, (CASE #{bucket(bins)} END) AS score_range
+          FROM current_user_scores
+          WHERE duration = ?
+          GROUP BY score_range;
+        }.squish, lookback
+      ).to_a
+    end
+
+    # private
+
+    def self.bucket(count)
+      count.times.map do |num|
+        floor = num.to_f / count
+        ceiling = (num + 1).to_f / count
+
+        "WHEN score > #{floor} AND score <= #{ceiling} THEN '(#{floor}, #{ceiling}]'"
+      end.join(' ')
     end
 
     def self.breakdown(lookback: 14)

@@ -1,5 +1,6 @@
 import React, { Component } from 'react'
 import PropTypes from 'prop-types'
+import { any, isNull } from 'underscore';
 
 const getRequestConfig = token => ({
   method: 'GET',
@@ -23,7 +24,8 @@ const getDashboardData = ({ loader = null } = {}) => (
         activeUserCount: null,
         topUsers: null,
         averageScore: null,
-        breakdown: null
+        breakdown: null,
+        scoreQuantiles: null
       }
 
       componentDidMount() {
@@ -36,21 +38,22 @@ const getDashboardData = ({ loader = null } = {}) => (
         const url = `/scores/${score.id}/dashboard`;
 
         window.fetch(url, getRequestConfig(token)).then(results => results.json()).then(json => {
-          const { active_user_count, top_users, average_score, breakdown } = json;
+          const { active_user_count, top_users, average_score, breakdown, score_quantiles } = json;
 
           this.setState({
             activeUserCount: active_user_count,
             topUsers: top_users,
             averageScore: average_score,
-            breakdown: breakdown
+            breakdown: breakdown,
+            scoreQuantiles: score_quantiles
           });
         })
       }
 
       render() {
-        const { activeUserCount, topUsers, averageScore, breakdown } = this.state;
+        const { activeUserCount, topUsers, averageScore, breakdown, scoreQuantiles } = this.state;
 
-        if (activeUserCount === null || topUsers === null || averageScore === null || breakdown === null) {
+        if (any([activeUserCount, topUsers, averageScore, breakdown, scoreQuantiles], isNull)) {
           return loader;
         }
 
