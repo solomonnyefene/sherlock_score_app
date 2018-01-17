@@ -4,7 +4,7 @@ module Queries
 
     def run
       puts event_filter
-      result = SCORE_DB.query(scored_events_query, as: :array)
+      result = $reporting_db.query(scored_events_query, as: :array)
 
       # TODO: Normalize query responses using JB.
       render json: {

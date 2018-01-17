@@ -1,12 +1,9 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import classNames from 'classnames';
-
 import Header from './header';
-import styles from './top_users.scss';
-
 import Table from 'components/table/simple';
-
+import styles from './top_users.scss';
 
 const COLUMNS = [
   {
@@ -21,49 +18,14 @@ const COLUMNS = [
 ];
 
 class TopUsers extends Component {
-  constructor () {
-    super();
-    this.state = {
-      userData: []
-    };
-  }
-
-  componentDidMount () {
-    let token = document.querySelector('[name=csrf-token]').getAttribute('content');
-
-    fetch('/scores/1/top_users', {
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-        'X-Requested-With': 'XMLHttpRequest',
-        'X-CSRF-Token': token
-      },
-      credentials: 'same-origin'
-    }).then(results => {
-        return results.json();
-      })
-      .then(({ offset, data: data }) => {
-        let userData = [];
-
-        data.map((row, index) => {
-          userData.push([
-            row[0],
-            Math.round(row[1] * 100)
-          ]);
-        });
-
-        this.setState({ userData });
-      });
-  }
-
   render () {
-    const { userData } = this.state;
+    const { topUsers } = this.props;
+    const data = topUsers.map(user => [user.user_id, user.score * 100]);
 
     return (
       <div className={classNames(styles.topUsers, styles.cell)}>
         <Header styles={styles.header} label="Top users" />
-        <Table data={userData} columns={COLUMNS} />
+        <Table data={data} columns={COLUMNS} />
       </div>
     );
   }
