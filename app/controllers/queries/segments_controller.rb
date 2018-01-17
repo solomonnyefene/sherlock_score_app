@@ -6,9 +6,9 @@ module Queries
     DEFAULT_SORT_DIRECTION = 'DESC'.freeze
     BUCKET_SCORE_RANGES = [
       [0, 24],
-      [25 - 49],
-      [50 - 74],
-      [75 - 100]
+      [25, 49],
+      [50, 74],
+      [75, 100]
     ]
 
     def run
@@ -118,6 +118,7 @@ module Queries
       render json: {
         success: true,
         data: {
+          eventIds: events,
           users: users.as_json,
           count: total_active_users
         }

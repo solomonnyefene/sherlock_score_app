@@ -74,8 +74,7 @@ class App extends Component {
             <Route path="/account/:company" component={AccountDetails} />
             <Route path="/activity" component={() => <Activity product={product} />} />
             <Route exact path="/segments" render={() => <SegmentsOverview product={product} />} />
-            <Route exact path="/quantiles/:quantile" render={props => <SegmentsDetail {...props} {...routeProps} />} />
-            <Route exact path="/segments/:segmentId" component={SegmentsDetail} />
+            <Route exact path="/segments/:bucket" render={props => <SegmentsDetail bucket={props.match.params.bucket} {...routeProps} />} />
             <Route path="/score" component={Score} />
             <Route exact path="/destinations" render={props => <Destinations {...props} {...routeProps} />} />
             <Route exact path="/destinations/:provider/connect" component={ConnectDestination} />
