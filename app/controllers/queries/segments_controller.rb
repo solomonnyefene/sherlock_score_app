@@ -102,17 +102,11 @@ module Queries
         SELECT FOUND_ROWS() as total_active_users;
       "
 
-      puts sql
-
       users = SCORE_DB.query(sql)
 
-      puts users
-
       SCORE_DB.next_result
-
       total_active_users = SCORE_DB.store_result.first.as_json['total_active_users']
 
-      puts total_active_users
 
       # TODO: Normalize query responses using JB.
       render json: {
