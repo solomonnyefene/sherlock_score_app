@@ -23,7 +23,7 @@ const COLUMNS = [
 
 const COMPANY_DATA = [];
 
-for(let i=0;i<50;i++){
+for(let i=0;i<20;i++){
   COMPANY_DATA.push([
     Faker.internet.email(),
     null,
