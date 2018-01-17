@@ -6,7 +6,7 @@ module Queries
     CENSORING_PERCENTILE = 0.9
 
     def quantile_score
-      sql = "SELECT quantile_score(#{ CENSORING_PERCENTILE }, #{ days_ago })"
+      sql = "SELECT quantile_score(#{ CENSORING_PERCENTILE }, 0,  #{ days_ago })"
 
       result = $reporting_db.query(sql, as: :array)
       result.first.first # This is a bit awkward.

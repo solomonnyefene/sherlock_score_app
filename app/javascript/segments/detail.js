@@ -3,173 +3,80 @@ import { Link } from 'react-router-dom'
 import styles from './detail.scss'
 
 import Heading from 'components/layout/heading'
-import FixedColumnTable from 'components/table/fixed_column_table'
+import Table from 'components/table/simple'
 
-import Faker from 'faker'
-
-import { runQuery, queryCompleted, queryErrored, queryProgress } from 'query/component_interface'
-import QueryBox from 'views/query_boxes/query_box'
-
-import queryMount from 'query/mount'
 import Scores from 'collections/scores'
-import getScore from 'components/decorators/get_score'
+import getEvents from 'components/decorators/get_events'
 
 import { toCapitalizedWords } from 'util/casing'
 
-const DEFAULT_CONFIG = {
-  event_weights: [],
-  lookback: 2592000000
-}
-
-const QUANTILE_NAMES = [
-  'Highly Engaged',
-  'Engaged',
+const BUCKET_NAMES = [
+  'Less Engaged',
   'Passive',
-  'Unengaged',
-  'In Danger',
-].reverse()
+  'Engaged',
+  'Most Engaged'
+]
 
-const NUM_QUANTILES = 5
-const QUANTILES = 'quantiles'
-const ACTIVE_USERS_BY_QUANTILE = 'activeUserByQuantile'
-
-const quantilesQuery = ({ scoreConfig }) => ({
-  params: {
-    quantiles: NUM_QUANTILES,
-    global_filter: {
-      type: 'or',
-      operands: scoreConfig.getFilters().map(filter => {
-        const json = filter.toJSON();
-        json.date_range = scoreConfig.getLookbackAsPeriodJSON();
-
-        return json;
-      })
-    },
-    score: scoreConfig.toJSON()
+const COLUMNS = [
+  {
+    name: 'Identity',
+    type: 'identity',
+    width: 400,
+    render: ({ id, email }) => ({ id, email })
   },
-  options: {
-    sort: null,
-    order: null,
-    limit: 1000
+  {
+    name: 'Score',
+    type: 'donut',
+    render: ({ score }) => score
   }
-})
+];
 
-const activeUsersByQuantileQuery = ({ scoreConfig, quantileRangeMin, quantileRangeMax })  => ({
-  "params": {
-    type: 'group',
-    filter: {
-      type: 'and',
-      operands: [
-        {
-          "type": "engagement_score",
-          "score": scoreConfig.toJSON(),
-          "comparison_mode": "in_range",
-          "comparison_range_min": quantileRangeMin,
-          "comparison_range_max": quantileRangeMax,
-        },
-        {
-          type: 'or',
-          operands: scoreConfig.getFilters().map(filter => {
-            const json = filter.toJSON();
-            json.date_range = scoreConfig.getLookbackAsPeriodJSON();
-
-            return json;
-          })
-        }
-      ]
-    },
-    "calculations": [
-      {
-        "type": "engagement_score",
-        "subject": scoreConfig.toJSON()
-      },
-      ...scoreConfig.getEvents().map(event => ({
-        "type": "total_times_in_range",
-        "subject": {
-          "type": "event",
-          "event": event.getIndex(),
-          "date_range": scoreConfig.getLookbackAsPeriodJSON()
-        }
-      }))
-    ]
-  },
-  options: {
-    limit: 1000
-  }
-})
-
-@getScore({ loader: 'Loading score...' })
+@getEvents({ loader: 'Loading events...' })
 class SegmentsDetail extends Component {
-  constructor(props) {
-    super(props)
-
-    this._renderTable = this._renderTable.bind(this)
-    this._renderPeopleQueryBox = this._renderPeopleQueryBox.bind(this)
+  state = {
+    count: 0,
+    users: [],
+    eventIds: []
   }
 
   componentWillMount() {
-    const { product } = this.props
+    const { bucket } = this.props
+    let token = document.querySelector('[name=csrf-token]').getAttribute('content');
 
-    queryMount(QUANTILES, 'score_quantiles', product)
-    queryMount(ACTIVE_USERS_BY_QUANTILE, 'people_search', product)
-  }
-
-  _renderTable ({ name, [name]: { results: { data } } }) {
-    const { score } = this.props
-    const { match: { params: { quantile: quantileString } } } = this.props
-
-    const quantile = parseInt(quantileString)
-    const quantileName = QUANTILE_NAMES[quantile - 1]
-
-    const COLUMNS = [
-      {
-        name: 'Identity',
-        type: 'identity'
+    fetch(`/scores/1/segments/${ bucket }`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'X-Requested-With': 'XMLHttpRequest',
+        'X-CSRF-Token': token
       },
-      {
-        name: 'Score',
-        type: 'donut'
-      },
-      ...score.getConfig().getEvents().map(e => ({
-        name: toCapitalizedWords(e.get('name'))
-      }))
-    ]
-
-    return [
-      <h1 className={ styles.count }>{ data.length } { quantileName } Active Users</h1>,
-      <FixedColumnTable data={data} columns={COLUMNS} />
-    ]
-  }
-
-  _renderPeopleQueryBox({ name, [name]: { results: { data: [{ quantile_ranges }] } } }) {
-    const { score, match: { params: { quantile: quantileString } } } = this.props
-
-    const quantile = parseInt(quantileString)
-
-    const [ quantileRangeMin, quantileRangeMax ] = quantile_ranges[quantile - 1]
-    const query = activeUsersByQuantileQuery({
-      quantileRangeMin: Math.trunc(quantileRangeMin),
-      quantileRangeMax: Math.trunc(quantileRangeMax),
-      scoreConfig: score.getConfig()
+      credentials: 'same-origin'
     })
+    .then(results => results.json())
+    .then(this.handleQueryResult);
+  }
 
-    return <QueryBox name={ACTIVE_USERS_BY_QUANTILE} query={query} renderer={this._renderTable} />
+  handleQueryResult = ({ data: { count, users, eventIds }}) => {
+    this.setState({ count, users, eventIds })
   }
 
   render() {
-    const { score, match: { params: { quantile } } } = this.props
-    const quantileName = QUANTILE_NAMES[quantile - 1]
-
-    if (!score) {
-      return 'Loading...'
-    }
+    const { bucket, product } = this.props
+    const { count, users, eventIds } = this.state
+    const bucketName = BUCKET_NAMES[bucket - 1]
+    const columns = [
+      ...COLUMNS,
+      ...eventIds.map(id => ({ name: product.findEventByIndex(id).get('name'), render: (row) => row[id] }))
+    ]
 
     return (
       <div>
-        <Heading><Link to="/segments">Segments</Link> / { quantileName }</Heading>
-        <div className={ styles.content }>
-          <div className={ styles.card }>
-            <QueryBox name={QUANTILES} query={quantilesQuery({ scoreConfig: score.getConfig() })} renderer={this._renderPeopleQueryBox} />
+        <Heading><Link to="/segments">Segments</Link> / { bucketName }</Heading>
+        <div className={ styles.container }>
+          <div className={ styles.activeUsers }>
+            <h1>{ count } Active Users</h1>
+            <Table onSort={console.log} data={users} columns={columns} fixedColumn={true} />
           </div>
         </div>
       </div>
