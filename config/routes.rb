@@ -26,6 +26,7 @@ Rails.application.routes.draw do
     resources :scores, only: [], defaults: { format: :json } do
       get '/activity', to: 'activity#run'
       get '/segments', to: 'segments#run'
+      get '/segments/:bucket', to: 'segments#run_bucket'
       get '/top_users', to: 'top_users#run'
       get '/people', to: 'people#run'
       get '/person/:user_id', to: 'person#run'
