@@ -14,8 +14,13 @@ module ReportingDB
 
     def self.where(limit: 20, offset: 0, order: 'DESC', lookback: 14)
       query(%(
-        SELECT user_id, score
+        SELECT user_traits_resolved_values.last_value, current_user_scores.score
         FROM current_user_scores
+          JOIN user_traits_resolved_values
+          ON user_traits_resolved_values.user_id = current_user_scores.user_id
+          AND user_traits_resolved_values.trait_id = (
+            SELECT id FROM traits WHERE name = 'email'
+          )
         WHERE duration = ?
         ORDER BY score #{order}
         LIMIT ?
