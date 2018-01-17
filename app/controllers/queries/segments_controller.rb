@@ -89,14 +89,14 @@ module Queries
             #{ sums.join(', ') }
           FROM user_event_scores ues
           WHERE ues.days_ago < #{ days_ago }
+            AND score <= #{ score_max }
+            AND score >= #{ score_min }
           GROUP BY ues.user_id
           ORDER BY `#{ sort_by }` #{ sort_direction }
         ) as scores
         JOIN user_traits_resolved_values utrv
           ON utrv.user_id = scores.user_id
             AND utrv.trait_name = 'email'
-        WHERE scores.score <= #{ score_max }
-          AND scores.score >= #{ score_min }
         ORDER BY `#{ sort_by }` #{ sort_direction }
         LIMIT #{ limit } OFFSET #{ offset };
         SELECT FOUND_ROWS() as total_active_users;
