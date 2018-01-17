@@ -54,13 +54,13 @@ const ErrorsFor = createReactClass({
     });
 
     if (this.props.scroll) {
-      Core.InputError.scrollToFirst();
+      InputError.scrollToFirst();
     }
   },
 
   _getMessage: function () {
     if (this.props.sentencify) {
-      return Format.titleize(Format.oxfordify(this.state.errors) + '.');
+      return titleize(oxfordify(this.state.errors) + '.');
     } else {
       return this.state.errors.join(' ');
     }
@@ -69,9 +69,9 @@ const ErrorsFor = createReactClass({
   render: function () {
     if (this.state.errors.length > 0) {
       return (
-        <Core.InputError>
+        <InputError>
           {this._getMessage()}
-        </Core.InputError>
+        </InputError>
       );
     } else {
       return <div />;

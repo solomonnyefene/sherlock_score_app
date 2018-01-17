@@ -4,15 +4,15 @@ module Queries
       render status: 404, json: { messages:["User doesn't exist."] } and return if user_id.nil?
 
       crazy_query = traits_query + score_breakdown_query + score_by_day_query
-      crazy_result = SCORE_DB.query(crazy_query)
+      crazy_result = $reporting_db.query(crazy_query)
 
       traits = crazy_result
                  .each{ |t| t["name"] = t["name"].humanize.titleize }
                  .as_json
 
-      SCORE_DB.next_result
+      $reporting_db.next_result
 
-      event_breakdown = SCORE_DB.store_result.as_json
+      event_breakdown = $reporting_db.store_result.as_json
 
       # Inject missing events.
       event_weights.each do |event_weight|
@@ -25,9 +25,9 @@ module Queries
         end
       end
 
-      SCORE_DB.next_result
+      $reporting_db.next_result
 
-      score_by_day = SCORE_DB.store_result.as_json
+      score_by_day = $reporting_db.store_result.as_json
 
       # Calculate score history.
       score_over_time = (0..0).to_a.map do |day|

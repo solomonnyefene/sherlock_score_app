@@ -20,7 +20,7 @@ module Queries
         GROUP BY user_id
         ORDER BY score DESC;
       "
-      users = SCORE_DB.query(sql, as: :array)
+      users = $reporting_db.query(sql, as: :array)
 
       top = users.first[1]
       percentiles = [

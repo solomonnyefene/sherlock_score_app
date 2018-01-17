@@ -7,6 +7,10 @@ class Score < ApplicationRecord
   validates :config, presence: true
   validate :json_schema, if: :product
 
+  def lookback_in_days
+    config.symbolize_keys[:lookback].to_i / (24 * 60 * 60 * 1000)
+  end
+
   private
 
   def qapi

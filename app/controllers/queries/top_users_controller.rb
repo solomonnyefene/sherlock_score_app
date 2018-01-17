@@ -20,7 +20,7 @@ module Queries
         LIMIT #{params[:limit] || 50} OFFSET #{params[:offset] || 0}
       "
 
-      users = SCORE_DB.query(sql, as: :array)
+      users = $reporting_db.query(sql, as: :array)
 
       # TODO: Normalize query responses using JB.
       render json: {

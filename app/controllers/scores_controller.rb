@@ -16,7 +16,7 @@ class ScoresController < KmAuthenticatedController
     events = @score["config"]["event_weights"].map{|e| e["filter"]["event"]}
 
     ActiveRecord::Base.transaction do
-      SCORE_DB.query("START TRANSACTION")
+      $reporting_db.query("START TRANSACTION")
 
       @score.save
 
@@ -27,10 +27,10 @@ class ScoresController < KmAuthenticatedController
       end
 
       # If this failed the entire score save fails.
-      SCORE_DB.query("INSERT INTO event_weights VALUES #{inserts.join(', ')}")
+      $reporting_db.query("INSERT INTO event_weights VALUES #{inserts.join(', ')}")
 
       # If score.save fails this commit will timeout...
-      SCORE_DB.query("COMMIT")
+      $reporting_db.query("COMMIT")
     end
 
   rescue Mysql2::Error => exception
@@ -43,11 +43,11 @@ class ScoresController < KmAuthenticatedController
     events = @score["config"]["event_weights"].map{|e| e["filter"]["event"]}
 
     ActiveRecord::Base.transaction do
-      SCORE_DB.query("START TRANSACTION")
+      $reporting_db.query("START TRANSACTION")
 
       # Drop the current indexes.
       puts "DELETE FROM event_weights WHERE event_id IN (#{events.join(', ')})"
-      SCORE_DB.query("DELETE FROM event_weights WHERE event_id IN (#{events.join(', ')})")
+      $reporting_db.query("DELETE FROM event_weights WHERE event_id IN (#{events.join(', ')})")
 
       @score.update(update_params)
 
@@ -59,10 +59,10 @@ class ScoresController < KmAuthenticatedController
 
       puts "INSERT INTO event_weights VALUES #{inserts.join(', ')}"
       # If this failed the entire score save fails.
-      SCORE_DB.query("INSERT INTO event_weights VALUES #{inserts.join(', ')}")
+      $reporting_db.query("INSERT INTO event_weights VALUES #{inserts.join(', ')}")
 
       # If score.save fails this commit will timeout...
-      SCORE_DB.query("COMMIT")
+      $reporting_db.query("COMMIT")
     end
 
   rescue Mysql2::Error => exception

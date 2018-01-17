@@ -11,6 +11,15 @@
   }
 }
 
+.donut {
+  margin: 40px auto;
+}
+
+.result {
+  margin: 15px 0 30px;
+  font-size: 3em;
+}
+
 @media only screen and (max-width: 900px) {
   .summary {
     grid-row: 1;

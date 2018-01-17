@@ -1,20 +1,86 @@
+import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import FilterListView from 'views/filters/list';
 import Filters from 'models/filters';
 import FilterOptions from 'views/filters/filter_options';
+import Button from 'components/core/new_button';
+import ErrorsFor from 'views/forms/errors_for';
+import Notice from 'components/core/notice';
+import BackboneConnections from 'higher_orders/backbone_connections';
+
+const getRequestConfig = (token, params) => ({
+  method: 'POST',
+  body: JSON.stringify(params),
+  credentials: 'same-origin',
+  headers: {
+    'Content-Type': 'application/json',
+    'Accept': 'application/json',
+    'X-Requested-With': 'XMLHttpRequest',
+    'X-CSRF-Token': token
+  }
+});
+
+const ERROR_SAVING = 'There was an error saving your segment.';
+const SAVED_SUCCESSFULLY = 'Your segment has been saved! Results should be available momentarily.';
 
 class EditFilter extends Component {
+  static propTypes = {
+    filter: PropTypes.object.isRequired
+  };
+
+  _onSave () {
+    const { filter } = this.props;
+    const { product } = this.context;
+    const params = {
+      name: 'My Segment',
+      filter_definition: filter.toJSON()
+    };
+
+    if (filter.validate()) {
+      const token = document.querySelector('[name=csrf-token]').getAttribute('content');
+      const config = getRequestConfig(token, params);
+      const url = `/products/${product.id}/segments`;
+
+      fetch(url, config).then(results => results.json()).then(json => {
+        if (json.status && json.status !== 200) {
+          this._notice.show(ERROR_SAVING, 'error');
+        } else {
+          this._notice.show(SAVED_SUCCESSFULLY, 'success');
+        }
+      });
+    }
+  }
+
   render () {
-    const filter = new Filters.parse({type: 'and', operands: []});
+    const { filter } = this.props;
 
     return (
-      <FilterListView
-        filter={filter}
-        options={FilterOptions.PEOPLE_SEARCH}
-        editable
-      />
+      <div>
+        <Notice ref={notice => this._notice = notice} />
+        <ErrorsFor
+          sentencify
+          model={filter}
+          field='filter'
+        />
+        <FilterListView
+          filter={filter}
+          options={FilterOptions.PEOPLE_SEARCH}
+          editable
+        />
+        {!!filter.operands.length &&
+          <Button disabled={false} theme='success' onClick={() => this._onSave()}>
+            Save Segment
+          </Button>
+        }
+      </div>
     );
   }
 }
 
-export default EditFilter;
+EditFilter.contextTypes = {
+  product: PropTypes.object.isRequired
+};
+
+export default BackboneConnections([
+  { propName: 'filter', props: ['filter'], full: true }
+], EditFilter);
