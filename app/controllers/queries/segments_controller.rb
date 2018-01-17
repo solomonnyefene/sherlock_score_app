@@ -102,10 +102,10 @@ module Queries
         SELECT FOUND_ROWS() as total_active_users;
       "
 
-      users = SCORE_DB.query(sql)
+      users = $reporting_db.query(sql)
 
-      SCORE_DB.next_result
-      total_active_users = SCORE_DB.store_result.first.as_json['total_active_users']
+      $reporting_db.next_result
+      total_active_users = $reporting_db.store_result.first.as_json['total_active_users']
 
 
       # TODO: Normalize query responses using JB.
