@@ -1,13 +1,9 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import classNames from 'classnames';
-
 import Header from './header';
 import styles from './top_accounts.scss';
-
 import Table from 'components/table/simple';
-import Faker from 'faker';
-
 
 const COLUMNS = [
   {
@@ -21,32 +17,20 @@ const COLUMNS = [
   }
 ];
 
-const COMPANY_DATA = [];
-
-for(let i=0;i<20;i++){
-  COMPANY_DATA.push([
-    Faker.internet.email(),
-    null,
-    '-',
-    '-'
-  ])
-}
+const DUMMY_DATA = new Array(20).fill(['', null]);
 
 class TopAccounts extends Component {
-  constructor () {
-    super();
-    this.state = {
-      companyData: COMPANY_DATA
-    };
-  }
+  static propTypes = {
+    topAccounts: PropTypes.array
+  };
 
   render () {
-    const { companyData } = this.state;
+    const { topAccounts = DUMMY_DATA } = this.props;
 
     return (
       <div className={classNames(styles.topUsers, styles.cell)}>
         <Header styles={styles.header} label="Top Accounts" />
-        <Table data={companyData} columns={COLUMNS} />
+        <Table data={topAccounts} columns={COLUMNS} />
       </div>
     );
   }
