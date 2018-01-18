@@ -39,5 +39,20 @@ module ReportingDB
         ).squish, lookback
       ).to_a
     end
+
+    def self.refresh!(event_weights: [], quantile: 0.90)
+      return false unless event_weights.present?
+
+      placeholders = ('(?, ?), ' * event_weights.length).chomp(', ')
+      values = event_weights.flat_map do |event_weight|
+        [event_weight[:filter][:event], event_weight[:weight]]
+      end
+
+      transaction do
+        query('TRUNCATE TABLE event_weights;')
+        query("INSERT INTO event_weights VALUES #{placeholders};", *values)
+        query('CALL refresh_score_model(?);', quantile)
+      end
+    end
   end
 end

@@ -11,6 +11,10 @@ class Score < ApplicationRecord
     config.symbolize_keys[:lookback].to_i / (24 * 60 * 60 * 1000)
   end
 
+  def event_weights
+    config.deep_symbolize_keys[:event_weights].to_a
+  end
+
   private
 
   def qapi
