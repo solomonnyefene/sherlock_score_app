@@ -28,22 +28,15 @@ class Dashboard extends Component {
     breakdown: PropTypes.array.isRequired
   };
 
-  componentWillMount () {
-    const { product } = this.props;
-
-    queryMount(QUANTILES, 'score_quantiles', product);
-    queryMount(QUANTILE_COUNTS, 'score_counts', product);
-  }
-
   render () {
-    const { product, score, events, averageScore, activeUserCount, topUsers, breakdown } = this.props;
+    const { product, score, events, averageScore, activeUserCount, topUsers, breakdown, scoreQuantiles } = this.props;
 
     return (
       <div>
         <ConfigureScore product={product} score={score} events={events} />
         <div className={style.dashboardContainer}>
           <Summary average={averageScore} total={activeUserCount} />
-          <Distribution score={score} />
+          <Distribution counts={scoreQuantiles} total={activeUserCount} />
           <div className={classNames(style.topContainer)}>
             <TopUsers topUsers={topUsers} />
             <TopAccounts />

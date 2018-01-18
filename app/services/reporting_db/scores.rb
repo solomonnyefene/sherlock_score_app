@@ -10,8 +10,15 @@ module ReportingDB
       ).first.values.first
     end
 
-    def self.quantiles(bins: 5, lookback: 14)
-      []
+    def self.quantiles(bins: 4, lookback: 14)
+      query(
+        %{
+          SELECT CEIL(score * #{bins}) AS score_range, COUNT(*) AS count
+          FROM current_user_scores
+          WHERE duration = ?
+          GROUP BY 1
+        }.squish, lookback
+      ).to_a
     end
 
     def self.breakdown(lookback: 14)
