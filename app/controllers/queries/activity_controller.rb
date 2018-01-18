@@ -39,13 +39,14 @@ module Queries
 
     def scored_events_query
       "
-      SELECT event_id,
-        COUNT(DISTINCT user_id) AS active_users,
-        SUM(count) AS total_events,
-        ROUND(SUM(score) / COUNT(DISTINCT user_id), 1) AS avg_score
-      FROM user_event_scores
-      WHERE days_ago < #{ days_ago }
-      GROUP BY event_id;
+        SELECT event_id,
+          COUNT(DISTINCT user_id) AS active_users,
+          SUM(count) AS total_events,
+          SUM(score) AS total_score
+        FROM user_event_scores
+        WHERE days_ago < #{ days_ago }
+        GROUP BY event_id
+        ORDER BY total_events DESC;
       "
     end
 
@@ -56,14 +57,9 @@ module Queries
           COUNT(*) AS total_events,
           SUM(score) AS total_score
         FROM user_event_counts
-          LEFT JOIN (
-            SELECT user_id, LEAST(SUM(score) / #{ quantile_score }, 1.0) AS score
-            FROM user_event_scores
-            WHERE days_ago < #{ days_ago }
-            GROUP BY user_id
-          ) user_scores USING (user_id)
+          LEFT JOIN current_user_scores_#{ days_ago }d USING (user_id)
         WHERE days_ago < #{ days_ago }
-        GROUP BY event_id
+        GROUP BY event_id;
       "
     end
 
