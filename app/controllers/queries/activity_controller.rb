@@ -3,7 +3,7 @@ module Queries
     DEFAULT_EVENT_FILTER = 'scored'.freeze
 
     def run
-      puts event_filter
+      puts sql
       result = $reporting_db.query(sql)
 
       if event_filter === 'nonscored'
@@ -39,11 +39,12 @@ module Queries
 
     def scored_events_query
       "
-        SELECT event_id,
+        SELECT event_id as id, name,
           COUNT(DISTINCT user_id) AS active_users,
           SUM(count) AS total_events,
           SUM(score) AS total_score
         FROM user_event_scores
+          JOIN events ON id = event_id
         WHERE days_ago < #{ days_ago }
         GROUP BY event_id
         ORDER BY total_events DESC;
@@ -52,16 +53,19 @@ module Queries
 
     def all_events_query
       "
-        SELECT event_id,
+        SELECT event_id as id, name,
           COUNT(DISTINCT user_id) AS active_users,
-          COUNT(*) AS total_events,
+          SUM(*) AS total_events,
           SUM(score) AS total_score
         FROM user_event_counts
+          JOIN events ON id = event_id
           LEFT JOIN current_user_scores_#{ days_ago }d USING (user_id)
         WHERE days_ago < #{ days_ago }
-        GROUP BY event_id;
+        GROUP BY event_id
+        ORDER BY total_events DESC;
       "
     end
+
 
     def events
       score = current_user.products.first.scores.first
