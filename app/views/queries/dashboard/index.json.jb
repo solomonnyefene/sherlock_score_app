@@ -2,5 +2,6 @@
   active_user_count: @count,
   top_users: @top,
   average_score: @average_score,
-  score_quantiles: @quantiles
+  score_quantiles: @quantiles,
+  breakdown: @breakdown
 }

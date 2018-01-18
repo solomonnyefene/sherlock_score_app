@@ -22,7 +22,8 @@ const getDashboardData = ({ loader = null } = {}) => (
       state = {
         activeUserCount: null,
         topUsers: null,
-        averageScore: null
+        averageScore: null,
+        breakdown: null
       }
 
       componentDidMount() {
@@ -35,20 +36,21 @@ const getDashboardData = ({ loader = null } = {}) => (
         const url = `/scores/${score.id}/dashboard`;
 
         window.fetch(url, getRequestConfig(token)).then(results => results.json()).then(json => {
-          const { active_user_count, top_users, average_score } = json;
+          const { active_user_count, top_users, average_score, breakdown } = json;
 
           this.setState({
             activeUserCount: active_user_count,
             topUsers: top_users,
-            averageScore: average_score
+            averageScore: average_score,
+            breakdown: breakdown
           });
         })
       }
 
       render() {
-        const { activeUserCount, topUsers, averageScore } = this.state;
+        const { activeUserCount, topUsers, averageScore, breakdown } = this.state;
 
-        if (activeUserCount === null || topUsers === null || averageScore === null) {
+        if (activeUserCount === null || topUsers === null || averageScore === null || breakdown === null) {
           return loader;
         }
 

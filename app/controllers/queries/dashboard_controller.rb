@@ -5,6 +5,7 @@ module Queries
       @top = ::ReportingDB::ActiveUsers.top(20, lookback: lookback)
       @average_score = ::ReportingDB::Scores.average(lookback: lookback)
       @quantiles = ::ReportingDB::Scores.quantiles(bins: 4, lookback: lookback)
+      @breakdown = ::ReportingDB::Scores.breakdown(lookback: lookback)
     end
 
     private
