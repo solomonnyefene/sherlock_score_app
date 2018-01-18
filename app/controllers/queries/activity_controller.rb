@@ -3,7 +3,6 @@ module Queries
     DEFAULT_EVENT_FILTER = 'scored'.freeze
 
     def run
-      puts sql
       result = $reporting_db.query(sql)
 
       if event_filter === 'nonscored'
@@ -55,7 +54,7 @@ module Queries
       "
         SELECT event_id as id, name,
           COUNT(DISTINCT user_id) AS active_users,
-          SUM(*) AS total_events,
+          SUM(count) AS total_events,
           SUM(score) AS total_score
         FROM user_event_counts
           JOIN events ON id = event_id
