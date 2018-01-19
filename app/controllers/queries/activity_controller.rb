@@ -2,7 +2,7 @@ module Queries
   class ActivityController < Queries::QueryController
     DEFAULT_EVENT_FILTER = 'scored'.freeze
 
-    def run
+    def index
       if event_filter === 'scored'
         @result = ::ReportingDB::Activity.scored_events(lookback: lookback)
       else
@@ -14,15 +14,6 @@ module Queries
           !events.include?(row['event_id'])
         end
       end
-
-      # TODO: Normalize query responses using JB.
-      render json: {
-        success: true,
-        data: {
-          lookback_in_days: lookback,
-          activity: @result
-        }
-      }
     end
 
     private
