@@ -1,5 +1,11 @@
 module ReportingDB
   class Activity < ReportingDB::Base
+    USER_SCORE_TABLES = {
+      1 => "current_user_scores_1d",
+      7 => "current_user_scores_7d",
+      30 => "current_user_scores_30d"
+    }.freeze
+
     def self.scored_events(lookback: 7)
       query(%(
         SELECT event_id as id,
@@ -16,7 +22,8 @@ module ReportingDB
     end
 
     def self.all_events(lookback: 7)
-      score_table = "current_user_scores_#{ lookback }d"
+      score_table = USER_SCORE_TABLES[lookback]
+
       query(%(
         SELECT event_id as id, name,
           COUNT(DISTINCT user_id) AS active_users,
