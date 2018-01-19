@@ -1,7 +1,7 @@
 module ReportingDB
   class Scores < ReportingDB::Base
     def self.average(lookback: 7)
-      score_table = USER_SCORE_TABLES.fetch(lookback)
+      score_table = CURRENT_USER_SCORE_TABLES.fetch(lookback)
 
       query(
         %(
@@ -13,7 +13,7 @@ module ReportingDB
     end
 
     def self.quantiles(bins: 4, lookback: 7)
-      score_table = USER_SCORE_TABLES.fetch(lookback)
+      score_table = CURRENT_USER_SCORE_TABLES.fetch(lookback)
 
       query(
         %{

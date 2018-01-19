@@ -1,7 +1,7 @@
 module ReportingDB
   class ActiveUsers < ReportingDB::Base
     def self.count(lookback: 7)
-      score_table = USER_SCORE_TABLES.fetch(lookback)
+      score_table = CURRENT_USER_SCORE_TABLES.fetch(lookback)
 
       query(%(
         SELECT COUNT(user_id)
@@ -15,7 +15,7 @@ module ReportingDB
     end
 
     def self.where(limit: 20, offset: 0, order: 'DESC', lookback: 7)
-      score_table = USER_SCORE_TABLES.fetch(lookback)
+      score_table = CURRENT_USER_SCORE_TABLES.fetch(lookback)
 
       query(%(
         SELECT user_traits_resolved_values.last_value, #{ score_table }.score
