@@ -7,6 +7,7 @@ import Summary from './components/summary';
 import ConfigureScore from './components/configure_score';
 import TopUsers from './components/top_users';
 import TopAccounts from './components/top_accounts';
+import Breakdown from './components/breakdown';
 import queryMount from 'query/mount';
 import getScore from 'components/decorators/get_score'
 import getDashboardData from 'components/decorators/get_dashboard_data';
@@ -23,29 +24,24 @@ class Dashboard extends Component {
     events: PropTypes.object.isRequired,
     averageScore: PropTypes.number.isRequired,
     activeUserCount: PropTypes.number.isRequired,
-    topUsers: PropTypes.array.isRequired
+    topUsers: PropTypes.array.isRequired,
+    breakdown: PropTypes.array.isRequired
   };
 
-  componentWillMount () {
-    const { product } = this.props;
-
-    queryMount(QUANTILES, 'score_quantiles', product);
-    queryMount(QUANTILE_COUNTS, 'score_counts', product);
-  }
-
   render () {
-    const { product, score, events, averageScore, activeUserCount, topUsers } = this.props;
+    const { product, score, events, averageScore, activeUserCount, topUsers, breakdown, scoreQuantiles } = this.props;
 
     return (
       <div>
         <ConfigureScore product={product} score={score} events={events} />
         <div className={style.dashboardContainer}>
           <Summary average={averageScore} total={activeUserCount} />
-          <Distribution score={score} />
+          <Distribution counts={scoreQuantiles} total={activeUserCount} />
           <div className={classNames(style.topContainer)}>
             <TopUsers topUsers={topUsers} />
             <TopAccounts />
           </div>
+          <Breakdown breakdown={breakdown} />
         </div>
       </div>
     );
