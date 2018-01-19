@@ -5,7 +5,7 @@ module ReportingDB
         SELECT event_id as id,
           name,
           COUNT(DISTINCT user_id) AS active_users,
-          SUM(count) AS total_events,
+          CAST(SUM(count) as UNSIGNED) AS total_events,
           SUM(score) AS total_score
         FROM user_event_scores
           JOIN events ON id = event_id
@@ -20,7 +20,7 @@ module ReportingDB
       query(%(
         SELECT event_id as id, name,
           COUNT(DISTINCT user_id) AS active_users,
-          SUM(count) AS total_events,
+          CAST(SUM(count) as UNSIGNED) AS total_events,
           SUM(score) AS total_score
         FROM user_event_counts
           JOIN events ON id = event_id
