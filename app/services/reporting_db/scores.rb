@@ -1,20 +1,24 @@
 module ReportingDB
   class Scores < ReportingDB::Base
     def self.average(lookback: 7)
+      score_table = USER_SCORE_TABLES.fetch(lookback)
+
       query(
         %(
           SELECT AVG(score)
-          FROM current_user_scores
+          FROM #{ score_table }
           WHERE duration = ?
         ).squish, lookback
       ).first.values.first
     end
 
     def self.quantiles(bins: 4, lookback: 7)
+      score_table = USER_SCORE_TABLES.fetch(lookback)
+
       query(
         %{
           SELECT CEIL(score * #{bins}) AS score_range, COUNT(*) AS count
-          FROM current_user_scores
+          FROM #{ score_table }
           WHERE duration = ?
           GROUP BY 1
         }.squish, lookback
