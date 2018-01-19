@@ -3,6 +3,8 @@ module Queries
     DEFAULT_EVENT_FILTER = 'scored'.freeze
 
     def index
+      @lookback_in_days = lookback
+
       if event_filter === 'scored'
         @result = ::ReportingDB::Activity.scored_events(lookback: lookback)
       else
