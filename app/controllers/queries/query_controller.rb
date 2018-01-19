@@ -19,5 +19,9 @@ module Queries
     def days_ago
       score.config['lookback'] / 86400000
     end
+
+    def lookback
+      @score.lookback_in_days
+    end
   end
 end
