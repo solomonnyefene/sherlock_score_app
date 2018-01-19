@@ -13,7 +13,7 @@ module Queries
 
       if event_filter === 'nonscored'
         @result = @result.select do |row|
-          !events.include?(row['event_id'])
+          !events.include?(row['id'])
         end
       end
     end
