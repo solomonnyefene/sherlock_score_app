@@ -6,8 +6,7 @@ module ReportingDB
       query(%(
         SELECT COUNT(user_id)
         FROM #{ score_table }
-        WHERE duration = ?
-      ).squish, lookback).first.values.first
+      ).squish).first.values.first
     end
 
     def self.top(limit, lookback: 7)
@@ -25,11 +24,10 @@ module ReportingDB
           AND user_traits_resolved_values.trait_id = (
             SELECT id FROM traits WHERE name = 'email'
           )
-        WHERE duration = ?
         ORDER BY score #{order}
         LIMIT ?
         OFFSET ?
-      ).squish, lookback, limit, offset).to_a
+      ).squish, limit, offset).to_a
     end
   end
 end

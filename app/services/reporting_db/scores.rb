@@ -7,8 +7,7 @@ module ReportingDB
         %(
           SELECT AVG(score)
           FROM #{ score_table }
-          WHERE duration = ?
-        ).squish, lookback
+        ).squish
       ).first.values.first
     end
 
@@ -19,9 +18,8 @@ module ReportingDB
         %{
           SELECT CEIL(score * #{bins}) AS score_range, COUNT(*) AS count
           FROM #{ score_table }
-          WHERE duration = ?
           GROUP BY 1
-        }.squish, lookback
+        }.squish
       ).to_a
     end
 
