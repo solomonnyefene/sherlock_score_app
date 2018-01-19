@@ -25,7 +25,7 @@ Rails.application.routes.draw do
   scope module: 'queries' do
     resources :scores, only: [], defaults: { format: :json } do
       resources :dashboard, only: :index, defaults: { format: :json }
-      get '/activity', to: 'activity#run'
+      resources :activity, only: :index, defaults: { format: :json }
       get '/segments', to: 'segments#run'
       get '/segments/:bucket', to: 'segments#run_bucket'
       get '/top_users', to: 'top_users#run'

@@ -15,26 +15,31 @@ import Table from 'components/table/simple';
 
 const OPTIONS = [
   { name: 'Scored events', key: 'scored' },
-  { name: 'Non-scored events', key: 'unscored' },
+  { name: 'Non-scored events', key: 'nonscored' },
   { name: 'All events', key: 'all' }
 ];
 
 const COLUMNS = [
   {
-    name: 'Event ID',
-    type: 'bold'
+    name: 'Event Name',
+    type: 'bold',
+    render: ({ name }) => name
   },
   {
-    name: 'Active Users'
+    name: 'Active Users',
+    render: ({ active_users }) => active_users
   },
   {
-    name: 'Total Events'
+    name: 'Total Events',
+    render: ({ total_events }) => total_events
   },
   {
-    name: 'Times per user'
+    name: 'Times per user',
+    render: ({ active_users, total_events }) => round(total_events / active_users, 1)
   },
   {
-    name: 'Avg score of users'
+    name: 'Avg score of users',
+    render: ({ active_users, total_score }) => round(total_score / active_users, 1)
   }
 ];
 
@@ -48,9 +53,13 @@ export default class Activity extends Component {
   }
 
   componentDidMount () {
+    this.fetch('scored')
+  }
+
+  fetch = (eventFilter) => {
     let token = document.querySelector('[name=csrf-token]').getAttribute('content');
 
-    fetch('/scores/1/activity', {
+    fetch(`/scores/1/activity?event_filter=${ eventFilter }`, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
@@ -61,11 +70,14 @@ export default class Activity extends Component {
       credentials: 'same-origin'
     }).then(results => {
         return results.json();
-      })
-      .then(({ data: { lookback_in_days, activity } }) => {
-        activity.forEach(r => r.splice(3, 0, Math.round(r[2] / r[1], 1)))
-        this.setState({ activity, lookback_in_days });
-      });
+    })
+    .then(({ data: { lookback_in_days, activity } }) => {
+      this.setState({ activity, lookback_in_days });
+    });
+  }
+
+  onChange = e => {
+    this.fetch(e.key)
   }
 
   render() {
@@ -77,7 +89,7 @@ export default class Activity extends Component {
         <div className={styles.activeUsers}>
           <h1 className={styles.events}>
             <div className={styles.dateRange}>last { lookback_in_days } days</div>
-            <Select options={OPTIONS} onChange={console.log} />
+            <Select options={OPTIONS} onChange={this.onChange} />
           </h1>
           <Table
             columns={COLUMNS}

@@ -1,6 +1,6 @@
 module ReportingDB
   class Scores < ReportingDB::Base
-    def self.average(lookback: 14)
+    def self.average(lookback: 7)
       query(
         %(
           SELECT AVG(score)
@@ -10,7 +10,7 @@ module ReportingDB
       ).first.values.first
     end
 
-    def self.quantiles(bins: 4, lookback: 14)
+    def self.quantiles(bins: 4, lookback: 7)
       query(
         %{
           SELECT CEIL(score * #{bins}) AS score_range, COUNT(*) AS count
@@ -21,7 +21,7 @@ module ReportingDB
       ).to_a
     end
 
-    def self.breakdown(lookback: 14)
+    def self.breakdown(lookback: 7)
       query(
         %(
           SELECT events.name,

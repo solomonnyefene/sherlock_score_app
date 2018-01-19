@@ -1,0 +1,6 @@
+{
+  data: {
+    lookback_in_day: @lookback_in_days,
+    activity: @result
+  }
+}
