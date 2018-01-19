@@ -7,5 +7,28 @@ module ReportingDB
     def self.connection
       $reporting_db
     end
+
+    def self.transaction(&block)
+      raise ArgumentError, 'No block was given' unless block_given?
+
+      begin
+        execute('START TRANSACTION')
+        yield
+        execute('COMMIT')
+        true
+      rescue
+        execute('ROLLBACK')
+        false
+      end
+    end
+
+    # Use only for queries that cannot be run as a prepared statement via `.query`
+    # e.g.
+    # > ReportingDB::Base.query('START TRANSACTION')
+    #   Mysql2::Error:
+    #     This command is not supported in the prepared statement protocol yet
+    def self.execute(unprepared_statement)
+      connection.query(unprepared_statement)
+    end
   end
 end
