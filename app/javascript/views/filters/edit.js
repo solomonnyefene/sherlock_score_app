@@ -25,7 +25,8 @@ const SAVED_SUCCESSFULLY = 'Your segment has been saved! Results should be avail
 
 class EditFilter extends Component {
   static propTypes = {
-    filter: PropTypes.object.isRequired
+    filter: PropTypes.object.isRequired,
+    previewBeforeSaving: PropTypes.bool
   };
 
   _onSave () {
@@ -51,8 +52,31 @@ class EditFilter extends Component {
     }
   }
 
-  render () {
+  _renderPreviewButton () {
     const { filter } = this.props;
+    const preview = {
+      pathname: '/preview',
+      state: {
+        filter: filter.toJSON()
+      }
+    };
+
+    return (
+      <Link to={preview}>Preview Segment</Link>
+    );
+  }
+
+  _renderSaveButton () {
+    return (
+      <Button disabled={false} theme='success' onClick={() => this._onSave()}>
+        Save Segment
+      </Button>
+    );
+  }
+
+  render () {
+    const { filter, previewBeforeSaving } = this.props;
+    const renderButton = previewBeforeSaving ? this._renderPreviewButton : this._renderSaveButton;
 
     return (
       <div>
@@ -67,11 +91,7 @@ class EditFilter extends Component {
           options={FilterOptions.PEOPLE_SEARCH}
           editable
         />
-        {!!filter.operands.length &&
-          <Button disabled={false} theme='success' onClick={() => this._onSave()}>
-            Save Segment
-          </Button>
-        }
+        {!!filter.operands.length && renderButton()}
       </div>
     );
   }

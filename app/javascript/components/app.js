@@ -79,6 +79,10 @@ class App extends Component {
             <Route exact path="/destinations" render={props => <Destinations {...props} {...routeProps} />} />
             <Route exact path="/destinations/:provider/connect" component={ConnectDestination} />
             <Route exact path="/destinations/:provider/configure" render={props => <ConfigureDestination {...props} {...routeProps} />} />
+            <Route path="/preview" component={props => {
+              debugger;
+              return <div product={product} />
+            }} />
             <Route path="/test" component={Test} />
           </main>
           <Footer />
