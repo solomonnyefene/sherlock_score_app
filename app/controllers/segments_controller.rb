@@ -55,9 +55,9 @@ class SegmentsController < KmAuthenticatedController
   # but are not actually sent along as update params
   def update_params
     params.permit(:id, :name).merge(
-      filter_definition: params.require(:filter_definition).permit!,
+      filter_definition: params[:filter_definition], # not required on update
       km_product_id: @product.km_product_id
-    ).to_h.deep_symbolize_keys
+    ).to_h.compact.deep_symbolize_keys
   end
 
   def destroy_params

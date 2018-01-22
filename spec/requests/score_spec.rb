@@ -149,18 +149,18 @@ RSpec.describe ScoresController do
         end
 
         context 'when score is invalid' do
-          let(:status) { 404 }
+          let(:status) { 400 }
           let(:qapi_response) { { status: status, messages: ['Reasons'] } }
           let(:product) { user.products.first }
           let(:params) do
             { product_id: product.id, config: { wu: 'tang' } }
           end
 
-          it 'returns a 404' do
+          it 'returns a 400' do
             subject
 
             expect(json).to eq(
-              status: 404,
+              status: 400,
               messages: ['Reasons']
             )
           end
@@ -268,17 +268,17 @@ RSpec.describe ScoresController do
             end
 
             context 'when score is invalid' do
-              let(:status) { 404 }
+              let(:status) { 400 }
               let(:qapi_response) { { status: status, messages: ['Reasons'] } }
               let(:params) do
                 { product_id: product.id, config: { wu: 'tang' } }
               end
 
-              it 'returns a 404' do
+              it 'returns a 400' do
                 subject
 
                 expect(json).to eq(
-                  status: 404,
+                  status: 400,
                   messages: ['Reasons']
                 )
               end
