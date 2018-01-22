@@ -23,6 +23,7 @@ language: ruby
 rvm:
   - 2.4.2
 before_script:
+  - bundle install
   - bin/rake db:create
   - bin/rake db:migrate RAILS_ENV=test
 script:
