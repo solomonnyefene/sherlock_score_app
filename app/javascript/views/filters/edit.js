@@ -1,5 +1,6 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
+import { withRouter } from 'react-router-dom';
 import FilterListView from 'views/filters/list';
 import Filters from 'models/filters';
 import FilterOptions from 'views/filters/filter_options';
@@ -25,8 +26,20 @@ const SAVED_SUCCESSFULLY = 'Your segment has been saved! Results should be avail
 
 class EditFilter extends Component {
   static propTypes = {
-    filter: PropTypes.object.isRequired
+    filter: PropTypes.object.isRequired,
+    previewBeforeSaving: PropTypes.bool,
+    history: PropTypes.object.isRequired
   };
+
+  _onPreview () {
+    const { filter, history } = this.props;
+
+    if (filter.validate()) {
+      history.push('/preview', {
+        filter: filter.toJSON()
+      });
+    }
+  }
 
   _onSave () {
     const { filter } = this.props;
@@ -51,8 +64,25 @@ class EditFilter extends Component {
     }
   }
 
+  _renderPreviewButton () {
+    return (
+      <Button disabled={false} theme='success' onClick={() => this._onPreview()}>
+        Preview Segment
+      </Button>
+    );
+  }
+
+  _renderSaveButton () {
+    return (
+      <Button disabled={false} theme='success' onClick={() => this._onSave()}>
+        Save Segment
+      </Button>
+    );
+  }
+
   render () {
-    const { filter } = this.props;
+    const { filter, previewBeforeSaving, editable } = this.props;
+    const Button = previewBeforeSaving ? this._renderPreviewButton() : this._renderSaveButton();
 
     return (
       <div>
@@ -65,13 +95,9 @@ class EditFilter extends Component {
         <FilterListView
           filter={filter}
           options={FilterOptions.PEOPLE_SEARCH}
-          editable
+          editable={editable}
         />
-        {!!filter.operands.length &&
-          <Button disabled={false} theme='success' onClick={() => this._onSave()}>
-            Save Segment
-          </Button>
-        }
+        {!!filter.operands.length && Button}
       </div>
     );
   }
@@ -81,6 +107,6 @@ EditFilter.contextTypes = {
   product: PropTypes.object.isRequired
 };
 
-export default BackboneConnections([
+export default withRouter(BackboneConnections([
   { propName: 'filter', props: ['filter'], full: true }
-], EditFilter);
+], EditFilter));

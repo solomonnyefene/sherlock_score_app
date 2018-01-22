@@ -17,7 +17,7 @@ class Radio extends Component {
     onChange: noop
   };
 
-  onChange () {
+  _onChange () {
     const { onChange, value } = this.props;
 
     onChange(value);
@@ -38,7 +38,7 @@ class Radio extends Component {
                name={name}
                value={value}
                checked={value === currentValue}
-               onChange={this.onChange} />
+               onChange={() => this._onChange()} />
         {children}
       </label>
     );

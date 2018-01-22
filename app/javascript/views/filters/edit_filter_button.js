@@ -20,7 +20,7 @@ class EditFilterButton extends Component {
         ref={component => this._popup = component}
       >
         <div className={styles.popupContainer}>
-          <EditFilter filter={filter} />
+          <EditFilter filter={filter} previewBeforeSaving editable />
         </div>
       </PopupButton>
     );

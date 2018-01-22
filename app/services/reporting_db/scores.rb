@@ -1,31 +1,27 @@
 module ReportingDB
   class Scores < ReportingDB::Base
     def self.average(lookback: 7)
-      score_table = CURRENT_USER_SCORE_TABLES.fetch(lookback)
-
       query(
-        %(
+        %[
           SELECT AVG(score)
-          FROM #{ score_table }
-        ).squish
+          FROM current_user_scores_#{lookback}d
+        ].squish
       ).first.values.first
     end
 
     def self.quantiles(bins: 4, lookback: 7)
-      score_table = CURRENT_USER_SCORE_TABLES.fetch(lookback)
-
       query(
-        %{
+        %[
           SELECT CEIL(score * #{bins}) AS score_range, COUNT(*) AS count
-          FROM #{ score_table }
+          FROM current_user_scores_#{lookback}d
           GROUP BY 1
-        }.squish
+        ].squish
       ).to_a
     end
 
     def self.breakdown(lookback: 7)
       query(
-        %(
+        %[
           SELECT events.name,
                  total_events.counts,
                  event_weights.weight,
@@ -38,7 +34,7 @@ module ReportingDB
               GROUP BY event_id
             ) AS total_events ON event_weights.event_id = total_events.event_id
           JOIN events ON event_weights.event_id = events.id
-        ).squish, lookback
+        ].squish, lookback
       ).to_a
     end
 
