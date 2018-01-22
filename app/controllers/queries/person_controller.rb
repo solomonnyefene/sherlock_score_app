@@ -25,7 +25,7 @@ module Queries
         data: {
           traits: traits,
           event_breakdown: event_breakdown,
-          score_over_time: [{ day: 0, score: .12 }]
+          score_over_time: [{ day: 0, score: 0.12 }]
         }
       }
     end

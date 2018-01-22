@@ -38,10 +38,7 @@ module ReportingDB
             AND utrv.trait_name = 'email'
         ORDER BY #{escape(sort_by)} #{escape(sort_direction)}
         LIMIT #{escape(limit)} OFFSET #{escape(offset)};
-      ).squish,
-      quantile_score,
-      lookback,
-      )
+      ).squish, quantile_score, lookback)
     end
 
     def self.between_score_range(score_min:, score_max:, events:, quantile_score:, lookback: 7, limit: 50, offset: 0, sort_by: 'score', sort_direction: 'DESC')
