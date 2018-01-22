@@ -7,16 +7,12 @@ module Queries
 
     def run
       people = ::ReportingDB::Users.all(
-        events,
-        quantile_score,
-        lookback,
-        limit,
-        offset,
-        sort_by,
-        sort_direction
+        events: events,
+        quantile_score: quantile_score,
+        lookback: lookback
       )
 
-      active_user_count = ::ReportingDB::ActiveUsers.count(lookback)
+      active_user_count = ::ReportingDB::ActiveUsers.count(lookback: lookback)
 
       # TODO: Normalize query responses using JB.
       render json: {
