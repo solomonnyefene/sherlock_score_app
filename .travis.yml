@@ -1,5 +1,4 @@
 sudo: required
-
 # Only build one master branch merges.
 branches:
   only:
@@ -20,7 +19,14 @@ install:
   # Login to docker using the Heroku credentials.
   - docker login --username=_ --password=$(heroku auth:token) registry.heroku.com
 
+language: ruby
+rvm:
+  - 2.4.2
+before_script:
+  - bin/rake db:create
+  - bin/rake db:migrate RAILS_ENV=test
 script:
+  - bin/rspec spec
   # Build the image and push the heroku preview server.
   - docker build  -f Dockerfile.prod --build-arg SECRET_KEY_BASE=$SECRET_KEY_BASE --build-arg MOCK_PRODUCT_CREDENTIALS=$MOCK_PRODUCT_CREDENTIALS --build-arg MOCK_PRODUCT_ID=$MOCK_PRODUCT_ID --build-arg CLEARDB_HOST=$CLEARDB_HOST --build-arg CLEARDB_USERNAME=$CLEARDB_USERNAME --build-arg CLEARDB_PASSWORD=$CLEARDB_PASSWORD --build-arg CLEARDB_DATABASE=$CLEARDB_DATABASE -t registry.heroku.com/sherlock-preview-server/web .
   - docker push registry.heroku.com/sherlock-preview-server/web
