@@ -4,7 +4,7 @@ class SegmentWorker
     'Passive', # 25 - 49
     'Engaged', # 50 - 74
     'Most Engaged' # 75 -100
-  ]
+  ].freeze
 
   include Sidekiq::Worker
 
@@ -15,7 +15,7 @@ class SegmentWorker
 
     @segment = Providers::Segment.new(connection.credentials['access_token'])
 
-    response = send_traits
+    send_traits
   end
 
   private
@@ -28,7 +28,6 @@ class SegmentWorker
     @payload['parameters']['bucket']
   end
 
-
   def send_traits
     requests = people.map do |p|
       traits p['identity']
@@ -39,10 +38,10 @@ class SegmentWorker
     @segment.batch(requests)
   end
 
-  def traits(userId)
+  def traits(user_id)
     {
       type: 'identify',
-      userId: userId,
+      userId: user_id,
       traits: {
         sherlock_segment: QUANTILE_NAMES[quantile - 1]
       }

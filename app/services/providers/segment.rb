@@ -1,8 +1,8 @@
 module Providers
   class Segment
     API_URL = 'https://api.segment.io'.freeze
-    INTEGRATION_NAME = 'Sherlock'
-    INTEGRATON_VERSION = '1.0.0'
+    INTEGRATION_NAME = 'Sherlock'.freeze
+    INTEGRATON_VERSION = '1.0.0'.freeze
 
     attr_reader :write_key
 

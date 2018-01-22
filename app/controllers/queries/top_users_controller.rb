@@ -8,9 +8,9 @@ module Queries
       FROM (
         SELECT
           s.user_id,
-          LEAST(SUM(score) / #{ quantile_score }, 1.0) AS score
+          LEAST(SUM(score) / #{quantile_score}, 1.0) AS score
         FROM user_event_scores s
-        WHERE days_ago < #{ days_ago || 14 }
+        WHERE days_ago < #{days_ago || 14}
         GROUP BY s.user_id
       ) AS scores
       JOIN user_traits_resolved_values utrv

@@ -14,7 +14,7 @@ module ReportingDB
       $reporting_db
     end
 
-    def self.transaction(&block)
+    def self.transaction(&_block)
       raise ArgumentError, 'No block was given' unless block_given?
 
       begin
@@ -22,7 +22,7 @@ module ReportingDB
         yield
         execute('COMMIT')
         true
-      rescue
+      rescue Mysql2::Error
         execute('ROLLBACK')
         false
       end

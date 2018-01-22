@@ -14,9 +14,9 @@ class ScoresController < KmAuthenticatedController
     authorize! :create, @score.product
 
     if @score.update(create_params)
-      ReportingDBRefreshWorker.perform_async(@score.event_weights)
+      ReportingDB::Scores.refresh!(event_weights: @score.event_weights)
     else
-      render_error(status: 500, messages: @score.errors.full_messages)
+      render_error(status: 400, messages: @score.errors.full_messages)
     end
   end
 
@@ -24,9 +24,9 @@ class ScoresController < KmAuthenticatedController
     authorize! :create, @score.product
 
     if @score.update(update_params)
-      ReportingDBRefreshWorker.perform_async(@score.event_weights)
+      ReportingDB::Scores.refresh!(event_weights: @score.event_weights)
     else
-      render_error(status: 500, messages: @score.errors.full_messages)
+      render_error(status: 400, messages: @score.errors.full_messages)
     end
   end
 

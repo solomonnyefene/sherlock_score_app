@@ -2,7 +2,7 @@ class MonitoredSegment < ApplicationRecord
   belongs_to :connection
   belongs_to :score
 
-  enum segment_type: [:all_quantiles, :quantile, :custom]
+  enum segment_type: %i[all_quantiles quantile custom]
 
   validates :connection_id, presence: true
   validates :segment_type, presence: true

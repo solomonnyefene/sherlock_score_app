@@ -1,7 +1,7 @@
-desc "Test Score"
-task :test_score => :environment do
-  client = Mysql2::Client.new(host: "localhost", username: "root", database: "score")
-  quantile = client.query("SELECT quantile_score(0.9, 14)", as: :array).first
+desc 'Test Score'
+task test_score: :environment do
+  client = Mysql2::Client.new(host: 'localhost', username: 'root', database: 'score')
+  quantile = client.query('SELECT quantile_score(0.9, 14)', as: :array).first
   puts quantile.first
   client.query("SELECT s.user_id as user_id, ltv.value as email,
   LEAST(SUM(score) / #{quantile[0]}, 1.0) AS score

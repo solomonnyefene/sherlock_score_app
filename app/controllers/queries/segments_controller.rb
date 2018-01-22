@@ -1,7 +1,7 @@
 module Queries
   class SegmentsController < Queries::QueryController
-    DEFAULT_LIMIT = 50.freeze
-    DEFAULT_OFFSET = 0.freeze
+    DEFAULT_LIMIT = 50
+    DEFAULT_OFFSET = 0
     DEFAULT_SORT_BY = 'score'.freeze
     DEFAULT_SORT_DIRECTION = 'DESC'.freeze
     BUCKET_SCORE_RANGES = [
@@ -9,14 +9,14 @@ module Queries
       [25, 49],
       [50, 74],
       [75, 100]
-    ]
+    ].freeze
 
     def run
       sql = "
         SELECT user_id,
           SUM(score) as score
         FROM user_event_scores
-        WHERE days_ago < #{ days_ago }
+        WHERE days_ago < #{days_ago}
         GROUP BY user_id
         ORDER BY score DESC;
       "
@@ -31,20 +31,18 @@ module Queries
       ]
 
       segments = [
-        users.select {|user| user[1] >= percentiles[0] },
-        users.select {|user| (user[1] < percentiles[0] and user[1] >= percentiles[1]) },
-        users.select {|user| (user[1] < percentiles[1] and user[1] >= percentiles[2]) },
-        users.select {|user| (user[1] < percentiles[2] and user[1] >= percentiles[3]) }
+        users.select { |user| user[1] >= percentiles[0] },
+        users.select { |user| (user[1] < percentiles[0] && user[1] >= percentiles[1]) },
+        users.select { |user| (user[1] < percentiles[1] && user[1] >= percentiles[2]) },
+        users.select { |user| (user[1] < percentiles[2] && user[1] >= percentiles[3]) }
       ]
 
       segment_data = []
       segments.each do |segment|
         sum = 0
-        segment.each{ |el| sum += el[1] }
+        segment.each { |el| sum += el[1] }
         avg = (sum / segment.count) / (top * 0.9) * 100
-        if avg > 100
-          avg = 100
-        end
+        avg = 100 if avg > 100
 
         segment_data << {
           count: segment.count,
@@ -64,15 +62,15 @@ module Queries
       sums = []
 
       events.each do |event|
-        selects << "scores.`#{ event }`"
+        selects << "scores.`#{event}`"
         sums << "
           SUM(
             CASE
-              WHEN ues.event_id = #{ event }
+              WHEN ues.event_id = #{event}
               THEN ues.count
               ELSE 0
             END
-          ) AS `#{ event }`
+          ) AS `#{event}`
         "
       end
 
@@ -81,24 +79,24 @@ module Queries
           SQL_CALC_FOUND_ROWS scores.user_id as id,
           utrv.last_value as email,
           scores.score as score,
-          #{ selects.join(', ') }
+          #{selectsjoin(', ')}
         FROM (
           SELECT
             ues.user_id,
-            ROUND(LEAST( SUM(ues.score) / #{ quantile_score }, 1) * 100, 1) AS score,
-            #{ sums.join(', ') }
+            ROUND(LEAST( SUM(ues.score) / #{quantile_score}, 1) * 100, 1) AS score,
+            #{sumsjoin(', ')}
           FROM user_event_scores ues
-          WHERE ues.days_ago < #{ days_ago }
+          WHERE ues.days_ago < #{days_ago}
           GROUP BY ues.user_id
-          ORDER BY `#{ sort_by }` #{ sort_direction }
+          ORDER BY `#{sort_by}` #{sort_direction}
         ) as scores
         JOIN user_traits_resolved_values utrv
           ON utrv.user_id = scores.user_id
             AND utrv.trait_name = 'email'
-        WHERE score <= #{ score_max }
-          AND score >= #{ score_min }
-        ORDER BY `#{ sort_by }` #{ sort_direction }
-        LIMIT #{ limit } OFFSET #{ offset };
+        WHERE score <= #{score_max}
+          AND score >= #{score_min}
+        ORDER BY `#{sort_by}` #{sort_direction}
+        LIMIT #{limit} OFFSET #{offset};
         SELECT FOUND_ROWS() as total_active_users;
       "
 
@@ -106,7 +104,6 @@ module Queries
 
       $reporting_db.next_result
       total_active_users = $reporting_db.store_result.first.as_json['total_active_users']
-
 
       # TODO: Normalize query responses using JB.
       render json: {
@@ -139,7 +136,7 @@ module Queries
 
     def events
       score = current_user.products.first.scores.first
-      events = score["config"]["event_weights"].map{|e| e["filter"]["event"]}
+      score['config']['event_weights'].map { |e| e['filter']['event'] }
     end
 
     def sort_by
@@ -152,7 +149,7 @@ module Queries
 
     def sort_direction
       params.permit({
-        sort_direction: ['asc', 'ASC', 'desc', 'DESC']
+        sort_direction: %w[asc ASC desc DESC]
       })
 
       params['sort_direction'] || DEFAULT_SORT_DIRECTION
