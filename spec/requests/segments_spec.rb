@@ -60,9 +60,11 @@ RSpec.describe SegmentsController do
             it 'returns the segments as json' do
               subject
 
-              expect(json).to eq([
-                { id: 1 }
-              ])
+              expect(json).to eq(
+                [
+                  { id: 1 }
+                ]
+              )
             end
           end
 

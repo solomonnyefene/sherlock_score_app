@@ -1,23 +1,21 @@
 module Connections
   class MonitoredSegmentResultController < ApplicationController
-
-    skip_before_action :verify_authenticity_token, :only => :index # per https://github.com/GeekPark/gpk_account/issues/183
+    skip_before_action :verify_authenticity_token, only: :index # per https://github.com/GeekPark/gpk_account/issues/183
 
     def index
       # Get `connection_manifests` for a MSI
       # Fanout.
-
       # Verify product.
-      render_error status: 400, messages: ["Invalid product."] and return if product.nil?
+      render_error status: 400, messages: ['Invalid product.'] && return if product.nil?
 
       # Verify signature. This has to be second. If the product doesn't exist we can't
       # diff the signatures.
-      render_error status: 400, messages: ["Invalid signature."] and return unless valid_signature?
+      render_error status: 400, messages: ['Invalid signature.'] && return unless valid_signature?
 
       # Loop through the manifests in the connection config.
       connection_config.config.map do |type, config|
-        klass = "#{ type }Worker".camelize.safe_constantize
-        return unless klass
+        klass = "#{type}Worker".camelize.safe_constantize
+        next unless klass
 
         klass.perform_async(product.id, config, payload.to_hash)
       end
@@ -39,13 +37,13 @@ module Connections
         :monitored_segment_id,
         :first_run,
         :event,
-        :people => [:km_id, :identity, :properties, :timestamp],
-        :parameters => [:score_id, :connection_config_id, :bucket]
+        people: %i[km_id identity properties timestamp],
+        parameters: %i[score_id connection_config_id bucket]
       )
     end
 
     def valid_signature?
-      request.headers["X-Kissmetrics-Signature"] === expected_signature
+      request.headers['X-Kissmetrics-Signature'] == expected_signature
     end
 
     def expected_signature

@@ -5,7 +5,7 @@ class MonitoredSegmentResultWorker
     'Passive',
     'Engaged',
     'Highly Engaged'
-  ]
+  ].freeze
 
   include Sidekiq::Worker
   sidekiq_options queue: 'sherlock'
@@ -16,11 +16,11 @@ class MonitoredSegmentResultWorker
 
     @message = message
 
-    monitored_segment.config.each do | provider, provider_config |
-      klass = "#{ provider }Worker".camelize.safe_constantize
-      return unless klass
+    monitored_segment.config.each_key do |provider|
+      klass = "#{provider}Worker".camelize.safe_constantize
+      next unless klass
 
-      klass.perform_async(provider_message provider)
+      klass.perform_async(provider_message(provider))
     end
   end
 
@@ -39,12 +39,12 @@ class MonitoredSegmentResultWorker
   end
 
   def score_name
-    # TODO Pull from the score record.
+    # TODO: Pull from the score record.
     'HARCODED SCORE NAME'
   end
 
   def people
-    result['people'].map { | person | person['identity'] }
+    result['people'].map { |person| person['identity'] }
   end
 
   def provider_message(provider)

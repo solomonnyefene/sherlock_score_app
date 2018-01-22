@@ -53,11 +53,11 @@ module Kissmetrics
       delete("/v3/monitored_segments/#{monitored_segment_id}")
     end
 
-    def get_monitored_segment(monitored_segment_id)
+    def monitored_segment(monitored_segment_id)
       get("/v3/monitored_segments/#{monitored_segment_id}")
     end
 
-    def get_monitored_segments
+    def monitored_segments
       get("/v3/products/#{ENV['MOCK_PRODUCT_ID'] || product.km_product_id}/monitored_segments")
     end
 

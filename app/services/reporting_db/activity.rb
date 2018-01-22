@@ -1,9 +1,9 @@
 module ReportingDB
   class Activity < ReportingDB::Base
     USER_SCORE_TABLES = {
-      1 => "current_user_scores_1d",
-      7 => "current_user_scores_7d",
-      30 => "current_user_scores_30d"
+      1 => 'current_user_scores_1d',
+      7 => 'current_user_scores_7d',
+      30 => 'current_user_scores_30d'
     }.freeze
 
     def self.scored_events(lookback: 7)
@@ -31,7 +31,7 @@ module ReportingDB
           SUM(score) AS total_score
         FROM user_event_counts
           JOIN events ON id = event_id
-          LEFT JOIN #{ score_table } USING (user_id)
+          LEFT JOIN #{score_table} USING (user_id)
         WHERE days_ago < ?
         GROUP BY event_id
         ORDER BY total_events DESC;

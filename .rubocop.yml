@@ -25,6 +25,8 @@ Style/BracesAroundHashParameters:
   Enabled: false
 Style/Documentation:
   Enabled: false
+Style/GlobalVars:
+  Enabled: false
 Style/FrozenStringLiteralComment:
   Enabled: false
 Metrics/LineLength:
