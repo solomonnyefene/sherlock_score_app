@@ -26,9 +26,10 @@ Rails.application.routes.draw do
     resources :scores, only: [], defaults: { format: :json } do
       resources :dashboard, only: :index, defaults: { format: :json }
       resources :activity, only: :index, defaults: { format: :json }
+      resources :users, only: [:index], defaults: { format: :json }
+      get '/tenure', to: 'users#tenure'
       get '/segments', to: 'segments#run'
       get '/segments/:bucket', to: 'segments#run_bucket'
-      get '/top_users', to: 'top_users#run'
       get '/people', to: 'people#run'
       get '/person/:user_id', to: 'person#run'
     end

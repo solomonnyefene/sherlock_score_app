@@ -8,6 +8,7 @@ import Avatar from 'components/avatar';
 import Table from 'components/table/simple';
 import Faker from 'faker';
 
+import getTenure from 'components/decorators/get_tenure';
 
 const COLUMNS = [
   {
@@ -21,45 +22,14 @@ const COLUMNS = [
   }
 ];
 
+@getTenure()
 class ScatterChart extends Component {
-  constructor () {
-    super();
-    this.state = {
-      userData: []
-    };
-  }
-
-  componentDidMount () {
-    let token = document.querySelector('[name=csrf-token]').getAttribute('content');
-
-    fetch('/scores/1/top_users?limit=10000', {
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-        'X-Requested-With': 'XMLHttpRequest',
-        'X-CSRF-Token': token
-      },
-      credentials: 'same-origin'
-    }).then(results => {
-        return results.json();
-      })
-      .then(({ offset, data: data }) => {
-        let userData = [];
-
-        data.map((row, index) => {
-          userData.push([
-            row[0],
-            Math.round(row[1] * 100)
-          ]);
-        });
-
-        this.setState({ userData });
-      });
-  }
+  static propTypes = {
+    userTenure: PropTypes.array
+  };
 
   render () {
-    const { userData } = this.state;
+    const { userTenure } = this.props;
 
     return (
       <div className={styles.container}>
@@ -90,24 +60,24 @@ class ScatterChart extends Component {
             <h2 className={styles.xLabel}>Days since signup</h2>
           </div>
 
-          {userData.map((user, index) => (
+          {userTenure.map((user, index) => (
             <div
               className={styles.dot}
               key={index}
               style={{
-                top: 100 - user[1] + '%',
+                top: 100 - (user.score * 100) + '%',
                 left: Faker.random.number(100) + '%'
               }}
             >
               <div className={styles.tooltip}>
                 <div className={styles.email}>
-                  <Avatar className={styles.avatar} email={user[0]} />
+                  <Avatar className={styles.avatar} email={user.email} />
                   <span>
-                    {user[0]}
+                    {user.email}
                   </span>
                 </div>
-                <div className={styles.score}><strong>{Faker.random.number(100)}</strong> Engagement score</div>
-                <div className={styles.signUp}><strong>{Faker.random.number(625)}</strong> Days since signup</div>
+                <div className={styles.score}><strong>{Math.floor(user.score * 100)}</strong> Engagement score</div>
+                <div className={styles.signUp}><strong>{Faker.random.number(100)}</strong> Days since signup</div>
               </div>
             </div>
           ))}
