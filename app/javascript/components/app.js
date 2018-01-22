@@ -7,6 +7,7 @@ import {
   Link
 } from 'react-router-dom'
 import Dashboard from '../dashboard';
+import Preview from '../preview';
 import Users from '../users';
 import UserDetails from 'users/details';
 import Accounts from 'accounts';
@@ -25,6 +26,7 @@ import appStore from 'modules/store';
 import authMount from 'modules/auth/mount';
 import accountMount from 'modules/account/mount';
 import productMount from 'modules/product/mount';
+import Filters from 'models/filters';
 
 const Home = () => (
   <div>
@@ -79,6 +81,9 @@ class App extends Component {
             <Route exact path="/destinations" render={props => <Destinations {...props} {...routeProps} />} />
             <Route exact path="/destinations/:provider/connect" component={ConnectDestination} />
             <Route exact path="/destinations/:provider/configure" render={props => <ConfigureDestination {...props} {...routeProps} />} />
+            <Route path="/preview" component={({ location: { state: { filter = {} } } }) =>
+              <Preview product={product} filter={Filters.parse(filter, product)} />
+            } />
             <Route path="/test" component={Test} />
           </main>
           <Footer />

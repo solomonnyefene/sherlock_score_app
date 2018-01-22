@@ -1,18 +1,24 @@
 class Score < ApplicationRecord
+  VALID_LOOKBACKS = [1, 7, 30].freeze
   belongs_to :product
 
   has_many :connection_configs
 
   validates :product, presence: true
   validates :config, presence: true
+  validates :lookback_in_days, inclusion: { in: VALID_LOOKBACKS, message: "must be one of #{VALID_LOOKBACKS.join(', ')}" }
   validate :json_schema, if: :product
 
   def lookback_in_days
-    config.symbolize_keys[:lookback].to_i / (24 * 60 * 60 * 1000)
+    config_hash[:lookback].to_i / (24 * 60 * 60 * 1000)
   end
 
   def event_weights
-    config.deep_symbolize_keys[:event_weights].to_a
+    config_hash[:event_weights].to_a
+  end
+
+  def config_hash
+    config.to_h.deep_symbolize_keys
   end
 
   private

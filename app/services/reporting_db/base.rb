@@ -1,9 +1,9 @@
 module ReportingDB
   class Base
     CURRENT_USER_SCORE_TABLES = {
-      1 => "current_user_scores_1d",
-      7 => "current_user_scores_7d",
-      30 => "current_user_scores_30d"
+      1 => 'current_user_scores_1d',
+      7 => 'current_user_scores_7d',
+      30 => 'current_user_scores_30d'
     }.freeze
 
     def self.query(sql, *conditions)

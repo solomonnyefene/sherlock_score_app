@@ -11,7 +11,7 @@ class IdentityResult extends Component {
   };
 
   render () {
-    const { to = '/', identity, __kmid, styles } = this.props;
+    const { to = '/', identity, __kmid, styles = {} } = this.props;
 
     return (
       <Link to={to}>

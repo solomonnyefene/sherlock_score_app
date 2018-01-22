@@ -3,14 +3,10 @@ module Queries
     def run
       render status: 404, json: { messages: ["User doesn't exist."] } && return if user_id.nil?
 
-      crazy_query = traits_query + score_breakdown_query + score_by_day_query
-      crazy_result = $reporting_db.query(crazy_query)
+      traits = ::ReportingDB::Person::traits(user_id)
+      traits.each { |t| t['name'] = t['name'].humanize.titleize }.as_json
 
-      traits = crazy_result.each { |t| t['name'] = t['name'].humanize.titleize }.as_json
-
-      $reporting_db.next_result
-
-      event_breakdown = $reporting_db.store_result.as_json
+      event_breakdown = ::ReportingDB::Person::event_breakdown(user_id, lookback).as_json
 
       # Inject missing events.
       event_weights.each do |event_weight|
@@ -23,98 +19,18 @@ module Queries
         end
       end
 
-      $reporting_db.next_result
-
-      score_by_day = $reporting_db.store_result.as_json
-
-      # Calculate score history.
-      score_over_time = (0..0).to_a.map do |day|
-        lookback = (day..(day + (days_ago - 1))).map { |d| score_by_day.find { |s| s['days_ago'] == d } }
-        raw_score = lookback.compact.reduce(0) { |sum, element| sum + element['total_raw_score'] }
-        score = [(raw_score / quantile_score), 1.0].min
-        { day: day, score: score, rawScore: raw_score }
-      end
-
       # TODO: Normalize query responses using JB.
       render json: {
         success: true,
         data: {
           traits: traits,
           event_breakdown: event_breakdown,
-          # score_by_day: score_by_day,
-          score_over_time: score_over_time
+          score_over_time: [{ day: 0, score: .12 }]
         }
       }
     end
 
     private
-
-    def events
-      event_weights.map { |e| e['filter']['event'] }
-    end
-
-    def event_weights
-      score = current_user.products.first.scores.first
-      score['config']['event_weights']
-    end
-
-    def score_by_day_query
-      sums = []
-
-      events.each do |event|
-        sums << "
-          SUM(
-            CASE
-              WHEN event_id = #{event}
-              THEN count
-              ELSE 0
-            END
-          ) AS `#{event}`
-        "
-      end
-
-      "SELECT
-        days_ago,
-        SUM(count) AS total_count,
-        SUM(score) AS total_raw_score,
-        #{sumsjoin(', ')}
-      FROM user_event_scores
-      WHERE user_id = #{@user_id}
-      GROUP BY days_ago;"
-    end
-
-    def score_breakdown_query
-      "SELECT event_id as id,
-        SUM(count) AS totalCount,
-        weight,
-        SUM(score) AS totalRawScore
-      FROM user_event_scores
-      WHERE days_ago < #{days_ago}
-        AND user_id = #{user_id}
-      GROUP BY event_id;"
-    end
-
-    def traits_query
-      "SELECT
-        name,
-        first_value as firstValue,
-        last_value as lastValue
-      FROM user_traits_resolved_values
-      JOIN traits t ON t.id = trait_id
-      WHERE user_id = #{user_id};"
-    end
-
-    def user_id_query
-      "SELECT user_id
-        FROM user_trait_values utv
-          JOIN trait_values tv ON tv.id = utv.last_value_id
-        WHERE utv.trait_id = (SELECT id FROM traits WHERE name = 'email')
-          AND value = '#{email}';"
-    end
-
-    def email
-      params[:email]
-    end
 
     def user_id
       @user_id ||= params[:user_id]

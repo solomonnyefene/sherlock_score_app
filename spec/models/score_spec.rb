@@ -33,6 +33,8 @@ RSpec.describe Score do
           }
         end
 
+        subject { build(:score, config: { lookback: 123 }) }
+
         it 'is invalid' do
           expect(subject.valid?).to eq false
         end
@@ -40,11 +42,13 @@ RSpec.describe Score do
         it 'has descriptive error messages' do
           subject.valid?
 
-          expect(subject.errors.full_messages)
-            .to eq([
-                     'Too many weighted events (max is 20)',
-                     'Event weights contain duplicate filters'
-                   ])
+          expect(subject.errors.full_messages).to eq(
+            [
+              'Lookback in days must be one of 1, 7, 30',
+              'Too many weighted events (max is 20)',
+              'Event weights contain duplicate filters'
+            ]
+          )
         end
       end
 

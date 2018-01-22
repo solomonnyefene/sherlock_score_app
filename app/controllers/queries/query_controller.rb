@@ -19,5 +19,13 @@ module Queries
     def lookback
       @score.lookback_in_days
     end
+
+    def events
+      event_weights.map { |e| e['filter']['event'] }
+    end
+
+    def event_weights
+      @score['config']['event_weights']
+    end
   end
 end
