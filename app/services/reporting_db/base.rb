@@ -10,6 +10,10 @@ module ReportingDB
       connection.prepare(sql).execute(*conditions)
     end
 
+    def self.escape(val)
+      connection.escape(val.to_s)
+    end
+
     def self.connection
       $reporting_db
     end

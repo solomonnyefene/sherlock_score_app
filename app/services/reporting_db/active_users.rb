@@ -1,6 +1,6 @@
 module ReportingDB
   class ActiveUsers < ReportingDB::Base
-    def self.count(lookback: 7)
+    def self.count(lookback = 7)
       score_table = CURRENT_USER_SCORE_TABLES.fetch(lookback)
 
       query(%(
