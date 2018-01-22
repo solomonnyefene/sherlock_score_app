@@ -58,60 +58,27 @@ module Queries
     end
 
     def run_bucket
-      selects = []
-      sums = []
+      users = ::ReportingDB::Users.between_score_range(
+        quantile_score: quantile_score,
+        score_min: score_min,
+        score_max: score_max,
+        lookback: lookback,
+        events: events
+      )
 
-      events.each do |event|
-        selects << "scores.`#{event}`"
-        sums << "
-          SUM(
-            CASE
-              WHEN ues.event_id = #{event}
-              THEN ues.count
-              ELSE 0
-            END
-          ) AS `#{event}`
-        "
-      end
-
-      sql = "
-        SELECT
-          SQL_CALC_FOUND_ROWS scores.user_id as id,
-          utrv.last_value as email,
-          scores.score as score,
-          #{selectsjoin(', ')}
-        FROM (
-          SELECT
-            ues.user_id,
-            ROUND(LEAST( SUM(ues.score) / #{quantile_score}, 1) * 100, 1) AS score,
-            #{sumsjoin(', ')}
-          FROM user_event_scores ues
-          WHERE ues.days_ago < #{days_ago}
-          GROUP BY ues.user_id
-          ORDER BY `#{sort_by}` #{sort_direction}
-        ) as scores
-        JOIN user_traits_resolved_values utrv
-          ON utrv.user_id = scores.user_id
-            AND utrv.trait_name = 'email'
-        WHERE score <= #{score_max}
-          AND score >= #{score_min}
-        ORDER BY `#{sort_by}` #{sort_direction}
-        LIMIT #{limit} OFFSET #{offset};
-        SELECT FOUND_ROWS() as total_active_users;
-      "
-
-      users = $reporting_db.query(sql)
-
-      $reporting_db.next_result
-      total_active_users = $reporting_db.store_result.first.as_json['total_active_users']
+      count = ::ReportingDB::ActiveUsers.count_between_score_range(
+        score_min: (score_min / 100.0),
+        score_max: (score_max / 100.0),
+        lookback: lookback
+      )
 
       # TODO: Normalize query responses using JB.
       render json: {
         success: true,
         data: {
           eventIds: events,
-          users: users.as_json,
-          count: total_active_users
+          users: users,
+          count: count
         }
       }
     end
@@ -134,10 +101,6 @@ module Queries
       params[:bucket].to_i
     end
 
-    def events
-      score = current_user.products.first.scores.first
-      score['config']['event_weights'].map { |e| e['filter']['event'] }
-    end
 
     def sort_by
       params.permit({

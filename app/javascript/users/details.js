@@ -81,12 +81,16 @@ export default class UserDetails extends Component {
     let name
     if(75 <= score && score <= 100) {
       name = 'Most Engaged'
+      link =  '/segments/4'
     } else if (50 <= score && score <= 74) {
       name = 'Engaged'
+      link =  '/segments/3'
     } else if (25 <= score && score <= 49) {
       name = 'Passive'
+      link =  '/segments/2'
     } else {
       name = 'Least Engaged'
+      link =  '/segments/1'
     }
 
     return <Link to={link}>{ name }</Link>

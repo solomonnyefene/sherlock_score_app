@@ -6,52 +6,13 @@ module Queries
     DEFAULT_SORT_DIRECTION = 'DESC'.freeze
 
     def run
-      selects = []
-      sums = []
+      people = ::ReportingDB::Users.all(
+        events: events,
+        quantile_score: quantile_score,
+        lookback: lookback
+      )
 
-      events.each do |event|
-        selects << "scores.`#{event}`"
-        sums << "
-          SUM(
-            CASE
-              WHEN ues.event_id = #{event}
-              THEN ues.count
-              ELSE 0
-            END
-          ) AS `#{event}`
-        "
-      end
-
-      sql = "
-        SELECT
-          SQL_CALC_FOUND_ROWS scores.user_id as id,
-          utrv.last_value as email,
-          scores.score as score,
-          #{selectsjoin(', ')}
-        FROM (
-          SELECT
-            ues.user_id,
-            ROUND(LEAST( SUM(ues.score) / #{quantile_score}, 1) * 100, 1) AS score,
-            #{sumsjoin(', ')}
-          FROM user_event_scores ues
-          WHERE ues.days_ago < #{days_ago}
-          GROUP BY ues.user_id
-          ORDER BY `#{sort_by}` #{sort_direction}
-        ) as scores
-        JOIN user_traits_resolved_values utrv
-          ON utrv.user_id = scores.user_id
-            AND utrv.trait_name = 'email'
-        ORDER BY `#{sort_by}` #{sort_direction}
-        LIMIT #{limit} OFFSET #{offset};
-        SELECT FOUND_ROWS() as total_active_users;
-      "
-
-      result = $reporting_db.query(sql)
-
-      # Toggle through multi results.
-      people = result.as_json
-      $reporting_db.next_result
-      total_active_users = $reporting_db.store_result.first.as_json['total_active_users']
+      active_user_count = ::ReportingDB::ActiveUsers.count(lookback: lookback)
 
       # TODO: Normalize query responses using JB.
       render json: {
@@ -59,17 +20,12 @@ module Queries
         data: {
           eventIds: events,
           people: people,
-          totalActiveUsers: total_active_users
+          totalActiveUsers: active_user_count
         }
       }
     end
 
     private
-
-    def events
-      score = current_user.products.first.scores.first
-      score['config']['event_weights'].map { |e| e['filter']['event'] }
-    end
 
     def sort_by
       params.permit({

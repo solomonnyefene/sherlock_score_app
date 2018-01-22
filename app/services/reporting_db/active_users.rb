@@ -7,6 +7,17 @@ module ReportingDB
       ].squish).first.values.first
     end
 
+    def self.count_between_score_range(score_min:, score_max:, lookback: 7)
+      puts score_min
+      puts score_max
+      query(%[
+        SELECT COUNT(user_id)
+        FROM current_user_scores_#{lookback}d
+        WHERE score >= ?
+        AND score <= ?
+      ].squish, score_min, score_max).first.values.first
+    end
+
     def self.top(limit, lookback: 7)
       where(limit: limit, offset: 0, order: 'DESC', lookback: lookback)
     end
