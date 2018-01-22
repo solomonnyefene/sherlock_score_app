@@ -1,5 +1,5 @@
 module ReportingDB
-  class People < ReportingDB::Base
+  class Users < ReportingDB::Base
     def self.all(events, quantile_score, lookback, limit = 50, offset = 0, sort_by = 'score', sort_direction = 'DESC')
       selects = []
       sums = []

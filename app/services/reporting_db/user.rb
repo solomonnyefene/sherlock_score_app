@@ -1,5 +1,5 @@
 module ReportingDB
-  class Person < ReportingDB::Base
+  class User < ReportingDB::Base
     def self.traits(user_id)
       query(%(
         SELECT

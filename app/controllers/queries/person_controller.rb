@@ -3,10 +3,10 @@ module Queries
     def run
       render status: 404, json: { messages: ["User doesn't exist."] } && return if user_id.nil?
 
-      traits = ::ReportingDB::Person::traits(user_id)
+      traits = ::ReportingDB::User::traits(user_id)
       traits.each { |t| t['name'] = t['name'].humanize.titleize }.as_json
 
-      event_breakdown = ::ReportingDB::Person::event_breakdown(user_id, lookback).as_json
+      event_breakdown = ::ReportingDB::User::event_breakdown(user_id, lookback).as_json
 
       # Inject missing events.
       event_weights.each do |event_weight|

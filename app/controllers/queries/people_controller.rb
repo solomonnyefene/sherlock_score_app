@@ -6,7 +6,7 @@ module Queries
     DEFAULT_SORT_DIRECTION = 'DESC'.freeze
 
     def run
-      people = ::ReportingDB::People.all(
+      people = ::ReportingDB::Users.all(
         events,
         quantile_score,
         lookback,
