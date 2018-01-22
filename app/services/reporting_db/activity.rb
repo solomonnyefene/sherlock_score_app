@@ -22,7 +22,7 @@ module ReportingDB
     end
 
     def self.all_events(lookback: 7)
-      score_table = USER_SCORE_TABLES.fetch(lookback)
+      score_table = CURRENT_USER_SCORE_TABLES.fetch(lookback)
 
       query(%(
         SELECT event_id as id, name,
