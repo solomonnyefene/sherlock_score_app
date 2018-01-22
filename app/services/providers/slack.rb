@@ -12,7 +12,7 @@ module Providers
 
     def send_message(message)
       post('/api/chat.postMessage', message.merge({
-        token: credentials['access_token'],
+        token: credentials['access_token']
       }))
     end
 

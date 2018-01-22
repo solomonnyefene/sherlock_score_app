@@ -21,7 +21,7 @@ RSpec.describe Kissmetrics::CAR::Response do
   describe 'initialize' do
     before do
       allow(Rails.logger).to receive(:info).with(
-        "Communication with core-app-rails was successful: response_status=200"
+        'Communication with core-app-rails was successful: response_status=200'
       )
     end
 
@@ -29,7 +29,7 @@ RSpec.describe Kissmetrics::CAR::Response do
       subject
 
       expect(Rails.logger).to have_received(:info).with(
-        "Communication with core-app-rails was successful: response_status=200"
+        'Communication with core-app-rails was successful: response_status=200'
       )
     end
   end

@@ -6,18 +6,14 @@ module Queries
     CENSORING_PERCENTILE = 0.9
 
     def quantile_score
-      sql = "SELECT quantile_score(#{ CENSORING_PERCENTILE }, 0,  #{ days_ago })"
+      sql = "SELECT quantile_score(#{CENSORING_PERCENTILE}, 0,  #{days_ago})"
 
       result = $reporting_db.query(sql, as: :array)
       result.first.first # This is a bit awkward.
     end
 
-    def score
-      @score
-    end
-
     def days_ago
-      score.config['lookback'] / 86400000
+      @score.config['lookback'] / 86_400_000
     end
 
     def lookback

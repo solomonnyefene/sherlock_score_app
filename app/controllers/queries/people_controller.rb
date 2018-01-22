@@ -1,7 +1,7 @@
 module Queries
   class PeopleController < Queries::QueryController
-    DEFAULT_LIMIT = 50.freeze
-    DEFAULT_OFFSET = 0.freeze
+    DEFAULT_LIMIT = 50
+    DEFAULT_OFFSET = 0
     DEFAULT_SORT_BY = 'score'.freeze
     DEFAULT_SORT_DIRECTION = 'DESC'.freeze
 
@@ -10,15 +10,15 @@ module Queries
       sums = []
 
       events.each do |event|
-        selects << "scores.`#{ event }`"
+        selects << "scores.`#{event}`"
         sums << "
           SUM(
             CASE
-              WHEN ues.event_id = #{ event }
+              WHEN ues.event_id = #{event}
               THEN ues.count
               ELSE 0
             END
-          ) AS `#{ event }`
+          ) AS `#{event}`
         "
       end
 
@@ -27,22 +27,22 @@ module Queries
           SQL_CALC_FOUND_ROWS scores.user_id as id,
           utrv.last_value as email,
           scores.score as score,
-          #{ selects.join(', ') }
+          #{selectsjoin(', ')}
         FROM (
           SELECT
             ues.user_id,
-            ROUND(LEAST( SUM(ues.score) / #{ quantile_score }, 1) * 100, 1) AS score,
-            #{ sums.join(', ') }
+            ROUND(LEAST( SUM(ues.score) / #{quantile_score}, 1) * 100, 1) AS score,
+            #{sumsjoin(', ')}
           FROM user_event_scores ues
-          WHERE ues.days_ago < #{ days_ago }
+          WHERE ues.days_ago < #{days_ago}
           GROUP BY ues.user_id
-          ORDER BY `#{ sort_by }` #{ sort_direction }
+          ORDER BY `#{sort_by}` #{sort_direction}
         ) as scores
         JOIN user_traits_resolved_values utrv
           ON utrv.user_id = scores.user_id
             AND utrv.trait_name = 'email'
-        ORDER BY `#{ sort_by }` #{ sort_direction }
-        LIMIT #{ limit } OFFSET #{ offset };
+        ORDER BY `#{sort_by}` #{sort_direction}
+        LIMIT #{limit} OFFSET #{offset};
         SELECT FOUND_ROWS() as total_active_users;
       "
 
@@ -68,7 +68,7 @@ module Queries
 
     def events
       score = current_user.products.first.scores.first
-      events = score["config"]["event_weights"].map{|e| e["filter"]["event"]}
+      score['config']['event_weights'].map { |e| e['filter']['event'] }
     end
 
     def sort_by
@@ -81,7 +81,7 @@ module Queries
 
     def sort_direction
       params.permit({
-        sort_direction: ['asc', 'ASC', 'desc', 'DESC']
+        sort_direction: %w[asc ASC desc DESC]
       })
 
       params['sort_direction'] || DEFAULT_SORT_DIRECTION

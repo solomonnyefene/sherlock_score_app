@@ -27,7 +27,7 @@ module Kissmetrics
 
       def json
         Oj.load(body, symbol_keys: true)
-      rescue Oj::ParseError => e
+      rescue Oj::ParseError
         json_parse_error
       end
 
