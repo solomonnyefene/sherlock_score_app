@@ -67,11 +67,9 @@ RSpec.describe SegmentsController do
           end
 
           context 'when the request to Kissmetrics is unsuccessful' do
-            let(:status) { 500 }
-            let(:payload) do
+            let(:status) { 400 }
+            let(:car_response) do
               {
-                iss: ENV['JWT_INCOMING_ISSUERS'],
-                aud: ENV['JWT_INCOMING_AUDIENCE'],
                 status: status,
                 messages: ['Some error message from Kissmetrics']
               }
@@ -84,12 +82,12 @@ RSpec.describe SegmentsController do
               )
             end
 
-            it 'returns a 500 Internal Server Error' do
+            it 'returns a 400 Bad Request' do
               subject
 
               expect(json).to eq(
-                status: 500,
-                messages: ['There was an error fetching your segments.']
+                status: 400,
+                messages: ['CAR: Some error message from Kissmetrics']
               )
             end
           end
@@ -152,6 +150,14 @@ RSpec.describe SegmentsController do
                 }
               }
             end
+            let(:params) do
+              {
+                name: 'My Segment',
+                filter_definition: {
+                  type: 'event', event: 1
+                }
+              }
+            end
 
             before :each do
               stub_request(:post, endpoint).to_return(
@@ -178,14 +184,32 @@ RSpec.describe SegmentsController do
             end
           end
 
+          context 'when omitting the filter definition in the request' do
+            it 'returns a 400 Bad Request' do
+              subject
+
+              expect(json).to eq(
+                status: 400,
+                messages: ['param is missing or the value is empty: filter_definition']
+              )
+            end
+          end
+
           context 'when the request to Kissmetrics is unsuccessful' do
-            let(:status) { 500 }
-            let(:payload) do
+            let(:status) { 400 }
+            let(:car_response) do
               {
-                iss: ENV['JWT_INCOMING_ISSUERS'],
-                aud: ENV['JWT_INCOMING_AUDIENCE'],
                 status: status,
                 messages: ['Some error message from Kissmetrics']
+              }
+            end
+            let(:params) do
+              {
+                name: 'My Segment',
+                filter_definition: {
+                  type: 'event',
+                  event: 1
+                }
               }
             end
 
@@ -196,12 +220,12 @@ RSpec.describe SegmentsController do
               )
             end
 
-            it 'returns a 500 Internal Server Error' do
+            it 'returns a 400 Bad Request' do
               subject
 
               expect(json).to eq(
-                status: 500,
-                messages: ['There was an error creating your segment']
+                status: 400,
+                messages: ['CAR: Some error message from Kissmetrics']
               )
             end
           end
@@ -295,11 +319,9 @@ RSpec.describe SegmentsController do
           end
 
           context 'when the request to Kissmetrics is unsuccessful' do
-            let(:status) { 500 }
-            let(:payload) do
+            let(:status) { 400 }
+            let(:car_response) do
               {
-                iss: ENV['JWT_INCOMING_ISSUERS'],
-                aud: ENV['JWT_INCOMING_AUDIENCE'],
                 status: status,
                 messages: ['Some error message from Kissmetrics']
               }
@@ -312,12 +334,12 @@ RSpec.describe SegmentsController do
               )
             end
 
-            it 'returns a 500 Internal Server Error' do
+            it 'returns a 400 Bad Request' do
               subject
 
               expect(json).to eq(
-                status: 500,
-                messages: ['There was an error updating your segment']
+                status: 400,
+                messages: ['CAR: Some error message from Kissmetrics']
               )
             end
           end
@@ -411,11 +433,9 @@ RSpec.describe SegmentsController do
           end
 
           context 'when the request to Kissmetrics is unsuccessful' do
-            let(:status) { 500 }
-            let(:payload) do
+            let(:status) { 400 }
+            let(:car_response) do
               {
-                iss: ENV['JWT_INCOMING_ISSUERS'],
-                aud: ENV['JWT_INCOMING_AUDIENCE'],
                 status: status,
                 messages: ['Some error message from Kissmetrics']
               }
@@ -428,12 +448,12 @@ RSpec.describe SegmentsController do
               )
             end
 
-            it 'returns a 500 Internal Server Error' do
+            it 'returns a 400 Bad Request' do
               subject
 
               expect(json).to eq(
-                status: 500,
-                messages: ['There was an error deleting your segment']
+                status: 400,
+                messages: ['CAR: Some error message from Kissmetrics']
               )
             end
           end

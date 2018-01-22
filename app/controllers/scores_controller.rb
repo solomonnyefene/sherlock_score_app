@@ -16,7 +16,7 @@ class ScoresController < KmAuthenticatedController
     if @score.update(create_params)
       ReportingDB::Scores.refresh!(event_weights: @score.event_weights)
     else
-      render_error(status: 500, messages: @score.errors.full_messages)
+      render_error(status: 400, messages: @score.errors.full_messages)
     end
   end
 
@@ -26,7 +26,7 @@ class ScoresController < KmAuthenticatedController
     if @score.update(update_params)
       ReportingDB::Scores.refresh!(event_weights: @score.event_weights)
     else
-      render_error(status: 500, messages: @score.errors.full_messages)
+      render_error(status: 400, messages: @score.errors.full_messages)
     end
   end
 
