@@ -41,31 +41,31 @@ class SlackWorker
       username: 'sherlockbot',
       channel: channel_id,
       text: "What's up, Holmes! #{count} new #{noun} #{verb} *#{segment_name}*.",
-      attachments: Oj.generate(
-        [
-          {
-            color: '#46CBA4',
-            fields: [
-              {
-                title: 'Segment Name',
-                value: segment_name,
-                short: true
-              },
-              {
-                title: 'Score Range',
-                value: score_range,
-                short: true
-              },
-              {
-                title: noun.capitalize,
-                value: truncated_people,
-                short: false
-              }
-            ]
-          }
-        ]
-      )
+      attachments: attachments(noun)
     }
+  end
+
+  def attachments(noun)
+    Oj.generate([{
+      color: '#46CBA4',
+      fields: [
+        {
+          title: 'Segment Name',
+          value: segment_name,
+          short: true
+        },
+        {
+          title: 'Score Range',
+          value: score_range,
+          short: true
+        },
+        {
+          title: noun.capitalize,
+          value: truncated_people,
+          short: false
+        }
+      ]
+    }])
   end
 
   def connection

@@ -18,12 +18,12 @@ module Queries
     ].freeze
 
     def run
+      ranges = BUCKET_SCORE_RANGES.each_with_index.map do |r, i|
+        [r.first / 100.0, r.last / 100.0, BUCKET_NAMES[i]]
+      end
+
       segments = ::ReportingDB::Segments.overview(
-        ranges: BUCKET_SCORE_RANGES.each_with_index.map{ |r, i| [
-          r.first / 100.0,
-          r.last / 100.0,
-          BUCKET_NAMES[i]
-        ] },
+        ranges: ranges,
         lookback: lookback
       )
 
@@ -36,9 +36,8 @@ module Queries
 
     def run_bucket
       users = ::ReportingDB::Users.between_score_range(
+        score_range: [score_min, score_max],
         quantile_score: quantile_score,
-        score_min: score_min,
-        score_max: score_max,
         lookback: lookback,
         events: events
       )

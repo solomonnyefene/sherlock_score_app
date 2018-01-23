@@ -11,7 +11,7 @@ module ReportingDB
         SELECT
           t.range AS name,
           count(*) AS count,
-          avg(t.score) AS avg_score
+          ROUND(avg(t.score) * 100, 1) AS avgScore
         FROM (
           SELECT CASE
             #{cases.join(' ')}
@@ -19,7 +19,7 @@ module ReportingDB
             score
           FROM current_user_scores_#{lookback}d) t
         GROUP BY name
-        ORDER BY avg_score DESC;
+        ORDER BY avgScore DESC;
       ).squish)
     end
 
