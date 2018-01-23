@@ -1,4 +1,3 @@
-# rubocop:disable MethodLength
 module ReportingDB
   class Users < ReportingDB::Base
     DEFAULT_LIMIT = 50

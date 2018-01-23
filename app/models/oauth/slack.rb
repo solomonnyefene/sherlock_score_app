@@ -6,7 +6,6 @@ module Oauth
       @connection ||= slack_connection
     end
 
-    # rubocop:disable Metrics/AbcSize
     def update_connection(_)
       auth = request.env['omniauth.auth']
 
