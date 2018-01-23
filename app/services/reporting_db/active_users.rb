@@ -13,8 +13,8 @@ module ReportingDB
       query(%[
         SELECT COUNT(user_id)
         FROM current_user_scores_#{lookback}d
-        WHERE score >= ?
-        AND score <= ?
+        WHERE score > ?
+        AND score < ?
       ].squish, score_min, score_max).first.values.first
     end
 

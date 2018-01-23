@@ -77,8 +77,8 @@ module ReportingDB
         JOIN user_traits_resolved_values utrv
           ON utrv.user_id = scores.user_id
             AND utrv.trait_name = 'email'
-        WHERE score >= ?
-          AND score <= ?
+        WHERE score > ?
+          AND score < ?
         ORDER BY `#{escape(sort_by)}` #{escape(sort_direction)}
         LIMIT #{escape(limit)} OFFSET #{escape(offset)};
       ).squish, lookback, score_min, score_max)
