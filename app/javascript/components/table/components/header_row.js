@@ -5,7 +5,7 @@ const Cell = ({ column, name, index, onSort }) => {
   const columnWidth = column.width || 200;
 
   return (
-    <td style={{ width: columnWidth }} onClick={() => onSort(index)}>
+    <td style={{ width: columnWidth, maxWidth: columnWidth }} onClick={() => onSort(index)}>
       {name}
     </td>
   );

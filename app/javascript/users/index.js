@@ -15,12 +15,13 @@ const COLUMNS = [
   {
     name: 'Identity',
     type: 'identity',
-    width: 400,
+    width: 280,
     render: ({ id, email }) => ({ id, email })
   },
   {
     name: 'Score',
     type: 'donut',
+    width: 150,
     render: ({ score }) => score
   }
 ];
@@ -103,7 +104,13 @@ export default class People extends Component {
     const { product, events } = this.props
     const columns = [
       ...COLUMNS,
-      ...eventIds.map(id => ({ name: product.findEventByIndex(id).get('name'), render: (row) => row[id] }))
+      ...eventIds.map(id => (
+        {
+          name: product.findEventByIndex(id).get('name'),
+          width: 150,
+          render: (row) => Math.floor(row[id])
+        }
+      ))
     ]
 
     const overviewLinkClass = classNames({ [subheadingStyles.active]: activeTab === 'overview' });
