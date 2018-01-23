@@ -12,12 +12,16 @@ module Queries
       result.first.first # This is a bit awkward.
     end
 
+    def score
+      @score
+    end
+
     def days_ago
-      @score.config['lookback'] / 86_400_000
+      score.config['lookback'] / 86_400_000
     end
 
     def lookback
-      @score.lookback_in_days
+      score.lookback_in_days
     end
 
     def events
@@ -25,7 +29,8 @@ module Queries
     end
 
     def event_weights
-      @score['config']['event_weights']
+      score['config']['event_weights']
     end
+
   end
 end
