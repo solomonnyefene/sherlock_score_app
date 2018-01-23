@@ -3,10 +3,10 @@ module Queries
     def run
       render status: 404, json: { messages: ["User doesn't exist."] } && return if user_id.nil?
 
-      traits = ::ReportingDB::User.traits(user_id)
+      traits = ReportingDB::User.traits(user_id)
       traits.each { |t| t['name'] = t['name'].humanize.titleize }.as_json
 
-      recent_event_breakdown = ::ReportingDB::User.event_breakdown(user_id, lookback).as_json
+      recent_event_breakdown = ReportingDB::User.event_breakdown(user_id, lookback).as_json
       event_breakdown = inject_missing_events(recent_event_breakdown)
 
       # TODO: Normalize query responses using JB.
