@@ -28,15 +28,7 @@ const getSegments =
             },
             credentials: 'same-origin'
           }).then(results => results.json()).then(({ data }) => {
-            let segments = data.map((segment, index) => {
-              return [
-                LABELS[index],
-                segment.count,
-                segment.average
-              ]
-            });
-
-            this.setState({ segments });
+            this.setState({ segments: data });
           });
         }
         render() {

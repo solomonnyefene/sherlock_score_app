@@ -18,14 +18,16 @@ const NAME_TO_BUCKET = {
 const COLUMNS = [
   {
     name: 'Segment',
-    render: ([ name ]) => <Link to={`/segments/${ NAME_TO_BUCKET[name] }`}>{ name }</Link>
+    render: ({ name }) => <Link to={`/segments/${ NAME_TO_BUCKET[name] }`}>{ name }</Link>
   },
   {
-    name: 'Active Users'
+    name: 'Active Users',
+    render: ({ count }) => count
   },
   {
     name: 'Avg Score',
-    type: 'donut'
+    type: 'donut',
+    render: ({ avgScore }) => avgScore
   }
 ]
 
