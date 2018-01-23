@@ -101,7 +101,6 @@ module Queries
       params[:bucket].to_i
     end
 
-
     def sort_by
       params.permit({
         sort_by: ['score', 'identity', *events]

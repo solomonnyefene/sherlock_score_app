@@ -42,15 +42,15 @@ module ReportingDB
       score_table = CURRENT_USER_SCORE_TABLES.fetch(lookback)
 
       query(%(
-        SELECT email_trait.last_value as email, city_trait.last_value as city, #{ score_table }.score
-        FROM #{ score_table }
+        SELECT email_trait.last_value as email, city_trait.last_value as city, #{score_table}.score
+        FROM #{score_table}
           JOIN user_traits_resolved_values as email_trait
-          ON email_trait.user_id = #{ score_table }.user_id
+          ON email_trait.user_id = #{score_table}.user_id
           AND email_trait.trait_id = (
             SELECT id FROM traits WHERE name = 'email'
           )
           JOIN user_traits_resolved_values as city_trait
-          ON city_trait.user_id = #{ score_table }.user_id
+          ON city_trait.user_id = #{score_table}.user_id
           AND city_trait.trait_id = (
             SELECT id FROM traits WHERE name = 'city'
           )
