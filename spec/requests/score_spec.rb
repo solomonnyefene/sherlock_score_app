@@ -161,7 +161,10 @@ RSpec.describe ScoresController do
 
             expect(json).to eq(
               status: 400,
-              messages: ['Reasons']
+              messages: [
+                'Lookback in days must be one of 1, 7, 30',
+                'Reasons'
+              ]
             )
           end
         end
@@ -174,7 +177,7 @@ RSpec.describe ScoresController do
             {
               product_id: product.id,
               config: {
-                lookback: 1_234_567,
+                lookback: 604_800_000,
                 event_weights: [
                   {
                     weight: 9,
@@ -279,7 +282,10 @@ RSpec.describe ScoresController do
 
                 expect(json).to eq(
                   status: 400,
-                  messages: ['Reasons']
+                  messages: [
+                    'Lookback in days must be one of 1, 7, 30',
+                    'Reasons'
+                  ]
                 )
               end
             end
@@ -299,7 +305,7 @@ RSpec.describe ScoresController do
                         weight: 9
                       }
                     ],
-                    lookback: 1_234_567
+                    lookback: 604_800_000
                   }
                 }
               end
@@ -328,7 +334,7 @@ RSpec.describe ScoresController do
                         weight: 9
                       }
                     ],
-                    lookback: 1_234_567
+                    lookback: 604_800_000
                   }
                 }
               end
