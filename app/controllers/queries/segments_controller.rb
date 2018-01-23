@@ -4,56 +4,33 @@ module Queries
     DEFAULT_OFFSET = 0
     DEFAULT_SORT_BY = 'score'.freeze
     DEFAULT_SORT_DIRECTION = 'DESC'.freeze
+    BUCKET_NAMES = [
+      'Least Engaged',
+      'Passive',
+      'Engaged',
+      'Most Engaged'
+    ].freeze
     BUCKET_SCORE_RANGES = [
-      [0, 24],
-      [25, 49],
-      [50, 74],
-      [75, 100]
+      [0, 25],
+      [24, 50],
+      [49, 75],
+      [74, 101]
     ].freeze
 
     def run
-      sql = "
-        SELECT user_id,
-          SUM(score) as score
-        FROM user_event_scores
-        WHERE days_ago < #{days_ago}
-        GROUP BY user_id
-        ORDER BY score DESC;
-      "
-      users = $reporting_db.query(sql, as: :array)
-
-      top = users.first[1]
-      percentiles = [
-        top * 0.9 * 0.75,
-        top * 0.9 * 0.5,
-        top * 0.9 * 0.25,
-        0
-      ]
-
-      segments = [
-        users.select { |user| user[1] >= percentiles[0] },
-        users.select { |user| (user[1] < percentiles[0] && user[1] >= percentiles[1]) },
-        users.select { |user| (user[1] < percentiles[1] && user[1] >= percentiles[2]) },
-        users.select { |user| (user[1] < percentiles[2] && user[1] >= percentiles[3]) }
-      ]
-
-      segment_data = []
-      segments.each do |segment|
-        sum = 0
-        segment.each { |el| sum += el[1] }
-        avg = (sum / segment.count) / (top * 0.9) * 100
-        avg = 100 if avg > 100
-
-        segment_data << {
-          count: segment.count,
-          average: avg.to_i
-        }
-      end
+      segments = ::ReportingDB::Segments.overview(
+        ranges: BUCKET_SCORE_RANGES.each_with_index.map{ |r, i| [
+          r.first / 100.0,
+          r.last / 100.0,
+          BUCKET_NAMES[i]
+        ] },
+        lookback: lookback
+      )
 
       # TODO: Normalize query responses using JB.
       render json: {
         success: true,
-        data: segment_data
+        data: segments
       }
     end
 
