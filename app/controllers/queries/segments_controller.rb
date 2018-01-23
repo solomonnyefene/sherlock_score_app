@@ -27,7 +27,6 @@ module Queries
         lookback: lookback
       )
 
-      # TODO: Normalize query responses using JB.
       render json: {
         success: true,
         data: segments
