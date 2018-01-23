@@ -42,7 +42,7 @@ export default class Table extends Component {
     }
 
     let tableWidth = columns.slice(1).reduce((sum, column) => {
-      return sum + (column.width || 200);
+      return sum + (column.width || 200) + 50;
     }, 0);
 
     return tableWidth;
@@ -54,7 +54,7 @@ export default class Table extends Component {
       return 0;
     }
 
-    return (columns[0].width || 200) + 25;
+    return (columns[0].width || 200) + 50;
   }
 
   render() {
