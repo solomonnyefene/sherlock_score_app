@@ -17,7 +17,7 @@ module Queries
     private
 
     def events
-      score['config']['event_weights'].map { |e| e['filter']['event'] }
+      event_weights.map { |e| e['filter']['event'] }
     end
 
     def event_filter

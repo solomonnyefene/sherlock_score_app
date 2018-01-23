@@ -3,6 +3,8 @@ module Queries
     load_and_authorize_resource :score
     respond_to :json
 
+    attr_reader :score
+
     CENSORING_PERCENTILE = 0.9
 
     def quantile_score
@@ -13,11 +15,11 @@ module Queries
     end
 
     def days_ago
-      @score.config['lookback'] / 86_400_000
+      score.config['lookback'] / 86_400_000
     end
 
     def lookback
-      @score.lookback_in_days
+      score.lookback_in_days
     end
 
     def events
@@ -25,7 +27,8 @@ module Queries
     end
 
     def event_weights
-      @score['config']['event_weights']
+      score['config']['event_weights']
     end
+
   end
 end
