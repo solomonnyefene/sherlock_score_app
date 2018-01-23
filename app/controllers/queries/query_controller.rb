@@ -3,6 +3,8 @@ module Queries
     load_and_authorize_resource :score
     respond_to :json
 
+    attr_reader :score
+
     CENSORING_PERCENTILE = 0.9
 
     def quantile_score
@@ -10,10 +12,6 @@ module Queries
 
       result = $reporting_db.query(sql, as: :array)
       result.first.first # This is a bit awkward.
-    end
-
-    def score
-      @score
     end
 
     def days_ago
