@@ -19,6 +19,56 @@ AllCops:
     - 'scripts/km_send'
   TargetRubyVersion: 2.4
 
+Layout/AlignArray:
+  Enabled: false
+Layout/AlignParameters:
+  Enabled: false
+Layout/DotPosition:
+  Enabled: false
+Layout/EmptyComment:
+  Enabled: false
+Layout/EmptyLinesAroundClassBody:
+  Enabled: false
+Layout/EmptyLinesAroundModuleBody:
+  Enabled: false
+Layout/IndentArray:
+  Enabled: false
+Layout/IndentHash:
+  Enabled: false
+Layout/LeadingCommentSpace:
+  Enabled: false
+Layout/MultilineArrayBraceLayout:
+  Enabled: false
+Layout/MultilineHashBraceLayout:
+  Enabled: false
+Layout/MultilineMethodCallBraceLayout:
+  Enabled: false
+Layout/MultilineMethodCallIndentation:
+  Enabled: false
+Layout/MultilineMethodDefinitionBraceLayout:
+  Enabled: false
+Layout/MultilineOperationIndentation:
+  Enabled: false
+Layout/SpaceInsideArrayLiteralBrackets:
+  Enabled: false
+
+Metrics/LineLength:
+  Enabled: false
+Metrics/MethodLength:
+  Max: 50
+Metrics/AbcSize:
+  Max: 50
+Metrics/ClassLength:
+  CountComments: false
+  Max: 500
+Metrics/BlockLength:
+  Enabled: false
+Metrics/ParameterLists:
+  Enabled: false
+
+Naming/AccessorMethodName:
+  Enabled: false
+
 Style/Alias:
   EnforcedStyle: prefer_alias_method
 Style/BracesAroundHashParameters:
@@ -29,20 +79,7 @@ Style/GlobalVars:
   Enabled: false
 Style/FrozenStringLiteralComment:
   Enabled: false
-Metrics/LineLength:
-  Enabled: false
-Metrics/MethodLength:
-  Max: 20
-Metrics/AbcSize:
-  Max: 20
-Metrics/ClassLength:
-  CountComments: false
-  Max: 200
-Layout/IndentHash:
-  Enabled: false
 Rails/TimeZone:
   Enabled: false
 Style/SingleLineBlockParams:
-  Enabled: false
-Metrics/BlockLength:
   Enabled: false
