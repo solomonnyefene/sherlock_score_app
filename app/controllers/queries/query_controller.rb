@@ -10,7 +10,6 @@ module Queries
     # TODO: Move this out of the controller
     def quantile_score
       db = ReportingDB::Base.database_for(product)
-      # FIXME: Will need to pass the database as an argument most likely
       sql = "SELECT #{db}.quantile_score(#{CENSORING_PERCENTILE}, #{lookback});"
 
       $reporting_db.query(sql, as: :array).first.first
