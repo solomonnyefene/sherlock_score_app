@@ -18,7 +18,7 @@ import TopAccounts from '../dashboard/components/top_accounts';
 @getEvent()
 class ActivityDetail extends Component {
   render() {
-    const { event: { name, active_users, total_events, total_score } } = this.props;
+    const { event: { name, active_users, total_events, avg_score } } = this.props;
 
     return (
       <div>
@@ -40,7 +40,7 @@ class ActivityDetail extends Component {
             </div>
             <div>
               <span>Avg score</span>
-              <h2>{round((total_score / active_users) * 100, 0)}</h2>
+              <h2>{round(avg_score * 100, 0)}</h2>
             </div>
           </div>
           <div className={styles.topUsers}>

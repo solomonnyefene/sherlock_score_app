@@ -40,7 +40,7 @@ const COLUMNS = [
   {
     name: 'Avg score of users',
     type: 'donut',
-    render: ({ active_users, total_score }) => round(total_score / active_users, 0)
+    render: ({ avg_score }) => round((avg_score * 100), 0)
   }
 ];
 
