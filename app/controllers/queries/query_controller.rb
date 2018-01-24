@@ -7,28 +7,29 @@ module Queries
 
     CENSORING_PERCENTILE = 0.9
 
+    # TODO: Move this out of the controller
     def quantile_score
-      sql = "SELECT quantile_score(#{CENSORING_PERCENTILE}, 0,  #{days_ago})"
+      db = ReportingDB::Base.database_for(product)
+      # FIXME: Will need to pass the database as an argument most likely
+      sql = "SELECT #{db}.quantile_score(#{CENSORING_PERCENTILE}, #{lookback});"
 
-      result = $reporting_db.query(sql, as: :array)
-      result.first.first # This is a bit awkward.
+      $reporting_db.query(sql, as: :array).first.first
     end
 
-    def days_ago
-      score.config['lookback'] / 86_400_000
+    def product
+      @product ||= @score.product
     end
 
     def lookback
-      score.lookback_in_days
+      @lookback ||= @score.lookback_in_days
     end
 
     def events
-      event_weights.map { |e| e['filter']['event'] }
+      @events ||= @score.events
     end
 
     def event_weights
-      score['config']['event_weights']
+      @event_weights ||= @score.event_weights
     end
-
   end
 end

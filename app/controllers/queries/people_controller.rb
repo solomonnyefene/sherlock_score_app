@@ -6,13 +6,17 @@ module Queries
     DEFAULT_SORT_DIRECTION = 'DESC'.freeze
 
     def run
-      people = ::ReportingDB::Users.all(
+      people = ReportingDB::Users.all(
         events: events,
         quantile_score: quantile_score,
-        lookback: lookback
+        lookback: lookback,
+        product: product
       )
 
-      active_user_count = ::ReportingDB::ActiveUsers.count(lookback: lookback)
+      active_user_count = ReportingDB::ActiveUsers.count(
+        lookback: lookback,
+        product: product
+      )
 
       # TODO: Normalize query responses using JB.
       render json: {

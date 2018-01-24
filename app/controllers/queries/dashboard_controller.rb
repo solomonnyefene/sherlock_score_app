@@ -1,17 +1,17 @@
 module Queries
   class DashboardController < Queries::QueryController
     def index
-      @count = ::ReportingDB::ActiveUsers.count(lookback: lookback)
-      @top = ::ReportingDB::ActiveUsers.top(20, lookback: lookback)
-      @average_score = ::ReportingDB::Scores.average(lookback: lookback)
-      @quantiles = ::ReportingDB::Scores.quantiles(bins: 4, lookback: lookback)
-      @breakdown = ::ReportingDB::Scores.breakdown(lookback: lookback)
+      @count = ReportingDB::ActiveUsers.count(query_params)
+      @top = ReportingDB::ActiveUsers.top(20, query_params)
+      @average_score = ReportingDB::Scores.average(query_params)
+      @quantiles = ReportingDB::Scores.quantiles(query_params)
+      @breakdown = ReportingDB::Scores.breakdown(query_params)
     end
 
     private
 
-    def lookback
-      @score.lookback_in_days
+    def query_params
+      { lookback: lookback, product: product }
     end
   end
 end

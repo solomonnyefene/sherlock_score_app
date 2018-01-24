@@ -21,6 +21,10 @@ class Score < ApplicationRecord
     config.to_h.deep_symbolize_keys
   end
 
+  def events
+    event_weights.map { |event_weight| event_weight[:filter][:event] }
+  end
+
   private
 
   def qapi
