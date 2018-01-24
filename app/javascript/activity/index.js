@@ -34,12 +34,12 @@ const COLUMNS = [
     render: ({ total_events }) => total_events
   },
   {
-    name: 'Times per user',
+    name: 'Avg times per user',
     render: ({ active_users, total_events }) => round(total_events / active_users, 1)
   },
   {
     name: 'Avg score of users',
-    render: ({ active_users, total_score }) => round(total_score / active_users, 1)
+    render: ({ avg_score }) => round(avg_score * 100, 1)
   }
 ];
 
