@@ -22,9 +22,10 @@ module Queries
         [r.first / 100.0, r.last / 100.0, BUCKET_NAMES[i]]
       end
 
-      segments = ::ReportingDB::Segments.overview(
+      segments = ReportingDB::Segments.overview(
         ranges: ranges,
-        lookback: lookback
+        lookback: lookback,
+        product: product
       )
 
       render json: {
@@ -34,17 +35,19 @@ module Queries
     end
 
     def run_bucket
-      users = ::ReportingDB::Users.between_score_range(
+      users = ReportingDB::Users.between_score_range(
         score_range: [score_min, score_max],
         quantile_score: quantile_score,
         lookback: lookback,
-        events: events
+        events: events,
+        product: product
       )
 
-      count = ::ReportingDB::ActiveUsers.count_between_score_range(
+      count = ReportingDB::ActiveUsers.count_between_score_range(
         score_min: (score_min / 100.0),
         score_max: (score_max / 100.0),
-        lookback: lookback
+        lookback: lookback,
+        product: product
       )
 
       # TODO: Normalize query responses using JB.

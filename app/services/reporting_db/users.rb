@@ -5,63 +5,65 @@ module ReportingDB
     DEFAULT_SORT_BY = 'score'.freeze
     DEFAULT_SORT_DIRECTION = 'DESC'.freeze
 
-    def self.all(events:, quantile_score:, lookback: 7, filters: {})
+    def self.all(events:, quantile_score:, lookback: 7, filters: {}, product:)
+      db = database_for(product)
       cleaned_filters = clean_filters(filters)
       selects, sums = build_event_cases(events)
 
-      query(%(
+      query(%[
         SELECT
-          scores.user_id as id,
-          utrv.last_value as email,
-          scores.score as score,
+          scores.user_id AS id,
+          utrv.last_value AS email,
+          scores.score AS score,
           #{selects.join(', ')}
         FROM (
           SELECT
             ues.user_id,
             ROUND(LEAST( SUM(ues.score) / ?, 1) * 100, 1) AS score,
             #{sums.join(', ')}
-          FROM user_event_scores ues
+          FROM #{db}.user_event_scores ues
           WHERE ues.days_ago < ?
           GROUP BY ues.user_id
           ORDER BY #{cleaned_filters[:sort_by]} #{cleaned_filters[:sort_direction]}
-          ) as scores
-        JOIN user_traits_resolved_values utrv
+          ) AS scores
+        JOIN #{db}.user_traits_resolved_values utrv
           ON utrv.user_id = scores.user_id
             AND utrv.trait_name = 'email'
         ORDER BY #{cleaned_filters[:sort_by]} #{cleaned_filters[:sort_direction]}
         LIMIT #{cleaned_filters[:limit]} OFFSET #{cleaned_filters[:offset]};
-      ).squish, quantile_score, lookback)
+      ].squish, quantile_score, lookback)
     end
 
-    def self.between_score_range(score_range:, events:, quantile_score:, lookback: 7, filters: {})
+    def self.between_score_range(score_range:, events:, quantile_score:, lookback: 7, filters: {}, product:)
+      db = database_for(product)
       score_min, score_max = score_range
       cleaned_filters = clean_filters(filters)
       selects, sums = build_event_cases(events)
 
-      query(%(
+      query(%[
         SELECT
-          scores.user_id as id,
-          utrv.last_value as email,
-          scores.score as score,
+          scores.user_id AS id,
+          utrv.last_value AS email,
+          scores.score AS score,
           #{selects.join(', ')}
         FROM (
           SELECT
             ues.user_id,
-            ROUND(LEAST( SUM(ues.score) / ?, 1) * 100, 1) AS score,
+            ROUND(LEAST(SUM(ues.score) / ?, 1) * 100, 1) AS score,
             #{sums.join(', ')}
-          FROM user_event_scores ues
+          FROM #{db}.user_event_scores ues
           WHERE ues.days_ago < ?
           GROUP BY ues.user_id
           ORDER BY #{cleaned_filters[:sort_by]} #{cleaned_filters[:sort_direction]}
-        ) as scores
-        JOIN user_traits_resolved_values utrv
+        ) AS scores
+        JOIN #{db}.user_traits_resolved_values utrv
           ON utrv.user_id = scores.user_id
             AND utrv.trait_name = 'email'
         WHERE score > ?
           AND score < ?
         ORDER BY #{cleaned_filters[:sort_by]} #{cleaned_filters[:sort_direction]}
         LIMIT #{cleaned_filters[:limit]} OFFSET #{cleaned_filters[:offset]};
-      ).squish, quantile_score, lookback, score_min, score_max)
+      ].squish, quantile_score, lookback, score_min, score_max)
     end
 
     def self.build_event_cases(events)

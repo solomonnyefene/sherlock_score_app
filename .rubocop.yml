@@ -83,3 +83,5 @@ Rails/TimeZone:
   Enabled: false
 Style/SingleLineBlockParams:
   Enabled: false
+Style/PercentLiteralDelimiters:
+  Enabled: false

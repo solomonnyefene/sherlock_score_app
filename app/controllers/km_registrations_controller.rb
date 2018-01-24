@@ -38,6 +38,10 @@ class KmRegistrationsController < AuthenticatedController
   end
 
   def product_params
-    { km_product_id: payload[:product_id], km_auth_token: payload[:token] }
+    {
+      km_product_id: payload[:product_id],
+      km_auth_token: payload[:token],
+      reporting_database: "product_#{payload[:product_id].to_i}"
+    }
   end
 end

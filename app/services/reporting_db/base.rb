@@ -14,6 +14,10 @@ module ReportingDB
       connection.escape(val.to_s)
     end
 
+    def self.database_for(product)
+      ENV['MOCK_PRODUCT_DATABASE'] || product.reporting_database
+    end
+
     def self.connection
       $reporting_db
     end

@@ -1,12 +1,11 @@
 module Queries
   class PersonController < Queries::QueryController
     def run
-      render status: 404, json: { messages: ["User doesn't exist."] } && return if user_id.nil?
-
-      traits = ReportingDB::User.traits(user_id)
+      traits = ReportingDB::User.traits(user_id, product: product)
+      # TODO: move into model
       traits.each { |t| t['name'] = t['name'].humanize.titleize }.as_json
 
-      recent_event_breakdown = ReportingDB::User.event_breakdown(user_id, lookback).as_json
+      recent_event_breakdown = ReportingDB::User.event_breakdown(user_id, lookback, product: product).as_json
       event_breakdown = inject_missing_events(recent_event_breakdown)
 
       # TODO: Normalize query responses using JB.
@@ -22,10 +21,11 @@ module Queries
 
     private
 
+    # TODO: Move into model
     def inject_missing_events(event_breakdown)
       event_weights.each do |event_weight|
-        event = event_weight['filter']['event']
-        weight = event_weight['weight']
+        event = event_weight[:filter][:event]
+        weight = event_weight[:weight]
         breakdown = event_breakdown.find { |e| e['id'] == event }
 
         if breakdown.nil?
@@ -37,7 +37,7 @@ module Queries
     end
 
     def user_id
-      @user_id ||= params[:user_id]
+      @user_id ||= params.require(:user_id)
     end
   end
 end

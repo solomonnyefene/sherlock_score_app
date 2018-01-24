@@ -3,21 +3,21 @@ module Queries
     DEFAULT_EVENT_FILTER = 'scored'.freeze
 
     def index
-      @lookback_in_days = lookback
-
+      # TODO: These two queries could be condensed into one, see Activity class
       @result = if event_filter == 'scored'
-                  ::ReportingDB::Activity.scored_events(lookback: lookback)
+                  ReportingDB::Activity.scored_events(query_params)
                 else
-                  ::ReportingDB::Activity.all_events(lookback: lookback)
+                  ReportingDB::Activity.all_events(query_params)
                 end
 
-      @result = @result.reject { |row| events.include?(row['id']) } if event_filter == 'nonscored'
+      # TODO: Move this into the query, SQL will be much faster than ruby
+      @result.reject! { |row| events.include?(row['id']) } if event_filter == 'nonscored'
     end
 
     private
 
-    def events
-      event_weights.map { |e| e['filter']['event'] }
+    def query_params
+      { lookback: lookback, product: product }
     end
 
     def event_filter
