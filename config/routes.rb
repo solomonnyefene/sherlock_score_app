@@ -27,6 +27,7 @@ Rails.application.routes.draw do
       resources :dashboard, only: :index, defaults: { format: :json }
       resources :activity, only: :index, defaults: { format: :json }
       resources :users, only: [:index], defaults: { format: :json }
+      get '/event/:id', to: 'activity#event'
       get '/tenure', to: 'users#tenure'
       get '/segments', to: 'segments#run'
       get '/segments/:bucket', to: 'segments#run_bucket'

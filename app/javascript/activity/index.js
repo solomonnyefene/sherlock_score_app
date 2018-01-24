@@ -23,7 +23,7 @@ const COLUMNS = [
   {
     name: 'Event Name',
     type: 'bold',
-    render: ({ name }) => name
+    render: ({ id, name }) => <Link to={`/activity/${id}`}>{ name }</Link>
   },
   {
     name: 'Active Users',
@@ -39,7 +39,8 @@ const COLUMNS = [
   },
   {
     name: 'Avg score of users',
-    render: ({ avg_score }) => round(avg_score * 100, 1)
+    type: 'donut',
+    render: ({ active_users, total_score }) => round(total_score / active_users, 0)
   }
 ];
 

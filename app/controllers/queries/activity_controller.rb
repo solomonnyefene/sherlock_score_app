@@ -14,10 +14,22 @@ module Queries
       @result.reject! { |row| events.include?(row['id']) } if event_filter == 'nonscored'
     end
 
+    def event
+      @lookback_in_days = lookback
+
+      @result = ::ReportingDB::Activity.event(id, lookback: lookback).first
+    end
+
     private
 
     def query_params
       { lookback: lookback, product: product }
+    end
+
+    def id
+      params.permit(:id)
+
+      params['id'] || null
     end
 
     def event_filter
