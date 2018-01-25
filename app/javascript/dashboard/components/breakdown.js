@@ -3,7 +3,8 @@ import React, { Component } from 'react';
 import classNames from 'classnames';
 import Header from './header';
 import Table from 'components/table/simple';
-import styles from './top_users.scss';
+import topUserStyles from './top_users.scss';
+import styles from './breakdown.scss';
 import { round, percentage } from 'util/format';
 
 const COLUMNS = [
@@ -27,9 +28,9 @@ class Breakdown extends Component {
     ]));
 
     return (
-      <div>
-        <Header styles={styles.header} label="Engagement score breakdown" />
-        <Table data={data} columns={COLUMNS} tableWidth={1200} />
+      <div className={classNames(topUserStyles.cell, styles.container)}>
+        <Header className={styles.header} label="Engagement score breakdown" />
+        <Table data={data} columns={COLUMNS} />
       </div>
     );
   }
