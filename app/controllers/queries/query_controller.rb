@@ -3,6 +3,8 @@ module Queries
     load_and_authorize_resource :score
     respond_to :json
 
+    after_action :close_reporting_db_connections
+
     attr_reader :score
 
     CENSORING_PERCENTILE = 0.9
@@ -29,6 +31,12 @@ module Queries
 
     def event_weights
       @event_weights ||= @score.event_weights
+    end
+
+    private
+
+    def close_reporting_db_connections
+      ReportingDB::Base.close
     end
   end
 end

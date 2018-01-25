@@ -19,7 +19,20 @@ module ReportingDB
     end
 
     def self.connection
-      $reporting_db
+      @@connection ||= Mysql2::Client.new(
+        host: ENV['CLEARDB_HOST'],
+        username: ENV['CLEARDB_USERNAME'],
+        password: ENV['CLEARDB_PASSWORD'],
+        database: ENV['CLEARDB_DATABASE'],
+        reconnect: true,
+        read_timeout: 10,
+        connect_timeout: 10,
+        flags: Mysql2::Client::FOUND_ROWS | Mysql2::Client::MULTI_STATEMENTS
+      )
+    end
+
+    def self.close
+      connection.close
     end
 
     def self.transaction(&_block)
