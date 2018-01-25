@@ -37,6 +37,29 @@ module ReportingDB
       ].squish, quantile_score, lookback, score_min, score_max)
     end
 
+    def self.by_event(event_id, lookback: 7, product:, filters: {})
+      db = database_for(product)
+      score_table = CURRENT_USER_SCORE_TABLES.fetch(lookback)
+      cleaned_filters = clean_filters(filters)
+
+      query(%[
+        SELECT
+          uec.user_id AS id,
+          utrv.last_value AS email,
+          uec.count as count,
+          score
+        FROM #{db}.user_event_counts uec
+          JOIN #{db}.#{score_table} USING (user_id)
+          JOIN #{db}.user_traits_resolved_values utrv
+            ON utrv.user_id = uec.user_id
+              AND utrv.trait_name = 'email'
+        WHERE event_id = ?
+          AND days_ago < ?
+        ORDER BY #{cleaned_filters[:sort_by]} #{cleaned_filters[:sort_direction]}
+        LIMIT #{cleaned_filters[:limit]} OFFSET #{cleaned_filters[:offset]};
+      ].squish, event_id, lookback)
+    end
+
     def self.build_event_cases(events)
       selects = []
       sums = []
@@ -59,10 +82,10 @@ module ReportingDB
 
     def self.clean_filters(filters)
       {
-        limit: escape(filters['limit'] || DEFAULT_LIMIT),
-        offset: escape(filters['offset'] || DEFAULT_OFFSET),
-        sort_by: escape(filters['sort_by'] || DEFAULT_SORT_BY),
-        sort_direction: escape(filters['sort_direction'] || DEFAULT_SORT_DIRECTION)
+        limit: escape(filters[:limit] || DEFAULT_LIMIT),
+        offset: escape(filters[:offset] || DEFAULT_OFFSET),
+        sort_by: escape(filters[:sort_by] || DEFAULT_SORT_BY),
+        sort_direction: escape(filters[:sort_direction] || DEFAULT_SORT_DIRECTION)
       }
     end
   end

@@ -17,7 +17,18 @@ module Queries
     def event
       @lookback_in_days = lookback
 
-      @result = ::ReportingDB::Activity.event(id, lookback: lookback).first
+      @result = ::ReportingDB::Activity.event(id, lookback: lookback, product: product).first
+      @result['top_users'] = ::ReportingDB::Users.by_event(
+        id,
+        lookback: lookback,
+        product: product,
+        filters: {
+          limit: 50,
+          sort_by: 'count',
+          sort_direction: 'DESC'
+        }
+      )
+
     end
 
     private
