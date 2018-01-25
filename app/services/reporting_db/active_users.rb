@@ -4,7 +4,7 @@ module ReportingDB
       db = database_for(product)
       event_map = event_map_for(product)
       cases = event_map.map do |id, name|
-        "SUM(CASE WHEN ues.event_id = #{id} THEN ues.count ELSE 0 END) AS `#{escape(name)}`"
+        ", SUM(CASE WHEN ues.event_id = #{id} THEN ues.count ELSE 0 END) AS `#{escape(name)}`"
       end
 
       query(%[
@@ -12,8 +12,8 @@ module ReportingDB
         FROM (
           SELECT
             ues.user_id,
-            ROUND(LEAST(SUM(ues.score), 1) * 100, 1) AS score,
-            #{cases.join(', ')}
+            ROUND(LEAST(SUM(ues.score), 1) * 100, 1) AS score
+            #{cases.join(' ')}
           FROM #{db}.user_event_scores AS ues
           WHERE ues.days_ago < ?
           GROUP BY ues.user_id

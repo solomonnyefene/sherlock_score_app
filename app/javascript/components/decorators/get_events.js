@@ -18,17 +18,16 @@ const getEvents =
         }
 
         getEvents = () => {
-          const { product } = this.props
-          const events = product.getEvents()
+          const { product } = this.props;
+          const events = product.getEvents();
+
           events.load({
             headers: {
               'Authorization': product.getQueryAuth()
             }
-          })
-            .then(() => this.setState({
-              events
-            }))
+          }).then(() => this.setState({ events }));
         }
+
         render() {
           if (!this.state.events) {
             return loader
