@@ -18,7 +18,7 @@ module Queries
       @lookback_in_days = lookback
 
       @result = ::ReportingDB::Activity.event(id, lookback: lookback, product: product).first
-      @result['top_users'] = ::ReportingDB::Users.by_event(
+      @result[:top_users] = ::ReportingDB::Users.by_event(
         id,
         lookback: lookback,
         product: product,
