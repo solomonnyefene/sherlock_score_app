@@ -8,18 +8,7 @@ import Button from 'components/core/new_button';
 import ErrorsFor from 'views/forms/errors_for';
 import Notice from 'components/core/notice';
 import BackboneConnections from 'higher_orders/backbone_connections';
-
-const getRequestConfig = (token, params) => ({
-  method: 'POST',
-  body: JSON.stringify(params),
-  credentials: 'same-origin',
-  headers: {
-    'Content-Type': 'application/json',
-    'Accept': 'application/json',
-    'X-Requested-With': 'XMLHttpRequest',
-    'X-CSRF-Token': token
-  }
-});
+import { post } from 'util/request_helpers';
 
 const ERROR_SAVING = 'There was an error saving your segment.';
 const SAVED_SUCCESSFULLY = 'Your segment has been saved! Results should be available momentarily.';
@@ -50,11 +39,9 @@ class EditFilter extends Component {
     };
 
     if (filter.validate()) {
-      const token = document.querySelector('[name=csrf-token]').getAttribute('content');
-      const config = getRequestConfig(token, params);
       const url = `/products/${product.id}/segments`;
 
-      fetch(url, config).then(results => results.json()).then(json => {
+      post(url, params, json => {
         if (json.status && json.status !== 200) {
           this._notice.show(ERROR_SAVING, 'error');
         } else {

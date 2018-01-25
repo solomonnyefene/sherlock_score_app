@@ -1,16 +1,6 @@
 import React, { Component } from 'react'
 import PropTypes from 'prop-types'
-
-const getRequestConfig = token => ({
-  method: 'GET',
-  credentials: 'same-origin',
-  headers: {
-    'Content-Type': 'application/json',
-    'Accept': 'application/json',
-    'X-Requested-With': 'XMLHttpRequest',
-    'X-CSRF-Token': token
-  }
-});
+import { get } from 'util/request_helpers';
 
 const getCoreDBSegments = ({ loader = null } = {}) =>
   ComposedComponent =>
@@ -29,19 +19,15 @@ const getCoreDBSegments = ({ loader = null } = {}) =>
 
       getSegments = () => {
         const { product } = this.props;
-        const token = document.querySelector('[name=csrf-token]').getAttribute('content');
 
-        window.fetch(`/products/${product.id}/segments`, getRequestConfig(token))
-          .then(response => response.json())
-          .then((filters = []) => {
-            const segments = filters.map(filter => ({
-              name: filter.name,
-              key: filter.id
-            }))
+        get(`/products/${product.id}/segments`, (filters = []) => {
+          const segments = filters.map(filter => ({
+            name: filter.name,
+            key: filter.id
+          }))
 
-            this.setState({ segments });
-          }
-        );
+          this.setState({ segments });
+        });
       }
 
       render() {
