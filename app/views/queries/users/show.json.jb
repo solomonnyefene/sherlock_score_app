@@ -1,0 +1,5 @@
+{
+  traits: @traits,
+  event_breakdown: @breakdown,
+  score_over_time: [{ day: 0, score: 0.12 }]
+}
