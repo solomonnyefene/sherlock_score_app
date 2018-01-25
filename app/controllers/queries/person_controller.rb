@@ -8,13 +8,18 @@ module Queries
       recent_event_breakdown = ReportingDB::User.event_breakdown(user_id, lookback, product: product).as_json
       event_breakdown = inject_missing_events(recent_event_breakdown)
 
+      score_over_time = ReportingDB::User.score_over_time(
+        user_id: user_id,
+        lookback: lookback,
+        product: product
+      )
       # TODO: Normalize query responses using JB.
       render json: {
         success: true,
         data: {
           traits: traits,
           event_breakdown: event_breakdown,
-          score_over_time: [{ day: 0, score: 0.12 }]
+          score_over_time: score_over_time
         }
       }
     end

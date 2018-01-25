@@ -7,6 +7,7 @@ import Hero from 'components/hero'
 import Table from 'components/table/simple'
 import getEvents from 'components/decorators/get_events'
 import { toCapitalizedWords } from 'util/casing'
+import { round } from 'util/format'
 
 @getEvents({ loader: 'Loading events...' })
 export default class UserDetails extends Component {
@@ -42,8 +43,7 @@ export default class UserDetails extends Component {
     const { score_over_time, event_breakdown } = this.state
     const { product } = this.props
 
-    const day0 = score_over_time.find(s => s.day === 0)
-    const currentRawScore = Math.round((day0 ? day0.rawScore : 0))
+    const rawScore = event_breakdown.reduce((total, event) => total + event.totalRawScore, 0)
 
     const columns = [
       {
@@ -65,7 +65,7 @@ export default class UserDetails extends Component {
       {
         name: '% of Total Score',
         type: 'percent',
-        render: ({ totalRawScore }) => Math.round((totalRawScore / currentRawScore) * 1000) / 10
+        render: ({ totalRawScore }) => round((totalRawScore / rawScore) * 100, 1)
       }
     ]
 
@@ -99,7 +99,7 @@ export default class UserDetails extends Component {
   render() {
     const { event_breakdown, score_over_time, traits } = this.state
 
-    const day0 = score_over_time.find(s => s.day === 0)
+    const day0 = score_over_time.find(s => s.days_ago === 0)
     const score = Math.round((day0 ? day0.score : 0) * 100)
 
     const emailTrait= traits.find(t => t.name === 'Email')
@@ -125,8 +125,7 @@ export default class UserDetails extends Component {
     return (
       <div>
 
-        <Hero header={email} subHeader={name} score={score} avatar={avatarUrl} />
-
+        <Hero scoreOverTime={score_over_time} header={email} subHeader={name} score={score} avatar={avatarUrl} />
         <div className={styles.container}>
           <div className={styles.stats}>
             <div className={styles.cell}>

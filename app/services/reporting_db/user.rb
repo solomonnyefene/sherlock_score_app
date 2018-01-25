@@ -29,5 +29,13 @@ module ReportingDB
         GROUP BY event_id;
       ].squish, lookback, user_id)
     end
+
+    def self.score_over_time(user_id:, lookback: 7, product:)
+      db = database_for(product)
+
+      query(%[
+        CALL user_scores_over_time(?, ?);
+      ].squish, user_id, lookback)
+    end
   end
 end
