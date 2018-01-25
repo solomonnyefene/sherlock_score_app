@@ -63,5 +63,25 @@ module ReportingDB
           INNER JOIN #{db}.events ON #{db}.events.id = weights.event_id
       ].squish, user_id)
     end
+
+    # Returns the score and the number of days ago for the given lookback
+    #
+    # ```
+    # > ReportingDB::User.score_over_time(33199394,
+    #     lookback: 7,
+    #     product: Product.last
+    #   ).to_a
+    # => [
+    #      { 'days_ago' => 0, 'score' => 0.11428571428571428 },
+    #      { 'days_ago' => 1, 'score' => 0.11428571428571428 },
+    #      { 'days_ago' => 2, 'score' => 0.11428571428571428 },
+    #      ...
+    #    ]
+    # ```
+    def self.score_over_time(user_id, lookback: 7, product:)
+      db = database_for(product)
+
+      query("CALL #{db}.user_scores_over_time(?, ?)", user_id, lookback)
+    end
   end
 end

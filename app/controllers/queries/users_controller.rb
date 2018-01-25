@@ -8,6 +8,7 @@ module Queries
     def show
       @traits = ReportingDB::User.traits(user_id, product: product)
       @breakdown = ReportingDB::User.event_breakdown(user_id, query_params)
+      @over_time = ReportingDB::User.score_over_time(user_id, query_params)
     end
 
     def tenure
