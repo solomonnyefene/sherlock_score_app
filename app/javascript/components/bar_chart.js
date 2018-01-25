@@ -3,7 +3,7 @@ import { BarChart, CartesianGrid, XAxis, YAxis, Tooltip, Bar, ResponsiveContaine
 import style from './bar_chart.scss';
 
 const Chart = ({data, ...otherProps}) => (
-  <ResponsiveContainer minWidth={400} minHeight={300} width="95%" height="70%">
+  <ResponsiveContainer minWidth={400} minHeight={300} width="95%" height={400}>
     <BarChart data={data} stackOffset="expand">
       <CartesianGrid strokeDasharray="3 3" vertical={false} />
       <XAxis dataKey="name" padding={{ top: 20 }} axisLine={{ stroke: '#e4e4e4' }} tickLine={false} tick={{ fill: '#626262', fontSize: '13px', fontWeight: 'bold' }} />
