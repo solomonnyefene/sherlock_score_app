@@ -10,12 +10,12 @@ module Queries
 
     CENSORING_PERCENTILE = 0.9
 
-    # TODO: Move this out of the controller
+    # TODO: Obliterate this code, we should not need this at all
     def quantile_score
       db = ReportingDB::Base.database_for(product)
       sql = "SELECT #{db}.quantile_score(#{CENSORING_PERCENTILE}, #{lookback});"
 
-      $reporting_db.query(sql, as: :array).first.first
+      ReportingDB::Base.execute(sql, as: :array).first.first
     end
 
     def product
