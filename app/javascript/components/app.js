@@ -13,6 +13,7 @@ import UserDetails from 'users/details';
 import Accounts from 'accounts';
 import AccountDetails from 'accounts/details';
 import Activity from '../activity';
+import ActivityDetails from '../activity/details';
 import SegmentsOverview from '../segments/overview';
 import SegmentsDetail from 'segments/detail';
 import Score from 'score';
@@ -74,7 +75,8 @@ class App extends Component {
             <Route path="/user/:userId" render={props => <UserDetails {...props} {...routeProps} />} />
             <Route path="/account-overview" component={Accounts} />
             <Route path="/account/:company" component={AccountDetails} />
-            <Route path="/activity" render={() => <Activity product={product} />} />
+            <Route exact path="/activity" render={() => <Activity product={product} />} />
+            <Route exact path="/activity/:id" render={props => <ActivityDetails id={props.match.params.id} product={product} />} />
             <Route exact path="/segments" render={() => <SegmentsOverview product={product} />} />
             <Route exact path="/segments/:bucket" render={props => <SegmentsDetail bucket={props.match.params.bucket} {...routeProps} />} />
             <Route path="/score" component={Score} />

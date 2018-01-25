@@ -41,8 +41,8 @@ module ReportingDB
     # > ReportingDB::Base.query('START TRANSACTION')
     #   Mysql2::Error:
     #     This command is not supported in the prepared statement protocol yet
-    def self.execute(unprepared_statement)
-      connection.query(unprepared_statement)
+    def self.execute(unprepared_statement, options = {})
+      connection.query(unprepared_statement, options)
     end
   end
 end

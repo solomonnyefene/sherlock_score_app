@@ -1,17 +1,12 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
-import styles from './index.scss';
-import { Link } from 'react-router-dom';
-import classNames from 'classnames';
-import { difference } from 'underscore';
-import { numeric, titleize, ratio, round } from 'util/format';
+import { round } from 'util/format';
 import Heading from 'components/layout/heading';
-import TableWithQuery from 'views/query_boxes/table_with_query';
 import Select from 'components/km_select';
-import queryMount from 'query/mount';
-import { runQuery } from 'query/component_interface';
-import getScore from 'components/decorators/get_score';
 import Table from 'components/table/simple';
+import { get } from 'util/request_helpers';
+
+import styles from './index.scss';
 
 const OPTIONS = [
   { name: 'Scored events', key: 'scored' },
@@ -23,7 +18,7 @@ const COLUMNS = [
   {
     name: 'Event Name',
     type: 'bold',
-    render: ({ name }) => name
+    render: ({ id, name }) => <Link to={`/activity/${id}`}>{ name }</Link>
   },
   {
     name: 'Active Users',
@@ -39,7 +34,8 @@ const COLUMNS = [
   },
   {
     name: 'Avg score of users',
-    render: ({ avg_score }) => round(avg_score * 100, 1)
+    type: 'donut',
+    render: ({ avg_score }) => round((avg_score * 100), 0)
   }
 ];
 
@@ -53,31 +49,20 @@ export default class Activity extends Component {
   }
 
   componentDidMount () {
-    this.fetch('scored')
+    this._fetch('scored');
   }
 
-  fetch = (eventFilter) => {
-    let token = document.querySelector('[name=csrf-token]').getAttribute('content');
+  _fetch (eventFilter) {
+    // TODO: Use the actual score ID and the getScore decorator
+    const url = `/scores/1/activity?event_filter=${eventFilter}`;
 
-    fetch(`/scores/1/activity?event_filter=${ eventFilter }`, {
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-        'X-Requested-With': 'XMLHttpRequest',
-        'X-CSRF-Token': token
-      },
-      credentials: 'same-origin'
-    }).then(results => {
-        return results.json();
-    })
-    .then(({ data: { lookback_in_days, activity } }) => {
+    get(url, ({ data: { lookback_in_days, activity } }) => {
       this.setState({ activity, lookback_in_days });
     });
   }
 
-  onChange = e => {
-    this.fetch(e.key)
+  onChange ({ key }) {
+    this._fetch(e.key);
   }
 
   render() {
@@ -89,7 +74,7 @@ export default class Activity extends Component {
         <div className={styles.activeUsers}>
           <h1 className={styles.events}>
             <div className={styles.dateRange}>last { lookback_in_days } days</div>
-            <Select options={OPTIONS} onChange={this.onChange} />
+            <Select options={OPTIONS} onChange={e => this.onChange(e)} />
           </h1>
           <Table
             columns={COLUMNS}

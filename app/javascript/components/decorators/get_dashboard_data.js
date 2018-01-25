@@ -1,17 +1,7 @@
 import React, { Component } from 'react'
 import PropTypes from 'prop-types'
 import { any, isNull } from 'underscore';
-
-const getRequestConfig = token => ({
-  method: 'GET',
-  credentials: 'same-origin',
-  headers: {
-    'Content-Type': 'application/json',
-    'Accept': 'application/json',
-    'X-Requested-With': 'XMLHttpRequest',
-    'X-CSRF-Token': token
-  }
-});
+import { get } from 'util/request_helpers';
 
 const getDashboardData = ({ loader = null } = {}) => (
   ComposedComponent => (
@@ -34,12 +24,9 @@ const getDashboardData = ({ loader = null } = {}) => (
 
       getDashboardData () {
         const { score } = this.props;
-        const token = document.querySelector('[name=csrf-token]').getAttribute('content');
         const url = `/scores/${score.id}/dashboard`;
 
-        window.fetch(url, getRequestConfig(token)).then(results => results.json()).then(json => {
-          const { active_user_count, top_users, average_score, breakdown, score_quantiles } = json;
-
+        get(url, ({ active_user_count, top_users, average_score, breakdown, score_quantiles }) => {
           this.setState({
             activeUserCount: active_user_count,
             topUsers: top_users,
