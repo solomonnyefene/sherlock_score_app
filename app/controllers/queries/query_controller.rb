@@ -3,6 +3,7 @@ module Queries
     load_and_authorize_resource :score
     respond_to :json
 
+    before_action :open_reporting_db_connections
     after_action :close_reporting_db_connections
 
     attr_reader :score
@@ -34,6 +35,10 @@ module Queries
     end
 
     private
+
+    def open_reporting_db_connections
+      ReportingDB::Base.open
+    end
 
     def close_reporting_db_connections
       ReportingDB::Base.close

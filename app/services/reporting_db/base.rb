@@ -19,7 +19,11 @@ module ReportingDB
     end
 
     def self.connection
-      @@connection ||= Mysql2::Client.new(
+      @@connection
+    end
+
+    def self.open
+      @@connection = Mysql2::Client.new(
         host: ENV['CLEARDB_HOST'],
         username: ENV['CLEARDB_USERNAME'],
         password: ENV['CLEARDB_PASSWORD'],
