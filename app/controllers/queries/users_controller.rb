@@ -1,19 +1,19 @@
 module Queries
   class UsersController < Queries::QueryController
     def index
-      @users = ReportingDB::ActiveUsers.all(all_params)
-      @count = ReportingDB::ActiveUsers.count(query_params)
+      @users = db.active_users(all_params)
+      @count = db.count_active_users(query_params)
     end
 
     def show
-      @traits = ReportingDB::User.traits(user_id, product: product)
-      @breakdown = ReportingDB::User.event_breakdown(user_id, query_params)
-      @over_time = ReportingDB::User.score_over_time(user_id, query_params)
+      @traits = db.traits_for_user(user_id)
+      @breakdown = db.event_breakdown_for_user(user_id, query_params)
+      @over_time = db.score_over_time_for_user(user_id, query_params)
     end
 
-    def tenure
-      @users = ReportingDB::ActiveUsers.tenure(query_params)
-    end
+    # def tenure
+    #   @users = db.active_users_tenure(query_params)
+    # end
 
     private
 
@@ -22,7 +22,7 @@ module Queries
     end
 
     def query_params
-      @query_params ||= { lookback: lookback, product: product }
+      @query_params ||= { lookback: lookback }
     end
 
     def user_id

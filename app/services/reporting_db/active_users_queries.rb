@@ -1,10 +1,16 @@
 module ReportingDB
-  class ActiveUsers < ReportingDB::Base
+  # Methods in the ActiveUsers module pertain to querying information about
+  # active users, and so the methods here are grouped by domain primarily for
+  # organizational purposes rather than with an eye toward re-use or toward
+  # defining some interface.  They also rely on the methods defined in
+  # ReportingDB::Connection: #query/2, #execute/2, #escape/1, #transaction/1
+  module ActiveUsersQueries
     # Returns the email, score, and occurrence counts of each weighted event for
     # all active users
     #
     # ```
-    # > ReportingDB::ActiveUsers.all(lookback: 7, product: Product.last)
+    # > connection = ReportingDB::Connection.new('score_data')
+    # > connection.active_users(lookback: 7)
     # => [
     #      {
     #        "id" => 41046455,
@@ -18,10 +24,8 @@ module ReportingDB
     #      ...
     #    ]
     # ```
-    def self.all(lookback: 7, by: 'score', order: 'DESC', limit: 50, offset: 0, product:)
-      db = database_for(product)
-      event_map = weighted_event_map_for(product)
-      cases = event_map.map do |id, name|
+    def active_users(lookback: 7, by: 'score', order: 'DESC', limit: 50, offset: 0)
+      cases = weighted_event_map.map do |id, name|
         ", SUM(CASE WHEN ues.event_id = #{id} THEN ues.count ELSE 0 END) AS `#{escape(name)}`"
       end
 
@@ -32,7 +36,7 @@ module ReportingDB
             ues.user_id,
             ROUND(LEAST(SUM(ues.score), 1) * 100, 1) AS score
             #{cases.join(' ')}
-          FROM #{db}.user_event_scores AS ues
+          FROM user_event_scores AS ues
           WHERE ues.days_ago < ?
           GROUP BY ues.user_id
         ) AS scores
@@ -48,31 +52,32 @@ module ReportingDB
     # Returns a count of the total number of active users
     #
     # ```
-    # > ReportingDB::ActiveUsers.count(lookback: 7, product: Product.last)
+    # > connection = ReportingDB::Connection.new('score_data')
+    # > connection.count_active_users(lookback: 7)
     # => 767
     # ```
-    def self.count(lookback: 7, product:)
+    def count_active_users(lookback: 7)
       query(%[
         SELECT COUNT(user_id)
-        FROM #{database_for(product)}.current_user_scores_#{lookback}d
+        FROM current_user_scores_#{lookback}d
       ].squish).first.values.first
     end
 
     # Counts the total number of active users between some score (min, max)
     #
     # ```
-    # > ReportingDB::ActiveUsers.count_between_score_range(
+    # > connection = ReportingDB::Connection.new('score_data')
+    # > connection.count_active_users_between(
     #     score_min: 0.01,
     #     score_max: 0.5,
-    #     lookback: 7,
-    #     product: Product.last
+    #     lookback: 7
     #   )
     # => 596
     # ```
-    def self.count_between_score_range(score_min:, score_max:, lookback: 7, product:)
+    def count_active_users_between(score_min:, score_max:, lookback: 7)
       query(%[
         SELECT COUNT(user_id)
-        FROM #{database_for(product)}.current_user_scores_#{lookback}d
+        FROM current_user_scores_#{lookback}d
         WHERE score > ? AND score < ?
       ].squish, score_min, score_max).first.values.first
     end
@@ -80,23 +85,18 @@ module ReportingDB
     # Returns the email and score for the top active users by score
     #
     # ```
-    # > ReportingDB::ActiveUsers.count(lookback: 7, product: Product.last)
+    # > connection = ReportingDB::Connection.new('score_data')
+    # > connection.top_active_users(limit: 20, lookback: 7)
     # => [
     #      { "last_value" => "sebastien.bellotto@digimind.com", "score" => 1.0 },
     #      ...
     #    ]
     # ```
-    def self.top(limit, lookback: 7, product:)
-      where(limit: limit, offset: 0, order: 'DESC', lookback: lookback, product: product)
-    end
-
-    def self.where(limit: 20, offset: 0, order: 'DESC', lookback: 7, product:)
-      db = database_for(product)
-
+    def top_active_users(limit: 20, offset: 0, order: 'DESC', lookback: 7)
       query(%[
         SELECT utrvs.last_value, score_table.score
-        FROM #{db}.current_user_scores_#{lookback}d AS score_table
-          JOIN #{db}.user_traits_resolved_values AS utrvs
+        FROM current_user_scores_#{lookback}d AS score_table
+          JOIN user_traits_resolved_values AS utrvs
           ON utrvs.user_id = score_table.user_id
           AND utrvs.trait_id = (
             SELECT id FROM traits WHERE name = 'email'
@@ -110,7 +110,8 @@ module ReportingDB
     # Returns a list of email, score, and city for all active users
     #
     # ```
-    # > ReportingDB::ActiveUsers.tenure(lookback: 7, product: Product.last)
+    # > connection = ReportingDB::Connection.new('score_data')
+    # > connection.active_users_tenure(lookback: 7)
     # => [
     #      {
     #        'email' => 'sebastien.bellotto@digimind.com',
@@ -123,45 +124,42 @@ module ReportingDB
     #
     # TODO: Replace city_trait with signup_trait once that trait becomes available
     # TODO: Can we condense the two JOINs with an OR?
-    def self.tenure(limit: 1000, offset: 0, order: 'DESC', lookback: 7, product:)
-      db = database_for(product)
-
-      query(%[
-        SELECT email_trait.last_value as email, city_trait.last_value as city, score_table.score
-        FROM #{db}.current_user_scores_#{lookback}d AS score_table
-          JOIN #{db}.user_traits_resolved_values AS email_trait
-          ON email_trait.user_id = score_table.user_id
-          AND email_trait.trait_id = (
-            SELECT id FROM #{db}.traits WHERE name = 'email'
-          )
-          JOIN #{db}.user_traits_resolved_values AS city_trait
-          ON city_trait.user_id = score_table.user_id
-          AND city_trait.trait_id = (
-            SELECT id FROM #{db}.traits WHERE name = 'city'
-          )
-        ORDER BY score #{order}
-        LIMIT ?
-        OFFSET ?
-      ].squish, limit, offset).to_a
-    end
+    # def active_users_tenure(limit: 1000, offset: 0, order: 'DESC', lookback: 7)
+    #   query(%[
+    #     SELECT email_trait.last_value as email, city_trait.last_value as city, score_table.score
+    #     FROM current_user_scores_#{lookback}d AS score_table
+    #       JOIN user_traits_resolved_values AS email_trait
+    #       ON email_trait.user_id = score_table.user_id
+    #       AND email_trait.trait_id = (
+    #         SELECT id FROM traits WHERE name = 'email'
+    #       )
+    #       JOIN user_traits_resolved_values AS city_trait
+    #       ON city_trait.user_id = score_table.user_id
+    #       AND city_trait.trait_id = (
+    #         SELECT id FROM traits WHERE name = 'city'
+    #       )
+    #     ORDER BY score #{order}
+    #     LIMIT ?
+    #     OFFSET ?
+    #   ].squish, limit, offset).to_a
+    # end
 
     # Returns a mapping of event id to event name for weighted events
     #
     # ```
-    # ReportingDB::ActiveUsers.event_map_for(Product.last)
+    # > connection = ReportingDB::Connection.new('score_data')
+    # > connection.weighted_event_map
     # => {
     #      3371 => 'ran report',
     #      3592 => 'populations - viewed create',
     #      ...
     #    }
     # ```
-    def self.weighted_event_map_for(product)
-      db = database_for(product)
-
+    def weighted_event_map
       execute(%[
         SELECT id, name
-        FROM #{db}.events
-        WHERE id IN (SELECT event_id FROM #{db}.event_weights)
+        FROM events
+        WHERE id IN (SELECT event_id FROM event_weights)
       ].squish, as: :array).to_h
     end
   end

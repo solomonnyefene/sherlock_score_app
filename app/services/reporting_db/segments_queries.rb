@@ -1,0 +1,58 @@
+module ReportingDB
+  # Methods in the Segments module pertain to querying information about
+  # segments, and so the methods here are grouped by domain primarily for
+  # organizational purposes rather than with an eye toward re-use or toward
+  # defining some interface.  They also rely on the methods defined in
+  # ReportingDB::Connection: #query/2, #execute/2, #escape/1, #transaction/1
+  module SegmentsQueries
+    def segments(lookback: 7)
+      query(%[
+        SELECT
+          label AS name,
+          count(*) AS count,
+          ROUND(AVG(score) * 100, 1) AS average_score
+        FROM (
+          SELECT
+            CASE
+              WHEN score > 0.00 AND score <= 0.25 THEN "Least Engaged"
+              WHEN score > 0.25 AND score <= 0.50 THEN "Passive"
+              WHEN score > 0.50 AND score <= 0.75 THEN "Engaged"
+              WHEN score > 0.75 AND score <= 1.00 THEN "Most Engaged"
+            END AS `label`,
+            score
+          FROM current_user_scores_#{lookback}d) AS score_with_segment_label
+        GROUP BY name
+        ORDER BY average_score DESC
+      ].squish)
+    end
+
+    def find_segment(index, lookback: 7, limit: 50, offset: 0, sort_by: 'score', sort_direction: 'DESC')
+      cases = weighted_event_map.map do |id, name|
+        ", SUM(CASE WHEN score_events.event_id = #{id} THEN score_events.event_count ELSE 0 END) AS `#{escape(name)}`"
+      end
+
+      query(%[
+        SELECT breakdown.*, emails.last_value AS email
+        FROM (
+          SELECT
+            score_events.user_id,
+            LEAST(SUM(score), 1) AS score
+            #{cases.join(' ')}
+          FROM current_user_score_events_#{lookback}d AS score_events
+            JOIN current_user_scores_#{lookback}d AS scores
+              ON scores.user_id = score_events.user_id
+            JOIN events
+              ON events.id = event_id
+          WHERE CEIL(scores.score * 4) = ?
+          GROUP BY score_events.user_id
+        ) AS breakdown
+          JOIN user_traits_resolved_values AS emails
+            ON emails.user_id = breakdown.user_id AND
+               emails.trait_name = 'email'
+        ORDER BY breakdown.`#{escape(sort_by)}` #{escape(sort_direction)}
+        LIMIT ?
+        OFFSET ?;
+      ].squish, index.to_i, limit, offset).to_a
+    end
+  end
+end

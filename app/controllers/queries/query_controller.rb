@@ -3,19 +3,12 @@ module Queries
     load_and_authorize_resource :score
     respond_to :json
 
-    before_action :open_reporting_db_connections
-    after_action :close_reporting_db_connections
+    after_action :close_reporting_db_connection
 
     attr_reader :score
 
-    CENSORING_PERCENTILE = 0.9
-
-    # TODO: Obliterate this code, we should not need this at all
-    def quantile_score
-      db = ReportingDB::Base.database_for(product)
-      sql = "SELECT #{db}.quantile_score(#{CENSORING_PERCENTILE}, #{lookback});"
-
-      ReportingDB::Base.execute(sql, as: :array).first.first
+    def db
+      @db ||= ReportingDB::Connection.new(product.reporting_database)
     end
 
     def product
@@ -36,12 +29,8 @@ module Queries
 
     private
 
-    def open_reporting_db_connections
-      ReportingDB::Base.open
-    end
-
-    def close_reporting_db_connections
-      ReportingDB::Base.close
+    def close_reporting_db_connection
+      db.close
     end
   end
 end

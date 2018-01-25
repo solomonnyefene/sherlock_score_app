@@ -1,0 +1,58 @@
+module ReportingDB
+  # Methods in the EventsQueries module pertain to querying information about
+  # events, and so the methods here are grouped by domain primarily for
+  # organizational purposes rather than with an eye toward re-use or toward
+  # defining some interface.  They also rely on the methods defined in
+  # ReportingDB::Connection: #query/2, #execute/2, #escape/1, #transaction/1
+  module EventsQueries
+    ALL = 'IN (SELECT event_id FROM events)'.freeze
+    WEIGHTED = 'IN (SELECT event_id FROM event_weights)'.freeze
+    UNWEIGHTED = 'NOT IN (SELECT event_id FROM event_weights)'.freeze
+
+    def events_by_type(type, **options)
+      case type&.to_sym
+      when :scored
+        weighted_events(**options)
+      when :nonscored
+        unweighted_events(**options)
+      when :all
+        all_events(**options)
+      end
+    end
+
+    def all_events(lookback: 7)
+      pull_events(lookback: lookback, events: ALL)
+    end
+
+    def weighted_events(lookback: 7)
+      pull_events(lookback: lookback, events: WEIGHTED)
+    end
+
+    def unweighted_events(lookback: 7)
+      pull_events(lookback: lookback, events: UNWEIGHTED)
+    end
+
+    def find_event(id, lookback: 7)
+      pull_events(lookback: lookback, events: "= #{escape(id)}")
+    end
+
+    private
+
+    def pull_events(lookback: 7, events:)
+      query(%[
+        SELECT
+          event_id AS id,
+          name,
+          COUNT(DISTINCT user_id) AS active_users,
+          CAST(SUM(event_count) as UNSIGNED) AS total_events,
+          AVG(score) as avg_score
+        FROM current_user_score_events_#{lookback}d
+          JOIN events ON id = event_id
+          LEFT JOIN current_user_scores_#{lookback}d USING (user_id)
+        WHERE event_id #{events}
+        GROUP BY event_id
+        ORDER BY total_events DESC;
+      ].squish)
+    end
+  end
+end

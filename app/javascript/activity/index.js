@@ -1,11 +1,12 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
+import { Link } from 'react-router-dom';
 import { round } from 'util/format';
 import Heading from 'components/layout/heading';
 import Select from 'components/km_select';
 import Table from 'components/table/simple';
 import { get } from 'util/request_helpers';
-import { Link } from 'react-router-dom';
+import { titleize } from 'util/format';
 
 import styles from './index.scss';
 
@@ -19,7 +20,7 @@ const COLUMNS = [
   {
     name: 'Event Name',
     type: 'bold',
-    render: ({ id, name }) => <Link to={`/activity/${id}`}>{ name }</Link>
+    render: ({ id, name }) => <Link to={`/activity/${id}`}>{titleize(name)}</Link>
   },
   {
     name: 'Active Users',

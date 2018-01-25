@@ -25,12 +25,12 @@ Rails.application.routes.draw do
   scope module: 'queries' do
     resources :scores, only: [], defaults: { format: :json } do
       resources :dashboard, only: :index, defaults: { format: :json }
-      resources :activity, only: :index, defaults: { format: :json }
+      resources :activity, only: [:index, :show], defaults: { format: :json }
       resources :users, only: [:index, :show], defaults: { format: :json }
-      get '/event/:id', to: 'activity#event'
-      get '/tenure', to: 'users#tenure'
-      get '/segments', to: 'segments#run'
-      get '/segments/:bucket', to: 'segments#run_bucket'
+      resources :segments, only: [:index, :show], defaults: { format: :json }
+
+      get '/events/:id', to: 'activity#show'
+      # get '/tenure', to: 'users#tenure'
       get '/people', to: 'people#run'
     end
   end

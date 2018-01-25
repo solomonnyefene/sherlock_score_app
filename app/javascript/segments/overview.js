@@ -6,19 +6,18 @@ import Heading from 'components/layout/heading';
 import Table from 'components/table/simple';
 import EditFilterButton from 'views/filters/edit_filter_button';
 import getSegments from 'components/decorators/get_segments';
-import getEvents from 'components/decorators/get_events';
 
 const NAME_TO_BUCKET = {
   'Least Engaged': 1,
   'Passive': 2,
   'Engaged': 3,
   'Most Engaged': 4,
-}
+};
 
 const COLUMNS = [
   {
     name: 'Segment',
-    render: ({ name }) => <Link to={`/segments/${ NAME_TO_BUCKET[name] }`}>{ name }</Link>
+    render: ({ name }) => <Link to={`/segments/${NAME_TO_BUCKET[name]}`}>{name}</Link>
   },
   {
     name: 'Active Users',
@@ -27,12 +26,11 @@ const COLUMNS = [
   {
     name: 'Avg Score',
     type: 'donut',
-    render: ({ avgScore }) => avgScore
+    render: ({ average_score }) => average_score
   }
-]
+];
 
 @getSegments({ loader: <h1>Loading...</h1> })
-@getEvents({ loader: <h1>Loading...</h1> })
 class Overview extends Component {
   static propTypes = {
     product: PropTypes.object.isRequired,

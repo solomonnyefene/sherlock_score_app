@@ -1,33 +1,19 @@
 module ReportingDB
-  class Base
-    CURRENT_USER_SCORE_TABLES = {
-      1 => 'current_user_scores_1d',
-      7 => 'current_user_scores_7d',
-      30 => 'current_user_scores_30d'
-    }.freeze
+  class Connection
+    attr_reader :db, :connection
 
-    def self.query(sql, *conditions)
-      connection.prepare(sql).execute(*conditions)
-    end
+    include ActiveUserQueries
+    include ActiveUsersQueries
+    include ScoresQueries
+    include EventsQueries
+    include SegmentsQueries
 
-    def self.escape(val)
-      connection.escape(val.to_s)
-    end
-
-    def self.database_for(product)
-      ENV['MOCK_PRODUCT_DATABASE'] || product.reporting_database
-    end
-
-    def self.connection
-      @@connection
-    end
-
-    def self.open
-      @@connection = Mysql2::Client.new(
+    def initialize(database)
+      @connection = Mysql2::Client.new(
         host: ENV['CLEARDB_HOST'],
         username: ENV['CLEARDB_USERNAME'],
         password: ENV['CLEARDB_PASSWORD'],
-        database: ENV['CLEARDB_DATABASE'],
+        database: ENV['MOCK_PRODUCT_DATABASE'] || database,
         reconnect: true,
         read_timeout: 10,
         connect_timeout: 10,
@@ -35,11 +21,19 @@ module ReportingDB
       )
     end
 
-    def self.close
+    def query(sql, *conditions)
+      connection.prepare(sql).execute(*conditions)
+    end
+
+    def escape(val)
+      connection.escape(val.to_s)
+    end
+
+    def close
       connection.close
     end
 
-    def self.transaction(&_block)
+    def transaction(&_block)
       raise ArgumentError, 'No block was given' unless block_given?
 
       begin
@@ -55,10 +49,10 @@ module ReportingDB
 
     # Use only for queries that cannot be run as a prepared statement via `.query`
     # e.g.
-    # > ReportingDB::Base.query('START TRANSACTION')
+    # > ReportingDB::Connection.new(db).query('START TRANSACTION')
     #   Mysql2::Error:
     #     This command is not supported in the prepared statement protocol yet
-    def self.execute(unprepared_statement, options = {})
+    def execute(unprepared_statement, options = {})
       connection.query(unprepared_statement, options)
     end
   end
