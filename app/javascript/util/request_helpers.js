@@ -1,0 +1,39 @@
+import { noop } from 'underscore';
+
+const getConfig = () => ({
+  method: 'GET',
+  credentials: 'same-origin',
+  headers: {
+    'Content-Type': 'application/json',
+    'Accept': 'application/json',
+    'X-Requested-With': 'XMLHttpRequest',
+    'X-CSRF-Token': getCSRFToken()
+  }
+});
+
+const postConfig = (params) => ({
+  method: 'POST',
+  body: JSON.stringify(params),
+  credentials: 'same-origin',
+  headers: {
+    'Content-Type': 'application/json',
+    'Accept': 'application/json',
+    'X-Requested-With': 'XMLHttpRequest',
+    'X-CSRF-Token': getCSRFToken()
+  }
+});
+
+const getCSRFToken = () => document.querySelector('[name=csrf-token]').getAttribute('content');
+const request = (url, config) => window.fetch(url, config).then(results => results.json());
+
+export const get = (url = '/', callback = noop) => {
+  const config = getConfig();
+
+  return request(url, config).then(callback);
+};
+
+export const post = (url = '/', params = {}, callback = noop) => {
+  const config = postConfig(params);
+
+  return request(url, config).then(callback);
+};

@@ -1,41 +1,43 @@
-import React, { Component } from 'react'
-import styles from './details.scss'
-import { Link } from 'react-router-dom'
-import classNames from 'classnames'
-import Hero from 'components/hero'
+import PropTypes from 'prop-types';
+import React, { Component } from 'react';
+import { findWhere } from 'underscore';
+import styles from './details.scss';
+import { Link } from 'react-router-dom';
+import classNames from 'classnames';
+import Hero from 'components/hero';
+import Table from 'components/table/simple';
+import getScore from 'components/decorators/get_score';
+import { toCapitalizedWords } from 'util/casing';
+import { get } from 'util/request_helpers';
+import { numeric, round, humanize, titleize } from 'util/format';
 
-import Table from 'components/table/simple'
-import getEvents from 'components/decorators/get_events'
-import { toCapitalizedWords } from 'util/casing'
+const SEGMENT = {
+  1: 'Least Engaged',
+  2: 'Passive',
+  3: 'Engaged',
+  4: 'Most Engaged'
+}
 
-@getEvents({ loader: 'Loading events...' })
+@getScore({ loader: 'Loading...' })
 export default class UserDetails extends Component {
   state = {
     event_breakdown: [],
     score_over_time: [],
     traits: []
-  }
+  };
+
+  static propTypes = {
+    score: PropTypes.object.isRequired
+  };
 
   componentWillMount () {
+    const { score } = this.props;
     const { match: { params: { userId } } } = this.props
-    let token = document.querySelector('[name=csrf-token]').getAttribute('content');
+    const url = `/scores/1/users/${userId}`;
 
-    fetch(`/scores/1/person/${ userId }`, {
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-        'X-Requested-With': 'XMLHttpRequest',
-        'X-CSRF-Token': token
-      },
-      credentials: 'same-origin'
-    })
-    .then(results => results.json())
-    .then(this.handleQueryResult);
-  }
-
-  handleQueryResult = ({ data: { event_breakdown, score_over_time, traits } }) => {
-    this.setState({ event_breakdown, score_over_time, traits });
+    get(url, ({ event_breakdown, score_over_time, traits }) => (
+      this.setState({ event_breakdown, score_over_time, traits })
+    ));
   }
 
   renderTable = () => {
@@ -43,29 +45,31 @@ export default class UserDetails extends Component {
     const { product } = this.props
 
     const day0 = score_over_time.find(s => s.day === 0)
-    const currentRawScore = Math.round((day0 ? day0.rawScore : 0))
+    const currentRawScore = Math.round((day0 ? day0.score : 0))
 
     const columns = [
       {
         name: 'Event',
-        render: ({ id }) => toCapitalizedWords(product.findEventByIndex(id).get('name'))
+        render: ({ name }) => toCapitalizedWords(name)
       },
       {
         name: 'Total Events',
-        render: ({ totalCount }) => totalCount
+        render: ({ event_count }) => numeric(event_count)
       },
       {
         name: 'Weight',
-        render: ({ weight }) => weight
+        render: ({ weight }) => numeric(weight)
       },
       {
         name: 'Total Score',
-        render: ({ totalRawScore }) => totalRawScore
+        render: ({ user_raw_score }) => numeric(user_raw_score)
       },
       {
         name: '% of Total Score',
         type: 'percent',
-        render: ({ totalRawScore }) => Math.round((totalRawScore / currentRawScore) * 1000) / 10
+        render: ({ user_raw_score }) => {
+          return numeric(user_raw_score / ((currentRawScore * 100) || 1))
+        }
       }
     ]
 
@@ -73,48 +77,30 @@ export default class UserDetails extends Component {
   }
 
   renderSegments = () => {
-    const { score_over_time } = this.state
-    const day0 = score_over_time.find(s => s.day === 0)
-    const score = Math.round((day0 ? day0.score : 0) * 100)
+    const { score_over_time } = this.state;
+    const { score = 0 } = findWhere(score_over_time, { day: 0 }) || {};
+    const segmentNumber = Math.ceil(score * 4);
+    const name = SEGMENT[segmentNumber];
+    const link = `/segments/${segmentNumber}`;
 
-    let link =  '/segments'
-    let name
-    if(75 <= score && score <= 100) {
-      name = 'Most Engaged'
-      link =  '/segments/4'
-    } else if (50 <= score && score <= 74) {
-      name = 'Engaged'
-      link =  '/segments/3'
-    } else if (25 <= score && score <= 49) {
-      name = 'Passive'
-      link =  '/segments/2'
-    } else {
-      name = 'Least Engaged'
-      link =  '/segments/1'
-    }
-
-    return <Link to={link}>{ name }</Link>
+    return <Link to={link}>{name}</Link>;
   }
 
   render() {
     const { event_breakdown, score_over_time, traits } = this.state
 
-    const day0 = score_over_time.find(s => s.day === 0)
+    const day0 = findWhere(score_over_time, { day: 0 });
     const score = Math.round((day0 ? day0.score : 0) * 100)
 
-    const emailTrait= traits.find(t => t.name === 'Email')
-    const nameTrait = traits.find(t => t.name === 'Name')
-    const email = emailTrait ? emailTrait.lastValue : ''
-    const name = nameTrait ? nameTrait.lastValue : email
+    const emailTrait = findWhere(traits, { name: 'Email' }) || {};
+    const nameTrait = findWhere(traits, { name: 'Name' }) || {};
+    const email = emailTrait.lastValue || '';
+    const name = nameTrait.lastValue || email;
 
     const listItems = traits.map(({ name, firstValue, lastValue }) => (
-      <li>
-        <div title={name} className={styles.trait}>
-          { name }
-        </div>
-        <div title={lastValue} className={styles.value}>
-          { lastValue }
-        </div>
+      <li key={name}>
+        <div title={name} className={styles.trait}>{titleize(humanize(name))}</div>
+        <div title={lastValue} className={styles.value}>{lastValue}</div>
       </li>
     ))
 

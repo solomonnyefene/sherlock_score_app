@@ -1,5 +1,11 @@
 module ReportingDB
   class Scores < ReportingDB::Base
+    # Returns the average score of active users
+    #
+    # ```
+    # > ReportingDB::Scores.average(lookback: 7, product: Product.last)
+    # => 0.28740920096852346
+    # ```
     def self.average(lookback: 7, product:)
       query(
         %[
@@ -9,6 +15,17 @@ module ReportingDB
       ).first.values.first
     end
 
+    # Returns the number of active users in each score quantile
+    #
+    # ```
+    # > ReportingDB::Scores.quantiles(lookback: 7, product: Product.last)
+    # => [
+    #      { 'score_range' => 1.0, 'count' => 489 }, #  0 -  25 score quantile
+    #      { 'score_range' => 2.0, 'count' => 113 }, # 25 -  50 score quantile
+    #      { 'score_range' => 3.0, 'count' => 57 },  # 50 -  75 score quantile
+    #      { 'score_range' => 4.0, 'count' => 108 }  # 75 - 100 score quantile
+    #    ]
+    # ```
     def self.quantiles(bins: 4, lookback: 7, product:)
       query(
         %[
@@ -19,6 +36,21 @@ module ReportingDB
       ).to_a
     end
 
+    # Returns the name, occurrence count, weight, and (count * weight) for each
+    # weighted event
+    #
+    # ```
+    # > ReportingDB::Scores.breakdown(lookback: 7, product: Product.last)
+    # => [
+    #      {
+    #        'name' => 'ran report',
+    #        'counts' => 0.696e3,
+    #        'weight' => 1.0,
+    #        'event_score => 696.0
+    #      },
+    #      ...
+    #    ]
+    # ```
     def self.breakdown(lookback: 7, product:)
       db = database_for(product)
 
@@ -40,6 +72,17 @@ module ReportingDB
       ).to_a
     end
 
+    # NOTE: This method will *WRITE* to the reporting database!
+    # Updates all tables and views after a change to the weighted events
+    #
+    # ```
+    # > ReportingDB::Scores.refresh!(
+    #     product: Product.last,
+    #     event_weights: Score.last.event_weights,
+    #     quantile: 0.90
+    #   )
+    # => true
+    # ```
     def self.refresh!(event_weights: [], quantile: 0.90, product:)
       return false unless event_weights.present?
 
