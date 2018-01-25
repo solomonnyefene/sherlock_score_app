@@ -4,6 +4,7 @@ import classNames from 'classnames';
 import Header from 'dashboard/components/header';
 import Table from 'components/table/simple';
 import styles from 'dashboard/components//top_users.scss';
+import { round } from 'util/format'
 
 const COLUMNS = [
   {
@@ -23,7 +24,7 @@ const COLUMNS = [
 class TopUsers extends Component {
   render () {
     const { topUsers } = this.props;
-    const data = topUsers.map(user => [user.email, user.score * 100, user.count]);
+    const data = topUsers.map(user => [user.email, round(user.score * 100, 1), user.count]);
 
     return (
       <div className={classNames(styles.topUsers, styles.cell)}>
