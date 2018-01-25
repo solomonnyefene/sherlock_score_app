@@ -28,7 +28,6 @@ module Queries
           sort_direction: 'DESC'
         }
       )
-
     end
 
     private
