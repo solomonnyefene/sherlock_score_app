@@ -1,5 +1,32 @@
 module ReportingDB
   class ActiveUsers < ReportingDB::Base
+    def self.all(lookback: 7, by: 'score', order: 'DESC', limit: 50, offset: 0, product:)
+      db = database_for(product)
+      event_map = event_map_for(product)
+      cases = event_map.map do |id, name|
+        "SUM(CASE WHEN ues.event_id = #{id} THEN ues.count ELSE 0 END) AS `#{escape(name)}`"
+      end
+
+      query(%[
+        SELECT scores.user_id AS id, utrv.last_value AS email, scores.*
+        FROM (
+          SELECT
+            ues.user_id,
+            ROUND(LEAST(SUM(ues.score), 1) * 100, 1) AS score,
+            #{cases.join(', ')}
+          FROM #{db}.user_event_scores AS ues
+          WHERE ues.days_ago < ?
+          GROUP BY ues.user_id
+        ) AS scores
+        JOIN user_traits_resolved_values utrv
+          ON utrv.user_id = scores.user_id
+          AND utrv.trait_name = 'email'
+        ORDER BY scores.`#{escape(by)}` #{order}
+        LIMIT ?
+        OFFSET ?
+      ].squish, lookback, limit, offset).to_a
+    end
+
     def self.count(lookback: 7, product:)
       query(%[
         SELECT COUNT(user_id)
@@ -58,6 +85,18 @@ module ReportingDB
         LIMIT ?
         OFFSET ?
       ].squish, limit, offset).to_a
+    end
+
+    #private
+
+    def self.event_map_for(product)
+      db = database_for(product)
+
+      execute(%[
+        SELECT id, name
+        FROM #{db}.events
+        WHERE id IN (SELECT event_id FROM #{db}.event_weights)
+      ].squish, as: :array).to_h
     end
   end
 end

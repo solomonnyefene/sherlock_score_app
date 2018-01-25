@@ -12,9 +12,6 @@ import queryMount from 'query/mount';
 import getScore from 'components/decorators/get_score'
 import getDashboardData from 'components/decorators/get_dashboard_data';
 
-const QUANTILES = 'quantiles';
-const QUANTILE_COUNTS = 'quantileCounts';
-
 @getScore({ loader: <h1>Loading...</h1> })
 @getDashboardData({ loader: <h1>Loading...</h1> })
 class Dashboard extends Component {
