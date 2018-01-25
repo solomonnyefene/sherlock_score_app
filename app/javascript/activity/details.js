@@ -12,13 +12,14 @@ import getEvent from 'components/decorators/get_event';
 import { toCapitalizedWords } from 'util/casing';
 import { numeric, round } from 'util/format';
 
+import TopUsers from './components/top_users';
 import TopAccounts from '../dashboard/components/top_accounts';
 
 
 @getEvent()
 class ActivityDetail extends Component {
   render() {
-    const { event: { name, active_users, total_events, avg_score } } = this.props;
+    const { event: { name, active_users, total_events, avg_score, top_users } } = this.props;
 
     return (
       <div>
@@ -44,7 +45,7 @@ class ActivityDetail extends Component {
             </div>
           </div>
           <div className={styles.topUsers}>
-            <TopAccounts />
+            <TopUsers topUsers={top_users} />
           </div>
           <div className={styles.accounts}>
             <TopAccounts />

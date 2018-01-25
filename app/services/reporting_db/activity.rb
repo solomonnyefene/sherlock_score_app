@@ -35,7 +35,8 @@ module ReportingDB
       ].squish, lookback)
     end
 
-    def self.event(id, lookback: 7)
+    def self.event(id, lookback: 7, product:)
+      db = database_for(product)
       score_table = CURRENT_USER_SCORE_TABLES.fetch(lookback)
 
       query(%(
@@ -43,9 +44,9 @@ module ReportingDB
           COUNT(DISTINCT user_id) AS active_users,
           CAST(SUM(count) as UNSIGNED) AS total_events,
           AVG(score) as avg_score
-        FROM user_event_counts
-          JOIN events ON id = event_id
-          LEFT JOIN #{score_table} USING (user_id)
+        FROM #{db}.user_event_counts
+          JOIN #{db}.events ON id = event_id
+          LEFT JOIN #{db}.#{score_table} USING (user_id)
         WHERE days_ago < ? AND id = ?
         GROUP BY event_id
         ORDER BY total_events DESC;
