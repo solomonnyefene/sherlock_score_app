@@ -3,6 +3,7 @@ import React, { Component } from 'react';
 import classNames from 'classnames';
 import Header from './header';
 import Donut from 'components/donut';
+import Dash from 'components/dash';
 import { round, numeric } from 'util/format';
 
 import style from './summary.scss';
@@ -14,7 +15,9 @@ class Summary extends Component {
   };
 
   render () {
-    const { average, total } = this.props;
+    const { average = null, total = null } = this.props;
+    const percent = average === null ? null : Number(round(average * 100));
+    const totalUsers = total === null ? <Dash /> : numeric(round(total));
 
     return (
       <div className={classNames(style.summary, style.cell)}>
@@ -22,7 +25,7 @@ class Summary extends Component {
         <div>
           <h3>Avg Engagement Score</h3>
           <Donut
-            percent={Number(round(average * 100))}
+            percent={percent}
             radius={100}
             strokeWidth={20}
             className={style.donut}
@@ -31,7 +34,7 @@ class Summary extends Component {
         <div className={style.divider}></div>
         <div>
           <h3>Active Users</h3>
-          <p className={style.result}>{numeric(round(total))}</p>
+          <p className={style.result}>{totalUsers}</p>
         </div>
       </div>
     );

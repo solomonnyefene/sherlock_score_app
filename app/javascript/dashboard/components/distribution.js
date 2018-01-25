@@ -22,7 +22,7 @@ class Distribution extends Component {
   };
 
   render () {
-    const { counts, total } = this.props;
+    const { counts = [], total } = this.props;
     const chartData = counts.reverse().map((datum, index) => ({
       name: `${LABELS[index]} (${percentage(datum.count / total, 1)})`,
       value: datum.count / total,

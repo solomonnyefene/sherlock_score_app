@@ -55,14 +55,18 @@ const renderBottomLabel = ({ radius, bottomLabel, textColor }) => {
   );
 };
 
-const Donut = ({percent, radius=125, strokeWidth=20, showNum=true, fillColor=null, textColor='#4e566b', topLabel=null, bottomLabel=null, ...props}) => (
-  <PieChart width={radius*2} height={radius*2} {...props}>
-    <Pie data={pieData({ percent, fillColor })} dataKey="value" cx="50%" cy="50%" startAngle={-270} animationDuration={300} innerRadius={radius-strokeWidth} outerRadius={radius} />
-    {renderNum({ percent, showNum, radius, strokeWidth, textColor })}
-    {topLabel !== null && renderTopLabel({ radius, topLabel, textColor })}
-    {bottomLabel !== null && renderBottomLabel({ radius, bottomLabel, textColor })}
-  </PieChart>
-)
+const Donut = ({percent, radius=125, strokeWidth=20, showNum=true, fillColor=null, textColor='#4e566b', topLabel=null, bottomLabel=null, ...props}) => {
+  const pie = percent === null ? "" : <Pie data={pieData({ percent, fillColor })} dataKey="value" cx="50%" cy="50%" startAngle={-270} animationDuration={300} innerRadius={radius-strokeWidth} outerRadius={radius} />
+
+  return (
+    <PieChart width={radius*2} height={radius*2} {...props}>
+      {pie}
+      {renderNum({ percent, showNum, radius, strokeWidth, textColor })}
+      {topLabel !== null && renderTopLabel({ radius, topLabel, textColor })}
+      {bottomLabel !== null && renderBottomLabel({ radius, bottomLabel, textColor })}
+    </PieChart>
+  )
+}
 
 export default Donut;
 export { pieData }

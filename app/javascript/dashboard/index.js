@@ -11,9 +11,22 @@ import Breakdown from './components/breakdown';
 import queryMount from 'query/mount';
 import getScore from 'components/decorators/get_score'
 import getDashboardData from 'components/decorators/get_dashboard_data';
+import Heading from 'components/layout/heading';
 
-@getScore({ loader: <h1>Loading...</h1> })
-@getDashboardData({ loader: <h1>Loading...</h1> })
+const DefaultDashboard = () => (
+  <div>
+    <Heading>
+      Score dashboard
+    </Heading>
+    <div className={style.dashboardContainer}>
+      <Summary />
+      <Distribution />
+    </div>
+  </div>
+);
+
+@getScore({ loader: <DefaultDashboard /> })
+@getDashboardData({ loader: <DefaultDashboard /> })
 class Dashboard extends Component {
   static propTypes = {
     product: PropTypes.object.isRequired,
