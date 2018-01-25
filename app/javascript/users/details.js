@@ -1,15 +1,16 @@
-import PropTypes from 'prop-types';
-import React, { Component } from 'react';
-import { findWhere } from 'underscore';
-import styles from './details.scss';
-import { Link } from 'react-router-dom';
-import classNames from 'classnames';
-import Hero from 'components/hero';
-import Table from 'components/table/simple';
-import getScore from 'components/decorators/get_score';
-import { toCapitalizedWords } from 'util/casing';
-import { get } from 'util/request_helpers';
-import { numeric, round, humanize, titleize } from 'util/format';
+import React, { Component } from 'react'
+import PropTypes from 'prop-types'
+import styles from './details.scss'
+import { Link } from 'react-router-dom'
+import classNames from 'classnames'
+import Hero from 'components/hero'
+import getScore from 'components/decorators/get_score'
+import Table from 'components/table/simple'
+import getEvents from 'components/decorators/get_events'
+import { toCapitalizedWords } from 'util/casing'
+import { get } from 'util/request_helpers'
+import { numeric, round, humanize, titleize } from 'util/format'
+import { findWhere, keys } from 'underscore'
 
 const SEGMENT = {
   1: 'Least Engaged',
@@ -44,8 +45,7 @@ export default class UserDetails extends Component {
     const { score_over_time, event_breakdown } = this.state
     const { product } = this.props
 
-    const day0 = score_over_time.find(s => s.day === 0)
-    const currentRawScore = Math.round((day0 ? day0.score : 0))
+    const rawScore = event_breakdown.reduce((total, event) => total + (event.user_raw_score || 0), 0)
 
     const columns = [
       {
@@ -67,9 +67,7 @@ export default class UserDetails extends Component {
       {
         name: '% of Total Score',
         type: 'percent',
-        render: ({ user_raw_score }) => {
-          return numeric(user_raw_score / ((currentRawScore * 100) || 1))
-        }
+        render: ({ user_raw_score }) => round((user_raw_score / rawScore) * 100, 1)
       }
     ]
 
@@ -78,8 +76,8 @@ export default class UserDetails extends Component {
 
   renderSegments = () => {
     const { score_over_time } = this.state;
-    const { score = 0 } = findWhere(score_over_time, { day: 0 }) || {};
-    const segmentNumber = Math.ceil(score * 4);
+    const { score = 0 } = findWhere(score_over_time, { days_ago: 0 }) || {};
+    const segmentNumber = Math.ceil(score * keys(SEGMENT).length);
     const name = SEGMENT[segmentNumber];
     const link = `/segments/${segmentNumber}`;
 
@@ -89,11 +87,11 @@ export default class UserDetails extends Component {
   render() {
     const { event_breakdown, score_over_time, traits } = this.state
 
-    const day0 = findWhere(score_over_time, { day: 0 });
+    const day0 = score_over_time.find(s => s.days_ago === 0)
     const score = Math.round((day0 ? day0.score : 0) * 100)
 
-    const emailTrait = findWhere(traits, { name: 'Email' }) || {};
-    const nameTrait = findWhere(traits, { name: 'Name' }) || {};
+    const emailTrait = findWhere(traits, { name: 'email' }) || {};
+    const nameTrait = findWhere(traits, { name: 'name' }) || {};
     const email = emailTrait.lastValue || '';
     const name = nameTrait.lastValue || email;
 
@@ -111,8 +109,7 @@ export default class UserDetails extends Component {
     return (
       <div>
 
-        <Hero header={email} subHeader={name} score={score} avatar={avatarUrl} />
-
+        <Hero scoreOverTime={score_over_time} header={email} subHeader={name} score={score} avatar={avatarUrl} />
         <div className={styles.container}>
           <div className={styles.stats}>
             <div className={styles.cell}>

@@ -5,9 +5,9 @@ module Queries
     def index
       # TODO: These two queries could be condensed into one, see Activity class
       @result = if event_filter == 'scored'
-                  ReportingDB::Activity.scored_events(query_params)
+                  ReportingDB::Activity.scored_events(query_params).as_json
                 else
-                  ReportingDB::Activity.all_events(query_params)
+                  ReportingDB::Activity.all_events(query_params).as_json
                 end
 
       # TODO: Move this into the query, SQL will be much faster than ruby
