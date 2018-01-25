@@ -5,6 +5,7 @@ import Heading from 'components/layout/heading';
 import Select from 'components/km_select';
 import Table from 'components/table/simple';
 import { get } from 'util/request_helpers';
+import { Link } from 'react-router-dom';
 
 import styles from './index.scss';
 
@@ -62,7 +63,7 @@ export default class Activity extends Component {
   }
 
   onChange ({ key }) {
-    this._fetch(e.key);
+    this._fetch(key);
   }
 
   render() {

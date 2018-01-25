@@ -83,11 +83,5 @@ module ReportingDB
 
       query("CALL #{db}.user_scores_over_time(?, ?)", user_id, lookback)
     end
-
-    def self.score_over_time(user_id:, lookback: 7)
-      query(%[
-        CALL user_scores_over_time(?, ?);
-      ].squish, user_id, lookback)
-    end
   end
 end
