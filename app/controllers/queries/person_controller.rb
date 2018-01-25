@@ -10,7 +10,8 @@ module Queries
 
       score_over_time = ReportingDB::User.score_over_time(
         user_id: user_id,
-        lookback: lookback
+        lookback: lookback,
+        product: product
       )
       # TODO: Normalize query responses using JB.
       render json: {
