@@ -43,7 +43,7 @@ const COLUMNS = [
   }
 ];
 
-@getScore({ Loading: <h1>Loading...</h1> })
+@getScore({ loader: <h1>Loading…</h1> })
 export default class Activity extends Component {
   state = {
     lookback: 7,

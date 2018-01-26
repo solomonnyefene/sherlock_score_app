@@ -6,7 +6,7 @@ import { get } from 'util/request_helpers';
 const getEvent =
   ({ loader = null } = {}) =>
     ComposedComponent =>
-      @getScore({ loader: <h1>Loading...</h1> })
+      @getScore({ loader: <h1>Loading…</h1> })
       class getEvent extends Component {
         state = {
           event: null

@@ -12,7 +12,7 @@ import styles from './index.scss';
 
 const NON_EVENT_COLUMNS = ['id', 'email', 'user_id', 'score'];
 
-@getScore({ loader: <h1>Loading...</h1> })
+@getScore({ loader: <h1>Loading…</h1> })
 export default class Users extends Component {
   state = {
     users: [],

@@ -19,7 +19,7 @@ const SEGMENT = {
   4: 'Most Engaged'
 }
 
-@getScore({ loader: <h1>Loading...</h1> })
+@getScore({ loader: <h1>Loading…</h1> })
 export default class UserDetails extends Component {
   state = {
     event_breakdown: [],

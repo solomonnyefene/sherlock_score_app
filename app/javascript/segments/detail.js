@@ -32,7 +32,7 @@ const COLUMNS = [
   }
 ];
 
-@getScore({ loader: <h1>Loading...</h1> })
+@getScore({ loader: <h1>Loading…</h1> })
 class SegmentsDetail extends Component {
   state = {
     count: 0,

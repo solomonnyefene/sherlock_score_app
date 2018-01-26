@@ -30,7 +30,7 @@ const COLUMNS = [
   }
 ];
 
-@getSegments({ loader: <h1>Loading...</h1> })
+@getSegments({ loader: <h1>Loading…</h1> })
 class Overview extends Component {
   static propTypes = {
     product: PropTypes.object.isRequired,
