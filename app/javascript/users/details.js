@@ -19,7 +19,7 @@ const SEGMENT = {
   4: 'Most Engaged'
 }
 
-@getScore({ loader: 'Loading...' })
+@getScore({ loader: <h1>Loading...</h1> })
 export default class UserDetails extends Component {
   state = {
     event_breakdown: [],
@@ -34,7 +34,7 @@ export default class UserDetails extends Component {
   componentWillMount () {
     const { score } = this.props;
     const { match: { params: { userId } } } = this.props
-    const url = `/scores/1/users/${userId}`;
+    const url = `/scores/${score.id}/users/${userId}`;
 
     get(url, ({ event_breakdown, score_over_time, traits }) => (
       this.setState({ event_breakdown, score_over_time, traits })

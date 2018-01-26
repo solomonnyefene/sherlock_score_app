@@ -7,9 +7,11 @@ import Select from 'components/km_select';
 import Table from 'components/table/simple';
 import { get } from 'util/request_helpers';
 import { titleize } from 'util/format';
+import getScore from 'components/decorators/get_score';
 
 import styles from './index.scss';
 
+const DEFAULT_EVENT_FILTER = 'scored';
 const OPTIONS = [
   { name: 'Scored events', key: 'scored' },
   { name: 'Non-scored events', key: 'nonscored' },
@@ -41,25 +43,23 @@ const COLUMNS = [
   }
 ];
 
+@getScore({ Loading: <h1>Loading...</h1> })
 export default class Activity extends Component {
-  constructor () {
-    super();
-    this.state = {
-      lookback_in_days: 7,
-      activity: []
-    };
-  }
+  state = {
+    lookback: 7,
+    activity: []
+  };
 
   componentDidMount () {
-    this._fetch('scored');
+    this._fetch();
   }
 
-  _fetch (eventFilter) {
-    // TODO: Use the actual score ID and the getScore decorator
-    const url = `/scores/1/activity?event_filter=${eventFilter}`;
+  _fetch (eventFilter = DEFAULT_EVENT_FILTER) {
+    const { score } = this.props;
+    const url = `/scores/${score.id}/activity?event_filter=${eventFilter}`;
 
-    get(url, ({ data: { lookback_in_days, activity } }) => {
-      this.setState({ activity, lookback_in_days });
+    get(url, ({ lookback, activity }) => {
+      this.setState({ activity, lookback });
     });
   }
 
@@ -68,14 +68,14 @@ export default class Activity extends Component {
   }
 
   render() {
-    const { activity, lookback_in_days } = this.state;
+    const { activity, lookback } = this.state;
 
     return (
       <Heading>Activity</Heading>,
       <div className={styles.container}>
         <div className={styles.activeUsers}>
           <h1 className={styles.events}>
-            <div className={styles.dateRange}>last { lookback_in_days } days</div>
+            <div className={styles.dateRange}>last {lookback} days</div>
             <Select options={OPTIONS} onChange={e => this.onChange(e)} />
           </h1>
           <Table
