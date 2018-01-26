@@ -37,8 +37,8 @@ module ReportingDB
           emails.last_value AS email
         FROM (
           SELECT
-            score_events.user_id,
-            LEAST(SUM(score), 1) AS score
+            score,
+            score_events.user_id
             #{cases.join(' ')}
           FROM current_user_score_events_#{lookback}d AS score_events
             JOIN current_user_scores_#{lookback}d AS scores
