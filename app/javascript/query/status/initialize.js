@@ -1,3 +1,4 @@
+import { getQueryResponse, initializeQueryResponse } from '../state';
 import Request from '../request';
 
 function initialize (query) {
@@ -31,7 +32,7 @@ function initialize (query) {
 }
 
 function processResponse (query, { responseJSON = {} }) {
-  const { id } = responseJSON;
+  const { id, completed } = responseJSON;
 
   if (!id) {
     return query.set({
@@ -40,11 +41,30 @@ function processResponse (query, { responseJSON = {} }) {
     }).now();
   }
 
-  query.set({
-    id,
-    status: 'progress',
-    progress: 0
-  }).now();
+  if (completed) {
+    initializeQueryResponse(query);
+
+    const queryResponse = getQueryResponse(query.id);
+    const optionKey = serializeOptions(query);
+    queryResponse.set(optionKey, responseJSON);
+
+    return query.set({
+      id,
+      status: 'response',
+      progress: 1,
+      response: responseJSON
+    });
+  } else {
+    query.set({
+      id,
+      status: 'progress',
+      progress: 0
+    }).now();
+  }
+}
+
+function serializeOptions ({ options }) {
+  return JSON.stringify(options.toJS());
 }
 
 export default initialize;
