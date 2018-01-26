@@ -32,7 +32,9 @@ module ReportingDB
       end
 
       query(%[
-        SELECT breakdown.*, emails.last_value AS email
+        SELECT breakdown.*,
+          emails.user_id as id,
+          emails.last_value AS email
         FROM (
           SELECT
             score_events.user_id,
