@@ -44,15 +44,16 @@ module ReportingDB
           event_id AS id,
           name,
           COUNT(DISTINCT user_id) AS active_users,
-          CAST(SUM(event_count) as UNSIGNED) AS total_events,
+          CAST(SUM(count) as UNSIGNED) AS total_events,
           AVG(score) as avg_score
-        FROM current_user_score_events_#{lookback}d
+        FROM user_event_counts
           JOIN events ON id = event_id
           LEFT JOIN current_user_scores_#{lookback}d USING (user_id)
         WHERE event_id #{events}
+          AND days_ago < ?
         GROUP BY event_id
         ORDER BY total_events DESC;
-      ].squish)
+      ].squish, lookback)
     end
   end
 end
