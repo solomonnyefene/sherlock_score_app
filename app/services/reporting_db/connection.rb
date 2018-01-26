@@ -1,0 +1,59 @@
+module ReportingDB
+  class Connection
+    attr_reader :db, :connection
+
+    include ActiveUserQueries
+    include ActiveUsersQueries
+    include ScoresQueries
+    include EventsQueries
+    include SegmentsQueries
+
+    def initialize(database)
+      @connection = Mysql2::Client.new(
+        host: ENV['CLEARDB_HOST'],
+        username: ENV['CLEARDB_USERNAME'],
+        password: ENV['CLEARDB_PASSWORD'],
+        database: ENV['MOCK_PRODUCT_DATABASE'] || database,
+        reconnect: true,
+        read_timeout: 10,
+        connect_timeout: 10,
+        flags: Mysql2::Client::FOUND_ROWS | Mysql2::Client::MULTI_STATEMENTS
+      )
+    end
+
+    def query(sql, *conditions)
+      connection.prepare(sql).execute(*conditions)
+    end
+
+    def escape(val)
+      connection.escape(val.to_s)
+    end
+
+    def close
+      connection.close
+    end
+
+    def transaction(&_block)
+      raise ArgumentError, 'No block was given' unless block_given?
+
+      begin
+        execute('START TRANSACTION')
+        yield
+        execute('COMMIT')
+        true
+      rescue Mysql2::Error
+        execute('ROLLBACK')
+        false
+      end
+    end
+
+    # Use only for queries that cannot be run as a prepared statement via `.query`
+    # e.g.
+    # > ReportingDB::Connection.new(db).query('START TRANSACTION')
+    #   Mysql2::Error:
+    #     This command is not supported in the prepared statement protocol yet
+    def execute(unprepared_statement, options = {})
+      connection.query(unprepared_statement, options)
+    end
+  end
+end

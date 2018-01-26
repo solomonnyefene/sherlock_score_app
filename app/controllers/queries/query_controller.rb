@@ -3,16 +3,12 @@ module Queries
     load_and_authorize_resource :score
     respond_to :json
 
+    after_action :close_reporting_db_connection
+
     attr_reader :score
 
-    CENSORING_PERCENTILE = 0.9
-
-    # TODO: Move this out of the controller
-    def quantile_score
-      db = ReportingDB::Base.database_for(product)
-      sql = "SELECT #{db}.quantile_score(#{CENSORING_PERCENTILE}, #{lookback});"
-
-      $reporting_db.query(sql, as: :array).first.first
+    def db
+      @db ||= ReportingDB::Connection.new(product.reporting_database)
     end
 
     def product
@@ -29,6 +25,12 @@ module Queries
 
     def event_weights
       @event_weights ||= @score.event_weights
+    end
+
+    private
+
+    def close_reporting_db_connection
+      db.close
     end
   end
 end

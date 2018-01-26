@@ -1,36 +1,30 @@
-import React, { Component } from 'react';
 import PropTypes from 'prop-types';
+import React, { Component } from 'react';
+import getScore from 'components/decorators/get_score';
+import { get } from 'util/request_helpers';
 
 const LABELS = ['Most Engaged', 'Engaged', 'Passive', 'Least Engaged'];
 
 const getSegments =
   ({ loader = null } = {}) =>
     ComposedComponent =>
+      @getScore({ loader: <h1>Loading...</h1> })
       class GetSegments extends Component {
         state = {
           segments: null
-        }
+        };
+
+        static propTypes = {
+          score: PropTypes.object.isRequired
+        };
 
         componentWillMount() {
-          this.getSegments()
+          const { score } = this.props;
+          const url = `/scores/${score.id}/segments`;
+
+          get(url, ({ segments }) => this.setState({ segments }));
         }
 
-        getSegments = () => {
-          let token = document.querySelector('[name=csrf-token]').getAttribute('content');
-
-          fetch('/scores/1/segments', {
-            method: 'GET',
-            headers: {
-              'Content-Type': 'application/json',
-              'Accept': 'application/json',
-              'X-Requested-With': 'XMLHttpRequest',
-              'X-CSRF-Token': token
-            },
-            credentials: 'same-origin'
-          }).then(results => results.json()).then(({ data }) => {
-            this.setState({ segments: data });
-          });
-        }
         render() {
           if (!this.state.segments) {
             return loader

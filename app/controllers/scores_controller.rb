@@ -1,5 +1,6 @@
 class ScoresController < KmAuthenticatedController
   skip_before_action :verify_authenticity_token
+  after_action :close_reporting_db_connection, only: %i(create update)
 
   load_and_authorize_resource :product
   load_resource :score, through: :product
@@ -14,7 +15,7 @@ class ScoresController < KmAuthenticatedController
     authorize! :create, @score.product
 
     if @score.update(create_params)
-      ReportingDB::Scores.refresh!(event_weights: @score.event_weights, product: @product)
+      db.refresh!(event_weights: @score.event_weights)
     else
       render_error(status: 400, messages: @score.errors.full_messages)
     end
@@ -24,7 +25,7 @@ class ScoresController < KmAuthenticatedController
     authorize! :create, @score.product
 
     if @score.update(update_params)
-      ReportingDB::Scores.refresh!(event_weights: @score.event_weights, product: @product)
+      db.refresh!(event_weights: @score.event_weights)
     else
       render_error(status: 400, messages: @score.errors.full_messages)
     end
@@ -40,5 +41,13 @@ class ScoresController < KmAuthenticatedController
 
   def update_params
     { config: params.require(:config).permit! }
+  end
+
+  def db
+    @db ||= ReportingDB::Connection.new(@product.reporting_database)
+  end
+
+  def close_reporting_db_connection
+    db.close
   end
 end
