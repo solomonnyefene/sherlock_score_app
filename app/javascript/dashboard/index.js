@@ -13,15 +13,22 @@ import getScore from 'components/decorators/get_score'
 import getDashboardData from 'components/decorators/get_dashboard_data';
 import Heading from 'components/layout/heading';
 import Tabs from './components/tabs';
+import LoadingTile from './components/loading_tile';
+import LoadingChart from './components/loading_chart';
+
+const LABELS = [
+  'Most Engaged',
+  'Engaged',
+  'Passive',
+  'Least Engaged'
+];
 
 const DefaultDashboard = () => (
   <div>
-    <Heading>
-      Score dashboard
-    </Heading>
+    <Heading>Score dashboard</Heading>
     <div className={style.dashboardContainer}>
-      <Summary />
-      <Distribution />
+      <LoadingTile />
+      <LoadingChart labels={LABELS} />
     </div>
   </div>
 );
