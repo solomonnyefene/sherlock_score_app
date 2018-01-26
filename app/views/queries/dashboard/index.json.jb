@@ -3,5 +3,6 @@
   top_users: @top,
   average_score: @average_score,
   score_quantiles: @quantiles,
-  breakdown: @breakdown
+  breakdown: @breakdown,
+  over_time: @over_time
 }

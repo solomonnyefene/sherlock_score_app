@@ -15,9 +15,9 @@ class Summary extends Component {
   };
 
   render () {
-    const { average = null, total = null } = this.props;
-    const percent = average === null ? null : Number(round(average * 100));
-    const totalUsers = total === null ? <Dash /> : numeric(round(total));
+    const { average, total } = this.props;
+    const percent = Number(round(average * 100));
+    const totalUsers = numeric(round(total));
 
     return (
       <div className={classNames(style.summary, style.cell)}>

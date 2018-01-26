@@ -6,6 +6,7 @@ module Queries
       @average_score = db.average_score(query_params)
       @quantiles = db.score_quantiles(query_params)
       @breakdown = db.score_breakdown(query_params)
+      @over_time = db.score_over_time(query_params)
     end
 
     private

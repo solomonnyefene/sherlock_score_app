@@ -78,7 +78,7 @@ module ReportingDB
       query(%[
         SELECT COUNT(user_id)
         FROM current_user_scores_#{lookback}d
-        WHERE score > ? AND score < ?
+        WHERE score > ? AND score <= ?
       ].squish, score_min, score_max).first.values.first
     end
 
@@ -88,13 +88,16 @@ module ReportingDB
     # > connection = ReportingDB::Connection.new('score_data')
     # > connection.top_active_users(limit: 20, lookback: 7)
     # => [
-    #      { "last_value" => "sebastien.bellotto@digimind.com", "score" => 1.0 },
+    #      { "id" => 1, "email" => "sebastien.bellotto@digimind.com", "score" => 1.0 },
     #      ...
     #    ]
     # ```
     def top_active_users(limit: 20, offset: 0, order: 'DESC', lookback: 7)
       query(%[
-        SELECT utrvs.last_value, score_table.score
+        SELECT
+          score_table.user_id as id,
+          utrvs.last_value as email,
+          score_table.score
         FROM current_user_scores_#{lookback}d AS score_table
           JOIN user_traits_resolved_values AS utrvs
           ON utrvs.user_id = score_table.user_id
@@ -105,6 +108,63 @@ module ReportingDB
         LIMIT ?
         OFFSET ?
       ].squish, limit, offset).to_a
+    end
+
+    # Returns the user id, email, score and event count for
+    # the top active users of a specific event.
+    #
+    # ```
+    # > connection = ReportingDB::Connection.new('score_data')
+    # > connection.top_active_users_by_event(3371, lookback: 7)
+    # => [
+    #      {
+    #        'id' => 30600847,
+    #        'email' => 'gsamson@kissmetrics.com',
+    #        'count' => 523,
+    #        'score' => 0.8324734234324
+    #      },
+    #      ...
+    #    ]
+    # ```
+    def top_active_users_by_event(event_id, lookback: 7, limit: 50)
+      query(%[
+        SELECT
+          uec.user_id AS id,
+          utrv.last_value AS email,
+          uec.count as count,
+          score
+        FROM user_event_counts uec
+          JOIN current_user_scores_#{lookback}d USING (user_id)
+          JOIN user_traits_resolved_values utrv
+            ON utrv.user_id = uec.user_id
+              AND utrv.trait_name = 'email'
+        WHERE event_id = ?
+          AND days_ago < ?
+        ORDER BY count DESC
+        LIMIT ?
+      ].squish, event_id, lookback, limit)
+    end
+
+    # Returns a list of user IDs and emails for users with emails approximating
+    # the given email
+    #
+    # ```
+    # > connection = ReportingDB::Connection.new('score_data')
+    # > connection.active_users_tenure(lookback: 7)
+    # => [
+    #      { 'id' => 123, 'email' => 'bob@example.com' },
+    #      ...
+    #    ]
+    # ```
+    def search_globally_for(email, limit: 10, offset: 0)
+      query(%[
+        SELECT user_id, last_value AS email
+        FROM user_traits_resolved_values
+        WHERE trait_name = "email"
+        AND last_value LIKE CONCAT('%', ? ,'%')
+        LIMIT ?
+        OFFSET ?
+      ].squish, escape(email), limit, offset).to_a
     end
 
     # Returns a list of email, score, and city for all active users

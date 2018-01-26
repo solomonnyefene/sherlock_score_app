@@ -7,6 +7,7 @@ import Heading from 'components/layout/heading';
 import Table from 'components/table/simple';
 import getScore from 'components/decorators/get_score';
 import { get } from 'util/request_helpers';
+import { round } from 'util/format';
 
 const NON_EVENT_COLUMNS = ['user_id', 'email', 'score'];
 
@@ -27,11 +28,11 @@ const COLUMNS = [
   {
     name: 'Score',
     type: 'donut',
-    render: ({ score }) => score * 100
+    render: ({ score }) => round(score * 100, 1)
   }
 ];
 
-@getScore({ loader: <h1>Loading...</h1> })
+@getScore({ loader: <h1>Loading…</h1> })
 class SegmentsDetail extends Component {
   state = {
     count: 0,

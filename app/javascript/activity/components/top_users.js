@@ -22,6 +22,10 @@ const COLUMNS = [
 ];
 
 class TopUsers extends Component {
+  static propTypes = {
+    topUsers: PropTypes.array.isRequired
+  };
+
   render () {
     const { topUsers } = this.props;
     const data = topUsers.map(user => [user.email, user.count, round(user.score * 100, 1)]);
