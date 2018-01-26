@@ -33,7 +33,7 @@ module ReportingDB
     end
 
     def find_event(id, lookback: 7)
-      pull_events(lookback: lookback, events: "= #{escape(id)}")
+      pull_events(lookback: lookback, events: "= #{escape(id)}").first
     end
 
     private

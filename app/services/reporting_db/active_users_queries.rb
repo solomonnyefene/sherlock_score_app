@@ -107,6 +107,37 @@ module ReportingDB
       ].squish, limit, offset).to_a
     end
 
+    # Returns the user id, email, score and event count for
+    # the top active users of a specific event.
+    #
+    # ```
+    # > connection = ReportingDB::Connection.new('score_data')
+    # > connection.top_active_users_by_event(event_id: 3371, lookback: 7)
+    # => [
+    #      { "id" => 30600847, "email" => "gsamson@kissmetrics.com",
+    #      "count" => 523, "score" => 0.8324734234324 },
+    #      ...
+    #    ]
+    # ```
+    def top_active_users_by_event(event_id:, lookback: 7)
+      query(%[
+        SELECT
+          uec.user_id AS id,
+          utrv.last_value AS email,
+          uec.count as count,
+          score
+        FROM user_event_counts uec
+          JOIN current_user_scores_#{lookback}d USING (user_id)
+          JOIN user_traits_resolved_values utrv
+            ON utrv.user_id = uec.user_id
+              AND utrv.trait_name = 'email'
+        WHERE event_id = ?
+          AND days_ago < ?
+        ORDER BY count DESC
+        LIMIT 50;
+      ].squish, event_id, lookback)
+    end
+
     # Returns a list of email, score, and city for all active users
     #
     # ```
