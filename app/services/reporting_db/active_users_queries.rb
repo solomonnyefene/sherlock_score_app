@@ -115,14 +115,18 @@ module ReportingDB
     #
     # ```
     # > connection = ReportingDB::Connection.new('score_data')
-    # > connection.top_active_users_by_event(event_id: 3371, lookback: 7)
+    # > connection.top_active_users_by_event(3371, lookback: 7)
     # => [
-    #      { "id" => 30600847, "email" => "gsamson@kissmetrics.com",
-    #      "count" => 523, "score" => 0.8324734234324 },
+    #      {
+    #        'id' => 30600847,
+    #        'email' => 'gsamson@kissmetrics.com',
+    #        'count' => 523,
+    #        'score' => 0.8324734234324
+    #      },
     #      ...
     #    ]
     # ```
-    def top_active_users_by_event(event_id:, lookback: 7, limit: 50)
+    def top_active_users_by_event(event_id, lookback: 7, limit: 50)
       query(%[
         SELECT
           uec.user_id AS id,
@@ -139,6 +143,28 @@ module ReportingDB
         ORDER BY count DESC
         LIMIT ?
       ].squish, event_id, lookback, limit)
+    end
+
+    # Returns a list of user IDs and emails for users with emails approximating
+    # the given email
+    #
+    # ```
+    # > connection = ReportingDB::Connection.new('score_data')
+    # > connection.active_users_tenure(lookback: 7)
+    # => [
+    #      { 'id' => 123, 'email' => 'bob@example.com' },
+    #      ...
+    #    ]
+    # ```
+    def search_globally_for(email, limit: 10, offset: 0)
+      query(%[
+        SELECT user_id, last_value AS email
+        FROM user_traits_resolved_values
+        WHERE trait_name = "email"
+        AND last_value LIKE CONCAT('%', ? ,'%')
+        LIMIT ?
+        OFFSET ?
+      ].squish, escape(email), limit, offset).to_a
     end
 
     # Returns a list of email, score, and city for all active users
