@@ -43,12 +43,12 @@ module ReportingDB
               ON scores.user_id = score_events.user_id
             JOIN events
               ON events.id = event_id
-          WHERE CEIL(scores.score * 4) = ?
           GROUP BY score_events.user_id
         ) AS breakdown
           JOIN user_traits_resolved_values AS emails
             ON emails.user_id = breakdown.user_id AND
                emails.trait_name = 'email'
+        WHERE CEIL(breakdown.score * 4) = ?
         ORDER BY breakdown.`#{escape(sort_by)}` #{escape(sort_direction)}
         LIMIT ?
         OFFSET ?;
