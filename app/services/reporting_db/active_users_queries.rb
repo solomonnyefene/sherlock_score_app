@@ -94,7 +94,10 @@ module ReportingDB
     # ```
     def top_active_users(limit: 20, offset: 0, order: 'DESC', lookback: 7)
       query(%[
-        SELECT utrvs.last_value, score_table.score
+        SELECT
+          score_table.user_id as id,
+          utrvs.last_value as email,
+          score_table.score
         FROM current_user_scores_#{lookback}d AS score_table
           JOIN user_traits_resolved_values AS utrvs
           ON utrvs.user_id = score_table.user_id
