@@ -32,23 +32,25 @@ module ReportingDB
       end
 
       query(%[
-        SELECT breakdown.*, emails.last_value AS email
+        SELECT breakdown.*,
+          emails.user_id as id,
+          emails.last_value AS email
         FROM (
           SELECT
-            score_events.user_id,
-            LEAST(SUM(score), 1) AS score
+            score,
+            score_events.user_id
             #{cases.join(' ')}
           FROM current_user_score_events_#{lookback}d AS score_events
             JOIN current_user_scores_#{lookback}d AS scores
               ON scores.user_id = score_events.user_id
             JOIN events
               ON events.id = event_id
-          WHERE CEIL(scores.score * 4) = ?
           GROUP BY score_events.user_id
         ) AS breakdown
           JOIN user_traits_resolved_values AS emails
             ON emails.user_id = breakdown.user_id AND
                emails.trait_name = 'email'
+        WHERE CEIL(breakdown.score * 4) = ?
         ORDER BY breakdown.`#{escape(sort_by)}` #{escape(sort_direction)}
         LIMIT ?
         OFFSET ?;

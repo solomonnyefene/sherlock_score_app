@@ -9,23 +9,24 @@ const COLUMNS = [
   {
     name: 'Identity',
     type: 'identity',
-    width: 400
+    width: 400,
+    render: ({ id, email }) => ({ id, email })
   },
   {
     name: 'Score',
-    type: 'donut'
+    type: 'donut',
+    render: ({ score }) => score
   }
 ];
 
 class TopUsers extends Component {
   render () {
     const { topUsers } = this.props;
-    const data = topUsers.map(user => [user.last_value, user.score * 100]);
 
     return (
       <div className={classNames(styles.topUsers, styles.cell)}>
         <Header styles={styles.header} label="Top users" />
-        <Table data={data} columns={COLUMNS} />
+        <Table data={topUsers} columns={COLUMNS} />
       </div>
     );
   }
