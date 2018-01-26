@@ -63,7 +63,6 @@ class Dashboard extends Component {
         <div className={style.dashboardContainer}>
           <Summary average={averageScore} total={activeUserCount} />
           <Tabs tabs={tabs} />
-          <Distribution counts={scoreQuantiles} total={activeUserCount} />
           <div className={classNames(style.topContainer)}>
             <TopUsers topUsers={topUsers} />
             <TopAccounts />
