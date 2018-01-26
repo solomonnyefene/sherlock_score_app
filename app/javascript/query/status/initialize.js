@@ -24,7 +24,7 @@ function initialize (query) {
       query_params: query.params.toJS(),
       source: 'front_end',
       priority: 'default',
-      cache_max_age: 3600
+      cache_max_age: 86400
     },
     complete: (...args) => processResponse(query, ...args)
   });

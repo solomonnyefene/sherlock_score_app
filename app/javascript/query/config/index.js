@@ -47,10 +47,7 @@ const defaultConfig = {
 };
 
 function extendQueryConfig (config) {
-  var result = Object.assign({}, defaultConfig, config);
-  // cache_max_age is one day unless otherwise specified
-  result.options.cache_max_age = result.options.cache_max_age || 24 * 60 * 60;
-  return result;
+  return Object.assign({}, defaultConfig, config);
 }
 
 export default mapObject(QUERY_CONFIGS, config => extendQueryConfig(config));
