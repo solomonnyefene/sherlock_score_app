@@ -16,10 +16,10 @@ import TopUsers from './components/top_users';
 import TopAccounts from '../dashboard/components/top_accounts';
 
 
-@getEvent()
+@getEvent({ loader: <h1>Loading…</h1> })
 class ActivityDetail extends Component {
   render() {
-    const { event: { name, active_users, total_events, avg_score }, top_users } = this.props;
+    const { event: { name, active_users, total_events, avg_score }, topUsers } = this.props;
 
     return (
       <div>
@@ -45,7 +45,7 @@ class ActivityDetail extends Component {
             </div>
           </div>
           <div className={styles.topUsers}>
-            <TopUsers topUsers={top_users} />
+            <TopUsers topUsers={topUsers} />
           </div>
           <div className={styles.accounts}>
             <TopAccounts />

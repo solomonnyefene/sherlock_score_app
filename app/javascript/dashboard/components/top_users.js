@@ -4,6 +4,7 @@ import classNames from 'classnames';
 import Header from './header';
 import Table from 'components/table/simple';
 import styles from './top_users.scss';
+import { round } from 'util/format';
 
 const COLUMNS = [
   {
@@ -15,7 +16,7 @@ const COLUMNS = [
   {
     name: 'Score',
     type: 'donut',
-    render: ({ score }) => score
+    render: ({ score }) => round((score * 100), 0)
   }
 ];
 
