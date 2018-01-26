@@ -1,3 +1,4 @@
 {
-  event: @result
+  event: @result,
+  top_users: @top_users
 }

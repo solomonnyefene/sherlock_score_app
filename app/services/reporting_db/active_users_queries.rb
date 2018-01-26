@@ -78,7 +78,7 @@ module ReportingDB
       query(%[
         SELECT COUNT(user_id)
         FROM current_user_scores_#{lookback}d
-        WHERE score >= ? AND score <= ?
+        WHERE score > ? AND score <= ?
       ].squish, score_min, score_max).first.values.first
     end
 
@@ -88,7 +88,7 @@ module ReportingDB
     # > connection = ReportingDB::Connection.new('score_data')
     # > connection.top_active_users(limit: 20, lookback: 7)
     # => [
-    #      { "last_value" => "sebastien.bellotto@digimind.com", "score" => 1.0 },
+    #      { "id" => 1, "email" => "sebastien.bellotto@digimind.com", "score" => 1.0 },
     #      ...
     #    ]
     # ```
@@ -122,7 +122,7 @@ module ReportingDB
     #      ...
     #    ]
     # ```
-    def top_active_users_by_event(event_id:, lookback: 7)
+    def top_active_users_by_event(event_id:, lookback: 7, limit: 50)
       query(%[
         SELECT
           uec.user_id AS id,
@@ -137,8 +137,8 @@ module ReportingDB
         WHERE event_id = ?
           AND days_ago < ?
         ORDER BY count DESC
-        LIMIT 50;
-      ].squish, event_id, lookback)
+        LIMIT ?
+      ].squish, event_id, lookback, limit)
     end
 
     # Returns a list of email, score, and city for all active users

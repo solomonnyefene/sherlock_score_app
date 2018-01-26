@@ -19,7 +19,7 @@ import TopAccounts from '../dashboard/components/top_accounts';
 @getEvent()
 class ActivityDetail extends Component {
   render() {
-    const { event: { name, active_users, total_events, avg_score, top_users } } = this.props;
+    const { event: { name, active_users, total_events, avg_score }, top_users } = this.props;
 
     return (
       <div>

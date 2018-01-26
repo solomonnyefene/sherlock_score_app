@@ -6,7 +6,7 @@ module Queries
 
     def show
       @result = db.find_event(params[:id], query_params)
-      @result[:top_users] = db.top_active_users_by_event(
+      @top_users = db.top_active_users_by_event(
         event_id: params[:id],
         lookback: lookback
       )
