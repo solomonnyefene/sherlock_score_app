@@ -78,30 +78,25 @@ module ReportingDB
       ).to_a
     end
 
-    # NOTE: This method will *WRITE* to the reporting database!
-    # Updates all tables and views after a change to the weighted events
+    # Returns the days ago and average score for the previous 90 days
     #
     # ```
     # > connection = ReportingDB::Connection.new('score_data')
-    # > connection.refresh!(
-    #     event_weights: Score.last.event_weights,
-    #     quantile: 0.90
-    #   )
-    # => true
+    # > connection.score_over_time(lookback: 7)
+    # => [
+    #      {
+    #        'days_ago' => 0,
+    #        'avg_score' => 0.28740920096852346
+    #      },
+    #      {
+    #        'days_ago' => 1,
+    #        'avg_score' => 0.27805027590435344
+    #      },
+    #      ...
+    #    ]
     # ```
-    def refresh!(event_weights: [], quantile: 0.90)
-      return false unless event_weights.present?
-
-      placeholders = ('(?, ?), ' * event_weights.length).chomp(', ')
-      values = event_weights.flat_map do |event_weight|
-        [event_weight[:filter][:event], event_weight[:weight]]
-      end
-
-      transaction do
-        query('TRUNCATE TABLE event_weights;')
-        query("INSERT INTO event_weights VALUES #{placeholders};", *values)
-        query('CALL refresh_score_model(?);', quantile)
-      end
+    def score_over_time(lookback: 7)
+      query("SELECT * FROM avg_score_over_time_#{lookback}d").to_a
     end
   end
 end
