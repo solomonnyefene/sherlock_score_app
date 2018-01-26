@@ -1,12 +1,12 @@
 import React from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import style from './header.scss';
-
 import MaterialIcon from 'material-icons-react';
-
+import Globosearch from './globosearch';
 import Select from 'components/select';
 
-const Header = () => (
+import style from './header.scss';
+
+const Header = ({ product }) => (
   <header className={ style.header }>
     <nav className={ style.primary }>
       <ul>
@@ -61,7 +61,7 @@ const Header = () => (
         </li>
 
         <li className={ style.search }>
-          <input type="text" placeholder="Search email or name" />
+          <Globosearch product={product} />
         </li>
       </ul>
     </nav>

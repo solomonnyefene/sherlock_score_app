@@ -1,11 +1,8 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import classNames from 'classnames';
-import Header from './header';
 import BarChart from 'components/bar_chart';
 import { percentage } from 'util/format';
-
-import styles from './distribution.scss';
 
 const BAR_COLORS = ['#5ec29f', '#4a90e1', '#f2e335', '#f4aa33'];
 const LABELS = [
@@ -30,12 +27,9 @@ class Distribution extends Component {
     }));
 
     return (
-      <div className={classNames(styles.distribution, styles.cell)}>
-        <Header styles={styles.header} label="Score distribution" />
-        <div>
-          <h3>Active users</h3>
-          <BarChart data={chartData} tickFormatter={percentage} />
-        </div>
+      <div>
+        <h3>Active users</h3>
+        <BarChart data={chartData} tickFormatter={percentage} />
       </div>
     );
   }

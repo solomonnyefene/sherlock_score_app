@@ -1,6 +1,4 @@
 {
-  data: {
-    lookback_in_days: @lookback,
-    activity: @result
-  }
+  lookback: @lookback,
+  activity: @result
 }

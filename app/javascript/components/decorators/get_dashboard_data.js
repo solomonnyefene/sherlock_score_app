@@ -15,32 +15,30 @@ const getDashboardData = ({ loader = null } = {}) => (
         topUsers: null,
         averageScore: null,
         breakdown: null,
-        scoreQuantiles: null
+        scoreQuantiles: null,
+        overTime: null
       }
 
       componentDidMount() {
-        this.getDashboardData();
-      }
-
-      getDashboardData () {
         const { score } = this.props;
         const url = `/scores/${score.id}/dashboard`;
 
-        get(url, ({ active_user_count, top_users, average_score, breakdown, score_quantiles }) => {
+        get(url, ({ active_user_count, top_users, average_score, breakdown, score_quantiles, over_time }) => {
           this.setState({
             activeUserCount: active_user_count,
             topUsers: top_users,
             averageScore: average_score,
             breakdown: breakdown,
-            scoreQuantiles: score_quantiles
+            scoreQuantiles: score_quantiles,
+            overTime: over_time
           });
         })
       }
 
       render() {
-        const { activeUserCount, topUsers, averageScore, breakdown, scoreQuantiles } = this.state;
+        const { activeUserCount, topUsers, averageScore, breakdown, scoreQuantiles, overTime } = this.state;
 
-        if (any([activeUserCount, topUsers, averageScore, breakdown, scoreQuantiles], isNull)) {
+        if (any([activeUserCount, topUsers, averageScore, breakdown, scoreQuantiles, overTime], isNull)) {
           return loader;
         }
 

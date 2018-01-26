@@ -67,7 +67,7 @@ class App extends Component {
     return (
       <Router>
         <div>
-          <Header />
+          <Header product={product} />
           <main>
             <Route exact path="/" component={Home} />
             <Route path="/dashboard" component={() => <Dashboard product={product} />} />

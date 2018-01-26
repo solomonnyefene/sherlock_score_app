@@ -1,38 +1,28 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
+import getScore from 'components/decorators/get_score';
+import { get } from 'util/request_helpers';
 
 const getEvent =
   ({ loader = null } = {}) =>
     ComposedComponent =>
+      @getScore({ loader: <h1>Loading…</h1> })
       class getEvent extends Component {
         state = {
           event: null
-        }
+        };
+
+        static propTypes = {
+          score: PropTypes.object.isRequired
+        };
 
         componentWillMount() {
-          this.getActivity()
+          const { id, score } = this.props;
+          const url = `/scores/${score.id}/event/${id}`;
+
+          get(url, ({ event }) => this.setState({ event }));
         }
 
-        getActivity = () => {
-          const { id } = this.props;
-          let token = document.querySelector('[name=csrf-token]').getAttribute('content');
-
-          fetch(`/scores/1/event/${id}`, {
-            method: 'GET',
-            headers: {
-              'Content-Type': 'application/json',
-              'Accept': 'application/json',
-              'X-Requested-With': 'XMLHttpRequest',
-              'X-CSRF-Token': token
-            },
-            credentials: 'same-origin'
-          }).then(results => {
-            return results.json();
-          })
-          .then(({ event }) => {
-            this.setState({ event });
-          });
-        }
         render() {
           if (!this.state.event) {
             return loader

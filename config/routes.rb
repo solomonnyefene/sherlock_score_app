@@ -28,10 +28,10 @@ Rails.application.routes.draw do
       resources :activity, only: [:index, :show], defaults: { format: :json }
       resources :users, only: [:index, :show], defaults: { format: :json }
       resources :segments, only: [:index, :show], defaults: { format: :json }
+      resources :globosearches, only: :show, defaults: { format: :json }
 
       get '/event/:id', to: 'activity#show'
       # get '/tenure', to: 'users#tenure'
-      get '/people', to: 'people#run'
     end
   end
 
