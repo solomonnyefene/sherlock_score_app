@@ -9,7 +9,8 @@ const getEvent =
       @getScore({ loader: <h1>Loading…</h1> })
       class getEvent extends Component {
         state = {
-          event: null
+          event: null,
+          topUsers: null,
         };
 
         static propTypes = {
@@ -20,11 +21,15 @@ const getEvent =
           const { id, score } = this.props;
           const url = `/scores/${score.id}/event/${id}`;
 
-          get(url, ({ event }) => this.setState({ event }));
+          get(url, ({ event, top_users }) => {
+            this.setState({ event, topUsers: top_users })
+          });
         }
 
         render() {
-          if (!this.state.event) {
+          const { event, topUsers } = this.state;
+
+          if (!event && !topUsers) {
             return loader
           }
 
