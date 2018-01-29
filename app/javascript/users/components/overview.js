@@ -1,7 +1,7 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import Table from 'components/table/simple';
-import { numeric } from 'util/format';
+import { numeric, round } from 'util/format';
 
 const COLUMNS = [
   {
@@ -14,7 +14,7 @@ const COLUMNS = [
     name: 'Score',
     type: 'donut',
     width: 150,
-    render: ({ score }) => score
+    render: ({ score }) => round(score * 100, 1)
   }
 ];
 
