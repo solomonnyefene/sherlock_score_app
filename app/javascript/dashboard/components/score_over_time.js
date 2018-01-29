@@ -58,7 +58,7 @@ class ScoreOverTime extends Component {
         <h3>Average Score Over Time</h3>
           <ResponsiveContainer width="100%" height={400}>
             <LineChart
-              data={chartData.reverse()}
+              data={chartData}
               margin={{ top: 5, right: 50, left: 20, bottom: 5 }}
             >
               <CartesianGrid
