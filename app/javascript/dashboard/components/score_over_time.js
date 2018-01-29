@@ -56,7 +56,7 @@ class ScoreOverTime extends Component {
     return (
       <div>
         <h3>Average Score Over Time</h3>
-          <ResponsiveContainer width="100%" height={250}>
+          <ResponsiveContainer width="100%" height={400}>
             <LineChart
               data={chartData}
               margin={{ top: 5, right: 50, left: 20, bottom: 5 }}
@@ -79,6 +79,7 @@ class ScoreOverTime extends Component {
                 axisLine={false}
                 tickLine={false}
                 tickSize={25}
+                domain={[0, 100]}
               />
               <Tooltip />
               <Line
