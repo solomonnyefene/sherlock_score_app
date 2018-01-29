@@ -25,7 +25,8 @@ class LoadingChart extends Component {
 
     return (
       <div className={classNames(styles.distribution, styles.cell)}>
-        <h3>{header}</h3>
+        <div className={styles.tabs}>{header}</div>
+        <h3>Active users</h3>
         <BarChart data={chartData} />
       </div>
     );
