@@ -46,7 +46,9 @@ class Tabs extends Component {
 
     return (
       <div className={classNames(styles.distribution, styles.cell)}>
-        <div className={styles.tabs}>{tabs.map(tab => this._renderTab(tab))}</div>
+        <div className={styles.tabs}>
+          {tabs.map(tab => this._renderTab(tab))}
+        </div>
         <div>
           {activeTab.render()}
         </div>

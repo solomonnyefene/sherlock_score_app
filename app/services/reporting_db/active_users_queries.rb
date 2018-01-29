@@ -26,7 +26,7 @@ module ReportingDB
     # ```
     def active_users(lookback: 7, by: 'score', order: 'DESC', limit: 50, offset: 0)
       cases = weighted_event_map.map do |id, name|
-        ", SUM(CASE WHEN ues.event_id = #{id} THEN ues.count ELSE 0 END) AS `#{escape(name)}`"
+        ", SUM(CASE WHEN ues.event_id = #{id} THEN ues.event_count ELSE 0 END) AS `#{escape(name)}`"
       end
 
       query(%[
@@ -34,10 +34,10 @@ module ReportingDB
         FROM (
           SELECT
             ues.user_id,
-            ROUND(LEAST(SUM(ues.score), 1) * 100, 1) AS score
+            score
             #{cases.join(' ')}
-          FROM user_event_scores AS ues
-          WHERE ues.days_ago < ?
+          FROM current_user_score_events_#{lookback}d AS ues
+            JOIN current_user_scores_#{lookback}d USING (user_id)
           GROUP BY ues.user_id
         ) AS scores
         JOIN user_traits_resolved_values utrv
@@ -46,7 +46,7 @@ module ReportingDB
         ORDER BY scores.`#{escape(by)}` #{order}
         LIMIT ?
         OFFSET ?
-      ].squish, lookback, limit, offset).to_a
+      ].squish, limit, offset).to_a
     end
 
     # Returns a count of the total number of active users

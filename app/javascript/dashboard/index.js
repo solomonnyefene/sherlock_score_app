@@ -59,7 +59,7 @@ class Dashboard extends Component {
       },
       {
         key: 'overtime',
-        name: 'Score Over Time',
+        name: 'Over Time',
         render: () => <ScoreOverTime overTime={overTime} />
       }
     ];

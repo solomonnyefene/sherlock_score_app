@@ -37,6 +37,24 @@ header.engagementHeader {
   }
 }
 
+.tabs {
+  margin-bottom: 45px;
+  text-align: left;
+  border-bottom: 1px solid #dcdcdc;
+  padding: 20px 25px;
+
+  a {
+    color: #5496e4;
+    margin-right: 15px;
+    cursor: pointer;
+  }
+
+  a.active {
+    color: #4e566b;
+    font-weight: bold;
+  }
+}
+
 .topContainer {
   grid-row: 2;
   grid-column: 1 / 4;
