@@ -4,13 +4,19 @@ import classNames from 'classnames';
 import BarChart from 'components/bar_chart';
 import { percentage } from 'util/format';
 
-const BAR_COLORS = ['#5ec29f', '#4a90e1', '#f2e335', '#f4aa33'];
-const LABELS = [
-  'Most Engaged',
-  'Engaged',
-  'Passive',
-  'Least Engaged'
-];
+const BAR_COLORS = {
+  1: '#f4aa33', // orange (Least Engaged)
+  2: '#f2e335', // yellow (Passive)
+  3: '#4a90e1', // blue   (Engaged)
+  4: '#5ec29f'  // green  (Most Engaged)
+};
+
+const LABELS = {
+  1: 'Least Engaged',
+  2: 'Passive',
+  3: 'Engaged',
+  4: 'Most Engaged'
+};
 
 class Distribution extends Component {
   static propTypes = {
@@ -20,10 +26,10 @@ class Distribution extends Component {
 
   render () {
     const { counts = [], total } = this.props;
-    const chartData = counts.reverse().map((datum, index) => ({
-      name: `${LABELS[index]} (${percentage(datum.count / total, 1)})`,
-      value: datum.count / total,
-      fill: BAR_COLORS[index]
+    const chartData = counts.map(({ score_range, count }) => ({
+      name: `${LABELS[score_range]} (${percentage(count / total, 1)})`,
+      value: count / total,
+      fill: BAR_COLORS[score_range]
     }));
 
     return (

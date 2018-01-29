@@ -39,6 +39,7 @@ module ReportingDB
           SELECT CEIL(score * #{bins}) AS score_range, COUNT(*) AS count
           FROM current_user_scores_#{lookback}d
           GROUP BY 1
+          ORDER BY score_range DESC
         ].squish
       ).to_a
     end
