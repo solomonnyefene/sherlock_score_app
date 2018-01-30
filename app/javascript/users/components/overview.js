@@ -5,12 +5,14 @@ import { numeric, round } from 'util/format';
 
 const COLUMNS = [
   {
+    id: 'identity',
     name: 'Identity',
     type: 'identity',
     width: 280,
     render: ({ id, email }) => ({ id, email })
   },
   {
+    id: 'score',
     name: 'Score',
     type: 'donut',
     width: 150,
@@ -21,8 +23,7 @@ const COLUMNS = [
 export default class Overview extends Component {
   state = {
     sortBy: 'score',
-    sortDirection: 'DESC',
-    sortIndex: 1
+    sortDirection: 'DESC'
   };
 
   static propTypes = {
@@ -49,12 +50,11 @@ export default class Overview extends Component {
     }
   }
 
-  _sortBy (newSortBy, sortIndex) {
+  _sortBy (newSortBy) {
     const { onSort } = this.props;
     const newState = {
       sortBy: newSortBy,
-      sortDirection: this._getSortDirection(newSortBy),
-      sortIndex
+      sortDirection: this._getSortDirection(newSortBy)
     };
 
     onSort(newState);
@@ -72,20 +72,21 @@ export default class Overview extends Component {
 
     switch(index) {
       case 0:
-        return this._sortBy('identity', index);
+        return this._sortBy('identity');
       case 1:
-        return this._sortBy('score', index);
+        return this._sortBy('score');
       default:
-        return this._sortBy(eventNames[index - 2], index);
+        return this._sortBy(eventNames[index - 2]);
     }
   }
 
   render() {
-    const { sortIndex, sortDirection } = this.state;
+    const { sortBy, sortDirection } = this.state;
     const { eventNames, users } = this.props
     const columns = [
       ...COLUMNS,
       ...eventNames.map(name => ({
+        id: name,
         name,
         width: 150,
         render: row => numeric(row[name])
@@ -95,7 +96,7 @@ export default class Overview extends Component {
     return (
       <Table
         onSort={index => this._onSort(index)}
-        sortIndex={sortIndex}
+        sortBy={sortBy}
         sortDirection={sortDirection}
         data={users}
         columns={columns}

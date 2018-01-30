@@ -1,8 +1,14 @@
 .cell {
+  cursor: default;
+  
   i {
     position: absolute;
     top: 50%;
     left: 0;
     transform: translate(5px, -50%);
   }
+}
+
+.sortable {
+  cursor: pointer;
 }

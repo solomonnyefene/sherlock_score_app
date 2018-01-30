@@ -10,24 +10,27 @@ const ARROWS = {
   DESC: 'arrow_drop_down'
 }
 
-const Cell = ({ column, name, index, onSort, sortIndex, sortDirection }) => {
+const Cell = ({ column, name, index, onSort, sortBy, sortDirection }) => {
   const columnWidth = column.width || 200;
+  const tdClasses = classNames(styles.cell, {
+    [styles.sortable]: onSort !== noop
+  });
 
   return (
     <td
       style={{ width: columnWidth, maxWidth: columnWidth }}
       onClick={() => onSort(index)}
-      className={styles.cell}
+      className={tdClasses}
     >
       {name}
-      {index===sortIndex && (
+      {column.id === sortBy && (
         <MaterialIcon icon={ARROWS[sortDirection]} size={24} />
       )}
     </td>
   );
 }
 
-const HeaderRow = ({ columns, onSort=noop, sortIndex=null, sortDirection=null }) => (
+const HeaderRow = ({ columns, onSort=noop, sortBy=null, sortDirection=null }) => (
   <tr>
     {columns.map((column, index) => (
       <Cell
@@ -36,7 +39,7 @@ const HeaderRow = ({ columns, onSort=noop, sortIndex=null, sortDirection=null })
         onSort={onSort}
         column={column}
         name={column.name}
-        sortIndex={sortIndex}
+        sortBy={sortBy}
         sortDirection={sortDirection}
       />
     ))}
