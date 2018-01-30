@@ -6,8 +6,8 @@ import moment from 'moment';
 import { round } from 'util/format';
 
 const DATE_FORMAT = 'MM-DD-YYYY';
-const DATA_X = 'avg_score';
-const DATA_Y = 'date';
+const DATA_X = 'Avg Score';
+const DATA_Y = 'Date';
 const RANGE_BUFFER = 0.1;
 const RANGE = [
   dataMin => dataMin - (dataMin * RANGE_BUFFER),
