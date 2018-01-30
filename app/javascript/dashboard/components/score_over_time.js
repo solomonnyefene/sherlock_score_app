@@ -8,6 +8,11 @@ import { round } from 'util/format';
 const DATE_FORMAT = 'MM-DD-YYYY';
 const DATA_X = 'avg_score';
 const DATA_Y = 'date';
+const RANGE_BUFFER = 0.1;
+const RANGE = [
+  dataMin => dataMin - (dataMin * RANGE_BUFFER),
+  dataMax => dataMax + (dataMax * RANGE_BUFFER)
+];
 
 const XAxisTick = ({ x, y, stroke, payload }) => {
   return (
@@ -79,7 +84,7 @@ class ScoreOverTime extends Component {
                 axisLine={false}
                 tickLine={false}
                 tickSize={25}
-                domain={[0, 100]}
+                domain={RANGE}
               />
               <Tooltip />
               <Line
