@@ -12,7 +12,8 @@ RSpec.describe Kissmetrics::CAR::Registration do
           aud: ENV['JWT_INCOMING_AUDIENCE'],
           account_id: 1,
           product_id: 1,
-          token: SecureRandom.uuid.delete('-')
+          token: SecureRandom.uuid.delete('-'),
+          km_key: SecureRandom.uuid.delete('-')
         }
       end
 
