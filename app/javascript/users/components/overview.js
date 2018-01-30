@@ -21,11 +21,6 @@ const COLUMNS = [
 ];
 
 export default class Overview extends Component {
-  state = {
-    sortBy: 'score',
-    sortDirection: 'DESC'
-  };
-
   static propTypes = {
     users: PropTypes.array.isRequired,
     eventNames: PropTypes.array.isRequired,
@@ -33,56 +28,16 @@ export default class Overview extends Component {
   };
 
   componentDidMount () {
-    const { sortBy, sortDirection } = this.state;
-    const { onSort, users } = this.props;
-
-    if (!users.length) {
-      onSort({ sortBy, sortDirection });
-    }
-  }
-
-  componentDidUpdate (prevProps, prevState) {
-    const { sortBy, sortDirection } = this.state;
     const { onSort } = this.props;
-
-    if (sortBy !== prevState.sortBy || sortDirection !== prevState.sortDirection) {
-      onSort({ sortBy, sortDirection });
-    }
-  }
-
-  _sortBy (newSortBy) {
-    const { onSort } = this.props;
-    const newState = {
-      sortBy: newSortBy,
-      sortDirection: this._getSortDirection(newSortBy)
-    };
-
-    onSort(newState);
-    this.setState(newState);
-  }
-
-  _getSortDirection (newSortBy) {
-    const { sortBy, sortDirection } = this.state;
-
-    return (sortBy === newSortBy && sortDirection === 'DESC') ? 'ASC' : 'DESC';
-  }
-
-  _onSort (index) {
-    const { eventNames } = this.props;
-
-    switch(index) {
-      case 0:
-        return this._sortBy('identity');
-      case 1:
-        return this._sortBy('score');
-      default:
-        return this._sortBy(eventNames[index - 2]);
-    }
+    onSort({
+      sortBy: 'score',
+      sortDirection: 'DESC'
+    });
   }
 
   render() {
-    const { sortBy, sortDirection } = this.state;
-    const { eventNames, users } = this.props
+    const { eventNames, users, onSort } = this.props;
+
     const columns = [
       ...COLUMNS,
       ...eventNames.map(name => ({
@@ -95,9 +50,9 @@ export default class Overview extends Component {
 
     return (
       <Table
-        onSort={index => this._onSort(index)}
-        sortBy={sortBy}
-        sortDirection={sortDirection}
+        onSort={onSort}
+        initialSortBy="score"
+        initialSortDirection="DESC"
         data={users}
         columns={columns}
         fixedColumn={true}
