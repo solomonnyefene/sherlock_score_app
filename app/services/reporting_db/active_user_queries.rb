@@ -46,20 +46,18 @@ module ReportingDB
     #        'event_id' => 3371,
     #        'name' => 'ran report',
     #        'weight' => 1.0,
-    #        'event_count' => 2,
-    #        'user_raw_score' => 8.0
+    #        'event_count' => 2
     #      },
     #      ...
     #    ]
     # ```
     def event_breakdown_for_user(user_id, lookback:)
       query(%[
-        SELECT weights.event_id, events.name, weight, event_count, raw_score AS user_raw_score
+        SELECT weights.event_id, events.name, weight, event_count
         FROM event_weights AS weights
           LEFT JOIN current_user_score_events_#{lookback}d AS user_events
           ON user_events.event_id = weights.event_id AND
              user_events.user_id = ?
-          LEFT JOIN current_user_scores_7d AS scores USING (user_id)
           INNER JOIN events ON events.id = weights.event_id
       ].squish, user_id)
     end

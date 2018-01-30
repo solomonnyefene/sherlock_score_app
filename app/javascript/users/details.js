@@ -45,7 +45,9 @@ export default class UserDetails extends Component {
     const { score_over_time, event_breakdown } = this.state
     const { product } = this.props
 
-    const rawScore = event_breakdown.reduce((total, event) => total + (event.user_raw_score || 0), 0)
+    const rawScore = event_breakdown.reduce((total, { event_count = 0, weight = 0 }) => {
+      return total + (event_count * weight);
+    }, 0);
 
     const columns = [
       {
@@ -54,20 +56,22 @@ export default class UserDetails extends Component {
       },
       {
         name: 'Total Events',
-        render: ({ event_count }) => numeric(event_count)
+        render: ({ event_count }) => numeric(round(event_count, 0))
       },
       {
         name: 'Weight',
         render: ({ weight }) => numeric(weight)
       },
       {
-        name: 'Total Score',
-        render: ({ user_raw_score }) => numeric(user_raw_score)
+        name: 'Total Weight',
+        render: ({ event_count = 0, weight = 0 }) => numeric(event_count * weight)
       },
       {
         name: '% of Total Score',
         type: 'percent',
-        render: ({ user_raw_score }) => round((user_raw_score / rawScore) * 100, 1)
+        render: ({ event_count = 0, weight = 0 }) => {
+          return round(((event_count * weight) / (rawScore || 1)) * 100, 1);
+        }
       }
     ]
 
