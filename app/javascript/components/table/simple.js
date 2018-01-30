@@ -58,7 +58,7 @@ export default class Table extends Component {
   }
 
   render() {
-    const { columns, data, fixedColumn, onSort=noop, rowIndex, onRowClick } = this.props;
+    const { columns, data, fixedColumn, onSort=noop, sortIndex=null, sortDirection=null, rowIndex, onRowClick } = this.props;
     const tableClasses = classNames(styles.table, {
       [styles.fixedColumn]: fixedColumn
     });
@@ -72,7 +72,7 @@ export default class Table extends Component {
 
               <table style={{ width: this._tableWidth(width) }}>
                 <thead>
-                  <HeaderRow columns={columns} onSort={onSort} />
+                  <HeaderRow columns={columns} onSort={onSort} sortIndex={sortIndex} sortDirection={sortDirection} />
                 </thead>
                 <tbody>
                   {data.map((column, index) => (

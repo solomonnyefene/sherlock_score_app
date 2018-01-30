@@ -21,7 +21,8 @@ const COLUMNS = [
 export default class Overview extends Component {
   state = {
     sortBy: 'score',
-    sortDirection: 'DESC'
+    sortDirection: 'DESC',
+    sortIndex: 1
   };
 
   static propTypes = {
@@ -48,11 +49,12 @@ export default class Overview extends Component {
     }
   }
 
-  _sortBy (newSortBy) {
+  _sortBy (newSortBy, sortIndex) {
     const { onSort } = this.props;
     const newState = {
       sortBy: newSortBy,
-      sortDirection: this._getSortDirection(newSortBy)
+      sortDirection: this._getSortDirection(newSortBy),
+      sortIndex
     };
 
     onSort(newState);
@@ -70,15 +72,16 @@ export default class Overview extends Component {
 
     switch(index) {
       case 0:
-        return this._sortBy('identity');
+        return this._sortBy('identity', index);
       case 1:
-        return this._sortBy('score');
+        return this._sortBy('score', index);
       default:
-        return this._sortBy(eventNames[index - 2]);
+        return this._sortBy(eventNames[index - 2], index);
     }
   }
 
   render() {
+    const { sortIndex, sortDirection } = this.state;
     const { eventNames, users } = this.props
     const columns = [
       ...COLUMNS,
@@ -92,6 +95,8 @@ export default class Overview extends Component {
     return (
       <Table
         onSort={index => this._onSort(index)}
+        sortIndex={sortIndex}
+        sortDirection={sortDirection}
         data={users}
         columns={columns}
         fixedColumn={true}
