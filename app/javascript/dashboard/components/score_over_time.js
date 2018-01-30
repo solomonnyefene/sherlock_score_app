@@ -1,13 +1,19 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import { ResponsiveContainer, LineChart, CartesianGrid, XAxis, YAxis, Tooltip, Line } from 'recharts';
+import { sortBy } from 'underscore';
 import styles from 'components/charts/line.scss';
 import moment from 'moment';
 import { round } from 'util/format';
 
-const DATE_FORMAT = 'MM-DD-YYYY';
-const DATA_X = 'avg_score';
-const DATA_Y = 'date';
+const DATE_FORMAT = 'll';
+const DATA_X = 'Avg Score';
+const DATA_Y = 'Date';
+const RANGE_BUFFER = 0.1;
+const RANGE = [
+  dataMin => dataMin - (dataMin * RANGE_BUFFER),
+  dataMax => dataMax + (dataMax * RANGE_BUFFER)
+];
 
 const XAxisTick = ({ x, y, stroke, payload }) => {
   return (
@@ -48,7 +54,8 @@ class ScoreOverTime extends Component {
 
   render () {
     const { overTime } = this.props;
-    const chartData = overTime.map(({ avg_score, days_ago }) => ({
+    const sortedData = sortBy(overTime, ({ days_ago }) => -days_ago);
+    const chartData = sortedData.map(({ avg_score, days_ago }) => ({
       [DATA_X]: round(avg_score * 100),
       [DATA_Y]: moment().subtract(days_ago, 'days').format(DATE_FORMAT)
     }));
@@ -79,7 +86,7 @@ class ScoreOverTime extends Component {
                 axisLine={false}
                 tickLine={false}
                 tickSize={25}
-                domain={[0, 100]}
+                domain={RANGE}
               />
               <Tooltip />
               <Line
