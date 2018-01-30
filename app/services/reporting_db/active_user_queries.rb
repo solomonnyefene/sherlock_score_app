@@ -53,7 +53,7 @@ module ReportingDB
     # ```
     def event_breakdown_for_user(user_id, lookback:)
       query(%[
-        SELECT weights.event_id, events.name, weight, event_count
+        SELECT weights.event_id, events.name, weight, CAST(event_count AS UNSIGNED) AS event_count
         FROM event_weights AS weights
           LEFT JOIN current_user_score_events_#{lookback}d AS user_events
           ON user_events.event_id = weights.event_id AND

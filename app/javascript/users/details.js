@@ -56,7 +56,7 @@ export default class UserDetails extends Component {
       },
       {
         name: 'Total Events',
-        render: ({ event_count }) => numeric(round(event_count, 0))
+        render: ({ event_count }) => numeric(event_count)
       },
       {
         name: 'Weight',
