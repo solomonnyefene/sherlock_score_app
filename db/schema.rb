@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20180124145051) do
+ActiveRecord::Schema.define(version: 20180130190909) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
@@ -60,6 +60,7 @@ ActiveRecord::Schema.define(version: 20180124145051) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "reporting_database"
+    t.string "km_key"
     t.index ["account_id"], name: "index_products_on_account_id"
     t.index ["km_product_id"], name: "index_products_on_km_product_id"
   end
