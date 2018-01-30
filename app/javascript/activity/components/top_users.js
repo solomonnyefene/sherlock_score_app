@@ -28,7 +28,9 @@ class TopUsers extends Component {
 
   render () {
     const { topUsers } = this.props;
-    const data = topUsers.map(user => [user.email, user.count, round(user.score * 100, 1)]);
+    const data = topUsers.map(({ id, email, count, score }) => [
+      { id, email }, count, round(score * 100, 1)
+    ]);
 
     return (
       <div className={classNames(styles.topUsers, styles.cell)}>
