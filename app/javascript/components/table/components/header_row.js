@@ -13,8 +13,6 @@ const ARROWS = {
 const Cell = ({ column, name, index, onSort, sortIndex, sortDirection }) => {
   const columnWidth = column.width || 200;
 
-  console.log(sortDirection, ARROWS[sortDirection]);
-
   return (
     <td
       style={{ width: columnWidth, maxWidth: columnWidth }}
