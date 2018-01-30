@@ -16,31 +16,27 @@ class SlackWorker
 
   include Sidekiq::Worker
 
-  def perform(connection_id, config, payload)
-    @payload = payload
-    @config = config
-    @connection_id = connection_id
+  def perform(result)
+    @result = result
 
-    @slack = Providers::Slack.new(connection.config, connection.credentials)
+    slack = Providers::Slack.new(result['config'], connection.credentials)
 
-    @config['channels'].each do |channel|
-      channel_id = channel['id']
-      @slack.send_message realtime_message channel_id
-      # TODO: Error handling, boi.
+    result['config']['channels'].map do |channel|
+      slack.send_message realtime_message(channel['id'])
     end
   end
 
   private
 
   def realtime_message(channel_id)
-    count = people.length
+    count = result['total_users']
     noun = count == 1 ? 'person' : 'people'
     verb = count == 1 ? 'is' : 'are'
     {
       icon_url: 'https://cdn.dribbble.com/users/1110694/screenshots/3201285/sherlock_dribbble.png',
       username: 'sherlockbot',
       channel: channel_id,
-      text: "What's up, Holmes! #{count} new #{noun} #{verb} *#{segment_name}*.",
+      text: "What's up, Holmes! #{count} users have new scores today.",
       attachments: attachments(noun)
     }
   end
@@ -48,56 +44,25 @@ class SlackWorker
   def attachments(noun)
     Oj.generate([{
       color: '#46CBA4',
-      fields: [
-        {
-          title: 'Segment Name',
-          value: segment_name,
-          short: true
-        },
-        {
-          title: 'Score Range',
-          value: score_range,
-          short: true
-        },
-        {
-          title: noun.capitalize,
-          value: truncated_people,
-          short: false
-        }
-      ]
+      fields: segment_fields
     }])
   end
 
+  def segment_fields
+    result['segments'].map do |segment|
+      {
+        title: segment['name'],
+        value: segment['users'].length,
+        short: true
+      }
+    end
+  end
+
+  def result
+    @result
+  end
+
   def connection
-    @connection ||= Connection.find(@connection_id)
-  end
-
-  def people
-    @payload['people']
-  end
-
-  def parameters
-    @payload['parameters']
-  end
-
-  def segment_name
-    return unless parameters['bucket']
-    # TODO: Custom segments!
-    bucket_name = QUANTILE_NAMES[parameters['bucket'] - 1]
-    "<https://sherlock-preview-server.herokuapp.com|#{bucket_name}>"
-  end
-
-  def score_range
-    # TODO: Custom segments!
-    SCORE_RANGES[parameters['bucket'] - 1] if parameters['bucket']
-  end
-
-  def truncated_people
-    first_ten = people.slice(0, 10).map { |p| p['identity'] }.join(', ')
-
-    return first_ten if people.length <= 10
-
-    remaining = people.length - 10
-    "#{first_ten}, +#{remaining} more"
+    @connection ||= Connection.find(result['connection_id'])
   end
 end

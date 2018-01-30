@@ -6,13 +6,39 @@ class DailySegmentDiffWorker
     @product_id = product_id
     @score_id = score_id
 
-    puts query.as_json
+    # Segment and ship.
+    DailySegmentResultWorker.perform_async({
+      score_id: score.id,
+      product_id: product.id,
+      total_users: total_users,
+      bucketed_users: bucketed_users
+    })
   end
 
   private
 
+  def total_users
+    changed_users.length
+  end
+
+  def bucketed_users
+    changed_users.group_by do |user|
+      (user['new_score'] * 4).ceil
+    end
+  end
+
+  def changed_users
+    @changed_users ||= result.select do |user|
+      user['old_score'] != user['new_score']
+    end
+  end
+
+  def result
+    query.as_json
+  end
+
   def query
-    ReportingDB::Base.query(%[
+    connection.query(%[
       SELECT
         scores.user_id as id,
         utrv.last_value as email,
@@ -46,15 +72,19 @@ class DailySegmentDiffWorker
   end
 
   def threshold
-    @threshold ||= ReportingDB::Base.query(%[
+    @threshold ||= connection.query(%[
       SELECT threshold
       FROM #{db}.score_thresholds
       WHERE score_thresholds.duration = ?;
     ].squish, lookback).as_json.first['threshold']
   end
 
+  def connection
+    @db ||= ReportingDB::Connection.new(product.reporting_database)
+  end
+
   def db
-    @db ||= ReportingDB::Base.database_for(product)
+    product.reporting_database
   end
 
   def product
