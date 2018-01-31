@@ -1,10 +1,6 @@
 .results {
-  position: absolute;
-  z-index: 20;
   background-color: white;
   border-radius: 4px;
-  right: 25px;
-  top: 98px;
   border: 1px solid #eee;
   width: 300px;
   max-width: 300px;
@@ -12,4 +8,10 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   word-wrap: normal;
+}
+
+.searching,
+.noResults {
+  text-align: center;
+  font-style: italic;
 }
