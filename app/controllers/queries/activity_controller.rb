@@ -7,6 +7,8 @@ module Queries
     def show
       @result = db.find_event(params[:id], query_params)
       @top_users = db.top_active_users_by_event(params[:id], query_params)
+      @occurrences_over_time = db.occurrences_over_time_for_event(params[:id])
+      @people_over_time = db.people_over_time_for_event(params[:id])
     end
 
     private

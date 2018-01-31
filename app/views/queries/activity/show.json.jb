@@ -1,4 +1,6 @@
 {
   event: @result,
-  top_users: @top_users
+  top_users: @top_users,
+  occurrences_over_time: @occurrences_over_time,
+  people_over_time: @people_over_time
 }

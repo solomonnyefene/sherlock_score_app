@@ -36,6 +36,26 @@ module ReportingDB
       pull_events(lookback: lookback, events: "= #{escape(id)}").first
     end
 
+    def occurrences_over_time_for_event(id)
+      query(%[
+        SELECT CAST(SUM(count) AS UNSIGNED) AS count, days_ago
+        FROM user_event_counts
+        WHERE event_id = ?
+        GROUP BY days_ago
+        ORDER BY days_ago DESC;
+      ].squish, id)
+    end
+
+    def people_over_time_for_event(id)
+      query(%[
+        SELECT CAST(COUNT(DISTINCT(user_id)) AS UNSIGNED) AS count, days_ago
+        FROM user_event_counts
+        WHERE event_id = ?
+        GROUP BY days_ago
+        ORDER BY days_ago DESC;
+      ].squish, id)
+    end
+
     private
 
     def pull_events(lookback: 7, events:)
