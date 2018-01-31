@@ -2,16 +2,19 @@ import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import { Link } from 'react-router-dom';
 import { any, debounce } from 'underscore';
+import PopupInput from 'components/core/popup_input';
 import { get } from 'util/request_helpers';
 import getScore from 'components/decorators/get_score';
+
 import styles from './globosearch.scss';
 
 const DEBOUNCE_TIME = 500;
 
-@getScore({ loader: <h1>Loading...</h1> })
+@getScore({ loader: <h1>Loading…</h1> })
 class Globosearch extends Component {
   state = {
-    results: []
+    results: [],
+    querying: false
   };
 
   static propTypes = {
@@ -28,7 +31,9 @@ class Globosearch extends Component {
     const escapedQuery = window.encodeURIComponent(query);
     const url = `/scores/${score.id}/globosearches/${escapedQuery}`;
 
-    get(url, ({ results }) => this.setState({ results }));
+    this.setState({ querying: true }, () => {
+      get(url, ({ results }) => this.setState({ results, querying: false }));
+    });
   }
 
   _renderResult ({ user_id, email }) {
@@ -40,26 +45,27 @@ class Globosearch extends Component {
   }
 
   _renderResults () {
-    const { results } = this.state;
+    const { results, querying } = this.state;
 
-    if (any(results)) {
-      return (
-        <ul className={styles.results}>
-          {results.map(this._renderResult)}
-        </ul>
-      );
+    if (querying) {
+      return <li className={styles.searching}>Searching…</li>;
+    } else if (any(results)) {
+      return results.map(this._renderResult);
+    } else {
+      return <li className={styles.noResults}>No results</li>;
     }
   }
 
   render () {
     return (
       <div>
-        <input
-          type="text"
+        <PopupInput
           placeholder="Search email or name"
-          onChange={({ target: { value } }) => this._debouncedSearch(value)}
-        />
-        {this._renderResults()}
+          onChange={query => this._debouncedSearch(query)}
+          inline
+        >
+          <ul className={styles.results}>{this._renderResults()}</ul>
+        </PopupInput>
       </div>
     );
   }
