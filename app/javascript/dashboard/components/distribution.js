@@ -1,5 +1,7 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
+import { withRouter } from 'react-router-dom'
+import { findKey } from 'underscore';
 import classNames from 'classnames';
 import BarChart from 'components/bar_chart';
 import { percentage } from 'util/format';
@@ -24,6 +26,18 @@ class Distribution extends Component {
     total: PropTypes.number.isRequired
   };
 
+  _onClick ({ activeLabel = '' }) {
+    const id = findKey(LABELS, value => new RegExp(`^${value}`).test(activeLabel));
+
+    this._linkToSegment(id);
+  }
+
+  _linkToSegment (id) {
+    const { history } = this.props;
+
+    history.push(`/segments/${id}`);
+  }
+
   render () {
     const { counts = [], total } = this.props;
     const chartData = counts.map(({ score_range, count }) => ({
@@ -35,10 +49,14 @@ class Distribution extends Component {
     return (
       <div>
         <h3>Active users</h3>
-        <BarChart data={chartData} tickFormatter={percentage} />
+        <BarChart
+          data={chartData}
+          tickFormatter={percentage}
+          onClick={e => this._onClick(e)}
+        />
       </div>
     );
   }
 }
 
-export default Distribution
+export default withRouter(Distribution);
