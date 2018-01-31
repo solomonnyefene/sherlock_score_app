@@ -49,6 +49,49 @@ module ReportingDB
       ].squish, limit, offset).to_a
     end
 
+    # Returns the email, score, and created_at of each weighted event for
+    # all active users
+    #
+    # ```
+    # > connection = ReportingDB::Connection.new('score_data')
+    # > connection.active_users_tenure(lookback: 7)
+    # => [
+    #      {
+    #        "id" => 41046455,
+    #        "email" => "shantaperera87@gmail.com",
+    #        "score" => 100.0,
+    #        "created_at" => 1324361821000
+    #      },
+    #      ...
+    #    ]
+    # ```
+    def active_users_tenure(lookback: 7, by: 'score', order: 'DESC', limit: 50, offset: 0)
+      cases = weighted_event_map.map do |id, name|
+        ", SUM(CASE WHEN ues.event_id = #{id} THEN ues.event_count ELSE 0 END) AS `#{escape(name)}`"
+      end
+
+      query(%[
+        SELECT scores.user_id AS id, utrv.last_value AS email, scores.score, users.created_at
+        FROM (
+          SELECT
+            ues.user_id,
+            score
+            #{cases.join(' ')}
+          FROM current_user_score_events_#{lookback}d AS ues
+            JOIN current_user_scores_#{lookback}d USING (user_id)
+          GROUP BY ues.user_id
+        ) AS scores
+        JOIN user_traits_resolved_values utrv
+          ON utrv.user_id = scores.user_id
+          AND utrv.trait_name = 'email'
+        JOIN users
+          ON users.id = scores.user_id
+        ORDER BY users.created_at
+        LIMIT ?
+        OFFSET ?
+      ].squish, limit, offset).to_a
+    end
+
     # Returns a count of the total number of active users
     #
     # ```

@@ -11,14 +11,14 @@ module Queries
       @over_time = db.score_over_time_for_user(user_id, query_params)
     end
 
-    # def tenure
-    #   @users = db.active_users_tenure(query_params)
-    # end
+    def tenure
+      @users = db.active_users_tenure(all_params)
+    end
 
     private
 
     def all_params
-      params.permit(:order, :by).merge(query_params).to_h.symbolize_keys
+      params.permit(:limit, :order, :by).merge(query_params).to_h.symbolize_keys
     end
 
     def query_params
