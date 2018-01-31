@@ -17,6 +17,7 @@ import ActivityDetails from '../activity/details';
 import SegmentsOverview from '../segments/overview';
 import SegmentsDetail from 'segments/detail';
 import Score from 'score';
+import Settings from '../settings';
 import { Destinations, ConnectDestination, ConfigureDestination } from 'routes/destinations';
 import Header from './layout/header';
 import Footer from './layout/footer';
@@ -87,6 +88,7 @@ class App extends Component {
               <Preview product={product} filter={Filters.parse(filter, product)} />
             } />
             <Route path="/test" component={Test} />
+            <Route path="/settings" component={() => <Settings product={product} />} />
           </main>
           <Footer />
         </div>

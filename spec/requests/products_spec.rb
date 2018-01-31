@@ -34,7 +34,8 @@ RSpec.describe ProductsController do
               .to eq([
                        {
                          id: product.id,
-                         token: product.km_auth_token
+                         token: product.km_auth_token,
+                         km_key: product.km_key
                        }
                      ])
           end
