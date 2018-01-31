@@ -66,10 +66,10 @@ class CountsOverTime extends Component {
   render () {
     const { selectedDataset } = this.state;
     const dataset = this.props[selectedDataset];
-    const sortedData = sortBy(dataset, ({ days_ago }) => -days_ago);
-    const chartData = sortedData.map(({ count, days_ago }) => ({
+    const sortedData = sortBy(dataset, ({ weeks_ago }) => -weeks_ago);
+    const chartData = sortedData.map(({ count, weeks_ago }) => ({
       [DATA_X]: round(count),
-      [DATA_Y]: moment().subtract(days_ago, 'days').format(DATE_FORMAT)
+      [DATA_Y]: moment().subtract(weeks_ago, 'week').format(DATE_FORMAT)
     }));
 
     return (

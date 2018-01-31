@@ -38,21 +38,25 @@ module ReportingDB
 
     def occurrences_over_time_for_event(id)
       query(%[
-        SELECT CAST(SUM(count) AS UNSIGNED) AS count, days_ago
+        SELECT
+          CAST(SUM(count) AS UNSIGNED) AS count,
+          FLOOR(days_ago / 7) AS weeks_ago
         FROM user_event_counts
         WHERE event_id = ?
-        GROUP BY days_ago
-        ORDER BY days_ago DESC;
+        GROUP BY weeks_ago
+        ORDER BY weeks_ago DESC;
       ].squish, id)
     end
 
     def people_over_time_for_event(id)
       query(%[
-        SELECT CAST(COUNT(DISTINCT(user_id)) AS UNSIGNED) AS count, days_ago
+        SELECT
+          CAST(COUNT(DISTINCT(user_id)) AS UNSIGNED) AS count,
+          FLOOR(days_ago / 7) AS weeks_ago
         FROM user_event_counts
         WHERE event_id = ?
-        GROUP BY days_ago
-        ORDER BY days_ago DESC;
+        GROUP BY weeks_ago
+        ORDER BY weeks_ago DESC
       ].squish, id)
     end
 
