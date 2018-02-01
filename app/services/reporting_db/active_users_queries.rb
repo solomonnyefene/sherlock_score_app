@@ -65,7 +65,7 @@ module ReportingDB
     #      ...
     #    ]
     # ```
-    def active_users_tenure(lookback: 7, by: 'score', order: 'DESC', limit: 50, offset: 0)
+    def active_users_tenure(lookback: 7, limit: 50, offset: 0)
       cases = weighted_event_map.map do |id, name|
         ", SUM(CASE WHEN ues.event_id = #{id} THEN ues.event_count ELSE 0 END) AS `#{escape(name)}`"
       end

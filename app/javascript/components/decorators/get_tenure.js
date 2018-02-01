@@ -10,7 +10,7 @@ const getTenure =
         }
 
         componentWillMount() {
-          this.getUsers()
+          this.getUsers();
         }
 
         getUsers = () => {

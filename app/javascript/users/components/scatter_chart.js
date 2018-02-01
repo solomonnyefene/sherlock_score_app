@@ -29,25 +29,14 @@ const daysAgo = time => {
 
 @getTenure()
 class ScatterChart extends Component {
-  state = {
-    maxDaysAgo: 3000
-  };
-
   static propTypes = {
     userTenure: PropTypes.array
   };
 
-  componentDidMount () {
-    const { userTenure } = this.props;
-
-    this.setState({
-      maxDaysAgo: daysAgo(userTenure[0].created_at)
-    });
-  }
-
   render () {
-    const { maxDaysAgo } = this.state;
     const { userTenure } = this.props;
+    const { created_at } = userTenure[0];
+    const maxDaysAgo = daysAgo(created_at);
 
     return (
       <div className={styles.container}>
