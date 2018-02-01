@@ -1,4 +1,5 @@
 module ReportingDB
+  # rubocop:disable ModuleLength
   # Methods in the ActiveUsers module pertain to querying information about
   # active users, and so the methods here are grouped by domain primarily for
   # organizational purposes rather than with an eye toward re-use or toward
