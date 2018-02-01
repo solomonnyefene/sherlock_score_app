@@ -4,7 +4,7 @@
     id: <%= @product.id %>,
     km_product_id: <%= ENV['MOCK_PRODUCT_ID'] || @product.km_product_id %>,
     query_api_auth: "<%= ENV['MOCK_PRODUCT_CREDENTIALS'] || @product.km_auth_token %>",
-    km_key: <%= @product.km_key || "null" %>
+    km_key: "<%= @product.km_key %>"
   };
 </script>
 
