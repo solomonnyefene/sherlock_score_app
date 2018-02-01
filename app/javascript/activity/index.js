@@ -47,7 +47,8 @@ const COLUMNS = [
 export default class Activity extends Component {
   state = {
     lookback: 7,
-    activity: []
+    activity: [],
+    loading: false
   };
 
   componentDidMount () {
@@ -58,8 +59,10 @@ export default class Activity extends Component {
     const { score } = this.props;
     const url = `/scores/${score.id}/activity?event_filter=${eventFilter}`;
 
-    get(url, ({ lookback, activity }) => {
-      this.setState({ activity, lookback });
+    this.setState({ loading: true }, () => {
+      get(url, ({ lookback, activity }) => {
+        this.setState({ activity, lookback, loading: false });
+      });
     });
   }
 
@@ -67,8 +70,18 @@ export default class Activity extends Component {
     this._fetch(key);
   }
 
+  _renderTable () {
+    const { loading, activity } = this.state;
+
+    if (loading) {
+      return <h3 className={styles.loading}>Loading…</h3>;
+    } else {
+      return <Table columns={COLUMNS} data={activity} />;
+    }
+  }
+
   render() {
-    const { activity, lookback } = this.state;
+    const { lookback } = this.state;
 
     return (
       <Heading>Activity</Heading>,
@@ -78,9 +91,7 @@ export default class Activity extends Component {
             <div className={styles.dateRange}>last {lookback} days</div>
             <Select options={OPTIONS} onChange={e => this.onChange(e)} />
           </h1>
-          <Table
-            columns={COLUMNS}
-            data={activity} />
+          {this._renderTable()}
         </div>
       </div>
     );

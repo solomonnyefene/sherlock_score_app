@@ -129,19 +129,25 @@ module ReportingDB
     def top_active_users_by_event(event_id, lookback: 7, limit: 50)
       query(%[
         SELECT
-          uec.user_id AS id,
+          ec.user_id AS id,
+          ec.count as count,
           utrv.last_value AS email,
-          uec.count as count,
           score
-        FROM user_event_counts uec
-          JOIN current_user_scores_#{lookback}d USING (user_id)
-          JOIN user_traits_resolved_values utrv
-            ON utrv.user_id = uec.user_id
-              AND utrv.trait_name = 'email'
-        WHERE event_id = ?
-          AND days_ago < ?
+        FROM (
+          SELECT
+            user_id,
+            SUM(count) as count
+          FROM user_event_counts
+          WHERE event_id = ?
+            AND days_ago < ?
+          GROUP BY user_id
+        ) ec
+        JOIN current_user_scores_#{lookback}d USING (user_id)
+        JOIN user_traits_resolved_values utrv
+          ON utrv.user_id = ec.user_id
+            AND utrv.trait_name = 'email'
         ORDER BY count DESC
-        LIMIT ?
+        LIMIT ?;
       ].squish, event_id, lookback, limit)
     end
 

@@ -10,6 +10,11 @@ import HeaderRow from './components/header_row.js';
 import Row from './components/row.js';
 
 export default class Table extends Component {
+  state = {
+    sortBy: null,
+    sortDirection: null
+  };
+
   static propTypes = {
     columns: PropTypes.array,
     data: PropTypes.array,
@@ -29,6 +34,15 @@ export default class Table extends Component {
     fixedColumn: false,
     tableWidth: null
   };
+
+  componentDidMount () {
+    const { initialSortBy=null, initialSortDirection=null } = this.props;
+
+    this.setState({
+      sortBy: initialSortBy,
+      sortDirection: initialSortDirection
+    })
+  }
 
   _containerWidth (width) {
     const { tableWidth } = this.props;
@@ -57,8 +71,27 @@ export default class Table extends Component {
     return (columns[0].width || 200) + 50;
   }
 
+  _onSort (index) {
+    const { columns, onSort=noop } = this.props;
+    const { sortBy, sortDirection } = this.state;
+
+    const newSortBy = columns[index].id;
+    const newSortDirection = (sortBy === newSortBy && sortDirection === 'DESC') ? 'ASC' : 'DESC';
+
+    this.setState({
+      sortBy: newSortBy,
+      sortDirection: newSortDirection
+    });
+
+    onSort({
+      sortBy: newSortBy,
+      sortDirection: newSortDirection
+    });
+  }
+
   render() {
     const { columns, data, fixedColumn, onSort=noop, rowIndex, onRowClick } = this.props;
+    const { sortBy, sortDirection } = this.state;
     const tableClasses = classNames(styles.table, {
       [styles.fixedColumn]: fixedColumn
     });
@@ -72,7 +105,12 @@ export default class Table extends Component {
 
               <table style={{ width: this._tableWidth(width) }}>
                 <thead>
-                  <HeaderRow columns={columns} onSort={onSort} />
+                  <HeaderRow
+                    onSort={index => this._onSort(index)}
+                    columns={columns}
+                    sortBy={sortBy}
+                    sortDirection={sortDirection}
+                  />
                 </thead>
                 <tbody>
                   {data.map((column, index) => (

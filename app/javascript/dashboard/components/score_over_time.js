@@ -63,41 +63,41 @@ class ScoreOverTime extends Component {
     return (
       <div>
         <h3>Average Score Over Time</h3>
-          <ResponsiveContainer width="100%" height={400}>
-            <LineChart
-              data={chartData}
-              margin={{ top: 5, right: 50, left: 20, bottom: 5 }}
-            >
-              <CartesianGrid
-                strokeDasharray="3 3"
-                vertical={false}
-                axisLine={false}
-              />
-              <XAxis
-                dataKey={DATA_Y}
-                tick={<XAxisTick />}
-                axisLine={false}
-                tickLine={false}
-                tickSize={15}
-              />
-              <YAxis
-                dataKey={DATA_X}
-                tick={<YAxisTick />}
-                axisLine={false}
-                tickLine={false}
-                tickSize={25}
-                domain={RANGE}
-              />
-              <Tooltip />
-              <Line
-                type="monotone"
-                dataKey={DATA_X}
-                strokeWidth={3}
-                stroke="#65cca3"
-                dot={false}
-              />
-            </LineChart>
-          </ResponsiveContainer>
+        <ResponsiveContainer width="100%" height={400}>
+          <LineChart
+            data={chartData}
+            margin={{ top: 5, right: 50, left: 20, bottom: 5 }}
+          >
+            <CartesianGrid
+              strokeDasharray="3 3"
+              vertical={false}
+              axisLine={false}
+            />
+            <XAxis
+              dataKey={DATA_Y}
+              tick={<XAxisTick />}
+              axisLine={false}
+              tickLine={false}
+              tickSize={15}
+            />
+            <YAxis
+              dataKey={DATA_X}
+              tick={<YAxisTick />}
+              axisLine={false}
+              tickLine={false}
+              tickSize={25}
+              domain={RANGE}
+            />
+            <Tooltip />
+            <Line
+              type="monotone"
+              dataKey={DATA_X}
+              strokeWidth={3}
+              stroke="#65cca3"
+              dot={false}
+            />
+          </LineChart>
+        </ResponsiveContainer>
       </div>
     );
   }

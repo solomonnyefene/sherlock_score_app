@@ -12,7 +12,7 @@ const Header = ({ product }) => (
       <ul>
         <li className={ style.logo }><Link to="/"><img src="/assets/logo.png" height={33} /></Link></li>
 
-        <li className={ style.settings }><Link to="/settings">Company</Link></li>
+        <li className={ style.settings }><Link to="/settings">Settings</Link></li>
         <li className={ style.destinations }><Link to="/destinations">Destinations</Link></li>
         <li className={ style.sources }><Link to="/sources">Sources</Link></li>
       </ul>

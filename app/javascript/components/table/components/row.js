@@ -17,9 +17,17 @@ const Cell = ({ column, cellData, rowData }) => {
 }
 
 const Row = ({ columns, rowData, rowIndex, onRowClick=noop }) => (
-  <tr onClick={() => onRowClick(rowIndex)}>
+  <tr
+    onClick={() => onRowClick(rowIndex)}
+  >
     {columns.map((column, index) => (
-      <Cell key={index} index={index} column={column} cellData={rowData[index]} rowData={rowData} />
+      <Cell
+        key={index}
+        index={index}
+        column={column}
+        cellData={rowData[index]}
+        rowData={rowData}
+      />
     ))}
   </tr>
 );

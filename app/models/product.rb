@@ -7,4 +7,5 @@ class Product < ApplicationRecord
   validates :km_product_id, presence: true
   validates :km_auth_token, presence: true
   validates :reporting_database, presence: true
+  validates :km_key, presence: true
 end
