@@ -9,31 +9,15 @@ import ConfigureScore from './components/configure_score';
 import TopUsers from './components/top_users';
 import TopAccounts from './components/top_accounts';
 import Breakdown from './components/breakdown';
+import DefaultDashboard from './components/default_dashboard';
 import getScore from 'components/decorators/get_score'
 import getDashboardData from 'components/decorators/get_dashboard_data';
-import Heading from 'components/layout/heading';
 import Tabs from './components/tabs';
-import LoadingTile from './components/loading_tile';
-import LoadingChart from './components/loading_chart';
 
-const LABELS = [
-  'Most Engaged',
-  'Engaged',
-  'Passive',
-  'Least Engaged'
-];
-
-const DefaultDashboard = () => (
-  <div>
-    <Heading>Score dashboard</Heading>
-    <div className={style.dashboardContainer}>
-      <LoadingTile />
-      <LoadingChart labels={LABELS} />
-    </div>
-  </div>
-);
-
-@getScore({ loader: <DefaultDashboard /> })
+@getScore({
+  loader: <DefaultDashboard />,
+  onNoResults: props => <ConfigureScore {...props} />
+})
 @getDashboardData({ loader: <DefaultDashboard /> })
 class Dashboard extends Component {
   static propTypes = {

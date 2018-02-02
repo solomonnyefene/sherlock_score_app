@@ -30,7 +30,7 @@ const getQuantilesQuery = score => ({
 });
 
 const getScore =
-  ({ loader = null, censor = false } = {}) =>
+  ({ loader = null, onNoResults = null, censor = false } = {}) =>
     ComposedComponent =>
       @getEvents({ loader })
         class GetScore extends Component {
@@ -53,34 +53,25 @@ const getScore =
             const { product } = this.props
             const scores = new Scores(null, { product })
 
-            // fetch all scores for product
             scores.fetch().then(() => {
-              // default to first score or an empty score
               const score = scores.at(0) || new Score({
                 product_id: product.get('id'),
                 ...DEFAULT_CONFIG
               }, { product });
-              const config = score.getConfig();
 
-              // calculate the value at the 90th percentile for winsorization
-              if (censor) {
-                runQuery(CENSOR, getQuantilesQuery(config.toParams())).then(response => {
-                  const { quantile_ranges = [] } = response.results.data[0] || {};
-                  const [censor_at = 1, _max] = last(quantile_ranges) || [];
-                  const rounded_censor_at = Math.round(censor_at)
-
-                  config.set({ censor_at: rounded_censor_at, rescale: true });
-                  this.setState({ score });
-                });
-              } else {
-                this.setState({ score });
-              }
+              this.setState({ score });
             })
           }
 
           render() {
-            if (!this.state.score) {
-              return loader
+            const { score } = this.state;
+
+            if (!score) {
+              return loader;
+            }
+
+            if (score.getConfig().isEmpty() && onNoResults) {
+              return onNoResults({...this.props, ...this.state});
             }
 
             return <ComposedComponent {...this.props} {...this.state} />
