@@ -17,6 +17,15 @@ class ConfigureScore extends Component {
     events: PropTypes.object.isRequired
   };
 
+  componentDidMount () {
+    const { score, events } = this.props;
+    const config = score.getConfig();
+
+    if (config.isEmpty()) {
+      this._openPanel();
+    }
+  }
+
   _closePanel () {
     this._slideout.close();
   }
@@ -38,7 +47,7 @@ class ConfigureScore extends Component {
         {scoreEventCount === 0 && (
           <div className={classNames(style.configureScore, style.cell)}>
             <h1>Configure your score</h1>
-            <p>You're almost there. Just tell us what your key events are and we'll score your users.</p>
+            <p>You're almost there. Just tell us what your key events are, and we'll score your users.</p>
             <Button onClick={() => this._openPanel()}>Configure score</Button>
           </div>
         )}
