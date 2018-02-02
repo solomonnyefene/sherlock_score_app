@@ -20,6 +20,7 @@ const getDashboardData = ({ loader = null } = {}) => (
       }
 
       componentDidMount() {
+        const { score } = this.props;
         const url = `/scores/${score.id}/dashboard`;
 
         get(url, ({ active_user_count, top_users, average_score, breakdown, score_quantiles, over_time }) => {
