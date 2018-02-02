@@ -11,8 +11,8 @@ const DATA_X = 'Avg Score';
 const DATA_Y = 'Date';
 const RANGE_BUFFER = 0.1;
 const RANGE = [
-  dataMin => dataMin - (dataMin * RANGE_BUFFER),
-  dataMax => dataMax + (dataMax * RANGE_BUFFER)
+  dataMin => round(dataMin - (dataMin * RANGE_BUFFER), 0),
+  dataMax => round(dataMax + (dataMax * RANGE_BUFFER), 0)
 ];
 
 const XAxisTick = ({ x, y, stroke, payload }) => {

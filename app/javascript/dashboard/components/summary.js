@@ -16,7 +16,7 @@ class Summary extends Component {
 
   render () {
     const { average, total } = this.props;
-    const percent = Number(round(average * 100));
+    const percent = round(average * 100, 1);
     const totalUsers = numeric(round(total));
 
     return (

@@ -69,9 +69,9 @@ module ReportingDB
                  total_events.counts * weights.weight AS event_score
           FROM event_weights AS weights
           JOIN (
-            SELECT event_id, SUM(count) AS counts
+            SELECT event_id, CAST(SUM(count) AS UNSIGNED) AS counts
               FROM user_event_counts
-              WHERE days_ago = ?
+              WHERE days_ago < ?
               GROUP BY event_id
             ) AS total_events ON weights.event_id = total_events.event_id
           JOIN events AS event ON weights.event_id = event.id

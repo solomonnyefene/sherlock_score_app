@@ -31,7 +31,7 @@ Rails.application.routes.draw do
       resources :globosearches, only: :show, defaults: { format: :json }
 
       get '/event/:id', to: 'activity#show'
-      # get '/tenure', to: 'users#tenure'
+      get '/tenure', to: 'users#tenure'
     end
   end
 

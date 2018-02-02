@@ -24,6 +24,8 @@ class PopupInput extends Component {
   static defaultProps = {
     onPopupStateChanged: noop,
     onClick: noop,
+    onSubmit: noop,
+    onChange: noop,
     disabled: false,
     inline: false,
     open: false,
@@ -58,7 +60,7 @@ class PopupInput extends Component {
 
     this._popup.toggle(event);
     event.stopPropagation();
-    onSubmit(event);
+    onSubmit(event, value);
   }
 
   _validatePattern (value) {
@@ -137,7 +139,7 @@ class PopupInput extends Component {
             title={validityMessage}
             ref={component => this._input = component}
             value={defaultValue && value}
-            onBlur={() => this.close()}
+            onBlur={() => {setTimeout(() => this.close(), 100)}}
           />
         </form>
         <div className={popupContainerClasses}>

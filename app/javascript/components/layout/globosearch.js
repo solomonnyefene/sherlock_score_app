@@ -8,8 +8,6 @@ import getScore from 'components/decorators/get_score';
 
 import styles from './globosearch.scss';
 
-const DEBOUNCE_TIME = 500;
-
 @getScore({ loader: <h1>Loading…</h1> })
 class Globosearch extends Component {
   state = {
@@ -21,10 +19,6 @@ class Globosearch extends Component {
     product: PropTypes.object.isRequired,
     score: PropTypes.object.isRequired
   };
-
-  componentDidMount () {
-    this._debouncedSearch = debounce(this._search, DEBOUNCE_TIME);
-  }
 
   _search (query) {
     const { score } = this.props;
@@ -61,7 +55,7 @@ class Globosearch extends Component {
       <div>
         <PopupInput
           placeholder="Search email or name"
-          onChange={query => this._debouncedSearch(query)}
+          onSubmit={(_, query) => this._search(query)}
           inline
         >
           <ul className={styles.results}>{this._renderResults()}</ul>
