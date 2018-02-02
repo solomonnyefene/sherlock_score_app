@@ -22,6 +22,11 @@ const COLUMNS = [
   }
 ];
 
+const daysAgo = time => {
+  const dayMs = 24*60*60*1000;
+  return (Date.now() - time) / dayMs;
+}
+
 @getTenure()
 class ScatterChart extends Component {
   static propTypes = {
@@ -30,6 +35,8 @@ class ScatterChart extends Component {
 
   render () {
     const { userTenure } = this.props;
+    const { created_at } = userTenure[0];
+    const maxDaysAgo = daysAgo(created_at);
 
     return (
       <div className={styles.container}>
@@ -52,7 +59,7 @@ class ScatterChart extends Component {
             {[...Array(6)].map((num, index) => (
               <div key={index} className={styles.xAxis}>
                 <div className={styles.label}>
-                  {index * 125}
+                  {Math.floor(maxDaysAgo * (index/5))}
                 </div>
               </div>
             ))}
@@ -66,7 +73,7 @@ class ScatterChart extends Component {
               key={index}
               style={{
                 top: 100 - (user.score * 100) + '%',
-                left: Faker.random.number(100) + '%'
+                left: (daysAgo(user.created_at) / maxDaysAgo) * 100 + '%'
               }}
             >
               <div className={styles.tooltip}>
@@ -77,7 +84,7 @@ class ScatterChart extends Component {
                   </span>
                 </div>
                 <div className={styles.score}><strong>{Math.floor(user.score * 100)}</strong> Engagement score</div>
-                <div className={styles.signUp}><strong>{Faker.random.number(100)}</strong> Days since signup</div>
+                <div className={styles.signUp}><strong>{Math.floor(daysAgo(user.created_at))}</strong> Days since signup</div>
               </div>
             </div>
           ))}

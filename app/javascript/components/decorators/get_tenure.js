@@ -10,13 +10,13 @@ const getTenure =
         }
 
         componentWillMount() {
-          this.getUsers()
+          this.getUsers();
         }
 
         getUsers = () => {
           let token = document.querySelector('[name=csrf-token]').getAttribute('content');
 
-          fetch('/scores/1/tenure', {
+          fetch('/scores/1/tenure?limit=1000', {
             method: 'GET',
             headers: {
               'Content-Type': 'application/json',
