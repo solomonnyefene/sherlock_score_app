@@ -30,6 +30,7 @@ class DailySegmentResultWorker
     {
       config: config.config,
       connection_id: config.connection_id,
+      score_id: config.score_id,
       score_name: score_name,
       total_users: total_users,
       segments: segments
@@ -57,12 +58,15 @@ class DailySegmentResultWorker
   end
 
   def segments
-    bucketed_users.map do |bucket, users|
+    segments = bucketed_users.map do |bucket, users|
       {
+        quantile: bucket.to_i,
         name: QUANTILE_NAMES[bucket.to_i],
         users: users
       }
     end
+
+    segments.sort { |a, b| b[:quantile] <=> a[:quantile]  }
   end
 
   def score_name

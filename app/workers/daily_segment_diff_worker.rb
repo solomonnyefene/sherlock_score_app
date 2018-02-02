@@ -1,6 +1,6 @@
 class DailySegmentDiffWorker
   include Sidekiq::Worker
-  sidekiq_options queue: 'daily-segment-diff'
+  sidekiq_options queue: 'sherlock'
 
   def perform(product_id, score_id)
     @product_id = product_id

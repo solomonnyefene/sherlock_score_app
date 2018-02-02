@@ -37,6 +37,8 @@ Rails.application.routes.draw do
 
   namespace :connections do
      post 'monitored_segment_results', to: 'monitored_segment_result#index', defaults: { format: :json }
+     post 'webhooks/slack/action', to: 'slack#action'
+     post 'webhooks/slack/load', to: 'slack#load'
   end
 
   namespace :admin do
