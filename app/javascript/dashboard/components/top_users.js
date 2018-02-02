@@ -16,7 +16,7 @@ const COLUMNS = [
   {
     name: 'Score',
     type: 'donut',
-    render: ({ score }) => round((score * 100), 0)
+    render: ({ score }) => round((score * 100), 1)
   }
 ];
 
