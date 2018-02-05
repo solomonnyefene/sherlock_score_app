@@ -43,8 +43,8 @@ class SegmentWorker
       type: 'identify',
       userId: user_id,
       traits: {
-        "sherlock_#{formatted_score_name}_segment": segment,
-        "sherlock_#{formatted_score_name}_score": score,
+        "sherlock_#{formatted_score_name}_segment" => segment,
+        "sherlock_#{formatted_score_name}_score" => score,
       }
     }
   end
