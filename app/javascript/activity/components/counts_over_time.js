@@ -56,7 +56,8 @@ class CountsOverTime extends Component {
 
   static propTypes = {
     occurrencesOverTime: PropTypes.array.isRequired,
-    peopleOverTime: PropTypes.array.isRequired
+    peopleOverTime: PropTypes.array.isRequired,
+    lastExport: PropTypes.string.isRequired
   };
 
   _onChange ({ key }) {
@@ -64,12 +65,13 @@ class CountsOverTime extends Component {
   }
 
   render () {
+    const { lastExport } = this.props;
     const { selectedDataset } = this.state;
     const dataset = this.props[selectedDataset];
     const sortedData = sortBy(dataset, ({ weeks_ago }) => -weeks_ago);
     const chartData = sortedData.map(({ count, weeks_ago }) => ({
       [DATA_X]: round(count),
-      [DATA_Y]: moment().subtract(weeks_ago, 'week').format(DATE_FORMAT)
+      [DATA_Y]: moment(lastExport).subtract(weeks_ago, 'week').format(DATE_FORMAT)
     }));
 
     return (

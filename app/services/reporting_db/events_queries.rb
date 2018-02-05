@@ -60,6 +60,15 @@ module ReportingDB
       ].squish, id)
     end
 
+    def updated_at
+      query(%[
+        SELECT ends_at
+        FROM last_export
+        ORDER BY ends_at DESC
+        LIMIT 1
+      ].squish).first.try(:[], 'ends_at')
+    end
+
     private
 
     def pull_events(lookback: 7, events:)
