@@ -3,8 +3,10 @@ import React, { Component } from 'react';
 import classNames from 'classnames';
 import Header from './header';
 import Table from 'components/table/simple';
+import LoadingTable from './loading_table';
 import styles from './top_users.scss';
 import { round } from 'util/format';
+import lookup from 'decorators/lookup';
 
 const COLUMNS = [
   {
@@ -20,6 +22,16 @@ const COLUMNS = [
   }
 ];
 
+@lookup({
+  path: '/dashboard/active_users',
+  loader: (
+    <LoadingTable
+      rows={20}
+      columns={COLUMNS}
+      classname={classNames(styles.topUsers, styles.cell)}
+    />
+  )
+})
 class TopUsers extends Component {
   render () {
     const { topUsers } = this.props;
