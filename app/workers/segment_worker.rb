@@ -2,8 +2,7 @@ class SegmentWorker
 
   include Sidekiq::Worker
 
-  attr_reader :result
-  attr_reader :api
+  attr_reader :result, :api
 
   def perform(result)
     @result = result

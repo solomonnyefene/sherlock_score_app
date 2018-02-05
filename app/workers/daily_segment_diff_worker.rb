@@ -41,15 +41,15 @@ class DailySegmentDiffWorker
   end
 
   def connection
-    @db ||= ReportingDB::Connection.new(product.reporting_database)
+    @connection ||= ReportingDB::Connection.new(product.reporting_database)
   end
 
   def db
-    product.reporting_database
+    @db ||= product.reporting_database
   end
 
   def product
-    @product ||= Product.find(@product_id)
+    @product ||= Product.find_by(id: @product_id)
   end
 
   def score

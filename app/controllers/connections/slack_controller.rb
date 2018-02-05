@@ -8,7 +8,6 @@ module Connections
     end
 
     def load
-      puts request.body
       render json: {}
     end
 

@@ -3,6 +3,7 @@ module Providers
     module Flows
       class ListBySegment < Base
 
+        LIMIT = 10
         CEILINGS_BY_SEGMENT = {
           'least_engaged' => 1,
           'passive' => 2,
@@ -30,37 +31,37 @@ module Providers
             user: user_id,
             text: "Let's do this, <@#{user_id}>!",
             attachments: Oj.generate([{
-                "fallback": 'Which segment do you want a list of people for?',
-                "title": 'Which segment do you want a list of people for?',
-                "callback_id": "list_by_segment:#{score_id}",
-                "color": '#F4F4F4',
-                "attachment_type": 'default',
-                "actions": [
-                    {
-                      "name": 'most_engaged',
-                      "text": 'Most Engaged',
-                      "type": 'button',
-                      "value": 'most_engaged'
-                    },
-                    {
-                      "name": 'engaged',
-                      "text": 'Engaged',
-                      "type": 'button',
-                      "value": 'engaged'
-                    },
-                    {
-                      "name": 'passive',
-                      "text": 'Passive',
-                      "type": 'button',
-                      "value": 'passive'
-                    },
-                    {
-                      "name": 'least_engaged',
-                      "text": 'Least Engaged',
-                      "type": 'button',
-                      "value": 'least_engaged'
-                    }
-                ]
+              "fallback": 'Which segment do you want a list of people for?',
+              "title": 'Which segment do you want a list of people for?',
+              "callback_id": "list_by_segment:#{score_id}",
+              "color": '#F4F4F4',
+              "attachment_type": 'default',
+              "actions": [
+                {
+                  "name": 'most_engaged',
+                  "text": 'Most Engaged',
+                  "type": 'button',
+                  "value": 'most_engaged'
+                },
+                {
+                  "name": 'engaged',
+                  "text": 'Engaged',
+                  "type": 'button',
+                  "value": 'engaged'
+                },
+                {
+                  "name": 'passive',
+                  "text": 'Passive',
+                  "type": 'button',
+                  "value": 'passive'
+                },
+                {
+                  "name": 'least_engaged',
+                  "text": 'Least Engaged',
+                  "type": 'button',
+                  "value": 'least_engaged'
+                }
+              ]
             }])
           }
         end
@@ -72,10 +73,10 @@ module Providers
             "replace_original": true,
             text: "Here are today's #{user_list.length} *#{segment.humanize.titleize}* users.",
             attachments: [{
-                "color": '#62C19F',
-                "attachment_type": 'default',
-                mrkdwn_in: ['fields'],
-                "fields": user_list_fields_by_segment
+              "color": '#62C19F',
+              "attachment_type": 'default',
+              mrkdwn_in: ['fields'],
+              "fields": user_list_fields_by_segment
             },
             {
               "fallback": attachment_text,
@@ -131,7 +132,7 @@ module Providers
         private
 
         def user_list_fields_by_segment
-          user_list.slice(offset, 10).each_with_index.map do |user, _i|
+          user_list.slice(offset, LIMIT).map do |user|
             display_name = user['username'] || user['name'] || user['email']
             old_score = (user['old_score'] * 100.0).round(1)
             new_score = (user['new_score'] * 100.0).round(1)
@@ -173,11 +174,11 @@ module Providers
         end
 
         def prev_offset
-          offset - 10
+          offset - LIMIT
         end
 
         def next_offset
-          offset + 10
+          offset + LIMIT
         end
       end
     end

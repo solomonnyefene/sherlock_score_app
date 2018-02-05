@@ -10,51 +10,44 @@ module Providers
       end
 
       def send_message(message)
-        post("#{API_URL}/api/chat.postMessage", message.merge({
-          token: credentials['access_token']
-        }), { content_type: 'application/x-www-form-urlencoded' })
+        post("#{API_URL}/api/chat.postMessage", message.merge(post_params), form_headers)
       end
 
       def send_ephemeral_message(message)
-        puts message.merge({
-          token: credentials['access_token']
-        })
-        post("#{API_URL}/api/chat.postEphemeral", message.merge({
-          token: credentials['access_token']
-        }), { content_type: 'application/x-www-form-urlencoded' })
+        post("#{API_URL}/api/chat.postEphemeral", message.merge(post_params), form_headers)
       end
 
       def update_message(message)
-        post("#{API_URL}/api/chat.update", message.merge({
-          token: credentials['access_token']
-        }), { content_type: 'application/x-www-form-urlencoded' })
+        post("#{API_URL}/api/chat.update", message.merge(post_params), form_headers)
       end
 
-      def delete_message(channel, ts)
-        post("#{API_URL}/api/chat.delete", {
-          ts: ts,
-          channel: channel,
-          token: credentials['access_token']
-        }, { content_type: 'application/x-www-form-urlencoded' })
+      def delete_message(**kwargs)
+        post("#{API_URL}/api/chat.delete", kwargs.merge(post_params), form_headers)
       end
 
       def respond_with_url(url, message)
         # TODO: Be responsible for stripping `http:` or `https:`
         # instead of the caller.
-        post(url, message.merge({
-          token: credentials['access_token']
-        }), { content_type: 'application/json' })
+        post(url, message.merge(post_params), { content_type: 'application/json' })
       end
 
       def fetch_channels
         post("#{API_URL}/api/channels.list", {
-          token: credentials['access_token'],
           exclude_members: true,
-          exclude_archived: true
-        }, { content_type: 'application/x-www-form-urlencoded' })
+          exclude_archived: true,
+          token: credentials['access_token']
+        }, form_headers)
       end
 
       private
+
+      def post_params
+        { token: credentials['access_token'] }
+      end
+
+      def form_headers
+        { content_type: 'application/x-www-form-urlencoded' }
+      end
 
       def log(message, level = :info)
         Rails.logger.send(level, "Slack: #{message}")
@@ -65,7 +58,7 @@ module Providers
       end
 
       def request(method, path, params = {}, headers = {})
-        response = conn.send(method) do |request|
+        response = faraday.send(method) do |request|
           request.path = path
           request.headers['Content-Type'] = headers[:content_type]
           request.headers.merge(headers)
@@ -79,16 +72,16 @@ module Providers
         raise
       end
 
-      def conn
+      def faraday
         # Use `https:` as a prefix because slack uses
         # different subdomains. This is the only way
         # to swap out urls?
-        @conn ||= Faraday.new(url: 'https:') do |conn|
+        @faraday ||= Faraday.new(url: 'https:') do |conn|
           conn.request :url_encoded
           conn.request :json
           conn.use FaradayMiddleware::Mashify
           conn.use Faraday::Response::ParseJson
-          conn.adapter Faraday.default_adapter
+          `adapter Faraday.default_adapter
 
           conn.response :logger, ::Logger.new(STDOUT), bodies: true
         end

@@ -57,7 +57,7 @@ class DailySegmentResultWorker
   end
 
   def segments
-    segments = bucketed_users.map do |bucket, users|
+    s = bucketed_users.map do |bucket, users|
       {
         quantile: bucket.to_i,
         name: QUANTILE_NAMES[bucket.to_i],
@@ -65,7 +65,7 @@ class DailySegmentResultWorker
       }
     end
 
-    segments.sort { |a, b| b[:quantile] <=> a[:quantile] }
+    s.sort { |a, b| b[:quantile] <=> a[:quantile] }
   end
 
   def score_name

@@ -3,8 +3,7 @@ module Providers
     module Flows
       class Base
 
-        attr_reader :payload
-        attr_reader :api
+        attr_reader :payload, :api
 
         def initialize(payload: {}, credentials: nil)
           @payload = payload.deep_symbolize_keys
@@ -40,15 +39,15 @@ module Providers
         end
 
         def db
-          @db ||= ReportingDB::Connection.new(product.reporting_database)
+          @db ||= ReportingDB::Connection.new(db_name)
         end
 
         def db_name
-          product.reporting_database
+          @db_name ||= product.reporting_database
         end
 
         def product
-          @product ||= Product.find(score.product_id)
+          @product ||= Product.find_by(id: score.product_id)
         end
 
         def lookback

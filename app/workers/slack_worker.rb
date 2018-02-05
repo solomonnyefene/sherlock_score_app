@@ -11,7 +11,7 @@ class SlackWorker
 
     daily_messenger = Providers::Slack::Flows::Daily.new(credentials: connection.credentials)
 
-    result['config']['channels'].map do |channel|
+    result['config']['channels'].each do |channel|
       daily_messenger.start_flow(channel['id'], @result)
     end
   end
