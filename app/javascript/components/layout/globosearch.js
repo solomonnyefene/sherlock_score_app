@@ -8,7 +8,7 @@ import getScore from 'components/decorators/get_score';
 
 import styles from './globosearch.scss';
 
-@getScore({ loader: '' })
+@getScore()
 class Globosearch extends Component {
   state = {
     results: [],
