@@ -4,7 +4,6 @@ module Providers
       class ListBySegment < Base
 
         CEILINGS_BY_SEGMENT = {
-          'inactive' => 0,
           'least_engaged' => 1,
           'passive' => 2,
           'engaged' => 3,
@@ -13,7 +12,7 @@ module Providers
 
         # Handles any responses in this flow.
         def handle_response
-          if %w[inactive least_engaged passive engaged most_engaged].include? action
+          if %w[least_engaged passive engaged most_engaged].include? action
             api.respond_with_url response_url, user_list_message
           elsif action.include? 'next_page'
             api.respond_with_url response_url, user_list_message
@@ -60,12 +59,6 @@ module Providers
                       "text": 'Least Engaged',
                       "type": 'button',
                       "value": 'least_engaged'
-                    },
-                    {
-                        "name": 'inactive',
-                        "text": 'Inactive',
-                        "type": 'button',
-                        "value": 'inactive'
                     }
                 ]
             }])
@@ -73,12 +66,11 @@ module Providers
         end
 
         def user_list_message
-          puts changed_user_list
           attachment_text = next_page? ? "There's more users, my friend." : "That's the end of this party."
           {
             "response_type": 'ephemeral',
             "replace_original": true,
-            text: "Here are today's #{changed_user_list.length} *#{segment.humanize.titleize}* users.",
+            text: "Here are today's #{user_list.length} *#{segment.humanize.titleize}* users.",
             attachments: [{
                 "color": '#62C19F',
                 "attachment_type": 'default',
@@ -139,7 +131,7 @@ module Providers
         private
 
         def user_list_fields_by_segment
-          changed_user_list.slice(offset, 10).each_with_index.map do |user, _i|
+          user_list.slice(offset, 10).each_with_index.map do |user, _i|
             display_name = user['username'] || user['name'] || user['email']
             old_score = (user['old_score'] * 100.0).round(1)
             new_score = (user['new_score'] * 100.0).round(1)
@@ -155,17 +147,12 @@ module Providers
           end
         end
 
-        def changed_user_list
-          @changed_user_list ||= user_list.reject do |user|
-            user['old_score'] == user['new_score']
-          end
-        end
-
         def user_list
-          @user_list_results ||= db.active_users_with_history(
+          @user_list_results ||= db.active_users_trends(
             lookback: lookback,
             limit: 18_446_744_073_709_551_615,
-            offset: next_offset
+            offset: 0,
+            segment: CEILINGS_BY_SEGMENT[segment]
           )
         end
 
@@ -174,7 +161,7 @@ module Providers
         end
 
         def next_page?
-          next_offset <= changed_user_list.length
+          next_offset <= user_list.length
         end
 
         def segment

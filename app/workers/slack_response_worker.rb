@@ -19,6 +19,5 @@ class SlackResponseWorker
 
     flow = klass.new(payload: response)
     flow.handle_response
-    flow.db.close
   end
 end

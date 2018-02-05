@@ -24,11 +24,12 @@ class SegmentWorker
 
   def send_traits
     segments.each do |segment|
-      requests = people.map do |p|
+      requests = segment['users'].reject { |u| u['email'].nil? }.map do |user|
         traits(
-          user_id: p['id'],
+          user_id: user['id'],
+          email: user['email'],
           segment: segment['name'],
-          score: p['new_score']
+          score: user['new_score']
         )
       end
 
@@ -36,13 +37,14 @@ class SegmentWorker
     end
   end
 
-  def traits(user_id:, segment:, score:)
+  def traits(user_id:, email:, segment:, score:)
     {
       type: 'identify',
       userId: user_id,
       traits: {
+        email: email,
         "sherlock_#{formatted_score_name}_segment" => segment,
-        "sherlock_#{formatted_score_name}_score" => score
+        "sherlock_#{formatted_score_name}_score" => (score * 100).round(1)
       }
     }
   end

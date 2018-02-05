@@ -109,16 +109,17 @@ module ReportingDB
     #      ...
     #    ]
     # ```
-    def active_users_with_history(lookback: 7, limit: 50, offset: 0, segment: nil)
-      where = segment && "AND CEIL(scores.new * 4) = #{segment}"
+    def active_users_trends(lookback: 7, limit: 50, offset: 0, segment: nil)
+      where = segment && "WHERE segment = #{segment}"
 
       query(%[
         SELECT
-          scores.user_id as id,
-          scores.old as old_score,
-          scores.new as new_score,
+          trends.user_id as id,
+          trends.segment as segment,
+          trends.score_yesterday as old_score,
+          trends.score_today as new_score,
           CASE
-          WHEN utrv.trait_name = 'email' THEN utrv.last_value
+            WHEN utrv.trait_name = 'email' THEN utrv.last_value
           END as email,
           CASE
             WHEN utrv.trait_name = 'username' THEN utrv.last_value
@@ -128,32 +129,17 @@ module ReportingDB
           END as name
         FROM (
           SELECT
-            uec.user_id as user_id,
-            LEAST(SUM(
-              CASE
-                WHEN uec.days_ago > 0
-                THEN uec.score
-                ELSE 0
-              END
-            ) / quantile_score(0.90, #{lookback}), 1) as old,
-            LEAST(SUM(
-              CASE
-                WHEN uec.days_ago < #{lookback}
-                THEN uec.score
-                ELSE 0
-              END
-            ) / quantile_score(0.90, #{lookback}), 1) as new
-          FROM user_event_scores uec
-          WHERE uec.days_ago <= #{lookback}
-          GROUP BY uec.user_id
-        ) scores
+            *,
+            CEIL(score_today * 4) as segment
+          FROM current_user_score_trends_#{lookback}d
+          WHERE ROUND(score_today * 100, 1) != ROUND(score_yesterday * 100, 1)
+        ) trends
         JOIN user_traits_resolved_values utrv
-          ON utrv.user_id = scores.user_id
+          ON utrv.user_id = trends.user_id
             AND utrv.trait_name IN ('email', 'username', 'name')
-        WHERE scores.old != scores.new
-          #{where}
+        #{where}
         ORDER BY new_score DESC
-        LIMIT ? OFFSET ?
+        LIMIT ? OFFSET ?;
     ].squish, limit, offset).to_a
     end
 

@@ -14,8 +14,6 @@ class SlackWorker
     result['config']['channels'].map do |channel|
       daily_messenger.start_flow(channel['id'], @result)
     end
-
-    daily_messenger.db.close
   end
 
   private

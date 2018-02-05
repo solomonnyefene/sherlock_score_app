@@ -9,6 +9,8 @@ module Providers
         def initialize(payload: {}, credentials: nil)
           @payload = payload.deep_symbolize_keys
           @api = ::Providers::Slack::API.new(credentials || connection.credentials)
+
+          ObjectSpace.define_finalizer(self, proc { db.close })
         end
 
         def self.parse_message_type(payload)

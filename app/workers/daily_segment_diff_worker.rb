@@ -17,7 +17,7 @@ class DailySegmentDiffWorker
       bucketed_users: bucketed_users
     })
 
-    db.close
+    connection.close
   end
 
   private
@@ -28,12 +28,12 @@ class DailySegmentDiffWorker
 
   def bucketed_users
     query.group_by do |user|
-      (user['new_score'] * 4).ceil
+      user['segment']
     end
   end
 
   def query
-    @query ||= connection.active_users_with_history(
+    @query ||= connection.active_users_trends(
       lookback: lookback,
       limit: 18_446_744_073_709_551_615,
       offset: 0
