@@ -8,7 +8,7 @@ import getScore from 'components/decorators/get_score';
 
 import styles from './globosearch.scss';
 
-@getScore({ loader: <h1>Loading…</h1> })
+@getScore({ loader: '' })
 class Globosearch extends Component {
   state = {
     results: [],
@@ -32,9 +32,9 @@ class Globosearch extends Component {
 
   _renderResult ({ user_id, email }) {
     return (
-      <li key={user_id}>
+      <div key={user_id} className={styles.result}>
         <Link to={`/user/${user_id}`}>{email}</Link>
-      </li>
+      </div>
     );
   }
 
@@ -42,11 +42,11 @@ class Globosearch extends Component {
     const { results, querying } = this.state;
 
     if (querying) {
-      return <li className={styles.searching}>Searching…</li>;
+      return <div className={styles.searching}>Searching…</div>;
     } else if (any(results)) {
       return results.map(this._renderResult);
     } else {
-      return <li className={styles.noResults}>No results</li>;
+      return <div className={styles.noResults}>No results</div>;
     }
   }
 
@@ -58,7 +58,7 @@ class Globosearch extends Component {
           onSubmit={(_, query) => this._search(query)}
           inline
         >
-          <ul className={styles.results}>{this._renderResults()}</ul>
+          <div className={styles.results}>{this._renderResults()}</div>
         </PopupInput>
       </div>
     );
