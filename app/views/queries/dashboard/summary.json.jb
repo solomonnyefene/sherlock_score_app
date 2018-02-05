@@ -1,0 +1,4 @@
+{
+  average_score: @average_score,
+  active_user_count: @count
+}
