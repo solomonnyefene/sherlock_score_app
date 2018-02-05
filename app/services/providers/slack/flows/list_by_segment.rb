@@ -1,0 +1,186 @@
+module Providers
+  module Slack
+    module Flows
+      class ListBySegment < Base
+
+        LIMIT = 10
+        CEILINGS_BY_SEGMENT = {
+          'least_engaged' => 1,
+          'passive' => 2,
+          'engaged' => 3,
+          'most_engaged' => 4
+        }.freeze
+
+        # Handles any responses in this flow.
+        def handle_response
+          if %w[least_engaged passive engaged most_engaged].include? action
+            api.respond_with_url response_url, user_list_message
+          elsif action.include? 'next_page'
+            api.respond_with_url response_url, user_list_message
+          elsif action.include? 'prev_page'
+            api.respond_with_url response_url, user_list_message
+          elsif action == 'clear_list'
+            delete_user_list_message
+          end
+        end
+
+        # Static so other flows can kick of this flow.
+        def self.start_message(channel_id: nil, user_id: nil, score_id: nil)
+          {
+            channel: channel_id,
+            user: user_id,
+            text: "Let's do this, <@#{user_id}>!",
+            attachments: Oj.generate([{
+              "fallback": 'Which segment do you want a list of people for?',
+              "title": 'Which segment do you want a list of people for?',
+              "callback_id": "list_by_segment:#{score_id}",
+              "color": '#F4F4F4',
+              "attachment_type": 'default',
+              "actions": [
+                {
+                  "name": 'most_engaged',
+                  "text": 'Most Engaged',
+                  "type": 'button',
+                  "value": 'most_engaged'
+                },
+                {
+                  "name": 'engaged',
+                  "text": 'Engaged',
+                  "type": 'button',
+                  "value": 'engaged'
+                },
+                {
+                  "name": 'passive',
+                  "text": 'Passive',
+                  "type": 'button',
+                  "value": 'passive'
+                },
+                {
+                  "name": 'least_engaged',
+                  "text": 'Least Engaged',
+                  "type": 'button',
+                  "value": 'least_engaged'
+                }
+              ]
+            }])
+          }
+        end
+
+        def user_list_message
+          attachment_text = next_page? ? "There's more users, my friend." : "That's the end of this party."
+          {
+            "response_type": 'ephemeral',
+            "replace_original": true,
+            text: "Here are today's #{user_list.length} *#{segment.humanize.titleize}* users.",
+            attachments: [{
+              "color": '#62C19F',
+              "attachment_type": 'default',
+              mrkdwn_in: ['fields'],
+              "fields": user_list_fields_by_segment
+            },
+            {
+              "fallback": attachment_text,
+              "text": attachment_text,
+              "callback_id": "list_by_segment:#{score_id}",
+              "color": '#EBEBEB',
+              "attachment_type": 'default',
+              "actions": [
+                prev_page_action,
+                next_page_action,
+                {
+                  "name": 'no',
+                  "text": 'No thanks',
+                  "type": 'button',
+                  "value": 'clear_list'
+                }
+              ]
+            }
+            ]
+          }
+        end
+
+        def prev_page_action
+          return unless prev_page?
+
+          {
+            "name": 'prev_page',
+            "text": 'Prev 10 users',
+            "type": 'button',
+            "value": "#{segment}:prev_page:#{prev_offset}"
+          }
+        end
+
+        def next_page_action
+          return unless next_page?
+
+          {
+            "name": 'next_page',
+            "text": 'Next 10 users',
+            "type": 'button',
+            "value": "#{segment}:next_page:#{next_offset}"
+          }
+        end
+
+        def delete_user_list_message
+          api.respond_with_url response_url, {
+            "response_type": 'ephemeral',
+            "replace_original": true,
+            text: "Cool, I'm not an analytics tool."
+          }
+        end
+
+        private
+
+        def user_list_fields_by_segment
+          user_list.slice(offset, LIMIT).map do |user|
+            display_name = user['username'] || user['name'] || user['email']
+            old_score = (user['old_score'] * 100.0).round(1)
+            new_score = (user['new_score'] * 100.0).round(1)
+
+            score_diff = new_score - old_score
+            abs_change = score_diff.abs.round(1)
+            verb = score_diff.negative? ? '-' : '+'
+
+            {
+              value: "*<https://sherlock-preview-server.herokuapp.com/user/#{user['id']}|#{display_name}>* *#{new_score}* (#{verb}#{abs_change} points)",
+              short: false
+            }
+          end
+        end
+
+        def user_list
+          @user_list_results ||= db.active_users_trends(
+            lookback: lookback,
+            limit: 18_446_744_073_709_551_615,
+            offset: 0,
+            segment: CEILINGS_BY_SEGMENT[segment]
+          )
+        end
+
+        def prev_page?
+          prev_offset >= 0
+        end
+
+        def next_page?
+          next_offset <= user_list.length
+        end
+
+        def segment
+          action.split(':').first
+        end
+
+        def offset
+          action.split(':').third.to_i || 0
+        end
+
+        def prev_offset
+          offset - LIMIT
+        end
+
+        def next_offset
+          offset + LIMIT
+        end
+      end
+    end
+  end
+end

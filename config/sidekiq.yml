@@ -1,4 +1,5 @@
 :queues:
   - sherlock
   - sherlock_slack
+  - daily-segment-diff
   - default

@@ -4,5 +4,4 @@ class ConnectionConfig < ApplicationRecord
 
   validates :connection_id, presence: true
   validates :score_id, presence: true
-  validates :bucket, presence: true, unless: :custom_segment_id?
 end

@@ -93,6 +93,56 @@ module ReportingDB
       ].squish, limit, offset).to_a
     end
 
+    # Returns the id, email, username, email, today's score, yday's score of each
+    # active user.
+    #
+    # ```
+    # > connection = ReportingDB::Connection.new('score_data')
+    # > connection.active_users_with_history(lookback: 7, limit: 123, segment: 3)
+    # => [
+    #      {
+    #        "id" => 41046455,
+    #        "email" => "shantaperera87@gmail.com",
+    #        "old_score" => 97.0,
+    #        "new_score" => 100.0
+    #      },
+    #      ...
+    #    ]
+    # ```
+    def active_users_trends(lookback: 7, limit: 50, offset: 0, segment: nil)
+      where = segment && "WHERE segment = #{segment}"
+
+      query(%[
+        SELECT
+          trends.user_id as id,
+          trends.segment as segment,
+          trends.score_yesterday as old_score,
+          trends.score_today as new_score,
+          CASE
+            WHEN utrv.trait_name = 'email' THEN utrv.last_value
+          END as email,
+          CASE
+            WHEN utrv.trait_name = 'username' THEN utrv.last_value
+          END as username,
+          CASE
+            WHEN utrv.trait_name = 'name' THEN utrv.last_value
+          END as name
+        FROM (
+          SELECT
+            *,
+            CEIL(score_today * 4) as segment
+          FROM current_user_score_trends_#{lookback}d
+          WHERE ROUND(score_today * 100, 1) != ROUND(score_yesterday * 100, 1)
+        ) trends
+        JOIN user_traits_resolved_values utrv
+          ON utrv.user_id = trends.user_id
+            AND utrv.trait_name IN ('email', 'username', 'name')
+        #{where}
+        ORDER BY new_score DESC
+        LIMIT ? OFFSET ?;
+    ].squish, limit, offset).to_a
+    end
+
     # Returns a count of the total number of active users
     #
     # ```
