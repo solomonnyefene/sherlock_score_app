@@ -6,9 +6,15 @@ module Queries
     end
 
     def show
+
+      # We have to flush results after each query so the client can
+      # send a new one. per: https://github.com/brianmario/mysql2/issues/307#issuecomment-33438621
       @traits = db.traits_for_user(user_id)
+      db.connection.abandon_results!
       @breakdown = db.event_breakdown_for_user(user_id, query_params)
+      db.connection.abandon_results!
       @over_time = db.score_over_time_for_user(user_id, query_params)
+      db.connection.abandon_results!
       @last_export = db.updated_at
     end
 

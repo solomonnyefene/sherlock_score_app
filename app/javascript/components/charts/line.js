@@ -2,26 +2,6 @@ import React from 'react';
 import { ResponsiveContainer, LineChart, CartesianGrid, XAxis, YAxis, Tooltip, Line } from 'recharts';
 import styles from './line.scss';
 
-import Faker from 'faker';
-
-const lineData = [];
-
-let score = 20;
-for (let i=0;i<31;i++){
-  score += Faker.random.number({
-    'min': -7,
-    'max': 10
-  });
-
-  if(score<1){ score=1; }
-  if(score>99){ score=99; }
-
-  let point = { 'Avg score': score };
-  point.date = `Jan ${i+1}`;
-
-  lineData.push(point);
-}
-
 const XAxisTick = ({ x, y, stroke, payload }) => {
   return (
     <g transform={`translate(${x},${y})`}>

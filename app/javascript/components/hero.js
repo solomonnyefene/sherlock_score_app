@@ -4,9 +4,11 @@ import classNames from 'classnames';
 import LineChart from 'components/charts/line';
 import Select from 'components/km_select';
 import Donut from 'components/donut.js';
-import { round } from 'util/format'
+import { round } from 'util/format';
+import moment from 'moment';
 import styles from './hero.scss';
 
+const DATE_FORMAT = 'll'
 
 const OPTIONS = [
   { name: 'Last 30 days', key: 30 },
@@ -33,21 +35,21 @@ export default class Hero extends Component {
 
   chartData = () => {
     const { range } = this.state
-    const { scoreOverTime } = this.props
+    const { scoreOverTime, lastExport } = this.props
+
+    moment.locale()
 
     return scoreOverTime
     .sort((a, b) => a.days_ago - b.days_ago)
     .slice(0, range - 1)
     .reverse()
-    .map(sot => {
-      const date = new Date()
-      date.setDate(date.getDate() - sot.days_ago)
-
-      const score = round(sot.score * 100, 1)
+    .map(({ score, days_ago }) => {
+      const roundedScore = round(score * 100, 1)
+      const date = moment(lastExport || new Date()).subtract(days_ago, 'days').format(DATE_FORMAT)
 
       return {
-        score: score,
-        date: date.toLocaleDateString()
+        date,
+        score: roundedScore
       }
     })
   }
