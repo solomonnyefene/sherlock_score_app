@@ -9,18 +9,15 @@ module Queries
       @count = db.count_active_users(query_params)
     end
 
-    def score_quantiles
+    def charts
       @quantiles = db.score_quantiles(query_params)
       @count = db.count_active_users(query_params)
+      @over_time = db.score_over_time(query_params)
+      @last_export = db.updated_at
     end
 
     def event_breakdown
       @breakdown = db.score_breakdown(query_params)
-    end
-
-    def score_over_time
-      @over_time = db.score_over_time(query_params)
-      @last_export = db.updated_at
     end
 
     private

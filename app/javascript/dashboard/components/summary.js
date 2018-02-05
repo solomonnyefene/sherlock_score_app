@@ -5,11 +5,11 @@ import Header from './header';
 import Donut from 'components/donut';
 import LoadingTile from './loading_tile';
 import { round, numeric } from 'util/format';
-import getSummary from 'decorators/dashboard/get_summary';
+import lookup from 'decorators/lookup';
 
 import style from './summary.scss';
 
-@getSummary({ loader: <LoadingTile /> })
+@lookup({ loader: <LoadingTile />, path: '/dashboard/summary' })
 class Summary extends Component {
   static propTypes = {
     activeUserCount: PropTypes.number.isRequired,

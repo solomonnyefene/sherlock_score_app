@@ -10,7 +10,7 @@ import TopUsers from './components/top_users';
 import TopAccounts from './components/top_accounts';
 import Breakdown from './components/breakdown';
 import getScore from 'components/decorators/get_score'
-import Tabs from './components/tabs';
+import ChartWithTabs from './components/chart_with_tabs';
 
 @getScore({
   loader: <div />,
@@ -25,34 +25,19 @@ class Dashboard extends Component {
 
   render () {
     const { product, score, events } = this.props;
-    // const tabs = [
-    //   {
-    //     key: 'distribution',
-    //     name: 'Score Distribution',
-    //     render: () => (
-    //       <Distribution counts={scoreQuantiles} total={activeUserCount} />
-    //     )
-    //   },
-    //   {
-    //     key: 'overtime',
-    //     name: 'Over Time',
-    //     render: () => <ScoreOverTime overTime={overTime} />
-    //   }
-    // ];
 
     return (
       <div>
         <ConfigureScore product={product} score={score} events={events} />
         <div className={style.dashboardContainer}>
           <Summary score={score} />
+          <ChartWithTabs score={score} />
         </div>
       </div>
     );
   }
 }
 
-//           <Summary
-//           <Tabs tabs={tabs} />
 //           <div className={classNames(style.topContainer)}>
 //             <TopUsers topUsers={topUsers} />
 //             <TopAccounts />

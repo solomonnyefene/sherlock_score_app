@@ -35,9 +35,8 @@ Rails.application.routes.draw do
 
       get '/dashboard/active_users', to: 'dashboard#active_users'
       get '/dashboard/summary', to: 'dashboard#summary'
-      get '/dashboard/score_quantiles', to: 'dashboard#score_quantiles'
+      get '/dashboard/charts', to: 'dashboard#charts'
       get '/dashboard/event_breakdown', to: 'dashboard#event_breakdown'
-      get '/dashboard/score_over_time', to: 'dashboard#score_over_time'
     end
   end
 

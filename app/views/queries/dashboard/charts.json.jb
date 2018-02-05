@@ -1,0 +1,6 @@
+{
+  score_quantiles: @quantiles,
+  active_users_count: @count,
+  score_over_time: @over_time,
+  last_export: @last_export
+}
