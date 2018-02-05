@@ -102,7 +102,7 @@ module ReportingDB
     # ```
     def count_active_users(lookback: 7)
       query(%[
-        SELECT COUNT(user_id)
+        SELECT COUNT(DISTINCT(user_id))
         FROM current_user_scores_#{lookback}d
       ].squish).first.values.first
     end
@@ -120,7 +120,7 @@ module ReportingDB
     # ```
     def count_active_users_between(score_min:, score_max:, lookback: 7)
       query(%[
-        SELECT COUNT(user_id)
+        SELECT COUNT(DISTINCT(user_id))
         FROM current_user_scores_#{lookback}d
         WHERE score > ? AND score <= ?
       ].squish, score_min, score_max).first.values.first
