@@ -5,6 +5,8 @@ import { noop } from 'underscore';
 import Popup  from './popup';
 import TextInput from './text_input';
 
+import styles from './popup_input.scss';
+
 class PopupInput extends Component {
   static displayName = 'PopupInput';
 
@@ -119,15 +121,9 @@ class PopupInput extends Component {
     const { placeholder, className, disabled, children, pattern, validityMessage, inline, defaultValue } = this.props;
     const { open } = this.state;
     const { value } = defaultValue ? this.state : this.props;
-    const popupContainerClasses = classNames('popup-container', { disabled });
-    const popupClasses = classNames('popup-input', {
-      'popup-input-open': open,
-      'popup-input-disabled': disabled,
-      'kms-inline-block': inline
-    });
 
     return (
-      <div className={popupClasses}>
+      <div>
         <form onSubmit={event => this._onSubmit(event)} className="kms-inline">
           <TextInput
             className={className}
@@ -142,7 +138,7 @@ class PopupInput extends Component {
             onBlur={() => {setTimeout(() => this.close(), 100)}}
           />
         </form>
-        <div className={popupContainerClasses}>
+        <div className={styles.popupContainer}>
           <Popup
             ref={component => this._popup = component}
             onStateChanged={open => this._popupStateChanged(open)}
