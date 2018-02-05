@@ -9,6 +9,7 @@ module Queries
       @top_users = db.top_active_users_by_event(params[:id], query_params)
       @occurrences_over_time = db.occurrences_over_time_for_event(params[:id])
       @people_over_time = db.people_over_time_for_event(params[:id])
+      @last_export = db.updated_at
     end
 
     private

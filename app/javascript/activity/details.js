@@ -1,3 +1,4 @@
+import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import { Link } from 'react-router-dom';
 import classNames from 'classnames';
@@ -13,6 +14,14 @@ import styles from './details.scss';
 
 @getEvent({ loader: <h1>Loading…</h1> })
 class ActivityDetail extends Component {
+  static propTypes = {
+    event: PropTypes.array.isRequired,
+    topUsers: PropTypes.array.isRequired,
+    occurrencesOverTime: PropTypes.array.isRequired,
+    peopleOverTime: PropTypes.array.isRequired,
+    lastExport: PropTypes.string.isRequired
+  };
+
   _renderTile ({ name, value }) {
     return (
       <div key={name}>
@@ -23,7 +32,7 @@ class ActivityDetail extends Component {
   }
 
   render() {
-    const { event: { name, active_users, total_events, avg_score }, topUsers, occurrencesOverTime, peopleOverTime } = this.props;
+    const { event: { name, active_users, total_events, avg_score }, topUsers, occurrencesOverTime, peopleOverTime, lastExport } = this.props;
     const tiles = [
       { name: 'Total users', value: numeric(active_users) },
       { name: 'Total times', value: numeric(total_events) },
@@ -43,6 +52,7 @@ class ActivityDetail extends Component {
             <CountsOverTime
               occurrencesOverTime={occurrencesOverTime}
               peopleOverTime={peopleOverTime}
+              lastExport={lastExport}
             />
           </div>
           <div className={styles.topUsers}>
