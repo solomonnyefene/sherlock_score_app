@@ -81,7 +81,7 @@ module Providers
           conn.request :json
           conn.use FaradayMiddleware::Mashify
           conn.use Faraday::Response::ParseJson
-          `adapter Faraday.default_adapter
+          conn.adapter Faraday.default_adapter
 
           conn.response :logger, ::Logger.new(STDOUT), bodies: true
         end
