@@ -35,7 +35,7 @@ class DailySegmentDiffWorker
   def query
     @query ||= connection.active_users_with_history(
       lookback: lookback,
-      limit: 18446744073709551615,
+      limit: 18_446_744_073_709_551_615,
       offset: 0
     )
   end

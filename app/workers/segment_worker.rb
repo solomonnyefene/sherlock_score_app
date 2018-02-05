@@ -7,8 +7,6 @@ class SegmentWorker
 
   def perform(result)
     @result = result
-
-
     @api = Providers::Segment.new(connection.credentials['access_token'])
 
     send_traits
@@ -21,7 +19,7 @@ class SegmentWorker
   end
 
   def formatted_score_name
-    @formatted_score_name || =result['score_name'].parameterize.underscore
+    @formatted_score_name ||= result['score_name'].parameterize.underscore
   end
 
   def send_traits
@@ -29,7 +27,7 @@ class SegmentWorker
       requests = people.map do |p|
         traits(
           user_id: p['id'],
-          segment: p['name'],
+          segment: segment['name'],
           score: p['new_score']
         )
       end
@@ -44,7 +42,7 @@ class SegmentWorker
       userId: user_id,
       traits: {
         "sherlock_#{formatted_score_name}_segment" => segment,
-        "sherlock_#{formatted_score_name}_score" => score,
+        "sherlock_#{formatted_score_name}_score" => score
       }
     }
   end

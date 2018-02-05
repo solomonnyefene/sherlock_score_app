@@ -46,9 +46,7 @@ class DailySegmentResultWorker
     result['bucketed_users']
   end
 
-  def result
-    @result
-  end
+  attr_reader :result
 
   def score
     @score ||= Score.includes(connection_configs: :connection).find(result['score_id'])
@@ -67,7 +65,7 @@ class DailySegmentResultWorker
       }
     end
 
-    segments.sort { |a, b| b[:quantile] <=> a[:quantile]  }
+    segments.sort { |a, b| b[:quantile] <=> a[:quantile] }
   end
 
   def score_name

@@ -15,14 +15,13 @@ module Providers
           '#F2E248',
           '#4D92DE',
           '#62C19F'
-        ]
+        ].freeze
         SCORE_RANGES = [
           '0 - 24',
           '25 - 49',
           '50 - 74',
           '75 - 100'
         ].freeze
-
 
         attr_reader :diff_result
 
@@ -48,8 +47,6 @@ module Providers
 
         def daily_message
           count = diff_result['total_users']
-          noun = count == 1 ? 'person' : 'people'
-          verb = count == 1 ? 'is' : 'are'
 
           {
             channel: @channel_id,
@@ -65,7 +62,7 @@ module Providers
         def daily_segment_attachments
           diff_result['segments'].map do |segment|
             {
-              mrkdwn_in: ["fields"],
+              mrkdwn_in: ['fields'],
               color: QUANTILE_COLORS[segment['quantile']],
               fields: [{
                 value: "*#{segment['name']}*: #{segment['users'].length} users",
@@ -77,17 +74,17 @@ module Providers
 
         def daily_action_attachment
           {
-              "fallback": "Want to know more about these users?",
-              "title": "Want to know more about these users?",
+              "fallback": 'Want to know more about these users?',
+              "title": 'Want to know more about these users?',
               "callback_id": "daily:#{diff_result['score_id']}",
-              "color": "#F4F4F4",
-              "attachment_type": "default",
+              "color": '#F4F4F4',
+              "attachment_type": 'default',
               "actions": [
                   {
-                      "name": "list",
-                      "text": "List by segment",
-                      "type": "button",
-                      "value": "list_by_segment"
+                      "name": 'list',
+                      "text": 'List by segment',
+                      "type": 'button',
+                      "value": 'list_by_segment'
                   }
               ]
           }

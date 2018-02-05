@@ -151,8 +151,10 @@ module ReportingDB
           ON utrv.user_id = scores.user_id
             AND utrv.trait_name IN ('email', 'username', 'name')
         WHERE scores.old != scores.new
+          #{where}
         ORDER BY new_score DESC
-    ].squish).to_a
+        LIMIT ? OFFSET ?
+    ].squish, limit, offset).to_a
     end
 
     # Returns a count of the total number of active users
