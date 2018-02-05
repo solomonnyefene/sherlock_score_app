@@ -1,5 +1,6 @@
 # Sprinkles the raw diff results with more data
 # and fans it out to the connection workers.
+
 class DailySegmentResultWorker
   QUANTILE_NAMES = [
     'Inactive',

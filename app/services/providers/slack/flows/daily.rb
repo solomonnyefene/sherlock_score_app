@@ -1,6 +1,6 @@
 module Providers
   module Slack
-    module Messages
+    module Flows
       class Daily < Base
 
         QUANTILE_NAMES = [
@@ -31,14 +31,14 @@ module Providers
           @diff_result = diff_result
           @channel_id = channel_id
 
-          send_message daily_message
+          api.send_message daily_message
         end
 
         # Handles any responses in this flow.
         def handle_response
           case action
           when 'list_by_segment'
-            send_ephemeral_message ListBySegment.start_message(
+            api.send_ephemeral_message ListBySegment.start_message(
               channel_id: channel_id,
               user_id: user_id,
               score_id: score_id
@@ -47,14 +47,14 @@ module Providers
         end
 
         def daily_message
-          count = diff_result.total_users
+          count = diff_result['total_users']
           noun = count == 1 ? 'person' : 'people'
           verb = count == 1 ? 'is' : 'are'
 
           {
             channel: @channel_id,
             mrkdwn: true,
-            text: "What's up, Holmes! *#{count} <https://sherlock.ai|#{diff_result.score_name}>* have new scores today.",
+            text: "What's up, Holmes! *#{count} <https://sherlock.ai|#{diff_result['score_name']}>* have new scores today.",
             attachments: Oj.generate([
               *daily_segment_attachments,
               daily_action_attachment
@@ -63,7 +63,7 @@ module Providers
         end
 
         def daily_segment_attachments
-          diff_result.segments.map do |segment|
+          diff_result['segments'].map do |segment|
             {
               mrkdwn_in: ["fields"],
               color: QUANTILE_COLORS[segment['quantile']],
@@ -79,7 +79,7 @@ module Providers
           {
               "fallback": "Want to know more about these users?",
               "title": "Want to know more about these users?",
-              "callback_id": "daily:#{diff_result.score_id}",
+              "callback_id": "daily:#{diff_result['score_id']}",
               "color": "#F4F4F4",
               "attachment_type": "default",
               "actions": [

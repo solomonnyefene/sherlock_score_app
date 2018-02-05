@@ -13,70 +13,28 @@ class DailySegmentDiffWorker
       total_users: total_users,
       bucketed_users: bucketed_users
     })
+
+    db.close
   end
 
   private
 
   def total_users
-    changed_users.length
+    query.length
   end
 
   def bucketed_users
-    changed_users.group_by do |user|
+    query.group_by do |user|
       (user['new_score'] * 4).ceil
     end
   end
 
-  def changed_users
-    @changed_users ||= result.select do |user|
-      user['old_score'] != user['new_score']
-    end
-  end
-
-  def result
-    query.as_json
-  end
-
   def query
-    connection.query(%[
-      SELECT
-        scores.user_id as id,
-        utrv.last_value as email,
-        scores.old as old_score,
-        scores.new as new_score
-      FROM (
-        SELECT
-          uec.user_id as user_id,
-          LEAST(SUM(
-            CASE
-              WHEN uec.days_ago > 0
-              THEN uec.score
-              ELSE 0
-            END
-          ) / #{threshold}, 1) as old,
-          LEAST(SUM(
-            CASE
-              WHEN uec.days_ago < #{lookback}
-              THEN uec.score
-              ELSE 0
-            END
-          ) / #{threshold}, 1) as new
-        FROM #{db}.user_event_scores uec
-        WHERE uec.days_ago <= #{lookback}
-        GROUP BY uec.user_id
-      ) scores
-      JOIN #{db}.user_traits_resolved_values utrv
-        ON utrv.user_id = scores.user_id
-          AND utrv.trait_name = 'email'
-    ].squish)
-  end
-
-  def threshold
-    @threshold ||= connection.query(%[
-      SELECT threshold
-      FROM #{db}.score_thresholds
-      WHERE score_thresholds.duration = ?;
-    ].squish, lookback).as_json.first['threshold']
+    @query ||= connection.active_users_with_history(
+      lookback: lookback,
+      limit: 18446744073709551615,
+      offset: 0
+    )
   end
 
   def connection

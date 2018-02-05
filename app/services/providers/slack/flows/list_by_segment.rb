@@ -1,6 +1,6 @@
 module Providers
   module Slack
-    module Messages
+    module Flows
       class ListBySegment < Base
 
         CEILINGS_BY_SEGMENT = {
@@ -14,11 +14,11 @@ module Providers
         # Handles any responses in this flow.
         def handle_response
           if ['inactive', 'least_engaged', 'passive', 'engaged', 'most_engaged'].include? action
-            respond_with_url response_url, user_list_message
+            api.respond_with_url response_url, user_list_message
           elsif action.include? 'next_page'
-            respond_with_url response_url, user_list_message
+            api.respond_with_url response_url, user_list_message
           elsif action.include? 'prev_page'
-            respond_with_url response_url, user_list_message
+            api.respond_with_url response_url, user_list_message
           elsif action === 'clear_list'
             delete_user_list_message
           end
@@ -129,7 +129,7 @@ module Providers
         end
 
         def delete_user_list_message
-          response = respond_with_url response_url, {
+          response = api.respond_with_url response_url, {
             "response_type": "ephemeral",
             "replace_original": true,
             text: "Cool, I'm not an analytics tool."
@@ -163,53 +163,11 @@ module Providers
         end
 
         def user_list
-          @user_list_results ||= user_list_query.as_json
-        end
-
-        def user_list_query
-          ceil = CEILINGS_BY_SEGMENT.fetch(segment)
-          puts ceil
-          db.query(%[
-            SELECT
-              scores.user_id as id,
-              scores.old as old_score,
-              scores.new as new_score,
-              CASE
-               WHEN utrv.trait_name = 'email' THEN utrv.last_value
-              END as email,
-              CASE
-                WHEN utrv.trait_name = 'username' THEN utrv.last_value
-              END as username,
-              CASE
-                WHEN utrv.trait_name = 'name' THEN utrv.last_value
-              END as name
-            FROM (
-              SELECT
-                uec.user_id as user_id,
-                LEAST(SUM(
-                  CASE
-                    WHEN uec.days_ago > 0
-                    THEN uec.score
-                    ELSE 0
-                  END
-                ) / #{threshold}, 1) as old,
-                LEAST(SUM(
-                  CASE
-                    WHEN uec.days_ago < #{lookback}
-                    THEN uec.score
-                    ELSE 0
-                  END
-                ) / #{threshold}, 1) as new
-              FROM #{db_name}.user_event_scores uec
-              WHERE uec.days_ago <= #{lookback}
-              GROUP BY uec.user_id
-            ) scores
-            JOIN #{db_name}.user_traits_resolved_values utrv
-              ON utrv.user_id = scores.user_id
-                AND utrv.trait_name IN ('email', 'username', 'name')
-            WHERE CEIL(scores.new * 4) = #{ceil}
-            ORDER BY new_score DESC, username DESC, name DESC, email DESC
-          ].squish).as_json
+          @user_list_results ||= db.active_users_with_history(
+            lookback: lookback,
+            limit: 18446744073709551615,
+            offset: next_offset
+          )
         end
 
         def has_prev_page?

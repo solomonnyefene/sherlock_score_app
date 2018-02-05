@@ -93,6 +93,68 @@ module ReportingDB
       ].squish, limit, offset).to_a
     end
 
+    # Returns the id, email, username, email, today's score, yday's score of each
+    # active user.
+    #
+    # ```
+    # > connection = ReportingDB::Connection.new('score_data')
+    # > connection.active_users_with_history(lookback: 7, limit: 123, segment: 3)
+    # => [
+    #      {
+    #        "id" => 41046455,
+    #        "email" => "shantaperera87@gmail.com",
+    #        "old_score" => 97.0,
+    #        "new_score" => 100.0
+    #      },
+    #      ...
+    #    ]
+    # ```
+    def active_users_with_history(lookback: 7, limit: 50, offset: 0, segment: nil)
+      where = segment && "AND CEIL(scores.new * 4) = #{segment}"
+
+      query(%[
+        SELECT
+          scores.user_id as id,
+          scores.old as old_score,
+          scores.new as new_score,
+          CASE
+          WHEN utrv.trait_name = 'email' THEN utrv.last_value
+          END as email,
+          CASE
+            WHEN utrv.trait_name = 'username' THEN utrv.last_value
+          END as username,
+          CASE
+            WHEN utrv.trait_name = 'name' THEN utrv.last_value
+          END as name
+        FROM (
+          SELECT
+            uec.user_id as user_id,
+            LEAST(SUM(
+              CASE
+                WHEN uec.days_ago > 0
+                THEN uec.score
+                ELSE 0
+              END
+            ) / quantile_score(0.90, #{lookback}), 1) as old,
+            LEAST(SUM(
+              CASE
+                WHEN uec.days_ago < #{lookback}
+                THEN uec.score
+                ELSE 0
+              END
+            ) / quantile_score(0.90, #{lookback}), 1) as new
+          FROM user_event_scores uec
+          WHERE uec.days_ago <= #{lookback}
+          GROUP BY uec.user_id
+        ) scores
+        JOIN user_traits_resolved_values utrv
+          ON utrv.user_id = scores.user_id
+            AND utrv.trait_name IN ('email', 'username', 'name')
+        WHERE scores.old != scores.new
+        ORDER BY new_score DESC
+    ].squish).to_a
+    end
+
     # Returns a count of the total number of active users
     #
     # ```

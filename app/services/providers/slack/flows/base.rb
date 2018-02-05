@@ -1,15 +1,14 @@
 module Providers
   module Slack
-    module Messages
-      class Base < ::Providers::Slack::Base
+    module Flows
+      class Base
 
         attr_reader :payload
-        attr_reader :slack
+        attr_reader :api
 
         def initialize(payload: {}, credentials: nil)
           @payload = payload.deep_symbolize_keys
-
-          super(credentials || connection.credentials)
+          @api = ::Providers::Slack::API.new(credentials || connection.credentials)
         end
 
         def self.parse_message_type(payload)
@@ -44,14 +43,6 @@ module Providers
 
         def db_name
           product.reporting_database
-        end
-
-        def threshold
-          @threshold ||= db.query(%[
-            SELECT threshold
-            FROM #{db_name}.score_thresholds
-            WHERE score_thresholds.duration = ?;
-          ].squish, lookback).as_json.first['threshold']
         end
 
         def product

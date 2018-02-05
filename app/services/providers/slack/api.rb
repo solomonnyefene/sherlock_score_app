@@ -1,6 +1,6 @@
 module Providers
   module Slack
-      class Base
+      class API
         API_URL = '//slack.com'.freeze
 
         attr_reader :credentials

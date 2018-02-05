@@ -1,54 +1,55 @@
 class SegmentWorker
-  QUANTILE_NAMES = [
-    'Least Engaged', # 0 - 24
-    'Passive', # 25 - 49
-    'Engaged', # 50 - 74
-    'Most Engaged' # 75 -100
-  ].freeze
 
   include Sidekiq::Worker
 
-  def perform(product_id, config, payload)
-    @payload = payload
-    @config = config
-    @product_id = product_id
+  attr_reader :result
+  attr_reader :api
 
-    @segment = Providers::Segment.new(connection.credentials['access_token'])
+  def perform(result)
+    @result = result
+
+
+    @api = Providers::Segment.new(connection.credentials['access_token'])
 
     send_traits
   end
 
   private
 
-  def people
-    @payload['people']
+  def segments
+    result['segments']
   end
 
-  def quantile
-    @payload['parameters']['bucket']
+  def formatted_score_name
+    @formatted_score_name || =result['score_name'].parameterize.underscore
   end
 
   def send_traits
-    requests = people.map do |p|
-      traits p['identity']
+    segments.each do |segment|
+      requests = people.map do |p|
+        traits(
+          user_id: p['id'],
+          segment: p['name'],
+          score: p['new_score']
+        )
+      end
+
+      api.batch(requests)
     end
-
-    logger.info requests
-
-    @segment.batch(requests)
   end
 
-  def traits(user_id)
+  def traits(user_id:, segment:, score:)
     {
       type: 'identify',
       userId: user_id,
       traits: {
-        sherlock_segment: QUANTILE_NAMES[quantile - 1]
+        "sherlock_#{formatted_score_name}_segment": segment,
+        "sherlock_#{formatted_score_name}_score": score,
       }
     }
   end
 
   def connection
-    @connection ||= Connection.where(product_id: @product_id, provider: 'segment').first
+    @connection ||= Connection.find(result['connection_id'])
   end
 end
