@@ -1,3 +1,6 @@
+# Takes an interactive response message from Slack and
+# triggers the specific response in the flow.
+
 class SlackResponseWorker
   include Sidekiq::Worker
 

@@ -1,3 +1,6 @@
+# Queries for all active users who have new scores today
+# and segments them.
+
 class DailySegmentDiffWorker
   include Sidekiq::Worker
   sidekiq_options queue: 'sherlock'

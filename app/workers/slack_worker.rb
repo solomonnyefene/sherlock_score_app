@@ -1,3 +1,5 @@
+# Sends out a daily segment breakdown to Slack, given
+# a daily segment diff result.
 class SlackWorker
 
   include Sidekiq::Worker
