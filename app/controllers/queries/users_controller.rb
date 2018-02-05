@@ -9,6 +9,7 @@ module Queries
       @traits = db.traits_for_user(user_id)
       @breakdown = db.event_breakdown_for_user(user_id, query_params)
       @over_time = db.score_over_time_for_user(user_id, query_params)
+      @last_export = db.updated_at
     end
 
     def tenure

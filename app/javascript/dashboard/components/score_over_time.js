@@ -49,15 +49,16 @@ const YAxisTick = ({ x, y, stroke, payload }) => {
 
 class ScoreOverTime extends Component {
   static propTypes = {
-    overTime: PropTypes.array.isRequired
+    overTime: PropTypes.array.isRequired,
+    lastExport: PropTypes.string.isRequired
   };
 
   render () {
-    const { overTime } = this.props;
+    const { overTime, lastExport } = this.props;
     const sortedData = sortBy(overTime, ({ days_ago }) => -days_ago);
     const chartData = sortedData.map(({ avg_score, days_ago }) => ({
       [DATA_X]: round(avg_score * 100),
-      [DATA_Y]: moment().subtract(days_ago, 'days').format(DATE_FORMAT)
+      [DATA_Y]: moment(lastExport).subtract(days_ago, 'days').format(DATE_FORMAT)
     }));
 
     return (

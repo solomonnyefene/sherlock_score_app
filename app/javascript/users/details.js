@@ -24,7 +24,8 @@ export default class UserDetails extends Component {
   state = {
     event_breakdown: [],
     score_over_time: [],
-    traits: []
+    traits: [],
+    last_export: null
   };
 
   static propTypes = {
@@ -36,13 +37,13 @@ export default class UserDetails extends Component {
     const { match: { params: { userId } } } = this.props
     const url = `/scores/${score.id}/users/${userId}`;
 
-    get(url, ({ event_breakdown, score_over_time, traits }) => (
-      this.setState({ event_breakdown, score_over_time, traits })
+    get(url, ({ event_breakdown, score_over_time, traits, last_export }) => (
+      this.setState({ event_breakdown, score_over_time, traits, last_export })
     ));
   }
 
   renderTable = () => {
-    const { score_over_time, event_breakdown } = this.state
+    const { event_breakdown } = this.state
     const { product } = this.props
 
     const rawScore = event_breakdown.reduce((total, { event_count = 0, weight = 0 }) => {
@@ -89,7 +90,7 @@ export default class UserDetails extends Component {
   }
 
   render() {
-    const { event_breakdown, score_over_time, traits } = this.state
+    const { score_over_time, traits, lastExport } = this.state
 
     const day0 = score_over_time.find(s => s.days_ago === 0)
     const score = Math.round((day0 ? day0.score : 0) * 100)
