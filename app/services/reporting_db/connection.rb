@@ -23,6 +23,7 @@ module ReportingDB
     end
 
     def query(sql, *conditions)
+      connection.abandon_results!
       connection.prepare(sql).execute(*conditions)
     end
 
