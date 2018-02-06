@@ -1,7 +1,10 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
+import classNames from 'classnames';
 import Picker from 'components/core/picker';
+import PickerList from 'components/core/picker_list';
 import NewButton from 'components/core/new_button';
+import MaterialIcon from 'material-icons-react';
 
 import styles from './add_event.scss';
 
@@ -21,23 +24,33 @@ class AddEvent extends Component {
     const { config } = this.props;
 
     config.weigh(event, 1);
-    this.setState({ dropdown: false });
   }
 
   _renderDropdown () {
     const { events, config } = this.props;
+    const { dropdown } = this.state;
     const weighted = config.getEvents();
     const unweighted = events.difference(weighted);
 
+    const containerClasses = classNames(styles.eventPickerContainer, {
+      [styles.show]: dropdown
+    });
+
     return (
-      <div className={styles.eventPickerContainer}>
-        <Picker
+      <div className={containerClasses}>
+        <button
+          onClick={() => this.setState({ dropdown: false })}
+          className={styles.close}
+        >
+          <MaterialIcon
+            icon="close"
+            size={20}
+          />
+        </button>
+        <PickerList
           items={unweighted}
-          keyField='id'
-          labelField='name'
-          defaultLabel='Select an event'
-          onChange={event => this._addEvent(event)}
-          small
+          onSelectResult={event => this._addEvent(event)}
+          searchPlaceholder="Filter events"
         />
       </div>
     );
@@ -49,19 +62,20 @@ class AddEvent extends Component {
     const count = config.getWeights().filter(weight => weight > 0).length;
     const isDisabled = count >= MAX_EVENTS;
 
-    if (dropdown) {
-      return this._renderDropdown();
-    }
-
     return (
-      <NewButton
-        theme="link"
-        className={styles.addEvent}
-        onClick={(e) => this.setState({ dropdown: true })}
-        disabled={isDisabled}
-      >
-        + Add event
-      </NewButton>
+      <div>
+        {this._renderDropdown()}
+        {!dropdown && (
+          <NewButton
+            theme="link"
+            className={styles.addEvent}
+            onClick={(e) => this.setState({ dropdown: true })}
+            disabled={isDisabled}
+          >
+            + Add event
+          </NewButton>
+        )}
+      </div>
     );
   }
 }
