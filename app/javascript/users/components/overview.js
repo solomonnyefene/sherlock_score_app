@@ -1,8 +1,13 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import Table from 'components/table/simple';
+import Paginator from 'components/paginator';
 import { numeric, round } from 'util/format';
+import lookup from 'decorators/lookup'
+import { omit, keys } from 'lodash';
 
+
+const NON_EVENT_COLUMNS = ['id', 'email', 'user_id', 'score'];
 const COLUMNS = [
   {
     id: 'identity',
@@ -20,6 +25,12 @@ const COLUMNS = [
   }
 ];
 
+@lookup({
+  id: 'users',
+  path: '/users',
+  sortBy: 'score',
+  sortDirection: 'DESC'
+})
 export default class Overview extends Component {
   static propTypes = {
     users: PropTypes.array.isRequired,
@@ -27,16 +38,12 @@ export default class Overview extends Component {
     onSort: PropTypes.func.isRequired
   };
 
-  componentDidMount () {
-    const { onSort } = this.props;
-    onSort({
-      sortBy: 'score',
-      sortDirection: 'DESC'
-    });
-  }
-
   render() {
-    const { eventNames, users, onSort } = this.props;
+    const { data, onSort, ...paginator } = this.props;
+    const { users } = data
+
+    const [result = {}] = users;
+    const eventNames = keys(omit(result, NON_EVENT_COLUMNS));
 
     const columns = [
       ...COLUMNS,
@@ -49,14 +56,16 @@ export default class Overview extends Component {
     ];
 
     return (
-      <Table
+      <div>
+        <Table
         onSort={onSort}
         initialSortBy="score"
         initialSortDirection="DESC"
         data={users}
         columns={columns}
-        fixedColumn={true}
-      />
+        fixedColumn={true} />
+        <Paginator {...paginator} />
+      </div>
     );
   }
 }

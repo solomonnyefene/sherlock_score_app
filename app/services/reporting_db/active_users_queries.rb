@@ -44,7 +44,7 @@ module ReportingDB
         JOIN user_traits_resolved_values utrv
           ON utrv.user_id = scores.user_id
           AND utrv.trait_name = 'email'
-        ORDER BY scores.`#{escape(by)}` #{order}
+        ORDER BY `#{escape(by)}` #{order}, email DESC
         LIMIT ?
         OFFSET ?
       ].squish, limit, offset).to_a
