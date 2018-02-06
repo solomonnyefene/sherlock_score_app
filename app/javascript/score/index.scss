@@ -1,3 +1,5 @@
+@import '../lib/ui_common/z_indices.scss';
+
 .fixedContainer {
   position: fixed;
   top: 0;
@@ -5,7 +7,7 @@
   right: 0;
   height: 80px;
   background: #fff;
-  z-index: 100;
+  z-index: $fixedContainer;
 }
 
 .container {
