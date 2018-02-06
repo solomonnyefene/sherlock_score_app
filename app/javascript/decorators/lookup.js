@@ -13,9 +13,15 @@ const lookup = ({ loader = null, path = '/' } = {}) => (
         score: PropTypes.object.isRequired
       };
 
+      computeEndpoint = () => {
+        const { score } = this.props;
+
+        return `/scores/${ score.id }${ typeof path === 'function' ? path(this.props) : path }`
+      }
+
       componentDidMount() {
         const { score } = this.props;
-        const endpoint = `/scores/${score.id}${path}`;
+        const endpoint = this.computeEndpoint()
 
         get(endpoint, response => {
           const newState = reduce(response, (memo, value, key) => {
