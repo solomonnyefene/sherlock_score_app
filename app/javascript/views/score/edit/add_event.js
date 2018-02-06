@@ -62,10 +62,6 @@ class AddEvent extends Component {
     const count = config.getWeights().filter(weight => weight > 0).length;
     const isDisabled = count >= MAX_EVENTS;
 
-    // if (dropdown) {
-    //   return this._renderDropdown();
-    // }
-
     return (
       <div>
         {this._renderDropdown()}

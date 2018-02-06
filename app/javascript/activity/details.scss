@@ -1,6 +1,8 @@
+@import '../lib/ui_common/theme.scss';
+
 .cell {
-  background: #fff;
-  border: 1px solid #dcdcdc;
+  background: $white;
+  border: 1px solid $black15;
   border-radius: 5px;
   position: relative;
   overflow: hidden;
@@ -21,21 +23,21 @@
       width: 25%;
       height: 120px;
       text-align: center;
-      border-right: 1px solid #e8e8e8;
+      border-right: 1px solid $black10;
       font-weight: bold;
-      border-top: 4px solid #4a90e2;
+      border-top: 4px solid $blueMedium;
 
       span {
         display: block;
         padding-top: 30px;
-        color: #6b7283;
+        color: $graySlate;
         font-size: 13px;
         text-transform: uppercase;
       }
 
       h2 {
         padding-top: 10px;
-        color: #4d556a;
+        color: $grayMidnight;
         font-size: 40px;
       }
 

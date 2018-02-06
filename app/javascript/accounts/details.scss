@@ -1,6 +1,8 @@
+@import '../lib/ui_common/theme.scss';
+
 .cell {
-  background: #fff;
-  border: 1px solid #dcdcdc;
+  background: $white;
+  border: 1px solid $black20;
   border-radius: 5px;
 }
 
@@ -16,10 +18,10 @@
 
     h1 {
       height: 40px;
-      background: #f7f7f7;
+      background: $black00;
       padding: 0 25px;
       line-height: 40px;
-      border-bottom: 1px solid #dcdcdc;
+      border-bottom: 1px solid $black15;
       margin-bottom: 20px;
       border-radius: 5px 5px 0 0;
     }
@@ -50,7 +52,7 @@
 
     h1.count {
       font-size: 18px;
-      color: #51596D;
+      color: $blueMidnight;
       margin: 20px 32px;
       position: relative;
 

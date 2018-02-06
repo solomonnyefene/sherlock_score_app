@@ -1,18 +1,20 @@
+@import '../lib/ui_common/theme.scss';
+
 .container {
   padding: 32px;
 
   a {
-    color: #51596e;
+    color: $blueMidnight;
   }
 
   .activeUsers {
     width: 100%;
-    background-color: #FFFFFF;
-    border: 1px solid #DCDCDC;
+    background-color: $white;
+    border: 1px solid $black15;
 
     h1.events {
       font-size: 18px;
-      color: #51596D;
+      color: $blueMidnight;
       margin: 25px;
       position: relative;
 
@@ -21,7 +23,7 @@
         top: 50%;
         right: 0;
         transform: translateY(-50%);
-        color: #8d8d8d;
+        color: $black50;
         font-size: 16px;
         font-weight: 400;
       }

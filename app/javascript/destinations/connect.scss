@@ -1,10 +1,12 @@
+@import '../lib/ui_common/theme.scss';
+
 .content {
   padding: 32px;
 
   .card {
     padding: 32px;
-    background-color: #FFFFFF;
-    border: 1px solid #DCDCDC;
+    background-color: $white;
+    border: 1px solid $black15;
 
     h1.title {
       display: block;

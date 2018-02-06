@@ -1,14 +1,16 @@
+@import '../lib/ui_common/theme.scss';
+
 .container {
   padding: 32px;
 
   .activeUsers {
     width: 100%;
-    background-color: #FFFFFF;
-    border: 1px solid #DCDCDC;
+    background-color: $white;
+    border: 1px solid $black15;
 
     h1 {
       font-size: 18px;
-      color: #51596D;
+      color: $blueMidnight;
       margin: 30px;
     }
   }
