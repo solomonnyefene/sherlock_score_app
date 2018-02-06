@@ -41,8 +41,7 @@ const getEvent =
             this.state.event,
             this.state.topUsers,
             this.state.occurrencesOverTime,
-            this.state.peopleOverTime,
-            this.state.lastExport
+            this.state.peopleOverTime
           ];
 
           if (any(requiredData, isNull)) {
