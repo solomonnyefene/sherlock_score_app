@@ -5,12 +5,13 @@ import Globosearch from './globosearch';
 import Select from 'components/select';
 
 import style from './header.scss';
+import logo from './logo.png';
 
 const Header = ({ product }) => (
   <header className={ style.header }>
     <nav className={ style.primary }>
       <ul>
-        <li className={ style.logo }><Link to="/"><img src="/assets/logo.png" height={33} /></Link></li>
+        <li className={ style.logo }><Link to="/"><img src={logo} height={33} /></Link></li>
 
         <li className={ style.settings }><Link to="/settings">Settings</Link></li>
         <li className={ style.destinations }><Link to="/destinations">Destinations</Link></li>
