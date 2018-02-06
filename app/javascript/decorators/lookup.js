@@ -31,7 +31,7 @@ const lookup = ({ loader = null, path = '/', limit: initialLimit = 50, offset: i
       }
 
       componentDidUpdate () {
-        if (!any(this.state)) {
+        if (!this.state.data) {
           this._getResults();
         }
       }
@@ -40,12 +40,12 @@ const lookup = ({ loader = null, path = '/', limit: initialLimit = 50, offset: i
         const { score } = this.props;
 
         get(this._endpoint, response => {
-          const newState = reduce(response, (memo, value, key) => {
+          const data = reduce(response, (memo, value, key) => {
             memo[camelCase(key)] = value;
             return memo;
           }, {});
 
-          this.setState({ data: newState });
+          this.setState({ data });
         });
       }
 
