@@ -7,8 +7,8 @@ import BackboneConnections from 'higher_orders/backbone_connections';
 import styles from './header.scss';
 
 const OPTIONS = [
+  { key: 1, name: '1' },
   { key: 7, name: '7' },
-  { key: 14, name: '14' },
   { key: 30, name: '30' }
 ];
 
