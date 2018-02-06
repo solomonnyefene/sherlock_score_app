@@ -4,7 +4,10 @@ import Table from 'components/table/simple';
 import Paginator from 'components/paginator';
 import { numeric, round } from 'util/format';
 import lookup from 'decorators/lookup'
+import { omit, keys } from 'lodash';
 
+
+const NON_EVENT_COLUMNS = ['id', 'email', 'user_id', 'score'];
 const COLUMNS = [
   {
     id: 'identity',
@@ -33,18 +36,12 @@ export default class Overview extends Component {
     onSort: PropTypes.func.isRequired
   };
 
-  componentDidMount () {
-    console.log(this.props)
-    const { onSort } = this.props;
-    onSort({
-      sortBy: 'score',
-      sortDirection: 'DESC'
-    });
-  }
-
   render() {
-    const { eventNames, data, onSort, ...paginator } = this.props;
+    const { data, onSort, ...paginator } = this.props;
     const { users } = data
+
+    const [result = {}] = users;
+    const eventNames = keys(omit(result, NON_EVENT_COLUMNS));
 
     const columns = [
       ...COLUMNS,

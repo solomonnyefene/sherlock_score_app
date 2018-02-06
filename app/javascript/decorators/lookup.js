@@ -4,7 +4,7 @@ import { any, isNull, reduce } from 'underscore';
 import { get } from 'util/request_helpers';
 import { camelCase } from 'lodash';
 
-const lookup = ({ loader = null, path = '/', limit: initialLimit = 50, offset: initialOffset = 0, id = null, initialSortDirection = 'DESC', initialSortBy = 'score' } = {}) => (
+const lookup = ({ loader = null, path = '/', limit: initialLimit = 50, offset: initialOffset = 0, id = null, sortBy: initialSortDirection, sortDirection: initialSortBy9} = {}) => (
   ComposedComponent => (
     class Lookup extends Component {
       state = {
@@ -68,7 +68,7 @@ const lookup = ({ loader = null, path = '/', limit: initialLimit = 50, offset: i
       }
 
       onSort = ({ sortBy, sortDirection }) => {
-        this.setState({ sortBy, sortDirection })
+        this.setState({ sortBy, sortDirection }, this.getResults)
       }
 
       onPageChange = page => {
@@ -85,6 +85,7 @@ const lookup = ({ loader = null, path = '/', limit: initialLimit = 50, offset: i
           perPage: this.perPage,
           totalPages: this.totalPages,
           currentPage: this.currentPage,
+          onSort: this.onSort,
           onPageChange: this.onPageChange
         }
 

@@ -10,31 +10,12 @@ import { get } from 'util/request_helpers';
 
 import styles from './index.scss';
 
-const NON_EVENT_COLUMNS = ['id', 'email', 'user_id', 'score'];
-
 @getScore({ loader: <h1>Loading…</h1> })
 export default class Users extends Component {
-  state = {
-    users: [],
-    eventNames: [],
-    total: 0
-  };
 
   static propTypes = {
     score: PropTypes.object.isRequired
   };
-
-  _fetchData ({ sortBy, sortDirection }) {
-    const { score } = this.props;
-    const url = `/scores/${score.id}/users?order=${sortDirection}&by=${sortBy}`;
-
-    get(url, ({ users = [], total = 0 }) => {
-      const [result = {}] = users;
-      const eventNames = keys(omit(result, NON_EVENT_COLUMNS));
-
-      this.setState({ users, eventNames, total });
-    });
-  }
 
   render() {
     const { score } = this.props
@@ -46,11 +27,7 @@ export default class Users extends Component {
         render: () => (
           <div className={styles.activeUsers}>
             <Overview
-              users={users}
-              eventNames={eventNames}
-              score={score}
-              onSort={args => this._fetchData(args)}
-            />
+              score={score} />
           </div>
         )
       },
@@ -59,7 +36,7 @@ export default class Users extends Component {
         name: 'Insights',
         render: () => (
           <div className={styles.activeUsers}>
-            <Insights total={total} />
+            <Insights total={0} />
           </div>
         )
       }
