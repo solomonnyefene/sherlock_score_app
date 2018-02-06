@@ -27,7 +27,9 @@ const COLUMNS = [
 
 @lookup({
   id: 'users',
-  path: '/users'
+  path: '/users',
+  sortBy: 'score',
+  sortDirection: 'DESC'
 })
 export default class Overview extends Component {
   static propTypes = {

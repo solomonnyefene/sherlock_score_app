@@ -19,7 +19,6 @@ export default class Users extends Component {
 
   render() {
     const { score } = this.props
-    const { users, eventNames, total } = this.state;
     const tabs = [
       {
         key: 'overview',

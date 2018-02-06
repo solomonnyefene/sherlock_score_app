@@ -4,7 +4,7 @@ import { any, isNull, reduce } from 'underscore';
 import { get } from 'util/request_helpers';
 import { camelCase } from 'lodash';
 
-const lookup = ({ loader = null, path = '/', limit: initialLimit = 50, offset: initialOffset = 0, id = null, sortBy: initialSortDirection, sortDirection: initialSortBy9} = {}) => (
+const lookup = ({ loader = null, path = '/', limit: initialLimit = 50, offset: initialOffset = 0, id = null, sortDirection: initialSortDirection, sortBy: initialSortBy } = {}) => (
   ComposedComponent => (
     class Lookup extends Component {
       state = {
@@ -89,7 +89,7 @@ const lookup = ({ loader = null, path = '/', limit: initialLimit = 50, offset: i
           onPageChange: this.onPageChange
         }
 
-        return <ComposedComponent {...this.props} {...this.state} {...helpers}/>;
+        return <ComposedComponent {...this.props} {...this.state} {...this.state.data} {...helpers}/>;
       }
     }
   )
