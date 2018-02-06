@@ -1,4 +1,5 @@
 @import './components/cell.scss';
+@import '../lib/ui_common/z_indices.scss';
 
 header.engagementHeader {
   padding: 30px 40px;
@@ -11,7 +12,7 @@ header.engagementHeader {
   top: 50%;
   right: 40px;
   transform: translateY(-50%);
-  z-index: 99;
+  z-index: $selectContainer;
 }
 
 .engagementOverTime {

@@ -1,5 +1,6 @@
 @import '../../lib/utilities/mixins.scss';
 @import '../../lib/ui_common/theme.scss';
+@import '../../lib/ui_common/z_indices.scss';
 
 // Sizes
 $_smallSize: 24px;
@@ -36,7 +37,7 @@ $_arrowOffset: -$_arrowSize * 2;
     font-size: 11px;
     white-space: nowrap;
     content: attr(data-title); // the element needs a data-title for this to work
-    z-index: 1;
+    z-index: $tooltip;
   }
 
   &:hover {

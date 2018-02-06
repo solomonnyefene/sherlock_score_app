@@ -1,4 +1,6 @@
+@import '../../lib/ui_common/z_indices.scss';
+
 .popupContainer {
   position: relative;
-  z-index: 1000;
+  z-index: $popupInput;
 }
