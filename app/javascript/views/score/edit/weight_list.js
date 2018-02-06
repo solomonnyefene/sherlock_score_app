@@ -52,5 +52,5 @@ class WeightList extends Component {
 }
 
 export default BackboneConnections([
-  { propName: 'config', props: [], full: true }
+  { propName: 'config', props: ['lookback'], full: true }
 ], WeightList);
