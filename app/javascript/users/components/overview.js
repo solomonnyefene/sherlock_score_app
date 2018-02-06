@@ -1,7 +1,9 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import Table from 'components/table/simple';
+import Paginator from 'components/paginator';
 import { numeric, round } from 'util/format';
+import lookup from 'decorators/lookup'
 
 const COLUMNS = [
   {
@@ -20,6 +22,10 @@ const COLUMNS = [
   }
 ];
 
+@lookup({
+  id: 'users',
+  path: '/users'
+})
 export default class Overview extends Component {
   static propTypes = {
     users: PropTypes.array.isRequired,
@@ -28,6 +34,7 @@ export default class Overview extends Component {
   };
 
   componentDidMount () {
+    console.log(this.props)
     const { onSort } = this.props;
     onSort({
       sortBy: 'score',
@@ -36,7 +43,8 @@ export default class Overview extends Component {
   }
 
   render() {
-    const { eventNames, users, onSort } = this.props;
+    const { eventNames, data, onSort, ...paginator } = this.props;
+    const { users } = data
 
     const columns = [
       ...COLUMNS,
@@ -49,14 +57,16 @@ export default class Overview extends Component {
     ];
 
     return (
-      <Table
+      <div>
+        <Table
         onSort={onSort}
         initialSortBy="score"
         initialSortDirection="DESC"
         data={users}
         columns={columns}
-        fixedColumn={true}
-      />
+        fixedColumn={true} />
+        <Paginator {...paginator} />
+      </div>
     );
   }
 }

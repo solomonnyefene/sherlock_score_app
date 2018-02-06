@@ -21,7 +21,7 @@ module Queries
     private
 
     def all_params
-      params.permit(:limit, :order, :by).merge(query_params).to_h.symbolize_keys
+      params.permit(:limit, :offset, :order, :by).merge(query_params).to_h.symbolize_keys
     end
 
     def query_params

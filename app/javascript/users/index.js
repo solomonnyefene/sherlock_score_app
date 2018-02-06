@@ -37,6 +37,7 @@ export default class Users extends Component {
   }
 
   render() {
+    const { score } = this.props
     const { users, eventNames, total } = this.state;
     const tabs = [
       {
@@ -47,6 +48,7 @@ export default class Users extends Component {
             <Overview
               users={users}
               eventNames={eventNames}
+              score={score}
               onSort={args => this._fetchData(args)}
             />
           </div>

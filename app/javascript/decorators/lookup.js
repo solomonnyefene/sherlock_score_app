@@ -4,41 +4,91 @@ import { any, isNull, reduce } from 'underscore';
 import { get } from 'util/request_helpers';
 import { camelCase } from 'lodash';
 
-const lookup = ({ loader = null, path = '/' } = {}) => (
+const lookup = ({ loader = null, path = '/', limit: initialLimit = 50, offset: initialOffset = 0, id = null, initialSortDirection = 'DESC', initialSortBy = 'score' } = {}) => (
   ComposedComponent => (
     class Lookup extends Component {
-      state = {};
+      state = {
+        limit: initialLimit,
+        offset: initialOffset,
+        sortBy: initialSortBy,
+        sortDirection: initialSortDirection,
+        data: null
+      };
 
       static propTypes = {
         score: PropTypes.object.isRequired
       };
 
-      computeEndpoint = () => {
+      get endpoint() {
         const { score } = this.props;
+        const { limit, offset, sortBy, sortDirection} = this.state
+        const computedPath = typeof path === 'function' ? path(this.props) : path
 
-        return `/scores/${ score.id }${ typeof path === 'function' ? path(this.props) : path }`
+        return `/scores/${ score.id }${ computedPath }?limit=${ limit }&offset=${ offset }&order=${ sortDirection }&by=${ sortBy }`
       }
 
-      componentDidMount() {
-        const { score } = this.props;
-        const endpoint = this.computeEndpoint()
+      get total() {
+        const { data: { total } } = this.state
+        if(!total) {
+          console.warn(`No total returned for the query: ${ id }`)
+        }
 
-        get(endpoint, response => {
+        return total
+      }
+
+      get perPage() {
+        return this.state.limit
+      }
+
+      get currentPage() {
+        const { limit, offset } = this.state
+        return Math.ceil((offset + limit) / limit)
+      }
+
+      get totalPages() {
+        const { limit, data: { total } } = this.state
+        return Math.ceil(total / limit)
+      }
+
+      getResults = () => {
+        const { score } = this.props;
+
+        get(this.endpoint, response => {
           const newState = reduce(response, (memo, value, key) => {
             memo[camelCase(key)] = value;
             return memo;
           }, {});
 
-          this.setState(newState);
+          this.setState({ data: newState });
         })
       }
 
+      componentDidMount() {
+        this.getResults()
+      }
+
+      onSort = ({ sortBy, sortDirection }) => {
+        this.setState({ sortBy, sortDirection })
+      }
+
+      onPageChange = page => {
+        this.setState(({ limit }) => ({ offset: (page * limit) - limit }), this.getResults)
+      }
+
       render() {
-        if (!any(this.state)) {
+        if (!this.state.data) {
           return loader;
         }
 
-        return <ComposedComponent {...this.props} {...this.state}/>;
+        const helpers = {
+          total: this.total,
+          perPage: this.perPage,
+          totalPages: this.totalPages,
+          currentPage: this.currentPage,
+          onPageChange: this.onPageChange
+        }
+
+        return <ComposedComponent {...this.props} {...this.state} {...helpers}/>;
       }
     }
   )
