@@ -21,6 +21,7 @@ const Cell = ({ column, name, index, onSort, sortBy, sortDirection }) => {
       style={{ width: columnWidth, maxWidth: columnWidth }}
       onClick={() => onSort(index)}
       className={tdClasses}
+      title={name}
     >
       {name}
       {column.id === sortBy && (
