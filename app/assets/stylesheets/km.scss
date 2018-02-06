@@ -294,14 +294,21 @@
 }
 
 .picker-matcher {
-  margin: 6px 6px 7px;
+  margin: 6px 25px;
 }
 
 .picker-container {
-  margin: 0;
-  max-height: 226px;
-  overflow: auto;
+  height: 80vh;
+  margin: 25px 0 0 0;
   overflow-x: hidden;
+  overflow-y: scroll;
+}
+
+.picker-matcher input {
+  padding: 8px;
+  width: 150px;
+  border-radius: 3px;
+  border: 1px solid #dcdcdc;
 }
 
 .picker-results {
@@ -330,7 +337,7 @@
 
 .picker-results-title {
   font-weight: 600;
-  color: #7e7e7e;
+  color: #444;
   cursor: default;
   padding: 0.2em 1em;
 }
@@ -339,7 +346,7 @@
   clear: both;
   position: relative;
   margin: 0;
-  padding: 0.8em 1em;
+  padding: 10px 25px 10px 35px;
   font-weight: normal;
   text-align: left;
   font-size: 0.9em;
@@ -353,6 +360,12 @@
   word-wrap: normal;
   display: block;
   cursor: pointer;
+
+  &:hover {
+    background: #fff;
+    color: #222;
+    cursor: pointer;
+  }
 }
 
 .picker-result.selected {

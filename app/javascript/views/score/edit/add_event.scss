@@ -9,7 +9,32 @@
 }
 
 .eventPickerContainer {
-  padding: 10px 25px;
-  border-radius: 4px;
+  padding: 10px 0;
   background-color: $altBodyBackground;
+  width: 240px;
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  transform: translateX(0%);
+  transition: transform 100ms ease-in-out;
+
+  &.show {
+    transform: translateX(-100%);
+  }
+
+  .header {
+    height: 70px;
+    line-height: 70px;
+  }
+
+  .close {
+    position: absolute;
+    top: 20px;
+    right: 10px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+  }
 }
