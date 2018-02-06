@@ -2,7 +2,6 @@ import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import Select from 'components/core/select';
 import PageHeader from 'views/page_header';
-import BackboneConnections from 'higher_orders/backbone_connections';
 
 import styles from './header.scss';
 
@@ -61,6 +60,4 @@ class ScoreSlideoutHeader extends Component {
   }
 }
 
-export default BackboneConnections([
-  { propName: 'config', props: ['lookback'] }
-], ScoreSlideoutHeader);
+export default ScoreSlideoutHeader;

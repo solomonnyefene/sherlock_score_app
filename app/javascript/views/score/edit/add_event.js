@@ -69,7 +69,7 @@ class AddEvent extends Component {
           <NewButton
             theme="link"
             className={styles.addEvent}
-            onClick={(e) => this.setState({ dropdown: true })}
+            onClick={e => this.setState({ dropdown: true })}
             disabled={isDisabled}
           >
             + Add event
