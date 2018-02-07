@@ -16,18 +16,48 @@ const lookup = ({ loader = null, path = '/', limit: initialLimit = 50, offset: i
       };
 
       static propTypes = {
-        score: PropTypes.object.isRequired
+        score: PropTypes.object.isRequired,
+        updateKey: PropTypes.string
       };
 
-      get endpoint() {
-        const { score } = this.props;
-        const { limit, offset, sortBy, sortDirection} = this.state
-        const computedPath = typeof path === 'function' ? path(this.props) : path
-
-        return `/scores/${ score.id }${ computedPath }?limit=${ limit }&offset=${ offset }&order=${ sortDirection }&by=${ sortBy }`
+      componentDidMount() {
+        this._getResults();
       }
 
-      get total() {
+      componentWillReceiveProps (nextProps) {
+        if (nextProps.updateKey !== this.props.updateKey) {
+          this._resetResults();
+        }
+      }
+
+      componentDidUpdate () {
+        if (!this.state.data) {
+          this._getResults();
+        }
+      }
+
+      _getResults () {
+        const { score } = this.props;
+
+        get(this._endpoint, response => {
+          const data = reduce(response, (memo, value, key) => {
+            memo[camelCase(key)] = value;
+            return memo;
+          }, {});
+
+          this.setState({ data });
+        });
+      }
+
+      get _endpoint () {
+        const { score } = this.props;
+        const { limit, offset, sortBy, sortDirection } = this.state
+        const computedPath = typeof path === 'function' ? path(this.props) : path
+
+        return `/scores/${ score.id }${ computedPath }?limit=${ limit }&offset=${ offset }&order=${ sortDirection }&by=${ sortBy }`;
+      }
+
+      get _total() {
         const { data: { total } } = this.state
         if(!total) {
           console.warn(`No total returned for the query: ${ id }`)
@@ -36,43 +66,30 @@ const lookup = ({ loader = null, path = '/', limit: initialLimit = 50, offset: i
         return total
       }
 
-      get perPage() {
+      get _perPage() {
         return this.state.limit
       }
 
-      get currentPage() {
+      get _currentPage() {
         const { limit, offset } = this.state
         return Math.ceil((offset + limit) / limit)
       }
 
-      get totalPages() {
+      get _totalPages() {
         const { limit, data: { total } } = this.state
         return Math.ceil(total / limit)
       }
 
-      getResults = () => {
-        const { score } = this.props;
-
-        get(this.endpoint, response => {
-          const newState = reduce(response, (memo, value, key) => {
-            memo[camelCase(key)] = value;
-            return memo;
-          }, {});
-
-          this.setState({ data: newState });
-        })
+      _resetResults () {
+        this.setState({ data: null });
       }
 
-      componentDidMount() {
-        this.getResults()
+      _onSort = ({ sortBy, sortDirection }) => {
+        this.setState({ sortBy, sortDirection }, this._getResults)
       }
 
-      onSort = ({ sortBy, sortDirection }) => {
-        this.setState({ sortBy, sortDirection }, this.getResults)
-      }
-
-      onPageChange = page => {
-        this.setState(({ limit }) => ({ offset: (page * limit) - limit }), this.getResults)
+      _onPageChange = page => {
+        this.setState(({ limit }) => ({ offset: (page * limit) - limit }), this._getResults)
       }
 
       render() {
@@ -81,12 +98,12 @@ const lookup = ({ loader = null, path = '/', limit: initialLimit = 50, offset: i
         }
 
         const helpers = {
-          total: this.total,
-          perPage: this.perPage,
-          totalPages: this.totalPages,
-          currentPage: this.currentPage,
-          onSort: this.onSort,
-          onPageChange: this.onPageChange
+          total: this._total,
+          perPage: this._perPage,
+          totalPages: this._totalPages,
+          currentPage: this._currentPage,
+          onSort: this._onSort,
+          onPageChange: this._onPageChange
         }
 
         return <ComposedComponent {...this.props} {...this.state} {...this.state.data} {...helpers}/>;

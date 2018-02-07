@@ -9,11 +9,8 @@ import TopUsers from './components/top_users';
 import TopAccounts from './components/top_accounts';
 import Breakdown from './components/breakdown';
 import getScore from 'components/decorators/get_score'
+import BackboneConnections from 'higher_orders/backbone_connections';
 
-@getScore({
-  loader: <div />,
-  onNoResults: props => <ConfigureScore {...props} />
-})
 class Dashboard extends Component {
   static propTypes = {
     product: PropTypes.object.isRequired,
@@ -23,22 +20,35 @@ class Dashboard extends Component {
 
   render () {
     const { product, score, events } = this.props;
+    const key = JSON.stringify(score.toJSON());
 
     return (
       <div>
         <ConfigureScore product={product} score={score} events={events} />
         <div className={style.dashboardContainer}>
-          <Summary score={score} />
-          <ChartWithTabs score={score} />
+          <Summary score={score} updateKey={key} />
+          <ChartWithTabs score={score} updateKey={key} />
           <div className={classNames(style.topContainer)}>
-            <TopUsers score={score} />
+            <TopUsers score={score} updateKey={key} />
             <TopAccounts />
           </div>
-          <Breakdown score={score} />
+          <Breakdown score={score} updateKey={key} />
         </div>
       </div>
     );
   }
 }
 
-export default Dashboard;
+const WrappedClass = BackboneConnections([
+  { propName: 'score', props: ['id', 'config'], full: true }
+], Dashboard);
+
+@getScore({
+  loader: <div />,
+  onNoResults: props => <ConfigureScore {...props} />
+})
+export default class extends Component {
+  render () {
+    return <WrappedClass {...this.props} />;
+  }
+}
