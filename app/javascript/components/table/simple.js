@@ -46,7 +46,8 @@ export default class Table extends Component {
 
   _containerWidth (width) {
     const { tableWidth } = this.props;
-    return tableWidth || width-2;
+
+    return tableWidth || width;
   }
 
   _tableWidth (width) {
@@ -97,31 +98,33 @@ export default class Table extends Component {
     });
 
     return (
-      <AutoSizer disableHeight>
-        {({ width }) => (
-          <div className={tableClasses} style={{ width: this._containerWidth(width) }}>
-            <div className={styles.scroller} style={{ marginLeft: this._firstColumnWidth() }}>
-              <div className={styles.shadow} style={{ width: this._firstColumnWidth() }}></div>
+      <div>
+        <AutoSizer disableHeight>
+          {({ width }) => (
+            <div className={tableClasses} style={{ width: this._containerWidth(width) }}>
+              <div className={styles.scroller} style={{ marginLeft: this._firstColumnWidth() }}>
+                <div className={styles.shadow} style={{ width: this._firstColumnWidth() }}></div>
 
-              <table style={{ width: this._tableWidth(width) }}>
-                <thead>
-                  <HeaderRow
-                    onSort={index => this._onSort(index)}
-                    columns={columns}
-                    sortBy={sortBy}
-                    sortDirection={sortDirection}
-                  />
-                </thead>
-                <tbody>
-                  {data.map((column, index) => (
-                    <Row key={index} columns={columns} rowData={column} rowIndex={index} onRowClick={onRowClick} />
-                  ))}
-                </tbody>
-              </table>
+                <table style={{ width: this._tableWidth(width) }}>
+                  <thead>
+                    <HeaderRow
+                      onSort={index => this._onSort(index)}
+                      columns={columns}
+                      sortBy={sortBy}
+                      sortDirection={sortDirection}
+                    />
+                  </thead>
+                  <tbody>
+                    {data.map((column, index) => (
+                      <Row key={index} columns={columns} rowData={column} rowIndex={index} onRowClick={onRowClick} />
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
-          </div>
-        )}
-      </AutoSizer>
+          )}
+        </AutoSizer>
+      </div>
     );
   }
 };

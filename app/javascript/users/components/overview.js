@@ -6,6 +6,8 @@ import { numeric, round } from 'util/format';
 import lookup from 'decorators/lookup'
 import { omit, keys } from 'lodash';
 
+import styles from './overview.scss';
+
 
 const NON_EVENT_COLUMNS = ['id', 'email', 'user_id', 'score'];
 const COLUMNS = [
@@ -20,7 +22,7 @@ const COLUMNS = [
     id: 'score',
     name: 'Score',
     type: 'donut',
-    width: 150,
+    width: 100,
     render: ({ score }) => round(score * 100, 1)
   }
 ];
@@ -50,21 +52,25 @@ export default class Overview extends Component {
       ...eventNames.map(name => ({
         id: name,
         name,
+        type: 'number',
         width: 150,
-        render: row => numeric(row[name])
+        render: row => round(row[name], 0)
       }))
     ];
 
     return (
       <div>
         <Table
-        onSort={onSort}
-        initialSortBy="score"
-        initialSortDirection="DESC"
-        data={users}
-        columns={columns}
-        fixedColumn={true} />
-        <Paginator {...paginator} />
+          onSort={onSort}
+          initialSortBy="score"
+          initialSortDirection="DESC"
+          data={users}
+          columns={columns}
+          fixedColumn={true}
+        />
+        <div className={styles.footer}>
+          <Paginator {...paginator} />
+        </div>
       </div>
     );
   }
