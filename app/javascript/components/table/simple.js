@@ -47,7 +47,7 @@ export default class Table extends Component {
   _containerWidth (width) {
     const { tableWidth } = this.props;
 
-    return tableWidth || width;;
+    return tableWidth || width;
   }
 
   _tableWidth (width) {
