@@ -5,6 +5,7 @@ import Paginator from 'components/paginator';
 import { numeric, round } from 'util/format';
 import lookup from 'decorators/lookup'
 import { omit, keys } from 'lodash';
+import LoadingTable from 'components/loading_table';
 
 import styles from './overview.scss';
 
@@ -26,12 +27,27 @@ const COLUMNS = [
     render: ({ score }) => round(score * 100, 1)
   }
 ];
+const LOADER_EVENTS = [
+  {
+    name: 'Event A'
+  },
+  {
+    name: 'Event B'
+  },
+  {
+    name: 'Event C'
+  },
+  {
+    name: 'Event D'
+  }
+];
 
 @lookup({
   id: 'users',
   path: '/users',
   sortBy: 'score',
-  sortDirection: 'DESC'
+  sortDirection: 'DESC',
+  loader: <LoadingTable rows={20} columns={[...COLUMNS, ...LOADER_EVENTS]} fixedColumn={true} />
 })
 export default class Overview extends Component {
   static propTypes = {

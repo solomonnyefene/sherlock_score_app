@@ -10,7 +10,7 @@ import { get } from 'util/request_helpers';
 
 import styles from './index.scss';
 
-@getScore({ loader: <h1>Loading…</h1> })
+@getScore()
 export default class Users extends Component {
 
   static propTypes = {
@@ -25,8 +25,7 @@ export default class Users extends Component {
         name: 'Overview',
         render: () => (
           <div className={styles.activeUsers}>
-            <Overview
-              score={score} />
+            <Overview score={score} />
           </div>
         )
       },
