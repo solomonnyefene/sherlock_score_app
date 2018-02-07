@@ -5,7 +5,6 @@ import Gravatar from 'react-gravatar';
 
 import styles from './avatar.scss';
 
-
 const Avatar = ({ email, className }) => {
   const classes = classNames(className, styles.container);
 
