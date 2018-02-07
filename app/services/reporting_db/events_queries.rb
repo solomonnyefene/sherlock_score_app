@@ -20,16 +20,16 @@ module ReportingDB
       end
     end
 
-    def all_events(lookback: 7)
-      pull_events(lookback: lookback, events: ALL)
+    def all_events(lookback: 7, **options)
+      pull_events(lookback: lookback, events: ALL, **options)
     end
 
-    def weighted_events(lookback: 7)
-      pull_events(lookback: lookback, events: WEIGHTED)
+    def weighted_events(lookback: 7, **options)
+      pull_events(lookback: lookback, events: WEIGHTED, **options)
     end
 
-    def unweighted_events(lookback: 7)
-      pull_events(lookback: lookback, events: UNWEIGHTED)
+    def unweighted_events(lookback: 7, **options)
+      pull_events(lookback: lookback, events: UNWEIGHTED, **options)
     end
 
     def find_event(id, lookback: 7)
@@ -71,7 +71,7 @@ module ReportingDB
 
     private
 
-    def pull_events(lookback: 7, events:)
+    def pull_events(lookback: 7, events:, by: 'active_users', order: 'DESC', limit: 50, offset: 0)
       query(%[
         SELECT
           event_id AS id,
@@ -85,8 +85,10 @@ module ReportingDB
         WHERE event_id #{events}
           AND days_ago < ?
         GROUP BY event_id
-        ORDER BY total_events DESC;
-      ].squish, lookback)
+        ORDER BY `#{escape(by)}` #{order}
+        LIMIT ?
+        OFFSET ?
+      ].squish, lookback, limit, offset).to_a
     end
   end
 end
