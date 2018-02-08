@@ -1,5 +1,7 @@
+@import '../../lib/ui_common/score_theme.scss';
+
 .footer {
-  border-top: 1px solid #dcdcdc;
-  background: #fff;
+  border-top: 1px solid $borderColor;
+  background: $contentBackground;
   padding: 30px;
 }

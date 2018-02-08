@@ -1,9 +1,10 @@
 @import url('https://fonts.googleapis.com/css?family=Lato:100,300,400,700,900');
+@import './score_theme.scss';
 
 body {
   font-family: 'Lato', sans-serif;
-  background: #f7f9fc;
-  color: #4e566b;
+  background: $appBackground;
+  color: $darkTextColor;
 
   &.noscroll {
     overflow: hidden;
@@ -11,7 +12,7 @@ body {
 }
 
 a {
-  color: #5496e4;
+  color: $linkColor;
   text-decoration: none;
 }
 

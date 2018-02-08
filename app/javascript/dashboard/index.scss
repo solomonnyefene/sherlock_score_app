@@ -1,4 +1,4 @@
-@import '../lib/ui_common/theme.scss';
+@import '../lib/ui_common/score_theme.scss';
 @import './components/cell.scss';
 @import '../lib/ui_common/z_indices.scss';
 
@@ -42,17 +42,17 @@ header.engagementHeader {
 .tabs {
   margin-bottom: 45px;
   text-align: left;
-  border-bottom: 1px solid $black15;
+  border-bottom: 1px solid $borderColor;
   padding: 20px 25px;
 
   a {
-    color: $blueMedium;
+    color: $linkColor;
     margin-right: 15px;
     cursor: pointer;
   }
 
   a.active {
-    color: $grayMidnight;
+    color: $darkTextColor;
     font-weight: bold;
   }
 }
