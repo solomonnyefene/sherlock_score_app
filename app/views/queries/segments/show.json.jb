@@ -1,4 +1,4 @@
 {
   segment: @segment,
-  count: @count
+  total: @total
 }
