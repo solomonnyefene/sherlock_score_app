@@ -3,7 +3,7 @@ import React, { Component } from 'react';
 import classNames from 'classnames';
 import Header from './header';
 import styles from './top_accounts.scss';
-import Table from 'components/table/simple';
+import LoadingTable from 'components/loading_table';
 
 const COLUMNS = [
   {
@@ -30,7 +30,7 @@ class TopAccounts extends Component {
     return (
       <div className={classNames(styles.topUsers, styles.cell)}>
         <Header styles={styles.header} label="Top Accounts" />
-        <Table data={topAccounts} columns={COLUMNS} />
+        <LoadingTable columns={COLUMNS} rows={20} />
       </div>
     );
   }

@@ -18,6 +18,10 @@
       margin: 25px;
       position: relative;
 
+      .loading {
+        height: 32px;
+      }
+
       .dateRange {
         position: absolute;
         top: 50%;
@@ -32,7 +36,6 @@
 }
 
 .loading {
-  font-style: italic;
-  text-align: center;
-  margin-bottom: 40px;
+  height: 82px;
+  line-height: 82px;
 }

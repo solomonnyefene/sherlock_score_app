@@ -10,6 +10,7 @@ import { titleize } from 'util/format';
 import getScore from 'components/decorators/get_score';
 import lookup from 'decorators/lookup';
 import Paginator from 'components/paginator'
+import LoadingTable from 'components/loading_table';
 
 import styles from './index.scss';
 
@@ -50,13 +51,26 @@ const COLUMNS = [
   }
 ];
 
-@getScore({ loader: <h1>Loading…</h1> })
+const Loading = () => (
+  <div>
+    <Heading>Activity</Heading>
+    <div className={styles.container}>
+      <div className={styles.activeUsers}>
+        <div className={styles.loading}></div>
+        <LoadingTable rows={20} columns={COLUMNS} />
+      </div>
+    </div>
+  </div>
+);
+
+@getScore({ loader: <Loading /> })
 @lookup({
   id: 'activity',
   path: '/activity',
   params: {
     event_filter: DEFAULT_EVENT_FILTER
-  }
+  },
+  loader: <Loading />
 })
 export default class Activity extends Component {
 
@@ -65,29 +79,21 @@ export default class Activity extends Component {
     updateParams({ event_filter: key })
   }
 
-  _renderTable () {
-    const { loading, activity, onSort } = this.props;
-
-    if (loading) {
-      return <h3 className={styles.loading}>Loading…</h3>;
-    } else {
-      return <Table onSort={onSort} columns={COLUMNS} data={activity} />;
-    }
-  }
-
   render() {
-    const { lookback, ...paginator } = this.props;
+    const { lookback, activity, ...paginator } = this.props;
 
     return (
-      <Heading>Activity</Heading>,
-      <div className={styles.container}>
-        <div className={styles.activeUsers}>
-          <h1 className={styles.events}>
-            <div className={styles.dateRange}>last {lookback} days</div>
-            <Select options={OPTIONS} onChange={e => this.onChange(e)} />
-          </h1>
-          {this._renderTable()}
-          <Paginator {...paginator} />
+      <div>
+        <Heading>Activity</Heading>
+        <div className={styles.container}>
+          <div className={styles.activeUsers}>
+            <h1 className={styles.events}>
+              <div className={styles.dateRange}>last {lookback} days</div>
+              <Select options={OPTIONS} onChange={e => this.onChange(e)} />
+            </h1>
+            <Table columns={COLUMNS} data={activity} />
+            <Paginator {...paginator} />
+          </div>
         </div>
       </div>
     );
