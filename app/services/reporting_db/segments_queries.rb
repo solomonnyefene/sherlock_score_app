@@ -26,7 +26,7 @@ module ReportingDB
       ].squish)
     end
 
-    def find_segment(index, lookback: 7, limit: 50, offset: 0, sort_by: 'score', sort_direction: 'DESC')
+    def find_segment(index, lookback: 7, limit: 50, offset: 0, by: 'score', order: 'DESC')
       cases = weighted_event_map.map do |id, name|
         ", SUM(CASE WHEN score_events.event_id = #{id} THEN score_events.event_count ELSE 0 END) AS `#{escape(name)}`"
       end
@@ -51,7 +51,7 @@ module ReportingDB
             ON emails.user_id = breakdown.user_id AND
                emails.trait_name = 'email'
         WHERE CEIL(breakdown.score * 4) = ?
-        ORDER BY breakdown.`#{escape(sort_by)}` #{escape(sort_direction)}
+        ORDER BY `#{escape(by)}` #{escape(order)}, email DESC
         LIMIT ?
         OFFSET ?;
       ].squish, index.to_i, limit, offset).to_a

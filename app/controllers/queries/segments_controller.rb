@@ -5,8 +5,9 @@ module Queries
     end
 
     def show
+      puts find_segment_params
       @segment = db.find_segment(segment_id, find_segment_params)
-      @count = db.count_active_users_between(count_params)
+      @total = db.count_active_users_between(count_params)
     end
 
     private
@@ -19,9 +20,9 @@ module Queries
       params.permit(
         :limit,
         :offset,
-        sort_by: ['score', 'identity', *db.weighted_event_map.values],
-        sort_direction: %w[asc ASC desc DESC]
-      )
+        :by,
+        :order
+      ).to_h.symbolize_keys
     end
 
     def count_params

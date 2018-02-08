@@ -6,8 +6,10 @@ import styles from './detail.scss';
 import Heading from 'components/layout/heading';
 import Table from 'components/table/simple';
 import getScore from 'components/decorators/get_score';
+import lookup from 'decorators/lookup';
 import { get } from 'util/request_helpers';
 import { round } from 'util/format';
+import Paginator from 'components/paginator';
 
 const NON_EVENT_COLUMNS = ['user_id', 'email', 'score'];
 
@@ -20,12 +22,14 @@ const BUCKET_NAMES = [
 
 const COLUMNS = [
   {
+    id: 'id',
     name: 'Identity',
     type: 'identity',
     width: 400,
     render: ({ id, email }) => ({ id, email })
   },
   {
+    id: 'score',
     name: 'Score',
     type: 'donut',
     render: ({ score }) => round(score * 100, 1)
@@ -33,35 +37,23 @@ const COLUMNS = [
 ];
 
 @getScore({ loader: <h1>Loading…</h1> })
+@lookup({
+  id: 'activity',
+  path: ({ bucket }) => `/segments/${ bucket }`
+})
 class SegmentsDetail extends Component {
-  state = {
-    count: 0,
-    segment: [],
-    eventNames: []
-  };
-
   static propTypes = {
     score: PropTypes.object.isRequired
   };
 
-  componentWillMount() {
-    const { bucket, score } = this.props;
-
-    get(`/scores/${score.id}/segments/${bucket}`, ({ count, segment }) => {
-      const user = first(segment) || {};
-      const eventNames = keys(omit(user, NON_EVENT_COLUMNS));
-
-      this.setState({ count, segment, eventNames });
-    });
-  }
-
   render() {
-    const { bucket } = this.props;
-    const { count, segment, eventNames } = this.state;
+    const { bucket, total, segment, onSort } = this.props;
     const bucketName = BUCKET_NAMES[bucket - 1];
+    const user = first(segment) || {};
+    const eventNames = keys(omit(user, NON_EVENT_COLUMNS));
     const columns = [
       ...COLUMNS,
-      ...eventNames.map(name => ({ name, render: row => row[name] }))
+      ...eventNames.map(name => ({ name, id: name, render: row => row[name] }))
     ];
 
     return (
@@ -69,8 +61,9 @@ class SegmentsDetail extends Component {
         <Heading><Link to="/segments">Segments</Link> / {bucketName}</Heading>
         <div className={styles.container}>
           <div className={styles.activeUsers}>
-            <h1>{count} Active Users</h1>
-            <Table data={segment} columns={columns} fixedColumn={true} />
+            <h1>{total} Active Users</h1>
+            <Table onSort={onSort} data={segment} columns={columns} fixedColumn={true} />
+            <Paginator {...this.props} />
           </div>
         </div>
       </div>
