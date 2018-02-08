@@ -33,13 +33,16 @@ class Avatar extends Component {
   }
 
   render() {
-    const { email, className } = this.props;
+    const { email, className, size=35 } = this.props;
     const { defaultImage } = this.state;
     const classes = classNames(className, styles.container);
 
     return (
-      <div className={classes}>
-        <Gravatar size={35} email={email} default={defaultImage} className={styles.avatar} />
+      <div
+        className={classes}
+        style={{ width: size, height: size }}
+      >
+        <Gravatar size={size} email={email} default={defaultImage} className={styles.avatar} />
       </div>
     );
   }
