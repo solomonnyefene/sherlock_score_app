@@ -7,6 +7,7 @@ import Donut from 'components/donut.js';
 import { round } from 'util/format';
 import moment from 'moment';
 import styles from './hero.scss';
+import Avatar from 'components/avatar';
 
 const DATE_FORMAT = 'll'
 
@@ -66,12 +67,12 @@ export default class Hero extends Component {
 
   render () {
     const { showScoreOverTime } = this.state;
-    const { header, subHeader, score=0, avatar=false } = this.props;
+    const { header, subHeader, score=0, showAvatar=false, email='none' } = this.props;
 
     const container = classNames(styles.container, { [styles.scoreOverTime]: showScoreOverTime })
 
     const nameContainer = classNames( styles.nameContainer, {
-      [styles.withAvatar]: avatar !== false
+      [styles.withAvatar]: showAvatar !== false
     });
 
     const scoreOverTimeLabel = showScoreOverTime ? 'Hide history' : 'View history'
@@ -80,11 +81,12 @@ export default class Hero extends Component {
       <div>
         <div className={container}>
           <div className={nameContainer}>
-            {avatar !== false && (
+            {showAvatar !== false && (
               <div
                 className={styles.avatar}
-                style={{ backgroundImage: `url(${avatar})` }}
-              ></div>
+              >
+                <Avatar email={email} size={90}  />
+              </div>
             )}
             <h1>{header}</h1>
             <p>{subHeader}</p>

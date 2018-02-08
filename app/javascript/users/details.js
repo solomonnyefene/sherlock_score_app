@@ -97,14 +97,10 @@ export default class UserDetails extends Component {
       </li>
     ))
 
-    const gender = ['men', 'women'][Math.floor(Math.random() * 2)]
-    const profileInt = Math.floor(Math.random() * 75)
-    const avatarUrl = `https://randomuser.me/api/portraits/${gender}/${profileInt}.jpg`
-
     return (
       <div>
 
-        <Hero lastExport={lastExport} scoreOverTime={scoreOverTime} header={email} subHeader={name} score={score} avatar={avatarUrl} />
+        <Hero lastExport={lastExport} scoreOverTime={scoreOverTime} email={email} header={email} subHeader={name} score={score} showAvatar={true} />
         <div className={styles.container}>
           <div className={styles.stats}>
             <div className={styles.cell}>
