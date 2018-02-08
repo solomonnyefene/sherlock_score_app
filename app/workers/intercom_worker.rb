@@ -1,38 +1,29 @@
-class SegmentWorker
+class IntercomWorker
 
     include Sidekiq::Worker
 
-    attr_reader :result, :api
+    attr_reader :result
 
     def perform(result)
       @result = result
-      @api = Providers::Intercom.new(connection.credentials['access_token'])
-
-      update_users
+      fanout_requests
     end
 
     private
 
-    def segments
-      result['segments']
-    end
-
-    def score_name
-      result['score_name']
-    end
-
-    def send_traits
+    def fanout_requests
       segments.each do |segment|
-        requests = segment['users'].reject { |u| u['email'].nil? }.map do |user|
-          traits(
-            user_id: user['id'],
+        segment['users'].reject { |u| u['email'].nil? }.each do |user|
+          user = {
             email: user['email'],
-            segment: segment['name'],
-            score: user['new_score']
-          )
-        end
+            custom_attributes: custom_attributes(
+              segment: segment['name'],
+              score: user['new_score']
+            )
+          }
 
-        api.update_user(requests)
+          IntercomRequestWorker.perform_async(connection.id, user)
+        end
       end
     end
 
@@ -41,6 +32,14 @@ class SegmentWorker
         "Sherlock #{score_name} Name" => segment,
         "Sherlock #{score_name} Score" => (score * 100).round(1)
       }
+    end
+
+    def segments
+      result['segments']
+    end
+
+    def score_name
+      result['score_name']
     end
 
     def connection

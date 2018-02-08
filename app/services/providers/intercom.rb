@@ -1,5 +1,5 @@
 module Providers
-  class Segment
+  class Intercom
     API_URL = 'https://api.intercom.io'.freeze
 
     attr_reader :access_token
@@ -8,11 +8,9 @@ module Providers
       @access_token = access_token
     end
 
-    def update_user(email, custom_attributes)
-      log 'Sending batch requests'
-      post('users', {
-        custom_attributes: custom_attributes
-      })
+    def update_user(user)
+      log 'Sending user update requests'
+      post('/users', user)
     end
 
     private
@@ -28,6 +26,8 @@ module Providers
     def request(method, path, params = {}, headers = {})
       response = connection.send(method) do |request|
         request.path = path
+        request.headers['Content-Type'] = 'application/json'
+        request.headers['Accept'] = 'application/json'
         request.headers.merge(headers)
         request.body = params
       end
