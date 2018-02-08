@@ -1,11 +1,11 @@
-@import '../../../lib/ui_common/theme';
+@import '../../../lib/ui_common/score_theme';
 
 .footer {
   position: absolute;
   right: 0;
   bottom: 0;
   padding: 0 15px 25px 0;
-  background-color: $siteBackground;
+  background-color: $contentBackground;
 
   .right {
     float: right;

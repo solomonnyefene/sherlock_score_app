@@ -1,4 +1,4 @@
-@import '../../../lib/ui_common/theme';
+@import '../../../lib/ui_common/score_theme';
 
 .addEvent {
   padding: 20px 0 0;
@@ -10,7 +10,7 @@
 
 .eventPickerContainer {
   padding: 10px 0;
-  background-color: $altBodyBackground;
+  background-color: $appBackground;
   width: 240px;
   position: absolute;
   z-index: -1;

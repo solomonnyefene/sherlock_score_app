@@ -1,11 +1,11 @@
-@import '../../../lib/ui_common/theme.scss';
+@import '../../../lib/ui_common/score_theme.scss';
 
 .header {
   position: relative;
   text-align: left;
   padding: 25px;
-  border-bottom: 1px solid #e0e0e0;
-  background: #fff;
+  border-bottom: 1px solid $borderColor;
+  background: $contentBackground;
 
   h3 {
     font-size: 20px;

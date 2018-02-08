@@ -1,4 +1,4 @@
-@import '../../../lib/ui_common/theme';
+@import '../../../lib/ui_common/score_theme';
 
 @mixin header {
   font-size: 12px;
@@ -23,8 +23,8 @@
 
 .item {
   padding: 0 25px;
-  border-top: 1px solid $altBodyBackground;
-  border-bottom: 1px solid $altBodyBackground;
+  border-top: 1px solid $contrastBackground;
+  border-bottom: 1px solid $contrastBackground;
   list-style: none;
   text-align: left;
 }

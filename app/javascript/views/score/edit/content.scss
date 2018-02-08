@@ -1,10 +1,9 @@
-@import '../../../lib/ui_common/theme.scss';
-
+@import '../../../lib/ui_common/score_theme.scss';
 
 .content {
-  background: $white;
+  background: $contentBackground;
   height: 70vh;
   padding-bottom: 5vh;
-  border-bottom: 25vh solid $white;
+  border-bottom: 25vh solid $contentBackground;
   overflow-y: scroll;
 }
