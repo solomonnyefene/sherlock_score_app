@@ -78,6 +78,7 @@ module ReportingDB
           name,
           COUNT(DISTINCT user_id) AS active_users,
           CAST(SUM(count) as UNSIGNED) AS total_events,
+          (SUM(count) / COUNT(DISTINCT user_id)) as avg_times_per_user,
           AVG(score) as avg_score
         FROM user_event_counts
           JOIN events ON id = event_id
