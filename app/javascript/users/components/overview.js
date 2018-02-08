@@ -42,7 +42,7 @@ export default class Overview extends Component {
 
   render() {
     const { data, onSort, ...paginator } = this.props;
-    const { users } = data
+    const { users = [] } = data
 
     const [result = {}] = users;
     const eventNames = keys(omit(result, NON_EVENT_COLUMNS));
