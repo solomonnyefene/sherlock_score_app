@@ -10,14 +10,15 @@ import { round, percentage, numeric, titleize } from 'util/format';
 import lookup from 'decorators/lookup';
 
 const COLUMNS = [
-  { name: 'Event' },
-  { name: 'Total Events' },
-  { name: 'Weight' },
-  { name: 'Total Weight' },
-  { name: '% of Total Score' }
+  { id: 'name', name: 'Event' },
+  { id: 'counts', name: 'Total Events' },
+  { id: 'weight', name: 'Weight' },
+  { id: 'event_score', name: 'Total Weight' },
+  { id: 'percentage', name: '% of Total Score' }
 ];
 
 @lookup({
+  id: 'dashboard:event_breakdown',
   path: '/dashboard/event_breakdown',
   loader: (
     <LoadingTable
@@ -28,6 +29,24 @@ const COLUMNS = [
   )
 })
 class Breakdown extends Component {
+  onSort =  ({ sortBy, sortDirection }) => {
+    const { onSort, breakdown } = this.props
+
+    if (sortBy === 'percentage') {
+      const total = breakdown.reduce((memo, datum) => datum.event_score + memo, 0);
+
+      onSort({
+        dataKey: 'breakdown',
+        sorter(a, b) {
+          return sortDirection === 'DESC'
+          ? round(a.event_score / total, 2) - round(b.event_score / total, 2)
+          : round(b.event_score / total, 2) - round(a.event_score / total, 2)
+        }
+      })
+    } else {
+      onSort({ sortBy, sortDirection })
+    }
+  }
   render () {
     const { breakdown } = this.props;
     const total = breakdown.reduce((memo, datum) => datum.event_score + memo, 0);
@@ -42,7 +61,7 @@ class Breakdown extends Component {
     return (
       <div className={classNames(topUserStyles.cell, styles.container)}>
         <Header className={styles.header} label="Engagement score breakdown" />
-        <Table data={data} columns={COLUMNS} />
+        <Table onSort={this.onSort} data={data} columns={COLUMNS} />
       </div>
     );
   }

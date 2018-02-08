@@ -17,10 +17,17 @@ module Queries
     end
 
     def event_breakdown
-      @breakdown = db.score_breakdown(query_params)
+      @breakdown = db.score_breakdown(**query_params, **sorting_params)
     end
 
     private
+
+    def sorting_params
+      params.permit(
+        :by,
+        :order
+      ).to_h.symbolize_keys
+    end
 
     def query_params
       { lookback: lookback }
