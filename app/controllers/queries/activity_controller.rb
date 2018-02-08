@@ -1,7 +1,7 @@
 module Queries
   class ActivityController < Queries::QueryController
     def index
-      @result = db.events_by_type(params[:event_filter], query_params)
+      @result = db.events_by_type(params[:event_filter], all_params)
     end
 
     def show
@@ -9,9 +9,14 @@ module Queries
       @top_users = db.top_active_users_by_event(params[:id], query_params)
       @occurrences_over_time = db.occurrences_over_time_for_event(params[:id])
       @people_over_time = db.people_over_time_for_event(params[:id])
+      @last_export = db.updated_at
     end
 
     private
+
+    def all_params
+      params.permit(:limit, :offset, :order, :by).merge(query_params).to_h.symbolize_keys
+    end
 
     def query_params
       { lookback: lookback }

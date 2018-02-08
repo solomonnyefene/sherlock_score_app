@@ -6,9 +6,12 @@ module Queries
     end
 
     def show
+      # We have to flush results after each query so the client can
+      # send a new one. per: https://github.com/brianmario/mysql2/issues/307#issuecomment-33438621
       @traits = db.traits_for_user(user_id)
       @breakdown = db.event_breakdown_for_user(user_id, query_params)
       @over_time = db.score_over_time_for_user(user_id, query_params)
+      @last_export = db.updated_at
     end
 
     def tenure
@@ -18,7 +21,7 @@ module Queries
     private
 
     def all_params
-      params.permit(:limit, :order, :by).merge(query_params).to_h.symbolize_keys
+      params.permit(:limit, :offset, :order, :by).merge(query_params).to_h.symbolize_keys
     end
 
     def query_params

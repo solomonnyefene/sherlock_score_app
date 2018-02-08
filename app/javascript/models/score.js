@@ -28,13 +28,25 @@ const Score = BaseModel.extend({
 
   initialize (attributes = {}, options = {}) {
     this._product = (options.product || (this.collection || {})._product);
+    let config = attributes.config;
 
     if (!this._product) {
       throw new Error('Product required to instantiate a Score');
     }
 
-    const config = new ScoreConfig(attributes.config, { product: this._product });
+    if (!(attributes.config instanceof ScoreConfig)) {
+      config = new ScoreConfig(attributes.config, { product: this._product });
+    }
+
     this.set({ config });
+  },
+
+  parse (response) {
+    if (this._product) {
+      response.config = new ScoreConfig(response.config, { product: this._product });
+    }
+
+    return response;
   },
 
   getConfig () {

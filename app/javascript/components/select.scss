@@ -1,3 +1,5 @@
+@import '../lib/ui_common/z_indices.scss';
+
 .container {
   position: relative;
   display: inline-block;
@@ -34,14 +36,14 @@
     transition-property: opacity, transform;
     opacity: 0;
     transform: translate(0, 100%);
-    transform: translate(0, calc(100% + 20px)) scale(.9); 
-    z-index: -1;
+    transform: translate(0, calc(100% + 20px)) scale(.9);
+    z-index: $selectDropdown;
 
     &.active {
       left: 0;
       opacity: 1;
-      transform: translate(0, 100%) scale(1); 
-      z-index: 999;
+      transform: translate(0, 100%) scale(1);
+      z-index: $activeSelectDropdown;
     }
 
     .option {

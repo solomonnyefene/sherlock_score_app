@@ -2,13 +2,15 @@ import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import classNames from 'classnames';
 import Button from 'components/core/new_button';
-import Header from './header';
+import Heading from 'components/layout/heading';
+import Notice from 'components/core/notice';
 import Slideout from 'components/core/slideout';
 import ScoreSlideout from 'views/score/edit/slideout';
 
-import Heading from 'components/layout/heading';
-
 import style from './configure_score.scss';
+
+const SAVED_SUCCESSFULLY = 'Your engagement score has been updated!';
+const ERROR_SAVING = 'There was a problem saving your engagement score.';
 
 class ConfigureScore extends Component {
   static propTypes = {
@@ -34,12 +36,24 @@ class ConfigureScore extends Component {
     this._slideout.open();
   }
 
+  _onSave () {
+    const { score } = this.props;
+
+    this._slideout.close();
+    score.getConfig().removeUnweighted();
+    score.save().then(
+      () => this._notice.show(SAVED_SUCCESSFULLY, 'success'),
+      () => this._notice.show(ERROR_SAVING, 'error')
+    );
+  }
+
   render () {
     const { score, events } = this.props;
     const scoreEventCount = score.getConfig().get('event_weights').length;
 
     return (
       <div>
+        <Notice ref={notice => this._notice = notice} />
         <Heading>
           Score dashboard
           {scoreEventCount > 0 && <Button className={style.configureButton} onClick={() => this._openPanel()}>Configure score</Button>}
@@ -56,6 +70,7 @@ class ConfigureScore extends Component {
             score={score}
             events={events}
             onCancel={() => this._closePanel()}
+            onSave={() => this._onSave()}
           />
         </Slideout>
       </div>

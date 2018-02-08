@@ -3,21 +3,23 @@ import React, { Component } from 'react';
 import classNames from 'classnames';
 import Header from './header';
 import Donut from 'components/donut';
-import Dash from 'components/dash';
+import LoadingTile from './loading_tile';
 import { round, numeric } from 'util/format';
+import lookup from 'decorators/lookup';
 
 import style from './summary.scss';
 
+@lookup({ loader: <LoadingTile />, path: '/dashboard/summary' })
 class Summary extends Component {
   static propTypes = {
-    average: PropTypes.number.isRequired,
-    total: PropTypes.number.isRequired
+    activeUserCount: PropTypes.number.isRequired,
+    averageScore: PropTypes.number.isRequired
   };
 
   render () {
-    const { average, total } = this.props;
-    const percent = round(average * 100, 1);
-    const totalUsers = numeric(round(total));
+    const { activeUserCount, averageScore } = this.props;
+    const percent = round(averageScore * 100, 1);
+    const totalUsers = numeric(round(activeUserCount));
 
     return (
       <div className={classNames(style.summary, style.cell)}>

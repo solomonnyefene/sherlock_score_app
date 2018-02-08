@@ -1,6 +1,6 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
-import { Link } from 'react-router-dom';
+import { withRouter } from 'react-router-dom';
 import { any, debounce } from 'underscore';
 import PopupInput from 'components/core/popup_input';
 import { get } from 'util/request_helpers';
@@ -8,7 +8,7 @@ import getScore from 'components/decorators/get_score';
 
 import styles from './globosearch.scss';
 
-@getScore({ loader: <h1>Loading…</h1> })
+@getScore()
 class Globosearch extends Component {
   state = {
     results: [],
@@ -17,7 +17,8 @@ class Globosearch extends Component {
 
   static propTypes = {
     product: PropTypes.object.isRequired,
-    score: PropTypes.object.isRequired
+    score: PropTypes.object.isRequired,
+    history: PropTypes.object.isRequired
   };
 
   _search (query) {
@@ -31,10 +32,12 @@ class Globosearch extends Component {
   }
 
   _renderResult ({ user_id, email }) {
+    const path = `/user/${user_id}`;
+
     return (
-      <li key={user_id}>
-        <Link to={`/user/${user_id}`}>{email}</Link>
-      </li>
+      <div key={user_id} className={styles.result}>
+        <a href={path} onClick={() => history.push(path)}>{email}</a>
+      </div>
     );
   }
 
@@ -42,11 +45,11 @@ class Globosearch extends Component {
     const { results, querying } = this.state;
 
     if (querying) {
-      return <li className={styles.searching}>Searching…</li>;
+      return <div className={styles.searching}>Searching…</div>;
     } else if (any(results)) {
       return results.map(this._renderResult);
     } else {
-      return <li className={styles.noResults}>No results</li>;
+      return <div className={styles.noResults}>No results</div>;
     }
   }
 
@@ -58,11 +61,11 @@ class Globosearch extends Component {
           onSubmit={(_, query) => this._search(query)}
           inline
         >
-          <ul className={styles.results}>{this._renderResults()}</ul>
+          <div className={styles.results}>{this._renderResults()}</div>
         </PopupInput>
       </div>
     );
   }
 }
 
-export default Globosearch;
+export default withRouter(Globosearch);

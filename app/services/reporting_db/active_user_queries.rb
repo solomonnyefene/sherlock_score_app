@@ -58,7 +58,7 @@ module ReportingDB
           LEFT JOIN current_user_score_events_#{lookback}d AS user_events
           ON user_events.event_id = weights.event_id AND
              user_events.user_id = ?
-          INNER JOIN events ON events.id = weights.event_id
+          INNER JOIN events ON events.id = weights.event_id;
       ].squish, user_id)
     end
 
@@ -75,7 +75,7 @@ module ReportingDB
     #    ]
     # ```
     def score_over_time_for_user(user_id, lookback: 7)
-      query('CALL user_scores_over_time(?, ?)', user_id, lookback)
+      query('CALL user_scores_over_time(?, ?);', user_id, lookback)
     end
   end
 end

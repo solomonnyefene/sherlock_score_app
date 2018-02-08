@@ -8,6 +8,8 @@ import Table from 'components/table/simple';
 import { get } from 'util/request_helpers';
 import { titleize } from 'util/format';
 import getScore from 'components/decorators/get_score';
+import lookup from 'decorators/lookup';
+import Paginator from 'components/paginator'
 
 import styles from './index.scss';
 
@@ -20,23 +22,28 @@ const OPTIONS = [
 
 const COLUMNS = [
   {
+    id: 'name',
     name: 'Event Name',
     type: 'bold',
     render: ({ id, name }) => <Link to={`/activity/${id}`}>{titleize(name)}</Link>
   },
   {
+    id: 'active_users',
     name: 'Active Users',
     render: ({ active_users }) => active_users
   },
   {
+    id: 'total_events',
     name: 'Total Events',
     render: ({ total_events }) => total_events
   },
   {
+    id: 'avg_times_per_user',
     name: 'Avg times per user',
     render: ({ active_users, total_events }) => round(total_events / active_users, 1)
   },
   {
+    id: 'avg_score',
     name: 'Avg score of users',
     type: 'donut',
     render: ({ avg_score }) => round((avg_score * 100), 0)
@@ -44,44 +51,32 @@ const COLUMNS = [
 ];
 
 @getScore({ loader: <h1>Loading…</h1> })
+@lookup({
+  id: 'activity',
+  path: '/activity',
+  params: {
+    event_filter: DEFAULT_EVENT_FILTER
+  }
+})
 export default class Activity extends Component {
-  state = {
-    lookback: 7,
-    activity: [],
-    loading: false
-  };
-
-  componentDidMount () {
-    this._fetch();
-  }
-
-  _fetch (eventFilter = DEFAULT_EVENT_FILTER) {
-    const { score } = this.props;
-    const url = `/scores/${score.id}/activity?event_filter=${eventFilter}`;
-
-    this.setState({ loading: true }, () => {
-      get(url, ({ lookback, activity }) => {
-        this.setState({ activity, lookback, loading: false });
-      });
-    });
-  }
 
   onChange ({ key }) {
-    this._fetch(key);
+    const { score, updateParams } = this.props
+    updateParams({ event_filter: key })
   }
 
   _renderTable () {
-    const { loading, activity } = this.state;
+    const { loading, activity, onSort } = this.props;
 
     if (loading) {
       return <h3 className={styles.loading}>Loading…</h3>;
     } else {
-      return <Table columns={COLUMNS} data={activity} />;
+      return <Table onSort={onSort} columns={COLUMNS} data={activity} />;
     }
   }
 
   render() {
-    const { lookback } = this.state;
+    const { lookback, ...paginator } = this.props;
 
     return (
       <Heading>Activity</Heading>,
@@ -92,6 +87,7 @@ export default class Activity extends Component {
             <Select options={OPTIONS} onChange={e => this.onChange(e)} />
           </h1>
           {this._renderTable()}
+          <Paginator {...paginator} />
         </div>
       </div>
     );

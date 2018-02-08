@@ -1,3 +1,5 @@
+@import '../../lib/ui_common/theme.scss';
+
 .tabs {
   position: absolute;
   top: 185px;
@@ -7,7 +9,7 @@
   padding-bottom: 9px;
 
   a {
-    color: #828695;
+    color: $graySlate;
     font-weight: normal;
     text-transform: uppercase;
     margin-right: 32px;
@@ -16,8 +18,8 @@
   }
 
   a.active {
-    color: #4b90e2;
-    border-bottom: 4px solid #4b90e2;
+    color: $blueMedium;
+    border-bottom: 4px solid $blueMedium;
   }
 }
 

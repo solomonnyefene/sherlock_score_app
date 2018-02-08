@@ -1,4 +1,5 @@
 @import './../../lib/ui_common/theme.scss';
+@import './../../lib/ui_common/z_indices.scss';
 
 @keyframes slide {
   from {
@@ -17,7 +18,7 @@
   bottom: 0;
   width: 600px;
   background-color: $siteBackground;
-  z-index: 10000;
+  z-index: $slideout;
   animation-name: slide;
   animation-duration: 500ms;
 }

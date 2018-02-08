@@ -13,7 +13,8 @@ const getEvent =
           event: null,
           topUsers: null,
           occurrencesOverTime: null,
-          peopleOverTime: null
+          peopleOverTime: null,
+          lastExport: null
         };
 
         static propTypes = {
@@ -24,20 +25,26 @@ const getEvent =
           const { id, score } = this.props;
           const url = `/scores/${score.id}/event/${id}`;
 
-          get(url, ({ event, top_users, occurrences_over_time, people_over_time }) => {
+          get(url, ({ event, top_users, occurrences_over_time, people_over_time, last_export }) => {
             this.setState({
               event,
               topUsers: top_users,
               occurrencesOverTime: occurrences_over_time,
-              peopleOverTime: people_over_time
+              peopleOverTime: people_over_time,
+              lastExport: last_export
             });
           });
         }
 
         render() {
-          const { event, topUsers, occurrencesOverTime, peopleOverTime } = this.state;
+          const requiredData = [
+            this.state.event,
+            this.state.topUsers,
+            this.state.occurrencesOverTime,
+            this.state.peopleOverTime
+          ];
 
-          if (any([event, topUsers, occurrencesOverTime, peopleOverTime], isNull)) {
+          if (any(requiredData, isNull)) {
             return loader;
           }
 

@@ -44,7 +44,7 @@ module ReportingDB
         JOIN user_traits_resolved_values utrv
           ON utrv.user_id = scores.user_id
           AND utrv.trait_name = 'email'
-        ORDER BY scores.`#{escape(by)}` #{order}
+        ORDER BY `#{escape(by)}` #{order}, email DESC
         LIMIT ?
         OFFSET ?
       ].squish, limit, offset).to_a
@@ -152,7 +152,7 @@ module ReportingDB
     # ```
     def count_active_users(lookback: 7)
       query(%[
-        SELECT COUNT(user_id)
+        SELECT COUNT(DISTINCT(user_id))
         FROM current_user_scores_#{lookback}d
       ].squish).first.values.first
     end
@@ -170,7 +170,7 @@ module ReportingDB
     # ```
     def count_active_users_between(score_min:, score_max:, lookback: 7)
       query(%[
-        SELECT COUNT(user_id)
+        SELECT COUNT(DISTINCT(user_id))
         FROM current_user_scores_#{lookback}d
         WHERE score > ? AND score <= ?
       ].squish, score_min, score_max).first.values.first

@@ -1,9 +1,12 @@
+@import '../lib/ui_common/z_indices.scss';
+@import '../lib/ui_common/theme.scss';
+
 :global {
   @import '~react-virtualized/styles';
 
   .ReactVirtualized__Table__headerRow {
-    background-color: #F4F4F4;
-    border-bottom: 1px solid #DCDCDC;
+    background-color: $black05;
+    border-bottom: 1px solid $black15;
     height: 38px;
     line-height: 38px;
   }
@@ -13,7 +16,7 @@
   .ReactVirtualized__Table__headerColumn:first-of-type {
       cursor: pointer;
       text-align: left;
-      color: #51596D;
+      color: $blueMidnight;
       font-weight: bold;
       font-size: 14px;
       text-transform: uppercase;
@@ -36,7 +39,7 @@
 
   .ReactVirtualized__Table__row {
     &:not(:last-child) {
-      border-bottom: 1px solid #DCDCDC;
+      border-bottom: 1px solid $black15;
       line-height: 38px;
       cursor: pointer;
     }
@@ -56,7 +59,7 @@
   position: relative;
   float: right;
   width: 187px;
-  z-index: 1000;
+  z-index: $scoreEditContainer;
 }
 
 .content {
@@ -64,12 +67,12 @@
 
   .segments {
     width: 100%;
-    background-color: #FFFFFF;
-    border: 1px solid #DCDCDC;
+    background-color: $white;
+    border: 1px solid $black15;
 
     h1 {
       font-size: 18px;
-      color: #51596D;
+      color: $blueMidnight;
       margin: 30px;
     }
 
@@ -89,7 +92,7 @@
       align-items: center;
       height: 48px;
       width: 48px;
-      color: #DCDCDC;
+      color: $black15;
     }
   }
 }

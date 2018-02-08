@@ -4,6 +4,7 @@ import styles from './details.scss'
 import { Link } from 'react-router-dom'
 import classNames from 'classnames'
 import Hero from 'components/hero'
+import lookup from 'decorators/lookup'
 import getScore from 'components/decorators/get_score'
 import Table from 'components/table/simple'
 import getEvents from 'components/decorators/get_events'
@@ -19,33 +20,23 @@ const SEGMENT = {
   4: 'Most Engaged'
 }
 
-@getScore({ loader: <h1>Loading…</h1> })
+
+@getScore({ loader: 'getting score' })
+@lookup({ path: props => `/users/${props.match.params.userId}`, loader: <h1>Loading…</h1> })
 export default class UserDetails extends Component {
-  state = {
-    event_breakdown: [],
-    score_over_time: [],
-    traits: []
-  };
 
   static propTypes = {
-    score: PropTypes.object.isRequired
+    score: PropTypes.object.isRequired,
+    eventBreakdown: PropTypes.array,
+    scoreOverTime: PropTypes.array,
+    traits: PropTypes.array,
+    lastExport: PropTypes.string
   };
 
-  componentWillMount () {
-    const { score } = this.props;
-    const { match: { params: { userId } } } = this.props
-    const url = `/scores/${score.id}/users/${userId}`;
-
-    get(url, ({ event_breakdown, score_over_time, traits }) => (
-      this.setState({ event_breakdown, score_over_time, traits })
-    ));
-  }
-
   renderTable = () => {
-    const { score_over_time, event_breakdown } = this.state
-    const { product } = this.props
+    const { product, eventBreakdown } = this.props
 
-    const rawScore = event_breakdown.reduce((total, { event_count = 0, weight = 0 }) => {
+    const rawScore = eventBreakdown.reduce((total, { event_count = 0, weight = 0 }) => {
       return total + (event_count * weight);
     }, 0);
 
@@ -75,12 +66,12 @@ export default class UserDetails extends Component {
       }
     ]
 
-    return <Table columns={columns} data={event_breakdown} />
+    return <Table columns={columns} data={eventBreakdown} />
   }
 
   renderSegments = () => {
-    const { score_over_time } = this.state;
-    const { score = 0 } = findWhere(score_over_time, { days_ago: 0 }) || {};
+    const { scoreOverTime } = this.props;
+    const { score = 0 } = findWhere(scoreOverTime, { days_ago: 0 }) || {};
     const segmentNumber = Math.ceil(score * keys(SEGMENT).length);
     const name = SEGMENT[segmentNumber];
     const link = `/segments/${segmentNumber}`;
@@ -89,9 +80,9 @@ export default class UserDetails extends Component {
   }
 
   render() {
-    const { event_breakdown, score_over_time, traits } = this.state
+    const { scoreOverTime, traits, lastExport } = this.props
 
-    const day0 = score_over_time.find(s => s.days_ago === 0)
+    const day0 = scoreOverTime.find(s => s.days_ago === 0)
     const score = Math.round((day0 ? day0.score : 0) * 100)
 
     const emailTrait = findWhere(traits, { name: 'email' }) || {};
@@ -113,7 +104,7 @@ export default class UserDetails extends Component {
     return (
       <div>
 
-        <Hero scoreOverTime={score_over_time} header={email} subHeader={name} score={score} avatar={avatarUrl} />
+        <Hero lastExport={lastExport} scoreOverTime={scoreOverTime} header={email} subHeader={name} score={score} avatar={avatarUrl} />
         <div className={styles.container}>
           <div className={styles.stats}>
             <div className={styles.cell}>

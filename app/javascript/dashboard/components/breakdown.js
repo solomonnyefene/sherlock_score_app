@@ -3,9 +3,11 @@ import React, { Component } from 'react';
 import classNames from 'classnames';
 import Header from './header';
 import Table from 'components/table/simple';
+import LoadingTable from './loading_table';
 import topUserStyles from './top_users.scss';
 import styles from './breakdown.scss';
 import { round, percentage, numeric, titleize } from 'util/format';
+import lookup from 'decorators/lookup';
 
 const COLUMNS = [
   { name: 'Event' },
@@ -15,6 +17,16 @@ const COLUMNS = [
   { name: '% of Total Score' }
 ];
 
+@lookup({
+  path: '/dashboard/event_breakdown',
+  loader: (
+    <LoadingTable
+      rows={5}
+      columns={COLUMNS}
+      classname={classNames(topUserStyles.cell, styles.container)}
+    />
+  )
+})
 class Breakdown extends Component {
   render () {
     const { breakdown } = this.props;

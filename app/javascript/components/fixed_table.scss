@@ -1,3 +1,5 @@
+@import '../lib/ui_common/z_indices.scss';
+
 .container {
   width: 100%;
 
@@ -70,7 +72,7 @@
     // Layout of the multigrid.
     .leftGrid {
       flex: 0 0 75px;
-      z-index: 10;
+      z-index: $multigrid;
       background: #fff;
       box-shadow: 0 0 15px rgba(0,0,0,.2);
 
@@ -127,7 +129,7 @@
 .gridComponent {
   overflow: hidden;
 
-  &::-webkit-scrollbar { 
-    display: none; 
+  &::-webkit-scrollbar {
+    display: none;
   }
 }

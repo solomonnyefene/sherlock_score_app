@@ -20,16 +20,16 @@ module ReportingDB
       end
     end
 
-    def all_events(lookback: 7)
-      pull_events(lookback: lookback, events: ALL)
+    def all_events(lookback: 7, **options)
+      pull_events(lookback: lookback, events: ALL, **options)
     end
 
-    def weighted_events(lookback: 7)
-      pull_events(lookback: lookback, events: WEIGHTED)
+    def weighted_events(lookback: 7, **options)
+      pull_events(lookback: lookback, events: WEIGHTED, **options)
     end
 
-    def unweighted_events(lookback: 7)
-      pull_events(lookback: lookback, events: UNWEIGHTED)
+    def unweighted_events(lookback: 7, **options)
+      pull_events(lookback: lookback, events: UNWEIGHTED, **options)
     end
 
     def find_event(id, lookback: 7)
@@ -60,15 +60,25 @@ module ReportingDB
       ].squish, id)
     end
 
+    def updated_at
+      query(%[
+        SELECT ends_at
+        FROM last_export
+        ORDER BY ends_at DESC
+        LIMIT 1
+      ].squish).first.try(:[], 'ends_at')
+    end
+
     private
 
-    def pull_events(lookback: 7, events:)
+    def pull_events(lookback: 7, events:, by: 'active_users', order: 'DESC', limit: 50, offset: 0)
       query(%[
         SELECT
           event_id AS id,
           name,
           COUNT(DISTINCT user_id) AS active_users,
           CAST(SUM(count) as UNSIGNED) AS total_events,
+          (SUM(count) / COUNT(DISTINCT user_id)) as avg_times_per_user,
           AVG(score) as avg_score
         FROM user_event_counts
           JOIN events ON id = event_id
@@ -76,8 +86,10 @@ module ReportingDB
         WHERE event_id #{events}
           AND days_ago < ?
         GROUP BY event_id
-        ORDER BY total_events DESC;
-      ].squish, lookback)
+        ORDER BY `#{escape(by)}` #{order}
+        LIMIT ?
+        OFFSET ?
+      ].squish, lookback, limit, offset).to_a
     end
   end
 end

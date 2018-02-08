@@ -1,0 +1,4 @@
+{
+  active_user_count: @count,
+  top_users: @top
+}

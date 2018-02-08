@@ -1,4 +1,6 @@
+@import '../lib/ui_common/score_theme.scss';
 @import './components/cell.scss';
+@import '../lib/ui_common/z_indices.scss';
 
 header.engagementHeader {
   padding: 30px 40px;
@@ -11,7 +13,7 @@ header.engagementHeader {
   top: 50%;
   right: 40px;
   transform: translateY(-50%);
-  z-index: 99;
+  z-index: $selectContainer;
 }
 
 .engagementOverTime {
@@ -40,17 +42,17 @@ header.engagementHeader {
 .tabs {
   margin-bottom: 45px;
   text-align: left;
-  border-bottom: 1px solid #dcdcdc;
+  border-bottom: 1px solid $borderColor;
   padding: 20px 25px;
 
   a {
-    color: #5496e4;
+    color: $linkColor;
     margin-right: 15px;
     cursor: pointer;
   }
 
   a.active {
-    color: #4e566b;
+    color: $darkTextColor;
     font-weight: bold;
   }
 }

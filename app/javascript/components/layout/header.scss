@@ -1,5 +1,7 @@
+@import '../../lib/ui_common/score_theme.scss';
+
 .header {
-  background: #fff;
+  background: $contentBackground;
   position: relative;
   height: 114px;
 
@@ -9,24 +11,24 @@
     a {
       display: inline-block;
       padding: 0;
-      color: #acacac;
+      color: $lightTextColor;
     }
   }
 
   nav.primary {
     height: 50px;
-    border-bottom: 3px solid #dcdcdc;
+    border-bottom: 3px solid $borderColor;
     line-height: 50px;
 
     a {
       height: 50px;
       margin-right: 25px;
-      color: #acacac;
+      color: $lightTextColor;
     }
 
     .logo {
       float: left;
-      
+
       img {
         position: relative;
         top: 9px;
@@ -37,7 +39,7 @@
     .settings {
       float: right;
       padding-left: 25px;
-      border-left: 1px solid #dcdcdc;
+      border-left: 1px solid $borderColor;
     }
 
     .sources,
@@ -48,7 +50,7 @@
 
   nav.secondary {
     height: 60px;
-    border-bottom: 1px solid #dcdcdc;
+    border-bottom: 1px solid $borderColor;
     line-height: 60px;
 
     a {
@@ -57,13 +59,13 @@
     }
 
     .active {
-      border-bottom: 4px solid #4b90e2;
-      color: #4b90e2;
+      border-bottom: 4px solid $linkColor;
+      color: $linkColor;
       height: 56px;
     }
 
     .score {
-      border-right: 1px solid #dcdcdc;
+      border-right: 1px solid $borderColor;
       padding-right: 25px;
 
       .select {
@@ -108,7 +110,7 @@
         position: relative;
         top: -1px;
         padding: 7px;
-        border: 2px solid #f2f2f2;
+        border: 2px solid $borderColor;
         border-radius: 5px;
         width: 190px;
         transition: all 200ms ease-in-out;
@@ -119,7 +121,7 @@
         }
 
         &::placeholder {
-          color: #d8d8d8;
+          color: $lightTextColor;
         }
       }
     }
