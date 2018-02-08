@@ -60,12 +60,13 @@ module ReportingDB
     #      ...
     #    ]
     # ```
-    def score_breakdown(lookback: 7)
+    def score_breakdown(lookback: 7, by: 'counts', order: 'DESC')
+      puts by, order
       query(
         %[
-          SELECT event.name,
-                 total_events.counts,
-                 weights.weight,
+          SELECT event.name as name,
+                 total_events.counts as counts,
+                 weights.weight as weight,
                  total_events.counts * weights.weight AS event_score
           FROM event_weights AS weights
           JOIN (
@@ -75,6 +76,7 @@ module ReportingDB
               GROUP BY event_id
             ) AS total_events ON weights.event_id = total_events.event_id
           JOIN events AS event ON weights.event_id = event.id
+          ORDER BY `#{escape(by)}` #{escape(order)};
         ].squish, lookback
       ).to_a
     end

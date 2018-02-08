@@ -1,12 +1,11 @@
 module Queries
   class SegmentsController < Queries::QueryController
     def index
-      @segments = db.segments(lookback: lookback)
+      @segments = db.segments(lookback: lookback, **all_params)
     end
 
     def show
-      puts find_segment_params
-      @segment = db.find_segment(segment_id, find_segment_params)
+      @segment = db.find_segment(segment_id, **all_params)
       @total = db.count_active_users_between(count_params)
     end
 
@@ -16,7 +15,7 @@ module Queries
       params.require(:id).to_i
     end
 
-    def find_segment_params
+    def all_params
       params.permit(
         :limit,
         :offset,

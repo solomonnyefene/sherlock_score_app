@@ -92,8 +92,15 @@ const lookup = ({ loader = null, path: initialPath = '/', params: initialParams 
         this.setState({ data: null });
       }
 
-      _onSort = ({ sortBy, sortDirection }) => {
-        this.setState({ sortBy, sortDirection }, this._getResults)
+      _onSort = ({ sortBy, sortDirection, sorter, dataKey }) => {
+        if(sorter) {
+          // If a sorter is defined we don't send out a request. Instead, we sort the
+          // results in place. We should probably do this for all sort calls...
+          const sortedData = this.state.data[dataKey].sort(sorter)
+          this.setState(prevState => ({ data: { ...prevState.data, [dataKey]: sortedData } }))
+        } else {
+          this.setState({ sortBy, sortDirection }, this._getResults)
+        }
       }
 
       _onPageChange = page => {

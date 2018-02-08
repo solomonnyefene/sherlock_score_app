@@ -5,7 +5,8 @@ import styles from './overview.scss';
 import Heading from 'components/layout/heading';
 import Table from 'components/table/simple';
 import EditFilterButton from 'views/filters/edit_filter_button';
-import getSegments from 'components/decorators/get_segments';
+import getScore from 'components/decorators/get_score';
+import lookup from 'decorators/lookup';
 import LoadingTable from 'components/loading_table';
 
 const NAME_TO_BUCKET = {
@@ -17,14 +18,17 @@ const NAME_TO_BUCKET = {
 
 const COLUMNS = [
   {
+    id: 'name',
     name: 'Segment',
     render: ({ name }) => <Link to={`/segments/${NAME_TO_BUCKET[name]}`}>{name}</Link>
   },
   {
+    id: 'count',
     name: 'Active Users',
     render: ({ count }) => count
   },
   {
+    id: 'average_score',
     name: 'Avg Score',
     type: 'donut',
     render: ({ average_score }) => average_score
@@ -44,7 +48,8 @@ const Loading = () => (
   </div>
 );
 
-@getSegments({ loader: <Loading /> })
+@getScore({ loader: <Loading /> })
+@lookup({ id: 'segments', path: '/segments', loader: <Loading /> })
 class Overview extends Component {
   static propTypes = {
     product: PropTypes.object.isRequired,
@@ -53,7 +58,7 @@ class Overview extends Component {
   };
 
   render () {
-    const { segments } = this.props;
+    const { segments, onSort } = this.props;
 
     return (
       <div>
@@ -65,7 +70,7 @@ class Overview extends Component {
         </Heading>
         <div className={styles.content}>
           <div className={styles.segments}>
-            <Table columns={COLUMNS} data={segments} />
+            <Table onSort={onSort} columns={COLUMNS} data={segments} />
           </div>
         </div>
       </div>

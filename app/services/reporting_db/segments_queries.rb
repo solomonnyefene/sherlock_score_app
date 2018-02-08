@@ -5,7 +5,7 @@ module ReportingDB
   # defining some interface.  They also rely on the methods defined in
   # ReportingDB::Connection: #query/2, #execute/2, #escape/1, #transaction/1
   module SegmentsQueries
-    def segments(lookback: 7)
+    def segments(lookback: 7, limit: 50, offset: 0, by: 'average_score', order: 'DESC')
       query(%[
         SELECT
           label AS name,
@@ -22,8 +22,10 @@ module ReportingDB
             score
           FROM current_user_scores_#{lookback}d) AS score_with_segment_label
         GROUP BY name
-        ORDER BY average_score DESC
-      ].squish)
+        ORDER BY `#{escape(by)}` #{escape(order)}
+        LIMIT ?
+        OFFSET ?;
+      ].squish, limit, offset)
     end
 
     def find_segment(index, lookback: 7, limit: 50, offset: 0, by: 'score', order: 'DESC')
