@@ -79,18 +79,8 @@ export default class Activity extends Component {
     updateParams({ event_filter: key })
   }
 
-  _renderTable () {
-    const { loading, activity, onSort } = this.props;
-
-    if (loading) {
-      return <LoadingTable rows={20} columns={COLUMNS} />;
-    } else {
-      return <Table onSort={onSort} columns={COLUMNS} data={activity} />;
-    }
-  }
-
   render() {
-    const { lookback, ...paginator } = this.props;
+    const { lookback, activity, ...paginator } = this.props;
 
     return (
       <div>
@@ -101,7 +91,7 @@ export default class Activity extends Component {
               <div className={styles.dateRange}>last {lookback} days</div>
               <Select options={OPTIONS} onChange={e => this.onChange(e)} />
             </h1>
-            {this._renderTable()}
+            <Table columns={COLUMNS} data={activity} />
             <Paginator {...paginator} />
           </div>
         </div>

@@ -8,7 +8,7 @@ const LABELS = ['Most Engaged', 'Engaged', 'Passive', 'Least Engaged'];
 const getSegments =
   ({ loader = null } = {}) =>
     ComposedComponent =>
-      @getScore()
+      @getScore({ loader })
       class GetSegments extends Component {
         state = {
           segments: null
