@@ -1,6 +1,6 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
-import { Link } from 'react-router-dom';
+import { withRouter } from 'react-router-dom';
 import { any, debounce } from 'underscore';
 import PopupInput from 'components/core/popup_input';
 import { get } from 'util/request_helpers';
@@ -17,7 +17,8 @@ class Globosearch extends Component {
 
   static propTypes = {
     product: PropTypes.object.isRequired,
-    score: PropTypes.object.isRequired
+    score: PropTypes.object.isRequired,
+    history: PropTypes.object.isRequired
   };
 
   _search (query) {
@@ -31,9 +32,11 @@ class Globosearch extends Component {
   }
 
   _renderResult ({ user_id, email }) {
+    const path = `/user/${user_id}`;
+
     return (
       <div key={user_id} className={styles.result}>
-        <Link to={`/user/${user_id}`}>{email}</Link>
+        <a href={path} onClick={() => history.push(path)}>{email}</a>
       </div>
     );
   }
@@ -65,4 +68,4 @@ class Globosearch extends Component {
   }
 }
 
-export default Globosearch;
+export default withRouter(Globosearch);
