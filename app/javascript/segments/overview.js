@@ -6,6 +6,7 @@ import Heading from 'components/layout/heading';
 import Table from 'components/table/simple';
 import EditFilterButton from 'views/filters/edit_filter_button';
 import getSegments from 'components/decorators/get_segments';
+import LoadingTable from 'components/loading_table';
 
 const NAME_TO_BUCKET = {
   'Least Engaged': 1,
@@ -30,7 +31,20 @@ const COLUMNS = [
   }
 ];
 
-@getSegments({ loader: <h1>Loading…</h1> })
+const Loading = () => (
+  <div>
+    <Heading>
+      Segments
+    </Heading>
+    <div className={styles.content}>
+      <div className={styles.segments}>
+        <LoadingTable columns={COLUMNS} rows={4} />
+      </div>
+    </div>
+  </div>
+);
+
+@getSegments({ loader: <Loading /> })
 class Overview extends Component {
   static propTypes = {
     product: PropTypes.object.isRequired,

@@ -1,0 +1,16 @@
+@import '../../../lib/ui_common/theme.scss';
+
+.container {
+  position: relative;
+  height: 60px;
+
+  .bar {
+    position: absolute;
+    top: 50%;
+    left: 15px;
+    right: 15px;
+    background: $black10;
+    height: 8px;
+    border-radius: 4px;
+  }
+}
