@@ -1,23 +1,48 @@
 import PropTypes from 'prop-types';
+import React, { Component } from 'react';
 import classNames from 'classnames';
-import React from 'react';
 import Gravatar from 'react-gravatar';
+import { get } from 'util/request_helpers';
 
 import styles from './avatar.scss';
 
-const Avatar = ({ email, className }) => {
-  const classes = classNames(className, styles.container);
+class Avatar extends Component {
+  static propTypes = {
+    email: PropTypes.string,
+    className: PropTypes.string
+  };
 
-  return (
-    <div className={classes}>
-      <Gravatar size={35} email={email} default='https://cdn.filestackcontent.com/GUIvSGTfT6OKD6vSWrxO' className={styles.avatar} />
-    </div>
-  );
-};
+  constructor ({ email='' }) {
+    super();
 
-Avatar.propTypes = {
-  email: PropTypes.string,
-  className: PropTypes.string
-};
+    const defaultURL = 'https://cdn.filestackcontent.com/GUIvSGTfT6OKD6vSWrxO';
+    const defaultDataURI = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAkCAAAAADEa8dEAAABcklEQVQ4y+WUXU/CMBSGn+6DsYmGMFD8QIUEE73y//8PjYEomKggAZwwYGPQecFGGIx4r+emp+nT9pw3bytG/B4KfxnS1lnojALDzGsQDsaBYtnGeknEOs1aUwDtOu+2PQDl7ERsQeNGiGX6k1BUX8gWs4vRELuahJaPvlHNwbQZKLJ0KYBxU9YKicK7vqjnAKuCtC4FwGGF92R3X9hZvBEUIB+VYuPPEtCcHN5D4x0UMvF+wSQBSTTmIT5kWEbQMowF2hDz6Lx4AUX64WreB31X8dPrDJSys7YEcN5SFI9CrT4N3IIZjB3U5T6Ig7v2pAOo5739EOat8x2opq330q9beIYOC+1M3+MCoNORlMv9D8nxhZIOyRcH6HYBem5dTzVd29nYPG3KNKg7TNQxfZUyFj8WXrbW/S5W42AYCitx0pUSMaJ2f6NGfqaiJZ3ptnyATC0H3vMMQKvY2x6Xn66nHpW1Vf49Nw5O9J2H8H8/jB9+tom80MqIOwAAAABJRU5ErkJggg==';
+
+    this.state = {
+      defaultImage: defaultURL
+    };
+  }
+
+  componentDidMount() {
+    const { email } = this.props;
+    const clearbitImage = `https://logo.clearbit.com/${email.split('@')[1]}`;
+
+    window.fetch(clearbitImage).then(() => {
+      this.setState({ defaultImage: clearbitImage });
+    });
+  }
+
+  render() {
+    const { email, className } = this.props;
+    const { defaultImage } = this.state;
+    const classes = classNames(className, styles.container);
+
+    return (
+      <div className={classes}>
+        <Gravatar size={35} email={email} default={defaultImage} className={styles.avatar} />
+      </div>
+    );
+  }
+}
 
 export default Avatar;
