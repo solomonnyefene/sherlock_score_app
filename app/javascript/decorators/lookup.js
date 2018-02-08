@@ -2,17 +2,20 @@ import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import { any, isNull, reduce } from 'underscore';
 import { get } from 'util/request_helpers';
-import { camelCase } from 'lodash';
+import { camelCase, isEmpty, map, pickBy } from 'lodash';
+import { isNullOrUndefined } from 'util';
 
-const lookup = ({ loader = null, path = '/', limit: initialLimit = 50, offset: initialOffset = 0, id = null, sortDirection: initialSortDirection, sortBy: initialSortBy } = {}) => (
+const lookup = ({ loader = null, path: initialPath = '/', params: initialParams = {}, limit: initialLimit = 50, offset: initialOffset = 0, id = null, sortDirection: initialSortDirection, sortBy: initialSortBy } = {}) => (
   ComposedComponent => (
     class Lookup extends Component {
       state = {
+        params: initialParams,
+        path: initialPath,
         limit: initialLimit,
         offset: initialOffset,
         sortBy: initialSortBy,
         sortDirection: initialSortDirection,
-        data: null
+        data: {}
       };
 
       static propTypes = {
@@ -51,10 +54,15 @@ const lookup = ({ loader = null, path = '/', limit: initialLimit = 50, offset: i
 
       get _endpoint () {
         const { score } = this.props;
-        const { limit, offset, sortBy, sortDirection } = this.state
+        const { path, params, limit, offset, sortBy: by, sortDirection: order } = this.state
         const computedPath = typeof path === 'function' ? path(this.props) : path
+        const setParams = pickBy({ limit, offset, by, order, ...params }, val => !isNullOrUndefined(val))
+        const queryParams = map(
+          setParams,
+          (val, name) => `${name}=${val}`
+        )
 
-        return `/scores/${ score.id }${ computedPath }?limit=${ limit }&offset=${ offset }&order=${ sortDirection }&by=${ sortBy }`;
+        return `/scores/${ score.id }${ computedPath }?${ queryParams.join('&') }`;
       }
 
       get _total() {
@@ -92,8 +100,16 @@ const lookup = ({ loader = null, path = '/', limit: initialLimit = 50, offset: i
         this.setState(({ limit }) => ({ offset: (page * limit) - limit }), this._getResults)
       }
 
+      _updateParams = newParams => {
+        this.setState(({ params }) => ({
+          params: { ...params, ...newParams }
+        }), this._getResults)
+      }
+
       render() {
-        if (!this.state.data) {
+        const isLoading = isEmpty(this.state.data)
+
+        if (isLoading && loader) {
           return loader;
         }
 
@@ -103,10 +119,11 @@ const lookup = ({ loader = null, path = '/', limit: initialLimit = 50, offset: i
           totalPages: this._totalPages,
           currentPage: this._currentPage,
           onSort: this._onSort,
-          onPageChange: this._onPageChange
+          onPageChange: this._onPageChange,
+          updateParams: this._updateParams
         }
 
-        return <ComposedComponent {...this.props} {...this.state} {...this.state.data} {...helpers}/>;
+        return <ComposedComponent {...this.props} {...this.state} {...this.state.data} {...helpers} loading={isLoading} />;
       }
     }
   )
