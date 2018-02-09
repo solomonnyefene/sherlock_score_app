@@ -27,9 +27,14 @@ class Avatar extends Component {
     const { email } = this.props;
     const clearbitImage = `https://logo.clearbit.com/${email.split('@')[1]}`;
 
-    window.fetch(clearbitImage).then(() => {
-      this.setState({ defaultImage: clearbitImage });
-    });
+    if (email) {
+      window.fetch(clearbitImage, {
+        method: 'GET',
+        mode: 'no-cors',
+      }).then(() => {
+        this.setState({ defaultImage: clearbitImage });
+      });
+    }
   }
 
   render() {
