@@ -33,9 +33,14 @@ const lookup = ({ loader = null, path: initialPath = '/', params: initialParams 
         }
       }
 
+      componentDidUpdate () {
+        if (!this.state.data) {
+          this._getResults();
+        }
+      }
+
       _getResults () {
         const { score } = this.props;
-        this._resetResults()
 
         get(this._endpoint, response => {
           const data = reduce(response, (memo, value, key) => {
@@ -94,18 +99,18 @@ const lookup = ({ loader = null, path: initialPath = '/', params: initialParams 
           const sortedData = this.state.data[dataKey].sort(sorter)
           this.setState(prevState => ({ data: { ...prevState.data, [dataKey]: sortedData } }))
         } else {
-          this.setState({ sortBy, sortDirection }, this._getResults)
+          this.setState({ sortBy, sortDirection }, this._resetResults)
         }
       }
 
       _onPageChange = page => {
-        this.setState(({ limit }) => ({ offset: (page * limit) - limit }), this._getResults)
+        this.setState(({ limit }) => ({ offset: (page * limit) - limit }), this._resetResults)
       }
 
       _updateParams = newParams => {
         this.setState(({ params }) => ({
           params: { ...params, ...newParams }
-        }), this._getResults)
+        }), this._resetResults)
       }
 
       render() {
