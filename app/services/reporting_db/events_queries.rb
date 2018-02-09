@@ -5,9 +5,8 @@ module ReportingDB
   # defining some interface.  They also rely on the methods defined in
   # ReportingDB::Connection: #query/2, #execute/2, #escape/1, #transaction/1
   module EventsQueries
-    ALL = 'IN (SELECT event_id FROM events)'.freeze
-    WEIGHTED = 'IN (SELECT event_id FROM event_weights)'.freeze
-    UNWEIGHTED = 'NOT IN (SELECT event_id FROM event_weights)'.freeze
+    WEIGHTED = 'WHERE id IN (SELECT event_id FROM event_weights)'.freeze
+    UNWEIGHTED = 'WHERE id NOT IN (SELECT event_id FROM event_weights)'.freeze
 
     def events_by_type(type, **options)
       case type&.to_sym
@@ -21,7 +20,7 @@ module ReportingDB
     end
 
     def all_events(lookback: 7, **options)
-      pull_events(lookback: lookback, events: ALL, **options)
+      pull_events(lookback: lookback, events: nil, **options)
     end
 
     def weighted_events(lookback: 7, **options)
@@ -72,24 +71,38 @@ module ReportingDB
     private
 
     def pull_events(lookback: 7, events:, by: 'active_users', order: 'DESC', limit: 50, offset: 0)
-      query(%[
+      results = query(%[
         SELECT
-          event_id AS id,
-          name,
-          COUNT(DISTINCT user_id) AS active_users,
-          CAST(SUM(count) as UNSIGNED) AS total_events,
-          (SUM(count) / COUNT(DISTINCT user_id)) as avg_times_per_user,
-          AVG(score) as avg_score
-        FROM user_event_counts
-          JOIN events ON id = event_id
-          LEFT JOIN current_user_scores_#{lookback}d USING (user_id)
-        WHERE event_id #{events}
-          AND days_ago < ?
-        GROUP BY event_id
+          id, name, active_users, total_events, avg_score
+        FROM (
+          SELECT id,
+            COUNT(user_id) AS active_users,
+            CAST(SUM(total) AS UNSIGNED) AS total_events,
+            AVG(score) AS avg_score
+          FROM events
+            JOIN event_user_totals_#{lookback}d ON event_id = events.id
+            LEFT JOIN current_user_scores_#{lookback}d USING (user_id)
+          #{events}
+          GROUP BY id
+        ) t JOIN events USING (id)
         ORDER BY `#{escape(by)}` #{order}
         LIMIT ?
-        OFFSET ?
-      ].squish, lookback, limit, offset).to_a
+        OFFSET ?;
+      ].squish, limit, offset).to_a
+
+      total = query(%[
+        SELECT CAST(sum(counts.t) AS UNSIGNED) as total
+        FROM (
+                SELECT COUNT(DISTINCT id) as t
+                FROM events
+                    JOIN event_user_totals_#{lookback}d ON event_id = events.id
+                    LEFT JOIN current_user_scores_#{lookback}d USING (user_id)
+                #{events}
+                GROUP BY id
+        ) counts;
+      ].squish).to_a.first['total']
+
+      [results, total]
     end
   end
 end
