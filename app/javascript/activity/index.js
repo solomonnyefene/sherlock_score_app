@@ -80,7 +80,7 @@ export default class Activity extends Component {
   }
 
   render() {
-    const { lookback, activity, onSort, ...paginator } = this.props;
+    const { lookback, activity, onSort, params: { event_filter }, ...paginator } = this.props;
 
     return (
       <div>
@@ -89,7 +89,7 @@ export default class Activity extends Component {
           <div className={styles.activeUsers}>
             <h1 className={styles.events}>
               <div className={styles.dateRange}>last {lookback} days</div>
-              <Select options={OPTIONS} onChange={e => this.onChange(e)} />
+              <Select options={OPTIONS} onChange={e => this.onChange(e)} value={event_filter} />
             </h1>
             <Table onSort={onSort} columns={COLUMNS} data={activity} />
             <Paginator {...paginator} />
