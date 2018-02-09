@@ -1,5 +1,5 @@
 {
   lookback: @lookback,
   activity: @result,
-  total: @result.length
+  total: @total
 }

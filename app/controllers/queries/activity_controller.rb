@@ -1,7 +1,7 @@
 module Queries
   class ActivityController < Queries::QueryController
     def index
-      @result = db.events_by_type(params[:event_filter], all_params)
+      @result, @total = db.events_by_type(params[:event_filter], all_params)
     end
 
     def show
