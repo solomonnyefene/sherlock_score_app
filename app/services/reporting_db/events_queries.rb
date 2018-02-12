@@ -32,7 +32,7 @@ module ReportingDB
     end
 
     def find_event(id, lookback: 7)
-      pull_events(lookback: lookback, events: "= #{escape(id)}").first
+      pull_events(lookback: lookback, events: "WHERE id = #{escape(id)}").first
     end
 
     def occurrences_over_time_for_event(id)

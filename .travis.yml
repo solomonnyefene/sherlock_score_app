@@ -35,3 +35,4 @@ script:
 
 notifications:
   slack: km:nhbSDlrPk0kARC9Ekc0ewSe7
+  
