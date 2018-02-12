@@ -89,7 +89,7 @@ const lookup = ({ loader = null, path: initialPath = '/', params: initialParams 
       }
 
       _resetResults () {
-        this.setState({ data: null });
+        this.setState({ data: {} });
       }
 
       _onSort = ({ sortBy, sortDirection, sorter, dataKey }) => {
