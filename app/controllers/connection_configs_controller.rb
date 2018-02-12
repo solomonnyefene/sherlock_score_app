@@ -11,7 +11,7 @@ class ConnectionConfigsController < AuthenticatedController
     @connection_config = ConnectionConfig.create(create_params)
   end
 
-  def update;
+  def update
     @connection_config.update(update_params)
   end
 

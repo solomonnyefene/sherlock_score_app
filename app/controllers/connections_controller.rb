@@ -1,7 +1,7 @@
 class ConnectionsController < AuthenticatedController
   load_and_authorize_resource :product
   load_and_authorize_resource :connection, only: :index, through: :product
-  before_action :find_connection_by_provider, :only => :show
+  before_action :find_connection_by_provider, only: :show
 
   def index
     @connections = @connections.includes(:connection_configs)
@@ -23,7 +23,6 @@ class ConnectionsController < AuthenticatedController
   end
 
   private
-
 
   def find_connection_by_provider
     @connection = Connection.includes(:connection_configs).find_by!(provider: params[:id], product_id: params[:product_id])
