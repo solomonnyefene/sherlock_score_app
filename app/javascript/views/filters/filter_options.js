@@ -1,17 +1,20 @@
 import _ from 'underscore';
 import {
-  MORE_THAN, LESS_THAN, TODAY, YESTERDAY, LAST, MONTH, RANGE, FIXED
+  LAST, YESTERDAY, MONTH, EXACTLY, MORE_THAN, LESS_THAN, RANGE, BEFORE, AFTER, ON, BETWEEN
 } from 'models/period_types';
 
-const ANALYZE_PERIODS = [
+const SCORE_PERIODS = [
   LAST,
-  TODAY,
   YESTERDAY,
   MONTH,
+  EXACTLY,
   MORE_THAN,
   LESS_THAN,
   RANGE,
-  ...FIXED
+  BEFORE,
+  AFTER,
+  ON,
+  BETWEEN
 ];
 
 const DEFAULT_OPTIONS = {
@@ -27,21 +30,9 @@ const DEFAULT_OPTIONS = {
     'event',
     'property',
     'first_value',
-    'current_value',
-    'population',
-    'message_delivered',
-    'message_received',
-    'message_opened',
-    'message_clicked',
-    'message_bounce',
-    'message_dropped',
-    'message_converted'
+    'current_value'
   ],
-  listTypes: [
-    'or',
-    'and',
-    'then'
-  ]
+  listTypes: ['and']
 };
 
 export default {
@@ -52,45 +43,9 @@ export default {
   // option types
   DEFAULT: DEFAULT_OPTIONS,
 
-  GLOBAL_FILTER: _.defaults({
-    channels: true,
-    periods: ANALYZE_PERIODS
-  }, DEFAULT_OPTIONS),
-
-  GLOBAL_FILTER_FUNNEL: _.defaults({
-    allowOperatorChange: true,
-    channels: true,
-    globalDateRange: true,
-    filterTypes: [
-      'event',
-      'property'
-    ],
-    hideMixins: ['date_range'],
-    periods: ANALYZE_PERIODS
-  }, DEFAULT_OPTIONS),
-
   PEOPLE_SEARCH: _.defaults({
     listDateRangePicker: true,
     calculatedProperties: true,
-    periods: ANALYZE_PERIODS
-  }, DEFAULT_OPTIONS),
-
-  PEOPLE_SEARCH_FUNNEL: _.defaults({
-    allowOperatorChange: true,
-    calculatedProperties: true,
-    globalDateRange: true,
-    filterTypes: [
-      'event',
-      'property'
-    ],
-    hideMixins: ['date_range'],
-    periods: ANALYZE_PERIODS
-  }, DEFAULT_OPTIONS),
-
-  PEOPLE_SEARCH_CALCULATION_SUBJECT: _.defaults({
-    nesting: false,
-    calculatedProperties: true,
-    hideMixins: ['frequency', 'value', 'first_ever'],
-    periods: ANALYZE_PERIODS
+    periods: SCORE_PERIODS
   }, DEFAULT_OPTIONS)
 };

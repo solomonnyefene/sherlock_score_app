@@ -30,6 +30,7 @@ const LastXDays = ({
         className={styles.duration}
         type="number"
         min="1"
+        max="90"
         onChange={handler}
         onKeyDown={submitHandler}
         value={value}

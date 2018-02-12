@@ -349,7 +349,7 @@ const Period = Model.extend({
     }
 
     const { dateRangeId, startDate = '', endDate = '', type, preset, date } = mapKeys(json, LEGACY_KEYS);
-    const attrs = LEGACY_MAPPINGS[dateRangeId] || LEGACY_MAPPINGS.any_time;
+    const attrs = LEGACY_MAPPINGS[dateRangeId] || LEGACY_MAPPINGS.yesterday;
 
     if (type) {
       return new this({ type, preset, date });

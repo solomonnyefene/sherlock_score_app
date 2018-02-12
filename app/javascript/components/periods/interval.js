@@ -8,12 +8,7 @@ class Interval extends Component {
   static propTypes = {
     definition: PropTypes.object.isRequired,
     period: PropTypes.object.isRequired,
-    onChange: PropTypes.func.isRequired,
-    max: PropTypes.string
-  };
-
-  static defaultProps = {
-    max: '2050-01-01'
+    onChange: PropTypes.func.isRequired
   };
 
   state = {
@@ -40,8 +35,10 @@ class Interval extends Component {
   }
 
   render () {
-    const { period, max } = this.props;
+    const { period } = this.props;
     const [start, end] = period.getInterval();
+    const min = moment().startOf('day').subtract(90, 'day').format('YYYY-MM-DD');
+    const max = moment().startOf('day').format('YYYY-MM-DD');
 
     return (
       <div className={styles.field}>
@@ -50,7 +47,7 @@ class Interval extends Component {
           type="date"
           onChange={e => this._setInterval({ start: e.target.value })}
           value={start}
-          min="1970-01-01"
+          min={min}
           max={max}
         />
         {' and '}
@@ -59,14 +56,14 @@ class Interval extends Component {
           type="date"
           onChange={e => this._setInterval({ end: e.target.value })}
           value={end}
-          min="1970-01-01"
+          min={min}
           max={max}
         />
         <Calendar
           className={styles.threePanes}
           visibleMonths={3}
           onSelectDate={this._selectDateFromCalendar.bind(this)}
-          minDate={moment('1970-01-01')}
+          minDate={moment(min)}
           maxDate={moment(max)}
           startDate={start}
           endDate={end}

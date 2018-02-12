@@ -1,0 +1,9 @@
+@import '../../lib/ui_common/score_theme.scss';
+
+.container {
+  background-color: $contentBackground;
+  border: 1px solid $borderColor;
+  border-radius: 4px;
+  padding: 15px;
+  margin: 10px;
+}
