@@ -34,7 +34,7 @@ const lookup = ({ loader = null, path: initialPath = '/', params: initialParams 
       }
 
       componentDidUpdate () {
-        if (!this.state.data) {
+        if (isEmpty(this.state.data)) {
           this._getResults();
         }
       }
