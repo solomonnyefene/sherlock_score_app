@@ -17,8 +17,11 @@ Rails.application.routes.draw do
   resources :km_registrations, only: [:new, :create], path: :registrations
   resources :products, only: :index, defaults: { format: :json } do
     get 'slack_channels', to: 'connections#slack_channels', member: true
-    resources :connections, only: [:index, :create], defaults: { format: :json }
-    resources :scores, except: [:new, :edit, :destroy], defaults: { format: :json }
+    resources :connections, only: [:index, :show, :create], defaults: { format: :json }
+
+    resources :scores, except: [:new, :edit, :destroy], defaults: { format: :json } do
+      resources :connection_configs, only: [:create, :update], defaults: { format: :json }, member: true
+    end
     resources :segments, except: [:show, :new, :edit], defaults: { format: :json }
   end
 

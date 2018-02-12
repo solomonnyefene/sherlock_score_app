@@ -24,6 +24,16 @@ class Ability
       }
     }
 
+    can :crud, ConnectionConfig, score: {
+      product: {
+        account: {
+          accounts_users: {
+            user_id: user.id
+          }
+        }
+      }
+    }
+
     can :crud, Score, product: {
       account: {
         accounts_users: {

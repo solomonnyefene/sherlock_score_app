@@ -4,28 +4,16 @@ import mountReactions, { ADD_CONFIGURATION } from 'modules/connection/reactions/
 import styles from '../index.scss'
 import listStyles from './list.scss'
 import MaterialIcon from 'material-icons-react'
-import Toggle from 'react-toggle'
+import Select from 'components/km_select'
 
-const QUANTILE_NAMES = [
-  'Highly Engaged',
-  'Engaged',
-  'Passive',
-  'Unengaged',
-  'In Danger'
-].reverse()
-
-class Configuration extends Component {
+class Channel extends Component {
   renderRealtime(props) {
     const {
-      segment_type,
-      segment,
-      config, // @TODO Hook to Slack to keep channel names up to date.
+      id,
+      name
      } = props
-     const channelNames = config.map(c => '#' + c.name).join(', ')
-     const isAll = segment_type === 'all_quantiles'
-     const segmentName = QUANTILE_NAMES[segment - 1]
 
-     return <span>Send <b>realtime</b> notifications about { isAll && <b>all</b> } new { !isAll && <b>{ segmentName }</b> } users to <b>{ channelNames }</b>.</span>
+     return <span><b>#{ name }</b></span>
   }
   render() {
     return (
@@ -34,11 +22,7 @@ class Configuration extends Component {
           { this.renderRealtime(this.props) }
         </div>
         <div className={ listStyles.actions }>
-          <Toggle className={ listStyles.toggle } />
-          <a className={ listStyles.edit }>
-            <MaterialIcon icon="edit" size={16} />
-          </a>
-          <a className={ listStyles.delete }>
+          <a onClick={this.props.onDelete} className={ listStyles.delete }>
             <MaterialIcon icon="delete" size={16} />
           </a>
         </div>
@@ -48,37 +32,124 @@ class Configuration extends Component {
 }
 
 class SlackConfigurationList extends Component {
-  componentWillMount() {
-    mountReactions()
+  state = {
+    slackChannels: [],
+    selectedChannel: null
   }
+
+  componentWillMount() {
+    const { connection } = this.props
+    fetch(`/products/${ connection.product_id }/slack_channels/`, {
+      credentials: 'same-origin'
+    })
+      .then(r => r.json())
+      .then(({ data: { slackChannels } }) => {
+        this.setState({ slackChannels })
+      })
+  }
+
+  onChannelChange = ({ key, name }) => this.setState({ selectedChannel: { id: key, name } })
+  onAddChannel = () => {
+    const { selectedChannel } = this.state
+    const { config, configId, connection, scoreId, refetch } = this.props
+
+    // Sanity checks.
+    if (!selectedChannel) {
+      return
+    }
+
+    if (config && config.channels && config.channels.find(c => c.id === selectedChannel.id)) {
+      alert('Channel already added.')
+      return
+    }
+
+    // Create or update the config.
+    let request
+    if (!config) {
+      request = fetch(`/products/${connection.product_id}/scores/${ scoreId }/connection_configs`, {
+        credentials: 'same-origin',
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          provider: connection.provider,
+          config: { channels: [selectedChannel] }
+        })
+      })
+    } else {
+      request = fetch(`/products/${connection.product_id}/scores/${ scoreId }/connection_configs/${ configId }`, {
+        credentials: 'same-origin',
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          provider: connection.provider,
+          config: { ...config, channels: [...(!!config.channels && config.channels), selectedChannel] }
+        })
+      })
+    }
+
+    request
+      .then(r => r.json())
+      .then(refetch)
+      .catch(e => {
+        console.error(e)
+        alert(e.message)
+      })
+  }
+
+  onDeleteChannel = (id) => {
+    const { config, configId, connection, scoreId, refetch } = this.props
+
+    // Sanity checks.
+    if (!id) {
+      return
+    }
+
+    if (config && !config.channels.find(c => c.id === id)) {
+      alert("Channel isn't saved.")
+      return
+    }
+
+    // Delete the channel object.
+    const index = config.channels.findIndex(c => c.id === id)
+    config.channels.splice(index, 1)
+
+    fetch(`/products/${connection.product_id}/scores/${ scoreId }/connection_configs/${ configId }`, {
+      credentials: 'same-origin',
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        provider: connection.provider,
+        config
+      })
+    }).then(r => r.json())
+      .then(refetch)
+      .catch(e => {
+        console.error(e)
+        alert(e.message)
+      })
+  }
+
   render() {
-    const { hub, scoreId, store } = this.props
-    const {
-      connection: {
-        data: { monitoredSegments: { byScoreId } }
-      }
-    } = store
+    const { slackChannels, selectedChannel } = this.state
+    const { view, scoreId, config = {} } = this.props
+    const { channels = [] } = config
 
-    const monitoredSegments = byScoreId[scoreId] || []
-
-    const fakeConfigs = [{
-      isAll: true,
-      segmentName: null,
-      channels: [{
-        id: 'CABC123',
-        name: 'Sales'
-      }],
-      type: 'realtime'
-    }]
-
-    const configurations = fakeConfigs.map(ms => <Configuration {...ms} />)
+    const channelList = channels.map((channel) => <Channel onDelete={() => this.onDeleteChannel(channel.id)} {...channel} />)
+    const options = slackChannels.map(c => ({ key: c.id, name: c.name }))
 
     return [
       <div className={ styles.options }>
-        { configurations }
+        { channelList.length ? channelList : <span>Select and add a channel to start receiving daily updates.</span> }
       </div>,
       <div className={ styles.footer }>
-        <Button onClick={() => hub.emit(ADD_CONFIGURATION, scoreId)}>Add Configuration</Button>
+        <Select options={options} onChange={this.onChannelChange} />
+        <Button disabled={!selectedChannel} onClick={this.onAddChannel}>Add Channel</Button>
       </div>
     ]
   }

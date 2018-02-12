@@ -1,0 +1,7 @@
+{
+  id: @connection_config.id,
+  score_id: @connection_config.score_id,
+  connection_id: @connection_config.connection_id,
+  config: @connection_config.config,
+  active: @connection_config.active
+}

@@ -9,6 +9,7 @@
     credentials: {
       expires_at: connection.credentials['expires_at'] || false
     },
-    config: connection.config
+    metadata: connection.config,
+    configs: connection.connection_configs
   }
 end

@@ -30,10 +30,8 @@ script:
   - bin/rubocop
   - bin/rspec spec
   # Build the image and push the heroku preview server.
-  - if [ $TRAVIS_BRANCH == "master" && $TRAVIS_PULL_REQUEST == "false" ]; then
-      docker build  -f Dockerfile.prod --build-arg SECRET_KEY_BASE=$SECRET_KEY_BASE --build-arg MOCK_PRODUCT_CREDENTIALS=$MOCK_PRODUCT_CREDENTIALS --build-arg MOCK_PRODUCT_ID=$MOCK_PRODUCT_ID --build-arg CLEARDB_HOST=$CLEARDB_HOST --build-arg CLEARDB_USERNAME=$CLEARDB_USERNAME --build-arg CLEARDB_PASSWORD=$CLEARDB_PASSWORD --build-arg CLEARDB_DATABASE=$CLEARDB_DATABASE -t registry.heroku.com/sherlock-preview-server/web .;
-      docker push registry.heroku.com/sherlock-preview-server/web;
-    fi
+  - if [ $TRAVIS_BRANCH == "master" ] && [ $TRAVIS_PULL_REQUEST == "false" ]; then docker build  -f Dockerfile.prod --build-arg SECRET_KEY_BASE=$SECRET_KEY_BASE --build-arg MOCK_PRODUCT_CREDENTIALS=$MOCK_PRODUCT_CREDENTIALS --build-arg MOCK_PRODUCT_ID=$MOCK_PRODUCT_ID --build-arg CLEARDB_HOST=$CLEARDB_HOST --build-arg CLEARDB_USERNAME=$CLEARDB_USERNAME --build-arg CLEARDB_PASSWORD=$CLEARDB_PASSWORD --build-arg CLEARDB_DATABASE=$CLEARDB_DATABASE -t registry.heroku.com/sherlock-preview-server/web .; fi
+  - if [ $TRAVIS_BRANCH == "master" ] && [ $TRAVIS_PULL_REQUEST == "false" ]; then docker push registry.heroku.com/sherlock-preview-server/web; fi
 
 notifications:
   slack: km:nhbSDlrPk0kARC9Ekc0ewSe7

@@ -6,67 +6,74 @@ import Heading from 'components/layout/heading'
 import Button from 'components/button'
 import Notification from 'components/notification'
 import MaterialIcon from 'material-icons-react'
+import getScore from 'components/decorators/get_score'
 import qs from 'qs'
 import Score from './score'
-import mountBaseReactions from 'modules/connection/reactions/base'
+import Slack from './slack'
+import allProviders from '../providers'
+import { isEmpty } from 'lodash'
 
-const providerComponentsLoaders = {
-  slack: () => import('./slack').then(m => m.default)
+const providerComponents = {
+  slack: Slack
 }
 
+@getScore({ loader: 'Loading score...' })
 class ConfigureDestination extends Component {
-  constructor(props) {
-    super(props)
-
-    this.loadProviderComponents = this.loadProviderComponents.bind(this)
-
-    this.state = {
-      ProviderComponents: null
-    }
+  state = {
+    connection: {}
   }
+
   componentWillMount() {
-    mountBaseReactions()
-    this.loadProviderComponents()
-  }
-  loadProviderComponents() {
     const {
       match: {
         params: { provider: providerParam }
       }
     } = this.props
 
-    const loader = providerComponentsLoaders[providerParam]
-    loader()
-      .then(components => this.setState({ ProviderComponents: components }))
-      .catch(err => alert(err))
+    if (!providerComponents[providerParam]) {
+      console.warn(`Missing configuration components for provider: ${ providerParam }`)
+    }
+
+    this.fetchConnection()
   }
+
+  fetchConnection = () => {
+    const {
+      score,
+      match: {
+        params: { provider: providerParam }
+      }
+    } = this.props
+
+    fetch(`/products/${ score.get('product_id') }/connections/${ providerParam }`, {
+      credentials: 'same-origin'
+    })
+      .then(response => response.json())
+      .then(connection => this.setState({ connection }))
+  }
+
   parseQueryParams(searchString) {
     const params = qs.parse(searchString.substring(1))
     return params
   }
+
   render() {
+    const { connection: { configs = [], ...connection } } = this.state
     const {
-      store: {
-        connection: {
-          allProviders,
-          data: {
-            connections: {
-              byProvider: connectionsByProvider
-            }
-          }
-        }
-      },
-      // Router related stuff
+      score,
       location: { search },
       match: {
         params: { provider: providerParam }
       }
     } = this.props
 
-    const provider = allProviders.find(i => i.name === providerParam)
-    const connection = connectionsByProvider[provider.name]
+    if (isEmpty(connection)) {
+      return null
+    }
 
-    // Handle the success query param. This is set after a user firs
+    const provider = allProviders.find(i => i.name === providerParam)
+
+    // Handle the success query param. This is set after a user first
     // connects a destination. This logic should be moved to the connection
     // connection controller?
     let showSuccess = false
@@ -75,8 +82,11 @@ class ConfigureDestination extends Component {
       showSuccess = true
     }
 
-    // @TODO Get score IDs from state.
-    const scores = [4].map(scoreId => <Score { ...this.state } {...this.props} scoreId={scoreId} connection={connection} />)
+    // NOTE The "array" of scores
+    const scores = [score].map(score => {
+      const providerConfig = configs.find(c => c.score_id = score.id) || {}
+      return <Score refetch={this.fetchConnection} ProviderComponents={providerComponents[providerParam]} scoreId={score.id} connection={connection} active={providerConfig.active} configId={providerConfig.id} config={ providerConfig.config } />
+    })
 
     return (
       <div>

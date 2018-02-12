@@ -1,25 +1,17 @@
 import React, { Component } from 'react'
 import classNames from 'classnames'
 import styles from './destination.scss'
-
+import { groupBy } from 'lodash'
 import MaterialIcon from 'material-icons-react'
 import Button from 'components/button'
 
 class Destination extends Component {
-  constructor(props) {
-    super(props)
-
-    this.onConnectClick = this.onConnectClick.bind(this)
-    this.onConfigureClick = this.onConfigureClick.bind(this)
-    this.renderScoreCount = this.renderScoreCount.bind(this)
-    this.renderConnect = this.renderConnect.bind(this)
-  }
-  onConnectClick(e) {
+  onConnectClick = e => {
     e.preventDefault()
     const { name } = this.props.provider
     window.location = `/destinations/auth/${ name }`
   }
-  onConfigureClick(e) {
+  onConfigureClick = e => {
     e.preventDefault()
     const { id, provider } = this.props.connection
 
@@ -27,13 +19,16 @@ class Destination extends Component {
       window.location = `/destinations/${ provider }/configure`
     }
   }
-  renderScoreCount() {
-    const { monitored_segment_count } = this.props.connection
+  renderScoreCount = () => {
+    const { configs } = this.props.connection
+    const configsByScore = groupBy(configs, 'score_id')
+    const count = Object.keys(configsByScore).length
+
     return (
       <div className={ styles.right }>
         <div className={ styles.circle } />
         <span className={ styles.count }>
-          { monitored_segment_count } score profile synced
+          { count } score profiles synced
         </span>
         <span className={ styles.arrow }>
           <MaterialIcon icon="keyboard_arrow_right" size={48} />
@@ -41,7 +36,7 @@ class Destination extends Component {
       </div>
     )
   }
-  renderConnect() {
+  renderConnect = () => {
     const { readableName } = this.props.provider
     return (
       <div className={ styles.right }>
@@ -50,13 +45,16 @@ class Destination extends Component {
     )
   }
   render() {
-    const { provider, connection } = this.props
     const {
-      name,
-      icon,
-      readableName,
-      description
-    } = provider
+      connection,
+      provider: {
+        name,
+        icon,
+        readableName,
+        description
+      }
+    } = this.props
+
     return (
       <div key={name} onClick={this.onConfigureClick} className={ classNames(styles.destination, { [styles.connected]: !!connection }) }>
         <div className={ styles.icon } style={{ backgroundImage:`url(${ icon })` }}></div>

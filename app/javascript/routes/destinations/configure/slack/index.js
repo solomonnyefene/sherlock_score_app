@@ -3,5 +3,5 @@ import Configure from './configure'
 
 export default {
   List,
-  Configure
+  Configure: List
 }

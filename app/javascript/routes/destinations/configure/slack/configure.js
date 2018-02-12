@@ -17,6 +17,9 @@ const SEGMENTS = [
 ]
 
 class Configure extends Component {
+  state = {
+
+  }
   constructor(props) {
     super(props)
 
@@ -25,15 +28,10 @@ class Configure extends Component {
     this.handleNextStep = this.handleNextStep.bind(this)
     this.handleSave = this.handleSave.bind(this)
     this.handleSegmentsListChange = this.handleSegmentsListChange.bind(this)
-    this.renderStep1 = this.renderStep1.bind(this)
-    this.renderStep2 = this.renderStep2.bind(this)
     this.handleChannelSelect = this.handleChannelSelect.bind(this)
     this.handleAddChannel = this.handleAddChannel.bind(this)
   }
-  componentWillMount() {
-    mountSlackReactions(this.props.scoreId)
-    this.props.hub.emit(FETCH_SLACK_CHANNELS)
-  }
+
   handleCancel() {
     this.props.hub.emit(CANCEL_CONFIGURATION, this.props.scoreId)
   }
@@ -58,27 +56,7 @@ class Configure extends Component {
   handleAddChannel(channel) {
     this.props.hub.emit(ADD_CHANNEL)
   }
-  renderStep1() {
-    const { scoreId, store } = this.props
-    const { quantile } = store.connection.ui.configure[scoreId].formState
-
-    return (
-      <div className={ configureStyles.stepContainer }>
-        <p>What segments do you want to send to Slack?</p>
-        <div className={ configureStyles.segmentList }>
-          { SEGMENTS.map(s => (
-            <div className={ configureStyles.segment }>
-            <label>
-              <input type="radio" value={ s.quantile } checked={ quantile === s.quantile } onChange={ this.handleSegmentsListChange } />
-              { s.name }
-            </label>
-            </div>
-          )) }
-        </div>
-      </div>
-    )
-  }
-  renderStep2() {
+  renderSelectChannels = () => {
     const { formState } = this.props.store.connection.ui.configure[this.props.scoreId]
     const currentProductId = this.props.store.product.currentProductId
     const channels = this.props.store.connection.data.slackChannels.byProductId[currentProductId]
@@ -101,13 +79,10 @@ class Configure extends Component {
   }
   render () {
     const scoreId = this.props.scoreId
-    const { formState } = this.props.store.connection.ui.configure[scoreId]
-    const step = formState.step
 
     return [
       <div className={ styles.options }>
-      { step === 1 && this.renderStep1() }
-      { step === 2 && this.renderStep2() }
+      { this.renderSelectChannels() }
       </div>,
       <div className={ styles.footer }>
         <Button onClick={ this.handleCancel }>Cancel</Button>
