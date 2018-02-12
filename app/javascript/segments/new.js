@@ -1,20 +1,27 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import NewFilter from 'views/filters/new';
+import PreviewFilter from 'views/filters/preview';
 import Filters from 'models/filters';
-import getEvents from 'components/decorators/get_events';
+import getScore from 'components/decorators/get_score';
 
-@getEvents({ loader: <h1>Loading…</h1> })
+@getScore({ loader: <h1>Loading…</h1> })
 class NewSegment extends Component {
   static propTypes = {
-    product: PropTypes.object.isRequired
+    product: PropTypes.object.isRequired,
+    score: PropTypes.object.isRequired
   };
 
   render () {
-    const { product } = this.props;
+    const { product, score } = this.props;
     const filter = new Filters.parse({ type: 'and', operands: [] }, product);
 
-    return <NewFilter filter={filter} />;
+    return (
+      <div>
+        <NewFilter filter={filter} />
+        <PreviewFilter filter={filter} score={score} />
+      </div>
+    );
   }
 }
 

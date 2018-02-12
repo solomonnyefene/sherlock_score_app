@@ -24,6 +24,8 @@ Rails.application.routes.draw do
 
   scope module: 'queries' do
     resources :scores, only: [], defaults: { format: :json } do
+      get '/segments/preview', to: 'segments#preview'
+
       resources :active_users, only: :index
       resources :activity, only: [:index, :show]
       resources :users, only: [:index, :show]
