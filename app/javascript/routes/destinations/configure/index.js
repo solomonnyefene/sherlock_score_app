@@ -9,35 +9,21 @@ import MaterialIcon from 'material-icons-react'
 import getScore from 'components/decorators/get_score'
 import qs from 'qs'
 import Score from './score'
-import Slack from './slack'
 import allProviders from '../providers'
 import { isEmpty } from 'lodash'
-
-const providerComponents = {
-  slack: Slack
-}
 
 @getScore({ loader: 'Loading score...' })
 class ConfigureDestination extends Component {
   state = {
-    connection: {}
+    authorization: null,
+    connections: []
   }
 
   componentWillMount() {
-    const {
-      match: {
-        params: { provider: providerParam }
-      }
-    } = this.props
-
-    if (!providerComponents[providerParam]) {
-      console.warn(`Missing configuration components for provider: ${ providerParam }`)
-    }
-
-    this.fetchConnection()
+    this.fetchAuthorizationWithConnections()
   }
 
-  fetchConnection = () => {
+  fetchAuthorizationWithConnections = () => {
     const {
       score,
       match: {
@@ -45,11 +31,13 @@ class ConfigureDestination extends Component {
       }
     } = this.props
 
-    fetch(`/products/${ score.get('product_id') }/connections/${ providerParam }`, {
+    fetch(`/products/${ score.get('product_id') }/connection_authorizations/${ providerParam }`, {
       credentials: 'same-origin'
     })
       .then(response => response.json())
-      .then(connection => this.setState({ connection }))
+      .then(authorization => {
+        this.setState({ authorization, connections: authorization.connections })
+      })
   }
 
   parseQueryParams(searchString) {
@@ -58,7 +46,7 @@ class ConfigureDestination extends Component {
   }
 
   render() {
-    const { connection: { configs = [], ...connection } } = this.state
+    const { authorization, connections } = this.state
     const {
       score,
       location: { search },
@@ -67,8 +55,8 @@ class ConfigureDestination extends Component {
       }
     } = this.props
 
-    if (isEmpty(connection)) {
-      return null
+    if (!authorization) {
+      return 'Loading'
     }
 
     const provider = allProviders.find(i => i.name === providerParam)
@@ -84,8 +72,13 @@ class ConfigureDestination extends Component {
 
     // NOTE The "array" of scores
     const scores = [score].map(score => {
-      const providerConfig = configs.find(c => c.score_id = score.id) || {}
-      return <Score refetch={this.fetchConnection} ProviderComponents={providerComponents[providerParam]} scoreId={score.id} connection={connection} active={providerConfig.active} configId={providerConfig.id} config={ providerConfig.config } />
+      const connection = connections.find(c => c.score_id = score.id)
+      return <Score
+                refetch={this.fetchAuthorizationWithConnections}
+                authorization={authorization}
+                connection={connection}
+                provider={provider}
+                score={score} />
     })
 
     return (

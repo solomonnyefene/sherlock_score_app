@@ -1,13 +1,11 @@
 {
-  id: @connection.id,
-  product_id: @connection.product_id,
-  user_id: @connection.user_id,
-  provider: @connection.provider,
-  active: @connection.active,
-  monitored_segment_count: @connection.monitored_segment_count,
+  id: @connection_authorization.id,
+  product_id: @connection_authorization.product_id,
+  user_id: @connection_authorization.user_id,
+  integration: @connection_authorization.integration,
   credentials: {
-    expires_at: @connection.credentials['expires_at'] || false
+    expires_at: @connection_authorization.credentials['expires_at'] || false
   },
-  metadata: @connection.config,
-  configs: @connection.connection_configs
+  metadata: @connection_authorization.metadata,
+  connections: @connection_authorization.connections
 }

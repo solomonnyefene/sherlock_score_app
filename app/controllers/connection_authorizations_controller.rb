@@ -1,7 +1,7 @@
 class ConnectionAuthorizationsController < AuthenticatedController
   load_and_authorize_resource :product
   load_and_authorize_resource :connection_authorization, only: :index, through: :product
-  before_action :find_connection_authorization_by_provider, only: :show
+  before_action :find_connection_authorization_by_integration, only: :show
 
   def index
     @connection_authorizations = @connection_authorizations.includes(:connections )
@@ -10,8 +10,8 @@ class ConnectionAuthorizationsController < AuthenticatedController
   def show; end
 
   def slack_channels
-    slack_connection = @product.connections.where(provider: 'slack').first
-    slack = Providers::Slack::API.new(slack_connection.credentials)
+    slack_connection_authorization = @product.connection_authorizations.where(integration: 'slack').first
+    slack = Providers::Slack::API.new(slack_connection_authorization.credentials)
     response = slack.fetch_channels
 
     render json: {
@@ -25,6 +25,6 @@ class ConnectionAuthorizationsController < AuthenticatedController
   private
 
   def find_connection_authorization_by_integration
-    @connection_authorizations = ConnectionAuthorizations.includes(:connections).find_by!(integration: params[:id], product_id: params[:product_id])
+    @connection_authorization = ConnectionAuthorization.includes(:connections).find_by!(integration: params[:id], product_id: params[:product_id])
   end
 end

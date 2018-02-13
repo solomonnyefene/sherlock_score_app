@@ -1,0 +1,11 @@
+{
+  id: @connection.id,
+  score_id: @connection.score_id,
+  product_id: @connection.product_id,
+  integration: @connection.integration,
+  connection_authorization_id: @connection.connection_authorization_id,
+  default_segment: @connection.default_segment,
+  custom_segment_id: @connection.custom_segment_id,
+  config: @connection.config,
+  active: @connection.active
+}
