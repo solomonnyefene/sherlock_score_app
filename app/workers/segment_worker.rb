@@ -6,7 +6,7 @@ class SegmentWorker
 
   def perform(result)
     @result = result
-    @api = Providers::Segment.new(connection.credentials['access_token'])
+    @api = Providers::Segment.new(connection_authorization.credentials['access_token'])
 
     send_traits
   end
@@ -48,7 +48,7 @@ class SegmentWorker
     }
   end
 
-  def connection
-    @connection ||= Connection.find(result['connection_id'])
+  def connection_authorization
+    @connection_authorization ||= ConnectionAuthorization.find(result['connection_authorization_id'])
   end
 end

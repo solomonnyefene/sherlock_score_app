@@ -9,7 +9,7 @@ class SlackWorker
   def perform(result)
     @result = result
 
-    daily_messenger = Providers::Slack::Flows::Daily.new(credentials: connection.credentials)
+    daily_messenger = Providers::Slack::Flows::Daily.new(credentials: connection_authorization.credentials)
 
     result['config']['channels'].each do |channel|
       daily_messenger.start_flow(channel['id'], @result)
@@ -18,7 +18,7 @@ class SlackWorker
 
   private
 
-  def connection
-    @connection ||= Connection.find(result['connection_id'])
+  def connection_authorization
+    @connection_authorization ||= ConnectionAuthorization.find(result['connection_authorization_id'])
   end
 end

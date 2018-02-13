@@ -7,7 +7,7 @@ module Providers
 
         def initialize(payload: {}, credentials: nil)
           @payload = payload.deep_symbolize_keys
-          @api = ::Providers::Slack::API.new(credentials || connection.credentials)
+          @api = ::Providers::Slack::API.new(credentials || connection_authorization.credentials)
 
           ObjectSpace.define_finalizer(self, proc { db.close })
         end
@@ -58,12 +58,12 @@ module Providers
           payload[:callback_id].split(':').second
         end
 
-        def connection
-          @connection ||= Connection.where(product_id: score.product_id, provider: 'slack').first
+        def connection_authorization
+          @connection_authorization ||= ConnectionAuthorization.where(product_id: score.product_id, integration: 'slack').first
         end
 
-        def connection_config
-          @connection_config ||= ConnectionConfig.where(score_id: score.id, connection_id: connection.id).first
+        def connection
+          @connection ||= Connection.where(score_id: score.id, integration: 'slack').first
         end
 
         def score

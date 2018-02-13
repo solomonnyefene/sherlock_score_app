@@ -1,7 +1,7 @@
 # Queries for all active users who have new scores today
 # and segments them.
 
-class DailySegmentDiffWorker
+class DefaultSegmentDiffWorker
   include Sidekiq::Worker
   sidekiq_options queue: 'sherlock'
 
@@ -10,7 +10,7 @@ class DailySegmentDiffWorker
     @score_id = score_id
 
     # Segment and ship.
-    DailySegmentResultWorker.perform_async({
+    SegmentDiffResultWorker.perform_async({
       score_id: score.id,
       product_id: product.id,
       total_users: total_users,
