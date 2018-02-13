@@ -451,6 +451,14 @@ const Filters = (function () {
       return this.operands.length === 0;
     },
 
+    isValid: function () {
+      const operandsValid = _.all(this.operands, operand => operand.isValid());
+      const requiresDateRange = this.type === THEN && this.dateRange;
+      const hasValidDateRange = requiresDateRange ? this.dateRange.isValid() : true;
+
+      return operandsValid && !this.isEmpty() && hasValidDateRange;
+    },
+
     validate: function () {
       const validationContext = new ValidationContext(this);
       const operandsValid = this.operands.map(operand => operand.validate());
@@ -623,6 +631,16 @@ const Filters = (function () {
       } else {
         return this.hasMixin('property');
       }
+    },
+
+    isValid: function () {
+      return !(
+        _.chain(this._filterMixin().getErrors(this))
+         .flatten()
+         .compact()
+         .some()
+         .value()
+      );
     },
 
     validate: function () {

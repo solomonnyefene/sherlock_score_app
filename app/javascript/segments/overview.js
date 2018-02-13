@@ -4,10 +4,10 @@ import { Link } from 'react-router-dom';
 import styles from './overview.scss';
 import Heading from 'components/layout/heading';
 import Table from 'components/table/simple';
-import EditFilterButton from 'views/filters/edit_filter_button';
 import getScore from 'components/decorators/get_score';
 import lookup from 'decorators/lookup';
 import LoadingTable from 'components/loading_table';
+import buttonStyles from 'views/filters/edit_filter_button.scss';
 
 const NAME_TO_BUCKET = {
   'Least Engaged': 1,
@@ -65,7 +65,12 @@ class Overview extends Component {
         <Heading>
           Segments
           <div className={styles.editContainer}>
-            <EditFilterButton />
+            <Link
+              className={buttonStyles.filterButton}
+              to='/segments/new'
+            >
+              Create Segment
+            </Link>
           </div>
         </Heading>
         <div className={styles.content}>

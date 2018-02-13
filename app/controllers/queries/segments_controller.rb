@@ -9,6 +9,14 @@ module Queries
       @total = db.count_active_users_between(count_params)
     end
 
+    def preview
+      # TODO: pass filter expression tree into SQL translator, return results
+      characters = %w[sherlock watson lestrade mycroft moriarty].shuffle
+      @preview = characters.map.with_index do |name, index|
+        { id: index, email: "#{name}@example.com", score: rand }
+      end
+    end
+
     private
 
     def segment_id

@@ -29,6 +29,7 @@ class Duration extends Component {
           className={styles.duration}
           type="number"
           min="0"
+          max="90"
           onChange={e => this._setDuration(e)}
           value={value}
         />

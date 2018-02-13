@@ -31,6 +31,7 @@ class Range extends Component {
           onChange={e => this._setInterval('end', e)}
           value={end}
           min="0"
+          max="89"
         />
         {' to '}
         <input
@@ -39,6 +40,7 @@ class Range extends Component {
           onChange={e => this._setInterval('start', e)}
           value={start}
           min="1"
+          max="90"
         />
         {' ' + `${units} ${suffix}`.trim()}
       </div>
