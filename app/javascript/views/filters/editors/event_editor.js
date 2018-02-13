@@ -28,7 +28,7 @@ const FilterEventEditor = createReactClass({
   _renderDescription: function () {
     if (this.state.event) {
       return (
-        <FilterVariable>{this.state.event.getDisplayName()}</FilterVariable>
+        <FilterVariable>{this.state.event.getName()}</FilterVariable>
       );
     } else {
       return <span className="filter-editor--no-selection">{NO_EVENT}&nbsp;</span>;

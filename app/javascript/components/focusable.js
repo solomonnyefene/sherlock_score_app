@@ -2,6 +2,7 @@ import React, { Component } from 'react';
 import ReactDOM from 'react-dom';
 import $ from 'jquery';
 import { isFunction } from 'underscore';
+import FocusStack, { REGISTER, UNREGISTER, PUSH, REMOVE } from 'focus_stack/focus_stack';
 
 const $window = $(window);
 
@@ -38,7 +39,7 @@ class Focusable extends Component {
     }
 
     if (focusId) {
-      $window.trigger('focus_stack:register', [focusId, this]);
+      $window.trigger(REGISTER, [focusId, this]);
     }
   }
 
@@ -47,15 +48,15 @@ class Focusable extends Component {
 
     this.$el = undefined;
 
-    $window.trigger('focus_stack:remove', this);
+    $window.trigger(REMOVE, this);
 
     if (focusId) {
-      $window.trigger('focus_stack:unregister', focusId);
+      $window.trigger(UNREGISTER, focusId);
     }
   }
 
   _focus () {
-    $window.trigger('focus_stack:push', this);
+    $window.trigger(PUSH, this);
   }
 
   // focusChanged called by the focus stack, only for items in the focus stack
@@ -100,7 +101,7 @@ class Focusable extends Component {
     }
 
     return (
-      <div className="focusable" onClick={this._focus} style={styles}>
+      <div className="focusable" onClick={() => this._focus()} style={styles}>
         {children}
       </div>
     );

@@ -1,6 +1,7 @@
 import React, { Component } from 'react';
 import $ from 'jquery';
 import _ from 'underscore';
+import FocusStack, { PUSH, REMOVE } from 'focus_stack/focus_stack';
 
 const OFFSET = 40;
 
@@ -19,7 +20,7 @@ class Popup extends Component {
   }
 
   componentWillUnmount () {
-    this.$window.trigger('focus_stack:remove', this);
+    this.$window.trigger(REMOVE, this);
   }
 
   // part of the FocusStack interface
@@ -67,7 +68,7 @@ class Popup extends Component {
     this.$el.show();
 
     if (this.props.pushToStack) {
-      this.$window.trigger('focus_stack:push', [this, event]);
+      this.$window.trigger(PUSH, [this, event]);
     }
 
     if (this.props.onOpen) {
@@ -83,7 +84,7 @@ class Popup extends Component {
 
   close () {
     this.$el.hide();
-    this.$window.trigger('focus_stack:remove', this);
+    this.$window.trigger(REMOVE, this);
 
     if (this.props.onClose) {
       this.props.onClose();
