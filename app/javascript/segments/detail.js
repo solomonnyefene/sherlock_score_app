@@ -11,7 +11,7 @@ import { get } from 'util/request_helpers';
 import { round } from 'util/format';
 import Paginator from 'components/paginator';
 
-const NON_EVENT_COLUMNS = ['user_id', 'email', 'score'];
+const NON_EVENT_COLUMNS = ['user_id', 'email', 'score', 'id'];
 
 const BUCKET_NAMES = [
   'Less Engaged',
