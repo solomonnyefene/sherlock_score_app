@@ -3,6 +3,7 @@ class Product < ApplicationRecord
   has_many :scores
   has_many :connection_authorizations
   has_many :connections
+  has_many :segments
 
   validates :account_id, presence: true
   validates :km_product_id, presence: true

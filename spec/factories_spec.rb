@@ -1,8 +1,10 @@
 require 'rails_helper'
 
+FACTORIES_REQUIRING_QAPI_VALIDATION = %i[score segment].freeze
+
 FactoryBot.factories.each do |factory|
   RSpec.describe "The #{factory.name} factory" do
-    if factory.name == :score || factory.name == :connection
+    if FACTORIES_REQUIRING_QAPI_VALIDATION.include?(factory.name)
       let(:qapi_endpoint) { "#{ENV['KM_QUERY_API_URI']}/v3/queries/validate" }
       let(:status) { 200 }
       let(:response) { { status: status } }
