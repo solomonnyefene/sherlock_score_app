@@ -4,7 +4,7 @@ class ConnectionAuthorizationsController < AuthenticatedController
   before_action :find_connection_authorization_by_integration, only: :show
 
   def index
-    @connection_authorizations = @connection_authorizations.includes(:connections )
+    @connection_authorizations = @connection_authorizations.includes(:connections)
   end
 
   def show; end

@@ -23,7 +23,7 @@ class ConnectionsController < AuthenticatedController
       score_id: score.id,
       product_id: score.product_id,
       integration: connection_authorization.integration,
-      config: params[:config] && params[:config].permit!
+      config: params[:config]&.permit!
     )
   end
 
