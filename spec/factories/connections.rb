@@ -5,6 +5,5 @@ FactoryBot.define do
     config ''
     active false
     integration 'kissmetrics'
-    user
   end
 end
