@@ -1,10 +1,11 @@
 class Connection < ApplicationRecord
+  belongs_to :connection_authorization
   belongs_to :product
-  belongs_to :user
+  belongs_to :score
 
-  has_many :connection_configs
-
-  validates :provider, presence: true
-  validates :product, presence: true
-  validates :user, presence: true
+  validates :connection_authorization_id, presence: true
+  validates :score_id, presence: true
+  validates :product_id, presence: true
+  validates :default_segment, presence: true, unless: :custom_segment_id?
+  validates :custom_segment_id, presence: true, unless: :default_segment?
 end
