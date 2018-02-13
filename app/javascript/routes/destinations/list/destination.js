@@ -13,16 +13,16 @@ class Destination extends Component {
   }
   onConfigureClick = e => {
     e.preventDefault()
-    const { id, integration } = this.props.connection
+    const { id, integration } = this.props.authorization
 
     if (id) {
       window.location = `/destinations/${ integration }/configure`
     }
   }
   renderScoreCount = () => {
-    const { configs } = this.props.connection
-    const configsByScore = groupBy(configs, 'score_id')
-    const count = Object.keys(configsByScore).length
+    const { connections } = this.props.authorization
+    const connectionsByScore = groupBy(connections, 'score_id')
+    const count = Object.keys(connectionsByScore).length
 
     return (
       <div className={ styles.right }>
@@ -46,7 +46,7 @@ class Destination extends Component {
   }
   render() {
     const {
-      connection: {
+      authorization: {
         id
       },
       provider: {

@@ -12,10 +12,10 @@ import { zipObject, pick, difference, groupBy, uniq } from 'lodash'
 @getScore({ loader: 'Loading score...' })
 class Destinations extends Component {
   state = {
-    connectionsByProvider: []
+    authorizationsByIntegration: []
   }
 
-  fetchConnections = () => {
+  fetchAuthorizations = () => {
     const { score } = this.props
 
     fetch(`/products/${ score.get('product_id') }/connection_authorizations`, {
@@ -24,28 +24,28 @@ class Destinations extends Component {
       .then(response => response.json())
       .then(connection_authorizations => {
         // Normalize our data.
-        const providers = connection_authorizations.map(c => c.integration)
-        const connectionsByProvider = zipObject(providers, connection_authorizations)
+        const integrations = connection_authorizations.map(c => c.integration)
+        const authorizationsByIntegration = zipObject(integrations, connection_authorizations)
 
         this.setState({
-          connectionsByProvider
+          authorizationsByIntegration
         })
       })
       .catch(e => alert(e.message))
   }
 
   componentWillMount() {
-    this.fetchConnections()
+    this.fetchAuthorizations()
   }
 
   render() {
-    const { connectionsByProvider } = this.state
+    const { authorizationsByIntegration } = this.state
 
 
     // Map the providers to destination components.
     const destinations = allProviders.map(p => {
-      const connection = connectionsByProvider[p.name] || {}
-      return <Destination provider={p} connection={connection} />
+      const authorization = authorizationsByIntegration[p.name] || {}
+      return <Destination provider={p} authorization={authorization} />
     })
 
     return (
