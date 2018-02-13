@@ -16,10 +16,20 @@ class Ability
       user_id: user.id
     }
 
-    can :crud, Connection, product: {
+    can :crud, ConnectionAuthorization, product: {
       account: {
         accounts_users: {
           user_id: user.id
+        }
+      }
+    }
+
+    can :crud, Connection, score: {
+      product: {
+        account: {
+          accounts_users: {
+            user_id: user.id
+          }
         }
       }
     }

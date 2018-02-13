@@ -8,18 +8,18 @@ class IntercomRequestWorker
     threshold: { limit: 80, period: 10.seconds }
   })
 
-  attr_reader :connection_id, :api
+  attr_reader :connection_authorization_id, :api
 
-  def perform(connection_id, user)
-    @connection_id = connection_id
-    @api = Providers::Intercom.new(connection.credentials['access_token'])
+  def perform(connection_authorization_id, user)
+    @connection_authorization_id = connection_authorization_id
+    @api = Providers::Intercom.new(connection_authorization.credentials['access_token'])
 
     api.update_user user
   end
 
   private
 
-  def connection
-    @connection ||= Connection.find(connection_id)
+  def connection_authorization
+    @connection_authorization ||= ConnectionAuthorization.find(connection_authorization_id)
   end
 end

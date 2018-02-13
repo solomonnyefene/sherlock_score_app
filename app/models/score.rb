@@ -2,7 +2,7 @@ class Score < ApplicationRecord
   VALID_LOOKBACKS = [1, 7, 30].freeze
   belongs_to :product
 
-  has_many :connection_configs
+  has_many :connections
 
   validates :product, presence: true
   validates :config, presence: true

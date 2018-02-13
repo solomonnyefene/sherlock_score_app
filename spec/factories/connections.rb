@@ -1,11 +1,11 @@
 FactoryBot.define do
   factory :connection do
     product
-    monitored_segment_count 1
-    config ''
-    credentials ''
+    score
+    connection_authorization
+    default_segment 1
+    config {}
     active false
-    provider 'kissmetrics'
-    user
+    integration 'slack'
   end
 end

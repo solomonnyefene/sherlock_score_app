@@ -1,6 +1,7 @@
 class Product < ApplicationRecord
   belongs_to :account
   has_many :scores
+  has_many :connection_authorizations
   has_many :connections
 
   validates :account_id, presence: true

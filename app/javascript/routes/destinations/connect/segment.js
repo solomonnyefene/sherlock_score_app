@@ -3,32 +3,25 @@ import { Link } from 'react-router-dom'
 import Heading from 'components/layout/heading'
 import Button from 'components/button'
 import MaterialIcon from 'material-icons-react'
-import withStore from 'higher_orders/with_store'
-import connectSegmentStore from 'modules/connection/connect/segment_store'
-import { UPDATE_WRITE_KEY } from 'modules/connection/connect/segment_reactions'
+import allProviders from '../providers'
 import styles from './segment.scss'
 
 class ConnectSegment extends Component {
-  constructor(props) {
-    super(props)
+  state = {
+    writeKey: ''
+  }
 
-    this.onSave = this.onSave.bind(this)
-  }
-  onWriteKey(e) {
-    connectSegmentStore.emit(UPDATE_WRITE_KEY, e.target.value).now
-  }
+  onWriteKey = e => this.setState({ writeKey: e.target.value })
   onSave() {
-    const { history, provider, connectSegmentStoreData } = this.props
-    const { writeKey } = connectSegmentStoreData
+    const { provider } = this.props
+    const { writeKey } = this.state
+
     window.location = `/destinations/auth/${ provider }/callback?write_key=${ writeKey }`
   }
   render() {
+    const { writeKey } = this.state
     const {
-      provider,
-      connectSegmentStoreData: {
-        allProviders,
-        writeKey
-      }
+      provider
     } = this.props
 
     const { readableName, description } = allProviders.find(p => p.name === provider)
@@ -56,4 +49,4 @@ class ConnectSegment extends Component {
   }
 }
 
-export default withStore({ connectSegmentStore })(ConnectSegment)
+export default ConnectSegment

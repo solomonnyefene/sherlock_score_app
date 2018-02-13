@@ -6,67 +6,62 @@ import Heading from 'components/layout/heading'
 import Button from 'components/button'
 import Notification from 'components/notification'
 import MaterialIcon from 'material-icons-react'
+import getScore from 'components/decorators/get_score'
 import qs from 'qs'
 import Score from './score'
-import mountBaseReactions from 'modules/connection/reactions/base'
+import allProviders from '../providers'
+import { isEmpty } from 'lodash'
 
-const providerComponentsLoaders = {
-  slack: () => import('./slack').then(m => m.default)
-}
-
+@getScore({ loader: 'Loading score...' })
 class ConfigureDestination extends Component {
-  constructor(props) {
-    super(props)
-
-    this.loadProviderComponents = this.loadProviderComponents.bind(this)
-
-    this.state = {
-      ProviderComponents: null
-    }
+  state = {
+    authorization: null,
+    connections: []
   }
+
   componentWillMount() {
-    mountBaseReactions()
-    this.loadProviderComponents()
+    this.fetchAuthorizationWithConnections()
   }
-  loadProviderComponents() {
+
+  fetchAuthorizationWithConnections = () => {
     const {
+      score,
       match: {
         params: { provider: providerParam }
       }
     } = this.props
 
-    const loader = providerComponentsLoaders[providerParam]
-    loader()
-      .then(components => this.setState({ ProviderComponents: components }))
-      .catch(err => alert(err))
+    fetch(`/products/${ score.get('product_id') }/connection_authorizations/${ providerParam }`, {
+      credentials: 'same-origin'
+    })
+      .then(response => response.json())
+      .then(authorization => {
+        this.setState({ authorization, connections: authorization.connections })
+      })
   }
+
   parseQueryParams(searchString) {
     const params = qs.parse(searchString.substring(1))
     return params
   }
+
   render() {
+    const { authorization, connections } = this.state
     const {
-      store: {
-        connection: {
-          allProviders,
-          data: {
-            connections: {
-              byProvider: connectionsByProvider
-            }
-          }
-        }
-      },
-      // Router related stuff
+      score,
       location: { search },
       match: {
         params: { provider: providerParam }
       }
     } = this.props
 
-    const provider = allProviders.find(i => i.name === providerParam)
-    const connection = connectionsByProvider[provider.name]
+    if (!authorization) {
+      return 'Loading'
+    }
 
-    // Handle the success query param. This is set after a user firs
+    const provider = allProviders.find(i => i.name === providerParam)
+
+    // Handle the success query param. This is set after a user first
     // connects a destination. This logic should be moved to the connection
     // connection controller?
     let showSuccess = false
@@ -75,8 +70,16 @@ class ConfigureDestination extends Component {
       showSuccess = true
     }
 
-    // @TODO Get score IDs from state.
-    const scores = [4].map(scoreId => <Score { ...this.state } {...this.props} scoreId={scoreId} connection={connection} />)
+    // NOTE The "array" of scores
+    const scores = [score].map(score => {
+      const connection = connections.find(c => c.score_id = score.id)
+      return <Score
+                refetch={this.fetchAuthorizationWithConnections}
+                authorization={authorization}
+                connection={connection}
+                provider={provider}
+                score={score} />
+    })
 
     return (
       <div>

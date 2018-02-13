@@ -22,7 +22,7 @@ class IntercomWorker
           )
         }
 
-        IntercomRequestWorker.perform_async(connection.id, user)
+        IntercomRequestWorker.perform_async(connection_authorization_id, user)
       end
     end
   end
@@ -42,7 +42,7 @@ class IntercomWorker
     result['score_name']
   end
 
-  def connection
-    @connection ||= Connection.find(result['connection_id'])
+  def connection_authorization_id
+    result['connection_authorization_id']
   end
 end

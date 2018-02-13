@@ -1,7 +1,7 @@
 # Sprinkles the raw diff results with more data
 # and fans it out to the connection workers.
 
-class DailySegmentResultWorker
+class SegmentDiffResultWorker
   QUANTILE_NAMES = [
     'Inactive',
     'Least Engaged',
@@ -13,25 +13,28 @@ class DailySegmentResultWorker
   include Sidekiq::Worker
   sidekiq_options queue: 'sherlock'
 
+  attr_reader :result
+
   def perform(result)
     @result = result
 
-    score.connection_configs.each do |config|
-      provider = config.connection.provider
-      klass = "#{provider}Worker".camelize.safe_constantize
+    score.connections.each do |connection|
+      next unless connection.active
+
+      klass = "#{connection.integration}Worker".camelize.safe_constantize
       next unless klass
 
-      klass.perform_async(connection_message(config))
+      klass.perform_async(connection_message(connection))
     end
   end
 
   private
 
-  def connection_message(config)
+  def connection_message(connection)
     {
-      config: config.config,
-      connection_id: config.connection_id,
-      score_id: config.score_id,
+      config: connection.config,
+      connection_authorization_id: connection.connection_authorization_id,
+      score_id: connection.score_id,
       score_name: score_name,
       total_users: total_users,
       segments: segments
@@ -46,14 +49,8 @@ class DailySegmentResultWorker
     result['bucketed_users']
   end
 
-  attr_reader :result
-
   def score
-    @score ||= Score.includes(connection_configs: :connection).find(result['score_id'])
-  end
-
-  def configs
-    score.connection_configs.connection
+    @score ||= Score.includes(:connections).find(result['score_id'])
   end
 
   def segments

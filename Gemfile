@@ -35,6 +35,7 @@ gem 'webpacker-react', '~> 0.3.2'
 gem 'omniauth'
 gem 'omniauth-facebook'
 gem 'omniauth-slack', '~> 2.3.0'
+gem 'omniauth-intercom', '~> 0.1.9'
 gem 'sidekiq'
 gem 'sidekiq-throttled'
 

@@ -27,6 +27,7 @@ Rails.application.config.middleware.use OmniAuth::Builder do
   # take in the app name, version, etc.?
   provider OmniAuth::Strategies::Segment
   provider :facebook, ENV['FACEBOOK_APP_ID'], ENV['FACEBOOK_APP_SECRET']
+  provider :intercom, ENV['INTERCOM_KEY'], ENV['INTERCOM_SECRET']
   provider :slack,
            ENV['SLACK_OAUTH_CLIENT_ID'],
            ENV['SLACK_OAUTH_CLIENT_SECRET'],

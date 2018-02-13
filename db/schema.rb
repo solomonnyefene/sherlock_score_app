@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20180130190909) do
+ActiveRecord::Schema.define(version: 20180212194817) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
@@ -31,26 +31,25 @@ ActiveRecord::Schema.define(version: 20180130190909) do
     t.index ["user_id"], name: "index_accounts_users_on_user_id"
   end
 
-  create_table "connection_configs", force: :cascade do |t|
-    t.integer "score_id", null: false
-    t.integer "connection_id", null: false
-    t.integer "custom_segment_id"
-    t.integer "bucket"
-    t.integer "km_monitored_segment_id"
-    t.json "config"
+  create_table "connection_authorizations", force: :cascade do |t|
+    t.integer "product_id", null: false
+    t.json "credentials"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "integration", null: false
+    t.string "user_id", null: false
+    t.json "metadata"
   end
 
   create_table "connections", force: :cascade do |t|
-    t.decimal "provider_version"
-    t.integer "product_id", null: false
-    t.integer "monitored_segment_count", default: 0
+    t.integer "score_id", null: false
+    t.integer "connection_authorization_id", null: false
+    t.integer "custom_segment_id"
     t.json "config"
-    t.json "credentials"
-    t.boolean "active", default: true
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.string "provider", null: false
-    t.string "user_id", null: false
+    t.boolean "active", default: true, null: false
+    t.integer "default_segment"
+    t.integer "product_id"
+    t.string "integration", null: false
   end
 
   create_table "products", force: :cascade do |t|

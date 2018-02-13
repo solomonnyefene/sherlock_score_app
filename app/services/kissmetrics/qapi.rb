@@ -41,26 +41,6 @@ module Kissmetrics
       })
     end
 
-    def create_monitored_segment(monitored_segment)
-      post('/v3/monitored_segments', monitored_segment)
-    end
-
-    def update_monitored_segment(monitored_segment_id, updates)
-      put("/v3/monitored_segments/#{monitored_segment_id}", updates)
-    end
-
-    def delete_monitored_segment(monitored_segment_id)
-      delete("/v3/monitored_segments/#{monitored_segment_id}")
-    end
-
-    def monitored_segment(monitored_segment_id)
-      get("/v3/monitored_segments/#{monitored_segment_id}")
-    end
-
-    def monitored_segments
-      get("/v3/products/#{ENV['MOCK_PRODUCT_ID'] || product.km_product_id}/monitored_segments")
-    end
-
     private
 
     def log(message, level = :info)

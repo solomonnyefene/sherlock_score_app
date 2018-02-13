@@ -1,21 +1,35 @@
 class ConnectionsController < AuthenticatedController
-  load_and_authorize_resource :product
-  load_and_authorize_resource :connection, except: :slack_channels, through: :product
+  load_and_authorize_resource :score
+  load_and_authorize_resource :connection_authorization, find_by: :integration
+  load_and_authorize_resource :connection, through: :score, except: [:create]
 
-  def index; end
+  skip_before_action :verify_authenticity_token # per https://github.com/GeekPark/gpk_account/issues/183
 
-  def show; end
+  attr_reader :score, :connection_authorization
 
-  def slack_channels
-    slack_connection = @product.connections.where(provider: 'slack').first
-    slack = Providers::Slack.new(slack_connection.config, slack_connection.credentials)
-    response = slack.fetch_channels
+  def create
+    @connection = Connection.create(create_params)
+  end
 
-    render json: {
-      success: true,
-      data: {
-        slackChannels: response['channels']
-      }
-    }
+  def update
+    @connection.update(update_params)
+  end
+
+  private
+
+  def create_params
+    params.permit(:active).merge(
+      connection_authorization_id: connection_authorization.id,
+      score_id: score.id,
+      product_id: score.product_id,
+      integration: connection_authorization.integration,
+      config: params[:config]&.permit!
+    )
+  end
+
+  def update_params
+    params.permit(:active).merge(
+      config: params[:config].permit!
+    )
   end
 end

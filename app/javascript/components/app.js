@@ -26,12 +26,6 @@ import { Destinations, ConnectDestination, ConfigureDestination } from 'routes/d
 import Header from './layout/header';
 import Footer from './layout/footer';
 import Test from 'test';
-
-import withStore from 'higher_orders/with_store';
-import appStore from 'modules/store';
-import authMount from 'modules/auth/mount';
-import accountMount from 'modules/account/mount';
-import productMount from 'modules/product/mount';
 import Filters from 'models/filters';
 
 const Home = () => (
@@ -41,17 +35,6 @@ const Home = () => (
 )
 
 class App extends Component {
-  /**
-   * Init any app-level modules we need here. Most of these modules
-   * listen to each other and/or do some things in the constructor.
-   */
-  componentWillMount() {
-    authMount()
-    accountMount()
-    productMount()
-    this._focusStack = new FocusStack();
-  }
-
   getChildContext() {
     const { product } = this.props;
 
@@ -61,9 +44,7 @@ class App extends Component {
   render() {
     const { product } = this.props;
     const routeProps = {
-      product,
-      store: this.props.appStoreData,
-      hub: appStore.getEventHub(),
+      product
     }
 
     /**
@@ -110,6 +91,4 @@ App.childContextTypes = {
   product: PropTypes.object
 };
 
-export default withStore({
-  appStore
-})(App)
+export default App
