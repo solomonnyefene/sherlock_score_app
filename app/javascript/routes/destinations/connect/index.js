@@ -1,5 +1,4 @@
 import React, { Component } from 'react'
-import providers from 'modules/connection/providers'
 
 const PROVIDER_COMPONENTS = {
   segment: () => System.import('./segment').then(module => module.default)

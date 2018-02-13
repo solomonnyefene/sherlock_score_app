@@ -46,7 +46,6 @@ Rails.application.routes.draw do
   end
 
   namespace :connections do
-     post 'monitored_segment_results', to: 'monitored_segment_result#index', defaults: { format: :json }
      post 'webhooks/slack/action', to: 'slack#action'
      post 'webhooks/slack/load', to: 'slack#load'
   end
@@ -57,8 +56,6 @@ Rails.application.routes.draw do
 
     resources :users
   end
-
-  post 'connections/monitored_segment_result', to: 'monitored_segment_result#index', defaults: { format: :json }
 
   mount Sidekiq::Web => '/sidekiq'
 
