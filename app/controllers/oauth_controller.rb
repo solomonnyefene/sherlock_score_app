@@ -15,7 +15,7 @@ class OauthController < AuthenticatedController
 
     @oauth_provider = klass.new(request, params, current_user)
     token = @oauth_provider.request_token # Why?
-    @oauth_provider.update_connection(token) # Should up date connection with credentials
+    @oauth_provider.update_connection_authorization(token) # Should up date connection with credentials
 
     redirect_to "#{ENV['OAUTH_FULL_HOST']}/destinations/#{auth.provider}/configure?success=%E2%9C%94%EF%B8%8F"
   end

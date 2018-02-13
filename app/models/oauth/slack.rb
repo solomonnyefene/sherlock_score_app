@@ -1,19 +1,21 @@
 module Oauth
   class Slack < Oauth::Base
+    SLACK_INTEGRATION = 'slack'.freeze
+
     def request_token; end
 
-    def connection
-      @connection ||= slack_connection
+    def connection_authorization
+      @connection_authorization ||= slack_connection_authorization
     end
 
-    def update_connection(_)
+    def update_connection_authorization(_)
       auth = request.env['omniauth.auth']
 
-      connection.update(
-        provider: auth['provider'],
+      connection_authorization.update(
+        integration: SLACK_INTEGRATION,
         product_id: @product.id,
         user_id: @user.id,
-        config: {
+        metadata: {
           team_url: auth.extra.raw_info['url'],
           team_name: auth.extra.raw_info['team'],
           user_name: auth.extra.raw_info['user'],
@@ -25,19 +27,19 @@ module Oauth
         # user credentials away.
         credentials: {
           access_token: auth.extra.bot_info['bot_access_token'],
+          # NOTE Slack bot tokens don't expire
           expires_at: false
         }
       )
     end
-    # rubocop:enable Metrics/AbcSize
 
     private
 
     # Finds or creates a Connection row for this product.
-    def slack_connection
-      Connection.find_or_initialize_by(
+    def slack_connection_authorization
+      ConnectionAuthorization.find_or_initialize_by(
         product_id: @product.id,
-        provider: 'slack',
+        integration: SLACK_INTEGRATION,
         user_id: @user.id
       )
     end

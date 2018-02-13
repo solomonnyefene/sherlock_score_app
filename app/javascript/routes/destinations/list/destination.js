@@ -13,10 +13,10 @@ class Destination extends Component {
   }
   onConfigureClick = e => {
     e.preventDefault()
-    const { id, provider } = this.props.connection
+    const { id, integration } = this.props.connection
 
     if (id) {
-      window.location = `/destinations/${ provider }/configure`
+      window.location = `/destinations/${ integration }/configure`
     }
   }
   renderScoreCount = () => {
@@ -46,7 +46,9 @@ class Destination extends Component {
   }
   render() {
     const {
-      connection,
+      connection: {
+        id
+      },
       provider: {
         name,
         icon,
@@ -56,7 +58,7 @@ class Destination extends Component {
     } = this.props
 
     return (
-      <div key={name} onClick={this.onConfigureClick} className={ classNames(styles.destination, { [styles.connected]: !!connection }) }>
+      <div key={name} onClick={this.onConfigureClick} className={ classNames(styles.destination, { [styles.connected]: !!id }) }>
         <div className={ styles.icon } style={{ backgroundImage:`url(${ icon })` }}></div>
         <div>
           <h1 className={ styles.name }>{ readableName }</h1>
@@ -64,7 +66,7 @@ class Destination extends Component {
             { description }
           </span>
         </div>
-        { connection
+        { !!id
           ? this.renderScoreCount()
           : this.renderConnect() }
       </div>

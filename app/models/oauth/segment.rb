@@ -1,22 +1,23 @@
 module Oauth
   class Segment < Oauth::Base
+    SEGMENT_INTEGRATION = 'segment'.freeze
+
     def request_token; end
 
-    def connection
-      @connection ||= segment_connection
+    def connection_authorization
+      @connection_authorization ||= segment_connection_authorization
     end
 
-    def update_connection(_)
+    def update_connection_authorization(_)
       auth = request.env['omniauth.auth']
 
-      connection.update(
-        provider: 'segment',
+      connection_authorization.update(
+        integration: SEGMENT_INTEGRATION,
         product_id: @product.id,
         user_id: @user.id,
-        # @NOTE These are the bot credentials. We throw the
-        # user credentials away.
         credentials: {
           access_token: auth.credentials['access_token'],
+          # NOTE Segment write keys don't expire.
           expires_at: false
         }
       )
@@ -25,10 +26,10 @@ module Oauth
     private
 
     # Finds or creates a Connection row for this product.
-    def segment_connection
-      Connection.find_or_initialize_by(
+    def segment_connection_authorization
+      ConnectionAuthorization.find_or_initialize_by(
         product_id: @product.id,
-        provider: 'segment',
+        integration: SEGMENT_INTEGRATION,
         user_id: @user.id
       )
     end

@@ -18,14 +18,14 @@ class Destinations extends Component {
   fetchConnections = () => {
     const { score } = this.props
 
-    fetch(`/products/${ score.get('product_id') }/connections`, {
+    fetch(`/products/${ score.get('product_id') }/connection_authorizations`, {
       credentials: 'same-origin'
     })
       .then(response => response.json())
-      .then(connections => {
+      .then(connection_authorizations => {
         // Normalize our data.
-        const providers = connections.map(c => c.provider)
-        const connectionsByProvider = zipObject(providers, connections)
+        const providers = connection_authorizations.map(c => c.integration)
+        const connectionsByProvider = zipObject(providers, connection_authorizations)
 
         this.setState({
           connectionsByProvider
@@ -44,7 +44,7 @@ class Destinations extends Component {
 
     // Map the providers to destination components.
     const destinations = allProviders.map(p => {
-      const connection = connectionsByProvider[p.name]
+      const connection = connectionsByProvider[p.name] || {}
       return <Destination provider={p} connection={connection} />
     })
 

@@ -1,36 +1,36 @@
 module Oauth
   class Intercom < Oauth::Base
+    INTERCOM_INTEGRATION = 'intercom'.freeze
+
     def request_token; end
 
-    def connection
-      @connection ||= intercom_connection
+    def connection_authorization
+      @connection_authorization ||= intercom_connection_authorization
     end
 
-    def update_connection(_)
+    def update_connection_authorization(_)
       auth = request.env['omniauth.auth']
 
-      connection.update(
-        provider: auth['provider'],
+      connection_authorization.update(
+        integration: INTERCOM_INTEGRATION,
         product_id: @product.id,
         user_id: @user.id,
-        config: auth['extra'],
-        # @NOTE These are the bot credentials. We throw the
-        # user credentials away.
+        metadata: auth['extra'],
         credentials: {
           access_token: auth['credentials']['token'],
+          # NOTE Intercom credentials don't expire.
           expires_at: auth['credentials']['expires_at']
         }
       )
     end
-    # rubocop:enable Metrics/AbcSize
 
     private
 
     # Finds or creates a Connection row for this product.
-    def intercom_connection
-      Connection.find_or_initialize_by(
+    def intercom_connection_authorization
+      ConnectionAuthorization.find_or_initialize_by(
         product_id: @product.id,
-        provider: 'intercom',
+        integration: INTERCOM_INTEGRATION,
         user_id: @user.id
       )
     end
