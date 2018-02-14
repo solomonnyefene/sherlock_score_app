@@ -23,7 +23,14 @@ const postConfig = (params) => ({
   }
 });
 
-const getCSRFToken = () => document.querySelector('[name=csrf-token]').getAttribute('content');
+const getCSRFToken = () => {
+  const token = document.querySelector('[name=csrf-token]');
+
+  if (token) {
+    return token.getAttribute('content');
+  }
+};
+
 const request = (url, config) => window.fetch(url, config).then(results => results.json());
 
 export const get = (url = '/', callback = noop) => {

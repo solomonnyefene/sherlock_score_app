@@ -53,6 +53,8 @@ group :development, :test do
 end
 
 group :test do
+  gem 'capybara', '~> 2.18.0'
+  gem 'capybara-selenium'
   gem 'database_cleaner'
   gem 'shoulda-matchers', '~> 3.1.2'
 end
