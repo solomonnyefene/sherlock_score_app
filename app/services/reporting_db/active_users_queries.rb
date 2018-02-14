@@ -35,10 +35,13 @@ module ReportingDB
         FROM (
           SELECT
             ues.user_id,
-            score
+            score_today as score,
+            score_yesterday,
+            score_#{lookback}d_ago as score_last_period,
+            (score_today - score_#{lookback}d_ago) as score_change
             #{cases.join(' ')}
           FROM current_user_score_events_#{lookback}d AS ues
-            JOIN current_user_scores_#{lookback}d USING (user_id)
+            JOIN current_user_score_trends_#{lookback}d USING (user_id)
           GROUP BY ues.user_id
         ) AS scores
         JOIN user_traits_resolved_values utrv
@@ -191,8 +194,11 @@ module ReportingDB
         SELECT
           score_table.user_id as id,
           utrvs.last_value as email,
-          score_table.score
-        FROM current_user_scores_#{lookback}d AS score_table
+          score_table.score_today as score,
+          score_table.score_yesterday as score_yesterday,
+          score_table.score_#{lookback}d_ago as score_last_period,
+          (score_table.score_today - score_table.score_#{lookback}d_ago) as score_change
+        FROM current_user_score_trends_#{lookback}d AS score_table
           JOIN user_traits_resolved_values AS utrvs
           ON utrvs.user_id = score_table.user_id
           AND utrvs.trait_id = (
