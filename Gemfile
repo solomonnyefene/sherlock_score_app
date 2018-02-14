@@ -49,7 +49,7 @@ group :development, :test do
   gem 'dotenv-rails', '~> 2.2.1'
   gem 'factory_bot_rails', '~> 4.8.2'
   gem 'rspec-rails', '~> 3.7.1'
-  gem 'rubocop', require: nil
+  gem 'rubocop', '~> 0.52.1', require: nil
 end
 
 group :test do
