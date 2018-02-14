@@ -112,7 +112,7 @@ RSpec.describe 'Globosearch', type: :feature, js: true do
       visit '/dashboard'
     end
 
-    it 'can search for a user and visit their profile' do
+    xit 'can search for a user and visit their profile' do
       fill_in 'Search email or name', with: "dylons\n"
 
       within '.popup--children' do
