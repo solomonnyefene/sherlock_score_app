@@ -73,11 +73,12 @@ module ReportingDB
     def pull_events(lookback: 7, events:, by: 'active_users', order: 'DESC', limit: 50, offset: 0)
       results = query(%[
         SELECT
-          id, name, active_users, total_events, avg_score
+          id, name, active_users, total_events, avg_times_per_user, avg_score
         FROM (
           SELECT id,
             COUNT(user_id) AS active_users,
             CAST(SUM(total) AS UNSIGNED) AS total_events,
+            SUM(total) / COUNT(user_id) as avg_times_per_user,
             AVG(score) AS avg_score
           FROM events
             JOIN event_user_totals_#{lookback}d ON event_id = events.id

@@ -41,7 +41,7 @@ const COLUMNS = [
   {
     id: 'avg_times_per_user',
     name: 'Avg times per user',
-    render: ({ active_users, total_events }) => round(total_events / active_users, 1)
+    render: ({ avg_times_per_user }) => round(avg_times_per_user, 0)
   },
   {
     id: 'avg_score',
