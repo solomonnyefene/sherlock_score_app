@@ -34,8 +34,8 @@ const COLUMNS = [
       const isPositive = score > score_last_period
       const indicator = isPositive ? '﹢' : '﹣'
       const change = round(Math.abs(score_change) * 100, 1)
-      const onfire = (change > 10 && isPositive) ? '🔥' : ''
-      const iceCold = (change > 10 && !isPositive) ? '❄️' : ''
+      const onfire = (change > 25 && isPositive) ? '🔥' : ''
+      const iceCold = (change > 25 && !isPositive) ? '❄️' : ''
       return `${ indicator }${ change } pts ${ onfire }${ iceCold }`
     }
   }
