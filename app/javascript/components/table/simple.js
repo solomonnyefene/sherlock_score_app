@@ -6,6 +6,7 @@ import classNames from 'classnames';
 import { AutoSizer } from 'react-virtualized';
 import { noop } from 'underscore';
 
+import LoadingTable from 'components/loading_table';
 import HeaderRow from './components/header_row.js';
 import Row from './components/row.js';
 
@@ -16,6 +17,9 @@ export default class Table extends Component {
   };
 
   static propTypes = {
+    loading: PropTypes.boolean,
+    loaderRowCount: PropTypes.number,
+    loaderColumns: PropTypes.array,
     columns: PropTypes.array,
     data: PropTypes.array,
     rowIndex: PropTypes.number,
@@ -26,6 +30,7 @@ export default class Table extends Component {
   };
 
   static defaultProps = {
+    loaderRowCount: 20,
     columns: [],
     data: [],
     rowIndex: null,
@@ -91,11 +96,15 @@ export default class Table extends Component {
   }
 
   render() {
-    const { columns, data, fixedColumn, onSort=noop, rowIndex, onRowClick } = this.props;
+    const { loaderRowCount, loaderColumns, columns, data, fixedColumn, onSort=noop, rowIndex, onRowClick } = this.props;
     const { sortBy, sortDirection } = this.state;
     const tableClasses = classNames(styles.table, {
       [styles.fixedColumn]: fixedColumn
     });
+
+    if (!data.length) {
+      return <LoadingTable rows={loaderRowCount} columns={loaderColumns || columns} fixedColumn={fixedColumn}/>
+    }
 
     return (
       <div>

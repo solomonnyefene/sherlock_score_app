@@ -19,6 +19,18 @@ const COLUMNS = [
     name: 'Score',
     type: 'donut',
     render: ({ score }) => round((score * 100), 1)
+  },
+  {
+    name: "Change",
+    type: 'normal',
+    render: ({ score, score_last_period, score_change }) => {
+      const isPositive = score > score_last_period
+      const indicator = isPositive ? '﹢' : '﹣'
+      const change = round(Math.abs(score_change) * 100, 1)
+      const onfire = (change > 10 && isPositive) ? '🔥' : ''
+      const iceCold = (change > 10 && !isPositive) ? '❄️' : ''
+      return `${ indicator }${ change } pts ${ onfire }${ iceCold }`
+    }
   }
 ];
 

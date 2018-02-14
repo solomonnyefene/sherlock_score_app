@@ -10,7 +10,7 @@ import LoadingTable from 'components/loading_table';
 import styles from './overview.scss';
 
 
-const NON_EVENT_COLUMNS = ['id', 'email', 'user_id', 'score'];
+const NON_EVENT_COLUMNS = ['id', 'email', 'user_id', 'score', 'score_yesterday', 'score_last_period', 'score_change'];
 const COLUMNS = [
   {
     id: 'identity',
@@ -25,6 +25,19 @@ const COLUMNS = [
     type: 'donut',
     width: 100,
     render: ({ score }) => round(score * 100, 1)
+  },
+  {
+    id: 'score_change',
+    name: "Change",
+    type: 'normal',
+    render: ({ score, score_last_period, score_change }) => {
+      const isPositive = score > score_last_period
+      const indicator = isPositive ? '﹢' : '﹣'
+      const change = round(Math.abs(score_change) * 100, 1)
+      const onfire = (change > 10 && isPositive) ? '🔥' : ''
+      const iceCold = (change > 10 && !isPositive) ? '❄️' : ''
+      return `${ indicator }${ change } pts ${ onfire }${ iceCold }`
+    }
   }
 ];
 const LOADER_EVENTS = [
@@ -46,8 +59,7 @@ const LOADER_EVENTS = [
   id: 'users',
   path: '/users',
   sortBy: 'score',
-  sortDirection: 'DESC',
-  loader: <LoadingTable rows={20} columns={[...COLUMNS, ...LOADER_EVENTS]} fixedColumn={true} />
+  sortDirection: 'DESC'
 })
 export default class Overview extends Component {
   static propTypes = {
@@ -77,6 +89,7 @@ export default class Overview extends Component {
     return (
       <div>
         <Table
+          loaderColumns={[...COLUMNS, ...LOADER_EVENTS]}
           onSort={onSort}
           initialSortBy="score"
           initialSortDirection="DESC"
