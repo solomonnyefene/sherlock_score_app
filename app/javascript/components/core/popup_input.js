@@ -135,7 +135,6 @@ class PopupInput extends Component {
             title={validityMessage}
             ref={component => this._input = component}
             value={defaultValue && value}
-            onBlur={() => {setTimeout(() => this.close(), 100)}}
           />
         </form>
         <div className={styles.popupContainer}>
