@@ -42,8 +42,11 @@ export default class Users extends Component {
 
     return (
       <div>
-        <Heading size="large">Users</Heading>
-        <Tabs tabs={tabs} />
+        <Heading size="large">
+          Users
+          <div className={styles.dateRange}>last {score.getConfig().getLookbackInDays()} days</div>
+        </Heading>
+        <Tabs score={score} tabs={tabs} />
       </div>
     );
   }

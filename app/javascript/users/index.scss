@@ -1,5 +1,15 @@
 @import '../lib/ui_common/theme.scss';
 
+.dateRange {
+  position: absolute;
+  top: 50%;
+  right: 36px;
+  transform: translateY(-50%);
+  color: $black50;
+  font-size: 16px;
+  font-weight: 400;
+}
+
 .activeUsers {
   width: 100%;
   background-color: $white;
