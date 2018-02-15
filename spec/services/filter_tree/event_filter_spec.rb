@@ -100,7 +100,7 @@ RSpec.describe FilterTree::EventFilter do
   end
 
   describe '#to_h' do
-    before(:each) { seed_event(id: 21, name: '发') }
+    before(:each) { seed_event(id: 21, name: 'foo') }
 
     let(:attrs) do
       {
@@ -119,7 +119,7 @@ RSpec.describe FilterTree::EventFilter do
     end
 
     context 'when given an event name' do
-      let(:attrs) { { event: '发' } }
+      let(:attrs) { { event: 'foo' } }
 
       it 'translates the event name to an index' do
         expect(subject[:event]).to eq 21
@@ -128,7 +128,7 @@ RSpec.describe FilterTree::EventFilter do
   end
 
   describe '#to_sql' do
-    before(:each) { seed_event(id: 21, name: '发') }
+    before(:each) { seed_event(id: 21, name: 'foo') }
 
     subject { FilterTree::EventFilter.new(db: db, **attrs) }
 
@@ -136,7 +136,7 @@ RSpec.describe FilterTree::EventFilter do
       let(:attrs) do
         {
           type: 'event',
-          event: '发',
+          event: 'foo',
           negate: false
         }
       end
@@ -155,7 +155,7 @@ RSpec.describe FilterTree::EventFilter do
       let(:attrs) do
         {
           type: 'event',
-          event: '发',
+          event: 'foo',
           negate: true
         }
       end
@@ -174,7 +174,7 @@ RSpec.describe FilterTree::EventFilter do
       let(:attrs) do
         {
           type: 'event',
-          event: '发',
+          event: 'foo',
           negate: false,
           frequencyOccurrence: 'at_least',
           frequencyValue: 7
@@ -195,7 +195,7 @@ RSpec.describe FilterTree::EventFilter do
       let(:attrs) do
         {
           type: 'event',
-          event: '发',
+          event: 'foo',
           negate: false,
           frequencyOccurrence: 'at_most',
           frequencyValue: 7
@@ -216,7 +216,7 @@ RSpec.describe FilterTree::EventFilter do
       let(:attrs) do
         {
           type: 'event',
-          event: '发',
+          event: 'foo',
           negate: false,
           frequencyOccurrence: 'exactly',
           frequencyValue: 7
@@ -237,7 +237,7 @@ RSpec.describe FilterTree::EventFilter do
       let(:attrs) do
         {
           type: 'event',
-          event: '发',
+          event: 'foo',
           negate: false,
           dateRange: {
             type: 'preset',

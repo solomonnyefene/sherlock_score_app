@@ -7,7 +7,7 @@ RSpec.describe FilterTree::LogicalOperator do
     let(:type) { 'and' }
     let(:operands) { [{ type: 'event', event: 37 }] }
 
-    before(:each) { seed_event(id: 37, name: '发') }
+    before(:each) { seed_event(id: 37, name: 'foo') }
 
     subject { described_class.new(type: type, operands: operands, db: db) }
 
@@ -104,7 +104,7 @@ RSpec.describe FilterTree::LogicalOperator do
     let(:operands) { [{ type: 'event', event: 37 }] }
     let(:operator) { described_class.new(db: db, **params) }
 
-    before(:each) { seed_event(id: 37, name: '发') }
+    before(:each) { seed_event(id: 37, name: 'foo') }
 
     subject { operator.to_h }
 
@@ -142,16 +142,16 @@ RSpec.describe FilterTree::LogicalOperator do
   describe '#to_sql' do
     let(:operands) do
       [
-        { type: 'event', event: '发' },
-        { type: 'property', property: '发发' },
-        { type: 'event', event: '发发发' }
+        { type: 'event', event: 'foo' },
+        { type: 'property', property: 'foofoo' },
+        { type: 'event', event: 'foofoofoo' }
       ]
     end
 
     before(:each) do
-      seed_event(id: 37, name: '发')
-      seed_trait(id: 97, name: '发发')
-      seed_event(id: 42, name: '发发发')
+      seed_event(id: 37, name: 'foo')
+      seed_trait(id: 97, name: 'foofoo')
+      seed_event(id: 42, name: 'foofoofoo')
     end
 
     subject { described_class.new(type: 'and', operands: operands, db: db) }

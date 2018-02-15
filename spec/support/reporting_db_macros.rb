@@ -44,13 +44,6 @@ module ReportingDBMacros
 
   private
 
-  # Concerning Reporting DB
-  def db
-    @db ||= ReportingDB::Connection.new(ENV['MOCK_PRODUCT_DATABASE'])
-  end
-
-  private
-
   def seed(table: nil, columns: [], values: [])
     db.query(%[
       INSERT INTO #{table}

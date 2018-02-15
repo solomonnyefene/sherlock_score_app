@@ -10,7 +10,7 @@ RSpec.describe FilterTree::PropertyFilter do
     let(:property_index) { 37 }
 
     before(:each) do
-      seed_trait(id: 37, name: '发')
+      seed_trait(id: 37, name: 'foo')
     end
 
     subject { described_class.new(type: type, property: property_index, db: db) }

@@ -1,7 +1,7 @@
 RSpec.shared_examples_for :particle_filters do
   before :each do
-    seed_event(name: '发', id: event_index)
-    seed_trait(name: '发发', id: property_index)
+    seed_event(name: 'foo', id: event_index)
+    seed_trait(name: 'foofoo', id: property_index)
   end
 
   let(:event_index) { 21 }
@@ -493,7 +493,7 @@ RSpec.shared_examples_for :particle_filters do
       end
 
       context 'when a property is a name' do
-        subject { described_class.new(property: '发发', db: db) }
+        subject { described_class.new(property: 'foofoo', db: db) }
 
         it 'returns the property index' do
           expect(subject.to_h[:property]).to eq property_index
