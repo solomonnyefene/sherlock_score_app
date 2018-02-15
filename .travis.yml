@@ -12,10 +12,18 @@ addons:
   apt:
     sources:
       - heroku
+      - mysql-5.7-trusty
     packages:
       - heroku-toolbelt
+      - mysql-server
+      - mysql-client
 
 before_install:
+  - sudo mysql -e "use mysql; update user set authentication_string=PASSWORD('$CLEARDB_PASSWORD') where User='root'; update user set plugin='mysql_native_password';FLUSH PRIVILEGES;"
+  - sudo mysql_upgrade
+  - sudo service mysql restart
+  - mysql -e 'CREATE DATABASE $MOCK_PRODUCT_DATABASE;'
+  - mysql $MOCK_PRODUCT_DATABASE < ./reporting_db/schema.sql
   - sudo apt-get update
   - sudo apt-get install chromium-chromedriver
 
