@@ -43,7 +43,7 @@ export default class UserDetails extends Component {
     const columns = [
       {
         name: 'Event',
-        render: ({ name }) => name
+        render: ({ name }) => toCapitalizedWords(name)
       },
       {
         name: 'Total Events',
