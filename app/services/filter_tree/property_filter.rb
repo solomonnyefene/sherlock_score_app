@@ -14,6 +14,7 @@ module FilterTree
 
     private
 
+    # rubocop:disable Metrics/CyclomaticComplexity
     def comparison_sql
       case comparison_mode
       when 'any_value' then 'AND last_value IS NOT NULL'
@@ -33,5 +34,6 @@ module FilterTree
         'AND last_value IS NOT NULL'
       end
     end
+    # rubocop:enable Metrics/CyclomaticComplexity
   end
 end

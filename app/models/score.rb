@@ -6,7 +6,10 @@ class Score < ApplicationRecord
 
   validates :product, presence: true
   validates :config, presence: true
-  validates :lookback_in_days, inclusion: { in: VALID_LOOKBACKS, message: "must be one of #{VALID_LOOKBACKS.join(', ')}" }
+  validates :lookback_in_days, inclusion: {
+    in: VALID_LOOKBACKS,
+    message: "must be one of #{VALID_LOOKBACKS.join(', ')}"
+  }
   validate :json_schema, if: :product
 
   def lookback_in_days
@@ -27,21 +30,16 @@ class Score < ApplicationRecord
 
   private
 
-  def qapi
-    @qapi ||= Kissmetrics::QAPI.new(product: product)
-  end
-
   def json_schema
-    response = qapi.validate(type: 'engagement_score', params: config)
+    db = ReportingDB::Connection.new(ENV['MOCK_PRODUCT_DB'] || product.reporting_database)
+    score_config = FilterTree::ScoreConfig.new(db: db, **config_hash)
 
-    response[:messages].to_a.each do |message|
-      errors.add(:base, message)
+    if score_config.invalid?
+      score_config.errors.full_messages.each do |message|
+        errors.add(:base, message)
+      end
     end
-  rescue Faraday::ParsingError
-    errors.add(:base, 'Invalid or malformed engagement score config')
-  rescue ::Kissmetrics::QAPI::BadRequest, ::Kissmetrics::QAPI::Error => e
-    e.message.split(::Kissmetrics::QAPI::RaiseHttpException::DELIMITER).each do |message|
-      errors.add(:base, message)
-    end
+
+    db.close
   end
 end

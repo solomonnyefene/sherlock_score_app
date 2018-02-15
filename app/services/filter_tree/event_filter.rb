@@ -54,7 +54,7 @@ module FilterTree
       when 'at_most' then "AND count <= #{db.escape(frequency_value)}"
       when 'exactly' then "AND count = #{db.escape(frequency_value)}"
       else
-        "AND count >= 1"
+        'AND count >= 1'
       end
     end
 

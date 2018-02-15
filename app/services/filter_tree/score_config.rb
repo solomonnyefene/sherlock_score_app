@@ -122,11 +122,13 @@ module FilterTree
     end
 
     def date_range_period
-      @date_range_period ||= FilterTree::Period.from_type(
-        # timezone: product&.timezone_identifier,
-        db: db,
-        **date_range
-      ) if date_range?
+      if date_range?
+        @date_range_period ||= FilterTree::Period.from_type(
+          # timezone: product&.timezone_identifier,
+          db: db,
+          **date_range
+        )
+      end
     end
 
     def date_range_is_json
@@ -156,11 +158,13 @@ module FilterTree
     end
 
     def relative_to_period
-      @relative_to_period ||= FilterTree::Period.from_type(
-        # timezone: product&.timezone_identifier,
-        db: db,
-        **relative_to
-      ) if relative_to?
+      if relative_to?
+        @relative_to_period ||= FilterTree::Period.from_type(
+          # timezone: product&.timezone_identifier,
+          db: db,
+          **relative_to
+        )
+      end
     end
 
     def relative_to_is_json

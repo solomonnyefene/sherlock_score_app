@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-describe DateRangeHelpers do
+RSpec.describe DateRangeHelpers do
   before(:each) { Timecop.freeze(now) }
   after(:each)  { Timecop.return }
   let(:sf_timezone) { ActiveSupport::TimeZone['US/Pacific'] }

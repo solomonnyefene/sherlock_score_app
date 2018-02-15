@@ -83,3 +83,5 @@ Style/PercentLiteralDelimiters:
   Enabled: false
 Style/GuardClause:
   Enabled: false
+Style/DateTime:
+  Enabled: false

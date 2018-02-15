@@ -24,10 +24,10 @@ module FilterTree
     }
     validate :date_range_is_valid, if: :date_range_input
 
-    def initialize(dateRange: nil, options: nil, negate: false, version: nil, within: nil, **attrs)
+    def initialize(negate: false, **attrs)
       @type = attrs[:type]
       @db = attrs[:db]
-      @date_range_input = dateRange
+      @date_range_input = attrs[:dateRange]
       @negate = negate
     end
 

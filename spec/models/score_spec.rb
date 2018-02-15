@@ -6,33 +6,15 @@ RSpec.describe Score do
   end
 
   describe 'validations' do
+    before { seed_event(id: 1, name: 'visited site') }
+
     it { expect(subject).to validate_presence_of :product }
     it { expect(subject).to validate_presence_of :config }
 
-    describe 'config' do
-      let(:config) { {} }
-      let(:qapi_endpoint) { "#{ENV['KM_QUERY_API_URI']}/v3/queries/validate" }
-      let(:status) { 200 }
-      let(:response) { { status: status } }
-
+    context 'config validations' do
       subject { build(:score) }
 
-      before :each do
-        stub_request(:post, qapi_endpoint).to_return(status: status, body: response.to_json)
-      end
-
       context 'when config is invalid' do
-        let(:status) { 400 }
-        let(:response) do
-          {
-            status: status,
-            messages: [
-              'Too many weighted events (max is 20)',
-              'Event weights contain duplicate filters'
-            ]
-          }
-        end
-
         subject { build(:score, config: { lookback: 123 }) }
 
         it 'is invalid' do
@@ -45,8 +27,7 @@ RSpec.describe Score do
           expect(subject.errors.full_messages).to eq(
             [
               'Lookback in days must be one of 1, 7, 30',
-              'Too many weighted events (max is 20)',
-              'Event weights contain duplicate filters'
+              'Lookback must be greater than or equal to 86400000'
             ]
           )
         end

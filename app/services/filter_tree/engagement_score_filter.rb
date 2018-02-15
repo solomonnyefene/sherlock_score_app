@@ -63,7 +63,7 @@ module FilterTree
     end
 
     def range_is_valid
-      if min.is_a?(Fixnum) && max.is_a?(Fixnum) && min >= max
+      if min.is_a?(Integer) && max.is_a?(Integer) && min >= max
         errors.add(:min, 'must be less than max')
       end
     end

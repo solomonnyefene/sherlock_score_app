@@ -3,8 +3,9 @@ require 'rails_helper'
 RSpec.describe ScoresController do
   let(:json) { Oj.load(response.body, symbol_keys: true) }
   let(:user) { create(:user) }
-  let(:qapi_endpoint) { "#{ENV['KM_QUERY_API_URI']}/v3/queries/validate" }
   let(:product) { create(:product) }
+
+  before { seed_event(id: 1, name: 'visited site') }
 
   context '#index' do
     subject { get "/products/#{product.id}/scores", as: :json }
@@ -20,23 +21,9 @@ RSpec.describe ScoresController do
         let(:user) { create(:user, :registered) }
 
         context 'when scores exist' do
-          let(:status) { 200 }
-          let(:qapi_response) { { status: status } }
           let(:product) { user.products.first }
-
-          before :each do
-            stub_request(:post, qapi_endpoint).to_return(
-              status: status,
-              body: qapi_response.to_json
-            )
-            create(:score) # create another user's score to ensure scope
-
-            stub_request(:post, qapi_endpoint).to_return(
-              status: status,
-              body: qapi_response.to_json
-            )
-            @users_score = create(:score, product: product)
-          end
+          let!(:users_score) { create(:score, product: product) }
+          let!(:another_score) { create(:score) }
 
           it "renders the user's scores only" do
             subject
@@ -44,9 +31,9 @@ RSpec.describe ScoresController do
             expect(json).to eq(
               [
                 {
-                  id: @users_score.id,
+                  id: users_score.id,
                   product_id: product.id,
-                  config: @users_score.config.deep_symbolize_keys
+                  config: users_score.config.deep_symbolize_keys
                 }
               ]
             )
@@ -79,16 +66,6 @@ RSpec.describe ScoresController do
         end
 
         context 'when the score exists' do
-          let(:status) { 200 }
-          let(:qapi_response) { { status: status } }
-
-          before :each do
-            stub_request(:post, qapi_endpoint).to_return(
-              status: status,
-              body: qapi_response.to_json
-            )
-          end
-
           subject { get "/products/#{product.id}/scores/#{score.id}" }
 
           context 'but does not belong to the user' do
@@ -141,16 +118,7 @@ RSpec.describe ScoresController do
       context 'when registered with Kissmetrics' do
         let(:user) { create(:user, :registered) }
 
-        before :each do
-          stub_request(:post, qapi_endpoint).to_return(
-            status: status,
-            body: qapi_response.to_json
-          )
-        end
-
         context 'when score is invalid' do
-          let(:status) { 400 }
-          let(:qapi_response) { { status: status, messages: ['Reasons'] } }
           let(:product) { user.products.first }
           let(:params) do
             { product_id: product.id, config: { wu: 'tang' } }
@@ -163,15 +131,14 @@ RSpec.describe ScoresController do
               status: 400,
               messages: [
                 'Lookback in days must be one of 1, 7, 30',
-                'Reasons'
+                "Configuration contains top-level keys other than 'eventWeights', 'lookback', 'relativeTo', 'dateRange', 'censorAt', 'rescale'",
+                'A date range or lookback is required'
               ]
             )
           end
         end
 
         context 'when score is valid' do
-          let(:status) { 200 }
-          let(:qapi_response) { { status: status } }
           let(:product) { user.products.first }
           let(:params) do
             {
@@ -233,17 +200,10 @@ RSpec.describe ScoresController do
         end
 
         context 'when score exists' do
+          let(:score) { create(:score, product: product) }
+
           subject do
-            put "/products/#{product.id}/scores/#{@score.id}", params: params, as: :json
-          end
-
-          before :each do
-            stub_request(:post, qapi_endpoint).to_return(
-              status: 200,
-              body: { status: 200 }.to_json
-            )
-
-            @score = score
+            put "/products/#{product.id}/scores/#{score.id}", params: params, as: :json
           end
 
           context 'when score does not belong to the user' do
@@ -263,16 +223,7 @@ RSpec.describe ScoresController do
             let(:product) { user.products.first }
             let(:score) { create(:score, product: product) }
 
-            before :each do
-              stub_request(:post, qapi_endpoint).to_return(
-                status: status,
-                body: qapi_response.to_json
-              )
-            end
-
             context 'when score is invalid' do
-              let(:status) { 400 }
-              let(:qapi_response) { { status: status, messages: ['Reasons'] } }
               let(:params) do
                 { product_id: product.id, config: { wu: 'tang' } }
               end
@@ -284,15 +235,14 @@ RSpec.describe ScoresController do
                   status: 400,
                   messages: [
                     'Lookback in days must be one of 1, 7, 30',
-                    'Reasons'
+                    "Configuration contains top-level keys other than 'eventWeights', 'lookback', 'relativeTo', 'dateRange', 'censorAt', 'rescale'",
+                    'A date range or lookback is required'
                   ]
                 )
               end
             end
 
             context 'when score is valid' do
-              let(:status) { 200 }
-              let(:qapi_response) { { status: status } }
               let(:params) do
                 {
                   config: {
@@ -315,35 +265,6 @@ RSpec.describe ScoresController do
 
                 expect(json[:id]).to be_a(Integer)
                 expect(json[:config]).to eq(params[:config])
-              end
-            end
-
-            context 'cannot update product id' do
-              let(:status) { 200 }
-              let(:qapi_response) { { status: status } }
-              let(:params) do
-                {
-                  product_id: 31_415,
-                  config: {
-                    event_weights: [
-                      {
-                        filter: {
-                          type: 'event',
-                          event: 'visited site'
-                        },
-                        weight: 9
-                      }
-                    ],
-                    lookback: 604_800_000
-                  }
-                }
-              end
-
-              it 'returns a 204' do
-                subject
-
-                expect(@score.reload.product_id).to_not eq 31_415
-                expect(@score.reload.product_id).to eq product.id
               end
             end
           end
