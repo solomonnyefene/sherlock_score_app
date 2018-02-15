@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-FACTORIES_REQUIRING_QAPI_VALIDATION = %i[score segment].freeze
+FACTORIES_REQUIRING_QAPI_VALIDATION = %i[score segment connection].freeze
 
 FactoryBot.factories.each do |factory|
   RSpec.describe "The #{factory.name} factory" do
