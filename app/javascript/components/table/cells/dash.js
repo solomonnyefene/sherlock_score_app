@@ -1,0 +1,10 @@
+import React from 'react';
+import styles from './dash.scss';
+
+const Dash = () => (
+  <div className={styles.container}>
+    <span>-</span>
+  </div>
+)
+
+export default Dash;
