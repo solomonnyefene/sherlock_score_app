@@ -29,15 +29,8 @@ const COLUMNS = [
   {
     id: 'score_change',
     name: "Change",
-    type: 'normal',
-    render: ({ score, score_last_period, score_change }) => {
-      const isPositive = score > score_last_period
-      const indicator = isPositive ? '﹢' : '﹣'
-      const change = round(Math.abs(score_change) * 100, 1)
-      const onfire = (change > 25 && isPositive) ? '🔥' : ''
-      const iceCold = (change > 25 && !isPositive) ? '❄️' : ''
-      return `${ indicator }${ change } pts ${ onfire }${ iceCold }`
-    }
+    type: 'scoreChange',
+    render: ({ score_change, score_last_period, score }) => ({ score_change, score_last_period, score })
   }
 ];
 const LOADER_EVENTS = [
