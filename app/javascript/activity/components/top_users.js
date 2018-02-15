@@ -10,7 +10,7 @@ const COLUMNS = [
   {
     name: 'Identity',
     type: 'identity',
-    width: 300
+    width: 400
   },
   {
     name: 'Total Events'
@@ -18,11 +18,6 @@ const COLUMNS = [
   {
     name: 'Score',
     type: 'donut'
-  },
-  {
-    id: 'score_change',
-    name: "Change",
-    type: 'scoreChange'
   }
 ];
 
