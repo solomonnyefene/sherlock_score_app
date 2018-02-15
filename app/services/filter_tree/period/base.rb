@@ -47,7 +47,7 @@ module FilterTree
       end
 
       def to_sql
-        zero = (Time.current).to_date
+        zero = (rolling? ? Time.current : db.updated_at || Time.current).to_date
         days_ago_min = [(zero - end_date.to_date).to_i, MIN_SCORE_DAYS_AGO].max
         days_ago_max = [(zero - start_date.to_date).to_i, MAX_SCORE_DAYS_AGO].min
 
