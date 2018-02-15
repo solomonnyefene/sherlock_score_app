@@ -3,7 +3,7 @@ import { PieChart, Pie, Label } from 'recharts';
 
 import styles from './donut.scss';
 
-const pieData = ({ percent, fillColor=null }) => {
+const pieData = ({ percent, text, fillColor=null }) => {
   let color = '#3ecca3';
   let fill = percent;
   if (percent < 80){ color='#4b90e2' }
@@ -22,7 +22,7 @@ const pieData = ({ percent, fillColor=null }) => {
   ];
 };
 
-const renderNum = ({ percent, showNum, radius, strokeWidth, textColor }) => {
+const renderNum = ({ percent, text, showNum, radius, strokeWidth, textColor }) => {
   if (showNum === false){
     return false;
   }
@@ -34,7 +34,7 @@ const renderNum = ({ percent, showNum, radius, strokeWidth, textColor }) => {
 
   return (
     <text x={radius} y={radius} style={{fontSize:radius*.45+'px', fontWeight:'bold'}} fill={textColor} textAnchor='middle'  dominantBaseline="central">
-      {percent}
+      {text || percent}
     </text>
   );
 };
@@ -55,13 +55,13 @@ const renderBottomLabel = ({ radius, bottomLabel, textColor }) => {
   );
 };
 
-const Donut = ({percent, radius=125, strokeWidth=20, showNum=true, fillColor=null, textColor='#4e566b', topLabel=null, bottomLabel=null, ...props}) => {
+const Donut = ({percent, text, radius=125, strokeWidth=20, showNum=true, fillColor=null, textColor='#4e566b', topLabel=null, bottomLabel=null, ...props}) => {
   const pie = percent === null ? "" : <Pie data={pieData({ percent, fillColor })} dataKey="value" cx="50%" cy="50%" startAngle={-270} animationDuration={300} innerRadius={radius-strokeWidth} outerRadius={radius} />
 
   return (
     <PieChart width={radius*2} height={radius*2} {...props}>
       {pie}
-      {renderNum({ percent, showNum, radius, strokeWidth, textColor })}
+      {renderNum({ percent, text, showNum, radius, strokeWidth, textColor })}
       {topLabel !== null && renderTopLabel({ radius, topLabel, textColor })}
       {bottomLabel !== null && renderBottomLabel({ radius, bottomLabel, textColor })}
     </PieChart>

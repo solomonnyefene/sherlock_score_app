@@ -232,7 +232,10 @@ module ReportingDB
           ec.user_id AS id,
           ec.count as count,
           utrv.last_value AS email,
-          score
+          score_today as score,
+          score_yesterday,
+          score_#{lookback}d_ago as score_last_period,
+          (score_today - score_#{lookback}d_ago) as score_change
         FROM (
           SELECT
             user_id,
@@ -242,7 +245,7 @@ module ReportingDB
             AND days_ago < ?
           GROUP BY user_id
         ) ec
-        JOIN current_user_scores_#{lookback}d USING (user_id)
+        JOIN current_user_score_trends_#{lookback}d USING (user_id)
         JOIN user_traits_resolved_values utrv
           ON utrv.user_id = ec.user_id
             AND utrv.trait_name = 'email'

@@ -28,8 +28,8 @@ class TopUsers extends Component {
 
   render () {
     const { topUsers } = this.props;
-    const data = topUsers.map(({ id, email, count, score }) => [
-      { id, email }, count, round(score * 100, 1)
+    const data = topUsers.map(({ id, email, count, score, ...score_change }) => [
+      { id, email }, count, round(score * 100, 1), { ...score_change, score }
     ]);
 
     return (

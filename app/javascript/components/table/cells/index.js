@@ -6,6 +6,7 @@ import Donut from './donut';
 import Normal from './normal';
 import NumberCell from './number';
 import Identity from './identity';
+import ScoreChange from './score_change';
 
 export const CELLS = {
   bold: Bold,
@@ -15,5 +16,6 @@ export const CELLS = {
   donut: Donut,
   normal: Normal,
   number: NumberCell,
-  identity: Identity
+  identity: Identity,
+  scoreChange: ScoreChange
 };

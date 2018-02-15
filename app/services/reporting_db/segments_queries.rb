@@ -39,11 +39,14 @@ module ReportingDB
           emails.last_value AS email
         FROM (
           SELECT
-            score,
+            scores.score_today as score,
+            scores.score_yesterday,
+            scores.score_#{lookback}d_ago as score_last_period,
+            (scores.score_today - scores.score_#{lookback}d_ago) as score_change,
             score_events.user_id
             #{cases.join(' ')}
           FROM current_user_score_events_#{lookback}d AS score_events
-            JOIN current_user_scores_#{lookback}d AS scores
+            JOIN current_user_score_trends_#{lookback}d AS scores
               ON scores.user_id = score_events.user_id
             JOIN events
               ON events.id = event_id

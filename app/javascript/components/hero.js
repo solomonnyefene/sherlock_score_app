@@ -23,6 +23,7 @@ export default class Hero extends Component {
     header: PropTypes.string,
     subHeader: PropTypes.string,
     score: PropTypes.number,
+    scoreEmoji: PropTypes.string,
     scoreOverTime: PropTypes.array
   };
 
@@ -59,7 +60,7 @@ export default class Hero extends Component {
 
   render () {
     const { showScoreOverTime } = this.state;
-    const { header, subHeader, score=0, showAvatar=false, email='none' } = this.props;
+    const { header, subHeader, score=0, scoreEmoji, showAvatar=false, email='none' } = this.props;
 
     const container = classNames(styles.container, { [styles.scoreOverTime]: showScoreOverTime })
 
@@ -85,7 +86,7 @@ export default class Hero extends Component {
           </div>
 
           <div className={styles.scoreContainer}>
-            <Donut onClick={this.toggleScoreOverTime} percent={score} fillColor="#45c29e" textColor="#ffffff" topLabel="SCORE" bottomLabel={scoreOverTimeLabel} radius={70} strokeWidth={10} />
+            <Donut onClick={this.toggleScoreOverTime} percent={score} text={`${score}${scoreEmoji}`} fillColor="#45c29e" textColor="#ffffff" topLabel="SCORE" bottomLabel={scoreOverTimeLabel} radius={70} strokeWidth={10} />
           </div>
         </div>
 
