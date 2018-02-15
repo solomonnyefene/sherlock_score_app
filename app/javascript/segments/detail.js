@@ -11,7 +11,7 @@ import { get } from 'util/request_helpers';
 import { round } from 'util/format';
 import Paginator from 'components/paginator';
 
-const NON_EVENT_COLUMNS = ['user_id', 'email', 'score', 'id'];
+const NON_EVENT_COLUMNS = ['user_id', 'email', 'score', 'id', 'score_change', 'score_yesterday', 'score_last_period'];
 
 const BUCKET_NAMES = [
   'Less Engaged',
@@ -33,10 +33,16 @@ const COLUMNS = [
     name: 'Score',
     type: 'donut',
     render: ({ score }) => round(score * 100, 1)
+  },
+  {
+    id: 'score_change',
+    name: 'Change',
+    type: 'scoreChange',
+    render: ({ score, score_change, score_last_period }) => ({ score, score_change, score_last_period })
   }
 ];
 
-@getScore({ loader: <h1>Loading…</h1> })
+@getScore()
 @lookup({
   id: 'activity',
   path: ({ bucket }) => `/segments/${ bucket }`
