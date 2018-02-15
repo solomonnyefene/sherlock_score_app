@@ -47,15 +47,15 @@ export default class UserDetails extends Component {
       },
       {
         name: 'Total Events',
-        render: ({ event_count }) => numeric(event_count)
+        render: ({ event_count }) => !event_count ? '-' : numeric(event_count)
       },
       {
         name: 'Weight',
-        render: ({ weight }) => numeric(weight)
+        render: ({ weight }) => !weight ? '-' : numeric(weight)
       },
       {
         name: 'Total Weight',
-        render: ({ event_count = 0, weight = 0 }) => numeric(event_count * weight)
+        render: ({ event_count = 0, weight = 0 }) =>  (!event_count || !weight) ? '-' : numeric(event_count * weight)
       },
       {
         name: '% of Total Score',
