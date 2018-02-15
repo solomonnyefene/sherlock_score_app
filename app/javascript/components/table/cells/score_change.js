@@ -14,15 +14,18 @@ const ScoreChange = ({ cellData = {} }) => {
   const isPositive = score > score_last_period
   const change = round(Math.abs(score_change) * 100, 1)
 
-  const onfire = (change > EMOJI_WORTHY && isPositive) ? '🔥' : ''
+  const onFire = (change > EMOJI_WORTHY && isPositive) ? '🔥' : ''
   const iceCold = (change > EMOJI_WORTHY && !isPositive) ? '❄️' : ''
 
   const changeClass = isPositive ? styles.plus : styles.minus
-  const text = `${ change } pts ${ onfire }${ iceCold }`
+  const text = `${ change }`
+  const indicator = onFire + iceCold
 
   return (
     <div className={ styles.container }>
       <span className={changeClass}>{ text }</span>
+      <span className={styles.pts}>pts</span>
+      <span>{ indicator }</span>
     </div>
   );
 }
