@@ -43,19 +43,22 @@ export default class UserDetails extends Component {
     const columns = [
       {
         name: 'Event',
-        render: ({ name }) => toCapitalizedWords(name)
+        render: ({ name }) => name
       },
       {
         name: 'Total Events',
-        render: ({ event_count }) => !event_count ? '-' : numeric(event_count)
+        type: 'number',
+        render: ({ event_count }) => event_count
       },
       {
         name: 'Weight',
-        render: ({ weight }) => !weight ? '-' : numeric(weight)
+        type: 'number',
+        render: ({ weight }) => weight
       },
       {
         name: 'Total Weight',
-        render: ({ event_count = 0, weight = 0 }) =>  (!event_count || !weight) ? '-' : numeric(event_count * weight)
+        type: 'number',
+        render: ({ event_count = 0, weight = 0 }) => event_count * weight
       },
       {
         name: '% of Total Score',

@@ -1,7 +1,10 @@
 import React from 'react';
+import Dash from './dash';
 
 const Normal = ({ cellData, rowData }) => (
-  <span>{ cellData }</span>
+  !cellData
+  ? <Dash />
+  : <span>{ cellData }</span>
 )
 
 export default Normal;

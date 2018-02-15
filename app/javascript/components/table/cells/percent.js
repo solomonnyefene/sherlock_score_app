@@ -1,13 +1,10 @@
 import React from 'react';
 import styles from './percent.scss';
+import Dash from './dash';
 
 const Percent = ({ cellData, rowData }) => {
   if (!cellData) {
-    return (
-      <div className={ styles.container }>
-        <span>-</span>
-      </div>
-    )
+    return <Dash />
   }
 
   return (
