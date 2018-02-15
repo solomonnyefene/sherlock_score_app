@@ -46,7 +46,7 @@ export default class Hero extends Component {
     .reverse()
     .map(({ score, days_ago }) => {
       const roundedScore = round(score * 100, 1)
-      const date = moment(lastExport || new Date()).subtract(days_ago, 'days').format(DATE_FORMAT)
+      const date = moment(lastExport).subtract(days_ago, 'days').format(DATE_FORMAT)
 
       return {
         date,
