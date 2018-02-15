@@ -1,0 +1,261 @@
+require 'rails_helper'
+
+RSpec.describe FilterTree::EventFilter do
+  let(:type) { 'event' }
+
+  it_behaves_like :particle_filters
+
+  describe 'validations' do
+    context 'when type is not "event"' do
+      subject { described_class.new(type: 'property', db: db) }
+
+      it 'is invalid' do
+        expect(subject.valid?).to eq false
+      end
+
+      it 'has a helpful error message' do
+        subject.valid?
+
+        expect(subject.errors.full_messages).to include 'Type is invalid'
+      end
+    end
+
+    context 'when event is omitted' do
+      subject { described_class.new(type: 'event', db: db) }
+
+      it 'is invalid' do
+        expect(subject.valid?).to eq false
+      end
+
+      it 'has a helpful error message' do
+        subject.valid?
+
+        expect(subject.errors.full_messages).to include "Event can't be blank"
+      end
+    end
+
+    context 'when frequency occurrence is not an accepted occurrence' do
+      subject { described_class.new(frequencyOccurrence: 'wutang', db: db) }
+
+      it 'is invalid' do
+        expect(subject.valid?).to eq false
+      end
+
+      it 'has a helpful error message' do
+        subject.valid?
+
+        expect(subject.errors.full_messages).to include(
+          'Frequency occurrence must be one of "at_least", "at_most", "exactly"'
+        )
+      end
+    end
+
+    context 'when frequency value is negative' do
+      subject { described_class.new(frequencyValue: -1, db: db) }
+
+      it 'is invalid' do
+        expect(subject.valid?).to eq false
+      end
+
+      it 'has a helpful error message' do
+        subject.valid?
+
+        expect(subject.errors.full_messages).to include(
+          'Frequency value must be greater than or equal to 0'
+        )
+      end
+    end
+
+    context 'when frequency value is not a number' do
+      subject { described_class.new(frequencyValue: 'wutang', db: db) }
+
+      it 'is invalid' do
+        expect(subject.valid?).to eq false
+      end
+
+      it 'has a helpful error message' do
+        subject.valid?
+
+        expect(subject.errors.full_messages).to include(
+          'Frequency value is not a number'
+        )
+      end
+    end
+
+    context 'when frequency value is not an integer' do
+      subject { described_class.new(frequencyValue: 1.2, db: db) }
+
+      it 'is invalid' do
+        expect(subject.valid?).to eq false
+      end
+
+      it 'has a helpful error message' do
+        subject.valid?
+
+        expect(subject.errors.full_messages).to include(
+          'Frequency value must be an integer'
+        )
+      end
+    end
+  end
+
+  describe '#to_h' do
+    before(:each) { seed_event(id: 21, name: '发') }
+
+    let(:attrs) do
+      {
+        type: 'event',
+        event: 21,
+        negate: false,
+        frequencyOccurrence: 'at_least',
+        frequencyValue: 1
+      }
+    end
+
+    subject { FilterTree::EventFilter.new(db: db, **attrs).to_h }
+
+    it 'returns a hash of attributes' do
+      expect(subject).to eq attrs.with_indifferent_access
+    end
+
+    context 'when given an event name' do
+      let(:attrs) { { event: '发' } }
+
+      it 'translates the event name to an index' do
+        expect(subject[:event]).to eq 21
+      end
+    end
+  end
+
+  describe '#to_sql' do
+    before(:each) { seed_event(id: 21, name: '发') }
+
+    subject { FilterTree::EventFilter.new(db: db, **attrs) }
+
+    context 'when not negating' do
+      let(:attrs) do
+        {
+          type: 'event',
+          event: '发',
+          negate: false
+        }
+      end
+
+      it 'translates to the proper SQL' do
+        expect(subject.to_sql).to eq(%[
+          SELECT user_id
+          FROM user_event_counts
+          WHERE event_id = 21
+          AND count >= 1
+        ].squish)
+      end
+    end
+
+    context 'when negating' do
+      let(:attrs) do
+        {
+          type: 'event',
+          event: '发',
+          negate: true
+        }
+      end
+
+      it 'translates to the proper SQL' do
+        expect(subject.to_sql).to eq(%[
+          SELECT user_id
+          FROM user_event_counts
+          WHERE event_id != 21
+          AND count >= 1
+        ].squish)
+      end
+    end
+
+    context 'when using a frequency occurrence of "at_least"' do
+      let(:attrs) do
+        {
+          type: 'event',
+          event: '发',
+          negate: false,
+          frequencyOccurrence: 'at_least',
+          frequencyValue: 7
+        }
+      end
+
+      it 'translates to the proper SQL' do
+        expect(subject.to_sql).to eq(%[
+          SELECT user_id
+          FROM user_event_counts
+          WHERE event_id = 21
+          AND count >= 7
+        ].squish)
+      end
+    end
+
+    context 'when using a frequency occurrence of "at_most"' do
+      let(:attrs) do
+        {
+          type: 'event',
+          event: '发',
+          negate: false,
+          frequencyOccurrence: 'at_most',
+          frequencyValue: 7
+        }
+      end
+
+      it 'translates to the proper SQL' do
+        expect(subject.to_sql).to eq(%[
+          SELECT user_id
+          FROM user_event_counts
+          WHERE event_id = 21
+          AND count <= 7
+        ].squish)
+      end
+    end
+
+    context 'when using a frequency occurrence of "exactly"' do
+      let(:attrs) do
+        {
+          type: 'event',
+          event: '发',
+          negate: false,
+          frequencyOccurrence: 'exactly',
+          frequencyValue: 7
+        }
+      end
+
+      it 'translates to the proper SQL' do
+        expect(subject.to_sql).to eq(%[
+          SELECT user_id
+          FROM user_event_counts
+          WHERE event_id = 21
+          AND count = 7
+        ].squish)
+      end
+    end
+
+    context 'when using a date range' do
+      let(:attrs) do
+        {
+          type: 'event',
+          event: '发',
+          negate: false,
+          dateRange: {
+            type: 'preset',
+            preset: 'last_7_days'
+          }
+        }
+      end
+
+      it 'translates to the proper SQL' do
+        expect(subject.to_sql).to eq(%[
+          SELECT user_id
+          FROM user_event_counts
+          WHERE event_id = 21
+          AND days_ago >= 1
+          AND days_ago <= 7
+          AND count >= 1
+        ].squish)
+      end
+    end
+  end
+end
