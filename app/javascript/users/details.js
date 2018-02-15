@@ -86,8 +86,8 @@ export default class UserDetails extends Component {
     const day0 = scoreOverTime.find(s => s.days_ago === 0) || { days_ago: 0, score: 0 }
     const lastPeriod = scoreOverTime.find(s => s.days_ago === lookbackInDays) || { days_ago: lookbackInDays, score: 0 }
 
-    const lastPeriodScore = Math.round(lastPeriod.score * 100)
-    const score = Math.round(day0.score * 100)
+    const lastPeriodScore = round(lastPeriod.score * 100, 1)
+    const score = round(day0.score * 100, 1)
 
     const change = score - lastPeriodScore
     const sign = Math.sign(change)
