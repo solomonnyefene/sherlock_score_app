@@ -4,6 +4,8 @@ RSpec.describe Product do
   describe 'associations' do
     it { expect(subject).to belong_to :account }
     it { expect(subject).to have_many :scores }
+    it { expect(subject).to have_many :connections }
+    it { expect(subject).to have_many :segments }
   end
 
   describe 'validations' do

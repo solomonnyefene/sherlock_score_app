@@ -4,6 +4,15 @@ RSpec.describe SegmentsController do
   let(:json) { Oj.load(response.body, symbol_keys: true) }
   let(:user) { create(:user) }
   let!(:product) { create(:product) }
+  let(:qapi_endpoint) { 'https://query.kissmetrics.com/v3/queries/validate' }
+  let(:qapi_response) { { status: 200 } }
+
+  before :each do
+    stub_request(:post, qapi_endpoint).to_return(
+      status: status,
+      body: qapi_response.to_json
+    )
+  end
 
   context '#index' do
     subject { get "/products/#{product.id}/segments", as: :json }
@@ -32,64 +41,42 @@ RSpec.describe SegmentsController do
         context 'when authorized' do
           let(:user) { create(:user, :registered) }
           let(:product) { user.products.first }
-          let(:km_id) { product.km_product_id }
-          let(:car_response) { { status: status, payload: to_jwt(payload) } }
-          let(:endpoint) do
-            "#{ENV['CORE_APP_RAILS_URI']}/app/score_app/products/#{km_id}/segments"
+
+          context 'when there are no segments' do
+            it 'returns and empty array' do
+              subject
+
+              expect(json).to eq([])
+            end
           end
 
-          context 'when the request to Kissmetrics is successful' do
-            let(:status) { 200 }
-            let(:payload) do
-              {
-                iss: ENV['JWT_INCOMING_ISSUERS'],
-                aud: ENV['JWT_INCOMING_AUDIENCE'],
-                segments: [
-                  { id: 1 }
-                ]
-              }
+          context 'when segments exist' do
+            let!(:unauthorized_segment) { create(:segment) }
+            let!(:segment) do
+              create(:segment, created_by_user: user, product: product)
             end
 
-            before :each do
-              stub_request(:get, endpoint).to_return(
-                status: status,
-                body: car_response.to_json
-              )
-            end
-
-            it 'returns the segments as json' do
+            it 'returns the segments for that product' do
               subject
 
               expect(json).to eq(
                 [
-                  { id: 1 }
+                  {
+                    id: segment.id,
+                    product_id: product.id,
+                    created_by_user_id: user.id,
+                    name: 'My Custom Segment',
+                    filter_definition: {
+                      type: 'and',
+                      operands: [
+                        {
+                          type: 'event',
+                          event: 1
+                        }
+                      ]
+                    }
+                  }
                 ]
-              )
-            end
-          end
-
-          context 'when the request to Kissmetrics is unsuccessful' do
-            let(:status) { 400 }
-            let(:car_response) do
-              {
-                status: status,
-                messages: ['Some error message from Kissmetrics']
-              }
-            end
-
-            before :each do
-              stub_request(:get, endpoint).to_return(
-                status: status,
-                body: car_response.to_json
-              )
-            end
-
-            it 'returns a 400 Bad Request' do
-              subject
-
-              expect(json).to eq(
-                status: 400,
-                messages: ['CAR: Some error message from Kissmetrics']
               )
             end
           end
@@ -100,6 +87,7 @@ RSpec.describe SegmentsController do
 
   context '#create' do
     let(:params) { {} }
+
     subject { post "/products/#{product.id}/segments", params: params, as: :json }
 
     it_behaves_like :authenticated_endpoints
@@ -126,100 +114,32 @@ RSpec.describe SegmentsController do
         context 'when authorized' do
           let(:user) { create(:user, :registered) }
           let(:product) { user.products.first }
-          let(:km_id) { product.km_product_id }
-          let(:car_response) { { status: status, payload: to_jwt(payload) } }
-          let(:endpoint) do
-            "#{ENV['CORE_APP_RAILS_URI']}/app/score_app/products/#{km_id}/segments"
-          end
 
-          context 'when the request to Kissmetrics is successful' do
-            let(:status) { 200 }
-            let(:payload) do
-              {
-                iss: ENV['JWT_INCOMING_ISSUERS'],
-                aud: ENV['JWT_INCOMING_AUDIENCE'],
-                segment: {
-                  id: 1,
-                  km_product_id: 1,
-                  filter_definition: {
-                    type: 'event',
-                    event: 1
-                  },
-                  name: 'My Segment',
-                  monitored_segment_integrations: [],
-                  archived: false,
-                  monitored_segment_id: 1
-                }
-              }
-            end
-            let(:params) do
-              {
-                name: 'My Segment',
-                filter_definition: {
-                  type: 'event', event: 1
-                }
-              }
-            end
+          context 'when invalid' do
+            let(:params) { { name: 'My Custom Segment' } }
 
-            before :each do
-              stub_request(:post, endpoint).to_return(
-                status: status,
-                body: car_response.to_json
-              )
-            end
-
-            it 'returns the segment as json' do
-              subject
-
-              expect(json).to eq({
-                id: 1,
-                km_product_id: 1,
-                filter_definition: {
-                  type: 'event',
-                  event: 1
-                },
-                name: 'My Segment',
-                monitored_segment_integrations: [],
-                archived: false,
-                monitored_segment_id: 1
-              })
-            end
-          end
-
-          context 'when omitting the filter definition in the request' do
             it 'returns a 400 Bad Request' do
               subject
 
               expect(json).to eq(
                 status: 400,
-                messages: ['param is missing or the value is empty: filter_definition']
+                messages: ["Filter definition can't be blank"]
               )
             end
           end
 
-          context 'when the request to Kissmetrics is unsuccessful' do
-            let(:status) { 400 }
-            let(:car_response) do
-              {
-                status: status,
-                messages: ['Some error message from Kissmetrics']
-              }
+          context 'when QAPI invalidates the filter expression tree' do
+            let(:qapi_response) do
+              { status: 400, messages: ["Operands can't be blank"] }
             end
             let(:params) do
               {
-                name: 'My Segment',
+                name: 'My Custom Segment',
                 filter_definition: {
-                  type: 'event',
-                  event: 1
+                  type: 'and',
+                  operands: []
                 }
               }
-            end
-
-            before :each do
-              stub_request(:post, endpoint).to_return(
-                status: status,
-                body: car_response.to_json
-              )
             end
 
             it 'returns a 400 Bad Request' do
@@ -227,7 +147,45 @@ RSpec.describe SegmentsController do
 
               expect(json).to eq(
                 status: 400,
-                messages: ['CAR: Some error message from Kissmetrics']
+                messages: ["Filter definition operands can't be blank"]
+              )
+            end
+          end
+
+          context 'when valid' do
+            let(:qapi_response) { { status: 200 } }
+            let(:params) do
+              {
+                name: 'My Custom Segment',
+                filter_definition: {
+                  type: 'and',
+                  operands: [
+                    {
+                      type: 'event',
+                      event: 1
+                    }
+                  ]
+                }
+              }
+            end
+
+            it 'returns a 200' do
+              subject
+
+              expect(json[:id]).to be_an Integer
+              expect(json.except(:id)).to eq(
+                product_id: product.id,
+                created_by_user_id: user.id,
+                name: 'My Custom Segment',
+                filter_definition: {
+                  type: 'and',
+                  operands: [
+                    {
+                      type: 'event',
+                      event: 1
+                    }
+                  ]
+                }
               )
             end
           end
@@ -238,10 +196,10 @@ RSpec.describe SegmentsController do
 
   context '#update' do
     let(:params) { {} }
-    let(:segment_id) { 1 }
+    let(:segment) { create(:segment) }
 
     subject do
-      put "/products/#{product.id}/segments/#{segment_id}", params: params, as: :json
+      put "/products/#{product.id}/segments/#{segment.id}", params: params, as: :json
     end
 
     it_behaves_like :authenticated_endpoints
@@ -268,80 +226,39 @@ RSpec.describe SegmentsController do
         context 'when authorized' do
           let(:user) { create(:user, :registered) }
           let(:product) { user.products.first }
-          let(:km_id) { product.km_product_id }
-          let(:car_response) { { status: status, payload: to_jwt(payload) } }
-          let(:endpoint) do
-            "#{ENV['CORE_APP_RAILS_URI']}/app/score_app/products/#{km_id}/segments/#{segment_id}"
-          end
+          let(:segment) { create(:segment, created_by_user: user, product: product) }
 
-          context 'when the request to Kissmetrics is successful' do
-            let(:status) { 200 }
-            let(:payload) do
-              {
-                iss: ENV['JWT_INCOMING_ISSUERS'],
-                aud: ENV['JWT_INCOMING_AUDIENCE'],
-                segment: {
-                  id: 1,
-                  km_product_id: 1,
-                  filter_definition: {
-                    type: 'event',
-                    event: 1
-                  },
-                  name: 'My Segment',
-                  monitored_segment_integrations: [],
-                  archived: false,
-                  monitored_segment_id: 1
-                }
-              }
-            end
-
-            before :each do
-              stub_request(:put, endpoint).to_return(
-                status: status,
-                body: car_response.to_json
-              )
-            end
-
-            it 'returns the segment as json' do
+          context 'when the request to QAPI is successful' do
+            it 'returns the segment' do
               subject
 
               expect(json).to eq({
-                id: 1,
-                km_product_id: 1,
+                id: segment.id,
+                product_id: product.id,
+                created_by_user_id: user.id,
+                name: 'My Custom Segment',
                 filter_definition: {
-                  type: 'event',
-                  event: 1
-                },
-                name: 'My Segment',
-                monitored_segment_integrations: [],
-                archived: false,
-                monitored_segment_id: 1
+                  type: 'and',
+                  operands: [
+                    {
+                      type: 'event',
+                      event: 1
+                    }
+                  ]
+                }
               })
             end
           end
 
-          context 'when the request to Kissmetrics is unsuccessful' do
-            let(:status) { 400 }
-            let(:car_response) do
-              {
-                status: status,
-                messages: ['Some error message from Kissmetrics']
-              }
-            end
-
-            before :each do
-              stub_request(:put, endpoint).to_return(
-                status: status,
-                body: car_response.to_json
-              )
-            end
+          context 'when invalid' do
+            let(:params) { { name: nil } }
 
             it 'returns a 400 Bad Request' do
               subject
 
               expect(json).to eq(
                 status: 400,
-                messages: ['CAR: Some error message from Kissmetrics']
+                messages: ["Name can't be blank"]
               )
             end
           end
@@ -352,10 +269,10 @@ RSpec.describe SegmentsController do
 
   context '#destroy' do
     let(:params) { {} }
-    let(:segment_id) { 1 }
+    let(:segment) { create(:segment) }
 
     subject do
-      delete "/products/#{product.id}/segments/#{segment_id}", params: params, as: :json
+      delete "/products/#{product.id}/segments/#{segment.id}", params: params, as: :json
     end
 
     it_behaves_like :authenticated_endpoints
@@ -382,80 +299,44 @@ RSpec.describe SegmentsController do
         context 'when authorized' do
           let(:user) { create(:user, :registered) }
           let(:product) { user.products.first }
-          let(:km_id) { product.km_product_id }
-          let(:car_response) { { status: status, payload: to_jwt(payload) } }
-          let(:endpoint) do
-            "#{ENV['CORE_APP_RAILS_URI']}/app/score_app/products/#{km_id}/segments/#{segment_id}"
+          let(:segment) do
+            create(:segment, created_by_user: user, product: product)
           end
 
-          context 'when the request to Kissmetrics is successful' do
-            let(:status) { 200 }
-            let(:payload) do
-              {
-                iss: ENV['JWT_INCOMING_ISSUERS'],
-                aud: ENV['JWT_INCOMING_AUDIENCE'],
-                segment: {
-                  id: 1,
-                  km_product_id: 1,
-                  filter_definition: {
-                    type: 'event',
-                    event: 1
-                  },
-                  name: 'My Segment',
-                  monitored_segment_integrations: [],
-                  archived: false,
-                  monitored_segment_id: 1
-                }
-              }
-            end
-
+          context 'when the delete fails' do
             before :each do
-              stub_request(:delete, endpoint).to_return(
-                status: status,
-                body: car_response.to_json
-              )
-            end
-
-            it 'returns the segment as json' do
-              subject
-
-              expect(json).to eq({
-                id: 1,
-                km_product_id: 1,
-                filter_definition: {
-                  type: 'event',
-                  event: 1
-                },
-                name: 'My Segment',
-                monitored_segment_integrations: [],
-                archived: false,
-                monitored_segment_id: 1
-              })
-            end
-          end
-
-          context 'when the request to Kissmetrics is unsuccessful' do
-            let(:status) { 400 }
-            let(:car_response) do
-              {
-                status: status,
-                messages: ['Some error message from Kissmetrics']
-              }
-            end
-
-            before :each do
-              stub_request(:delete, endpoint).to_return(
-                status: status,
-                body: car_response.to_json
-              )
+              allow_any_instance_of(Segment).to receive(:destroy).and_return false
             end
 
             it 'returns a 400 Bad Request' do
               subject
 
+              expect(json[:status]).to eq 400
+            end
+          end
+
+          context 'when the delete succeeds' do
+            let(:segment) do
+              create(:segment, created_by_user: user, product: product)
+            end
+
+            it 'returns the segment as json' do
+              subject
+
               expect(json).to eq(
-                status: 400,
-                messages: ['CAR: Some error message from Kissmetrics']
+                id: segment.id,
+                product_id: product.id,
+                created_by_user_id: user.id,
+                name: 'My Custom Segment',
+                filter_definition: {
+                  type: 'and',
+                  operands: [
+                    {
+                      type: 'event',
+                      event: 1
+                    }
+                  ]
+                }
               )
             end
           end

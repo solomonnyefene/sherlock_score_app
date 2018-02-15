@@ -81,3 +81,5 @@ Style/SingleLineBlockParams:
   Enabled: false
 Style/PercentLiteralDelimiters:
   Enabled: false
+Style/GuardClause:
+  Enabled: false

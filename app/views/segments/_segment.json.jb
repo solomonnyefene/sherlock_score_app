@@ -1,14 +1,7 @@
-segment.slice(
-  :id,
-  :km_product_id,
-  :filter_definition,
-  :name,
-  :monitored_segment_integrations,
-  :created_at,
-  :updated_at,
-  :archived,
-  :last_cached_at,
-  :total,
-  :last_period_total,
-  :monitored_segment_id
-)
+{
+  id: segment.id,
+  product_id: segment.product_id,
+  created_by_user_id: segment.created_by_user_id,
+  name: segment.name,
+  filter_definition: segment.config
+}
