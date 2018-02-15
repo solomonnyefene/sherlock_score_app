@@ -8,6 +8,7 @@ import { round } from 'util/format';
 import moment from 'moment';
 import styles from './hero.scss';
 import Avatar from 'components/avatar';
+import { range as createRange } from 'lodash'
 
 const DATE_FORMAT = 'll'
 
@@ -40,9 +41,8 @@ export default class Hero extends Component {
 
     moment.locale()
 
-    return scoreOverTime
-    .sort((a, b) => a.days_ago - b.days_ago)
-    .slice(0, range - 1)
+    return createRange(range)
+    .map(days_ago => scoreOverTime.find(s => s.days_ago === days_ago) || ({ days_ago, score: 0 }))
     .reverse()
     .map(({ score, days_ago }) => {
       const roundedScore = round(score * 100, 1)
@@ -55,15 +55,7 @@ export default class Hero extends Component {
     })
   }
 
-  onRangeChange = ({ key }) => {
-    const { scoreOverTime } = this.props
-
-    if (scoreOverTime.length < key) {
-      this.setState({ range: scoreOverTime.length })
-    } else {
-      this.setState({ range: key })
-    }
-  }
+  onRangeChange = ({ key }) => this.setState({ range: key })
 
   render () {
     const { showScoreOverTime } = this.state;
