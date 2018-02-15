@@ -330,3 +330,4 @@ module ReportingDB
     end
   end
 end
+# rubocop:enable ModuleLength
