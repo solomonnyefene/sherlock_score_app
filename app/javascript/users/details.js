@@ -80,10 +80,19 @@ export default class UserDetails extends Component {
   }
 
   render() {
-    const { scoreOverTime, traits, lastExport } = this.props
+    const { score: scoreObject, scoreOverTime, traits, lastExport } = this.props
+    const lookbackInDays = scoreObject.getConfig().getLookbackInDays()
 
-    const day0 = scoreOverTime.find(s => s.days_ago === 0)
-    const score = Math.round((day0 ? day0.score : 0) * 100)
+    const day0 = scoreOverTime.find(s => s.days_ago === 0) || { days_ago: 0, score: 0 }
+    const lastPeriod = scoreOverTime.find(s => s.days_ago === lookbackInDays) || { days_ago: lookbackInDays, score: 0 }
+
+    const lastPeriodScore = Math.round(lastPeriod.score * 100)
+    const score = Math.round(day0.score * 100)
+
+    const change = score - lastPeriodScore
+    const sign = Math.sign(change)
+    const yugeChange = Math.abs(change) > 25
+    const indicator = yugeChange && (!!sign ? '🔥' : '❄️')
 
     const emailTrait = findWhere(traits, { name: 'email' }) || {};
     const nameTrait = findWhere(traits, { name: 'name' }) || {};
@@ -100,7 +109,7 @@ export default class UserDetails extends Component {
     return (
       <div>
 
-        <Hero lastExport={lastExport} scoreOverTime={scoreOverTime} email={email} header={email} subHeader={name} score={score} showAvatar={true} />
+        <Hero lastExport={lastExport} scoreOverTime={scoreOverTime} email={email} header={email} subHeader={name} score={score} scoreEmoji={indicator} showAvatar={true} />
         <div className={styles.container}>
           <div className={styles.stats}>
             <div className={styles.cell}>
