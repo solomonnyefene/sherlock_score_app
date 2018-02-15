@@ -14,7 +14,7 @@ import Paginator from 'components/paginator';
 const NON_EVENT_COLUMNS = ['user_id', 'email', 'score', 'id', 'score_change', 'score_yesterday', 'score_last_period'];
 
 const BUCKET_NAMES = [
-  'Less Engaged',
+  'Least Engaged',
   'Passive',
   'Engaged',
   'Most Engaged'
