@@ -61,5 +61,31 @@ module ReportingDB
         OFFSET ?;
       ].squish, index.to_i, limit, offset).to_a
     end
+
+    def users_in_segment(sql)
+      query(sql).map { |result| result['user_id'] }
+    end
+
+    def preview_segment(users: [], order: 'DESC', limit: 50, offset: 0, lookback: 7)
+      query(%[
+        SELECT
+          score_table.user_id as id,
+          utrvs.last_value as email,
+          score_table.score_today as score,
+          score_table.score_yesterday as score_yesterday,
+          score_table.score_#{lookback}d_ago as score_last_period,
+          (score_table.score_today - score_table.score_#{lookback}d_ago) as score_change
+        FROM current_user_score_trends_#{lookback}d AS score_table
+          JOIN user_traits_resolved_values AS utrvs
+          ON utrvs.user_id = score_table.user_id
+          AND utrvs.trait_id = (
+            SELECT id FROM traits WHERE name = 'email'
+          )
+        WHERE score_table.user_id IN (#{escape(users.join(', '))})
+        ORDER BY score #{order}
+        LIMIT ?
+        OFFSET ?
+      ].squish, limit, offset)
+    end
   end
 end
