@@ -18,7 +18,7 @@ module FilterTree
       in
     ).freeze
 
-    attr_reader :db, :property_input, :comparison_mode, :comparison_string, :comparison_items, :min, :max
+    attr_reader :db, :timezone, :property_input, :comparison_mode, :comparison_string, :comparison_items, :min, :max
 
     validates :type, inclusion: {
       in: PARTICLE_FILTER_TYPES,
@@ -38,6 +38,7 @@ module FilterTree
       super(attrs)
 
       @db = attrs[:db]
+      @timezone = attrs[:timezone]
       @property_input = attrs[:property]
       @comparison_mode = attrs[:comparisonMode]
       @comparison_string = attrs[:comparisonString]

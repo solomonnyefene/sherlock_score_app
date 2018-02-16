@@ -9,6 +9,7 @@ RSpec.describe FilterTree::EngagementScoreFilter do
     {
       type: 'engagement_score',
       db: db,
+      timezone: 'UTC',
       comparisonMode: 'equals',
       comparisonScore: 23,
       negate: false,

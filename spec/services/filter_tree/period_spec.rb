@@ -2,7 +2,7 @@ require 'rails_helper'
 
 RSpec.describe FilterTree::Period do
   describe '.from_type' do
-    let(:attrs) { { type: type, date: value } }
+    let(:attrs) { { type: type, date: value, timezone: 'UTC' } }
     subject { FilterTree::Period.from_type(attrs) }
 
     context 'when rolling' do
@@ -41,7 +41,7 @@ RSpec.describe FilterTree::Period do
       end
 
       context 'when type is "preset"' do
-        let(:attrs) { { type: 'preset', preset: 'last_200_days' } }
+        let(:attrs) { { type: 'preset', preset: 'last_200_days', timezone: 'UTC' } }
 
         it 'returns the appropriate instance' do
           expect(subject).to be_a FilterTree::Period::Preset
@@ -86,7 +86,7 @@ RSpec.describe FilterTree::Period do
     end
 
     context 'when type is omitted' do
-      let(:attrs) { {} }
+      let(:attrs) { { timezone: 'UTC' } }
 
       it 'falls back on the base class' do
         expect(subject).to be_a FilterTree::Period::Base

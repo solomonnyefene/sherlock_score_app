@@ -8,7 +8,7 @@ RSpec.describe FilterTree::ScoreConfig do
     seed_event(id: 23, name: 'My Event')
   end
 
-  subject { described_class.new(db: db, **query_params.to_h) }
+  subject { described_class.new(db: db, timezone: 'UTC', **query_params.to_h) }
 
   describe 'validations' do
     before { subject.valid? }

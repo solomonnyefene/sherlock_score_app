@@ -22,7 +22,13 @@ module FilterTree
     validate :score_is_valid, if: :score?
 
     def initialize(**attrs)
-      @score = ::FilterTree::ScoreConfig.new(db: attrs[:db], **attrs[:score]) if attrs[:score]
+      if attrs[:score]
+        @score = FilterTree::ScoreConfig.new(
+          db: attrs[:db],
+          timezone: attrs[:timezone],
+          **attrs[:score]
+        )
+      end
 
       convert_kwargs_to_camel_case!(attrs)
       super(attrs)

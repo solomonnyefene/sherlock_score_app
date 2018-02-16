@@ -14,5 +14,6 @@ RSpec.describe Product do
     it { expect(subject).to validate_presence_of :km_auth_token }
     it { expect(subject).to validate_presence_of :reporting_database }
     it { expect(subject).to validate_presence_of :km_key }
+    it { expect(subject).to validate_presence_of :timezone }
   end
 end

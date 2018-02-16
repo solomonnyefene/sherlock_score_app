@@ -26,7 +26,11 @@ module Queries
     end
 
     def filter_tree
-      @filter_tree ||= FilterTree::Filter.from_type(db: db, **segment)
+      @filter_tree ||= FilterTree::Filter.from_type(
+        db: db,
+        timezone: product.timezone,
+        **segment
+      )
     end
 
     def segment_id

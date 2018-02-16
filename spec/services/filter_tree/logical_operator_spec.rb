@@ -9,7 +9,9 @@ RSpec.describe FilterTree::LogicalOperator do
 
     before(:each) { seed_event(id: 37, name: 'foo') }
 
-    subject { described_class.new(type: type, operands: operands, db: db) }
+    subject do
+      described_class.new(type: type, operands: operands, db: db, timezone: 'UTC')
+    end
 
     context 'when type is "and"' do
       let(:type) { 'and' }
@@ -87,7 +89,10 @@ RSpec.describe FilterTree::LogicalOperator do
 
   context '#operands' do
     let(:operands) { [{ type: 'event', event: 37 }] }
-    subject { described_class.new(type: 'and', operands: operands, db: db) }
+
+    subject do
+      described_class.new(type: 'and', operands: operands, db: db, timezone: 'UTC')
+    end
 
     it 'returns an array of the appropriate filter objects' do
       expect(subject.operands.first).to be_an FilterTree::EventFilter
@@ -102,7 +107,7 @@ RSpec.describe FilterTree::LogicalOperator do
       }
     end
     let(:operands) { [{ type: 'event', event: 37 }] }
-    let(:operator) { described_class.new(db: db, **params) }
+    let(:operator) { described_class.new(db: db, timezone: 'UTC', **params) }
 
     before(:each) { seed_event(id: 37, name: 'foo') }
 
@@ -154,7 +159,9 @@ RSpec.describe FilterTree::LogicalOperator do
       seed_event(id: 42, name: 'foofoofoo')
     end
 
-    subject { described_class.new(type: 'and', operands: operands, db: db) }
+    subject do
+      described_class.new(type: 'and', operands: operands, db: db, timezone: 'UTC')
+    end
 
     it 'unions the sql of its operands' do
       expect(subject.to_sql).to eq(%[

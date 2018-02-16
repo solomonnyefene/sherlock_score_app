@@ -15,7 +15,7 @@ module FilterTree
 
     FILTER_TYPES = FILTERS.keys.map(&:to_s).freeze
 
-    attr_reader :type, :date_range_input, :negate, :db
+    attr_reader :type, :date_range_input, :negate, :db, :timezone
 
     validates :negate, inclusion: { in: [true, false], message: 'must be a Boolean' }
     validates :type, inclusion: {
@@ -27,6 +27,7 @@ module FilterTree
     def initialize(negate: false, **attrs)
       @type = attrs[:type]
       @db = attrs[:db]
+      @timezone = attrs[:timezone]
       @date_range_input = attrs[:dateRange]
       @negate = negate
     end
@@ -39,21 +40,27 @@ module FilterTree
       }.compact.with_indifferent_access
     end
 
-    def self.from_type(type: nil, db:, **attrs)
+    def self.from_type(type: nil, db:, timezone:, **attrs)
       return FilterTree::NullFilter.new unless type
 
       filter_klass = FILTERS[type.to_sym] || name
 
-      filter_klass.constantize.new(type: type, db: db, **attrs)
+      filter_klass.constantize.new(
+        type: type,
+        db: db,
+        timezone: timezone,
+        **attrs
+      )
     end
 
     def date_range
       return nil unless date_range_provided?
 
-      @date_range ||= begin
-        # date_range_input[:timezone] ||= product.timezone_identifier
-        FilterTree::Period.from_type(db: db, **date_range_input)
-      end
+      @date_range ||= FilterTree::Period.from_type(
+        db: db,
+        timezone: timezone,
+        **date_range_input
+      )
     end
 
     private

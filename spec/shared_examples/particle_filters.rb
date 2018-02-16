@@ -11,7 +11,7 @@ RSpec.shared_examples_for :particle_filters do
 
   describe 'validations' do
     context 'when type is not one of "event", "property"' do
-      subject { described_class.new(type: 'wutang', db: db) }
+      subject { described_class.new(type: 'wutang', db: db, timezone: 'UTC') }
 
       it 'is invalid' do
         expect(subject.valid?).to eq false

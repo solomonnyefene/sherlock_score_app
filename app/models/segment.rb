@@ -19,8 +19,12 @@ class Segment < ApplicationRecord
   private
 
   def config_conforms_to_spec
-    db = ReportingDB::Connection.new(ENV['MOCK_PRODUCT_DB'] || product.reporting_database)
-    filter_tree = FilterTree::Filter.from_type(db: db, **config)
+    db = ReportingDB::Connection.new(product.reporting_database)
+    filter_tree = FilterTree::Filter.from_type(
+      db: db,
+      timezone: product.timezone,
+      **config
+    )
 
     if filter_tree.invalid?
       filter_tree.errors.full_messages.each do |message|

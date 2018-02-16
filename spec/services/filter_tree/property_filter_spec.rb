@@ -13,7 +13,7 @@ RSpec.describe FilterTree::PropertyFilter do
       seed_trait(id: 37, name: 'foo')
     end
 
-    subject { described_class.new(type: type, property: property_index, db: db) }
+    subject { described_class.new(type: type, property: property_index, db: db, timezone: 'UTC') }
 
     context 'when type is property' do
       it 'is valid' do

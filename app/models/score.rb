@@ -31,8 +31,12 @@ class Score < ApplicationRecord
   private
 
   def json_schema
-    db = ReportingDB::Connection.new(ENV['MOCK_PRODUCT_DB'] || product.reporting_database)
-    score_config = FilterTree::ScoreConfig.new(db: db, **config_hash)
+    db = ReportingDB::Connection.new(product.reporting_database)
+    score_config = FilterTree::ScoreConfig.new(
+      db: db,
+      timezone: product.timezone,
+      **config_hash
+    )
 
     if score_config.invalid?
       score_config.errors.full_messages.each do |message|

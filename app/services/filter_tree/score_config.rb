@@ -74,7 +74,11 @@ module FilterTree
     end
 
     def to_filter(params)
-      ::FilterTree::Filter.from_type(db: db, **params.deep_symbolize_keys)
+      FilterTree::Filter.from_type(
+        db: db,
+        timezone: timezone,
+        **params.deep_symbolize_keys
+      )
     end
 
     def event_weights
@@ -124,7 +128,7 @@ module FilterTree
     def date_range_period
       if date_range?
         @date_range_period ||= FilterTree::Period.from_type(
-          # timezone: product&.timezone_identifier,
+          timezone: timezone,
           db: db,
           **date_range
         )
@@ -160,7 +164,7 @@ module FilterTree
     def relative_to_period
       if relative_to?
         @relative_to_period ||= FilterTree::Period.from_type(
-          # timezone: product&.timezone_identifier,
+          timezone: timezone,
           db: db,
           **relative_to
         )
