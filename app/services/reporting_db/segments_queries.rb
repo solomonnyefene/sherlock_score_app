@@ -85,7 +85,7 @@ module ReportingDB
         ORDER BY score #{order}
         LIMIT ?
         OFFSET ?
-      ].squish, limit, offset)
+      ].squish, limit, offset).to_a
     end
   end
 end

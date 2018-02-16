@@ -35,6 +35,10 @@ const Home = () => (
 )
 
 class App extends Component {
+  componentWillMount() {
+    this._focusStack = new FocusStack();
+  }
+
   getChildContext() {
     const { product } = this.props;
 

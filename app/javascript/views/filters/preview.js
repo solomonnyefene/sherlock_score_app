@@ -61,7 +61,7 @@ class PreviewFilter extends Component {
     ]);
 
     if (!filter.isValid()) {
-      return <div/>;
+      return <div />;
     }
 
     if (isEmpty(preview)) {

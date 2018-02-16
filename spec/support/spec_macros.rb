@@ -3,9 +3,7 @@ module SpecMacros
   include ReportingDBMacros
 
   def self.included(base)
-    base.after(:each) do
-      truncate!
-      close!
-    end
+    base.after(:each) { truncate! }
+    base.after(:suite) { close! }
   end
 end

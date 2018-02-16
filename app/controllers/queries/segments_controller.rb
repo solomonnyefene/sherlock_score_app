@@ -58,7 +58,7 @@ module Queries
       params.permit(:limit, :offset, :order).merge(
         users: db.users_in_segment(filter_tree.to_sql),
         lookback: lookback
-      )
+      ).to_h.compact.deep_symbolize_keys
     end
   end
 end
