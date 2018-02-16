@@ -10,7 +10,7 @@ import BackboneConnections from 'higher_orders/backbone_connections';
 import { post } from 'util/request_helpers';
 
 const ERROR_SAVING = 'There was an error saving your segment.';
-const SAVED_SUCCESSFULLY = 'Your segment has been saved! Results should be available momentarily.';
+const SAVED_SUCCESSFULLY = 'Your segment has been saved!';
 
 class EditFilter extends Component {
   static propTypes = {

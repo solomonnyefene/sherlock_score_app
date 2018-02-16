@@ -3,7 +3,25 @@ module Queries
     before_action :filter_tree, only: :preview
 
     def index
-      @segments = db.segments(lookback: lookback, **all_params)
+      default_segments = db.segments(lookback: lookback, **all_params)
+      user_segments = product.segments.map do |segment|
+        filter_tree = FilterTree::Filter.from_type(
+          db: db,
+          timezone: product.timezone,
+          **segment.config
+        )
+
+        next unless filter_tree.valid?
+
+        results = db.summarize_segment(
+          lookback: lookback,
+          users: db.users_in_segment(filter_tree.to_sql)
+        )
+
+        { name: segment.name }.merge(results[0] || {})
+      end.compact
+
+      @segments = default_segments + user_segments
     end
 
     def show
@@ -21,7 +39,7 @@ module Queries
 
     private
 
-    def segment
+    def segment_params
       Oj.load(params.require(:segment), symbol_keys: true)
     end
 
@@ -29,7 +47,7 @@ module Queries
       @filter_tree ||= FilterTree::Filter.from_type(
         db: db,
         timezone: product.timezone,
-        **segment
+        **segment_params
       )
     end
 
