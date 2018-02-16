@@ -20,10 +20,76 @@ const SEGMENT = {
   4: 'Most Engaged'
 }
 
+const TRAITS = {
+  city: {
+    name: 'City',
+    primary: true
+  },
+  region: {
+    name: 'Region',
+    primary: true
+  },
+  country: {
+    name: 'Country',
+    primary: true
+  },
+  browser: {
+    name: 'Browser',
+    primary: true
+  },
+  operating_system: {
+    name: 'OS',
+    primary: true
+  },
+  device_type: {
+    name: 'Device',
+    primary: true
+  },
+  campaign_medium: {
+    name: 'Campaign'
+  },
+  campaign_name: {
+    name: 'Campaign name'
+  },
+  site_referrer: {
+    name: 'Referrer'
+  },
+  url: {
+    name: 'URL'
+  },
+  channel: {
+    name: 'Channel'
+  },
+  channel_source: {
+    name: 'Channel source'
+  },
+  device_category: {
+    name: 'Device category'
+  },
+  screen_resolution: {
+    name: 'Screen size'
+  },
+  operating_system_version: {
+    name: 'OS version'
+  },
+  continent: {
+    name: 'Continent'
+  },
+  email: {
+    name: 'Email'
+  },
+  customer_id: {
+    name: 'Customer ID'
+  }
+}
+
 
 @getScore({ loader: 'getting score' })
 @lookup({ path: props => `/users/${props.match.params.userId}`, loader: <h1>Loading…</h1> })
 export default class UserDetails extends Component {
+  state = {
+    expandTraits: false
+  };
 
   static propTypes = {
     score: PropTypes.object.isRequired,
@@ -46,23 +112,27 @@ export default class UserDetails extends Component {
         render: ({ name }) => toCapitalizedWords(name)
       },
       {
-        name: 'Total Events',
+        name: 'Times',
         type: 'number',
-        render: ({ event_count }) => event_count
+        width: 90,
+        render: ({ event_count }) => numeric(event_count)
       },
       {
         name: 'Weight',
         type: 'number',
-        render: ({ weight }) => weight
+        width: 70,
+        render: ({ weight }) => numeric(weight)
       },
       {
         name: 'Total Weight',
         type: 'number',
-        render: ({ event_count = 0, weight = 0 }) => event_count * weight
+        width: 110,
+        render: ({ event_count = 0, weight = 0 }) => numeric(event_count * weight)
       },
       {
         name: '% of Total Score',
         type: 'percent',
+        width: 140,
         render: ({ event_count = 0, weight = 0 }) => {
           return round(((event_count * weight) / (rawScore || 1)) * 100, 1);
         }
@@ -80,6 +150,45 @@ export default class UserDetails extends Component {
     const link = `/segments/${segmentNumber}`;
 
     return <Link to={link}>{name}</Link>;
+  }
+
+  traitList = list => {
+    const listItems = list.map(({ name, firstValue, lastValue }) => (
+      <li key={name}>
+        <div title={name} className={styles.trait}>{TRAITS[name].name}</div>
+        <div title={lastValue} className={styles.value}>{lastValue}</div>
+      </li>
+    ));
+
+    return (
+      <div>
+        {listItems}
+      </div>
+    );
+  }
+
+  renderSecondaryTraits = traits => {
+    const { expandTraits } = this.state;
+
+    return (
+      <div>
+        {!expandTraits && (
+          <div className={styles.showTraits}>
+            <button
+              onClick={() => this.setState({ expandTraits: true })}
+            >
+              show more
+            </button>
+          </div>
+        )}
+
+        {expandTraits && (
+          <div>
+            { this.traitList(traits) }
+          </div>
+        )}
+      </div>
+    )
   }
 
   render() {
@@ -102,12 +211,8 @@ export default class UserDetails extends Component {
     const email = emailTrait.lastValue || '';
     const name = nameTrait.lastValue || email;
 
-    const listItems = traits.map(({ name, firstValue, lastValue }) => (
-      <li key={name}>
-        <div title={name} className={styles.trait}>{titleize(humanize(name))}</div>
-        <div title={lastValue} className={styles.value}>{lastValue}</div>
-      </li>
-    ))
+    const topTraits = traits.filter(trait => TRAITS[trait.name] && TRAITS[trait.name].primary);
+    const secondaryTraits = traits.filter(trait => TRAITS[trait.name] && !TRAITS[trait.name].primary);
 
     return (
       <div>
@@ -117,11 +222,9 @@ export default class UserDetails extends Component {
           <div className={styles.stats}>
             <div className={styles.cell}>
               <h1>Segments</h1>
-              <ul>
+              <ul className={styles.segments}>
                 <li>
-                  <div className={styles.trait}>
-                    { this.renderSegments() }
-                  </div>
+                  { this.renderSegments() }
                 </li>
               </ul>
             </div>
@@ -129,7 +232,8 @@ export default class UserDetails extends Component {
             <div className={styles.cell}>
               <h1>Traits</h1>
               <ul>
-                { listItems }
+                { this.traitList(topTraits) }
+                { this.renderSecondaryTraits(secondaryTraits) }
               </ul>
             </div>
           </div>
