@@ -1,3 +1,4 @@
+dist: trusty
 sudo: required
 # Only build one master branch merges.
 branches:
@@ -12,10 +13,17 @@ addons:
   apt:
     sources:
       - heroku
+      - mysql-5.7-trusty
     packages:
       - heroku-toolbelt
+      - mysql-server
+      - mysql-client
 
 before_install:
+  - sudo mysql_upgrade
+  - sudo service mysql restart
+  - mysql -e 'CREATE DATABASE sherlock_tests;'
+  - mysql -u root sherlock_tests < ./reporting_db/schema.sql
   - sudo apt-get update
   - sudo apt-get install chromium-chromedriver
 

@@ -106,9 +106,7 @@ const FilterItem = createReactClass({
     });
   },
 
-  _finishEditing (filter) {
-    filter.treeChanged();
-
+  _finishEditing () {
     this.setState({
       editing: false
     });
@@ -227,7 +225,8 @@ const FilterItem = createReactClass({
             focusId={filter.cid}
             focusOnMount={focusOnMount}
             onFocus={allowFocus(filter) && this._edit}
-            onBlur={() => allowBlur(filter) && this._finishEditing(filter)}
+            beforeBlur={() => { filter.treeChanged(); return true }}
+            onBlur={() => allowBlur(filter) && this._finishEditing()}
           >
             {item}
           </Focusable>}

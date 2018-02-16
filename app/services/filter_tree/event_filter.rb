@@ -1,0 +1,69 @@
+module FilterTree
+  class EventFilter < FilterTree::ParticleFilter
+    OCCURRENCES = %w(at_least at_most exactly).freeze
+
+    attr_reader :event_input, :frequency_occurrence, :frequency_value
+
+    validates :type, format: { with: /\Aevent\z/ }
+    validates :frequency_occurrence, inclusion: {
+      in: OCCURRENCES,
+      message: "must be one of #{OCCURRENCES.map(&:inspect).join(', ')}"
+    }, allow_nil: true
+    validates :frequency_value, numericality: {
+      only_integer: true,
+      greater_than_or_equal_to: 0
+    }, allow_nil: true
+    validate :event_exists
+
+    def initialize(**attrs)
+      convert_kwargs_to_camel_case!(attrs)
+      super(attrs)
+
+      @event_input = attrs[:event]
+      @frequency_occurrence = attrs[:frequencyOccurrence]
+      @frequency_value = attrs[:frequencyValue]
+    end
+
+    def to_h
+      super.merge(
+        event: event,
+        frequencyOccurrence: frequency_occurrence,
+        frequencyValue: frequency_value
+      ).compact.with_indifferent_access
+    end
+
+    def to_sql
+      %[
+        SELECT user_id
+        FROM user_event_counts
+        WHERE event_id #{negate ? '!' : ''}= #{db.escape(event)}
+        #{date_range&.to_sql}
+        #{frequency_sql}
+      ].squish
+    end
+
+    def event
+      @event ||= @db.id_for_event(@event_input) if @event_input
+    end
+
+    private
+
+    def frequency_sql
+      case frequency_occurrence
+      when 'at_least' then "AND count >= #{db.escape(frequency_value)}"
+      when 'at_most' then "AND count <= #{db.escape(frequency_value)}"
+      when 'exactly' then "AND count = #{db.escape(frequency_value)}"
+      else
+        'AND count >= 1'
+      end
+    end
+
+    def event_exists
+      if !event_input.present?
+        errors.add(:event, 'can\'t be blank')
+      elsif !event.present?
+        errors.add(:event, "not found: #{event_input.inspect}")
+      end
+    end
+  end
+end

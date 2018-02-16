@@ -18,15 +18,20 @@ class Segment < ApplicationRecord
 
   private
 
-  def qapi_errors
-    qapi = Kissmetrics::QAPI.new(product: product)
-    response = qapi.validate(type: 'people_search', params: config)
-    response[:messages].to_a
-  rescue Kissmetrics::QAPI::BadRequest, Kissmetrics::QAPI::Error, Faraday::ParsingError => e
-    [e.message]
-  end
-
   def config_conforms_to_spec
-    qapi_errors.to_a.each { |message| errors.add(:filter_definition, message.downcase) }
+    db = ReportingDB::Connection.new(product.reporting_database)
+    filter_tree = FilterTree::Filter.from_type(
+      db: db,
+      timezone: product.timezone,
+      **config
+    )
+
+    if filter_tree.invalid?
+      filter_tree.errors.full_messages.each do |message|
+        errors.add(:base, message)
+      end
+    end
+
+    db.close
   end
 end

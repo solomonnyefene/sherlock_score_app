@@ -1,0 +1,42 @@
+module FilterTree
+  module Period
+    class Preset < Base
+      include DateRangeHelpers
+
+      def to_h
+        {
+          type: type,
+          preset: preset
+        }.compact.with_indifferent_access
+      end
+
+      def start_date
+        interval&.first
+      end
+
+      def end_date
+        interval&.last
+      end
+
+      def last_x_days_value
+        preset.to_s.match(LAST_X_DAYS)[1].to_i
+      end
+
+      private
+
+      def last_x_days
+        Time.use_zone(timezone) do
+          interval_from(last_x_days_value.days.ago.beginning_of_day)
+        end
+      end
+
+      def interval
+        @interval ||= last_x_days? ? last_x_days : date_range_for(preset_id, timezone)
+      end
+
+      def preset_id
+        preset == 'ever' ? 'any_time' : preset
+      end
+    end
+  end
+end

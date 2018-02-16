@@ -4,8 +4,9 @@ module ReportingDB
 
     include ActiveUserQueries
     include ActiveUsersQueries
-    include ScoresQueries
     include EventsQueries
+    include ParticleQueries
+    include ScoresQueries
     include SegmentsQueries
     include Writes
 

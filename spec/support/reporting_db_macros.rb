@@ -9,6 +9,10 @@ module ReportingDBMacros
     seed(table: 'events', columns: %w[id name], values: [id, name])
   end
 
+  def seed_trait(id: 1, name: nil, scope: 'user')
+    seed(table: 'traits', columns: %w[id name scope], values: [id, name, scope])
+  end
+
   def seed_score(event_id: 1, name: 'visited site', weight: 1)
     seed_event(id: event_id, name: name)
     seed(
@@ -16,6 +20,14 @@ module ReportingDBMacros
       columns: %w[event_id weight],
       values: [event_id, weight]
     )
+  end
+
+  def db
+    @db ||= ReportingDB::Connection.new(ENV['MOCK_PRODUCT_DATABASE'])
+  end
+
+  def close!
+    db.close
   end
 
   def truncate!
@@ -32,21 +44,12 @@ module ReportingDBMacros
 
   private
 
-  # Concerning Reporting DB
-  def db
-    @db ||= ReportingDB::Connection.new(ENV['MOCK_PRODUCT_DATABASE'])
-  end
-
   def seed(table: nil, columns: [], values: [])
     db.query(%[
       INSERT INTO #{table}
       (#{columns.join(', ')})
       VALUES (#{columns.map { '?' }.join(', ')})
     ].squish, *values)
-  end
-
-  def seed_trait(id: 1, name: nil, scope: 'user')
-    seed(table: 'traits', columns: %w[id name scope], values: [id, name, scope])
   end
 
   def seed_trait_value(id: 1, trait_id: 1, value: nil)

@@ -4,15 +4,8 @@ RSpec.describe SegmentsController do
   let(:json) { Oj.load(response.body, symbol_keys: true) }
   let(:user) { create(:user) }
   let!(:product) { create(:product) }
-  let(:qapi_endpoint) { 'https://query.kissmetrics.com/v3/queries/validate' }
-  let(:qapi_response) { { status: 200 } }
 
-  before :each do
-    stub_request(:post, qapi_endpoint).to_return(
-      status: status,
-      body: qapi_response.to_json
-    )
-  end
+  before { seed_event(id: 1, name: 'visited site') }
 
   context '#index' do
     subject { get "/products/#{product.id}/segments", as: :json }
@@ -128,17 +121,11 @@ RSpec.describe SegmentsController do
             end
           end
 
-          context 'when QAPI invalidates the filter expression tree' do
-            let(:qapi_response) do
-              { status: 400, messages: ["Operands can't be blank"] }
-            end
+          context 'when config is invalid' do
             let(:params) do
               {
                 name: 'My Custom Segment',
-                filter_definition: {
-                  type: 'and',
-                  operands: []
-                }
+                filter_definition: { wu: 'tang' }
               }
             end
 
@@ -147,13 +134,12 @@ RSpec.describe SegmentsController do
 
               expect(json).to eq(
                 status: 400,
-                messages: ["Filter definition operands can't be blank"]
+                messages: ["Type can't be blank"]
               )
             end
           end
 
           context 'when valid' do
-            let(:qapi_response) { { status: 200 } }
             let(:params) do
               {
                 name: 'My Custom Segment',

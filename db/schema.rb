@@ -10,7 +10,8 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20180212194817) do
+ActiveRecord::Schema.define(version: 20180216151843) do
+
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -59,6 +60,7 @@ ActiveRecord::Schema.define(version: 20180212194817) do
     t.datetime "updated_at", null: false
     t.string "reporting_database"
     t.string "km_key"
+    t.string "timezone", default: "UTC", null: false
     t.index ["account_id"], name: "index_products_on_account_id"
     t.index ["km_product_id"], name: "index_products_on_km_product_id"
   end
@@ -104,4 +106,5 @@ ActiveRecord::Schema.define(version: 20180212194817) do
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
     t.index ["unlock_token"], name: "index_users_on_unlock_token", unique: true
   end
+
 end

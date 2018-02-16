@@ -1,7 +1,27 @@
 module Queries
   class SegmentsController < Queries::QueryController
+    before_action :filter_tree, only: :preview
+
     def index
-      @segments = db.segments(lookback: lookback, **all_params)
+      default_segments = db.segments(lookback: lookback, **all_params)
+      user_segments = product.segments.map do |segment|
+        filter_tree = FilterTree::Filter.from_type(
+          db: db,
+          timezone: product.timezone,
+          **segment.config
+        )
+
+        next unless filter_tree.valid?
+
+        results = db.summarize_segment(
+          lookback: lookback,
+          users: db.users_in_segment(filter_tree.to_sql)
+        )
+
+        { name: segment.name }.merge(results[0] || {})
+      end.compact
+
+      @segments = default_segments + user_segments
     end
 
     def show
@@ -10,14 +30,26 @@ module Queries
     end
 
     def preview
-      # TODO: pass filter expression tree into SQL translator, return results
-      characters = %w[sherlock watson lestrade mycroft moriarty].shuffle
-      @preview = characters.map.with_index do |name, index|
-        { id: index, email: "#{name}@example.com", score: rand }
+      if filter_tree.valid?
+        @preview = db.preview_segment(preview_params)
+      else
+        render_error status: 400, messages: filter_tree.errors.full_messages
       end
     end
 
     private
+
+    def segment_params
+      Oj.load(params.require(:segment), symbol_keys: true)
+    end
+
+    def filter_tree
+      @filter_tree ||= FilterTree::Filter.from_type(
+        db: db,
+        timezone: product.timezone,
+        **segment_params
+      )
+    end
 
     def segment_id
       params.require(:id).to_i
@@ -38,6 +70,13 @@ module Queries
         score_max: segment_id.to_f / 4,
         lookback: lookback
       }
+    end
+
+    def preview_params
+      params.permit(:limit, :offset, :order).merge(
+        users: db.users_in_segment(filter_tree.to_sql),
+        lookback: lookback
+      ).to_h.compact.deep_symbolize_keys
     end
   end
 end
