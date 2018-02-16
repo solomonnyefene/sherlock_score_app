@@ -265,10 +265,17 @@ module ReportingDB
     #      ...
     #    ]
     # ```
-    def search_globally_for(email, limit: 10, offset: 0)
+    def search_globally_for(email, lookback: 7, limit: 10, offset: 0)
       query(%[
-        SELECT user_id, last_value AS email
+        SELECT
+          user_id,
+          last_value AS email,
+          score_today as score,
+          score_yesterday,
+          score_#{lookback}d_ago as score_last_period,
+          (score_today - score_#{lookback}d_ago) as score_change
         FROM user_traits_resolved_values
+        JOIN current_user_score_trends_#{lookback}d USING (user_id)
         WHERE trait_name = "email"
         AND last_value LIKE CONCAT('%', ? ,'%')
         LIMIT ?
