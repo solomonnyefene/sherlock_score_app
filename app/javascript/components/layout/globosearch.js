@@ -3,10 +3,31 @@ import React, { Component } from 'react';
 import { withRouter } from 'react-router-dom';
 import { any, debounce } from 'underscore';
 import PopupInput from 'components/core/popup_input';
+import Table from 'components/table/simple';
 import { get } from 'util/request_helpers';
+import { round } from 'util/format';
 import getScore from 'components/decorators/get_score';
 
 import styles from './globosearch.scss';
+
+const COLUMNS = [
+  {
+    name: 'Identity',
+    type: 'identity',
+    width: 400,
+    render: ({ id, email }) => ({ id, email })
+  },
+  {
+    name: 'Score',
+    type: 'donut',
+    render: ({ score }) => round((score * 100), 1)
+  },
+  {
+    name: 'Change',
+    type: 'scoreChange',
+    render: ({ score_change, score_last_period, score }) => ({ score_change, score_last_period, score })
+  }
+]
 
 @getScore()
 class Globosearch extends Component {
@@ -31,23 +52,13 @@ class Globosearch extends Component {
     });
   }
 
-  _renderResult ({ user_id, email }) {
-    const path = `/user/${user_id}`;
-
-    return (
-      <div key={user_id} className={styles.result}>
-        <a href={path} onClick={() => history.push(path)}>{email}</a>
-      </div>
-    );
-  }
-
   _renderResults () {
     const { results, querying } = this.state;
 
     if (querying) {
       return <div className={styles.searching}>Searching…</div>;
     } else if (any(results)) {
-      return results.map(this._renderResult);
+      return <Table data={results} columns={COLUMNS} />;
     } else {
       return <div className={styles.noResults}>No results</div>;
     }

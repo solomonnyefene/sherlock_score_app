@@ -5,22 +5,10 @@
   background-color: white;
   border-radius: 4px;
   border: 1px solid #dcdcdc;
-  width: 300px;
+  width: 600px;
   overflow: hidden;
   z-index: $globosearchResults;
-
-  .result {
-    position: relative;
-    width: 280px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    word-wrap: normal;
-
-    a {
-      display: block;
-    }
-  }
+  margin: -18px 0 0 -390px;
 }
 
 .searching,
