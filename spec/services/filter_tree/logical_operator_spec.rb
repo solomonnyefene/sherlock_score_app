@@ -158,20 +158,25 @@ RSpec.describe FilterTree::LogicalOperator do
 
     it 'unions the sql of its operands' do
       expect(subject.to_sql).to eq(%[
-        SELECT user_id
-        FROM user_event_counts
-        WHERE event_id = 37
-        AND count >= 1
-        UNION DISTINCT
-        SELECT user_id
-        FROM user_traits_resolved_values
-        WHERE trait_id = 97
-        AND last_value IS NOT NULL
-        UNION DISTINCT
-        SELECT user_id
-        FROM user_event_counts
-        WHERE event_id = 42
-        AND count >= 1
+        SELECT DISTINCT user_id
+        FROM (
+          (
+            SELECT user_id
+            FROM user_event_counts
+            WHERE event_id = 37
+            AND count >= 1
+          ) UNION ALL (
+            SELECT user_id
+            FROM user_traits_resolved_values
+            WHERE trait_id = 97
+            AND last_value IS NOT NULL
+          ) UNION ALL (
+            SELECT user_id
+            FROM user_event_counts
+            WHERE event_id = 42
+            AND count >= 1
+          )
+        ) user_ids
       ].squish)
     end
   end

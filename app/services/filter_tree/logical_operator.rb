@@ -25,7 +25,14 @@ module FilterTree
     end
 
     def to_sql
-      operands.map(&:to_sql).join(' UNION DISTINCT ')
+      %[
+        SELECT DISTINCT user_id
+        FROM (
+          (
+            #{operands.map(&:to_sql).join(' ) UNION ALL ( ')}
+          )
+        ) user_ids
+      ].squish
     end
 
     private
