@@ -4,6 +4,8 @@ import moment from 'moment';
 import Calendar from 'components/date_picker/calendar';
 import styles from './periods.scss';
 
+const MAX = 90;
+
 class Interval extends Component {
   static propTypes = {
     definition: PropTypes.object.isRequired,

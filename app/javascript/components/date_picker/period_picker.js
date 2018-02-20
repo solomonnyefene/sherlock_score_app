@@ -15,6 +15,8 @@ import LastXDays from 'components/periods/last_x_days';
 import FirstXDays from 'components/periods/first_x_days';
 import styles from './period_picker.scss';
 
+const MAX_DAYS_AGO = 90;
+
 const Preset = () => <div />;
 
 const DATE_EDITORS = {
@@ -70,7 +72,11 @@ class PeriodPicker extends Component {
     const { key } = period.getDefinition() || {};
     const isSelected = key === option.key;
     const DateEditor = DATE_EDITORS[option.key];
-    const max = preventFutureDates ? moment().local().format('YYYY-MM-DD') : '2050-01-01';
+    let max = preventFutureDates ? moment().local().format('YYYY-MM-DD') : '2050-01-01';
+
+    if (option.rolling) {
+      max = MAX_DAYS_AGO;
+    }
 
     return (
       <li key={option.key} className={styles.option}>

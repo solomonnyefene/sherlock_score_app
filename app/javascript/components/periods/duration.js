@@ -8,17 +8,20 @@ class Duration extends Component {
   static propTypes = {
     definition: PropTypes.object.isRequired,
     period: PropTypes.object.isRequired,
-    onChange: PropTypes.func.isRequired
+    onChange: PropTypes.func.isRequired,
+    max: PropTypes.number.isRequired
   };
 
   _setDuration (e) {
+    const { max, onChange } = this.props;
     const days = parseInt(e.target.value, 10) || 0;
+    const duration = Math.min(Math.max(days, 0), max);
 
-    this.props.onChange(`-P${days}D`);
+    onChange(`-P${duration}D`);
   }
 
   render () {
-    const { definition, period } = this.props;
+    const { definition, period, max } = this.props;
     const { unit, units, suffix, tooltip } = definition;
     const value = period.toDays();
     const unitLabel = pluralize(value, unit, units);
@@ -29,7 +32,7 @@ class Duration extends Component {
           className={styles.duration}
           type="number"
           min="0"
-          max="90"
+          max={max}
           onChange={e => this._setDuration(e)}
           value={value}
         />
