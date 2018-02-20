@@ -6,34 +6,6 @@ import { Collection } from 'backbone';
 import CombinedPicker from './common/combined_picker';
 import createFilterForProps from './common/create_filter_for_props';
 
-function modifyProperties (product, props) {
-  let newProps = {};
-  let calculatedProperties;
-
-  if (props.showCalculatedProperties) {
-    calculatedProperties = product.calculatedProperties().filter(property => property.isSupportedForProduct(product));
-
-    if (calculatedProperties.length) {
-      newProps.groups = props.groups || [];
-
-      newProps.groups.unshift({
-        key: 'km',
-        name: 'Kissmetrics Properties',
-        items: calculatedProperties
-      });
-    }
-  }
-
-  if (props.filters) {
-    newProps.filter = createFilterForProps(props.filters);
-  }
-
-  return {
-    ...props,
-    ...newProps
-  };
-}
-
 const EventPicker = (props, { product }) => {
   return (
     <Picker
@@ -47,7 +19,6 @@ const EventPicker = (props, { product }) => {
 };
 
 const PropertyPicker = (props, { product }) => {
-  const passedProps = modifyProperties(product, props);
   let properties = product.getProperties();
   const { onlyProperties = [] } = props;
 
@@ -61,11 +32,11 @@ const PropertyPicker = (props, { product }) => {
 
   return (
     <Picker
+      {...props}
       items={properties}
       keyField='id'
-      labelField='utf8_display_name'
-      defaultLabel='Select a property'
-      {...passedProps}
+      labelField='name'
+      defaultLabel='Select a trait'
     />
   );
 };

@@ -1,0 +1,14 @@
+@traits.map do |trait|
+  {
+    id: trait['id'],
+    index: trait['id'],
+    product_id: @product.id,
+    name: trait['name'],
+    visible: true,
+    specified_type: '',
+    first_used_at: nil,
+    last_used_at: nil,
+    first_sent_at: nil,
+    last_sent_at: nil
+  }
+end

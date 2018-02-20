@@ -746,7 +746,7 @@ const Filters = (function () {
   // filters
   Filter.defineFilter('none', []);
   Filter.defineFilter('event', [BaseMixin, EventMixin, FrequencyMixin, DateRangeMixin, EventWithPropertyMixin, PropertyMixin, ValueMixin]);
-  Filter.defineFilter('property', [BaseMixin, PropertyMixin, ValueMixin, DateRangeMixin]);
+  Filter.defineFilter('property', [BaseMixin, PropertyMixin, ValueMixin]);
   Filter.defineFilter('first_value', [BaseMixin, PropertyMixin, ValueMixin, FunnelDisallowedMixin]);
   Filter.defineFilter('current_value', [BaseMixin, PropertyMixin, ValueMixin, FunnelDisallowedMixin]);
   Filter.defineFilter('population', [BaseMixin, PopulationMixin]);

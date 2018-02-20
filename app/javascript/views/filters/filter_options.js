@@ -27,7 +27,8 @@ const DEFAULT_OPTIONS = {
   globalDateRange: false,
   preventFutureDates: true,
   filterTypes: [
-    'event'
+    'event',
+    'property'
   ],
   listTypes: ['and']
 };

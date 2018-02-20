@@ -19,10 +19,10 @@ module FilterTree
       case comparison_mode
       when 'any_value' then 'AND last_value IS NOT NULL'
       when 'empty' then 'AND last_value IS NULL'
-      when 'contains' then "AND last_value LIKE %#{db.escape(comparison_string)}%"
-      when 'starts_with' then "AND last_value LIKE #{db.escape(comparison_string)}%"
-      when 'begins_with' then "AND last_value LIKE #{db.escape(comparison_string)}%"
-      when 'ends_with' then "AND last_value LIKE %#{db.escape(comparison_string)}"
+      when 'contains' then "AND last_value LIKE '%#{db.escape(comparison_string)}%'"
+      when 'starts_with' then "AND last_value LIKE '#{db.escape(comparison_string)}%'"
+      when 'begins_with' then "AND last_value LIKE '#{db.escape(comparison_string)}%'"
+      when 'ends_with' then "AND last_value LIKE '%#{db.escape(comparison_string)}'"
       when 'equals' then "AND last_value = #{db.escape(comparison_string)}"
       when 'greater_than' then "AND last_value > #{db.escape(comparison_string)}"
       when 'less_than' then "AND last_value < #{db.escape(comparison_string)}"

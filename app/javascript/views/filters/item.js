@@ -32,52 +32,18 @@ const FILTER_TYPES = [
   {
     key: 'has_prop',
     type: 'property',
-    group: 'Properties',
-    name: 'Has property',
+    group: 'Traits',
+    name: 'Has trait',
     negate: false,
     editor: PropertyEditor
   },
   {
     key: 'does_not_have_prop',
     type: 'property',
-    group: 'Properties',
-    name: 'Does NOT have property',
+    group: 'Traits',
+    name: 'Does NOT have trait',
     negate: true,
     editor: PropertyEditor
-  },
-  {
-    key: 'first_value',
-    type: 'first_value',
-    group: 'Properties',
-    name: 'First value of property',
-    negate: false,
-    editor: PropertyEditor
-  },
-  {
-    key: 'current_value',
-    type: 'current_value',
-    group: 'Properties',
-    name: 'Current value of property',
-    negate: false,
-    editor: PropertyEditor
-  },
-  {
-    key: 'in_population',
-    type: 'population',
-    group: 'Populations',
-    featureFlag: 'segmentation',
-    name: 'Is in population',
-    negate: false,
-    editor: PopulationEditor
-  },
-  {
-    key: 'not_in_population',
-    type: 'population',
-    group: 'Populations',
-    featureFlag: 'segmentation',
-    name: 'Is NOT in population',
-    negate: true,
-    editor: PopulationEditor
   }
 ];
 

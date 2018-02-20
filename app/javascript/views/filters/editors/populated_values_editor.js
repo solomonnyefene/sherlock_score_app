@@ -127,34 +127,14 @@ class PopulatedValuesEditor extends Component {
   }
 
   _renderInput () {
-    const { comparisonString, property } = this.props.filterValues;
-    const { selectedValue } = this.state;
-
-    if (!property || selectedValue) {
-      return (
-        <TextInput
-          className="filter--input-value kms-text-input kms-text-input--inline"
-          value={comparisonString}
-          onChange={this._filterPropSetter('comparisonString')}
-          onClick={() => this._clickTextInput()}
-        />
-      );
-    }
+    const { comparisonString } = this.props.filterValues;
 
     return (
-      <div className={styles.populatedValuesEditor}>
-        <PopupInput
-          inline
-          onSubmit={noop}
-          className="filter--input-value kms-text-input kms-text-input--inline kms-inline"
-          onChange={this._filterPropSetter('comparisonString')}
-          openOnClick
-          defaultValue={comparisonString}
-          closeOnChange={false}
-        >
-          {this._renderPopup()}
-        </PopupInput>
-      </div>
+      <TextInput
+        className="filter--input-value kms-text-input kms-text-input--inline"
+        value={comparisonString}
+        onChange={this._filterPropSetter('comparisonString')}
+      />
     );
   }
 
