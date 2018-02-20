@@ -4,6 +4,7 @@ import _ from 'underscore';
 import filterEditorMixin from './filter_editor_mixin';
 import Common from 'views/common';
 import FilterVariable from './filter_variable';
+import { humanize } from 'util/format';
 
 const NO_PROPERTY = 'no property selected';
 
@@ -20,9 +21,8 @@ const PropertyEditor = createReactClass({
         <Common.PropertyPicker
           containerClass='kms-picker-container filter-condition--property-container'
           selectedItem={this.state.property}
-          defaultLabel='Select property'
+          defaultLabel='Select trait'
           onChange={this._filterPropSetter('property')}
-          showCalculatedProperties
           onlyProperties={onlyProperties}
         />
       </div>
@@ -30,10 +30,10 @@ const PropertyEditor = createReactClass({
   },
 
   _renderDescription: function () {
-    if (this.state.property) {
-      return (
-        <FilterVariable>{this.state.property.getDisplayName()}</FilterVariable>
-      );
+    const { property } = this.state;
+
+    if (property) {
+      return <FilterVariable>{humanize(property.getName())}</FilterVariable>;
     } else {
       return <span className="filter-editor--no-selection">{NO_PROPERTY} </span>;
     }

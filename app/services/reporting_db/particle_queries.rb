@@ -21,6 +21,10 @@ module ReportingDB
       id_for_particle('traits', id_or_name)
     end
 
+    def traits
+      query('SELECT * FROM traits').to_a
+    end
+
     private
 
     def id_for_particle(table, id_or_name)
