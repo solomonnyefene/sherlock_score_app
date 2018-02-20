@@ -28,7 +28,14 @@ module ReportingDB
       ].squish, limit, offset).to_a
     end
 
-    def find_segment(index, lookback: 7, limit: 50, offset: 0, by: 'score', order: 'DESC')
+    def find_custom_segment(sql, lookback)
+      summarize_segment(
+        lookback: lookback,
+        users: users_in_segment(sql)
+      )
+    end
+
+    def find_default_segment(index, lookback: 7, limit: 50, offset: 0, by: 'score', order: 'DESC')
       cases = weighted_event_map.map do |id, name|
         ", SUM(CASE WHEN score_events.event_id = #{id} THEN score_events.event_count ELSE 0 END) AS `#{escape(name)}`"
       end

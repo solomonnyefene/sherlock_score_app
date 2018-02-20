@@ -3,7 +3,7 @@ module Queries
     before_action :filter_tree, only: :preview
 
     def index
-      default_segments = db.segments(lookback: lookback, **all_params)
+      default_segments = db.segments(lookback: lookback, **all_params).map{ |s| { type: 'default' }.merge(s) }
       user_segments = product.segments.map do |segment|
         filter_tree = FilterTree::Filter.from_type(
           db: db,
@@ -13,19 +13,26 @@ module Queries
 
         next unless filter_tree.valid?
 
-        results = db.summarize_segment(
-          lookback: lookback,
-          users: db.users_in_segment(filter_tree.to_sql)
-        )
+        results = db.find_custom_segment(filter_tree.to_sql, lookback)
 
-        { name: segment.name }.merge(results[0] || {})
+        { type: 'custom', name: segment.name }.merge(results[0] || {})
       end.compact
 
       @segments = default_segments + user_segments
     end
 
     def show
-      @segment = db.find_segment(segment_id, **all_params)
+      if not default_segment?
+        @custom_segment = Segment.find(segment_id)
+        @filter_tree = FilterTree::Filter.from_type(
+          db: db,
+          timezone: product.timezone,
+          **@custom_segment.config
+        )
+        render json: { sos: 'help' } and return unless @filter_tree.valid?
+      end
+
+      @segment = default_segment? ? db.find_default_segment(segment_id, **all_params) : db.find_custom_segment(@filter_tree.to_sql, lookback)
       @total = db.count_active_users_between(count_params)
     end
 
@@ -49,6 +56,10 @@ module Queries
         timezone: product.timezone,
         **segment_params
       )
+    end
+
+    def default_segment?
+      params.has_key?(:default)
     end
 
     def segment_id
