@@ -7,14 +7,14 @@ import styles from './periods.scss';
 
 const LastXDays = ({
   definition, period, onChange = noop, onBlur = noop, onSubmit = noop,
-  hideTooltip = false
+  hideTooltip = false, max = 90
 }) => {
   const value = period.getLastXDays();
   const unitLabel = pluralize(value, definition.unit, definition.units);
 
   const handler = e => {
     const days = Number(e.target.value);
-    period.setLastXDays(days);
+    period.setLastXDays(Math.min(days, max));
     onChange();
   };
 
@@ -30,7 +30,7 @@ const LastXDays = ({
         className={styles.duration}
         type="number"
         min="1"
-        max="90"
+        max={max}
         onChange={handler}
         onKeyDown={submitHandler}
         value={value}
