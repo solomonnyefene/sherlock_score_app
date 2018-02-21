@@ -28,11 +28,39 @@ module ReportingDB
       ].squish, limit, offset).to_a
     end
 
-    def find_custom_segment(sql, lookback)
-      summarize_segment(
-        lookback: lookback,
-        users: users_in_segment(sql)
-      )
+    # TODO Merge find custom and find default queries into one.
+    def find_custom_segment(sql:, users:, lookback: 7, limit: 50, offset: 0, by: 'score', order: 'DESC')
+      cases = weighted_event_map.map do |id, name|
+        ", SUM(CASE WHEN score_events.event_id = #{id} THEN score_events.event_count ELSE 0 END) AS `#{escape(name)}`"
+      end
+
+      query(%[
+        SELECT breakdown.*,
+          emails.user_id as id,
+          emails.last_value AS email
+        FROM (
+          SELECT
+            scores.score_today as score,
+            scores.score_yesterday,
+            scores.score_#{lookback}d_ago as score_last_period,
+            (scores.score_today - scores.score_#{lookback}d_ago) as score_change,
+            score_events.user_id
+            #{cases.join(' ')}
+          FROM current_user_score_events_#{lookback}d AS score_events
+            JOIN current_user_score_trends_#{lookback}d AS scores
+              ON scores.user_id = score_events.user_id
+            JOIN events
+              ON events.id = event_id
+          GROUP BY score_events.user_id
+        ) AS breakdown
+          JOIN user_traits_resolved_values AS emails
+            ON emails.user_id = breakdown.user_id AND
+               emails.trait_name = 'email'
+        WHERE emails.user_id IN (#{escape(users.join(', '))})
+        ORDER BY `#{escape(by)}` #{escape(order)}, email DESC
+        LIMIT ?
+        OFFSET ?;
+      ].squish, limit, offset).to_a
     end
 
     def find_default_segment(index, lookback: 7, limit: 50, offset: 0, by: 'score', order: 'DESC')
@@ -69,7 +97,7 @@ module ReportingDB
       ].squish, index.to_i, limit, offset).to_a
     end
 
-    def users_in_segment(sql)
+    def users_in_custom_segment(sql)
       query(sql).map { |result| result['user_id'] }
     end
 
@@ -95,7 +123,7 @@ module ReportingDB
       ].squish, limit, offset).to_a
     end
 
-    def summarize_segment(users: [], lookback: 7)
+    def summarize_custom_segment(users: [], lookback: 7)
       query(%[
         SELECT
           COUNT(DISTINCT(user_id)) AS count,

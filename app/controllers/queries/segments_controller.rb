@@ -13,7 +13,10 @@ module Queries
 
         next unless filter_tree.valid?
 
-        results = db.find_custom_segment(filter_tree.to_sql, lookback)
+        results = db.summarize_custom_segment(
+          lookback: lookback,
+          users: db.users_in_custom_segment(filter_tree.to_sql)
+        )
 
         {
           id: segment.id,
@@ -26,18 +29,7 @@ module Queries
     end
 
     def show
-      if not default_segment?
-        @custom_segment = Segment.find(segment_id)
-        @filter_tree = FilterTree::Filter.from_type(
-          db: db,
-          timezone: product.timezone,
-          **@custom_segment.config
-        )
-        render json: { sos: 'help' } and return unless @filter_tree.valid?
-      end
-
-      @segment = default_segment? ? db.find_default_segment(segment_id, **all_params) : db.find_custom_segment(@filter_tree.to_sql, lookback)
-      @total = db.count_active_users_between(count_params)
+      @segment, @total = default_segment? ? show_default_segment : show_custom_segment
     end
 
     def preview
@@ -49,6 +41,38 @@ module Queries
     end
 
     private
+
+    def show_default_segment
+      segment = db.find_default_segment(segment_id, **all_params)
+      total = db.count_active_users_between(count_params)
+
+      [segment, total]
+    end
+
+    def show_custom_segment
+      custom_segment = Segment.find(segment_id)
+      filter_tree = FilterTree::Filter.from_type(
+        db: db,
+        timezone: product.timezone,
+        **custom_segment.config
+      )
+
+      render json: { error: 'Segment has invalid filter tree.' }, status: 422 unless filter_tree.valid?
+
+      users = db.users_in_custom_segment(filter_tree.to_sql)
+      segment = db.find_custom_segment(
+        sql: filter_tree.to_sql,
+        users: users,
+        lookback: lookback,
+        **all_params
+      )
+      total = db.summarize_custom_segment(
+        users: users,
+        lookback: lookback
+      ).first['count']
+
+      [segment, total]
+    end
 
     def segment_params
       Oj.load(params.require(:segment), symbol_keys: true)
