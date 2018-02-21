@@ -7,10 +7,10 @@ module Queries
       'Passive',
       'Engaged',
       'Most Engaged'
-    ]
+  ].freeze
 
     def index
-      default_segments = db.segments(lookback: lookback, **all_params).map{ |s| { type: 'default' }.merge(s) }
+      default_segments = db.segments(lookback: lookback, **all_params).map { |s| { type: 'default' }.merge(s) }
       user_segments = product.segments.map do |segment|
         filter_tree = FilterTree::Filter.from_type(
           db: db,
@@ -68,7 +68,6 @@ module Queries
 
       users = db.users_in_custom_segment(filter_tree.to_sql)
       segment = db.find_custom_segment(
-        sql: filter_tree.to_sql,
         users: users,
         lookback: lookback,
         **all_params
@@ -94,7 +93,7 @@ module Queries
     end
 
     def default_segment?
-      params.has_key?(:default)
+      params.key?(:default)
     end
 
     def segment_id

@@ -28,73 +28,13 @@ module ReportingDB
       ].squish, limit, offset).to_a
     end
 
-    # TODO Merge find custom and find default queries into one.
-    def find_custom_segment(sql:, users:, lookback: 7, limit: 50, offset: 0, by: 'score', order: 'DESC')
-      cases = weighted_event_map.map do |id, name|
-        ", SUM(CASE WHEN score_events.event_id = #{id} THEN score_events.event_count ELSE 0 END) AS `#{escape(name)}`"
-      end
-
-      query(%[
-        SELECT breakdown.*,
-          emails.user_id as id,
-          emails.last_value AS email
-        FROM (
-          SELECT
-            scores.score_today as score,
-            scores.score_yesterday,
-            scores.score_#{lookback}d_ago as score_last_period,
-            (scores.score_today - scores.score_#{lookback}d_ago) as score_change,
-            score_events.user_id
-            #{cases.join(' ')}
-          FROM current_user_score_events_#{lookback}d AS score_events
-            JOIN current_user_score_trends_#{lookback}d AS scores
-              ON scores.user_id = score_events.user_id
-            JOIN events
-              ON events.id = event_id
-          GROUP BY score_events.user_id
-        ) AS breakdown
-          JOIN user_traits_resolved_values AS emails
-            ON emails.user_id = breakdown.user_id AND
-               emails.trait_name = 'email'
-        WHERE emails.user_id IN (#{escape(users.join(', '))})
-        ORDER BY `#{escape(by)}` #{escape(order)}, email DESC
-        LIMIT ?
-        OFFSET ?;
-      ].squish, limit, offset).to_a
+    # TODO: Merge find custom and find default queries into one.
+    def find_custom_segment(users:, **params)
+      find_segment(where: "WHERE emails.user_id IN (#{escape(users.join(', '))})", **params)
     end
 
-    def find_default_segment(index, lookback: 7, limit: 50, offset: 0, by: 'score', order: 'DESC')
-      cases = weighted_event_map.map do |id, name|
-        ", SUM(CASE WHEN score_events.event_id = #{id} THEN score_events.event_count ELSE 0 END) AS `#{escape(name)}`"
-      end
-
-      query(%[
-        SELECT breakdown.*,
-          emails.user_id as id,
-          emails.last_value AS email
-        FROM (
-          SELECT
-            scores.score_today as score,
-            scores.score_yesterday,
-            scores.score_#{lookback}d_ago as score_last_period,
-            (scores.score_today - scores.score_#{lookback}d_ago) as score_change,
-            score_events.user_id
-            #{cases.join(' ')}
-          FROM current_user_score_events_#{lookback}d AS score_events
-            JOIN current_user_score_trends_#{lookback}d AS scores
-              ON scores.user_id = score_events.user_id
-            JOIN events
-              ON events.id = event_id
-          GROUP BY score_events.user_id
-        ) AS breakdown
-          JOIN user_traits_resolved_values AS emails
-            ON emails.user_id = breakdown.user_id AND
-               emails.trait_name = 'email'
-        WHERE CEIL(breakdown.score * 4) = ?
-        ORDER BY `#{escape(by)}` #{escape(order)}, email DESC
-        LIMIT ?
-        OFFSET ?;
-      ].squish, index.to_i, limit, offset).to_a
+    def find_default_segment(index, **params)
+      find_segment(where: "WHERE CEIL(breakdown.score * 4) = #{escape(index)}", **params)
     end
 
     def users_in_custom_segment(sql)
@@ -131,6 +71,42 @@ module ReportingDB
         FROM current_user_scores_#{lookback}d
         WHERE user_id IN (#{escape(users.join(', '))})
       ].squish).to_a
+    end
+
+    private
+
+    def find_segment(where:, lookback: 7, limit: 50, offset: 0, by: 'score', order: 'DESC')
+      cases = weighted_event_map.map do |id, name|
+        ", SUM(CASE WHEN score_events.event_id = #{id} THEN score_events.event_count ELSE 0 END) AS `#{escape(name)}`"
+      end
+
+      query(%[
+        SELECT breakdown.*,
+          emails.user_id as id,
+          emails.last_value AS email
+        FROM (
+          SELECT
+            scores.score_today as score,
+            scores.score_yesterday,
+            scores.score_#{lookback}d_ago as score_last_period,
+            (scores.score_today - scores.score_#{lookback}d_ago) as score_change,
+            score_events.user_id
+            #{cases.join(' ')}
+          FROM current_user_score_events_#{lookback}d AS score_events
+            JOIN current_user_score_trends_#{lookback}d AS scores
+              ON scores.user_id = score_events.user_id
+            JOIN events
+              ON events.id = event_id
+          GROUP BY score_events.user_id
+        ) AS breakdown
+          JOIN user_traits_resolved_values AS emails
+            ON emails.user_id = breakdown.user_id AND
+               emails.trait_name = 'email'
+        #{where}
+        ORDER BY `#{escape(by)}` #{escape(order)}, email DESC
+        LIMIT ?
+        OFFSET ?;
+      ].squish, limit, offset).to_a
     end
   end
 end
