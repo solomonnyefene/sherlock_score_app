@@ -4,6 +4,7 @@ import { any, isNull, reduce } from 'underscore';
 import { get } from 'util/request_helpers';
 import { camelCase, isEmpty, map, pickBy } from 'lodash';
 import { isNullOrUndefined } from 'util';
+import queryStore, { cacheQueryResult } from './query/store'
 
 const lookup = ({ loader = null, path: initialPath = '/', params: initialParams = {}, limit: initialLimit = 50, offset: initialOffset = 0, id = null, sortDirection: initialSortDirection, sortBy: initialSortBy } = {}) => (
   ComposedComponent => (
@@ -41,6 +42,13 @@ const lookup = ({ loader = null, path: initialPath = '/', params: initialParams 
 
       _getResults () {
         const { score } = this.props;
+        const cachedResult = queryStore[this._endpoint]
+
+        // Here we should compare to some `lastExport` timestamp instead
+        // of midnight last night!
+        if (cachedResult && cachedResult.ts > new Date().setHours(0, 0, 0, 0)) {
+          return this.setState({ data: cachedResult.data })
+        }
 
         get(this._endpoint, response => {
           const data = reduce(response, (memo, value, key) => {
@@ -49,6 +57,7 @@ const lookup = ({ loader = null, path: initialPath = '/', params: initialParams 
           }, {});
 
           this.setState({ data });
+          cacheQueryResult(this._endpoint, { ts: Date.now(), data })
         });
       }
 
