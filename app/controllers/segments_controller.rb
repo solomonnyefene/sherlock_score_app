@@ -4,6 +4,8 @@ class SegmentsController < KmAuthenticatedController
 
   def index; end
 
+  def show; end
+
   def create
     unless @segment.save
       render_error status: 400, messages: @segment.errors.full_messages
