@@ -4,7 +4,7 @@ module Connections
 
     def refresh
       product.scores.map do |score|
-        DefaultSegmentDiffWorker.perform_async(product.id, s.id)
+        DefaultSegmentDiffWorker.perform_async(product.id, score.id)
       end
 
       head :ok
