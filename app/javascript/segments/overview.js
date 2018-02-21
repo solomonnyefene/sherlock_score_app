@@ -11,6 +11,7 @@ import lookup from 'decorators/lookup';
 import LoadingTable from 'components/loading_table';
 import buttonStyles from 'views/filters/edit_filter_button.scss';
 import { destroy } from 'util/request_helpers';
+import { kebabCase } from 'lodash';
 
 const NAME_TO_BUCKET = {
   'Least Engaged': 1,
@@ -23,7 +24,7 @@ const COLUMNS = [
   {
     id: 'name',
     name: 'Segment',
-    render: ({ name }) => <Link to={`/segments/${NAME_TO_BUCKET[name]}`}>{name}</Link>
+    render: ({ type, name, id }) => <Link to={`/segments/${ type === 'default' ? kebabCase(name) : id }`}>{name}</Link>
   },
   {
     id: 'count',
