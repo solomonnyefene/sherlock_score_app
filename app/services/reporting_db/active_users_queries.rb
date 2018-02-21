@@ -268,7 +268,7 @@ module ReportingDB
     def search_globally_for(email, lookback: 7, limit: 10, offset: 0)
       query(%[
         SELECT
-          user_id,
+          user_id as id,
           last_value AS email,
           score_today as score,
           score_yesterday,
