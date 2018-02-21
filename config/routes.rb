@@ -25,7 +25,7 @@ Rails.application.routes.draw do
         resources :connections, only: [:create, :update], defaults: { format: :json }
       end
     end
-    resources :segments, except: [:show, :new, :edit], defaults: { format: :json }
+    resources :segments, except: [:new, :edit], defaults: { format: :json }
   end
 
   scope module: 'queries' do

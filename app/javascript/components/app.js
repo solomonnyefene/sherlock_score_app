@@ -20,6 +20,7 @@ import ActivityDetails from '../activity/details';
 import SegmentsOverview from '../segments/overview';
 import SegmentsDetail from 'segments/detail';
 import NewSegment from 'segments/new';
+import EditSegment from 'segments/edit';
 import Score from 'score';
 import Settings from '../settings';
 import { Destinations, ConnectDestination, ConfigureDestination } from 'routes/destinations';
@@ -70,6 +71,16 @@ class App extends Component {
               <Route exact path="/activity" render={() => <Activity product={product} />} />
               <Route exact path="/activity/:id" render={props => <ActivityDetails id={props.match.params.id} product={product} />} />
               <Route exact path="/segments/new" render={() => <NewSegment product={product} />} />
+              <Route
+                exact
+                path="/segments/:id/edit"
+                render={props => (
+                  <EditSegment
+                    product={product}
+                    id={props.match.params.id}
+                  />
+                )}
+              />
               <Route exact path="/segments" render={() => <SegmentsOverview product={product} />} />
               <Route exact path="/segments/:bucket" render={props => <SegmentsDetail bucket={
                 props.match.params.bucket} {...routeProps} />} />

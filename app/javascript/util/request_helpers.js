@@ -23,6 +23,17 @@ const postConfig = (params) => ({
   }
 });
 
+const deleteConfig = () => ({
+  method: 'DELETE',
+  credentials: 'same-origin',
+  headers: {
+    'Content-Type': 'application/json',
+    'Accept': 'application/json',
+    'X-Requested-With': 'XMLHttpRequest',
+    'X-CSRF-Token': getCSRFToken()
+  }
+});
+
 const getCSRFToken = () => {
   const token = document.querySelector('[name=csrf-token]');
 
@@ -41,6 +52,12 @@ export const get = (url = '/', callback = noop) => {
 
 export const post = (url = '/', params = {}, callback = noop) => {
   const config = postConfig(params);
+
+  return request(url, config).then(callback);
+};
+
+export const destroy = (url = '/', callback = noop) => {
+  const config = deleteConfig();
 
   return request(url, config).then(callback);
 };
