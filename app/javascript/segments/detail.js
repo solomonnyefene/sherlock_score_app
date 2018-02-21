@@ -13,13 +13,6 @@ import Paginator from 'components/paginator';
 
 const NON_EVENT_COLUMNS = ['user_id', 'email', 'score', 'id', 'score_change', 'score_yesterday', 'score_last_period'];
 
-const BUCKET_NAMES = [
-  'Least Engaged',
-  'Passive',
-  'Engaged',
-  'Most Engaged'
-];
-
 const COLUMNS = [
   {
     id: 'id',
@@ -42,10 +35,11 @@ const COLUMNS = [
   }
 ];
 
-@getScore()
+@getScore({ loader: 'Loading score...' })
 @lookup({
   id: 'activity',
-  path: ({ bucket }) => `/segments/${ bucket }`
+  path: ({ id }) => `/segments/${ id }`,
+  params: ({ segmentType }) => ({ [segmentType]: '' })
 })
 class SegmentsDetail extends Component {
   static propTypes = {
@@ -53,8 +47,7 @@ class SegmentsDetail extends Component {
   };
 
   render() {
-    const { bucket, total, segment, onSort } = this.props;
-    const bucketName = BUCKET_NAMES[bucket - 1];
+    const { total, segment, name, onSort, loading } = this.props;
     const user = first(segment) || {};
     const eventNames = keys(omit(user, NON_EVENT_COLUMNS));
     const columns = [
@@ -64,11 +57,11 @@ class SegmentsDetail extends Component {
 
     return (
       <div>
-        <Heading><Link to="/segments">Segments</Link> / {bucketName}</Heading>
+        <Heading><Link to="/segments">Segments</Link> / { name }</Heading>
         <div className={styles.container}>
           <div className={styles.activeUsers}>
             <h1>{total} Active Users</h1>
-            <Table onSort={onSort} data={segment} columns={columns} fixedColumn={true} />
+            <Table loading={loading} onSort={onSort} data={segment} columns={columns} fixedColumn={true} />
             <Paginator {...this.props} />
           </div>
         </div>

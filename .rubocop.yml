@@ -85,3 +85,5 @@ Style/GuardClause:
   Enabled: false
 Style/DateTime:
   Enabled: false
+Style/CommentAnnotation:
+  Enabled: false

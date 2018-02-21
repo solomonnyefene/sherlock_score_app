@@ -16,6 +16,10 @@ const getSegment =
         };
 
         componentWillMount() {
+          if (this._isDefaultSegment()) {
+            return
+          }
+
           this._getSegment();
         }
 
@@ -27,8 +31,12 @@ const getSegment =
           });
         }
 
+        _isDefaultSegment() {
+          return this.props.segmentType === 'default'
+        }
+
         render() {
-          if (!this.state.segment) {
+          if (!this.state.segment && !this._isDefaultSegment()){
             return loader;
           }
 

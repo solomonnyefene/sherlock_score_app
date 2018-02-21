@@ -82,8 +82,11 @@ class App extends Component {
                 )}
               />
               <Route exact path="/segments" render={() => <SegmentsOverview product={product} />} />
-              <Route exact path="/segments/:bucket" render={props => <SegmentsDetail bucket={
-                props.match.params.bucket} {...routeProps} />} />
+              <Route exact path="/segments/least-engaged" render={props => <SegmentsDetail id={1} segmentType="default" {...routeProps} />} />
+              <Route exact path="/segments/passive" render={props => <SegmentsDetail id={2} segmentType="default" {...routeProps} />} />
+              <Route exact path="/segments/engaged" render={props => <SegmentsDetail id={3} segmentType="default" {...routeProps} />} />
+              <Route exact path="/segments/most-engaged" render={props => <SegmentsDetail id={4} segmentType="default" {...routeProps} />} />
+              <Route exact path="/segments/:bucket" render={props => <SegmentsDetail id={props.match.params.bucket} segmentType="custom" {...routeProps} />} />
               <Route path="/score" component={Score} />
               <Route exact path="/destinations" render={props => <Destinations {...props} {...routeProps} />} />
               <Route exact path="/destinations/:provider/connect" component={ConnectDestination} />

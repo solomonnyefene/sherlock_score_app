@@ -2,8 +2,15 @@ module Queries
   class SegmentsController < Queries::QueryController
     before_action :filter_tree, only: :preview
 
+    DEFAULT_SEGMENT_NAMES = [
+      'Least Engaged',
+      'Passive',
+      'Engaged',
+      'Most Engaged'
+  ].freeze
+
     def index
-      default_segments = db.segments(lookback: lookback, **all_params)
+      default_segments = db.segments(lookback: lookback, **all_params).map { |s| { type: 'default' }.merge(s) }
       user_segments = product.segments.map do |segment|
         filter_tree = FilterTree::Filter.from_type(
           db: db,
@@ -13,9 +20,9 @@ module Queries
 
         next unless filter_tree.valid?
 
-        results = db.summarize_segment(
+        results = db.summarize_custom_segment(
           lookback: lookback,
-          users: db.users_in_segment(filter_tree.to_sql)
+          users: db.users_in_custom_segment(filter_tree.to_sql)
         )
 
         {
@@ -29,8 +36,7 @@ module Queries
     end
 
     def show
-      @segment = db.find_segment(segment_id, **all_params)
-      @total = db.count_active_users_between(count_params)
+      @segment, @total, @name = default_segment? ? show_default_segment : show_custom_segment
     end
 
     def preview
@@ -43,6 +49,37 @@ module Queries
 
     private
 
+    def show_default_segment
+      segment = db.find_default_segment(segment_id, **all_params)
+      total = db.count_active_users_between(count_params)
+
+      [segment, total, DEFAULT_SEGMENT_NAMES[segment_id - 1]]
+    end
+
+    def show_custom_segment
+      custom_segment = Segment.find(segment_id)
+      filter_tree = FilterTree::Filter.from_type(
+        db: db,
+        timezone: product.timezone,
+        **custom_segment.config
+      )
+
+      render json: { error: 'Segment has invalid filter tree.' }, status: 422 unless filter_tree.valid?
+
+      users = db.users_in_custom_segment(filter_tree.to_sql)
+      segment = db.find_custom_segment(
+        users: users,
+        lookback: lookback,
+        **all_params
+      )
+      total = db.summarize_custom_segment(
+        users: users,
+        lookback: lookback
+      ).first['count']
+
+      [segment, total, custom_segment.name]
+    end
+
     def segment_params
       Oj.load(params.require(:segment), symbol_keys: true)
     end
@@ -53,6 +90,10 @@ module Queries
         timezone: product.timezone,
         **segment_params
       )
+    end
+
+    def default_segment?
+      params.key?(:default)
     end
 
     def segment_id

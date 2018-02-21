@@ -28,7 +28,54 @@ module ReportingDB
       ].squish, limit, offset).to_a
     end
 
-    def find_segment(index, lookback: 7, limit: 50, offset: 0, by: 'score', order: 'DESC')
+    # TODO: Merge find custom and find default queries into one.
+    def find_custom_segment(users:, **params)
+      find_segment(where: "WHERE emails.user_id IN (#{escape(users.join(', '))})", **params)
+    end
+
+    def find_default_segment(index, **params)
+      find_segment(where: "WHERE CEIL(breakdown.score * 4) = #{escape(index)}", **params)
+    end
+
+    def users_in_custom_segment(sql)
+      query(sql).map { |result| result['user_id'] }
+    end
+
+    def preview_segment(users: [], order: 'DESC', limit: 50, offset: 0, lookback: 7)
+      query(%[
+        SELECT
+          score_table.user_id as id,
+          utrvs.last_value as email,
+          score_table.score_today as score,
+          score_table.score_yesterday as score_yesterday,
+          score_table.score_#{lookback}d_ago as score_last_period,
+          (score_table.score_today - score_table.score_#{lookback}d_ago) as score_change
+        FROM current_user_score_trends_#{lookback}d AS score_table
+          JOIN user_traits_resolved_values AS utrvs
+          ON utrvs.user_id = score_table.user_id
+          AND utrvs.trait_id = (
+            SELECT id FROM traits WHERE name = 'email'
+          )
+        WHERE score_table.user_id IN (#{escape(users.join(', '))})
+        ORDER BY score #{order}
+        LIMIT ?
+        OFFSET ?
+      ].squish, limit, offset).to_a
+    end
+
+    def summarize_custom_segment(users: [], lookback: 7)
+      query(%[
+        SELECT
+          COUNT(DISTINCT(user_id)) AS count,
+          ROUND(AVG(score) * 100, 1) AS average_score
+        FROM current_user_scores_#{lookback}d
+        WHERE user_id IN (#{escape(users.join(', '))})
+      ].squish).to_a
+    end
+
+    private
+
+    def find_segment(where:, lookback: 7, limit: 50, offset: 0, by: 'score', order: 'DESC')
       cases = weighted_event_map.map do |id, name|
         ", SUM(CASE WHEN score_events.event_id = #{id} THEN score_events.event_count ELSE 0 END) AS `#{escape(name)}`"
       end
@@ -55,47 +102,11 @@ module ReportingDB
           JOIN user_traits_resolved_values AS emails
             ON emails.user_id = breakdown.user_id AND
                emails.trait_name = 'email'
-        WHERE CEIL(breakdown.score * 4) = ?
+        #{where}
         ORDER BY `#{escape(by)}` #{escape(order)}, email DESC
         LIMIT ?
         OFFSET ?;
-      ].squish, index.to_i, limit, offset).to_a
-    end
-
-    def users_in_segment(sql)
-      query(sql).map { |result| result['user_id'] }
-    end
-
-    def preview_segment(users: [], order: 'DESC', limit: 50, offset: 0, lookback: 7)
-      query(%[
-        SELECT
-          score_table.user_id as id,
-          utrvs.last_value as email,
-          score_table.score_today as score,
-          score_table.score_yesterday as score_yesterday,
-          score_table.score_#{lookback}d_ago as score_last_period,
-          (score_table.score_today - score_table.score_#{lookback}d_ago) as score_change
-        FROM current_user_score_trends_#{lookback}d AS score_table
-          JOIN user_traits_resolved_values AS utrvs
-          ON utrvs.user_id = score_table.user_id
-          AND utrvs.trait_id = (
-            SELECT id FROM traits WHERE name = 'email'
-          )
-        WHERE score_table.user_id IN (#{escape(users.join(', '))})
-        ORDER BY score #{order}
-        LIMIT ?
-        OFFSET ?
       ].squish, limit, offset).to_a
-    end
-
-    def summarize_segment(users: [], lookback: 7)
-      query(%[
-        SELECT
-          COUNT(DISTINCT(user_id)) AS count,
-          ROUND(AVG(score) * 100, 1) AS average_score
-        FROM current_user_scores_#{lookback}d
-        WHERE user_id IN (#{escape(users.join(', '))})
-      ].squish).to_a
     end
   end
 end
