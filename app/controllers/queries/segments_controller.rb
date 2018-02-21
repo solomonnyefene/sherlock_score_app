@@ -15,7 +15,11 @@ module Queries
 
         results = db.find_custom_segment(filter_tree.to_sql, lookback)
 
-        { type: 'custom', name: segment.name }.merge(results[0] || {})
+        {
+          id: segment.id,
+          type: 'custom',
+          name: segment.name
+        }.merge(results[0] || {})
       end.compact
 
       @segments = default_segments + user_segments

@@ -1,3 +1,4 @@
+import Actions from './actions';
 import Bold from './bold';
 import Blank from './blank';
 import Percent from './percent';
@@ -9,6 +10,7 @@ import Identity from './identity';
 import ScoreChange from './score_change';
 
 export const CELLS = {
+  actions: Actions,
   bold: Bold,
   blank: Blank,
   percent: Percent,
