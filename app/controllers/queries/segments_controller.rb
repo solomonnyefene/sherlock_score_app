@@ -2,6 +2,13 @@ module Queries
   class SegmentsController < Queries::QueryController
     before_action :filter_tree, only: :preview
 
+    DEFAULT_SEGMENT_NAMES = [
+      'Least Engaged',
+      'Passive',
+      'Engaged',
+      'Most Engaged'
+    ]
+
     def index
       default_segments = db.segments(lookback: lookback, **all_params).map{ |s| { type: 'default' }.merge(s) }
       user_segments = product.segments.map do |segment|
@@ -29,7 +36,7 @@ module Queries
     end
 
     def show
-      @segment, @total = default_segment? ? show_default_segment : show_custom_segment
+      @segment, @total, @name = default_segment? ? show_default_segment : show_custom_segment
     end
 
     def preview
@@ -46,7 +53,7 @@ module Queries
       segment = db.find_default_segment(segment_id, **all_params)
       total = db.count_active_users_between(count_params)
 
-      [segment, total]
+      [segment, total, DEFAULT_SEGMENT_NAMES[segment_id - 1]]
     end
 
     def show_custom_segment
@@ -71,7 +78,7 @@ module Queries
         lookback: lookback
       ).first['count']
 
-      [segment, total]
+      [segment, total, custom_segment.name]
     end
 
     def segment_params
