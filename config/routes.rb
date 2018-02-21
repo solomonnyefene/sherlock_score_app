@@ -51,6 +51,7 @@ Rails.application.routes.draw do
   namespace :connections do
      post 'webhooks/slack/action', to: 'slack#action'
      post 'webhooks/slack/load', to: 'slack#load'
+     post 'webhooks/etl', to: 'etl#refresh'
   end
 
   namespace :admin do
