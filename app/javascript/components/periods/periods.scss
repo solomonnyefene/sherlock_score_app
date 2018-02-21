@@ -26,6 +26,14 @@
   width: 500px;
 }
 
+.between {
+  padding: 10px 0 10px 13px;
+}
+
+.and {
+  margin-left: 8px;
+}
+
 .field {
   display: inline-block;
 }
@@ -37,12 +45,6 @@
 
 // scss-lint:disable PseudoElement
 .date {
-  width: 80px;
-
-  &::-webkit-calendar-picker-indicator {
-    display: none;
-  }
-
   &::-webkit-clear-button {
     display: none;
   }
@@ -50,24 +52,12 @@
   &::-webkit-inner-spin-button {
     display: none;
   }
-
-  &:focus {
-    width: 110px;
-
-    &::-webkit-clear-button {
-      display: block;
-    }
-
-    &::-webkit-inner-spin-button {
-      display: block;
-    }
-  }
 }
 // scss-lint:enable PseudoElement
 
 .date,
 .duration {
-  margin: 0;
+  margin: 0 0 0 8px;
   padding: 0;
   border: 0;
   border-bottom: 1px solid $periodPickerInputBorder;

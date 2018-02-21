@@ -46,12 +46,6 @@ class PopupButton extends Component {
     const { open } = this.state;
     this.popup.toggle(event);
     event.stopPropagation();
-
-    if (open){
-      document.body.classList.remove("noscroll");
-    } else {
-      document.body.classList.add("noscroll");
-    }
   }
 
   _popupStateChanged (open) {
