@@ -45,7 +45,8 @@ const COLUMNS = [
 @getScore()
 @lookup({
   id: 'activity',
-  path: ({ bucket }) => `/segments/${ bucket }`
+  path: ({ bucket }) => `/segments/${ bucket }`,
+  params: ({ segmentType }) => ({ [segmentType]: '' })
 })
 class SegmentsDetail extends Component {
   static propTypes = {

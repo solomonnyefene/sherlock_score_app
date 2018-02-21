@@ -56,7 +56,8 @@ const lookup = ({ loader = null, path: initialPath = '/', params: initialParams 
         const { score } = this.props;
         const { path, params, limit, offset, sortBy: by, sortDirection: order } = this.state
         const computedPath = typeof path === 'function' ? path(this.props) : path
-        const setParams = pickBy({ limit, offset, by, order, ...params }, val => !isNullOrUndefined(val))
+        const computedParams = typeof params === 'function' ? params(this.props) : params
+        const setParams = pickBy({ limit, offset, by, order, ...computedParams }, val => !isNullOrUndefined(val))
         const queryParams = map(
           setParams,
           (val, name) => `${name}=${val}`
