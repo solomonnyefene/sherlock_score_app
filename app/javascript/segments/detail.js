@@ -37,7 +37,6 @@ const COLUMNS = [
 
 @getScore({ loader: 'Loading score...' })
 @lookup({
-  loader: 'Loading query...',
   id: 'activity',
   path: ({ id }) => `/segments/${ id }`,
   params: ({ segmentType }) => ({ [segmentType]: '' })
@@ -48,7 +47,7 @@ class SegmentsDetail extends Component {
   };
 
   render() {
-    const { total, segment, name, onSort } = this.props;
+    const { total, segment, name, onSort, loading } = this.props;
     const user = first(segment) || {};
     const eventNames = keys(omit(user, NON_EVENT_COLUMNS));
     const columns = [
@@ -62,7 +61,7 @@ class SegmentsDetail extends Component {
         <div className={styles.container}>
           <div className={styles.activeUsers}>
             <h1>{total} Active Users</h1>
-            <Table onSort={onSort} data={segment} columns={columns} fixedColumn={true} />
+            <Table loading={loading} onSort={onSort} data={segment} columns={columns} fixedColumn={true} />
             <Paginator {...this.props} />
           </div>
         </div>
