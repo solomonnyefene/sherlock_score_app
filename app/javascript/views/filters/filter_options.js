@@ -10,11 +10,7 @@ const SCORE_PERIODS = [
   EXACTLY,
   MORE_THAN,
   LESS_THAN,
-  RANGE,
-  BEFORE,
-  AFTER,
-  ON,
-  BETWEEN
+  RANGE
 ];
 
 const DEFAULT_OPTIONS = {
