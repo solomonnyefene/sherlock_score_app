@@ -31,9 +31,7 @@ class Interval extends Component {
     const [currentStart, currentEnd] = period.getInterval();
     const { start = currentStart, end = currentEnd } = interval;
 
-    if (start <= max && end <= max) {
-      onChange(`${start}/${end}`);
-    }
+    onChange(`${start}/${end}`);
   }
 
   render () {
@@ -43,7 +41,7 @@ class Interval extends Component {
     const max = moment().startOf('day').format('YYYY-MM-DD');
 
     return (
-      <div className={styles.field}>
+      <div className={styles.between}>
         <input
           className={styles.date}
           type="date"
@@ -52,7 +50,8 @@ class Interval extends Component {
           min={min}
           max={max}
         />
-        {' and '}
+        <span className="validity"></span>
+        <span className={styles.and}>and</span>
         <input
           className={styles.date}
           type="date"
@@ -61,19 +60,7 @@ class Interval extends Component {
           min={min}
           max={max}
         />
-        <Calendar
-          className={styles.threePanes}
-          visibleMonths={3}
-          onSelectDate={this._selectDateFromCalendar.bind(this)}
-          minDate={moment(min)}
-          maxDate={moment(max)}
-          startDate={start}
-          endDate={end}
-          selectedStartDate={start}
-          selectedEndDate={end}
-          highlightStartDate
-          isChoosingDateRange={this.state.incomplete}
-        />
+        <span className="validity"></span>
       </div>
     );
   }

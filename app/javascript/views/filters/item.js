@@ -137,6 +137,7 @@ const FilterItem = createReactClass({
             groups={groupedTypes}
             keyField="key"
             labelField="name"
+            showSearch={false}
             selectedItem={this._getSelectedType()}
             onChange={this._changedType}
           />

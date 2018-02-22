@@ -295,10 +295,12 @@ select {
 }
 
 .popup--children {
+  position: relative;
   border-radius: 4px;
   width: 100%;
   margin: 6px 0 0;
   background: $white;
+  box-shadow: 0 0 15px rgba(0,0,0,.1);
 }
 
 .picker-matcher {
@@ -306,7 +308,6 @@ select {
 }
 
 .picker-container {
-  height: 80vh;
   margin: 25px 0 0 0;
   overflow-x: hidden;
   overflow-y: scroll;
@@ -405,6 +406,39 @@ select {
   margin-left: 5px;
 }
 
+.filter-v2--condition-container .picker-results-title {
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.filter-v2--condition-container .picker-popup {
+  width: 350px;
+}
+
+.filter-v2--condition-container .picker-container {
+  margin-top: 0;
+}
+
+.filter-v2--condition-container .picker-matcher input {
+  width: calc(100% - 20px);
+  margin-bottom: 15px;
+}
+
+.filter-v2--condition-container .popup--children {
+  max-height: 400px;
+  padding: 20px 0;
+  overflow: auto;
+}
+
+.filter-v2--condition-container .picker-result {
+  font-size: 16px;
+}
+
+.filter-v2--condition-container .picker-result:hover {
+  background: $blueSky;
+  color: $white;
+}
+
 .filter-v2--condition .kms-text-input--inline {
   margin-right: 5px;
 }
@@ -453,15 +487,15 @@ select {
 }
 
 .notice {
-  background: #f4aa33;
-  color: #fff;
+  background: $orange;
+  color: $white;
   padding: 20px;
 }
 
 .notice-success {
-  background: #39c99c;
+  background: $green;
 }
 
 .notice-error {
-  background: #bc2330;
+  background: $red;
 }
