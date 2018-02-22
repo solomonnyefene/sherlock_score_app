@@ -9,6 +9,12 @@ import lookup from 'decorators/lookup';
 
 import style from './summary.scss';
 
+const LOOKBACK_TO_AU_TITLE = {
+  1: 'Daily Active Users',
+  7: 'Weekly Active Users',
+  30: 'Monthly Active Users'
+}
+
 @lookup({ loader: <LoadingTile />, path: '/dashboard/summary' })
 class Summary extends Component {
   static propTypes = {
@@ -17,7 +23,7 @@ class Summary extends Component {
   };
 
   render () {
-    const { activeUserCount, averageScore } = this.props;
+    const { activeUserCount, averageScore, score } = this.props;
     const percent = round(averageScore * 100, 1);
     const totalUsers = numeric(round(activeUserCount));
 
@@ -35,7 +41,7 @@ class Summary extends Component {
         </div>
         <div className={style.divider}></div>
         <div>
-          <h3>Active Users</h3>
+          <h3>{ LOOKBACK_TO_AU_TITLE[score.getConfig().getLookbackInDays()] }</h3>
           <p className={style.result}>{totalUsers}</p>
         </div>
       </div>
