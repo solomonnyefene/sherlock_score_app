@@ -4,7 +4,6 @@ import { any, isNull, reduce } from 'underscore';
 import { get } from 'util/request_helpers';
 import { camelCase, isEmpty, map, pickBy } from 'lodash';
 import { isNullOrUndefined } from 'util';
-import queryStore, { cacheQueryResult } from './query/store'
 
 const lookup = ({ loader = null, path: initialPath = '/', params: initialParams = {}, limit: initialLimit = 50, offset: initialOffset = 0, id = null, sortDirection: initialSortDirection, sortBy: initialSortBy } = {}) => (
   ComposedComponent => (
