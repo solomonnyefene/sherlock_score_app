@@ -53,9 +53,11 @@
     border-bottom: 1px solid $borderColor;
     line-height: 60px;
 
-    a {
-      height: 60px;
-      margin-left: 25px;
+    .navItem {
+      a {
+        height: 60px;
+        margin-left: 25px;
+      }
     }
 
     .active {
