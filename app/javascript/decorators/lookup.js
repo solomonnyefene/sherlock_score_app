@@ -42,13 +42,6 @@ const lookup = ({ loader = null, path: initialPath = '/', params: initialParams 
 
       _getResults () {
         const { score } = this.props;
-        const cachedResult = queryStore[this._endpoint]
-
-        // Here we should compare to some `lastExport` timestamp instead
-        // of midnight last night!
-        if (cachedResult && cachedResult.ts > new Date().setHours(0, 0, 0, 0)) {
-          return this.setState({ data: cachedResult.data })
-        }
 
         get(this._endpoint, response => {
           const data = reduce(response, (memo, value, key) => {
@@ -57,7 +50,6 @@ const lookup = ({ loader = null, path: initialPath = '/', params: initialParams 
           }, {});
 
           this.setState({ data });
-          cacheQueryResult(this._endpoint, { ts: Date.now(), data })
         });
       }
 
