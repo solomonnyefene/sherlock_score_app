@@ -66,7 +66,7 @@ class Globosearch extends Component {
 
   render () {
     return (
-      <div>
+      <div className={styles.container}>
         <PopupInput
           placeholder="Search email or name"
           onSubmit={(_, query) => this._search(query)}

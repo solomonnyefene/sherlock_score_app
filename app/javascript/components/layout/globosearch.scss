@@ -1,18 +1,30 @@
 @import '../../lib/ui_common/z_indices.scss';
 
-.results {
-  position: relative;
-  background-color: white;
-  border-radius: 4px;
-  border: 1px solid #dcdcdc;
-  width: 600px;
-  overflow: hidden;
-  z-index: $globosearchResults;
-  margin: -18px 0 0 -390px;
-}
+.container {
+  .results {
+    position: absolute;
+    right: -4px;
+    top: 18px;
+    background-color: white;
+    border-radius: 0 0 4px 4px;
+    border: 1px solid #dcdcdc;
+    width: 700px;
+    overflow: hidden;
+    z-index: $globosearchResults;
+    margin: -18px 0 0 -390px;
+  }
 
-.searching,
-.noResults {
-  text-align: center;
-  font-style: italic;
+  .searching,
+  .noResults {
+    text-align: center;
+    font-style: italic;
+  }
+
+  thead td {
+    border-top: 0;
+  }
+
+  a {
+    margin-left: 0;
+  }
 }
