@@ -60,24 +60,26 @@ module ReportingDB
     #      ...
     #    ]
     # ```
-    def score_breakdown(lookback: 7, by: 'counts', order: 'DESC')
-      puts by, order
+    def score_breakdown(lookback: 7, by: 'percentage_of_total_score', order: 'DESC')
       query(
         %[
-          SELECT event.name as name,
-                 total_events.counts as counts,
-                 weights.weight as weight,
-                 total_events.counts * weights.weight AS event_score
-          FROM event_weights AS weights
-          JOIN (
-            SELECT event_id, CAST(SUM(count) AS UNSIGNED) AS counts
-              FROM user_event_counts
-              WHERE days_ago < ?
-              GROUP BY event_id
-            ) AS total_events ON weights.event_id = total_events.event_id
-          JOIN events AS event ON weights.event_id = event.id
+          SELECT events.name,
+            SUM(count) AS counts,
+            weight,
+            SUM(weight * count) AS event_score,
+            (SUM(weight * count) / MIN(total_score)) * 100 AS percentage_of_total_score
+          FROM events
+            JOIN event_weights weights ON weights.event_id = events.id
+            JOIN user_event_counts counts ON counts.event_id = weights.event_id AND
+                                            days_ago < ?
+            JOIN (SELECT SUM(weight * count) AS total_score
+                  FROM event_weights
+                    JOIN user_event_counts
+                      ON user_event_counts.event_id = event_weights.event_id AND
+                        days_ago < ?) totals
+          GROUP BY weights.event_id
           ORDER BY `#{escape(by)}` #{escape(order)};
-        ].squish, lookback
+        ].squish, lookback, lookback
       ).to_a
     end
 
