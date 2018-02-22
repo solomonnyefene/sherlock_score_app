@@ -41,9 +41,9 @@ class App extends Component {
   }
 
   getChildContext() {
-    const { product } = this.props;
+    const { product, user } = this.props;
 
-    return { product };
+    return { product, user };
   }
 
   render() {
@@ -106,7 +106,8 @@ class App extends Component {
 }
 
 App.childContextTypes = {
-  product: PropTypes.object
+  product: PropTypes.object,
+  user: PropTypes.object
 };
 
 export default App

@@ -1,8 +1,7 @@
 import React from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import MaterialIcon from 'material-icons-react';
 import Globosearch from './globosearch';
-import Select from 'components/select';
+import SettingsDropdown from 'views/settings_dropdown';
 
 import style from './header.scss';
 import logo from './logo.png';
@@ -11,11 +10,18 @@ const Header = ({ product }) => (
   <header className={ style.header }>
     <nav className={ style.primary }>
       <ul>
-        <li className={ style.logo }><Link to="/"><img src={logo} height={33} /></Link></li>
-
-        <li className={ style.settings }><Link to="/settings">Settings</Link></li>
-        <li className={ style.destinations }><Link to="/destinations">Destinations</Link></li>
-        <li className={ style.sources }><Link to="/sources">Sources</Link></li>
+        <li className={ style.logo }>
+          <Link to="/"><img src={logo} height={33} /></Link>
+        </li>
+        <li className={ style.settings }>
+          <SettingsDropdown />
+        </li>
+        <li className={ style.destinations }>
+          <Link to="/destinations">Destinations</Link>
+        </li>
+        <li className={ style.sources }>
+          <Link to="/sources">Sources</Link>
+        </li>
       </ul>
     </nav>
     <nav className={ style.secondary }>

@@ -6,6 +6,7 @@ import Product from 'models/product';
 
 document.addEventListener('DOMContentLoaded', () => {
   const productJSON = window.Score.product || {};
+  const userJSON = window.Score.user || {};
   const product = new Product(productJSON);
 
   $.ajaxSetup({
@@ -15,7 +16,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   ReactDOM.render(
-    <App product={product} />,
+    <App product={product} user={userJSON} />,
     document.querySelector('body').appendChild(document.createElement('div')),
   );
 });

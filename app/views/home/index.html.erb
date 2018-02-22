@@ -6,6 +6,11 @@
     query_api_auth: "<%= ENV['MOCK_PRODUCT_CREDENTIALS'] || @product.km_auth_token %>",
     km_key: "<%= @product.km_key %>"
   };
+  window.Score.user = {
+    id: <%= current_user.id %>,
+    email: "<%= current_user.email %>",
+    name: "<%= current_user.email.sub(/@.*/, '') %>"
+  };
 </script>
 
 <%= javascript_pack_tag 'app' %>
