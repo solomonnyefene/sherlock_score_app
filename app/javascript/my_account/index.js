@@ -1,0 +1,56 @@
+import React, { Component } from 'react';
+import classNames from 'classnames';
+import styles from './index.scss';
+import Tabs from 'users/components/tabs';
+
+import AccountTab from './views/account_tab';
+import ProfileTab from './views/profile_tab';
+import TeamTab from './views/team_tab';
+import BillingTab from './views/billing_tab';
+import PlansTab from './views/plans_tab';
+
+import Heading from 'components/layout/heading';
+
+const TABS = [
+  {
+    key: 'account',
+    name: 'Account',
+    render: () => <AccountTab />
+  },
+  {
+    key: 'profile',
+    name: 'Profile',
+    render: () => <ProfileTab />
+  },
+  {
+    key: 'team',
+    name: 'Team',
+    render: () => <TeamTab />
+  },
+  {
+    key: 'billing',
+    name: 'Billing',
+    render: () => <BillingTab />
+  },
+  {
+    key: 'plans',
+    name: 'Plans',
+    render: () => <PlansTab />
+  }
+];
+
+class MyAccount extends Component {
+  render () {
+    const { product } = this.props;
+    const containerClasses = classNames(styles.cell, styles.container);
+
+    return(
+      <div>
+        <Heading size="large">My account</Heading>
+        <Tabs tabs={TABS} />
+      </div>
+    )
+  }
+}
+
+export default MyAccount;

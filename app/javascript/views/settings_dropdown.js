@@ -44,7 +44,7 @@ class SettingsDropdown extends Component {
           </div>
           <ul className={styles.links}>
             <li className={styles.link}>
-              <Link to="/account">My account</Link>
+              <Link to="/my-account">My account</Link>
             </li>
             <li className={styles.link}>
               <Link to="/settings">Settings</Link>
