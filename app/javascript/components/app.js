@@ -23,6 +23,7 @@ import NewSegment from 'segments/new';
 import EditSegment from 'segments/edit';
 import Score from 'score';
 import Settings from '../settings';
+import MyAccount from '../my_account';
 import { Destinations, ConnectDestination, ConfigureDestination } from 'routes/destinations';
 import Header from './layout/header';
 import Footer from './layout/footer';
@@ -41,9 +42,9 @@ class App extends Component {
   }
 
   getChildContext() {
-    const { product } = this.props;
+    const { product, user } = this.props;
 
-    return { product };
+    return { product, user };
   }
 
   render() {
@@ -96,6 +97,7 @@ class App extends Component {
               } />
               <Route path="/test" component={Test} />
               <Route path="/settings" component={() => <Settings product={product} />} />
+              <Route path="/my-account" component={() => <MyAccount product={product} />} />
             </Switch>
           </main>
           <Footer />
@@ -106,7 +108,8 @@ class App extends Component {
 }
 
 App.childContextTypes = {
-  product: PropTypes.object
+  product: PropTypes.object,
+  user: PropTypes.object
 };
 
 export default App

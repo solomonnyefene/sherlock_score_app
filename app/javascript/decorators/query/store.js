@@ -2,7 +2,7 @@ import LZString from 'lz-string'
 
 const storedStore = window.localStorage.getItem('kpop_query_shop')
 
-const queryStore = (storedStore && JSON.parse(LZString.decompress(storedStore))) || {}
+const queryStore = JSON.parse(LZString.decompress(storedStore)) || {}
 
 const cacheQueryResult = function cacheQueryResult(key, result) {
   queryStore[key] = result
