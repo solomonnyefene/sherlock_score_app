@@ -64,7 +64,7 @@ module ReportingDB
       query(
         %[
           SELECT events.name,
-            SUM(count) AS counts,
+            CAST(SUM(count) as UNSIGNED) AS counts,
             weight,
             SUM(weight * count) AS event_score,
             (SUM(weight * count) / MIN(total_score)) * 100 AS percentage_of_total_score

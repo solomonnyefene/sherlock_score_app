@@ -9,6 +9,8 @@ import styles from './breakdown.scss';
 import { round, percentage, numeric, titleize } from 'util/format';
 import lookup from 'decorators/lookup';
 
+const INITIAL_SORT_BY = 'percentage_of_total_score'
+const INITIAL_SORT_DIRECTION = 'DESC'
 const COLUMNS = [
   { id: 'name', name: 'Event' },
   { id: 'counts', name: 'Total Events' },
@@ -20,8 +22,8 @@ const COLUMNS = [
 @lookup({
   id: 'dashboard:event_breakdown',
   path: '/dashboard/event_breakdown',
-  sortBy: 'percentage_of_total_score',
-  sortDirection: 'DESC'
+  sortBy: INITIAL_SORT_BY,
+  sortDirection: INITIAL_SORT_DIRECTION
 })
 class Breakdown extends Component {
   render () {
@@ -37,7 +39,7 @@ class Breakdown extends Component {
     return (
       <div className={classNames(topUserStyles.cell, styles.container)}>
         <Header className={styles.header} label="Engagement score breakdown" />
-        <Table loading={loading} loaderRowCount={5} onSort={onSort} data={data} columns={COLUMNS} />
+        <Table loading={loading} loaderRowCount={5} onSort={onSort} initialSortBy={INITIAL_SORT_BY} initialSortDirection={INITIAL_SORT_DIRECTION} data={data} columns={COLUMNS} />
       </div>
     );
   }
