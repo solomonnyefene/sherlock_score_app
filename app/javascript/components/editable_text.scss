@@ -1,6 +1,7 @@
 @import '../lib/ui_common/z_indices.scss';
 
 .container {
+  display: inline-block;
   position: relative;
 
   pre,

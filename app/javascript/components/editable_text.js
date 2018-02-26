@@ -5,33 +5,28 @@ import s from './editable_text.scss';
 class EditableText extends Component {
   static propTypes = {
     text: PropTypes.string,
-    onChange: PropTypes.func
+    onChange: PropTypes.func,
+    onEnter: PropTypes.func
   };
 
-  static defaultProps = {
-    text: 'New Title'
-  };
-
-  constructor ({ text }) {
-    super();
-
-    this.state = {
-      text,
-      width: 200
-    };
+  state = {
+    width: 200
   }
 
-  componentDidMount() {
-    setTimeout(() => {
-      this._updateWidth();
-    },30);
+  componentDidUpdate(prevProps) {
+    if (prevProps.text !== this.props.text) {
+      setTimeout(() => {
+        this._updateWidth();
+      },30);
+    }
   }
 
   _onPress (e) {
+    const { onEnter, text } = this.props
     if (e.key === 'Enter') {
       e.target.blur();
+      !!onEnter && onEnter(text)
     }
-    this._updateWidth();
   }
 
   _updateWidth () {
@@ -42,11 +37,12 @@ class EditableText extends Component {
 
   _updateValue (text) {
     this._updateWidth();
-    this.setState({ text }, () => this.props.onChange(text));
+    this.props.onChange(text)
   }
 
   render () {
-    const { text, width } = this.state;
+    const { text } = this.props
+    const { width } = this.state;
 
     return (
       <div className={ s.container }>

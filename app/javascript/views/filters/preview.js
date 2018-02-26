@@ -42,6 +42,7 @@ class PreviewFilter extends Component {
     const { filter } = this.props;
 
     filter.off('change', this._debouncedFetch);
+    filter.off('treeChanged', this._debouncedFetch);
   }
 
   _fetch () {

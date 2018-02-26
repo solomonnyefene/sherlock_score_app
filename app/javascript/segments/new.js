@@ -24,6 +24,7 @@ class NewSegment extends Component {
     this.filter = new Filters.parse({ type: 'and', operands: [] }, props.product)
     this._debounceUpdate = debounce(() => this.forceUpdate(), 500)
     this.filter.on('change', this._debounceUpdate);
+    this.filter.on('treeChanged', this._debounceUpdate);
     this.state = {
       name: 'New Segment'
     }
@@ -31,6 +32,8 @@ class NewSegment extends Component {
 
   componentWillUnmount () {
     this.filter.off('change', this._debounceUpdate);
+    this.filter.off('treeChanged', this._debounceUpdate);
+
   }
 
   onNameChange = name => this.setState({ name })

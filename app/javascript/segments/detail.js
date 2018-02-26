@@ -10,6 +10,12 @@ import lookup from 'decorators/lookup';
 import { get } from 'util/request_helpers';
 import { round } from 'util/format';
 import Paginator from 'components/paginator';
+import EditableText from 'components/editable_text'
+import Notice from 'components/core/notice';
+import { patch } from 'util/request_helpers';
+
+const SAVE_NAME_FAILURE = 'There was an error updating your segment name.';
+const SAVE_NAME_SUCCESS = 'Your segment name has been updated!';
 
 const NON_EVENT_COLUMNS = ['user_id', 'email', 'score', 'id', 'score_change', 'score_yesterday', 'score_last_period'];
 
@@ -46,8 +52,36 @@ class SegmentsDetail extends Component {
     score: PropTypes.object.isRequired
   };
 
+  constructor(props) {
+    super(props)
+
+    this.state = {
+      name: props.name
+    }
+  }
+
+  componentWillReceiveProps(nextProps) {
+    this.setState({ name: nextProps.name })
+  }
+
+  onNameChange = name => this.setState({ name })
+  onSaveName = name => {
+    const { product, match } = this.props
+    const url = `/products/${ product.id }/segments/${ match.params.bucket }`
+    const params = { name }
+
+    patch(url, params, json => {
+      if (json.status && json.status !== 200) {
+        this._notice.show(SAVE_NAME_FAILURE, 'error')
+      } else {
+        this._notice.show(SAVE_NAME_SUCCESS, 'success')
+      }
+    });
+  }
+
   render() {
-    const { total, segment, name, onSort, loading } = this.props;
+    const { name } = this.state
+    const { total, segment, onSort, loading } = this.props;
     const user = first(segment) || {};
     const eventNames = keys(omit(user, NON_EVENT_COLUMNS));
     const columns = [
@@ -57,7 +91,8 @@ class SegmentsDetail extends Component {
 
     return (
       <div>
-        <Heading><Link to="/segments">Segments</Link> / { name }</Heading>
+        <Heading><Link to="/segments">Segments</Link> / <EditableText onEnter={this.onSaveName} onChange={this.onNameChange} text={name}/></Heading>
+        <Notice ref={notice => this._notice = notice} />
         <div className={styles.container}>
           <div className={styles.activeUsers}>
             <h1>{total} Active Users</h1>
