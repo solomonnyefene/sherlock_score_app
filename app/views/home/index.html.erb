@@ -2,9 +2,13 @@
   window.Score = {};
   window.Score.product = {
     id: <%= @product.id %>,
+    account_id: <%= @product.account_id %>,
+    name: "<%= @product.name %>",
     km_product_id: <%= ENV['MOCK_PRODUCT_ID'] || @product.km_product_id %>,
     query_api_auth: "<%= ENV['MOCK_PRODUCT_CREDENTIALS'] || @product.km_auth_token %>",
-    km_key: "<%= @product.km_key %>"
+    km_key: "<%= @product.km_key %>",
+    created_at: "<%= @product.created_at.iso8601 %>",
+    owners: <%= raw @product.account.users.pluck(:email).to_json %>
   };
   window.Score.user = {
     id: <%= current_user.id %>,

@@ -21,7 +21,7 @@ const COLUMNS = [
 
 @lookup({
   id: 'dashboard:event_breakdown',
-  path: '/dashboard/event_breakdown',
+  path: ({ score }) => `/scores/${score.id}/dashboard/event_breakdown`,
   sortBy: INITIAL_SORT_BY,
   sortDirection: INITIAL_SORT_DIRECTION
 })

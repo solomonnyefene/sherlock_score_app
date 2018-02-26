@@ -28,7 +28,7 @@ const COLUMNS = [
 ];
 
 @lookup({
-  path: '/dashboard/active_users',
+  path: ({ score }) => `/scores/${score.id}/dashboard/active_users`,
   loader: (
     <LoadingTable
       rows={20}

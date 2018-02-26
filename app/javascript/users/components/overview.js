@@ -50,7 +50,7 @@ const LOADER_EVENTS = [
 
 @lookup({
   id: 'users',
-  path: '/users',
+  path: ({ score }) => `/scores/${score.id}/users`,
   sortBy: 'score',
   sortDirection: 'DESC'
 })

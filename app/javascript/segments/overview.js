@@ -53,7 +53,11 @@ const Loading = () => (
 );
 
 @getScore({ loader: <Loading /> })
-@lookup({ id: 'segments', path: '/segments', loader: <Loading /> })
+@lookup({
+  id: 'segments',
+  path: ({ score }) => `/scores/${score.id}/segments`,
+  loader: <Loading />
+})
 class Overview extends Component {
   static propTypes = {
     product: PropTypes.object.isRequired,

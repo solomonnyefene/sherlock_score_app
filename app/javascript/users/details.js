@@ -85,7 +85,10 @@ const TRAITS = {
 
 
 @getScore({ loader: 'getting score' })
-@lookup({ path: props => `/users/${props.match.params.userId}`, loader: <h1>Loading…</h1> })
+@lookup({
+  path: ({ score, match }) => `/scores/${score.id}/users/${match.params.userId}`,
+  loader: <h1>Loading…</h1>
+})
 export default class UserDetails extends Component {
   state = {
     expandTraits: false

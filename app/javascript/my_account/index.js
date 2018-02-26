@@ -1,3 +1,4 @@
+import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import classNames from 'classnames';
 import styles from './index.scss';
@@ -11,43 +12,46 @@ import PlansTab from './views/plans_tab';
 
 import Heading from 'components/layout/heading';
 
-const TABS = [
-  {
-    key: 'account',
-    name: 'Account',
-    render: () => <AccountTab />
-  },
-  {
-    key: 'profile',
-    name: 'Profile',
-    render: () => <ProfileTab />
-  },
-  {
-    key: 'team',
-    name: 'Team',
-    render: () => <TeamTab />
-  },
-  {
-    key: 'billing',
-    name: 'Billing',
-    render: () => <BillingTab />
-  },
-  {
-    key: 'plans',
-    name: 'Plans',
-    render: () => <PlansTab />
-  }
-];
-
 class MyAccount extends Component {
+  static propTypes = {
+    product: PropTypes.object.isRequired
+  };
+
   render () {
     const { product } = this.props;
     const containerClasses = classNames(styles.cell, styles.container);
+    const tabs = [
+      {
+        key: 'account',
+        name: 'Account',
+        render: () => <AccountTab product={product} />
+      },
+      {
+        key: 'profile',
+        name: 'Profile',
+        render: () => <ProfileTab />
+      },
+      {
+        key: 'team',
+        name: 'Team',
+        render: () => <TeamTab />
+      },
+      {
+        key: 'billing',
+        name: 'Billing',
+        render: () => <BillingTab />
+      },
+      {
+        key: 'plans',
+        name: 'Plans',
+        render: () => <PlansTab />
+      }
+    ];
 
     return(
       <div>
         <Heading size="large">My account</Heading>
-        <Tabs tabs={TABS} />
+        <Tabs tabs={tabs} />
       </div>
     )
   }

@@ -19,9 +19,8 @@ const lookup = ({ loader = null, path: initialPath = '/', params: initialParams 
       };
 
       static propTypes = {
-        score: PropTypes.object.isRequired,
-        updateKey: PropTypes.string,
-        skip: PropTypes.boolean
+        skip: PropTypes.boolean,
+        updateKey: PropTypes.string
       };
 
       componentDidMount() {
@@ -45,8 +44,6 @@ const lookup = ({ loader = null, path: initialPath = '/', params: initialParams 
       }
 
       _getResults () {
-        const { score } = this.props;
-
         get(this._endpoint, response => {
           const data = reduce(response, (memo, value, key) => {
             memo[camelCase(key)] = value;
@@ -58,7 +55,6 @@ const lookup = ({ loader = null, path: initialPath = '/', params: initialParams 
       }
 
       get _endpoint () {
-        const { score } = this.props;
         const { path, params, limit, offset, sortBy: by, sortDirection: order } = this.state
         const computedPath = typeof path === 'function' ? path(this.props) : path
         const computedParams = typeof params === 'function' ? params(this.props) : params
@@ -68,7 +64,7 @@ const lookup = ({ loader = null, path: initialPath = '/', params: initialParams 
           (val, name) => `${name}=${val}`
         )
 
-        return `/scores/${ score.id }${ computedPath }?${ queryParams.join('&') }`;
+        return `${ computedPath }?${ queryParams.join('&') }`;
       }
 
       get _total() {

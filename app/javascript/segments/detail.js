@@ -50,7 +50,7 @@ const COLUMNS = [
 @getTraits({ loader: <h1>Loading traits...</h1> })
 @lookup({
   id: 'activity',
-  path: ({ id }) => `/segments/${ id }`,
+  path: ({ score, id }) => `/scores/${score.id}/segments/${id}`,
   params: ({ segmentType }) => ({ [segmentType]: '' })
 })
 class SegmentsDetail extends Component {

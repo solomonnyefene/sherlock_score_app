@@ -15,7 +15,10 @@ const LOOKBACK_TO_AU_TITLE = {
   30: 'Monthly Active Users'
 }
 
-@lookup({ loader: <LoadingTile />, path: '/dashboard/summary' })
+@lookup({
+  loader: <LoadingTile />,
+  path: ({ score }) => `/scores/${score.id}/dashboard/summary`
+})
 class Summary extends Component {
   static propTypes = {
     activeUserCount: PropTypes.number.isRequired,
