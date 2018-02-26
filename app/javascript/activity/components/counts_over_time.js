@@ -6,7 +6,8 @@ import { round } from 'util/format';
 import Select from 'components/km_select';
 import moment from 'moment';
 import classNames from 'classnames';
-import styles from 'components/charts/line.scss';
+import lineStyles from 'components/charts/line.scss';
+import styles from './counts_over_time.scss';
 
 const DATE_FORMAT = 'll';
 const DATA_X = 'Count';
@@ -21,7 +22,7 @@ const XAxisTick = ({ x, y, stroke, payload }) => {
   return (
     <g transform={`translate(${x},${y})`}>
       <text
-        className={styles.label}
+        className={lineStyles.label}
         x={0}
         y={0}
         dy={16}
@@ -37,7 +38,7 @@ const YAxisTick = ({ x, y, stroke, payload }) => {
   return (
     <g transform={`translate(${x},${y})`}>
       <text
-        className={styles.label}
+        className={lineStyles.label}
         x={0}
         y={0}
         dy={4}
@@ -75,8 +76,10 @@ class CountsOverTime extends Component {
     }));
 
     return (
-      <div>
-        <Select options={OPTIONS} onChange={e => this._onChange(e)} />
+      <div className={styles.container}>
+        <div className={styles.chartHeader}>
+          <Select options={OPTIONS} onChange={e => this._onChange(e)} />
+        </div>
         <ResponsiveContainer width="100%" height={400}>
           <LineChart
             data={chartData}
