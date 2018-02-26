@@ -36,11 +36,15 @@ module Queries
     end
 
     def show
-      @segment, @total, @name = default_segment? ? show_default_segment : show_custom_segment
+      @segment, @total, @name, @filter = default_segment? ? show_default_segment : show_custom_segment
     end
 
     def preview
       if filter_tree.valid?
+        @preview = []
+        @users = db.users_in_custom_segment(filter_tree.to_sql)
+        return unless @users.any?
+
         @preview = db.preview_segment(preview_params)
       else
         render_error status: 400, messages: filter_tree.errors.full_messages
@@ -53,7 +57,7 @@ module Queries
       segment = db.find_default_segment(segment_id, **all_params)
       total = db.count_active_users_between(count_params)
 
-      [segment, total, DEFAULT_SEGMENT_NAMES[segment_id - 1]]
+      [segment, total, DEFAULT_SEGMENT_NAMES[segment_id - 1], nil]
     end
 
     def show_custom_segment
@@ -77,7 +81,7 @@ module Queries
         lookback: lookback
       ).first['count']
 
-      [segment, total, custom_segment.name]
+      [segment, total, custom_segment.name, custom_segment.config]
     end
 
     def segment_params
@@ -119,7 +123,7 @@ module Queries
 
     def preview_params
       params.permit(:limit, :offset, :order).merge(
-        users: db.users_in_custom_segment(filter_tree.to_sql),
+        users: @users,
         lookback: lookback
       ).to_h.compact.deep_symbolize_keys
     end

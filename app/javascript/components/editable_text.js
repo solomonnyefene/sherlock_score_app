@@ -1,62 +1,62 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
-import styles from './editable_text.scss';
+import s from './editable_text.scss';
 
 class EditableText extends Component {
   static propTypes = {
-    text: PropTypes.string
+    text: PropTypes.string,
+    onChange: PropTypes.func,
+    onEnter: PropTypes.func
   };
 
-  static defaultProps = {
-    text: 'Active Users'
-  };
-
-  constructor ({ text }) {
-    super();
-
-    this.state = {
-      text,
-      width: 200
-    };
+  state = {
+    width: 200
   }
 
-  componentDidMount() {
-    setTimeout(() => {
-      this._updateWidth();
-    },30);
+  componentDidUpdate(prevProps) {
+    if (prevProps.text !== this.props.text) {
+      setTimeout(() => {
+        this._updateWidth();
+      },30);
+    }
   }
 
   _onPress (e) {
+    const { onEnter, text } = this.props
     if (e.key === 'Enter') {
       e.target.blur();
+      !!onEnter && onEnter(text)
     }
-    this._updateWidth();
   }
 
   _updateWidth () {
-    const width = this._pre.offsetWidth + 90;
+    const width = this._pre.offsetWidth + 32;
 
     this.setState({ width });
   }
 
   _updateValue (text) {
     this._updateWidth();
-    this.setState({ text });
+    this.props.onChange(text)
   }
 
   render () {
-    const { text, width } = this.state;
+    const { text } = this.props
+    const { width } = this.state;
 
     return (
-      <div className={ styles.container }>
+      <div className={ s.container }>
         <input
+          ref={n => { this.input = n }}
           value={text}
           onKeyPress={e => this._onPress(e)}
           onKeyUp={() => this._updateWidth()}
           onChange={e => this._updateValue(e.target.value)}
           style={{ width }}
         />
-        <span>Edit name</span>
+        <span
+          onClick={() => this.input.focus()}
+          className={s.edit}>✎</span>
         <pre ref={pre => {this._pre = pre}}>{text}</pre>
       </div>
     );

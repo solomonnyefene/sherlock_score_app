@@ -14,14 +14,15 @@ const SAVED_SUCCESSFULLY = 'Your segment has been saved!';
 
 class EditFilter extends Component {
   static propTypes = {
+    name: PropTypes.string.isRequired,
     filter: PropTypes.object.isRequired
   };
 
   _onSave () {
-    const { filter } = this.props;
+    const { filter, name } = this.props;
     const { product } = this.context;
     const params = {
-      name: 'My Segment',
+      name: name,
       filter_definition: filter.toJSON()
     };
 
@@ -33,17 +34,10 @@ class EditFilter extends Component {
           this._notice.show(ERROR_SAVING, 'error');
         } else {
           this._notice.show(SAVED_SUCCESSFULLY, 'success');
+          window.location = `/segments/${ json.id }`
         }
       });
     }
-  }
-
-  _renderSaveButton () {
-    return (
-      <Button disabled={false} theme='success' onClick={() => this._onSave()}>
-        Save Segment
-      </Button>
-    );
   }
 
   render () {
@@ -62,7 +56,6 @@ class EditFilter extends Component {
           options={FilterOptions.PEOPLE_SEARCH}
           editable={editable}
         />
-        {!!filter.operands.length && this._renderSaveButton()}
       </div>
     );
   }

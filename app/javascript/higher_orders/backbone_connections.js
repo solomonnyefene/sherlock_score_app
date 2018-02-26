@@ -129,7 +129,7 @@ const BackboneConnections = (binds, Component) => class extends React.Component 
   };
 
   render () {
-    return <Component {...this.props} {...this.state} />;
+    return <Component ref={n => this._wrapped = n} {...this.props} {...this.state} />;
   }
 };
 

@@ -1,18 +1,29 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
-import { first, omit, keys } from 'underscore';
+import cx from 'classnames'
+import { first, omit, keys, debounce, isEqual } from 'underscore';
 import { Link } from 'react-router-dom';
-import styles from './detail.scss';
+import s from './detail.scss';
 import Heading from 'components/layout/heading';
 import Table from 'components/table/simple';
 import getScore from 'components/decorators/get_score';
+import getTraits from 'components/decorators/get_traits';
 import lookup from 'decorators/lookup';
-import { get } from 'util/request_helpers';
 import { round } from 'util/format';
 import Paginator from 'components/paginator';
+import EditableText from 'components/editable_text'
+import Notice from 'components/core/notice';
+import { patch } from 'util/request_helpers';
+import EditFilter from 'views/filters/edit';
+import PreviewFilter from 'views/filters/preview';
+import Filters from 'models/filters';
+import Button from 'components/core/new_button'
 
+const SAVE_NAME_FAILURE = 'There was an error updating your segment name.';
+const SAVE_NAME_SUCCESS = 'Your segment name has been updated!';
+const SAVE_FILTERS_FAILURE = 'There was an error updating your segment condition'
+const SAVE_FILTERS_SUCCESS = 'Your segment conditions have been updated! 🎉'
 const NON_EVENT_COLUMNS = ['user_id', 'email', 'score', 'id', 'score_change', 'score_yesterday', 'score_last_period'];
-
 const COLUMNS = [
   {
     id: 'id',
@@ -36,6 +47,7 @@ const COLUMNS = [
 ];
 
 @getScore({ loader: 'Loading score...' })
+@getTraits({ loader: <h1>Loading traits...</h1> })
 @lookup({
   id: 'activity',
   path: ({ id }) => `/segments/${ id }`,
@@ -46,8 +58,65 @@ class SegmentsDetail extends Component {
     score: PropTypes.object.isRequired
   };
 
+  constructor(props) {
+    super(props)
+
+    this.state = {
+      name: props.name,
+      viewConditions: false
+    }
+  }
+
+  componentWillReceiveProps(nextProps) {
+    this.setState({ name: nextProps.name })
+
+    if (this.props.loading && !nextProps.loading) {
+      this.filter = new Filters.parse(nextProps.filter, this.props.product)
+    }
+  }
+
+  onNameChange = name => this.setState({ name })
+  onSaveName = name => {
+    const { product, match } = this.props
+    const url = `/products/${ product.id }/segments/${ match.params.bucket }`
+    const params = { name }
+
+    patch(url, params, json => {
+      if (json.status && json.status !== 200) {
+        this._notice.show(SAVE_NAME_FAILURE, 'error')
+      } else {
+        this._notice.show(SAVE_NAME_SUCCESS, 'success')
+      }
+    });
+  }
+
+  conditionsChanged = () => !isEqual(this.filter.toJSON(), this.props.filter)
+  showConditions = () => this.setState(prevState => ({ viewConditions: true }))
+  cancelConditions = () => this.setState({ viewConditions: false })
+  saveConditions = () => {
+    const { product, match, refetch } = this.props
+    if (this.filter.validate()) {
+      const url = `/products/${product.id}/segments/${match.params.bucket}`;
+      const params = {
+        filter_definition: this.filter.toJSON()
+      }
+
+      patch(url, params, json => {
+        if (json.status && json.status !== 200) {
+          this._notice.show(SAVE_FILTERS_FAILURE, 'error');
+        } else {
+          this._notice.show(SAVE_FILTERS_SUCCESS, 'success');
+          this.setState({
+            viewConditions: false
+          }, this.refetch)
+        }
+      });
+    }
+  }
+
   render() {
-    const { total, segment, name, onSort, loading } = this.props;
+    const { name, viewConditions, conditionsChanged } = this.state
+    const { score, total, segment, onSort, loading } = this.props;
     const user = first(segment) || {};
     const eventNames = keys(omit(user, NON_EVENT_COLUMNS));
     const columns = [
@@ -57,12 +126,34 @@ class SegmentsDetail extends Component {
 
     return (
       <div>
-        <Heading><Link to="/segments">Segments</Link> / { name }</Heading>
-        <div className={styles.container}>
-          <div className={styles.activeUsers}>
-            <h1>{total} Active Users</h1>
-            <Table loading={loading} onSort={onSort} data={segment} columns={columns} fixedColumn={true} />
-            <Paginator {...this.props} />
+        <Heading>
+          <Link to="/segments">Segments</Link> / <EditableText onEnter={this.onSaveName} onChange={this.onNameChange} text={name}/>
+          { !viewConditions &&
+            <Button onClick={this.showConditions} className={s.headingBtn}>Show conditions</Button> }
+          { viewConditions &&
+            <div className={s.headingBtn}>
+              <Button onClick={this.cancelConditions}>Cancel</Button>
+              <Button disabled={this.conditionsChanged() || !this.filter.isValid()} onClick={this.saveConditions}>Save Conditions</Button>
+            </div>}
+        </Heading>
+        <Notice ref={notice => this._notice = notice} />
+        { viewConditions &&
+          <div className={s.container}>
+            <div className={s.card}>
+              <EditFilter ref={n => { this._editor = n }} filter={this.filter} name={name} previewBeforeSaving editable />
+            </div>
+          </div> }
+        <div className={s.container}>
+          <div className={s.card}>
+            { !viewConditions && [
+              <h1>{total} Active Users</h1>,
+              <Table loading={loading} onSort={onSort} data={segment} columns={columns} fixedColumn={true} />,
+              <Paginator {...this.props} />
+            ] }
+            { viewConditions && [
+              <h1>Preview Active Users</h1>,
+              <PreviewFilter filter={this.filter} score={score} prefetch />
+            ] }
           </div>
         </div>
       </div>

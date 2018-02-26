@@ -23,6 +23,18 @@ const postConfig = (params) => ({
   }
 });
 
+const patchConfig = (params) => ({
+  method: 'PATCH',
+  body: JSON.stringify(params),
+  credentials: 'same-origin',
+  headers: {
+    'Content-Type': 'application/json',
+    'Accept': 'application/json',
+    'X-Requested-With': 'XMLHttpRequest',
+    'X-CSRF-Token': getCSRFToken()
+  }
+})
+
 const deleteConfig = () => ({
   method: 'DELETE',
   credentials: 'same-origin',
@@ -55,6 +67,13 @@ export const post = (url = '/', params = {}, callback = noop) => {
 
   return request(url, config).then(callback);
 };
+
+export const patch = (url = '/', params = {}, callback = noop) => {
+  const config = patchConfig(params);
+
+  return request(url, config).then(callback);
+};
+
 
 export const destroy = (url = '/', callback = noop) => {
   const config = deleteConfig();

@@ -20,10 +20,15 @@ const lookup = ({ loader = null, path: initialPath = '/', params: initialParams 
 
       static propTypes = {
         score: PropTypes.object.isRequired,
-        updateKey: PropTypes.string
+        updateKey: PropTypes.string,
+        skip: PropTypes.boolean
       };
 
       componentDidMount() {
+        if (this.props.skip) {
+          return
+        }
+
         this._getResults();
       }
 
@@ -121,6 +126,10 @@ const lookup = ({ loader = null, path: initialPath = '/', params: initialParams 
           return loader;
         }
 
+        if (this.props.skip) {
+          return <ComposedComponent {...this.props} />
+        }
+
         const helpers = {
           total: this._total,
           perPage: this._perPage,
@@ -128,7 +137,8 @@ const lookup = ({ loader = null, path: initialPath = '/', params: initialParams 
           currentPage: this._currentPage,
           onSort: this._onSort,
           onPageChange: this._onPageChange,
-          updateParams: this._updateParams
+          updateParams: this._updateParams,
+          refetch: this._getResults
         }
 
         return <ComposedComponent {...this.props} {...this.state} {...this.state.data} {...helpers} loading={isLoading} />;

@@ -1,5 +1,6 @@
 {
   segment: @segment,
   total: @total,
-  name: @name
+  name: @name,
+  filter: @filter
 }

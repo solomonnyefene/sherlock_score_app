@@ -1,16 +1,28 @@
-@import '../lib/ui_common/theme.scss';
+@import '../lib/ui_common/score_theme.scss';
+
+.headingBtn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 15px;
+  right: 32px;
+
+  button {
+    margin-left: 8px;
+  }
+}
 
 .container {
   padding: 32px;
 
-  .activeUsers {
+  .card {
     width: 100%;
     background-color: $white;
     border: 1px solid $black15;
 
     h1 {
       font-size: 18px;
-      color: $blueMidnight;
+      color: $grayMidnight;
       margin: 30px;
     }
   }

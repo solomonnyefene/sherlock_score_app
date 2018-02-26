@@ -17,6 +17,7 @@ export default class Table extends Component {
   };
 
   static propTypes = {
+    emptyMessage: PropTypes.any,
     loading: PropTypes.boolean,
     loaderRowCount: PropTypes.number,
     loaderColumns: PropTypes.array,
@@ -96,13 +97,13 @@ export default class Table extends Component {
   }
 
   render() {
-    const { loaderRowCount, loaderColumns, columns, data, fixedColumn, onSort=noop, rowIndex, onRowClick } = this.props;
+    const { loaderRowCount, loaderColumns, columns, data, fixedColumn, onSort=noop, rowIndex, onRowClick, loading, emptyMessage } = this.props;
     const { sortBy, sortDirection } = this.state;
     const tableClasses = classNames(styles.table, {
       [styles.fixedColumn]: fixedColumn
     });
 
-    if (!data.length) {
+    if (loading) {
       return <LoadingTable rows={loaderRowCount} columns={loaderColumns || columns} fixedColumn={fixedColumn}/>
     }
 
@@ -124,11 +125,13 @@ export default class Table extends Component {
                     />
                   </thead>
                   <tbody>
-                    {data.map((column, index) => (
+                    { !!data.length && data.map((column, index) => (
                       <Row key={index} columns={columns} rowData={column} rowIndex={index} onRowClick={onRowClick} />
-                    ))}
+                    )) }
                   </tbody>
                 </table>
+
+                { !data.length && <div className={styles.emptyMessage}>{ emptyMessage }</div> }
               </div>
             </div>
           )}
