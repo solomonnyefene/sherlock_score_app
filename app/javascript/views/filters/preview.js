@@ -21,6 +21,7 @@ const COLUMNS = [
 
 class PreviewFilter extends Component {
   state = {
+    loading: false,
     preview: []
   };
 
@@ -49,29 +50,23 @@ class PreviewFilter extends Component {
     const url = `/scores/${score.id}/segments/preview?segment=${params}`;
 
     if (filter.isValid()) {
-      get(url, ({ preview }) => this.setState({ preview }));
+      this.setState({ loading: true })
+      get(url, ({ preview }) => this.setState({ preview, loading: false, }));
+    } else {
+      // Force an update to make sure we show the hint.
+      this.setState({ preview: [] })
     }
   }
 
   render () {
     const { filter } = this.props;
-    const { preview } = this.state;
+    const { preview, loading } = this.state;
     const data = preview.map(({ id, email, score }) => [
       { id, email }, round(score * 100, 1)
     ]);
 
-    if (!filter.isValid()) {
-      return <div />;
-    }
-
-    if (isEmpty(preview)) {
-      return <p>No results</p>;
-    }
-
     return (
-      <div className={styles.container}>
-        <Table data={data} columns={COLUMNS} />
-      </div>
+        <Table emptyMessage={ (!filter.isEmpty() && !filter.isValid()) ? "Something's up with your filter..." : 'No results.' } loading={loading} loaderRowCount={5} data={data} columns={COLUMNS} />
     );
   }
 }

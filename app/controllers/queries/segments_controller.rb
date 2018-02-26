@@ -41,6 +41,10 @@ module Queries
 
     def preview
       if filter_tree.valid?
+        @preview = []
+        @users = db.users_in_custom_segment(filter_tree.to_sql)
+        return unless @users.any?
+
         @preview = db.preview_segment(preview_params)
       else
         render_error status: 400, messages: filter_tree.errors.full_messages
@@ -119,7 +123,7 @@ module Queries
 
     def preview_params
       params.permit(:limit, :offset, :order).merge(
-        users: db.users_in_custom_segment(filter_tree.to_sql),
+        users: @users,
         lookback: lookback
       ).to_h.compact.deep_symbolize_keys
     end

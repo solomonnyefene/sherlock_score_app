@@ -1,14 +1,15 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
-import styles from './editable_text.scss';
+import s from './editable_text.scss';
 
 class EditableText extends Component {
   static propTypes = {
-    text: PropTypes.string
+    text: PropTypes.string,
+    onChange: PropTypes.func
   };
 
   static defaultProps = {
-    text: 'Active Users'
+    text: 'New Title'
   };
 
   constructor ({ text }) {
@@ -34,29 +35,32 @@ class EditableText extends Component {
   }
 
   _updateWidth () {
-    const width = this._pre.offsetWidth + 90;
+    const width = this._pre.offsetWidth + 32;
 
     this.setState({ width });
   }
 
   _updateValue (text) {
     this._updateWidth();
-    this.setState({ text });
+    this.setState({ text }, () => this.props.onChange(text));
   }
 
   render () {
     const { text, width } = this.state;
 
     return (
-      <div className={ styles.container }>
+      <div className={ s.container }>
         <input
+          ref={n => { this.input = n }}
           value={text}
           onKeyPress={e => this._onPress(e)}
           onKeyUp={() => this._updateWidth()}
           onChange={e => this._updateValue(e.target.value)}
           style={{ width }}
         />
-        <span>Edit name</span>
+        <span
+          onClick={() => this.input.focus()}
+          className={s.edit}>✎</span>
         <pre ref={pre => {this._pre = pre}}>{text}</pre>
       </div>
     );

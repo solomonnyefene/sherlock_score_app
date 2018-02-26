@@ -15,7 +15,6 @@ class NewFilter extends Component {
 
     return (
       <div>
-        <Heading>New Segment</Heading>
         <div className={styles.container}>
           <EditFilter filter={filter} previewBeforeSaving editable />
         </div>

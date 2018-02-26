@@ -20,10 +20,15 @@ const lookup = ({ loader = null, path: initialPath = '/', params: initialParams 
 
       static propTypes = {
         score: PropTypes.object.isRequired,
-        updateKey: PropTypes.string
+        updateKey: PropTypes.string,
+        skip: PropTypes.boolean
       };
 
       componentDidMount() {
+        if (this.props.skip) {
+          return
+        }
+
         this._getResults();
       }
 
@@ -119,6 +124,10 @@ const lookup = ({ loader = null, path: initialPath = '/', params: initialParams 
 
         if (isLoading && loader) {
           return loader;
+        }
+
+        if (this.props.skip) {
+          return <ComposedComponent {...this.props} />
         }
 
         const helpers = {
