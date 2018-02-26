@@ -38,6 +38,12 @@ class PreviewFilter extends Component {
     filter.on('treeChanged', this._debouncedFetch);
   }
 
+  componentDidMount() {
+    if (this.props.prefetch) {
+      this._fetch()
+    }
+  }
+
   componentWillUnmount () {
     const { filter } = this.props;
 

@@ -33,7 +33,6 @@ class NewSegment extends Component {
   componentWillUnmount () {
     this.filter.off('change', this._debounceUpdate);
     this.filter.off('treeChanged', this._debounceUpdate);
-
   }
 
   onNameChange = name => this.setState({ name })

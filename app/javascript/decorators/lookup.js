@@ -137,7 +137,8 @@ const lookup = ({ loader = null, path: initialPath = '/', params: initialParams 
           currentPage: this._currentPage,
           onSort: this._onSort,
           onPageChange: this._onPageChange,
-          updateParams: this._updateParams
+          updateParams: this._updateParams,
+          refetch: this._getResults
         }
 
         return <ComposedComponent {...this.props} {...this.state} {...this.state.data} {...helpers} loading={isLoading} />;

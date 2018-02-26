@@ -36,7 +36,7 @@ module Queries
     end
 
     def show
-      @segment, @total, @name = default_segment? ? show_default_segment : show_custom_segment
+      @segment, @total, @name, @filter = default_segment? ? show_default_segment : show_custom_segment
     end
 
     def preview
@@ -57,7 +57,7 @@ module Queries
       segment = db.find_default_segment(segment_id, **all_params)
       total = db.count_active_users_between(count_params)
 
-      [segment, total, DEFAULT_SEGMENT_NAMES[segment_id - 1]]
+      [segment, total, DEFAULT_SEGMENT_NAMES[segment_id - 1], nil]
     end
 
     def show_custom_segment
@@ -81,7 +81,7 @@ module Queries
         lookback: lookback
       ).first['count']
 
-      [segment, total, custom_segment.name]
+      [segment, total, custom_segment.name, custom_segment.config]
     end
 
     def segment_params
