@@ -43,7 +43,6 @@ module Queries
     def preview
       if filter_tree.valid?
         @preview = []
-        puts filter_tree.to_sql
         @users = db.users_in_custom_segment(filter_tree.to_sql)
         return unless @users.any?
 
