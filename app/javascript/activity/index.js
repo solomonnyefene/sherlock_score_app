@@ -66,7 +66,7 @@ const Loading = () => (
 @getScore({ loader: <Loading /> })
 @lookup({
   id: 'activity',
-  path: '/activity',
+  path: ({ score }) => `/scores/${score.id}/activity`,
   params: {
     event_filter: DEFAULT_EVENT_FILTER
   },

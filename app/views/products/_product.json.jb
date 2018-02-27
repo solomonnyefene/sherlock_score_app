@@ -1,5 +1,9 @@
 {
   id: product.id,
+  account_id: product.account_id,
   token: product.km_auth_token,
-  km_key: product.km_key
+  km_key: product.km_key,
+  created_at: product.created_at.iso8601,
+  name: product.name,
+  owners: product.account.users.pluck(:email)
 }

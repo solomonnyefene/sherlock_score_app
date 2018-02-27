@@ -13,7 +13,10 @@ const LABELS = [
   'Least Engaged'
 ];
 
-@lookup({ loader: <LoadingChart labels={LABELS} />, path: '/dashboard/charts' })
+@lookup({
+  loader: <LoadingChart labels={LABELS} />,
+  path: ({ score }) => `/scores/${score.id}/dashboard/charts`
+})
 class ChartWithTabs extends Component {
   static propTypes = {
     scoreQuantiles: PropTypes.array.isRequired,
