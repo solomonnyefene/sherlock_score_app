@@ -16,6 +16,7 @@ Rails.application.routes.draw do
 
   resources :accounts, only: :index, defaults: { format: :json } do
     resource :subscription, only: :show
+    resources :accounts_users, only: :index
   end
 
   resources :km_registrations, only: [:new, :create], path: :registrations

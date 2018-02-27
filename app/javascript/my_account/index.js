@@ -17,8 +17,13 @@ class MyAccount extends Component {
     product: PropTypes.object.isRequired
   };
 
+  static contextTypes = {
+    account: PropTypes.object.isRequired
+  };
+
   render () {
     const { product } = this.props;
+    const { account } = this.context;
     const containerClasses = classNames(styles.cell, styles.container);
     const tabs = [
       {
@@ -34,7 +39,7 @@ class MyAccount extends Component {
       {
         key: 'team',
         name: 'Team',
-        render: () => <TeamTab />
+        render: () => <TeamTab account={account} />
       },
       {
         key: 'billing',
