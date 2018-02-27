@@ -9,6 +9,8 @@ import Actions from 'components/table/cells/actions';
 import getScore from 'components/decorators/get_score';
 import lookup from 'decorators/lookup';
 import LoadingTable from 'components/loading_table';
+import TooltipButton from 'components/core/tooltip_button';
+import MaterialIcon from 'material-icons-react';
 import buttonStyles from 'views/filters/edit_filter_button.scss';
 import { destroy } from 'util/request_helpers';
 import { kebabCase } from 'lodash';
@@ -66,6 +68,10 @@ class Overview extends Component {
     history: PropTypes.object.isRequired
   };
 
+  static contextTypes = {
+    account: PropTypes.object
+  };
+
   _deleteSegment ({ id }) {
     const { product } = this.props;
     const isSure = confirm('Are you sure you want to delete this segment?');
@@ -77,8 +83,39 @@ class Overview extends Component {
     }
   }
 
+  _renderDisabledButton () {
+    return (
+      <div>
+        <TooltipButton title='You have met your allowance of custom segments.'>
+          ?
+        </TooltipButton>
+        <Link
+          className={buttonStyles.disabledFilterButton}
+          onClick={e => e.preventDefault()}
+          to='/segments/new'
+          disabled
+        >
+          Create Segment
+        </Link>
+      </div>
+    );
+  }
+
+  _renderCreateSegmentButton () {
+    return (
+      <Link
+        className={buttonStyles.filterButton}
+        to='/segments/new'
+      >
+        Create Segment
+      </Link>
+    );
+  }
+
   render () {
     const { segments, onSort, history, product } = this.props;
+    const { account: { custom_segments_allowed } } = this.context;
+    const isAtCap = segments.length >= custom_segments_allowed;
     const actions = [
       {
         value: 'edit',
@@ -106,12 +143,7 @@ class Overview extends Component {
         <Heading>
           Segments
           <div className={styles.editContainer}>
-            <Link
-              className={buttonStyles.filterButton}
-              to='/segments/new'
-            >
-              Create Segment
-            </Link>
+            {isAtCap ? this._renderDisabledButton() : this._renderCreateSegmentButton()}
           </div>
         </Heading>
         <div className={styles.content}>

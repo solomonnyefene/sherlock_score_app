@@ -1,5 +1,6 @@
 // todo: import background-color
 @import '../../lib/ui_common/z_indices.scss';
+@import '../../lib/ui_common/score_theme.scss';
 
 .popupContainer {
   position: absolute;
@@ -16,11 +17,22 @@
 }
 
 .filterButton {
-  background: #5496e4;
-  color: #ffffff;
+  background: $primaryButton;
+  color: $contentBackground;
   padding: 6px 15px 8px;;
   border-radius: 4px;
   font-size: 15px;
   border: none;
   cursor: pointer;
+}
+
+.disabledFilterButton {
+  cursor: not-allowed;
+  background: $primaryButton;
+  opacity: 0.5;
+  color: $contentBackground;
+  padding: 6px 15px 8px;
+  border-radius: 4px;
+  font-size: 15px;
+  border: none;
 }
