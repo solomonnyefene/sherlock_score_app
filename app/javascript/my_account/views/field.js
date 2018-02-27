@@ -13,8 +13,19 @@ class Field extends Component {
     field: PropTypes.string.isRequired,
     value: PropTypes.string.isRequired,
     isEditable: PropTypes.bool,
+    onClick: PropTypes.func,
     onSave: PropTypes.func
   };
+
+  _handleClick () {
+    const { onClick } = this.props;
+
+    if (onClick) {
+      onClick();
+    } else {
+      this._edit();
+    }
+  }
 
   _edit () {
     this.setState({ isEditing: true });
@@ -51,7 +62,7 @@ class Field extends Component {
         {isEditable && (
           <span
             className={styles.change}
-            onClick={() => this._edit()}
+            onClick={() => this._handleClick()}
           >
             change
           </span>

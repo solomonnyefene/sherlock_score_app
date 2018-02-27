@@ -53,19 +53,6 @@ class AccountTab extends Component {
     }
   }
 
-  _renderPlanInfo ({ name, status, trial_end }) {
-    if (status !== 'trialing') {
-      return name;
-    }
-
-    const prefix = 'Trial';
-    const unit = 'day';
-    const days = moment(trial_end).diff(moment(), unit);
-    const suffix = days >= 0 ? `(${days} ${pluralize(days, unit)} remaining)` : '(Trial period has elapsed)';
-
-    return `${prefix} ${name} ${suffix}`;
-  }
-
   _onSuccess ({ name }) {
     const { product } = this.props;
 
@@ -77,6 +64,19 @@ class AccountTab extends Component {
     this._notice.show(
       `There was an error saving your team name: ${messages.join(', ')}`,
     'error');
+  }
+
+  _renderPlanInfo ({ name, status, trial_end }) {
+    if (status !== 'trialing') {
+      return name;
+    }
+
+    const prefix = 'Trial';
+    const unit = 'day';
+    const days = moment(trial_end).diff(moment(), unit);
+    const suffix = days >= 0 ? `(${days} ${pluralize(days, unit)} remaining)` : '(Trial period has elapsed)';
+
+    return `${prefix} ${name} ${suffix}`;
   }
 
   _renderCategory (category, fields) {
