@@ -49,10 +49,23 @@ const LOADER_EVENTS = [
 ];
 
 @lookup({
-  id: 'users',
-  path: '/users',
-  sortBy: 'score',
-  sortDirection: 'DESC'
+  loader: 'Loading all the user queries in teh world',
+  users: {
+    path: '/users',
+    sortBy: 'score',
+    sortDirection: 'DESC'
+  },
+  asyncUsers: {
+    async: true,
+    path: '/users',
+    sortBy: 'score',
+    sortDirection: 'ASC'
+  },
+  transformer: queries => ({
+    loading: queries.loading,
+    user: queries.data.users,
+    asyncUsers: queries.data.asyncUsers
+  })
 })
 export default class Overview extends Component {
   static propTypes = {
@@ -62,8 +75,8 @@ export default class Overview extends Component {
   };
 
   render() {
-    const { data, onSort, ...paginator } = this.props;
-    const { users = [] } = data
+    console.log(this.props.queries)
+    return <h1>sup</h1>
 
     const [result = {}] = users;
     const eventNames = keys(omit(result, NON_EVENT_COLUMNS));

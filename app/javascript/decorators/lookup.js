@@ -2,65 +2,172 @@ import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import { any, isNull, reduce } from 'underscore';
 import { get } from 'util/request_helpers';
-import { camelCase, isEmpty, map, pickBy } from 'lodash';
+import { camelCase, isEmpty, map, pickBy, filter, mapKeys } from 'lodash';
 import { isNullOrUndefined } from 'util';
+import store, { cacheQueryResult } from './query/store'
 
-const lookup = ({ loader = null, path: initialPath = '/', params: initialParams = {}, limit: initialLimit = 50, offset: initialOffset = 0, id = null, sortDirection: initialSortDirection, sortBy: initialSortBy } = {}) => (
+const lookup = defaultProps => (
   ComposedComponent => (
     class Lookup extends Component {
-      state = {
-        params: initialParams,
-        path: initialPath,
-        limit: initialLimit,
-        offset: initialOffset,
-        sortBy: initialSortBy,
-        sortDirection: initialSortDirection,
-        data: {}
-      };
-
+      // Validate any key against query params
       static propTypes = {
-        score: PropTypes.object.isRequired,
-        updateKey: PropTypes.string,
-        skip: PropTypes.boolean
-      };
-
-      componentDidMount() {
-        if (this.props.skip) {
-          return
+        loader: PropTypes.oneOfType([
+          PropTypes.func,
+          PropTypes.string,
+          PropTypes.element
+        ]),
+        transformer: PropTypes.func,
+        query: function(prop, propName) {
+          PropTypes.oneOfType([
+            PropTypes.func,
+            PropTypes.shape({
+              score: PropTypes.object.isRequired,
+              skip: PropTypes.boolean,
+              updateKey: PropTypes.string,
+              async: PropTypes.bool,
+              path: PropTypes.oneOfType([
+                PropTypes.string,
+                PropTypes.func
+              ]).isRequired,
+              params: PropTypes.oneOfType([
+                PropTypes.string,
+                PropTypes.func
+              ]),
+              limit: PropTypes.number,
+              offset: PropTypes.number,
+              sortBy: PropTypes.string,
+              sortDirection: PropTypes.oneOf([
+                'ASC',
+                'asc',
+                'DESC',
+                'desc'
+              ])
+            })
+          ], prop)
         }
-
-        this._getResults();
       }
 
-      componentWillReceiveProps (nextProps) {
+      static defaultProps = defaultProps
+
+      state = {
+        loading: true,
+        data: {}
+      }
+
+      async componentDidMount() {
+        if (!this.props.skip) {
+          await this._getResults()
+        }
+      }
+
+      async componentWillReceiveProps (nextProps) {
         if (nextProps.updateKey !== this.props.updateKey) {
-          this._resetResults();
+          await this._getResults()
         }
       }
 
-      componentDidUpdate () {
-        if (isEmpty(this.state.data)) {
-          this._getResults();
-        }
-      }
+      async _getResults () {
+        const { score, loader, transformer, ...queries } = this.props
+        const requiredQueries = pickBy(queries, q => !q.async)
+        const asyncQueries = pickBy(queries, q => q.async)
 
-      _getResults () {
-        const { score } = this.props;
+        this.setState({ loading: true })
 
-        get(this._endpoint, response => {
+        // Start those async queries.
+        Object.keys(asyncQueries).forEach(k => {
+          this._getAsyncResult(asyncQueries[k])
+        })
+
+        // Handle the required queries
+        const requiredResponses = await Promise.all(Object.keys(requiredQueries).map(async (key) => {
+          const query = requiredQueries[key]
+          const endpoint = this.computeEndpoint(query)
+          if (!endpoint) {
+            console.log('The `path` or `params` returned false, skipping query.')
+            return null
+          }
+
+          const cachedResult = store[endpoint]
+          if (cachedResult) {
+            return cachedResult
+          }
+
+          const response = await get(endpoint)
           const data = reduce(response, (memo, value, key) => {
             memo[camelCase(key)] = value;
             return memo;
-          }, {});
+          }, {})
 
-          this.setState({ data });
-        });
+          this.setState(prevState => ({
+            data: {
+              ...prevState.data,
+              [key]: data
+            }
+          }))
+        }))
+
+        this.setState({ loading: false })
       }
 
-      get _endpoint () {
-        const { score } = this.props;
-        const { path, params, limit, offset, sortBy: by, sortDirection: order } = this.state
+      async _getAsyncResult(query) {
+        const endpoint = this.computeEndpoint(query)
+        if (!endpoint) {
+          console.log('The `path` or `params` returned false, skipping query.')
+          return null
+        }
+
+        await new Promise(resolve => setTimeout(resolve, 10000))
+
+        const cachedResult = store[endpoint]
+        if (cachedResult) {
+          return cachedResult
+        }
+
+        const response = get(endpoint)
+        const data = reduce(response, (memo, value, key) => {
+          memo[camelCase(key)] = value;
+          return memo;
+        }, {})
+
+        this.setState(prevState => ({
+          data: {
+            ...prevState.data,
+            asyncUsers: data
+          }
+        }))
+      }
+
+      computeEndpoint(query) {
+        const { score } = this.props
+        const {
+          path, params, limit, offset, sortBy: by, sortDirection: order
+        } = query
+
         const computedPath = typeof path === 'function' ? path(this.props) : path
+
+        // Compute and build params
+        const computedParams = typeof params === 'function' ? params(this.props) : params
+        const setParams = pickBy({ limit, offset, by, order, ...computedParams }, val => !isNullOrUndefined(val))
+        const queryParams = map(
+          setParams,
+          (val, name) => `${name}=${val}`
+        )
+
+        return `/scores/${ score.id }${ computedPath }?${ queryParams.join('&') }`;
+      }
+
+      /**
+       *
+       */
+      get _endpoint () {
+        const {
+          score,
+          path, params, limit, offset, sortBy: by, sortDirection: order
+        } = this.props;
+
+        const computedPath = typeof path === 'function' ? path(this.props) : path
+
+        // Compute and build params
         const computedParams = typeof params === 'function' ? params(this.props) : params
         const setParams = pickBy({ limit, offset, by, order, ...computedParams }, val => !isNullOrUndefined(val))
         const queryParams = map(
@@ -120,28 +227,35 @@ const lookup = ({ loader = null, path: initialPath = '/', params: initialParams 
       }
 
       render() {
-        const isLoading = isEmpty(this.state.data)
+        const { loading, data } = this.state
+        const { skip, loader, transformer } = this.props
 
-        if (isLoading && loader) {
-          return loader;
-        }
-
-        if (this.props.skip) {
+        if (skip) {
           return <ComposedComponent {...this.props} />
         }
 
-        const helpers = {
-          total: this._total,
-          perPage: this._perPage,
-          totalPages: this._totalPages,
-          currentPage: this._currentPage,
-          onSort: this._onSort,
-          onPageChange: this._onPageChange,
-          updateParams: this._updateParams,
-          refetch: this._getResults
+        if (loading && loader) {
+          return loader;
         }
 
-        return <ComposedComponent {...this.props} {...this.state} {...this.state.data} {...helpers} loading={isLoading} />;
+        const rawData = {
+          loading,
+          data,
+          /*helpers: {
+            total: this._total,
+            perPage: this._perPage,
+            totalPages: this._totalPages,
+            currentPage: this._currentPage,
+            onSort: this._onSort,
+            onPageChange: this._onPageChange,
+            updateParams: this._updateParams,
+            refetch: this._getResults
+          }*/
+        }
+
+        const cookedData = transformer ? transformer(rawData) : rawData
+
+        return <ComposedComponent {...this.props} queries={cookedData} />;
       }
     }
   )
