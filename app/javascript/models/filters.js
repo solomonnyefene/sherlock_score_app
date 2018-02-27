@@ -751,6 +751,8 @@ const Filters = (function () {
   Filter.defineFilter('current_value', [BaseMixin, PropertyMixin, ValueMixin, FunnelDisallowedMixin]);
   Filter.defineFilter('population', [BaseMixin, PopulationMixin]);
   Filter.defineFilter('proxyParticle', [ProxyParticleMixin, FrequencyMixin, DateRangeMixin]);
+  Filter.defineFilter('signed_up_at', [BaseMixin, DateRangeMixin]);
+  Filter.defineFilter('score', [BaseMixin, ValueMixin]);
 
   // "view people" filters
   Filter.defineFilter('ab_test', [ABTestMixin, RawDateRangeMixin, FunnelDisallowedMixin]);

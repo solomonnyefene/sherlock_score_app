@@ -22,6 +22,7 @@ class Segment < ApplicationRecord
     db = ReportingDB::Connection.new(product.reporting_database)
     filter_tree = FilterTree::Filter.from_type(
       db: db,
+      lookback: lookback,
       timezone: product.timezone,
       **config
     )

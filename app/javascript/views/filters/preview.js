@@ -67,7 +67,7 @@ class PreviewFilter extends Component {
 
   render () {
     const { filter } = this.props;
-    const { preview, loading } = this.state;
+    const { preview = [], loading } = this.state;
     const data = preview.map(({ id, email, score }) => [
       { id, email }, round(score * 100, 1)
     ]);

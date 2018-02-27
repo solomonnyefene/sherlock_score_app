@@ -13,7 +13,8 @@ import Period from 'models/period';
 import {
   STRING_VALUE_FILTER_OPTIONS,
   NUMBER_VALUE_FILTER_OPTIONS,
-  COMBINED_VALUE_FILTER_OPTIONS
+  COMBINED_VALUE_FILTER_OPTIONS,
+  NUMBER_ONLY_VALUE_FILTER_OPTIONS
 } from './value_filter_options';
 
 import styles from './populated_values_editor.scss';
@@ -170,16 +171,23 @@ class PopulatedValuesEditor extends Component {
   }
 
   _getOptions () {
+    const { type } = this.props.filter
     const { property } = this.props.filterValues;
     const hasTextValues   = property && property.hasTextValues();
     const hasNumberValues = property && property.hasNumberValues();
 
+    if (type === 'score') {
+      return NUMBER_ONLY_VALUE_FILTER_OPTIONS;
+    }
+
     if (!property || (hasTextValues && hasNumberValues)) {
       return COMBINED_VALUE_FILTER_OPTIONS;
     }
+
     if (hasNumberValues) {
       return NUMBER_VALUE_FILTER_OPTIONS;
     }
+
     return STRING_VALUE_FILTER_OPTIONS;
   }
 
