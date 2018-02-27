@@ -1,4 +1,5 @@
 import PropTypes from 'prop-types';
+import { Link } from 'react-router-dom';
 import React, { Component } from 'react';
 import classNames from 'classnames';
 
@@ -68,7 +69,8 @@ class ScatterChart extends Component {
           </div>
 
           {userTenure.map((user, index) => (
-            <div
+            <Link
+              to={`/user/${user.id}`}
               className={styles.dot}
               key={index}
               style={{
@@ -86,7 +88,7 @@ class ScatterChart extends Component {
                 <div className={styles.score}><strong>{Math.floor(user.score * 100)}</strong> Engagement score</div>
                 <div className={styles.signUp}><strong>{Math.floor(daysAgo(user.created_at))}</strong> Days since signup</div>
               </div>
-            </div>
+            </Link>
           ))}
         </div>
       </div>

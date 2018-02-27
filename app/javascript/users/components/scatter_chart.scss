@@ -25,6 +25,7 @@
     transform: translate(-50%, -50%);
     z-index: $scatterDot;
     cursor: pointer;
+    color: $grayMidnight;
 
     .tooltip {
       display: none;
@@ -146,8 +147,6 @@
 }
 
 .avatar {
-  width: 24px;
-  height: 24px;
   display: inline-block;
   vertical-align: middle;
   line-height: 1;
@@ -156,7 +155,7 @@
   border-radius: 100%;
 
   img {
-    width: 24px;
-    height: 24px;
+    width: 35px;
+    height: 35px;
   }
 }

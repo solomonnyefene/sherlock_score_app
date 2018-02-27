@@ -2,20 +2,35 @@ import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import EditFilter from 'views/filters/edit';
 import PreviewFilter from 'views/filters/preview';
+import EmptyState from 'components/empty_state';
 import Filters from 'models/filters';
 import getScore from 'components/decorators/get_score';
 import getTraits from 'components/decorators/get_traits';
+import lookup from 'decorators/lookup';
 import s from './new.scss'
 import EditableText from 'components/editable_text'
 import Button from 'components/core/new_button'
 import { debounce } from 'underscore'
 
+const EXCEEDED_LIMIT_HEADLINE = 'You have met or exceeded your allowance of custom segments';
+const EXCEEDED_LIMIT_DESCRIPTION = 'To create more custom segments, upgrade your account, or delete existing segments.';
+
 @getScore({ loader: <h1>Loading…</h1> })
 @getTraits({ loader: <h1>Loading…</h1> })
+@lookup({
+  id: 'segments',
+  path: ({ score }) => `/scores/${score.id}/segments`,
+  loader: <h1>Loading…</h1>
+})
 class NewSegment extends Component {
   static propTypes = {
     product: PropTypes.object.isRequired,
-    score: PropTypes.object.isRequired
+    score: PropTypes.object.isRequired,
+    segments: PropTypes.array.isRequired
+  };
+
+  static contextTypes = {
+    account: PropTypes.object
   };
 
   constructor(props) {
@@ -39,7 +54,17 @@ class NewSegment extends Component {
 
   render () {
     const { name } = this.state
-    const { product, score } = this.props;
+    const { product, score, segments } = this.props;
+    const { account: { custom_segments_allowed } } = this.context;
+
+    if (segments.length >= custom_segments_allowed) {
+      return (
+        <EmptyState
+          headline={EXCEEDED_LIMIT_HEADLINE}
+          description={EXCEEDED_LIMIT_DESCRIPTION}
+        />
+      );
+    }
 
     return (
       <div>

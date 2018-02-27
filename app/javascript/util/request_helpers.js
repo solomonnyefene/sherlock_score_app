@@ -33,7 +33,19 @@ const patchConfig = (params) => ({
     'X-Requested-With': 'XMLHttpRequest',
     'X-CSRF-Token': getCSRFToken()
   }
-})
+});
+
+const putConfig = (params) => ({
+  method: 'PUT',
+  body: JSON.stringify(params),
+  credentials: 'same-origin',
+  headers: {
+    'Content-Type': 'application/json',
+    'Accept': 'application/json',
+    'X-Requested-With': 'XMLHttpRequest',
+    'X-CSRF-Token': getCSRFToken()
+  }
+});
 
 const deleteConfig = () => ({
   method: 'DELETE',
@@ -77,6 +89,11 @@ export const patch = (url = '/', params = {}, callback = noop) => {
   return request(url, config).then(callback);
 };
 
+export const put = (url = '/', params = {}, callback = noop) => {
+  const config = putConfig(params);
+
+  return request(url, config).then(callback);
+};
 
 export const destroy = (url = '/', callback = noop) => {
   const config = deleteConfig();

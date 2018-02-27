@@ -175,7 +175,7 @@ const lookup = defaultProps => (
           (val, name) => `${name}=${val}`
         )
 
-        return `/scores/${ score.id }${ computedPath }?${ queryParams.join('&') }`;
+        return `${ computedPath }?${ queryParams.join('&') }`;
       }
 
       get _total() {

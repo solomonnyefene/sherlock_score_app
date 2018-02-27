@@ -1,5 +1,7 @@
+import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import Table from 'components/table/simple';
+import lookup from 'decorators/lookup';
 import styles from './tabs.scss';
 
 const ACTIONS = [
@@ -25,15 +27,25 @@ const COLUMNS = [
     id: 'actions',
     name: 'Actions',
     type: 'actions',
-    render: () => ({ disabled: false, actions: ACTIONS, rowData: {} })
+    render: () => ({ disabled: true, actions: ACTIONS, rowData: {} })
   },
 ];
 
+@lookup({
+  loader: 'Loading...',
+  path: ({ account }) => `/accounts/${account.id}/accounts_users`
+})
 class TeamTab extends Component {
+  static propTypes = {
+    account: PropTypes.object.isRequired,
+    accountsUsers: PropTypes.array.isRequired
+  };
+
   render () {
-    const data = [
-      [{ id: 1, email: 'awyatt@kissmetrics.com' }, 'admin', 'Jan 1, 2017']
-    ];
+    const { accountsUsers = [] } = this.props;
+    const data = accountsUsers.map(({ id, email, created_at }) => [
+      { id, email }, 'admin', created_at
+    ]);
 
     return(
       <div className={styles.container}>

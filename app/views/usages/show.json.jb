@@ -1,0 +1,12 @@
+{
+  usage: {
+    monthly_active_users: @mau,
+    monthly_active_users_allowed: @account.monthly_active_users_allowed,
+    scoring_profiles: @product.scores.count,
+    scoring_profiles_allowed: @account.scoring_profiles_allowed,
+    seats: @account.users.count,
+    seats_allowed: @account.seats_allowed,
+    custom_segments: @product.segments.count,
+    custom_segments_allowed: @account.custom_segments_allowed
+  }
+}

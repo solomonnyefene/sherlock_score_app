@@ -32,6 +32,13 @@
 .value {
   padding-left: 10px;
   line-height: 1.7em;
+  min-width: 20px;
+}
+
+.change {
+  padding-left: 10px;
+  color: $linkColor;
+  cursor: pointer;
 }
 
 .inputField {

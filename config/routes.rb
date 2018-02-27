@@ -2,7 +2,7 @@ require 'sidekiq/web'
 
 Rails.application.routes.draw do
   root to: 'home#index'
-  devise_for :users
+  devise_for :users, controllers: { registrations: 'registrations' }
   devise_scope :user do
     get 'logout', to: 'devise/sessions#destroy'
   end
@@ -13,9 +13,14 @@ Rails.application.routes.draw do
 
   # An endpoint to get the current user object.
   get '/me', to: 'me#get'
-  resources :accounts, only: :index, defaults: { format: :json }
+
+  resources :accounts, only: :index, defaults: { format: :json } do
+    resource :subscription, only: :show
+    resources :accounts_users, only: :index
+  end
+
   resources :km_registrations, only: [:new, :create], path: :registrations
-  resources :products, only: :index, defaults: { format: :json } do
+  resources :products, only: [:index, :update], defaults: { format: :json } do
     get 'slack_channels', to: 'connection_authorizations#slack_channels', member: true
     resources :connection_authorizations, only: [:index, :show, :create], defaults: { format: :json }
     resources :traits, only: :index
@@ -26,6 +31,8 @@ Rails.application.routes.draw do
       end
     end
     resources :segments, except: [:new, :edit], defaults: { format: :json }
+
+    resource :usage, only: :show, defaults: { format: :json }
   end
 
   scope module: 'queries' do

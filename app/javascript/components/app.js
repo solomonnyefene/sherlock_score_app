@@ -37,14 +37,20 @@ const Home = () => (
 )
 
 class App extends Component {
+  static propTypes = {
+    user: PropTypes.object,
+    account: PropTypes.object,
+    product: PropTypes.object,
+  };
+
   componentWillMount() {
     this._focusStack = new FocusStack();
   }
 
   getChildContext() {
-    const { product, user } = this.props;
+    const { product, user, account } = this.props;
 
-    return { product, user };
+    return { product, user, account };
   }
 
   render() {
@@ -109,7 +115,8 @@ class App extends Component {
 
 App.childContextTypes = {
   product: PropTypes.object,
-  user: PropTypes.object
+  user: PropTypes.object,
+  account: PropTypes.object
 };
 
 export default App
