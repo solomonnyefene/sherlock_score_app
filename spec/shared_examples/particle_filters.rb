@@ -10,7 +10,7 @@ RSpec.shared_examples_for :particle_filters do
   it_behaves_like :filters
 
   describe 'validations' do
-    context 'when type is not one of "event", "property"' do
+    context 'when type is not one of "event", "property", "score"' do
       subject { described_class.new(type: 'wutang', db: db, timezone: 'UTC') }
 
       it 'is invalid' do

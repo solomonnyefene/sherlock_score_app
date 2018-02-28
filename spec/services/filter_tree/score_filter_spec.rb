@@ -2,14 +2,11 @@ require 'rails_helper'
 
 RSpec.describe FilterTree::ScoreFilter do
   let(:type) { 'score' }
+  let(:score) { create(:score, product: product) }
 
   describe 'validations' do
     let(:type) { 'score' }
-    let(:score_id) { 21 }
-
-    before(:each) do
-      seed_score(id: 21, name: 'foo')
-    end
+    let(:score_id) { score.id }
 
     subject { described_class.new(type: type, score_id: score_id, db: db, timezone: 'UTC') }
 
