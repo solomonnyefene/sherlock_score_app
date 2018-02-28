@@ -9,6 +9,7 @@ import filterEditorMixin from './editors/filter_editor_mixin';
 import EventEditor from './editors/event_editor';
 import PopulationEditor from './editors/population_editor';
 import PropertyEditor from './editors/property_editor';
+import ScoreEditor from './editors/score_editor';
 import ItemDetails from './item_details';
 import classNames from 'classnames';
 
@@ -44,6 +45,21 @@ const FILTER_TYPES = [
     name: 'Does NOT have trait',
     negate: true,
     editor: PropertyEditor
+  },
+  {
+    key: 'signed_up_at',
+    type: 'signed_up_at',
+    group: 'Traits',
+    name: 'Signed up at',
+    negate: false
+  },
+  {
+    key: 'has_score',
+    type: 'score',
+    group: 'Score',
+    name: 'Has score',
+    negate: false,
+    editor: ScoreEditor
   }
 ];
 

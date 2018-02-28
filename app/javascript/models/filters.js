@@ -18,6 +18,7 @@ import PathMixin from './filters_mixins/path_mixin';
 import PopulationMixin from './filters_mixins/population_mixin';
 import ProxyParticleMixin from './filters_mixins/proxy_particle_mixin';
 import ProxyParticle from 'models/proxy_particle';
+import ScoreMixin from './filters_mixins/score_mixin';
 import { mapKeys } from 'util/object';
 
 const V2_TO_V3_MAPPINGS = {
@@ -698,11 +699,11 @@ const Filters = (function () {
         defaultAttributes: {},
         parsers: [],
         validators: [],
-        parse: function (attrs, product) {
+        parse: function (attrs, product, scoreId) {
           // rename v1 types to v2 types
           attrs.type = attrs.type.replace('_filter', '');
 
-          _.invoke(this.parsers, 'call', this, attrs, product);
+          _.invoke(this.parsers, 'call', this, attrs, product, scoreId);
         },
         getErrors: function (node) {
           return _.invoke(this.validators, 'call', node);
@@ -751,6 +752,8 @@ const Filters = (function () {
   Filter.defineFilter('current_value', [BaseMixin, PropertyMixin, ValueMixin, FunnelDisallowedMixin]);
   Filter.defineFilter('population', [BaseMixin, PopulationMixin]);
   Filter.defineFilter('proxyParticle', [ProxyParticleMixin, FrequencyMixin, DateRangeMixin]);
+  Filter.defineFilter('signed_up_at', [BaseMixin, DateRangeMixin]);
+  Filter.defineFilter('score', [BaseMixin, ScoreMixin, ValueMixin]);
 
   // "view people" filters
   Filter.defineFilter('ab_test', [ABTestMixin, RawDateRangeMixin, FunnelDisallowedMixin]);
@@ -778,7 +781,7 @@ const Filters = (function () {
   nodeTypes[THEN] = List;
   nodeTypes[VS] = List;
 
-  function parseNode (obj, product, isRoot) {
+  function parseNode (obj, product, scoreId, isRoot) {
     var node,
         NodeClass = nodeTypes[obj.type];
 
@@ -786,12 +789,12 @@ const Filters = (function () {
 
     if (NodeClass) {
       if (filterMixins[obj.type]) {
-        filterMixins[obj.type].parse(obj, product);
+        filterMixins[obj.type].parse(obj, product, scoreId);
       }
 
       if (isListType(obj.type)) {
         obj.operands = _.map(obj.operands, function (operand) {
-          return parseNode(operand, product);
+          return parseNode(operand, product, scoreId);
         });
       }
 
@@ -805,12 +808,12 @@ const Filters = (function () {
     }
   }
 
-  function parse (filter, product) {
+  function parse (filter, product, scoreId) {
     if (typeof filter === 'string') {
       filter = JSON.parse(filter);
     }
 
-    return parseNode(filter, product, true);
+    return parseNode(filter, product, scoreId, true);
   }
 
   function serialize (filter) {
