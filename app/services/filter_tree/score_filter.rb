@@ -39,7 +39,6 @@ module FilterTree
       ].squish
     end
 
-    # rubocop:disable Metrics/CyclomaticComplexity
     def where_sql
       comparison_score = db.escape(comparison_string)
       case comparison_mode
@@ -53,7 +52,6 @@ module FilterTree
         'score != 0' # Waste of space?
       end
     end
-    # rubocop:enable Metrics/CyclomaticComplexity
 
     private
 
