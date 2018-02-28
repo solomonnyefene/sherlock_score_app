@@ -1,6 +1,6 @@
 module FilterTree
   class ScoreFilter < FilterTree::Filter
-    attr_reader :db, :type, :score, :comparison_mode, :comparison_string, :min, :max, :score_id
+    attr_reader :db, :type, :comparison_mode, :comparison_string, :min, :max, :score_id
 
     COMPARISON_MODES = %w(
       equals
@@ -39,19 +39,21 @@ module FilterTree
       ].squish
     end
 
+    # rubocop:disable Metrics/CyclomaticComplexity
     def where_sql
       comparison_score = db.escape(comparison_string)
       case comparison_mode
-        when 'equals' then "score = #{comparison_score}"
-        when 'greater_than' then "score > #{comparison_score}"
-        when 'less_than' then "score < #{comparison_score}"
-        when 'greater_than_or_equal_to' then "score >= #{comparison_score}"
-        when 'less_than_or_equal_to' then "score <= #{comparison_score}"
-        when "in_range" then "score BETWEEN #{db.escape(min)} AND #{db.escape(max)}"
-        else
-          'score != 0' # Waste of space?
+      when 'equals' then "score = #{comparison_score}"
+      when 'greater_than' then "score > #{comparison_score}"
+      when 'less_than' then "score < #{comparison_score}"
+      when 'greater_than_or_equal_to' then "score >= #{comparison_score}"
+      when 'less_than_or_equal_to' then "score <= #{comparison_score}"
+      when 'in_range' then "score BETWEEN #{db.escape(min)} AND #{db.escape(max)}"
+      else
+        'score != 0' # Waste of space?
       end
     end
+    # rubocop:enable Metrics/CyclomaticComplexity
 
     private
 
@@ -60,7 +62,7 @@ module FilterTree
     end
 
     def score?
-
+      @score.present?
     end
 
     def ranged?
