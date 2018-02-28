@@ -34,7 +34,6 @@ class Score < ApplicationRecord
     db = ReportingDB::Connection.new(product.reporting_database)
     score_config = FilterTree::ScoreConfig.new(
       db: db,
-      lookback: lookback_in_days,
       timezone: product.timezone,
       **config_hash
     )

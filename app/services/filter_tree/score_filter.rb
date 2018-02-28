@@ -1,6 +1,6 @@
 module FilterTree
   class ScoreFilter < FilterTree::Filter
-    attr_reader :db, :type, :score, :comparison_mode, :comparison_string, :min, :max
+    attr_reader :db, :type, :score, :comparison_mode, :comparison_string, :min, :max, :score_id
 
     COMPARISON_MODES = %w(
       equals
@@ -18,23 +18,23 @@ module FilterTree
     validates :min, numericality: { only_float: true, greater_than_or_equal_to: 0 }, if: :ranged?
     validates :max, numericality: { only_float: true, greater_than_or_equal_to: 0 }, if: :ranged?
     validate :range_is_valid, if: :ranged?
+    validates :score_id, presence: true, absence: { message: 'Score ID can\'t be blank' }, if: :score?
 
     def initialize(**attrs)
       convert_kwargs_to_camel_case!(attrs)
       super(attrs)
 
-      puts attrs
-
       @comparison_mode = attrs[:comparisonMode]
       @comparison_string = attrs[:comparisonString].to_f / 100
       @min = attrs[:comparisonRangeMin].to_f / 100
       @max = attrs[:comparisonRangeMax].to_f / 100
+      @score_id = attrs[:scoreId]
     end
 
     def to_sql
       %[
         SELECT user_id
-        FROM current_user_scores_#{lookback}d
+        FROM current_user_scores_#{score.lookback_in_days}d
         WHERE #{where_sql}
       ].squish
     end
@@ -54,6 +54,14 @@ module FilterTree
     end
 
     private
+
+    def score
+      @score ||= Score.find(score_id)
+    end
+
+    def score?
+
+    end
 
     def ranged?
       comparison_mode == 'in_range'

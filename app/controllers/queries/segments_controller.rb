@@ -14,7 +14,6 @@ module Queries
       user_segments = product.segments.map do |segment|
         filter_tree = FilterTree::Filter.from_type(
           db: db,
-          lookback: lookback,
           timezone: product.timezone,
           **segment.config
         )
@@ -65,7 +64,6 @@ module Queries
       custom_segment = Segment.find(segment_id)
       filter_tree = FilterTree::Filter.from_type(
         db: db,
-        lookback: lookback,
         timezone: product.timezone,
         **custom_segment.config
       )
@@ -93,7 +91,6 @@ module Queries
     def filter_tree
       @filter_tree ||= FilterTree::Filter.from_type(
         db: db,
-        lookback: lookback,
         timezone: product.timezone,
         **segment_params
       )

@@ -9,6 +9,7 @@ import filterEditorMixin from './editors/filter_editor_mixin';
 import EventEditor from './editors/event_editor';
 import PopulationEditor from './editors/population_editor';
 import PropertyEditor from './editors/property_editor';
+import ScoreEditor from './editors/score_editor';
 import ItemDetails from './item_details';
 import classNames from 'classnames';
 
@@ -58,6 +59,7 @@ const FILTER_TYPES = [
     group: 'Score',
     name: 'Has score',
     negate: false,
+    editor: ScoreEditor
   }
 ];
 

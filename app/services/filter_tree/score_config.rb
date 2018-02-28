@@ -76,7 +76,6 @@ module FilterTree
     def to_filter(params)
       FilterTree::Filter.from_type(
         db: db,
-        lookback: lookback.to_i / (24 * 60 * 60 * 1000),
         timezone: timezone,
         **params.deep_symbolize_keys
       )

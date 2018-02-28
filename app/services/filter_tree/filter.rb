@@ -8,6 +8,7 @@ module FilterTree
 
     FILTERS = {
       and: 'FilterTree::LogicalOperator',
+      engagement_score: 'FilterTree::EngagementScoreFilter',
       score: 'FilterTree::ScoreFilter',
       event: 'FilterTree::EventFilter',
       property: 'FilterTree::PropertyFilter'
@@ -15,7 +16,7 @@ module FilterTree
 
     FILTER_TYPES = FILTERS.keys.map(&:to_s).freeze
 
-    attr_reader :type, :date_range_input, :negate, :db, :lookback, :timezone
+    attr_reader :type, :date_range_input, :negate, :db, :timezone
 
     validates :negate, inclusion: { in: [true, false], message: 'must be a Boolean' }
     validates :type, inclusion: {
@@ -27,7 +28,6 @@ module FilterTree
     def initialize(negate: false, **attrs)
       @type = attrs[:type]
       @db = attrs[:db]
-      @lookback = attrs[:lookback]
       @timezone = attrs[:timezone]
       @date_range_input = attrs[:dateRange]
       @negate = negate
@@ -41,7 +41,7 @@ module FilterTree
       }.compact.with_indifferent_access
     end
 
-    def self.from_type(type: nil, db:, lookback:, timezone:, **attrs)
+    def self.from_type(type: nil, db:, timezone:, **attrs)
       return FilterTree::NullFilter.new unless type
 
       filter_klass = FILTERS[type.to_sym] || name
@@ -49,7 +49,6 @@ module FilterTree
       filter_klass.constantize.new(
         type: type,
         db: db,
-        lookback: lookback,
         timezone: timezone,
         **attrs
       )
