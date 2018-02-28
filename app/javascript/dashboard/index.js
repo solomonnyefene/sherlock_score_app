@@ -43,7 +43,7 @@ class Dashboard extends Component {
   render () {
     const { product, score, events } = this.props;
     const key = JSON.stringify(score.toJSON());
-    const noEvents = events.length !== 0;
+    const noEvents = events.length === 0;
 
     return (
       <div>
