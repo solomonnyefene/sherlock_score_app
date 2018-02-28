@@ -5,22 +5,16 @@ import Scores from 'collections/scores'
 
 class ScoreEditor extends Component {
   static contextTypes = {
+    score: PropTypes.object,
     product: PropTypes.object
   }
 
   componentDidMount() {
-    const { product } = this.context
-    const { filter, filterValues: { score }  } = this.props
+    const { product, score } = this.context
+    const { filter, filterValues: { score_id }  } = this.props
 
-    if (!score) {
-      // Default to the first scoring profile. When we have some sort of session store
-      // and multi-profile support we'll get the ID from the store.
-      const scores = new Scores(null, { product })
-
-      scores.fetch().then(() => {
-        const score = scores.at(0)
-        filter.set({ score });
-      })
+    if (!score_id) {
+      filter.set({ score });
     }
   }
   render () {
