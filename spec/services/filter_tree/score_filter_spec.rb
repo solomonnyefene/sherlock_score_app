@@ -5,7 +5,7 @@ RSpec.describe FilterTree::ScoreFilter do
   let(:product) { user.products.first }
   let(:score) { create(:score, product: product) }
   let(:type) { 'score' }
-  let(:comparison_mode) { 'greater_than'  }
+  let(:comparison_mode) { 'greater_than' }
 
   before { seed_event(id: 1, name: 'visited site') }
 
