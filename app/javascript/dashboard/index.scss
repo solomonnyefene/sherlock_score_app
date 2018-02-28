@@ -120,6 +120,36 @@ header.engagementHeader {
   }
 }
 
+.segmentContainer {
+  margin: 25px 25px 0 25px;
+  padding: 50px;
+  text-align: center;
+  color: #4d556a;
+
+  h1 {
+    font-size: 30px;
+    font-weight: 800;
+    margin-bottom: 20px;
+  }
+
+  p {
+    font-size: 16px;
+    font-weight: normal;
+    margin-bottom: 35px;
+  }
+}
+
+.segmentButton {
+  background: url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjIiIGhlaWdodD0iMjIiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiPjxkZWZzPjxlbGxpcHNlIGlkPSJhIiBjeD0iMTEiIGN5PSIxMSIgcng9IjExIiByeT0iMTEiLz48cGF0aCBpZD0iYiIgZD0iTTE0LjE2NSAxMy40NTRjMC0uNzQ0LS4yMzgtMS4zOTItLjY5Ni0xLjkxNC0uNDI3LS41MDYtLjgyMi0uNzU5LTIuMDcyLTEuMzc1LS45MTctLjQ1OS0xLjI5Ni0uNjgtMS42MjgtLjk1YTEuNDQzIDEuNDQzIDAgMCAxLS41MjItMS4wOWMwLS44MjIuNjMyLTEuMzYgMS41OTctMS4zNi40NTkgMCAuOTE3LjExIDEuMjY1LjMzMi4zMTYuMTkuNDkuMzguODM4Ljg1NGwuMjUzLS4wMTYuMTI3LS40OS4yMzctLjc5LjIyMS0uNjAyYy0uODU0LS4zMzItMS4yMTctLjQ0Mi0xLjg4Mi0uNTA2YTUuNjgxIDUuNjgxIDAgMCAwLS43NDMtLjA0N2MtMi40ODIgMC00LjE1OSAxLjQyMy00LjE1OSAzLjUxIDAgLjc5MS4yODUgMS41MDMuNzkxIDIuMDA5LjQ0My40MjYuODU0LjY4IDIuMDg3IDEuMjk2Ljk1LjUwNiAxLjI5Ny43MjggMS41OTcgMS4wMjguMjcuMjY5LjQyNy42NjQuNDI3IDEuMDYgMCAuOTMyLS43NzQgMS41NjUtMS44OTcgMS41NjVhMi41ODQgMi41ODQgMCAwIDEtMS41MzQtLjUwNmMtLjMxNi0uMjM3LS40NzQtLjQyNy0uODA2LS45MTdsLS4yODUuMDQ3LS4xMjcuNjY0LS4xOS43OS0uMTg5LjYxOGMuODIyLjMzMiAxLjE1NC40MSAxLjg1LjUwNi4zMTYuMDMxLjYzMy4wNDcuOTMzLjA0NyAyLjYyNSAwIDQuNTA3LTEuNTgxIDQuNTA3LTMuNzYzeiIvPjwvZGVmcz48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnPjx1c2UgZmlsbD0iI0ZGRiIgeGxpbms6aHJlZj0iI2EiLz48dXNlIHhsaW5rOmhyZWY9IiNhIi8+PHVzZSB4bGluazpocmVmPSIjYSIvPjwvZz48Zz48dXNlIGZpbGw9IiNGRkYiIHhsaW5rOmhyZWY9IiNiIi8+PHVzZSBmaWxsPSIjNUNDQzVDIiB4bGluazpocmVmPSIjYiIvPjwvZz48L2c+PC9zdmc+") 0.6em 50% / 1.25em no-repeat rgb(92, 204, 92);
+  border-radius: 3em;
+  color: white;
+  display: inline-block;
+  vertical-align: middle;
+  font-family: "Lucida Grande", "Lucida Sans Unicode", "Lucida Sans", Geneva, Verdana, sans-serif; font-size: 16px;
+  padding: 0.5em 1.4em 0.5em 2.6em;
+  text-decoration: none;
+}
+
 @media only screen and (max-width: 900px) {
   .distribution {
     grid-row: 2;
