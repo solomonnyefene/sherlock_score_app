@@ -18,7 +18,7 @@ module FilterTree
     validates :min, numericality: { only_float: true, greater_than_or_equal_to: 0 }, if: :ranged?
     validates :max, numericality: { only_float: true, greater_than_or_equal_to: 0 }, if: :ranged?
     validate :range_is_valid, if: :ranged?
-    validates :score_id, presence: true, absence: { message: 'Score ID can\'t be blank' }, if: :score?
+    validates :score_id, presence: true, numericality: { only_integer: true }
 
     def initialize(**attrs)
       convert_kwargs_to_camel_case!(attrs)
@@ -59,10 +59,6 @@ module FilterTree
 
     def score
       @score ||= Score.find(score_id)
-    end
-
-    def score?
-      @score.present?
     end
 
     def ranged?

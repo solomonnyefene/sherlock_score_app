@@ -1,14 +1,19 @@
 require 'rails_helper'
 
 RSpec.describe FilterTree::ScoreFilter do
-  let(:type) { 'score' }
+  let(:user) { create(:user, :registered) }
+  let(:product) { user.products.first }
   let(:score) { create(:score, product: product) }
+  let(:type) { 'score' }
+  let(:comparison_mode) { 'greater_than'  }
+
+  before { seed_event(id: 1, name: 'visited site') }
 
   describe 'validations' do
     let(:type) { 'score' }
     let(:score_id) { score.id }
 
-    subject { described_class.new(type: type, score_id: score_id, db: db, timezone: 'UTC') }
+    subject { described_class.new(type: type, scoreId: score_id, comparisonMode: comparison_mode, db: db, timezone: 'UTC') }
 
     context 'when type is score' do
       it 'is valid' do
@@ -40,7 +45,7 @@ RSpec.describe FilterTree::ScoreFilter do
       it 'includes a descriptive error message' do
         subject.valid?
 
-        expect(subject.errors.full_messages).to include "Score ID can't be blank"
+        expect(subject.errors.full_messages).to include "Score can't be blank"
       end
     end
   end
