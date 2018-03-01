@@ -11,12 +11,25 @@ class ScoreEditor extends Component {
 
   componentDidMount() {
     const { product, score } = this.context
-    const { filter, filterValues: { score_id }  } = this.props
+    const { filter, filterValues  } = this.props
 
-    if (!score_id) {
+    if (!filterValues.score) {
       filter.set({ score });
     }
+
+    this.setScoreComparisonMode()
   }
+
+  setScoreComparisonMode = () => {
+    const { filter, key  } = this.props
+
+    if (key === 'has_score_increase') {
+      filter.set({ score_comparison_mode: 'increase' })
+    } else if (key === 'has_score_decrease') {
+      filter.set({ score_comparison_mode: 'decrease' })
+    }
+  }
+
   render () {
     return null
   }

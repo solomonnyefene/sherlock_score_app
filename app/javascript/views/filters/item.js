@@ -60,6 +60,22 @@ const FILTER_TYPES = [
     name: 'Has score',
     negate: false,
     editor: ScoreEditor
+  },
+  {
+    key: 'score_trend_increase',
+    type: 'score_trend',
+    group: 'Score',
+    name: 'Has score increase',
+    negate: false,
+    editor: ScoreEditor
+  },
+  {
+    key: 'score_trend_decrease',
+    type: 'score_trend',
+    group: 'Score',
+    name: 'Has score decrease',
+    negate: true,
+    editor: ScoreEditor
   }
 ];
 

@@ -26,6 +26,7 @@ const DEFAULT_OPTIONS = {
     'event',
     'property',
     'score',
+    'score_trend',
     'signed_up_at'
   ],
   listTypes: ['and']

@@ -754,6 +754,7 @@ const Filters = (function () {
   Filter.defineFilter('proxyParticle', [ProxyParticleMixin, FrequencyMixin, DateRangeMixin]);
   Filter.defineFilter('signed_up_at', [BaseMixin, DateRangeMixin]);
   Filter.defineFilter('score', [BaseMixin, ScoreMixin, ValueMixin]);
+  Filter.defineFilter('score_trend', [BaseMixin, ScoreMixin, ValueMixin]);
 
   // "view people" filters
   Filter.defineFilter('ab_test', [ABTestMixin, RawDateRangeMixin, FunnelDisallowedMixin]);

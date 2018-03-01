@@ -1,5 +1,11 @@
 import Score from 'models/score';
 
+const SCORE_COMPARISON_MODES = [
+  'current',
+  'increase',
+  'decrease'
+]
+
 /**
  * The score filter allows a filter to include a score ID.
  *
