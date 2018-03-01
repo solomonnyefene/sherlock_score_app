@@ -1,7 +1,9 @@
 class ProductsController < KmAuthenticatedController
   load_and_authorize_resource
 
-  def index; end
+  def index
+    @products = current_user.products
+  end
 
   def update
     unless @product.update(update_params)

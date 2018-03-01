@@ -5,7 +5,10 @@ RSpec.describe ScoresController do
   let(:user) { create(:user) }
   let(:product) { create(:product) }
 
-  before { seed_event(id: 1, name: 'visited site') }
+  before do
+    create(:subscription, account: product.account, status: 'active')
+    seed_event(id: 1, name: 'visited site')
+  end
 
   context '#index' do
     subject { get "/products/#{product.id}/scores", as: :json }

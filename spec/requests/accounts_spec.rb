@@ -21,6 +21,7 @@ RSpec.describe AccountsController do
           let(:account) { user.accounts.first }
 
           before do
+            create(:subscription, account: account, status: 'active')
             another_user = create(:user)
             another_account = create(:account)
             create(:accounts_user, user: another_user, account: another_account)

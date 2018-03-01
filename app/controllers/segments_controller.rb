@@ -2,7 +2,9 @@ class SegmentsController < KmAuthenticatedController
   load_and_authorize_resource :product, parent: true
   load_and_authorize_resource through: :product
 
-  def index; end
+  def index
+    @segments = @product.segments
+  end
 
   def show; end
 

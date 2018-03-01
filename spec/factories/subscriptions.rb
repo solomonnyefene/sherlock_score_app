@@ -3,7 +3,7 @@ FactoryBot.define do
     account
     stripe_id '123abc'
     name 'Sherlock Billing Plan'
-    status 'trialing'
-    trial_end 30.days.from_now
+    status 'active'
+    trial_end 30.days.ago
   end
 end
