@@ -8,6 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const productJSON = window.Score.product || {};
   const userJSON = window.Score.user || {};
   const accountJSON = window.Score.account || {};
+  const subscriptionJSON = window.Score.subscription || {};
   const product = new Product(productJSON);
 
   $.ajaxSetup({
@@ -17,7 +18,12 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   ReactDOM.render(
-    <App product={product} user={userJSON} account={accountJSON} />,
+    <App
+      product={product}
+      user={userJSON}
+      account={accountJSON}
+      subscription={subscriptionJSON}
+    />,
     document.querySelector('body').appendChild(document.createElement('div')),
   );
 });
