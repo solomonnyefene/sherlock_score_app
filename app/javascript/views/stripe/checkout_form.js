@@ -4,14 +4,15 @@ import { injectStripe, CardElement } from 'react-stripe-elements';
 
 class CheckoutForm extends Component {
   static propTypes = {
-    stripe: PropTypes.object.isRequired
+    stripe: PropTypes.object.isRequired,
+    onSubmit: PropTypes.func
   };
 
   _onSubmit () {
-    const { stripe } = this.props;
+    const { stripe, onSubmit } = this.props;
 
     stripe.createToken({ name: 'Blobbert McBlobbertson' }).then(({ token }) => {
-      console.log('Received Stripe token: ', token);
+      onSubmit(token);
     });
   }
 

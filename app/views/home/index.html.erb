@@ -21,7 +21,9 @@
     custom_segments_allowed: <%= @account.custom_segments_allowed %>
   };
   window.Score.subscription = {
-    paywalled: <%= raw @account.subscription.paywalled?.to_json %>,
+    name: "<%= @account.subscription.name %>",
+    status: "<%= @account.subscription.status %>",
+    paywalled: <%= raw @account.subscription.paywalled?.to_json %>
   };
   window.Score.user = {
     id: <%= current_user.id %>,

@@ -51,10 +51,10 @@ class App extends Component {
     stripe: null
   };
 
-  getChildContext() {
-    const { product, user, account } = this.props;
+  getChildContext () {
+    const { product, user, account, subscription } = this.props;
 
-    return { product, user, account };
+    return { product, user, account, subscription };
   }
 
   componentWillMount() {
@@ -153,7 +153,8 @@ class App extends Component {
 App.childContextTypes = {
   product: PropTypes.object,
   user: PropTypes.object,
-  account: PropTypes.object
+  account: PropTypes.object,
+  subscription: PropTypes.object
 };
 
 export default App
