@@ -1,13 +1,14 @@
 import PropTypes from 'prop-types';
 import $ from 'jquery';
 import React, { Component } from 'react';
+import { StripeProvider } from 'react-stripe-elements';
 import {
   BrowserRouter as Router,
   IndexRoute,
   Route,
   Link,
   Switch
-} from 'react-router-dom'
+} from 'react-router-dom';
 import FocusStack, { ROUTE_CHANGE } from 'focus_stack/focus_stack';
 import Dashboard from '../dashboard';
 import Preview from '../preview';
@@ -42,12 +43,13 @@ class App extends Component {
     user: PropTypes.object,
     account: PropTypes.object,
     product: PropTypes.object,
-    subscription: PropTypes.object
+    subscription: PropTypes.object,
+    stripeApiKey: PropTypes.string.isRequired
   };
 
-  componentWillMount() {
-    this._focusStack = new FocusStack();
-  }
+  state = {
+    stripe: null
+  };
 
   getChildContext() {
     const { product, user, account } = this.props;
@@ -55,7 +57,28 @@ class App extends Component {
     return { product, user, account };
   }
 
-  render() {
+  componentWillMount() {
+    this._focusStack = new FocusStack();
+  }
+
+  componentDidMount () {
+    const { stripeApiKey } = this.props;
+
+    if (window.Stripe) {
+      this._setStripe();
+    } else {
+      document.querySelector(SELECTOR).addEventListener('load', () => this._setStripe());
+    }
+  }
+
+  _setStripe () {
+    const { stripeApiKey } = this.props;
+    const stripe = window.Stripe(stripeApiKey);
+
+    this.setState({ stripe });
+  }
+
+  _renderApp() {
     const { product, subscription: { paywalled } } = this.props;
     const routeProps = { product };
 
@@ -66,7 +89,7 @@ class App extends Component {
     /**
      * See https://github.com/ReactTraining/react-router/blob/master/packages/react-router/docs/api/Route.md#route-render-methods
      * to understand why you should use "render" prop instead of "component".
-     */
+    */
     return (
       <Router onChange={() => $(window).trigger(ROUTE_CHANGE)}>
         <div>
@@ -113,7 +136,17 @@ class App extends Component {
           <Footer />
         </div>
       </Router>
-    )
+    );
+  }
+
+  render() {
+    const { stripe } = this.state;
+
+    return (
+      <StripeProvider stripe={stripe}>
+        {this._renderApp()}
+      </StripeProvider>
+    );
   }
 }
 

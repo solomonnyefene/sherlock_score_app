@@ -1,6 +1,7 @@
 import React, { Component } from 'react';
 import styles from './tabs.scss';
 import ButtonGroup from 'components/core/button_group';
+import StripeModal from 'modals/stripe_modal';
 
 const OPTIONS = [
   { key: 'monthly', name: 'Monthly' },
@@ -51,23 +52,36 @@ const TILES = [
 
 class PlansTab extends Component {
   state = {
-    selected: OPTIONS[0]
+    selected: OPTIONS[0],
+    showModal: false
   };
+
+  _showModal (planName) {
+    this.setState({ showModal: true });
+  }
+
+  _hideModal () {
+    this.setState({ showModal: false });
+  }
+
+  _renderModal () {
+    return <StripeModal onClose={() => this._hideModal()} />;
+  }
 
   _renderTile ({ name, cost, features, period }) {
     return (
-      <li className={styles.tile}>
+      <li key={name} className={styles.tile}>
         <p className={styles.planName}>{name}</p>
         <h2 className={styles.price}>{cost}</h2>
         <h2 className={styles.tiny}>per {period}</h2>
         <ul className={styles.features}>
-          {features.map(feature => (
-            <li className={styles.feature}>{feature}</li>
+          {features.map((feature, index) => (
+            <li key={index} className={styles.feature}>{feature}</li>
           ))}
           <li>
             <button
               className={styles.primaryButton}
-              onClick={() => this._upgrade(name)}
+              onClick={() => this._showModal()}
             >
               Choose plan
             </button>
@@ -78,7 +92,7 @@ class PlansTab extends Component {
   }
 
   render () {
-    const { selected } = this.state;
+    const { selected, showModal } = this.state;
 
     return(
       <div className={styles.container}>
@@ -92,9 +106,10 @@ class PlansTab extends Component {
             onClick={newValue => this.setState({ selected: newValue })}
           />
           <ul className={styles.tiles}>
-            {TILES.map(this._renderTile)}
+            {TILES.map(tile => this._renderTile(tile))}
           </ul>
         </div>
+        {showModal && this._renderModal()}
       </div>
     )
   }
