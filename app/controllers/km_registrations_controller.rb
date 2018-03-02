@@ -13,6 +13,7 @@ class KmRegistrationsController < AuthenticatedController
   def create
     account = current_user.accounts.create(account_params)
     account.products.create(product_params)
+    Subscription.create(account: account, **subscription_params)
 
     redirect_to root_path
   end
@@ -45,5 +46,9 @@ class KmRegistrationsController < AuthenticatedController
       km_key: payload[:km_key],
       timezone: timezone
     }
+  end
+
+  def subscription_params
+    { name: 'Watson', status: 'trialing', trial_ends: 30.days.from_now }
   end
 end
