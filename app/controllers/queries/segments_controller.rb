@@ -148,15 +148,15 @@ module Queries
       [
         {
           id: 0,
-          name: 'Least Engaged',
+          name: 'Most Engaged',
           filter_definition: {
             type: 'and',
             operands: [
               {
                 type: 'score',
                 negate: false,
-                comparison_mode: 'less_than_or_equal_to',
-                comparison_string: '25',
+                comparison_mode: 'greater_than',
+                comparison_string: '75',
                 score_id: score.id
               }
             ],
@@ -166,31 +166,6 @@ module Queries
         },
         {
           id: 1,
-          name: 'Passive',
-          filter_definition: {
-            type: 'and',
-            operands: [
-              {
-                type: 'score',
-                negate: false,
-                comparison_mode: 'greater_than',
-                comparison_string: '25',
-                score_id: score.id
-              },
-              {
-                type: 'score',
-                negate: false,
-                comparison_mode: 'less_than_or_equal_to',
-                comparison_string: '50',
-                score_id: score.id
-              }
-            ],
-            version: 2,
-            options: {}
-          }
-        },
-        {
-          id: 2,
           name: 'Engaged',
           filter_definition: {
             type: 'and',
@@ -215,8 +190,8 @@ module Queries
           }
         },
         {
-          id: 3,
-          name: 'Most Engaged',
+          id: 2,
+          name: 'Passive',
           filter_definition: {
             type: 'and',
             operands: [
@@ -224,7 +199,32 @@ module Queries
                 type: 'score',
                 negate: false,
                 comparison_mode: 'greater_than',
-                comparison_string: '75',
+                comparison_string: '25',
+                score_id: score.id
+              },
+              {
+                type: 'score',
+                negate: false,
+                comparison_mode: 'less_than_or_equal_to',
+                comparison_string: '50',
+                score_id: score.id
+              }
+            ],
+            version: 2,
+            options: {}
+          }
+        },
+        {
+          id: 3,
+          name: 'Least Engaged',
+          filter_definition: {
+            type: 'and',
+            operands: [
+              {
+                type: 'score',
+                negate: false,
+                comparison_mode: 'less_than_or_equal_to',
+                comparison_string: '25',
                 score_id: score.id
               }
             ],
