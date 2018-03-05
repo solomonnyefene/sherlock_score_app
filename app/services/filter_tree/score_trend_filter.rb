@@ -31,8 +31,6 @@ module FilterTree
       @max = attrs[:comparisonRangeMax].to_f / 100
       @score_id = attrs[:scoreId]
       @negate = attrs[:negate]
-
-      puts to_sql
     end
 
     def to_sql
