@@ -184,6 +184,8 @@ RSpec.describe FilterTree::LogicalOperator do
             AND count >= 1
           )
         ) user_ids
+        GROUP BY user_id
+        HAVING COUNT(*) = 3;
       ].squish)
     end
   end

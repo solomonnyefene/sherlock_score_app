@@ -36,7 +36,11 @@ class Actions extends Component {
 
   render () {
     const { selected } = this.state;
-    const { cellData: { actions, disabled } } = this.props;
+    const { cellData: { actions, disabled, message } } = this.props;
+
+    if (disabled && !!message) {
+      return <i className={styles.message}>{ message }</i>
+    }
 
     return (
       <select

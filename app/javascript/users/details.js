@@ -205,9 +205,8 @@ export default class UserDetails extends Component {
     const score = round(day0.score * 100, 1)
 
     const change = score - lastPeriodScore
-    const sign = Math.sign(change)
     const yugeChange = Math.abs(change) > 25
-    const indicator = yugeChange ? (!!sign ? '🔥' : '❄️') : ''
+    const indicator = yugeChange ? ((change > 0) ? '🔥' : '❄️') : ''
 
     const emailTrait = findWhere(traits, { name: 'email' }) || {};
     const nameTrait = findWhere(traits, { name: 'name' }) || {};

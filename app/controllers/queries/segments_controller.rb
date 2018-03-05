@@ -10,7 +10,29 @@ module Queries
   ].freeze
 
     def index
-      default_segments = db.segments(lookback: lookback, **all_params).map { |s| { type: 'default' }.merge(s) }
+      default_segments = default_segment_definitions.map do |segment_def|
+        segment = Segment.new(segment_def)
+
+        filter_tree = FilterTree::Filter.from_type(
+          db: db,
+          timezone: product.timezone,
+          **segment.config
+        )
+
+        next unless filter_tree.valid?
+
+        results = db.summarize_custom_segment(
+          lookback: lookback,
+          users: db.users_in_custom_segment(filter_tree.to_sql)
+        )
+
+        {
+          id: segment.id,
+          type: 'default',
+          name: segment.name
+        }.merge(results[0] || {})
+      end.compact
+
       user_segments = product.segments.map do |segment|
         filter_tree = FilterTree::Filter.from_type(
           db: db,
@@ -36,7 +58,24 @@ module Queries
     end
 
     def show
-      @segment, @total, @name, @filter = default_segment? ? show_default_segment : show_custom_segment
+      filter_tree = FilterTree::Filter.from_type(
+        db: db,
+        timezone: product.timezone,
+        **segment.config
+      )
+
+      render json: { error: 'Segment has invalid filter tree.' }, status: 422 unless filter_tree.valid?
+
+      users = db.users_in_custom_segment(filter_tree.to_sql)
+      @result = db.find_custom_segment(
+        users: users,
+        lookback: lookback,
+        **all_params
+      )
+      @total = db.summarize_custom_segment(
+        users: users,
+        lookback: lookback
+      ).first['count']
     end
 
     def preview
@@ -53,35 +92,12 @@ module Queries
 
     private
 
-    def show_default_segment
-      segment = db.find_default_segment(segment_id, **all_params)
-      total = db.count_active_users_between(count_params)
-
-      [segment, total, DEFAULT_SEGMENT_NAMES[segment_id - 1], nil]
-    end
-
-    def show_custom_segment
-      custom_segment = Segment.find(segment_id)
-      filter_tree = FilterTree::Filter.from_type(
-        db: db,
-        timezone: product.timezone,
-        **custom_segment.config
-      )
-
-      render json: { error: 'Segment has invalid filter tree.' }, status: 422 unless filter_tree.valid?
-
-      users = db.users_in_custom_segment(filter_tree.to_sql)
-      segment = db.find_custom_segment(
-        users: users,
-        lookback: lookback,
-        **all_params
-      )
-      total = db.summarize_custom_segment(
-        users: users,
-        lookback: lookback
-      ).first['count']
-
-      [segment, total, custom_segment.name, custom_segment.config]
+    def segment
+      if default_segment?
+        @segment ||= Segment.new(default_segment_definitions[segment_id])
+      else
+        @segment ||= Segment.find(segment_id)
+      end
     end
 
     def segment_params
@@ -126,6 +142,133 @@ module Queries
         users: @users,
         lookback: lookback
       ).to_h.compact.deep_symbolize_keys
+    end
+
+    def default_segment_definitions
+      [
+        {
+          id: 0,
+          name: 'Most Engaged',
+          filter_definition: {
+            type: 'and',
+            operands: [
+              {
+                type: 'score',
+                negate: false,
+                comparison_mode: 'greater_than',
+                comparison_string: '75',
+                score_id: score.id
+              }
+            ],
+            version: 2,
+            options: {}
+          }
+        },
+        {
+          id: 1,
+          name: 'Engaged',
+          filter_definition: {
+            type: 'and',
+            operands: [
+              {
+                type: 'score',
+                negate: false,
+                comparison_mode: 'greater_than',
+                comparison_string: '50',
+                score_id: score.id
+              },
+              {
+                type: 'score',
+                negate: false,
+                comparison_mode: 'less_than_or_equal_to',
+                comparison_string: '75',
+                score_id: score.id
+              }
+            ],
+            version: 2,
+            options: {}
+          }
+        },
+        {
+          id: 2,
+          name: 'Passive',
+          filter_definition: {
+            type: 'and',
+            operands: [
+              {
+                type: 'score',
+                negate: false,
+                comparison_mode: 'greater_than',
+                comparison_string: '25',
+                score_id: score.id
+              },
+              {
+                type: 'score',
+                negate: false,
+                comparison_mode: 'less_than_or_equal_to',
+                comparison_string: '50',
+                score_id: score.id
+              }
+            ],
+            version: 2,
+            options: {}
+          }
+        },
+        {
+          id: 3,
+          name: 'Least Engaged',
+          filter_definition: {
+            type: 'and',
+            operands: [
+              {
+                type: 'score',
+                negate: false,
+                comparison_mode: 'less_than_or_equal_to',
+                comparison_string: '25',
+                score_id: score.id
+              }
+            ],
+            version: 2,
+            options: {}
+          }
+        },
+        {
+          id: 4,
+          name: 'Trending power users 🔥',
+          filter_definition: {
+            type: 'and',
+            operands: [
+              {
+                type: 'score_trend',
+                negate: false,
+                comparison_mode: 'greater_than_or_equal_to',
+                comparison_string: '25',
+                score_id: score.id
+              }
+            ],
+            version: 2,
+            options: {}
+          }
+        },
+        {
+          id: 5,
+          name: 'Trending not-so-power users ❄️',
+          filter_definition: {
+            type: 'and',
+            operands: [
+              {
+                type: 'score_trend',
+                negate: true,
+                comparison_mode: 'greater_than_or_equal_to',
+                comparison_string: '25',
+                score_id: score.id
+              }
+            ],
+            version: 2,
+            options: {}
+          }
+        }
+      ]
     end
   end
 end
