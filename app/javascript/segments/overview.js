@@ -134,7 +134,7 @@ class Overview extends Component {
         id: 'actions',
         name: 'Actions',
         type: 'actions',
-        render: ({ id }) => ({ disabled: !id, actions, rowData: { id } })
+        render: ({ id, type }) => ({ disabled: type === 'default', actions, rowData: { id }, message: 'default' })
       }
     ];
 

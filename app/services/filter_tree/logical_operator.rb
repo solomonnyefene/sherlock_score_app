@@ -32,6 +32,8 @@ module FilterTree
             #{operands.map(&:to_sql).join(' ) UNION ALL ( ')}
           )
         ) user_ids
+        GROUP BY user_id
+        HAVING COUNT(*) = #{operands.length};
       ].squish
     end
 

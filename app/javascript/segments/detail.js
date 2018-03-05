@@ -58,6 +58,10 @@ class SegmentsDetail extends Component {
     score: PropTypes.object.isRequired
   };
 
+  static childContextTypes = {
+    score: PropTypes.object.isRequired
+  }
+
   constructor(props) {
     super(props)
 
@@ -73,6 +77,10 @@ class SegmentsDetail extends Component {
     if (this.props.loading && !nextProps.loading) {
       this.filter = new Filters.parse(nextProps.filter, this.props.product)
     }
+  }
+
+  getChildContext() {
+    return { score: this.props.score }
   }
 
   onNameChange = name => this.setState({ name })
