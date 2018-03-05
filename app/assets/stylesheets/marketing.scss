@@ -50,8 +50,18 @@
     height: calc(100vh - 90px);
     background-image: url('https://images.unsplash.com/photo-1507537064587-464384459bb7?ixlib=rb-0.3.5&ixid=eyJhcHBfaWQiOjEyMDd9&s=b4d31dfb2167ac72d37e5941358ed169&auto=format&fit=crop&w=2550&q=80');
     background-image: url('https://images.unsplash.com/photo-1516739178846-cbcff5b01f90?ixlib=rb-0.3.5&ixid=eyJhcHBfaWQiOjEyMDd9&s=c1600795a258d81e0920d71692336be2&auto=format&fit=crop&w=2468&q=80');
+    background-image: url('https://i.imgur.com/xOYTVL4.jpg');
     background-size: cover;
-    background-position: bottom;
+    background-position: top;
+
+    .screen {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,.5);
+    }
 
     .message {
       position: absolute;
@@ -60,6 +70,7 @@
       transform: translate(-50%, -50%);
       color: #fff;
       text-align: center;
+      z-index: 100;
 
       h1 {
         font-size: 50px;
@@ -80,9 +91,21 @@
         }
       }
 
+      .smallprint {
+        line-height: 1.4;
+        font-size: 18px;
+        padding-top: 25px;
+        font-weight: 300;
+
+        a {
+          text-decoration: underline;
+          color: #fff;
+        }
+      }
+
       button {
         font-size: 24px;
-        padding: 20px 50px;
+        padding: 20px 100px;
         color: #fff;
         background: #2ece9f;
         border-radius: 4px;
@@ -298,7 +321,7 @@
 
   .two-columns {
     color: #222;
-    padding: 100px 0;
+    padding: 100px 100px 20px 100px;
     display: grid;
     grid-template-columns: 1fr 1fr;
 
@@ -320,16 +343,18 @@
       }
 
       li {
-        font-size: 18px;
+        font-size: 16px;
         color: #555;
         line-height: 1.4;
-        margin-bottom: 20px;
-        padding-left: 25px;
+        margin: 0 0 20px 20px;
+        position: relative;
 
         &:before {
           content: '—';
           color: #ccc;
-          margin-right: 8px;
+          position: absolute;
+          left: -8px;
+          transform: translateX(-100%);
         }
       }
 
@@ -351,7 +376,7 @@
   }
 
   .three-columns {
-    padding: 100px 0;
+    padding: 100px 50px;
     display: grid;
     grid-template-columns: 1fr 1fr 1fr;
 
