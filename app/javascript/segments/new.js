@@ -33,10 +33,14 @@ class NewSegment extends Component {
     account: PropTypes.object
   };
 
+  static childContextTypes = {
+    score: PropTypes.object
+  }
+
   constructor(props) {
     super(props)
 
-    this.filter = new Filters.parse({ type: 'and', operands: [] }, props.product, props.score.id)
+    this.filter = new Filters.parse({ type: 'and', operands: [] }, props.product)
     this._debounceUpdate = debounce(() => this.forceUpdate(), 500)
     this.filter.on('change', this._debounceUpdate);
     this.filter.on('treeChanged', this._debounceUpdate);
@@ -48,6 +52,12 @@ class NewSegment extends Component {
   componentWillUnmount () {
     this.filter.off('change', this._debounceUpdate);
     this.filter.off('treeChanged', this._debounceUpdate);
+  }
+
+  getChildContext() {
+    const { score } = this.props
+
+    return { score }
   }
 
   onNameChange = name => this.setState({ name })

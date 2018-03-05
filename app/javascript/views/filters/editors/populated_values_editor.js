@@ -176,7 +176,7 @@ class PopulatedValuesEditor extends Component {
     const hasTextValues   = property && property.hasTextValues();
     const hasNumberValues = property && property.hasNumberValues();
 
-    if (type === 'score') {
+    if (type === 'score' || type === 'score_trend') {
       return NUMBER_ONLY_VALUE_FILTER_OPTIONS;
     }
 

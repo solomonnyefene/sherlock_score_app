@@ -1,3 +1,5 @@
+require_relative './reporting_db_macros.rb'
+
 module SpecMacros
   include Tokenable
   include ReportingDBMacros
