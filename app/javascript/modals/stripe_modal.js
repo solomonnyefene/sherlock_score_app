@@ -28,4 +28,3 @@ class StripeModal extends Component {
 }
 
 export default StripeModal;
-

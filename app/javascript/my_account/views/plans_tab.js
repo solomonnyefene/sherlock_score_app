@@ -141,7 +141,7 @@ class PlansTab extends Component {
     if (status === 'trialing') {
       this._showModal(planId);
     } else {
-      this._updateSubscription(planId);
+      this._updateSubscription();
     }
   }
 
@@ -161,23 +161,22 @@ class PlansTab extends Component {
 
     if (planId) {
       post(`/accounts/${account.id}/subscription`, { plan_id: planId }, ({ status }) => {
-        if (status === 200) {
-          this.setState({ showModal: false, planId: null }, () => {
-            this._renderSuccess('Account updated!');
-          });
-        } else {
-          this._renderError();
-        }
+        status === 200 ? this._renderSuccess('Account updated!') : this._renderError();
+        this._hideModal();
       });
     }
   }
 
-  _updateSubscription (planId) {
+  _updateSubscription () {
+    const { planId } = this.state;
     const { account } = this.context;
 
-    put(`/accounts/${account.id}/subscription`, { plan_id: planId }, ({ status }) => {
-      debugger;
-    });
+    if (planId) {
+      put(`/accounts/${account.id}/subscription`, { plan_id: planId }, ({ status }) => {
+        status === 200 ? this._renderSuccess('Account updated!') : this._renderError();
+        this._hideModal();
+      });
+    }
   }
 
   _showModal (planId) {

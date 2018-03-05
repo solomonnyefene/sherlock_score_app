@@ -5,6 +5,7 @@ import Field from './field';
 import StripeModal from 'modals/stripe_modal';
 import Notice from 'components/core/notice';
 import { put } from 'util/request_helpers';
+import { humanize } from 'util/format';
 import styles from './tabs.scss';
 
 const SUCCESS_MESSAGE = 'Your card has been updated';
@@ -104,10 +105,15 @@ class BillingTab extends Component {
     );
   }
 
+  _renderPlanName () {
+    const { subscription: { status, stripe_plan_id } } = this.context;
+
+    return status === 'trialing' ? 'Trial' : humanize(stripe_plan_id);
+  }
+
   render () {
     const { showModal } = this.state;
-    const { subscription: { status, name, last_four } } = this.context;
-    const planName = status === 'trialing' ? `Trial ${name}` : name;
+    const { subscription: { last_four } } = this.context;
     const data = [
       ['Feb 10, 2017', '6674', '$199', 'Paid', <a href="#">View</a>]
     ];
@@ -117,7 +123,7 @@ class BillingTab extends Component {
         <Notice ref={notice => this._notice = notice} />
         <div className={styles.category}>
           <h2 className={styles.header}>Current plan</h2>
-          <p>{planName}</p>
+          <p>{this._renderPlanName()}</p>
         </div>
         <div className={styles.category}>
           <h2 className={styles.header}>Credit card</h2>
