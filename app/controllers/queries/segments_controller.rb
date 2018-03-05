@@ -66,8 +66,6 @@ module Queries
 
       render json: { error: 'Segment has invalid filter tree.' }, status: 422 unless filter_tree.valid?
 
-      puts filter_tree.to_sql
-
       users = db.users_in_custom_segment(filter_tree.to_sql)
       @result = db.find_custom_segment(
         users: users,
