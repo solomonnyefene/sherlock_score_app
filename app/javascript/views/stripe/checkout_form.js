@@ -8,12 +8,18 @@ class CheckoutForm extends Component {
     onSubmit: PropTypes.func
   };
 
+  static contextTypes = {
+    user: PropTypes.shape({
+      name: PropTypes.string,
+      email: PropTypes.string
+    }).isRequired
+  };
+
   _onSubmit () {
     const { stripe, onSubmit } = this.props;
+    const { user: { name, email } } = this.context;
 
-    stripe.createToken({ name: 'Blobbert McBlobbertson' }).then(({ token }) => {
-      onSubmit(token);
-    });
+    stripe.createToken({ name, email }).then(({ token }) => onSubmit(token));
   }
 
   render () {
