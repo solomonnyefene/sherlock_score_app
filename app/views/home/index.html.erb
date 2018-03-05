@@ -23,6 +23,7 @@
   window.Score.subscription = {
     name: "<%= @account.subscription.name %>",
     status: "<%= @account.subscription.status %>",
+    last_four: "<%= @account.subscription.last_four %>",
     paywalled: <%= raw @account.subscription.paywalled?.to_json %>
   };
   window.Score.user = {

@@ -21,7 +21,7 @@ Rails.application.routes.draw do
   get '/me', to: 'me#get'
 
   resources :accounts, only: :index, defaults: { format: :json } do
-    resource :customer, only: :create
+    resource :customer, only: [:create, :update]
     resource :subscription, only: [:create, :show]
     resources :accounts_users, only: :index
   end
