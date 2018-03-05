@@ -17,7 +17,7 @@ class CheckoutForm extends Component {
 
   _onSubmit () {
     const { stripe, onSubmit } = this.props;
-    const { user: { name, email } } = this.context;
+    const { name, email } = this.context.user;
 
     stripe.createToken({ name, email }).then(({ token }) => onSubmit(token));
   }

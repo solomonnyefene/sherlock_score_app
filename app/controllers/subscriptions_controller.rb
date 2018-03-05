@@ -27,13 +27,9 @@ class SubscriptionsController < KmAuthenticatedController
     item.plan = params.require(:plan_id)
     item.save
     # Update local cache of subscription data
-    unless @subscription.update(update_params)
+    unless @subscription.update(stripe_plan_id: params[:plan_id])
       render_error status: 400, messages: @subscription.errors.full_messages
     end
-  end
-
-  def show
-    @subscription = @account.subscription
   end
 
   private
@@ -47,9 +43,5 @@ class SubscriptionsController < KmAuthenticatedController
       items: [{ plan: params.require(:plan_id) }],
       customer: @account.subscription.stripe_customer_id
     }
-  end
-
-  def update_params
-    params.permit(:plan_id)
   end
 end

@@ -141,7 +141,7 @@ class PlansTab extends Component {
     if (status === 'trialing') {
       this._showModal(planId);
     } else {
-      this._updateSubscription();
+      this._updateSubscription(planId);
     }
   }
 
@@ -167,8 +167,7 @@ class PlansTab extends Component {
     }
   }
 
-  _updateSubscription () {
-    const { planId } = this.state;
+  _updateSubscription (planId) {
     const { account } = this.context;
 
     if (planId) {

@@ -1,9 +1,0 @@
-{
-  subscription: {
-    account_id: @subscription.account_id,
-    status: @subscription.status,
-    trial_end: @subscription.trial_end&.iso8601
-    last_four: @subscription.last_four,
-    stripe_plan_id: @subscription.stripe_plan_id
-  }
-}

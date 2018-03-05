@@ -4,8 +4,8 @@ class CustomersController < KmAuthenticatedController
   def create
     # Update Stripe
     customer = Stripe::Customer.create(create_params)
-    card = customer.sources.data.first
     # Update local cache of subscription data
+    card = customer.sources.data.first
     subscription.update(
       stripe_customer_id: customer.id,
       stripe_card_id: card.id,

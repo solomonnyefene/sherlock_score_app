@@ -22,7 +22,7 @@ Rails.application.routes.draw do
 
   resources :accounts, only: :index, defaults: { format: :json } do
     resource :customer, only: [:create, :update]
-    resource :subscription, only: [:show, :create, :update]
+    resource :subscription, only: [:create, :update]
     resources :accounts_users, only: :index
   end
 

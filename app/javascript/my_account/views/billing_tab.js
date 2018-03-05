@@ -5,7 +5,7 @@ import Field from './field';
 import StripeModal from 'modals/stripe_modal';
 import Notice from 'components/core/notice';
 import { put } from 'util/request_helpers';
-import { humanize } from 'util/format';
+import { humanize, titleize } from 'util/format';
 import styles from './tabs.scss';
 
 const SUCCESS_MESSAGE = 'Your card has been updated';
@@ -44,7 +44,9 @@ class BillingTab extends Component {
       id: PropTypes.number.isRequired
     }).isRequired,
     subscription: PropTypes.shape({
-      name: PropTypes.string.isRequired
+      status: PropTypes.string.isRequired,
+      last_four: PropTypes.string,
+      stripe_plan_id: PropTypes.string
     }).isRequired
   };
 
@@ -56,12 +58,16 @@ class BillingTab extends Component {
     this.setState({ showModal: false });
   }
 
-  _updateCard (cardToken) {
+  _handleSubmit (cardToken) {
     if (cardToken.error) {
       this._renderError(cardToken.error);
       this._hideModal();
+    } else {
+      this._updateCard(cardToken);
     }
+  }
 
+  _updateCard (cardToken) {
     const { account } = this.context;
     const params = {
       stripe_card_id: cardToken.id,
@@ -69,12 +75,7 @@ class BillingTab extends Component {
     };
 
     return put(`/accounts/${account.id}/customer`, params, resp => {
-      if (resp.status === 200) {
-        this._renderSuccess(SUCCESS_MESSAGE);
-      } else {
-        this._renderError();
-      }
-
+      resp.status === 200 ? this._renderSuccess(SUCCESS_MESSAGE) : this._renderError();
       this._hideModal();
     });
   }
@@ -91,7 +92,7 @@ class BillingTab extends Component {
     return (
       <StripeModal
         onClose={() => this._hideModal()}
-        onSubmit={cardToken => this._updateCard(cardToken)}
+        onSubmit={cardToken => this._handleSubmit(cardToken)}
       />
     );
   }
@@ -106,14 +107,14 @@ class BillingTab extends Component {
   }
 
   _renderPlanName () {
-    const { subscription: { status, stripe_plan_id } } = this.context;
+    const { status, stripe_plan_id } = this.context.subscription;
 
-    return status === 'trialing' ? 'Trial' : humanize(stripe_plan_id);
+    return status === 'trialing' ? 'Trial' : titleize(humanize(stripe_plan_id));
   }
 
   render () {
     const { showModal } = this.state;
-    const { subscription: { last_four } } = this.context;
+    const { last_four } = this.context.subscription;
     const data = [
       ['Feb 10, 2017', '6674', '$199', 'Paid', <a href="#">View</a>]
     ];
