@@ -34,7 +34,11 @@ module FilterTree
     end
 
     def to_sql
-      where_decrease = 'score_change < 0 AND' if negate
+      if negate
+        where_direction = 'score_change < 0 AND'
+      else
+        where_direction = 'score_change > 0 AND'
+      end
 
       %[
         SELECT user_id
@@ -44,7 +48,7 @@ module FilterTree
           FROM
           current_user_score_trends_#{score.lookback_in_days}d
         ) trends
-        WHERE #{where_decrease  }
+        WHERE #{ where_direction }
           #{where_sql}
       ].squish
     end
