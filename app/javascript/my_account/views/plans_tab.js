@@ -4,17 +4,21 @@ import styles from './tabs.scss';
 import ButtonGroup from 'components/core/button_group';
 import StripeModal from 'modals/stripe_modal';
 import Notice from 'components/core/notice';
-import { post } from 'util/request_helpers';
+import { post, put } from 'util/request_helpers';
 
 /**
  * For new accounts that don't have card information on file, selecting a plan
  * needs to prompt for their card information.  This we send to Stripe directly,
- * and Stripe returns to us a token signifying their card.  We can then send
- * this card token to our server, where we will create a customer with Stripe.
- * Stripe, in turn, returns a customer ID that we can use to create a
- * subscription with Stripe.
+ * and Stripe returns to us a token signifying their card (`stripe_card_id`).
+ * We can then send this card token to our server, where we will create a
+ * customer with Stripe. Stripe, in turn, returns a customer ID
+ * (`stripe_customer_id`) that we can use to create a subscription with Stripe.
+ * Once created, we also store the subscription ID (`stripe_subscription_id`)
+ * as well as the subscription item id (`stripe_subscription_item_id`), which
+ * refers to the plan (`stripe_plan_id`).
  *
- * For existing accounts, we only need update the subscription to the new plan.
+ * For existing accounts, we only need update the subscription item to the new
+ * plan ID (`stripe_plan_id`).
  **/
 
 const DEFAULT_ERROR = 'There was an error processing your payment information.  Please try again or contact customer support.';
@@ -28,7 +32,7 @@ const TILES = {
   monthly: [
     {
       key: 'sherlock',
-      stripe_id: 'sherlock_monthly',
+      stripe_plan_id: 'sherlock_monthly',
       name: 'Sherlock',
       cost: '$599',
       period: 'month',
@@ -42,7 +46,7 @@ const TILES = {
     },
     {
       key: 'mycroft',
-      stripe_id: 'mycroft_monthly',
+      stripe_plan_id: 'mycroft_monthly',
       name: 'Mycroft',
       cost: '$199',
       period: 'month',
@@ -56,7 +60,7 @@ const TILES = {
     },
     {
       key: 'watson',
-      stripe_id: 'watson_monthly',
+      stripe_plan_id: 'watson_monthly',
       name: 'Watson',
       cost: '$129',
       period: 'month',
@@ -72,7 +76,7 @@ const TILES = {
   annual: [
     {
       key: 'sherlock',
-      stripe_id: 'sherlock_annual',
+      stripe_plan_id: 'sherlock_annual',
       name: 'Sherlock',
       cost: '$4,788',
       period: 'year',
@@ -86,7 +90,7 @@ const TILES = {
     },
     {
       key: 'mycroft',
-      stripe_id: 'mycroft_annual',
+      stripe_plan_id: 'mycroft_annual',
       name: 'Mycroft',
       cost: '$1,788',
       period: 'year',
@@ -100,7 +104,7 @@ const TILES = {
     },
     {
       key: 'watson',
-      stripe_id: 'watson_annual',
+      stripe_plan_id: 'watson_annual',
       name: 'Watson',
       cost: '$1,188',
       period: 'year',
@@ -135,16 +139,16 @@ class PlansTab extends Component {
     const { subscription: { status } } = this.context;
 
     if (status === 'trialing') {
-      this.setState({ showModal: true, planId });
+      this._showModal(planId);
     } else {
       this._updateSubscription(planId);
     }
   }
 
-  _createCustomer (cardToken, planId) {
+  _createCustomer (cardToken) {
     const { account } = this.context;
     const params = {
-      stripe_token: cardToken.id,
+      stripe_card_id: cardToken.id,
       last_four: cardToken.card.last4
     };
 
@@ -169,7 +173,11 @@ class PlansTab extends Component {
   }
 
   _updateSubscription (planId) {
+    const { account } = this.context;
 
+    put(`/accounts/${account.id}/subscription`, { plan_id: planId }, ({ status }) => {
+      debugger;
+    });
   }
 
   _showModal (planId) {
@@ -208,7 +216,7 @@ class PlansTab extends Component {
     );
   }
 
-  _renderTile ({ name, cost, features, period, stripe_id }) {
+  _renderTile ({ name, cost, features, period, stripe_plan_id }) {
     return (
       <li key={name} className={styles.tile}>
         <p className={styles.planName}>{name}</p>
@@ -221,7 +229,7 @@ class PlansTab extends Component {
           <li>
             <button
               className={styles.primaryButton}
-              onClick={() => this._upgradePlan(stripe_id)}
+              onClick={() => this._upgradePlan(stripe_plan_id)}
             >
               Choose plan
             </button>

@@ -2,9 +2,18 @@ class SubscriptionsController < KmAuthenticatedController
   load_and_authorize_resource :account, parent: true
 
   def create
-    Stripe::Subscription.create(create_params)
+    # Update Stripe
+    stripe_subscription = Stripe::Subscription.create(create_params)
+    # Update local cache of subscription data
+    subscription_item = stripe_subscription.items.data.first
+    subscription.update(
+      status: 'active',
+      stripe_subscription_id: stripe_subscription.id,
+      stripe_plan_id: subscription_item.plan.id,
+      stripe_subscription_item_id: subscription_item.id
+    )
 
-    unless subscription.update(status: 'active')
+    if subscription.errors.any?
       render_error status: 400, message: subscription.errors.full_messages
     end
   rescue Stripe::StripeError => e
@@ -13,8 +22,11 @@ class SubscriptionsController < KmAuthenticatedController
   end
 
   def update
-    @subscription = @account.subscription
-
+    # Update Stripe
+    item = Stripe::SubscriptionItem.retrieve(subscription.stripe_subscription_item_id)
+    item.plan = params.require(:plan_id)
+    item.save
+    # Update local cache of subscription data
     unless @subscription.update(update_params)
       render_error status: 400, messages: @subscription.errors.full_messages
     end
@@ -33,7 +45,7 @@ class SubscriptionsController < KmAuthenticatedController
   def create_params
     {
       items: [{ plan: params.require(:plan_id) }],
-      customer: @account.subscription.stripe_id
+      customer: @account.subscription.stripe_customer_id
     }
   end
 

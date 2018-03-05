@@ -2,9 +2,17 @@ class CustomersController < KmAuthenticatedController
   load_and_authorize_resource :account
 
   def create
+    # Update Stripe
     customer = Stripe::Customer.create(create_params)
+    card = customer.sources.data.first
+    # Update local cache of subscription data
+    subscription.update(
+      stripe_customer_id: customer.id,
+      stripe_card_id: card.id,
+      last_four: card.last4
+    )
 
-    unless subscription.update(stripe_id: customer.id, last_four: params[:last_four])
+    if subscription.errors.any?
       render_error status: 400, messages: subscription.errors.full_messages
     end
   rescue Stripe::StripeError => e
@@ -13,11 +21,18 @@ class CustomersController < KmAuthenticatedController
   end
 
   def update
-    customer = Stripe::Customer.retrieve(subscription.stripe_id)
-    customer.source = params.require(:stripe_token)
+    # Update Stripe
+    customer = Stripe::Customer.retrieve(subscription.stripe_customer_id)
+    customer.source = params.require(:stripe_card_id)
     customer.save
+    # Update local cache of subscription data
+    card = customer.sources.data.first
+    subscription.update(
+      stripe_card_id: card.id,
+      last_four: card.last4
+    )
 
-    unless subscription.update(update_params)
+    if subscription.errors.any?
       render_error status: 400, messages: subscription.errors.full_messages
     end
   rescue Stripe::StripeError => e
@@ -30,14 +45,8 @@ class CustomersController < KmAuthenticatedController
   def create_params
     {
       email: current_user.email,
-      source: params.require(:stripe_token)
+      source: params.require(:stripe_card_id)
     }
-  end
-
-  def update_params
-    params.permit(:last_four).merge(
-      stripe_id: params.require(:stripe_token)
-    )
   end
 
   def subscription

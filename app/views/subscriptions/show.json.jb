@@ -1,9 +1,9 @@
 {
   subscription: {
     account_id: @subscription.account_id,
-    stripe_id: @subscription.stripe_id,
-    name: @subscription.name,
     status: @subscription.status,
-    trial_end: @subscription.trial_end
+    trial_end: @subscription.trial_end&.iso8601
+    last_four: @subscription.last_four,
+    stripe_plan_id: @subscription.stripe_plan_id
   }
 }

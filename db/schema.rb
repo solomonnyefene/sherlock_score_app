@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20180302230116) do
+ActiveRecord::Schema.define(version: 20180305195210) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
@@ -92,7 +92,11 @@ ActiveRecord::Schema.define(version: 20180302230116) do
     t.string "status", null: false
     t.datetime "trial_end"
     t.string "last_four"
-    t.string "stripe_id"
+    t.string "stripe_card_id"
+    t.string "stripe_customer_id"
+    t.string "stripe_subscription_id"
+    t.string "stripe_plan_id"
+    t.string "stripe_subscription_item_id"
     t.index ["account_id"], name: "index_subscriptions_on_account_id"
   end
 

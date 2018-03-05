@@ -56,9 +56,14 @@ class BillingTab extends Component {
   }
 
   _updateCard (cardToken) {
+    if (cardToken.error) {
+      this._renderError(cardToken.error);
+      this._hideModal();
+    }
+
     const { account } = this.context;
     const params = {
-      stripe_token: cardToken.id,
+      stripe_card_id: cardToken.id,
       last_four: cardToken.card.last4
     };
 
@@ -69,7 +74,7 @@ class BillingTab extends Component {
         this._renderError();
       }
 
-      this.setState({ showModal: false });
+      this._hideModal();
     });
   }
 

@@ -21,10 +21,10 @@
     custom_segments_allowed: <%= @account.custom_segments_allowed %>
   };
   window.Score.subscription = {
-    name: "<%= @account.subscription.name %>",
-    status: "<%= @account.subscription.status %>",
-    last_four: "<%= @account.subscription.last_four %>",
-    paywalled: <%= raw @account.subscription.paywalled?.to_json %>
+    status: "<%= @subscription.status %>",
+    last_four: <%= raw @subscription.last_four.to_json %>,
+    paywalled: <%= raw @subscription.paywalled?.to_json %>
+    stripe_plan_id: <%= raw @subscription.stripe_plan_id.to_json %>
   };
   window.Score.user = {
     id: <%= current_user.id %>,
