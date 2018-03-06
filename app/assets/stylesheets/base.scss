@@ -29,7 +29,7 @@ main {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  height: 50vh;
+  min-height: 50vh;
   width: 50vw;
   background: #fff;
   text-align: center;
@@ -52,6 +52,12 @@ main {
     width: 85px;
     padding-right: 5px;
     text-align: right;
+    vertical-align: middle;
+
+    em {
+      color: #aaa;
+      font-size: 13px;
+    }
   }
 
   label {
@@ -60,6 +66,12 @@ main {
     padding-right: 10px;
     text-align: right;
     font-size: 14px;
+    vertical-align: middle;
+
+    em {
+      color: #aaa;
+      font-size: 13px;
+    }
   }
 
   input[type=email],
@@ -72,6 +84,7 @@ main {
     width: 200px;
     font-weight: bold;
     color: #4d556a;
+    vertical-align: middle;
   }
 
   input[type=checkbox] {
