@@ -3,6 +3,10 @@ class ApplicationController < ActionController::Base
 
   include Rescueable
 
+  def log(message, level = :info)
+    Rails.logger.send(level, message)
+  end
+
   private
 
   def after_sign_up_path_for(_resource)

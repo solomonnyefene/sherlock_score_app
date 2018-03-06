@@ -9,6 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const userJSON = window.Score.user || {};
   const accountJSON = window.Score.account || {};
   const subscriptionJSON = window.Score.subscription || {};
+  const stripeApiKey = window.Score.stripeApiKey || '';
   const product = new Product(productJSON);
 
   $.ajaxSetup({
@@ -23,7 +24,8 @@ document.addEventListener('DOMContentLoaded', () => {
       user={userJSON}
       account={accountJSON}
       subscription={subscriptionJSON}
+      stripeApiKey={stripeApiKey}
     />,
-    document.querySelector('body').appendChild(document.createElement('div')),
+    document.getElementById('app-root')
   );
 });

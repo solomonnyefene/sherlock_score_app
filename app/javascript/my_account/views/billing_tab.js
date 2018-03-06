@@ -1,6 +1,15 @@
+import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import Table from 'components/table/simple';
+import Field from './field';
+import StripeModal from 'modals/stripe_modal';
+import Notice from 'components/core/notice';
+import { put } from 'util/request_helpers';
+import { humanize, titleize } from 'util/format';
 import styles from './tabs.scss';
+
+const SUCCESS_MESSAGE = 'Your card has been updated';
+const DEFAULT_ERROR = 'There was a problem updating your card.  Please try again or contact customer success.';
 
 const COLUMNS = [
   {
@@ -26,26 +35,111 @@ const COLUMNS = [
 ];
 
 class BillingTab extends Component {
+  state = {
+    showModal: false
+  };
+
+  static contextTypes = {
+    account: PropTypes.shape({
+      id: PropTypes.number.isRequired
+    }).isRequired,
+    subscription: PropTypes.shape({
+      status: PropTypes.string.isRequired,
+      last_four: PropTypes.string,
+      stripe_plan_id: PropTypes.string
+    }).isRequired
+  };
+
+  _showModal () {
+    this.setState({ showModal: true });
+  }
+
+  _hideModal () {
+    this.setState({ showModal: false });
+  }
+
+  _handleSubmit (cardToken) {
+    if (cardToken.error) {
+      this._renderError(cardToken.error);
+      this._hideModal();
+    } else {
+      this._updateCard(cardToken);
+    }
+  }
+
+  _updateCard (cardToken) {
+    const { account } = this.context;
+    const params = {
+      stripe_card_id: cardToken.id,
+      last_four: cardToken.card.last4
+    };
+
+    return put(`/accounts/${account.id}/customer`, params, resp => {
+      resp.status === 200 ? this._renderSuccess(SUCCESS_MESSAGE) : this._renderError();
+      this._hideModal();
+    });
+  }
+
+  _renderSuccess (message) {
+    this._notice.show(message, 'success');
+  }
+
+  _renderError (message = DEFAULT_ERROR) {
+    this._notice.show(message, 'error');
+  }
+
+  _renderModal () {
+    return (
+      <StripeModal
+        onClose={() => this._hideModal()}
+        onSubmit={cardToken => this._handleSubmit(cardToken)}
+      />
+    );
+  }
+
   _renderCategory (header, value) {
     return (
       <div className={styles.category}>
         <h2 className={styles.header}>{header}</h2>
-        <p>{value}</p>
+        <Field value={value} />
       </div>
     );
   }
 
+  _renderPlanName () {
+    const { status, stripe_plan_id } = this.context.subscription;
+
+    return status === 'trialing' ? 'Trial' : titleize(humanize(stripe_plan_id));
+  }
+
   render () {
+    const { showModal } = this.state;
+    const { last_four } = this.context.subscription;
     const data = [
       ['Feb 10, 2017', '6674', '$199', 'Paid', <a href="#">View</a>]
     ];
 
     return(
       <div className={styles.container}>
-        {this._renderCategory('Current plan', 'Apprentice')}
-        {this._renderCategory('Credit card', '6674')}
+        <Notice ref={notice => this._notice = notice} />
+        <div className={styles.category}>
+          <h2 className={styles.header}>Current plan</h2>
+          <p>{this._renderPlanName()}</p>
+        </div>
+        <div className={styles.category}>
+          <h2 className={styles.header}>Credit card</h2>
+          <p>
+            {last_four || ''}
+            {last_four && (
+              <a className={styles.change} onClick={() => this._showModal()}>
+                change
+              </a>
+            )}
+          </p>
+        </div>
         <h2 className={styles.header}>Invoices</h2>
         <Table columns={COLUMNS} data={data}/>
+        {showModal && this._renderModal()}
       </div>
     )
   }

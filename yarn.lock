@@ -5691,6 +5691,12 @@ react-smooth@0.3.0:
     raf "^3.2.0"
     react-transition-group "^1.1.1"
 
+react-stripe-elements@^1.4.1:
+  version "1.4.1"
+  resolved "https://registry.yarnpkg.com/react-stripe-elements/-/react-stripe-elements-1.4.1.tgz#be281cd39dd1c127b1d338c86fc93423b5eb3322"
+  dependencies:
+    prop-types "^15.5.10"
+
 react-toggle@^4.0.2:
   version "4.0.2"
   resolved "https://registry.yarnpkg.com/react-toggle/-/react-toggle-4.0.2.tgz#77f487860efb87fafd197672a2db8c885be1440f"

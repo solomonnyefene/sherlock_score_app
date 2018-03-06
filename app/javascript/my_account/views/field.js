@@ -10,7 +10,7 @@ class Field extends Component {
   };
 
   static propTypes = {
-    field: PropTypes.string.isRequired,
+    field: PropTypes.string,
     value: PropTypes.string.isRequired,
     isEditable: PropTypes.bool,
     onClick: PropTypes.func,
@@ -57,7 +57,7 @@ class Field extends Component {
 
     return (
       <li>
-        <span className={styles.field}>{field}</span>
+        {field && <span className={styles.field}>{field}</span>}
         <span className={styles.value}>{value}</span>
         {isEditable && (
           <span
