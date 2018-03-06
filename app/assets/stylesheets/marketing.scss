@@ -269,7 +269,7 @@
           position: absolute;
           width: 24px;
           height: 24px;
-          background: #222;
+          background: #2ece9f;
           border-radius: 100%;
           left: 3px;
           top: 3px;
@@ -294,9 +294,20 @@
 
       th {
         text-align: left;
-        padding: 10px;
-        font-size: 24px;
-        font-weight: 900;
+        padding: 15px 10px;
+        font-size: 17px;
+        font-weight: 500;
+        color: #fff;
+
+        &:nth-child(2) {
+          background: #4a90e1;
+        }
+        &:nth-child(3) {
+          background: #AC59BF;
+        }
+        &:nth-child(4) {
+          background: #E6455A;
+        }
       }
 
       td {
@@ -310,6 +321,18 @@
       tr.large {
         font-size: 24px;
         font-weight: 900;
+
+        td {
+          &:nth-child(2) {
+            color: #4a90e1;
+          }
+          &:nth-child(3) {
+            color: #AC59BF;
+          }
+          &:nth-child(4) {
+            color: #E6455A;
+          }
+        }
       }
     }
 
