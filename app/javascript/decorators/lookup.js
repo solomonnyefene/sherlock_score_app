@@ -1,186 +1,97 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
-import { any, isNull, reduce } from 'underscore';
+import { any, isNull, reduce, omit } from 'underscore';
 import { get } from 'util/request_helpers';
-import { camelCase, isEmpty, map, pickBy, filter, mapKeys, omit } from 'lodash';
+import { camelCase, isEmpty, map, pickBy } from 'lodash';
 import { isNullOrUndefined } from 'util';
-import store, { cacheQueryResult } from './query/store'
 
 const lookup = defaultProps => (
   ComposedComponent => (
     class Lookup extends Component {
-      // Validate any key against query params
       static propTypes = {
-        loader: PropTypes.oneOfType([
-          PropTypes.func,
+        score: PropTypes.object.isRequired,
+        id: PropTypes.string.isRequired,
+        loader: PropTypes.any,
+        skip: PropTypes.boolean,
+        updateKey: PropTypes.string,
+        async: PropTypes.bool,
+        path: PropTypes.oneOfType([
           PropTypes.string,
-          PropTypes.element
+          PropTypes.func
+        ]).isRequired,
+        params: PropTypes.oneOfType([
+          PropTypes.string,
+          PropTypes.func
         ]),
-        transformer: PropTypes.func,
-        queries: PropTypes.shape({
-          query: function(prop, propName) {
-            PropTypes.oneOfType([
-              PropTypes.func,
-              PropTypes.shape({
-                score: PropTypes.object.isRequired,
-                skip: PropTypes.boolean,
-                updateKey: PropTypes.string,
-                async: PropTypes.bool,
-                path: PropTypes.oneOfType([
-                  PropTypes.string,
-                  PropTypes.func
-                ]).isRequired,
-                params: PropTypes.oneOfType([
-                  PropTypes.string,
-                  PropTypes.func
-                ]),
-                limit: PropTypes.number,
-                offset: PropTypes.number,
-                sortBy: PropTypes.string,
-                sortDirection: PropTypes.oneOf([
-                  'ASC',
-                  'asc',
-                  'DESC',
-                  'desc'
-                ])
-              })
-            ], prop)
-          }
-        })
+        limit: PropTypes.number,
+        offset: PropTypes.number,
+        sortBy: PropTypes.string,
+        sortDirection: PropTypes.oneOf([
+          'ASC',
+          'asc',
+          'DESC',
+          'desc'
+        ])
       }
 
-      static defaultProps = defaultProps
+      static defaultProps = {
+        path: '/',
+        params: {},
+        limit: 50,
+        offset: 0,
+        async: false,
+        ...defaultProps
+      }
 
       constructor(props) {
-        super(props)
+        const overriddenProps = { props, ...defaultProps }
+        super(overriddenProps);
 
         this.state = {
-          loading: true,
           data: {},
-          helpers: {},
-          queries: defaultProps.queries
+          params: overriddenProps.params,
+          path: overriddenProps.path,
+          limit: overriddenProps.limit,
+          offset: overriddenProps.offset,
+          sortBy: overriddenProps.sortBy,
+          sortDirection: overriddenProps.sortDirection
         }
       }
 
-      async componentDidMount() {
-        if (!this.props.skip) {
-          await this._getResults()
+      componentDidMount() {
+        if (this.props.skip) {
+          return
         }
+
+        this._getResults();
       }
 
-      async componentWillReceiveProps (nextProps) {
+      componentWillReceiveProps (nextProps) {
         if (nextProps.updateKey !== this.props.updateKey) {
-          await this._getResults()
+          this._resetResults();
         }
       }
 
-      async _getResults (id) {
-        const { queries } = this.state
-        const { score, loader, transformer } = this.props
-
-        if (id) {
-          const query = queries[id]
-          if (query.async) {
-            return this._getAsyncResult(queries[id])
-          }
-
-          this.setState({ loading: true })
-          await this._getAsyncResult(queries[id])
-          return this.setState({ loading: false })
+      componentDidUpdate () {
+        if (isEmpty(this.state.data)) {
+          this._getResults();
         }
+      }
 
-        const requiredQueries = pickBy(queries, q => !q.async)
-        const asyncQueries = pickBy(queries, q => q.async)
-
-        this.setState({ loading: true })
-
-        // Start those async queries.
-        Object.keys(asyncQueries).forEach(k => {
-          this._getAsyncResult(asyncQueries[k])
-        })
-
-        // Handle the required queries
-        const requiredResponses = await Promise.all(Object.keys(requiredQueries).map(async (key) => {
-          const query = requiredQueries[key]
-          const { limit, offset } = query
-
-          const endpoint = this.computeEndpoint(query)
-          if (!endpoint) {
-            console.log('The `path` or `params` returned false, skipping query.')
-            return null
-          }
-
-          const cachedResult = store[endpoint]
-          if (cachedResult) {
-            return cachedResult
-          }
-
-          const response = await get(endpoint)
+      _getResults () {
+        get(this._endpoint, response => {
           const data = reduce(response, (memo, value, key) => {
             memo[camelCase(key)] = value;
             return memo;
-          }, {})
+          }, {});
 
-          this.setState(prevState => ({
-            data,
-            helpers: {
-              ...prevState.helpers,
-              [key]: {
-                ...prevState.helpers[key],
-                perPage: limit,
-                offset: offset,
-                currentPage: Math.ceil((offset + limit) / limit),
-                totalPages: data.total && Math.ceil(data.total / limit),
-                ...data,
-                onSort: this._onSort(key),
-                onPageChange: this._onPageChange(key),
-                updateParams: this._updateParams(key),
-                refetch: () => this._getResults(key)
-              }
-            }
-          }))
-        }))
-
-        this.setState({ loading: false })
+          this.setState({ data });
+        });
       }
 
-      async _getAsyncResult(query) {
-        const endpoint = this.computeEndpoint(query)
-        if (!endpoint) {
-          console.log('The `path` or `params` returned false, skipping query.')
-          return null
-        }
-
-        await new Promise(resolve => setTimeout(resolve, 10000))
-
-        const cachedResult = store[endpoint]
-        if (cachedResult) {
-          return cachedResult
-        }
-
-        const response = get(endpoint)
-        const data = reduce(response, (memo, value, key) => {
-          memo[camelCase(key)] = value;
-          return memo;
-        }, {})
-
-        this.setState(prevState => ({
-          data: {
-            ...prevState.data,
-            asyncUsers: data
-          }
-        }))
-      }
-
-      computeEndpoint(query) {
-        const { score } = this.props
-        const {
-          path, params, limit, offset, sortBy: by, sortDirection: order
-        } = query
-
+      get _endpoint () {
+        const { path, params, limit, offset, sortBy: by, sortDirection: order } = this.state
         const computedPath = typeof path === 'function' ? path(this.props) : path
-
-        // Compute and build params
         const computedParams = typeof params === 'function' ? params(this.props) : params
         const setParams = pickBy({ limit, offset, by, order, ...computedParams }, val => !isNullOrUndefined(val))
         const queryParams = map(
@@ -188,72 +99,90 @@ const lookup = defaultProps => (
           (val, name) => `${name}=${val}`
         )
 
-        return `/scores/${ score.id }${ computedPath }?${ queryParams.join('&') }`;
+        return `${ computedPath }?${ queryParams.join('&') }`;
+      }
+
+      get _total() {
+        const { id } = this.props
+        const { data: { total } } = this.state
+        if(!total) {
+          console.warn(`No total returned for the query: ${ id }`)
+        }
+
+        return total
+      }
+
+      get _perPage() {
+        return this.state.limit
+      }
+
+      get _currentPage() {
+        const { limit, offset } = this.state
+        return Math.ceil((offset + limit) / limit)
+      }
+
+      get _totalPages() {
+        const { limit, data: { total } } = this.state
+        return Math.ceil(total / limit)
       }
 
       _resetResults () {
         this.setState({ data: {} });
       }
 
-      _onSort = id => ({ sortBy, sortDirection }) => {
-        this.setState(prevState => ({
-          queries: {
-            ...prevState.queries,
-            [id]: {
-              ...prevState.queries[id],
-              sortBy,
-              sortDirection
-            }
-          }
-        }), () => this._getResults(id))
+      _onSort = ({ sortBy, sortDirection, sorter, dataKey }) => {
+        if(sorter) {
+          // If a sorter is defined we don't send out a request. Instead, we sort the
+          // results in place. We should probably do this for all sort calls...
+          const sortedData = this.state.data[dataKey].sort(sorter)
+          this.setState(prevState => ({ data: { ...prevState.data, [dataKey]: sortedData } }))
+        } else {
+          this.setState({ sortBy, sortDirection }, this._resetResults)
+        }
       }
 
-      _onPageChange = id => page => {
-        this.setState(prevState => ({
-          queries: {
-            ...prevState.queries,
-            [id]: {
-              ...prevState.queries[id],
-              offset: (page * prevState.queries[id].limit) - prevState.queries[id].limit
-            }
-          }
-        }), () => this._getResults(id))
+      _onPageChange = page => {
+        this.setState(({ limit }) => ({ offset: (page * limit) - limit }), this._resetResults)
       }
 
-      _updateParams = id => newParams => {
-        this.setState(prevState => ({
-          queries: {
-            ...prevState.queries,
-            [id]: {
-              ...prevState.queries[id],
-              params: { ...prevState.queries[id].params, ...newParams }
-            }
-          }
-        }), () => this._getResults(id))
+      _updateParams = newParams => {
+        this.setState(({ params }) => ({
+          params: { ...params, ...newParams }
+        }), this._resetResults)
       }
 
       render() {
-        console
-        const { loading, data, helpers } = this.state
-        const { skip, loader, transformer } = this.props
+        const { id } = defaultProps
+        const { async, skip, loader } = this.props
+        const { data } = this.state
 
-        if (skip) {
-          return <ComposedComponent {...this.props} />
-        }
+        const loading = isEmpty(data)
+        const cleanProps = omit(this.props, Object.keys(Lookup.defaultProps))
 
         if (loading && loader) {
-          return loader;
+          return loader
         }
 
-        const rawData = {
-          loading,
-          data,
-          helpers
+        if (skip) {
+          return <ComposedComponent {...cleanProps} {...this.props} />
         }
 
-        const cookedData = transformer ? transformer(rawData) : rawData
+        const queryData = {
+          [id]: {
+            ...this.state,
+            loading,
+            total: this._total,
+            perPage: this._perPage,
+            totalPages: this._totalPages,
+            currentPage: this._currentPage,
+            onSort: this._onSort,
+            onPageChange: this._onPageChange,
+            updateParams: this._updateParams,
+            refetch: this._getResults
+          }
+        }
 
-        return <ComposedComponent {...omit(this.props, Object.keys(defaultProps))} queries={cookedData} {...(transformer && cookedData)} />;
+        return <ComposedComponent {...cleanProps} {...queryData} />;
       }
     }
   )

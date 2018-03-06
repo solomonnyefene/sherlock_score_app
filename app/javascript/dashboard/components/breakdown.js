@@ -20,14 +20,18 @@ const COLUMNS = [
 ];
 
 @lookup({
-  id: 'dashboard:event_breakdown',
+  id: 'dashboardEventBreakdown',
   path: ({ score }) => `/scores/${score.id}/dashboard/event_breakdown`,
   sortBy: INITIAL_SORT_BY,
   sortDirection: INITIAL_SORT_DIRECTION
 })
 class Breakdown extends Component {
   render () {
-    const { breakdown = [], onSort, loading } = this.props;
+    const { dashboardEventBreakdown } = this.props;
+    const { data: { breakdown = [] }, onSort, loading } = dashboardEventBreakdown;
+
+    console.log(breakdown)
+
     const data = breakdown.map(datum => ([
       titleize(datum.name),
       numeric(datum.counts),

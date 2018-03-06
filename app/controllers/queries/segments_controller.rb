@@ -10,6 +10,8 @@ module Queries
   ].freeze
 
     def index
+      @segments = default_segment_definitions + product.segments and return if metadata?
+
       default_segments = default_segment_definitions.map do |segment_def|
         segment = Segment.new(segment_def)
 
@@ -110,6 +112,10 @@ module Queries
         timezone: product.timezone,
         **segment_params
       )
+    end
+
+    def metadata?
+      params.key?(:metadata)
     end
 
     def default_segment?

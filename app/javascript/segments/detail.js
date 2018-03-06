@@ -124,7 +124,8 @@ class SegmentsDetail extends Component {
 
   render() {
     const { name, viewConditions, conditionsChanged } = this.state
-    const { score, total, segment, onSort, loading } = this.props;
+    const { score, activity } = this.props;
+    const { onSort, loading, data: { total, segment }  } = activity;
     const user = first(segment) || {};
     const eventNames = keys(omit(user, NON_EVENT_COLUMNS));
     const columns = [
