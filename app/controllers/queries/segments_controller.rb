@@ -13,6 +13,8 @@ module Queries
       default_segments = default_segment_definitions.map do |segment_def|
         segment = Segment.new(segment_def)
 
+        next { type: 'default' }.merge(segment.attributes) if metadata?
+
         filter_tree = FilterTree::Filter.from_type(
           db: db,
           timezone: product.timezone,
@@ -34,6 +36,8 @@ module Queries
       end.compact
 
       user_segments = product.segments.map do |segment|
+        next { type: 'custom' }.merge(segment.attributes) if metadata?
+
         filter_tree = FilterTree::Filter.from_type(
           db: db,
           timezone: product.timezone,
@@ -110,6 +114,10 @@ module Queries
         timezone: product.timezone,
         **segment_params
       )
+    end
+
+    def metadata?
+      params.key?(:metadata)
     end
 
     def default_segment?

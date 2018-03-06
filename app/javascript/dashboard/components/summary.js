@@ -16,6 +16,7 @@ const LOOKBACK_TO_AU_TITLE = {
 }
 
 @lookup({
+  id: 'dashboardSummary',
   loader: <LoadingTile />,
   path: ({ score }) => `/scores/${score.id}/dashboard/summary`
 })
@@ -26,7 +27,9 @@ class Summary extends Component {
   };
 
   render () {
-    const { activeUserCount, averageScore, score } = this.props;
+    const { score, dashboardSummary } = this.props;
+    const { data: { activeUserCount, averageScore } } = dashboardSummary;
+
     const percent = round(averageScore * 100, 1);
     const totalUsers = numeric(round(activeUserCount));
 

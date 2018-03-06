@@ -7,6 +7,7 @@ import Heading from 'components/layout/heading';
 import Table from 'components/table/simple';
 import Actions from 'components/table/cells/actions';
 import getScore from 'components/decorators/get_score';
+import compose from 'decorators/compose'
 import lookup from 'decorators/lookup';
 import LoadingTable from 'components/loading_table';
 import TooltipButton from 'components/core/tooltip_button';
@@ -21,6 +22,19 @@ const NAME_TO_BUCKET = {
   'Engaged': 3,
   'Most Engaged': 4,
 };
+
+const actions = id => ([
+  {
+    value: 'edit',
+    text: 'Edit',
+    onChange: ({ id }) => history.push(`/segments/${id}/edit`)
+  },
+  {
+    value: 'delete',
+    text: 'Delete',
+    onChange: ({ id }) => this._deleteSegment({ id })
+  }
+]);
 
 const COLUMNS = [
   {
@@ -38,6 +52,13 @@ const COLUMNS = [
     name: 'Avg Score',
     type: 'donut',
     render: ({ average_score }) => average_score
+  },
+  {
+    id: 'actions',
+    name: 'Actions',
+    type: 'actions',
+    loading: ({ type }) => !type,
+    render: ({ id, type }) => ({ disabled: type === 'default', actions: actions(id), rowData: { id }, message: 'default' })
   }
 ];
 
@@ -54,12 +75,22 @@ const Loading = () => (
   </div>
 );
 
-@getScore({ loader: <Loading /> })
-@lookup({
-  id: 'segments',
-  path: ({ score }) => `/scores/${score.id}/segments`,
-  loader: <Loading />
-})
+@compose(
+  getScore({ loader: <Loading /> }),
+  lookup({
+    id: 'segmentMetadataQuery',
+    loader: <Loading />,
+    path: ({ score }) => `/scores/${score.id}/segments`,
+    params: {
+      metadata: true
+    }
+  }),
+  lookup({
+    id: 'segmentDataQuery',
+    async: true,
+    path: ({ score }) => `/scores/${score.id}/segments`
+  })
+)
 class Overview extends Component {
   static propTypes = {
     product: PropTypes.object.isRequired,
@@ -113,30 +144,9 @@ class Overview extends Component {
   }
 
   render () {
-    const { segments, onSort, history, product } = this.props;
+    const { segmentMetadataQuery, segmentDataQuery, history, product } = this.props;
     const { account: { custom_segments_allowed } } = this.context;
-    const isAtCap = segments.length >= custom_segments_allowed;
-    const actions = [
-      {
-        value: 'edit',
-        text: 'Edit',
-        onChange: ({ id }) => history.push(`/segments/${id}/edit`)
-      },
-      {
-        value: 'delete',
-        text: 'Delete',
-        onChange: ({ id }) => this._deleteSegment({ id })
-      }
-    ];
-    const columns = [
-      ...COLUMNS,
-      {
-        id: 'actions',
-        name: 'Actions',
-        type: 'actions',
-        render: ({ id, type }) => ({ disabled: type === 'default', actions, rowData: { id }, message: 'default' })
-      }
-    ];
+    const isAtCap = segmentMetadataQuery.data.segments.length >= custom_segments_allowed;
 
     return (
       <div>
@@ -148,7 +158,7 @@ class Overview extends Component {
         </Heading>
         <div className={styles.content}>
           <div className={styles.segments}>
-            <Table onSort={onSort} columns={columns} data={segments} />
+            <Table onSort={segmentDataQuery.onSort} columns={COLUMNS} data={segmentDataQuery.data.segments || segmentMetadataQuery.data.segments} />
           </div>
         </div>
       </div>

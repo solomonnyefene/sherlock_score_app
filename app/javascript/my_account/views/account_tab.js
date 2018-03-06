@@ -10,6 +10,7 @@ import { put } from 'util/request_helpers';
 import styles from './tabs.scss';
 
 @lookup({
+  id: 'account',
   loader: 'Loading...',
   path: ({ product }) => `/products/${product.id}/usage`
 })
@@ -91,7 +92,8 @@ class AccountTab extends Component {
   }
 
   render () {
-    const { product, account, usage } = this.props;
+    const { product } = this.props;
+    const { data: { account, usage } } = this.props.account;
     const companyFields = [
       {
         key: 'team',

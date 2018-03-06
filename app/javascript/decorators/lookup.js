@@ -1,27 +1,62 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
-import { any, isNull, reduce } from 'underscore';
+import { any, isNull, reduce, omit } from 'underscore';
 import { get } from 'util/request_helpers';
 import { camelCase, isEmpty, map, pickBy } from 'lodash';
 import { isNullOrUndefined } from 'util';
 
-const lookup = ({ loader = null, path: initialPath = '/', params: initialParams = {}, limit: initialLimit = 50, offset: initialOffset = 0, id = null, sortDirection: initialSortDirection, sortBy: initialSortBy } = {}) => (
+const lookup = defaultProps => (
   ComposedComponent => (
     class Lookup extends Component {
-      state = {
-        params: initialParams,
-        path: initialPath,
-        limit: initialLimit,
-        offset: initialOffset,
-        sortBy: initialSortBy,
-        sortDirection: initialSortDirection,
-        data: {}
-      };
-
       static propTypes = {
+        score: PropTypes.object.isRequired,
+        id: PropTypes.string.isRequired,
+        loader: PropTypes.any,
         skip: PropTypes.boolean,
-        updateKey: PropTypes.string
-      };
+        updateKey: PropTypes.string,
+        async: PropTypes.bool,
+        path: PropTypes.oneOfType([
+          PropTypes.string,
+          PropTypes.func
+        ]).isRequired,
+        params: PropTypes.oneOfType([
+          PropTypes.string,
+          PropTypes.func
+        ]),
+        limit: PropTypes.number,
+        offset: PropTypes.number,
+        sortBy: PropTypes.string,
+        sortDirection: PropTypes.oneOf([
+          'ASC',
+          'asc',
+          'DESC',
+          'desc'
+        ])
+      }
+
+      static defaultProps = {
+        path: '/',
+        params: {},
+        limit: 50,
+        offset: 0,
+        async: false,
+        ...defaultProps
+      }
+
+      constructor(props) {
+        const overriddenProps = { props, ...defaultProps }
+        super(overriddenProps);
+
+        this.state = {
+          data: {},
+          params: overriddenProps.params,
+          path: overriddenProps.path,
+          limit: overriddenProps.limit,
+          offset: overriddenProps.offset,
+          sortBy: overriddenProps.sortBy,
+          sortDirection: overriddenProps.sortDirection
+        }
+      }
 
       componentDidMount() {
         if (this.props.skip) {
@@ -68,6 +103,7 @@ const lookup = ({ loader = null, path: initialPath = '/', params: initialParams 
       }
 
       get _total() {
+        const { id } = this.props
         const { data: { total } } = this.state
         if(!total) {
           console.warn(`No total returned for the query: ${ id }`)
@@ -116,28 +152,37 @@ const lookup = ({ loader = null, path: initialPath = '/', params: initialParams 
       }
 
       render() {
-        const isLoading = isEmpty(this.state.data)
+        const { id } = defaultProps
+        const { async, skip, loader } = this.props
+        const { data } = this.state
 
-        if (isLoading && loader) {
-          return loader;
+        const loading = isEmpty(data)
+        const cleanProps = omit(this.props, Object.keys(Lookup.defaultProps))
+
+        if (loading && loader) {
+          return loader
         }
 
-        if (this.props.skip) {
-          return <ComposedComponent {...this.props} />
+        if (skip) {
+          return <ComposedComponent {...cleanProps} {...this.props} />
         }
 
-        const helpers = {
-          total: this._total,
-          perPage: this._perPage,
-          totalPages: this._totalPages,
-          currentPage: this._currentPage,
-          onSort: this._onSort,
-          onPageChange: this._onPageChange,
-          updateParams: this._updateParams,
-          refetch: this._getResults
+        const queryData = {
+          [id]: {
+            ...this.state,
+            loading,
+            total: this._total,
+            perPage: this._perPage,
+            totalPages: this._totalPages,
+            currentPage: this._currentPage,
+            onSort: this._onSort,
+            onPageChange: this._onPageChange,
+            updateParams: this._updateParams,
+            refetch: this._getResults
+          }
         }
 
-        return <ComposedComponent {...this.props} {...this.state} {...this.state.data} {...helpers} loading={isLoading} />;
+        return <ComposedComponent {...cleanProps} {...queryData} />;
       }
     }
   )

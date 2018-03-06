@@ -65,7 +65,7 @@ const Loading = () => (
 
 @getScore({ loader: <Loading /> })
 @lookup({
-  id: 'activity',
+  id: 'activityQuery',
   path: ({ score }) => `/scores/${score.id}/activity`,
   params: {
     event_filter: DEFAULT_EVENT_FILTER
@@ -80,7 +80,8 @@ export default class Activity extends Component {
   }
 
   render() {
-    const { lookback, activity, onSort, params: { event_filter }, ...paginator } = this.props;
+    const { activityQuery } = this.props;
+    const { data:{ lookback, activity }, onSort, params: { event_filter }, ...paginator } = activityQuery
 
     return (
       <div>

@@ -71,7 +71,10 @@ const request = (url, config) => window.fetch(url, config).then(results => resul
 export const get = (url = '/', callback = noop) => {
   const config = getConfig();
 
-  return request(url, config).then(callback);
+  return request(url, config).then(r => {
+    callback(r)
+    return r
+  });
 };
 
 export const post = (url = '/', params = {}, callback = noop) => {
