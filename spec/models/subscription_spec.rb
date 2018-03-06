@@ -6,7 +6,6 @@ RSpec.describe Subscription do
   end
 
   describe 'validations' do
-    it { expect(subject).to validate_presence_of :name }
     it { expect(subject).to validate_presence_of :account_id }
     it do
       expect(subject).to validate_inclusion_of(:status).in_array(

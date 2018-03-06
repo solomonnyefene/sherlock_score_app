@@ -1,3 +1,6 @@
+<div id="app-root"></div>
+<div id="modal-root"></div>
+<script id="stripe-js" src="https://js.stripe.com/v3/" async></script>
 <script>
   window.Score = {};
   window.Score.product = {
@@ -18,13 +21,17 @@
     custom_segments_allowed: <%= @account.custom_segments_allowed %>
   };
   window.Score.subscription = {
-    paywalled: <%= raw @account.subscription.paywalled?.to_json %>,
+    status: "<%= @subscription.status %>",
+    last_four: <%= raw @subscription.last_four.to_json %>,
+    paywalled: <%= raw @subscription.paywalled?.to_json %>,
+    stripe_plan_id: <%= raw @subscription.stripe_plan_id.to_json %>
   };
   window.Score.user = {
     id: <%= current_user.id %>,
     email: "<%= current_user.email %>",
     name: "<%= current_user.email.sub(/@.*/, '') %>"
   };
+  window.Score.stripeApiKey = "<%= ENV['STRIPE_PUBLISHABLE_API_KEY'] %>"
 </script>
 
 <%= javascript_pack_tag 'app' %>

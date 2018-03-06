@@ -49,6 +49,6 @@ class KmRegistrationsController < AuthenticatedController
   end
 
   def subscription_params
-    { name: 'Watson', status: 'trialing', trial_ends: 30.days.from_now }
+    { status: 'trialing', trial_ends: 17.days.from_now }
   end
 end
