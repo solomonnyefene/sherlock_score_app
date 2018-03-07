@@ -1,10 +1,9 @@
 class ConnectionAuthorizationsController < AuthenticatedController
   load_and_authorize_resource :product
-  load_and_authorize_resource :connection_authorization, only: :index, through: :product
   before_action :find_connection_authorization_by_integration, only: :show
 
   def index
-    @connection_authorizations = @connection_authorizations.includes(:connections)
+    @connection_authorizations = @product.connection_authorizations.includes(:connections)
   end
 
   def show; end
