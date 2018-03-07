@@ -75,6 +75,10 @@ Rails.application.routes.draw do
     resources :users
   end
 
+  scope module: 'billing' do
+    resources :events, only: :create
+  end
+
   mount Sidekiq::Web => '/sidekiq'
 
   get '*path', to: 'home#index'
