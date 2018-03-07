@@ -6,56 +6,59 @@ class Ability
 
     alias_action :create, :read, :update, :destroy, to: :crud
 
-    can :crud, Product, account: {
-      accounts_users: {
-        user_id: user.id
-      }
-    }
+    can :read, Account do |account|
+      users = account.users
+      subscription = account.subscription
 
-    can :read, Account, accounts_users: {
-      user_id: user.id
-    }
+      !subscription.paywalled? && users.find_by(id: user.id).present?
+    end
 
-    can :crud, ConnectionAuthorization, product: {
-      account: {
-        accounts_users: {
-          user_id: user.id
-        }
-      }
-    }
+    can :crud, Product do |product|
+      account = product.account
+      users = account.users
+      subscription = account.subscription
 
-    can :crud, Connection, score: {
-      product: {
-        account: {
-          accounts_users: {
-            user_id: user.id
-          }
-        }
-      }
-    }
+      !subscription.paywalled? && users.find_by(id: user.id).present?
+    end
 
-    can :crud, Score, product: {
-      account: {
-        accounts_users: {
-          user_id: user.id
-        }
-      }
-    }
+    can :crud, ConnectionAuthorization do |auth|
+      account = auth.product.account
+      users = account.users
+      subscription = account.subscription
 
-    can :crud, Segment, product: {
-      account: {
-        accounts_users: {
-          user_id: user.id
-        }
-      }
-    }
+      !subscription.paywalled? && users.find_by(id: user.id).present?
+    end
 
-    can :crud, MonitoredSegment, product: {
-      account: {
-        accounts_users: {
-          user_id: user.id
-        }
-      }
-    }
+    can :crud, Score do |score|
+      account = score.product.account
+      users = account.users
+      subscription = account.subscription
+
+      !subscription.paywalled? && users.find_by(id: user.id).present?
+    end
+
+    can :crud, Connection do |connection|
+      account = connection.score.product.account
+      users = account.users
+      subscription = account.subscription
+
+      !subscription.paywalled? && users.find_by(id: user.id).present?
+    end
+
+    can :crud, Segment do |segment|
+      account = segment.product.account
+      users = account.users
+      subscription = account.subscription
+
+      !subscription.paywalled? && users.find_by(id: user.id).present?
+    end
+
+    can :crud, MonitoredSegment do |monitored_segment|
+      account = monitored_segment.product.account
+      users = account.users
+      subscription = account.subscription
+
+      !subscription.paywalled? && users.find_by(id: user.id).present?
+    end
   end
 end

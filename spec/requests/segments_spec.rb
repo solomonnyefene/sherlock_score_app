@@ -3,9 +3,12 @@ require 'rails_helper'
 RSpec.describe SegmentsController do
   let(:json) { Oj.load(response.body, symbol_keys: true) }
   let(:user) { create(:user) }
-  let!(:product) { create(:product) }
+  let(:product) { create(:product) }
 
-  before { seed_event(id: 1, name: 'visited site') }
+  before(:each) do
+    create(:subscription, status: 'active', account: product.account)
+    seed_event(id: 1, name: 'visited site')
+  end
 
   context '#index' do
     subject { get "/products/#{product.id}/segments", as: :json }
@@ -21,6 +24,27 @@ RSpec.describe SegmentsController do
         let(:user) { create(:user, :registered) }
 
         context 'when unauthorized' do
+          it 'returns a 403 Forbidden' do
+            subject
+
+            expect(json).to eq(
+              status: 403,
+              messages: ['You are not authorized to access this page.']
+            )
+          end
+        end
+
+        context 'when paywalled' do
+          let(:user) { create(:user, :registered) }
+          let(:product) { user.products.first }
+
+          before do
+            product.account.subscription.update(
+              status: 'trialing',
+              trial_end: 3.days.ago
+            )
+          end
+
           it 'returns a 403 Forbidden' do
             subject
 

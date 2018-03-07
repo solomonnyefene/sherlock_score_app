@@ -23,6 +23,7 @@ RSpec.describe ProductsController do
           before do
             another_user = create(:user)
             another_account = create(:account)
+            create(:subscription, account: product.account, status: 'active')
             create(:accounts_user, user: another_user, account: another_account)
             create(:product, account: another_account)
           end

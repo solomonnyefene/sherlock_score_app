@@ -6,6 +6,7 @@ FactoryBot.define do
     trait :registered do
       after :create do |user|
         account = create(:account)
+        create(:subscription, account: account)
         create(:accounts_user, account: account, user: user)
         create(:product, account: account)
       end
