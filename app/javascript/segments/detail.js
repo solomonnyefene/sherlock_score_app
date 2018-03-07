@@ -66,13 +66,13 @@ class SegmentsDetail extends Component {
     super(props)
 
     this.state = {
-      name: props.name,
+      name: props.activity.data.name,
       viewConditions: false
     }
   }
 
   componentWillReceiveProps(nextProps) {
-    this.setState({ name: nextProps.name })
+    this.setState({ name: nextProps.activity.data.name })
 
     if (this.props.loading && !nextProps.loading) {
       this.filter = new Filters.parse(nextProps.filter, this.props.product)
@@ -136,7 +136,7 @@ class SegmentsDetail extends Component {
     return (
       <div>
         <Heading>
-          <Link to="/segments">Segments</Link> / <EditableText onEnter={this.onSaveName} onChange={this.onNameChange} text={name}/>
+          <Link to="/segments">Segments</Link> / <EditableText disabled={segmentType === 'default'} onEnter={this.onSaveName} onChange={this.onNameChange} text={name}/>
           { !viewConditions &&
             <Button onClick={this.showConditions} className={s.headingBtn}>Show conditions</Button> }
           { viewConditions &&
