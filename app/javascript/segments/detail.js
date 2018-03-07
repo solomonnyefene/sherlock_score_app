@@ -74,8 +74,8 @@ class SegmentsDetail extends Component {
   componentWillReceiveProps(nextProps) {
     this.setState({ name: nextProps.activity.data.name })
 
-    if (this.props.loading && !nextProps.loading) {
-      this.filter = new Filters.parse(nextProps.filter, this.props.product)
+    if (this.props.activity.loading && !nextProps.activity.loading) {
+      this.filter = new Filters.parse(nextProps.activity.data.filter, this.props.product)
     }
   }
 
