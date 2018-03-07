@@ -124,8 +124,8 @@ class SegmentsDetail extends Component {
 
   render() {
     const { name, viewConditions, conditionsChanged } = this.state
-    const { score, activity } = this.props;
-    const { onSort, loading, data: { total, segment }  } = activity;
+    const { score, activity, segmentType } = this.props;
+    const { onSort, loading, data: { total, segment }, ...paginator  } = activity;
     const user = first(segment) || {};
     const eventNames = keys(omit(user, NON_EVENT_COLUMNS));
     const columns = [
@@ -157,7 +157,7 @@ class SegmentsDetail extends Component {
             { !viewConditions && [
               <h1>{total} Active Users</h1>,
               <Table loading={loading} onSort={onSort} data={segment} columns={columns} fixedColumn={true} />,
-              <Paginator {...this.props} />
+              <Paginator {...paginator} />
             ] }
             { viewConditions && [
               <h1>Preview Active Users</h1>,
