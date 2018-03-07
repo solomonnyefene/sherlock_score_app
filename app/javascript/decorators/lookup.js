@@ -44,17 +44,16 @@ const lookup = defaultProps => (
       }
 
       constructor(props) {
-        const overriddenProps = { props, ...defaultProps }
-        super(overriddenProps);
+        super(props);
 
         this.state = {
           data: {},
-          params: overriddenProps.params,
-          path: overriddenProps.path,
-          limit: overriddenProps.limit,
-          offset: overriddenProps.offset,
-          sortBy: overriddenProps.sortBy,
-          sortDirection: overriddenProps.sortDirection
+          params: props.params,
+          path: props.path,
+          limit: props.limit,
+          offset: props.offset,
+          sortBy: props.sortBy,
+          sortDirection: props.sortDirection
         }
       }
 

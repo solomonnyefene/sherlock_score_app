@@ -6,7 +6,8 @@ class EditableText extends Component {
   static propTypes = {
     text: PropTypes.string,
     onChange: PropTypes.func,
-    onEnter: PropTypes.func
+    onEnter: PropTypes.func,
+    disabled: PropTypes.bool
   };
 
   state = {
@@ -41,12 +42,13 @@ class EditableText extends Component {
   }
 
   render () {
-    const { text } = this.props
+    const { text, disabled } = this.props
     const { width } = this.state;
 
     return (
       <div className={ s.container }>
         <input
+          disabled={disabled}
           ref={n => { this.input = n }}
           value={text}
           onKeyPress={e => this._onPress(e)}
@@ -54,9 +56,10 @@ class EditableText extends Component {
           onChange={e => this._updateValue(e.target.value)}
           style={{ width }}
         />
-        <span
-          onClick={() => this.input.focus()}
-          className={s.edit}>✎</span>
+        { !disabled
+          && <span
+              onClick={() => this.input.focus()}
+              className={s.edit}>✎</span> }
         <pre ref={pre => {this._pre = pre}}>{text}</pre>
       </div>
     );

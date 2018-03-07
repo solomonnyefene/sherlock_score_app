@@ -66,13 +66,13 @@ class SegmentsDetail extends Component {
     super(props)
 
     this.state = {
-      name: props.name,
+      name: props.activity.data.name,
       viewConditions: false
     }
   }
 
   componentWillReceiveProps(nextProps) {
-    this.setState({ name: nextProps.name })
+    this.setState({ name: nextProps.activity.data.name })
 
     if (this.props.loading && !nextProps.loading) {
       this.filter = new Filters.parse(nextProps.filter, this.props.product)
@@ -124,8 +124,8 @@ class SegmentsDetail extends Component {
 
   render() {
     const { name, viewConditions, conditionsChanged } = this.state
-    const { score, activity } = this.props;
-    const { onSort, loading, data: { total, segment }  } = activity;
+    const { score, activity, segmentType } = this.props;
+    const { onSort, loading, data: { total, segment }, ...paginator  } = activity;
     const user = first(segment) || {};
     const eventNames = keys(omit(user, NON_EVENT_COLUMNS));
     const columns = [
@@ -136,7 +136,7 @@ class SegmentsDetail extends Component {
     return (
       <div>
         <Heading>
-          <Link to="/segments">Segments</Link> / <EditableText onEnter={this.onSaveName} onChange={this.onNameChange} text={name}/>
+          <Link to="/segments">Segments</Link> / <EditableText disabled={segmentType === 'default'} onEnter={this.onSaveName} onChange={this.onNameChange} text={name}/>
           { !viewConditions &&
             <Button onClick={this.showConditions} className={s.headingBtn}>Show conditions</Button> }
           { viewConditions &&
@@ -157,7 +157,7 @@ class SegmentsDetail extends Component {
             { !viewConditions && [
               <h1>{total} Active Users</h1>,
               <Table loading={loading} onSort={onSort} data={segment} columns={columns} fixedColumn={true} />,
-              <Paginator {...this.props} />
+              <Paginator {...paginator} />
             ] }
             { viewConditions && [
               <h1>Preview Active Users</h1>,
