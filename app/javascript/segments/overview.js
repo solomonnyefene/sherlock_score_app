@@ -14,7 +14,7 @@ import TooltipButton from 'components/core/tooltip_button';
 import MaterialIcon from 'material-icons-react';
 import buttonStyles from 'views/filters/edit_filter_button.scss';
 import { destroy } from 'util/request_helpers';
-import { kebabCase } from 'lodash';
+import { kebabCase, noop } from 'lodash';
 
 const NAME_TO_BUCKET = {
   'Least Engaged': 1,
@@ -23,7 +23,7 @@ const NAME_TO_BUCKET = {
   'Most Engaged': 4,
 };
 
-const actions = id => ([
+const actions = (id, deleteAction) => ([
   {
     value: 'edit',
     text: 'Edit',
@@ -32,11 +32,11 @@ const actions = id => ([
   {
     value: 'delete',
     text: 'Delete',
-    onChange: ({ id }) => this._deleteSegment({ id })
+    onChange: ({ id }) => deleteAction({ id })
   }
 ]);
 
-const COLUMNS = [
+const COLUMNS = deleteAction => ([
   {
     id: 'name',
     name: 'Segment',
@@ -58,9 +58,9 @@ const COLUMNS = [
     name: 'Actions',
     type: 'actions',
     loading: ({ type }) => !type,
-    render: ({ id, type }) => ({ disabled: type === 'default', actions: actions(id), rowData: { id }, message: 'default' })
+    render: ({ id, type }) => ({ disabled: type === 'default', actions: actions(id, deleteAction), rowData: { id }, message: 'default' })
   }
-];
+]);
 
 const Loading = () => (
   <div>
@@ -69,7 +69,7 @@ const Loading = () => (
     </Heading>
     <div className={styles.content}>
       <div className={styles.segments}>
-        <LoadingTable columns={COLUMNS} rows={4} />
+        <LoadingTable columns={COLUMNS(noop)} rows={4} />
       </div>
     </div>
   </div>
@@ -103,7 +103,7 @@ class Overview extends Component {
     account: PropTypes.object
   };
 
-  _deleteSegment ({ id }) {
+  _deleteSegment = ({ id }) => {
     const { product } = this.props;
     const isSure = confirm('Are you sure you want to delete this segment?');
 
@@ -114,7 +114,7 @@ class Overview extends Component {
     }
   }
 
-  _renderDisabledButton () {
+  _renderDisabledButton = () => {
     return (
       <div>
         <TooltipButton title='You have met your allowance of custom segments.'>
@@ -132,7 +132,7 @@ class Overview extends Component {
     );
   }
 
-  _renderCreateSegmentButton () {
+  _renderCreateSegmentButton = () => {
     return (
       <Link
         className={buttonStyles.filterButton}
@@ -158,7 +158,7 @@ class Overview extends Component {
         </Heading>
         <div className={styles.content}>
           <div className={styles.segments}>
-            <Table onSort={segmentDataQuery.onSort} columns={COLUMNS} data={segmentDataQuery.data.segments || segmentMetadataQuery.data.segments} />
+            <Table onSort={segmentDataQuery.onSort} columns={COLUMNS(this._deleteSegment)} data={segmentDataQuery.data.segments || segmentMetadataQuery.data.segments} />
           </div>
         </div>
       </div>
