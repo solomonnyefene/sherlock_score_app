@@ -4,21 +4,20 @@ module Billing
 
     before_action :validate_signature!
 
-    # http_basic_authenticate_with(
-    #   name: ENV['STRIPE_WEBHOOOK_USERNAME'],
-    #   password: ENV['STRIPE_WEBHOOOK_PASSWORD']
-    # )
-
     def create
-      # Process Stripe Events
-
-      head :ok
+      if subscription.update(update_params)
+        head :ok
+      else
+        render_error status: 400, messages: subscription.errors.full_messages
+      end
+    rescue Stripe::APIConnectionError, Stripe::StripeError
+      head :bad_gateway
     end
 
     private
 
     def validate_signature!
-      event = Stripe::Webhook.construct_event(
+      Stripe::Webhook.construct_event(
         payload, signature, ENV['STRIPE_WEBHOOK_SECRET']
       )
     rescue JSON::ParserError => e
@@ -31,12 +30,28 @@ module Billing
       @payload ||= request.body.read
     end
 
-    def event
-      @event ||= JSON.parse(payload)
-    end
-
     def signature
       @signature ||= request.env['HTTP_STRIPE_SIGNATURE']
+    end
+
+    def event
+      @event ||= Stripe::Event.retrieve(params[:id])
+    end
+
+    def stripe_subscription
+      @stripe_subscription ||= event.data.object
+    end
+
+    def subscription
+      @subscription ||= Subscription.find(stripe_subscription.id)
+    end
+
+    def update_params
+      {
+        status: stripe_subscription.status,
+        stripe_subscription_item_id: stripe_subscription.items.data[0].id,
+        stripe_plan_id: stripe_subscription.plan.id
+      }
     end
   end
 end
