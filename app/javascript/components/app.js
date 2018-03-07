@@ -1,13 +1,14 @@
 import PropTypes from 'prop-types';
 import $ from 'jquery';
 import React, { Component } from 'react';
+import { StripeProvider } from 'react-stripe-elements';
 import {
   BrowserRouter as Router,
   IndexRoute,
   Route,
   Link,
   Switch
-} from 'react-router-dom'
+} from 'react-router-dom';
 import FocusStack, { ROUTE_CHANGE } from 'focus_stack/focus_stack';
 import Dashboard from '../dashboard';
 import Preview from '../preview';
@@ -42,20 +43,42 @@ class App extends Component {
     user: PropTypes.object,
     account: PropTypes.object,
     product: PropTypes.object,
-    subscription: PropTypes.object
+    subscription: PropTypes.object,
+    stripeApiKey: PropTypes.string.isRequired
   };
+
+  state = {
+    stripe: null
+  };
+
+  getChildContext () {
+    const { product, user, account, subscription } = this.props;
+
+    return { product, user, account, subscription };
+  }
 
   componentWillMount() {
     this._focusStack = new FocusStack();
   }
 
-  getChildContext() {
-    const { product, user, account } = this.props;
+  componentDidMount () {
+    const { stripeApiKey } = this.props;
 
-    return { product, user, account };
+    if (window.Stripe) {
+      this._setStripe();
+    } else {
+      document.querySelector(SELECTOR).addEventListener('load', () => this._setStripe());
+    }
   }
 
-  render() {
+  _setStripe () {
+    const { stripeApiKey } = this.props;
+    const stripe = window.Stripe(stripeApiKey);
+
+    this.setState({ stripe });
+  }
+
+  _renderApp() {
     const { product, subscription: { paywalled } } = this.props;
     const routeProps = { product };
 
@@ -66,7 +89,7 @@ class App extends Component {
     /**
      * See https://github.com/ReactTraining/react-router/blob/master/packages/react-router/docs/api/Route.md#route-render-methods
      * to understand why you should use "render" prop instead of "component".
-     */
+    */
     return (
       <Router onChange={() => $(window).trigger(ROUTE_CHANGE)}>
         <div>
@@ -93,10 +116,12 @@ class App extends Component {
                 )}
               />
               <Route exact path="/segments" render={() => <SegmentsOverview product={product} />} />
-              <Route exact path="/segments/least-engaged" render={props => <SegmentsDetail id={1} segmentType="default" {...routeProps} />} />
-              <Route exact path="/segments/passive" render={props => <SegmentsDetail id={2} segmentType="default" {...routeProps} />} />
-              <Route exact path="/segments/engaged" render={props => <SegmentsDetail id={3} segmentType="default" {...routeProps} />} />
-              <Route exact path="/segments/most-engaged" render={props => <SegmentsDetail id={4} segmentType="default" {...routeProps} />} />
+              <Route exact path="/segments/least-engaged" render={props => <SegmentsDetail id={0} segmentType="default" {...routeProps} />} />
+              <Route exact path="/segments/passive" render={props => <SegmentsDetail id={1} segmentType="default" {...routeProps} />} />
+              <Route exact path="/segments/engaged" render={props => <SegmentsDetail id={2} segmentType="default" {...routeProps} />} />
+              <Route exact path="/segments/most-engaged" render={props => <SegmentsDetail id={3} segmentType="default" {...routeProps} />} />
+              <Route exact path="/segments/trending-power-users-🔥" render={props => <SegmentsDetail id={4} segmentType="default" {...routeProps} />} />
+              <Route exact path="/segments/trending-not-so-power-users-❄️" render={props => <SegmentsDetail id={5} segmentType="default" {...routeProps} />} />
               <Route exact path="/segments/:bucket" render={props => <SegmentsDetail id={props.match.params.bucket} segmentType="custom" {...props} {...routeProps} />} />
               <Route path="/score" component={Score} />
               <Route exact path="/destinations" render={props => <Destinations {...props} {...routeProps} />} />
@@ -113,14 +138,25 @@ class App extends Component {
           <Footer />
         </div>
       </Router>
-    )
+    );
+  }
+
+  render() {
+    const { stripe } = this.state;
+
+    return (
+      <StripeProvider stripe={stripe}>
+        {this._renderApp()}
+      </StripeProvider>
+    );
   }
 }
 
 App.childContextTypes = {
   product: PropTypes.object,
   user: PropTypes.object,
-  account: PropTypes.object
+  account: PropTypes.object,
+  subscription: PropTypes.object
 };
 
 export default App

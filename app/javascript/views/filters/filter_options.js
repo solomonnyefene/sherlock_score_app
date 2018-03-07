@@ -24,7 +24,10 @@ const DEFAULT_OPTIONS = {
   preventFutureDates: true,
   filterTypes: [
     'event',
-    'property'
+    'property',
+    'score',
+    'score_trend',
+    'signed_up_at'
   ],
   listTypes: ['and']
 };

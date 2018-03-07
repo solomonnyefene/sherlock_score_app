@@ -35,6 +35,7 @@ gem 'puma', '~> 3.7'
 gem 'sass-rails', '~> 5.0'
 gem 'sidekiq'
 gem 'sidekiq-throttled'
+gem 'stripe'
 gem 'timecop'
 gem 'uglifier', '>= 1.3.0'
 gem 'webmock', '~> 3.1.0'
@@ -52,7 +53,6 @@ group :development, :test do
   gem 'dotenv-rails', '~> 2.2.1'
   gem 'factory_bot_rails', '~> 4.8.2'
   gem 'rspec-rails', '~> 3.7.1'
-  gem 'rubocop', '~> 0.52.1', require: nil
 end
 
 group :test do

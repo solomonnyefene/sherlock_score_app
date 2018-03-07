@@ -58,6 +58,10 @@ class SegmentsDetail extends Component {
     score: PropTypes.object.isRequired
   };
 
+  static childContextTypes = {
+    score: PropTypes.object.isRequired
+  }
+
   constructor(props) {
     super(props)
 
@@ -73,6 +77,10 @@ class SegmentsDetail extends Component {
     if (this.props.loading && !nextProps.loading) {
       this.filter = new Filters.parse(nextProps.filter, this.props.product)
     }
+  }
+
+  getChildContext() {
+    return { score: this.props.score }
   }
 
   onNameChange = name => this.setState({ name })
@@ -116,7 +124,8 @@ class SegmentsDetail extends Component {
 
   render() {
     const { name, viewConditions, conditionsChanged } = this.state
-    const { score, total, segment, onSort, loading } = this.props;
+    const { score, activity } = this.props;
+    const { onSort, loading, data: { total, segment }  } = activity;
     const user = first(segment) || {};
     const eventNames = keys(omit(user, NON_EVENT_COLUMNS));
     const columns = [

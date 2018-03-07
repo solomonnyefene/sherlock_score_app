@@ -1,6 +1,6 @@
 {
-  segment: @segment,
+  segment: @result,
   total: @total,
-  name: @name,
-  filter: @filter
+  name: @segment.name,
+  filter: @segment.config
 }

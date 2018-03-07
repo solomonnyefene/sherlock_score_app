@@ -9,9 +9,13 @@ const Cell = ({ column, cellData, rowData }) => {
   const Cell = CELLS[columnType];
   const renderedCellData = column.render && column.render(rowData)
 
+  const loading = (column.loading && column.loading(rowData)) || (column.render && !renderedCellData)
+
   return (
     <td style={{ width: columnWidth }}>
-      <Cell cellData={column.render ? renderedCellData : cellData} />
+      { loading
+        ? <CELLS.blank />
+        : <Cell cellData={column.render ? renderedCellData : cellData} /> }
     </td>
   );
 }

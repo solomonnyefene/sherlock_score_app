@@ -11,6 +11,28 @@ import Breakdown from './components/breakdown';
 import getScore from 'components/decorators/get_score'
 import BackboneConnections from 'higher_orders/backbone_connections';
 
+const SegmentConnection = () => {
+  const segmentClasses = classNames(style.cell, style.segmentContainer);
+
+  // Generated from Segment Enable Button JS
+  // https://segment.com/docs/guides/partners/enable-with-segment.md/
+  const segmentUrl = 'https://app.segment.com/enable?integration=sherlock&settings=bnVsbA%3D%3D';
+
+  return (
+    <div className={segmentClasses}>
+      <h1>Connect Segment account</h1>
+      <p>Connect us with your Segment account to start configuring your engagement score</p>
+      <a href={segmentUrl} className={style.segmentButton}>Enable with Segment</a>
+
+      <div
+        className="segment-enable-button"
+        data-integration="sherlock"
+        data-size="large"
+      />
+    </div>
+  );
+};
+
 class Dashboard extends Component {
   static propTypes = {
     product: PropTypes.object.isRequired,
@@ -21,10 +43,13 @@ class Dashboard extends Component {
   render () {
     const { product, score, events } = this.props;
     const key = JSON.stringify(score.toJSON());
+    const noEvents = events.length === 0;
 
     return (
       <div>
         <ConfigureScore product={product} score={score} events={events} />
+        {noEvents && <SegmentConnection />}
+
         <div className={style.dashboardContainer}>
           <Summary score={score} updateKey={key} />
           <ChartWithTabs score={score} updateKey={key} />

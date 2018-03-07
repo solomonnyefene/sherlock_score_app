@@ -7,6 +7,12 @@ Rails.application.routes.draw do
     get 'logout', to: 'devise/sessions#destroy'
   end
 
+  # Marketing site
+  get '/home', to: 'marketing#home'
+  get '/product', to: 'marketing#product'
+  get '/how-it-works', to: 'marketing#how_it_works'
+  get '/pricing', to: 'marketing#pricing'
+
   # A callback for our Omniauth providers.
   # Is there a better way to write these routes?
   get '/destinations/auth/:provider/callback', to: 'oauth#authorize'
@@ -15,7 +21,8 @@ Rails.application.routes.draw do
   get '/me', to: 'me#get'
 
   resources :accounts, only: :index, defaults: { format: :json } do
-    resource :subscription, only: :show
+    resource :customer, only: [:create, :update]
+    resource :subscription, only: [:create, :update]
     resources :accounts_users, only: :index
   end
 

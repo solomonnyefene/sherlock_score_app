@@ -14,7 +14,7 @@ class ScoresController < KmAuthenticatedController
   def create
     authorize! :create, @score.product
 
-    if @score.update(create_params)
+    if @score.save
       db.refresh!(event_weights: @score.event_weights)
     else
       render_error(status: 400, messages: @score.errors.full_messages)

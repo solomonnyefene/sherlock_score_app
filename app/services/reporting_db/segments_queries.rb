@@ -5,36 +5,9 @@ module ReportingDB
   # defining some interface.  They also rely on the methods defined in
   # ReportingDB::Connection: #query/2, #execute/2, #escape/1, #transaction/1
   module SegmentsQueries
-    def segments(lookback: 7, limit: 50, offset: 0, by: 'average_score', order: 'DESC')
-      query(%[
-        SELECT
-          label AS name,
-          count(*) AS count,
-          ROUND(AVG(score) * 100, 1) AS average_score
-        FROM (
-          SELECT
-            CASE
-              WHEN score > 0.00 AND score <= 0.25 THEN "Least Engaged"
-              WHEN score > 0.25 AND score <= 0.50 THEN "Passive"
-              WHEN score > 0.50 AND score <= 0.75 THEN "Engaged"
-              WHEN score > 0.75 AND score <= 1.00 THEN "Most Engaged"
-            END AS `label`,
-            score
-          FROM current_user_scores_#{lookback}d) AS score_with_segment_label
-        GROUP BY name
-        ORDER BY `#{escape(by)}` #{escape(order)}
-        LIMIT ?
-        OFFSET ?;
-      ].squish, limit, offset).to_a
-    end
-
     # TODO: Merge find custom and find default queries into one.
     def find_custom_segment(users:, **params)
       find_segment(where: "WHERE emails.user_id IN (#{escape(users.join(', '))})", **params)
-    end
-
-    def find_default_segment(index, **params)
-      find_segment(where: "WHERE CEIL(breakdown.score * 4) = #{escape(index)}", **params)
     end
 
     def users_in_custom_segment(sql)

@@ -1,0 +1,103 @@
+<div id="marketing-site" v-cloak>
+  <%= render 'nav' %>
+
+  <div class="top-content">
+    <h1>Pricing</h1>
+    <div class="toggle">
+      <span @click="pricing = 'Monthly'">Monthly<br /><i>plans</i></span>
+      <div class="switch" @click="pricing = pricing === 'Monthly' ? 'Yearly' : 'Monthly'">
+        <div class="dot" v-bind:class="{ on: pricing === 'Yearly' }"></div>
+      </div>
+      <span @click="pricing = 'Yearly'">Annual<br /><i>plans</i></span>
+    </div>
+  </div>
+
+  <div class="table">
+    <table>
+      <tr>
+        <th></th>
+        <th>Sherlock</th>
+        <th>Detective</th>
+        <th>Apprentice</th>
+      </tr>
+      <tr>
+        <td>Monthly Active Users</td>
+        <td>up to 10k</td>
+        <td>up to 2.5k</td>
+        <td>up to 500</td>
+      </tr>
+      <tr>
+        <td>Scoring profiles</td>
+        <td>3</td>
+        <td>2</td>
+        <td>1</td>
+      </tr>
+      <tr>
+        <td>Custom segments</td>
+        <td>up to 20</td>
+        <td>up to 10</td>
+        <td>up to 5</td>
+      </tr>
+      <tr>
+        <td>Connections</td>
+        <td>All available*</td>
+        <td>All available*</td>
+        <td>All available*</td>
+      </tr>
+      <tr>
+        <td>Account-based scoring</td>
+        <td>Yes</td>
+        <td>Yes</td>
+        <td>No</td>
+      </tr>
+      <tr class="large">
+        <td>{{pricing}} price</td>
+        <td>{{priceText('sherlock')}}</td>
+        <td>{{priceText('mycroft')}}</td>
+        <td>{{priceText('watson')}}</td>
+      </tr>
+    </table>
+
+    <p class="small-print">For larger accounts, contact us</p>
+  </div>
+
+  <%= render 'footer' %>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/vue"></script>
+<script>
+  var app = new Vue({
+    el: '#marketing-site',
+    data: {
+      pricing: 'Monthly',
+      plans: {
+        sherlock: 399,
+        mycroft: 149,
+        watson: 99
+      },
+      multiplier: {
+        'Monthly': 1,
+        'Yearly': 12
+      },
+      acronyms: {
+        'Monthly': 'mo',
+        'Yearly': 'yr'
+      }
+    },
+    methods: {
+      priceText: function (plan) {
+        var price = this.plans[plan] * this.multiplier[this.pricing];
+        var acronym = this.acronyms[this.pricing];
+        return `$${numberWithCommas(price)}/${acronym}`;
+      }
+    }
+  });
+
+  function numberWithCommas(x) {
+    x = x.toString();
+    var pattern = /(-?\d+)(\d{3})/;
+    while (pattern.test(x))
+        x = x.replace(pattern, "$1,$2");
+    return x;
+  }
+</script>

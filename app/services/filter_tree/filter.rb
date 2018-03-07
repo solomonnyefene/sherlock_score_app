@@ -9,6 +9,8 @@ module FilterTree
     FILTERS = {
       and: 'FilterTree::LogicalOperator',
       engagement_score: 'FilterTree::EngagementScoreFilter',
+      score: 'FilterTree::ScoreFilter',
+      score_trend: 'FilterTree::ScoreTrendFilter',
       event: 'FilterTree::EventFilter',
       property: 'FilterTree::PropertyFilter'
     }.freeze

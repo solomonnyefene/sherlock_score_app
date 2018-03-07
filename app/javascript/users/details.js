@@ -86,6 +86,7 @@ const TRAITS = {
 
 @getScore({ loader: 'getting score' })
 @lookup({
+  id: 'person',
   path: ({ score, match }) => `/scores/${score.id}/users/${match.params.userId}`,
   loader: <h1>Loading…</h1>
 })
@@ -103,7 +104,8 @@ export default class UserDetails extends Component {
   };
 
   renderTable = () => {
-    const { product, eventBreakdown } = this.props
+    const { product, person } = this.props
+    const { data: { eventBreakdown } } = person
 
     const rawScore = eventBreakdown.reduce((total, { event_count = 0, weight = 0 }) => {
       return total + (event_count * weight);
@@ -146,7 +148,7 @@ export default class UserDetails extends Component {
   }
 
   renderSegments = () => {
-    const { scoreOverTime } = this.props;
+    const { scoreOverTime } = this.props.person.data;
     const { score = 0 } = findWhere(scoreOverTime, { days_ago: 0 }) || {};
     const segmentNumber = Math.ceil(score * keys(SEGMENT).length);
     const name = SEGMENT[segmentNumber];
@@ -195,7 +197,8 @@ export default class UserDetails extends Component {
   }
 
   render() {
-    const { score: scoreObject, scoreOverTime, traits, lastExport } = this.props
+    const { score: scoreObject, person } = this.props
+    const { scoreOverTime, traits, lastExport } = person.data
     const lookbackInDays = scoreObject.getConfig().getLookbackInDays()
 
     const day0 = scoreOverTime.find(s => s.days_ago === 0) || { days_ago: 0, score: 0 }
@@ -205,9 +208,8 @@ export default class UserDetails extends Component {
     const score = round(day0.score * 100, 1)
 
     const change = score - lastPeriodScore
-    const sign = Math.sign(change)
     const yugeChange = Math.abs(change) > 25
-    const indicator = yugeChange ? (!!sign ? '🔥' : '❄️') : ''
+    const indicator = yugeChange ? ((change > 0) ? '🔥' : '❄️') : ''
 
     const emailTrait = findWhere(traits, { name: 'email' }) || {};
     const nameTrait = findWhere(traits, { name: 'name' }) || {};

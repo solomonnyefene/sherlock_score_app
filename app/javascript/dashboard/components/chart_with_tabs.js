@@ -14,6 +14,7 @@ const LABELS = [
 ];
 
 @lookup({
+  id: 'dashboardCharts',
   loader: <LoadingChart labels={LABELS} />,
   path: ({ score }) => `/scores/${score.id}/dashboard/charts`
 })
@@ -26,7 +27,8 @@ class ChartWithTabs extends Component {
   };
 
   render () {
-    const { scoreQuantiles, activeUsersCount, scoreOverTime, lastExport } = this.props;
+    const { dashboardCharts } = this.props;
+    const { data: { scoreQuantiles, activeUsersCount, scoreOverTime, lastExport } } = dashboardCharts;
     const tabs = [
       {
         key: 'distribution',

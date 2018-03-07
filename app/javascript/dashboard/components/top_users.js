@@ -28,6 +28,7 @@ const COLUMNS = [
 ];
 
 @lookup({
+  id: 'dashboardTopUsers',
   path: ({ score }) => `/scores/${score.id}/dashboard/active_users`,
   loader: (
     <LoadingTable
@@ -39,7 +40,7 @@ const COLUMNS = [
 })
 class TopUsers extends Component {
   render () {
-    const { topUsers } = this.props;
+    const { data: { topUsers } } = this.props.dashboardTopUsers;
 
     return (
       <div className={classNames(styles.topUsers, styles.cell)}>

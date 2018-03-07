@@ -4,7 +4,6 @@ class Subscription < ApplicationRecord
   belongs_to :account
 
   validates :account_id, presence: true
-  validates :name, presence: true
   validates :status, inclusion: { in: VALID_STATUSES }
 
   def on_trial?

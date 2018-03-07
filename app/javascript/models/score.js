@@ -58,6 +58,12 @@ const Score = BaseModel.extend({
     const config = this.getConfig().toJSON();
 
     return { product_id, config };
+  },
+}, {
+  collectionOptions (product) {
+    return {
+      url: `/products/${product.id}/scores`
+    };
   }
 });
 

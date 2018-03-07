@@ -5,17 +5,14 @@ import Notice from 'components/core/notice';
 import moment from 'moment';
 import lookup from 'decorators/lookup';
 import BackboneConnections from 'higher_orders/backbone_connections';
-import { numeric, pluralize } from 'util/format';
+import { numeric, humanize, titleize } from 'util/format';
 import { put } from 'util/request_helpers';
 import styles from './tabs.scss';
 
 @lookup({
+  id: 'account',
   loader: 'Loading...',
   path: ({ product }) => `/products/${product.id}/usage`
-})
-@lookup({
-  loader: 'Loading...',
-  path: ({ product }) => `/accounts/${product.get('account_id')}/subscription`
 })
 class AccountTab extends Component {
   static propTypes = {
@@ -29,11 +26,14 @@ class AccountTab extends Component {
       seats_allowed: PropTypes.number.isRequired,
       custom_segments: PropTypes.number.isRequired,
       custom_segments_allowed: PropTypes.number.isRequired
-    }).isRequired,
+    }).isRequired
+  };
+
+  static contextTypes = {
     subscription: PropTypes.shape({
-      name: PropTypes.string,
       status: PropTypes.string,
-      trial_end: PropTypes.string
+      trial_end: PropTypes.string,
+      stripe_plan_id: PropTypes.string
     }).isRequired
   };
 
@@ -66,17 +66,16 @@ class AccountTab extends Component {
     'error');
   }
 
-  _renderPlanInfo ({ name, status, trial_end }) {
-    if (status !== 'trialing') {
-      return name;
+  _renderPlanInfo () {
+    const { status, stripe_plan_id, trial_end } = this.context.subscription;
+
+    if (status === 'trialing') {
+      const days = moment(trial_end).diff(moment(), 'days');
+
+      return `Trial (${Math.max(days, 0)} days remaining)`;
     }
 
-    const prefix = 'Trial';
-    const unit = 'day';
-    const days = moment(trial_end).diff(moment(), unit);
-    const suffix = days >= 0 ? `(${days} ${pluralize(days, unit)} remaining)` : '(Trial period has elapsed)';
-
-    return `${prefix} ${name} ${suffix}`;
+    return titleize(humanize(stripe_plan_id));
   }
 
   _renderCategory (category, fields) {
@@ -93,7 +92,8 @@ class AccountTab extends Component {
   }
 
   render () {
-    const { product, account, usage, subscription } = this.props;
+    const { product } = this.props;
+    const { data: { account, usage } } = this.props.account;
     const companyFields = [
       {
         key: 'team',
@@ -117,7 +117,7 @@ class AccountTab extends Component {
       {
         key: 'plan',
         field: 'Current plan',
-        value: this._renderPlanInfo(subscription)
+        value: this._renderPlanInfo()
       },
       {
         key: 'mau',
