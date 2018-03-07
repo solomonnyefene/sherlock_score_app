@@ -19,7 +19,7 @@ module Billing
 
     def validate_signature!
       event = Stripe::Webhook.construct_event(
-        payload, sig_header, ENV['STRIPE_WEBHOOK_SECRET']
+        payload, signature, ENV['STRIPE_WEBHOOK_SECRET']
       )
     rescue JSON::ParserError => e
       render json: { status: 400, messages: ['Invalid payload'] }, status: 400

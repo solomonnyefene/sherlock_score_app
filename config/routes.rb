@@ -75,7 +75,7 @@ Rails.application.routes.draw do
     resources :users
   end
 
-  scope module: 'billing' do
+  scope 'billing' do
     resources :events, only: :create
   end
 
