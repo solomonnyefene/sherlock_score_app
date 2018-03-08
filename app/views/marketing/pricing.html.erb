@@ -1,64 +1,100 @@
 <div id="marketing-site" v-cloak>
   <%= render 'nav' %>
 
-  <div class="top-content">
-    <h1>Pricing</h1>
-    <div class="toggle">
-      <span @click="pricing = 'Monthly'">Monthly<br /><i>plans</i></span>
-      <div class="switch" @click="pricing = pricing === 'Monthly' ? 'Yearly' : 'Monthly'">
-        <div class="dot" v-bind:class="{ on: pricing === 'Yearly' }"></div>
+  <div class="pricing">
+    <div class="top-content">
+      <h1>Pricing</h1>
+      <div class="toggle">
+        <span @click="pricing = 'Monthly'">Monthly<br /><i>plans</i></span>
+        <div class="switch" @click="pricing = pricing === 'Monthly' ? 'Yearly' : 'Monthly'">
+          <div class="dot" v-bind:class="{ on: pricing === 'Yearly' }"></div>
+        </div>
+        <span @click="pricing = 'Yearly'">Annual<br /><i>plans</i></span>
       </div>
-      <span @click="pricing = 'Yearly'">Annual<br /><i>plans</i></span>
+    </div>
+
+    <div class="table">
+      <table>
+        <tr>
+          <th></th>
+          <th>Sherlock</th>
+          <th>Detective</th>
+          <th>Apprentice</th>
+        </tr>
+        <tr>
+          <td>Monthly Active Users</td>
+          <td>up to 10k</td>
+          <td>up to 2.5k</td>
+          <td>up to 500</td>
+        </tr>
+        <tr>
+          <td>Scoring profiles</td>
+          <td>3</td>
+          <td>2</td>
+          <td>1</td>
+        </tr>
+        <tr>
+          <td>Custom segments</td>
+          <td>up to 20</td>
+          <td>up to 10</td>
+          <td>up to 5</td>
+        </tr>
+        <tr>
+          <td>Connections</td>
+          <td>All available*</td>
+          <td>All available*</td>
+          <td>All available*</td>
+        </tr>
+        <tr>
+          <td>Account-based scoring</td>
+          <td>Yes</td>
+          <td>Yes</td>
+          <td>No</td>
+        </tr>
+        <tr class="large">
+          <td>{{pricing}} price</td>
+          <td>{{priceText('sherlock')}}</td>
+          <td>{{priceText('mycroft')}}</td>
+          <td>{{priceText('watson')}}</td>
+        </tr>
+      </table>
+
+      <p class="small-print">For larger accounts, contact us</p>
     </div>
   </div>
 
-  <div class="table">
-    <table>
-      <tr>
-        <th></th>
-        <th>Sherlock</th>
-        <th>Detective</th>
-        <th>Apprentice</th>
-      </tr>
-      <tr>
-        <td>Monthly Active Users</td>
-        <td>up to 10k</td>
-        <td>up to 2.5k</td>
-        <td>up to 500</td>
-      </tr>
-      <tr>
-        <td>Scoring profiles</td>
-        <td>3</td>
-        <td>2</td>
-        <td>1</td>
-      </tr>
-      <tr>
-        <td>Custom segments</td>
-        <td>up to 20</td>
-        <td>up to 10</td>
-        <td>up to 5</td>
-      </tr>
-      <tr>
-        <td>Connections</td>
-        <td>All available*</td>
-        <td>All available*</td>
-        <td>All available*</td>
-      </tr>
-      <tr>
-        <td>Account-based scoring</td>
-        <td>Yes</td>
-        <td>Yes</td>
-        <td>No</td>
-      </tr>
-      <tr class="large">
-        <td>{{pricing}} price</td>
-        <td>{{priceText('sherlock')}}</td>
-        <td>{{priceText('mycroft')}}</td>
-        <td>{{priceText('watson')}}</td>
-      </tr>
-    </table>
+  <div class="top-content">
+    <h1>FAQ</h1>
 
-    <p class="small-print">For larger accounts, contact us</p>
+    <div class="text">
+      <h2>What counts as an active user?</h2>
+      <p>An active user is a user who has done any of your scored events in any calendar month.</p>
+    </div>
+
+    <div class="text">
+      <h2>What happens if I go over the monthly active user allotment for my plan?</h2>
+      <p>You will be charged an overage charge based on your tier. For Watson plans, the charge is $8.00/100 MAUs over your plan allotment. For Mycroft plans, you will be charged $6.00/100 MAUs and for Sherlock plans, the charge is $4.00/100 MAUs.</p>
+    </div>
+
+    <div class="text">
+      <h2>What are custom segments?</h2>
+      <p>In Sherlock, we provide a handful of default segments built around your engagement levels, but you also have the ability to create your own segments based on any event/trait/score combinations. You can learn more about these segments <a href="https://app.intercom.io/a/apps/svl3ww4u/articles/articles/1663801/show" target="_blank">here</a>.</p>
+    </div>
+
+    <div class="text">
+      <h2>What are connections?</h2>
+      <p>Connections are what allow you to connect your engagement scores and segments with other tools. Currently, you can connect your Sherlock scores with Segment.com, Intercom and Slack.</p>
+    </div>
+
+    <div class="text">
+      <h2>What is account-based scoring?</h2>
+      <p>Account-based scoring is what allows you to score the engagement level of your Accounts. This is very important functionality for any B2B SaaS business.</p>
+    </div>
+
+    <div class="text">
+      <h2>Can I pay for an annual plan on a monthly basis?</h2>
+      <p>Unfortunately, no. Annual plans offer a discount on the monthly rate, but must be paid in advance.</p>
+    </div>
   </div>
 
   <%= render 'footer' %>

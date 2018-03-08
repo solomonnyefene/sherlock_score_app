@@ -1,7 +1,7 @@
 require 'sidekiq/web'
 
 Rails.application.routes.draw do
-  root to: 'home#index'
+  root to: 'marketing#home'
   devise_for :users, controllers: { registrations: 'registrations' }
   devise_scope :user do
     get 'logout', to: 'devise/sessions#destroy'
