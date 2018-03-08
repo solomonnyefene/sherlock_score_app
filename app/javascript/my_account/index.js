@@ -10,9 +10,15 @@ import TeamTab from './views/team_tab';
 import BillingTab from './views/billing_tab';
 import PlansTab from './views/plans_tab';
 
+import { get } from 'util/request_helpers';
+
 import Heading from 'components/layout/heading';
 
 class MyAccount extends Component {
+  state = {
+    invoices: []
+  };
+
   static propTypes = {
     product: PropTypes.object.isRequired
   };
@@ -21,9 +27,18 @@ class MyAccount extends Component {
     account: PropTypes.object.isRequired
   };
 
+  componentDidMount () {
+    const { account } = this.context;
+
+    get(`/accounts/${account.id}/invoices`, invoices => {
+      this.setState({ invoices });
+    });
+  }
+
   render () {
     const { product } = this.props;
     const { account } = this.context;
+    const { invoices } = this.state;
     const containerClasses = classNames(styles.cell, styles.container);
     const tabs = [
       {
@@ -44,7 +59,7 @@ class MyAccount extends Component {
       {
         key: 'billing',
         name: 'Billing',
-        render: () => <BillingTab />
+        render: () => <BillingTab invoices={invoices} />
       },
       {
         key: 'plans',
