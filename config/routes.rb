@@ -31,6 +31,7 @@ Rails.application.routes.draw do
     get 'slack_channels', to: 'connection_authorizations#slack_channels', member: true
     resources :connection_authorizations, only: [:index, :show, :create], defaults: { format: :json }
     resources :traits, only: :index
+    resources :events, only: :index
 
     resources :scores, except: [:new, :edit, :destroy], defaults: { format: :json } do
       resources :connection_authorizations, only: :show, defaults: { format: :json } do
