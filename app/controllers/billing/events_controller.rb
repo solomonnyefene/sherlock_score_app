@@ -38,8 +38,12 @@ module Billing
       @event ||= Stripe::Event.retrieve(params[:id])
     end
 
+    def stripe_subscription_id
+      @stripe_subscription_id ||= event.data.object.id
+    end
+
     def stripe_subscription
-      @stripe_subscription ||= event.data.object
+      @stripe_subscription ||= Stripe::Subscription.retrieve(stripe_subscription_id)
     end
 
     def subscription
