@@ -24,6 +24,7 @@ Rails.application.routes.draw do
     resource :customer, only: [:create, :update]
     resource :subscription, only: [:create, :update]
     resources :accounts_users, only: :index
+    resources :invoices, only: :index
   end
 
   resources :km_registrations, only: [:new, :create], path: :registrations

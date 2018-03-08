@@ -1,11 +1,12 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
+import moment from 'moment';
 import Table from 'components/table/simple';
 import Field from './field';
 import StripeModal from 'modals/stripe_modal';
 import Notice from 'components/core/notice';
 import { put } from 'util/request_helpers';
-import { humanize, titleize } from 'util/format';
+import { numeric, humanize, titleize } from 'util/format';
 import styles from './tabs.scss';
 
 const SUCCESS_MESSAGE = 'Your card has been updated';
@@ -17,26 +18,22 @@ const COLUMNS = [
     name: 'Date'
   },
   {
-    id: 'card',
-    name: 'Card'
-  },
-  {
     id: 'amount',
     name: 'Amount'
   },
   {
     id: 'status',
     name: 'Status'
-  },
-  {
-    id: 'invoice',
-    name: 'Invoice'
   }
 ];
 
 class BillingTab extends Component {
   state = {
     showModal: false
+  };
+
+  static propTypes = {
+    invoices: PropTypes.array.isRequired
   };
 
   static contextTypes = {
@@ -115,9 +112,12 @@ class BillingTab extends Component {
   render () {
     const { showModal } = this.state;
     const { last_four } = this.context.subscription;
-    const data = [
-      ['Feb 10, 2017', '6674', '$199', 'Paid', <a href="#">View</a>]
-    ];
+    const { invoices } = this.props;
+    const data = invoices.map(({ date, amount, status }) => [
+      moment(date).format('ll'),
+      `$${numeric((amount / 100))}`,
+      status
+    ]);
 
     return(
       <div className={styles.container}>
