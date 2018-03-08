@@ -25,6 +25,13 @@ module ReportingDB
       query('SELECT * FROM traits').to_a
     end
 
+    def events
+      query(%[
+        SELECT id, name
+        FROM events
+      ].squish).to_a
+    end
+
     private
 
     def id_for_particle(table, id_or_name)
