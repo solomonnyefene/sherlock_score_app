@@ -1,7 +1,7 @@
 Sidekiq.configure_client do |config|
-  config.redis = { size: 5 }
+  config.redis = { size: 2 }
 end
 
 Sidekiq.configure_server do |config|
-  config.redis = { size: 20 }
+  config.redis = { size: 10 }
 end
