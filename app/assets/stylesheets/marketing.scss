@@ -344,9 +344,10 @@
     background: #f2f2f2;
     color: #4E566B;
     height: 120px;
-    padding: 20px 0;
+    padding: 20px 100px;
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 2fr 1fr;
+    grid-column-gap: 50px;
 
     .text {
       grid-column-start: 1;
@@ -462,7 +463,7 @@
         font-size: 20px;
         padding: 0 100px;
         max-width: 60%;
-        margin: 0 auto;
+        margin: 0 auto 8px auto;
       }
     }
 
@@ -631,6 +632,8 @@
       }
 
       .image {
+        text-align: center;
+
         img {
           width: 100%;
         }
