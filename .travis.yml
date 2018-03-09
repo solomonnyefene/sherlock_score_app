@@ -46,7 +46,7 @@ script:
   # Build the images and push the heroku preview server.
   - if [ $TRAVIS_BRANCH == "master" ] && [ $TRAVIS_PULL_REQUEST == "false" ]; then docker build  -f Dockerfile-web.prod --build-arg SECRET_KEY_BASE=$SECRET_KEY_BASE --build-arg MOCK_PRODUCT_CREDENTIALS=$MOCK_PRODUCT_CREDENTIALS --build-arg MOCK_PRODUCT_ID=$MOCK_PRODUCT_ID --build-arg CLEARDB_HOST=$CLEARDB_HOST --build-arg CLEARDB_USERNAME=$CLEARDB_USERNAME --build-arg CLEARDB_PASSWORD=$CLEARDB_PASSWORD --build-arg CLEARDB_DATABASE=$CLEARDB_DATABASE -t registry.heroku.com/sherlock-preview-server/web .; fi
   - if [ $TRAVIS_BRANCH == "master" ] && [ $TRAVIS_PULL_REQUEST == "false" ]; then docker push registry.heroku.com/sherlock-preview-server/web; fi
-  - if [ $TRAVIS_BRANCH == "master" ] && [ $TRAVIS_PULL_REQUEST == "false" ]; then docker build  -f Dockerfile-worker.prod --build-arg SECRET_KEY_BASE=$SECRET_KEY_BASE --build-arg MOCK_PRODUCT_CREDENTIALS=$MOCK_PRODUCT_CREDENTIALS --build-arg MOCK_PRODUCT_ID=$MOCK_PRODUCT_ID --build-arg CLEARDB_HOST=$CLEARDB_HOST --build-arg CLEARDB_USERNAME=$CLEARDB_USERNAME --build-arg CLEARDB_PASSWORD=$CLEARDB_PASSWORD --build-arg CLEARDB_DATABASE=$CLEARDB_DATABASE -t registry.heroku.com/sherlock-preview-server/worker .; fi
+  - if [ $TRAVIS_BRANCH == "master" ] && [ $TRAVIS_PULL_REQUEST == "false" ]; then docker build  -f Dockerfile-worker.prod -t registry.heroku.com/sherlock-preview-server/worker .; fi
   - if [ $TRAVIS_BRANCH == "master" ] && [ $TRAVIS_PULL_REQUEST == "false" ]; then docker push registry.heroku.com/sherlock-preview-server/worker; fi
 
 notifications:
