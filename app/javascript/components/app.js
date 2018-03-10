@@ -67,7 +67,7 @@ class App extends Component {
     if (window.Stripe) {
       this._setStripe();
     } else {
-      document.querySelector(SELECTOR).addEventListener('load', () => this._setStripe());
+      document.querySelector('#stripe-js').addEventListener('load', () => this._setStripe());
     }
   }
 
