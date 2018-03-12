@@ -27,7 +27,6 @@ module ReportingDB
       query(%[
         SELECT
           name,
-          first_value as firstValue,
           last_value as lastValue
         FROM user_traits_resolved_values
         JOIN traits t ON t.id = trait_id

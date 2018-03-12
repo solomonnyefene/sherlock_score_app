@@ -126,6 +126,7 @@ class SegmentsDetail extends Component {
     const { name, viewConditions, conditionsChanged } = this.state
     const { score, activity, segmentType } = this.props;
     const { onSort, loading, data: { total, segment }, ...paginator  } = activity;
+    const isDefault = segmentType === 'default'
     const user = first(segment) || {};
     const eventNames = keys(omit(user, NON_EVENT_COLUMNS));
     const columns = [
@@ -139,17 +140,18 @@ class SegmentsDetail extends Component {
           <Link to="/segments">Segments</Link> / <EditableText disabled={segmentType === 'default'} onEnter={this.onSaveName} onChange={this.onNameChange} text={name}/>
           { !viewConditions &&
             <Button onClick={this.showConditions} className={s.headingBtn}>Show conditions</Button> }
-          { viewConditions &&
+          { viewConditions && !isDefault &&
             <div className={s.headingBtn}>
               <Button onClick={this.cancelConditions}>Cancel</Button>
               <Button disabled={this.conditionsChanged() || !this.filter.isValid()} onClick={this.saveConditions}>Save Conditions</Button>
-            </div>}
+            </div> }
+          { viewConditions && isDefault && <Button onClick={this.cancelConditions} className={s.headingBtn}>Hide conditions</Button> }
         </Heading>
         <Notice ref={notice => this._notice = notice} />
         { viewConditions &&
           <div className={s.container}>
             <div className={s.card}>
-              <EditFilter ref={n => { this._editor = n }} filter={this.filter} name={name} previewBeforeSaving editable />
+              <EditFilter editable={!isDefault} ref={n => { this._editor = n }} filter={this.filter} name={name} previewBeforeSaving />
             </div>
           </div> }
         <div className={s.container}>
