@@ -1,0 +1,21 @@
+.card {
+  padding: 32px;
+  background-color: #FFFFFF;
+  border: 1px solid #DCDCDC;
+  flex: 2;
+  margin-left: 32px;
+
+  span.description {
+    display: block;
+    font-size: 16px;
+    margin-bottom: 24px;
+  }
+
+  div.traitContainer {
+    margin: 18px 0px;
+
+    div.label {
+      margin-bottom: 8px;
+    }
+  }
+}
