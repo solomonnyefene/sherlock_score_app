@@ -1,7 +1,7 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import { withRouter } from 'react-router-dom'
-import { findKey } from 'underscore';
+import { find, kebabCase } from 'lodash';
 import classNames from 'classnames';
 import BarChart from 'components/bar_chart';
 import { percentage } from 'util/format';
@@ -27,15 +27,15 @@ class Distribution extends Component {
   };
 
   _onClick ({ activeLabel = '' }) {
-    const id = findKey(LABELS, value => new RegExp(`^${value}`).test(activeLabel));
+    const name = find(LABELS, value => new RegExp(`^${value}`).test(activeLabel));
 
-    this._linkToSegment(id);
+    this._linkToSegment(name);
   }
 
-  _linkToSegment (id) {
+  _linkToSegment (name) {
     const { history } = this.props;
 
-    history.push(`/segments/${id}`);
+    history.push(`/segments/${ kebabCase(name) }`);
   }
 
   render () {
