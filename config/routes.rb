@@ -36,6 +36,7 @@ Rails.application.routes.draw do
 
     resources :scores, except: [:new, :edit, :destroy], defaults: { format: :json } do
       resources :connection_authorizations, only: :show, defaults: { format: :json } do
+        patch 'mapping', to: 'connection_authorizations#update_mapping', member: true
         resources :connections, only: [:create, :update], defaults: { format: :json }
       end
     end
