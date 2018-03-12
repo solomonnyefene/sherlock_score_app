@@ -28,6 +28,10 @@ class ScoreEditor extends Component {
     } else if (key === 'has_score_decrease') {
       filter.set({ score_comparison_mode: 'decrease' })
     }
+
+    if (filter.get('comparisonMode') === 'any_value') {
+      filter.set({ 'comparisonMode': 'greater_than' })
+    }
   }
 
   render () {
