@@ -151,7 +151,7 @@ class SegmentsDetail extends Component {
         { viewConditions &&
           <div className={s.container}>
             <div className={s.card}>
-              <EditFilter ref={n => { this._editor = n }} filter={this.filter} name={name} previewBeforeSaving editable />
+              <EditFilter editable={!isDefault} ref={n => { this._editor = n }} filter={this.filter} name={name} previewBeforeSaving />
             </div>
           </div> }
         <div className={s.container}>
