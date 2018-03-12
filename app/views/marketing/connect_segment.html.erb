@@ -1,0 +1,25 @@
+<div class="devise">
+  <div class="logo-container">
+    <img class="logo" src="https://cdn.filestackcontent.com/lzh7mR1QP2euArELiU7Q" />
+  </div>
+
+  <div class="step">
+    <div class="image">
+      <img src="https://cdn.brandisty.com/img?id=578529f76b49441340000008&format=png&h=50" />
+    </div>
+    <h2>Next we'll need to connect Sherlock to a Segment.com workspace.</h2>
+  </div>
+
+  <div class="step">
+    <ul>
+      <li><strong>1. <a href="https://app.segment.com/login" target="_blank">Login</a></strong> to Segment and select a workspace</li>
+      <li><strong>2.</strong> Navigate to <span>https://app.segment.com/{WORKSPACE}/destinations/catalog/sherlock</span></li>
+      <li><strong>3.</strong> Enable Sherlock</li>
+      <li><strong>4.</strong> Add the following API Key: <span><%= @product.km_key %></span></li>
+    </ul>
+  </div>
+
+  <div class="actions">
+    <a class="button" href="/dashboard">Done!</a>
+  </div>
+</div>

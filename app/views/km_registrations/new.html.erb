@@ -1,4 +1,15 @@
-<%= form_tag(km_registrations_path) do %>
-  <%= select_tag :timezone, options_for_select(timezones) %>
-  <%= submit_tag 'Save' %>
-<% end %>
+<div class="devise">
+  <div class="logo-container">
+    <img class="logo" src="https://cdn.filestackcontent.com/lzh7mR1QP2euArELiU7Q" />
+  </div>
+
+  <%= form_tag(km_registrations_path) do %>
+    <div class="step timezone-container">
+      <h1>Great, let's get started!</h1>
+      <h2>What timezone are you in?</h2>
+      <%= select_tag :timezone, options_for_select(timezones, selected: 'America/Los_Angeles') %>
+
+      <%= submit_tag "Next Step" %>
+    </div>
+  <% end %>
+</div>

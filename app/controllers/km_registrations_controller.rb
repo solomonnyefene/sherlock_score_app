@@ -15,7 +15,7 @@ class KmRegistrationsController < AuthenticatedController
     account.products.create(product_params)
     Subscription.create(account: account, **subscription_params)
 
-    redirect_to root_path
+    redirect_to '/connect-segment'
   end
 
   private

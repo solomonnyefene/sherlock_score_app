@@ -1,7 +1,7 @@
 class User < ApplicationRecord
   devise :database_authenticatable, :registerable,
          :recoverable, :rememberable, :trackable, :validatable,
-         :confirmable, :lockable, :timeoutable
+         :lockable, :timeoutable
 
   has_many :accounts_users
   has_many :accounts, through: :accounts_users
