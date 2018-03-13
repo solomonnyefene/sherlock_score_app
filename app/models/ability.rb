@@ -10,7 +10,7 @@ class Ability
       users = account.users
       subscription = account.subscription
 
-      !subscription.paywalled? && users.find_by(id: user.id).present?
+      subscription.in_good_standing? && users.find_by(id: user.id).present?
     end
 
     can :crud, Product do |product|
@@ -18,47 +18,47 @@ class Ability
       users = account.users
       subscription = account.subscription
 
-      !subscription.paywalled? && users.find_by(id: user.id).present?
+      subscription.in_good_standing? && users.find_by(id: user.id).present?
     end
 
     can :crud, ConnectionAuthorization do |auth|
-      account = auth.product.account
+      account = auth.account
       users = account.users
       subscription = account.subscription
 
-      !subscription.paywalled? && users.find_by(id: user.id).present?
+      subscription.in_good_standing? && users.find_by(id: user.id).present?
     end
 
     can :crud, Score do |score|
-      account = score.product.account
+      account = score.account
       users = account.users
       subscription = account.subscription
 
-      !subscription.paywalled? && users.find_by(id: user.id).present?
+      subscription.in_good_standing? && users.find_by(id: user.id).present?
     end
 
     can :crud, Connection do |connection|
-      account = connection.score.product.account
+      account = connection.account
       users = account.users
       subscription = account.subscription
 
-      !subscription.paywalled? && users.find_by(id: user.id).present?
+      subscription.in_good_standing? && users.find_by(id: user.id).present?
     end
 
     can :crud, Segment do |segment|
-      account = segment.product.account
+      account = segment.account
       users = account.users
       subscription = account.subscription
 
-      !subscription.paywalled? && users.find_by(id: user.id).present?
+      subscription.in_good_standing? && users.find_by(id: user.id).present?
     end
 
     can :crud, MonitoredSegment do |monitored_segment|
-      account = monitored_segment.product.account
+      account = monitored_segment.account
       users = account.users
       subscription = account.subscription
 
-      !subscription.paywalled? && users.find_by(id: user.id).present?
+      subscription.in_good_standing? && users.find_by(id: user.id).present?
     end
   end
 end

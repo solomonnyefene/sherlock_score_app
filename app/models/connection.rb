@@ -3,6 +3,8 @@ class Connection < ApplicationRecord
   belongs_to :product
   belongs_to :score
 
+  delegate :account, to: :score
+
   validates :connection_authorization_id, presence: true
   validates :score_id, presence: true
   validates :product_id, presence: true
