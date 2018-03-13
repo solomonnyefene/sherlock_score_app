@@ -15,15 +15,20 @@ RSpec.describe SegmentsController do
 
     it_behaves_like :authenticated_endpoints
 
-    context 'when authorized' do
+    context 'when authenticated' do
       before(:each) { sign_in(user) }
 
       it_behaves_like :registered_endpoints
 
       context 'when registered with Kissmetrics' do
         let(:user) { create(:user, :registered) }
+        let(:product) { user.products.first }
 
-        context 'when unauthorized' do
+        context "when the user's account has been cancelled" do
+          before(:each) do
+            product.account.subscription.update(status: 'canceled')
+          end
+
           it 'returns a 403 Forbidden' do
             subject
 
@@ -34,10 +39,7 @@ RSpec.describe SegmentsController do
           end
         end
 
-        context 'when paywalled' do
-          let(:user) { create(:user, :registered) }
-          let(:product) { user.products.first }
-
+        context "when the user's trial has expired" do
           before do
             product.account.subscription.update(
               status: 'trialing',
@@ -109,15 +111,42 @@ RSpec.describe SegmentsController do
 
     it_behaves_like :authenticated_endpoints
 
-    context 'when authorized' do
+    before(:each) do
+      product.account.subscription.update(status: 'active')
+    end
+
+    context 'when authenticated' do
       before(:each) { sign_in(user) }
 
       it_behaves_like :registered_endpoints
 
       context 'when registered with Kissmetrics' do
         let(:user) { create(:user, :registered) }
+        let(:product) { user.products.first }
 
-        context 'when unauthorized' do
+        context "when the user's account has been cancelled" do
+          before(:each) do
+            product.account.subscription.update(status: 'canceled')
+          end
+
+          it 'returns a 403 Forbidden' do
+            subject
+
+            expect(json).to eq(
+              status: 403,
+              messages: ['You are not authorized to access this page.']
+            )
+          end
+        end
+
+        context "when the user's trial has expired" do
+          before(:each) do
+            product.account.subscription.update(
+              status: 'trialing',
+              trial_end: 1.day.ago
+            )
+          end
+
           it 'returns a 403 Forbidden' do
             subject
 
@@ -214,15 +243,38 @@ RSpec.describe SegmentsController do
 
     it_behaves_like :authenticated_endpoints
 
-    context 'when authorized' do
+    context 'when authenticated' do
       before(:each) { sign_in(user) }
 
       it_behaves_like :registered_endpoints
 
       context 'when registered with Kissmetrics' do
         let(:user) { create(:user, :registered) }
+        let(:product) { user.products.first }
 
-        context 'when unauthorized' do
+        context "when the user's account has been cancelled" do
+          before(:each) do
+            product.account.subscription.update(status: 'canceled')
+          end
+
+          it 'returns a 403 Forbidden' do
+            subject
+
+            expect(json).to eq(
+              status: 403,
+              messages: ['You are not authorized to access this page.']
+            )
+          end
+        end
+
+        context "when the user's trial has expired" do
+          before(:each) do
+            product.account.subscription.update(
+              status: 'trialing',
+              trial_end: 1.day.ago
+            )
+          end
+
           it 'returns a 403 Forbidden' do
             subject
 
@@ -287,15 +339,42 @@ RSpec.describe SegmentsController do
 
     it_behaves_like :authenticated_endpoints
 
-    context 'when authorized' do
+    context 'when authenticated' do
       before(:each) { sign_in(user) }
 
       it_behaves_like :registered_endpoints
 
       context 'when registered with Kissmetrics' do
         let(:user) { create(:user, :registered) }
+        let(:product) { user.products.first }
 
-        context 'when unauthorized' do
+        context "when the user's account has been cancelled" do
+          let(:segment) { create(:segment, product: product) }
+
+          before(:each) do
+            product.account.subscription.update(status: 'canceled')
+          end
+
+          it 'returns a 403 Forbidden' do
+            subject
+
+            expect(json).to eq(
+              status: 403,
+              messages: ['You are not authorized to access this page.']
+            )
+          end
+        end
+
+        context "when the user's trial has expired" do
+          let(:segment) { create(:segment, product: product) }
+
+          before(:each) do
+            product.account.subscription.update(
+              status: 'trialing',
+              trial_end: 1.day.ago
+            )
+          end
+
           it 'returns a 403 Forbidden' do
             subject
 

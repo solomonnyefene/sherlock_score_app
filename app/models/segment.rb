@@ -2,6 +2,8 @@ class Segment < ApplicationRecord
   belongs_to :product
   belongs_to :created_by_user, class_name: 'User'
 
+  delegate :account, to: :product
+
   validates :product_id, presence: true
   validates :created_by_user_id, presence: true
   validates :name, presence: true

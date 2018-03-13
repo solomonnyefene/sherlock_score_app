@@ -5,10 +5,12 @@ import Table from 'components/table/simple';
 import Field from './field';
 import StripeModal from 'modals/stripe_modal';
 import Notice from 'components/core/notice';
-import { put } from 'util/request_helpers';
+import { put, destroy } from 'util/request_helpers';
 import { numeric, humanize, titleize } from 'util/format';
 import styles from './tabs.scss';
 
+const YOU_SURE = 'Are you sure you want to cancel your account?';
+const CANCELLATION_ERROR = 'There was an error cancelling your account.  Please contact us to resolve this issue.';
 const SUCCESS_MESSAGE = 'Your card has been updated';
 const DEFAULT_ERROR = 'There was a problem updating your card.  Please try again or contact customer success.';
 
@@ -77,6 +79,16 @@ class BillingTab extends Component {
     });
   }
 
+  _cancelAccount () {
+    const { account } = this.context;
+
+    if (window.confirm(YOU_SURE)) {
+      destroy(`/accounts/${account.id}/subscription`).catch(() => {
+        this._renderError(CANCELLATION_ERROR);
+      });
+    }
+  }
+
   _renderSuccess (message) {
     this._notice.show(message, 'success');
   }
@@ -111,7 +123,7 @@ class BillingTab extends Component {
 
   render () {
     const { showModal } = this.state;
-    const { last_four } = this.context.subscription;
+    const { last_four, status } = this.context.subscription;
     const { invoices } = this.props;
     const data = invoices.map(({ date, amount, status }) => [
       moment(date).format('ll'),
@@ -125,6 +137,13 @@ class BillingTab extends Component {
         <div className={styles.category}>
           <h2 className={styles.header}>Current plan</h2>
           <p>{this._renderPlanName()}</p>
+          {status === 'active' && (
+            <p>
+              <a href="#" onClick={() => this._cancelAccount()}>
+                Cancel my account
+              </a>
+            </p>
+          )}
         </div>
         <div className={styles.category}>
           <h2 className={styles.header}>Credit card</h2>

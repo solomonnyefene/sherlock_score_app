@@ -35,7 +35,7 @@ RSpec.describe OauthController do
 
       get "/destinations/auth/#{provider}/callback"
 
-      expect(response).to redirect_to("/destinations/#{provider}/config")
+      expect(response).to redirect_to("/destinations/#{provider}/configure?success=%E2%9C%94%EF%B8%8F")
     end
 
     it 'redirects to the destinations screen' do

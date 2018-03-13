@@ -10,11 +10,19 @@ class Subscription < ApplicationRecord
     status == 'trialing'
   end
 
+  def cancelled?
+    status == 'canceled'
+  end
+
   def trial_ended?
     trial_end < Time.current
   end
 
   def paywalled?
     on_trial? && trial_ended?
+  end
+
+  def in_good_standing?
+    !cancelled? && !paywalled?
   end
 end

@@ -109,4 +109,70 @@ RSpec.describe Subscription do
       end
     end
   end
+
+  describe '#cancelled?' do
+    subject { build(:subscription, status: status) }
+
+    context 'when status is active' do
+      let(:status) { 'active' }
+
+      it 'is false' do
+        expect(subject.cancelled?).to eq false
+      end
+    end
+
+    context 'when status is trialing' do
+      let(:status) { 'trialing' }
+
+      it 'is false' do
+        expect(subject.cancelled?).to eq false
+      end
+    end
+
+    context 'when status is unpaid' do
+      let(:status) { 'unpaid' }
+
+      it 'is false' do
+        expect(subject.cancelled?).to eq false
+      end
+    end
+
+    context 'when status is canceled' do
+      let(:status) { 'canceled' }
+
+      it 'is true' do
+        expect(subject.cancelled?).to eq true
+      end
+    end
+  end
+
+  describe '#in_good_standing?' do
+    let(:status) { 'trialing' }
+    let(:expiry) { 30.days.from_now }
+
+    subject { build(:subscription, status: status, trial_end: expiry) }
+
+    context 'when cancelled' do
+      let(:status) { 'canceled' }
+
+      it 'is false' do
+        expect(subject.in_good_standing?).to eq false
+      end
+    end
+
+    context 'when paywalled' do
+      let(:status) { 'trialing' }
+      let(:expiry) { 30.days.ago }
+
+      it 'is false' do
+        expect(subject.in_good_standing?).to eq false
+      end
+    end
+
+    context 'otherwise' do
+      it 'is true' do
+        expect(subject.in_good_standing?).to eq true
+      end
+    end
+  end
 end

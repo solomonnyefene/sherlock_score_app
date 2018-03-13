@@ -4,6 +4,8 @@ class ConnectionAuthorization < ApplicationRecord
 
   has_many :connections
 
+  delegate :account, to: :product
+
   validates :integration, presence: true
   validates :product, presence: true
   validates :user, presence: true

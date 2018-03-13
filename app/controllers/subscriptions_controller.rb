@@ -1,6 +1,8 @@
 class SubscriptionsController < KmAuthenticatedController
   load_and_authorize_resource :account, parent: true
 
+  rescue_from Stripe::StripeError, with: :stripe_error
+
   def create
     # Update Stripe
     stripe_subscription = Stripe::Subscription.create(create_params)
@@ -16,9 +18,6 @@ class SubscriptionsController < KmAuthenticatedController
     if subscription.errors.any?
       render_error status: 400, message: subscription.errors.full_messages
     end
-  rescue Stripe::StripeError => e
-    log("Stripe error: #{e.message}", :error)
-    render_error status: 400, messages: e.message
   end
 
   def update
@@ -32,7 +31,33 @@ class SubscriptionsController < KmAuthenticatedController
     end
   end
 
+  def destroy
+    # Cancel Stripe subscription
+    Stripe::Subscription.retrieve(
+      subscription.stripe_subscription_id
+    ).delete
+
+    # Update local cache of subscription data and destroy user
+    transaction = ActiveRecord::Base.transaction do
+      subscription.update(status: 'canceled')
+      current_user.destroy
+    end
+
+    if transaction
+      Devise.sign_out_all_scopes ? sign_out : sign_out(:user)
+
+      redirect_to after_sign_out_path_for :user, notice: 'Your account has been successfully cancelled. We hope to see you again soon.'
+    else
+      render_error status: 400, messages: subscription.errors.full_messages + current_user.errors.full_messages
+    end
+  end
+
   private
+
+  def stripe_error(exception)
+    log("Stripe error: #{exception.message}", :error)
+    render_error status: 400, messages: [exception.message]
+  end
 
   def subscription
     @subscription ||= @account.subscription

@@ -23,6 +23,39 @@ RSpec.describe ScoresController do
       context 'when registered with Kissmetrics' do
         let(:user) { create(:user, :registered) }
 
+        context "when the user's account has been cancelled" do
+          before(:each) do
+            product.account.subscription.update(status: 'canceled')
+          end
+
+          it 'returns a 403 Forbidden' do
+            subject
+
+            expect(json).to eq(
+              status: 403,
+              messages: ['You are not authorized to access this page.']
+            )
+          end
+        end
+
+        context "when the user's trial has expired" do
+          before(:each) do
+            product.account.subscription.update(
+              status: 'trialing',
+              trial_end: 1.day.ago
+            )
+          end
+
+          it 'returns a 403 Forbidden' do
+            subject
+
+            expect(json).to eq(
+              status: 403,
+              messages: ['You are not authorized to access this page.']
+            )
+          end
+        end
+
         context 'when scores exist' do
           let(:product) { user.products.first }
           let!(:users_score) { create(:score, product: product) }
@@ -59,6 +92,39 @@ RSpec.describe ScoresController do
       context 'when registered with Kissmetrics' do
         let(:user) { create(:user, :registered) }
         let(:product) { user.products.first }
+
+        context "when the user's account has been cancelled" do
+          before(:each) do
+            product.account.subscription.update(status: 'canceled')
+          end
+
+          it 'returns a 403 Forbidden' do
+            subject
+
+            expect(json).to eq(
+              status: 403,
+              messages: ['You are not authorized to access this page.']
+            )
+          end
+        end
+
+        context "when the user's trial has expired" do
+          before(:each) do
+            product.account.subscription.update(
+              status: 'trialing',
+              trial_end: 1.day.ago
+            )
+          end
+
+          it 'returns a 403 Forbidden' do
+            subject
+
+            expect(json).to eq(
+              status: 403,
+              messages: ['You are not authorized to access this page.']
+            )
+          end
+        end
 
         context 'when the score does not exist' do
           it 'returns a 404 Not Found' do
@@ -120,6 +186,39 @@ RSpec.describe ScoresController do
 
       context 'when registered with Kissmetrics' do
         let(:user) { create(:user, :registered) }
+
+        context "when the user's account has been cancelled" do
+          before(:each) do
+            product.account.subscription.update(status: 'canceled')
+          end
+
+          it 'returns a 403 Forbidden' do
+            subject
+
+            expect(json).to eq(
+              status: 403,
+              messages: ['You are not authorized to access this page.']
+            )
+          end
+        end
+
+        context "when the user's trial has expired" do
+          before(:each) do
+            product.account.subscription.update(
+              status: 'trialing',
+              trial_end: 1.day.ago
+            )
+          end
+
+          it 'returns a 403 Forbidden' do
+            subject
+
+            expect(json).to eq(
+              status: 403,
+              messages: ['You are not authorized to access this page.']
+            )
+          end
+        end
 
         context 'when score is invalid' do
           let(:product) { user.products.first }
@@ -188,6 +287,39 @@ RSpec.describe ScoresController do
 
       context 'when registered with Kissmetrics' do
         let(:user) { create(:user, :registered) }
+
+        context "when the user's account has been cancelled" do
+          before(:each) do
+            product.account.subscription.update(status: 'canceled')
+          end
+
+          it 'returns a 403 Forbidden' do
+            subject
+
+            expect(json).to eq(
+              status: 403,
+              messages: ['You are not authorized to access this page.']
+            )
+          end
+        end
+
+        context "when the user's trial has expired" do
+          before(:each) do
+            product.account.subscription.update(
+              status: 'trialing',
+              trial_end: 1.day.ago
+            )
+          end
+
+          it 'returns a 403 Forbidden' do
+            subject
+
+            expect(json).to eq(
+              status: 403,
+              messages: ['You are not authorized to access this page.']
+            )
+          end
+        end
 
         context 'when score does not exist' do
           let(:product) { user.products.first }

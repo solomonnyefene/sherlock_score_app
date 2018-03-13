@@ -4,6 +4,8 @@ class Score < ApplicationRecord
 
   has_many :connections
 
+  delegate :account, to: :product
+
   validates :product, presence: true
   validates :config, presence: true
   validates :lookback_in_days, inclusion: {
