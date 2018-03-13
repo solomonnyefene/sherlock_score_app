@@ -14,7 +14,6 @@ module FeatureMacros
 
   def sign_in(user)
     user ||= create(:user)
-    user.confirm
 
     login_as(user, scope: warden_scope(user))
   end
