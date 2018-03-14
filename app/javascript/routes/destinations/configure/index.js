@@ -1,4 +1,5 @@
 import React, { Component } from 'react'
+import classNames from 'classnames'
 import Toggle from 'react-toggle'
 import styles from './index.scss'
 import { Link } from 'react-router-dom'
@@ -11,6 +12,7 @@ import qs from 'qs'
 import Score from './score'
 import allProviders from '../providers'
 import { isEmpty } from 'lodash'
+import Salesforce from './salesforce'
 
 @getScore({ loader: 'Loading score...' })
 class ConfigureDestination extends Component {
@@ -60,6 +62,7 @@ class ConfigureDestination extends Component {
     }
 
     const provider = allProviders.find(i => i.name === providerParam)
+    const isSF = provider.name === 'salesforce'
 
     // Handle the success query param. This is set after a user first
     // connects a destination. This logic should be moved to the connection
@@ -84,15 +87,16 @@ class ConfigureDestination extends Component {
     return (
       <div>
         <Heading><Link to="/destinations">Destinations</Link> / { provider.readableName }</Heading>
+        { showSuccess && <Notification.Success className={styles.success} message={`Congratulations! You are now connected with ${ provider.readableName }!`} /> }
         <div className={ styles.content }>
-          { showSuccess && <Notification.Success message={`Congratulations! You are now connected with ${ provider.readableName }!`} /> }
-          <div className={ styles.card }>
+          <div className={ classNames(styles.card, { [styles.hasSidebar]: isSF }) }>
             <h1 className={ styles.title }>Configure { provider.readableName }</h1>
             <span className={ styles.description }>
               Please configure each score profile you'd like to sync.
             </span>
             { scores }
           </div>
+          { isSF && <Salesforce refetch={this.fetchAuthorizationWithConnections} {...this.props} {...this.state} /> }
         </div>
       </div>
     )

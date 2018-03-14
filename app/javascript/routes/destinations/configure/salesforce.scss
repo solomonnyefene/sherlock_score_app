@@ -1,0 +1,29 @@
+.card {
+  position: relative;
+  padding: 32px;
+  background-color: #FFFFFF;
+  border: 1px solid #DCDCDC;
+  flex: 2;
+  margin-left: 32px;
+
+  span.saveMessage {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    opacity: .75;
+  }
+
+  span.description {
+    display: block;
+    font-size: 16px;
+    margin-bottom: 24px;
+  }
+
+  div.traitContainer {
+    margin: 18px 0px;
+
+    div.label {
+      margin-bottom: 8px;
+    }
+  }
+}
