@@ -40,6 +40,7 @@ class SubscriptionsController < KmAuthenticatedController
     # Update local cache of subscription data and destroy user
     transaction = ActiveRecord::Base.transaction do
       subscription.update(status: 'canceled')
+      @account.accounts_users.destroy_all
       current_user.destroy
     end
 
