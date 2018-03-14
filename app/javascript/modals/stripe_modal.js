@@ -18,7 +18,6 @@ class StripeModal extends Component {
       <BaseModal>
         <Elements>
           <div className={styles.modal}>
-            <h2>Checkout</h2>
             <CheckoutForm onSubmit={onSubmit}/>
           </div>
         </Elements>

@@ -161,7 +161,12 @@ class PlansTab extends Component {
 
     if (planId) {
       post(`/accounts/${account.id}/subscription`, { plan_id: planId }, ({ status }) => {
-        status === 200 ? this._renderSuccess('Account updated!') : this._renderError();
+        if (status === 200) {
+          this._renderSuccess('Account updated!')
+          setTimeout(() => window.location.reload(), 1000); // :(
+        } else {
+          this._renderError();
+        }
         this._hideModal();
       });
     }

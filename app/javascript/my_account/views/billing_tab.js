@@ -57,20 +57,21 @@ class BillingTab extends Component {
     this.setState({ showModal: false });
   }
 
-  _handleSubmit (cardToken) {
+  _handleSubmit (cardToken, coupon) {
     if (cardToken.error) {
       this._renderError(cardToken.error);
       this._hideModal();
     } else {
-      this._updateCard(cardToken);
+      this._updateCard(cardToken, coupon);
     }
   }
 
-  _updateCard (cardToken) {
+  _updateCard (cardToken, coupon) {
     const { account } = this.context;
     const params = {
       stripe_card_id: cardToken.id,
-      last_four: cardToken.card.last4
+      last_four: cardToken.card.last4,
+      coupon: coupon
     };
 
     return put(`/accounts/${account.id}/customer`, params, resp => {
@@ -101,7 +102,7 @@ class BillingTab extends Component {
     return (
       <StripeModal
         onClose={() => this._hideModal()}
-        onSubmit={cardToken => this._handleSubmit(cardToken)}
+        onSubmit={(cardToken, coupon) => this._handleSubmit(cardToken, coupon)}
       />
     );
   }
