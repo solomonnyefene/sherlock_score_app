@@ -30,12 +30,93 @@ main {
   left: 50%;
   transform: translate(-50%, -50%);
   min-height: 50vh;
+  height: 60vh;
   width: 50vw;
   background: #fff;
   text-align: center;
   border: 1px solid #ddd;
   padding: 50px;
   border-radius: 5px;
+
+  .logo-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform: translateY(-100%);
+
+    .logo {
+      height: 60px;
+    }
+  }
+
+  .step {
+    text-align: left;
+
+    .image {
+      text-align: center;
+      margin-bottom: 50px;
+    }
+
+    p {
+      line-height: 1.4;
+    }
+
+    h1 {
+      font-size: 30px;
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      font-size: 20px;
+      margin-bottom: 25px;
+    }
+
+    li {
+      font-size: 16px;
+      line-height: 40px;
+      padding-left: 20px;
+
+      span {
+        color: #666;
+        background: #f2f2f2;
+        padding: 5px;
+        border: 1px solid #eee;
+        margin-left: 10px;
+      }
+    }
+
+    p.disclaimer {
+      border-top: 1px solid #eee;
+      margin-top: 50px;
+      padding-top: 50px;
+    }
+  }
+
+  .timezone-container {
+    text-align: center;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+
+    select {
+      position: relative;
+      background: rgba(255,255,255,.25);
+      border: 1px solid #ddd;
+      border-radius: 3px;
+      font-size: 15px;
+      appearance: none;
+      -webkit-appearance: none;
+      padding: 10px 15px 10px 20px;
+      z-index: 100;
+      color: rgba(0,0,0,.5);
+      margin-bottom: 50px;
+      background: #fff url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMjAgNTEyIj48cGF0aCBkPSJNMzEuMyAxOTJoMjU3LjNjMTcuOCAwIDI2LjcgMjEuNSAxNC4xIDM0LjFMMTc0LjEgMzU0LjhjLTcuOCA3LjgtMjAuNSA3LjgtMjguMyAwTDE3LjIgMjI2LjFDNC42IDIxMy41IDEzLjUgMTkyIDMxLjMgMTkyeiIvPjwvc3ZnPgo=');
+      background-size: 12px;
+      background-position: right 8px center;
+      background-repeat: no-repeat;
+    }
+  }
 
   .logo {
     height: 90px;
@@ -91,6 +172,17 @@ main {
     transform: scale(1.25);
   }
 
+  a.button,
+  input[type=submit] {
+    border-color: #39c99c;
+    background: #39c99c;
+    color: #fff;
+    padding: 10px 30px;
+    border-radius: 4px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
   .remember {
     width: 157px;
     text-align: left;
@@ -98,7 +190,7 @@ main {
   }
 
   .actions {
-    padding-top: 35px;
+    padding-top: 45px;
 
     input[type=submit] {
       background: #5496e4;

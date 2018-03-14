@@ -12,6 +12,7 @@ Rails.application.routes.draw do
   get '/product', to: 'marketing#product'
   get '/how-it-works', to: 'marketing#how_it_works'
   get '/pricing', to: 'marketing#pricing'
+  get '/connect-segment', to: 'marketing#connect_segment'
 
   # A callback for our Omniauth providers.
   # Is there a better way to write these routes?
