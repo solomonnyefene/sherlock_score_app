@@ -67,7 +67,8 @@ class SubscriptionsController < KmAuthenticatedController
   def create_params
     {
       items: [{ plan: params.require(:plan_id) }],
-      customer: @account.subscription.stripe_customer_id
-    }
+      customer: @account.subscription.stripe_customer_id,
+      coupon: params[:coupon]
+    }.compact
   end
 end
