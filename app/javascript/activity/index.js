@@ -75,7 +75,7 @@ const Loading = () => (
 export default class Activity extends Component {
 
   onChange ({ key }) {
-    const { score, updateParams } = this.props
+    const { score, activityQuery: { updateParams } } = this.props
     updateParams({ event_filter: key })
   }
 
