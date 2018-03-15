@@ -5,6 +5,12 @@ module Queries
       @total = db.count_groups
     end
 
+    def show
+      @event_breakdown = db.user_event_breakdown_for_group(group_id, **query_params.merge(all_params))
+      @active_users = db.count_active_users_for_group(group_id, **query_params)
+      @total_users = db.count_total_users_for_group(group_id)
+    end
+
     private
 
     def all_params
@@ -13,6 +19,10 @@ module Queries
 
     def query_params
       { lookback: lookback }
+    end
+
+    def group_id
+      @group_id ||= params.require(:id)
     end
   end
 end

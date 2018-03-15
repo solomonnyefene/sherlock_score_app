@@ -49,5 +49,73 @@ module ReportingDB
         FROM groups
       ].squish).first.values.first
     end
+
+    def user_event_breakdown_for_group(group_id, lookback: 7, by: 'score', order:'DESC', limit: 50, offset: 0)
+      cases = weighted_event_map.map do |id, name|
+        ", SUM(CASE WHEN ues.event_id = #{id} THEN ues.event_count ELSE 0 END) AS `#{escape(name)}`"
+      end
+
+      query(%[
+        SELECT
+          event_counts.*,
+          utrv.last_value as email,
+          cust.score_today as score,
+          cust.score_#{lookback}d_ago
+        FROM (
+          SELECT
+            user_id,
+            SUM(CASE WHEN user_events.event_id = 1 THEN user_events.event_count ELSE 0 END) AS `list item added`
+          FROM event_weights AS weights
+            LEFT JOIN current_user_score_events_#{lookback}d AS user_events
+              ON user_events.event_id = weights.event_id AND
+                  user_events.user_id IN (SELECT user_id FROM user_groups WHERE group_id = ?)
+          GROUP BY user_events.user_id
+        ) as event_counts
+        LEFT JOIN user_traits_resolved_values utrv
+          ON utrv.user_id = event_counts.user_id
+            AND utrv.trait_name = 'email'
+        LEFT JOIN current_user_score_trends_#{lookback}d cust
+          ON cust.user_id = event_counts.user_id
+        ORDER BY #{escape(by)} #{order}, email DESC
+        LIMIT ?
+        OFFSET ?
+      ].squish, group_id, limit, offset)
+    end
+
+    def count_active_users_for_group(group_id, lookback: 7)
+      query(%[
+        SELECT COUNT(DISTINCT user_id)
+        FROM user_groups
+        RIGHT JOIN current_user_scores_#{lookback}d USING (user_id)
+        WHERE group_id = ?
+      ].squish, group_id).first.values.first
+    end
+
+    def count_total_users_for_group(group_id)
+      query(%[
+        SELECT COUNT(DISTINCT user_id)
+        FROM user_groups
+        WHERE group_id = ?
+      ].squish, group_id).first.values.first
+    end
+
+    # Returns a mapping of event id to event name for weighted events
+    #
+    # ```
+    # > connection = ReportingDB::Connection.new('score_data')
+    # > connection.weighted_event_map
+    # => {
+    #      3371 => 'ran report',
+    #      3592 => 'populations - viewed create',
+    #      ...
+    #    }
+    # ```
+    def weighted_event_map
+      execute(%[
+        SELECT id, name
+        FROM events
+        WHERE id IN (SELECT event_id FROM event_weights)
+      ].squish, as: :array).to_h
+    end
   end
 end
