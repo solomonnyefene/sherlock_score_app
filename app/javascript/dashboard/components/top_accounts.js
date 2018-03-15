@@ -29,7 +29,7 @@ const COLUMNS = [
   path: ({ score }) => `/scores/${score.id}/groups`,
   sortBy: 'score',
   sortDirection: 'DESC',
-  limit: 25
+  limit: 20
 })
 class TopAccounts extends Component {
   static propTypes = {
