@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import classNames from 'classnames';
 import Heading from 'components/layout/heading';
 import TopUsers from './components/top_users';
-import TopAccounts from '../dashboard/components/top_accounts';
+import TopAccounts from './components/top_accounts';
 import CountsOverTime from './components/counts_over_time';
 import getEvent from 'components/decorators/get_event';
 import { toCapitalizedWords } from 'util/casing';
