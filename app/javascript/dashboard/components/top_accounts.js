@@ -3,34 +3,55 @@ import React, { Component } from 'react';
 import classNames from 'classnames';
 import Header from './header';
 import styles from './top_accounts.scss';
-import LoadingTable from 'components/loading_table';
+import Table from 'components/table/simple';
+import { round } from 'util/format';
+import lookup from 'decorators/lookup';
 
 const COLUMNS = [
   {
+    id: 'name',
     name: 'Company',
-    type: 'identity',
-    width: 400
+    type: 'company',
+    width: 280,
+    render: ({ id, name }) => ({ id, name })
   },
   {
+    id: 'score',
     name: 'Avg Score',
-    type: 'donut'
+    type: 'donut',
+    width: 100,
+    render: ({ score }) => round(score * 100, 1)
   }
 ];
 
-const DUMMY_DATA = new Array(20).fill(['', null]);
-
+@lookup({
+  id: 'topGroupsQuery',
+  path: ({ score }) => `/scores/${score.id}/groups`,
+  sortBy: 'score',
+  sortDirection: 'DESC',
+  limit: 20
+})
 class TopAccounts extends Component {
   static propTypes = {
     topAccounts: PropTypes.array
   };
 
   render () {
-    const { topAccounts = DUMMY_DATA } = this.props;
+    const { topGroupsQuery } = this.props
+    const { loading, data, onSort, ...paginator } = topGroupsQuery
+    const { groups = [], total } = data
 
     return (
       <div className={classNames(styles.topUsers, styles.cell)}>
         <Header styles={styles.header} label="Top Accounts" />
-        <LoadingTable columns={COLUMNS} rows={20} />
+        <Table
+          loading={loading}
+          loaderColumns={COLUMNS}
+          onSort={onSort}
+          initialSortBy="score"
+          initialSortDirection="DESC"
+          data={groups}
+          columns={COLUMNS} />
       </div>
     );
   }
