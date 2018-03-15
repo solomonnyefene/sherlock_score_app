@@ -7,8 +7,8 @@ module ReportingDB
     # > connection.groups(lookback: 7)
     # => [
     #      {
-    #        "group_id" => 41046455,
-    #        "name" => "shantaperera87@gmail.com",
+    #        "id" => 41046455,
+    #        "name" => "Space Pencil",
     #        "created_at" => 1234567,
     #        "score" => 1.0,
     #        "score_7d_ago" => .550,
@@ -24,7 +24,7 @@ module ReportingDB
     def groups(lookback: 7, by: 'score', order:'DESC', limit: 50, offset: 0)
       query(%[
         SELECT
-          scores.group_id,
+          scores.group_id as id,
           scores.score_today as score,
           scores.score_#{lookback}d_ago,
           scores.active_users,
@@ -41,6 +41,13 @@ module ReportingDB
         LIMIT ?
         OFFSET ?
       ].squish, limit, offset).to_a
+    end
+
+    def count_groups
+      query(%[
+        SELECT COUNT(id)
+        FROM groups
+      ].squish).first.values.first
     end
   end
 end

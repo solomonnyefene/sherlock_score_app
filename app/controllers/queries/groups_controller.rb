@@ -1,7 +1,8 @@
 module Queries
   class GroupsController < Queries::QueryController
     def index
-      @result= db.groups(query_params)
+      @result= db.groups(query_params.merge(all_params))
+      @total = db.count_groups
     end
 
     private
