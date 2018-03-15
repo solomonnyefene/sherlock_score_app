@@ -55,7 +55,7 @@ class Dashboard extends Component {
           <ChartWithTabs score={score} updateKey={key} />
           <div className={classNames(style.topContainer)}>
             <TopUsers score={score} updateKey={key} />
-            <TopAccounts />
+            <TopAccounts score={score} updateKey={key} />
           </div>
           <Breakdown score={score} updateKey={key} />
         </div>
