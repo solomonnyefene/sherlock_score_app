@@ -2,17 +2,9 @@ module Queries
   class SegmentsController < Queries::QueryController
     before_action :filter_tree, only: :preview
 
-    DEFAULT_SEGMENT_NAMES = [
-      'Least Engaged',
-      'Passive',
-      'Engaged',
-      'Most Engaged'
-  ].freeze
-
     def index
-      default_segments = default_segment_definitions.map do |segment_def|
-        segment = Segment.new(segment_def)
-
+      default_segment_definitions = DefaultSegments.new(score.id).all
+      default_segments = default_segment_definitions.map do |segment|
         next { type: 'default' }.merge(segment.attributes) if metadata?
 
         filter_tree = FilterTree::Filter.from_type(
@@ -98,7 +90,7 @@ module Queries
 
     def segment
       if default_segment?
-        @segment ||= Segment.new(default_segment_definitions[segment_id])
+        @segment ||= DefaultSegments.new(score.id).find(segment_id)
       else
         @segment ||= Segment.find(segment_id)
       end
@@ -150,133 +142,6 @@ module Queries
         users: @users,
         lookback: lookback
       ).to_h.compact.deep_symbolize_keys
-    end
-
-    def default_segment_definitions
-      [
-        {
-          id: 0,
-          name: 'Most Engaged',
-          filter_definition: {
-            type: 'and',
-            operands: [
-              {
-                type: 'score',
-                negate: false,
-                comparison_mode: 'greater_than',
-                comparison_string: '75',
-                score_id: score.id
-              }
-            ],
-            version: 2,
-            options: {}
-          }
-        },
-        {
-          id: 1,
-          name: 'Engaged',
-          filter_definition: {
-            type: 'and',
-            operands: [
-              {
-                type: 'score',
-                negate: false,
-                comparison_mode: 'greater_than',
-                comparison_string: '50',
-                score_id: score.id
-              },
-              {
-                type: 'score',
-                negate: false,
-                comparison_mode: 'less_than_or_equal_to',
-                comparison_string: '75',
-                score_id: score.id
-              }
-            ],
-            version: 2,
-            options: {}
-          }
-        },
-        {
-          id: 2,
-          name: 'Passive',
-          filter_definition: {
-            type: 'and',
-            operands: [
-              {
-                type: 'score',
-                negate: false,
-                comparison_mode: 'greater_than',
-                comparison_string: '25',
-                score_id: score.id
-              },
-              {
-                type: 'score',
-                negate: false,
-                comparison_mode: 'less_than_or_equal_to',
-                comparison_string: '50',
-                score_id: score.id
-              }
-            ],
-            version: 2,
-            options: {}
-          }
-        },
-        {
-          id: 3,
-          name: 'Least Engaged',
-          filter_definition: {
-            type: 'and',
-            operands: [
-              {
-                type: 'score',
-                negate: false,
-                comparison_mode: 'less_than_or_equal_to',
-                comparison_string: '25',
-                score_id: score.id
-              }
-            ],
-            version: 2,
-            options: {}
-          }
-        },
-        {
-          id: 4,
-          name: 'Trending power users 🔥',
-          filter_definition: {
-            type: 'and',
-            operands: [
-              {
-                type: 'score_trend',
-                negate: false,
-                comparison_mode: 'greater_than_or_equal_to',
-                comparison_string: '25',
-                score_id: score.id
-              }
-            ],
-            version: 2,
-            options: {}
-          }
-        },
-        {
-          id: 5,
-          name: 'Trending not-so-power users ❄️',
-          filter_definition: {
-            type: 'and',
-            operands: [
-              {
-                type: 'score_trend',
-                negate: true,
-                comparison_mode: 'greater_than_or_equal_to',
-                comparison_string: '25',
-                score_id: score.id
-              }
-            ],
-            version: 2,
-            options: {}
-          }
-        }
-      ]
     end
   end
 end

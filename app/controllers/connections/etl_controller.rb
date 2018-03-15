@@ -4,7 +4,17 @@ module Connections
 
     def refresh
       product.scores.map do |score|
-        DefaultSegmentDiffWorker.perform_async(product.id, score.id)
+        all_segments = DefaultSegments.new(score.id).all + product.segments
+
+        # Dispatch diffs
+        all_segments.each do |segment|
+          SegmentRunnerWorker.perform_async(
+            product.id,
+            score.id,
+            segment.kind,
+            segment.id,
+          )
+        end
       end
 
       head :ok
@@ -13,7 +23,7 @@ module Connections
     private
 
     def product
-      @product = Product.includes(:scores).find(params[:product_id])
+      @product = Product.includes(:scores, :segments).find(params[:product_id])
     end
 
   end
