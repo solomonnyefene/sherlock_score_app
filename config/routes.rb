@@ -50,6 +50,7 @@ Rails.application.routes.draw do
     resources :scores, only: [], defaults: { format: :json } do
       get '/segments/preview', to: 'segments#preview'
 
+      resources :groups, only: :index
       resources :active_users, only: :index
       resources :activity, only: [:index, :show]
       resources :users, only: [:index, :show]

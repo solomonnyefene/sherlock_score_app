@@ -9,6 +9,7 @@ module ReportingDB
     include ScoresQueries
     include SegmentsQueries
     include Writes
+    include GroupQueries
 
     def initialize(database)
       @connection = Mysql2::Client.new(
