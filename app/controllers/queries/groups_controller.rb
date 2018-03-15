@@ -6,6 +6,8 @@ module Queries
     end
 
     def show
+      @score_trend = db.score_trend_for_group(group_id, **query_params)
+      @traits = db.traits_for_group(group_id)
       @event_breakdown = db.user_event_breakdown_for_group(group_id, **query_params.merge(all_params))
       @active_users = db.count_active_users_for_group(group_id, **query_params)
       @total_users = db.count_total_users_for_group(group_id)

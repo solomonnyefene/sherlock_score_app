@@ -60,7 +60,9 @@ module ReportingDB
           event_counts.*,
           utrv.last_value as email,
           cust.score_today as score,
-          cust.score_#{lookback}d_ago
+          cust.score_yesterday as score_yesterday,
+          cust.score_#{lookback}d_ago as score_last_period,
+          (cust.score_today - cust.score_#{lookback}d_ago) as score_change
         FROM (
           SELECT
             user_id,
@@ -76,7 +78,7 @@ module ReportingDB
             AND utrv.trait_name = 'email'
         LEFT JOIN current_user_score_trends_#{lookback}d cust
           ON cust.user_id = event_counts.user_id
-        ORDER BY #{escape(by)} #{order}, email DESC
+        ORDER BY `#{escape(by)}` #{order}, email DESC
         LIMIT ?
         OFFSET ?
       ].squish, group_id, limit, offset)
@@ -97,6 +99,24 @@ module ReportingDB
         FROM user_groups
         WHERE group_id = ?
       ].squish, group_id).first.values.first
+    end
+
+    def traits_for_group(group_id)
+      query(%[
+        SELECT
+          trait_name as name,
+          last_value as value
+        FROM group_traits_resolved_values
+        WHERE group_id = ?;
+      ].squish, group_id)
+    end
+
+    def score_trend_for_group(group_id, lookback: 7)
+      query(%[
+        SELECT *
+        FROM current_group_score_trends_#{lookback}d
+        WHERE group_id = ?;
+      ].squish, group_id).to_a.first
     end
 
     # Returns a mapping of event id to event name for weighted events
