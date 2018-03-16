@@ -37,6 +37,8 @@ module ReportingDB
     end
 
     def summarize_custom_segment(users: [], lookback: 7)
+      return [{ count: 0, average_score: 0 }] if users.empty?
+
       query(%[
         SELECT
           COUNT(DISTINCT(user_id)) AS count,

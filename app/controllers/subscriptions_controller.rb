@@ -40,6 +40,7 @@ class SubscriptionsController < KmAuthenticatedController
     # Update local cache of subscription data and destroy user
     transaction = ActiveRecord::Base.transaction do
       subscription.update(status: 'canceled')
+      @account.accounts_users.destroy_all
       current_user.destroy
     end
 
@@ -66,7 +67,8 @@ class SubscriptionsController < KmAuthenticatedController
   def create_params
     {
       items: [{ plan: params.require(:plan_id) }],
-      customer: @account.subscription.stripe_customer_id
-    }
+      customer: @account.subscription.stripe_customer_id,
+      coupon: params[:coupon]
+    }.compact
   end
 end

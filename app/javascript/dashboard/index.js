@@ -48,14 +48,13 @@ class Dashboard extends Component {
     return (
       <div>
         <ConfigureScore product={product} score={score} events={events} />
-        {noEvents && <SegmentConnection />}
 
         <div className={style.dashboardContainer}>
           <Summary score={score} updateKey={key} />
           <ChartWithTabs score={score} updateKey={key} />
           <div className={classNames(style.topContainer)}>
             <TopUsers score={score} updateKey={key} />
-            <TopAccounts />
+            <TopAccounts score={score} updateKey={key} />
           </div>
           <Breakdown score={score} updateKey={key} />
         </div>

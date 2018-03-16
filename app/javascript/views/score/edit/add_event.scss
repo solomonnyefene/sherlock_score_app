@@ -11,7 +11,7 @@
 .eventPickerContainer {
   padding: 10px 0;
   background-color: $appBackground;
-  width: 240px;
+  width: 300px;
   position: absolute;
   z-index: -1;
   top: 0;
@@ -19,6 +19,7 @@
   bottom: 0;
   transform: translateX(0%);
   transition: transform 100ms ease-in-out;
+  overflow: scroll;
 
   &.show {
     transform: translateX(-100%);
@@ -36,5 +37,15 @@
     border: none;
     background: transparent;
     cursor: pointer;
+  }
+
+  &:before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 0;
+    box-shadow: 0 0 10px rgba(0,0,0,.2);
   }
 }

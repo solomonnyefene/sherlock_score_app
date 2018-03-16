@@ -9,13 +9,14 @@ module ReportingDB
     include ScoresQueries
     include SegmentsQueries
     include Writes
+    include GroupQueries
 
     def initialize(database)
       @connection = Mysql2::Client.new(
         host: ENV['CLEARDB_HOST'],
         username: ENV['CLEARDB_USERNAME'],
         password: ENV['CLEARDB_PASSWORD'],
-        database: ENV['MOCK_PRODUCT_DATABASE'] || database,
+        database: database || ENV['MOCK_PRODUCT_DATABASE'],
         reconnect: true,
         read_timeout: 30,
         connect_timeout: 30,
