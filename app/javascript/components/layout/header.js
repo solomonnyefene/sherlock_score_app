@@ -19,9 +19,6 @@ const Header = ({ product }) => (
         <li className={ style.destinations }>
           <Link to="/destinations">Destinations</Link>
         </li>
-        <li className={ style.sources }>
-          <Link to="/sources">Sources</Link>
-        </li>
       </ul>
     </nav>
     <nav className={ style.secondary }>
