@@ -114,7 +114,7 @@ class IntegrationRunnerWorker
   def query_all_users
     @all_users ||= connection.query(%[
       SELECT
-        user_id,
+        user_id as id,
         segments,
         last_value as email,
         ROUND(score * 100, 1) AS score

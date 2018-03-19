@@ -10,7 +10,7 @@ class OauthController < AuthenticatedController
       return
     end
 
-    klass = "Oauth::#{auth.provider.classify}".safe_constantize
+    klass = "Oauth::#{auth.provider.camelize}".safe_constantize
     return unless klass
 
     @oauth_provider = klass.new(request, params, current_user)

@@ -1,8 +1,9 @@
 module OmniAuth
   module Strategies
 
-    # tell OmniAuth to load our segment strategy.
+    # tell OmniAuth to load our Segment and AppCues strategies.
     autoload :Segment, Rails.root.join('lib', 'omniauth', 'strategies', 'segment')
+    autoload :Appcues, Rails.root.join('lib', 'omniauth', 'strategies', 'appcues')
 
     class Slack < OmniAuth::Strategies::OAuth2
       private
@@ -26,6 +27,7 @@ Rails.application.config.middleware.use OmniAuth::Builder do
   # @TODO Build the segment source strategy out to
   # take in the app name, version, etc.?
   provider OmniAuth::Strategies::Segment
+  provider OmniAuth::Strategies::Appcues
   provider :facebook, ENV['FACEBOOK_APP_ID'], ENV['FACEBOOK_APP_SECRET']
   provider :intercom, ENV['INTERCOM_KEY'], ENV['INTERCOM_SECRET']
   provider :salesforce, ENV['SALESFORCE_KEY'], ENV['SALESFORCE_SECRET']

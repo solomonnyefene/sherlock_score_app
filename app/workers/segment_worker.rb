@@ -20,7 +20,7 @@ class SegmentWorker
   def send_traits
     requests = users.map do |user|
       traits(
-        user_id: user['user_id'],
+        user_id: user['id'],
         email: user['email'],
         segments: user['segments'].join(', '),
         score: user['score']
