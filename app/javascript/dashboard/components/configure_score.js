@@ -16,7 +16,8 @@ class ConfigureScore extends Component {
   static propTypes = {
     product: PropTypes.object.isRequired,
     score: PropTypes.object.isRequired,
-    events: PropTypes.object.isRequired
+    events: PropTypes.object.isRequired,
+    onScoreSave: PropTypes.func.isRequired
   };
 
   componentDidMount () {
@@ -37,12 +38,17 @@ class ConfigureScore extends Component {
   }
 
   _onSave () {
-    const { score } = this.props;
+    const { score, onScoreSave } = this.props;
 
     this._slideout.close();
     score.getConfig().removeUnweighted();
     score.save().then(
-      () => this._notice.show(SAVED_SUCCESSFULLY, 'success'),
+      () => {
+        this._notice.show(SAVED_SUCCESSFULLY, 'success');
+        setTimeout(() => {
+          location.reload();
+        }, 1000);
+      },
       () => this._notice.show(ERROR_SAVING, 'error')
     );
   }
