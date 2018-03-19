@@ -10,10 +10,12 @@ const COLUMNS = [
   {
     name: 'Identity',
     type: 'identity',
-    width: 275
+    width: 270
   },
   {
-    name: 'Total Events'
+    name: 'Total Events',
+    type: 'number',
+    width: 100
   },
   {
     name: 'Score',
@@ -30,7 +32,7 @@ class TopUsers extends Component {
     const { topUsers } = this.props;
     const data = topUsers.map(({ id, email, count, score, ...score_change }) => [
       { id, email }, count, round(score * 100, 1), { ...score_change, score }
-    ]);
+    ]).slice(0, 20);
 
     return (
       <div className={classNames(styles.topUsers, styles.cell)}>
