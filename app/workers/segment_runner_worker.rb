@@ -18,37 +18,35 @@ class SegmentRunnerWorker
     @segment_id = segment_id
     @segment_kind = segment_kind
 
-    # Create or get `populations`
-    @old_population =  population "old"
-    @new_population =  population "new"
 
-    puts "Old population id: #{segment_id}:#{segment_kind}:old"
-    puts "New population id: #{segment_id}:#{segment_kind}:new"
+    new_users = users.map { |u| "(#{ segment_id } , '#{ segment_kind }', #{ u }, 1)" }
 
-    values = users.map { |u| "(#{ new_population['id'] } , #{ u })" }
-
-    puts "Processing #{ values.length } users from most recent segment run."
+    puts "Processing #{ new_users.length } users from most recent segment (#{ segment_id }, #{ segment_kind }) run."
 
     begin
       connection.execute('START TRANSACTION')
 
       # Drop old-old users.
       connection.query(%[
-        DELETE FROM population_users
-        WHERE population_id = #{ old_population['id'] }
-      ].squish)
+        DELETE FROM segment_users
+        WHERE segment_id = ?
+          AND segment_kind = ?
+          AND new = 0;
+      ].squish, segment_id, segment_kind)
 
       # Shift current users to `old`
       connection.query(%[
-        UPDATE population_users
-        SET population_id = #{ old_population['id'] }
-        WHERE population_id = #{ new_population['id'] }
-      ].squish)
+        UPDATE segment_users
+        SET new = 0
+        WHERE segment_id = ?
+          AND segment_kind = ?
+          AND new = 1;
+      ].squish, segment_id, segment_kind)
 
       # Insert new users.
       connection.query(%[
-        INSERT INTO population_users (population_id, user_id)
-        VALUES #{ values.join(",") };
+        INSERT INTO segment_users (segment_id, segment_kind, user_id, new)
+        VALUES #{ new_users.join(",") };
       ].squish)
 
       connection.execute('COMMIT')
@@ -58,7 +56,7 @@ class SegmentRunnerWorker
       raise
     end
 
-    IntegrationRunnerWorker.perform_async(product_id, score_id)
+    #IntegrationRunnerWorker.perform_async(product_id, score_id)
 
     connection.close
   end
@@ -68,23 +66,6 @@ class SegmentRunnerWorker
   end
 
   private
-
-  def population(version)
-    composite = connection.escape("#{segment_id}:#{segment_kind}:#{version}")
-
-    existing = connection.query(%[
-      SELECT * FROM populations WHERE definition =  ? LIMIT 1;
-    ].squish, composite).to_a
-
-    return existing.first unless existing.empty?
-
-    connection.query(%[
-      INSERT INTO populations (definition)
-      VALUES (?);
-    ].squish, composite)
-
-    population(version)
-  end
 
   def filter_tree
     @filter_tree ||= FilterTree::Filter.from_type(

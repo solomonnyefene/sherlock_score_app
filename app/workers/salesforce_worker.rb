@@ -12,17 +12,13 @@ class SalesforceWorker
   private
 
   def push_contacts
-    segments.each do |segment|
-      puts "Pushing #{segment['users'].length} contacts."
-      segment['users'].reject { |u| u['email'].nil? }.each do |user|
-        api.create_contact(
-          email: user['email'],
-          last_name: user['email'],
-          segments: [segment['name']],
-          score: (user['new_score'] * 100).round(1)
-        )
-        puts "Pushed #{user['email']}"
-      end
+    puts "Pushing #{users.length} contacts."
+    users.each do |user|
+      api.update_contact(
+        email: user['email'],
+        segments: user['segments'],
+        score: user['score']
+      )
     end
   end
 
@@ -35,8 +31,8 @@ class SalesforceWorker
     )
   end
 
-  def segments
-    result['segments']
+  def users
+    result['users']
   end
 
   def score_name

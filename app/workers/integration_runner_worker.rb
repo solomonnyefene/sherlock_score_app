@@ -26,9 +26,7 @@ class IntegrationRunnerWorker
       klass = "#{connection.integration}Worker".camelize.safe_constantize
       next unless klass
 
-      puts connection_message(connection)
-
-      #klass.perform_async(connection_message(connection))
+      klass.perform_async(connection_message(connection))
     end
   end
 
@@ -40,25 +38,25 @@ class IntegrationRunnerWorker
       connection_authorization_id: connection.connection_authorization_id,
       score_id: connection.score_id,
       score_name: 'Sherlock Score',
-      result: connection.integration === 'slack' ? diffs_by_segment : segments_by_users
+      users: segments_by_user
     }
   end
 
-  def segments_by_users
+  def segments_by_user
     query_all_users.map do |user|
 
-      definitions = user['definitions'].split(',')
-      segments = definitions.map do |definition|
+      segments = user['segments'].split(',')
+      segments = segments.map do |definition|
         id, kind = definition.split(':')
         if kind === 'default'
-          DefaultSegments.new(score.id).find(id)
+          next DefaultSegments.new(score.id).find(id.to_i)
         else
-          Segment.find(id)
+          next Segment.find(id.to_i)
         end
       end
 
-      user.merge({
-        segments: segment.map { |s| s.pluck(:id, :kind) }
+      user.deep_symbolize_keys.merge({
+        segments: segments.map { |s| s.name }
       })
     end
   end
@@ -85,23 +83,45 @@ class IntegrationRunnerWorker
     @all_segments ||= DefaultSegments.new(score.id).all + product.segments
   end
 
-  def query_segment_users(id, kind, version)
-    composite = connection.escape("#{id}:#{kind}:#{version}")
-
+  def query_joined_users
     connection.query(%[
-      SELECT user_id
-      FROM population_users
-      WHERE population_id = (SELECT id FROM populations WHERE definition = '#{ composite }' )
-    ].squish).to_a.map { |r| r['user_id'] }
+      SELECT
+        joined.*,
+        last_value as email,
+        ROUND(score * 100, 1) AS score
+      FROM segment_users_joined joined
+      LEFT JOIN current_user_scores_#{lookback}d USING (user_id)
+      LEFT JOIN user_traits_resolved_values utrv
+        ON utrv.user_id = joined.user_id
+        AND utrv.trait_name = 'email';
+    ].squish).to_a
+  end
+
+  def query_dropped_users
+    connection.query(%[
+      SELECT
+      dropped.*,
+        last_value as email,
+        ROUND(score * 100, 1) AS score
+      FROM segment_users_dropped dropped
+      LEFT JOIN current_user_scores_#{lookback}d USING (user_id)
+      LEFT JOIN user_traits_resolved_values utrv
+        ON utrv.user_id = dropped.user_id
+        AND utrv.trait_name = 'email';
+    ].squish).to_a
   end
 
   def query_all_users
     @all_users ||= connection.query(%[
-      SELECT user_id, GROUP_CONCAT(definition) AS definitions
-      FROM population_users
-        JOIN populations ON id = population_id
-      WHERE population_id IN ( SELECT id FROM populations WHERE definition LIKE '%:new' )
-      GROUP BY user_id;
+      SELECT
+        user_id,
+        segments,
+        last_value as email,
+        ROUND(score * 100, 1) AS score
+      FROM users_segments
+      LEFT JOIN current_user_scores_#{lookback}d USING (user_id)
+      LEFT JOIN user_traits_resolved_values USING (user_id)
+        WHERE trait_name = 'email';
     ].squish).to_a
   end
 
@@ -119,10 +139,6 @@ class IntegrationRunnerWorker
 
   def score
     @score ||= Score.find(score_id)
-  end
-
-  def segment
-    @segment ||= segment_kind === 'custom' ? Segment.find(segment_id) : DefaultSegments.new(score.id).find(segment_id)
   end
 
   def lookback
