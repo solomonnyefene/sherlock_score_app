@@ -4,12 +4,10 @@
   position: absolute;
   right: 0;
   bottom: 0;
-  padding: 0 15px 25px 0;
+  left: 0;
+  padding: 0 0 25px 0;
   background-color: $contentBackground;
-
-  .right {
-    float: right;
-  }
+  text-align: center;
 
   .button {
     margin-right: 10px;
