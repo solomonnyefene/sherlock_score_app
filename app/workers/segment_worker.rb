@@ -13,37 +13,31 @@ class SegmentWorker
 
   private
 
-  def segments
-    result['segments']
-  end
-
-  def formatted_score_name
-    @formatted_score_name ||= result['score_name'].parameterize.underscore
+  def users
+    result['users']
   end
 
   def send_traits
-    segments.each do |segment|
-      requests = segment['users'].reject { |u| u['email'].nil? }.map do |user|
-        traits(
-          user_id: user['id'],
-          email: user['email'],
-          segment: segment['name'],
-          score: user['new_score']
-        )
-      end
-
-      api.batch(requests)
+    requests = users.map do |user|
+      traits(
+        user_id: user['id'],
+        email: user['email'],
+        segments: user['segments'].join(', '),
+        score: user['score']
+      )
     end
+
+    response = api.batch(requests)
   end
 
-  def traits(user_id:, email:, segment:, score:)
+  def traits(user_id:, email:, segments:, score:)
     {
       type: 'identify',
       userId: user_id,
       traits: {
         email: email,
-        "sherlock_#{formatted_score_name}_segment" => segment,
-        "sherlock_#{formatted_score_name}_score" => (score * 100).round(1)
+        'Sherlock Segments' => segments,
+        'Sherlock Score' => score
       }
     }
   end

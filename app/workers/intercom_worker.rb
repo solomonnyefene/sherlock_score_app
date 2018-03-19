@@ -12,30 +12,28 @@ class IntercomWorker
   private
 
   def fanout_requests
-    segments.each do |segment|
-      segment['users'].reject { |u| u['email'].nil? }.each do |user|
-        user = {
-          email: user['email'],
-          custom_attributes: custom_attributes(
-            segment: segment['name'],
-            score: user['new_score']
-          )
-        }
+    users.each do |user|
+      user = {
+        email: user['email'],
+        custom_attributes: custom_attributes(
+          segments: user['segments'].join(', '),
+          score: user['score']
+        )
+      }
 
-        IntercomRequestWorker.perform_async(connection_authorization_id, user)
-      end
+      IntercomRequestWorker.perform_async(connection_authorization_id, user)
     end
   end
 
-  def custom_attributes(segment:, score:)
+  def custom_attributes(segments:, score:)
     {
-      "Sherlock #{score_name} Name" => segment,
-      "Sherlock #{score_name} Score" => (score * 100).round(1)
+      'Sherlock Segments' => segments,
+      'Sherlock Score' => score
     }
   end
 
-  def segments
-    result['segments']
+  def users
+    result['users']
   end
 
   def score_name

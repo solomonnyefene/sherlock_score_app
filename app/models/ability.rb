@@ -52,13 +52,5 @@ class Ability
 
       subscription.in_good_standing? && users.find_by(id: user.id).present?
     end
-
-    can :crud, MonitoredSegment do |monitored_segment|
-      account = monitored_segment.account
-      users = account.users
-      subscription = account.subscription
-
-      subscription.in_good_standing? && users.find_by(id: user.id).present?
-    end
   end
 end

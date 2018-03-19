@@ -12,7 +12,7 @@ class ConnectSegment extends Component {
   }
 
   onWriteKey = e => this.setState({ writeKey: e.target.value })
-  onSave() {
+  onSave = () => {
     const { provider } = this.props
     const { writeKey } = this.state
 

@@ -4,6 +4,8 @@ class Segment < ApplicationRecord
 
   delegate :account, to: :product
 
+  attribute :kind, :string, default: 'custom'
+
   validates :product_id, presence: true
   validates :created_by_user_id, presence: true
   validates :name, presence: true
