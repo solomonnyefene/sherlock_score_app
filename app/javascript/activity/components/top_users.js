@@ -10,7 +10,7 @@ const COLUMNS = [
   {
     name: 'Identity',
     type: 'identity',
-    width: 400
+    width: 275
   },
   {
     name: 'Total Events'
