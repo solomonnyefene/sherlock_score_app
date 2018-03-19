@@ -12,7 +12,7 @@ const Cell = ({ column, cellData, rowData }) => {
   const loading = (column.loading && column.loading(rowData)) || (column.render && !renderedCellData)
 
   return (
-    <td style={{ width: columnWidth }}>
+    <td style={{ width: columnWidth, maxWidth: columnWidth }}>
       { loading
         ? <CELLS.blank />
         : <Cell cellData={column.render ? renderedCellData : cellData} /> }
