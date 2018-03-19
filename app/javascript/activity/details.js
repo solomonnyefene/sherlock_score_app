@@ -32,7 +32,7 @@ class ActivityDetail extends Component {
   }
 
   render() {
-    const { event: { name, active_users, total_events, avg_score }, topUsers, occurrencesOverTime, peopleOverTime, lastExport } = this.props;
+    const { score, event: { name, active_users, total_events, avg_score }, topUsers, occurrencesOverTime, peopleOverTime, lastExport } = this.props;
     const tiles = [
       { name: 'Total users', value: numeric(active_users) },
       { name: 'Total times', value: numeric(total_events) },
@@ -40,9 +40,15 @@ class ActivityDetail extends Component {
       { name: 'Avg score', value: round(avg_score * 100, 0) }
     ];
 
+    // We must have an easier way to get this...
+    const lookback = score.get('config').get('lookback') / 24 / 60 / 60 / 1000;
+
     return (
       <div>
-        <Heading><Link to="/activity">Activity</Link> / {name}</Heading>
+        <Heading>
+          <Link to="/activity">Activity</Link> / {name}
+          <span className={styles.lookback}>last {lookback} {lookback === 1 ? 'day' : 'days'}</span>
+        </Heading>
 
         <div className={styles.container}>
           <div className={classNames(styles.stats, styles.cell)}>
