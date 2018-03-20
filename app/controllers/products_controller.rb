@@ -14,6 +14,6 @@ class ProductsController < KmAuthenticatedController
   private
 
   def update_params
-    params.permit(:name)
+    params.permit(:name, :account_id_mapping, :account_display_name_mapping)
   end
 end

@@ -7,6 +7,7 @@ import Table from 'components/table/simple';
 import Paginator from 'components/paginator';
 import Heading from 'components/layout/heading';
 import { round } from 'util/format';
+import AccountSettings from './components/settings'
 
 const COLUMNS = [
   {
@@ -56,31 +57,57 @@ const COLUMNS = [
   sortDirection: 'DESC'
 })
 class Accounts extends Component {
-  render() {
+
+  state = {
+    showSettings: false
+  }
+
+  renderTable = () => {
     const { groupsQuery } = this.props
     const { loading, data, onSort, ...paginator } = groupsQuery
     const { groups = [], total } = data
 
     return (
-      <div>
-        <Heading>Accounts</Heading>
-        <div className={ styles.content }>
-          <div className={ styles.segments }>
-            <h1 className={ styles.count }>{ total } Accounts</h1>
+      <div className={ styles.segments }>
+        <h1 className={ styles.count }>{ total } Accounts</h1>
 
-            <Table
-            loading={loading}
-            loaderColumns={COLUMNS}
-            onSort={onSort}
-            initialSortBy="score"
-            initialSortDirection="DESC"
-            data={groups}
-            columns={COLUMNS}
-            fixedColumn={true} />
-          <div className={styles.footer}>
-            <Paginator {...paginator} />
+        <Table
+        loading={loading}
+        loaderColumns={COLUMNS}
+        onSort={onSort}
+        initialSortBy="score"
+        initialSortDirection="DESC"
+        data={groups}
+        columns={COLUMNS}
+        fixedColumn={true} />
+      <div className={styles.footer}>
+        <Paginator {...paginator} />
+      </div>
+      </div>
+    )
+  }
+
+  onSettingsClick = () => this.setState(prevState => ({ showSettings: !prevState.showSettings }))
+
+  render() {
+    const { showSettings } = this.state
+    const { product } = this.props
+    const needsMapping = !product.get('account_id_mapping') || !product.get('account_display_name_mapping')
+
+    return (
+      <div>
+        <Heading>
+          Accounts
+          <div className={styles.settingsContainer}>
+            <a
+              className={styles.settingsBtn}
+              onClick={this.onSettingsClick}>
+              Settings
+            </a>
           </div>
-          </div>
+        </Heading>
+        <div className={ styles.content }>
+          { (showSettings || needsMapping) ? <AccountSettings onSave={this.forceUpdate.bind(this)} {...this.props} /> : this.renderTable() }
         </div>
       </div>
     )
