@@ -29,6 +29,7 @@
     <td>Account Number</td>
     <td>Email</td>
     <td>Signup Date</td>
+    <td>Trial End</td>
     <td>KM Product Id</td>
     <td>KM Auth Token</td>
     <td>Impersonate</td>
@@ -39,6 +40,7 @@
       <td><%= user.id %></td>
       <td><%= user.email %></td>
       <td><%= user.created_at.to_s.split(' ')[0] %></td>
+      <td><%= user.accounts.first.subscription.trial_end.to_s.split(' ')[0] %>
       <td
         class="product_id"
         data-id="<%= user.id %>"
