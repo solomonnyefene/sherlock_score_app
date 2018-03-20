@@ -1,15 +1,32 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import style from './footer.scss';
+import styles from './footer.scss';
 
 const Footer = () => (
-  <footer className={ style.footer }>
-    <ul>
-      <li><Link to="/about">About</Link></li>
-      <li><Link to="/contact">Contact</Link></li>
-      <li><Link to="/docs">Documentation</Link></li>
-      <li><Link to="/api">API</Link></li>
-    </ul>
+  <footer className={styles.footer}>
+    <div className={styles.column}>
+      <ul>
+        <li><a href="/how-it-works">How it works</a></li>
+        <li><a href="/pricing">Pricing</a></li>
+      </ul>
+    </div>
+    <div className={styles.column}>
+      <ul>
+        <li><a target="_bkank" href="https://intercom.help/sherlockscore">Documentation</a></li>
+      </ul>
+    </div>
+    <div className={styles.column}>
+      <ul>
+        <li><a href="https://www.kissmetrics.com/">Space Pencil Inc. &copy; 2018</a></li>
+        <li><a href="mailto:support@sherlockscore.com">Contact</a></li>
+      </ul>
+    </div>
+    <div className={styles.column}>
+      <ul>
+        <li><a target="_blank" href="https://twitter.com/sherlock_score"><i class="fab fa-twitter"></i> Twitter</a></li>
+        <li><a target="_blank" href="https://www.producthunt.com/upcoming/sherlock-2-0"><i class="fab fa-product-hunt"></i> Product Hunt</a></li>
+      </ul>
+    </div>
   </footer>
 );
 
