@@ -52,11 +52,12 @@ module ReportingDB
 
     def user_event_breakdown_for_group(group_id, lookback: 7, by: 'score', order:'DESC', limit: 50, offset: 0)
       cases = weighted_event_map.map do |id, name|
-        ", SUM(CASE WHEN ues.event_id = #{id} THEN ues.event_count ELSE 0 END) AS `#{escape(name)}`"
+        ", SUM(CASE WHEN user_events.event_id = #{id} THEN user_events.event_count ELSE 0 END) AS `#{escape(name)}`"
       end
 
       query(%[
         SELECT
+          event_counts.user_id as id,
           event_counts.*,
           utrv.last_value as email,
           cust.score_today as score,
@@ -65,12 +66,10 @@ module ReportingDB
           (cust.score_today - cust.score_#{lookback}d_ago) as score_change
         FROM (
           SELECT
-            user_id,
-            SUM(CASE WHEN user_events.event_id = 1 THEN user_events.event_count ELSE 0 END) AS `list item added`
-          FROM event_weights AS weights
-            LEFT JOIN current_user_score_events_#{lookback}d AS user_events
-              ON user_events.event_id = weights.event_id AND
-                  user_events.user_id IN (SELECT user_id FROM user_groups WHERE group_id = ?)
+            user_id
+            #{cases.join(' ')}
+          FROM current_user_score_events_#{lookback}d AS user_events
+          WHERE user_events.user_id IN (SELECT user_id FROM user_groups WHERE group_id = ?)
           GROUP BY user_events.user_id
         ) as event_counts
         LEFT JOIN user_traits_resolved_values utrv
