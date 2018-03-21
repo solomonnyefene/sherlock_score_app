@@ -79,7 +79,7 @@ class App extends Component {
   }
 
   _renderApp() {
-    const { product, subscription: { paywalled } } = this.props;
+    const { account, product, subscription: { paywalled } } = this.props;
     const routeProps = { product };
 
     if (paywalled) {

@@ -1,4 +1,22 @@
+@import '../lib/ui_common/z_indices.scss';
 @import '../lib/ui_common/theme.scss';
+
+.settingsContainer {
+  position: relative;
+  float: right;
+  width: 187px;
+  z-index: $scoreEditContainer;
+
+  a.settingsBtn {
+    padding: 8px;
+    border: 1px solid #51596D;
+    border-radius: 4px;
+    font-size: 18px;
+    color: #51596D;
+    cursor: pointer;
+  }
+}
+
 
 .content {
   padding: 32px;

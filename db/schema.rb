@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20180309214213) do
+ActiveRecord::Schema.define(version: 20180320151723) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
@@ -23,7 +23,6 @@ ActiveRecord::Schema.define(version: 20180309214213) do
     t.integer "scoring_profiles_allowed", default: 3, null: false
     t.integer "seats_allowed", default: 20, null: false
     t.integer "custom_segments_allowed", default: 10, null: false
-    t.boolean "segment_integrated", default: false
     t.index ["km_account_id"], name: "index_accounts_on_km_account_id"
   end
 
@@ -67,6 +66,8 @@ ActiveRecord::Schema.define(version: 20180309214213) do
     t.string "km_key"
     t.string "timezone", default: "UTC", null: false
     t.string "name"
+    t.string "account_id_mapping"
+    t.string "account_display_name_mapping"
     t.index ["account_id"], name: "index_products_on_account_id"
     t.index ["km_product_id"], name: "index_products_on_km_product_id"
   end
