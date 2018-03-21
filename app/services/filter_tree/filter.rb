@@ -12,7 +12,8 @@ module FilterTree
       score: 'FilterTree::ScoreFilter',
       score_trend: 'FilterTree::ScoreTrendFilter',
       event: 'FilterTree::EventFilter',
-      property: 'FilterTree::PropertyFilter'
+      property: 'FilterTree::PropertyFilter',
+      signed_up_at: 'FilterTree::SignedUpAtFilter',
     }.freeze
 
     FILTER_TYPES = FILTERS.keys.map(&:to_s).freeze
