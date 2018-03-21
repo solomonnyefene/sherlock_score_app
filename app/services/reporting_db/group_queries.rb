@@ -57,6 +57,7 @@ module ReportingDB
 
       query(%[
         SELECT
+          event_counts.user_id as id,
           event_counts.*,
           utrv.last_value as email,
           cust.score_today as score,
