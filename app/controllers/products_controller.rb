@@ -22,12 +22,12 @@ class ProductsController < KmAuthenticatedController
   def update_km
     return unless params.has_key?(:account_id_mapping)
 
-    @payload = Kissmetrics::CAR::ScoreProducts.update!(
+    response = Kissmetrics::CAR::ScoreProducts.update!(
       km_product_id: @product.km_product_id,
       group_prop_name: update_params[:account_id_mapping]
     ).payload
 
-    unable_to_register if payload.blank?
+    unable_to_register if response.successful?
   end
 
   def unable_to_update
