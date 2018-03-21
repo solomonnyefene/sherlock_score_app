@@ -11,7 +11,9 @@
     query_api_auth: "<%= ENV['MOCK_PRODUCT_CREDENTIALS'] || @product.km_auth_token %>",
     km_key: "<%= @product.km_key %>",
     created_at: "<%= @product.created_at.iso8601 %>",
-    owners: <%= raw @account.users.pluck(:email).to_json %>
+    owners: <%= raw @account.users.pluck(:email).to_json %>,
+    account_id_mapping: "<%= @product.account_id_mapping %>",
+    account_display_name_mapping: "<%= @product.account_display_name_mapping %>"
   };
   window.Score.account = {
     id: <%= @account.id %>,
