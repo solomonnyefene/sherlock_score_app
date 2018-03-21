@@ -16,7 +16,7 @@ module Kissmetrics
       end
 
       def successful?
-        status == 200
+        status == 200 || status === 204
       end
 
       def payload
