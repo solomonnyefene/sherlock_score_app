@@ -27,7 +27,7 @@ class ProductsController < KmAuthenticatedController
       group_prop_name: update_params[:account_id_mapping]
     ).payload
 
-    unable_to_register if response.successful?
+    unable_to_register unless response.successful?
   end
 
   def unable_to_update
