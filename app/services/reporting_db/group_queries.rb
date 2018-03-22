@@ -50,7 +50,7 @@ module ReportingDB
       ].squish).first.values.first
     end
 
-    def top_groups_by_event(event_id, lookback: 7, limit: 50)
+    def top_groups_by_event(event_id, lookback: 7, limit: 20)
       query(%[
         SELECT
           g.id as id,
