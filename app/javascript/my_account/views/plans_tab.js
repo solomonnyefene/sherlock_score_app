@@ -250,14 +250,15 @@ class PlansTab extends Component {
       <div className={styles.container}>
         <Notice ref={notice => this._notice = notice} />
         <div className={styles.center}>
-          <h2 className={styles.header}>Plans</h2>
-          <ButtonGroup
-            type='toggle'
-            buttonSize='medium'
-            options={OPTIONS}
-            selected={selected.key}
-            onClick={newValue => this.setState({ selected: newValue })}
-          />
+          <div className={styles.buttonGroup}>
+            <ButtonGroup
+              type='toggle'
+              buttonSize='medium'
+              options={OPTIONS}
+              selected={selected.key}
+              onClick={newValue => this.setState({ selected: newValue })}
+            />
+          </div>
           <ul className={styles.tiles}>
             {tiles.map(tile => this._renderTile(tile))}
           </ul>

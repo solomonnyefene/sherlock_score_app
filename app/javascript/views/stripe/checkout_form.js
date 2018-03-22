@@ -43,6 +43,7 @@ class CheckoutForm extends Component {
     return (
       <div className={styles.container}>
         <form className={styles.form} onSubmit={e => this._onSubmit(e)}>
+          <h1>Credit Card</h1>
           <CheckoutFormField
             name="cardholder-name"
             placeholder="Jane Doe"

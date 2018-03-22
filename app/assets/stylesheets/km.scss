@@ -504,3 +504,19 @@ select {
 .notice-close {
   float: right;
 }
+
+.buttongroup--button {
+  border: none;
+  background: $black10;
+  color: $black;
+  padding: 8px 10px;
+  margin: 0 8px;
+  font-size: 13px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.buttongroup--button-selected {
+  background: $black;
+  color: $white;
+}
