@@ -3,21 +3,30 @@ import React, { Component } from 'react';
 import classNames from 'classnames';
 import Header from 'dashboard/components/header';
 import styles from 'dashboard/components/top_accounts.scss';
-import LoadingTable from 'components/loading_table';
+import Table from 'components/table/simple';
+import { numeric, round } from 'util/format';
 
 const COLUMNS = [
   {
     name: 'Company',
-    type: 'identity',
-    width: 400
+    type: 'company',
+    width: 400,
+    render: ({ id, name }) => ({ id, name })
   },
   {
-    name: 'Avg Score',
-    type: 'donut'
+    name: 'Total Events',
+    type: 'number',
+    width: 400,
+    render: ({ event_count }) => event_count
+  },
+  {
+    id: 'score',
+    name: 'Score',
+    type: 'donut',
+    width: 100,
+    render: ({ score }) => round(score * 100, 1)
   }
 ];
-
-const DUMMY_DATA = new Array(20).fill(['', null]);
 
 class TopAccounts extends Component {
   static propTypes = {
@@ -25,12 +34,12 @@ class TopAccounts extends Component {
   };
 
   render () {
-    const { topAccounts = DUMMY_DATA } = this.props;
+    const { topAccounts = []} = this.props;
 
     return (
       <div className={classNames(styles.topUsers, styles.cell)}>
         <Header styles={styles.header} label="Top Accounts" />
-        <LoadingTable columns={COLUMNS} rows={20} />
+        <Table data={topAccounts} columns={COLUMNS} rows={20} />
       </div>
     );
   }
