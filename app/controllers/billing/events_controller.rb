@@ -10,7 +10,8 @@ module Billing
       else
         render_error status: 400, messages: subscription.errors.full_messages
       end
-    rescue Stripe::APIConnectionError, Stripe::StripeError
+    rescue Stripe::APIConnectionError, Stripe::StripeError => e
+      log(e.message, :error)
       head :bad_gateway
     end
 
