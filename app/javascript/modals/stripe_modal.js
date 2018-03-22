@@ -12,13 +12,17 @@ class StripeModal extends Component {
   };
 
   render () {
-    const { onSubmit } = this.props;
+    const { onSubmit, onClose } = this.props;
 
     return (
       <BaseModal>
         <Elements>
-          <div className={styles.modal}>
-            <CheckoutForm onSubmit={onSubmit}/>
+          <div>
+            <div onClick={onClose} className={styles.screen}></div>
+            <div className={styles.modal}>
+              <button onClick={onClose} className={styles.close}><i className="fas fa-times"></i></button>
+              <CheckoutForm onSubmit={onSubmit}/>
+            </div>
           </div>
         </Elements>
       </BaseModal>
