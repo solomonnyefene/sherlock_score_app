@@ -50,6 +50,32 @@ module ReportingDB
       ].squish).first.values.first
     end
 
+    def top_groups_by_event(event_id, lookback: 7, limit: 50)
+      query(%[
+        SELECT
+          g.id as id,
+          gtrv.last_value as name,
+          SUM(uec.count) as event_count,
+          t.score_today as score,
+          t.score_#{lookback}d_ago as score_last_period
+        FROM groups g
+        JOIN user_groups ug
+          ON ug.group_id = g.id
+        JOIN user_event_counts uec
+          ON uec.user_id = ug.user_id
+          AND uec.event_id = ?
+          AND days_ago < ?
+        JOIN current_group_score_trends_#{lookback}d t
+          ON t.group_id = g.id
+        JOIN group_traits_resolved_values gtrv
+          ON gtrv.group_id = g.id
+          AND gtrv.trait_name = 'name'
+        GROUP BY g.id, gtrv.last_value
+        ORDER BY event_count DESC
+        LIMIT ?
+      ].squish, event_id, lookback, limit)
+    end
+
     def user_event_breakdown_for_group(group_id, lookback: 7, by: 'score', order:'DESC', limit: 50, offset: 0)
       cases = weighted_event_map.map do |id, name|
         ", SUM(CASE WHEN user_events.event_id = #{id} THEN user_events.event_count ELSE 0 END) AS `#{escape(name)}`"

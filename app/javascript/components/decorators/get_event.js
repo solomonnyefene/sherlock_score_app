@@ -25,10 +25,11 @@ const getEvent =
           const { id, score } = this.props;
           const url = `/scores/${score.id}/event/${id}`;
 
-          get(url, ({ event, top_users, occurrences_over_time, people_over_time, last_export }) => {
+          get(url, ({ event, top_groups, top_users, occurrences_over_time, people_over_time, last_export }) => {
             this.setState({
               event,
               topUsers: top_users,
+              topAccounts: top_groups,
               occurrencesOverTime: occurrences_over_time,
               peopleOverTime: people_over_time,
               lastExport: last_export
@@ -40,6 +41,7 @@ const getEvent =
           const requiredData = [
             this.state.event,
             this.state.topUsers,
+            this.state.topAccounts,
             this.state.occurrencesOverTime,
             this.state.peopleOverTime
           ];

@@ -17,6 +17,7 @@ class ActivityDetail extends Component {
   static propTypes = {
     event: PropTypes.array.isRequired,
     topUsers: PropTypes.array.isRequired,
+    topAccounts: PropTypes.array.isRequired,
     occurrencesOverTime: PropTypes.array.isRequired,
     peopleOverTime: PropTypes.array.isRequired,
     lastExport: PropTypes.string.isRequired
@@ -32,7 +33,7 @@ class ActivityDetail extends Component {
   }
 
   render() {
-    const { score, event: { name, active_users, total_events, avg_score }, topUsers, occurrencesOverTime, peopleOverTime, lastExport } = this.props;
+    const { score, event: { name, active_users, total_events, avg_score }, topUsers, occurrencesOverTime, peopleOverTime, lastExport, topAccounts } = this.props;
     const tiles = [
       { name: 'Total users', value: numeric(active_users) },
       { name: 'Total times', value: numeric(total_events) },
@@ -65,7 +66,7 @@ class ActivityDetail extends Component {
             <TopUsers topUsers={topUsers} />
           </div>
           <div className={styles.accounts}>
-            <TopAccounts />
+            <TopAccounts topAccounts={topAccounts} />
           </div>
         </div>
       </div>
