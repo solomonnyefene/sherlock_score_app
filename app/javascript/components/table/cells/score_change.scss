@@ -1,3 +1,5 @@
+@import '../../../lib/ui_common/theme.scss';
+
 .plus {
   &:before {
     content: "+";
@@ -12,5 +14,6 @@
 
 .pts {
   font-size: 12px;
-  margin: 0 4px 0 0;
+  margin: 0 6px 0 2px;
+  color: $black70;
 }
