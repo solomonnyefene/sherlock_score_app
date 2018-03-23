@@ -1,0 +1,42 @@
+# Verifies that an incoming Stripe webhook event is valid.  If valid,
+# it fetches the current subscription status from Stripe and updates
+# our local subscription cache.
+class StripeEventWorker
+  include Sidekiq::Worker
+
+  def perform(payload, signature, stripe_event_id)
+    return unless valid_event?(payload, signature)
+
+    event = Stripe::Event.retrieve(stripe_event_id)
+    stripe_subscription = Stripe::Subscription.retrieve(event.data.object.id)
+    cached_subscription = Subscription.find(stripe_subscription.id)
+
+    cached_subscription.update(
+      status: stripe_subscription.status,
+      stripe_subscription_item_id: stripe_subscription.items.data[0].id,
+      stripe_plan_id: stripe_subscription.plan.id
+    )
+  rescue Stripe::APIConnectionError, Stripe::StripeError => e
+    log(e.message, :error)
+    raise
+  end
+
+  private
+
+  def log(message, level = :info)
+    Rails.logger.send(level, "#{self.class.name}: #{message}")
+  end
+
+  def valid_event?(payload, signature)
+    Stripe::Webhook.construct_event(
+      payload, signature, ENV['STRIPE_WEBHOOK_SECRET']
+    )
+    true
+  rescue JSON::ParserError => e
+    log('Invalid payload', :error)
+    false
+  rescue Stripe::SignatureVerificationError => e
+    log('Invalid signature', :error)
+    false
+  end
+end
