@@ -31,6 +31,7 @@ import Footer from './layout/footer';
 import Test from 'test';
 import Filters from 'models/filters';
 import Paywall from 'views/paywall';
+import Blank from './blank'
 
 const Home = () => (
   <div>
@@ -79,8 +80,12 @@ class App extends Component {
   }
 
   _renderApp() {
-    const { account, product, subscription: { paywalled } } = this.props;
+    const { lastExport, account, product, subscription: { paywalled } } = this.props;
     const routeProps = { product };
+
+    if (!lastExport || lastExport === '') {
+      return <Blank />
+    }
 
     if (paywalled) {
       return <Paywall />;

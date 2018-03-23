@@ -12,6 +12,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const subscriptionJSON = window.Score.subscription || {};
   const stripeApiKey = window.Score.stripeApiKey || '';
   const product = new Product(productJSON);
+  const lastExport = window.Score.lastExport
 
   $.ajaxSetup({
     headers: {
@@ -26,6 +27,7 @@ document.addEventListener('DOMContentLoaded', () => {
       account={accountJSON}
       subscription={subscriptionJSON}
       stripeApiKey={stripeApiKey}
+      lastExport={lastExport}
     />,
     document.getElementById('app-root')
   );

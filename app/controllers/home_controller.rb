@@ -1,7 +1,24 @@
 class HomeController < KmAuthenticatedController
+  after_action :close_reporting_db_connection
+
   def index
     @product = @current_user.products.first
     @account = @product.account
     @subscription = @account.subscription
+    @last_export = db ? db.updated_at : nil
+  end
+
+  private
+
+  def db
+    begin
+      @db ||= ReportingDB::Connection.new(@product.reporting_database)
+    rescue Mysql2::Error => e
+      raise unless e.message.starts_with? 'Unknown database'
+    end
+  end
+
+  def close_reporting_db_connection
+    db.close unless db.nil?
   end
 end
