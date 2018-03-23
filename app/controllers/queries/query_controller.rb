@@ -8,11 +8,7 @@ module Queries
     attr_reader :score
 
     def db
-      begin
-        @db ||= ReportingDB::Connection.new(product.reporting_database)
-      rescue Mysql2::Error => e
-        raise unless e.message.starts_with? 'Unknown database'
-      end
+      @db ||= ReportingDB::Connection.new(product.reporting_database)
     end
 
     def product
@@ -34,7 +30,7 @@ module Queries
     private
 
     def close_reporting_db_connection
-      db.close unless db.nil?
+      db.close
     end
   end
 end
