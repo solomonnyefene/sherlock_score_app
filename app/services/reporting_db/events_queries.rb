@@ -65,7 +65,7 @@ module ReportingDB
         FROM last_export
         ORDER BY ends_at DESC
         LIMIT 1
-      ].squish).first.try(:[], 'ends_at')
+      ].squish).to_a.first.try(:[], 'ends_at')
     end
 
     private
