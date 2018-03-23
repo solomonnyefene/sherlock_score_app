@@ -25,9 +25,9 @@ class ProductsController < KmAuthenticatedController
     response = Kissmetrics::CAR::ScoreProducts.update!(
       km_product_id: @product.km_product_id,
       group_prop_name: update_params[:account_id_mapping]
-    ).payload
+    )
 
-    unable_to_register unless response.successful?
+    unable_to_update unless response.successful?
   end
 
   def unable_to_update
