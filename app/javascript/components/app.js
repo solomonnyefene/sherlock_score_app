@@ -45,7 +45,8 @@ class App extends Component {
     account: PropTypes.object,
     product: PropTypes.object,
     subscription: PropTypes.object,
-    stripeApiKey: PropTypes.string.isRequired
+    stripeApiKey: PropTypes.string.isRequired,
+    lastExport: PropTypes.string
   };
 
   state = {
@@ -83,7 +84,7 @@ class App extends Component {
     const { lastExport, account, product, subscription: { paywalled } } = this.props;
     const routeProps = { product };
 
-    if (!lastExport || lastExport === '') {
+    if (!lastExport) {
       return <Blank />
     }
 
