@@ -42,7 +42,7 @@ class KmRegistrationsController < AuthenticatedController
     {
       km_product_id: payload[:product_id],
       km_auth_token: payload[:token],
-      reporting_database: "product_#{payload[:product_id].to_i}",
+      reporting_database: "score_data_#{payload[:product_id].to_i}",
       km_key: payload[:km_key],
       timezone: timezone
     }
