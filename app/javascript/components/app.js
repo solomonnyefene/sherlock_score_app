@@ -46,7 +46,7 @@ class App extends Component {
     product: PropTypes.object,
     subscription: PropTypes.object,
     stripeApiKey: PropTypes.string.isRequired,
-    lastExport: PropTypes.string.isRequired
+    lastExport: PropTypes.string
   };
 
   state = {
