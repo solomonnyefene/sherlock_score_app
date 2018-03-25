@@ -81,7 +81,7 @@ module ReportingDB
             SUM(total) / COUNT(user_id) as avg_times_per_user,
             AVG(score) AS avg_score
           FROM events
-            JOIN event_user_totals_#{lookback}d ON event_id = events.id
+            LEFT JOIN event_user_totals_#{lookback}d ON event_id = events.id
             LEFT JOIN current_user_scores_#{lookback}d USING (user_id)
           #{events}
           GROUP BY id
