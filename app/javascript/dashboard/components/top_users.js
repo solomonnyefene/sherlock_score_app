@@ -12,7 +12,7 @@ const COLUMNS = [
   {
     name: 'Identity',
     type: 'identity',
-    width: 400,
+    width: 300,
     render: ({ id, email }) => ({ id, email })
   },
   {
