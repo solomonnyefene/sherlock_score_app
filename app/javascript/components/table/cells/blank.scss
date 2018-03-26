@@ -1,8 +1,11 @@
 @import '../../../lib/ui_common/theme.scss';
 
 .container {
-  position: relative;
-  height: 60px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
 
   .bar {
     position: absolute;
@@ -14,5 +17,6 @@
     background: $black10;
     height: 8px;
     border-radius: 4px;
+    transform: translateY(-50%);
   }
 }
