@@ -1,5 +1,6 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
+import { Link } from 'react-router-dom';
 import classNames from 'classnames';
 import Header from './header';
 import Table from 'components/table/simple';
@@ -12,11 +13,31 @@ import lookup from 'decorators/lookup';
 const INITIAL_SORT_BY = 'percentage_of_total_score'
 const INITIAL_SORT_DIRECTION = 'DESC'
 const COLUMNS = [
-  { id: 'name', name: 'Event' },
-  { id: 'counts', name: 'Total Events' },
-  { id: 'weight', name: 'Weight' },
-  { id: 'event_score', name: 'Total Weight' },
-  { id: 'percentage_of_total_score', name: '% of Total Score' }
+  {
+    id: 'name',
+    name: 'Event Name',
+    render: ({ id, name }) => <Link to={`/activity/${id}`}>{titleize(name)}</Link>
+  },
+  {
+    id: 'counts',
+    name: 'Total Events',
+    render: ({ counts }) => numeric(counts)
+  },
+  {
+    id: 'weight',
+    name: 'Weight',
+    render: ({ weight }) => weight
+  },
+  {
+    id: 'event_score',
+    name: 'Total Weight',
+    render: ({ event_score }) => numeric(event_score)
+  },
+  {
+    id: 'percentage_of_total_score',
+    name: '% of Total Score',
+    render: ({ percentage_of_total_score }) => `${ round(percentage_of_total_score, 1) }%`
+  }
 ];
 
 @lookup({
@@ -30,20 +51,10 @@ class Breakdown extends Component {
     const { dashboardEventBreakdown } = this.props;
     const { data: { breakdown = [] }, onSort, loading } = dashboardEventBreakdown;
 
-    console.log(breakdown)
-
-    const data = breakdown.map(datum => ([
-      titleize(datum.name),
-      numeric(datum.counts),
-      datum.weight,
-      numeric(datum.event_score),
-      `${ round(datum.percentage_of_total_score, 1) }%`
-    ]));
-
     return (
       <div className={classNames(topUserStyles.cell, styles.container)}>
         <Header className={styles.header} label="Engagement score breakdown" />
-        <Table loading={loading} loaderRowCount={5} onSort={onSort} initialSortBy={INITIAL_SORT_BY} initialSortDirection={INITIAL_SORT_DIRECTION} data={data} columns={COLUMNS} />
+        <Table loading={loading} loaderRowCount={5} onSort={onSort} initialSortBy={INITIAL_SORT_BY} initialSortDirection={INITIAL_SORT_DIRECTION} data={breakdown} columns={COLUMNS} />
       </div>
     );
   }

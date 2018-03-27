@@ -1,4 +1,11 @@
+@import '../../lib/ui_common/score_theme.scss';
+
 .container {
   grid-row: 3;
   grid-column: 1 / 4;
+
+  a {
+    color: $blueMidnight;
+    font-weight: bold;
+  }
 }
