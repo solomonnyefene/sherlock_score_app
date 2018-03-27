@@ -45,14 +45,9 @@ class IntegrationRunnerWorker
   def segments_by_user
     query_all_users.map do |user|
 
-      segments = user['segments'].split(',')
-      segments = segments.map do |definition|
-        id, kind = definition.split(':')
-        if kind === 'default'
-          next DefaultSegments.new(score.id).find(id.to_i)
-        else
-          next Segment.find(id.to_i)
-        end
+      segment_ids = user['segments'].split(',')
+      segments = segment_ids.map do |id|
+        Segment.find(id.to_i)
       end
 
       user.deep_symbolize_keys.merge({

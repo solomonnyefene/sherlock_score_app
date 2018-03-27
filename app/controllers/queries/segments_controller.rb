@@ -3,9 +3,8 @@ module Queries
     before_action :filter_tree, only: :preview
 
     def index
-      default_segment_definitions = DefaultSegments.new(score.id).all
-      default_segments = default_segment_definitions.map do |segment|
-        next { type: 'default' }.merge(segment.attributes) if metadata?
+      @segments = product.segments.map do |segment|
+        next segment.attributes.merge({ type: segment.kind, name: segment.name, filter_definition: segment.filter_definition }) if metadata?
 
         filter_tree = FilterTree::Filter.from_type(
           db: db,
@@ -22,35 +21,11 @@ module Queries
 
         {
           id: segment.id,
-          type: 'default',
-          name: segment.name
+          type: segment.kind,
+          name: segment.name,
+          filter_definition: segment.filter_definition
         }.merge(results[0] || {})
       end.compact
-
-      user_segments = product.segments.map do |segment|
-        next { type: 'custom' }.merge(segment.attributes) if metadata?
-
-        filter_tree = FilterTree::Filter.from_type(
-          db: db,
-          timezone: product.timezone,
-          **segment.config
-        )
-
-        next unless filter_tree.valid?
-
-        results = db.summarize_custom_segment(
-          lookback: lookback,
-          users: db.users_in_custom_segment(filter_tree.to_sql)
-        )
-
-        {
-          id: segment.id,
-          type: 'custom',
-          name: segment.name
-        }.merge(results[0] || {})
-      end.compact
-
-      @segments = default_segments + user_segments
     end
 
     def show
@@ -89,11 +64,7 @@ module Queries
     private
 
     def segment
-      if default_segment?
-        @segment ||= DefaultSegments.new(score.id).find(segment_id)
-      else
-        @segment ||= Segment.find(segment_id)
-      end
+      @segment ||= Segment.find(segment_id)
     end
 
     def segment_params

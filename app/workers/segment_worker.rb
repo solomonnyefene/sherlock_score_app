@@ -27,7 +27,8 @@ class SegmentWorker
       )
     end
 
-    response = api.batch(requests)
+    grouped_requests = requests.each_slice(3).to_a
+    responses = grouped_requests.map { |r| api.batch(r) }
   end
 
   def traits(user_id:, email:, segments:, score:)

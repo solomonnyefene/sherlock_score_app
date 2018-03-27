@@ -10,69 +10,89 @@ class SegmentRunnerWorker
     concurrency: { limit: 1 },
   })
 
-  attr_reader :product_id, :segment_id, :score_id, :segment_kind, :old_population, :new_population
+  attr_reader :product_id, :segment_id, :score_id, :segment_kind, :old_population, :new_population, :new_default_segment_count
 
-  def perform(product_id, score_id, segment_kind, segment_id)
+  def perform(product_id, score_id)
     @product_id = product_id
     @score_id = score_id
-    @segment_id = segment_id
-    @segment_kind = segment_kind
 
-
-    new_users = users.map { |u| "(#{ segment_id } , '#{ segment_kind }', #{ u }, 1)" }
-
-    puts "Processing #{ new_users.length } users from most recent segment (#{ segment_id }, #{ segment_kind }) run."
+    seed_default_segments
+    new_users_by_segment_id
 
     begin
       connection.execute('START TRANSACTION')
 
-      # Drop old-old users.
+      # Delete `segment_previous_users`
       connection.query(%[
-        DELETE FROM segment_users
-        WHERE segment_id = ?
-          AND segment_kind = ?
-          AND new = 0;
-      ].squish, segment_id, segment_kind)
-
-      # Shift current users to `old`
-      connection.query(%[
-        UPDATE segment_users
-        SET new = 0
-        WHERE segment_id = ?
-          AND segment_kind = ?
-          AND new = 1;
-      ].squish, segment_id, segment_kind)
-
-      # Insert new users.
-      connection.query(%[
-        INSERT INTO segment_users (segment_id, segment_kind, user_id, new)
-        VALUES #{ new_users.join(",") };
+        TRUNCATE TABLE segment_previous_users;
       ].squish)
 
+      # Move `segment_current_users` -> `segment_previous_users`
+      connection.query(%[
+        INSERT INTO segment_previous_users (segment_id, user_id)
+        SELECT segment_id, user_id
+        FROM segment_current_users;
+      ].squish)
+
+      # Delete `segment_current_users`
+      connection.query(%[
+        TRUNCATE TABLE segment_current_users;
+      ].squish)
+
+      # Insert new users for each segment.
+      new_users_by_segment_id.each do |id, users|
+        values = users.map { |u| "(#{id}, #{u})" }
+        next if values.empty?
+
+        connection.query(%[
+          INSERT INTO segment_current_users (segment_id, user_id)
+          VALUES #{ values.join(",") };
+        ].squish)
+      end
+
       connection.execute('COMMIT')
-    rescue Mysql2::Error
+    rescue
       connection.execute('ROLLBACK')
 
       raise
     end
 
-    #IntegrationRunnerWorker.perform_async(product_id, score_id)
+    IntegrationRunnerWorker.perform_async(product_id, score_id)
 
     connection.close
   end
 
-  def users
-    @users ||= connection.users_in_custom_segment(filter_tree.to_sql)
-  end
-
   private
 
-  def filter_tree
-    @filter_tree ||= FilterTree::Filter.from_type(
+  def segments
+    @segments ||= Segment.where(product_id: product.id)
+  end
+
+  def seed_default_segments
+    default_segment_ids = DefaultSegments.new(score.id).all.map { |s| s[:id] }
+
+    existing_default_segments = product.segments.where.not(default_segment_id: nil)
+    existing_default_segment_ids = existing_default_segments.map { |s| s.default_segment_id }
+
+    missing_default_segment_ids = default_segment_ids - existing_default_segment_ids
+
+    missing_default_segment_ids.each do |default_segment_id|
+      segment = Segment.create(product_id: product_id, default_segment_id: default_segment_id)
+    end
+  end
+
+  def new_users_by_segment_id
+    @new_users_by_segment_id ||= segments.map { |s| [s.id, new_users_by_segment(s)] }.to_h
+  end
+
+  def new_users_by_segment(segment)
+    filter_tree ||= FilterTree::Filter.from_type(
       db: connection,
       timezone: product.timezone,
       **segment.config
     )
+
+    connection.users_in_custom_segment(filter_tree.to_sql)
   end
 
   def connection
@@ -89,13 +109,5 @@ class SegmentRunnerWorker
 
   def score
     @score ||= Score.find(score_id)
-  end
-
-  def segment
-    @segment ||= segment_kind === 'custom' ? Segment.find(segment_id) : DefaultSegments.new(score.id).find(segment_id)
-  end
-
-  def lookback
-    @lookback ||= score.lookback_in_days
   end
 end
