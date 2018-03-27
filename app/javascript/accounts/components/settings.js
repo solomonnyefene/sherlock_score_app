@@ -15,14 +15,16 @@ export default class AccountSettings extends Component {
     const { product, properties } = props
     const traits = properties.toJSON()
 
-    const productAccountIdMapping = traits.find(t => t.id = product.get('account_id_mapping'))
-    const productAccountDisplayNameMapping = traits.find(t => t.id = product.get('account_display_name_mapping'))
-
     const groupTraits = traits.filter(t => t.scope === 'group')
+    const userTraits = traits.filter(t => t.scope === 'user')
+
     const groupIdTrait = groupTraits.find(t => t.name.toLowerCase() === 'id')
     const groupNameTrait = groupTraits.find(t => t.name.toLowerCase() === 'name')
     const groupAccountNameTrait = groupTraits.find(t => t.name.toLowerCase() === 'account name')
     const groupAccountTrait = groupTraits.find(t => t.name.toLowerCase() === 'account')
+
+    const productAccountIdMapping = (groupTraits.length ? groupTraits : userTraits).find(t => t.name = product.get('account_id_mapping'))
+    const productAccountDisplayNameMapping = (groupTraits.length ? groupTraits : userTraits).find(t => t.name = product.get('account_display_name_mapping'))
 
     this.state = {
       accountIdMapping: (productAccountIdMapping || groupIdTrait || {}).name,
