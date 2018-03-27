@@ -21,7 +21,7 @@ module Providers
                         <fullName>Contact.sherlock_score__c</fullName>
                         <label>Sherlock Score</label>
                         <type>Number</type>
-                        <precision>3</precision>
+                        <precision>4</precision>
                         <scale>1</scale>
                     </metadata>
                     <metadata xsi:type=\"CustomField\">

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20180320151723) do
+ActiveRecord::Schema.define(version: 20180326181358) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
@@ -82,9 +82,10 @@ ActiveRecord::Schema.define(version: 20180320151723) do
 
   create_table "segments", force: :cascade do |t|
     t.bigint "product_id"
-    t.integer "created_by_user_id", null: false
-    t.string "name", null: false
-    t.json "filter_definition", null: false
+    t.integer "created_by_user_id"
+    t.string "name"
+    t.json "filter_definition"
+    t.integer "default_segment_id"
     t.index ["product_id"], name: "index_segments_on_product_id"
   end
 

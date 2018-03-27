@@ -4,17 +4,10 @@ module Connections
 
     def refresh
       product.scores.map do |score|
-        all_segments = DefaultSegments.new(score.id).all + product.segments
-
-        # Dispatch diffs
-        all_segments.each do |segment|
-          SegmentRunnerWorker.perform_async(
-            product.id,
-            score.id,
-            segment.kind,
-            segment.id,
-          )
-        end
+        SegmentRunnerWorker.perform_async(
+          product.id,
+          score.id
+        )
       end
 
       head :ok

@@ -6,7 +6,7 @@ class DefaultSegments
   end
 
   def find(id)
-    all.find { |s| s.id === id }
+    all.find { |s| s[:id] === id }
   end
 
   def all
@@ -21,8 +21,8 @@ class DefaultSegments
   end
 
   def most_engaged
-    Segment.new({
-      id: 0,
+    {
+      id: 1,
       name: 'Most Engaged',
       kind: 'default',
       filter_definition: {
@@ -39,12 +39,12 @@ class DefaultSegments
         version: 2,
         options: {}
       }
-    })
+    }
   end
 
   def engaged
-    Segment.new({
-      id: 1,
+    {
+      id: 2,
       name: 'Engaged',
       kind: 'default',
       filter_definition: {
@@ -68,12 +68,12 @@ class DefaultSegments
         version: 2,
         options: {}
       }
-    })
+    }
   end
 
   def passive
-    Segment.new({
-      id: 2,
+    {
+      id: 3,
       name: 'Passive',
       kind: 'default',
       filter_definition: {
@@ -97,12 +97,12 @@ class DefaultSegments
         version: 2,
         options: {}
       }
-    })
+    }
   end
 
   def least_engaged
-    Segment.new({
-      id: 3,
+    {
+      id: 4,
       name: 'Least Engaged',
       kind: 'default',
       filter_definition: {
@@ -119,12 +119,12 @@ class DefaultSegments
         version: 2,
         options: {}
       }
-    })
+    }
   end
 
   def red_hot
-    Segment.new({
-      id: 4,
+    {
+      id: 5,
       name: 'Red Hot 🔥',
       kind: 'default',
       filter_definition: {
@@ -141,12 +141,12 @@ class DefaultSegments
         version: 2,
         options: {}
       }
-    })
+    }
   end
 
   def ice_cold
-    Segment.new({
-      id: 5,
+    {
+      id: 6,
       name: 'Ice Cold ❄️',
       kind: 'default',
       filter_definition: {
@@ -163,6 +163,6 @@ class DefaultSegments
         version: 2,
         options: {}
       }
-    })
+    }
   end
 end
