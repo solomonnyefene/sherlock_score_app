@@ -40,7 +40,7 @@ const COLUMNS = deleteAction => ([
   {
     id: 'name',
     name: 'Segment',
-    render: ({ type, name, id }) => <Link to={`/segments/${ type === 'default' ? kebabCase(name) : id }`}>{name}</Link>
+    render: ({ type, name, id }) => <Link to={`/segments/${ id }`}>{name}</Link>
   },
   {
     id: 'count',

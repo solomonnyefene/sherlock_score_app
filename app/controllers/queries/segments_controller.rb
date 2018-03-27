@@ -64,11 +64,7 @@ module Queries
     private
 
     def segment
-      if default_segment?
-        @segment ||= DefaultSegments.new(score.id).find(segment_id)
-      else
-        @segment ||= Segment.find(segment_id)
-      end
+      @segment ||= Segment.find(segment_id)
     end
 
     def segment_params
