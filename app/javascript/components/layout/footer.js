@@ -23,8 +23,8 @@ const Footer = () => (
     </div>
     <div className={styles.column}>
       <ul>
-        <li><a target="_blank" href="https://twitter.com/sherlock_score"><i class="fab fa-twitter"></i> Twitter</a></li>
-        <li><a target="_blank" href="https://www.producthunt.com/upcoming/sherlock-2-0"><i class="fab fa-product-hunt"></i> Product Hunt</a></li>
+        <li><a target="_blank" href="https://twitter.com/sherlock_score"><i className="fab fa-twitter"></i> Twitter</a></li>
+        <li><a target="_blank" href="https://www.producthunt.com/upcoming/sherlock-2-0"><i className="fab fa-product-hunt"></i> Product Hunt</a></li>
       </ul>
     </div>
   </footer>

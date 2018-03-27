@@ -63,7 +63,8 @@ module ReportingDB
     def score_breakdown(lookback: 7, by: 'percentage_of_total_score', order: 'DESC')
       query(
         %[
-          SELECT events.name,
+          SELECT events.id,
+            events.name,
             CAST(SUM(count) as UNSIGNED) AS counts,
             weight,
             SUM(weight * count) AS event_score,

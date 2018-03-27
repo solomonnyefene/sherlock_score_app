@@ -83,6 +83,8 @@ export default class Activity extends Component {
     const { activityQuery } = this.props;
     const { data:{ lookback, activity }, onSort, params: { event_filter }, ...paginator } = activityQuery
 
+    console.log(activity);
+
     return (
       <div>
         <Heading>Activity</Heading>
