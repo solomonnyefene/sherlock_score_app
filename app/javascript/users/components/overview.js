@@ -3,7 +3,7 @@ import React, { Component } from 'react';
 import Table from 'components/table/simple';
 import Paginator from 'components/paginator';
 import { numeric, round } from 'util/format';
-import lookup from 'decorators/lookup'
+import lookup from 'decorators/lookup';
 import { omit, keys } from 'lodash';
 import LoadingTable from 'components/loading_table';
 
@@ -62,9 +62,9 @@ export default class Overview extends Component {
   };
 
   render() {
-    const { usersQuery } = this.props
-    const { loading, data, onSort, ...paginator } = usersQuery
-    const { users = [] } = data
+    const { usersQuery } = this.props;
+    const { loading, data, onSort, ...paginator } = usersQuery;
+    const { users = [] } = data;
 
     const [result = {}] = users;
     const eventNames = keys(omit(result, NON_EVENT_COLUMNS));
