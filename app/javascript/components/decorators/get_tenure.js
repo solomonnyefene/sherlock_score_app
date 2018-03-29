@@ -16,7 +16,7 @@ const getTenure =
         getUsers = () => {
           let token = document.querySelector('[name=csrf-token]').getAttribute('content');
 
-          fetch('/scores/1/tenure?limit=1000', {
+          fetch('/scores/1/tenure?limit=5000', {
             method: 'GET',
             headers: {
               'Content-Type': 'application/json',

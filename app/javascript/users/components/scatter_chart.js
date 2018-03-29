@@ -5,6 +5,7 @@ import classNames from 'classnames';
 
 import styles from './scatter_chart.scss';
 
+import lookup from 'decorators/lookup';
 import Avatar from 'components/avatar';
 import Table from 'components/table/simple';
 import Faker from 'faker';
@@ -28,7 +29,39 @@ const daysAgo = time => {
   return (Date.now() - time) / dayMs;
 }
 
-@getTenure()
+const Loader = () => (
+  <div className={styles.container}>
+    <h2>Engagement score by tenure</h2>
+    <div className={styles.chart}>
+      <div className={styles.axis}>
+        {[...Array(6)].map((num, index) => (
+          <div key={index} className={styles.yAxis}>
+            <div className={styles.label}>
+              {index * 20}
+            </div>
+          </div>
+        ))}
+        
+        <h2 className={styles.yLabel}>Engagement score</h2>
+      </div>
+
+      <div className={styles.axis}>
+        {[...Array(6)].map((num, index) => (
+          <div key={index} className={styles.xAxis}>
+            <div className={styles.label}>
+            </div>
+          </div>
+        ))}
+
+        <h2 className={styles.xLabel}>Days since signup</h2>
+      </div>
+    </div>
+  </div>
+)
+
+@getTenure({
+  loader: <Loader />
+})
 class ScatterChart extends Component {
   static propTypes = {
     userTenure: PropTypes.array
@@ -78,9 +111,10 @@ class ScatterChart extends Component {
                 left: (daysAgo(user.created_at) / maxDaysAgo) * 100 + '%'
               }}
             >
-              <div className={styles.tooltip}>
+              <div className={classNames(styles.tooltip, {
+                [styles.positionLeft]: ((daysAgo(user.created_at) / maxDaysAgo) * 100) > 90
+              })}>
                 <div className={styles.email}>
-                  <Avatar className={styles.avatar} email={user.email} />
                   <span>
                     {user.email}
                   </span>

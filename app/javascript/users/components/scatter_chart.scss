@@ -39,16 +39,24 @@
       box-shadow: 0 0 10px rgba(0,0,0,.1);
       white-space: nowrap;
 
+      &.positionLeft {
+        right: auto;
+        left: -10px;
+        transform: translate(-100%, -50%);
+      }
+
       .email {
         font-size: 12px;
-        padding: 15px 46px 15px 15px;
+        padding: 15px 25px;
         border-bottom: 1px solid $black10;
+        font-weight: bold;
+        text-align: center;
       }
 
       .score,
       .signUp {
         font-size: 12px;
-        padding: 15px 15px 15px 46px;
+        padding: 15px 25px;
       }
     }
 

@@ -34,7 +34,7 @@ export default class Users extends Component {
         name: 'Insights',
         render: () => (
           <div className={styles.activeUsers}>
-            <Insights total={0} />
+            <Insights score={score} />
           </div>
         )
       }
