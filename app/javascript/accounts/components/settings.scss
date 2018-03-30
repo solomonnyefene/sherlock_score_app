@@ -2,7 +2,7 @@
 @import '../../lib/ui_common/theme.scss';
 
 .settings {
-  padding: 32px;
+  padding: 75px 32px;
   width: 100%;
   background-color: $white;
   border: 1px solid $black15;
@@ -15,29 +15,41 @@
   }
 
   p.instructions {
-    font-size: 18px;
+    font-size: 16px;
     color: $blueMidnight;
     margin-bottom: 16px;
+    line-height: 1.4;
   }
 
   div.selectsContainer {
     text-align: left;
-    width: 200px;
+    width: 500px;
     margin: auto;
+    display: flex;
+
+    .selectBox {
+      flex: 1 1 auto;
+      margin: 24px 15px 0 15px;
+    }
 
     p.dropdownLabel {
-      margin-top: 24px;
-      margin-bottom: 4px;
+      font-size: 14px;
+      color: $black50;
+      margin-bottom: 7px;
     }
   }
 
   p.change {
-    font-size: 15px;
-    color: $blueMidnight;
+    font-size: 12px;
+    color: $black50;
   }
 
   .btnContainer {
     width: 100%;
-    margin: 32px 0px;
+    margin: 40px 0px 15px;
+
+    button {
+      padding: 20px 55px;
+    }
   }
 }
