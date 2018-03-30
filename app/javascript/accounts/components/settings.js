@@ -92,15 +92,19 @@ export default class AccountSettings extends Component {
       <div className={ styles.settings }>
         <Notice ref={notice => this._notice = notice} />
         <h1 className={ styles.title }>See a list of your most (and least) engaged accounts</h1>
-        <p className={ styles.instructions }>Get started by mapping the properties where you account data is stored. Read more about it <a target="_blank" href="https://intercom.help/sherlockscore/account-based-engagement/my-accounts-tab-isnt-populating-whats-the-deal">here</a></p>
+        <p className={ styles.instructions }>Get started by mapping the properties where you account data is stored.<br />Read more about it <a target="_blank" href="https://intercom.help/sherlockscore/account-based-engagement/my-accounts-tab-isnt-populating-whats-the-deal">here</a></p>
         <div className={ styles.selectsContainer }>
-          <p className={ styles.dropdownLabel }>Account ID</p>
-          <Select onChange={this._onAccountIdMappingChange} value={ accountIdMapping } options={accountIdOptions} />
-          <p className={ styles.dropdownLabel }>Account Display Name</p>
-          <Select onChange={this._onAccountDisplayNameMapping} value={ accountDisplayNameMapping } options={accountDisplayNameOptions} />
+          <div className={ styles.selectBox }>
+            <p className={ styles.dropdownLabel }>Account ID</p>
+            <Select onChange={this._onAccountIdMappingChange} value={ accountIdMapping } options={accountIdOptions} />
+          </div>
+          <div className={ styles.selectBox }>
+            <p className={ styles.dropdownLabel }>Account Display Name</p>
+            <Select onChange={this._onAccountDisplayNameMapping} value={ accountDisplayNameMapping } options={accountDisplayNameOptions} />
+          </div>
         </div>
         <div className={ styles.btnContainer }>
-          <Button disabled={!accountIdMapping || !accountDisplayNameMapping} onClick={this._updateProduct} size="large">Save</Button>
+          <Button disabled={!accountIdMapping || !accountDisplayNameMapping} onClick={this._updateProduct} size="large">Save Settings</Button>
         </div>
         <p className={ styles.change }>(don't worry - you can change this later)</p>
       </div>
