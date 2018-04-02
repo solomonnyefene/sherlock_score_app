@@ -53,11 +53,12 @@ export default class AccountSettings extends Component {
   }
 
   _onSuccess = ({ account_id_mapping, account_display_name_mapping }) => {
-    const { product, onSave } = this.props
+    const { product, onSave } = this.props;
 
     product.set('account_id_mapping', account_id_mapping)
     product.set('account_display_name_mapping', account_display_name_mapping)
     this.props.notice.show('Your account mapping has been updated! This change can take up to four hours to populate. Check back then to view your data.', 'success')
+    analytics.track('Account traits configured');
     onSave()
   }
 

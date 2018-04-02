@@ -62,6 +62,13 @@ class SegmentsDetail extends Component {
     score: PropTypes.object.isRequired
   }
 
+  componentDidMount() {
+    const { activity } = this.props;
+    analytics.track('Segment detail page', {
+      "Segment name": activity.data.name
+    });
+  }
+
   constructor(props) {
     super(props)
 

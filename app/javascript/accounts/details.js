@@ -56,6 +56,16 @@ const LOADER_EVENTS = [
   sortDirection: 'DESC'
 })
 export default class AccountDetails extends Component {
+  componentDidMount() {
+    const { groupsQuery } = this.props;
+    const { data } = groupsQuery;
+    const { traits = [] } = data;
+    const name = traits.find(t => t.name === 'name') || {};
+    analytics.track('Account detail page viewed', {
+      "Account name": name.value
+    });
+  }
+
   render() {
     const { groupsQuery } = this.props
     const { loading, data, onSort, ...paginator } = groupsQuery

@@ -15,8 +15,8 @@ import { debounce } from 'underscore'
 const EXCEEDED_LIMIT_HEADLINE = 'You have met or exceeded your allowance of custom segments';
 const EXCEEDED_LIMIT_DESCRIPTION = 'To create more custom segments, upgrade your account, or delete existing segments.';
 
-@getScore({ loader: <h1>Loading…</h1> })
-@getTraits({ loader: <h1>Loading…</h1> })
+@getScore()
+@getTraits()
 @lookup({
   id: 'segments',
   path: ({ score }) => `/scores/${score.id}/segments`,
@@ -47,6 +47,7 @@ class NewSegment extends Component {
     this.state = {
       name: 'New Segment'
     }
+    analytics.track('Segment created');
   }
 
   componentWillUnmount () {

@@ -23,6 +23,13 @@ class ActivityDetail extends Component {
     lastExport: PropTypes.string.isRequired
   };
 
+  componentDidMount() {
+    const { event: { name } } = this.props;
+    analytics.track('Activity detail viewed', {
+      "Event name": name
+    });
+  }
+
   _renderTile ({ name, value }) {
     return (
       <div key={name}>
