@@ -76,7 +76,15 @@ class SegmentsDetail extends Component {
 
     if (this.props.activity.loading && !nextProps.activity.loading) {
       this.filter = new Filters.parse(nextProps.activity.data.filter, this.props.product)
+      this._debounceUpdate = debounce(() => this.forceUpdate(), 500)
+      this.filter.on('change', this._debounceUpdate);
+      this.filter.on('treeChanged', this._debounceUpdate);
     }
+  }
+
+  componentWillUnmount () {
+    this.filter.off('change', this._debounceUpdate);
+    this.filter.off('treeChanged', this._debounceUpdate);
   }
 
   getChildContext() {
@@ -100,7 +108,13 @@ class SegmentsDetail extends Component {
 
   conditionsChanged = () => !isEqual(this.filter.toJSON(), this.props.filter)
   showConditions = () => this.setState(prevState => ({ viewConditions: true }))
-  cancelConditions = () => this.setState({ viewConditions: false })
+  cancelConditions = () => {
+    this.filter = new Filters.parse(this.props.activity.data.filter, this.props.product)
+    this._debounceUpdate = debounce(() => this.forceUpdate(), 500)
+    this.filter.on('change', this._debounceUpdate);
+    this.filter.on('treeChanged', this._debounceUpdate);
+    this.setState({ viewConditions: false })
+  }
   saveConditions = () => {
     const { product, match, refetch } = this.props
     if (this.filter.validate()) {
@@ -124,9 +138,9 @@ class SegmentsDetail extends Component {
 
   render() {
     const { name, viewConditions, conditionsChanged } = this.state
-    const { score, activity, segmentType } = this.props;
-    const { onSort, loading, data: { total, segment }, ...paginator  } = activity;
-    const isDefault = segmentType === 'default'
+    const { score, activity } = this.props;
+    const { onSort, loading, data: { total, segment = {} }, ...paginator  } = activity;
+    const isDefault = segment.type === 'default'
     const user = first(segment) || {};
     const eventNames = keys(omit(user, NON_EVENT_COLUMNS));
     const columns = [
@@ -137,13 +151,13 @@ class SegmentsDetail extends Component {
     return (
       <div>
         <Heading>
-          <Link to="/segments">Segments</Link> / <EditableText disabled={segmentType === 'default'} onEnter={this.onSaveName} onChange={this.onNameChange} text={name}/>
+          <Link to="/segments">Segments</Link> / <EditableText disabled={isDefault} onEnter={this.onSaveName} onChange={this.onNameChange} text={name}/>
           { !viewConditions &&
             <Button onClick={this.showConditions} className={s.headingBtn}>Show conditions</Button> }
           { viewConditions && !isDefault &&
             <div className={s.headingBtn}>
               <Button onClick={this.cancelConditions}>Cancel</Button>
-              <Button disabled={this.conditionsChanged() || !this.filter.isValid()} onClick={this.saveConditions}>Save Conditions</Button>
+              <Button disabled={!this.conditionsChanged() || !this.filter.isValid()} onClick={this.saveConditions}>Save Conditions</Button>
             </div> }
           { viewConditions && isDefault && <Button onClick={this.cancelConditions} className={s.headingBtn}>Hide conditions</Button> }
         </Heading>
