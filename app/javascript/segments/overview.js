@@ -23,7 +23,7 @@ const NAME_TO_BUCKET = {
   'Most Engaged': 4,
 };
 
-const actions = (id, deleteAction) => ([
+const actions = ({ id, deleteAction, history }) => ([
   {
     value: 'edit',
     text: 'Edit',
@@ -36,7 +36,7 @@ const actions = (id, deleteAction) => ([
   }
 ]);
 
-const COLUMNS = deleteAction => ([
+const COLUMNS = ({ deleteAction, history }) => ([
   {
     id: 'name',
     name: 'Segment',
@@ -58,7 +58,7 @@ const COLUMNS = deleteAction => ([
     name: 'Actions',
     type: 'actions',
     loading: ({ type }) => !type,
-    render: ({ id, type }) => ({ disabled: type === 'default', actions: actions(id, deleteAction), rowData: { id }, message: 'default' })
+    render: ({ id, type }) => ({ disabled: type === 'default', actions: actions({ id, deleteAction, history }), rowData: { id }, message: 'default' })
   }
 ]);
 
@@ -158,7 +158,7 @@ class Overview extends Component {
         </Heading>
         <div className={styles.content}>
           <div className={styles.segments}>
-            <Table onSort={segmentDataQuery.onSort} columns={COLUMNS(this._deleteSegment)} data={segmentDataQuery.data.segments || segmentMetadataQuery.data.segments} />
+            <Table onSort={segmentDataQuery.onSort} columns={COLUMNS({ deleteAction: this._deleteSegment, history })} data={segmentDataQuery.data.segments || segmentMetadataQuery.data.segments} />
           </div>
         </div>
       </div>
