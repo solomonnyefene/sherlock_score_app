@@ -3,7 +3,6 @@ import styles from './settings.scss'
 import getTraits from 'components/decorators/get_traits'
 import Select from 'components/km_select'
 import Button from 'components/core/new_button'
-import Notice from 'components/core/notice'
 import { put } from 'util/request_helpers'
 
 @getTraits()
@@ -58,12 +57,12 @@ export default class AccountSettings extends Component {
 
     product.set('account_id_mapping', account_id_mapping)
     product.set('account_display_name_mapping', account_display_name_mapping)
-    this._notice.show('Your account mapping has been updated! This change can take up to four hours to populate. Check back then to view your data.', 'success')
+    this.props.notice.show('Your account mapping has been updated! This change can take up to four hours to populate. Check back then to view your data.', 'success')
     onSave()
   }
 
   _onFailure = ({ messages }) => {
-    this._notice.show(
+    this.props.notice.show(
       `There was an error saving your account mapping: ${messages.join(', ')}`, 'error')
   }
 
@@ -90,7 +89,6 @@ export default class AccountSettings extends Component {
 
     return (
       <div className={ styles.settings }>
-        <Notice ref={notice => this._notice = notice} />
         <h1 className={ styles.title }>See a list of your most (and least) engaged accounts</h1>
         <p className={ styles.instructions }>Get started by mapping the properties where you account data is stored.<br />Read more about it <a target="_blank" href="https://intercom.help/sherlockscore/account-based-engagement/my-accounts-tab-isnt-populating-whats-the-deal">here</a></p>
         <div className={ styles.selectsContainer }>
