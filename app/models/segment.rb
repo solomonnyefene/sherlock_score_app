@@ -21,9 +21,7 @@ class Segment < ApplicationRecord
   end
 
   def created_by_user_id
-    puts default_segment_id?
     if default_segment_id?
-      puts returning nil
       nil
     else
       self[:created_by_user_id]

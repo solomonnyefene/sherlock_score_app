@@ -48,6 +48,14 @@ module ReportingDB
       ].squish).to_a
     end
 
+    def segments_by_user(user_id)
+      query(%[
+        SELECT *
+        FROM users_segments
+        WHERE user_id = ?
+      ].squish, user_id).to_a
+    end
+
     private
 
     def find_segment(where:, lookback: 7, limit: 50, offset: 0, by: 'score', order: 'DESC')

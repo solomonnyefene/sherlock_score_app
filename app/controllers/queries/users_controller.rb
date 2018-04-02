@@ -12,6 +12,9 @@ module Queries
       @breakdown = db.event_breakdown_for_user(user_id, query_params)
       @over_time = db.score_over_time_for_user(user_id, query_params)
       @last_export = db.updated_at
+      segments_by_user = db.segments_by_user(user_id)
+      segment_ids = segments_by_user.first["segments"].split(',') unless segments_by_user.empty?
+      @segments = Segment.where(id: segment_ids)
     end
 
     def tenure
