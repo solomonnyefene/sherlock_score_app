@@ -23,8 +23,8 @@ export default class AccountSettings extends Component {
     const groupAccountNameTrait = groupTraits.find(t => t.name.toLowerCase() === 'account name')
     const groupAccountTrait = groupTraits.find(t => t.name.toLowerCase() === 'account')
 
-    const productAccountIdMapping = (groupTraits.length ? groupTraits : userTraits).find(t => t.name = product.get('account_id_mapping'))
-    const productAccountDisplayNameMapping = (groupTraits.length ? groupTraits : userTraits).find(t => t.name = product.get('account_display_name_mapping'))
+    const productAccountIdMapping = (groupTraits.length ? groupTraits : userTraits).find(t => t.name === product.get('account_id_mapping'))
+    const productAccountDisplayNameMapping = (groupTraits.length ? groupTraits : userTraits).find(t => t.name === product.get('account_display_name_mapping'))
 
     this.state = {
       accountIdMapping: (productAccountIdMapping || groupIdTrait || {}).name,
