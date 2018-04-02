@@ -62,6 +62,10 @@ class Accounts extends Component {
     showSettings: false
   }
 
+  componentDidMount() {
+    analytics.track('Account overview viewed');
+  }
+
   renderTable = () => {
     const { groupsQuery } = this.props
     const { loading, data, onSort, ...paginator } = groupsQuery

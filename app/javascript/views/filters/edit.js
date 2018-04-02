@@ -34,6 +34,7 @@ class EditFilter extends Component {
           this._notice.show(ERROR_SAVING, 'error');
         } else {
           this._notice.show(SAVED_SUCCESSFULLY, 'success');
+          analytics.track('Segment saved');
           window.location = `/segments/${ json.id }`
         }
       });
