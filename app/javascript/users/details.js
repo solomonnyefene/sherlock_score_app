@@ -148,13 +148,8 @@ export default class UserDetails extends Component {
   }
 
   renderSegments = () => {
-    const { scoreOverTime } = this.props.person.data;
-    const { score = 0 } = findWhere(scoreOverTime, { days_ago: 0 }) || {};
-    const segmentNumber = Math.ceil(score * keys(SEGMENT).length);
-    const name = SEGMENT[segmentNumber];
-    const link = `/segments/${segmentNumber}`;
-
-    return <Link to={link}>{name}</Link>;
+    const { segments } = this.props.person.data;
+    return segments.map(s => <li><Link to={`/segments/${s.id}`}>{ s.name }</Link></li>)
   }
 
   traitList = list => {
@@ -228,9 +223,7 @@ export default class UserDetails extends Component {
             <div className={styles.cell}>
               <h1>Segments</h1>
               <ul className={styles.segments}>
-                <li>
                   { this.renderSegments() }
-                </li>
               </ul>
             </div>
 
