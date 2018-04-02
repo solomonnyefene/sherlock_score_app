@@ -58,7 +58,7 @@ export default class AccountSettings extends Component {
 
     product.set('account_id_mapping', account_id_mapping)
     product.set('account_display_name_mapping', account_display_name_mapping)
-    this._notice.show('Your account mapping has been updated!', 'success')
+    this._notice.show('Your account mapping has been updated! This change can take up to four hours to populate. Check back then to view your data.', 'success')
     onSave()
   }
 
