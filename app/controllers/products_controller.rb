@@ -1,7 +1,7 @@
 class ProductsController < KmAuthenticatedController
   load_and_authorize_resource
 
-  before_action :update_km, only: :update
+  #before_action :update_km, only: :update
 
   def index
     @products = current_user.products

@@ -8,6 +8,7 @@ import Paginator from 'components/paginator';
 import Heading from 'components/layout/heading';
 import { round } from 'util/format';
 import AccountSettings from './components/settings'
+import Notice from 'components/core/notice'
 
 const COLUMNS = [
   {
@@ -92,6 +93,9 @@ class Accounts extends Component {
   }
 
   onSettingsClick = () => this.setState(prevState => ({ showSettings: !prevState.showSettings }))
+  onSave = () => {
+    this.setState({ showSettings: false })
+  }
 
   render() {
     const { showSettings } = this.state
@@ -111,7 +115,8 @@ class Accounts extends Component {
           </div>
         </Heading>
         <div className={ styles.content }>
-          { (showSettings || needsMapping) ? <AccountSettings onSave={this.forceUpdate.bind(this)} {...this.props} /> : this.renderTable() }
+          <Notice ref={notice => this._notice = notice} />
+          { (showSettings || needsMapping) ? <AccountSettings notice={this._notice} onSave={this.onSave} {...this.props} /> : this.renderTable() }
         </div>
       </div>
     )
