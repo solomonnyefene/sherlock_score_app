@@ -6,7 +6,7 @@ import Button from 'components/core/new_button'
 import Notice from 'components/core/notice'
 import { put } from 'util/request_helpers'
 
-@getTraits({ loader: 'Loading traits...' })
+@getTraits()
 export default class AccountSettings extends Component {
 
   constructor(props) {

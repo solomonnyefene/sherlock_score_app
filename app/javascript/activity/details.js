@@ -12,7 +12,7 @@ import { numeric, round } from 'util/format';
 
 import styles from './details.scss';
 
-@getEvent({ loader: <h1>Loading…</h1> })
+@getEvent()
 class ActivityDetail extends Component {
   static propTypes = {
     event: PropTypes.array.isRequired,

@@ -49,7 +49,7 @@ const COLUMNS = [
   }
 ];
 
-@getScore({ loader: 'Loading score...' })
+@getScore()
 @lookup({
   id: 'groupsQuery',
   path: ({ score }) => `/scores/${score.id}/groups`,

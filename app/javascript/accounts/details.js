@@ -48,7 +48,7 @@ const LOADER_EVENTS = [
   }
 ];
 
-@getScore({ loader: 'Loading score...' })
+@getScore()
 @lookup({
   id: 'groupsQuery',
   path: ({ score, match }) => `/scores/${ score.id }/groups/${ match.params.groupId }`,
