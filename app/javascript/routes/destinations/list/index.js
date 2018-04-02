@@ -8,7 +8,7 @@ import styles from './index.scss'
 import { zipObject, pick, difference, groupBy, uniq } from 'lodash'
 
 
-@getScore({ loader: 'Loading score...' })
+@getScore()
 class Destinations extends Component {
   state = {
     authorizationsByIntegration: []
