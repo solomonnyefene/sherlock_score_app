@@ -74,6 +74,10 @@ const Loading = () => (
 })
 export default class Activity extends Component {
 
+  componentDidMount() {
+    analytics.track('Activity tab viewed');
+  }
+
   onChange ({ key }) {
     const { score, activityQuery: { updateParams } } = this.props
     updateParams({ event_filter: key })
@@ -81,9 +85,7 @@ export default class Activity extends Component {
 
   render() {
     const { activityQuery } = this.props;
-    const { data:{ lookback, activity }, onSort, params: { event_filter }, ...paginator } = activityQuery
-
-    console.log(activity);
+    const { data:{ lookback, activity }, onSort, params: { event_filter }, ...paginator } = activityQuery;
 
     return (
       <div>

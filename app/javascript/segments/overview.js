@@ -103,6 +103,10 @@ class Overview extends Component {
     account: PropTypes.object
   };
 
+  componentDidMount() {
+    analytics.track('Segment tab viewed');
+  }
+
   _deleteSegment = ({ id }) => {
     const { product } = this.props;
     const isSure = confirm('Are you sure you want to delete this segment?');
