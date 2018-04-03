@@ -15,6 +15,33 @@ class KmRegistrationsController < AuthenticatedController
     account.products.create(product_params)
     Subscription.create(account: account, **subscription_params)
 
+    Analytics.identify(
+      user_id: current_user.email,
+      traits: {
+        email: current_user.email,
+        name: current_user.name
+      }
+    )
+
+    Analytics.track(
+      user_id: current_user.email,
+      event: 'Sign up',
+      properties: {
+        'Created': current_user.created_at,
+        'User status': 'Trial'
+      }
+    )
+
+    Analytics.group(
+      user_id: current_user.email,
+      group_id: current_user.email.split('@')[1],
+      traits: {
+        'Account status': 'Trial'
+      }
+    )
+
+    Analytics.flush
+
     redirect_to '/connect-segment'
   end
 
