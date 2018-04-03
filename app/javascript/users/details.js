@@ -84,11 +84,11 @@ const TRAITS = {
 }
 
 
-@getScore({ loader: 'getting score' })
+@getScore({ loader: '' })
 @lookup({
   id: 'person',
   path: ({ score, match }) => `/scores/${score.id}/users/${match.params.userId}`,
-  loader: <h1>Loading…</h1>
+  loader: <h1></h1>
 })
 export default class UserDetails extends Component {
   state = {
@@ -102,6 +102,10 @@ export default class UserDetails extends Component {
     traits: PropTypes.array,
     lastExport: PropTypes.string
   };
+
+  componentDidMount() {
+    analytics.track('Person detail page viewed');
+  }
 
   renderTable = () => {
     const { product, person } = this.props
