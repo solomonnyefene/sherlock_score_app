@@ -17,6 +17,10 @@ export default class Users extends Component {
     score: PropTypes.object.isRequired
   };
 
+  componentDidMount() {
+    analytics.track('User overview viewed');
+  }
+
   render() {
     const { score } = this.props
     const tabs = [

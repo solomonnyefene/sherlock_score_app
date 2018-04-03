@@ -138,6 +138,11 @@ const lookup = defaultProps => (
         } else {
           this.setState({ sortBy, sortDirection }, this._resetResults)
         }
+
+        analytics.track('Sorted table', {
+          "Page": window.location.pathname,
+          "Column": sortBy
+        });
       }
 
       _onPageChange = page => {

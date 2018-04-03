@@ -34,6 +34,10 @@ export default class Hero extends Component {
 
   toggleScoreOverTime = () => {
     this.setState(prevState => ({ showScoreOverTime: !prevState.showScoreOverTime }));
+
+    if (!this.state.showScoreOverTime) {
+      analytics.track('User score history viewed');
+    }
   }
 
   chartData = () => {

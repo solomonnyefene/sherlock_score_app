@@ -24,6 +24,10 @@ class AddEvent extends Component {
     const { config } = this.props;
 
     config.weigh(event, 1);
+
+    analytics.track('Event added to Score', {
+      "Event name": event.get('name')
+    });
   }
 
   _renderDropdown () {

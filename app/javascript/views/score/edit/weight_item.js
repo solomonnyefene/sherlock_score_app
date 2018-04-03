@@ -30,6 +30,12 @@ class WeightItem extends Component {
         value={weight}
         name={event.get('name')}
         onChange={newWeight => config.weigh(event, newWeight)}
+        afterUpdate={newWeight => {
+          analytics.track('Event weighted', {
+            "Event name": event.get('name'),
+            "Event weight": parseInt(newWeight)
+          });
+        }}
         trackLabels={TRACK_LABELS}
       />
     );

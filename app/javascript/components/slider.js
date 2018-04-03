@@ -12,11 +12,13 @@ class Slider extends Component {
     step: PropTypes.number,
     trackLabels: PropTypes.array,
     value: PropTypes.number,
-    onChange: PropTypes.func
+    onChange: PropTypes.func,
+    afterUpdate: PropTypes.func
   };
 
   static defaultProps = {
-    onChange: noop
+    onChange: noop,
+    afterUpdate: noop
   };
 
   constructor ({ value }) {
@@ -29,6 +31,11 @@ class Slider extends Component {
     
     this.setState({ value });
     onChange(value);
+  }
+
+  _afterUpdated (value) {
+    const { afterUpdate } = this.props;
+    afterUpdate(value);
   }
 
   // NOTE: "value" is used in props, state, and in the input handler
@@ -45,6 +52,7 @@ class Slider extends Component {
           className={styles.rangeInput}
           type="range"
           onInput={({ target: { value } }) => this._updateValue(value)}
+          onBlur={({ target: { value } }) => this._afterUpdated(value)}
           min={min}
           defaultValue={this.props.value}
           max={max}

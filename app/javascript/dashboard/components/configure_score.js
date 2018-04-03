@@ -48,8 +48,12 @@ class ConfigureScore extends Component {
         setTimeout(() => {
           location.reload();
         }, 1000);
+        analytics.track('Score saved');
       },
-      () => this._notice.show(ERROR_SAVING, 'error')
+      () => {
+        this._notice.show(ERROR_SAVING, 'error');
+        analytics.track('Score save failed');
+      }
     );
   }
 
