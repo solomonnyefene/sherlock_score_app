@@ -16,6 +16,10 @@ class ConnectSegment extends Component {
     const { provider } = this.props
     const { writeKey } = this.state
 
+    analytics.track('Destination integrated', {
+      "Destination name": 'Segment'
+    });
+
     window.location = `/destinations/auth/${ provider }/callback?write_key=${ writeKey }`
   }
   render() {

@@ -16,6 +16,10 @@ class ConnectAppcues extends Component {
     const { provider } = this.props
     const { accountId } = this.state
 
+    analytics.track('Destination integrated', {
+      "Destination name": 'Appcues'
+    });
+
     window.location = `/destinations/auth/${ provider }/callback?account_id=${ accountId }`
   }
   render() {
