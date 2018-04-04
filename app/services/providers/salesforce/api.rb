@@ -36,7 +36,9 @@ module Providers
 
       def has_custom_field_permissions
         url = urls['tooling_rest'].sub('{version}', '42.0') + 'sobjects/CustomField'
-        get(url)
+        permissions = get(url)
+
+        has_permissions = permissions.dig('objectDescribe', 'createable')
       end
 
       def create_fields
