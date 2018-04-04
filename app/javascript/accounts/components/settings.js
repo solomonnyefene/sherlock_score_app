@@ -17,7 +17,6 @@ export default class AccountSettings extends Component {
     const groupTraits = traits.filter(t => t.scope === 'group')
     const userTraits = traits.filter(t => t.scope === 'user')
 
-    const groupIdTrait = groupTraits.find(t => t.name.toLowerCase() === 'id')
     const groupNameTrait = groupTraits.find(t => t.name.toLowerCase() === 'name')
     const groupAccountNameTrait = groupTraits.find(t => t.name.toLowerCase() === 'account name')
     const groupAccountTrait = groupTraits.find(t => t.name.toLowerCase() === 'account')
@@ -26,7 +25,7 @@ export default class AccountSettings extends Component {
     const productAccountDisplayNameMapping = (groupTraits.length ? groupTraits : userTraits).find(t => t.name === product.get('account_display_name_mapping'))
 
     this.state = {
-      accountIdMapping: (productAccountIdMapping || groupIdTrait || {}).name,
+      accountIdMapping: groupTraits.length ? 'group id' : productAccountIdMapping,
       accountDisplayNameMapping: (productAccountDisplayNameMapping || groupNameTrait || groupAccountNameTrait || groupIdTrait || {}).name
     }
   }
@@ -94,8 +93,12 @@ export default class AccountSettings extends Component {
         <p className={ styles.instructions }>Get started by mapping the properties where you account data is stored.<br />Read more about it <a target="_blank" href="https://intercom.help/sherlockscore/account-based-engagement/my-accounts-tab-isnt-populating-whats-the-deal">here</a></p>
         <div className={ styles.selectsContainer }>
           <div className={ styles.selectBox }>
-            <p className={ styles.dropdownLabel }>Account ID</p>
-            <Select onChange={this._onAccountIdMappingChange} value={ accountIdMapping } options={accountIdOptions} />
+            { !hasGroupTraits &&
+              <div>
+                <p className={ styles.dropdownLabel }>Account ID</p>
+                <Select onChange={this._onAccountIdMappingChange} value={ accountIdMapping } options={accountIdOptions} />
+              </div>
+            }
           </div>
           <div className={ styles.selectBox }>
             <p className={ styles.dropdownLabel }>Account Display Name</p>
