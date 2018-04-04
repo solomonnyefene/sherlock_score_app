@@ -119,6 +119,15 @@ const TILES = {
   ]
 };
 
+const mrr = {
+  'watson_monthly': 129,
+  'mycroft_monthly': 199,
+  'sherlock_monthly': 599,
+  'watson_annual': 99,
+  'mycroft_annual': 149,
+  'sherlock_annual': 399
+}
+
 class PlansTab extends Component {
   state = {
     selected: OPTIONS[0],
@@ -179,6 +188,11 @@ class PlansTab extends Component {
       put(`/accounts/${account.id}/subscription`, { plan_id: planId }, ({ status }) => {
         status === 200 ? this._renderSuccess('Account updated!') : this._renderError();
         this._hideModal();
+
+        analytics.track('Upgraded to paid', {
+          "Plan name": planId,
+          "MRR": mrr[planId]
+        });
       });
     }
   }

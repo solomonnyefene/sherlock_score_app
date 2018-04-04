@@ -84,6 +84,8 @@ class BillingTab extends Component {
     const { account } = this.context;
 
     if (window.confirm(YOU_SURE)) {
+      analytics.track('Cancelled');
+
       destroy(`/accounts/${account.id}/subscription`).catch(() => {
         this._renderError(CANCELLATION_ERROR);
       });

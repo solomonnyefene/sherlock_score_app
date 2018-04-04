@@ -41,7 +41,6 @@ GEM
       tzinfo (~> 1.1)
     addressable (2.5.2)
       public_suffix (>= 2.0.2, < 4.0)
-    analytics-ruby (2.0.13)
     arel (8.0.0)
     argon2 (1.1.4)
       ffi (~> 1.9)
@@ -290,7 +289,6 @@ PLATFORMS
   ruby
 
 DEPENDENCIES
-  analytics-ruby (~> 2.0.0)
   cancancan (~> 2.0.0)
   capybara (~> 2.18.0)
   capybara-selenium
