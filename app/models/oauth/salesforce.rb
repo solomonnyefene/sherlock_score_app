@@ -35,6 +35,13 @@ module Oauth
       # Prep the fields and permissions
       # TODO Move `update_profiles` to a worker?
       # TODO Proper error handling
+      permissions = sf.has_custom_field_permissions
+
+      if !permissions.dig('objectDescribe', 'createable') || (permissions.first.is_a?(Hash) && permissions.first.has_key?('errorCode'))
+        connection_authorization.destroy
+        raise 'invalid_permissions'
+      end
+
       sf.create_fields
       sf.update_profiles
     end

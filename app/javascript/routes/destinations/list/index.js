@@ -6,7 +6,12 @@ import Destination from './destination'
 import allProviders from '../providers'
 import styles from './index.scss'
 import { zipObject, pick, difference, groupBy, uniq } from 'lodash'
+import Notification from 'components/notification'
+import qs from 'qs'
 
+const ERROR_MESSAGES = {
+  invalid_permissions: 'You have insufficient permissions. An admin of your destination needs to integrate Sherlock.'
+}
 
 @getScore()
 class Destinations extends Component {
@@ -39,7 +44,13 @@ class Destinations extends Component {
 
   render() {
     const { authorizationsByIntegration } = this.state
+    const {
+      location: { search }
+    } = this.props
 
+    // Ya'll got errors?
+    const queryParams = qs.parse(search.substring(1))
+    const error = queryParams.error
 
     // Map the providers to destination components.
     const destinations = allProviders.map(p => {
@@ -50,6 +61,7 @@ class Destinations extends Component {
     return (
       <div>
         <Heading>Destinations</Heading>
+        { error && <Notification.Failure className={styles.error} message={ERROR_MESSAGES[error]} /> }
         <div className={ styles.content }>
           <div className={ styles.destinations }>
             { destinations }

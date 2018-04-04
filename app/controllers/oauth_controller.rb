@@ -18,6 +18,9 @@ class OauthController < AuthenticatedController
     @oauth_provider.update_connection_authorization(token) # Should up date connection with credentials
 
     redirect_to "#{ENV['OAUTH_FULL_HOST']}/destinations/#{auth.provider}/configure?success=%E2%9C%94%EF%B8%8F"
+
+  rescue StandardError => e
+    redirect_to "#{ENV['OAUTH_FULL_HOST']}/destinations?error=#{e.message}&provider=#{auth.provider}"
   end
 
   # Redirects the user back the the connection screen with params

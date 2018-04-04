@@ -1,0 +1,16 @@
+.success {
+  font-size: 16px;
+  padding: 16px;
+  background-color: #e7324a85;
+  color: #9c2233;
+  margin-bottom: 32px;
+  width: auto;
+  border: 1px solid #9c2233;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+
+  .icon {
+    margin-right: 12px;
+  }
+}

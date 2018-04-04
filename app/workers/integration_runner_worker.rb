@@ -2,13 +2,6 @@
 # and fans it out to the connection workers.
 
 class IntegrationRunnerWorker
-  QUANTILE_NAMES = [
-    'Inactive',
-    'Least Engaged',
-    'Passive',
-    'Engaged',
-    'Most Engaged'
-  ].freeze
 
   include Sidekiq::Worker
 

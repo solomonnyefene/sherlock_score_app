@@ -34,6 +34,11 @@ module Providers
         end
       end
 
+      def has_custom_field_permissions
+        url = urls['tooling_rest'].sub('{version}', '42.0') + 'sobjects/CustomField'
+        get(url)
+      end
+
       def create_fields
         url = urls['metadata'].sub('{version}', '42.0')
         body = ::Providers::Salesforce::SoapObjects::CreateFields.xml(access_token: access_token)
