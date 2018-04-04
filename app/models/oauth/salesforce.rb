@@ -34,7 +34,11 @@ module Oauth
 
       # Prep the fields and permissions
       # TODO Move `update_profiles` to a worker?
-      # TODO Proper error handling
+      if !sf.has_custom_field_permissions
+        connection_authorization.destroy
+        raise 'invalid_permissions'
+      end
+
       sf.create_fields
       sf.update_profiles
     end

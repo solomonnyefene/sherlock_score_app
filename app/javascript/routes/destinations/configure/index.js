@@ -68,7 +68,9 @@ class ConfigureDestination extends Component {
     // connects a destination. This logic should be moved to the connection
     // connection controller?
     let showSuccess = false
+
     const queryParams = this.parseQueryParams(search)
+
     if (queryParams.success) {
       showSuccess = true
     }
