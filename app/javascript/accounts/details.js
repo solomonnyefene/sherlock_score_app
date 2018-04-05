@@ -1,4 +1,5 @@
 import React, { Component } from 'react';
+import PropTypes from 'prop-types';
 import styles from './details.scss';
 import { Link } from 'react-router-dom';
 import classNames from 'classnames';
@@ -56,6 +57,15 @@ const LOADER_EVENTS = [
   sortDirection: 'DESC'
 })
 export default class AccountDetails extends Component {
+
+  static contextTypes = {
+    subscription: PropTypes.shape({
+      status: PropTypes.string,
+      trial_end: PropTypes.string,
+      stripe_plan_id: PropTypes.string
+    }).isRequired
+  }
+
   componentDidMount() {
     const { groupsQuery } = this.props;
     const { data } = groupsQuery;
@@ -67,6 +77,12 @@ export default class AccountDetails extends Component {
   }
 
   render() {
+    const { stripe_plan_id } = this.context.subscription
+
+    // Trial users will get hit with the pay wall so we don't worry about them.
+    if (stripe_plan_id === 'watson_monthly' || stripe_plan_id === 'watson_annual') {
+      return <Upgrade />
+    }
     const { groupsQuery } = this.props
     const { loading, data, onSort, ...paginator } = groupsQuery
     const { breakdown = [], activeUsers, total, traits = [], scoreTrend = {} } = data
