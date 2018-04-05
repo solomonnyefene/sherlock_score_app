@@ -12,6 +12,7 @@ const PeriodEditor = ({ editing, filter, options, preventFutureDates = true }) =
   return (
     <div className="filter-view--mixin">
       <PeriodPicker
+        filterType={filter.get('type')}
         options={options}
         period={period}
         onChange={dateRange => filter.set({ dateRange })}

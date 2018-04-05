@@ -44,7 +44,8 @@ class PeriodPicker extends Component {
     onPopupChange: PropTypes.func,
     disabled: PropTypes.bool,
     label: PropTypes.string,
-    preventFutureDates: PropTypes.bool
+    preventFutureDates: PropTypes.bool,
+    filterType: PropTypes.string
   };
 
   static defaultProps = {
@@ -68,14 +69,14 @@ class PeriodPicker extends Component {
   }
 
   _renderOption (option) {
-    const { period, preventFutureDates } = this.props;
+    const { period, preventFutureDates, filterType } = this.props;
     const { key } = period.getDefinition() || {};
     const isSelected = key === option.key;
     const DateEditor = DATE_EDITORS[option.key];
     let max = preventFutureDates ? moment().local().format('YYYY-MM-DD') : '2050-01-01';
 
     if (option.rolling) {
-      max = MAX_DAYS_AGO;
+      max = filterType === 'signed_up_at' ? Infinity : MAX_DAYS_AGO;
     }
 
     return (
@@ -90,6 +91,7 @@ class PeriodPicker extends Component {
           {option.label}
         </Radio>
         {isSelected && <DateEditor
+          filterType={filterType}
           definition={option}
           period={period}
           onChange={date => this._setDate(date)}

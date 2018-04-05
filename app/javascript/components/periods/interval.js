@@ -8,6 +8,7 @@ const MAX = 90;
 
 class Interval extends Component {
   static propTypes = {
+    filterType: PropTypes.string,
     definition: PropTypes.object.isRequired,
     period: PropTypes.object.isRequired,
     onChange: PropTypes.func.isRequired
@@ -35,9 +36,9 @@ class Interval extends Component {
   }
 
   render () {
-    const { period } = this.props;
+    const { filterType, period } = this.props;
     const [start, end] = period.getInterval();
-    const min = moment().startOf('day').subtract(90, 'day').format('YYYY-MM-DD');
+    const min = moment().startOf('day').subtract(filterType === 'signed_up_at' ? Infinity : 90, 'day').format('YYYY-MM-DD');
     const max = moment().startOf('day').format('YYYY-MM-DD');
 
     return (
