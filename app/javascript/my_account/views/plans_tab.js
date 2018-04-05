@@ -38,10 +38,9 @@ const TILES = {
       period: 'month',
       features: [
         '10,000 active users',
-        '3 scoring profiles',
-        '20 seats',
-        '20 custom populations',
-        'Account based scoring'
+        'All available connections',
+        'Account based scoring',
+        <span>&nbsp;</span>
       ]
     },
     {
@@ -52,10 +51,9 @@ const TILES = {
       period: 'month',
       features: [
         '2,500 active users',
-        '2 scoring profiles',
-        '10 seats',
-        '10 custom populations',
-        'Account based scoring'
+        'All available connections',
+        'Account based scoring',
+        <span>&nbsp;</span>
       ]
     },
     {
@@ -66,9 +64,8 @@ const TILES = {
       period: 'month',
       features: [
         '1,000 active users',
-        '1 scoring profiles',
-        '3 seats',
-        '3 custom populations',
+        <span>&nbsp;</span>,
+        <span>&nbsp;</span>,
         <span>&nbsp;</span>
       ]
     }
@@ -82,10 +79,9 @@ const TILES = {
       period: 'year',
       features: [
         '10,000 active users',
-        '3 scoring profiles',
-        '20 seats',
-        '20 custom populations',
-        'Account based scoring'
+        'All available connections',
+        'Account based scoring',
+        <span>&nbsp;</span>
       ]
     },
     {
@@ -96,10 +92,9 @@ const TILES = {
       period: 'year',
       features: [
         '2,500 active users',
-        '2 scoring profiles',
-        '10 seats',
-        '10 custom populations',
-        'Account based scoring'
+        'All available connections',
+        'Account based scoring',
+        <span>&nbsp;</span>
       ]
     },
     {
@@ -110,9 +105,8 @@ const TILES = {
       period: 'year',
       features: [
         '1,000 active users',
-        '1 scoring profiles',
-        '3 seats',
-        '3 custom populations',
+        <span>&nbsp;</span>,
+        <span>&nbsp;</span>,
         <span>&nbsp;</span>
       ]
     }
