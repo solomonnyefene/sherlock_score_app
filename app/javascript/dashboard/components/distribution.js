@@ -27,9 +27,9 @@ class Distribution extends Component {
   };
 
   _onClick ({ activeLabel = '' }) {
-    const name = find(LABELS, value => new RegExp(`^${value}`).test(activeLabel));
+    //const name = find(LABELS, value => new RegExp(`^${value}`).test(activeLabel));
 
-    this._linkToSegment(name);
+    //this._linkToSegment(name);
   }
 
   _linkToSegment (name) {
