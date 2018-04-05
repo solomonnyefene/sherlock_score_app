@@ -5,6 +5,7 @@ import styles from './periods.scss';
 
 class StaticDate extends Component {
   static propTypes = {
+    filterType: PropTypes.string,
     definition: PropTypes.object.isRequired,
     period: PropTypes.object.isRequired,
     onChange: PropTypes.func.isRequired
@@ -17,16 +18,16 @@ class StaticDate extends Component {
   }
 
   _setDate (date) {
-    const { onChange } = this.props;
-    const min = moment().startOf('day').subtract(90, 'day').format('YYYY-MM-DD');
+    const { filterType, onChange } = this.props;
+    const min = moment().startOf('day').subtract(filterType === 'signed_up_at' ? Infinity : 90, 'day').format('YYYY-MM-DD');
     const max = moment().startOf('day').format('YYYY-MM-DD');
 
     onChange(date);
   }
 
   _renderInput () {
-    const { period } = this.props;
-    const min = moment().startOf('day').subtract(90, 'day').format('YYYY-MM-DD');
+    const { filterType, period } = this.props;
+    const min = moment().startOf('day').subtract(filterType === 'signed_up_at' ? Infinity : 90, 'day').format('YYYY-MM-DD');
     const max = moment().startOf('day').format('YYYY-MM-DD');
 
     return (

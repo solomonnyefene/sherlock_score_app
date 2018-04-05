@@ -6,7 +6,7 @@ import { pluralize } from 'util/format';
 import styles from './periods.scss';
 
 const LastXDays = ({
-  definition, period, onChange = noop, onBlur = noop, onSubmit = noop,
+  filterType, definition, period, onChange = noop, onBlur = noop, onSubmit = noop,
   hideTooltip = false, max = 90
 }) => {
   const value = period.getLastXDays();
@@ -14,7 +14,7 @@ const LastXDays = ({
 
   const handler = e => {
     const days = Number(e.target.value);
-    period.setLastXDays(Math.min(days, max));
+    period.setLastXDays(Math.min(days, filterType === 'signed_up_at' ? Infinity : max));
     onChange();
   };
 
