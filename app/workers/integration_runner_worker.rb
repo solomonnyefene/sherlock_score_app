@@ -14,7 +14,7 @@ class IntegrationRunnerWorker
     #TODO Subscription check!
 
     score.connections.each do |connection|
-      next unless (connection.active && current_user.accounts.first.subscription.in_good_standing? && !current_user.accounts.first.subscription.watson?)
+      next unless (connection.active && product.account.subscription.in_good_standing? && !product.account.subscription.watson?)
 
       klass = "#{connection.integration}Worker".camelize.safe_constantize
       next unless klass
@@ -24,10 +24,6 @@ class IntegrationRunnerWorker
   end
 
   private
-
-  def valid_plan?
-    product.account
-  end
 
   def connection_message(connection)
     {
