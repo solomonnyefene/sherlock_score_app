@@ -2,6 +2,8 @@ class SegmentsController < KmAuthenticatedController
   load_and_authorize_resource :product, parent: true
   load_and_authorize_resource through: :product
 
+  after_action :queue_segment_runner, except: :index
+
   def index
     @segments = @product.segments
   end
@@ -27,6 +29,15 @@ class SegmentsController < KmAuthenticatedController
   end
 
   private
+
+  def queue_segment_runner
+    @product.scores.map do |score|
+      SegmentRunnerWorker.perform_async(
+        @product.id,
+        score.id
+      )
+    end
+  end
 
   def create_params
     update_params.merge(created_by_user_id: current_user.id)
