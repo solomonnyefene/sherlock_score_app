@@ -1,5 +1,7 @@
 module Queries
   class GroupsController < Queries::QueryController
+    before_action :validate_plan
+
     def index
       @result= db.groups(query_params.merge(all_params))
       @total = db.count_groups
@@ -14,6 +16,12 @@ module Queries
     end
 
     private
+
+    def validate_plan
+      if current_user.accounts.first.subscription.watson?
+        render status: :unauthorized
+      end
+    end
 
     def all_params
       params.permit(:limit, :offset, :order, :by).merge(query_params).to_h.symbolize_keys

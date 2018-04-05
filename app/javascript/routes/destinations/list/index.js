@@ -10,7 +10,8 @@ import Notification from 'components/notification'
 import qs from 'qs'
 
 const ERROR_MESSAGES = {
-  invalid_permissions: 'You have insufficient permissions. An admin of your destination needs to integrate Sherlock.'
+  invalid_permissions: 'You have insufficient permissions. An admin of your destination needs to integrate Sherlock.',
+  invalid_plan: 'You can only connect to Segment with your plan.'
 }
 
 @getScore()

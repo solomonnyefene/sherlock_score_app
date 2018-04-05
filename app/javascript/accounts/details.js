@@ -54,7 +54,11 @@ const LOADER_EVENTS = [
   id: 'groupsQuery',
   path: ({ score, match }) => `/scores/${ score.id }/groups/${ match.params.groupId }`,
   sortBy: 'score',
-  sortDirection: 'DESC'
+  sortDirection: 'DESC',
+  skip: () => {
+    const { stripe_plan_id } = this.context.subscription
+    return (stripe_plan_id === 'watson_monthly' || stripe_plan_id === 'watson_annual')
+  }
 })
 export default class AccountDetails extends Component {
 
@@ -67,8 +71,8 @@ export default class AccountDetails extends Component {
   }
 
   componentDidMount() {
-    const { groupsQuery } = this.props;
-    const { data } = groupsQuery;
+    const { groupsQuery = {} } = this.props;
+    const { data = {} } = groupsQuery;
     const { traits = [] } = data;
     const name = traits.find(t => t.name === 'name') || {};
     analytics.track('Account detail page viewed', {
@@ -83,8 +87,8 @@ export default class AccountDetails extends Component {
     if (stripe_plan_id === 'watson_monthly' || stripe_plan_id === 'watson_annual') {
       return <Upgrade />
     }
-    const { groupsQuery } = this.props
-    const { loading, data, onSort, ...paginator } = groupsQuery
+    const { groupsQuery = {} } = this.props
+    const { loading, data = {}, onSort, ...paginator } = groupsQuery
     const { breakdown = [], activeUsers, total, traits = [], scoreTrend = {} } = data
     const name = traits.find(t => t.name === 'name') || {}
 

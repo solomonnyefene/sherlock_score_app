@@ -10,6 +10,12 @@ class OauthController < AuthenticatedController
       return
     end
 
+    # Validate the plan.
+    # TODO Sessionize account and product
+    if current_user.accounts.first.subscription.watson?
+      raise "invalid_plan"
+    end
+
     klass = "Oauth::#{auth.provider.camelize}".safe_constantize
     return unless klass
 

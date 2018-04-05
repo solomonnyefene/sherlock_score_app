@@ -57,7 +57,11 @@ const COLUMNS = [
   id: 'groupsQuery',
   path: ({ score }) => `/scores/${score.id}/groups`,
   sortBy: 'score',
-  sortDirection: 'DESC'
+  sortDirection: 'DESC',
+  skip: () => {
+    const { stripe_plan_id } = this.context.subscription
+    return (stripe_plan_id === 'watson_monthly' || stripe_plan_id === 'watson_annual')
+  }
 })
 class Accounts extends Component {
 
@@ -78,8 +82,8 @@ class Accounts extends Component {
   }
 
   renderTable = () => {
-    const { groupsQuery } = this.props
-    const { loading, data, onSort, ...paginator } = groupsQuery
+    const { groupsQuery = {} } = this.props
+    const { loading, data = {}, onSort, ...paginator } = groupsQuery
     const { groups = [], total } = data
 
     return (
