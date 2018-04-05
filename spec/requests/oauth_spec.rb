@@ -4,9 +4,13 @@ RSpec.describe OauthController do
   let(:user) { create(:user) }
   let(:user) { create(:user, :registered) }
 
+
   context 'when authorized' do
+    let(:account) { user.accounts.first }
+
     before(:each) do
       sign_in(user)
+      create(:subscription, account: account, status: 'active', stripe_plan_id: 'sherlock_monthly')
       OmniAuth.config.mock_auth[:segment] = nil
       OmniAuth.config.mock_auth[:slack] = nil
     end
