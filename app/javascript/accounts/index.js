@@ -1,4 +1,5 @@
 import React, { Component } from 'react';
+import PropTypes from 'prop-types';
 import { Link } from 'react-router-dom';
 import getScore from 'components/decorators/get_score';
 import lookup from 'decorators/lookup';
@@ -9,6 +10,7 @@ import Heading from 'components/layout/heading';
 import { round } from 'util/format';
 import AccountSettings from './components/settings'
 import Notice from 'components/core/notice'
+import Upgrade from './upgrade'
 
 const COLUMNS = [
   {
@@ -55,7 +57,11 @@ const COLUMNS = [
   id: 'groupsQuery',
   path: ({ score }) => `/scores/${score.id}/groups`,
   sortBy: 'score',
-  sortDirection: 'DESC'
+  sortDirection: 'DESC',
+  skip: () => {
+    const { stripe_plan_id } = this.context.subscription
+    return (stripe_plan_id === 'watson_monthly' || stripe_plan_id === 'watson_annual')
+  }
 })
 class Accounts extends Component {
 
@@ -63,13 +69,21 @@ class Accounts extends Component {
     showSettings: false
   }
 
+  static contextTypes = {
+    subscription: PropTypes.shape({
+      status: PropTypes.string,
+      trial_end: PropTypes.string,
+      stripe_plan_id: PropTypes.string
+    }).isRequired
+  }
+
   componentDidMount() {
     analytics.track('Account overview viewed');
   }
 
   renderTable = () => {
-    const { groupsQuery } = this.props
-    const { loading, data, onSort, ...paginator } = groupsQuery
+    const { groupsQuery = {} } = this.props
+    const { loading, data = {}, onSort, ...paginator } = groupsQuery
     const { groups = [], total } = data
 
     return (
@@ -98,6 +112,13 @@ class Accounts extends Component {
   }
 
   render() {
+    const { stripe_plan_id } = this.context.subscription
+
+    // Trial users will get hit with the pay wall so we don't worry about them.
+    if (stripe_plan_id === 'watson_monthly' || stripe_plan_id === 'watson_annual') {
+      return <Upgrade />
+    }
+
     const { showSettings } = this.state
     const { product } = this.props
     const needsMapping = !product.get('account_id_mapping') || !product.get('account_display_name_mapping')

@@ -1,4 +1,5 @@
 import React, { Component } from 'react';
+import PropTypes from 'prop-types';
 import styles from './details.scss';
 import { Link } from 'react-router-dom';
 import classNames from 'classnames';
@@ -53,12 +54,25 @@ const LOADER_EVENTS = [
   id: 'groupsQuery',
   path: ({ score, match }) => `/scores/${ score.id }/groups/${ match.params.groupId }`,
   sortBy: 'score',
-  sortDirection: 'DESC'
+  sortDirection: 'DESC',
+  skip: () => {
+    const { stripe_plan_id } = this.context.subscription
+    return (stripe_plan_id === 'watson_monthly' || stripe_plan_id === 'watson_annual')
+  }
 })
 export default class AccountDetails extends Component {
+
+  static contextTypes = {
+    subscription: PropTypes.shape({
+      status: PropTypes.string,
+      trial_end: PropTypes.string,
+      stripe_plan_id: PropTypes.string
+    }).isRequired
+  }
+
   componentDidMount() {
-    const { groupsQuery } = this.props;
-    const { data } = groupsQuery;
+    const { groupsQuery = {} } = this.props;
+    const { data = {} } = groupsQuery;
     const { traits = [] } = data;
     const name = traits.find(t => t.name === 'name') || {};
     analytics.track('Account detail page viewed', {
@@ -67,8 +81,14 @@ export default class AccountDetails extends Component {
   }
 
   render() {
-    const { groupsQuery } = this.props
-    const { loading, data, onSort, ...paginator } = groupsQuery
+    const { stripe_plan_id } = this.context.subscription
+
+    // Trial users will get hit with the pay wall so we don't worry about them.
+    if (stripe_plan_id === 'watson_monthly' || stripe_plan_id === 'watson_annual') {
+      return <Upgrade />
+    }
+    const { groupsQuery = {} } = this.props
+    const { loading, data = {}, onSort, ...paginator } = groupsQuery
     const { breakdown = [], activeUsers, total, traits = [], scoreTrend = {} } = data
     const name = traits.find(t => t.name === 'name') || {}
 
