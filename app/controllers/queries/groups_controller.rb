@@ -18,7 +18,7 @@ module Queries
     private
 
     def validate_plan
-      if current_user.accounts.first.subscription.watson?
+      if !current_user.accounts.first.subscription.in_good_standing? || current_user.accounts.first.subscription.watson?
         render status: :unauthorized
       end
     end

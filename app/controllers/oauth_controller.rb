@@ -12,7 +12,7 @@ class OauthController < AuthenticatedController
 
     # Validate the plan.
     # TODO Sessionize account and product
-    if current_user.accounts.first.subscription.watson?
+    if !current_user.accounts.first.subscription.in_good_standing? || current_user.accounts.first.subscription.watson?
       raise "invalid_plan"
     end
 
