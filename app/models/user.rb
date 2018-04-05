@@ -8,4 +8,12 @@ class User < ApplicationRecord
   has_many :products, through: :accounts
 
   validates :email, presence: true
+
+  def first_name
+    self.name.blank? ? "" : self.name.split(" ")[0]
+  end
+
+  def last_name
+    self.name.blank? ? "" : self.name.split(" ")[1] || ""
+  end
 end
