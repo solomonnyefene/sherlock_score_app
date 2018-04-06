@@ -8,7 +8,8 @@ class SegmentWorker
     @result = result
     @api = Providers::Segment.new(connection_authorization.credentials['access_token'])
 
-    send_traits
+    #send_user_traits
+    send_group_traits
   end
 
   private
@@ -17,10 +18,14 @@ class SegmentWorker
     result['users']
   end
 
-  def send_traits
+  def groups
+    result['groups'].select { |g| !g['score'].nil? }
+  end
+
+  def send_user_traits
     requests = users.map do |user|
-      traits(
-        user_id: user['id'],
+      user_traits(
+        user_id: user['customer_id'],
         email: user['email'],
         segments: user['segments'].join(', '),
         score: user['score']
@@ -31,13 +36,38 @@ class SegmentWorker
     responses = grouped_requests.map { |r| api.batch(r) }
   end
 
-  def traits(user_id:, email:, segments:, score:)
+  def user_traits(user_id:, email:, segments:, score:)
     {
       type: 'identify',
       userId: user_id,
       traits: {
         email: email,
         'Sherlock Segments' => segments,
+        'Sherlock Score' => score
+      }
+    }
+  end
+
+  def send_group_traits
+    requests = groups.map do |group|
+      group_traits(
+        group_id: group['id'],
+        user_id: group['most_recent_customer_id'],
+        score: (group['score'] * 100).round(1)
+      )
+    end
+
+    grouped_requests = requests.each_slice(3).to_a
+    responses = grouped_requests.map { |r| api.batch(r) }
+    puts responses
+  end
+
+  def group_traits(group_id:, user_id:, score:)
+    {
+      type: 'group',
+      groupId: group_id,
+      userId: user_id,
+      traits: {
         'Sherlock Score' => score
       }
     }

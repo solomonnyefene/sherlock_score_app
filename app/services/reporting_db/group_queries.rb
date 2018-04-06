@@ -21,7 +21,7 @@ module ReportingDB
     #    ]
     # ```
     # TODO Change the trait_name value to use the global setting.
-    def groups(display_trait:, trait_scope:, lookback: 7, by: 'score', order:'DESC', limit: 5000, offset: 0)
+    def groups(display_trait:, trait_scope:, lookback: 7, by: 'score', order:'DESC', limit: 50, offset: 0)
       group_select = "trv.last_value as name"
       group_join = %[
         LEFT JOIN group_traits_resolved_values trv
@@ -47,6 +47,16 @@ module ReportingDB
           scores.active_users,
           scores.total_users,
           (scores.active_users / scores.total_users) as active_user_percentage,
+          (
+            SELECT last_value
+            FROM user_groups u
+            LEFT JOIN user_traits_resolved_values t
+              ON t.user_id = u.user_id
+              AND trait_name = 'customer_id'
+            WHERE group_id = scores.group_id
+            ORDER BY joined_at DESC
+            LIMIT 1
+          ) as most_recent_customer_id,
           g.created_at as created_at,
           #{ trait_scope === 'user' ? user_select : group_select }
         FROM current_group_score_trends_#{lookback}d as scores
@@ -149,6 +159,16 @@ module ReportingDB
         FROM group_traits_resolved_values
         WHERE group_id = ?;
       ].squish, group_id)
+    end
+
+    def trait_for_all_groups(trait_name)
+      query(%[
+        SELECT
+          group_id
+          last_value as value
+        FROM group_traits_resolved_values
+        WHERE name = ?;
+      ].squish, trait_name)
     end
 
     def score_trend_for_group(group_id, lookback: 7)
