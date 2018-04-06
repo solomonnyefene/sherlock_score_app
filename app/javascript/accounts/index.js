@@ -58,8 +58,8 @@ const COLUMNS = [
   path: ({ score }) => `/scores/${score.id}/groups`,
   sortBy: 'score',
   sortDirection: 'DESC',
-  skip: () => {
-    const { stripe_plan_id } = this.context.subscription
+  skip: (p, s, context) => {
+    const { stripe_plan_id } = context.subscription
     return (stripe_plan_id === 'watson_monthly' || stripe_plan_id === 'watson_annual')
   }
 })

@@ -43,6 +43,14 @@ const lookup = defaultProps => (
         ...defaultProps
       }
 
+      static contextTypes = {
+        subscription: PropTypes.shape({
+          status: PropTypes.string,
+          trial_end: PropTypes.string,
+          stripe_plan_id: PropTypes.string
+        }).isRequired
+      }
+
       constructor(props) {
         super(props);
 
@@ -58,7 +66,8 @@ const lookup = defaultProps => (
       }
 
       componentDidMount() {
-        if (this.props.skip) {
+        const { skip } = this.props
+        if ((typeof skip === 'function' ? skip(this.props, this.state, this.context) : skip)) {
           return
         }
 
@@ -167,7 +176,7 @@ const lookup = defaultProps => (
           return loader
         }
 
-        if (skip) {
+        if ((typeof skip === 'function' ? skip(this.props, this.state, this.context) : skip)) {
           return <ComposedComponent {...cleanProps} {...this.props} />
         }
 
