@@ -3,7 +3,11 @@ module Queries
     before_action :validate_plan
 
     def index
-      @result= db.groups(query_params.merge(all_params))
+      @result= db.groups(
+        display_trait: product.account_display_name_mapping || 'name',
+        trait_scope: product.account_id_mapping === 'group id' ? 'group' : 'user',
+        **query_params.merge(all_params)
+      )
       @total = db.count_groups
     end
 
@@ -18,7 +22,7 @@ module Queries
     private
 
     def validate_plan
-      if !current_user.accounts.first.subscription.in_good_standing? || current_user.accounts.first.subscription.watson?
+      if !product.account.subscription.in_good_standing? || product.account.subscription.watson?
         render status: :unauthorized
       end
     end

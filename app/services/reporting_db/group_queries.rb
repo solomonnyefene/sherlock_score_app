@@ -21,7 +21,24 @@ module ReportingDB
     #    ]
     # ```
     # TODO Change the trait_name value to use the global setting.
-    def groups(lookback: 7, by: 'score', order:'DESC', limit: 50, offset: 0)
+    def groups(display_trait:, trait_scope:, lookback: 7, by: 'score', order:'DESC', limit: 5000, offset: 0)
+      group_select = "trv.last_value as name"
+      group_join = %[
+        LEFT JOIN group_traits_resolved_values trv
+          ON trv.group_id = scores.group_id
+          AND trv.trait_name = '#{ escape(display_trait) }'
+      ].squish
+
+      user_select = "MIN(trv.last_value) as name"
+      user_join = %[
+        LEFT JOIN user_groups ug USING (group_id)
+        LEFT JOIN user_traits_resolved_values trv
+          ON trv.user_id = ug.user_id
+          AND trv.trait_name = '#{ escape(display_trait) }'
+          AND trv.last_value IS NOT NULL
+        GROUP BY id
+      ].squish
+
       query(%[
         SELECT
           scores.group_id as id,
@@ -30,13 +47,11 @@ module ReportingDB
           scores.active_users,
           scores.total_users,
           (scores.active_users / scores.total_users) as active_user_percentage,
-          gtrv.last_value as name,
-          g.created_at as created_at
+          g.created_at as created_at,
+          #{ trait_scope === 'user' ? user_select : group_select }
         FROM current_group_score_trends_#{lookback}d as scores
         LEFT JOIN groups g ON g.id = scores.group_id
-        LEFT JOIN group_traits_resolved_values gtrv
-          ON gtrv.group_id = scores.group_id
-          AND gtrv.trait_name = 'name'
+        #{ trait_scope === 'user' ? user_join : group_join }
         ORDER BY #{escape(by)} #{order}, name DESC
         LIMIT ?
         OFFSET ?
