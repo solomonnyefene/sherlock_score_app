@@ -474,6 +474,22 @@
       }
     }
 
+    ol {
+      text-align: left;
+      padding: 15px 100px;
+
+      li {
+        color: #555;
+        font-size: 20px;
+        font-weight: 300;
+        margin: 0 auto;
+        line-height: 1.4;
+        max-width: 60%;
+        list-style-type: decimal;
+        margin-bottom: 15px;
+      }
+    }
+
     .toggle {
       span {
         display: inline-block;
