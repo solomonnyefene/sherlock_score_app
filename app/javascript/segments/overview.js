@@ -27,7 +27,7 @@ const actions = ({ id, deleteAction, history }) => ([
   {
     value: 'edit',
     text: 'Edit',
-    onChange: ({ id }) => history.push(`/segments/${id}/edit`)
+    onChange: ({ id }) => history.push(`/segments/${id}`)
   },
   {
     value: 'delete',

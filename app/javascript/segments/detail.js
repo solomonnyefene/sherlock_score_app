@@ -160,7 +160,7 @@ class SegmentsDetail extends Component {
         <Heading>
           <Link to="/segments">Segments</Link> / <EditableText disabled={isDefault} onEnter={this.onSaveName} onChange={this.onNameChange} text={name}/>
           { !viewConditions &&
-            <Button onClick={this.showConditions} className={s.headingBtn}>Show conditions</Button> }
+            <Button disabled={!this.filter} onClick={this.showConditions} className={s.headingBtn}>Show conditions</Button> }
           { viewConditions && !isDefault &&
             <div className={s.headingBtn}>
               <Button onClick={this.cancelConditions}>Cancel</Button>
