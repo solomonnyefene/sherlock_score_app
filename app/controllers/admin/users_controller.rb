@@ -28,5 +28,16 @@ module Admin
 
       render json: { updated: true }
     end
+
+    def update_subscription
+      user = User.find(params[:id])
+      subscription = user.accounts.first.subscription
+      req = JSON.parse(request.raw_post)
+
+      subscription.trial_end = req['trial_end'] if req['trial_end']
+      subscription.save
+
+      render json: { updated: true }
+    end
   end
 end
