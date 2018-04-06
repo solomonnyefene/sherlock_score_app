@@ -11,8 +11,6 @@ class IntegrationRunnerWorker
     @product_id = product_id
     @score_id = score_id
 
-    #TODO Subscription check!
-
     score.connections.each do |connection|
       next unless (connection.active && product.account.subscription.in_good_standing? && !product.account.subscription.watson?)
 
@@ -25,14 +23,30 @@ class IntegrationRunnerWorker
 
   private
 
+  def sf_connection
+    score.connections.find do |connection|
+      connection.integration === 'salesforce'
+    end
+  end
+
   def connection_message(connection)
     {
       config: connection.config,
       connection_authorization_id: connection.connection_authorization_id,
       score_id: connection.score_id,
       score_name: 'Sherlock Score',
-      users: segments_by_user
+      users: segments_by_user,
+      groups: groups
     }
+  end
+
+  def groups
+    return [] unless product.account_id_mapping === 'group id'
+    connection.groups(
+      display_trait: product.account_display_name_mapping || 'name',
+      trait_scope: product.account_id_mapping === 'group id' ? 'group' : 'user',
+      limit: 18_446_744_073_709_551_615
+    )
   end
 
   def segments_by_user
@@ -75,41 +89,54 @@ class IntegrationRunnerWorker
     connection.query(%[
       SELECT
         joined.*,
-        last_value as email,
+        c.last_value as customer_id,
+        e.last_value as email,
         ROUND(score * 100, 1) AS score
       FROM segment_users_joined joined
       LEFT JOIN current_user_scores_#{lookback}d USING (user_id)
-      LEFT JOIN user_traits_resolved_values utrv
-        ON utrv.user_id = joined.user_id
-        AND utrv.trait_name = 'email';
+      LEFT JOIN user_traits_resolved_values c
+        ON c.user_id = joined.user_id
+        AND c.trait_name = 'customer_id'
+      LEFT JOIN user_traits_resolved_values e
+        ON e.user_id = joined.user_id
+        AND e.trait_name = 'email';
     ].squish).to_a
   end
 
   def query_dropped_users
     connection.query(%[
       SELECT
-      dropped.*,
-        last_value as email,
+        dropped.*,
+        c.last_value as customer_id,
+        e.last_value as email,
         ROUND(score * 100, 1) AS score
       FROM segment_users_dropped dropped
       LEFT JOIN current_user_scores_#{lookback}d USING (user_id)
-      LEFT JOIN user_traits_resolved_values utrv
-        ON utrv.user_id = dropped.user_id
-        AND utrv.trait_name = 'email';
+      LEFT JOIN user_traits_resolved_values c
+        ON c.user_id = dropped.user_id
+        AND c.trait_name = 'customer_id'
+      LEFT JOIN user_traits_resolved_values e
+        ON e.user_id = dropped.user_id
+        AND e.trait_name = 'email';
     ].squish).to_a
   end
 
   def query_all_users
     @all_users ||= connection.query(%[
       SELECT
-        user_id as id,
+        users.user_id as id,
         segments,
-        last_value as email,
+        c.last_value as customer_id,
+        e.last_value as email,
         ROUND(score * 100, 1) AS score
-      FROM users_segments
+      FROM users_segments users
       LEFT JOIN current_user_scores_#{lookback}d USING (user_id)
-      LEFT JOIN user_traits_resolved_values USING (user_id)
-        WHERE trait_name = 'email';
+      LEFT JOIN user_traits_resolved_values c
+        ON c.user_id = users.user_id
+        AND c.trait_name = 'customer_id'
+      LEFT JOIN user_traits_resolved_values e
+        ON e.user_id = users.user_id
+        AND e.trait_name = 'email';
     ].squish).to_a
   end
 
