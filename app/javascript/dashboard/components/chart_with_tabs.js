@@ -27,14 +27,14 @@ class ChartWithTabs extends Component {
   };
 
   render () {
-    const { dashboardCharts } = this.props;
+    const { score, dashboardCharts } = this.props;
     const { data: { scoreQuantiles, activeUsersCount, scoreOverTime, lastExport } } = dashboardCharts;
     const tabs = [
       {
         key: 'distribution',
         name: 'Score Distribution',
         render: () => (
-          <Distribution counts={scoreQuantiles} total={activeUsersCount} />
+          <Distribution score={score} counts={scoreQuantiles} total={activeUsersCount} />
         )
       },
       {

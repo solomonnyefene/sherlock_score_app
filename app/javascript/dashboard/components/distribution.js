@@ -5,6 +5,7 @@ import { find, kebabCase } from 'lodash';
 import classNames from 'classnames';
 import BarChart from 'components/bar_chart';
 import { percentage } from 'util/format';
+import lookup from 'decorators/lookup';
 
 const BAR_COLORS = {
   1: '#f4aa33', // orange (Least Engaged)
@@ -20,22 +21,36 @@ const LABELS = {
   4: 'Most Engaged'
 };
 
+const SCORE_RANGE_TO_DEFAULT_ID = [ null, 4, 3, 2, 1 ]
+
+@lookup({
+  id: 'segmentMetadataQuery',
+  path: ({ score }) => `/scores/${score.id}/segments`,
+  params: {
+    metadata: true
+  }
+})
 class Distribution extends Component {
   static propTypes = {
     counts: PropTypes.array.isRequired,
     total: PropTypes.number.isRequired
   };
 
-  _onClick ({ activeLabel = '' }) {
-    //const name = find(LABELS, value => new RegExp(`^${value}`).test(activeLabel));
+  _onClick ({ activePayload: [{ payload: { score_range } }] }) {
+    const {
+      segmentMetadataQuery: { data },
+      history
+    } = this.props
 
-    //this._linkToSegment(name);
+    const segment = data.segments.find(s => s.default_segment_id === SCORE_RANGE_TO_DEFAULT_ID[score_range])
+
+    this._linkToSegment(segment.id)
   }
 
-  _linkToSegment (name) {
+  _linkToSegment (id) {
     const { history } = this.props;
 
-    history.push(`/segments/${ kebabCase(name) }`);
+    history.push(`/segments/${ id }`);
   }
 
   render () {
@@ -43,7 +58,8 @@ class Distribution extends Component {
     const chartData = counts.map(({ score_range, count }) => ({
       name: `${LABELS[score_range]} (${percentage(count / total, 1)})`,
       value: count / total,
-      fill: BAR_COLORS[score_range]
+      fill: BAR_COLORS[score_range],
+      score_range
     }));
 
     return (
