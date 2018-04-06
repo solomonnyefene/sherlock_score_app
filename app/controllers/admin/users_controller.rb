@@ -9,7 +9,7 @@ module Admin
     end
 
     def index
-      @users = User.joins(:products).merge(Product.all)
+      @users = User.joins(:products).merge(Product.all).order('id DESC')
     end
 
     def become
