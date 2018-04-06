@@ -17,14 +17,30 @@ class ScoreSlideoutHeader extends Component {
     config: PropTypes.object.isRequired
   };
 
+  state = {
+    selectValue: ''
+  }
+
+  componentDidMount() {
+    const { config } = this.props;
+
+    this.setState({
+      selectValue: config.getLookbackInDays()
+    });
+  }
+
   _select ({ key }) {
     const { config } = this.props;
 
     config.setLookbackInDays(key);
+    this.setState({
+      selectValue: config.getLookbackInDays()
+    });
   }
 
   _renderLookback () {
     const { config } = this.props;
+    const { selectValue } = this.state;
 
     return (
       <div>
@@ -34,7 +50,7 @@ class ScoreSlideoutHeader extends Component {
             containerClass={styles.lookbackContainer}
             className={styles.lookback}
             onChange={e => this._select(e)}
-            value={config.getLookbackInDays()}
+            value={selectValue}
           />
         </div>
         <span className={styles.label}>day engagement score</span>
@@ -45,6 +61,7 @@ class ScoreSlideoutHeader extends Component {
   render () {
     const { config } = this.props;
     const selectClasses = classNames(styles.lookback, 'select-container');
+    const { selectValue } = this.state;
 
     return (
       <div className={styles.header}>
@@ -56,7 +73,7 @@ class ScoreSlideoutHeader extends Component {
               containerClass={styles.lookbackContainer}
               className={selectClasses}
               onChange={e => this._select(e)}
-              value={config.getLookbackInDays()}
+              value={selectValue}
             />
             <span className={styles.label}>day engagement score</span>
           </div>
