@@ -21,7 +21,6 @@ import ActivityDetails from '../activity/details';
 import SegmentsOverview from '../segments/overview';
 import SegmentsDetail from 'segments/detail';
 import NewSegment from 'segments/new';
-import EditSegment from 'segments/edit';
 import Score from 'score';
 import Settings from '../settings';
 import MyAccount from '../my_account';
