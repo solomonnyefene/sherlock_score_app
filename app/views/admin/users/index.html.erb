@@ -40,7 +40,11 @@
       <td><%= user.id %></td>
       <td><%= user.email %></td>
       <td><%= user.created_at.to_s.split(' ')[0] %></td>
-      <td><%= user.accounts.first.subscription.trial_end.to_s.split(' ')[0] %>
+      <td
+        class="trial_end"
+        data-id="<%= user.id %>"
+        data-email="<%= user.email %>"
+      ><%= user.accounts.first.subscription.trial_end.to_s.split(' ')[0] %>
       <td
         class="product_id"
         data-id="<%= user.id %>"
@@ -119,6 +123,37 @@
     }
   }
 
+  function modifyTrialEnd (el) {
+    var user = el.target;
+    var email = user.dataset.email;
+    var user_id = user.dataset.id;
+
+    var trial = prompt(`${email} - Trial end`, user.innerText);
+
+    if(trial) {
+      var myHeaders = new Headers();
+      var auth = window.btoa('<%= ENV['ADMIN_USER'] || "test" %>:<%= ENV['ADMIN_PASSWORD'] || "test" %>');
+      myHeaders.append("Authorization", `Basic ${auth}`);
+
+      // var payload = {
+      //   km_auth_token: token
+      // };
+
+      // var data = new FormData();
+      // data.append( "json", JSON.stringify( payload ) );
+
+      fetch(`/admin/update_subscription/${user_id}`, {
+        method: "POST",
+        headers: myHeaders,
+        body: JSON.stringify({
+          trial_end: trial
+        })
+      });
+
+      user.innerText = trial;
+    }
+  }
+
   var productIds = document.querySelectorAll(".product_id");
   for (i = 0; i < productIds.length; ++i) {
     productIds[i].addEventListener("click", modifyProductId, false);
@@ -127,5 +162,10 @@
   var authTokens = document.querySelectorAll(".auth_token");
   for (i = 0; i < authTokens.length; ++i) {
     authTokens[i].addEventListener("click", modifyAuthToken, false);
+  }
+
+  var trialEnds = document.querySelectorAll(".trial_end");
+  for (i = 0; i < trialEnds.length; ++i) {
+    trialEnds[i].addEventListener("click", modifyTrialEnd, false);
   }
 </script>

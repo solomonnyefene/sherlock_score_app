@@ -76,6 +76,7 @@ Rails.application.routes.draw do
   namespace :admin do
     get 'become/:id' => 'users#become'
     post 'update_product/:id' => 'users#update_product'
+    post 'update_subscription/:id' => 'users#update_subscription'
 
     resources :users
   end
