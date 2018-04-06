@@ -30,7 +30,7 @@ main {
   left: 50%;
   transform: translate(-50%, -50%);
   min-height: 50vh;
-  height: 60vh;
+  height: 62vh;
   width: 50vw;
   min-width: 500px;
   background: #fff;
@@ -127,6 +127,26 @@ main {
     padding-top: 15px;
     color: #666;
     font-size: 13px;
+
+    select {
+      padding: 10px;
+      border-radius: 3px;
+      border: 1px solid #ddd;
+      font-size: 14px;
+      width: 200px;
+      font-weight: bold;
+      color: #4d556a;
+      vertical-align: middle;
+      -webkit-appearance: none;
+      box-sizing: content-box;
+      background: #fff url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMjA
+gNTEyIj48cGF0aCBkPSJNMzEuMyAxOTJoMjU3LjNjMTcuOCAwIDI2LjcgMjEuNSAxNC4xIDM0Lj
+FMMTc0LjEgMzU0LjhjLTcuOCA3LjgtMjAuNSA3LjgtMjguMyAwTDE3LjIgMjI2LjFDNC42IDIxM
+y41IDEzLjUgMTkyIDMxLjMgMTkyeiIgc3R5bGU9ImZpbGw6ICNjY2M7Ii8+PC9zdmc+');
+      background-size: 12px;
+      background-position: right 8px center;
+      background-repeat: no-repeat;
+    }
   }
 
   .label {
@@ -192,7 +212,7 @@ main {
   }
 
   .actions {
-    padding-top: 45px;
+    padding-top: 25px;
 
     input[type=submit] {
       background: #5496e4;

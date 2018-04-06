@@ -22,6 +22,20 @@
     </div>
 
     <div class="field">
+      <label>Your role</label>
+      <select name="user[role]">
+        <option>None</option>
+        <option>CEO</option>
+        <option>Founder/CEO</option>
+        <option>Product</option>
+        <option>Marketing</option>
+        <option>Customer Success</option>
+        <option>Sales</option>
+        <option>Other</option>
+      </select>
+    </div>
+
+    <div class="field">
       <%= f.label :password, "Password<br /><em>(#{@minimum_password_length} characters minimum)</em>".html_safe %>
       <%= f.password_field :password, autocomplete: "off" %>
 

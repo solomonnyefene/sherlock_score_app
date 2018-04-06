@@ -28,10 +28,12 @@
   <tr>
     <td>Account Number</td>
     <td>Email</td>
+    <td>Company</td>
+    <td>Role</td>
     <td>Signup Date</td>
     <td>Trial End</td>
     <td>KM Product Id</td>
-    <td>KM Auth Token</td>
+    <td style="max-width:150px">KM Auth Token</td>
     <td>Impersonate</td>
   </tr>
 
@@ -39,6 +41,8 @@
     <tr>
       <td><%= user.id %></td>
       <td><%= user.email %></td>
+      <td><%= user.company %></td>
+      <td><%= user.role %></td>
       <td><%= user.created_at.to_s.split(' ')[0] %></td>
       <td
         class="trial_end"
@@ -51,6 +55,7 @@
         data-email="<%= user.email %>"
       ><%= user.products.first.km_product_id %></td>
       <td
+        style="max-width:150px"
         class="auth_token"
         data-id="<%= user.id %>"
         data-email="<%= user.email %>"
