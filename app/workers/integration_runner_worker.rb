@@ -13,7 +13,6 @@ class IntegrationRunnerWorker
 
     score.connections.each do |connection|
       next unless (connection.active && product.account.subscription.in_good_standing? && !product.account.subscription.watson?)
-
       klass = "#{connection.integration}Worker".camelize.safe_constantize
       next unless klass
 
@@ -23,12 +22,6 @@ class IntegrationRunnerWorker
 
   private
 
-  def sf_connection
-    score.connections.find do |connection|
-      connection.integration === 'salesforce'
-    end
-  end
-
   def connection_message(connection)
     {
       config: connection.config,
@@ -36,8 +29,16 @@ class IntegrationRunnerWorker
       score_id: connection.score_id,
       score_name: 'Sherlock Score',
       users: segments_by_user,
-      groups: groups
+      groups: groups,
+      sf_trait_values: connection.integration == 'salesforce' ? sf_trait_values(connection.connection_authorization) : []
     }
+  end
+
+  def sf_trait_values(connection_authorization)
+    trait_name = connection_authorization.metadata.dig('mapping', 'traitName')
+    return [] if trait_name.nil?
+
+    @sf_trait_values ||= connection.trait_for_all_groups(trait_name)
   end
 
   def groups

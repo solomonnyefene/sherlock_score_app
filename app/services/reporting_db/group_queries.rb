@@ -58,6 +58,7 @@ module ReportingDB
             LIMIT 1
           ) as most_recent_customer_id,
           g.created_at as created_at,
+          g.tracking_id as tracking_id,
           #{ trait_scope === 'user' ? user_select : group_select }
         FROM current_group_score_trends_#{lookback}d as scores
         LEFT JOIN groups g ON g.id = scores.group_id
@@ -164,11 +165,11 @@ module ReportingDB
     def trait_for_all_groups(trait_name)
       query(%[
         SELECT
-          group_id
+          group_id,
           last_value as value
         FROM group_traits_resolved_values
-        WHERE name = ?;
-      ].squish, trait_name)
+        WHERE trait_name = ?;
+      ].squish, trait_name).to_a
     end
 
     def score_trend_for_group(group_id, lookback: 7)

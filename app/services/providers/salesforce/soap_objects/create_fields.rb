@@ -25,11 +25,6 @@ module Providers
                         <scale>1</scale>
                     </metadata>
                     <metadata xsi:type=\"CustomField\">
-                        <fullName>Account.sherlock_segments__c</fullName>
-                        <label>Sherlock Segments</label>
-                        <type>TextArea</type>
-                    </metadata>
-                    <metadata xsi:type=\"CustomField\">
                         <fullName>Account.sherlock_score__c</fullName>
                         <label>Sherlock Score</label>
                         <type>Number</type>

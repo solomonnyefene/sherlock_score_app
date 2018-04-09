@@ -3,14 +3,6 @@ import styles from './salesforce.scss'
 import Select from 'components/km_select'
 import getTraits from 'components/decorators/get_traits'
 
-const DEFAULT_TRAIT_ID = 'group id' // TODO Replace with global setting
-const DEFAULT_FIELD_NAME = 'Name'
-
-const SF_FIELDS = [
-  { key: 'Name', name: 'Account Name' },
-  { key: 'AccountNumber', name: 'Account Number' }
-]
-
 @getTraits({ loader: 'Loading traits...' })
 class Salesforce extends Component {
   constructor(props) {
@@ -20,16 +12,11 @@ class Salesforce extends Component {
     const hasMapping = authorization.metadata && authorization.metadata.mapping
 
     const hasTraitName = hasMapping && authorization.metadata.mapping.traitName
-    const traitName = hasTraitName ? authorization.metadata.mapping.traitName : DEFAULT_TRAIT_ID
-
-    const hasFieldName = hasMapping && authorization.metadata.mapping.fieldName
-    const fieldName = hasFieldName ? authorization.metadata.mapping.fieldName : DEFAULT_FIELD_NAME
 
     this.state = {
       saving: false,
       saved: false,
-      traitName,
-      fieldName
+      traitName: hasTraitName ? authorization.metadata.mapping.traitName : null
     }
   }
 
@@ -67,13 +54,18 @@ class Salesforce extends Component {
   }
 
   onTraitChange = ({ key }) => this.setState({ traitName: key }, this.updateMapping)
-  onFieldChange = ({ key, name }) => this.setState({ fieldName: key }, this.updateMapping)
 
   render() {
-    const { saving, saved, traitName, fieldName } = this.state
+    const { saving, saved, traitName } = this.state
     const { product, properties } = this.props
 
-    const traitOptions = properties.map(p => ({ key: p.get('name'), name: p.get('name') }))
+    const traitOptions = properties
+      .filter(p => p.get('scope') === 'group')
+      .map(p => ({ key: p.get('name'), name: p.get('name') }))
+
+    if (!traitName) {
+      traitOptions.push({ key: 'Select a trait', name: 'Select a trait' })
+    }
 
     return (
       <div className={styles.card}>
@@ -81,12 +73,10 @@ class Salesforce extends Component {
         { saved && <span className={ styles.saveMessage }>Setting saved 🙌</span> }
 
         <div className={styles.traitContainer}>
-          <div className={ styles.label }>Which trait defines your Salesforce accounts:</div>
-          <Select disabled={saving} onChange={this.onTraitChange} value={ traitName } options={traitOptions} />
-        </div>
-        <div className={styles.traitContainer}>
-          <div className={ styles.label }>Which Salesforce field should we match the above trait to:</div>
-          <Select disabled={saving} onChange={this.onFieldChange} value={ fieldName } options={SF_FIELDS} />
+          <div className={ styles.label }>
+            Which group trait defines your Salesforce Account IDs? We'll use this to push account scores to Salesforce.
+          </div>
+          <Select disabled={saving} onChange={this.onTraitChange} value={ traitName || 'Select a trait' } options={traitOptions} />
         </div>
       </div>
     )
