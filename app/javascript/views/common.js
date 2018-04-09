@@ -19,7 +19,13 @@ const EventPicker = (props, { product }) => {
 };
 
 const PropertyPicker = (props, { product }) => {
-  let properties = product.getProperties().filter(p => p.get('scope') === 'user');
+  let properties = product.getProperties().filter(p => {
+    if (props.filter.get('type') === 'group_trait') {
+      return p.get('scope') === 'group'
+    } else  {
+      return p.get('scope') === 'user'
+    }
+  });
   const { onlyProperties = [] } = props;
 
   if (onlyProperties.length > 0) {

@@ -25,6 +25,7 @@ const DEFAULT_OPTIONS = {
   filterTypes: [
     'event',
     'property',
+    'group_trait',
     'score',
     'score_trend',
     'signed_up_at'

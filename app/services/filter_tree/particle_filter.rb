@@ -1,6 +1,6 @@
 module FilterTree
   class ParticleFilter < FilterTree::Filter
-    PARTICLE_FILTER_TYPES = %w(event property score score_trend).freeze
+    PARTICLE_FILTER_TYPES = %w(event property group_trait score score_trend).freeze
     MODES_WITHOUT_COMPARISON_STRING = %w(any_value empty in_range in).freeze
     COMPARISON_MODES = %w(
       any_value

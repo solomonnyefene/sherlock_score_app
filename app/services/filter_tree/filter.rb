@@ -14,6 +14,7 @@ module FilterTree
       event: 'FilterTree::EventFilter',
       property: 'FilterTree::PropertyFilter',
       signed_up_at: 'FilterTree::SignedUpAtFilter',
+      group_trait: 'FilterTree::GroupTraitFilter'
     }.freeze
 
     FILTER_TYPES = FILTERS.keys.map(&:to_s).freeze
