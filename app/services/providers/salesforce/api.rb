@@ -34,6 +34,14 @@ module Providers
         end
       end
 
+      def update_account(id:, score:)
+        url = urls['rest'].sub('{version}', '42.0') + 'sobjects/Account/' + id
+
+        # Construct the JSON string ourselves since Faraday and SF don't
+        # get along when it comes to \r\n
+        patch(url, "{\"sherlock_score__c\":#{score}}", authorized_json_headers)
+      end
+
       def has_custom_field_permissions
         url = urls['tooling_rest'].sub('{version}', '42.0') + 'sobjects/CustomField'
         permissions = get(url)

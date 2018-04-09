@@ -6,7 +6,8 @@ class SalesforceWorker
 
   def perform(result)
     @result = result
-    push_contacts
+    #push_contacts
+    push_accounts
   end
 
   private
@@ -18,6 +19,19 @@ class SalesforceWorker
         email: user['email'],
         segments: user['segments'],
         score: user['score']
+      )
+    end
+  end
+
+  def push_accounts
+    responses = groups.map do |group|
+      # Use the trait setting if one is set. Default to group id.
+      id = trait_name_mapping ? trait_value(group['id']) : group['tracking_id']
+      next if id.nil?
+
+      api.update_account(
+        id: id,
+        score: (group['score'] * 100).round(1)
       )
     end
   end
@@ -35,8 +49,25 @@ class SalesforceWorker
     result['users']
   end
 
+  def groups
+    result['groups']
+  end
+
   def score_name
     result['score_name']
+  end
+
+  def trait_values
+    result['sf_trait_values']
+  end
+
+  def trait_value(group_id)
+    trait = trait_values.find { |t| t['group_id'] === group_id}
+    if trait.nil? then trait else trait['value'] end
+  end
+
+  def trait_name_mapping
+    trait_name_mapping ||= connection_authorization.metadata.dig('mapping', 'traitName')
   end
 
   def connection_authorization

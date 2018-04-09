@@ -51,7 +51,7 @@ class SegmentWorker
   def send_group_traits
     requests = groups.map do |group|
       group_traits(
-        group_id: group['id'],
+        group_id: group['tracking_id'],
         user_id: group['most_recent_customer_id'],
         score: (group['score'] * 100).round(1)
       )
