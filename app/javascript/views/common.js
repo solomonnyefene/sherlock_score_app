@@ -19,7 +19,7 @@ const EventPicker = (props, { product }) => {
 };
 
 const PropertyPicker = (props, { product }) => {
-  let properties = product.getProperties();
+  let properties = product.getProperties().filter(p => p.get('scope') === 'user');
   const { onlyProperties = [] } = props;
 
   if (onlyProperties.length > 0) {
