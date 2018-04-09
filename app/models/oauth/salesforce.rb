@@ -40,7 +40,7 @@ module Oauth
       end
 
       sf.create_fields
-      sf.update_profiles
+      SalesforceProfilesWorker.perform_async(connection_authorization.id)
     end
 
     private
