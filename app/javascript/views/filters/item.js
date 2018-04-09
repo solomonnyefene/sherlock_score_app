@@ -47,6 +47,22 @@ const FILTER_TYPES = [
     editor: PropertyEditor
   },
   {
+    key: 'has_group_trait',
+    type: 'group_trait',
+    group: 'Traits',
+    name: 'Has group trait',
+    negate: false,
+    editor: PropertyEditor
+  },
+  {
+    key: 'does_not_have_group_trait',
+    type: 'group_trait',
+    group: 'Traits',
+    name: 'Does NOT have group trait',
+    negate: true,
+    editor: PropertyEditor
+  },
+  {
     key: 'signed_up_at',
     type: 'signed_up_at',
     group: 'Traits',

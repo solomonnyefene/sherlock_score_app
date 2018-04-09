@@ -748,6 +748,7 @@ const Filters = (function () {
   Filter.defineFilter('none', []);
   Filter.defineFilter('event', [BaseMixin, EventMixin, FrequencyMixin, DateRangeMixin, EventWithPropertyMixin, PropertyMixin, ValueMixin]);
   Filter.defineFilter('property', [BaseMixin, PropertyMixin, ValueMixin]);
+  Filter.defineFilter('group_trait', [BaseMixin, PropertyMixin, ValueMixin]);
   Filter.defineFilter('first_value', [BaseMixin, PropertyMixin, ValueMixin, FunnelDisallowedMixin]);
   Filter.defineFilter('current_value', [BaseMixin, PropertyMixin, ValueMixin, FunnelDisallowedMixin]);
   Filter.defineFilter('population', [BaseMixin, PopulationMixin]);

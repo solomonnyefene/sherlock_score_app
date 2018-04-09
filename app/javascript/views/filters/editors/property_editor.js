@@ -14,11 +14,12 @@ const PropertyEditor = createReactClass({
   ],
 
   _renderEditingState: function () {
-    const { onlyProperties = [] } = this.props;
+    const { filter, onlyProperties = [] } = this.props;
 
     return (
       <div className="filter-view--mixin">
         <Common.PropertyPicker
+          filter={filter}
           containerClass='kms-picker-container filter-condition--property-container'
           selectedItem={this.state.property}
           defaultLabel='Select trait'
