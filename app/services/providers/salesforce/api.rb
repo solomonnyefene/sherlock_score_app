@@ -52,7 +52,7 @@ module Providers
 
       def update_profiles
         url = urls['metadata'].sub('{version}', '42.0')
-        profiles.each_slice(10) do |p|
+        profiles.each_slice(10).map do |p|
           body = ::Providers::Salesforce::SoapObjects::UpdateProfiles.xml(
             access_token: access_token,
             full_names: p.map { |x| x['FullName'] }
@@ -116,7 +116,7 @@ module Providers
       end
 
       def log(message, level = :info)
-        Rails.logger.send(level, "Salesforce: #{message}")
+        Rails.logger.send(level, "SalesforceApi: #{message}")
       end
 
       def get(path, params = {}, headers = {})
@@ -165,7 +165,7 @@ module Providers
           conn.response :xml,  :content_type => /\bxml$/
           conn.response :json, :content_type => /\bjson$/
           conn.use FaradayMiddleware::Mashify
-          conn.response :logger, ::Logger.new(STDOUT), bodies: true
+          #conn.response :logger, ::Logger.new(STDOUT), bodies: true
           conn.adapter Faraday.default_adapter
         end
       end
