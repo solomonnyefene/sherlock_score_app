@@ -23,6 +23,7 @@ ActiveRecord::Schema.define(version: 20180406212602) do
     t.integer "scoring_profiles_allowed", default: 3, null: false
     t.integer "seats_allowed", default: 20, null: false
     t.integer "custom_segments_allowed", default: 10, null: false
+    t.boolean "segment_integrated", default: false
     t.index ["km_account_id"], name: "index_accounts_on_km_account_id"
   end
 
@@ -98,7 +99,7 @@ ActiveRecord::Schema.define(version: 20180406212602) do
     t.string "stripe_customer_id"
     t.string "stripe_subscription_id"
     t.string "stripe_subscription_item_id"
-    t.string "stripe_plan_id"
+    t.string g"stripe_plan_id"
     t.index ["account_id"], name: "index_subscriptions_on_account_id"
   end
 
