@@ -2,20 +2,24 @@ class SalesforceWorker
 
   include Sidekiq::Worker
 
-  attr_reader :result
+  attr_reader :logger, :result
 
   def perform(result)
+    @logger = ActiveSupport::TaggedLogging.new(Logger.new(STDOUT))
     @result = result
-    #push_contacts
+
+    log "Starting push for #{ users.length } contacts and #{ groups.length } accounts."
+
+    push_contacts
     push_accounts
   end
 
   private
 
   def push_contacts
-    puts "Pushing #{users.length} contacts."
     users.each do |user|
-      api.update_contact(
+      log "Updating contact, user_id: #{ user['id'] }"
+      response = api.update_contact(
         email: user['email'],
         segments: user['segments'],
         score: user['score']
@@ -29,7 +33,9 @@ class SalesforceWorker
       id = trait_name_mapping ? trait_value(group['id']) : group['tracking_id']
       next if id.nil?
 
-      api.update_account(
+      log "Updating account, group_id: #{ group['id'] }, trait_name_mapping: #{ trait_name_mapping }"
+
+      response = api.update_account(
         id: id,
         score: (group['score'] * 100).round(1)
       )
@@ -72,5 +78,9 @@ class SalesforceWorker
 
   def connection_authorization
     @connection_authorization ||= ConnectionAuthorization.find(result['connection_authorization_id'])
+  end
+
+  def log(message)
+    logger.tagged('SalesforceWorker', "Connection Authorization ID: #{ connection_authorization.id }") { logger.info message }
   end
 end
