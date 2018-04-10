@@ -22,20 +22,23 @@
   }
 
   div.selectsContainer {
-    text-align: left;
+    text-align: center;
     width: 500px;
     margin: auto;
     display: flex;
 
     .selectBox {
-      flex: 1 1 auto;
-      margin: 24px 15px 0 15px;
+      margin: 24px auto;
+      margin-bottom: 0px;
+      text-align: left;
     }
 
-    p.dropdownLabel {
+    span.dropdownLabel {
       font-size: 14px;
       color: $black50;
-      margin-bottom: 7px;
+      margin-bottom: 8px;
+      display: block;
+      margin-right: auto;
     }
   }
 
