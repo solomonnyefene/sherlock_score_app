@@ -31,13 +31,7 @@ module Connections
         {
           type: 'track',
           userId: user.email,
-          event: 'Received Data',
-          context: {
-            library: {
-              name: "sherlock-app-server",
-              version: "1.0.0"
-            },
-          }
+          event: 'Received Data'
         }
       end
 
