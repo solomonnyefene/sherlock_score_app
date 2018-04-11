@@ -3,7 +3,7 @@ module Connections
     SEGMENT_API_URL = 'https://api.segment.io'.freeze
 
     skip_before_action :verify_authenticity_token # per https://github.com/GeekPark/gpk_account/issues/183
-    after_action :track_events, only: :refresh
+    before_action :track_events, only: :refresh
 
     def refresh
       product.scores.map do |score|
