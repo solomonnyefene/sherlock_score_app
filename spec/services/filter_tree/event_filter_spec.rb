@@ -167,7 +167,7 @@ RSpec.describe FilterTree::EventFilter do
           WHERE id NOT IN (
             SELECT user_id
             FROM user_event_counts
-            WHERE event_id != 21
+            WHERE event_id = 21
             AND count >= 1
           )
         ].squish)
