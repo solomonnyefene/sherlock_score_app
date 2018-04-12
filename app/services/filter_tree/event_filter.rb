@@ -33,13 +33,27 @@ module FilterTree
     end
 
     def to_sql
-      %[
-        SELECT user_id
-        FROM user_event_counts
-        WHERE event_id #{negate ? '!' : ''}= #{db.escape(event)}
-        #{date_range&.to_sql}
-        #{frequency_sql}
-      ].squish
+      if negate
+        %[
+          SELECT id as user_id
+          FROM users
+          WHERE id NOT IN (
+            SELECT user_id
+            FROM user_event_counts
+            WHERE event_id = #{db.escape(event)}
+            #{date_range&.to_sql}
+            #{frequency_sql}
+          )
+        ].squish
+      else
+        %[
+          SELECT user_id
+          FROM user_event_counts
+          WHERE event_id = #{db.escape(event)}
+          #{date_range&.to_sql}
+          #{frequency_sql}
+        ].squish
+      end
     end
 
     def event
