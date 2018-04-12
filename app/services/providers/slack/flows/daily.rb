@@ -3,31 +3,20 @@ module Providers
     module Flows
       class Daily < Base
 
-        QUANTILE_NAMES = [
-          'Least Engaged', # 0 - 24
-          'Passive', # 25 - 49
-          'Engaged', # 50 - 74
-          'Most Engaged' # 75 -100
-        ].freeze
-        QUANTILE_COLORS = [
+
+        DEFAULT_QUANTILE_COLORS = [
           '#EBEBEB',
           '#F2A941',
           '#F2E248',
           '#4D92DE',
           '#62C19F'
         ].freeze
-        SCORE_RANGES = [
-          '0 - 24',
-          '25 - 49',
-          '50 - 74',
-          '75 - 100'
-        ].freeze
 
-        attr_reader :diff_result
+        attr_reader :result
 
         # Kicks off the first message.
-        def start_flow(channel_id, diff_result)
-          @diff_result = diff_result
+        def start_flow(channel_id, result)
+          @result = result
           @channel_id = channel_id
 
           api.send_message daily_message
@@ -46,12 +35,12 @@ module Providers
         end
 
         def daily_message
-          count = diff_result['total_users']
+          count = result['diffs'].reduce(0) { |sum, segment| sum + segment['joined'].length }
 
           {
             channel: @channel_id,
             mrkdwn: true,
-            text: "What's up, Holmes! *#{count} <https://sherlock.ai|#{diff_result['score_name']}>* have new scores today.",
+            text: "What's up, Holmes! *#{count}* users have entered a new segment today.",
             attachments: Oj.generate([
               *daily_segment_attachments,
               daily_action_attachment
@@ -60,12 +49,13 @@ module Providers
         end
 
         def daily_segment_attachments
-          diff_result['segments'].map do |segment|
+          result['diffs'].map do |diff|
+            segment = Segment.find(diff['segment_id'])
             {
               mrkdwn_in: ['fields'],
-              color: QUANTILE_COLORS[segment['quantile']],
+              color: quantile_color(segment),
               fields: [{
-                value: "*#{segment['name']}*: #{segment['users'].length} users",
+                value: "*#{segment.name}*: #{diff['joined'].length} users",
                 short: true
               }]
             }
@@ -76,7 +66,7 @@ module Providers
           {
               "fallback": 'Want to know more about these users?',
               "title": 'Want to know more about these users?',
-              "callback_id": "daily:#{diff_result['score_id']}",
+              "callback_id": "daily:#{result['score_id']}",
               "color": '#F4F4F4',
               "attachment_type": 'default',
               "actions": [
@@ -88,6 +78,14 @@ module Providers
                   }
               ]
           }
+        end
+
+        def quantile_color(segment)
+          if segment.kind === 'default'
+            DEFAULT_QUANTILE_COLORS[segment.default_segment_id]
+          else
+            '#f7f9fc'
+          end
         end
       end
     end

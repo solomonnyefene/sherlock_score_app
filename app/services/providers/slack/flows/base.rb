@@ -38,6 +38,18 @@ module Providers
           payload[:actions][0][:value]
         end
 
+        def action_name
+          payload[:actions][0][:name]
+        end
+
+        def action_value
+          if payload[:actions][0][:type] === 'select'
+            payload[:actions][0][:selected_options][0][:value]
+          else
+            payload[:actions][0][:value]
+          end
+        end
+
         def db
           @db ||= ReportingDB::Connection.new(db_name)
         end
@@ -70,6 +82,9 @@ module Providers
           @score = Score.find(score_id)
         end
 
+        def segments
+          product.segments
+        end
       end
     end
   end
