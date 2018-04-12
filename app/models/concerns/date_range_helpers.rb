@@ -108,7 +108,7 @@ module DateRangeHelpers
     start_of_quarter(timezone).yesterday.beginning_of_quarter
   end
 
-  def interval_from(start_at, end_at = 1.day.ago.end_of_day)
+  def interval_from(start_at, end_at = 0.day.ago.end_of_day)
     start_at..end_at
   end
 
