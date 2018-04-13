@@ -255,8 +255,8 @@ RSpec.describe FilterTree::EventFilter do
           SELECT user_id
           FROM user_event_counts
           WHERE event_id = 21
-          AND days_ago >= 1
-          AND days_ago <= 7
+          AND days_ago >= 0
+          AND days_ago <= 6
           AND count >= 1
         ].squish)
       end

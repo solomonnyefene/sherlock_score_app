@@ -173,7 +173,7 @@ RSpec.describe FilterTree::Period::After do
 
       it 'returns nothing' do
         expect(subject.to_sql).to eq(%[
-          AND days_ago >= 0 AND days_ago <= 14
+          AND days_ago >= 0 AND days_ago <= 13
         ].squish)
       end
     end
@@ -186,7 +186,7 @@ RSpec.describe FilterTree::Period::After do
 
       it 'returns nothing' do
         expect(subject.to_sql).to eq(%[
-          AND days_ago >= 0 AND days_ago <= 2
+          AND days_ago >= 0 AND days_ago <= 0
         ].squish)
       end
     end

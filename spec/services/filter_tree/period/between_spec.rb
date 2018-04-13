@@ -317,7 +317,7 @@ RSpec.describe FilterTree::Period::Between do
 
       it 'returns nothing' do
         expect(subject.to_sql).to eq(%[
-          AND days_ago >= 0 AND days_ago <= 2
+          AND days_ago >= 0 AND days_ago <= 1
         ].squish)
       end
     end

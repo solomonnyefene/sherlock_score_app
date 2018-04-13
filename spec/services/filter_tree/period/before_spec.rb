@@ -162,7 +162,7 @@ RSpec.describe FilterTree::Period::Before do
 
       it 'returns nothing' do
         expect(subject.to_sql).to eq(%[
-          AND days_ago >= 16 AND days_ago <= 90
+          AND days_ago >= 15 AND days_ago <= 90
         ].squish)
       end
     end
@@ -175,7 +175,7 @@ RSpec.describe FilterTree::Period::Before do
 
       it 'returns nothing' do
         expect(subject.to_sql).to eq(%[
-          AND days_ago >= 3 AND days_ago <= 90
+          AND days_ago >= 2 AND days_ago <= 90
         ].squish)
       end
     end

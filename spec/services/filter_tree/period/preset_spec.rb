@@ -77,7 +77,7 @@ RSpec.describe FilterTree::Period::Preset do
       let(:preset) { 'yesterday' }
 
       it 'is the proper date' do
-        expect(subject.start_date.iso8601).to eq '2017-01-15T00:00:00-08:00'
+        expect(subject.start_date.iso8601).to eq '2017-01-14T00:00:00-08:00'
       end
     end
 
@@ -176,7 +176,7 @@ RSpec.describe FilterTree::Period::Preset do
 
       it 'returns the proper SQL' do
         expect(subject.to_sql).to eq(%[
-          AND days_ago >= 1 AND days_ago <= 1
+          AND days_ago >= 0 AND days_ago <= 0
         ].squish)
       end
     end
@@ -196,7 +196,7 @@ RSpec.describe FilterTree::Period::Preset do
 
       it 'returns the proper SQL' do
         expect(subject.to_sql).to eq(%[
-          AND days_ago >= 1 AND days_ago <= 7
+          AND days_ago >= 1 AND days_ago <= 6
         ].squish)
       end
     end
