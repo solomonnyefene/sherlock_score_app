@@ -77,7 +77,7 @@ RSpec.describe FilterTree::Period::Preset do
       let(:preset) { 'yesterday' }
 
       it 'is the proper date' do
-        expect(subject.start_date.iso8601).to eq '2017-01-14T00:00:00-08:00'
+        expect(subject.start_date.iso8601).to eq '2017-01-15T00:00:00-08:00'
       end
     end
 
@@ -126,7 +126,7 @@ RSpec.describe FilterTree::Period::Preset do
       let(:preset) { 'yesterday' }
 
       it 'is the proper date' do
-        expect(subject.end_date.iso8601).to eq '2017-01-14T23:59:59-08:00'
+        expect(subject.end_date.iso8601).to eq '2017-01-15T23:59:59-08:00'
       end
     end
 
@@ -150,7 +150,7 @@ RSpec.describe FilterTree::Period::Preset do
       let(:preset) { 'last_14_days' }
 
       it 'is the proper date' do
-        expect(subject.end_date.iso8601).to eq '2017-01-14T23:59:59-08:00'
+        expect(subject.end_date.iso8601).to eq '2017-01-15T23:59:59-08:00'
       end
     end
   end
