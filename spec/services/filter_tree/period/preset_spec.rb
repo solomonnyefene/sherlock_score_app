@@ -176,7 +176,7 @@ RSpec.describe FilterTree::Period::Preset do
 
       it 'returns the proper SQL' do
         expect(subject.to_sql).to eq(%[
-          AND days_ago >= 0 AND days_ago <= 0
+          AND days_ago >= 0 AND days_ago <= 1
         ].squish)
       end
     end
@@ -196,7 +196,7 @@ RSpec.describe FilterTree::Period::Preset do
 
       it 'returns the proper SQL' do
         expect(subject.to_sql).to eq(%[
-          AND days_ago >= 1 AND days_ago <= 6
+          AND days_ago >= 0 AND days_ago <= 7
         ].squish)
       end
     end

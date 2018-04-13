@@ -40,25 +40,25 @@ module DateRangeHelpers
 
   def yesterday(timezone = 'UTC')
     Time.use_zone(timezone) do
-      interval_from(0.day.ago.beginning_of_day)
+      interval_from(1.day.ago.beginning_of_day)
     end
   end
 
   def last_7_days(timezone = 'UTC')
     Time.use_zone(timezone) do
-      interval_from(6.days.ago.beginning_of_day)
+      interval_from(7.days.ago.beginning_of_day)
     end
   end
 
   def last_30_days(timezone = 'UTC')
     Time.use_zone(timezone) do
-      interval_from(29.days.ago.beginning_of_day)
+      interval_from(30.days.ago.beginning_of_day)
     end
   end
 
   def last_90_days(timezone = 'UTC')
     Time.use_zone(timezone) do
-      interval_from(89.days.ago.beginning_of_day)
+      interval_from(90.days.ago.beginning_of_day)
     end
   end
 
