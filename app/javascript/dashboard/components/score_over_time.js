@@ -3,12 +3,17 @@ import React, { Component } from 'react';
 import { ResponsiveContainer, LineChart, CartesianGrid, XAxis, YAxis, Tooltip, Line } from 'recharts';
 import { sortBy } from 'underscore';
 import styles from 'components/charts/line.scss';
+import chartStyles from './score_over_time.scss';
 import moment from 'moment';
 import { round } from 'util/format';
 
 const DATE_FORMAT = 'll';
 const DATA_X = 'Avg Score';
 const DATA_Y = 'Date';
+const CHART_MULTIPLIERS = {
+  'avg_score': 100,
+  'total_score': 1
+};
 const RANGE_BUFFER = 0.1;
 const RANGE = [
   dataMin => round(dataMin - (dataMin * RANGE_BUFFER), 0),
@@ -53,17 +58,39 @@ class ScoreOverTime extends Component {
     lastExport: PropTypes.string.isRequired
   };
 
-  render () {
+  state = {
+    chartType: 'total_score'
+  };
+
+  getChartData (type, multiplier) {
     const { overTime, lastExport } = this.props;
     const sortedData = sortBy(overTime, ({ days_ago }) => -days_ago);
-    const chartData = sortedData.map(({ avg_score, days_ago }) => ({
-      [DATA_X]: round(avg_score * 100),
+    const chartData = sortedData.map(({ [type]: graphData, days_ago }) => ({
+      [DATA_X]: round(graphData * multiplier),
       [DATA_Y]: moment(lastExport).subtract(days_ago, 'days').format(DATE_FORMAT)
     }));
 
+    return chartData;
+  }
+
+  render () {
+    const { chartType } = this.state;
+
+    const multiplier = CHART_MULTIPLIERS[chartType];
+    const chartData = this.getChartData(chartType, multiplier);
+
     return (
       <div>
-        <h3>Average Score Over Time</h3>
+        <h3>
+          <select
+            className={chartStyles.select}
+            onChange={event => this.setState({ chartType: event.target.value })}
+            value={chartType}
+          >
+            <option value="total_score">Total Score Over Time</option>
+            <option value="avg_score">Average Score Over Time</option>
+          </select>
+        </h3>
         <ResponsiveContainer width="100%" height={400}>
           <LineChart
             data={chartData}
@@ -96,6 +123,7 @@ class ScoreOverTime extends Component {
               strokeWidth={3}
               stroke="#65cca3"
               dot={false}
+              animationDuration={500}
             />
           </LineChart>
         </ResponsiveContainer>

@@ -102,7 +102,7 @@ module ReportingDB
     #    ]
     # ```
     def score_over_time(lookback: 7)
-      query("SELECT * FROM avg_score_over_time_#{lookback}d").to_a
+      query("SELECT * FROM score_over_time_#{lookback}d").to_a
     end
   end
 end
