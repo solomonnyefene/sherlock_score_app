@@ -79,7 +79,7 @@ RSpec.describe DateRangeHelpers do
     context 'when it is 1:30 on March 2nd, 2015 US/Pacific' do
       let(:now) { sf_timezone.local(2015, 3, 2, 1, 30) }
       let(:expected_start) { sf_timezone.local(2015, 3, 1, 0, 0, 0) }
-      let(:expected_end) { sf_timezone.local(2015, 3, 1, 23, 59, 59) }
+      let(:expected_end) { sf_timezone.local(2015, 3, 2, 23, 59, 59) }
 
       subject { DateRangeHelpers.yesterday(identifier) }
 
