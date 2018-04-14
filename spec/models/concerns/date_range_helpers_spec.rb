@@ -165,7 +165,7 @@ RSpec.describe DateRangeHelpers do
     context 'when it is 1:30 on March 1st, 2015 US/Pacific' do
       let(:now) { sf_timezone.local(2015, 3, 1, 1, 30) }
       let(:expected_start) { sf_timezone.local(2014, 12, 1, 0, 0, 0) }
-      let(:expected_end) { sf_timezone.local(2015, 3, 1, 1, 30) }
+      let(:expected_end) { sf_timezone.local(2015, 3, 1, 23, 59, 59) }
 
       subject { DateRangeHelpers.last_90_days(identifier) }
 
