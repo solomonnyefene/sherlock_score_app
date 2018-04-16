@@ -10,11 +10,11 @@ module FilterTree
       DURATION = /\A-?P/
 
       def start_date
-        rolling_start? ? rolling_start_date : static_start_date
+        rolling_start? ? rolling_start_date + 1.day : static_start_date
       end
 
       def end_date
-        rolling_end? ? rolling_end_date : static_end_date
+        rolling_end? ? rolling_end_date + 1.day : static_end_date
       end
 
       private
