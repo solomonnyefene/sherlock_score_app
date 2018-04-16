@@ -24,6 +24,8 @@ class AppcuesWorker
         'Sherlock Score': user['score']
       }
 
+      puts user['id']
+      puts traits
       api.update_profile(user['id'], traits)
     end
   end

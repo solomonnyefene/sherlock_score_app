@@ -6,9 +6,9 @@ module FilterTree
 
       def start_date
         Time.use_zone(timezone) do
-          return relative_date + 2.days if rolling?
+          return relative_date if rolling?
 
-          no_timestamp?(date) ? Time.zone.parse(date) + 2.day : Time.zone.parse(date)
+          no_timestamp?(date) ? Time.zone.parse(date) + 1.day : Time.zone.parse(date)
         end
       end
 
