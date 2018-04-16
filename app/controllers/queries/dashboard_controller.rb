@@ -6,6 +6,7 @@ module Queries
 
     def summary
       @average_score = db.average_score(query_params)
+      @total_score = db.total_score(query_params)
       @count = db.count_active_users(query_params)
     end
 
