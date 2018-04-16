@@ -162,10 +162,14 @@ RSpec.describe FilterTree::EventFilter do
 
       it 'translates to the proper SQL' do
         expect(subject.to_sql).to eq(%[
-          SELECT user_id
-          FROM user_event_counts
-          WHERE event_id != 21
-          AND count >= 1
+          SELECT id as user_id
+          FROM users
+          WHERE id NOT IN (
+            SELECT user_id
+            FROM user_event_counts
+            WHERE event_id = 21
+            AND count >= 1
+          )
         ].squish)
       end
     end

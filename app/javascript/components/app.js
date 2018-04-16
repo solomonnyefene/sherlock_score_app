@@ -32,12 +32,6 @@ import Filters from 'models/filters';
 import Paywall from 'views/paywall';
 import Blank from './blank'
 
-const Home = () => (
-  <div>
-    <h2>Home</h2>
-  </div>
-)
-
 class App extends Component {
   static propTypes = {
     user: PropTypes.object,
@@ -101,7 +95,6 @@ class App extends Component {
           <Header product={product} />
           <main>
             <Switch>
-              <Route exact path="/" component={Home} />
               <Route path="/dashboard" component={() => <Dashboard product={product} />} />
               <Route path="/users" render={() => <Users product={product} />} />
               <Route path="/user/:userId" render={props => <UserDetails updateKey={props.match.params.userId} {...props} {...routeProps} />} />

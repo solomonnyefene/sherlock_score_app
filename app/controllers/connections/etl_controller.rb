@@ -19,7 +19,7 @@ module Connections
     private
 
     def product
-      @product = Product.includes(:scores, :segments).find(params[:product_id])
+      @product = Product.includes(:scores, :segments).find_by(km_product_id: params[:product_id])
     end
 
     def users

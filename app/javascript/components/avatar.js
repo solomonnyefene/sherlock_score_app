@@ -25,7 +25,7 @@ class Avatar extends Component {
 
   componentDidMount() {
     const { email } = this.props;
-    const clearbitImage = `https://logo.clearbit.com/${email.split('@')[1]}`;
+    const clearbitImage = `https://logo.clearbit.com/${(email || '').split('@')[1]}`;
 
     if (email) {
       fetch(clearbitImage, {

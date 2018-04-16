@@ -65,6 +65,11 @@
   <% end %>
 </table>
 
+<script
+  src="https://code.jquery.com/jquery-3.3.1.min.js"
+  integrity="sha256-FgpCb/KJQlLNfOu91ta32o/NMZxltwRo8QtmkMRdAu8="
+  crossorigin="anonymous"></script>
+
 <script>
   function modifyProductId (el) {
     var user = el.target;
@@ -76,21 +81,16 @@
     if(id){
       var myHeaders = new Headers();
       var auth = window.btoa('<%= ENV['ADMIN_USER'] || "test" %>:<%= ENV['ADMIN_PASSWORD'] || "test" %>');
-      myHeaders.append("Authorization", `Basic ${auth}`);
 
-      var payload = {
-        km_product_id: id
-      };
-
-      var data = new FormData();
-      data.append( "json", JSON.stringify( payload ) );
-
-      fetch(`/admin/update_product/${user_id}`, {
-        method: "POST",
-        headers: myHeaders,
-        body: JSON.stringify({
-          km_product_id: id
-        })
+      $.ajax({
+        type: "POST",
+        beforeSend: function(request) {
+          request.setRequestHeader("Authorization", `Basic ${auth}`);
+        },
+        url: `/admin/update_product/${user_id}`,
+        data: JSON.stringify({ km_product_id: id }),
+        contentType: "application/json; charset=utf-8",
+        dataType: "json"
       });
 
       user.innerText = id;
@@ -107,21 +107,16 @@
     if(token) {
       var myHeaders = new Headers();
       var auth = window.btoa('<%= ENV['ADMIN_USER'] || "test" %>:<%= ENV['ADMIN_PASSWORD'] || "test" %>');
-      myHeaders.append("Authorization", `Basic ${auth}`);
 
-      var payload = {
-        km_auth_token: token
-      };
-
-      var data = new FormData();
-      data.append( "json", JSON.stringify( payload ) );
-
-      fetch(`/admin/update_product/${user_id}`, {
-        method: "POST",
-        headers: myHeaders,
-        body: JSON.stringify({
-          km_auth_token: token
-        })
+      $.ajax({
+        type: "POST",
+        beforeSend: function(request) {
+          request.setRequestHeader("Authorization", `Basic ${auth}`);
+        },
+        url: `/admin/update_product/${user_id}`,
+        data: JSON.stringify({ km_auth_token: token }),
+        contentType: "application/json; charset=utf-8",
+        dataType: "json"
       });
 
       user.innerText = token;
@@ -138,21 +133,16 @@
     if(trial) {
       var myHeaders = new Headers();
       var auth = window.btoa('<%= ENV['ADMIN_USER'] || "test" %>:<%= ENV['ADMIN_PASSWORD'] || "test" %>');
-      myHeaders.append("Authorization", `Basic ${auth}`);
 
-      // var payload = {
-      //   km_auth_token: token
-      // };
-
-      // var data = new FormData();
-      // data.append( "json", JSON.stringify( payload ) );
-
-      fetch(`/admin/update_subscription/${user_id}`, {
-        method: "POST",
-        headers: myHeaders,
-        body: JSON.stringify({
-          trial_end: trial
-        })
+      $.ajax({
+        type: "POST",
+        beforeSend: function(request) {
+          request.setRequestHeader("Authorization", `Basic ${auth}`);
+        },
+        url: `/admin/update_subscription/${user_id}`,
+        data: JSON.stringify({ trial_end: trial }),
+        contentType: "application/json; charset=utf-8",
+        dataType: "json"
       });
 
       user.innerText = trial;

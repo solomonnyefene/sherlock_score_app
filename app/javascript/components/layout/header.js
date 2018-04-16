@@ -11,7 +11,7 @@ const Header = ({ product }) => (
     <nav className={ style.primary }>
       <ul>
         <li className={ style.logo }>
-          <Link to="/"><img src={logo} height={33} /></Link>
+          <Link to="/dashboard"><img src={logo} height={33} /></Link>
         </li>
         <li className={ style.settings }>
           <SettingsDropdown />
