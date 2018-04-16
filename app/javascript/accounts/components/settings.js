@@ -98,7 +98,7 @@ export default class AccountSettings extends Component {
           </div>
         </div>
         <div className={ styles.btnContainer }>
-          <Button disabled={!accountIdMapping || !accountDisplayNameMapping} onClick={this._updateProduct} size="large">Save Settings</Button>
+          <Button disabled={!accountDisplayNameMapping} onClick={this._updateProduct} size="large">Save Settings</Button>
         </div>
         <p className={ styles.change }>(don't worry - you can change this later)</p>
       </div>
