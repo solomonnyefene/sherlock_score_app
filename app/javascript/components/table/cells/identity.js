@@ -16,7 +16,7 @@ const Identity = ({ cellData, rowData }) => {
   return (
     <Link to={`/user/${id}`}>
       <Avatar className={ styles.avatar } email={email} />
-      <div className={ styles.email }>{ email }</div>
+      <div className={ styles.email }>{ email || <i>No email trait</i> }</div>
     </Link>
   )
 }
