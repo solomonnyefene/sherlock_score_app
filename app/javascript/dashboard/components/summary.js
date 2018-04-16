@@ -44,7 +44,7 @@ class Summary extends Component {
         <Header styles={style.header} label="Summary" />
         <div>
           <h3 className={style.totalScoreH3}>{ LOOKBACK_TO_TOTAL_SCORE[score.getConfig().getLookbackInDays()] }</h3>
-          <p className={style.result}>{numeric(round(totalScore, 0))}</p>
+          <p className={style.result}>{numeric(round(totalScore * 100, 0))}</p>
           <Donut
             percent={percent}
             radius={55}

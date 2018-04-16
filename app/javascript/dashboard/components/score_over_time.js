@@ -12,7 +12,7 @@ const DATA_X = 'Avg Score';
 const DATA_Y = 'Date';
 const CHART_MULTIPLIERS = {
   'avg_score': 100,
-  'total_score': 1
+  'total_score': 100
 };
 const RANGE_BUFFER = 0.1;
 const RANGE = [
