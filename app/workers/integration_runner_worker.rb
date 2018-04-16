@@ -16,7 +16,13 @@ class IntegrationRunnerWorker
       klass = "#{connection.integration}Worker".camelize.safe_constantize
       next unless klass
 
-      klass.perform_async(connection_message(connection))
+      if connection.integration === 'slack'
+        Time.use_zone(product.timezone) do
+          klass.perform_at(Time.zone.now.change({hour: 9, min: 44}).to_f, connection_message(connection))
+        end
+      else
+        klass.perform_async(connection_message(connection))
+      end
     end
   end
 
@@ -56,7 +62,7 @@ class IntegrationRunnerWorker
 
       segment_ids = user['segments'].split(',')
       segments = segment_ids.map do |id|
-        Segment.find(id.to_i)
+        ::Segment.find(id.to_i)
       end
 
       user.deep_symbolize_keys.merge({

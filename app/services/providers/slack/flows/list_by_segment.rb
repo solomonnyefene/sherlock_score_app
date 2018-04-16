@@ -69,7 +69,7 @@ module Providers
                 next_page_action,
                 {
                   "name": 'no',
-                  "text": 'No thanks',
+                  "text": "We're done here",
                   "type": 'button',
                   "value": 'clear_list'
                 }
