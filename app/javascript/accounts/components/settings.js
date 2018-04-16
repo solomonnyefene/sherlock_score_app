@@ -26,7 +26,7 @@ export default class AccountSettings extends Component {
 
     this.state = {
       accountIdMapping: groupTraits.length ? 'group id' : productAccountIdMapping,
-      accountDisplayNameMapping: (productAccountDisplayNameMapping || groupNameTrait || groupAccountNameTrait || groupIdTrait || {}).name
+      accountDisplayNameMapping: (productAccountDisplayNameMapping || groupNameTrait || groupAccountNameTrait || { name: 'tracking_id' } || {}).name
     }
   }
 

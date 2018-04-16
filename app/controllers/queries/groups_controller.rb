@@ -4,7 +4,7 @@ module Queries
 
     def index
       @result= db.groups(
-        display_trait: product.account_display_name_mapping || 'name',
+        display_trait: product.account_display_name_mapping || 'name' || 'account name' || 'tracking_id',
         trait_scope: product.account_id_mapping === 'group id' ? 'group' : 'user',
         **query_params.merge(all_params)
       )
