@@ -21,6 +21,22 @@ module ReportingDB
       ).first.values.first
     end
 
+    # Returns the total score of active users
+    #
+    # ```
+    # > connection = ReportingDB::Connection.new('score_data')
+    # > connection.total_score(lookback: 7)
+    # => 2355
+    # ```
+    def total_score(lookback: 7)
+      query(
+        %[
+          SELECT SUM(score)
+          FROM current_user_scores_#{lookback}d
+        ].squish
+      ).first.values.first
+    end
+
     # Returns the number of active users in each score quantile
     #
     # ```

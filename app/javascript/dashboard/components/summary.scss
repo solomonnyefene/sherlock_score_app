@@ -13,12 +13,16 @@
 }
 
 .donut {
-  margin: 40px auto;
+  margin: 10px auto 40px auto;
 }
 
 .result {
   margin: 15px 0 30px;
   font-size: 3em;
+}
+
+.totalScoreH3 {
+  padding-top: 25px;
 }
 
 @media only screen and (max-width: 900px) {
