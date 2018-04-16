@@ -63,7 +63,7 @@ RSpec.describe FilterTree::Period::After do
       end
 
       it 'includes a legacy format start date' do
-        expect(subject.to_h[:startDate]).to eq '2017-01-15T00:00:00-08:00'
+        expect(subject.to_h[:startDate]).to eq '2017-01-17T00:00:00-08:00'
       end
 
       it 'includes a legacy format end date' do
@@ -87,7 +87,7 @@ RSpec.describe FilterTree::Period::After do
       end
 
       it 'includes a legacy format start date' do
-        expect(subject.to_h[:startDate]).to eq '2017-01-16T00:00:00-08:00'
+        expect(subject.to_h[:startDate]).to eq '2017-01-17T00:00:00-08:00'
       end
 
       it 'includes a legacy format end date' do
@@ -106,7 +106,7 @@ RSpec.describe FilterTree::Period::After do
       after  { Timecop.return }
 
       it 'returns the correct date' do
-        expect(subject.start_date.iso8601).to eq '2017-01-15T00:00:00-08:00'
+        expect(subject.start_date.iso8601).to eq '2017-01-17T00:00:00-08:00'
       end
     end
 
@@ -114,7 +114,7 @@ RSpec.describe FilterTree::Period::After do
       let(:date) { '2017-01-15' }
 
       it 'returns the correct date' do
-        expect(subject.start_date.iso8601).to eq '2017-01-16T00:00:00-08:00'
+        expect(subject.start_date.iso8601).to eq '2017-01-17T00:00:00-08:00'
       end
     end
 
@@ -173,7 +173,7 @@ RSpec.describe FilterTree::Period::After do
 
       it 'returns nothing' do
         expect(subject.to_sql).to eq(%[
-          AND days_ago >= 0 AND days_ago <= 14
+          AND days_ago >= 0 AND days_ago <= 13
         ].squish)
       end
     end
@@ -186,7 +186,7 @@ RSpec.describe FilterTree::Period::After do
 
       it 'returns nothing' do
         expect(subject.to_sql).to eq(%[
-          AND days_ago >= 0 AND days_ago <= 2
+          AND days_ago >= 0 AND days_ago <= 0
         ].squish)
       end
     end

@@ -59,7 +59,6 @@ class SegmentWorker
 
     grouped_requests = requests.each_slice(3).to_a
     responses = grouped_requests.map { |r| api.batch(r) }
-    puts responses
   end
 
   def group_traits(group_id:, user_id:, score:)
