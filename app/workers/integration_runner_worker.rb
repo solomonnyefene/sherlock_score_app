@@ -17,8 +17,9 @@ class IntegrationRunnerWorker
       next unless klass
 
       if connection.integration === 'slack'
+        next if scheduled_slack_worker
         Time.use_zone(product.timezone) do
-          klass.perform_at(Time.zone.now.change({hour: 9, min: 44}).to_f, connection_message(connection))
+          klass.perform_at(Time.zone.now.next_day.change({hour: 9, min: 0}).to_f, connection_message(connection))
         end
       else
         klass.perform_async(connection_message(connection))
@@ -27,6 +28,11 @@ class IntegrationRunnerWorker
   end
 
   private
+
+  def scheduled_slack_worker
+    @ssw ||= Sidekiq::ScheduledSet.new
+    @ssw.find { |set| set.args[0]['score_id'] === score_id }
+  end
 
   def connection_message(connection)
     {
