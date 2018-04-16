@@ -33,7 +33,6 @@ module FilterTree
     end
 
     def to_sql
-      puts date_range&.to_sql
       if negate
         %[
           SELECT id as user_id
