@@ -1,8 +1,8 @@
 class ConnectionsController < AuthenticatedController
   load_and_authorize_resource :score
-  load_and_authorize_resource :connection_authorization, find_by: :integration
-  load_and_authorize_resource :connection, through: :score, except: [:create]
 
+  before_action :find_connection_authorization_by_integration
+  before_action :find_connection_by_integration, only: :update
   skip_before_action :verify_authenticity_token # per https://github.com/GeekPark/gpk_account/issues/183
 
   attr_reader :score, :connection_authorization
@@ -31,5 +31,16 @@ class ConnectionsController < AuthenticatedController
     params.permit(:active).merge(
       config: params[:config].permit!
     )
+  end
+
+  def find_connection_authorization_by_integration
+    @connection_authorization = ConnectionAuthorization.includes(:connections).find_by!(integration: params[:connection_authorization_id] || params[:id], product_id: params[:product_id])
+  end
+
+  def find_connection_by_integration
+    @connection = Connection.find_by!(
+      integration: params[:connection_authorization_id] || params[:id],
+      product_id: params[:product_id],
+      score_id: params[:score_id])
   end
 end
