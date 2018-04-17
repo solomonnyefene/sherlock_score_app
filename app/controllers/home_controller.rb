@@ -6,6 +6,7 @@ class HomeController < KmAuthenticatedController
     @account = @product.account
     @subscription = @account.subscription
     @last_export = db ? db.updated_at : nil
+    @admin_authenticated = session[:admin_authenticated]
   end
 
   private
