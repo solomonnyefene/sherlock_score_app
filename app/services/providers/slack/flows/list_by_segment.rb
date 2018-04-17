@@ -13,19 +13,19 @@ module Providers
 
         # Handles any responses in this flow.
         def handle_response
-          if %w[least_engaged passive engaged most_engaged].include? action
+          if action_name === 'segments_list'
             api.respond_with_url response_url, user_list_message
-          elsif action.include? 'next_page'
+          elsif action_value.include? 'next_page'
             api.respond_with_url response_url, user_list_message
-          elsif action.include? 'prev_page'
+          elsif action_value.include? 'prev_page'
             api.respond_with_url response_url, user_list_message
-          elsif action == 'clear_list'
+          elsif action_value == 'clear_list'
             delete_user_list_message
           end
         end
 
         # Static so other flows can kick of this flow.
-        def self.start_message(channel_id: nil, user_id: nil, score_id: nil)
+        def self.start_message(channel_id: nil, user_id: nil, score_id: nil, segments: [])
           {
             channel: channel_id,
             user: user_id,
@@ -36,32 +36,12 @@ module Providers
               "callback_id": "list_by_segment:#{score_id}",
               "color": '#F4F4F4',
               "attachment_type": 'default',
-              "actions": [
-                {
-                  "name": 'most_engaged',
-                  "text": 'Most Engaged',
-                  "type": 'button',
-                  "value": 'most_engaged'
-                },
-                {
-                  "name": 'engaged',
-                  "text": 'Engaged',
-                  "type": 'button',
-                  "value": 'engaged'
-                },
-                {
-                  "name": 'passive',
-                  "text": 'Passive',
-                  "type": 'button',
-                  "value": 'passive'
-                },
-                {
-                  "name": 'least_engaged',
-                  "text": 'Least Engaged',
-                  "type": 'button',
-                  "value": 'least_engaged'
-                }
-              ]
+              "actions": [{
+                "name": "segments_list",
+                "text": "Select segment",
+                "type": "select",
+                "data_source": "external"
+              }]
             }])
           }
         end
@@ -71,7 +51,7 @@ module Providers
           {
             "response_type": 'ephemeral',
             "replace_original": true,
-            text: "Here are today's #{user_list.length} *#{segment.humanize.titleize}* users.",
+            text: "Here are today's #{total_users} *#{segment.name}* users.",
             attachments: [{
               "color": '#62C19F',
               "attachment_type": 'default',
@@ -89,7 +69,7 @@ module Providers
                 next_page_action,
                 {
                   "name": 'no',
-                  "text": 'No thanks',
+                  "text": "We're done here",
                   "type": 'button',
                   "value": 'clear_list'
                 }
@@ -106,7 +86,7 @@ module Providers
             "name": 'prev_page',
             "text": 'Prev 10 users',
             "type": 'button',
-            "value": "#{segment}:prev_page:#{prev_offset}"
+            "value": "#{segment.id}:prev_page:#{prev_offset}"
           }
         end
 
@@ -117,7 +97,7 @@ module Providers
             "name": 'next_page',
             "text": 'Next 10 users',
             "type": 'button',
-            "value": "#{segment}:next_page:#{next_offset}"
+            "value": "#{segment.id}:next_page:#{next_offset}"
           }
         end
 
@@ -132,10 +112,10 @@ module Providers
         private
 
         def user_list_fields_by_segment
-          user_list.slice(offset, LIMIT).map do |user|
-            display_name = user['username'] || user['name'] || user['email']
-            old_score = (user['old_score'] * 100.0).round(1)
-            new_score = (user['new_score'] * 100.0).round(1)
+          user_list.map do |user|
+            display_name = user['email']
+            old_score = user['score_yesterday']
+            new_score = user['score']
 
             score_diff = new_score - old_score
             abs_change = score_diff.abs.round(1)
@@ -148,13 +128,35 @@ module Providers
           end
         end
 
+        def total_users
+          db.query(%[
+            SELECT count(user_id) as count
+            FROM segment_users_joined
+            WHERE segment_id = ?;
+          ].squish, segment_id).to_a.first['count']
+        end
+
         def user_list
-          @user_list_results ||= db.active_users_trends(
-            lookback: lookback,
-            limit: 18_446_744_073_709_551_615,
-            offset: 0,
-            segment: CEILINGS_BY_SEGMENT[segment]
-          )
+          db.query(%[
+            SELECT
+              users.user_id as id,
+              c.last_value as customer_id,
+              e.last_value as email,
+              ROUND(score_today * 100, 1) AS score,
+              ROUND(score_yesterday * 100, 1) AS score_yesterday
+            FROM segment_users_joined users
+            LEFT JOIN current_user_score_trends_#{lookback}d USING (user_id)
+            LEFT JOIN user_traits_resolved_values c
+              ON c.user_id = users.user_id
+              AND c.trait_name = 'customer_id'
+            LEFT JOIN user_traits_resolved_values e
+              ON e.user_id = users.user_id
+              AND e.trait_name = 'email'
+            WHERE segment_id = ?
+            ORDER BY score DESC
+            LIMIT #{ LIMIT }
+            OFFSET #{ offset }
+          ].squish, segment_id).to_a
         end
 
         def prev_page?
@@ -162,15 +164,25 @@ module Providers
         end
 
         def next_page?
-          next_offset <= user_list.length
+          next_offset <= total_users
         end
 
         def segment
-          action.split(':').first
+          ::Segment.find(segment_id)
+        end
+
+        def segment_id
+          if action_name === 'segments_list'
+            action_value
+          else
+            action_value.split(':').first
+          end
         end
 
         def offset
-          action.split(':').third.to_i || 0
+          puts action_value
+          meta = action_value.split(':')
+          meta.length === 3 ? meta.third.to_i : 0
         end
 
         def prev_offset

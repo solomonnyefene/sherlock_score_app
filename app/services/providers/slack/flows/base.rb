@@ -13,6 +13,8 @@ module Providers
         end
 
         def self.parse_message_type(payload)
+          return false if !payload['callback_id']
+
           payload['callback_id'].split(':').first
         end
 
@@ -36,6 +38,18 @@ module Providers
 
         def action
           payload[:actions][0][:value]
+        end
+
+        def action_name
+          payload[:actions][0][:name]
+        end
+
+        def action_value
+          if payload[:actions][0][:type] === 'select'
+            payload[:actions][0][:selected_options][0][:value]
+          else
+            payload[:actions][0][:value]
+          end
         end
 
         def db
@@ -70,6 +84,9 @@ module Providers
           @score = Score.find(score_id)
         end
 
+        def segments
+          product.segments
+        end
       end
     end
   end

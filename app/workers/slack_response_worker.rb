@@ -12,6 +12,7 @@ class SlackResponseWorker
   def perform(response)
     # Get the message type.
     type = Providers::Slack::Flows::Base.parse_message_type(response)
+    return unless type
 
     # Init the class for that flow type.
     klass = "Providers::Slack::Flows::#{type.camelize}".safe_constantize

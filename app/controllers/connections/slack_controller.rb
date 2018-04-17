@@ -3,18 +3,37 @@ module Connections
     skip_before_action :verify_authenticity_token # per https://github.com/GeekPark/gpk_account/issues/183
 
     def action
-      SlackResponseWorker.perform_async Oj.load(payload)
+      if params['challenge']
+        render plain: params['challenge'] and return
+      end
+
+      SlackResponseWorker.perform_async(
+        event ? event : payload
+      )
+
       head :ok
     end
 
     def load
-      render json: {}
+      score_id = payload['callback_id'].split(':').second
+
+      score = Score.find(score_id.to_i)
+      segments = Segment.where(product_id: score.product_id).all
+      options = segments.map do |segment|
+        { text: segment.name, value: segment.id.to_s }
+      end
+
+      render json: { options: options }
     end
 
     private
 
+    def event
+      params['event']
+    end
+
     def payload
-      params['payload']
+      Oj.load params['payload']
     end
   end
 end
