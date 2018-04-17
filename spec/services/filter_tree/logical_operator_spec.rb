@@ -168,7 +168,7 @@ RSpec.describe FilterTree::LogicalOperator do
         SELECT DISTINCT user_id
         FROM (
           (
-            SELECT user_id
+            SELECT DISTINCT(user_id)
             FROM user_event_counts
             WHERE event_id = 37
             AND count >= 1
@@ -178,7 +178,7 @@ RSpec.describe FilterTree::LogicalOperator do
             WHERE trait_id = 97
             AND last_value IS NOT NULL
           ) UNION ALL (
-            SELECT user_id
+            SELECT DISTINCT(user_id)
             FROM user_event_counts
             WHERE event_id = 42
             AND count >= 1
