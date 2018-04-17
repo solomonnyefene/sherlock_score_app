@@ -25,12 +25,6 @@ class LoadingTile extends Component {
         <Header styles={style.header} label={header} />
         <div>
           <h3>{subheader}</h3>
-          <Donut
-            percent={0}
-            radius={100}
-            strokeWidth={20}
-            className={style.donut}
-          />
         </div>
         <div className={style.divider}></div>
         <div>

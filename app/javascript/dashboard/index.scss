@@ -24,7 +24,7 @@ header.engagementHeader {
 .dashboardContainer {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
-  grid-template-rows: 600px auto;
+  grid-template-rows: 270px auto;
   grid-gap: 25px;
   padding: 25px;
 
@@ -58,7 +58,7 @@ header.engagementHeader {
 }
 
 .topContainer {
-  grid-row: 2;
+  grid-row: 3;
   grid-column: 1 / 4;
   position: relative;
   min-height: 300px;
@@ -103,8 +103,8 @@ header.engagementHeader {
 }
 
 .distribution {
-  grid-row: 1;
-  grid-column: 2 / 4;
+  grid-row: 2;
+  grid-column: 1 / 4;
   position: relative;
 
   h3 {

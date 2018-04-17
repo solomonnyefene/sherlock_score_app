@@ -3,12 +3,30 @@
 
 .summary {
   grid-row: 1;
-  grid-column: 1 / 2;
+  grid-column: 1 / 4;
   text-align: center;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  grid-gap: 25px;
 
   .divider {
     border-top: 1px solid $borderColor;
     margin: 10px 40px 70px 40px;
+  }
+
+  .totalScore {
+    grid-row: 1;
+    grid-column: 1 / 2;
+  }
+
+  .averageScore {
+    grid-row: 1;
+    grid-column: 2 / 3;
+  }
+
+  .activeUsers {
+    grid-row: 1;
+    grid-column: 3 / 4;
   }
 }
 
@@ -21,8 +39,18 @@
   font-size: 3em;
 }
 
-.totalScoreH3 {
-  padding-top: 25px;
+.resultLabel {
+  padding-top: 50px;
+}
+
+.avgScore {
+  color: #aaa;
+  margin-bottom: 25px;
+  display: none;
+}
+
+.trendContainer {
+  margin: 0 60px 0 60px;
 }
 
 @media only screen and (max-width: 900px) {
