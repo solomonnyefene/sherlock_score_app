@@ -5,11 +5,11 @@ module Providers
 
 
         DEFAULT_QUANTILE_COLORS = [
-          '#EBEBEB',
-          '#F2A941',
-          '#F2E248',
+          '#62C19F',
           '#4D92DE',
-          '#62C19F'
+          '#F2E248',
+          '#F2A941',
+          '#EBEBEB'
         ].freeze
 
         attr_reader :result
