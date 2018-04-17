@@ -13,6 +13,8 @@ module Providers
         end
 
         def self.parse_message_type(payload)
+          return false if !payload['callback_id']
+
           payload['callback_id'].split(':').first
         end
 
