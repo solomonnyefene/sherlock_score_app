@@ -38,7 +38,7 @@ module FilterTree
           SELECT id as user_id
           FROM users
           WHERE id NOT IN (
-            SELECT user_id
+            SELECT DISTINCT(user_id)
             FROM user_event_counts
             WHERE event_id = #{db.escape(event)}
             #{date_range&.to_sql}
@@ -47,7 +47,7 @@ module FilterTree
         ].squish
       else
         %[
-          SELECT user_id
+          SELECT DISTINCT(user_id)
           FROM user_event_counts
           WHERE event_id = #{db.escape(event)}
           #{date_range&.to_sql}

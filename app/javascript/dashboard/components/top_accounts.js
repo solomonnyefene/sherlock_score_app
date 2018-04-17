@@ -13,7 +13,7 @@ const COLUMNS = [
     name: 'Company',
     type: 'company',
     width: 280,
-    render: ({ id, name }) => ({ id, name })
+    render: ({ id, name, tracking_id }) => ({ id, name, trackingId: tracking_id })
   },
   {
     id: 'score',

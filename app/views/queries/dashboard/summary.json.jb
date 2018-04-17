@@ -1,4 +1,5 @@
 {
   average_score: @average_score,
+  total_score: @total_score,
   active_user_count: @count
 }

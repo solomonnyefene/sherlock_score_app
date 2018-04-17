@@ -15,6 +15,12 @@ const LOOKBACK_TO_AU_TITLE = {
   30: 'Monthly Active Users'
 }
 
+const LOOKBACK_TO_TOTAL_SCORE = {
+  1: 'Daily Total Score',
+  7: 'Weekly Total Score',
+  30: 'Monthly Total Score'
+}
+
 @lookup({
   id: 'dashboardSummary',
   loader: <LoadingTile />,
@@ -28,7 +34,7 @@ class Summary extends Component {
 
   render () {
     const { score, dashboardSummary } = this.props;
-    const { data: { activeUserCount, averageScore } } = dashboardSummary;
+    const { data: { activeUserCount, averageScore, totalScore } } = dashboardSummary;
 
     const percent = round(averageScore * 100, 1);
     const totalUsers = numeric(round(activeUserCount));
@@ -37,12 +43,14 @@ class Summary extends Component {
       <div className={classNames(style.summary, style.cell)}>
         <Header styles={style.header} label="Summary" />
         <div>
-          <h3>Avg Engagement Score</h3>
+          <h3 className={style.totalScoreH3}>{ LOOKBACK_TO_TOTAL_SCORE[score.getConfig().getLookbackInDays()] }</h3>
+          <p className={style.result}>{numeric(round(totalScore * 100, 0))}</p>
           <Donut
             percent={percent}
-            radius={100}
-            strokeWidth={20}
+            radius={55}
+            strokeWidth={12}
             className={style.donut}
+            bottomLabel="AVG SCORE"
           />
         </div>
         <div className={style.divider}></div>
