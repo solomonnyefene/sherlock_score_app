@@ -8,7 +8,8 @@ module Connections
       end
 
       SlackResponseWorker.perform_async(
-        event ? event : payload
+        params.to_unsafe_h,
+        params['team_id']
       )
 
       head :ok
@@ -29,7 +30,7 @@ module Connections
     private
 
     def event
-      params['event']
+      params['event'].to_unsafe_h
     end
 
     def payload

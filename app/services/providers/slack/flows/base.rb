@@ -69,6 +69,7 @@ module Providers
         end
 
         def score_id
+          return false if !payload[:callback_id]
           payload[:callback_id].split(':').second
         end
 

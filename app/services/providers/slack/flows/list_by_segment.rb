@@ -122,7 +122,7 @@ module Providers
             verb = score_diff.negative? ? '-' : '+'
 
             {
-              value: "*<https://sherlock-preview-server.herokuapp.com/user/#{user['id']}|#{display_name}>* *#{new_score}* (#{verb}#{abs_change} points)",
+              value: "*<https://www.sherlockscore.com/user/#{user['id']}|#{display_name}>* *#{new_score}* (#{verb}#{abs_change} points)",
               short: false
             }
           end
