@@ -3,30 +3,12 @@
 
 .summary {
   grid-row: 1;
-  grid-column: 1 / 4;
+  grid-column: 1 / 2;
   text-align: center;
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  grid-gap: 25px;
 
   .divider {
     border-top: 1px solid $borderColor;
-    margin: 10px 40px 70px 40px;
-  }
-
-  .totalScore {
-    grid-row: 1;
-    grid-column: 1 / 2;
-  }
-
-  .averageScore {
-    grid-row: 1;
-    grid-column: 2 / 3;
-  }
-
-  .activeUsers {
-    grid-row: 1;
-    grid-column: 3 / 4;
+    margin: 25px 40px 50px 40px;
   }
 }
 

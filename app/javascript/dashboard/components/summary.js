@@ -47,14 +47,13 @@ class Summary extends Component {
     const totalUsers = numeric(round(activeUserCount));
     const lookbackDays = score.getConfig().getLookbackInDays();
 
-    console.log('scoreOverTime', scoreOverTime);
     const overTimeTotal = scoreOverTime.map(score => score.total_score).reverse();
-    const overTimeAvg = scoreOverTime.map(score => score.avg_score).reverse();
-    const overTimeActives = scoreOverTime.map(score => score.total_score / score.avg_score).reverse();
+    // const overTimeAvg = scoreOverTime.map(score => score.avg_score).reverse();
+    // const overTimeActives = scoreOverTime.map(score => score.total_score / score.avg_score).reverse();
 
     return (
-      <div className={style.summary}>
-        <div className={classNames(style.totalScore, style.cell)}>
+      <div className={classNames(style.summary, style.cell)}>
+        <div className={style.totalScore}>
           <h3 className={style.resultLabel}>{ LOOKBACK_TO_TOTAL_SCORE[score.getConfig().getLookbackInDays()] }</h3>
           <p className={style.result}>{numeric(round(totalScore * 100, 0))}</p>
           <div className={style.trendContainer}>
@@ -70,45 +69,19 @@ class Summary extends Component {
               strokeLinecap={'butt'}
             />
           </div>
-        </div>
 
-        <div className={classNames(style.averageScore, style.cell)}>
+          <div className={style.divider} />
+
           <div>
-            <h3 className={style.resultLabel}>{ LOOKBACK_TO_AVERAGE[score.getConfig().getLookbackInDays()] }</h3>
+            <h3>{ LOOKBACK_TO_AVERAGE[score.getConfig().getLookbackInDays()] }</h3>
             <p className={style.result}>{percent}</p>
           </div>
-          <div className={style.trendContainer}>
-            <Trend
-              smooth
-              autoDraw
-              autoDrawDuration={700}
-              autoDrawEasing="ease-out"
-              data={overTimeAvg}
-              gradient={['#efc889', '#f4aa33']}
-              radius={10}
-              strokeWidth={3}
-              strokeLinecap={'butt'}
-            />
-          </div>
-        </div>
 
-        <div className={classNames(style.activeUsers, style.cell)}>
+          <div className={style.divider} />
+
           <div>
-            <h3 className={style.resultLabel}>{ LOOKBACK_TO_AU_TITLE[score.getConfig().getLookbackInDays()] }</h3>
+            <h3>{ LOOKBACK_TO_AU_TITLE[score.getConfig().getLookbackInDays()] }</h3>
             <p className={style.result}>{totalUsers}</p>
-          </div>
-          <div className={style.trendContainer}>
-            <Trend
-              smooth
-              autoDraw
-              autoDrawDuration={700}
-              autoDrawEasing="ease-out"
-              data={overTimeActives}
-              gradient={['#97ecd2', '#39c99c']}
-              radius={10}
-              strokeWidth={3}
-              strokeLinecap={'butt'}
-            />
           </div>
         </div>
       </div>
