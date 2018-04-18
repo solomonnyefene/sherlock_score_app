@@ -1,41 +1,44 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import classNames from 'classnames';
-import Header from './header';
-import Donut from 'components/donut';
+import Trend from 'react-trend';
 
 import style from './summary.scss';
 
 class LoadingTile extends Component {
-  static propTypes = {
-    header: PropTypes.string,
-    subheader: PropTypes.string
-  };
-
-  static defaultProps = {
-    header: 'Loading…',
-    subheader: 'Loading…'
-  };
-
   render () {
-    const { header, subheader } = this.props;
-
     return (
       <div className={classNames(style.summary, style.cell)}>
-        <Header styles={style.header} label={header} />
-        <div>
-          <h3>{subheader}</h3>
-          <Donut
-            percent={0}
-            radius={100}
-            strokeWidth={20}
-            className={style.donut}
-          />
-        </div>
-        <div className={style.divider}></div>
-        <div>
-          <h3>{subheader}</h3>
+        <div className={style.totalScore}>
+          <h3 className={style.resultLabel}>Loading Total Score</h3>
           <p className={style.result}>-</p>
+          <div className={style.trendContainer}>
+            <Trend
+              smooth
+              autoDraw
+              autoDrawDuration={700}
+              autoDrawEasing="ease-out"
+              data={[0,0]}
+              gradient={['#fff', '#fff']}
+              radius={10}
+              strokeWidth={3}
+              strokeLinecap={'butt'}
+            />
+          </div>
+
+          <div className={style.divider} />
+
+          <div>
+            <h3>Loading Average Score</h3>
+            <p className={style.result}>-</p>
+          </div>
+
+          <div className={style.divider} />
+
+          <div>
+            <h3>Loading Active Users</h3>
+            <p className={style.result}>-</p>
+          </div>
         </div>
       </div>
     );

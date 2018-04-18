@@ -8,7 +8,7 @@
 
   .divider {
     border-top: 1px solid $borderColor;
-    margin: 10px 40px 70px 40px;
+    margin: 25px 40px 50px 40px;
   }
 }
 
@@ -21,8 +21,18 @@
   font-size: 3em;
 }
 
-.totalScoreH3 {
-  padding-top: 25px;
+.resultLabel {
+  padding-top: 50px;
+}
+
+.avgScore {
+  color: #aaa;
+  margin-bottom: 25px;
+  display: none;
+}
+
+.trendContainer {
+  margin: 0 60px 0 60px;
 }
 
 @media only screen and (max-width: 900px) {

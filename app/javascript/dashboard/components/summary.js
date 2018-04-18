@@ -6,6 +6,7 @@ import Donut from 'components/donut';
 import LoadingTile from './loading_tile';
 import { round, numeric } from 'util/format';
 import lookup from 'decorators/lookup';
+import Trend from 'react-trend';
 
 import style from './summary.scss';
 
@@ -21,6 +22,12 @@ const LOOKBACK_TO_TOTAL_SCORE = {
   30: 'Monthly Total Score'
 }
 
+const LOOKBACK_TO_AVERAGE = {
+  1: 'Daily Average Score',
+  7: 'Weekly Average Score',
+  30: 'Monthly Average Score'
+}
+
 @lookup({
   id: 'dashboardSummary',
   loader: <LoadingTile />,
@@ -34,29 +41,48 @@ class Summary extends Component {
 
   render () {
     const { score, dashboardSummary } = this.props;
-    const { data: { activeUserCount, averageScore, totalScore } } = dashboardSummary;
+    const { data: { activeUserCount, averageScore, totalScore, scoreOverTime } } = dashboardSummary;
 
     const percent = round(averageScore * 100, 1);
     const totalUsers = numeric(round(activeUserCount));
+    const lookbackDays = score.getConfig().getLookbackInDays();
+
+    const overTimeTotal = scoreOverTime.map(score => score.total_score).reverse();
+    // const overTimeAvg = scoreOverTime.map(score => score.avg_score).reverse();
+    // const overTimeActives = scoreOverTime.map(score => score.total_score / score.avg_score).reverse();
 
     return (
       <div className={classNames(style.summary, style.cell)}>
-        <Header styles={style.header} label="Summary" />
-        <div>
-          <h3 className={style.totalScoreH3}>{ LOOKBACK_TO_TOTAL_SCORE[score.getConfig().getLookbackInDays()] }</h3>
+        <div className={style.totalScore}>
+          <h3 className={style.resultLabel}>{ LOOKBACK_TO_TOTAL_SCORE[score.getConfig().getLookbackInDays()] }</h3>
           <p className={style.result}>{numeric(round(totalScore * 100, 0))}</p>
-          <Donut
-            percent={percent}
-            radius={55}
-            strokeWidth={12}
-            className={style.donut}
-            bottomLabel="AVG SCORE"
-          />
-        </div>
-        <div className={style.divider}></div>
-        <div>
-          <h3>{ LOOKBACK_TO_AU_TITLE[score.getConfig().getLookbackInDays()] }</h3>
-          <p className={style.result}>{totalUsers}</p>
+          <div className={style.trendContainer}>
+            <Trend
+              smooth
+              autoDraw
+              autoDrawDuration={700}
+              autoDrawEasing="ease-out"
+              data={overTimeTotal}
+              gradient={['#91c5ff', '#4990e1']}
+              radius={10}
+              strokeWidth={3}
+              strokeLinecap={'butt'}
+            />
+          </div>
+
+          <div className={style.divider} />
+
+          <div>
+            <h3>{ LOOKBACK_TO_AVERAGE[score.getConfig().getLookbackInDays()] }</h3>
+            <p className={style.result}>{percent}</p>
+          </div>
+
+          <div className={style.divider} />
+
+          <div>
+            <h3>{ LOOKBACK_TO_AU_TITLE[score.getConfig().getLookbackInDays()] }</h3>
+            <p className={style.result}>{totalUsers}</p>
+          </div>
         </div>
       </div>
     );
