@@ -6,6 +6,7 @@ module Providers
         attr_reader :payload, :api
 
         def initialize(payload: {}, credentials: nil)
+          puts payload
           @payload = payload.deep_symbolize_keys
           @api = ::Providers::Slack::API.new(credentials || connection_authorization.credentials)
 

@@ -15,6 +15,7 @@ gem 'rails', '~> 5.1.4'
 gem 'pg', '~> 0.18'
 gem 'mysql2', '~> 0.4.10'
 
+gem 'api-ai-ruby'
 gem 'cancancan', '~> 2.0.0'
 gem 'devise', '~> 4.3.0'
 gem 'devise-encryptable', '~> 0.2.0'
