@@ -28,7 +28,8 @@ class SlackResponseWorker
       else
         results = db.search_globally_for(
           email,
-          lookback: score.lookback_in_days
+          lookback: score.lookback_in_days,
+          limit: 20
         )
 
         results.empty? ? send_no_result_message(email) : send_result_message(email, results)
