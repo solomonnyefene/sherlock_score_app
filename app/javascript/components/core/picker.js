@@ -128,7 +128,6 @@ class Picker extends Component {
           <span>{PickerList.renderItemName(selectedItem, this.props)}</span>
         </label>
         {this._renderPopup()}
-        <Icon className={styles.pickerChevron} icon={Icon.CHEVRON_DOWN} />
       </div>
     );
   }
