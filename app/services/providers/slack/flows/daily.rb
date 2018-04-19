@@ -50,7 +50,7 @@ module Providers
 
         def daily_segment_attachments
           result['diffs'].map do |diff|
-            segment = Segment.find(diff['segment_id'])
+            segment = ::Segment.find(diff['segment_id'])
             {
               mrkdwn_in: ['fields'],
               color: quantile_color(segment),
