@@ -98,8 +98,11 @@ class SlackResponseWorker
       abs_change = score_diff.abs.round(1)
       verb = score_diff.negative? ? '-' : '+'
 
+      yugeChange = abs_change > 25
+      indicator = yugeChange ? (score_diff.positive? ? ' 🔥' : ' ❄️') : ''
+
       {
-        value: "*<https://www.sherlockscore.com/user/#{user['id']}|#{display_name}>* *#{new_score}* (#{verb}#{abs_change} points)",
+        value: "*<https://www.sherlockscore.com/user/#{user['id']}|#{display_name}>* *#{new_score}* (#{verb}#{abs_change} points)#{ yugeChange }",
         short: false
       }
     end
