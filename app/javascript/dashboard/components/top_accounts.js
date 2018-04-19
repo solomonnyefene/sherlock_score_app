@@ -44,14 +44,22 @@ class TopAccounts extends Component {
     return (
       <div className={classNames(styles.topUsers, styles.cell)}>
         <Header styles={styles.header} label="Top Accounts" />
-        <Table
-          loading={loading}
-          loaderColumns={COLUMNS}
-          onSort={onSort}
-          initialSortBy="score"
-          initialSortDirection="DESC"
-          data={groups}
-          columns={COLUMNS} />
+        {groups.length > 0 ? (
+          <Table
+            loading={loading}
+            loaderColumns={COLUMNS}
+            onSort={onSort}
+            initialSortBy="score"
+            initialSortDirection="DESC"
+            data={groups}
+            columns={COLUMNS} />
+        ):(
+          <div className={styles.blankMessage}>
+            <i className={classNames('far', 'fa-building', styles.icon)}></i>
+            <h1>Want to see your engaged accounts?</h1>
+            <p>Go <a href="https://intercom.help/sherlockscore/account-based-engagement/setting-up-for-account-level-engagement-scoring" target="_blank">here</a> to learn how to set up account-based scoring.</p>
+          </div>
+        )}
       </div>
     );
   }
