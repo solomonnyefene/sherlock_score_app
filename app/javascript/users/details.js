@@ -91,10 +91,6 @@ const TRAITS = {
   loader: <h1></h1>
 })
 export default class UserDetails extends Component {
-  state = {
-    expandTraits: false
-  };
-
   static propTypes = {
     score: PropTypes.object.isRequired,
     eventBreakdown: PropTypes.array,
@@ -171,30 +167,6 @@ export default class UserDetails extends Component {
     );
   }
 
-  renderSecondaryTraits = traits => {
-    const { expandTraits } = this.state;
-
-    return (
-      <div>
-        {!expandTraits && (
-          <div className={styles.showTraits}>
-            <button
-              onClick={() => this.setState({ expandTraits: true })}
-            >
-              show more
-            </button>
-          </div>
-        )}
-
-        {expandTraits && (
-          <div>
-            { this.traitList(traits) }
-          </div>
-        )}
-      </div>
-    )
-  }
-
   render() {
     const { score: scoreObject, person } = this.props
     const { scoreOverTime, traits, lastExport } = person.data
@@ -235,7 +207,7 @@ export default class UserDetails extends Component {
               <h1>Traits</h1>
               <ul>
                 { this.traitList(topTraits) }
-                { this.renderSecondaryTraits(secondaryTraits) }
+                { this.traitList(secondaryTraits) }
               </ul>
             </div>
           </div>
