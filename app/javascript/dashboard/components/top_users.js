@@ -45,7 +45,15 @@ class TopUsers extends Component {
     return (
       <div className={classNames(styles.topUsers, styles.cell)}>
         <Header styles={styles.header} label="Top users" />
-        <Table data={topUsers} columns={COLUMNS} />
+        {topUsers.length > 0 ? (
+          <Table data={topUsers} columns={COLUMNS} />
+        ):(
+          <div className={styles.blankMessage}>
+            <i className={classNames('fas', 'fa-users', styles.icon)}></i>
+            <h1>Missing something?</h1>
+            <p>This is either a <a href="mailto:support@sherlockscore.com">technical glitch</a> or...<br />you have some very shy users</p>
+          </div>
+        )}
       </div>
     );
   }
