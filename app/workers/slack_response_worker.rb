@@ -91,7 +91,7 @@ class SlackResponseWorker
   def result_fields(results)
     results.map do |user|
       display_name = user['email']
-      old_score = user['score_last_period']
+      old_score = (user['score_last_period'] * 100.0).round(1)
       new_score = (user['score'] * 100.0).round(1)
 
       score_diff = new_score - old_score
