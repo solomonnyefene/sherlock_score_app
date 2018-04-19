@@ -2,6 +2,8 @@
 # triggers the specific response in the flow.
 
 class SlackResponseWorker
+  SEGMENT_API_URL = 'https://api.segment.io'.freeze
+
   include Sidekiq::Worker
 
   sidekiq_options queue: 'sherlock'
@@ -33,6 +35,8 @@ class SlackResponseWorker
         )
 
         results.empty? ? send_no_result_message(email) : send_result_message(email, results)
+
+        track_command_events
       end
     end
   end
@@ -130,5 +134,51 @@ class SlackResponseWorker
 
   def score
     product.scores.first
+  end
+
+  def users
+    product.account.users
+  end
+
+  def track_command_events
+    requests = users.map do |user|
+      {
+        type: 'track',
+        userId: user.email,
+        event: 'Ran Slack Command'
+      }
+    end
+
+    post('v1/batch', {
+      batch: requests
+    })
+  end
+
+  def post(path, params = {}, headers = {})
+    req(:post, path, params, headers)
+  end
+
+  def req(method, path, params = {}, headers = {})
+    response = connection.send(method) do |request|
+      request.path = path
+      request.headers.merge(headers)
+      request.body = params
+    end
+
+    response.body
+  rescue Faraday::ParsingError => e
+    log("#{method.to_s.upcase} #{path}: #{e}", :error)
+
+    raise
+  end
+
+  def connection
+    @connection ||= Faraday.new(url: SEGMENT_API_URL) do |conn|
+      conn.request :json
+      conn.basic_auth(ENV['SEGMENT_WRITE_KEY'], '')
+      conn.use FaradayMiddleware::Mashify
+      conn.use Faraday::Response::ParseJson
+      conn.adapter Faraday.default_adapter
+    end
   end
 end
