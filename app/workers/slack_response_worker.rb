@@ -102,7 +102,7 @@ class SlackResponseWorker
       indicator = yugeChange ? (score_diff.positive? ? ' 🔥' : ' ❄️') : ''
 
       {
-        value: "*<https://www.sherlockscore.com/user/#{user['id']}|#{display_name}>* *#{new_score}* (#{verb}#{abs_change} points)#{ yugeChange }",
+        value: "*<https://www.sherlockscore.com/user/#{user['id']}|#{display_name}>* *#{new_score}* (#{verb}#{abs_change} points)#{ indicator }",
         short: false
       }
     end
