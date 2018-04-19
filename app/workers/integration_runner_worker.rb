@@ -19,7 +19,7 @@ class IntegrationRunnerWorker
       if connection.integration === 'slack'
         next if scheduled_slack_worker
         Time.use_zone(product.timezone) do
-          klass.perform_at(Time.zone.now.next_day.change({hour: 9, min: 0}).to_f, connection_message(connection))
+          klass.perform_at(Time.zone.now.change({hour: 9, min: 0}).to_f, connection_message(connection))
         end
       else
         klass.perform_async(connection_message(connection))
