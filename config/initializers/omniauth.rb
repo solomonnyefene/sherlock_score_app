@@ -38,6 +38,8 @@ Rails.application.config.middleware.use OmniAuth::Builder do
              'bot',
              'chat:write:bot',
              'channels:read',
-             'groups:read'
+             'groups:read',
+             'command'
            ].join(',')
 end
+
