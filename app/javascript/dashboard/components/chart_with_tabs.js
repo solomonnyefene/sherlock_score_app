@@ -23,12 +23,13 @@ class ChartWithTabs extends Component {
     scoreQuantiles: PropTypes.array.isRequired,
     activeUsersCount: PropTypes.number.isRequired,
     scoreOverTime: PropTypes.array.isRequired,
+    activeUsersOverTime: PropTypes.array.isRequired,
     lastExport: PropTypes.string.isRequired
   };
 
   render () {
     const { score, dashboardCharts } = this.props;
-    const { data: { scoreQuantiles, activeUsersCount, scoreOverTime, lastExport } } = dashboardCharts;
+    const { data: { scoreQuantiles, activeUsersCount, scoreOverTime, activeUsersOverTime, lastExport } } = dashboardCharts;
     const tabs = [
       {
         key: 'distribution',
@@ -40,7 +41,7 @@ class ChartWithTabs extends Component {
       {
         key: 'overtime',
         name: 'Over Time',
-        render: () => <ScoreOverTime overTime={scoreOverTime} lastExport={lastExport} />
+        render: () => <ScoreOverTime activeUsers={activeUsersOverTime} overTime={scoreOverTime} lastExport={lastExport} />
       }
     ];
 

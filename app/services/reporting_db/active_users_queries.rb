@@ -337,5 +337,18 @@ module ReportingDB
         WHERE id IN (SELECT event_id FROM event_weights)
       ].squish, as: :array).to_h
     end
+
+    def active_users_over_time(lookback: 7)
+      query(%[
+        SELECT
+          COUNT(DISTINCT user_id) as active_users,
+          days_ago
+        FROM user_event_counts
+        WHERE event_id IN (SELECT event_id from event_weights)
+        GROUP BY days_ago
+        ORDER BY days_ago ASC
+        LIMIT #{ lookback };
+      ].squish).to_a
+    end
   end
 end

@@ -8,11 +8,16 @@ import moment from 'moment';
 import { round } from 'util/format';
 
 const DATE_FORMAT = 'll';
-const DATA_X = 'Avg Score';
+const DATA_X = {
+  avg_score: 'Avg Score',
+  total_score: 'Total Score',
+  active_users: 'Active Users',
+};
 const DATA_Y = 'Date';
 const CHART_MULTIPLIERS = {
   'avg_score': 100,
-  'total_score': 100
+  'total_score': 100,
+  'active_users': 1
 };
 const RANGE_BUFFER = 0.1;
 const RANGE = [
@@ -55,6 +60,7 @@ const YAxisTick = ({ x, y, stroke, payload }) => {
 class ScoreOverTime extends Component {
   static propTypes = {
     overTime: PropTypes.array.isRequired,
+    activeUsers: PropTypes.array.isRequired,
     lastExport: PropTypes.string.isRequired
   };
 
@@ -63,10 +69,12 @@ class ScoreOverTime extends Component {
   };
 
   getChartData (type, multiplier) {
-    const { overTime, lastExport } = this.props;
-    const sortedData = sortBy(overTime, ({ days_ago }) => -days_ago);
+    const { overTime, activeUsers, lastExport } = this.props;
+    const data = type === 'active_users' ? activeUsers : overTime
+    const sortedData = sortBy(data, ({ days_ago }) => -days_ago);
+    const labelX = DATA_X[type]
     const chartData = sortedData.map(({ [type]: graphData, days_ago }) => ({
-      [DATA_X]: round(graphData * multiplier),
+      [labelX]: round(graphData * multiplier),
       [DATA_Y]: moment(lastExport).subtract(days_ago, 'days').format(DATE_FORMAT)
     }));
 
@@ -89,6 +97,7 @@ class ScoreOverTime extends Component {
           >
             <option value="total_score">Total Score Over Time</option>
             <option value="avg_score">Average Score Over Time</option>
+            <option value="active_users">Active Users Over Time</option>
           </select>
         </h3>
         <ResponsiveContainer width="100%" height={400}>
@@ -109,7 +118,7 @@ class ScoreOverTime extends Component {
               tickSize={15}
             />
             <YAxis
-              dataKey={DATA_X}
+              dataKey={DATA_X[chartType]}
               tick={<YAxisTick />}
               axisLine={false}
               tickLine={false}
@@ -119,7 +128,7 @@ class ScoreOverTime extends Component {
             <Tooltip />
             <Line
               type="monotone"
-              dataKey={DATA_X}
+              dataKey={DATA_X[chartType]}
               strokeWidth={3}
               stroke="#65cca3"
               dot={false}
