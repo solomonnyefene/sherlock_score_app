@@ -2,5 +2,6 @@
   score_quantiles: @quantiles,
   active_users_count: @count,
   score_over_time: @over_time,
-  last_export: @last_export&.iso8601
+  last_export: @last_export&.iso8601,
+  active_users_over_time: @active_users
 }
