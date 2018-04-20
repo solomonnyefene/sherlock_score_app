@@ -48,6 +48,9 @@ class Summary extends Component {
     const lookbackDays = score.getConfig().getLookbackInDays();
 
     const overTimeTotal = scoreOverTime.map(score => score.total_score).reverse();
+    if (overTimeTotal.length === 1) {
+      overTimeTotal.unshift(0)
+    }
     // const overTimeAvg = scoreOverTime.map(score => score.avg_score).reverse();
     // const overTimeActives = scoreOverTime.map(score => score.total_score / score.avg_score).reverse();
 
