@@ -30,6 +30,12 @@ class ChartWithTabs extends Component {
   render () {
     const { score, dashboardCharts } = this.props;
     const { data: { scoreQuantiles, activeUsersCount, scoreOverTime, activeUsersOverTime, lastExport } } = dashboardCharts;
+
+    const activeUsers = scoreOverTime.map(score => ({
+      days_ago: score.days_ago,
+      active_users: score.total_score / score.avg_score
+    })).reverse();
+
     const tabs = [
       {
         key: 'distribution',
@@ -41,7 +47,7 @@ class ChartWithTabs extends Component {
       {
         key: 'overtime',
         name: 'Over Time',
-        render: () => <ScoreOverTime activeUsers={activeUsersOverTime} overTime={scoreOverTime} lastExport={lastExport} />
+        render: () => <ScoreOverTime activeUsers={activeUsers} overTime={scoreOverTime} lastExport={lastExport} />
       }
     ];
 
