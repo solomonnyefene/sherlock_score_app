@@ -201,7 +201,7 @@ module ReportingDB
           JOIN user_traits_resolved_values AS utrvs
           ON utrvs.user_id = score_table.user_id
           AND utrvs.trait_id = (
-            SELECT id FROM traits WHERE name = 'email'
+            SELECT id FROM traits WHERE name = 'email' AND scope = 'user'
           )
         ORDER BY score #{order}
         LIMIT ?
