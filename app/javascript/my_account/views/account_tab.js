@@ -34,6 +34,9 @@ class AccountTab extends Component {
       status: PropTypes.string,
       trial_end: PropTypes.string,
       stripe_plan_id: PropTypes.string
+    }).isRequired,
+    account: PropTypes.shape({
+      custom_segments_allowed: PropTypes.number
     }).isRequired
   };
 
@@ -92,6 +95,7 @@ class AccountTab extends Component {
   }
 
   render () {
+    const { account: { custom_segments_allowed } } = this.context
     const { product } = this.props;
     const { data: { account, usage } } = this.props.account;
     const companyFields = [
@@ -137,7 +141,7 @@ class AccountTab extends Component {
       {
         key: 'segments',
         field: 'Custom segments',
-        value: `${usage.custom_segments} of ${usage.custom_segments_allowed}`
+        value: `${usage.custom_segments} of ${custom_segments_allowed}`
       }
     ];
 
