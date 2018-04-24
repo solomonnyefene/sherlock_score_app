@@ -13,6 +13,7 @@ Rails.application.routes.draw do
   get '/how-it-works', to: 'marketing#how_it_works'
   get '/pricing', to: 'marketing#pricing'
   get '/connect-segment', to: 'marketing#connect_segment'
+  get '/connect-segment-success', to: 'marketing#connect_segment_success'
   get '/privacy', to: 'marketing#privacy'
   get '/terms-of-use', to: 'marketing#terms'
 

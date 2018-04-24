@@ -5,10 +5,6 @@ import logo from './layout/logo.png';
 
 
 export default class Blank extends Component {
-  componentDidMount() {
-    analytics.track('Connected to Segment');
-  }
-
   render() {
     return (
       <div className={styles.container}>
