@@ -127,21 +127,6 @@ class AccountTab extends Component {
         key: 'mau',
         field: 'Monthly active users',
         value: `${numeric(usage.monthly_active_users)} of ${numeric(usage.monthly_active_users_allowed)}`
-      },
-      {
-        key: 'profiles',
-        field: 'Scoring profiles',
-        value: `${usage.scoring_profiles} of ${usage.scoring_profiles_allowed}`
-      },
-      {
-        key: 'seats',
-        field: 'Seats',
-        value: `${usage.seats} of ${usage.seats_allowed}`
-      },
-      {
-        key: 'segments',
-        field: 'Custom segments',
-        value: `${usage.custom_segments} of ${custom_segments_allowed}`
       }
     ];
 
