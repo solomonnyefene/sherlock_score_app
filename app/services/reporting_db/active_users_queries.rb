@@ -274,7 +274,7 @@ module ReportingDB
           score_#{lookback}d_ago as score_last_period,
           (score_today - score_#{lookback}d_ago) as score_change
         FROM user_traits_resolved_values
-        JOIN current_user_score_trends_#{lookback}d USING (user_id)
+        LEFT JOIN current_user_score_trends_#{lookback}d USING (user_id)
         WHERE trait_name = "email"
         AND last_value LIKE CONCAT('%', ? ,'%')
         LIMIT ?
