@@ -96,7 +96,7 @@ class SlackResponseWorker
     results.map do |user|
       display_name = user['email']
       if !user['score']
-        return {
+        next {
           value: "*<https://www.sherlockscore.com/user/#{user['id']}|#{display_name}>*",
           short: false
         }
