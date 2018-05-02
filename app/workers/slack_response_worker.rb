@@ -95,6 +95,12 @@ class SlackResponseWorker
   def result_fields(results)
     results.map do |user|
       display_name = user['email']
+      if !user['score']
+        return {
+          value: "*<https://www.sherlockscore.com/user/#{user['id']}|#{display_name}>*",
+          short: false
+        }
+      end
       old_score = (user['score_last_period'] * 100.0).round(1)
       new_score = (user['score'] * 100.0).round(1)
 
