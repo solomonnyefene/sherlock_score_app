@@ -5,7 +5,7 @@ import { get } from 'util/request_helpers';
 import { any, isNull } from 'underscore';
 
 const getEvent =
-  ({ loader = null } = {}) =>
+  ({ loader = null, lookback = null } = {}) =>
     ComposedComponent =>
       @getScore({ loader: <h1>Loading…</h1> })
       class getEvent extends Component {
@@ -23,7 +23,7 @@ const getEvent =
 
         componentWillMount() {
           const { id, score } = this.props;
-          const url = `/scores/${score.id}/event/${id}`;
+          const url = `/scores/${score.id}/event/${id}?lookback=${lookback}`;
 
           get(url, ({ event, top_groups, top_users, occurrences_over_time, people_over_time, last_export }) => {
             this.setState({

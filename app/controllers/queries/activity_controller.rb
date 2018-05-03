@@ -12,6 +12,7 @@ module Queries
       @occurrences_over_time = db.occurrences_over_time_for_event(params[:id])
       @people_over_time = db.people_over_time_for_event(params[:id])
       @last_export = db.updated_at
+      @lookback = params[:lookback] || lookback
     end
 
     private
