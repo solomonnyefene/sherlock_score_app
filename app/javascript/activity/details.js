@@ -6,13 +6,29 @@ import Heading from 'components/layout/heading';
 import TopUsers from './components/top_users';
 import TopAccounts from './components/top_accounts';
 import CountsOverTime from './components/counts_over_time';
-import getEvent from 'components/decorators/get_event';
 import { toCapitalizedWords } from 'util/casing';
 import { numeric, round } from 'util/format';
-
+import getScore from 'components/decorators/get_score';
+import lookup from 'decorators/lookup';
+import Select from 'components/km_select';
 import styles from './details.scss';
 
-@getEvent()
+const urlParams = new URLSearchParams(window.location.search)
+const LOOKBACK_OPTIONS = [
+  { name: 'Yesterday', key: 1 },
+  { name: 'Last 7 days', key: 7 },
+  { name: 'Last 30 days', key: 30 },
+]
+
+@getScore({ loader: <h1>Loading...</h1> })
+@lookup({
+  id: 'activityQuery',
+  path: ({ id, score }) => `/scores/${score.id}/event/${id}`,
+  params: ({ id, score }) => ({
+    lookback: urlParams.get('lookback') || score.getConfig().getLookbackInDays()
+  }),
+  loader: <h1>Loading...</h1>
+})
 class ActivityDetail extends Component {
   static propTypes = {
     event: PropTypes.array.isRequired,
@@ -23,11 +39,13 @@ class ActivityDetail extends Component {
     lastExport: PropTypes.string.isRequired
   };
 
-  componentDidMount() {
-    const { event: { name } } = this.props;
-    analytics.track('Activity detail viewed', {
-      "Event name": name
-    });
+  componentWillUpdate(nextProps) {
+    if (this.props.activityQuery.loading && !nextProps.activityQuery.loading) {
+      const { event: { name } } = nextProps.activityQuery.data;
+      analytics.track('Activity detail viewed', {
+        "Event name": name
+      });
+    }
   }
 
   _renderTile ({ name, value }) {
@@ -39,8 +57,20 @@ class ActivityDetail extends Component {
     );
   }
 
+
+  onLookbackChange ({ key }) {
+    const { score, activityQuery: { params, updateParams } } = this.props
+    updateParams({ lookback: key })
+  }
+
   render() {
-    const { score, event: { name, active_users, total_events, avg_score }, topUsers, occurrencesOverTime, peopleOverTime, lastExport, topAccounts } = this.props;
+    const { score, activityQuery } = this.props
+    const { lookback, event: { name, active_users, total_events, avg_score } = {}, topUsers, occurrencesOverTime, peopleOverTime, lastExport, topAccounts } = activityQuery.data
+
+    if (activityQuery.loading) {
+      return "Loading..."
+    }
+
     const tiles = [
       { name: 'Total users', value: numeric(active_users) },
       { name: 'Total times', value: numeric(total_events) },
@@ -48,14 +78,13 @@ class ActivityDetail extends Component {
       { name: 'Avg score', value: round(avg_score * 100, 0) }
     ];
 
-    // We must have an easier way to get this...
-    const lookback = score.get('config').get('lookback') / 24 / 60 / 60 / 1000;
-
     return (
       <div>
         <Heading>
           <Link to="/activity">Activity</Link> / {name}
-          <span className={styles.lookback}>last {lookback} {lookback === 1 ? 'day' : 'days'}</span>
+          <div className={styles.lookback}>
+            <Select options={LOOKBACK_OPTIONS} onChange={e => this.onLookbackChange(e)} value={lookback} />
+          </div>
         </Heading>
 
         <div className={styles.container}>

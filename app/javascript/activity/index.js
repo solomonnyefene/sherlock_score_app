@@ -26,12 +26,12 @@ const OPTIONS = [
   { name: 'All events', key: 'all' }
 ];
 
-const COLUMNS = [
+const COLUMNS = lookback => ([
   {
     id: 'name',
     name: 'Event Name',
     type: 'bold',
-    render: ({ id, name }) => <Link to={`/activity/${id}`}>{titleize(name)}</Link>
+    render: ({ id, name }) => <Link to={`/activity/${id}?lookback=${lookback}`}>{titleize(name)}</Link>
   },
   {
     id: 'active_users',
@@ -54,7 +54,7 @@ const COLUMNS = [
     type: 'donut',
     render: ({ avg_score }) => round((avg_score * 100), 0)
   }
-];
+]);
 
 const Loading = () => (
   <div>
@@ -62,7 +62,7 @@ const Loading = () => (
     <div className={styles.container}>
       <div className={styles.activeUsers}>
         <div className={styles.loading}></div>
-        <LoadingTable rows={20} columns={COLUMNS} />
+        <LoadingTable rows={20} columns={COLUMNS(7)} />
       </div>
     </div>
   </div>
@@ -109,7 +109,7 @@ export default class Activity extends Component {
               </div>
               <Select options={OPTIONS} onChange={e => this.onChange(e)} value={event_filter} />
             </h1>
-            <Table onSort={onSort} columns={COLUMNS} data={activity} />
+            <Table onSort={onSort} columns={COLUMNS(lookback)} data={activity} />
             <Paginator {...paginator} />
           </div>
         </div>
