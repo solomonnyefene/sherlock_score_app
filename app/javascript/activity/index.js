@@ -15,6 +15,11 @@ import LoadingTable from 'components/loading_table';
 import styles from './index.scss';
 
 const DEFAULT_EVENT_FILTER = 'scored';
+const LOOKBACK_OPTIONS = [
+  { name: 'Yesterday', key: 1 },
+  { name: 'Last 7 days', key: 7 },
+  { name: 'Last 30 days', key: 30 },
+]
 const OPTIONS = [
   { name: 'Scored events', key: 'scored' },
   { name: 'Non-scored events', key: 'nonscored' },
@@ -67,9 +72,10 @@ const Loading = () => (
 @lookup({
   id: 'activityQuery',
   path: ({ score }) => `/scores/${score.id}/activity`,
-  params: {
-    event_filter: DEFAULT_EVENT_FILTER
-  },
+  params: ({ score }) => ({
+    event_filter: DEFAULT_EVENT_FILTER,
+    lookback: score.getConfig().getLookbackInDays()
+  }),
   loader: <Loading />
 })
 export default class Activity extends Component {
@@ -83,6 +89,11 @@ export default class Activity extends Component {
     updateParams({ event_filter: key })
   }
 
+  onLookbackChange ({ key }) {
+    const { score, activityQuery: { params, updateParams } } = this.props
+    updateParams({ lookback: key })
+  }
+
   render() {
     const { activityQuery } = this.props;
     const { data:{ lookback, activity }, onSort, params: { event_filter }, ...paginator } = activityQuery;
@@ -93,7 +104,9 @@ export default class Activity extends Component {
         <div className={styles.container}>
           <div className={styles.activeUsers}>
             <h1 className={styles.events}>
-              <div className={styles.dateRange}>last {lookback} days</div>
+              <div className={styles.dateRange}>
+                <Select options={LOOKBACK_OPTIONS} onChange={e => this.onLookbackChange(e)} value={lookback} />
+              </div>
               <Select options={OPTIONS} onChange={e => this.onChange(e)} value={event_filter} />
             </h1>
             <Table onSort={onSort} columns={COLUMNS} data={activity} />
