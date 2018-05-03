@@ -2,6 +2,7 @@ module Queries
   class ActivityController < Queries::QueryController
     def index
       @result, @total = db.events_by_type(params[:event_filter], all_params)
+      @lookback = params[:lookback] || lookback
     end
 
     def show
@@ -16,11 +17,11 @@ module Queries
     private
 
     def all_params
-      params.permit(:limit, :offset, :order, :by).merge(query_params).to_h.symbolize_keys
+      params.permit(:limit, :offset, :order, :by, :lookback).merge(query_params).to_h.symbolize_keys
     end
 
     def query_params
-      { lookback: lookback }
+      { lookback: params[:lookback] || lookback }
     end
   end
 end

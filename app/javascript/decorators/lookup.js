@@ -159,9 +159,12 @@ const lookup = defaultProps => (
       }
 
       _updateParams = newParams => {
-        this.setState(({ params }) => ({
-          params: { ...params, ...newParams }
-        }), this._resetResults)
+        this.setState(({ params }) => {
+          const computedParams = typeof params === 'function' ? params(this.props) : params
+          return {
+            params: { ...computedParams, ...newParams }
+          }
+        }, this._resetResults)
       }
 
       render() {
