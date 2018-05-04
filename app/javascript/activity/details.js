@@ -65,7 +65,7 @@ class ActivityDetail extends Component {
 
   render() {
     const { score, activityQuery } = this.props
-    const { lookback, event: { name, active_users, total_events, avg_score } = {}, topUsers, occurrencesOverTime, peopleOverTime, lastExport, topAccounts } = activityQuery.data
+    const { lookback, event: { name, active_users, total_events, avg_score } = {}, topUsers, occurrencesOverTime, peopleOverTime, lastExport, topGroups } = activityQuery.data
 
     if (activityQuery.loading) {
       return "Loading..."
@@ -102,7 +102,7 @@ class ActivityDetail extends Component {
             <TopUsers topUsers={topUsers} />
           </div>
           <div className={styles.accounts}>
-            <TopAccounts topAccounts={topAccounts} />
+            <TopAccounts topAccounts={topGroups} />
           </div>
         </div>
       </div>
