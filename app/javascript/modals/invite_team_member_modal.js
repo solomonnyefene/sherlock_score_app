@@ -21,6 +21,7 @@ class InviteTeamMemberModal extends Component {
   handleInvite = () => {
     // Set state
     this.setState({ loading: true })
+    analytics.track('Team member added')
     // Send Post
     post(`/accounts/${this.props.accountId}/accounts_users`, {
       emails: this.state.emails
