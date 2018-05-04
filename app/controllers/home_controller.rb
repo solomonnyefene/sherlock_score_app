@@ -5,10 +5,12 @@ class HomeController < KmAuthenticatedController
   def index
     @product = @current_user.products.first
     @account = @product.account
-    @accounts_user = AccountsUser.find_by(user_id: current_user.id, account_id: @account.id)
     @subscription = @account.subscription
     @last_export = db ? db.updated_at : nil
     @admin_authenticated = session[:admin_authenticated]
+
+    @accounts_user = AccountsUser.find_by(user_id: current_user.id, account_id: @account.id)
+    @owners = @account.users.select{ |u| u.accounts_users.first.role === 'owner'}
   end
 
   private
