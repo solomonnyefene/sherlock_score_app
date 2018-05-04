@@ -41,10 +41,12 @@ module ReportingDB
 
       query(%[
         SELECT
-          COUNT(DISTINCT(user_id)) AS count,
+          COUNT(DISTINCT(id)) AS count,
           ROUND(AVG(score) * 100, 1) AS average_score
-        FROM current_user_scores_#{lookback}d
-        WHERE user_id IN (#{escape(users.join(', '))})
+        FROM users
+        LEFT JOIN current_user_scores_#{lookback}d scores
+          ON users.id = scores.user_id
+        WHERE id IN (#{escape(users.join(', '))})
       ].squish).to_a
     end
 
@@ -67,7 +69,8 @@ module ReportingDB
         SELECT breakdown.*,
           emails.user_id as id,
           emails.last_value AS email
-        FROM (
+        FROM user_traits_resolved_values AS emails
+        LEFT JOIN (
           SELECT
             scores.score_today as score,
             scores.score_yesterday,
@@ -82,10 +85,9 @@ module ReportingDB
               ON events.id = event_id
           GROUP BY score_events.user_id
         ) AS breakdown
-          JOIN user_traits_resolved_values AS emails
-            ON emails.user_id = breakdown.user_id AND
-               emails.trait_name = 'email'
+        ON emails.user_id = breakdown.user_id
         #{where}
+        AND emails.trait_name = 'email'
         ORDER BY `#{escape(by)}` #{escape(order)}, email DESC
         LIMIT ?
         OFFSET ?;
