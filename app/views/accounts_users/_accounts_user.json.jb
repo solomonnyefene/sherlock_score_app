@@ -2,5 +2,8 @@
   id: user.id,
   email: user.email,
   name: user.name,
-  created_at: user.created_at
+  created_at: user.created_at,
+  last_sign_in_at: user.last_sign_in_at,
+  invitation_created_at: user.invitation_created_at,
+  invitation_accepted_at: user.invitation_accepted_at
 }

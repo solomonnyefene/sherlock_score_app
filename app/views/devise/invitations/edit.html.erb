@@ -1,0 +1,61 @@
+<div class="devise">
+<div class="accept-invite">
+  <div class="logo-container">
+    <img class="logo" src="https://cdn.filestackcontent.com/lzh7mR1QP2euArELiU7Q" />
+  </div>
+
+  <h1>You've been invited to join Sherlock!</h1>
+  <h2>Please create your acccount to begin.</h2>
+<%= form_for resource, :as => resource_name, :url => invitation_path(resource_name), :html => { :method => :put } do |f| %>
+  <span><%= devise_error_messages! %></span>
+  <%= f.hidden_field :invitation_token, readonly: true %>
+
+      <div class="field">
+      <%= f.label :email %>
+      <%= f.email_field :email, disabled: true %>
+    </div>
+
+        <div class="field">
+      <label>Your role</label>
+      <select name="user[role]">
+        <option>None</option>
+        <option>CEO</option>
+        <option>Founder/CEO</option>
+        <option>Product</option>
+        <option>Marketing</option>
+        <option>Customer Success</option>
+        <option>Sales</option>
+        <option>Other</option>
+      </select>
+    </div>
+
+    <% if f.object.class.require_password_on_accepting %>
+    <div class="field">
+              <%= f.label :password, "Password<br /><em>(#{@minimum_password_length} characters minimum)</em>".html_safe %>
+              <%= f.password_field :password, autocomplete: "off" %>
+
+            <svg class="showpass" fill="#000000" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M0 0h24v24H0z" fill="none"/>
+              <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
+            </svg>
+    </div>
+    <% end %>
+
+ <%= f.submit "Create account and join team", :class => "submit" %><% end %>
+</div>
+</div>
+
+<script>
+  var eye = document.querySelector(".showpass");
+  eye.addEventListener("click", function(){
+    var pass = document.getElementById("user_password");
+
+    if (pass.type === 'password') {
+      pass.type = 'text';
+      eye.classList.add('active');
+    } else {
+      pass.type = 'password';
+      eye.classList.remove('active');
+    }
+  });
+</script>

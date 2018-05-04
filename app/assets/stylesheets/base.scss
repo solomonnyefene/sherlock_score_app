@@ -44,9 +44,38 @@ main {
     top: 0;
     left: 0;
     transform: translateY(-100%);
+    width: 100%;
 
     .logo {
       height: 60px;
+    }
+  }
+
+  .accept-invite {
+    h1 {
+      font-size: 30px;
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      font-size: 20px;
+      margin: 25px 0px;
+    }
+
+    input[type="email"]:disabled {
+      background: #dddddd;
+    }
+
+    .submit {
+      margin: 25px auto;
+      border-color: #39c99c;
+      background: #39c99c;
+      color: #fff;
+      padding: 10px 30px;
+      border-radius: 4px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
     }
   }
 
@@ -239,7 +268,7 @@ y41IDEzLjUgMTkyIDMxLjMgMTkyeiIgc3R5bGU9ImZpbGw6ICNjY2M7Ii8+PC9zdmc+');
     position: absolute;
     fill: #ccc;
     transition: all 200ms ease-in-out;
-    transform: translate(-30px, 8px); 
+    transform: translate(-30px, 8px);
   }
 
   .showpass.active {

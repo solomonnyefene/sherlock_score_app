@@ -80,7 +80,10 @@ export const get = (url = '/', callback = noop) => {
 export const post = (url = '/', params = {}, callback = noop) => {
   const config = postConfig(params);
 
-  return request(url, config).then(callback);
+  return request(url, config).then(r => {
+    callback(r)
+    return r
+  });
 };
 
 export const patch = (url = '/', params = {}, callback = noop) => {
