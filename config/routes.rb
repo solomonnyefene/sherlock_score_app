@@ -28,6 +28,8 @@ Rails.application.routes.draw do
     resource :customer, only: [:create, :update]
     resource :subscription, only: [:create, :update, :destroy]
     resources :accounts_users, only: [:create, :index]
+    put 'accounts_users', to: 'accounts_users#update', member: true
+    delete 'accounts_users', to: 'accounts_users#destroy', member: true
     resources :invoices, only: :index
   end
 
