@@ -8,6 +8,9 @@ class HomeController < KmAuthenticatedController
     @subscription = @account.subscription
     @last_export = db ? db.updated_at : nil
     @admin_authenticated = session[:admin_authenticated]
+
+    @accounts_user = AccountsUser.find_by(user_id: current_user.id, account_id: @account.id)
+    @owners = @account.users.select{ |u| u.accounts_users.first.role === 'owner'}
   end
 
   private
