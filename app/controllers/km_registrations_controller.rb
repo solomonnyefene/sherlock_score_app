@@ -13,6 +13,8 @@ class KmRegistrationsController < AuthenticatedController
   def create
     account = current_user.accounts.create(account_params)
     account.products.create(product_params)
+    accounts_user = AccountsUser.find_by(account_id: account.id, user_id: current_user.id)
+    accounts_user.update(role: 'owner')
     Subscription.create(account: account, **subscription_params)
 
     redirect_to '/connect-segment'
