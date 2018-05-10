@@ -151,7 +151,7 @@
         }
         &:nth-child(3) {
           transform: scale(.85);
-          
+
           .score {
             background: rgba(242, 227, 53, .85);
           }
@@ -161,7 +161,7 @@
         }
         &:nth-child(4) {
           transform: scale(.8);
-          
+
           .score {
             background: rgba(244, 170, 51, .7);
           }
@@ -396,8 +396,8 @@
   }
 
   .quote {
-    background: #f2f2f2;
-    color: #4E566B;
+    background: #39C99C;
+    color: #FFFFFF;
     height: 120px;
     padding: 20px 0;
     text-align: center;
@@ -433,7 +433,7 @@
       .author {
         margin-top: 20px;
         font-weight: 300;
-        color: #888;
+        color: #FFFFFF;
       }
     }
   }
@@ -718,7 +718,7 @@
       &:nth-child(2) {
         grid-column-start: 2;
         grid-column-end: 3;
-        
+
         .icon {
           color: $blue;
         }
@@ -726,7 +726,7 @@
       &:nth-child(3) {
         grid-column-start: 3;
         grid-column-end: 4;
-        
+
         .icon {
           color: $red;
         }
