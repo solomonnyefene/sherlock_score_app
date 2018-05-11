@@ -13,6 +13,10 @@ class Ability
       subscription.in_good_standing? && users.find_by(id: user.id).present?
     end
 
+    can :crud, Account do |account|
+      account.users.find_by(id: user.id).present?
+    end
+
     can :crud, Product do |product|
       account = product.account
       users = account.users
