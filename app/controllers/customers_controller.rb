@@ -24,7 +24,7 @@ class CustomersController < KmAuthenticatedController
 
   def update
     # Update Stripe
-    customer = Stripe::Customer.retrieve(subscription.stripe_customer_id, default_stripe_params)
+    customer = Stripe::Customer.retrieve(subscription.stripe_customer_id)
     customer.source = params.require(:stripe_card_id)
     customer.save
     # Update local cache of subscription data
@@ -45,14 +45,10 @@ class CustomersController < KmAuthenticatedController
   private
 
   def create_params
-    default_stripe_params.merge(
+    {
       email: current_user.email,
       source: params.require(:stripe_card_id)
-    )
-  end
-
-  def default_stripe_params
-    { api_key: ENV['STRIPE_SECRET_API_KEY'] }
+    }
   end
 
   def subscription

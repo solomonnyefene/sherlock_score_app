@@ -24,7 +24,7 @@ class SubscriptionsController < KmAuthenticatedController
 
   def update
     # Update Stripe
-    item = Stripe::SubscriptionItem.retrieve(subscription.stripe_subscription_item_id, default_stripe_params)
+    item = Stripe::SubscriptionItem.retrieve(subscription.stripe_subscription_item_id)
     item.plan = params.require(:plan_id)
     item.save
     # Update local cache of subscription data
@@ -36,8 +36,7 @@ class SubscriptionsController < KmAuthenticatedController
   def destroy
     # Cancel Stripe subscription
     Stripe::Subscription.retrieve(
-      subscription.stripe_subscription_id,
-      default_stripe_params
+      subscription.stripe_subscription_id
     ).delete
 
     # Update local cache of subscription data and destroy user
@@ -68,15 +67,11 @@ class SubscriptionsController < KmAuthenticatedController
   end
 
   def create_params
-    default_stripe_params.merge(
+    {
       items: [{ plan: params.require(:plan_id) }],
       customer: @account.subscription.stripe_customer_id,
       coupon: params[:coupon]
-    ).compact
-  end
-
-  def default_stripe_params
-    { api_key: ENV['STRIPE_SECRET_API_KEY'] }
+    }.compact
   end
 
   def log_stripe_errors
