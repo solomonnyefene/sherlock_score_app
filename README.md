@@ -54,7 +54,14 @@ $ bin/rspec
 Deployment
 ---
 
-?
+Checkout the code you want deployed, update the tag, and push the new tags.
+```
+$ git checkout master
+$ git tag -f stage
+$ git push origin stage -f
+$ git tag -f production
+$ git push origin production -f
+```
 
 Onboarding
 ---
