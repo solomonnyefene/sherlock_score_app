@@ -21,6 +21,7 @@ gem 'devise', '~> 4.3.0'
 gem 'devise-encryptable', '~> 0.2.0'
 gem 'devise-argon2', '~> 1.0.2'
 gem 'devise_invitable', '~> 1.7.0'
+gem 'dotenv-rails', '~> 2.2.1'
 gem 'faraday', '~> 0.13.1'
 gem 'faraday_middleware', '~> 0.12.2'
 gem 'hashie', '~> 3.5.6'
@@ -54,7 +55,6 @@ group :development do
 end
 
 group :development, :test do
-  gem 'dotenv-rails', '~> 2.2.1'
   gem 'factory_bot_rails', '~> 4.8.2'
   gem 'rspec-rails', '~> 3.7.1'
 end
