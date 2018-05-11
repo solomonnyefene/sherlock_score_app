@@ -1,6 +1,8 @@
 class CustomersController < KmAuthenticatedController
   load_and_authorize_resource :account
 
+  before_action :log_stripe_errors, if: :no_stripe_key?
+
   def create
     # Update Stripe
     customer = Stripe::Customer.create(create_params)
@@ -22,7 +24,7 @@ class CustomersController < KmAuthenticatedController
 
   def update
     # Update Stripe
-    customer = Stripe::Customer.retrieve(subscription.stripe_customer_id)
+    customer = Stripe::Customer.retrieve(subscription.stripe_customer_id, default_stripe_params)
     customer.source = params.require(:stripe_card_id)
     customer.save
     # Update local cache of subscription data
@@ -43,13 +45,25 @@ class CustomersController < KmAuthenticatedController
   private
 
   def create_params
-    {
+    default_stripe_params.merge(
       email: current_user.email,
       source: params.require(:stripe_card_id)
-    }
+    )
+  end
+
+  def default_stripe_params
+    { api_key: ENV['STRIPE_SECRET_API_KEY'] }
   end
 
   def subscription
     @subscription ||= @account.subscription
+  end
+
+  def log_stripe_errors
+    logger.error "Stripe error: No secret key set. key=#{ENV['STRIPE_SECRET_API_KEY'].inspect}"
+  end
+
+  def no_stripe_key?
+    ENV['STRIPE_SECRET_API_KEY'].blank?
   end
 end

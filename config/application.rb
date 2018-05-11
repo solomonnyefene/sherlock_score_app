@@ -15,12 +15,13 @@ require "sprockets/railtie"
 # Require the gems listed in Gemfile, including any gems
 # you've limited to :test, :development, or :production.
 Bundler.require(*Rails.groups)
+Dotenv::Railtie.load
 
 module ScoreAppRails
   class Application < Rails::Application
     log_location = ENV['LOG_PATH'] || config.paths['log'].first
     config.logger = Logger.new(log_location)
-    
+
     # Initialize configuration defaults for originally generated Rails version.
     config.load_defaults 5.1
 
