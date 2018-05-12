@@ -39,19 +39,20 @@ class TopAccounts extends Component {
   render () {
     const { topGroupsQuery } = this.props
     const { loading, data, onSort, ...paginator } = topGroupsQuery
-    const { groups = [], total } = data
+    const { groups, total } = data
+    const tableData = groups || [];
 
     return (
       <div className={classNames(styles.topUsers, styles.cell)}>
         <Header styles={styles.header} label="Top Accounts" />
-        {groups.length > 0 ? (
+        {tableData.length > 0 ? (
           <Table
             loading={loading}
             loaderColumns={COLUMNS}
             onSort={onSort}
             initialSortBy="score"
             initialSortDirection="DESC"
-            data={groups}
+            data={tableData}
             columns={COLUMNS} />
         ):(
           <div className={styles.blankMessage}>
