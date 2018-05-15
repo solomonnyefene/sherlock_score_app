@@ -3,7 +3,7 @@ module Billing
     protect_from_forgery except: :create
 
     def create
-      StripeEventWorker.perform(payload, signature, stripe_event_id)
+      StripeEventWorker.perform_async(payload, signature, stripe_event_id)
 
       head :ok
     end
