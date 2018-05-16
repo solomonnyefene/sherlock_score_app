@@ -6,7 +6,6 @@ module Queries
     end
 
     def show
-      puts all_params
       # We have to flush results after each query so the client can
       # send a new one. per: https://github.com/brianmario/mysql2/issues/307#issuecomment-33438621
       @traits = db.traits_for_user(user_id)
