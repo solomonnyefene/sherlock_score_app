@@ -277,6 +277,7 @@ module ReportingDB
         LEFT JOIN current_user_score_trends_#{lookback}d USING (user_id)
         WHERE trait_name = "email"
         AND last_value LIKE CONCAT('%', ? ,'%')
+        ORDER BY score DESC
         LIMIT ?
         OFFSET ?
       ].squish, escape(email), limit, offset).to_a
