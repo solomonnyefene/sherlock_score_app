@@ -52,13 +52,20 @@ module ReportingDB
     # ```
     def event_breakdown_for_user(user_id, lookback:)
       query(%[
-        SELECT weights.event_id, events.name, weight, CAST(event_count AS UNSIGNED) AS event_count
-        FROM event_weights AS weights
-          LEFT JOIN current_user_score_events_#{lookback}d AS user_events
-          ON user_events.event_id = weights.event_id AND
-             user_events.user_id = ?
-          INNER JOIN events ON events.id = weights.event_id;
-      ].squish, user_id)
+        SELECT
+          uec.event_id as event_id,
+          events.name,
+          weight,
+          SUM(count) as event_count
+        FROM user_event_counts AS uec
+        LEFT JOIN events AS events
+        ON events.id = uec.event_id
+        LEFT JOIN event_weights AS weights
+        ON events.id = weights.event_id
+        WHERE uec.user_id = ?
+          AND uec.days_ago < ?
+        GROUP BY event_id;
+      ].squish, user_id, lookback)
     end
 
     # Returns the score and the number of days ago for the given lookback

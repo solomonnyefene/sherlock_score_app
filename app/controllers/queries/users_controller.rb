@@ -28,7 +28,7 @@ module Queries
     end
 
     def query_params
-      @query_params ||= { lookback: lookback }
+      @query_params ||= { lookback: params[:lookback] || lookback }
     end
 
     def user_id
