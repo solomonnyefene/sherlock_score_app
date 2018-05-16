@@ -50,13 +50,14 @@ module ReportingDB
     #      ...
     #    ]
     # ```
-    def event_breakdown_for_user(user_id, lookback:)
+    def event_breakdown_for_user(user_id, lookback:, order: 'DESC', by: 'weight', limit:, offset:)
       query(%[
         SELECT
           uec.event_id as event_id,
           events.name,
           weight,
-          SUM(count) as event_count
+          SUM(count) as event_count,
+          (SUM(count) * weight) as total_weight
         FROM user_event_counts AS uec
         LEFT JOIN events AS events
         ON events.id = uec.event_id
@@ -64,7 +65,8 @@ module ReportingDB
         ON events.id = weights.event_id
         WHERE uec.user_id = ?
           AND uec.days_ago < ?
-        GROUP BY event_id;
+        GROUP BY event_id
+        ORDER BY `#{escape(by)}` #{order}
       ].squish, user_id, lookback)
     end
 

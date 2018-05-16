@@ -12,13 +12,81 @@ import { toCapitalizedWords } from 'util/casing'
 import { get } from 'util/request_helpers'
 import { numeric, round, humanize, titleize } from 'util/format'
 import { findWhere, keys } from 'underscore'
+import Select from 'components/km_select';
 
-const SEGMENT = {
-  1: 'Least Engaged',
-  2: 'Passive',
-  3: 'Engaged',
-  4: 'Most Engaged'
-}
+const LOOKBACK_OPTIONS = [
+  { name: 'Yesterday', key: 1 },
+  { name: 'Last 7 days', key: 7 },
+  { name: 'Last 30 days', key: 30 },
+  { name: 'Last 90 days', key: 90 },
+]
+
+const LOADER_COLUMNS = [
+  {
+    id: 'name',
+    name: 'Event'
+  },
+  {
+    id: 'event_count',
+    name: 'Times',
+    type: 'number',
+    width: 90
+  },
+  {
+    id: 'weight',
+    name: 'Weight',
+    type: 'number',
+    width: 70
+  },
+  {
+    name: 'Total Weight',
+    type: 'number',
+    width: 110
+  },
+  {
+    name: '% of Total Score',
+    type: 'percent',
+    width: 140
+  }
+]
+
+
+const COLUMNS = rawScore => ([
+  {
+    id: 'name',
+    name: 'Event',
+    render: ({ name }) => toCapitalizedWords(name)
+  },
+  {
+    id: 'event_count',
+    name: 'Times',
+    type: 'number',
+    width: 90,
+    render: ({ event_count }) => numeric(event_count)
+  },
+  {
+    id: 'weight',
+    name: 'Weight',
+    type: 'number',
+    width: 70,
+    render: ({ weight }) => numeric(weight)
+  },
+  {
+    id: 'total_weight',
+    name: 'Total Weight',
+    type: 'number',
+    width: 110,
+    render: ({ total_weight }) => numeric(total_weight)
+  },
+  {
+    name: '% of Total Score',
+    type: 'percent',
+    width: 140,
+    render: ({ event_count = 0, weight = 0 }) => {
+      return round(((event_count * weight) / (rawScore || 1)) * 100, 1);
+    }
+  }
+])
 
 const TRAITS = {
   city: {
@@ -88,7 +156,11 @@ const TRAITS = {
 @lookup({
   id: 'person',
   path: ({ score, match }) => `/scores/${score.id}/users/${match.params.userId}`,
-  loader: <h1></h1>
+  params: ({ score }) => ({
+    lookback: score.getConfig().getLookbackInDays()
+  }),
+  sortBy: 'weight',
+  sortDirection: 'DESC'
 })
 export default class UserDetails extends Component {
   static propTypes = {
@@ -101,50 +173,6 @@ export default class UserDetails extends Component {
 
   componentDidMount() {
     analytics.track('Person detail page viewed');
-  }
-
-  renderTable = () => {
-    const { product, person } = this.props
-    const { data: { eventBreakdown } } = person
-
-    const rawScore = eventBreakdown.reduce((total, { event_count = 0, weight = 0 }) => {
-      return total + (event_count * weight);
-    }, 0);
-
-    const columns = [
-      {
-        name: 'Event',
-        render: ({ name }) => toCapitalizedWords(name)
-      },
-      {
-        name: 'Times',
-        type: 'number',
-        width: 90,
-        render: ({ event_count }) => numeric(event_count)
-      },
-      {
-        name: 'Weight',
-        type: 'number',
-        width: 70,
-        render: ({ weight }) => numeric(weight)
-      },
-      {
-        name: 'Total Weight',
-        type: 'number',
-        width: 110,
-        render: ({ event_count = 0, weight = 0 }) => numeric(event_count * weight)
-      },
-      {
-        name: '% of Total Score',
-        type: 'percent',
-        width: 140,
-        render: ({ event_count = 0, weight = 0 }) => {
-          return round(((event_count * weight) / (rawScore || 1)) * 100, 1);
-        }
-      }
-    ]
-
-    return <Table columns={columns} data={eventBreakdown} />
   }
 
   renderSegments = () => {
@@ -167,10 +195,55 @@ export default class UserDetails extends Component {
     );
   }
 
+  onLookbackChange = ({ key }) => {
+    const { person: { updateParams } } = this.props
+    updateParams({ lookback: key })
+  }
+
+  renderLoading() {
+    const { score } = this.props
+    const lookbackInDays = score.getConfig().getLookbackInDays()
+
+    return (
+      <div>
+
+      <Hero lastExport={""} scoreOverTime={[]} email={""} header={""} subHeader={""} score={0} scoreEmoji={""} showAvatar={true} />
+      <div className={styles.container}>
+        <div className={styles.stats}>
+          <div className={styles.cell}>
+            <h1>Segments</h1>
+            <ul className={styles.segments}>
+            </ul>
+          </div>
+
+          <div className={styles.cell}>
+            <h1>Traits</h1>
+            <ul>
+            </ul>
+          </div>
+        </div>
+        <div className={classNames(styles.people, styles.cell)}>
+          <h1 className={ styles.breakdown }>Event breakdown</h1>
+          <div className={styles.dateRange}>
+            <Select options={LOOKBACK_OPTIONS} onChange={this.onLookbackChange} value={lookbackInDays} />
+          </div>
+          <div>
+          <Table loading={true} loaderColumns={LOADER_COLUMNS} columns={LOADER_COLUMNS} />
+          </div>
+        </div>
+      </div>
+    </div>
+    )
+  }
+
   render() {
     const { score: scoreObject, person } = this.props
-    const { scoreOverTime, traits, lastExport } = person.data
+    const { lookback, scoreOverTime, traits, lastExport, eventBreakdown } = person.data
     const lookbackInDays = scoreObject.getConfig().getLookbackInDays()
+
+    if(person.loading) {
+      return this.renderLoading()
+    }
 
     const day0 = scoreOverTime.find(s => s.days_ago === 0) || { days_ago: 0, score: 0 }
     const lastPeriod = scoreOverTime.find(s => s.days_ago === lookbackInDays) || { days_ago: lookbackInDays, score: 0 }
@@ -189,6 +262,11 @@ export default class UserDetails extends Component {
 
     const topTraits = traits.filter(trait => TRAITS[trait.name] && TRAITS[trait.name].primary);
     const secondaryTraits = traits.filter(trait => TRAITS[trait.name] && !TRAITS[trait.name].primary);
+
+
+    const rawScore = eventBreakdown.reduce((total, { event_count = 0, weight = 0 }) => {
+      return total + (event_count * weight);
+    }, 0);
 
     return (
       <div>
@@ -213,8 +291,11 @@ export default class UserDetails extends Component {
           </div>
           <div className={classNames(styles.people, styles.cell)}>
             <h1 className={ styles.breakdown }>Engagement score breakdown</h1>
+            <div className={styles.dateRange}>
+              <Select options={LOOKBACK_OPTIONS} onChange={this.onLookbackChange} value={lookback} />
+            </div>
             <div>
-              { this.renderTable() }
+            <Table loading={person.loading} onSort={person.onSort} columns={COLUMNS(rawScore)} data={eventBreakdown} />
             </div>
           </div>
         </div>
