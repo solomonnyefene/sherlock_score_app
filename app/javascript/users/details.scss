@@ -69,6 +69,17 @@
 
   .people {
     grid-column: 2;
+    position: relative;
+
+    .dateRange {
+      position: absolute;
+      top: 30px;
+      right: 12px;
+      transform: translateY(-50%);
+      color: $black50;
+      font-size: 16px;
+      font-weight: 400;
+    }
 
     h1.breakdown {
       font-size: 18px;
