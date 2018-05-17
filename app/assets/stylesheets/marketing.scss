@@ -30,7 +30,7 @@ $spacers: map-merge((
 
 .jumbotron {
   height: 70vh;
-  background: url(hero.png);
+  background: url(asset-path('hero.png'));
   background-position: left 0px top 0px;
   background-size: cover;
   border-radius: 0px;
