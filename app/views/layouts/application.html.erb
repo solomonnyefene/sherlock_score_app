@@ -4,14 +4,15 @@
     <title>Sherlock</title>
     <%= csrf_meta_tags %>
 
-    <%= stylesheet_link_tag    'application', media: 'all' %>
+    <%= stylesheet_link_tag 'application', media: 'all' %>
     <link href="https://i.imgur.com/uBbZkBI.png" rel="shortcut icon" type="image/png" />
 
     <%= javascript_include_tag 'application' %>
     <script defer src="https://use.fontawesome.com/releases/v5.0.7/js/all.js"></script>
+
+    <%= yield(:head) %>
   </head>
   <body>
-    <%= render 'layouts/messages' %>
     <%= yield %>
   </body>
 </html>

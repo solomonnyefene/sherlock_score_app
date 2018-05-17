@@ -1,197 +1,118 @@
-<div id="marketing-site">
-  <%= render 'nav' %>
-
-    <div class="hero">
-      <div class="message">
-        <h1>Discover your power users</h1>
-        <h2>(and your
-          <em>not-so-power</em> users)</h2>
-
-        <a class="button" href="/users/sign_up">
-          <%= render 'icon' %>
-            Try Sherlock
-        </a>
-        <div class="freetrial">
-          <p>17 DAY FREE TRIAL</p>
-        </div>
-
-        <div class="smallprint">
-          <p>Simple, powerful engagement</p>
-          <p>scoring for all SaaS applications.</p>
-        </div>
-      </div>
-
-      <div class="grid">
-        <div class="cell">
-          <div class="score">96.1</div>
-          <div class="score-shadow"></div>
-          <div class="avatar">
-            <div class="name">
-              <span>Jenn Smith</span>
-              <div class="insight">
-                <p>Consistently highly ranked
-                  <span class="icon">
-                    <i class="far fa-arrow-alt-circle-up"></i>
-                  </span>
-                </p>
-              </div>
+<%= render 'nav' %>
+<main>
+  <div class="mb-0 d-flex flex-column jumbotron justify-content-center mb-0">
+    <div class="container">
+      <div class="row">
+          <div class="col-8 text-white">
+              <h1 class="display-4 mb-4">User engagement - the lifeblood of your SaaS business</h1>
+              <h3 class="font-weight-light mb-5">The best way to measure user, account and product-level engagement.</h3>
+              <p class="lead">
+                <a class="btn btn-primary btn-lg text-white" href="#" role="button">Start your free trial</a>
+              </p>
             </div>
-          </div>
-        </div>
-        <div class="cell">
-          <div class="score">71.4</div>
-          <div class="score-shadow"></div>
-          <div class="avatar">
-            <div class="name">
-              <span>Josh Holmes</span>
-              <div class="insight">
-                <p>Highly engaged new user
-                  <span class="icon">
-                    <i class="fas fa-fire"></i>
-                  </span>
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="cell">
-          <div class="score">48.2</div>
-          <div class="score-shadow"></div>
-          <div class="avatar">
-            <div class="name">
-              <span>Sara West</span>
-              <div class="insight">
-                <p>Top 10 user last month
-                  <span class="icon">
-                    <i class="far fa-arrow-alt-circle-down"></i>
-                  </span>
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="cell">
-          <div class="score">12.8</div>
-          <div class="score-shadow"></div>
-          <div class="avatar">
-            <div class="name">
-              <span>Laura Dean</span>
-              <div class="insight">
-                <p>Frustrated user
-                  <span class="icon">
-                    <i class="fas fa-exclamation-triangle"></i>
-                  </span>
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="screen"></div>
-    </div>
-    <div class="quote">
-      <div class="avatar">
-        <img src="<%= asset_path 'wade.png' %>" />
-      </div>
-
-      <div class="text">
-        <p>
-          <em>"</em>
-            Focusing on the right work is critical for us as we grow. Sherlock helps us prioritize the right accounts, build the most important features and engage customers struggling to adopt.
-          <em>"</em>
-        </p>
-        <p class="author">Wade Warren – Founder, Resource.io</p>
       </div>
     </div>
-    <div id="learnmore" class="two-columns">
-      <div class="column">
-        <h2>Create a custom user engagement score</h2>
-        <p>Your product is unique. With Sherlock you can craft your own personalized engagement score by telling us which user
+  </div>
+  <div class="container-fluid">
+      <div class="row pt-6 d-flex align-items-center justify-content-sm-center">
+          <div class="col-sm-1 text-center text-dark">
+              <img height="120" width="120" class="rounded-circle" alt="Wade" src="<%= asset_path 'wade.png' %>" />
+          </div>
+          <div class="col-sm-6 text-center text-dark">
+            <blockquote class="blockquote">
+              <p class="mb-0 lead">
+                "Focusing on the right work is critical for us as we grow. Sherlock helps us prioritize the right accounts, build the most
+                important features and engage customers struggling to adopt." <b class="small">- Wade Warren – Founder, Resource.io</b>
+              </p>
+            </blockquote>
+          </div>
+        </div>
+  </div>
+  <div class="container">
+    <div class="row py-6">
+      <div class="col-sm">
+        <h1 class="mb-4">Create a custom user engagement score</h1>
+        <p class="lead">Your product is unique. With Sherlock you can craft your own personalized engagement score by telling us which user
           actions are most important.</p>
-        <p>Scoring events helps us create a much richer metric than simply counting logins or measuring time in-app.</p>
+        <p class="lead">Scoring events helps us create a much richer metric than simply counting logins or measuring time in-app.</p>
       </div>
-      <div class="column">
-        <div class="image">
-          <img src="https://i.imgur.com/gvrLPV8.png" />
-        </div>
+      <div class="col-sm">
+        <img class="img-fluid" alt="Score Config" src="https://i.imgur.com/gvrLPV8.png">
       </div>
     </div>
-
-    <div id="learnmore" class="two-columns">
-      <div class="column">
-        <h2>Magically uncover a ranked list of your users</h2>
-        <p>With Sherlock, you can finally get a clear, complete picture of your user engagement. Get a full, ranked list of
+    <div class="row py-6">
+      <div class="col-sm">
+        <img class="img-fluid" alt="Ranked Users" src="https://i.imgur.com/EhTT5Uw.png">
+      </div>
+      <div class="col-sm">
+        <h1 class="mb-4">Magically uncover a ranked list of your users</h1>
+        <p class="lead">With Sherlock, you can finally get a clear, complete picture of your user engagement. Get a full, ranked list of
           all your users and understand what is driving their engagement. Finally answer the most important question for
           any SaaS business:</p>
-        <ul>
+        <ul class="lead">
           <li>Who are my best users?</li>
           <li>What makes them great?</li>
           <li>How do I make more?</li>
         </ul>
       </div>
-      <div class="column">
-        <div class="image">
-          <img src="https://i.imgur.com/EhTT5Uw.png" />
-        </div>
-      </div>
     </div>
-
-    <div class="two-columns">
-      <div class="column">
-        <h2>Understand engagement at the account-level</h2>
-        <p>One of the biggest challenges of a SaaS business is to understand engagement at the account-level. With Sherlock,
+    <div class="row py-6">
+      <div class="col-sm">
+        <h1 class="mb-4">Understand engagement at the account-level</h1>
+        <p class="lead">One of the biggest challenges of a SaaS business is to understand engagement at the account-level. With Sherlock,
           you will:</p>
-        <ul>
+        <ul class="lead">
           <li>Uncover a ranked list of your accounts</li>
           <li>Discover the most (and least) engaged users on each</li>
           <li>Be able to drive essential customer success and/or account-based marketing efforts based on account engagement.</li>
         </ul>
       </div>
-      <div class="column">
-        <div class="image">
-          <img src="https://i.imgur.com/6NA6WkV.png" />
-        </div>
+      <div class="col-sm">
+        <img class="img-fluid" alt="Account-based Engagement" src="https://i.imgur.com/6NA6WkV.png">
       </div>
     </div>
-
-    <div class="two-columns">
-      <div class="column">
-        <h2>Compare engagement across segments</h2>
-        <p>One of the best ways to understand the engagement of your product is by comparing engagement levels of specific segments
-          of users.</p>
-        <p>Sherlock automatically creates segments based on user engagement levels, but you can also create custom segments
-          based on any activity or demographic trait (trial users versus paid users). Comparing these populations will give
-          you essential insights into your product’s engagement.</p>
+    <div class="row py-6">
+      <div class="col-sm">
+        <img class="img-fluid" alt="Account-based Engagement" src="https://i.imgur.com/QBAkgng.png">
       </div>
-      <div class="column">
-        <div class="image">
-          <img src="https://i.imgur.com/QBAkgng.png" />
-        </div>
-      </div>
-    </div>
-
-    <div class="two-columns">
-      <div class="column">
-        <h2>Track overall product engagement over time</h2>
-        <p>With Sherlock, you can track the average engagement of your product over time. This product engagement score will
-          quickly become a standard KPI for your business.</p>
-        <p>When you track engagement over time, you can understand if your new features, or your new onboarding, or your new
-          designs are actually driving engagement with your product.</p>
-      </div>
-      <div class="column">
-        <div class="image">
-          <img src="https://i.imgur.com/N9vY7uP.png" />
-        </div>
+      <div class="col-sm">
+        <h1 class="mb-4">Compare engagement across segments</h1>
+        <p class="lead">
+          One of the best ways to understand the engagement of your product is by comparing engagement levels of specific segments
+          of users.
+        </p>
+        <p class="lead">
+          Sherlock automatically creates segments based on user engagement levels, but you can also create custom segments based on
+          any activity or demographic trait (trial users versus paid users). Comparing these populations will give you essential
+          insights into your product’s engagement.
+        </p>
       </div>
     </div>
-
-    <div class="two-columns">
-      <div class="column">
-        <h2>Push Sherlock scores and segments to your favorite tools - take action and drive more engagement</h2>
-        <p>Your Sherlock scores will quickly become an essential part of your operations. By pushing this data to your other
-          tools, will can:</p>
-        <ul>
+    <div class="row py-6">
+      <div class="col-sm">
+        <h1 class="mb-4">Track overall product engagement over time</h1>
+        <p class="lead">
+          With Sherlock, you can track the average engagement of your product over time. This product engagement score will quickly
+          become a standard KPI for your business.
+        </p>
+        <p class="lead">
+          When you track engagement over time, you can understand if your new features, or your new onboarding, or your new designs
+          are actually driving engagement with your product. </p>
+      </div>
+      <div class="col-sm">
+        <img class="img-fluid" alt="Product engagement over time" src="https://i.imgur.com/N9vY7uP.png">
+      </div>
+    </div>
+    <div class="row py-6">
+      <div class="col-sm">
+        <img class="img-fluid" alt="Integrations" src="https://i.imgur.com/QUAR04T.png">
+      </div>
+      <div class="col-sm">
+        <h1 class="mb-4">Push Sherlock scores and segments to your favorite tools - take action and drive more engagement</h1>
+        <p class="lead">
+          Your Sherlock scores will quickly become an essential part of your operations. By pushing this data to your other tools,
+          will can: </p>
+        <ul class="lead">
           <li>Qualify trial accounts for your sales team</li>
           <li>Allow CS to prioritize and adjust their support efforts based on engagement levels</li>
           <li>Drive smarter marketing programs for onboarding, retention and growth</li>
@@ -200,49 +121,16 @@
           <li>and much more…</li>
         </ul>
       </div>
-      <div class="column">
-        <div class="image">
-          <img src="https://i.imgur.com/QUAR04T.png" />
-        </div>
-      </div>
     </div>
 
-    <div class="three-columns">
-      <div class="column">
-        <div class="icon">
-          <i class="fab fa-searchengin"></i>
-        </div>
-
-        <h2>Find your best users</h2>
-        <p>Score and rank your entire user base in seconds. Discover your best users and those at risk.</p>
-      </div>
-      <div class="column">
-        <div class="icon">
-          <i class="fas fa-clipboard-list"></i>
-        </div>
-
-        <h2>Learn what makes them great</h2>
-        <p>Dig in and understand what makes your good users so great.</p>
-      </div>
-      <div class="column">
-        <div class="icon">
-          <i class="fas fa-bolt"></i>
-        </div>
-
-        <h2>Make more of them</h2>
-        <p>Connect your Sherlock scores with all your important tools to drive greater engagement.</p>
+    <div class="row py-6 bg-primary shadow rounded">
+      <div class="col-sm text-center text-white">
+        <h2 class="mb-5">Don't let engagement be a guessing game.</h2>
+        <a href="/users/sign_up">
+          <button type="button" class="btn btn-outline-light btn-lg">Start free trial</button>
+        </a>
       </div>
     </div>
-
-    <div class="cta">
-      <div class="text">
-        <p>User engagement is the lifeblood of every SaaS business. Don’t leave it up to pure guesswork. Start your free trial
-          of Sherlock today!</p>
-      </div>
-      <div class="button-container">
-        <a class="button" href="/users/sign_up">Get started</a>
-      </div>
-    </div>
-
-    <%= render 'footer' %>
-</div>
+  </div>
+</main>
+<%= render 'footer' %>
