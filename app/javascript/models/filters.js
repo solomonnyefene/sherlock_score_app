@@ -30,10 +30,15 @@ const V2_TO_V3_MAPPINGS = {
   frequencyOccurrence: 'frequency_occurrence',
   frequencyValue: 'frequency_value',
   withProperty: 'with_property',
-  firstEver: 'first_ever'
+  firstEver: 'first_ever',
+  scopes: 'scopes'
 };
 
 const V3_TO_V2_MAPPINGS = _.invert(V2_TO_V3_MAPPINGS);
+
+// Filter scopes
+const USER = 'user';
+const ACCOUNT = 'account';
 
 // Filter list types
 const AND = 'and';
@@ -105,6 +110,16 @@ const Filters = (function () {
 
     inverse: function () {
       // do nothing by default
+    },
+
+    getScope: function() {
+      return this.getRootNode().scope;
+    },
+
+    setScope: function(scope) {
+      this.getRootNode().scope = scope;
+      this._bubbleEvent('scope_changed');
+      this._changed();
     },
 
     getOptions: function () {
@@ -238,6 +253,7 @@ const Filters = (function () {
 
       if (this.isRootNode()) {
         data.version = VERSION;
+        data.scope = this.scope;
         data.options = this.options;
       }
 
@@ -257,6 +273,7 @@ const Filters = (function () {
 
       this.type = attrs.type || AND;
       this.operands = [];
+      this.scope = attrs.scope || USER;
       this.options = {};
 
       if (attrs.dateRange) {
@@ -354,6 +371,10 @@ const Filters = (function () {
 
       if (attrs.dateRange) {
         this.dateRange = attrs.dateRange;
+      }
+
+      if (attrs.scopes) {
+        this.scopes = attrs.scopes
       }
 
       this._changed();
@@ -521,6 +542,7 @@ const Filters = (function () {
     constructor: function (attrs, parentNode) {
       attrs = mapKeys(attrs, V3_TO_V2_MAPPINGS);
       this.type = 'none';
+      this.scope = "";
       this.options = {};
       this._attributes = {};
       this._initialized = false;
@@ -801,6 +823,10 @@ const Filters = (function () {
       }
 
       node = new NodeClass(obj);
+
+      if (isRoot && obj.scope) {
+        node.scope = obj.scope
+      }
 
       if (isRoot && obj.options) {
         node.options = obj.options;
