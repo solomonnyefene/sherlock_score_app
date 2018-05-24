@@ -6,6 +6,8 @@ module FilterTree
     BASE_PARAMS = %I(dateRange negate).freeze
     INVALID_DATE_RANGE = 'Date range must be a JSON object'.freeze
 
+    SCOPES = ["user", "account"]
+
     FILTERS = {
       and: 'FilterTree::LogicalOperator',
       engagement_score: 'FilterTree::EngagementScoreFilter',
@@ -19,8 +21,12 @@ module FilterTree
 
     FILTER_TYPES = FILTERS.keys.map(&:to_s).freeze
 
-    attr_reader :type, :date_range_input, :negate, :db, :timezone
+    attr_reader :scope, :type, :date_range_input, :negate, :db, :timezone
 
+    validates :scope, inclusion: {
+      in: SCOPES,
+      message: "must be one of #{SCOPES.map(&:inspect).join(', ')}"
+    }
     validates :negate, inclusion: { in: [true, false], message: 'must be a Boolean' }
     validates :type, inclusion: {
       in: FILTER_TYPES,
@@ -29,6 +35,7 @@ module FilterTree
     validate :date_range_is_valid, if: :date_range_input
 
     def initialize(negate: false, **attrs)
+      @scope = attrs[:scope] || "user"
       @type = attrs[:type]
       @db = attrs[:db]
       @timezone = attrs[:timezone]
@@ -65,6 +72,14 @@ module FilterTree
         timezone: timezone,
         **date_range_input
       )
+    end
+
+    def user_segment?
+      scope === "user"
+    end
+
+    def account_segment?
+      scope === "account"
     end
 
     private

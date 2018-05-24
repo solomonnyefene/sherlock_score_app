@@ -20,7 +20,8 @@ const FILTER_TYPES = [
     group: 'Events',
     name: 'Has done event',
     negate: false,
-    editor: EventEditor
+    editor: EventEditor,
+    scopes: ["user", "account"]
   },
   {
     key: 'did_not_do_event',
@@ -28,7 +29,8 @@ const FILTER_TYPES = [
     group: 'Events',
     name: 'Has NOT done event',
     negate: true,
-    editor: EventEditor
+    editor: EventEditor,
+    scopes: ["user", "account"]
   },
   {
     key: 'has_prop',
@@ -36,7 +38,8 @@ const FILTER_TYPES = [
     group: 'Traits',
     name: 'Has trait',
     negate: false,
-    editor: PropertyEditor
+    editor: PropertyEditor,
+    scopes: ["user", "account"]
   },
   {
     key: 'does_not_have_prop',
@@ -44,30 +47,16 @@ const FILTER_TYPES = [
     group: 'Traits',
     name: 'Does NOT have trait',
     negate: true,
-    editor: PropertyEditor
-  },
-  {
-    key: 'has_group_trait',
-    type: 'group_trait',
-    group: 'Traits',
-    name: 'Has group trait',
-    negate: false,
-    editor: PropertyEditor
-  },
-  {
-    key: 'does_not_have_group_trait',
-    type: 'group_trait',
-    group: 'Traits',
-    name: 'Does NOT have group trait',
-    negate: true,
-    editor: PropertyEditor
+    editor: PropertyEditor,
+    scopes: ["user", "account"]
   },
   {
     key: 'signed_up_at',
     type: 'signed_up_at',
     group: 'Traits',
     name: 'Signed up at',
-    negate: false
+    negate: false,
+    scopes: ["user"]
   },
   {
     key: 'has_score',
@@ -75,7 +64,8 @@ const FILTER_TYPES = [
     group: 'Score',
     name: 'Has score',
     negate: false,
-    editor: ScoreEditor
+    editor: ScoreEditor,
+    scopes: ["user", "account"]
   },
   {
     key: 'score_trend_increase',
@@ -83,7 +73,8 @@ const FILTER_TYPES = [
     group: 'Score',
     name: 'Has score increase',
     negate: false,
-    editor: ScoreEditor
+    editor: ScoreEditor,
+    scopes: ["user"]
   },
   {
     key: 'score_trend_decrease',
@@ -91,13 +82,14 @@ const FILTER_TYPES = [
     group: 'Score',
     name: 'Has score decrease',
     negate: true,
-    editor: ScoreEditor
-  }
+    editor: ScoreEditor,
+    scopes: ["user"]
+  },
 ];
 
 const FilterItem = createReactClass({
   mixins: [
-    filterEditorMixin('type', 'negate')
+    filterEditorMixin('scopes', 'type', 'negate')
   ],
 
   getInitialState () {
@@ -127,14 +119,18 @@ const FilterItem = createReactClass({
   },
 
   _typeOptions () {
-    const { options } = this.props;
+    const { filter, options } = this.props;
     const { type: selectedType } = this.state;
+    const selectedScope = filter.getScope()
 
     return _.select(FILTER_TYPES, function (filterType) {
-      const { type } = filterType;
-
+      const { scopes, type } = filterType;
       if (selectedType === type) {
         return true;
+      }
+
+      if (!scopes.includes(selectedScope)) {
+        return false
       }
 
       return _.contains(options.filterTypes, type);
@@ -150,6 +146,7 @@ const FilterItem = createReactClass({
 
   _changedType (option) {
     this._setFilterProps({
+      scopes: option.scopes,
       type: option.type,
       negate: option.negate
     });

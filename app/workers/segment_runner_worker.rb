@@ -82,7 +82,9 @@ class SegmentRunnerWorker
   end
 
   def new_users_by_segment_id
-    @new_users_by_segment_id ||= segments.map { |s| [s.id, new_users_by_segment(s)] }.to_h
+    user_segments = segments.select { |s| !s.filter_definition[:scope] || s.filter_definition[:scope] == "user"  }
+     user_segments.map { |s| puts s.filter_definition }
+    @new_users_by_segment_id ||= user_segments.map { |s| [s.id, new_users_by_segment(s)] }.to_h
   end
 
   def new_users_by_segment(segment)
@@ -92,7 +94,9 @@ class SegmentRunnerWorker
       **segment.config
     )
 
-    connection.users_in_custom_segment(filter_tree.to_sql)
+    return [] unless filter_tree.user_segment?
+
+    connection.subjects_in_custom_segment("user", filter_tree.to_sql)
   end
 
   def connection

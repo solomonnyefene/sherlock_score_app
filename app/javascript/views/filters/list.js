@@ -13,6 +13,7 @@ import NewButton from 'components/core/new_button';
 import GlobalPeriodEditor from './editors/global_period_editor';
 import ErrorsFor from 'views/forms/errors_for';
 import MaterialIcon from 'material-icons-react';
+import ScopeDropdown from './scope_dropdown'
 
 import styles from './list.scss';
 
@@ -52,7 +53,7 @@ const NESTED_LIST_TYPE_OPTIONS = [
 
 const FilterListEditor = createReactClass({
   mixins: [
-    filterEditorMixin('type', 'operands', 'dateRange')
+    filterEditorMixin('scope', 'type', 'operands', 'dateRange')
   ],
 
   statics: {
@@ -75,7 +76,8 @@ const FilterListEditor = createReactClass({
       options: FilterOptions.DEFAULT,
       operatorText: 'Find people who did',
       addText: 'Add a condition',
-      onAdd: noop
+      onAdd: noop,
+      allowedAccounts: false
     };
   },
 
@@ -104,6 +106,10 @@ const FilterListEditor = createReactClass({
 
   _hasToggleableSeparator () {
     return this._isNested() && this.props.options.allowOperatorChange;
+  },
+
+  _onScopeChange(s) {
+    this.props.filter.setScope(s)
   },
 
   _renderConditionSeparator (index) {
@@ -139,6 +145,7 @@ const FilterListEditor = createReactClass({
     } else {
       editor = (
         <Item
+          scope={this.state.scope}
           filter={filter}
           number={numberItems && index + 1}
           options={options}
@@ -296,6 +303,7 @@ const FilterListEditor = createReactClass({
   },
 
   render () {
+    const { allowedAccounts } = this.props
     const filterListClasses = classNames('filter-v2-list', styles.filterList);
 
     if (this._isNested()) {
@@ -303,7 +311,7 @@ const FilterListEditor = createReactClass({
     } else {
       return (
         <div className={filterListClasses}>
-          <h2>Create a custom Segment</h2>
+          <h2>Create <ScopeDropdown allowedAccounts={allowedAccounts} scope={this.props.filter.getScope()} onChange={this._onScopeChange} /></h2>
           <p>Add rules to filter users</p>
           {this._renderOperator()}
           {this._renderList()}

@@ -7,17 +7,34 @@ import { round } from 'util/format';
 
 import styles from './preview.scss';
 
-const COLUMNS = [
-  {
-    name: 'Identity',
-    type: 'identity',
-    width: 400
-  },
-  {
-    name: 'Score',
-    type: 'donut'
-  }
-];
+const COLUMNS = {
+  user: [
+    {
+      name: 'Identity',
+      type: 'identity',
+      width: 400,
+      render: ({ id, email }) => ({ id, email })
+    },
+    {
+      name: 'Score',
+      type: 'donut',
+      render: ({ score }) => round(score * 100, 1)
+    }
+  ],
+  account: [
+    {
+      name: 'Account',
+      type: 'company',
+      width: 400,
+      render: ({ id, group_name }) => ({ id, name: group_name })
+    },
+    {
+      name: 'Score',
+      type: 'donut',
+      render: ({ score }) => round(score * 100, 1)
+    }
+  ]
+};
 
 class PreviewFilter extends Component {
   state = {
@@ -68,12 +85,9 @@ class PreviewFilter extends Component {
   render () {
     const { filter } = this.props;
     const { preview = [], loading } = this.state;
-    const data = preview.map(({ id, email, score }) => [
-      { id, email }, round(score * 100, 1)
-    ]);
 
     return (
-        <Table emptyMessage={ (!filter.isEmpty() && !filter.isValid()) ? "Something's up with your filter..." : 'No results.' } loading={loading} loaderRowCount={5} data={data} columns={COLUMNS} />
+        <Table emptyMessage={ (!filter.isEmpty() && !filter.isValid()) ? "Something's up with your filter..." : 'No results.' } loading={loading} loaderRowCount={5} data={preview} columns={COLUMNS[filter.scope || "user"]} />
     );
   }
 }

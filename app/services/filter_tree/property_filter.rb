@@ -4,6 +4,20 @@ module FilterTree
     validate :property_exists
 
     def to_sql
+      meth = "#{scope}_sql"
+      send(meth)
+    end
+
+    def account_sql
+      %[
+        SELECT group_id
+        FROM group_traits_resolved_values
+        WHERE trait_id #{negate ? '!' : ''}= #{db.escape(property)}
+        #{comparison_sql}
+      ].squish
+    end
+
+    def user_sql
       %[
         SELECT user_id
         FROM user_traits_resolved_values

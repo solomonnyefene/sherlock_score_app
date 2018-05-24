@@ -32,6 +32,19 @@ module FilterTree
     end
 
     def to_sql
+      meth = "#{scope}_sql"
+      send(meth)
+    end
+
+    def account_sql
+      %[
+        SELECT group_id
+        FROM current_group_scores_#{score.lookback_in_days}d
+        WHERE #{where_sql}
+      ].squish
+    end
+
+    def user_sql
       %[
         SELECT user_id
         FROM current_user_scores_#{score.lookback_in_days}d

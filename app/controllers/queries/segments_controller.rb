@@ -14,10 +14,19 @@ module Queries
 
         next unless filter_tree.valid?
 
-        results = db.summarize_custom_segment(
-          lookback: lookback,
-          users: db.users_in_custom_segment(filter_tree.to_sql)
-        )
+        subjects = db.subjects_in_custom_segment(filter_tree.scope, filter_tree.to_sql)
+
+        if filter_tree.user_segment?
+          results = db.summarize_custom_user_segment(
+            users: subjects,
+            lookback: lookback
+          )
+        else
+          results = db.summarize_custom_account_segment(
+            accounts: subjects,
+            lookback: lookback
+          )
+        end
 
         {
           id: segment.id,
@@ -37,25 +46,43 @@ module Queries
 
       render json: { error: 'Segment has invalid filter tree.' }, status: 422 unless filter_tree.valid?
 
-      users = db.users_in_custom_segment(filter_tree.to_sql)
-      @result = db.find_custom_segment(
-        users: users,
-        lookback: lookback,
-        **all_params
-      )
-      @total = db.summarize_custom_segment(
-        users: users,
-        lookback: lookback
-      ).first['count']
+      subjects = db.subjects_in_custom_segment(filter_tree.scope, filter_tree.to_sql)
+
+      if filter_tree.user_segment?
+        @result = db.find_custom_user_segment(
+          users: subjects,
+          lookback: lookback,
+          **all_params
+        )
+        @total = db.summarize_custom_user_segment(
+          users: subjects,
+          lookback: lookback
+        ).first['count']
+      else
+        @result = db.find_custom_account_segment(
+          accounts: subjects,
+          lookback: lookback,
+          **all_params
+        )
+        @total = db.summarize_custom_account_segment(
+          accounts: subjects,
+          lookback: lookback
+        ).first['count']
+      end
     end
 
     def preview
       if filter_tree.valid?
         @preview = []
-        @users = db.users_in_custom_segment(filter_tree.to_sql)
-        return unless @users.any?
 
-        @preview = db.preview_segment(preview_params)
+        @subjects = db.subjects_in_custom_segment(filter_tree.scope, filter_tree.to_sql)
+        return unless @subjects.any?
+
+        if filter_tree.user_segment?
+          @preview = db.preview_user_segment(preview_params)
+        else
+          @preview = db.preview_account_segment(preview_params)
+        end
       else
         render_error status: 400, messages: filter_tree.errors.full_messages
       end
@@ -110,7 +137,7 @@ module Queries
 
     def preview_params
       params.permit(:limit, :offset, :order).merge(
-        users: @users,
+        subjects: @subjects,
         lookback: lookback
       ).to_h.compact.deep_symbolize_keys
     end

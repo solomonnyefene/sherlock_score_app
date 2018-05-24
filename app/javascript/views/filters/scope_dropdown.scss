@@ -1,0 +1,43 @@
+@import '../../lib/ui_common/score_theme.scss';
+
+.dropdown {
+  height: 50px;
+  width: 50px;
+  display: inline-block;
+
+  :global(.popup-container.blue.min) {
+    margin: -20px 0 0 -60px;
+  }
+}
+
+.button {
+  color: $darkTextColor;
+
+  .avatar {
+    display: inline-block;
+  }
+
+  .buttonName {
+    vertical-align: top;
+    padding-top: 10px;
+    display: inline-block;
+    color: $darkTextColor;
+  }
+}
+
+.popup {
+  width: 200px;
+  position: relative;
+  display: block;
+}
+
+.popupContainer {
+  border: 2px solid $borderColor;
+  border-radius: 4px;
+  padding: 12px;
+}
+
+.link {
+  margin-bottom: 12px;
+  cursor: pointer;
+}

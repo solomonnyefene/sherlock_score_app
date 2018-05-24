@@ -18,20 +18,31 @@ import EditFilter from 'views/filters/edit';
 import PreviewFilter from 'views/filters/preview';
 import Filters from 'models/filters';
 import Button from 'components/core/new_button'
+import { capitalize } from 'lodash';
 
 const SAVE_NAME_FAILURE = 'There was an error updating your segment name.';
 const SAVE_NAME_SUCCESS = 'Your segment name has been updated!';
 const SAVE_FILTERS_FAILURE = 'There was an error updating your segment condition'
 const SAVE_FILTERS_SUCCESS = 'Your segment conditions have been updated! 🎉'
-const NON_EVENT_COLUMNS = ['user_id', 'email', 'score', 'id', 'score_change', 'score_yesterday', 'score_last_period'];
-const COLUMNS = [
-  {
-    id: 'id',
-    name: 'Identity',
-    type: 'identity',
-    width: 400,
-    render: ({ id, email }) => ({ id, email })
-  },
+const NON_EVENT_COLUMNS = ['group_name', 'user_id', 'email', 'score', 'id', 'score_change', 'score_yesterday', 'score_last_period'];
+const COLUMNS = scope => ([
+  ...(
+    scope === "user"
+    ? ([{
+      id: 'id',
+      name: 'Identity',
+      type: 'identity',
+      width: 400,
+      render: ({ id, email }) => ({ id, email })
+    }])
+    : ([{
+      id: 'id',
+      name: 'Account',
+      type: 'company',
+      width: 400,
+      render: ({ id, group_name }) => ({ id, name: group_name })
+    }])
+  ),
   {
     id: 'score',
     name: 'Score',
@@ -44,7 +55,7 @@ const COLUMNS = [
     type: 'scoreChange',
     render: ({ score, score_change, score_last_period }) => ({ score, score_change, score_last_period })
   }
-];
+]);
 
 @getScore({ loader: 'Loading score...' })
 @getTraits({ loader: <h1>Loading traits...</h1> })
@@ -57,6 +68,15 @@ class SegmentsDetail extends Component {
   static propTypes = {
     score: PropTypes.object.isRequired
   };
+
+  static contextTypes = {
+    subscription: PropTypes.shape({
+      status: PropTypes.string,
+      trial_end: PropTypes.string,
+      stripe_plan_id: PropTypes.string
+    }).isRequired
+  };
+
 
   static childContextTypes = {
     score: PropTypes.object.isRequired
@@ -144,21 +164,24 @@ class SegmentsDetail extends Component {
   }
 
   render() {
+    const { subscription: { stripe_plan_id } } = this.context;
     const { name, viewConditions, conditionsChanged } = this.state
+    const allowedAccounts = stripe_plan_id !== 'watson_monthly' && stripe_plan_id !== 'watson_annual'
     const { score, activity } = this.props;
-    const { onSort, loading, data: { total, segment = {} }, ...paginator  } = activity;
-    const isDefault = segment.type === 'default'
+    const { onSort, loading, data: { total, type, segment = {}, filter = {} }, ...paginator  } = activity;
+    const scope = filter.scope || "user"
+    const isDefault = type === 'default'
     const user = first(segment) || {};
     const eventNames = keys(omit(user, NON_EVENT_COLUMNS));
     const columns = [
-      ...COLUMNS,
+      ...COLUMNS(filter.scope || "users"), ,
       ...eventNames.map(name => ({ name, id: name, render: row => row[name] }))
     ];
 
     return (
       <div>
         <Heading>
-          <Link to="/segments">Segments</Link> / <EditableText disabled={isDefault} onEnter={this.onSaveName} onChange={this.onNameChange} text={name}/>
+          <Link to="/segments">{ capitalize(scope) } Segments</Link> / <EditableText disabled={isDefault} onEnter={this.onSaveName} onChange={this.onNameChange} text={name}/>
           { !viewConditions &&
             <Button disabled={!this.filter} onClick={this.showConditions} className={s.headingBtn}>Show conditions</Button> }
           { viewConditions && !isDefault &&
@@ -172,13 +195,13 @@ class SegmentsDetail extends Component {
         { viewConditions &&
           <div className={s.container}>
             <div className={s.card}>
-              <EditFilter editable={!isDefault} ref={n => { this._editor = n }} filter={this.filter} name={name} previewBeforeSaving />
+              <EditFilter allowedAccounts={allowedAccounts} editable={!isDefault} ref={n => { this._editor = n }} filter={this.filter} name={name} previewBeforeSaving />
             </div>
           </div> }
         <div className={s.container}>
           <div className={s.card}>
             { !viewConditions && [
-              <h1>{total} Active Users</h1>,
+              <h1>{total} { (!!filter.scope && filter.scope === "accounts") ? "Accounts" : "Active Users" }</h1>,
               <Table loading={loading} onSort={onSort} data={segment} columns={columns} fixedColumn={true} />,
               <Paginator {...paginator} />
             ] }
