@@ -27,7 +27,6 @@ class InviteTeamMemberModal extends Component {
       emails: this.state.emails
     })
     .then(r => {
-      console.log(r)
       this.setState({ loading: false })
       this.props.refetch()
       this.props.onClose()
