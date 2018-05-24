@@ -33,6 +33,43 @@ module FilterTree
     end
 
     def to_sql
+      meth = "#{scope}_sql"
+      send(meth)
+    end
+
+    def event
+      @event ||= @db.id_for_event(@event_input) if @event_input
+    end
+
+    private
+
+    def account_sql
+      if negate
+        %[
+          SELECT id as group_id
+          FROM groups
+          WHERE id NOT IN (
+            SELECT DISTINCT(group_id)
+            FROM user_event_counts uec
+            JOIN user_groups ug ON uec.user_id = ug.user_id
+            WHERE event_id = #{db.escape(event)}
+            #{date_range&.to_sql}
+            #{frequency_sql}
+          )
+        ].squish
+      else
+        %[
+          SELECT DISTINCT(group_id)
+          FROM user_event_counts uec
+          JOIN user_groups ug ON uec.user_id = ug.user_id
+          WHERE event_id = #{db.escape(event)}
+          #{date_range&.to_sql}
+          #{frequency_sql}
+        ].squish
+      end
+    end
+
+    def user_sql
       if negate
         %[
           SELECT id as user_id
@@ -55,12 +92,6 @@ module FilterTree
         ].squish
       end
     end
-
-    def event
-      @event ||= @db.id_for_event(@event_input) if @event_input
-    end
-
-    private
 
     def frequency_sql
       case frequency_occurrence

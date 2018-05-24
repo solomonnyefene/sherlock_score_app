@@ -16,7 +16,7 @@ module FilterTree
       convert_kwargs_to_camel_case!(attrs)
       super
       @operands = operands.map do |operand|
-        FilterTree::Filter.from_type(db: db, timezone: timezone, **operand)
+        FilterTree::Filter.from_type(db: db, timezone: timezone, scope: scope, **operand)
       end
     end
 
@@ -24,15 +24,18 @@ module FilterTree
       super.merge(operands: operands.map(&:to_h)).compact.with_indifferent_access
     end
 
+    # This should select DISTINCT group_id if the scope if group
     def to_sql
+      id = scope === "user" ? "user_id" : "group_id"
+
       %[
-        SELECT DISTINCT user_id
+        SELECT DISTINCT #{id}
         FROM (
           (
             #{operands.map(&:to_sql).join(' ) UNION ALL ( ')}
           )
-        ) user_ids
-        GROUP BY user_id
+        ) #{id}s
+        GROUP BY #{id}
         HAVING COUNT(*) = #{operands.length};
       ].squish
     end

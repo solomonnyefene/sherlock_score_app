@@ -14,14 +14,18 @@ import TooltipButton from 'components/core/tooltip_button';
 import MaterialIcon from 'material-icons-react';
 import buttonStyles from 'views/filters/edit_filter_button.scss';
 import { destroy } from 'util/request_helpers';
-import { kebabCase, noop } from 'lodash';
+import { capitalize, kebabCase, noop } from 'lodash';
 
-const NAME_TO_BUCKET = {
-  'Least Engaged': 1,
-  'Passive': 2,
-  'Engaged': 3,
-  'Most Engaged': 4,
-};
+const LINGO = {
+  "user": {
+    title: "User Segments",
+    activeCol: "Active Users"
+  },
+  "account": {
+    title: "Account Segments",
+    activeCol: "Accounts"
+  }
+}
 
 const actions = ({ id, deleteAction, history }) => ([
   {
@@ -36,7 +40,7 @@ const actions = ({ id, deleteAction, history }) => ([
   }
 ]);
 
-const COLUMNS = ({ deleteAction, history }) => ([
+const COLUMNS = ({ scope = "user", deleteAction, history }) => ([
   {
     id: 'name',
     name: 'Segment',
@@ -44,7 +48,7 @@ const COLUMNS = ({ deleteAction, history }) => ([
   },
   {
     id: 'count',
-    name: 'Active Users',
+    name: LINGO[scope].activeCol,
     render: ({ count }) => count
   },
   {
@@ -103,8 +107,17 @@ class Overview extends Component {
     account: PropTypes.object
   };
 
+  state = {
+    scope: "user"
+  }
+
   componentDidMount() {
     analytics.track('Segment tab viewed');
+  }
+
+  _toggleScope = () => {
+    const oppScope = this.state.scope === "user" ? "account" : "user"
+    this.setState({ scope: oppScope })
   }
 
   _deleteSegment = ({ id }) => {
@@ -148,21 +161,28 @@ class Overview extends Component {
   }
 
   render () {
+    const { scope } = this.state
+    const oppScope = scope === "user" ? "account" : "user"
     const { segmentMetadataQuery, segmentDataQuery, history, product } = this.props;
     const { account: { custom_segments_allowed } } = this.context;
     const isAtCap = segmentMetadataQuery.data.segments.length >= custom_segments_allowed;
 
+    // Filter segments by scope. If there's no scope it's pre "acccount-segments" and is
+    // defaulted to user.
+    const segments = (segmentDataQuery.data.segments || segmentMetadataQuery.data.segments)
+      .filter(s => s.filter_definition.scope === scope || (!s.filter_definition.scope && scope === "user") )
+
     return (
       <div>
         <Heading>
-          Segments
+          { LINGO[scope].title } <a className={styles.scopeToggle} onClick={this._toggleScope}>Switch to { LINGO[oppScope].title }</a>
           <div className={styles.editContainer}>
             {isAtCap ? this._renderDisabledButton() : this._renderCreateSegmentButton()}
           </div>
         </Heading>
         <div className={styles.content}>
           <div className={styles.segments}>
-            <Table onSort={segmentDataQuery.onSort} columns={COLUMNS({ deleteAction: this._deleteSegment, history })} data={segmentDataQuery.data.segments || segmentMetadataQuery.data.segments} />
+            <Table onSort={segmentDataQuery.onSort} columns={COLUMNS({ scope, deleteAction: this._deleteSegment, history })} data={segments} />
           </div>
         </div>
       </div>

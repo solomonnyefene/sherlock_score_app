@@ -309,7 +309,7 @@ const FilterListEditor = createReactClass({
     } else {
       return (
         <div className={filterListClasses}>
-          <h2>Create a <ScopeDropdown scope={this.props.filter.getScope()} onChange={this._onScopeChange} /></h2>
+          <h2>Create <ScopeDropdown scope={this.props.filter.getScope()} onChange={this._onScopeChange} /></h2>
           <p>Add rules to filter users</p>
           {this._renderOperator()}
           {this._renderList()}

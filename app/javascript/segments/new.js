@@ -41,7 +41,10 @@ class NewSegment extends Component {
     super(props)
 
     this.filter = new Filters.parse({ scope: 'user', type: 'and', operands: [] }, props.product)
-    this._debounceUpdate = debounce(() => this.forceUpdate(), 500)
+    this._debounceUpdate = debounce(() => {
+      this.forceUpdate()
+      this.filter.validate()
+    }, 500)
     this.filter.on('change', this._debounceUpdate);
     this.filter.on('treeChanged', this._debounceUpdate);
     this.state = {

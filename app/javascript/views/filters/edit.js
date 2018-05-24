@@ -43,7 +43,7 @@ class EditFilter extends Component {
 
   render () {
     const { filter, editable } = this.props;
-    filter.validate()
+
     return (
       <div>
         <Notice ref={notice => this._notice = notice} />

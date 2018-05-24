@@ -180,7 +180,6 @@ module Providers
         end
 
         def offset
-          puts action_value
           meta = action_value.split(':')
           meta.length === 3 ? meta.third.to_i : 0
         end

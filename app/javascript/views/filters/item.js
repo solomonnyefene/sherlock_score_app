@@ -51,24 +51,6 @@ const FILTER_TYPES = [
     scopes: ["user", "account"]
   },
   {
-    key: 'has_group_trait',
-    type: 'group_trait',
-    group: 'Traits',
-    name: 'Has group trait',
-    negate: false,
-    editor: PropertyEditor,
-    scopes: ["user"]
-  },
-  {
-    key: 'does_not_have_group_trait',
-    type: 'group_trait',
-    group: 'Traits',
-    name: 'Does NOT have group trait',
-    negate: true,
-    editor: PropertyEditor,
-    scopes: ["user"]
-  },
-  {
     key: 'signed_up_at',
     type: 'signed_up_at',
     group: 'Traits',

@@ -20,7 +20,7 @@ const EventPicker = (props, { product }) => {
 
 const PropertyPicker = (props, { product }) => {
   let properties = product.getProperties().filter(p => {
-    if (props.filter.get('type') === 'group_trait') {
+    if (props.filter.getRootNode().scope  === 'account') {
       return p.get('scope') === 'group'
     } else  {
       return p.get('scope') === 'user'

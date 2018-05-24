@@ -5,38 +5,66 @@ module ReportingDB
   # defining some interface.  They also rely on the methods defined in
   # ReportingDB::Connection: #query/2, #execute/2, #escape/1, #transaction/1
   module SegmentsQueries
+    def subjects_in_custom_segment(scope, sql)
+      query(sql).map { |result| result[scope === "user" ? "user_id" : "group_id"] }
+    end
+
     # TODO: Merge find custom and find default queries into one.
-    def find_custom_segment(users:, **params)
+    def find_custom_user_segment(users:, **params)
       find_segment(where: "WHERE emails.user_id IN (#{escape(users.join(', '))})", **params)
     end
 
-    def users_in_custom_segment(sql)
-      query(sql).map { |result| result['user_id'] }
-    end
+    def find_custom_account_segment(accounts:, lookback: 7, limit: 50, offset: 0, by: 'score', order: 'DESC')
+      selects = weighted_event_map.map do |id, name|
+        ", breakdown.`#{escape(name)}`"
+      end
+      cases = weighted_event_map.map do |id, name|
+        ", SUM(CASE WHEN score_events.event_id = #{id} THEN score_events.event_count ELSE 0 END) AS `#{escape(name)}`"
+      end
 
-    def preview_segment(users: [], order: 'DESC', limit: 50, offset: 0, lookback: 7)
       query(%[
         SELECT
-          score_table.user_id as id,
-          utrvs.last_value as email,
-          score_table.score_today as score,
-          score_table.score_yesterday as score_yesterday,
-          score_table.score_#{lookback}d_ago as score_last_period,
-          (score_table.score_today - score_table.score_#{lookback}d_ago) as score_change
-        FROM current_user_score_trends_#{lookback}d AS score_table
-          JOIN user_traits_resolved_values AS utrvs
-          ON utrvs.user_id = score_table.user_id
-          AND utrvs.trait_id = (
-            SELECT id FROM traits WHERE name = 'email'
-          )
-        WHERE score_table.user_id IN (#{escape(users.join(', '))})
-        ORDER BY score #{order}
-        LIMIT ?
-        OFFSET ?
+        traits.group_id as id,
+        traits.last_value AS group_name,
+        scores.score,
+        scores.score_yesterday,
+        scores.score_last_period,
+        scores.score_change
+        #{selects.join(' ')}
+      FROM group_traits_resolved_values AS traits
+      LEFT JOIN (
+        SELECT
+          scores.score_today as score,
+          scores.score_yesterday,
+          scores.score_#{lookback}d_ago as score_last_period,
+          (scores.score_today - scores.score_#{lookback}d_ago) as score_change,
+          scores.group_id
+        FROM current_group_score_trends_#{lookback}d scores
+        WHERE scores.group_id IN (#{escape(accounts.join(', '))})
+      ) AS scores
+      ON traits.group_id = scores.group_id
+      LEFT JOIN (
+        SELECT
+          group_id
+          #{cases.join(' ')}
+        FROM user_groups ug
+        LEFT JOIN current_user_score_events_#{lookback}d AS score_events
+          USING (user_id)
+        JOIN events
+          ON events.id = event_id
+        WHERE ug.group_id IN (#{escape(accounts.join(', '))})
+        GROUP BY group_id
+      ) as breakdown
+      ON traits.group_id = breakdown.group_id
+      WHERE traits.group_id IN (#{escape(accounts.join(', '))})
+      AND traits.trait_name = "name"
+      ORDER BY `#{escape(by)}` #{escape(order)}, group_name DESC
+      LIMIT ?
+      OFFSET ?;
       ].squish, limit, offset).to_a
     end
 
-    def summarize_custom_segment(users: [], lookback: 7)
+    def summarize_custom_user_segment(users: [], lookback: 7)
       return [{ count: 0, average_score: 0 }] if users.empty?
 
       query(%[
@@ -50,12 +78,70 @@ module ReportingDB
       ].squish).to_a
     end
 
+    def summarize_custom_account_segment(accounts: [], lookback: 7)
+      return [{ count: 0, average_score: 0 }] if accounts.empty?
+
+      query(%[
+        SELECT
+          COUNT(DISTINCT(id)) AS count,
+          ROUND(AVG(score) * 100, 1) AS average_score
+        FROM groups
+        LEFT JOIN current_group_scores_#{lookback}d scores
+          ON groups.id = scores.group_id
+        WHERE id IN (#{escape(accounts.join(', '))})
+      ].squish).to_a
+    end
+
     def segments_by_user(user_id)
       query(%[
         SELECT *
         FROM users_segments
         WHERE user_id = ?
       ].squish, user_id).to_a
+    end
+
+    def preview_user_segment(subjects: [], order: 'DESC', limit: 50, offset: 0, lookback: 7)
+      query(%[
+        SELECT
+          score_table.user_id as id,
+          utrvs.last_value as email,
+          score_table.score_today as score,
+          score_table.score_yesterday as score_yesterday,
+          score_table.score_#{lookback}d_ago as score_last_period,
+          (score_table.score_today - score_table.score_#{lookback}d_ago) as score_change
+        FROM current_user_score_trends_#{lookback}d AS score_table
+          JOIN user_traits_resolved_values AS utrvs
+          ON utrvs.user_id = score_table.user_id
+          AND utrvs.trait_id = (
+            SELECT id FROM traits WHERE name = 'email' AND scope = "user"
+          )
+        WHERE score_table.user_id IN (#{escape(subjects.join(', '))})
+        ORDER BY score #{order}
+        LIMIT ?
+        OFFSET ?
+      ].squish, limit, offset).to_a
+    end
+
+    def preview_account_segment(subjects: [], order: 'DESC', limit: 50, offset: 0, lookback: 7)
+      query(%[
+        SELECT
+          score_table.group_id as id,
+          utrvs.last_value as group_name,
+          score_table.score_today as score,
+          score_table.score_yesterday as score_yesterday,
+          score_table.score_#{lookback}d_ago as score_last_period,
+          (score_table.score_today - score_table.score_#{lookback}d_ago) as score_change
+        FROM current_group_score_trends_#{lookback}d AS score_table
+          JOIN group_traits_resolved_values AS utrvs
+          ON utrvs.group_id = score_table.group_id
+          AND utrvs.trait_id = (
+            SELECT id FROM traits WHERE name = 'name' AND scope = "group"
+          )
+        WHERE score_table.group_id IN (#{escape(subjects.join(', '))})
+        ORDER BY score #{order}
+        LIMIT ?
+        OFFSET ?
+      ].squish, limit, offset).to_a
     end
 
     private
@@ -67,7 +153,7 @@ module ReportingDB
 
       query(%[
         SELECT breakdown.*,
-          emails.user_id as id,
+          emails.user_id as user_id,
           emails.last_value AS email
         FROM user_traits_resolved_values AS emails
         LEFT JOIN (
@@ -93,5 +179,6 @@ module ReportingDB
         OFFSET ?;
       ].squish, limit, offset).to_a
     end
+
   end
 end

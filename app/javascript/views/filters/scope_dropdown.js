@@ -4,15 +4,16 @@ import PopupButton from 'components/core/popup_button';
 
 import styles from './scope_dropdown.scss';
 
+const LINGO = {
+  "user": "a User Segment",
+  "account": "an Account Segment"
+}
+
 class ScopeDropdown extends Component {
   _renderTitle () {
     return (
       <div className={styles.button}>
-        {
-          this.props.scope === "user"
-          ? "User Segment"
-          : "Account Segment"
-        }
+        { LINGO[this.props.scope] }
       </div>
     );
   }
@@ -37,10 +38,10 @@ class ScopeDropdown extends Component {
         <div className={styles.popupContainer}>
           <ul className={styles.links}>
             <li onClick={this._onUserClick} className={styles.link}>
-              User Segment
+              { LINGO["user"] }
             </li>
             <li onClick={this._onAccountClick} className={styles.link}>
-              Account Segment
+            { LINGO["account"] }
             </li>
           </ul>
         </div>
