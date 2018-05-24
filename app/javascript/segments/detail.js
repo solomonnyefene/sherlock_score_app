@@ -38,8 +38,9 @@ const COLUMNS = scope => ([
     : ([{
       id: 'id',
       name: 'Account',
+      type: 'company',
       width: 400,
-      render: ({ group_name }) => group_name
+      render: ({ id, group_name }) => ({ id, name: group_name })
     }])
   ),
   {
@@ -67,6 +68,15 @@ class SegmentsDetail extends Component {
   static propTypes = {
     score: PropTypes.object.isRequired
   };
+
+  static contextTypes = {
+    subscription: PropTypes.shape({
+      status: PropTypes.string,
+      trial_end: PropTypes.string,
+      stripe_plan_id: PropTypes.string
+    }).isRequired
+  };
+
 
   static childContextTypes = {
     score: PropTypes.object.isRequired
@@ -154,11 +164,13 @@ class SegmentsDetail extends Component {
   }
 
   render() {
+    const { subscription: { stripe_plan_id } } = this.context;
     const { name, viewConditions, conditionsChanged } = this.state
+    const allowedAccounts = stripe_plan_id !== 'watson_monthly' && stripe_plan_id !== 'watson_annual'
     const { score, activity } = this.props;
-    const { onSort, loading, data: { total, segment = {}, filter = {} }, ...paginator  } = activity;
+    const { onSort, loading, data: { total, type, segment = {}, filter = {} }, ...paginator  } = activity;
     const scope = filter.scope || "user"
-    const isDefault = segment.type === 'default'
+    const isDefault = type === 'default'
     const user = first(segment) || {};
     const eventNames = keys(omit(user, NON_EVENT_COLUMNS));
     const columns = [
@@ -183,7 +195,7 @@ class SegmentsDetail extends Component {
         { viewConditions &&
           <div className={s.container}>
             <div className={s.card}>
-              <EditFilter editable={!isDefault} ref={n => { this._editor = n }} filter={this.filter} name={name} previewBeforeSaving />
+              <EditFilter allowedAccounts={allowedAccounts} editable={!isDefault} ref={n => { this._editor = n }} filter={this.filter} name={name} previewBeforeSaving />
             </div>
           </div> }
         <div className={s.container}>

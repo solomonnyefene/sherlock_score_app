@@ -30,7 +30,12 @@ class NewSegment extends Component {
   };
 
   static contextTypes = {
-    account: PropTypes.object
+    account: PropTypes.object,
+    subscription: PropTypes.shape({
+      status: PropTypes.string,
+      trial_end: PropTypes.string,
+      stripe_plan_id: PropTypes.string
+    }).isRequired
   };
 
   static childContextTypes = {
@@ -69,7 +74,8 @@ class NewSegment extends Component {
   render () {
     const { name } = this.state
     const { product, score, segments } = this.props;
-    const { account: { custom_segments_allowed } } = this.context;
+    const { subscription: { stripe_plan_id }, account: { custom_segments_allowed } } = this.context;
+    const allowedAccounts = stripe_plan_id !== 'watson_monthly' && stripe_plan_id !== 'watson_annual'
 
     if (segments.length >= custom_segments_allowed) {
       return (
@@ -87,7 +93,7 @@ class NewSegment extends Component {
           <Button disabled={this.filter.isEmpty() || !this.filter.isValid()} onClick={() => this._editor._wrapped._onSave()} className={s.saveButton}>Save Segment</Button>
         </div>
         <div className={s.container}>
-          <EditFilter ref={n => { this._editor = n }} filter={this.filter} name={name} previewBeforeSaving editable />
+          <EditFilter allowedAccounts={allowedAccounts} ref={n => { this._editor = n }} filter={this.filter} name={name} previewBeforeSaving editable />
         </div>
         <div className={s.container}>
           <h1>Preview Active Users</h1>

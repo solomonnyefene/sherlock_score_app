@@ -27,6 +27,7 @@ class ScopeDropdown extends Component {
   }
 
   render () {
+    const { allowedAccounts } = this.props
     return (
       <PopupButton
         className={styles.dropdown}
@@ -40,9 +41,10 @@ class ScopeDropdown extends Component {
             <li onClick={this._onUserClick} className={styles.link}>
               { LINGO["user"] }
             </li>
-            <li onClick={this._onAccountClick} className={styles.link}>
-            { LINGO["account"] }
-            </li>
+            { allowedAccounts &&
+              <li onClick={this._onAccountClick} className={styles.link}>
+              { LINGO["account"] }
+              </li> }
           </ul>
         </div>
       </PopupButton>

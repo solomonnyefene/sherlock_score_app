@@ -3,5 +3,6 @@
   product_id: segment.product_id,
   created_by_user_id: segment.created_by_user_id,
   name: segment.name,
+  type: segment.type || segment.kind,
   filter_definition: segment.config
 }

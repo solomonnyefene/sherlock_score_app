@@ -24,8 +24,9 @@ const COLUMNS = {
   account: [
     {
       name: 'Account',
+      type: 'company',
       width: 400,
-      render: ({ group_name }) => group_name
+      render: ({ id, group_name }) => ({ id, name: group_name })
     },
     {
       name: 'Score',

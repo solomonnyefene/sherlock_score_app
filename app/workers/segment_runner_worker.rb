@@ -92,7 +92,9 @@ class SegmentRunnerWorker
       **segment.config
     )
 
-    connection.users_in_custom_segment(filter_tree.to_sql)
+    return [] unless filter_tree.user_segment?
+
+    connection.subjects_in_custom_segment("user", filter_tree.to_sql)
   end
 
   def connection

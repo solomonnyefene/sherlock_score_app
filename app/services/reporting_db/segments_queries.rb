@@ -15,6 +15,7 @@ module ReportingDB
     end
 
     def find_custom_account_segment(accounts:, lookback: 7, limit: 50, offset: 0, by: 'score', order: 'DESC')
+      return [] if accounts.empty?
       selects = weighted_event_map.map do |id, name|
         ", breakdown.`#{escape(name)}`"
       end

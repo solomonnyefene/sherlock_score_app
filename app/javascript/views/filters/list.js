@@ -76,7 +76,8 @@ const FilterListEditor = createReactClass({
       options: FilterOptions.DEFAULT,
       operatorText: 'Find people who did',
       addText: 'Add a condition',
-      onAdd: noop
+      onAdd: noop,
+      allowedAccounts: false
     };
   },
 
@@ -302,6 +303,7 @@ const FilterListEditor = createReactClass({
   },
 
   render () {
+    const { allowedAccounts } = this.props
     const filterListClasses = classNames('filter-v2-list', styles.filterList);
 
     if (this._isNested()) {
@@ -309,7 +311,7 @@ const FilterListEditor = createReactClass({
     } else {
       return (
         <div className={filterListClasses}>
-          <h2>Create <ScopeDropdown scope={this.props.filter.getScope()} onChange={this._onScopeChange} /></h2>
+          <h2>Create <ScopeDropdown allowedAccounts={allowedAccounts} scope={this.props.filter.getScope()} onChange={this._onScopeChange} /></h2>
           <p>Add rules to filter users</p>
           {this._renderOperator()}
           {this._renderList()}

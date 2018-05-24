@@ -16,7 +16,11 @@ class DefaultSegments
       passive,
       least_engaged,
       red_hot,
-      ice_cold
+      ice_cold,
+      most_engaged_accounts,
+      engaged_accounts,
+      passive_accounts,
+      least_engaged_accounts
     ]
   end
 
@@ -26,6 +30,7 @@ class DefaultSegments
       name: 'Most Engaged',
       kind: 'default',
       filter_definition: {
+        scope: 'user',
         type: 'and',
         operands: [
           {
@@ -48,6 +53,7 @@ class DefaultSegments
       name: 'Engaged',
       kind: 'default',
       filter_definition: {
+        scope: 'user',
         type: 'and',
         operands: [
           {
@@ -77,6 +83,7 @@ class DefaultSegments
       name: 'Passive',
       kind: 'default',
       filter_definition: {
+        scope: 'user',
         type: 'and',
         operands: [
           {
@@ -106,6 +113,7 @@ class DefaultSegments
       name: 'Least Engaged',
       kind: 'default',
       filter_definition: {
+        scope: 'user',
         type: 'and',
         operands: [
           {
@@ -128,6 +136,7 @@ class DefaultSegments
       name: 'Red Hot 🔥',
       kind: 'default',
       filter_definition: {
+        scope: 'user',
         type: 'and',
         operands: [
           {
@@ -150,12 +159,119 @@ class DefaultSegments
       name: 'Ice Cold ❄️',
       kind: 'default',
       filter_definition: {
+        scope: 'user',
         type: 'and',
         operands: [
           {
             type: 'score_trend',
             negate: true,
             comparison_mode: 'greater_than_or_equal_to',
+            comparison_string: '25',
+            score_id: score_id
+          }
+        ],
+        version: 2,
+        options: {}
+      }
+    }
+  end
+
+  def most_engaged_accounts
+    {
+      id: 7,
+      name: 'Most Engaged',
+      kind: 'default',
+      filter_definition: {
+        scope: 'account',
+        type: 'and',
+        operands: [
+          {
+            type: 'score',
+            negate: false,
+            comparison_mode: 'greater_than',
+            comparison_string: '75',
+            score_id: score_id
+          }
+        ],
+        version: 2,
+        options: {}
+      }
+    }
+  end
+
+  def engaged_accounts
+    {
+      id: 8,
+      name: 'Engaged',
+      kind: 'default',
+      filter_definition: {
+        scope: 'account',
+        type: 'and',
+        operands: [
+          {
+            type: 'score',
+            negate: false,
+            comparison_mode: 'greater_than',
+            comparison_string: '50',
+            score_id: score_id
+          },
+          {
+            type: 'score',
+            negate: false,
+            comparison_mode: 'less_than_or_equal_to',
+            comparison_string: '75',
+            score_id: score_id
+          }
+        ],
+        version: 2,
+        options: {}
+      }
+    }
+  end
+
+  def passive_accounts
+    {
+      id: 9,
+      name: 'Passive',
+      kind: 'default',
+      filter_definition: {
+        scope: 'account',
+        type: 'and',
+        operands: [
+          {
+            type: 'score',
+            negate: false,
+            comparison_mode: 'greater_than',
+            comparison_string: '25',
+            score_id: score_id
+          },
+          {
+            type: 'score',
+            negate: false,
+            comparison_mode: 'less_than_or_equal_to',
+            comparison_string: '50',
+            score_id: score_id
+          }
+        ],
+        version: 2,
+        options: {}
+      }
+    }
+  end
+
+  def least_engaged_accounts
+    {
+      id: 10,
+      name: 'Least Engaged',
+      kind: 'default',
+      filter_definition: {
+        scope: 'account',
+        type: 'and',
+        operands: [
+          {
+            type: 'score',
+            negate: false,
+            comparison_mode: 'less_than_or_equal_to',
             comparison_string: '25',
             score_id: score_id
           }

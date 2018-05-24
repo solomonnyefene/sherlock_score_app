@@ -18,6 +18,15 @@ class EditFilter extends Component {
     filter: PropTypes.object.isRequired
   };
 
+  static contextTypes = {
+    subscription: PropTypes.shape({
+      status: PropTypes.string,
+      trial_end: PropTypes.string,
+      stripe_plan_id: PropTypes.string
+    }).isRequired
+  }
+
+
   _onSave () {
     const { filter, name } = this.props;
     const { product } = this.context;
@@ -42,7 +51,7 @@ class EditFilter extends Component {
   }
 
   render () {
-    const { filter, editable } = this.props;
+    const { filter, editable, allowedAccounts } = this.props;
 
     return (
       <div>
@@ -53,6 +62,7 @@ class EditFilter extends Component {
           field='filter'
         />
         <FilterListView
+          allowedAccount={allowedAccounts}
           filter={filter}
           options={FilterOptions.PEOPLE_SEARCH}
           editable={editable}

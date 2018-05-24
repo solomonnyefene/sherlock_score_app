@@ -104,7 +104,12 @@ class Overview extends Component {
   };
 
   static contextTypes = {
-    account: PropTypes.object
+    account: PropTypes.object,
+    subscription: PropTypes.shape({
+      status: PropTypes.string,
+      trial_end: PropTypes.string,
+      stripe_plan_id: PropTypes.string
+    }).isRequired
   };
 
   state = {
@@ -164,9 +169,9 @@ class Overview extends Component {
     const { scope } = this.state
     const oppScope = scope === "user" ? "account" : "user"
     const { segmentMetadataQuery, segmentDataQuery, history, product } = this.props;
-    const { account: { custom_segments_allowed } } = this.context;
+    const { subscription: { stripe_plan_id }, account: { custom_segments_allowed } } = this.context;
     const isAtCap = segmentMetadataQuery.data.segments.length >= custom_segments_allowed;
-
+    const allowedAccounts = stripe_plan_id !== 'watson_monthly' && stripe_plan_id !== 'watson_annual'
     // Filter segments by scope. If there's no scope it's pre "acccount-segments" and is
     // defaulted to user.
     const segments = (segmentDataQuery.data.segments || segmentMetadataQuery.data.segments)
@@ -175,7 +180,8 @@ class Overview extends Component {
     return (
       <div>
         <Heading>
-          { LINGO[scope].title } <a className={styles.scopeToggle} onClick={this._toggleScope}>Switch to { LINGO[oppScope].title }</a>
+          { LINGO[scope].title }
+          { allowedAccounts && <a className={styles.scopeToggle} onClick={this._toggleScope}>Switch to { LINGO[oppScope].title }</a> }
           <div className={styles.editContainer}>
             {isAtCap ? this._renderDisabledButton() : this._renderCreateSegmentButton()}
           </div>
