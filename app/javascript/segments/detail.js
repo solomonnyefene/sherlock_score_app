@@ -201,7 +201,7 @@ class SegmentsDetail extends Component {
         <div className={s.container}>
           <div className={s.card}>
             { !viewConditions && [
-              <h1>{total} { (!!filter.scope && filter.scope === "accounts") ? "Accounts" : "Active Users" }</h1>,
+              <h1>{total} { (scope === "account") ? "Accounts" : "Active Users" }</h1>,
               <Table loading={loading} onSort={onSort} data={segment} columns={columns} fixedColumn={true} />,
               <Paginator {...paginator} />
             ] }
