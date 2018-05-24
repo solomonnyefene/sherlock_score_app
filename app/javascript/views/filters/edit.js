@@ -62,7 +62,7 @@ class EditFilter extends Component {
           field='filter'
         />
         <FilterListView
-          allowedAccount={allowedAccounts}
+          allowedAccounts={allowedAccounts}
           filter={filter}
           options={FilterOptions.PEOPLE_SEARCH}
           editable={editable}
