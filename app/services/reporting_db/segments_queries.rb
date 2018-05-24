@@ -11,6 +11,7 @@ module ReportingDB
 
     # TODO: Merge find custom and find default queries into one.
     def find_custom_user_segment(users:, **params)
+      return [] if users.empty?
       find_segment(where: "WHERE emails.user_id IN (#{escape(users.join(', '))})", **params)
     end
 
