@@ -174,7 +174,7 @@ class SegmentsDetail extends Component {
     const user = first(segment) || {};
     const eventNames = keys(omit(user, NON_EVENT_COLUMNS));
     const columns = [
-      ...COLUMNS(filter.scope || "users"), ,
+      ...COLUMNS(filter.scope || "user"), ,
       ...eventNames.map(name => ({ name, id: name, render: row => row[name] }))
     ];
 
