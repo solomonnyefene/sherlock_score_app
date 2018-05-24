@@ -82,7 +82,9 @@ class SegmentRunnerWorker
   end
 
   def new_users_by_segment_id
-    @new_users_by_segment_id ||= segments.map { |s| [s.id, new_users_by_segment(s)] }.to_h
+    user_segments = segments.select { |s| !s.filter_definition[:scope] || s.filter_definition[:scope] == "user"  }
+     user_segments.map { |s| puts s.filter_definition }
+    @new_users_by_segment_id ||= user_segments.map { |s| [s.id, new_users_by_segment(s)] }.to_h
   end
 
   def new_users_by_segment(segment)
