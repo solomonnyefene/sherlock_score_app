@@ -206,7 +206,7 @@ class SegmentsDetail extends Component {
               <Paginator {...paginator} />
             ] }
             { viewConditions && [
-              <h1>Preview Active Users</h1>,
+              <h1>Preview { (scope === "account") ? "Accounts" : "Active Users" }</h1>,
               <PreviewFilter filter={this.filter} score={score} prefetch />
             ] }
           </div>

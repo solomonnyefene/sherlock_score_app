@@ -96,7 +96,7 @@ class NewSegment extends Component {
           <EditFilter allowedAccounts={allowedAccounts} ref={n => { this._editor = n }} filter={this.filter} name={name} previewBeforeSaving editable />
         </div>
         <div className={s.container}>
-          <h1>Preview Active Users</h1>
+          <h1>Preview { (this.filter.scope === "account") ? "Accounts" : "Active Users" }</h1>
           <PreviewFilter filter={this.filter} score={score} />
         </div>
       </div>
