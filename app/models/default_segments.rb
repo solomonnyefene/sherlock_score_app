@@ -179,7 +179,7 @@ class DefaultSegments
   def most_engaged_accounts
     {
       id: 7,
-      name: 'Most Engaged',
+      name: 'Account - Most Engaged',
       kind: 'default',
       filter_definition: {
         scope: 'account',
@@ -202,7 +202,7 @@ class DefaultSegments
   def engaged_accounts
     {
       id: 8,
-      name: 'Engaged',
+      name: 'Account - Engaged',
       kind: 'default',
       filter_definition: {
         scope: 'account',
@@ -232,7 +232,7 @@ class DefaultSegments
   def passive_accounts
     {
       id: 9,
-      name: 'Passive',
+      name: 'Account - Passive',
       kind: 'default',
       filter_definition: {
         scope: 'account',
@@ -262,7 +262,7 @@ class DefaultSegments
   def least_engaged_accounts
     {
       id: 10,
-      name: 'Least Engaged',
+      name: 'Account - Least Engaged',
       kind: 'default',
       filter_definition: {
         scope: 'account',
