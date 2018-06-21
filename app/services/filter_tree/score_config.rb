@@ -77,7 +77,8 @@ module FilterTree
       FilterTree::Filter.from_type(
         db: db,
         timezone: timezone,
-        **params.deep_symbolize_keys
+        **params.deep_symbolize_keys,
+        scope: "user"
       )
     end
 
