@@ -166,7 +166,7 @@ class Overview extends Component {
     // Filter segments by scope. If there's no scope it's pre "acccount-segments" and is
     // defaulted to user.
     const segments = (segmentDataQuery.data.segments || segmentMetadataQuery.data.segments)
-      .filter(s => s.filter_definition.scope === scope || (!s.filter_definition.scope && scope === "user") )
+      .filter(s => s.filter_definition.scope === scope.substring(0, scope.length - 1) || (!s.filter_definition.scope && scope.substring(0, scope.length - 1) === "user") )
 
     return (
       <div>
