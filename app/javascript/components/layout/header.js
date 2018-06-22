@@ -57,7 +57,7 @@ const Header = ({ product }) => (
         </li>
         <li className={ style.navItem }>
           <NavLink
-            to="/segments"
+            to="/segments/users"
             activeClassName={ style.active }
           >
             Segments
