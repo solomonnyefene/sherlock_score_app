@@ -17,11 +17,11 @@ import { destroy } from 'util/request_helpers';
 import { capitalize, kebabCase, noop } from 'lodash';
 
 const LINGO = {
-  "user": {
+  "users": {
     title: "User Segments",
     activeCol: "Active Users"
   },
-  "account": {
+  "accounts": {
     title: "Account Segments",
     activeCol: "Accounts"
   }
@@ -40,7 +40,7 @@ const actions = ({ id, deleteAction, history }) => ([
   }
 ]);
 
-const COLUMNS = ({ scope = "user", deleteAction, history }) => ([
+const COLUMNS = ({ scope = "users", deleteAction, history }) => ([
   {
     id: 'name',
     name: 'Segment',
@@ -97,6 +97,7 @@ const Loading = () => (
 )
 class Overview extends Component {
   static propTypes = {
+    scope: PropTypes.string.isRequired,
     product: PropTypes.object.isRequired,
     segments: PropTypes.array.isRequired,
     events: PropTypes.object.isRequired,
@@ -112,17 +113,8 @@ class Overview extends Component {
     }).isRequired
   };
 
-  state = {
-    scope: "user"
-  }
-
   componentDidMount() {
     analytics.track('Segment tab viewed');
-  }
-
-  _toggleScope = () => {
-    const oppScope = this.state.scope === "user" ? "account" : "user"
-    this.setState({ scope: oppScope })
   }
 
   _deleteSegment = ({ id }) => {
@@ -166,9 +158,8 @@ class Overview extends Component {
   }
 
   render () {
-    const { scope } = this.state
-    const oppScope = scope === "user" ? "account" : "user"
-    const { segmentMetadataQuery, segmentDataQuery, history, product } = this.props;
+    const { scope, segmentMetadataQuery, segmentDataQuery, history, product } = this.props;
+    const oppScope = scope === "users" ? "accounts" : "users"
     const { subscription: { stripe_plan_id }, account: { custom_segments_allowed } } = this.context;
     const isAtCap = segmentMetadataQuery.data.segments.length >= custom_segments_allowed;
     const allowedAccounts = stripe_plan_id !== 'watson_monthly' && stripe_plan_id !== 'watson_annual'
@@ -181,7 +172,7 @@ class Overview extends Component {
       <div>
         <Heading>
           { LINGO[scope].title }
-          { allowedAccounts && <a className={styles.scopeToggle} onClick={this._toggleScope}>Switch to { LINGO[oppScope].title }</a> }
+          { allowedAccounts && <Link className={styles.scopeToggle} to={`/segments/${oppScope}`}>Switch to { LINGO[oppScope].title }</Link> }
           <div className={styles.editContainer}>
             {isAtCap ? this._renderDisabledButton() : this._renderCreateSegmentButton()}
           </div>
