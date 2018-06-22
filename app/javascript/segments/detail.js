@@ -181,7 +181,7 @@ class SegmentsDetail extends Component {
     return (
       <div>
         <Heading>
-          <Link to="/segments">{ capitalize(scope) } Segments</Link> / <EditableText disabled={isDefault} onEnter={this.onSaveName} onChange={this.onNameChange} text={name}/>
+          <Link to={`/segments/${scope}s`}>{ capitalize(scope) } Segments</Link> / <EditableText disabled={isDefault} onEnter={this.onSaveName} onChange={this.onNameChange} text={name}/>
           { !viewConditions &&
             <Button disabled={!this.filter} onClick={this.showConditions} className={s.headingBtn}>Show conditions</Button> }
           { viewConditions && !isDefault &&
