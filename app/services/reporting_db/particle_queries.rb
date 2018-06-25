@@ -29,6 +29,7 @@ module ReportingDB
       query(%[
         SELECT id, name
         FROM events
+        WHERE name IS NOT NULL;
       ].squish).to_a
     end
 
