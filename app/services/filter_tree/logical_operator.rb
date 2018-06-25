@@ -27,6 +27,7 @@ module FilterTree
     # This should select DISTINCT group_id if the scope if group
     def to_sql
       id = scope === "user" ? "user_id" : "group_id"
+      blacklist = scope === "user" ? "user_blacklist" : "group_blacklist"
 
       %[
         SELECT DISTINCT #{id}
@@ -35,6 +36,7 @@ module FilterTree
             #{operands.map(&:to_sql).join(' ) UNION ALL ( ')}
           )
         ) #{id}s
+        WHERE #{id} NOT IN (SELECT #{id} FROM #{blacklist})
         GROUP BY #{id}
         HAVING COUNT(*) = #{operands.length};
       ].squish

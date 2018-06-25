@@ -17,6 +17,7 @@ module ReportingDB
         %[
           SELECT AVG(score)
           FROM current_user_scores_#{lookback}d
+          WHERE user_id NOT IN (SELECT user_id FROM user_blacklist)
         ].squish
       ).first.values.first
     end
@@ -33,6 +34,7 @@ module ReportingDB
         %[
           SELECT SUM(score)
           FROM current_user_scores_#{lookback}d
+          WHERE user_id NOT IN (SELECT user_id FROM user_blacklist)
         ].squish
       ).first.values.first
     end
@@ -54,6 +56,7 @@ module ReportingDB
         %[
           SELECT CEIL(score * #{bins}) AS score_range, COUNT(*) AS count
           FROM current_user_scores_#{lookback}d
+          WHERE user_id NOT IN (SELECT user_id FROM user_blacklist)
           GROUP BY 1
           ORDER BY score_range DESC
         ].squish
@@ -88,12 +91,14 @@ module ReportingDB
           FROM events
             JOIN event_weights weights ON weights.event_id = events.id
             JOIN user_event_counts counts ON counts.event_id = weights.event_id AND
-                                            days_ago < ?
+                                            days_ago < ? AND
+                                            user_id NOT IN (SELECT user_id FROM user_blacklist)
             JOIN (SELECT SUM(weight * count) AS total_score
                   FROM event_weights
                     JOIN user_event_counts
                       ON user_event_counts.event_id = event_weights.event_id AND
-                        days_ago < ?) totals
+                        days_ago < ? AND
+                        user_id NOT IN (SELECT user_id FROM user_blacklist)) totals
           GROUP BY weights.event_id
           ORDER BY `#{escape(by)}` #{escape(order)};
         ].squish, lookback, lookback
