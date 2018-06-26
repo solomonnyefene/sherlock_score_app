@@ -25,7 +25,7 @@ class ExcludeModal extends Component {
               <h2 className={styles.header}>Exclude this { scope }?</h2>
               <p>By excluding this { scope }, they will not be included in your Sherlock scoring model.</p>
               <a className={styles.button} disabled={loading} onClick={onSubmit}>
-                { loading ? 'Excluding...' : 'Yes, exclude user' }
+                { loading ? 'Excluding...' : `Yes, exclude ${scope}` }
               </a>
               <a className={styles.cancel} onClick={onClose}>Cancel</a>
               </div>

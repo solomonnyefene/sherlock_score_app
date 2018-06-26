@@ -24,7 +24,7 @@ class IncludeModal extends Component {
               <h2 className={styles.header}>Include this { scope }?</h2>
               <p>By including this { scope }, they will included in your Sherlock scoring model.</p>
               <a className={styles.button} disabled={loading} onClick={onSubmit}>
-                { loading ? 'Including...' : 'Yes, include user' }
+                { loading ? 'Including...' : `Yes, include ${scope}` }
               </a>
               <a className={styles.cancel} onClick={onClose}>Cancel</a>
               </div>

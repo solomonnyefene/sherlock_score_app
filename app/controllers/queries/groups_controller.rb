@@ -17,6 +17,7 @@ module Queries
       @event_breakdown = db.user_event_breakdown_for_group(group_id, **query_params.merge(all_params))
       @active_users = db.count_active_users_for_group(group_id, **query_params)
       @total_users = db.count_total_users_for_group(group_id)
+      @excluded = !db.group_blacklisted?(group_id).nil?
     end
 
     private

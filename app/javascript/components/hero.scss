@@ -32,17 +32,35 @@
         vertical-align: middle;
       }
 
-      &:after{
-        content:'user excluded';
-        margin-left: 2px;
+      &.user{
+        &:after{
+          content:'user excluded';
+          margin-left: 2px;
+        }
+
+        &:hover{
+          border: 1px solid #4BC19F;
+          background: #4BC19F;
+
+          &:after{
+            content:'include user';
+          }
+        }
       }
 
-      &:hover{
-        border: 1px solid #4BC19F;
-        background: #4BC19F;
-
+      &.account{
         &:after{
-          content:'include user';
+          content:'account excluded';
+          margin-left: 2px;
+        }
+
+        &:hover{
+          border: 1px solid #4BC19F;
+          background: #4BC19F;
+
+          &:after{
+            content:'include account';
+          }
         }
       }
     }

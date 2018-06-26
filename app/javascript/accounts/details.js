@@ -87,9 +87,9 @@ export default class AccountDetails extends Component {
     if (stripe_plan_id === 'watson_monthly' || stripe_plan_id === 'watson_annual') {
       return <Upgrade />
     }
-    const { groupsQuery = {} } = this.props
+    const { match, score, groupsQuery = {} } = this.props
     const { loading, data = {}, onSort, ...paginator } = groupsQuery
-    const { breakdown = [], activeUsers, total, traits = [], scoreTrend = {} } = data
+    const { excluded, breakdown = [], activeUsers, total, traits = [], scoreTrend = {} } = data
     const name = traits.find(t => t.name === 'name') || {}
 
     const [result = {}] = breakdown;
@@ -108,7 +108,7 @@ export default class AccountDetails extends Component {
 
     return (
       <div>
-        <Hero scope="account" header={name.value} score={round(scoreTrend.score_today * 100, 1) || 0} scoreEmoji={''} showAvatar={true} />
+        <Hero excluded={excluded} id={match.params.groupId} scoreId={score.id} scope="account" header={name.value} score={round(scoreTrend.score_today * 100, 1) || 0} scoreEmoji={''} showAvatar={true} />
 
         <div className={styles.container}>
           <div className={classNames(styles.people, styles.cell)}>

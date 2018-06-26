@@ -46,14 +46,20 @@ export default class Hero extends Component {
   onCloseExclude = () => this.setState({ excludeModal: false })
   onSubmitExclude = () => {
     post(`/scores/${this.props.scoreId}/blacklist/${this.props.scope}s`, { id: this.props.id })
-    .then(() => this.setState({ excludeModal: false }))
+    .then(() => {
+      this.setState({ includeModal: false })
+      location.reload()
+    })
   }
 
   onOpenInclude = () => this.setState({ includeModal: true })
   onCloseInclude = () => this.setState({ includeModal: false })
   onSubmitInclude = () => {
     destroy(`/scores/${this.props.scoreId}/blacklist/${this.props.scope}s/${this.props.id}`)
-    .then(() => this.setState({ includeModal: false }))
+    .then(() => {
+      this.setState({ includeModal: false })
+      location.reload()
+    })
   }
 
   toggleScoreOverTime = () => {
@@ -112,8 +118,8 @@ export default class Hero extends Component {
             <h1>
               {header}
               { excluded
-                ? <a onClick={this.onOpenInclude} className={styles.include}><MaterialIcon icon="not_interested" color="#ffffff" size={14} /></a>
-                : <a onClick={this.onOpenExclude} className={styles.exclude} title="Exclude user"><MaterialIcon icon="not_interested" color="#ffffff" size={18} /></a> }
+                ? <a onClick={this.onOpenInclude} className={classNames(styles.include, styles[scope])}><MaterialIcon icon="not_interested" color="#ffffff" size={14} /></a>
+                : <a onClick={this.onOpenExclude} className={styles.exclude} title={`Exclude ${scope}`}><MaterialIcon icon="not_interested" color="#ffffff" size={18} /></a> }
             </h1>
             <p>{subHeader}</p>
           </div>
