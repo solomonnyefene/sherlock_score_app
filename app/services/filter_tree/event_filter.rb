@@ -128,7 +128,7 @@ module FilterTree
     end
 
     def ever?
-      date_range_input[:preset] == 'ever'
+      date_range_input.present? && date_range_input[:preset] == 'ever'
     end
   end
 end
