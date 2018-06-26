@@ -356,5 +356,34 @@ module ReportingDB
         LIMIT #{ lookback };
       ].squish).to_a
     end
+
+    def user_blacklist
+      query(%[
+        SELECT user_id
+        FROM user_blacklist
+      ].squish).map { |g| g['user_id'] }
+    end
+
+    def blacklist_user(user_id)
+      query(%[
+        INSERT INTO user_blacklist(user_id)
+        VALUES (?)
+      ].squish, user_id).to_a.first
+    end
+
+    def whitelist_user(user_id)
+      query(%[
+        DELETE FROM user_blacklist
+        WHERE user_id = ?
+      ].squish, user_id).to_a.first
+    end
+
+    def user_blacklisted?(user_id)
+      query(%[
+        SELECT user_id
+        FROM user_blacklist
+        WHERE user_id = ?
+      ].squish, user_id).to_a.first
+    end
   end
 end

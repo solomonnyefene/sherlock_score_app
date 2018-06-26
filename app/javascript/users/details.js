@@ -207,7 +207,7 @@ export default class UserDetails extends Component {
     return (
       <div>
 
-      <Hero lastExport={""} scoreOverTime={[]} email={""} header={""} subHeader={""} score={0} scoreEmoji={""} showAvatar={true} />
+      <Hero scope="user" lastExport={""} scoreOverTime={[]} email={""} header={""} subHeader={""} score={0} scoreEmoji={""} showAvatar={true} />
       <div className={styles.container}>
         <div className={styles.stats}>
           <div className={styles.cell}>
@@ -237,8 +237,8 @@ export default class UserDetails extends Component {
   }
 
   render() {
-    const { score: scoreObject, person } = this.props
-    const { lookback, scoreOverTime, traits, lastExport, eventBreakdown } = person.data
+    const { match, score: scoreObject, person } = this.props
+    const { excluded, lookback, scoreOverTime, traits, lastExport, eventBreakdown } = person.data
     const lookbackInDays = scoreObject.getConfig().getLookbackInDays()
 
     if(person.loading) {
@@ -271,7 +271,7 @@ export default class UserDetails extends Component {
     return (
       <div>
 
-        <Hero lastExport={lastExport} scoreOverTime={scoreOverTime} email={email} header={email} subHeader={name} score={score} scoreEmoji={indicator} showAvatar={true} />
+        <Hero scoreId={scoreObject.id} excluded={excluded} id={parseInt(match.params.userId)} scope="user" lastExport={lastExport} scoreOverTime={scoreOverTime} email={email} header={email} subHeader={name} score={score} scoreEmoji={indicator} showAvatar={true} />
         <div className={styles.container}>
           <div className={styles.stats}>
             <div className={styles.cell}>

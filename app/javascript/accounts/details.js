@@ -108,7 +108,7 @@ export default class AccountDetails extends Component {
 
     return (
       <div>
-        <Hero header={name.value} score={round(scoreTrend.score_today * 100, 1) || 0} scoreEmoji={''} showAvatar={true} />
+        <Hero scope="account" header={name.value} score={round(scoreTrend.score_today * 100, 1) || 0} scoreEmoji={''} showAvatar={true} />
 
         <div className={styles.container}>
           <div className={classNames(styles.people, styles.cell)}>

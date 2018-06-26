@@ -17,6 +17,42 @@
     transform: translateY(-50%);
     color: #fff;
 
+    .include {
+      color: #FFFFFF;
+      cursor: pointer;
+      margin-left: 8px;
+      background: #e76969;
+      border-radius: 4px;
+      border: 1px solid #e76969;
+      font-size: 14px;
+      padding: 4px;
+      vertical-align: middle;
+
+      i {
+        vertical-align: middle;
+      }
+
+      &:after{
+        content:'user excluded';
+        margin-left: 2px;
+      }
+
+      &:hover{
+        border: 1px solid #4BC19F;
+        background: #4BC19F;
+
+        &:after{
+          content:'include user';
+        }
+      }
+    }
+
+    .exclude {
+      color: #FFFFFF;
+      cursor: pointer;
+      margin-left: 8px;
+    }
+
     h1 {
       font-size: 24px;
       font-weight: 400;
