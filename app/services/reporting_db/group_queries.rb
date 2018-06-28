@@ -86,7 +86,7 @@ module ReportingDB
           t.score_#{lookback}d_ago as score_last_period
         FROM groups g
         JOIN user_groups ug
-          ON ug.group_id = g.id
+          ON ug.group_id = g.id AND ug.user_id NOT IN (SELECT group_id FROM group_blacklist)
         JOIN user_event_counts uec
           ON uec.user_id = ug.user_id
           AND uec.event_id = ?
@@ -96,6 +96,7 @@ module ReportingDB
         JOIN group_traits_resolved_values gtrv
           ON gtrv.group_id = g.id
           AND gtrv.trait_name = 'name'
+        WHERE id NOT IN (SELECT group_id FROM group_blacklist)
         GROUP BY g.id, gtrv.last_value
         ORDER BY event_count DESC
         LIMIT ?
@@ -141,6 +142,7 @@ module ReportingDB
         FROM user_groups
         RIGHT JOIN current_user_scores_#{lookback}d USING (user_id)
         WHERE group_id = ?
+        AND user_id NOT IN (SELECT user_id FROM user_blacklist)
       ].squish, group_id).first.values.first
     end
 
@@ -177,6 +179,35 @@ module ReportingDB
         SELECT *
         FROM current_group_score_trends_#{lookback}d
         WHERE group_id = ?;
+      ].squish, group_id).to_a.first
+    end
+
+    def group_blacklist
+      query(%[
+        SELECT group_id
+        FROM group_blacklist
+      ].squish).map { |g| g['group_id'] }
+    end
+
+    def blacklist_group(group_id)
+      query(%[
+        INSERT INTO group_blacklist(group_id)
+        VALUES (?)
+      ].squish, group_id).to_a.first
+    end
+
+    def whitelist_group(group_id)
+      query(%[
+        DELETE FROM group_blacklist
+        WHERE group_id = ?
+      ].squish, group_id).to_a.first
+    end
+
+    def group_blacklisted?(group_id)
+      query(%[
+        SELECT group_id
+        FROM group_blacklist
+        WHERE group_id = ?
       ].squish, group_id).to_a.first
     end
 

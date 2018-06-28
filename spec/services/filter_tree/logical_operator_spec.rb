@@ -184,6 +184,7 @@ RSpec.describe FilterTree::LogicalOperator do
             AND count >= 1
           )
         ) user_ids
+        WHERE user_id NOT IN (SELECT user_id FROM user_blacklist)
         GROUP BY user_id
         HAVING COUNT(*) = 3;
       ].squish)

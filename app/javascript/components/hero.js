@@ -9,6 +9,10 @@ import moment from 'moment';
 import styles from './hero.scss';
 import Avatar from 'components/avatar';
 import { range as createRange } from 'lodash'
+import MaterialIcon from 'material-icons-react'
+import ExcludeModal from 'modals/exclude_modal'
+import IncludeModal from 'modals/include_modal'
+import { post, destroy } from 'util/request_helpers'
 
 const DATE_FORMAT = 'll'
 
@@ -20,6 +24,10 @@ const OPTIONS = [
 
 export default class Hero extends Component {
   static propTypes = {
+    id: PropTypes.number.isRequired,
+    scoreId: PropTypes.number.isRequired,
+    scope: PropTypes.string.isRequired,
+    excluded: PropTypes.bool.isRequired,
     header: PropTypes.string,
     subHeader: PropTypes.string,
     score: PropTypes.number,
@@ -28,8 +36,30 @@ export default class Hero extends Component {
   };
 
   state = {
+    includeModal: false,
+    excludeModal: false,
     showScoreOverTime: false,
     range: 30
+  }
+
+  onOpenExclude = () => this.setState({ excludeModal: true })
+  onCloseExclude = () => this.setState({ excludeModal: false })
+  onSubmitExclude = () => {
+    post(`/scores/${this.props.scoreId}/blacklist/${this.props.scope}s`, { id: this.props.id })
+    .then(() => {
+      this.setState({ includeModal: false })
+      location.reload()
+    })
+  }
+
+  onOpenInclude = () => this.setState({ includeModal: true })
+  onCloseInclude = () => this.setState({ includeModal: false })
+  onSubmitInclude = () => {
+    destroy(`/scores/${this.props.scoreId}/blacklist/${this.props.scope}s/${this.props.id}`)
+    .then(() => {
+      this.setState({ includeModal: false })
+      location.reload()
+    })
   }
 
   toggleScoreOverTime = () => {
@@ -63,8 +93,8 @@ export default class Hero extends Component {
   onRangeChange = ({ key }) => this.setState({ range: key })
 
   render () {
-    const { showScoreOverTime } = this.state;
-    const { header, subHeader, score=0, scoreEmoji, showAvatar=false, email='none', scoreOverTime } = this.props;
+    const { includeModal, excludeModal, showScoreOverTime } = this.state;
+    const { scope, excluded, header, subHeader, score=0, scoreEmoji, showAvatar=false, email='none', scoreOverTime } = this.props;
 
     const container = classNames(styles.container, { [styles.scoreOverTime]: showScoreOverTime })
 
@@ -85,7 +115,12 @@ export default class Hero extends Component {
                 <Avatar email={email} size={90}  />
               </div>
             )}
-            <h1>{header}</h1>
+            <h1>
+              {header}
+              { excluded
+                ? <a onClick={this.onOpenInclude} className={classNames(styles.include, styles[scope])}><MaterialIcon icon="not_interested" color="#ffffff" size={14} /></a>
+                : <a onClick={this.onOpenExclude} className={styles.exclude} title={`Exclude ${scope}`}><MaterialIcon icon="not_interested" color="#ffffff" size={18} /></a> }
+            </h1>
             <p>{subHeader}</p>
           </div>
 
@@ -102,6 +137,9 @@ export default class Hero extends Component {
               </div>
               <LineChart data={this.chartData()} />
           </div> }
+
+        { excludeModal && <ExcludeModal scope={scope} onSubmit={this.onSubmitExclude} onClose={this.onCloseExclude} /> }
+        { includeModal && <IncludeModal scope={scope} onSubmit={this.onSubmitInclude} onClose={this.onCloseInclude} /> }
       </div>
     );
   }

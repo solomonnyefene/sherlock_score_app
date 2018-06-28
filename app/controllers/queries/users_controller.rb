@@ -16,6 +16,7 @@ module Queries
       segment_ids = segments_by_user.first["segments"].split(',') unless segments_by_user.empty?
       @segments = Segment.where(id: segment_ids)
       @lookback = params[:lookback] || lookback
+      @excluded = !db.user_blacklisted?(user_id).nil?
     end
 
     def tenure

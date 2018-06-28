@@ -156,6 +156,7 @@ module ReportingDB
       query(%[
         SELECT COUNT(DISTINCT(user_id))
         FROM current_user_scores_#{lookback}d
+        WHERE user_id NOT IN (SELECT user_id FROM user_blacklist)
       ].squish).first.values.first
     end
 
@@ -175,6 +176,7 @@ module ReportingDB
         SELECT COUNT(DISTINCT(user_id))
         FROM current_user_scores_#{lookback}d
         WHERE score > ? AND score <= ?
+        AND user_id NOT IN (SELECT user_id FROM user_blacklist)
       ].squish, score_min, score_max).first.values.first
     end
 
@@ -203,6 +205,7 @@ module ReportingDB
           AND utrvs.trait_id = (
             SELECT id FROM traits WHERE name = 'email' AND scope = 'user'
           )
+        WHERE score_table.user_id NOT IN (SELECT user_id FROM user_blacklist)
         ORDER BY score #{order}
         LIMIT ?
         OFFSET ?
@@ -242,6 +245,7 @@ module ReportingDB
           FROM user_event_counts
           WHERE event_id = ?
             AND days_ago < ?
+            AND user_id NOT IN (SELECT user_id FROM user_blacklist)
           GROUP BY user_id
         ) ec
         JOIN current_user_score_trends_#{lookback}d USING (user_id)
@@ -346,10 +350,40 @@ module ReportingDB
           days_ago
         FROM user_event_counts
         WHERE event_id IN (SELECT event_id from event_weights)
+        AND user_id NOT IN (SELECT user_id FROM user_blacklist)
         GROUP BY days_ago
         ORDER BY days_ago ASC
         LIMIT #{ lookback };
       ].squish).to_a
+    end
+
+    def user_blacklist
+      query(%[
+        SELECT user_id
+        FROM user_blacklist
+      ].squish).map { |g| g['user_id'] }
+    end
+
+    def blacklist_user(user_id)
+      query(%[
+        INSERT INTO user_blacklist(user_id)
+        VALUES (?)
+      ].squish, user_id).to_a.first
+    end
+
+    def whitelist_user(user_id)
+      query(%[
+        DELETE FROM user_blacklist
+        WHERE user_id = ?
+      ].squish, user_id).to_a.first
+    end
+
+    def user_blacklisted?(user_id)
+      query(%[
+        SELECT user_id
+        FROM user_blacklist
+        WHERE user_id = ?
+      ].squish, user_id).to_a.first
     end
   end
 end

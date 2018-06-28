@@ -61,6 +61,10 @@ Rails.application.routes.draw do
       resources :users, only: [:index, :show]
       resources :segments, only: [:index, :show]
       resources :globosearches, only: :show
+      namespace :blacklist do
+        resources :users, only: [:create, :index, :show, :destroy]
+        resources :accounts, only: [:create, :index, :show, :destroy], controller: 'groups'
+      end
 
       get '/event/:id', to: 'activity#show'
       get '/tenure', to: 'users#tenure'

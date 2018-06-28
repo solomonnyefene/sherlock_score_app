@@ -4,5 +4,6 @@
   score_over_time: @over_time,
   last_export: @last_export&.iso8601,
   segments: @segments,
-  lookback: @lookback
+  lookback: @lookback,
+  excluded: @excluded
 }
