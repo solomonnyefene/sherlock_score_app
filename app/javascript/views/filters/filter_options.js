@@ -1,6 +1,6 @@
 import _ from 'underscore';
 import {
-  LAST, YESTERDAY, MONTH, EXACTLY, MORE_THAN, LESS_THAN, RANGE, BEFORE, AFTER, ON, BETWEEN
+  LAST, YESTERDAY, MONTH, EXACTLY, MORE_THAN, LESS_THAN, RANGE, BEFORE, AFTER, ON, BETWEEN, EVER
 } from 'models/period_types';
 
 const SCORE_PERIODS = [
@@ -10,7 +10,8 @@ const SCORE_PERIODS = [
   EXACTLY,
   MORE_THAN,
   LESS_THAN,
-  RANGE
+  RANGE,
+  EVER
 ];
 
 const DEFAULT_OPTIONS = {
