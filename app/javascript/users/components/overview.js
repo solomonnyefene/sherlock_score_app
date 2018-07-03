@@ -5,7 +5,7 @@ import Paginator from 'components/paginator'
 import { round } from 'util/format'
 import styles from './overview.scss'
 
-const NON_EVENT_COLUMNS = ['id', 'email', 'user_id', 'score', 'score_yesterday', 'score_last_period', 'score_change']
+const NON_EVENT_COLUMNS = ['id', 'email', 'user_id', 'score', 'score_yesterday', 'score_last_period', 'score_change', 'profile_id']
 const COLUMNS = [
   {
     id: 'identity',
