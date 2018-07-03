@@ -10,5 +10,13 @@ Types::ProductType = GraphQL::ObjectType.define do
   field :account_id_mapping, types.String
   field :account_display_name_mapping, types.String
 
-  field :scores, !types[!Types::ScoreType]
+  field :scores do
+    type !types[!Types::ScoreType]
+    resolve -> (product, args, ctx) {
+      db = ReportingDB::Connection.new(product.reporting_database)
+      ctx[:db] = db
+
+      product.scores
+    }
+  end
 end

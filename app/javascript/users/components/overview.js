@@ -70,7 +70,6 @@ export default class Overview extends Component {
     }
   })
 
-
   render() {
     const { networkStatus, people, error } = this.props
 

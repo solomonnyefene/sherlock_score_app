@@ -71,4 +71,21 @@ Types::QueryType = GraphQL::ObjectType.define do
       }
     }
   end
+
+  field :person do
+    type Types::PersonType
+    argument :id, !types.Int
+    argument :score_id, !types.Int
+    resolve -> (query, args, ctx) {
+      score = Score.find(args[:score_id]) rescue nil
+      raise GraphQL::ExecutionError, "Can't find Score." unless score
+
+      db = ReportingDB::Connection.new(score.product.reporting_database)
+
+      ctx[:db] = db
+      ctx[:score] = score
+
+      ctx[:db].active_user(score.id, args[:id], lookback: score.lookback)
+    }
+  end
 end

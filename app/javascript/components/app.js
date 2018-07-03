@@ -46,6 +46,8 @@ query App {
         scores {
           id
           name
+          lookback
+          lastExport: last_export
           event_weights {
             id
             name
@@ -161,7 +163,7 @@ class App extends Component {
               <Switch>
                 <Route path="/dashboard" component={() => <Dashboard product={product} />} />
                 <Route path="/users" render={() => <Users product={product} />} />
-                <Route path="/user/:userId" render={props => <UserDetails updateKey={props.match.params.userId} {...props} {...routeProps} />} />
+                <Route path="/user/:id" render={props => <UserDetails id={props.match.params.id} updateKey={props.match.params.id} {...props} {...routeProps} />} />
                 <Route path="/account-overview" render={() => <Accounts {...routeProps} />} />
                 <Route path="/account/:groupId" render={props => <AccountDetails updateKey={props.match.params.groupId} {...props} {...routeProps} />}/>
                 <Route exact path="/activity" render={() => <Activity product={product} />} />

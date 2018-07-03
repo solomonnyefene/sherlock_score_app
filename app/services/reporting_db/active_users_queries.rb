@@ -363,31 +363,31 @@ module ReportingDB
 
     def user_blacklist
       query(%[
-        SELECT user_id
+        SELECT user_id, profile_id
         FROM user_blacklist
-      ].squish).map { |g| g['user_id'] }
+      ].squish).to_a
     end
 
-    def blacklist_user(user_id)
+    def blacklist_user(user_id, profile_id)
       query(%[
-        INSERT INTO user_blacklist(user_id)
-        VALUES (?)
-      ].squish, user_id).to_a.first
+        INSERT INTO user_blacklist(user_id, profile_id)
+        VALUES (?, ?)
+      ].squish, user_id, profile_id).to_a.first
     end
 
-    def whitelist_user(user_id)
+    def whitelist_user(user_id, profile_id)
       query(%[
         DELETE FROM user_blacklist
-        WHERE user_id = ?
-      ].squish, user_id).to_a.first
+        WHERE user_id = ? AND profile_id = ?
+      ].squish, user_id, profile_id).to_a.first
     end
 
-    def user_blacklisted?(user_id)
+    def user_blacklisted?(user_id, profile_id)
       query(%[
-        SELECT user_id
+        SELECT user_id, profile_id
         FROM user_blacklist
-        WHERE user_id = ?
-      ].squish, user_id).to_a.first
+        WHERE user_id = ? AND profile_id = ?
+      ].squish, user_id, profile_id).to_a.first
     end
   end
 end

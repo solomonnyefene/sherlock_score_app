@@ -6,8 +6,8 @@ import React from 'react'
  * values that are relevant across the app.
  */
 export const SessionContext = React.createContext({
-  scoreId: null,
-  setScoreId: () => {}
+  score: null,
+  setScore: () => {}
 })
 
 export function withSession(Component) {

@@ -4,7 +4,7 @@ module Queries
       def create
         render json: { success: false }, status: :bad_request and return unless params.has_key?(:id)
 
-        db.blacklist_user(params[:id])
+        db.blacklist_user(params[:id], params[:score_id])
         render json: { success: true }, status: :ok
       end
 
@@ -13,7 +13,7 @@ module Queries
       end
 
       def show
-        if db.user_blacklisted?(params[:id])
+        if db.user_blacklisted?(params[:id], params[:score_id])
           render json: { success: true }, status: :ok
         else
           render json: { success: false }, status: :not_found
@@ -21,7 +21,7 @@ module Queries
       end
 
       def destroy
-        db.whitelist_user(params[:id])
+        db.whitelist_user(params[:id], params[:score_id])
         render json: { success: true }, status: :ok
       end
     end

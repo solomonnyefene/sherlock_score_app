@@ -184,31 +184,31 @@ module ReportingDB
 
     def group_blacklist
       query(%[
-        SELECT group_id
+        SELECT group_id, profile_id
         FROM group_blacklist
-      ].squish).map { |g| g['group_id'] }
+      ].squish).to_a
     end
 
-    def blacklist_group(group_id)
+    def blacklist_group(group_id, profile_id)
       query(%[
-        INSERT INTO group_blacklist(group_id)
-        VALUES (?)
-      ].squish, group_id).to_a.first
+        INSERT INTO group_blacklist(group_id, profile_id)
+        VALUES (?, profile_id)
+      ].squish, group_id, profile_id).to_a.first
     end
 
-    def whitelist_group(group_id)
+    def whitelist_group(group_id, profile_id)
       query(%[
         DELETE FROM group_blacklist
-        WHERE group_id = ?
-      ].squish, group_id).to_a.first
+        WHERE group_id = ? AND profile_id = ?
+      ].squish, group_id, profile_id).to_a.first
     end
 
-    def group_blacklisted?(group_id)
+    def group_blacklisted?(group_id, profile_id)
       query(%[
-        SELECT group_id
+        SELECT group_id, profile_id
         FROM group_blacklist
-        WHERE group_id = ?
-      ].squish, group_id).to_a.first
+        WHERE group_id = ? AND profile_id = ?
+      ].squish, group_id, profile_id).to_a.first
     end
 
     # Returns a mapping of event id to event name for weighted events
