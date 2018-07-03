@@ -42,7 +42,7 @@ module ReportingDB
           FROM current_user_score_events_#{lookback}d AS ues
             JOIN current_user_score_trends_#{lookback}d USING (user_id, profile_id)
           WHERE ues.profile_id = ?
-          GROUP BY ues.user_id
+          GROUP BY ues.user_id, ues.profile_id
         ) AS scores
         JOIN user_traits_resolved_values utrv
           ON utrv.user_id = scores.user_id

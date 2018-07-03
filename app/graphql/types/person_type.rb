@@ -18,7 +18,6 @@ Types::PersonType = GraphQL::ObjectType.define do
       end
     }
   end
-  field :user_id, !types.Int, hash_key: "user_id"
   field :score, !types.Float, hash_key: "score"
   field :score_yesterday, !types.Float, hash_key: "score_yesterday"
   field :score_last_period, !types.Float, hash_key: "score_last_period"

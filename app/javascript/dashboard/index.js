@@ -43,15 +43,26 @@ const QUERY = gql`
         daysAgo: days_ago
         activeUsers: active_users
       }
-      users: people {
-        id
-        email
-        score
-        scoreChange: score_change
-        scoreLastPeriod: score_last_period
-        trendingIndicator: trending_indicator
+      users: people(limit: 10, by: "score", order: DESC) {
+        count
+        limit
+        offset
+        by
+        order
+        result {
+          id
+          email
+          score
+          scoreChange: score_change
+          scoreLastPeriod: score_last_period
+          trendingIndicator: trending_indicator
+          events {
+            name
+            count
+          }
+        }
       }
-      accounts: groups {
+      accounts: groups(limit: 10, by: "score", order: DESC) {
         id
         name
         score
@@ -100,7 +111,7 @@ export default class Dashboard extends Component {
           <Summary lookback={dashboard.lookback} {...dashboard.summary} />
           <ChartWithTabs lastExport={dashboard.lastExport} quantiles={dashboard.quantiles} scoreOverTime={dashboard.scoreOverTime} activeUsersOverTime={dashboard.activeUsersOverTime} />
           <div className={classNames(style.topContainer)}>
-            <TopUsers users={dashboard.users} />
+            <TopUsers users={dashboard.users.result} />
             <TopAccounts accounts={dashboard.accounts} />
           </div>
           <Breakdown events={dashboard.breakdown} />

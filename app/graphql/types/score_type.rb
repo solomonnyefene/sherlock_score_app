@@ -118,20 +118,27 @@ Types::ScoreType = GraphQL::ObjectType.define do
   end
 
   field :people do
-    type !types[Types::PersonType]
-    argument :skip, types.Int, default_value: 0
-    argument :first, types.Int, default_value: 50
-    argument :sort_col, types.String, default_value: "score"
-    argument :sort_dir, Types::DirectionEnum, default_value: "DESC"
+    type !Types::PeopleType
+    argument :offset, types.Int, default_value: 0
+    argument :limit, types.Int, default_value: 50
+    argument :by, types.String, default_value: "score"
+    argument :order, Types::DirectionEnum, default_value: "DESC"
     resolve -> (score, args, ctx) {
-      ctx[:db].active_users(
-        score.id,
-        lookback: score.lookback,
-        limit: args[:first],
-        offset: args[:skip],
-        by: args[:sort_col],
-        order: args[:sort_dir]
-      )
+      {
+        count: ctx[:db].count_active_users,
+        limit: args[:limit],
+        offset: args[:offset],
+        by: args[:by],
+        order: args[:order],
+        result: ctx[:db].active_users(
+          score.id,
+          lookback: score.lookback,
+          limit: args[:limit],
+          offset: args[:offset],
+          by: args[:by],
+          order: args[:order]
+        )
+      }
     }
   end
 
@@ -143,18 +150,18 @@ Types::ScoreType = GraphQL::ObjectType.define do
   end
   field :groups do
     type !types[Types::GroupType]
-    argument :skip, types.Int, default_value: 0
-    argument :first, types.Int, default_value: 50
-    argument :sort_col, types.String, default_value: "score"
-    argument :sort_dir, Types::DirectionEnum, default_value: "DESC"
+    argument :offset, types.Int, default_value: 0
+    argument :limit, types.Int, default_value: 50
+    argument :by, types.String, default_value: "score"
+    argument :order, Types::DirectionEnum, default_value: "DESC"
     resolve -> (score, args, ctx) {
      ctx[:db].groups(
         display_trait: ctx[:score].product.account_display_name_mapping || 'name' || 'account name' || 'tracking_id',
         trait_scope: ctx[:score].product.account_id_mapping === 'group id' ? 'group' : 'user',
-        limit: args[:first],
-        offset: args[:skip],
-        by: args[:sort_col],
-        order: args[:sort_dir]
+        limit: args[:limit],
+        offset: args[:offset],
+        by: args[:by],
+        order: args[:order]
       )
     }
   end

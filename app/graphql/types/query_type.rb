@@ -11,7 +11,7 @@ Types::QueryType = GraphQL::ObjectType.define do
   field :score do
     type Types::ScoreType
     argument :id, !types.Int
-    resolve -> (obj, args, ctx) {
+    resolve -> (query, args, ctx) {
       score = Score.find(args[:id]) rescue nil
       raise GraphQL::ExecutionError, "Can't find Score." unless score
 
@@ -26,7 +26,7 @@ Types::QueryType = GraphQL::ObjectType.define do
   field :events do
     type !types[Types::EventType]
     argument :product_id, !types.Int
-    resolve -> (obj, args, ctx) {
+    resolve -> (query, args, ctx) {
       product = Product.find(args[:product_id]) rescue nil
       raise GraphQL::ExecutionError, "Can't find Product." unless product
 
@@ -35,6 +35,40 @@ Types::QueryType = GraphQL::ObjectType.define do
       db.close
 
       events
+    }
+  end
+
+  field :people do
+    type !Types::PeopleType
+    argument :score_id, !types.Int
+    argument :offset, types.Int, default_value: 0
+    argument :limit, types.Int, default_value: 50
+    argument :by, types.String, default_value: "score"
+    argument :order, Types::DirectionEnum, default_value: "DESC"
+    resolve -> (query, args, ctx) {
+      score = Score.find(args[:score_id]) rescue nil
+      raise GraphQL::ExecutionError, "Can't find Score." unless score
+
+      db = ReportingDB::Connection.new(score.product.reporting_database)
+
+      ctx[:db] = db
+      ctx[:score] = score
+
+      {
+        count: ctx[:db].count_active_users,
+        limit: args[:limit],
+        offset: args[:offset],
+        by: args[:by],
+        order: args[:order],
+        result: ctx[:db].active_users(
+          score.id,
+          lookback: score.lookback,
+          limit: args[:limit],
+          offset: args[:offset],
+          by: args[:by],
+          order: args[:order]
+        )
+      }
     }
   end
 end
