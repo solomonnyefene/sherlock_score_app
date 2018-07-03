@@ -21,7 +21,8 @@ import ActivityDetails from '../activity/details';
 import SegmentsOverview from '../segments/overview';
 import SegmentsDetail from 'segments/detail';
 import NewSegment from 'segments/new';
-import Score from 'score';
+import NewScore from 'score/new';
+import EditScore from 'score/edit'
 import Settings from '../settings';
 import MyAccount from '../my_account';
 import { Destinations, ConnectDestination, ConfigureDestination } from 'routes/destinations';
@@ -31,7 +32,33 @@ import Test from 'test';
 import Filters from 'models/filters';
 import Paywall from 'views/paywall';
 import Blank from './blank'
+import { graphql } from 'react-apollo'
+import gql from 'graphql-tag'
+import { SessionContext } from 'context'
+import ConfigureScore from 'components/configure_score';
 
+const QUERY = gql`
+query App {
+  viewer {
+    email,
+    accounts {
+      products {
+        scores {
+          id
+          name
+          event_weights {
+            id
+            name
+            weight
+          }
+        }
+      }
+    }
+  }
+}
+`
+
+@graphql(QUERY, { options: { fetchPolicy: 'cache-and-network' } })
 class App extends Component {
   static propTypes = {
     user: PropTypes.object,
@@ -42,9 +69,21 @@ class App extends Component {
     lastExport: PropTypes.string
   };
 
-  state = {
-    stripe: null
-  };
+  static childContextTypes = {
+    product: PropTypes.object,
+    user: PropTypes.object,
+    account: PropTypes.object,
+    subscription: PropTypes.object
+  }
+
+  constructor(props) {
+    super(props)
+    this.state = {
+      stripe: null,
+      score: null,
+      setScore: this.setScore
+    }
+  }
 
   getChildContext () {
     const { product, user, account, subscription } = this.props;
@@ -66,6 +105,27 @@ class App extends Component {
     }
   }
 
+  componentDidUpdate(prevProps) {
+    const { error, networkStatus, viewer } = this.props.data
+    switch (networkStatus) {
+      case 7:
+        const scores = viewer.accounts[0].products[0].scores
+        if (!this.state.score && scores.length != 0) {
+          this.setScore(scores[0])
+        }
+        return
+      case 8:
+        console.error('[App], ', error.message)
+        return
+      default:
+    }
+  }
+
+  setScore = score => {
+    this.setState({ score })
+    console.log(`Score #${score.id} set for session.`)
+  }
+
   _setStripe () {
     const { stripeApiKey } = this.props;
     const stripe = window.Stripe(stripeApiKey);
@@ -74,13 +134,13 @@ class App extends Component {
   }
 
   _renderApp() {
+    const { score } = this.state
     const { lastExport, account, product, subscription: { paywalled } } = this.props;
     const routeProps = { product };
 
     if (!lastExport) {
       return <Blank />
     }
-
     if (paywalled) {
       return <Paywall />;
     }
@@ -89,38 +149,43 @@ class App extends Component {
      * See https://github.com/ReactTraining/react-router/blob/master/packages/react-router/docs/api/Route.md#route-render-methods
      * to understand why you should use "render" prop instead of "component".
     */
+    const hasScoreEventWeights = score && score.event_weights.length !== 0
+    const isConfiguringScore = window.location.pathname.startsWith("/scores")
     return (
-      <Router onChange={() => $(window).trigger(ROUTE_CHANGE)}>
+      <SessionContext.Provider value={this.state}>
         <div>
-          <Header product={product} />
+          { (score && !isConfiguringScore) && <Header product={product} /> }
           <main>
-            <Switch>
-              <Route path="/dashboard" component={() => <Dashboard product={product} />} />
-              <Route path="/users" render={() => <Users product={product} />} />
-              <Route path="/user/:userId" render={props => <UserDetails updateKey={props.match.params.userId} {...props} {...routeProps} />} />
-              <Route path="/account-overview" render={() => <Accounts {...routeProps} />} />
-              <Route path="/account/:groupId" render={props => <AccountDetails updateKey={props.match.params.groupId} {...props} {...routeProps} />}/>
-              <Route exact path="/activity" render={() => <Activity product={product} />} />
-              <Route exact path="/activity/:id" render={props => <ActivityDetails id={props.match.params.id} product={product} />} />
-              <Route exact path="/segments/new" render={() => <NewSegment product={product} />} />
-              <Route exact path="/segments/accounts" render={() => <SegmentsOverview scope="accounts" product={product} />} />
-              <Route exact path="/segments/users" render={() => <SegmentsOverview scope="users" product={product} />} />
-              <Route exact path="/segments/:bucket" render={props => <SegmentsDetail id={props.match.params.bucket} segmentType="custom" {...props} {...routeProps} />} />
-              <Route path="/score" component={Score} />
-              <Route exact path="/destinations" render={props => <Destinations {...props} {...routeProps} />} />
-              <Route exact path="/destinations/:provider/connect" component={ConnectDestination} />
-              <Route exact path="/destinations/:provider/configure" render={props => <ConfigureDestination {...props} {...routeProps} />} />
-              <Route path="/preview" component={({ location: { state: { filter = {} } } }) =>
-                <Preview product={product} filter={Filters.parse(filter, product)} />
-              } />
-              <Route path="/test" component={Test} />
-              <Route path="/settings" component={() => <Settings product={product} />} />
-              <Route path="/my-account" component={() => <MyAccount product={product} />} />
-            </Switch>
+            { ((!score || !hasScoreEventWeights) && !isConfiguringScore) ?
+              <ConfigureScore score={score} /> :
+              <Switch>
+                <Route path="/dashboard" component={() => <Dashboard product={product} />} />
+                <Route path="/users" render={() => <Users product={product} />} />
+                <Route path="/user/:userId" render={props => <UserDetails updateKey={props.match.params.userId} {...props} {...routeProps} />} />
+                <Route path="/account-overview" render={() => <Accounts {...routeProps} />} />
+                <Route path="/account/:groupId" render={props => <AccountDetails updateKey={props.match.params.groupId} {...props} {...routeProps} />}/>
+                <Route exact path="/activity" render={() => <Activity product={product} />} />
+                <Route exact path="/activity/:id" render={props => <ActivityDetails id={props.match.params.id} product={product} />} />
+                <Route exact path="/segments/new" render={() => <NewSegment product={product} />} />
+                <Route exact path="/segments/accounts" render={() => <SegmentsOverview scope="accounts" product={product} />} />
+                <Route exact path="/segments/users" render={() => <SegmentsOverview scope="users" product={product} />} />
+                <Route exact path="/segments/:bucket" render={props => <SegmentsDetail id={props.match.params.bucket} segmentType="custom" {...props} {...routeProps} />} />
+                <Route exact path="/scores/new" render={() => <NewScore product={product} />} />
+                <Route exact path="/scores/:id" render={props => <EditScore id={props.match.params.id} product={product} />} />
+                <Route exact path="/destinations" render={props => <Destinations {...props} {...routeProps} />} />
+                <Route exact path="/destinations/:provider/connect" component={ConnectDestination} />
+                <Route exact path="/destinations/:provider/configure" render={props => <ConfigureDestination {...props} {...routeProps} />} />
+                <Route path="/preview" component={({ location: { state: { filter = {} } } }) =>
+                  <Preview product={product} filter={Filters.parse(filter, product)} />
+                } />
+                <Route path="/test" component={Test} />
+                <Route path="/settings" component={() => <Settings product={product} />} />
+                <Route path="/my-account" component={() => <MyAccount product={product} />} />
+              </Switch> }
           </main>
           <Footer />
         </div>
-      </Router>
+      </SessionContext.Provider>
     );
   }
 

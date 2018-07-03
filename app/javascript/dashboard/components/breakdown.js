@@ -21,7 +21,7 @@ const COLUMNS = [
   {
     id: 'counts',
     name: 'Total Events',
-    render: ({ counts }) => numeric(counts)
+    render: ({ totalEvents }) => numeric(totalEvents)
   },
   {
     id: 'weight',
@@ -31,30 +31,23 @@ const COLUMNS = [
   {
     id: 'event_score',
     name: 'Total Weight',
-    render: ({ event_score }) => numeric(event_score)
+    render: ({ totalWeight }) => round(totalWeight, 1)
   },
   {
     id: 'percentage_of_total_score',
     name: '% of Total Score',
-    render: ({ percentage_of_total_score }) => `${ round(percentage_of_total_score, 1) }%`
+    render: ({ percentOfTotalScore }) => `${ round(percentOfTotalScore, 1) }%`
   }
 ];
 
-@lookup({
-  id: 'dashboardEventBreakdown',
-  path: ({ score }) => `/scores/${score.id}/dashboard/event_breakdown`,
-  sortBy: INITIAL_SORT_BY,
-  sortDirection: INITIAL_SORT_DIRECTION
-})
 class Breakdown extends Component {
   render () {
-    const { dashboardEventBreakdown } = this.props;
-    const { data: { breakdown = [] }, onSort, loading } = dashboardEventBreakdown;
+    const { events } = this.props;
 
     return (
       <div className={classNames(topUserStyles.cell, styles.container)}>
         <Header className={styles.header} label="Engagement score breakdown" />
-        <Table loading={loading} loaderRowCount={5} onSort={onSort} initialSortBy={INITIAL_SORT_BY} initialSortDirection={INITIAL_SORT_DIRECTION} data={breakdown} columns={COLUMNS} />
+        <Table loading={false} loaderRowCount={5} data={events} columns={COLUMNS} />
       </div>
     );
   }

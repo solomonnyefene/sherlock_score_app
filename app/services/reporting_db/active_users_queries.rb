@@ -24,7 +24,7 @@ module ReportingDB
     #      ...
     #    ]
     # ```
-    def active_users(lookback: 7, by: 'score', order: 'DESC', limit: 50, offset: 0)
+    def active_users(profile_id, lookback: 7, by: 'score', order: 'DESC', limit: 50, offset: 0)
       cases = weighted_event_map.map do |id, name|
         ", SUM(CASE WHEN ues.event_id = #{id} THEN ues.event_count ELSE 0 END) AS `#{escape(name)}`"
       end
@@ -40,7 +40,8 @@ module ReportingDB
             (score_today - score_#{lookback}d_ago) as score_change
             #{cases.join(' ')}
           FROM current_user_score_events_#{lookback}d AS ues
-            JOIN current_user_score_trends_#{lookback}d USING (user_id)
+            JOIN current_user_score_trends_#{lookback}d USING (user_id, profile_id)
+          WHERE ues.profile_id = ?
           GROUP BY ues.user_id
         ) AS scores
         JOIN user_traits_resolved_values utrv
@@ -49,7 +50,7 @@ module ReportingDB
         ORDER BY `#{escape(by)}` #{order}, email DESC
         LIMIT ?
         OFFSET ?
-      ].squish, limit, offset).to_a
+      ].squish, profile_id, limit, offset).to_a
     end
 
     # Returns the email, score, and created_at of each weighted event for
@@ -157,6 +158,7 @@ module ReportingDB
         SELECT COUNT(DISTINCT(user_id))
         FROM current_user_scores_#{lookback}d
         WHERE user_id NOT IN (SELECT user_id FROM user_blacklist)
+          AND profile_id = 1
       ].squish).first.values.first
     end
 
@@ -343,18 +345,20 @@ module ReportingDB
       ].squish, as: :array).to_h
     end
 
-    def active_users_over_time(lookback: 7)
+    def active_users_over_time(profile_id, lookback: 7)
       query(%[
         SELECT
-          COUNT(DISTINCT user_id) as active_users,
+          COUNT(DISTINCT profile_users.user_id) as active_users,
           days_ago
-        FROM user_event_counts
+        FROM profile_users
+        JOIN user_event_counts
         WHERE event_id IN (SELECT event_id from event_weights)
-        AND user_id NOT IN (SELECT user_id FROM user_blacklist)
+        AND profile_users.user_id NOT IN (SELECT user_id FROM user_blacklist)
+        AND profile_id = ?
         GROUP BY days_ago
         ORDER BY days_ago ASC
-        LIMIT #{ lookback };
-      ].squish).to_a
+        LIMIT #{lookback};
+      ].squish, profile_id).to_a
     end
 
     def user_blacklist

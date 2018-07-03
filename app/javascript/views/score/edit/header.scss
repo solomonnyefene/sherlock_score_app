@@ -3,7 +3,7 @@
 .header {
   position: relative;
   text-align: left;
-  padding: 25px;
+  padding: 10px 0;
   border-bottom: 1px solid $borderColor;
   background: $contentBackground;
 
@@ -13,8 +13,8 @@
 
   .selectBox {
     position: absolute;
-    top: 25px;
-    right: 25px;
+    top: 20px;
+    right: 0;
     text-align: right;
   }
 }
@@ -33,4 +33,25 @@
 .lookbackContainer {
   display: inline-block;
   margin: 0 10px;
+}
+
+
+.tabs {
+  button {
+    font-size: 16px;
+    font-weight: bold;
+    width: 185px;
+    height: 40px;
+    border: none;
+    background: #fff;
+    color: #b9b9b9;
+    border-radius: 3px;
+    text-align: center;
+    cursor: pointer;
+  }
+
+  button.active {
+    background: #eaf5f7;
+    color: #51596D;
+  }
 }

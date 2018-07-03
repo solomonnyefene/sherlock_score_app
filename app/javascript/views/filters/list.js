@@ -70,6 +70,8 @@ const FilterListEditor = createReactClass({
 
   getDefaultProps () {
     return {
+      scopable: true,
+      descText: 'Add rules to filter users',
       disabled: false,
       editable: true,
       numberItems: false,
@@ -303,7 +305,7 @@ const FilterListEditor = createReactClass({
   },
 
   render () {
-    const { allowedAccounts } = this.props
+    const { allowedAccounts, scopable, descText } = this.props
     const filterListClasses = classNames('filter-v2-list', styles.filterList);
 
     if (this._isNested()) {
@@ -311,8 +313,9 @@ const FilterListEditor = createReactClass({
     } else {
       return (
         <div className={filterListClasses}>
-          <h2>Create <ScopeDropdown allowedAccounts={allowedAccounts} scope={this.props.filter.getScope()} onChange={this._onScopeChange} /></h2>
-          <p>Add rules to filter users</p>
+          { scopable &&
+            <h2>Create <ScopeDropdown allowedAccounts={allowedAccounts} scope={this.props.filter.getScope()} onChange={this._onScopeChange} /></h2> }
+          <p>{ descText }</p>
           {this._renderOperator()}
           {this._renderList()}
         </div>

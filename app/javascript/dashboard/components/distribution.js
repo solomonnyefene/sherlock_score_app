@@ -21,45 +21,25 @@ const LABELS = {
   4: 'Most Engaged'
 };
 
-const SCORE_RANGE_TO_DEFAULT_ID = [ null, 4, 3, 2, 1 ]
-
-@lookup({
-  id: 'segmentMetadataQuery',
-  path: ({ score }) => `/scores/${score.id}/segments`,
-  params: {
-    metadata: true
-  }
-})
 class Distribution extends Component {
   static propTypes = {
-    counts: PropTypes.array.isRequired,
+    quantiles: PropTypes.array.isRequired,
     total: PropTypes.number.isRequired
   };
 
-  _onClick ({ activePayload: [{ payload: { score_range } }] }) {
-    const {
-      segmentMetadataQuery: { data },
-      history
-    } = this.props
-
-    const segment = data.segments.find(s => s.default_segment_id === SCORE_RANGE_TO_DEFAULT_ID[score_range])
-
-    this._linkToSegment(segment.id)
-  }
-
-  _linkToSegment (id) {
+  _linkToSegment ({ activePayload: [{ payload: { segmentId } }] }) {
     const { history } = this.props;
 
-    history.push(`/segments/${ id }`);
+    history.push(`/segments/${ segmentId }`);
   }
 
   render () {
-    const { counts = [], total } = this.props;
-    const chartData = counts.map(({ score_range, count }) => ({
-      name: `${LABELS[score_range]} (${percentage(count / total, 1)})`,
+    const { quantiles, total } = this.props;
+    const chartData = quantiles.map(({ bucket, count, segmentId }) => ({
+      name: `${LABELS[bucket]} (${percentage(count / total, 1)})`,
       value: count / total,
-      fill: BAR_COLORS[score_range],
-      score_range
+      fill: BAR_COLORS[bucket],
+      segmentId
     }));
 
     return (
@@ -68,7 +48,7 @@ class Distribution extends Component {
         <BarChart
           data={chartData}
           tickFormatter={percentage}
-          onClick={e => this._onClick(e)}
+          onClick={e => this._linkToSegment(e)}
         />
       </div>
     );

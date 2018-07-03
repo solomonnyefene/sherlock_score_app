@@ -7,12 +7,12 @@ class Score < ApplicationRecord
   delegate :account, to: :product
 
   validates :product, presence: true
-  validates :config, presence: true
-  validates :lookback_in_days, inclusion: {
-    in: VALID_LOOKBACKS,
-    message: "must be one of #{VALID_LOOKBACKS.join(', ')}"
-  }
-  validate :json_schema, if: :product
+  validate :config_conforms_to_spec, if: :config?
+
+  def config?
+    config.present?
+  end
+
 
   def lookback_in_days
     config_hash[:lookback].to_i / (24 * 60 * 60 * 1000)
@@ -32,16 +32,16 @@ class Score < ApplicationRecord
 
   private
 
-  def json_schema
+  def config_conforms_to_spec
     db = ReportingDB::Connection.new(product.reporting_database)
-    score_config = FilterTree::ScoreConfig.new(
+    filter_tree = FilterTree::Filter.from_type(
       db: db,
       timezone: product.timezone,
       **config_hash
     )
 
-    if score_config.invalid?
-      score_config.errors.full_messages.each do |message|
+    if filter_tree.invalid?
+      filter_tree.errors.full_messages.each do |message|
         errors.add(:base, message)
       end
     end

@@ -51,7 +51,7 @@ class EditFilter extends Component {
   }
 
   render () {
-    const { filter, editable, allowedAccounts } = this.props;
+    const { filter, editable, allowedAccounts, scopable, descText } = this.props;
 
     return (
       <div>
@@ -66,6 +66,8 @@ class EditFilter extends Component {
           filter={filter}
           options={FilterOptions.PEOPLE_SEARCH}
           editable={editable}
+          scopable={scopable}
+          descText={descText}
         />
       </div>
     );

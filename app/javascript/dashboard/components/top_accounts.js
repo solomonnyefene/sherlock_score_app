@@ -24,35 +24,24 @@ const COLUMNS = [
   }
 ];
 
-@lookup({
-  id: 'topGroupsQuery',
-  path: ({ score }) => `/scores/${score.id}/groups`,
-  sortBy: 'score',
-  sortDirection: 'DESC',
-  limit: 20
-})
 class TopAccounts extends Component {
   static propTypes = {
-    topAccounts: PropTypes.array
+    accounts: PropTypes.array
   };
 
   render () {
-    const { topGroupsQuery } = this.props
-    const { loading, data, onSort, ...paginator } = topGroupsQuery
-    const { groups, total } = data
-    const tableData = groups || [];
+    const { accounts } = this.props
+
 
     return (
       <div className={classNames(styles.topUsers, styles.cell)}>
         <Header styles={styles.header} label="Top Accounts" />
-        {tableData.length > 0 ? (
+        {accounts.length > 0 ? (
           <Table
-            loading={loading}
-            loaderColumns={COLUMNS}
-            onSort={onSort}
+            onSort={console.log}
             initialSortBy="score"
             initialSortDirection="DESC"
-            data={tableData}
+            data={accounts}
             columns={COLUMNS} />
         ):(
           <div className={styles.blankMessage}>

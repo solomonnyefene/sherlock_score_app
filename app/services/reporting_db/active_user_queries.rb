@@ -65,6 +65,7 @@ module ReportingDB
         ON events.id = weights.event_id
         WHERE uec.user_id = ?
           AND uec.days_ago < ?
+          AND profile_id = 1
         GROUP BY event_id
         ORDER BY `#{escape(by)}` #{order}
       ].squish, user_id, lookback)
@@ -83,7 +84,7 @@ module ReportingDB
     #    ]
     # ```
     def score_over_time_for_user(user_id, lookback: 7)
-      query('CALL user_scores_over_time(?, ?);', user_id, lookback)
+      query('CALL user_scores_over_time(?, ?, ?);', user_id, 1, lookback)
     end
   end
 end

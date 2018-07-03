@@ -2,34 +2,33 @@ import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import EmptyState from 'components/empty_state';
 import WeightItem from './weight_item';
-import AddEvent from './add_event';
-import BackboneConnections from 'higher_orders/backbone_connections';
-
+import Events from './events';
+import { withScore } from 'score/context'
 import styles from './weights.scss';
 
 const EMPTY_HEADLINE = "You don't have any weighted events";
 const EMPTY_DESCRIPTION = 'Prioritize your events to configure your score.';
 
-class WeightList extends Component {
+@withScore
+export default class WeightList extends Component {
   static propTypes = {
-    events: PropTypes.object.isRequired,
-    config: PropTypes.object.isRequired
-  };
+    score: PropTypes.object.isRequired,
+    events: PropTypes.object.isRequired
+  }
 
   _renderWeights () {
-    const { config } = this.props;
-    const weighted = config.getEvents();
+    const { event_weights, updateWeightedEvent } = this.props.score
 
-    if (!weighted.length) {
-      return <EmptyState headline={EMPTY_HEADLINE} description={EMPTY_DESCRIPTION} />;
+    if (!event_weights.length) {
+      return <div className={styles.emptyContainer}><EmptyState headline={EMPTY_HEADLINE} description={EMPTY_DESCRIPTION} /></div>
     }
 
     return (
-      <div>
+      <div style={{ flexGrow: 1 }}>
         <ul className={styles.list}>
-          {weighted.map(event =>
-            <li key={event.get('id')} className={styles.item}>
-              <WeightItem event={event} config={config} />
+          {event_weights.map(event =>
+            <li key={event.id} className={styles.item}>
+              <WeightItem event={event} onChange={updateWeightedEvent} />
             </li>
           )}
         </ul>
@@ -38,19 +37,13 @@ class WeightList extends Component {
   }
 
   render () {
-    const { events, config } = this.props;
-
     return (
-      <div>
-        {this._renderWeights()}
+      <div style={{ display: 'flex', flexDirection: 'row', paddingTop: '12px'}}>
         <div className={styles.addBox}>
-          <AddEvent events={events} config={config} />
+          <Events {...this.props} />
         </div>
+        { this._renderWeights() }
       </div>
-    );
+    )
   }
 }
-
-export default BackboneConnections([
-  { propName: 'config', props: ['lookback'], full: true }
-], WeightList);

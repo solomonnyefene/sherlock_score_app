@@ -1,0 +1,67 @@
+@import '../lib/ui_common/z_indices.scss';
+
+.fixedContainer {
+  position: fixed;
+  height: 68px;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: #fff;
+  z-index: 100;
+  padding: 24px 48px 0 48px;
+
+  .header {
+    display: flex;
+    flex-direction: row;
+    justify-items: space-between;
+    align-items: center;
+    position: relative;
+  }
+}
+
+.container {
+  position: relative;
+  top: -114px; /* hack to slide container over nav */
+  margin-bottom: -114px;
+  background: #fff;
+  min-height: 120vh;
+  padding-top: 100px;
+
+  .sliders {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    width: 1000px;
+    margin: 150px auto 0 auto;
+  }
+
+  .buttonContainer {
+    position: absolute;
+    top: 0;
+    right: 0;
+
+    a {
+      cursor: pointer;
+    }
+
+    .cancel {
+      font-size: 14px;
+      font-weight: 400;
+      background: #d0d0d0;
+      color: #ffffff;
+      padding: 15px 25px;
+      border-radius: 3px;
+      margin-right: 15px;
+    }
+
+    .save {
+      font-size: 14px;
+      font-weight: 400;
+      background: #4b90e2;
+      color: #fff;
+      padding: 15px 25px;
+      border-radius: 3px;
+      margin-right: 25px;
+    }
+  }
+}

@@ -36,7 +36,7 @@ module ReportingDB
           ON trv.user_id = ug.user_id
           AND trv.trait_name = '#{ escape(display_trait) }'
           AND trv.last_value IS NOT NULL
-        GROUP BY id
+        GROUP BY 1
       ].squish
 
       query(%[

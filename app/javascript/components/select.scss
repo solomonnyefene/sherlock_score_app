@@ -5,16 +5,24 @@
   display: inline-block;
   cursor: pointer;
   user-select: none;
+  width: 200px;
 
   .value {
+    display: flex;
+    align-items: center;
+
     span {
       vertical-align: middle;
+      text-overflow: ellipsis;
+      overflow: hidden;
+      white-space: nowrap;
     }
 
     i {
       position: relative;
       vertical-align: middle;
       transition: all 200ms ease-in-out;
+      margin-left: auto;
     }
 
     &.active {
@@ -29,7 +37,7 @@
     bottom: -5px;
     left: -9999px;
     background: #fff;
-    padding: 17px 50px 17px 20px;
+    padding: 0 20px;
     border: 1px solid #dcdcdc;
     box-shadow: 0 0 20px rgba(0,0,0,.1);
     transition: opacity 200ms ease-in-out;
@@ -38,6 +46,10 @@
     transform: translate(0, 100%);
     transform: translate(0, calc(100% + 20px)) scale(.9);
     z-index: $selectDropdown;
+    width: 200px;
+    text-overflow: ellipsis;
+    text-decoration: none;
+    overflow: hidden;
 
     &.active {
       left: 0;
@@ -48,10 +60,19 @@
 
     .option {
       color: #767c8c;
-      font-size: 14px;
+      font-size: 16px;
       line-height: 14px;
-      padding: 7px 0;
+      padding: 0 10px;
       white-space: nowrap;
+      text-overflow: ellipsis;
+      text-decoration: none;
+      overflow: hidden;
+      margin: 12px 0;
+      padding: 4px 0;
+    }
+
+    .actions {
+      border-top: 1px solid #dcdcdc;
     }
   }
 }

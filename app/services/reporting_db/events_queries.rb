@@ -70,40 +70,26 @@ module ReportingDB
 
     private
 
-    def pull_events(lookback: 7, events:, by: 'active_users', order: 'DESC', limit: 50, offset: 0)
-      results = query(%[
+    def pull_events(profile_id:, lookback: 7, events:, by: 'active_users', order: 'DESC', limit: 50, offset: 0)
+      query(%[
         SELECT
           id, name, active_users, total_events, avg_times_per_user, avg_score
         FROM (
           SELECT id,
-            COUNT(user_id) AS active_users,
+            COUNT(eut.user_id) AS active_users,
             CAST(SUM(total) AS UNSIGNED) AS total_events,
-            SUM(total) / COUNT(user_id) as avg_times_per_user,
+            SUM(total) / COUNT(eut.user_id) as avg_times_per_user,
             AVG(score) AS avg_score
           FROM events
-            LEFT JOIN event_user_totals_#{lookback}d ON event_id = events.id
-            LEFT JOIN current_user_scores_#{lookback}d USING (user_id)
+            LEFT JOIN current_user_scores_#{lookback}d cus ON profile_id = ?
+            LEFT JOIN event_user_totals_#{lookback}d eut ON event_id = events.id AND cus.user_id = eut.user_id
           #{events}
           GROUP BY id
         ) t JOIN events USING (id)
         ORDER BY `#{escape(by)}` #{order}
         LIMIT ?
         OFFSET ?;
-      ].squish, limit, offset).to_a
-
-      total = query(%[
-        SELECT CAST(sum(counts.t) AS UNSIGNED) as total
-        FROM (
-                SELECT COUNT(DISTINCT id) as t
-                FROM events
-                    JOIN event_user_totals_#{lookback}d ON event_id = events.id
-                    LEFT JOIN current_user_scores_#{lookback}d USING (user_id)
-                #{events}
-                GROUP BY id
-        ) counts;
-      ].squish).to_a.first['total']
-
-      [results, total]
+      ].squish, profile_id, limit, offset).to_a
     end
   end
 end

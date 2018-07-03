@@ -9,13 +9,16 @@ import styles from './select.scss';
 export default class Select extends Component {
   static propTypes = {
     options: PropTypes.array,
+    action: PropTypes.string,
     onChange: PropTypes.func,
+    onAction: PropTypes.func,
     valueClass: PropTypes.string,
   };
 
   static defaultProps = {
     value: '',
     options: [],
+    action: null,
     onChange: noop,
     valueClass: ''
   };
@@ -24,7 +27,7 @@ export default class Select extends Component {
     super(props);
 
     this.state = {
-      currentValue: props.value,
+      currentValue: props.options.find(o => o.key === props.value),
       expanded: false
     }
   };
@@ -36,11 +39,16 @@ export default class Select extends Component {
       currentValue: value,
       expanded: false
     });
-    onChange(value);
+    onChange(value.key);
+  }
+
+  onAction = () => {
+    this.props.onAction()
+    this.setState({ expanded: false })
   }
 
   render() {
-    const { options, valueClass } = this.props;
+    const { options, valueClass, action, onAction } = this.props;
     const { currentValue, expanded } = this.state;
 
     const dropdownClasses = classNames(styles.dropdown, {
@@ -57,19 +65,25 @@ export default class Select extends Component {
           className={valueClasses}
           onClick={() => this.setState({ expanded: !expanded })}
         >
-          <span>{ currentValue }</span>
+          <span>{ currentValue.name }</span>
           <MaterialIcon icon="arrow_drop_down" size={22} />
         </div>
         <div className={dropdownClasses}>
+          <ul>
           {options.map((option, index) => (
-            <div
+            <li
               className={styles.option}
               key={index}
               onClick={() => this.valueChanged(option)}
             >
-              {option}
-            </div>
+              {option.name}
+            </li>
           ))}
+          </ul>
+          { action &&
+            <div className={ styles.actions }>
+              <a onClick={this.onAction}>{ action }</a>
+            </div> }
         </div>
       </div>
     );
