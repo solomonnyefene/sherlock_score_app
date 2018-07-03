@@ -1,11 +1,8 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import classNames from 'classnames';
-import Header from './header';
-import Donut from 'components/donut';
-import LoadingTile from './loading_tile';
 import { round, numeric } from 'util/format';
-import lookup from 'decorators/lookup';
+import { LOOKBACK_ENUM_TO_DAYS } from 'util/lookback_conversions'
 import Trend from 'react-trend';
 
 import style from './summary.scss';
@@ -42,7 +39,7 @@ class Summary extends Component {
     const percent = round(avgScore * 100, 1)
     const totalUsers = numeric(round(activeUsers))
 
-    const overTimeTotal = scoreOverTime.map(score => score.totalScore).reverse()
+    const overTimeTotal = scoreOverTime.slice(0, LOOKBACK_ENUM_TO_DAYS[lookback]-1).map(score => score.totalScore).reverse()
     if (overTimeTotal.length === 1) {
       overTimeTotal.unshift(0)
     }
