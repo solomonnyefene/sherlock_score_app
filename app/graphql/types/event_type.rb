@@ -7,5 +7,5 @@ Types::EventType = GraphQL::ObjectType.define do
   field :active_users, types.Int, hash_key: "active_users"
   field :total_events, types.Int, hash_key: "total_events"
   field :avg_events_per_user, types.Int, hash_key: "avg_times_per_user"
-  field :avg_score_of_user, types.Int, hash_key: "avg_score"
+  field :avg_score_of_user, types.Float, hash_key: "avg_score"
 end

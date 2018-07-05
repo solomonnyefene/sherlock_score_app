@@ -100,19 +100,20 @@ Types::ScoreType = GraphQL::ObjectType.define do
     type !types[Types::EventType]
     argument :filter, Types::EventFilterEnum, default_value: "SCORED"
     argument :lookback, types.Int
-    argument :skip, types.Int, default_value: 0
-    argument :first, types.Int, default_value: 50
-    argument :sort_col, types.String, default_value: "active_users"
-    argument :sort_dir, Types::DirectionEnum, default_value: "DESC"
+    argument :offset, types.Int, default_value: 0
+    argument :limit, types.Int, default_value: 50
+    argument :by, types.String, default_value: "active_users"
+    argument :order, Types::DirectionEnum, default_value: "DESC"
     resolve -> (score, args, ctx) {
       ctx[:db].events_by_type(
         args[:filter].downcase,
         profile_id: score.id,
-        lookback: args[:lookback] || score.lookback,
-        limit: args[:first],
-        offset: args[:skip],
-        by: args[:sort_col],
-        order: args[:sort_dir]
+        score_lookback: score.lookback,
+        event_lookback: args[:lookback] || score.lookback,
+        limit: args[:limit],
+        offset: args[:offset],
+        by: args[:by],
+        order: args[:order]
       )
     }
   end

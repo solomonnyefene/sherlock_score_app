@@ -43,6 +43,7 @@ query User($scoreId: Int!, $limit: Int, $offset: Int, $by: String, $order: Direc
 @withSession
 @graphql(QUERY, {
   options: props => ({
+    fetchPolicy: 'cache-and-network',
     variables: {
       scoreId: props.session.score.id,
       limit: 50,

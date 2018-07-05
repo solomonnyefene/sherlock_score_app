@@ -19,16 +19,16 @@ module ReportingDB
       end
     end
 
-    def all_events(lookback: 7, **options)
-      pull_events(lookback: lookback, events: nil, **options)
+    def all_events(**options)
+      pull_events(events: nil, **options)
     end
 
-    def weighted_events(lookback: 7, **options)
-      pull_events(lookback: lookback, events: WEIGHTED, **options)
+    def weighted_events(**options)
+      pull_events(events: WEIGHTED, **options)
     end
 
-    def unweighted_events(lookback: 7, **options)
-      pull_events(lookback: lookback, events: UNWEIGHTED, **options)
+    def unweighted_events(**options)
+      pull_events(events: UNWEIGHTED, **options)
     end
 
     def find_event(id, lookback: 7)
@@ -70,19 +70,25 @@ module ReportingDB
 
     private
 
-    def pull_events(profile_id:, lookback: 7, events:, by: 'active_users', order: 'DESC', limit: 50, offset: 0)
+    def pull_events(profile_id:, score_lookback:, event_lookback:, events:, by: 'active_users', order: 'DESC', limit: 50, offset: 0)
+      table = event_lookback == 0 ? "user_event_counts_all_time" : "event_user_totals_#{event_lookback}d"
+      col = event_lookback === 0 ? "count" : "total"
       query(%[
         SELECT
           id, name, active_users, total_events, avg_times_per_user, avg_score
         FROM (
           SELECT id,
             COUNT(eut.user_id) AS active_users,
-            CAST(SUM(total) AS UNSIGNED) AS total_events,
-            SUM(total) / COUNT(eut.user_id) as avg_times_per_user,
+            CAST(SUM(#{col}) AS UNSIGNED) AS total_events,
+            SUM(#{col}) / COUNT(eut.user_id) as avg_times_per_user,
             AVG(score) AS avg_score
           FROM events
-            LEFT JOIN current_user_scores_#{lookback}d cus ON profile_id = ?
-            LEFT JOIN event_user_totals_#{lookback}d eut ON event_id = events.id AND cus.user_id = eut.user_id
+          LEFT JOIN #{table} eut
+            ON event_id = events.id
+            AND eut.user_id NOT IN (SELECT user_id FROM user_blacklist)
+          LEFT JOIN current_user_scores_#{score_lookback}d cus
+            ON profile_id = ?
+            AND cus.user_id = eut.user_id
           #{events}
           GROUP BY id
         ) t JOIN events USING (id)

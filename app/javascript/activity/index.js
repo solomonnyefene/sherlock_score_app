@@ -1,30 +1,45 @@
-import PropTypes from 'prop-types';
-import React, { Component } from 'react';
-import { Link } from 'react-router-dom';
-import { round } from 'util/format';
-import Heading from 'components/layout/heading';
-import Select from 'components/km_select';
-import Table from 'components/table/simple';
-import { get } from 'util/request_helpers';
-import { titleize } from 'util/format';
-import getScore from 'components/decorators/get_score';
-import lookup from 'decorators/lookup';
+import React, { Component } from 'react'
+import { Link } from 'react-router-dom'
+import { round } from 'util/format'
+import Heading from 'components/layout/heading'
+import Select from 'components/km_select'
+import Table from 'components/table/simple'
+import { titleize } from 'util/format'
 import Paginator from 'components/paginator'
-import LoadingTable from 'components/loading_table';
+import LoadingTable from 'components/loading_table'
+import { LOOKBACK_ENUM_TO_DAYS } from 'util/lookback_conversions'
+import { withSession } from 'context'
+import gql from 'graphql-tag'
+import { graphql } from 'react-apollo'
+import styles from './index.scss'
 
-import styles from './index.scss';
+const QUERY = gql`
+  query ActivityEvents($scoreId: Int!, $filter: EventFilterEnum!, $lookback: Int!, , $limit: Int, $offset: Int, $by: String, $order: DirectionEnum) {
+    score(id: $scoreId) {
+      events(filter: $filter, lookback: $lookback, limit: $limit, offset: $offset, by: $by, order: $order) {
+        id
+        name
+        activeUsers: active_users
+        totalEvents: total_events
+        avgEventsPerUser: avg_events_per_user
+        avgScorePerUser: avg_score_of_user
+      }
+    }
+  }
+`
 
-const DEFAULT_EVENT_FILTER = 'scored';
+const DEFAULT_EVENT_FILTER = 'scored'
 const LOOKBACK_OPTIONS = [
   { name: 'Yesterday', key: 1 },
   { name: 'Last 7 days', key: 7 },
   { name: 'Last 30 days', key: 30 },
+  { name: 'Ever', key: 0 },
 ]
 const OPTIONS = [
-  { name: 'Scored events', key: 'scored' },
-  { name: 'Non-scored events', key: 'nonscored' },
-  { name: 'All events', key: 'all' }
-];
+  { name: 'Scored events', key: 'SCORE' },
+  { name: 'Non-scored events', key: 'NONSCORED' },
+  { name: 'All events', key: 'ALL' }
+]
 
 const COLUMNS = lookback => ([
   {
@@ -36,25 +51,25 @@ const COLUMNS = lookback => ([
   {
     id: 'active_users',
     name: 'Active Users',
-    render: ({ active_users }) => active_users
+    render: ({ activeUsers }) => activeUsers
   },
   {
     id: 'total_events',
     name: 'Total Events',
-    render: ({ total_events }) => total_events
+    render: ({ totalEvents }) => totalEvents
   },
   {
     id: 'avg_times_per_user',
     name: 'Avg times per user',
-    render: ({ avg_times_per_user }) => round(avg_times_per_user, 0)
+    render: ({ avgEventsPerUser }) => round(avgEventsPerUser, 0)
   },
   {
     id: 'avg_score',
     name: 'Avg score of users',
     type: 'donut',
-    render: ({ avg_score }) => round((avg_score * 100), 0)
+    render: ({ avgScorePerUser }) => round((avgScorePerUser * 100), 0)
   }
-]);
+])
 
 const Loading = () => (
   <div>
@@ -66,37 +81,107 @@ const Loading = () => (
       </div>
     </div>
   </div>
-);
+)
 
-@getScore({ loader: <Loading /> })
-@lookup({
-  id: 'activityQuery',
-  path: ({ score }) => `/scores/${score.id}/activity`,
-  params: ({ score }) => ({
-    event_filter: DEFAULT_EVENT_FILTER,
-    lookback: score.getConfig().getLookbackInDays()
-  }),
-  loader: <Loading />
+@withSession
+@graphql(QUERY, {
+  options: props => ({
+    fetchPolicy: 'cache-and-network',
+    variables: {
+      scoreId: props.session.score.id,
+      filter: 'SCORED',
+      lookback: LOOKBACK_ENUM_TO_DAYS[props.session.score.lookback],
+      limit: 50,
+      offset: 0,
+      by: 'active_users',
+      order: 'DESC'
+    }
+  })
 })
 export default class Activity extends Component {
 
+  constructor(props) {
+    super(props)
+    this.state = {
+      by: props.data.variables.by,
+      order: props.data.variables.order,
+      filter: props.data.variables.filter,
+      lookback: props.data.variables.lookback
+    }
+  }
+
   componentDidMount() {
-    analytics.track('Activity tab viewed');
+    analytics.track('Activity tab viewed')
   }
 
-  onChange ({ key }) {
-    const { score, activityQuery: { updateParams } } = this.props
-    updateParams({ event_filter: key })
+  onFilterChange = ({ key }) => {
+    this.setState({ filter: key })
+    this.props.data.fetchMore({
+      variables: { filter: key, lookback: this.state.lookback, by: this.state.by, order: this.state.order },
+      updateQuery: (prev, { fetchMoreResult }) => {
+        if (!fetchMoreResult) {
+          return prev
+        }
+
+        return {
+          ...prev,
+          score: {
+            ...prev.score,
+            events: fetchMoreResult.score.events
+          }
+        }
+      }
+    })
   }
 
-  onLookbackChange ({ key }) {
-    const { score, activityQuery: { params, updateParams } } = this.props
-    updateParams({ lookback: key })
+  onLookbackChange = ({ key }) => {
+    this.setState({ lookback: key })
+    this.props.data.fetchMore({
+      variables: { lookback: key, filter: this.state.filter, by: this.state.by, order: this.state.order  },
+      updateQuery: (prev, { fetchMoreResult }) => {
+        if (!fetchMoreResult) {
+          return prev
+        }
+
+        return {
+          ...prev,
+          score: {
+            ...prev.score,
+            events: fetchMoreResult.score.events
+          }
+        }
+      }
+    })
   }
 
+  onSort = ({ sortBy, sortDirection }) => {
+    this.setState({ by: sortBy, order: sortDirection })
+    this.props.data.fetchMore({
+      variables: { by: sortBy, order: sortDirection, lookback: this.state.lookback, filter: this.state.filter },
+      updateQuery: (prev, { fetchMoreResult }) => {
+        if (!fetchMoreResult) {
+          return prev
+        }
+
+        return {
+          ...prev,
+          score: {
+            ...prev.score,
+            events: fetchMoreResult.score.events
+          }
+        }
+      }
+    })
+  }
   render() {
-    const { activityQuery } = this.props;
-    const { data:{ lookback, activity }, onSort, params: { event_filter }, ...paginator } = activityQuery;
+    const { filter, lookback, by, order } = this.state
+    const { networkStatus, error, score } = this.props.data
+    switch (networkStatus) {
+      case 1:
+        return <Loading />
+      case 8:
+        console.error('[Activity] ', error)
+    }
 
     return (
       <div>
@@ -105,15 +190,15 @@ export default class Activity extends Component {
           <div className={styles.activeUsers}>
             <h1 className={styles.events}>
               <div className={styles.dateRange}>
-                <Select options={LOOKBACK_OPTIONS} onChange={e => this.onLookbackChange(e)} value={lookback} />
+                <Select options={LOOKBACK_OPTIONS} onChange={this.onLookbackChange} value={lookback} />
               </div>
-              <Select options={OPTIONS} onChange={e => this.onChange(e)} value={event_filter} />
+              <Select options={OPTIONS} onChange={this.onFilterChange} value={filter} />
             </h1>
-            <Table onSort={onSort} columns={COLUMNS(lookback)} data={activity} />
-            <Paginator {...paginator} />
+            <Table initialSortBy={by} initialSortDirection={order} onSort={this.onSort} columns={COLUMNS(lookback)} data={score.events} />
+
           </div>
         </div>
       </div>
-    );
+    )
   }
 }
