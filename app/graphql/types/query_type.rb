@@ -110,4 +110,39 @@ Types::QueryType = GraphQL::ObjectType.define do
       ctx[:db].active_user(score.id, args[:id], lookback: score.lookback)
     }
   end
+
+  field :groups do
+    type !Types::GroupsType
+    argument :score_id, !types.Int
+    argument :offset, types.Int, default_value: 0
+    argument :limit, types.Int, default_value: 50
+    argument :by, types.String, default_value: "score"
+    argument :order, Types::DirectionEnum, default_value: "DESC"
+    resolve -> (query, args, ctx) {
+      score = Score.find(args[:score_id]) rescue nil
+      raise GraphQL::ExecutionError, "Can't find Score." unless score
+
+      db = ReportingDB::Connection.new(score.product.reporting_database)
+
+      ctx[:db] = db
+      ctx[:score] = score
+
+      {
+        count: ctx[:db].count_groups,
+        limit: args[:limit],
+        offset: args[:offset],
+        by: args[:by],
+        order: args[:order],
+        result: ctx[:db].groups(
+          display_trait: score.product.account_display_name_mapping || 'name' || 'account name' || 'tracking_id',
+          trait_scope: score.product.account_id_mapping === 'group id' ? 'group' : 'user',
+          lookback: score.lookback,
+          limit: args[:limit],
+          offset: args[:offset],
+          by: args[:by],
+          order: args[:order]
+        )
+      }
+    }
+  end
 end

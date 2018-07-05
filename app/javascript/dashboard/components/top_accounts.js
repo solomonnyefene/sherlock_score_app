@@ -39,9 +39,9 @@ class TopAccounts extends Component {
         {accounts.length > 0 ? (
           <Table
             onSort={console.log}
-            initialSortBy="score"
-            initialSortDirection="DESC"
-            data={accounts}
+            initialSortBy={accounts.by}
+            initialSortDirection={accounts.order}
+            data={accounts.result}
             columns={COLUMNS} />
         ):(
           <div className={styles.blankMessage}>
