@@ -102,6 +102,7 @@ module Queries
       @filter_tree ||= FilterTree::Filter.from_type(
         db: db,
         timezone: product.timezone,
+        profile_id: params[:score_id],
         **segment_params
       )
     end

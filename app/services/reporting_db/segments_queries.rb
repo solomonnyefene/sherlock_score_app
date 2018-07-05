@@ -6,7 +6,6 @@ module ReportingDB
   # ReportingDB::Connection: #query/2, #execute/2, #escape/1, #transaction/1
   module SegmentsQueries
     def subjects_in_custom_segment(scope, sql)
-      puts sql
       query(sql).map { |result| result[scope === "user" ? "user_id" : "group_id"] }
     end
 
