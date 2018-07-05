@@ -23,6 +23,28 @@ Types::QueryType = GraphQL::ObjectType.define do
     }
   end
 
+  field :event do
+    type !Types::EventType
+    argument :id, !types.Int
+    argument :score_id, !types.Int
+    argument :lookback, types.Int
+    resolve -> (query, args, ctx) {
+      score = Score.find(args[:score_id]) rescue nil
+      raise GraphQL::ExecutionError, "Can't find Score." unless score
+      ctx[:score] = score
+
+      db = ReportingDB::Connection.new(score.product.reporting_database)
+      ctx[:db] = db
+
+      db.find_event(
+        args[:id],
+        profile_id: score.id,
+        score_lookback: score.lookback,
+        event_lookback: args[:lookback] || score.lookback
+      )
+    }
+  end
+
   field :events do
     type !types[Types::EventType]
     argument :product_id, !types.Int

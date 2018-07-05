@@ -63,6 +63,7 @@ module ReportingDB
         FROM current_group_score_trends_#{lookback}d as scores
         LEFT JOIN groups g ON g.id = scores.group_id
         #{ trait_scope === 'user' ? user_join : group_join }
+        WHERE scores.group_id NOT IN (SELECT group_id FROM group_blacklist)
         ORDER BY #{escape(by)} #{order}, name DESC
         LIMIT ?
         OFFSET ?
@@ -81,7 +82,7 @@ module ReportingDB
         SELECT
           g.id as id,
           gtrv.last_value as name,
-          SUM(uec.count) as event_count,
+          SUM(uec.count) as count,
           t.score_today as score,
           t.score_#{lookback}d_ago as score_last_period
         FROM groups g
@@ -98,7 +99,7 @@ module ReportingDB
           AND gtrv.trait_name = 'name'
         WHERE id NOT IN (SELECT group_id FROM group_blacklist)
         GROUP BY g.id, gtrv.last_value
-        ORDER BY event_count DESC
+        ORDER BY count DESC
         LIMIT ?
       ].squish, event_id, lookback, limit)
     end

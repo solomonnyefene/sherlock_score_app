@@ -17,7 +17,7 @@ const COLUMNS = [
     name: 'Total Events',
     type: 'number',
     width: 400,
-    render: ({ event_count }) => event_count
+    render: ({ count }) => count
   },
   {
     id: 'score',

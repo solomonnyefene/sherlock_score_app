@@ -23,7 +23,9 @@ Types::PersonType = GraphQL::ObjectType.define do
         "\xE2\x9D\x84"
       end
     }
+
   end
+  field :count, !types.Int, hash_key: "count"
   field :score, !types.Float, hash_key: "score"
   field :score_yesterday, !types.Float, hash_key: "score_yesterday"
   field :score_last_period, !types.Float, hash_key: "score_last_period"

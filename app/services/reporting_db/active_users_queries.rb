@@ -230,7 +230,7 @@ module ReportingDB
     #      ...
     #    ]
     # ```
-    def top_active_users_by_event(event_id, lookback: 7, limit: 50)
+    def top_active_users_by_event(event_id, profile_id:, lookback: 7, limit: 50)
       query(%[
         SELECT
           ec.user_id AS id,
@@ -247,7 +247,12 @@ module ReportingDB
           FROM user_event_counts
           WHERE event_id = ?
             AND days_ago < ?
-            AND user_id NOT IN (SELECT user_id FROM user_blacklist)
+            AND user_id IN (
+              SELECT user_id
+              FROM profile_users
+              WHERE profile_id = ?
+                AND user_id NOT IN (SELECT user_id FROM user_blacklist)
+            )
           GROUP BY user_id
         ) ec
         JOIN current_user_score_trends_#{lookback}d USING (user_id)
@@ -256,7 +261,7 @@ module ReportingDB
             AND utrv.trait_name = 'email'
         ORDER BY count DESC
         LIMIT ?;
-      ].squish, event_id, lookback, limit)
+      ].squish, event_id, lookback, profile_id, limit)
     end
 
     # Returns a list of user IDs and emails for users with emails approximating

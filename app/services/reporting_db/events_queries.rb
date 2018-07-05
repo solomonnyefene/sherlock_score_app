@@ -31,8 +31,8 @@ module ReportingDB
       pull_events(events: UNWEIGHTED, **options)
     end
 
-    def find_event(id, lookback: 7)
-      pull_events(lookback: lookback, events: "WHERE id = #{escape(id)}").first
+    def find_event(id, **options)
+      pull_events(events: "WHERE id = #{escape(id)}", **options).first
     end
 
     def occurrences_over_time_for_event(id)
@@ -42,9 +42,10 @@ module ReportingDB
           FLOOR(days_ago / 7) AS weeks_ago
         FROM user_event_counts
         WHERE event_id = ?
+          AND user_id NOT IN (SELECT user_id FROM user_blacklist)
         GROUP BY weeks_ago
         ORDER BY weeks_ago DESC;
-      ].squish, id)
+      ].squish, id).to_a
     end
 
     def people_over_time_for_event(id)
@@ -54,9 +55,10 @@ module ReportingDB
           FLOOR(days_ago / 7) AS weeks_ago
         FROM user_event_counts
         WHERE event_id = ?
+          AND user_id NOT IN (SELECT user_id FROM user_blacklist)
         GROUP BY weeks_ago
         ORDER BY weeks_ago DESC
-      ].squish, id)
+      ].squish, id).to_a
     end
 
     def updated_at
