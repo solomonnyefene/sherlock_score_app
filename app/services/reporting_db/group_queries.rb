@@ -77,10 +77,11 @@ module ReportingDB
       ].squish).first.values.first
     end
 
-    def top_groups_by_event(event_id, lookback: 7, limit: 20)
+    def top_groups_by_event(event_id, profile_id, lookback: 7, limit: 20)
       query(%[
         SELECT
           g.id as id,
+          profile_id,
           gtrv.last_value as name,
           SUM(uec.count) as count,
           t.score_today as score,
@@ -98,10 +99,11 @@ module ReportingDB
           ON gtrv.group_id = g.id
           AND gtrv.trait_name = 'name'
         WHERE id NOT IN (SELECT group_id FROM group_blacklist)
-        GROUP BY g.id, gtrv.last_value
+          AND profile_id = ?
+        GROUP BY g.id, profile_id,  gtrv.last_value
         ORDER BY count DESC
         LIMIT ?
-      ].squish, event_id, lookback, limit)
+      ].squish, event_id, lookback, profile_id, limit)
     end
 
     def user_event_breakdown_for_group(group_id, profile_id, lookback: 7, by: 'score', order:'DESC', limit: 50, offset: 0)

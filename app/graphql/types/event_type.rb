@@ -33,7 +33,7 @@ Types::EventType = GraphQL::ObjectType.define do
   field :top_groups do
     type !types[!Types::GroupType]
     resolve -> (event, args, ctx) {
-      ctx[:db].top_groups_by_event(event["id"], lookback: ctx[:lookback] || ctx[:score].lookback)
+      ctx[:db].top_groups_by_event(event["id"], ctx[:score].id, lookback: ctx[:lookback] || ctx[:score].lookback)
     }
   end
 end
