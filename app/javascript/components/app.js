@@ -165,7 +165,7 @@ class App extends Component {
                 <Route path="/users" render={() => <Users product={product} />} />
                 <Route path="/user/:id" render={props => <UserDetails id={props.match.params.id} updateKey={props.match.params.id} {...props} {...routeProps} />} />
                 <Route path="/account-overview" render={() => <Accounts {...routeProps} />} />
-                <Route path="/account/:groupId" render={props => <AccountDetails updateKey={props.match.params.groupId} {...props} {...routeProps} />}/>
+                <Route path="/account/:groupId" render={props => <AccountDetails id={props.match.params.groupId} updateKey={props.match.params.groupId} {...props} {...routeProps} />}/>
                 <Route exact path="/activity" render={() => <Activity product={product} />} />
                 <Route exact path="/activity/:id" render={props => <ActivityDetails id={props.match.params.id} product={product} />} />
                 <Route exact path="/segments/new" render={() => <NewSegment product={product} />} />

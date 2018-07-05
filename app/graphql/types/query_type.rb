@@ -145,4 +145,21 @@ Types::QueryType = GraphQL::ObjectType.define do
       }
     }
   end
+
+  field :group do
+    type !Types::GroupType
+    argument :id, !types.Int
+    argument :score_id, !types.Int
+    resolve -> (query, args, ctx) {
+      score = Score.find(args[:score_id]) rescue nil
+      raise GraphQL::ExecutionError, "Can't find Score." unless score
+
+      db = ReportingDB::Connection.new(score.product.reporting_database)
+
+      ctx[:db] = db
+      ctx[:score] = score
+
+      db.score_trend_for_group(args[:id], score.id, lookback: score.lookback)
+    }
+  end
 end
