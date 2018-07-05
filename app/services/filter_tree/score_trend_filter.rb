@@ -44,9 +44,9 @@ module FilterTree
         SELECT user_id
         FROM (
           SELECT user_id,
-            (score_today - score_#{score.lookback_in_days}d_ago) as score_change
+            (score_today - score_#{score.lookback}d_ago) as score_change
           FROM
-          current_user_score_trends_#{score.lookback_in_days}d
+          current_user_score_trends_#{score.lookback}d
         ) trends
         WHERE #{ where_direction }
           #{where_sql}

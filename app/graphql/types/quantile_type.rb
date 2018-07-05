@@ -8,7 +8,7 @@ Types::QuantileType = GraphQL::ObjectType.define do
     resolve -> (quantile, args, ctx) {
       default_segment_id = [ nil, 4, 3, 2, 1 ][quantile["bucket"]]
       segment = Segment.find_by(product_id: ctx[:score].product_id, default_segment_id: default_segment_id)
-      raise GraphQL::ExecutionError, "Can't find segment for bucket #{quantile["bucket"]}" unless segment
+      return nil unless segment
 
       segment.id
     }

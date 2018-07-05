@@ -23,6 +23,21 @@ Types::QueryType = GraphQL::ObjectType.define do
     }
   end
 
+  field :segments do
+    type !types[!Types::SegmentType]
+    argument :score_id, !types.Int
+    resolve -> (query, args, ctx) {
+      score = Score.find(args[:score_id]) rescue nil
+      raise GraphQL::ExecutionError, "Can't find Score." unless score
+      ctx[:score] = score
+
+      db = ReportingDB::Connection.new(score.product.reporting_database)
+      ctx[:db] = db
+
+      Segment.where(product_id: score.product_id).all
+    }
+  end
+
   field :event do
     type !Types::EventType
     argument :id, !types.Int

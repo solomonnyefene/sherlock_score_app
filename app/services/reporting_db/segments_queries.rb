@@ -6,6 +6,7 @@ module ReportingDB
   # ReportingDB::Connection: #query/2, #execute/2, #escape/1, #transaction/1
   module SegmentsQueries
     def subjects_in_custom_segment(scope, sql)
+      puts sql
       query(sql).map { |result| result[scope === "user" ? "user_id" : "group_id"] }
     end
 
@@ -67,31 +68,31 @@ module ReportingDB
     end
 
     def summarize_custom_user_segment(users: [], lookback: 7)
-      return [{ count: 0, average_score: 0 }] if users.empty?
+      return { "count" => 0, "average_score" => 0 } if users.empty?
 
       query(%[
         SELECT
           COUNT(DISTINCT(id)) AS count,
-          ROUND(AVG(score) * 100, 1) AS average_score
+          AVG(score) AS average_score
         FROM users
         LEFT JOIN current_user_scores_#{lookback}d scores
           ON users.id = scores.user_id
         WHERE id IN (#{escape(users.join(', '))})
-      ].squish).to_a
+      ].squish).to_a.first
     end
 
     def summarize_custom_account_segment(accounts: [], lookback: 7)
-      return [{ count: 0, average_score: 0 }] if accounts.empty?
+      return { "count" => 0, "average_score" => 0 } if accounts.empty?
 
       query(%[
         SELECT
           COUNT(DISTINCT(id)) AS count,
-          ROUND(AVG(score) * 100, 1) AS average_score
+          AVG(score) AS average_score
         FROM groups
         LEFT JOIN current_group_scores_#{lookback}d scores
           ON groups.id = scores.group_id
         WHERE id IN (#{escape(accounts.join(', '))})
-      ].squish).to_a
+      ].squish).to_a.first
     end
 
     def segments_by_user(user_id)

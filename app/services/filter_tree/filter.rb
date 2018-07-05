@@ -21,7 +21,7 @@ module FilterTree
 
     FILTER_TYPES = FILTERS.keys.map(&:to_s).freeze
 
-    attr_reader :scope, :type, :date_range_input, :negate, :db, :timezone
+    attr_reader :scope, :type, :date_range_input, :negate, :db, :profile_id, :timezone
 
     validates :scope, inclusion: {
       in: SCOPES,
@@ -38,6 +38,7 @@ module FilterTree
       @scope = attrs[:scope] || "user"
       @type = attrs[:type]
       @db = attrs[:db]
+      @profile_id = attrs[:profile_id],
       @timezone = attrs[:timezone]
       @date_range_input = attrs[:dateRange]
       @negate = negate
@@ -80,6 +81,14 @@ module FilterTree
 
     def account_segment?
       scope === "account"
+    end
+
+    def profile_filter?
+      profile_id.nil?
+    end
+
+    def segment_filter?
+      profile_id.present?
     end
 
     private

@@ -63,16 +63,9 @@ const QUERY = gql`
         }
       }
       accounts: groups(limit: 10, by: "score", order: DESC) {
-        count
-        limit
-        offset
-        by
-        order
-        result {
-          id
-          name
-          score
-        }
+        id
+        name
+        score
       }
       breakdown {
         id
