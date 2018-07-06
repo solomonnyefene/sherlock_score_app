@@ -34,7 +34,20 @@ Types::QueryType = GraphQL::ObjectType.define do
       db = ReportingDB::Connection.new(score.product.reporting_database)
       ctx[:db] = db
 
-      Segment.where(product_id: score.product_id).all
+      segments = Segment.where(product_id: score.product_id).all
+      segment_ids = segments.map(&:id)
+
+      # Build the filter trees for all segments.
+      ctx[:filter_trees] = segment_ids.zip(segments).to_h
+      ctx[:filter_trees].each do |id, segment|
+       ctx[:filter_trees][id] = FilterTree::Filter.from_type(
+          db: db,
+          timezone: score.product.timezone,
+          **segment.config
+        )
+      end
+
+      segments
     }
   end
 
@@ -60,7 +73,7 @@ Types::QueryType = GraphQL::ObjectType.define do
       )
 
       render json: { error: 'Segment has invalid filter tree.' }, status: 422 unless filter_tree.valid?
-      ctx[:filter_tree] = filter_tree
+      ctx[:filter_trees] = Hash[segment.id, filter_tree]
 
       segment
     }
@@ -120,7 +133,7 @@ Types::QueryType = GraphQL::ObjectType.define do
       ctx[:score] = score
 
       {
-        count: ctx[:db].count_active_users,
+        count: ctx[:db].count_active_users(score.id, lookback: score.lookback),
         limit: args[:limit],
         offset: args[:offset],
         by: args[:by],

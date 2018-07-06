@@ -8,10 +8,14 @@ Types::SegmentType = GraphQL::ObjectType.define do
   field :active_subject_count do
     type !types.Int
     resolve -> (segment, args, ctx) {
-      subjects = ctx[:db].subjects_in_custom_segment(ctx[:filter_tree].scope, ctx[:filter_tree].to_sql)
+      filter_tree = ctx[:filter_trees][segment.id]
+      raise GraphQL::ExecutionError, "Missing filter tree for segment." unless filter_tree
 
-      if ctx[:filter_tree].user_segment?
+      subjects = ctx[:db].subjects_in_custom_segment(filter_tree.scope, filter_tree.to_sql)
+
+      if filter_tree.user_segment?
         ctx[:db].summarize_custom_user_segment(
+          profile_id: ctx[:score].id,
           users: subjects,
           lookback: ctx[:score].lookback
         )["count"]
@@ -26,15 +30,19 @@ Types::SegmentType = GraphQL::ObjectType.define do
   field :active_subjects do
     type !types[!Interfaces::Subject]
     resolve -> (segment, args, ctx) {
-      subjects = ctx[:db].subjects_in_custom_segment(ctx[:filter_tree].scope, ctx[:filter_tree].to_sql)
+      filter_tree = ctx[:filter_trees][segment.id]
+      raise GraphQL::ExecutionError, "Missing filter tree for segment." unless filter_tree
 
-      if ctx[:filter_tree].user_segment?
+      subjects = ctx[:db].subjects_in_custom_segment(filter_tree.scope, filter_tree.to_sql)
+
+      if filter_tree.user_segment?
         ctx[:db].find_custom_user_segment(
           users: subjects,
           lookback: ctx[:score].lookback
         )
       else
         ctx[:db].find_custom_account_segment(
+          profile_id: ctx[:score].id,
           accounts: subjects,
           lookback: ctx[:score].lookback
         )
@@ -44,10 +52,14 @@ Types::SegmentType = GraphQL::ObjectType.define do
   field :summary do
     type !Types::SegmentSummaryType
     resolve -> (segment, args, ctx) {
-      subjects = ctx[:db].subjects_in_custom_segment(ctx[:filter_tree].scope, ctx[:filter_tree].to_sql)
+      filter_tree = ctx[:filter_trees][segment.id]
+      raise GraphQL::ExecutionError, "Missing filter tree for segment." unless filter_tree
 
-      if ctx[:filter_tree].user_segment?
+      subjects = ctx[:db].subjects_in_custom_segment(filter_tree.scope, filter_tree.to_sql)
+
+      if filter_tree.user_segment?
         ctx[:db].summarize_custom_user_segment(
+          profile_id: ctx[:score].id,
           users: subjects,
           lookback: ctx[:score].lookback
         )

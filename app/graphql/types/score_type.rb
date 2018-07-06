@@ -64,9 +64,9 @@ Types::ScoreType = GraphQL::ObjectType.define do
     resolve -> (score, args, ctx) {
       db = ReportingDB::Connection.new(score.product.reporting_database)
       summary = {
-        "avg_score" => db.average_score(lookback: score.lookback),
-        "total_score" => db.total_score(lookback: score.lookback),
-        "active_users" => db.count_active_users(lookback: score.lookback),
+        "avg_score" => db.average_score(score.id, lookback: score.lookback),
+        "total_score" => db.total_score(score.id, lookback: score.lookback),
+        "active_users" => db.count_active_users(score.id, lookback: score.lookback),
         "score_over_time" => db.score_over_time(score.id, lookback: score.lookback)
       }
       db.close
@@ -126,7 +126,7 @@ Types::ScoreType = GraphQL::ObjectType.define do
     argument :order, Types::DirectionEnum, default_value: "DESC"
     resolve -> (score, args, ctx) {
       {
-        count: ctx[:db].count_active_users,
+        count: ctx[:db].count_active_users(score.id, lookback: score.lookback),
         limit: args[:limit],
         offset: args[:offset],
         by: args[:by],

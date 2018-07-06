@@ -12,13 +12,14 @@ module ReportingDB
     # > connection.average_score(lookback: 7)
     # => 0.28740920096852346
     # ```
-    def average_score(lookback: 7)
+    def average_score(profile_id, lookback: 7)
       query(
         %[
           SELECT AVG(score)
           FROM current_user_scores_#{lookback}d
-          WHERE user_id NOT IN (SELECT user_id FROM user_blacklist)
-        ].squish
+          WHERE user_id NOT IN (SELECT user_id FROM user_blacklist WHERE profile_id = ?)
+          AND profile_id = ?
+        ].squish, profile_id, profile_id
       ).first.values.first
     end
 
@@ -29,13 +30,14 @@ module ReportingDB
     # > connection.total_score(lookback: 7)
     # => 2355
     # ```
-    def total_score(lookback: 7)
+    def total_score(profile_id, lookback: 7)
       query(
         %[
           SELECT SUM(score)
           FROM current_user_scores_#{lookback}d
-          WHERE user_id NOT IN (SELECT user_id FROM user_blacklist)
-        ].squish
+          WHERE user_id NOT IN (SELECT user_id FROM user_blacklist WHERE profile_id = ?)
+          AND profile_id = ?
+        ].squish, profile_id, profile_id
       ).first.values.first
     end
 

@@ -153,13 +153,13 @@ module ReportingDB
     # > connection.count_active_users(lookback: 7)
     # => 767
     # ```
-    def count_active_users(lookback: 7)
+    def count_active_users(profile_id, lookback: 7)
       query(%[
         SELECT COUNT(DISTINCT(user_id))
         FROM current_user_scores_#{lookback}d
-        WHERE user_id NOT IN (SELECT user_id FROM user_blacklist)
-          AND profile_id = 1
-      ].squish).first.values.first
+        WHERE user_id NOT IN (SELECT user_id FROM user_blacklist WHERE profile_id = ?)
+          AND profile_id = ?
+      ].squish, profile_id, profile_id).first.values.first
     end
 
     # Counts the total number of active users between some score (min, max)
