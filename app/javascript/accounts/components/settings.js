@@ -92,6 +92,12 @@ export default class AccountSettings extends Component {
         <h1 className={ styles.title }>See a list of your most (and least) engaged accounts</h1>
         <p className={ styles.instructions }>Get started by mapping the properties where you account data is stored.<br />Read more about it <a target="_blank" href="https://intercom.help/sherlockscore/account-based-engagement/my-accounts-tab-isnt-populating-whats-the-deal">here</a></p>
         <div className={ styles.selectsContainer }>
+          { !hasGroupTraits &&
+            <div className={ styles.selectBox }>
+              <span className={ styles.dropdownLabel }>Account ID</span>
+              <Select onChange={this._onAccountIdMappingChange} value={ accountIdMapping } options={accountIdOptions} />
+            </div>
+          }
           <div className={ styles.selectBox }>
             <span className={ styles.dropdownLabel }>Account Display Name</span>
             <Select onChange={this._onAccountDisplayNameMapping} value={ accountDisplayNameMapping } options={accountDisplayNameOptions} />
