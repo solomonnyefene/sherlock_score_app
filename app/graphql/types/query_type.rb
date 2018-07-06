@@ -38,6 +38,34 @@ Types::QueryType = GraphQL::ObjectType.define do
     }
   end
 
+  field :segment do
+    type !Types::SegmentType
+    argument :id, !types.Int
+    argument :score_id, !types.Int
+    resolve -> (query, args, ctx) {
+      segment = Segment.find(args[:id]) rescue nil
+      raise GraphQL::ExecutionError, "Can't find Segment." unless segment
+
+      score = Score.find(args[:score_id]) rescue nil
+      raise GraphQL::ExecutionError, "Can't find Score." unless score
+      ctx[:score] = score
+
+      db = ReportingDB::Connection.new(score.product.reporting_database)
+      ctx[:db] = db
+
+      filter_tree = FilterTree::Filter.from_type(
+        db: db,
+        timezone: score.product.timezone,
+        **segment.config
+      )
+
+      render json: { error: 'Segment has invalid filter tree.' }, status: 422 unless filter_tree.valid?
+      ctx[:filter_tree] = filter_tree
+
+      segment
+    }
+  end
+
   field :event do
     type !Types::EventType
     argument :id, !types.Int

@@ -27,7 +27,7 @@ module ReportingDB
       query(%[
         SELECT
         traits.group_id as id,
-        traits.last_value AS group_name,
+        traits.last_value AS name,
         scores.score,
         scores.score_yesterday,
         scores.score_last_period,
@@ -60,7 +60,7 @@ module ReportingDB
       ON traits.group_id = breakdown.group_id
       WHERE traits.group_id IN (#{escape(accounts.join(', '))})
       AND traits.trait_name = "name"
-      ORDER BY `#{escape(by)}` #{escape(order)}, group_name DESC
+      ORDER BY `#{escape(by)}` #{escape(order)}, name DESC
       LIMIT ?
       OFFSET ?;
       ].squish, limit, offset).to_a

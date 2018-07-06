@@ -2,6 +2,7 @@ PERSON_HASH_KEY_BLACKLIST = ["id", "email", "user_id", "score", "score_yesterday
 
 Types::PersonType = GraphQL::ObjectType.define do
   name "Person"
+  implements Interfaces::Subject
 
   field :id, !types.Int, hash_key: "id"
   field :email, !types.String, hash_key: "email"
