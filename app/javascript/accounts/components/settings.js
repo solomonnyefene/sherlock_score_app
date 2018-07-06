@@ -25,7 +25,7 @@ export default class AccountSettings extends Component {
     const productAccountDisplayNameMapping = (groupTraits.length ? groupTraits : userTraits).find(t => t.name === product.get('account_display_name_mapping'))
 
     this.state = {
-      accountIdMapping: groupTraits.length ? 'group id' : productAccountIdMapping,
+      accountIdMapping: groupTraits.length ? 'group id' : (productAccountIdMapping || { name: 'tracking_id' } || {}).name,
       accountDisplayNameMapping: (productAccountDisplayNameMapping || groupNameTrait || groupAccountNameTrait || { name: 'tracking_id' } || {}).name
     }
   }
