@@ -1,5 +1,5 @@
 import React, { Component } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, withRouter } from 'react-router-dom'
 import Select from 'components/select';
 import MaterialIcon from 'material-icons-react'
 import { graphql } from 'react-apollo'
@@ -27,6 +27,7 @@ const HEADER_QUERY = gql`
   }
 `
 
+@withRouter
 @withSession
 @graphql(HEADER_QUERY)
 export default class ScoreSelect extends Component {
