@@ -11,8 +11,8 @@ import { graphql } from 'react-apollo'
 import gql from 'graphql-tag'
 
 const QUERY = gql`
-query Group($id: Int!, $scoreId: Int!, $limit: Int, $offset: Int, $by: String, $order: DirectionEnum) {
-	group(id: $id, score_id: $scoreId) {
+query Account($id: Int!, $scoreId: Int!, $first: Int, $after: Int, $by: String, $order: Order) {
+	account(id: $id, score_id: $scoreId) {
 		id
     score
     excluded
@@ -21,13 +21,13 @@ query Group($id: Int!, $scoreId: Int!, $limit: Int, $offset: Int, $by: String, $
       name
       value
     }
-    activePeople: active_people(limit: $limit, offset: $offset, by: $by, order: $order) {
-      count
-      limit
-      offset
+    activePeople: active_people(first: $first, after: $after, by: $by, order: $order) {
+      total
+      first
+      after
       by
       order
-      result {
+      results {
         id
       	email
         score
@@ -87,8 +87,8 @@ const LOADER_EVENTS = [
     variables: {
       id: parseInt(props.id),
       scoreId: props.session.score.id,
-      limit: 50,
-      offset: 0,
+      first: 50,
+      after: 0,
       by: 'score',
       order: 'DESC'
     }
@@ -107,7 +107,7 @@ export default class AccountDetails extends Component {
   componentWillUpdate(nextProps) {
     if (this.props.data.loading && !nextProps.data.loading) {
       analytics.track('Account detail viewed', {
-        "Account name": (nextProps.data.group.traits.find(t => t.name === 'name') || {}).value
+        "Account name": (nextProps.data.account.traits.find(t => t.name === 'name') || {}).value
       })
     }
   }
@@ -121,22 +121,22 @@ export default class AccountDetails extends Component {
 
       return {
         ...prev,
-        group: {
-          ...prev.group,
-          activePeople: fetchMoreResult.group.activePeople
+        account: {
+          ...prev.account,
+          activePeople: fetchMoreResult.account.activePeople
         }
       }
     }
   })
 
   onPageChange = page => {
-    const { group } = this.props.data
+    const { account } = this.props.data
     this.props.data.fetchMore({
       variables: {
-        offset: (page * group.limit) - group.limit,
-        limit: group.limit,
-        by: group.by,
-        order: group.order
+        after: (page * account.first) - account.first,
+        first: account.first,
+        by: account.by,
+        order: account.order
       },
       updateQuery: (prev, { fetchMoreResult }) => {
         if (!fetchMoreResult) {
@@ -145,9 +145,9 @@ export default class AccountDetails extends Component {
 
         return {
           ...prev,
-          group: {
-            ...prev.group,
-            activePeople: fetchMoreResult.group.activePeople
+          account: {
+            ...prev.account,
+            activePeople: fetchMoreResult.account.activePeople
           }
         }
       }
@@ -163,7 +163,7 @@ export default class AccountDetails extends Component {
     }
 
     const { data, session } = this.props
-    const { networkStatus, error, group } = data
+    const { networkStatus, error, account } = data
     switch (networkStatus) {
       case 1:
         return "Loading...."
@@ -172,10 +172,10 @@ export default class AccountDetails extends Component {
         break
     }
 
-    const name = group.traits.find(t => t.name === 'name') || {}
+    const name = account.traits.find(t => t.name === 'name') || {}
     let columns = COLUMNS
-    if (group.activePeople.result[0]) {
-      const eventColumns = group.activePeople.result[0].events
+    if (account.activePeople.results[0]) {
+      const eventColumns = account.activePeople.results[0].events
         .filter(e => NON_EVENT_COLUMNS.indexOf(e.name) == -1)
         .map(e => ({
           id: e.name,
@@ -195,30 +195,30 @@ export default class AccountDetails extends Component {
 
     return (
       <div>
-        <Hero excluded={group.excluded} id={group.id} scoreId={session.score.id} scope="account" header={name.value} score={round(group.score * 100, 1) || 0} scoreEmoji={''} showAvatar={true} />
+        <Hero excluded={account.excluded} id={account.id} scoreId={session.score.id} scope="account" header={name.value} score={round(account.score * 100, 1) || 0} scoreEmoji={''} showAvatar={true} />
 
         <div className={styles.container}>
           <div className={classNames(styles.people, styles.cell)}>
             <h1 className={ styles.count }>
-              <span className={ styles.activeUsers }>{ group.activePeople.count } Active Users</span>
-              <span className={ styles.totalUsers }>{ group.totalPeopleCount } total</span>
+              <span className={ styles.activeUsers }>{ account.activePeople.count } Active Users</span>
+              <span className={ styles.totalUsers }>{ account.totalPeopleCount } total</span>
             </h1>
             <Table
             loading={false}
             loaderColumns={COLUMNS}
             onSort={this.onSort}
-            initialSortBy={group.activePeople.by}
-            initialSortDirection={group.activePeople.order}
-            data={group.activePeople.result}
+            initialSortBy={account.activePeople.by}
+            initialSortDirection={account.activePeople.order}
+            data={account.activePeople.results}
             columns={columns}
             fixedColumn={true} />
           <div className={styles.footer}>
             <Paginator
               onPageChange={this.onPageChange}
-              total={group.activePeople.count}
-              perPage={group.activePeople.limit}
-              totalPages={Math.ceil(group.activePeople.count / group.activePeople.limit)}
-              currentPage={(group.activePeople.offset + group.activePeople.limit) / group.activePeople.limit} />
+              total={account.activePeople.total}
+              perPage={account.activePeople.first}
+              totalPages={Math.ceil(account.activePeople.total / account.activePeople.first)}
+              currentPage={(account.activePeople.after + account.activePeople.first) / account.activePeople.first} />
           </div>
           </div>
         </div>

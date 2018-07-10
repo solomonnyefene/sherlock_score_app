@@ -31,13 +31,13 @@ const QUERY = gql`
             weeks_ago
             count
           }
-          topUsers: top_people {
+          topUsers: top_users {
             id
             email
             score
             count
           }
-          topGroups: top_groups {
+          topGroups: top_accounts {
             id
             name
             score

@@ -24,33 +24,40 @@ import { graphql } from 'react-apollo'
 import { withSession } from 'context'
 
 const QUERY = gql`
-query Segment($id: Int!, $scoreId: Int!) {
+query Segment($id: Int!, $scoreId: Int!, $first: Int, $after: Int, $by: String, $order: Order) {
 	segment(id: $id, score_id: $scoreId) {
     id
     name
     kind
     filterDefinition: filter_definition
     activeSubjectCount: active_subject_count
-    activeSubjects: active_subjects {
-      __typename
-    	id
-      score
-      ... on Person {
-        email
-        score_change
-        score_last_period
-        events {
-          name
-          count
+    activeSubjects: active_subjects(first: $first, after: $after, by: $by, order: $order) {
+      total
+      first
+      after
+      order
+      by
+      results {
+        __typename
+        id
+        score
+        ... on User {
+          email
+          score_change
+          score_last_period
+          events {
+            name
+            count
+          }
         }
-      }
-      ... on Group {
-        name
-        score_change
-        score_last_period
-        events {
+        ... on Account {
           name
-          count
+          score_change
+          score_last_period
+          events {
+            name
+            count
+          }
         }
       }
     }
@@ -67,7 +74,7 @@ const COLUMNS = scope => ([
   ...(
     scope === "user"
     ? ([{
-      id: 'id',
+      id: 'email',
       name: 'Identity',
       type: 'identity',
       width: 400,
@@ -101,7 +108,11 @@ const COLUMNS = scope => ([
   options: props => ({
     variables: {
       id: parseInt(props.id),
-      scoreId: props.session.score.id
+      scoreId: props.session.score.id,
+      first: 50,
+      after: 0,
+      by: 'score',
+      order: 'DESC'
     }
   })
 })
@@ -202,6 +213,48 @@ class SegmentsDetail extends Component {
     }
   }
 
+  onSort = ({ sortBy, sortDirection }) => this.props.data.fetchMore({
+    variables: { by: sortBy, order: sortDirection },
+    updateQuery: (prev, { fetchMoreResult }) => {
+      if (!fetchMoreResult) {
+        return prev
+      }
+
+      return {
+        ...prev,
+        segment: {
+          ...prev.segment,
+          activeSubjects: fetchMoreResult.segment.activeSubjects
+        }
+      }
+    }
+  })
+
+  onPageChange = page => {
+    const { segment } = this.props.data
+    this.props.data.fetchMore({
+      variables: {
+        after: (page * segment.activeSubjects.first) - segment.activeSubjects.first,
+        first: segment.activeSubjects.first,
+        by: segment.activeSubjects.by,
+        order: segment.activeSubjects.order
+      },
+      updateQuery: (prev, { fetchMoreResult }) => {
+        if (!fetchMoreResult) {
+          return prev
+        }
+
+        return {
+          ...prev,
+          segment: {
+            ...prev.segment,
+            activeSubjects: fetchMoreResult.segment.activeSubjects
+          }
+        }
+      }
+    })
+  }
+
   render() {
     const { subscription: { stripe_plan_id } } = this.context
     const { name, viewConditions } = this.state
@@ -216,12 +269,12 @@ class SegmentsDetail extends Component {
 
     // Helper constants
     const allowedAccounts = stripe_plan_id !== 'watson_monthly' && stripe_plan_id !== 'watson_annual'
-    const scope = first(segment.activeSubjects).__typename === 'Group' ? 'account' : 'user'
+    const scope = first(segment.activeSubjects.results).__typename.toLowerCase()
     const isDefault = segment.kind === 'default'
 
     let columns = COLUMNS(scope)
-    if (first(segment.activeSubjects)) {
-      const eventColumns = first(segment.activeSubjects).events
+    if (first(segment.activeSubjects.results)) {
+      const eventColumns = first(segment.activeSubjects.results).events
         .filter(e => NON_EVENT_COLUMNS.indexOf(e.name) == -1)
         .map(e => ({
           id: e.name,
@@ -269,14 +322,24 @@ class SegmentsDetail extends Component {
         <div className={s.container}>
           <div className={s.card}>
             { !viewConditions && [
-              <h1>{ segment.activeSubjectCount } { (scope === "account") ? "Accounts" : "Active Users" }</h1>,
-              <Table onSort={console.log} data={segment.activeSubjects} columns={columns} fixedColumn={true} />,
+              <h1>{ segment.activeSubjects.total } { (scope === "account") ? "Accounts" : "Active Users" }</h1>,
+              <Table
+                onSort={this.onSort}
+                data={segment.activeSubjects.results}
+                columns={columns}
+                fixedColumn={true} />,
             ] }
             { viewConditions && [
               <h1>Preview { (scope === "account") ? "Accounts" : "Active Users" }</h1>,
               <PreviewFilter filter={this.filter} score={session.score} prefetch />
             ] }
           </div>
+          <Paginator
+            onPageChange={this.onPageChange}
+            total={segment.activeSubjects.total}
+            perPage={segment.activeSubjects.first}
+            totalPages={Math.ceil(segment.activeSubjects.total / segment.activeSubjects.first)}
+            currentPage={(segment.activeSubjects.after + segment.activeSubjects.first) / segment.activeSubjects.first} />
         </div>
       </div>
     )

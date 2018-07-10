@@ -9,9 +9,9 @@ Interfaces::Subject = GraphQL::InterfaceType.define do
 
   resolve_type -> (subject, ctx) {
     if subject.key? "email"
-      Types::PersonType
+      Types::User
     else
-      Types::GroupType
+      Types::Account
     end
   }
 end

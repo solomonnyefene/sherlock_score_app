@@ -1,12 +1,13 @@
-Types::EventType = GraphQL::ObjectType.define do
+Types::Event = GraphQL::ObjectType.define do
   name "Event"
+  description "An event from the reporting database."
 
   field :id, !types.Int, hash_key: "id"
   field :name, !types.String, hash_key: "name"
 
   field :active_users, types.Int, hash_key: "active_users"
   field :total_events, types.Int, hash_key: "total_events"
-  field :avg_events_per_user, types.Int, hash_key: "avg_times_per_user"
+  field :avg_events_per_user, types.Float, hash_key: "avg_times_per_user"
   field :avg_score_of_user, types.Float, hash_key: "avg_score"
   field :occurrences_over_time do
     type !types[!Types::OverTimeType]
@@ -20,8 +21,8 @@ Types::EventType = GraphQL::ObjectType.define do
       ctx[:db].people_over_time_for_event(event["id"])
     }
   end
-  field :top_people do
-    type !types[!Types::PersonType]
+  field :top_users do
+    type !types[!Types::User]
     resolve -> (event, args, ctx) {
       ctx[:db].top_active_users_by_event(
         event["id"],
@@ -30,8 +31,8 @@ Types::EventType = GraphQL::ObjectType.define do
       )
     }
   end
-  field :top_groups do
-    type !types[!Types::GroupType]
+  field :top_accounts do
+    type !types[!Types::Account]
     resolve -> (event, args, ctx) {
       ctx[:db].top_groups_by_event(event["id"], ctx[:score].id, lookback: ctx[:lookback] || ctx[:score].lookback)
     }

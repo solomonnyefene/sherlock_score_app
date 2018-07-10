@@ -14,17 +14,17 @@ const LOOKBACK_ENUM_TO_DAYS = {
 }
 
 const QUERY = gql`
-query User($scoreId: Int!, $limit: Int, $offset: Int, $by: String, $order: DirectionEnum) {
+query User($scoreId: Int!, $first: Int, $after: Int, $by: String, $order: Order) {
   score(id: $scoreId) {
     lookback
   }
-  people(score_id: $scoreId, limit: $limit, offset: $offset, by: $by, order: $order) {
-    count
-    limit
-    offset
-    by
+  users(score_id: $scoreId, first: $first, after: $after, by: $by, order: $order) {
+    total
+    first
+    after
     order
-    result {
+    by
+    results {
       id
       email
       score
@@ -46,8 +46,8 @@ query User($scoreId: Int!, $limit: Int, $offset: Int, $by: String, $order: Direc
     fetchPolicy: 'cache-and-network',
     variables: {
       scoreId: props.session.score.id,
-      limit: 50,
-      offset: 0,
+      first: 50,
+      after: 0,
       by: 'score',
       order: 'DESC'
     }

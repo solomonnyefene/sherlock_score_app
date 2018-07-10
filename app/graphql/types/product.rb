@@ -1,5 +1,6 @@
-Types::ProductType = GraphQL::ObjectType.define do
+Types::Product = GraphQL::ObjectType.define do
   name "Product"
+  description "A product from the application database."
 
   field :id, !types.Int
   field :account_id, !types.Int

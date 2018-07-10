@@ -121,6 +121,8 @@ GEM
       railties
       sprockets-rails
     graphql (1.8.4)
+    graphql-guard (1.2.0)
+      graphql (>= 1.6.0, < 2)
     hashdiff (0.3.7)
     hashie (3.5.6)
     http (2.2.2)
@@ -344,6 +346,7 @@ DEPENDENCIES
   foreman
   graphiql-rails
   graphql
+  graphql-guard
   hashie (~> 3.5.6)
   iso8601 (~> 0.9)
   jb (~> 0.4.1)

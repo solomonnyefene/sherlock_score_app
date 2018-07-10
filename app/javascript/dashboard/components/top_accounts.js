@@ -36,12 +36,10 @@ class TopAccounts extends Component {
     return (
       <div className={classNames(styles.topUsers, styles.cell)}>
         <Header styles={styles.header} label="Top Accounts" />
-        {accounts.length > 0 ? (
+        {accounts.results.length > 0 ? (
           <Table
-            onSort={console.log}
-            initialSortBy={accounts.by}
-            initialSortDirection={accounts.order}
-            data={accounts.result}
+            sortable={false}
+            data={accounts.results}
             columns={COLUMNS} />
         ):(
           <div className={styles.blankMessage}>

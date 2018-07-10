@@ -8,7 +8,7 @@ import styles from './overview.scss'
 const NON_EVENT_COLUMNS = ['id', 'email', 'user_id', 'score', 'score_yesterday', 'score_last_period', 'score_change', 'profile_id']
 const COLUMNS = [
   {
-    id: 'identity',
+    id: 'email',
     name: 'Identity',
     type: 'identity',
     width: 280,
@@ -62,16 +62,35 @@ export default class Overview extends Component {
 
       return {
         ...prev,
-        people: {
-          ...prev.people,
-          result: fetchMoreResult.people.result
-        }
+        users: fetchMoreResult.users
       }
     }
   })
 
+  onPageChange = page => {
+    const { users } = this.props
+    this.props.fetchMore({
+      variables: {
+        first: users.first,
+        after: (page * users.first) - users.first,
+        by: users.by,
+        order: users.order
+      },
+      updateQuery: (prev, { fetchMoreResult }) => {
+        if (!fetchMoreResult) {
+          return prev
+        }
+
+        return {
+          ...prev,
+          users: fetchMoreResult.users
+        }
+      }
+    })
+  }
+
   render() {
-    const { networkStatus, people, error } = this.props
+    const { networkStatus, users, error } = this.props
 
     switch (networkStatus) {
       case 1:
@@ -87,8 +106,8 @@ export default class Overview extends Component {
     }
 
     let columns = COLUMNS
-    if (people.result[0]) {
-      const eventColumns = people.result[0].events
+    if (users.results[0]) {
+      const eventColumns = users.results[0].events
         .filter(e => NON_EVENT_COLUMNS.indexOf(e.name) == -1)
         .map(e => ({
           id: e.name,
@@ -110,17 +129,19 @@ export default class Overview extends Component {
       <div>
         <Table
           onSort={this.onSort}
-          initialSortBy={people.by}
-          initialSortDirection={people.order}
-          data={people.result}
+          initialSortBy={users.by}
+          initialSortDirection={users.order}
+          data={users.results}
           columns={columns}
           fixedColumn={true}
         />
         <div className={styles.footer}>
-          <Paginator
-            total={people.count}
-            perPage={people.limit}
-            currentPage={(people.offset + people.limit) / people.limit} />
+            <Paginator
+              onPageChange={this.onPageChange}
+              total={users.total}
+              perPage={users.first}
+              totalPages={Math.ceil(users.total / users.first)}
+              currentPage={(users.after + users.first) / users.first} />
         </div>
       </div>
     )

@@ -1,7 +1,7 @@
 import React, { Component } from 'react'
+import { withRouter } from 'react-router-dom'
 import PropTypes from 'prop-types'
 import { noop, debounce, pick } from 'underscore'
-import classNames from 'classnames';
 import { graphql } from 'react-apollo'
 import gql from 'graphql-tag'
 import Filters from 'models/filters'
@@ -25,20 +25,21 @@ const ENUM_TO_LOOKBACK = {
 }
 
 const QUERY = gql`
-query Score($scoreId: Int!) {
+query Score($scoreId: Int!, $productId: Int!) {
   score(id: $scoreId) {
     id
     name
     lookback
+    filter
     event_weights {
       id
       name
       weight
     }
-    events(filter: ALL) {
-      id
-      name
-    }
+  }
+  events: all_events(product_id: $productId) {
+    id
+    name
   }
 }
 `
@@ -58,8 +59,17 @@ mutation UpdateScore($id: Int!, $score: ScoreInput!) {
 }
 `
 
+@withRouter
 @getTraits()
-@graphql(QUERY, { options: props => ({ fetchPolicy: 'cache-and-network', variables: { scoreId: parseInt(props.id)  } }) })
+@graphql(QUERY, {
+  options: props => ({
+    fetchPolicy: 'cache-and-network',
+    variables: {
+      scoreId: parseInt(props.id),
+      productId: props.product.id
+    }
+  })
+})
 @graphql(MUTATION, { name: "updateScore" })
 export default class EditScore extends Component {
 
@@ -107,7 +117,16 @@ export default class EditScore extends Component {
     switch (this.props.data.networkStatus) {
       case 7:
         const { score } = this.props.data
-        this.setState({ ...score, lookback: ENUM_TO_LOOKBACK[score.lookback] })
+        this.state.filter.off('change', this._debounceUpdate);
+        this.state.filter.off('treeChanged', this._debounceUpdate);
+        this.setState({
+          ...score,
+          lookback: ENUM_TO_LOOKBACK[score.lookback],
+          filter: new Filters.parse(JSON.parse(score.filter), this.props.product)
+        }, () => {
+          this.state.filter.on('change', this._debounceUpdate)
+          this.state.filter.on('treeChanged', this._debounceUpdate)
+        })
         return
       case 8:
         console.error('[EditScore] ', this.props.data.error.message)
@@ -145,9 +164,16 @@ export default class EditScore extends Component {
         }
       }
     })
+    .then(() => {
+      this.props.history.push("/dashboard")
+    })
+    .catch(e => {
+      console.error('[Score > New] ', e)
+      alert(e.message)
+    })
 
   render () {
-    const { loading, error, score } = this.props.data
+    const { loading, error, score, events } = this.props.data
 
     // Handle loading and errors.
     if (loading) {
@@ -170,7 +196,7 @@ export default class EditScore extends Component {
           </div>
           <div className={ style.sliders }>
               <ScoreSlideout
-                events={score.events} />
+                events={events} />
           </div>
         </div>
       </ScoreContext.Provider>

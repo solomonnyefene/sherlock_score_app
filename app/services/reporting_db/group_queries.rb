@@ -21,7 +21,7 @@ module ReportingDB
     #    ]
     # ```
     # TODO Change the trait_name value to use the global setting.
-    def groups(display_trait:, trait_scope:, lookback: 7, by: 'score', order:'DESC', limit: 50, offset: 0)
+    def groups(profile_id, display_trait:, trait_scope:, lookback: 7, by: 'score', order:'DESC', limit: 50, offset: 0)
       group_select = "trv.last_value as name"
       group_join = %[
         LEFT JOIN group_traits_resolved_values trv
@@ -64,17 +64,20 @@ module ReportingDB
         LEFT JOIN groups g ON g.id = scores.group_id
         #{ trait_scope === 'user' ? user_join : group_join }
         WHERE scores.group_id NOT IN (SELECT group_id FROM group_blacklist)
+            AND profile_id = ?
         ORDER BY #{escape(by)} #{order}, name DESC
         LIMIT ?
         OFFSET ?
-      ].squish, limit, offset).to_a
+      ].squish, profile_id, limit, offset).to_a
     end
 
-    def count_groups
+    def count_groups(profile_id)
       query(%[
-        SELECT COUNT(id)
-        FROM groups
-      ].squish).first.values.first
+        SELECT COUNT(group_id)
+        FROM current_group_score_trends_7d
+        WHERE group_id NOT IN (SELECT group_id FROM group_blacklist)
+        AND profile_id = ?
+      ].squish, profile_id).first.values.first
     end
 
     def top_groups_by_event(event_id, profile_id, lookback: 7, limit: 20)
@@ -88,7 +91,7 @@ module ReportingDB
           t.score_#{lookback}d_ago as score_last_period
         FROM groups g
         JOIN user_groups ug
-          ON ug.group_id = g.id AND ug.user_id NOT IN (SELECT group_id FROM group_blacklist)
+          ON ug.group_id = g.id AND ug.user_id NOT IN (SELECT user_id FROM user_blacklist)
         JOIN user_event_counts uec
           ON uec.user_id = ug.user_id
           AND uec.event_id = ?
@@ -107,7 +110,7 @@ module ReportingDB
     end
 
     def user_event_breakdown_for_group(group_id, profile_id, lookback: 7, by: 'score', order:'DESC', limit: 50, offset: 0)
-      cases = weighted_event_map.map do |id, name|
+      cases = weighted_event_map(profile_id).map do |id, name|
         ", SUM(CASE WHEN user_events.event_id = #{id} THEN user_events.event_count ELSE 0 END) AS `#{escape(name)}`"
       end
 
@@ -226,25 +229,6 @@ module ReportingDB
         FROM group_blacklist
         WHERE group_id = ? AND profile_id = ?
       ].squish, group_id, profile_id).to_a.first
-    end
-
-    # Returns a mapping of event id to event name for weighted events
-    #
-    # ```
-    # > connection = ReportingDB::Connection.new('score_data')
-    # > connection.weighted_event_map
-    # => {
-    #      3371 => 'ran report',
-    #      3592 => 'populations - viewed create',
-    #      ...
-    #    }
-    # ```
-    def weighted_event_map
-      execute(%[
-        SELECT id, name
-        FROM events
-        WHERE id IN (SELECT event_id FROM event_weights)
-      ].squish, as: :array).to_h
     end
   end
 end

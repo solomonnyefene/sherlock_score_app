@@ -1,0 +1,83 @@
+GROUP_HASH_KEY_BLACKLIST = ["id", "created_at", "name", "score", "score_yesterday", "score_last_period", "score_change"]
+
+Types::Account = GraphQL::ObjectType.define do
+  name "Account"
+  description "An account from the reporting database."
+  implements Interfaces::Subject
+
+  field :id, !types.Int, hash_key: "id"
+  field :account_id, !types.Int, hash_key: "id"
+  field :count, types.Float, hash_key: "count"
+  field :score, types.Float, hash_key: "score"
+  field :score_change, types.Float, hash_key: "score_change"
+  field :score_last_period, types.Float, hash_key: "score_last_period"
+  field :active_users, !types.Int, hash_key: "active_users"
+  field :total_users, !types.Int, hash_key: "total_users"
+  field :active_user_percentage, !types.Float, hash_key: "active_user_percentage"
+  field :tracking_id, !types.String, hash_key: "tracking_id"
+  field :name, !types.String, hash_key: "name"
+  field :excluded do
+    type !types.Boolean
+    resolve -> (group, args, ctx) {
+      db, score = ctx[:db], ctx[:score]
+
+      db.group_blacklisted?(group["id"], score.id).present?
+    }
+  end
+
+  field :traits do
+    type !types[!Types::Trait]
+    resolve -> (group, args, ctx) {
+      ctx[:db].traits_for_group(group["id"])
+    }
+  end
+
+  field :events do
+    type !types[!Types::EventCountType]
+    resolve -> (person, args, ctx) {
+      counts = person.select { |key, value| !GROUP_HASH_KEY_BLACKLIST.include? key }
+      counts.to_a.map do |count|
+        { "name" => count.first, "count" => count.second }
+      end
+    }
+  end
+
+  field :active_people do
+    type !Types::UserList
+
+    argument :first, types.Int, default_value: 50
+    argument :after, types.Int, default_value: 0
+    argument :order, Enums::Order, default_value: "DESC"
+    argument :by, types.String, default_value: "score"
+
+    resolve -> (group, args, ctx) {
+      db, score = ctx[:db], ctx[:score]
+
+      {
+        total: db.count_active_users_for_group(group["id"], score.id, lookback: score.lookback),
+        first: args.first,
+        after: args.after,
+        order: args.order,
+        by: args.by,
+        results: db.user_event_breakdown_for_group(
+          group["id"],
+          score.id,
+          lookback: score.lookback,
+          limit: args.first,
+          offset: args.after,
+          by: args.by,
+          order: args.order
+        )
+      }
+    }
+  end
+
+  field :total_people_count do
+    type !types.Int
+    resolve -> (group, args, ctx) {
+      db, score = ctx[:db], ctx[:score]
+
+      db.count_total_users_for_group(group["id"], score.id)
+    }
+  end
+end

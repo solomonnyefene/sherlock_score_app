@@ -16,14 +16,14 @@ import { graphql } from 'react-apollo'
 import { withSession } from 'context'
 
 const QUERY = gql`
-  query Groups($scoreId: Int!, $limit: Int, $offset: Int, $by: String, $order: DirectionEnum) {
-    groups(score_id: $scoreId, limit: $limit, offset: $offset, by: $by, order: $order) {
-      count
-      limit
-      offset
+  query Accounts($scoreId: Int!, $first: Int, $after: Int, $by: String, $order: Order) {
+    accounts(score_id: $scoreId, first: $first, after: $after, by: $by, order: $order) {
+      total
+      first
+      after
       by
       order
-      result {
+      results {
         id
         trackingId: tracking_id
         name
@@ -107,13 +107,13 @@ class Accounts extends Component {
   }
 
   onPageChange = page => {
-    const { groups } = this.props.data
+    const { accounts } = this.props.data
     this.props.data.fetchMore({
       variables: {
-        offset: (page * groups.limit) - groups.limit,
-        limit: groups.limit,
-        by: groups.by,
-        order: groups.order
+        after: (page * accounts.first) - accounts.first,
+        first: accounts.first,
+        by: accounts.by,
+        order: accounts.order
       },
       updateQuery: (prev, { fetchMoreResult }) => {
         if (!fetchMoreResult) {
@@ -126,7 +126,7 @@ class Accounts extends Component {
   }
 
   renderTable = () => {
-    const { networkStatus, groups } = this.props.data
+    const { networkStatus, accounts } = this.props.data
     if (networkStatus === 1) {
       return (
         <div className={ styles.segments }>
@@ -140,22 +140,22 @@ class Accounts extends Component {
 
     return (
       <div className={ styles.segments }>
-        <h1 className={ styles.count }>{ groups.count } Accounts</h1>
+        <h1 className={ styles.count }>{ accounts.total } Accounts</h1>
 
         <Table
         onSort={this.onSort}
         initialSortBy="score"
         initialSortDirection="DESC"
-        data={groups.result}
+        data={accounts.results}
         columns={COLUMNS}
         fixedColumn={true} />
       <div className={styles.footer}>
         <Paginator
           onPageChange={this.onPageChange}
-          total={groups.count}
-          perPage={groups.limit}
-          totalPages={Math.ceil(groups.count / groups.limit)}
-          currentPage={(groups.offset + groups.limit) / groups.limit} />
+          total={accounts.total}
+          perPage={accounts.first}
+          totalPages={Math.ceil(accounts.total / accounts.first)}
+          currentPage={(accounts.after + accounts.first) / accounts.first} />
       </div>
       </div>
     )

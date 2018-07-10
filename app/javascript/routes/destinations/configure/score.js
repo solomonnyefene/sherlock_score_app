@@ -7,11 +7,11 @@ import Slack from './slack'
 
 class Score extends Component {
   createOrUpdateConnection = ({ active, config }) => {
-    const { authorization, connection, score, refetch, } = this.props
+    const { authorization, connection, score, refetch, productId } = this.props
 
     const method = !!connection ? 'PUT' : 'POST'
 
-    fetch(`/products/${ score.get('product_id') }/scores/${ score.id }/connection_authorizations/${ authorization.integration }/connections/${ !!connection ? connection.id : '' }`, {
+    fetch(`/products/${ productId }/scores/${ score.id }/connection_authorizations/${ authorization.integration }/connections/${ !!connection ? connection.id : '' }`, {
       method,
       credentials: 'same-origin',
       headers: {
@@ -33,17 +33,17 @@ class Score extends Component {
 
   render () {
     const {
+      score,
       provider,
       connection,
     } = this.props
 
     const active = !!connection ? connection.active : false
-    const scoreName = 'Default Score'
 
     return (
       <div className={ styles.score }>
         <div className={ styles.header }>
-          <h2>{ scoreName }</h2>
+          <h2>{ score.name }</h2>
           <Toggle className={ styles.toggle } checked={active} onChange={this.onToggle} />
         </div>
 

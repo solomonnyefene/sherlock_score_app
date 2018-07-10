@@ -92,8 +92,8 @@ const COLUMNS =[
 ]
 
 const QUERY = gql`
-query User($id: Int!, $scoreId: Int!, $lookback: Int!, $limit: Int, $offset: Int, $by: String, $order: DirectionEnum) {
-  person(id: $id, score_id: $scoreId) {
+query User($id: Int!, $scoreId: Int!, $lookback: Int!, $first: Int, $after: Int, $by: String, $order: Order) {
+  user(id: $id, score_id: $scoreId) {
     id
     email
     excluded
@@ -117,7 +117,7 @@ query User($id: Int!, $scoreId: Int!, $lookback: Int!, $limit: Int, $offset: Int
       name
       count
     }
-    breakdown(lookback: $lookback, limit: $limit, offset: $offset, by: $by, order: $order) {
+    breakdown(lookback: $lookback, first: $first, after: $after, by: $by, order: $order) {
       id
       name
       percent_of_total_score
@@ -200,8 +200,8 @@ const TRAITS = {
       id: parseInt(props.id),
       lookback: LOOKBACK_ENUM_TO_DAYS[props.session.score.lookback],
       scoreId: props.session.score.id,
-      limit: 50,
-      offset: 0,
+      first: 50,
+      after: 0,
       by: 'weight',
       order: 'DESC'
     }
@@ -227,7 +227,7 @@ export default class UserDetails extends Component {
   }
 
   renderSegments = () => {
-    const { segments } = this.props.data.person
+    const { segments } = this.props.data.user
     return segments.map(s => <li><Link to={`/segments/${s.id}`}>{ s.name }</Link></li>)
   }
 
@@ -257,9 +257,9 @@ export default class UserDetails extends Component {
 
         return {
           ...prev,
-          person: {
-            ...prev.person,
-            breakdown: fetchMoreResult.person.breakdown
+          user: {
+            ...prev.user,
+            breakdown: fetchMoreResult.user.breakdown
           }
         }
       }
@@ -275,9 +275,9 @@ export default class UserDetails extends Component {
 
       return {
         ...prev,
-        person: {
-          ...prev.person,
-          breakdown: fetchMoreResult.person.breakdown
+        user: {
+          ...prev.user,
+          breakdown: fetchMoreResult.user.breakdown
         }
       }
     }
@@ -318,7 +318,7 @@ export default class UserDetails extends Component {
 
   render() {
     const { session, data } = this.props
-    const { networkStatus, error, person, variables } = data
+    const { networkStatus, error, user, variables } = data
 
     switch (networkStatus) {
       case 1:
@@ -327,25 +327,25 @@ export default class UserDetails extends Component {
         console.error('[UserDetail] ', error)
     }
 
-    const nameTrait = findWhere(person.traits, { name: 'name' }) || {};
-    const name = nameTrait.value || person.email;
-    const topTraits = person.traits.filter(trait => TRAITS[trait.name] && TRAITS[trait.name].primary);
-    const secondaryTraits = person.traits.filter(trait => TRAITS[trait.name] && !TRAITS[trait.name].primary);
+    const nameTrait = findWhere(user.traits, { name: 'name' }) || {};
+    const name = nameTrait.value || user.email;
+    const topTraits = user.traits.filter(trait => TRAITS[trait.name] && TRAITS[trait.name].primary);
+    const secondaryTraits = user.traits.filter(trait => TRAITS[trait.name] && !TRAITS[trait.name].primary);
 
     return (
       <div>
 
         <Hero
           scoreId={session.score.id}
-          excluded={person.excluded}
-          id={person.id} scope="user"
+          excluded={user.excluded}
+          id={user.id} scope="user"
           lastExport={session.score.lastExport}
-          scoreOverTime={person.scoreOverTime}
-          email={person.email}
-          header={person.email}
+          scoreOverTime={user.scoreOverTime}
+          email={user.email}
+          header={user.email}
           subHeader={name}
-          score={round(person.score * 100, 1)}
-          scoreEmoji={person.trendingIndicator || ''}
+          score={round(user.score * 100, 1)}
+          scoreEmoji={user.trendingIndicator || ''}
           showAvatar={true} />
         <div className={styles.container}>
           <div className={styles.stats}>
@@ -370,7 +370,7 @@ export default class UserDetails extends Component {
               <Select options={LOOKBACK_OPTIONS} onChange={this.onLookbackChange} value={this.state.lookback} />
             </div>
             <div>
-            <Table initialSortBy="weight" initialSortDirection="DESC" onSort={this.onSort} columns={COLUMNS} data={person.breakdown} />
+            <Table initialSortBy="weight" initialSortDirection="DESC" onSort={this.onSort} columns={COLUMNS} data={user.breakdown} />
             </div>
           </div>
         </div>

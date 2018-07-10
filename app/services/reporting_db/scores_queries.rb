@@ -103,10 +103,12 @@ module ReportingDB
                       ON user_event_counts.event_id = event_weights.event_id AND
                         days_ago < ? AND
                         user_id IN (SELECT user_id FROM profile_users where profile_id = ?) AND
-                        user_id NOT IN (SELECT user_id FROM user_blacklist)) totals
+                        user_id NOT IN (SELECT user_id FROM user_blacklist)
+                  WHERE profile_id = ?) totals
+          WHERE profile_id = ?
           GROUP BY 1, weight
           ORDER BY `#{escape(by)}` #{escape(order)};
-        ].squish, lookback, profile_id, lookback, profile_id
+        ].squish, lookback, profile_id, lookback, profile_id, profile_id, profile_id
       ).to_a
     end
 

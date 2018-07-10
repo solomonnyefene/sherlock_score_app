@@ -8,22 +8,39 @@ import styles from './index.scss'
 import { zipObject, pick, difference, groupBy, uniq } from 'lodash'
 import Notification from 'components/notification'
 import qs from 'qs'
+import { graphql } from 'react-apollo'
+import gql from 'graphql-tag'
 
 const ERROR_MESSAGES = {
   invalid_permissions: 'You have insufficient permissions. An admin of your destination needs to integrate Sherlock.',
   invalid_plan: 'You can only connect to Segment with your plan.'
 }
+const QUERY = gql`
+query Destinations {
+  viewer {
+    accounts {
+      products {
+        id
+        scores {
+          id
+          name
+        }
+      }
+    }
+  }
+}
+`
 
-@getScore()
+@graphql(QUERY, { options: { fetchPolicy: 'cache-and-network' } })
 class Destinations extends Component {
   state = {
     authorizationsByIntegration: []
   }
 
   fetchAuthorizations = () => {
-    const { score } = this.props
+    const { data } = this.props
 
-    fetch(`/products/${ score.get('product_id') }/connection_authorizations`, {
+    fetch(`/products/${ data.viewer.accounts[0].products[0].id }/connection_authorizations`, {
       credentials: 'same-origin'
     })
       .then(response => response.json())
@@ -39,8 +56,10 @@ class Destinations extends Component {
       .catch(e => alert(e.message))
   }
 
-  componentWillMount() {
-    this.fetchAuthorizations()
+  componentDidUpdate(prevProps) {
+    if(prevProps.data.networkStatus !== this.props.data.networkStatus) {
+      this.fetchAuthorizations()
+    }
   }
 
   render() {

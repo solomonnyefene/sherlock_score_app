@@ -5,8 +5,8 @@ module ReportingDB
   # defining some interface.  They also rely on the methods defined in
   # ReportingDB::Connection: #query/2, #execute/2, #escape/1, #transaction/1
   module EventsQueries
-    WEIGHTED = 'WHERE id IN (SELECT event_id FROM event_weights)'.freeze
-    UNWEIGHTED = 'WHERE id NOT IN (SELECT event_id FROM event_weights)'.freeze
+    WEIGHTED = 'WHERE id IN (SELECT event_id FROM event_weights WHERE profile_id = ?)'.freeze
+    UNWEIGHTED = 'WHERE id NOT IN (SELECT event_id FROM event_weights WHERE profile_id = ?)'.freeze
 
     def events_by_type(type, **options)
       case type&.to_sym
@@ -32,7 +32,7 @@ module ReportingDB
     end
 
     def find_event(id, **options)
-      pull_events(events: "WHERE id = #{escape(id)}", **options).first
+      pull_events(events: "WHERE id = #{escape(id)} AND profile_id = ?", **options).first
     end
 
     def occurrences_over_time_for_event(id)
@@ -75,6 +75,13 @@ module ReportingDB
     def pull_events(profile_id:, score_lookback:, event_lookback:, events:, by: 'active_users', order: 'DESC', limit: 50, offset: 0)
       table = event_lookback == 0 ? "user_event_counts_all_time" : "event_user_totals_#{event_lookback}d"
       col = event_lookback === 0 ? "count" : "total"
+
+
+      args = [profile_id, limit, offset]
+      if events.present?
+        args.unshift(profile_id)
+      end
+
       query(%[
         SELECT
           id, name, active_users, total_events, avg_times_per_user, avg_score
@@ -97,7 +104,7 @@ module ReportingDB
         ORDER BY `#{escape(by)}` #{order}
         LIMIT ?
         OFFSET ?;
-      ].squish, profile_id, limit, offset).to_a
+      ].squish, *args).to_a
     end
   end
 end

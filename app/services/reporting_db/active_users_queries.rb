@@ -25,7 +25,7 @@ module ReportingDB
     #    ]
     # ```
     def active_users(profile_id, lookback: 7, by: 'score', order: 'DESC', limit: 50, offset: 0)
-      cases = weighted_event_map.map do |id, name|
+      cases = weighted_event_map(profile_id).map do |id, name|
         ", SUM(CASE WHEN ues.event_id = #{id} THEN ues.event_count ELSE 0 END) AS `#{escape(name)}`"
       end
 
@@ -41,7 +41,7 @@ module ReportingDB
             #{cases.join(' ')}
           FROM current_user_score_events_#{lookback}d AS ues
             JOIN current_user_score_trends_#{lookback}d USING (user_id, profile_id)
-          WHERE ues.profile_id = ?
+          WHERE ues.profile_id = ? AND event_id IN (SELECT event_id FROM event_weights WHERE profile_id = ?)
           GROUP BY ues.user_id, ues.profile_id
         ) AS scores
         JOIN user_traits_resolved_values utrv
@@ -50,7 +50,7 @@ module ReportingDB
         ORDER BY `#{escape(by)}` #{order}, email DESC
         LIMIT ?
         OFFSET ?
-      ].squish, profile_id, limit, offset).to_a
+      ].squish, profile_id, profile_id, limit, offset).to_a
     end
 
     # Returns the email, score, and created_at of each weighted event for
@@ -342,11 +342,11 @@ module ReportingDB
     #      ...
     #    }
     # ```
-    def weighted_event_map
+    def weighted_event_map(profile_id)
       execute(%[
         SELECT id, name
         FROM events
-        WHERE id IN (SELECT event_id FROM event_weights)
+        WHERE id IN (SELECT event_id FROM event_weights WHERE profile_id = #{escape(profile_id)})
       ].squish, as: :array).to_h
     end
 

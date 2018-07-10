@@ -36,7 +36,7 @@ class TopUsers extends Component {
       <div className={classNames(styles.topUsers, styles.cell)}>
         <Header styles={styles.header} label="Top users" />
         {users.length > 0 ? (
-          <Table data={users} columns={COLUMNS} />
+          <Table sortable={false} data={users} columns={COLUMNS} />
         ):(
           <div className={styles.blankMessage}>
             <i className={classNames('fas', 'fa-users', styles.icon)}></i>

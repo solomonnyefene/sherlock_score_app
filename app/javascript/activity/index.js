@@ -14,9 +14,14 @@ import { graphql } from 'react-apollo'
 import styles from './index.scss'
 
 const QUERY = gql`
-  query ActivityEvents($scoreId: Int!, $filter: EventFilterEnum!, $lookback: Int!, , $limit: Int, $offset: Int, $by: String, $order: DirectionEnum) {
-    score(id: $scoreId) {
-      events(filter: $filter, lookback: $lookback, limit: $limit, offset: $offset, by: $by, order: $order) {
+  query ActivityEvents($scoreId: Int!, $filter: EventsFilter!, $lookback: Int!, $first: Int, $after: Int, $by: String, $order: Order) {
+    events(score_id: $scoreId, filter: $filter, lookback: $lookback, first: $first, after: $after, by: $by, order: $order) {
+      total
+      first
+      after
+      order
+      by
+      results {
         id
         name
         activeUsers: active_users
@@ -28,7 +33,6 @@ const QUERY = gql`
   }
 `
 
-const DEFAULT_EVENT_FILTER = 'scored'
 const LOOKBACK_OPTIONS = [
   { name: 'Yesterday', key: 1 },
   { name: 'Last 7 days', key: 7 },
@@ -91,8 +95,8 @@ const Loading = () => (
       scoreId: props.session.score.id,
       filter: 'SCORED',
       lookback: LOOKBACK_ENUM_TO_DAYS[props.session.score.lookback],
-      limit: 50,
-      offset: 0,
+      first: 50,
+      after: 0,
       by: 'active_users',
       order: 'DESC'
     }
@@ -125,10 +129,7 @@ export default class Activity extends Component {
 
         return {
           ...prev,
-          score: {
-            ...prev.score,
-            events: fetchMoreResult.score.events
-          }
+          events: fetchMoreResult.events
         }
       }
     })
@@ -145,10 +146,7 @@ export default class Activity extends Component {
 
         return {
           ...prev,
-          score: {
-            ...prev.score,
-            events: fetchMoreResult.score.events
-          }
+          events: fetchMoreResult.events
         }
       }
     })
@@ -165,17 +163,14 @@ export default class Activity extends Component {
 
         return {
           ...prev,
-          score: {
-            ...prev.score,
-            events: fetchMoreResult.score.events
-          }
+          events: fetchMoreResult.events
         }
       }
     })
   }
   render() {
     const { filter, lookback, by, order } = this.state
-    const { networkStatus, error, score } = this.props.data
+    const { networkStatus, error, events } = this.props.data
     switch (networkStatus) {
       case 1:
         return <Loading />
@@ -194,7 +189,7 @@ export default class Activity extends Component {
               </div>
               <Select options={OPTIONS} onChange={this.onFilterChange} value={filter} />
             </h1>
-            <Table initialSortBy={by} initialSortDirection={order} onSort={this.onSort} columns={COLUMNS(lookback)} data={score.events} />
+            <Table initialSortBy={by} initialSortDirection={order} onSort={this.onSort} columns={COLUMNS(lookback)} data={events.results} />
 
           </div>
         </div>

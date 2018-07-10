@@ -16,7 +16,8 @@ import { withSession } from 'context'
 
 const QUERY = gql`
   query Dashboard($scoreId: Int!) {
-    dashboard: score(id: $scoreId) {
+    score(id: $scoreId) {
+      id
       name
       lookback
       lastExport: last_export
@@ -43,30 +44,6 @@ const QUERY = gql`
         daysAgo: days_ago
         activeUsers: active_users
       }
-      users: people(limit: 10, by: "score", order: DESC) {
-        count
-        limit
-        offset
-        by
-        order
-        result {
-          id
-          email
-          score
-          scoreChange: score_change
-          scoreLastPeriod: score_last_period
-          trendingIndicator: trending_indicator
-          events {
-            name
-            count
-          }
-        }
-      }
-      accounts: groups(limit: 10, by: "score", order: DESC) {
-        id
-        name
-        score
-      }
       breakdown {
         id
         name
@@ -74,6 +51,28 @@ const QUERY = gql`
         weight
         totalWeight: total_weight
         percentOfTotalScore: percent_of_total_score
+      }
+    }
+    users(score_id: $scoreId, first: 10, order: DESC, by: "score") {
+      results {
+        id
+        email
+        score
+        scoreChange: score_change
+        scoreLastPeriod: score_last_period
+        trendingIndicator: trending_indicator
+        events {
+          name
+          count
+        }
+      }
+    }
+    accounts(score_id: $scoreId, first: 10, order: DESC, by: "score") {
+      results {
+        id
+        name
+        score
+        tracking_id
       }
     }
   }
@@ -88,7 +87,7 @@ export default class Dashboard extends Component {
   }
 
   render () {
-    const { error, networkStatus, dashboard } = this.props.data
+    const { error, networkStatus, score, accounts, users } = this.props.data
     switch (networkStatus) {
       case 1:
         return (
@@ -104,17 +103,17 @@ export default class Dashboard extends Component {
     return (
       <div>
         <Heading>
-          { dashboard.name } dashboard
+          { score.name } dashboard
         </Heading>
 
         <div className={style.dashboardContainer}>
-          <Summary lookback={dashboard.lookback} {...dashboard.summary} />
-          <ChartWithTabs lastExport={dashboard.lastExport} quantiles={dashboard.quantiles} scoreOverTime={dashboard.scoreOverTime} activeUsersOverTime={dashboard.activeUsersOverTime} />
+          <Summary lookback={score.lookback} {...score.summary} />
+          <ChartWithTabs lastExport={score.lastExport} quantiles={score.quantiles} scoreOverTime={score.scoreOverTime} activeUsersOverTime={score.activeUsersOverTime} />
           <div className={classNames(style.topContainer)}>
-            <TopUsers users={dashboard.users.result} />
-            <TopAccounts accounts={dashboard.accounts} />
+            <TopUsers users={users.results} />
+            <TopAccounts accounts={accounts} />
           </div>
-          <Breakdown events={dashboard.breakdown} />
+          <Breakdown events={score.breakdown} />
         </div>
       </div>
     );

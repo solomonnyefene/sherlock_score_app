@@ -1,15 +1,23 @@
 PERSON_HASH_KEY_BLACKLIST = ["id", "email", "user_id", "score", "score_yesterday", "score_last_period", "score_change"]
 
-Types::PersonType = GraphQL::ObjectType.define do
-  name "Person"
+Types::User = GraphQL::ObjectType.define do
+  name "User"
+  description "A User from the reporting database."
   implements Interfaces::Subject
 
   field :id, !types.Int, hash_key: "id"
+  field :user_id, !types.Int, hash_key: "id"
   field :email, !types.String, hash_key: "email"
+  field :count, !types.Int, hash_key: "count"
+  field :score, !types.Float, hash_key: "score"
+  field :score_yesterday, !types.Float, hash_key: "score_yesterday"
+  field :score_last_period, !types.Float, hash_key: "score_last_period"
+  field :score_change, !types.Float, hash_key: "score_change"
   field :excluded do
     type !types.Boolean
     resolve -> (person, args, ctx) {
-      !ctx[:db].user_blacklisted?(person["id"], ctx[:score].id).nil?
+      db, score = ctx[:db], ctx[:score]
+      db.user_blacklisted?(person["id"], score.id).present?
     }
   end
   field :trending_indicator do
@@ -26,19 +34,15 @@ Types::PersonType = GraphQL::ObjectType.define do
     }
 
   end
-  field :count, !types.Int, hash_key: "count"
-  field :score, !types.Float, hash_key: "score"
-  field :score_yesterday, !types.Float, hash_key: "score_yesterday"
-  field :score_last_period, !types.Float, hash_key: "score_last_period"
-  field :score_change, !types.Float, hash_key: "score_change"
   field :score_over_time do
     type !types[!Types::OverTimeType]
     resolve -> (person, args, ctx) {
-      ctx[:db].score_over_time_for_user(ctx[:score].id, person["id"], lookback: ctx[:score].lookback)
+      db, score = ctx[:db], ctx[:score]
+      db.score_over_time_for_user(score.id, person["id"], lookback: score.lookback)
     }
   end
   field :traits do
-    type !types[!Types::TraitType]
+    type !types[!Types::Trait]
     resolve -> (person, args, ctx) {
       ctx[:db].traits_for_user(person["id"])
     }
@@ -46,7 +50,7 @@ Types::PersonType = GraphQL::ObjectType.define do
   field :events do
     type !types[!Types::EventCountType]
     resolve -> (person, args, ctx) {
-      counts = person.select { |key, value| !PERSON_HASH_KEY_BLACKLIST.include? key }
+      counts = person.select { |key, value| !PERSON_HASH_KEY_BLACKLIST.include?(key) }
       counts.to_a.map do |count|
         { "name" => count.first, "count" => count.second }
       end
@@ -54,14 +58,18 @@ Types::PersonType = GraphQL::ObjectType.define do
   end
   field :breakdown do
     type !types[!Types::EventWeightType]
+
     argument :lookback, !types.Int
-    argument :offset, types.Int, default_value: 0
-    argument :limit, types.Int, default_value: 50
+    argument :first, types.Int, default_value: 50, as: :limit
+    argument :after, types.Int, default_value: 0, as: :offset
     argument :by, types.String, default_value: "weight"
-    argument :order, Types::DirectionEnum, default_value: "DESC"
+    argument :order, Enums::Order, default_value: "DESC"
+
     resolve -> (person, args, ctx) {
-      events = ctx[:db].event_breakdown_for_user(
-        ctx[:score].id,
+      db, score = ctx[:db], ctx[:score]
+
+      events = db.event_breakdown_for_user(
+        score.id,
         person["id"],
         **args.to_h.symbolize_keys
       )
@@ -74,7 +82,7 @@ Types::PersonType = GraphQL::ObjectType.define do
     }
   end
   field :segments do
-    type !types[!Types::SegmentType]
+    type !types[!Types::Segment]
     resolve -> (person, args, ctx) {
       segments_by_user = ctx[:db].segments_by_user(person["id"])
       segment_ids = segments_by_user.first["segments"].split(',') unless segments_by_user.empty?

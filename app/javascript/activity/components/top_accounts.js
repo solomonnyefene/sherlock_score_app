@@ -39,7 +39,7 @@ class TopAccounts extends Component {
     return (
       <div className={classNames(styles.topUsers, styles.cell)}>
         <Header styles={styles.header} label="Top Accounts" />
-        <Table data={topAccounts} columns={COLUMNS} rows={20} />
+        <Table sortable={false} data={topAccounts} columns={COLUMNS} rows={20} />
       </div>
     );
   }

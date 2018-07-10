@@ -17,10 +17,10 @@ module ReportingDB
 
     def find_custom_account_segment(profile_id: ,accounts:, lookback: 7, limit: 50, offset: 0, by: 'score', order: 'DESC')
       return [] if accounts.empty?
-      selects = weighted_event_map.map do |id, name|
+      selects = weighted_event_map(profile_id).map do |id, name|
         ", breakdown.`#{escape(name)}`"
       end
-      cases = weighted_event_map.map do |id, name|
+      cases = weighted_event_map(profile_id).map do |id, name|
         ", SUM(CASE WHEN score_events.event_id = #{id} THEN score_events.event_count ELSE 0 END) AS `#{escape(name)}`"
       end
 
@@ -154,7 +154,7 @@ module ReportingDB
     private
 
     def find_segment(profile_id:, where:, lookback: 7, limit: 50, offset: 0, by: 'score', order: 'DESC')
-      cases = weighted_event_map.map do |id, name|
+      cases = weighted_event_map(profile_id).map do |id, name|
         ", SUM(CASE WHEN score_events.event_id = #{id} THEN score_events.event_count ELSE 0 END) AS `#{escape(name)}`"
       end
 

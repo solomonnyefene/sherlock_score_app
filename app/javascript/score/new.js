@@ -1,7 +1,7 @@
 import React, { Component } from 'react'
+import { withRouter } from 'react-router-dom'
 import PropTypes from 'prop-types'
-import { noop, debounce, pick } from 'underscore'
-import classNames from 'classnames';
+import { debounce, pick } from 'underscore'
 import { graphql } from 'react-apollo'
 import gql from 'graphql-tag'
 import Filters from 'models/filters'
@@ -21,7 +21,7 @@ const LOOKBACK_TO_ENUM = {
 
 const QUERY = gql`
 query Events($productId: Int!) {
-  events(product_id: $productId) {
+  events: all_events(product_id: $productId) {
     id
     name
   }
@@ -38,6 +38,7 @@ mutation CreateScore($productId: Int!, $score: ScoreInput!) {
 }
 `
 
+@withRouter
 @getTraits()
 @graphql(QUERY, { options: props => ({ variables: { productId: props.product.id  } }) })
 @graphql(MUTATION, { name: "createScore" })
@@ -107,6 +108,13 @@ export default class NewScore extends Component {
           filter: this.state.filter.getOperandLength() !== 0 ? JSON.stringify(this.state.filter.toJSON()) : null
         }
       }
+    })
+    .then(result => {
+      this.props.history.push("/dashboard")
+    })
+    .catch(e => {
+      console.error('[Score > New] ', e)
+      alert(e.message)
     })
   }
 

@@ -138,6 +138,7 @@ module Queries
 
     def preview_params
       params.permit(:limit, :offset, :order).merge(
+        profile_id: params[:score_id],
         subjects: @subjects,
         lookback: lookback
       ).to_h.compact.deep_symbolize_keys
