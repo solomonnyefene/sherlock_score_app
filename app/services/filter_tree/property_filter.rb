@@ -12,7 +12,7 @@ module FilterTree
       %[
         SELECT group_id
         FROM group_traits_resolved_values
-        WHERE trait_id #{negate ? '!' : ''}= #{db.escape(property)}
+        WHERE trait_id = #{db.escape(property)}
         #{comparison_sql}
       ].squish
     end
@@ -21,7 +21,7 @@ module FilterTree
       %[
         SELECT user_id
         FROM user_traits_resolved_values
-        WHERE trait_id #{negate ? '!' : ''}= #{db.escape(property)}
+        WHERE trait_id = #{db.escape(property)}
         #{comparison_sql}
       ].squish
     end
@@ -29,20 +29,23 @@ module FilterTree
     private
 
     def comparison_sql
+      like = negate ? 'NOT LIKE' : 'LIKE'
+      equals = negate ? '!=' : '='
+
       case comparison_mode
-      when 'any_value' then 'AND last_value IS NOT NULL'
-      when 'empty' then 'AND last_value IS NULL'
-      when 'contains' then "AND last_value LIKE '%#{db.escape(comparison_string)}%'"
-      when 'starts_with' then "AND last_value LIKE '#{db.escape(comparison_string)}%'"
-      when 'begins_with' then "AND last_value LIKE '#{db.escape(comparison_string)}%'"
-      when 'ends_with' then "AND last_value LIKE '%#{db.escape(comparison_string)}'"
-      when 'equals' then "AND last_value = '#{db.escape(comparison_string)}'"
-      when 'greater_than' then "AND last_value > #{db.escape(comparison_string)}"
-      when 'less_than' then "AND last_value < #{db.escape(comparison_string)}"
-      when 'greater_than_or_equal_to' then "AND last_value >= #{db.escape(comparison_string)}"
-      when 'less_than_or_equal_to' then "AND last_value <= #{db.escape(comparison_string)}"
-      when 'in_range' then "AND last_value <= #{db.escape(min)} AND last_value >= #{db.escape(max)}"
-      when 'in' then "AND last_value IN (#{db.escape(comparison_items)})"
+      when 'any_value' then "AND last_value #{negate ? 'IS NULL' : 'IS NOT NULL'}"
+      when 'empty' then "AND last_value #{negate ? 'IS NOT NULL' : 'IS NULL'}"
+      when 'contains' then "AND last_value #{like} '%#{db.escape(comparison_string)}%'"
+      when 'starts_with' then "AND last_value #{like} '#{db.escape(comparison_string)}%'"
+      when 'begins_with' then "AND last_value #{like} '#{db.escape(comparison_string)}%'"
+      when 'ends_with' then "AND last_value #{like} '%#{db.escape(comparison_string)}'"
+      when 'equals' then "AND last_value #{negate ? '!=' : '='} '#{db.escape(comparison_string)}'"
+      when 'greater_than' then "AND last_value #{negate ? '<' : '>'} #{db.escape(comparison_string)}"
+      when 'less_than' then "AND last_value #{negate ? '>' : '<'} #{db.escape(comparison_string)}"
+      when 'greater_than_or_equal_to' then "AND last_value #{negate ? '<=' : '>='} #{db.escape(comparison_string)}"
+      when 'less_than_or_equal_to' then "AND last_value #{negate ? '>=' : '<='} #{db.escape(comparison_string)}"
+      when 'in_range' then "AND last_value #{negate ? '<=' : '>='} #{db.escape(min)} AND last_value #{negate ? '>=' : '<='} #{db.escape(max)}"
+      when 'in' then "AND last_value #{negate ? 'NOT IN' : 'IN'} (#{db.escape(comparison_items)})"
       else
         'AND last_value IS NOT NULL'
       end
