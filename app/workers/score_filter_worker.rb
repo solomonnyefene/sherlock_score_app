@@ -10,34 +10,56 @@ class ScoreFilterWorker
   def perform(score_id)
     @score_id = score_id
 
-    raise StandardError, "Segment has invalid filter tree." unless filter_tree.valid?
+    if score.filter
+      raise StandardError, "Segment has invalid filter tree." unless filter_tree.valid?
 
-    begin
-      connection.execute('START TRANSACTION')
+      begin
+        connection.execute('START TRANSACTION')
 
-      # Delete relevant `profile_users`
-      connection.query(%[
-        DELETE FROM profile_users WHERE profile_id = ?
-      ].squish, score_id)
+        # Delete relevant `profile_users`
+        connection.query(%[
+          DELETE FROM profile_users WHERE profile_id = ?
+        ].squish, score_id)
 
-      # Insert new users for each segment.
-      values = user_ids.map do |id|
-        "(#{id}, #{score_id})"
+        # Insert new users for each segment.
+        values = user_ids.map do |id|
+          "(#{id}, #{score_id})"
+        end
+
+
+        if !values.empty?
+          connection.query(%[
+            INSERT INTO profile_users(user_id, profile_id)
+            VALUES #{ values.join(",") };
+          ].squish)
+        end
+
+        connection.execute('COMMIT')
+      rescue
+        connection.execute('ROLLBACK')
+
+        raise
       end
+    else
+      begin
+        connection.execute('START TRANSACTION')
 
+        # Delete relevant `profile_users`
+        connection.query(%[
+          DELETE FROM profile_users WHERE profile_id = ?
+        ].squish, score_id)
 
-      if !values.empty?
         connection.query(%[
           INSERT INTO profile_users(user_id, profile_id)
-          VALUES #{ values.join(",") };
+          SELECT id as user_id, #{score_id} FROM users;
         ].squish)
+
+        connection.execute('COMMIT')
+      rescue
+        connection.execute('ROLLBACK')
+
+        raise
       end
-
-      connection.execute('COMMIT')
-    rescue
-      connection.execute('ROLLBACK')
-
-      raise
     end
 
     connection.close
