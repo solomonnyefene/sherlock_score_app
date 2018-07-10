@@ -19,7 +19,7 @@ module ReportingDB
           FROM current_user_scores_#{lookback}d
           WHERE user_id NOT IN (SELECT user_id FROM user_blacklist)
           AND profile_id = ?
-        ].squish, profile_id, profile_id
+        ].squish, profile_id
       ).first.values.first
     end
 
@@ -37,7 +37,7 @@ module ReportingDB
           FROM current_user_scores_#{lookback}d
           WHERE user_id NOT IN (SELECT user_id FROM user_blacklist)
           AND profile_id = ?
-        ].squish, profile_id, profile_id
+        ].squish, profile_id
       ).first.values.first
     end
 

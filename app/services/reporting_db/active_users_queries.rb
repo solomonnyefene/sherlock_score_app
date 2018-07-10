@@ -159,7 +159,7 @@ module ReportingDB
         FROM current_user_scores_#{lookback}d
         WHERE user_id NOT IN (SELECT user_id FROM user_blacklist)
           AND profile_id = ?
-      ].squish, profile_id, profile_id).first.values.first
+      ].squish, profile_id).first.values.first
     end
 
     # Counts the total number of active users between some score (min, max)

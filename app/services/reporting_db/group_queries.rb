@@ -140,7 +140,7 @@ module ReportingDB
         ORDER BY `#{escape(by)}` #{order}, email DESC
         LIMIT ?
         OFFSET ?
-      ].squish, group_id, profile_id, profile_id, limit, offset)
+      ].squish, group_id, profile_id, limit, offset)
     end
 
     def count_active_users_for_group(group_id, profile_id, lookback: 7)
@@ -155,7 +155,7 @@ module ReportingDB
           WHERE user_id NOT IN (SELECT user_id FROM user_blacklist)
           AND profile_id = ?
         )
-      ].squish, group_id, profile_id, profile_id).first.values.first
+      ].squish, group_id, profile_id).first.values.first
     end
 
     def count_total_users_for_group(group_id, profile_id)
@@ -169,7 +169,7 @@ module ReportingDB
           WHERE user_id NOT IN (SELECT user_id FROM user_blacklist)
           AND profile_id = ?
         )
-      ].squish, group_id, profile_id, profile_id).first.values.first
+      ].squish, group_id, profile_id).first.values.first
     end
 
     def traits_for_group(group_id)
