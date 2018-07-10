@@ -79,7 +79,6 @@ ActiveRecord::Schema.define(version: 20180701001323) do
     t.json "config"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.integer "scope", default: 1
     t.string "name"
     t.integer "lookback", null: false
     t.json "filter"

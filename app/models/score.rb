@@ -8,7 +8,7 @@ class Score < ApplicationRecord
   delegate :account, to: :product
 
   validates :product, presence: true
-  validate :config_conforms_to_spec, if: :config?
+  #validate :config_conforms_to_spec, if: :config?
 
   def config?
     config.present?

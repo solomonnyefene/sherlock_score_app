@@ -9,19 +9,17 @@ class AddNameToScores < ActiveRecord::Migration[5.1]
     Score.reset_column_information
     Score.find_each do |score|
       Score.transaction do
-        db = ReportingDB::Connection.new(score.product.reporting_database)
-        db.refresh!(score.id, event_weights: score.event_weights)
-        db.close
+        Segment.reset_column_information
+        Segment.transaction do
+          db = ReportingDB::Connection.new(score.product.reporting_database)
+          db.refresh!(score.id, event_weights: score.event_weights)
+          db.close
 
-        score.name = "Default Score"
-        score.lookback = score.lookback_in_days
-        score.save!
+          score.name = "Default Score"
+          score.lookback = score.lookback_in_days
+          score.save!
 
-        Segment.find_each do |segment|
-          Segment.transaction do
-            segment.score_id = score.id
-            segment.save!
-          end
+          Segment.where(product_id: score.product_id).update_all(score_id: score.id)
         end
       end
     end
