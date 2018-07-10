@@ -15,7 +15,7 @@ Types::Account = GraphQL::ObjectType.define do
   field :total_users, !types.Int, hash_key: "total_users"
   field :active_user_percentage, !types.Float, hash_key: "active_user_percentage"
   field :tracking_id, !types.String, hash_key: "tracking_id"
-  field :name, !types.String, hash_key: "name"
+  field :name, types.String, hash_key: "name"
   field :excluded do
     type !types.Boolean
     resolve -> (group, args, ctx) {
