@@ -25,9 +25,9 @@ class WeightItem extends Component {
         min={MIN_WEIGHT}
         max={MAX_WEIGHT}
         step={SLIDER_STEP}
-        value={event.weight  * 10}
+        value={event.weight}
         name={event.name}
-        onChange={newWeight => onChange(event.id, newWeight / 10)}
+        onChange={newWeight => onChange(event.id, parseInt(newWeight))}
         afterUpdate={newWeight => {
           analytics.track('Event weighted', {
             "Event name": event.name,
