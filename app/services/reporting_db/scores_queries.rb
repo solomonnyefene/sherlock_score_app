@@ -17,7 +17,7 @@ module ReportingDB
         %[
           SELECT AVG(score)
           FROM current_user_scores_#{lookback}d
-          WHERE user_id NOT IN (SELECT user_id FROM user_blacklist WHERE profile_id = ?)
+          WHERE user_id NOT IN (SELECT user_id FROM user_blacklist)
           AND profile_id = ?
         ].squish, profile_id, profile_id
       ).first.values.first
@@ -35,7 +35,7 @@ module ReportingDB
         %[
           SELECT SUM(score)
           FROM current_user_scores_#{lookback}d
-          WHERE user_id NOT IN (SELECT user_id FROM user_blacklist WHERE profile_id = ?)
+          WHERE user_id NOT IN (SELECT user_id FROM user_blacklist)
           AND profile_id = ?
         ].squish, profile_id, profile_id
       ).first.values.first

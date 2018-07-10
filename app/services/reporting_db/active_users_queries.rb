@@ -157,7 +157,7 @@ module ReportingDB
       query(%[
         SELECT COUNT(DISTINCT(user_id))
         FROM current_user_scores_#{lookback}d
-        WHERE user_id NOT IN (SELECT user_id FROM user_blacklist WHERE profile_id = ?)
+        WHERE user_id NOT IN (SELECT user_id FROM user_blacklist)
           AND profile_id = ?
       ].squish, profile_id, profile_id).first.values.first
     end
@@ -362,7 +362,7 @@ module ReportingDB
           SELECT user_id
           FROM profile_users
           WHERE profile_id = ?
-          AND user_id NOT IN (SELECT user_id FROM user_blacklist WHERE profile_id = 1)
+          AND user_id NOT IN (SELECT user_id FROM user_blacklist)
         )
         GROUP BY days_ago
         ORDER BY days_ago ASC

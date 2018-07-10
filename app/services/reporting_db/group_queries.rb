@@ -129,7 +129,7 @@ module ReportingDB
             #{cases.join(' ')}
           FROM current_user_score_events_#{lookback}d AS user_events
           WHERE user_events.user_id IN (SELECT user_id FROM user_groups WHERE group_id = ?)
-            AND user_events.user_id IN (SELECT user_id FROM profile_users WHERE profile_id = ? AND user_id NOT IN (SELECT user_id FROM user_blacklist WHERE profile_id = ?))
+            AND user_events.user_id IN (SELECT user_id FROM profile_users WHERE profile_id = ? AND user_id NOT IN (SELECT user_id FROM user_blacklist))
           GROUP BY user_events.user_id
         ) as event_counts
         LEFT JOIN user_traits_resolved_values utrv
@@ -152,7 +152,7 @@ module ReportingDB
         AND user_id IN (
           SELECT user_id
           FROM profile_users
-          WHERE user_id NOT IN (SELECT user_id FROM user_blacklist WHERE profile_id = ?)
+          WHERE user_id NOT IN (SELECT user_id FROM user_blacklist)
           AND profile_id = ?
         )
       ].squish, group_id, profile_id, profile_id).first.values.first
@@ -166,7 +166,7 @@ module ReportingDB
         AND user_id IN (
           SELECT user_id
           FROM profile_users
-          WHERE user_id NOT IN (SELECT user_id FROM user_blacklist WHERE profile_id = ?)
+          WHERE user_id NOT IN (SELECT user_id FROM user_blacklist)
           AND profile_id = ?
         )
       ].squish, group_id, profile_id, profile_id).first.values.first
