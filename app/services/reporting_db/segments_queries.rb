@@ -97,12 +97,13 @@ module ReportingDB
       ].squish).to_a.first
     end
 
-    def segments_by_user(user_id)
+    def segments_by_user(user_id, profile_id)
       query(%[
         SELECT *
         FROM users_segments
         WHERE user_id = ?
-      ].squish, user_id).to_a
+        AND profile_id = ?
+      ].squish, user_id, profile_id).to_a
     end
 
     def preview_user_segment(profile_id:, subjects: [], order: 'DESC', limit: 50, offset: 0, lookback: 7)

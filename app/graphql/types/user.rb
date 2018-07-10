@@ -84,7 +84,7 @@ Types::User = GraphQL::ObjectType.define do
   field :segments do
     type !types[!Types::Segment]
     resolve -> (person, args, ctx) {
-      segments_by_user = ctx[:db].segments_by_user(person["id"])
+      segments_by_user = ctx[:db].segments_by_user(person["id"], ctx[:score].id)
       segment_ids = segments_by_user.first["segments"].split(',') unless segments_by_user.empty?
       Segment.where(id: segment_ids)
     }
