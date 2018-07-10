@@ -62,6 +62,8 @@ class ScoreFilterWorker
       end
     end
 
+    connection.query('CALL refresh_score_model(?, ?);', score_id, 0.90)
+
     connection.close
   end
 

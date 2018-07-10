@@ -12,7 +12,7 @@ class AddNameToScores < ActiveRecord::Migration[5.1]
         Segment.reset_column_information
         Segment.transaction do
           db = ReportingDB::Connection.new(score.product.reporting_database)
-          db.refresh!(score.id, event_weights: score.event_weights)
+          db.refresh!(score.id, event_weights: score.events)
           db.close
 
           score.name = "Default Score"
