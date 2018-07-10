@@ -14,7 +14,7 @@ class ChartWithTabs extends Component {
   };
 
   render () {
-    const { quantiles, activeUsersCount = 1, scoreOverTime, lastExport } = this.props;
+    const { quantiles, activeUsersCount, scoreOverTime, lastExport } = this.props;
 
     const activeUsers = scoreOverTime.map(score => ({
       daysAgo: score.daysAgo,

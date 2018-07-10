@@ -108,7 +108,7 @@ export default class Dashboard extends Component {
 
         <div className={style.dashboardContainer}>
           <Summary lookback={score.lookback} {...score.summary} />
-          <ChartWithTabs lastExport={score.lastExport} quantiles={score.quantiles} scoreOverTime={score.scoreOverTime} activeUsersOverTime={score.activeUsersOverTime} />
+          <ChartWithTabs activeUsersCount={score.summary.activeUsers} lastExport={score.lastExport} quantiles={score.quantiles} scoreOverTime={score.scoreOverTime} activeUsersOverTime={score.activeUsersOverTime} />
           <div className={classNames(style.topContainer)}>
             <TopUsers users={users.results} />
             <TopAccounts accounts={accounts} />
