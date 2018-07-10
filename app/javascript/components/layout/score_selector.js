@@ -15,6 +15,8 @@ const HEADER_QUERY = gql`
           scores {
             id
             name
+            lookback
+            lastExport: last_export
             event_weights {
               id
               name

@@ -62,7 +62,7 @@ query App {
 
 @graphql(QUERY, {
   options: props => ({
-    skip: props.paywalled,
+    skip: props.subscription.paywalled,
     fetchPolicy: 'cache-and-network'
   })
 })
