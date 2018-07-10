@@ -64,7 +64,7 @@ module ReportingDB
         #{ trait_scope === 'user' ? user_join : group_join }
         WHERE scores.group_id NOT IN (SELECT group_id FROM group_blacklist)
             AND profile_id = ?
-        GROUP BY 1, scores.profile_id
+        #{ trait_scope === 'user' ? "GROUP BY 1, scores.profile_id" : "" }
         ORDER BY #{escape(by)} #{order}, name DESC
         LIMIT ?
         OFFSET ?
