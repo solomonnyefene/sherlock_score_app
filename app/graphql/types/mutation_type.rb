@@ -32,22 +32,18 @@ Types::MutationType = GraphQL::ObjectType.define do
     argument :score, !Types::ScoreInput
 
     score by_arg: :id
-    reporting_db -> (_, args, ctx) { ctx[:score].product.reporting_database }
     guard ->(score, args, ctx) { ctx[:current_ability].can?(:read, ctx[:score]) }
 
     resolve -> (obj, args, ctx) {
-      db, score = ctx[:db], ctx[:score]
+      score = ctx[:score]
       updates = args.score
 
-      if updates.name
-        score.update!({ name: updates.name })
-      end
-      if updates.lookback
-        score.update!({ lookback: updates.lookback })
-      end
-      if updates.filter
-        score.update!({ filter: updates.filter })
-      end
+      score.update!(
+        name: updates.name,
+        lookback: updates.lookback,
+        filter: updates.filter,
+      )
+
       if updates.event_weights
         db = ReportingDB::Connection.new(score.product.reporting_database)
         ctx[:db] = db

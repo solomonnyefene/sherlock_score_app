@@ -2,6 +2,7 @@ import React from 'react'
 
 export const ScoreContext = React.createContext({
   name: 'New Score Profile',
+  showFilter: false,
   lookback: 7,
   event_weights: [],
   filter: null,

@@ -25,7 +25,7 @@ const ScoreSlideoutHeader = ({ score, tab, onTab }) =>
         className={ classNames({ [styles.active]: tab === 'filter' }) }
         onClick={() => onTab('filter')}
       >
-        Filter users (optional)
+        Filter users
       </button>
     </div>
     <div>

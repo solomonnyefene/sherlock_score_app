@@ -1,5 +1,6 @@
 import React, { Component } from 'react'
-import { withRouter } from 'react-router-dom'
+import cx from 'classnames'
+import { Link, withRouter } from 'react-router-dom'
 import PropTypes from 'prop-types'
 import { debounce, pick } from 'underscore'
 import { graphql } from 'react-apollo'
@@ -55,9 +56,11 @@ export default class NewScore extends Component {
 
     this.state = {
       name: 'New Score Profile',
+      showFilter: false,
       lookback: 7,
       event_weights: [],
       filter: new Filters.parse({ scope: 'user', type: 'and', operands: [] }, props.product),
+      updateShowFilter: this.updateShowFilter,
       updateName: this.updateName,
       updateLookback: this.updateLookback,
       addWeightedEvent: this.addWeightedEvent,
@@ -80,6 +83,7 @@ export default class NewScore extends Component {
     this.state.filter.off('treeChanged', this._debounceUpdate);
   }
 
+  updateShowFilter = showFilter => this.setState({ showFilter })
   updateName = name => this.setState({ name })
   updateLookback = lookback => this.setState({ lookback })
   addWeightedEvent = e => this.setState(prev => ({ ...prev, event_weights: [...prev.event_weights, e] }))
@@ -99,6 +103,11 @@ export default class NewScore extends Component {
   })
 
   onSave = () => {
+    if (this.state.showFilter && !this.state.filter.isValid()) {
+      this.state.filter.validate()
+      return
+    }
+
     // Call mutation
     this.props.createScore({
       variables: {
@@ -107,7 +116,7 @@ export default class NewScore extends Component {
           name: this.state.name,
           lookback: LOOKBACK_TO_ENUM[this.state.lookback],
           event_weights: this.state.event_weights.map(e => pick(e, ["id", "weight"])),
-          filter: this.state.filter.getOperandLength() !== 0 ? JSON.stringify(this.state.filter.toJSON()) : null
+          filter: this.state.showFilter ? JSON.stringify(this.state.filter.toJSON()) : null
         }
       }
     })
@@ -137,8 +146,8 @@ export default class NewScore extends Component {
             <div className={ style.header }>
               <EditableText onChange={this.updateName} text={this.state.name} />
               <div className={ style.buttonContainer }>
-                <Button to="/dashboard" className={ style.cancel }>Cancel</Button>
-                <Button onClick={this.onSave} className={ style.save }>Create Score</Button>
+              <Link to="/dashboard" className={ cx(StyleSheet.button, style.cancel) }>Cancel</Link>
+              <a onClick={this.onSave} className={ cx(StyleSheet.button, style.save) }>Create Score</a>
               </div>
             </div>
           </div>

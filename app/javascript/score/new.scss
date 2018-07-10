@@ -17,6 +17,16 @@
     align-items: center;
     position: relative;
   }
+
+  .button {
+    display: inline-block;
+    background: #4b90e2;
+    color: #fff;
+    border: none;
+    border-radius: 3px;
+    padding: 10px 20px;
+    font-size: 14px;
+  }
 }
 
 .container {
@@ -31,8 +41,8 @@
     display: flex;
     flex-direction: column;
     position: relative;
-    width: 1000px;
-    margin: 150px auto 0 auto;
+    width: 75vw;
+    margin: 175px auto 0 auto;
   }
 
   .buttonContainer {

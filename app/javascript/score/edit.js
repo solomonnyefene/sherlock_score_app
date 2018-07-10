@@ -1,14 +1,14 @@
 import React, { Component } from 'react'
-import { withRouter } from 'react-router-dom'
+import { Link, withRouter } from 'react-router-dom'
+import cx from 'classnames'
 import PropTypes from 'prop-types'
-import { noop, debounce, pick } from 'underscore'
+import { debounce, pick } from 'underscore'
 import { graphql } from 'react-apollo'
 import gql from 'graphql-tag'
 import Filters from 'models/filters'
 import style from './new.scss';
 
 import EditableText from 'components/editable_text';
-import Button from 'components/button';
 import ScoreSlideout from 'views/score/edit/slideout';
 import { ScoreContext } from './context'
 import getTraits from '../components/decorators/get_traits';
@@ -86,9 +86,11 @@ export default class EditScore extends Component {
     const  { data:  { score } } = props
     this.state = {
       name: (score && score.name) || '',
+      showFilter: false,
       lookback: (score && ENUM_TO_LOOKBACK[score.lookback]) || 7,
       event_weights: (score && score.event_weights) || [],
       filter: new Filters.parse({ scope: 'user', type: 'and', operands: [] }, props.product),
+      updateShowFilter: this.updateShowFilter,
       updateName: this.updateName,
       updateLookback: this.updateLookback,
       addWeightedEvent: this.addWeightedEvent,
@@ -99,8 +101,8 @@ export default class EditScore extends Component {
 
   componentDidMount() {
     this._debounceUpdate = debounce(() => {
+      // this.state.filter.validate()
       this.forceUpdate()
-      //this.state.filter.validate()
     }, 500)
     this.state.filter.on('change', this._debounceUpdate)
     this.state.filter.on('treeChanged', this._debounceUpdate)
@@ -124,6 +126,7 @@ export default class EditScore extends Component {
         this.setState({
           ...score,
           lookback: ENUM_TO_LOOKBACK[score.lookback],
+          showFilter: !!score.filter,
           filter: new Filters.parse(!!score.filter ? JSON.parse(score.filter) : { scope: 'user', type: 'and', operands: [] }, this.props.product)
         }, () => {
           this.state.filter.on('change', this._debounceUpdate)
@@ -137,6 +140,7 @@ export default class EditScore extends Component {
     }
   }
 
+  updateShowFilter = showFilter => this.setState({ showFilter })
   updateName = name => this.setState({ name })
   updateLookback = lookback => this.setState({ lookback })
   addWeightedEvent = e => this.setState(prev => ({ ...prev, event_weights: [...prev.event_weights, e] }))
@@ -155,14 +159,20 @@ export default class EditScore extends Component {
     return { event_weights }
   })
 
-  onSave = () => this.props.updateScore({
+  onSave = () => {
+    if (this.state.showFilter && !this.state.filter.isValid()) {
+      this.state.filter.validate()
+      return
+    }
+
+    this.props.updateScore({
       variables: {
         id: parseInt(this.props.id),
         score: {
           name: this.state.name,
           lookback: LOOKBACK_TO_ENUM[this.state.lookback],
           event_weights: this.state.event_weights.map(e => pick(e, ["id", "weight"])),
-          filter: this.state.filter.getOperandLength() !== 0 ? JSON.stringify(this.state.filter.toJSON()) : null
+          filter: this.state.showFilter ? JSON.stringify(this.state.filter.toJSON()) : null
         }
       }
     })
@@ -173,6 +183,7 @@ export default class EditScore extends Component {
       console.error('[Score > New] ', e)
       alert(e.message)
     })
+  }
 
   render () {
     const { loading, error, score, events } = this.props.data
@@ -191,8 +202,8 @@ export default class EditScore extends Component {
             <div className={ style.header }>
               <EditableText onChange={this.updateName} text={this.state.name} />
               <div className={ style.buttonContainer }>
-                <Button to="/dashboard" className={ style.cancel }>Cancel</Button>
-                <Button onClick={this.onSave} className={ style.save }>Update Score</Button>
+                <Link to="/dashboard" className={ cx(StyleSheet.button, style.cancel) }>Cancel</Link>
+                <a onClick={this.onSave} className={ cx(StyleSheet.button, style.save) }>Update Score</a>
               </div>
             </div>
           </div>
