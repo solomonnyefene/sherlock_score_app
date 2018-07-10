@@ -43,7 +43,7 @@ Queries::Segment = GraphQL::ObjectType.define do
     guard ->(score, args, ctx) { ctx[:current_ability].can?(:read, ctx[:score]) }
 
     resolve -> (query, args, ctx) {
-      segments = Segment.where(product_id: ctx[:score].product_id).all
+      segments = Segment.where(product_id: ctx[:score].product_id, score_id: args.score_id).all
       segment_ids = segments.map(&:id)
 
       # Build the filter trees for all segments. See the `segment` field.
