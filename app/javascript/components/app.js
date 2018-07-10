@@ -113,7 +113,12 @@ class App extends Component {
   }
 
   componentDidUpdate(prevProps) {
-    const { error, networkStatus, viewer } = this.props.data
+    const { data, subscription } = this.props
+    if (subscription.paywalled) {
+      return
+    }
+
+    const { error, networkStatus, viewer } = data
     switch (networkStatus) {
       case 7:
         const scores = viewer.accounts[0].products[0].scores
