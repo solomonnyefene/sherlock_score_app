@@ -36,7 +36,6 @@ module ReportingDB
           ON trv.user_id = ug.user_id
           AND trv.trait_name = '#{ escape(display_trait) }'
           AND trv.last_value IS NOT NULL
-        GROUP BY 1
       ].squish
 
       query(%[
@@ -65,6 +64,7 @@ module ReportingDB
         #{ trait_scope === 'user' ? user_join : group_join }
         WHERE scores.group_id NOT IN (SELECT group_id FROM group_blacklist)
             AND profile_id = ?
+        #{ trait_scope === 'user' ? "GROUP BY 1" : "" }
         ORDER BY #{escape(by)} #{order}, name DESC
         LIMIT ?
         OFFSET ?

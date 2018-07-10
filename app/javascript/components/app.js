@@ -60,7 +60,12 @@ query App {
 }
 `
 
-@graphql(QUERY, { options: { fetchPolicy: 'cache-and-network' } })
+@graphql(QUERY, {
+  options: props => ({
+    skip: props.paywalled,
+    fetchPolicy: 'cache-and-network'
+  })
+})
 class App extends Component {
   static propTypes = {
     user: PropTypes.object,
