@@ -27,7 +27,8 @@ export default class Table extends Component {
     onSort: PropTypes.func,
     onRowClick: PropTypes.func,
     fixedColumn: PropTypes.bool,
-    tableWidth: PropTypes.number
+    tableWidth: PropTypes.number,
+    sortable: PropTypes.bool,
   };
 
   static defaultProps = {
@@ -38,7 +39,8 @@ export default class Table extends Component {
     onSort: noop,
     onRowClick: noop,
     fixedColumn: false,
-    tableWidth: null
+    tableWidth: null,
+    sortable: true
   };
 
   componentDidMount () {
@@ -79,8 +81,12 @@ export default class Table extends Component {
   }
 
   _onSort (index) {
-    const { columns, onSort=noop } = this.props;
+    const { columns, onSort=noop, sortable } = this.props;
     const { sortBy, sortDirection } = this.state;
+
+    if (!sortable) {
+      return
+    }
 
     const newSortBy = columns[index].id;
     const newSortDirection = (sortBy === newSortBy && sortDirection === 'DESC') ? 'ASC' : 'DESC';
@@ -97,7 +103,7 @@ export default class Table extends Component {
   }
 
   render() {
-    const { loaderRowCount, loaderColumns, columns, data, fixedColumn, onSort=noop, rowIndex, onRowClick, loading, emptyMessage } = this.props;
+    const { loaderRowCount, loaderColumns, columns, data, fixedColumn, onSort=noop, sortable, rowIndex, onRowClick, loading, emptyMessage } = this.props;
     const { sortBy, sortDirection } = this.state;
     const tableClasses = classNames(styles.table, {
       [styles.fixedColumn]: fixedColumn
@@ -122,6 +128,7 @@ export default class Table extends Component {
                       columns={columns}
                       sortBy={sortBy}
                       sortDirection={sortDirection}
+                      sortable={sortable}
                     />
                   </thead>
                   <tbody>

@@ -1,61 +1,79 @@
-import PropTypes from 'prop-types';
-import React, { Component } from 'react';
-import { omit, keys } from 'underscore';
-import getScore from 'components/decorators/get_score'
-import Heading from 'components/layout/heading';
-import Tabs from './components/tabs';
-import Overview from './components/overview';
-import Insights from './components/insights';
-import { get } from 'util/request_helpers';
+import PropTypes from 'prop-types'
+import React, { Component } from 'react'
+import Heading from 'components/layout/heading'
+import Overview from './components/overview'
+import { withSession } from 'context'
+import gql from 'graphql-tag'
+import { graphql } from 'react-apollo'
+import styles from './index.scss'
 
-import styles from './index.scss';
+const LOOKBACK_ENUM_TO_DAYS = {
+  "ONE_DAY": 1,
+  "SEVEN_DAYS": 7,
+  "THIRTY_DAYS": 30
+}
 
-@getScore()
+const QUERY = gql`
+query User($scoreId: Int!, $first: Int, $after: Int, $by: String, $order: Order) {
+  score(id: $scoreId) {
+    id
+    lookback
+  }
+  users(score_id: $scoreId, first: $first, after: $after, by: $by, order: $order) {
+    total
+    first
+    after
+    order
+    by
+    results {
+      id
+      email
+      score
+      score_change
+      score_last_period
+      trending_indicator
+      events {
+        name
+        count
+      }
+    }
+  }
+}
+`
+
+@withSession
+@graphql(QUERY, {
+  options: props => ({
+    fetchPolicy: 'cache-and-network',
+    variables: {
+      scoreId: props.session.score.id,
+      first: 50,
+      after: 0,
+      by: 'score',
+      order: 'DESC'
+    }
+  })
+})
 export default class Users extends Component {
-
-  static propTypes = {
-    score: PropTypes.object.isRequired
-  };
-
   componentDidMount() {
-    analytics.track('User overview viewed');
+    analytics.track('User overview viewed')
   }
 
   render() {
-    const { score } = this.props
-    const tabs = [
-      {
-        key: 'overview',
-        name: 'Overview',
-        render: () => (
-          <div className={styles.activeUsers}>
-            <Overview score={score} />
-          </div>
-        )
-      },
-      {
-        key: 'insights',
-        name: 'Insights',
-        render: () => (
-          <div className={styles.activeUsers}>
-            <Insights score={score} />
-          </div>
-        )
-      }
-    ];
+    const { data } = this.props
 
     return (
       <div>
         <Heading>
           Users
-          <div className={styles.dateRange}>last {score.getConfig().getLookbackInDays()} days</div>
+          { data.score && <div className={styles.dateRange}>last {LOOKBACK_ENUM_TO_DAYS[data.score.lookback]} days</div> }
         </Heading>
         <div className={styles.content}>
           <div className={styles.activeUsers}>
-            <Overview score={score} />
+            <Overview {...data} />
           </div>
         </div>
       </div>
-    );
+    )
   }
 }

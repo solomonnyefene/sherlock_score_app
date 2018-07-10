@@ -5,6 +5,23 @@ module ReportingDB
   # defining some interface.  They also rely on the methods defined in
   # ReportingDB::Connection: #query/2, #execute/2, #escape/1, #transaction/1
   module ActiveUserQueries
+    def active_user(profile_id, user_id, lookback: 7)
+      query(%[
+        SELECT
+          user_id as id,
+          profile_id,
+          score_today as score,
+          score_yesterday,
+          score_#{lookback}d_ago as score_last_period,
+          (score_today - score_#{lookback}d_ago) as score_change,
+          last_value as email
+        FROM current_user_score_trends_#{lookback}d
+        JOIN user_traits_resolved_values USING (user_id)
+        WHERE profile_id = ? AND
+              user_id = ? AND
+              trait_name = 'email';
+      ].squish, profile_id, user_id).to_a.first
+    end
     # Returns first and last values for a user's traits:
     #   campaign_name, campaign_medium, site_referrer, url, device_type, channel,
     #   channel_source, device_category, screen_resolution, operating_system,
@@ -50,24 +67,45 @@ module ReportingDB
     #      ...
     #    ]
     # ```
-    def event_breakdown_for_user(user_id, lookback:, order: 'DESC', by: 'weight', limit:, offset:)
-      query(%[
-        SELECT
-          uec.event_id as event_id,
-          events.name,
-          weight,
-          SUM(count) as event_count,
-          (SUM(count) * weight) as total_weight
-        FROM user_event_counts AS uec
-        LEFT JOIN events AS events
-        ON events.id = uec.event_id
-        LEFT JOIN event_weights AS weights
-        ON events.id = weights.event_id
-        WHERE uec.user_id = ?
-          AND uec.days_ago < ?
-        GROUP BY event_id
-        ORDER BY `#{escape(by)}` #{order}
-      ].squish, user_id, lookback)
+    def event_breakdown_for_user(profile_id, user_id, lookback:, order: 'DESC', by: 'weight', limit:, offset:)
+      if lookback == 0
+        query(%[
+          SELECT
+            uec.event_id as id,
+            events.name,
+            weight,
+            SUM(count) as counts,
+            (SUM(count) * weight) as event_score
+          FROM user_event_counts_all_time AS uec
+          LEFT JOIN events AS events
+          ON events.id = uec.event_id
+          LEFT JOIN event_weights AS weights
+          ON events.id = weights.event_id
+          WHERE uec.user_id = ?
+            AND profile_id = ?
+          GROUP BY id, user_id, profile_id
+          ORDER BY `#{escape(by)}` #{order}
+        ].squish, user_id, profile_id).to_a
+      else
+        query(%[
+          SELECT
+            uec.event_id as id,
+            events.name,
+            weight,
+            SUM(count) as counts,
+            (SUM(count) * weight) as event_score
+          FROM user_event_counts AS uec
+          LEFT JOIN events AS events
+          ON events.id = uec.event_id
+          LEFT JOIN event_weights AS weights
+          ON events.id = weights.event_id
+          WHERE uec.user_id = ?
+            AND uec.days_ago < ?
+            AND profile_id = ?
+          GROUP BY id, user_id, profile_id
+          ORDER BY `#{escape(by)}` #{order}
+        ].squish, user_id, lookback, profile_id).to_a
+      end
     end
 
     # Returns the score and the number of days ago for the given lookback
@@ -82,8 +120,8 @@ module ReportingDB
     #      ...
     #    ]
     # ```
-    def score_over_time_for_user(user_id, lookback: 7)
-      query('CALL user_scores_over_time(?, ?);', user_id, lookback)
+    def score_over_time_for_user(profile_id, user_id, lookback: 7)
+      query('CALL user_scores_over_time(?, ?, ?);', user_id, profile_id, lookback)
     end
   end
 end

@@ -28,10 +28,11 @@ class EditFilter extends Component {
 
 
   _onSave () {
-    const { filter, name } = this.props;
+    const { score, filter, name } = this.props;
     const { product } = this.context;
     const params = {
       name: name,
+      score_id: score.id,
       filter_definition: filter.toJSON()
     };
 
@@ -51,7 +52,7 @@ class EditFilter extends Component {
   }
 
   render () {
-    const { filter, editable, allowedAccounts } = this.props;
+    const { filter, editable, allowedAccounts, scopable, descText } = this.props;
 
     return (
       <div>
@@ -66,6 +67,8 @@ class EditFilter extends Component {
           filter={filter}
           options={FilterOptions.PEOPLE_SEARCH}
           editable={editable}
+          scopable={scopable}
+          descText={descText}
         />
       </div>
     );

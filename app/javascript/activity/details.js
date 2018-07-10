@@ -1,17 +1,51 @@
-import PropTypes from 'prop-types';
-import React, { Component } from 'react';
-import { Link } from 'react-router-dom';
-import classNames from 'classnames';
-import Heading from 'components/layout/heading';
-import TopUsers from './components/top_users';
-import TopAccounts from './components/top_accounts';
-import CountsOverTime from './components/counts_over_time';
-import { toCapitalizedWords } from 'util/casing';
-import { numeric, round } from 'util/format';
-import getScore from 'components/decorators/get_score';
-import lookup from 'decorators/lookup';
-import Select from 'components/km_select';
-import styles from './details.scss';
+import PropTypes from 'prop-types'
+import React, { Component } from 'react'
+import { Link } from 'react-router-dom'
+import classNames from 'classnames'
+import Heading from 'components/layout/heading'
+import TopUsers from './components/top_users'
+import TopAccounts from './components/top_accounts'
+import CountsOverTime from './components/counts_over_time'
+import { numeric, round } from 'util/format'
+import { LOOKBACK_ENUM_TO_DAYS } from 'util/lookback_conversions'
+import Select from 'components/km_select'
+import gql from 'graphql-tag'
+import { graphql } from 'react-apollo'
+import { withSession } from 'context'
+import styles from './details.scss'
+
+const QUERY = gql`
+  query Event($id: Int!, $scoreId: Int!, $lookback: Int!) {
+    event(id: $id, score_id: $scoreId, lookback: $lookback) {
+          id
+          name
+          activeUsers: active_users
+          totalEvents: total_events
+          avgEventsPerUser: avg_events_per_user
+          avgScorePerUser: avg_score_of_user
+          occurrencesOverTime: occurrences_over_time {
+            weeks_ago
+            count
+          }
+          peopleOverTime: people_over_time {
+            weeks_ago
+            count
+          }
+          topUsers: top_users {
+            id
+            email
+            score
+            count
+          }
+          topGroups: top_accounts {
+            id
+            name
+            score
+            count
+          }
+    }
+  }
+`
 
 const urlParams = new URLSearchParams(window.location.search)
 const LOOKBACK_OPTIONS = [
@@ -20,31 +54,29 @@ const LOOKBACK_OPTIONS = [
   { name: 'Last 30 days', key: 30 },
 ]
 
-@getScore({ loader: <h1>Loading...</h1> })
-@lookup({
-  id: 'activityQuery',
-  path: ({ id, score }) => `/scores/${score.id}/event/${id}`,
-  params: ({ id, score }) => ({
-    lookback: urlParams.get('lookback') || score.getConfig().getLookbackInDays()
-  }),
-  loader: <h1>Loading...</h1>
+@withSession
+@graphql(QUERY, {
+  options: props => ({
+    fetchPolicy: 'cache-and-network',
+    variables: {
+      id: parseInt(props.id),
+      scoreId: props.session.score.id,
+      lookback: parseInt(urlParams.get('lookback')) || LOOKBACK_ENUM_TO_DAYS[props.session.score.lookback],
+    }
+  })
 })
 class ActivityDetail extends Component {
-  static propTypes = {
-    event: PropTypes.array.isRequired,
-    topUsers: PropTypes.array.isRequired,
-    topAccounts: PropTypes.array.isRequired,
-    occurrencesOverTime: PropTypes.array.isRequired,
-    peopleOverTime: PropTypes.array.isRequired,
-    lastExport: PropTypes.string.isRequired
-  };
-
+  constructor(props) {
+    super(props)
+    this.state = {
+      lookback: props.data.variables.lookback
+    }
+  }
   componentWillUpdate(nextProps) {
-    if (this.props.activityQuery.loading && !nextProps.activityQuery.loading) {
-      const { event: { name } } = nextProps.activityQuery.data;
+    if (this.props.data.loading && !nextProps.data.loading) {
       analytics.track('Activity detail viewed', {
-        "Event name": name
-      });
+        "Event name": nextProps.data.event.name
+      })
     }
   }
 
@@ -54,36 +86,46 @@ class ActivityDetail extends Component {
         <span>{name}</span>
         <h2>{value}</h2>
       </div>
-    );
+    )
   }
 
+  onLookbackChange = ({ key }) => {
+    this.setState({ lookback: key })
+    this.props.data.fetchMore({
+      variables: { lookback: key },
+      updateQuery: (prev, { fetchMoreResult }) => {
+        if (!fetchMoreResult) {
+          return prev
+        }
 
-  onLookbackChange ({ key }) {
-    const { score, activityQuery: { params, updateParams } } = this.props
-    updateParams({ lookback: key })
+        return fetchMoreResult
+      }
+    })
   }
 
   render() {
-    const { score, activityQuery } = this.props
-    const { lookback, event: { name, active_users, total_events, avg_score } = {}, topUsers, occurrencesOverTime, peopleOverTime, lastExport, topGroups } = activityQuery.data
-
-    if (activityQuery.loading) {
-      return "Loading..."
+    const { session, data } = this.props
+    const { networkStatus, error, event } = data
+    switch (networkStatus) {
+      case 1:
+        return "Loading..."
+      case 8:
+        console.error('[Activity] ', error)
     }
 
     const tiles = [
-      { name: 'Total users', value: numeric(active_users) },
-      { name: 'Total times', value: numeric(total_events) },
-      { name: 'Times per user', value: round(total_events / active_users, 1) },
-      { name: 'Avg score', value: round(avg_score * 100, 0) }
-    ];
+      { name: 'Total users', value: numeric(event.activeUsers) },
+      { name: 'Total times', value: numeric(event.totalEvents) },
+      { name: 'Times per user', value: round(event.avgEventsPerUser, 1) },
+      { name: 'Avg score', value: round(event.avgScorePerUser * 100, 0) }
+    ]
 
     return (
       <div>
         <Heading>
-          <Link to="/activity">Activity</Link> / {name}
+          <Link to="/activity">Activity</Link> / { event.name }
           <div className={styles.lookback}>
-            <Select options={LOOKBACK_OPTIONS} onChange={e => this.onLookbackChange(e)} value={lookback} />
+            <Select options={LOOKBACK_OPTIONS} onChange={this.onLookbackChange} value={this.state.lookback} />
           </div>
         </Heading>
 
@@ -93,16 +135,16 @@ class ActivityDetail extends Component {
           </div>
           <div className={classNames(styles.overTime, styles.cell)}>
             <CountsOverTime
-              occurrencesOverTime={occurrencesOverTime}
-              peopleOverTime={peopleOverTime}
-              lastExport={lastExport}
+              occurrencesOverTime={event.occurrencesOverTime}
+              peopleOverTime={event.peopleOverTime}
+              lastExport={session.score.lastExport}
             />
           </div>
           <div className={styles.topUsers}>
-            <TopUsers topUsers={topUsers} />
+            <TopUsers topUsers={event.topUsers} />
           </div>
           <div className={styles.accounts}>
-            <TopAccounts topAccounts={topGroups} />
+            <TopAccounts topAccounts={event.topGroups} />
           </div>
         </div>
       </div>
@@ -110,4 +152,4 @@ class ActivityDetail extends Component {
   }
 }
 
-export default ActivityDetail;
+export default ActivityDetail

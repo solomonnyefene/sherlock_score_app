@@ -94,12 +94,12 @@ export default class AccountSettings extends Component {
         <div className={ styles.selectsContainer }>
           { !hasGroupTraits &&
             <div className={ styles.selectBox }>
-              <span className={ styles.dropdownLabel }>Account ID</span>
+              <p className={ styles.dropdownLabel }>Account ID</p>
               <Select onChange={this._onAccountIdMappingChange} value={ accountIdMapping } options={accountIdOptions} />
             </div>
           }
           <div className={ styles.selectBox }>
-            <span className={ styles.dropdownLabel }>Account Display Name</span>
+            <p className={ styles.dropdownLabel }>Account Display Name</p>
             <Select onChange={this._onAccountDisplayNameMapping} value={ accountDisplayNameMapping } options={accountDisplayNameOptions} />
           </div>
         </div>

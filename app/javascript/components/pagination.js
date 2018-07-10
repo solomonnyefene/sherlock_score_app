@@ -6,7 +6,7 @@ import MaterialIcon from 'material-icons-react';
 import styles from './pagination.scss';
 
 const preventDefault = function (event) {
-  ev.preventDefault();
+  event.preventDefault();
 };
 
 class Pagination extends Component {

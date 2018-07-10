@@ -24,8 +24,8 @@ module ReportingDB
     #      ...
     #    ]
     # ```
-    def active_users(lookback: 7, by: 'score', order: 'DESC', limit: 50, offset: 0)
-      cases = weighted_event_map.map do |id, name|
+    def active_users(profile_id, lookback: 7, by: 'score', order: 'DESC', limit: 50, offset: 0)
+      cases = weighted_event_map(profile_id).map do |id, name|
         ", SUM(CASE WHEN ues.event_id = #{id} THEN ues.event_count ELSE 0 END) AS `#{escape(name)}`"
       end
 
@@ -40,8 +40,9 @@ module ReportingDB
             (score_today - score_#{lookback}d_ago) as score_change
             #{cases.join(' ')}
           FROM current_user_score_events_#{lookback}d AS ues
-            JOIN current_user_score_trends_#{lookback}d USING (user_id)
-          GROUP BY ues.user_id
+            JOIN current_user_score_trends_#{lookback}d USING (user_id, profile_id)
+          WHERE ues.profile_id = ? AND event_id IN (SELECT event_id FROM event_weights WHERE profile_id = ?)
+          GROUP BY ues.user_id, ues.profile_id
         ) AS scores
         JOIN user_traits_resolved_values utrv
           ON utrv.user_id = scores.user_id
@@ -49,7 +50,7 @@ module ReportingDB
         ORDER BY `#{escape(by)}` #{order}, email DESC
         LIMIT ?
         OFFSET ?
-      ].squish, limit, offset).to_a
+      ].squish, profile_id, profile_id, limit, offset).to_a
     end
 
     # Returns the email, score, and created_at of each weighted event for
@@ -152,12 +153,13 @@ module ReportingDB
     # > connection.count_active_users(lookback: 7)
     # => 767
     # ```
-    def count_active_users(lookback: 7)
+    def count_active_users(profile_id, lookback: 7)
       query(%[
         SELECT COUNT(DISTINCT(user_id))
         FROM current_user_scores_#{lookback}d
-        WHERE user_id NOT IN (SELECT user_id FROM user_blacklist)
-      ].squish).first.values.first
+        WHERE user_id NOT IN (SELECT user_id FROM user_blacklist WHERE profile_id = ?)
+          AND profile_id = ?
+      ].squish, profile_id, profile_id).first.values.first
     end
 
     # Counts the total number of active users between some score (min, max)
@@ -228,7 +230,7 @@ module ReportingDB
     #      ...
     #    ]
     # ```
-    def top_active_users_by_event(event_id, lookback: 7, limit: 50)
+    def top_active_users_by_event(event_id, profile_id:, lookback: 7, limit: 50)
       query(%[
         SELECT
           ec.user_id AS id,
@@ -245,7 +247,12 @@ module ReportingDB
           FROM user_event_counts
           WHERE event_id = ?
             AND days_ago < ?
-            AND user_id NOT IN (SELECT user_id FROM user_blacklist)
+            AND user_id IN (
+              SELECT user_id
+              FROM profile_users
+              WHERE profile_id = ?
+                AND user_id NOT IN (SELECT user_id FROM user_blacklist)
+            )
           GROUP BY user_id
         ) ec
         JOIN current_user_score_trends_#{lookback}d USING (user_id)
@@ -254,7 +261,7 @@ module ReportingDB
             AND utrv.trait_name = 'email'
         ORDER BY count DESC
         LIMIT ?;
-      ].squish, event_id, lookback, limit)
+      ].squish, event_id, lookback, profile_id, limit)
     end
 
     # Returns a list of user IDs and emails for users with emails approximating
@@ -268,7 +275,7 @@ module ReportingDB
     #      ...
     #    ]
     # ```
-    def search_globally_for(email, lookback: 7, limit: 10, offset: 0)
+    def search_globally_for(email, profile_id, lookback: 7, limit: 10, offset: 0)
       query(%[
         SELECT
           user_id as id,
@@ -280,11 +287,12 @@ module ReportingDB
         FROM user_traits_resolved_values
         LEFT JOIN current_user_score_trends_#{lookback}d USING (user_id)
         WHERE trait_name = "email"
+          AND user_id IN (SELECT user_id FROM profile_users WHERE profile_id = ? AND user_id NOT IN (SELECT user_id FROM user_blacklist))
         AND last_value LIKE CONCAT('%', ? ,'%')
         ORDER BY score DESC
         LIMIT ?
         OFFSET ?
-      ].squish, escape(email), limit, offset).to_a
+      ].squish, profile_id, escape(email), limit, offset).to_a
     end
 
     # Returns a list of email, score, and city for all active users
@@ -335,55 +343,60 @@ module ReportingDB
     #      ...
     #    }
     # ```
-    def weighted_event_map
+    def weighted_event_map(profile_id)
       execute(%[
         SELECT id, name
         FROM events
-        WHERE id IN (SELECT event_id FROM event_weights)
+        WHERE id IN (SELECT event_id FROM event_weights WHERE profile_id = #{escape(profile_id)})
       ].squish, as: :array).to_h
     end
 
-    def active_users_over_time(lookback: 7)
+    def active_users_over_time(profile_id, lookback: 7)
       query(%[
         SELECT
           COUNT(DISTINCT user_id) as active_users,
           days_ago
         FROM user_event_counts
         WHERE event_id IN (SELECT event_id from event_weights)
-        AND user_id NOT IN (SELECT user_id FROM user_blacklist)
+        AND user_id IN (
+          SELECT user_id
+          FROM profile_users
+          WHERE profile_id = ?
+          AND user_id NOT IN (SELECT user_id FROM user_blacklist WHERE profile_id = 1)
+        )
         GROUP BY days_ago
         ORDER BY days_ago ASC
-        LIMIT #{ lookback };
-      ].squish).to_a
+        LIMIT #{lookback}
+      ].squish, profile_id).to_a
     end
 
     def user_blacklist
       query(%[
-        SELECT user_id
+        SELECT user_id, profile_id
         FROM user_blacklist
-      ].squish).map { |g| g['user_id'] }
+      ].squish).to_a
     end
 
-    def blacklist_user(user_id)
+    def blacklist_user(user_id, profile_id)
       query(%[
-        INSERT INTO user_blacklist(user_id)
-        VALUES (?)
-      ].squish, user_id).to_a.first
+        INSERT INTO user_blacklist(user_id, profile_id)
+        VALUES (?, ?)
+      ].squish, user_id, profile_id).to_a.first
     end
 
-    def whitelist_user(user_id)
+    def whitelist_user(user_id, profile_id)
       query(%[
         DELETE FROM user_blacklist
-        WHERE user_id = ?
-      ].squish, user_id).to_a.first
+        WHERE user_id = ? AND profile_id = ?
+      ].squish, user_id, profile_id).to_a.first
     end
 
-    def user_blacklisted?(user_id)
+    def user_blacklisted?(user_id, profile_id)
       query(%[
-        SELECT user_id
+        SELECT user_id, profile_id
         FROM user_blacklist
-        WHERE user_id = ?
-      ].squish, user_id).to_a.first
+        WHERE user_id = ? AND profile_id = ?
+      ].squish, user_id, profile_id).to_a.first
     end
   end
 end

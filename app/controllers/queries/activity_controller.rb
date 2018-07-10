@@ -1,7 +1,7 @@
 module Queries
   class ActivityController < Queries::QueryController
     def index
-      @result, @total = db.events_by_type(params[:event_filter], all_params)
+      @result = db.events_by_type(params[:event_filter], all_params)
       @lookback = params[:lookback] || lookback
     end
 

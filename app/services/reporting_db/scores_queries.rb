@@ -12,13 +12,14 @@ module ReportingDB
     # > connection.average_score(lookback: 7)
     # => 0.28740920096852346
     # ```
-    def average_score(lookback: 7)
+    def average_score(profile_id, lookback: 7)
       query(
         %[
           SELECT AVG(score)
           FROM current_user_scores_#{lookback}d
-          WHERE user_id NOT IN (SELECT user_id FROM user_blacklist)
-        ].squish
+          WHERE user_id NOT IN (SELECT user_id FROM user_blacklist WHERE profile_id = ?)
+          AND profile_id = ?
+        ].squish, profile_id, profile_id
       ).first.values.first
     end
 
@@ -29,13 +30,14 @@ module ReportingDB
     # > connection.total_score(lookback: 7)
     # => 2355
     # ```
-    def total_score(lookback: 7)
+    def total_score(profile_id, lookback: 7)
       query(
         %[
           SELECT SUM(score)
           FROM current_user_scores_#{lookback}d
-          WHERE user_id NOT IN (SELECT user_id FROM user_blacklist)
-        ].squish
+          WHERE user_id NOT IN (SELECT user_id FROM user_blacklist WHERE profile_id = ?)
+          AND profile_id = ?
+        ].squish, profile_id, profile_id
       ).first.values.first
     end
 
@@ -51,15 +53,16 @@ module ReportingDB
     #      { 'score_range' => 4.0, 'count' => 108 }  # 75 - 100 score quantile
     #    ]
     # ```
-    def score_quantiles(bins: 4, lookback: 7)
+    def score_quantiles(profile_id, bins: 4, lookback: 7)
       query(
         %[
-          SELECT CEIL(score * #{bins}) AS score_range, COUNT(*) AS count
+          SELECT CEIL(score * #{bins}) AS bucket, COUNT(*) AS count
           FROM current_user_scores_#{lookback}d
           WHERE user_id NOT IN (SELECT user_id FROM user_blacklist)
+            AND profile_id = ?
           GROUP BY 1
-          ORDER BY score_range DESC
-        ].squish
+          ORDER BY bucket DESC
+        ].squish, profile_id
       ).to_a
     end
 
@@ -79,29 +82,33 @@ module ReportingDB
     #      ...
     #    ]
     # ```
-    def score_breakdown(lookback: 7, by: 'percentage_of_total_score', order: 'DESC')
+    def score_breakdown(profile_id, lookback: 7, by: 'percentage_of_total_score', order: 'DESC')
       query(
         %[
-          SELECT events.id,
+          SELECT event_weights.event_id as id,
             events.name,
             CAST(SUM(count) as UNSIGNED) AS counts,
             weight,
             SUM(weight * count) AS event_score,
             (SUM(weight * count) / MIN(total_score)) * 100 AS percentage_of_total_score
-          FROM events
-            JOIN event_weights weights ON weights.event_id = events.id
-            JOIN user_event_counts counts ON counts.event_id = weights.event_id AND
+          FROM event_weights
+            JOIN events ON events.id = event_weights.event_id
+            JOIN user_event_counts counts ON counts.event_id = event_weights.event_id AND
                                             days_ago < ? AND
+                                            user_id IN (SELECT user_id FROM profile_users where profile_id = ?) AND
                                             user_id NOT IN (SELECT user_id FROM user_blacklist)
             JOIN (SELECT SUM(weight * count) AS total_score
                   FROM event_weights
                     JOIN user_event_counts
                       ON user_event_counts.event_id = event_weights.event_id AND
                         days_ago < ? AND
-                        user_id NOT IN (SELECT user_id FROM user_blacklist)) totals
-          GROUP BY weights.event_id
+                        user_id IN (SELECT user_id FROM profile_users where profile_id = ?) AND
+                        user_id NOT IN (SELECT user_id FROM user_blacklist)
+                  WHERE profile_id = ?) totals
+          WHERE profile_id = ?
+          GROUP BY 1, weight
           ORDER BY `#{escape(by)}` #{escape(order)};
-        ].squish, lookback, lookback
+        ].squish, lookback, profile_id, lookback, profile_id, profile_id, profile_id
       ).to_a
     end
 
@@ -122,8 +129,17 @@ module ReportingDB
     #      ...
     #    ]
     # ```
-    def score_over_time(lookback: 7)
-      query("SELECT * FROM score_over_time_#{lookback}d").to_a
+    def score_over_time(profile_id, lookback: 7)
+      query("SELECT * FROM score_over_time_#{lookback}d WHERE profile_id = ?", profile_id).to_a
+    end
+
+    def event_weights(profile_id)
+      query(%[
+        SELECT id, name, weight
+        FROM event_weights
+        JOIN events ON event_weights.event_id = events.id
+        WHERE profile_id = ?;
+      ].squish, profile_id).to_a
     end
   end
 end

@@ -16,7 +16,7 @@ module Queries
     end
 
     def lookback
-      @lookback ||= @score.lookback_in_days
+      @lookback ||= @score.lookback
     end
 
     def events

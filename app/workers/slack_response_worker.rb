@@ -30,7 +30,8 @@ class SlackResponseWorker
       else
         results = db.search_globally_for(
           email,
-          lookback: score.lookback_in_days,
+          score.id,
+          lookback: score.lookback,
           limit: 20
         )
 

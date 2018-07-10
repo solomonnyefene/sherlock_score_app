@@ -21,7 +21,7 @@ module ReportingDB
     #    ]
     # ```
     # TODO Change the trait_name value to use the global setting.
-    def groups(display_trait:, trait_scope:, lookback: 7, by: 'score', order:'DESC', limit: 50, offset: 0)
+    def groups(profile_id, display_trait:, trait_scope:, lookback: 7, by: 'score', order:'DESC', limit: 50, offset: 0)
       group_select = "trv.last_value as name"
       group_join = %[
         LEFT JOIN group_traits_resolved_values trv
@@ -63,30 +63,35 @@ module ReportingDB
         FROM current_group_score_trends_#{lookback}d as scores
         LEFT JOIN groups g ON g.id = scores.group_id
         #{ trait_scope === 'user' ? user_join : group_join }
+        WHERE scores.group_id NOT IN (SELECT group_id FROM group_blacklist)
+            AND profile_id = ?
         ORDER BY #{escape(by)} #{order}, name DESC
         LIMIT ?
         OFFSET ?
-      ].squish, limit, offset).to_a
+      ].squish, profile_id, limit, offset).to_a
     end
 
-    def count_groups
+    def count_groups(profile_id)
       query(%[
-        SELECT COUNT(id)
-        FROM groups
-      ].squish).first.values.first
+        SELECT COUNT(group_id)
+        FROM current_group_score_trends_7d
+        WHERE group_id NOT IN (SELECT group_id FROM group_blacklist)
+        AND profile_id = ?
+      ].squish, profile_id).first.values.first
     end
 
-    def top_groups_by_event(event_id, lookback: 7, limit: 20)
+    def top_groups_by_event(event_id, profile_id, lookback: 7, limit: 20)
       query(%[
         SELECT
           g.id as id,
+          profile_id,
           gtrv.last_value as name,
-          SUM(uec.count) as event_count,
+          SUM(uec.count) as count,
           t.score_today as score,
           t.score_#{lookback}d_ago as score_last_period
         FROM groups g
         JOIN user_groups ug
-          ON ug.group_id = g.id AND ug.user_id NOT IN (SELECT group_id FROM group_blacklist)
+          ON ug.group_id = g.id AND ug.user_id NOT IN (SELECT user_id FROM user_blacklist)
         JOIN user_event_counts uec
           ON uec.user_id = ug.user_id
           AND uec.event_id = ?
@@ -97,14 +102,15 @@ module ReportingDB
           ON gtrv.group_id = g.id
           AND gtrv.trait_name = 'name'
         WHERE id NOT IN (SELECT group_id FROM group_blacklist)
-        GROUP BY g.id, gtrv.last_value
-        ORDER BY event_count DESC
+          AND profile_id = ?
+        GROUP BY g.id, profile_id,  gtrv.last_value
+        ORDER BY count DESC
         LIMIT ?
-      ].squish, event_id, lookback, limit)
+      ].squish, event_id, lookback, profile_id, limit)
     end
 
-    def user_event_breakdown_for_group(group_id, lookback: 7, by: 'score', order:'DESC', limit: 50, offset: 0)
-      cases = weighted_event_map.map do |id, name|
+    def user_event_breakdown_for_group(group_id, profile_id, lookback: 7, by: 'score', order:'DESC', limit: 50, offset: 0)
+      cases = weighted_event_map(profile_id).map do |id, name|
         ", SUM(CASE WHEN user_events.event_id = #{id} THEN user_events.event_count ELSE 0 END) AS `#{escape(name)}`"
       end
 
@@ -123,6 +129,7 @@ module ReportingDB
             #{cases.join(' ')}
           FROM current_user_score_events_#{lookback}d AS user_events
           WHERE user_events.user_id IN (SELECT user_id FROM user_groups WHERE group_id = ?)
+            AND user_events.user_id IN (SELECT user_id FROM profile_users WHERE profile_id = ? AND user_id NOT IN (SELECT user_id FROM user_blacklist WHERE profile_id = ?))
           GROUP BY user_events.user_id
         ) as event_counts
         LEFT JOIN user_traits_resolved_values utrv
@@ -133,35 +140,46 @@ module ReportingDB
         ORDER BY `#{escape(by)}` #{order}, email DESC
         LIMIT ?
         OFFSET ?
-      ].squish, group_id, limit, offset)
+      ].squish, group_id, profile_id, profile_id, limit, offset)
     end
 
-    def count_active_users_for_group(group_id, lookback: 7)
+    def count_active_users_for_group(group_id, profile_id, lookback: 7)
       query(%[
         SELECT COUNT(DISTINCT user_id)
         FROM user_groups
         RIGHT JOIN current_user_scores_#{lookback}d USING (user_id)
         WHERE group_id = ?
-        AND user_id NOT IN (SELECT user_id FROM user_blacklist)
-      ].squish, group_id).first.values.first
+        AND user_id IN (
+          SELECT user_id
+          FROM profile_users
+          WHERE user_id NOT IN (SELECT user_id FROM user_blacklist WHERE profile_id = ?)
+          AND profile_id = ?
+        )
+      ].squish, group_id, profile_id, profile_id).first.values.first
     end
 
-    def count_total_users_for_group(group_id)
+    def count_total_users_for_group(group_id, profile_id)
       query(%[
         SELECT COUNT(DISTINCT user_id)
         FROM user_groups
         WHERE group_id = ?
-      ].squish, group_id).first.values.first
+        AND user_id IN (
+          SELECT user_id
+          FROM profile_users
+          WHERE user_id NOT IN (SELECT user_id FROM user_blacklist WHERE profile_id = ?)
+          AND profile_id = ?
+        )
+      ].squish, group_id, profile_id, profile_id).first.values.first
     end
 
     def traits_for_group(group_id)
       query(%[
         SELECT
           trait_name as name,
-          last_value as value
+          last_value as lastValue
         FROM group_traits_resolved_values
         WHERE group_id = ?;
-      ].squish, group_id)
+      ].squish, group_id).to_a
     end
 
     def trait_for_all_groups(trait_name)
@@ -174,60 +192,43 @@ module ReportingDB
       ].squish, trait_name).to_a
     end
 
-    def score_trend_for_group(group_id, lookback: 7)
+    def score_trend_for_group(group_id, profile_id, lookback: 7)
       query(%[
-        SELECT *
+        SELECT *,
+          group_id as id,
+          score_today as score
         FROM current_group_score_trends_#{lookback}d
-        WHERE group_id = ?;
-      ].squish, group_id).to_a.first
+        WHERE group_id = ? AND profile_id = ?;
+      ].squish, group_id, profile_id).to_a.first
     end
 
     def group_blacklist
       query(%[
-        SELECT group_id
+        SELECT group_id, profile_id
         FROM group_blacklist
-      ].squish).map { |g| g['group_id'] }
+      ].squish).to_a
     end
 
-    def blacklist_group(group_id)
+    def blacklist_group(group_id, profile_id)
       query(%[
-        INSERT INTO group_blacklist(group_id)
-        VALUES (?)
-      ].squish, group_id).to_a.first
+        INSERT INTO group_blacklist(group_id, profile_id)
+        VALUES (?, ?)
+      ].squish, group_id, profile_id).to_a.first
     end
 
-    def whitelist_group(group_id)
+    def whitelist_group(group_id, profile_id)
       query(%[
         DELETE FROM group_blacklist
-        WHERE group_id = ?
-      ].squish, group_id).to_a.first
+        WHERE group_id = ? AND profile_id = ?
+      ].squish, group_id, profile_id).to_a.first
     end
 
-    def group_blacklisted?(group_id)
+    def group_blacklisted?(group_id, profile_id)
       query(%[
-        SELECT group_id
+        SELECT group_id, profile_id
         FROM group_blacklist
-        WHERE group_id = ?
-      ].squish, group_id).to_a.first
-    end
-
-    # Returns a mapping of event id to event name for weighted events
-    #
-    # ```
-    # > connection = ReportingDB::Connection.new('score_data')
-    # > connection.weighted_event_map
-    # => {
-    #      3371 => 'ran report',
-    #      3592 => 'populations - viewed create',
-    #      ...
-    #    }
-    # ```
-    def weighted_event_map
-      execute(%[
-        SELECT id, name
-        FROM events
-        WHERE id IN (SELECT event_id FROM event_weights)
-      ].squish, as: :array).to_h
+        WHERE group_id = ? AND profile_id = ?
+      ].squish, group_id, profile_id).to_a.first
     end
   end
 end

@@ -6,7 +6,7 @@ import PopupInput from 'components/core/popup_input';
 import Table from 'components/table/simple';
 import { get } from 'util/request_helpers';
 import { round } from 'util/format';
-import getScore from 'components/decorators/get_score';
+import { withSession } from 'context';
 
 import styles from './globosearch.scss';
 
@@ -29,7 +29,7 @@ const COLUMNS = [
   }
 ]
 
-@getScore()
+@withSession
 class Globosearch extends Component {
   state = {
     results: [],
@@ -38,14 +38,14 @@ class Globosearch extends Component {
 
   static propTypes = {
     product: PropTypes.object.isRequired,
-    score: PropTypes.object.isRequired,
+    session: PropTypes.object.isRequired,
     history: PropTypes.object.isRequired
   };
 
   _search (query) {
-    const { score } = this.props;
+    const { session } = this.props;
     const escapedQuery = window.encodeURIComponent(query);
-    const url = `/scores/${score.id}/globosearches/${escapedQuery}`;
+    const url = `/scores/${session.score.id}/globosearches/${escapedQuery}`;
 
     this.setState({ querying: true }, () => {
       get(url, ({ results }) => this.setState({ results, querying: false }));

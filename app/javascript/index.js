@@ -1,0 +1,53 @@
+import $ from 'jquery';
+import React from 'react'
+import ReactDOM from 'react-dom'
+import {  BrowserRouter as Router } from 'react-router-dom'
+import App from 'components/app'
+import Product from 'models/product'
+import ApolloClient from "apollo-boost"
+import { ApolloProvider } from "react-apollo"
+import { InMemoryCache } from 'apollo-cache-inmemory'
+import { persistCache } from 'apollo-cache-persist'
+
+const cache = new InMemoryCache()
+/*persistCache({
+  cache,
+  storage: window.localStorage,
+});*/
+
+const client = new ApolloClient({
+  cache,
+  connectDevTools: true
+})
+
+document.addEventListener('DOMContentLoaded', () => {
+  const productJSON = window.Score.product || {};
+  const userJSON = window.Score.user || {};
+  const accountJSON = window.Score.account || {};
+  const subscriptionJSON = window.Score.subscription || {};
+  const stripeApiKey = window.Score.stripeApiKey || '';
+  const product = new Product(productJSON);
+  const lastExport = window.Score.lastExport
+
+  $.ajaxSetup({
+    headers: {
+      'X-CSRF-Token': $('meta[name="csrf-token"]').attr('content')
+    }
+  });
+
+  ReactDOM.render(
+    <ApolloProvider client={client}>
+      <Router onChange={() => $(window).trigger(ROUTE_CHANGE)}>
+      <App
+        product={product}
+        user={userJSON}
+        account={accountJSON}
+        subscription={subscriptionJSON}
+        stripeApiKey={stripeApiKey}
+        lastExport={lastExport}
+      />
+      </Router>
+    </ApolloProvider>,
+    document.getElementById('app-root')
+  );
+});

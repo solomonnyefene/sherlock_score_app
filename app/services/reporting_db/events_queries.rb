@@ -5,8 +5,8 @@ module ReportingDB
   # defining some interface.  They also rely on the methods defined in
   # ReportingDB::Connection: #query/2, #execute/2, #escape/1, #transaction/1
   module EventsQueries
-    WEIGHTED = 'WHERE id IN (SELECT event_id FROM event_weights)'.freeze
-    UNWEIGHTED = 'WHERE id NOT IN (SELECT event_id FROM event_weights)'.freeze
+    WEIGHTED = 'WHERE id IN (SELECT event_id FROM event_weights WHERE profile_id = ?)'.freeze
+    UNWEIGHTED = 'WHERE id NOT IN (SELECT event_id FROM event_weights WHERE profile_id = ?)'.freeze
 
     def events_by_type(type, **options)
       case type&.to_sym
@@ -19,20 +19,20 @@ module ReportingDB
       end
     end
 
-    def all_events(lookback: 7, **options)
-      pull_events(lookback: lookback, events: nil, **options)
+    def all_events(**options)
+      pull_events(events: nil, **options)
     end
 
-    def weighted_events(lookback: 7, **options)
-      pull_events(lookback: lookback, events: WEIGHTED, **options)
+    def weighted_events(**options)
+      pull_events(events: WEIGHTED, **options)
     end
 
-    def unweighted_events(lookback: 7, **options)
-      pull_events(lookback: lookback, events: UNWEIGHTED, **options)
+    def unweighted_events(**options)
+      pull_events(events: UNWEIGHTED, **options)
     end
 
-    def find_event(id, lookback: 7)
-      pull_events(lookback: lookback, events: "WHERE id = #{escape(id)}").first
+    def find_event(id, **options)
+      pull_events(events: "WHERE id = #{escape(id)} AND profile_id = ?", **options).first
     end
 
     def occurrences_over_time_for_event(id)
@@ -42,9 +42,10 @@ module ReportingDB
           FLOOR(days_ago / 7) AS weeks_ago
         FROM user_event_counts
         WHERE event_id = ?
+          AND user_id NOT IN (SELECT user_id FROM user_blacklist)
         GROUP BY weeks_ago
         ORDER BY weeks_ago DESC;
-      ].squish, id)
+      ].squish, id).to_a
     end
 
     def people_over_time_for_event(id)
@@ -54,9 +55,10 @@ module ReportingDB
           FLOOR(days_ago / 7) AS weeks_ago
         FROM user_event_counts
         WHERE event_id = ?
+          AND user_id NOT IN (SELECT user_id FROM user_blacklist)
         GROUP BY weeks_ago
         ORDER BY weeks_ago DESC
-      ].squish, id)
+      ].squish, id).to_a
     end
 
     def updated_at
@@ -70,40 +72,39 @@ module ReportingDB
 
     private
 
-    def pull_events(lookback: 7, events:, by: 'active_users', order: 'DESC', limit: 50, offset: 0)
-      results = query(%[
+    def pull_events(profile_id:, score_lookback:, event_lookback:, events:, by: 'active_users', order: 'DESC', limit: 50, offset: 0)
+      table = event_lookback == 0 ? "user_event_counts_all_time" : "event_user_totals_#{event_lookback}d"
+      col = event_lookback === 0 ? "count" : "total"
+
+
+      args = [profile_id, limit, offset]
+      if events.present?
+        args.unshift(profile_id)
+      end
+
+      query(%[
         SELECT
           id, name, active_users, total_events, avg_times_per_user, avg_score
         FROM (
           SELECT id,
-            COUNT(user_id) AS active_users,
-            CAST(SUM(total) AS UNSIGNED) AS total_events,
-            SUM(total) / COUNT(user_id) as avg_times_per_user,
+            COUNT(eut.user_id) AS active_users,
+            CAST(SUM(#{col}) AS UNSIGNED) AS total_events,
+            SUM(#{col}) / COUNT(eut.user_id) as avg_times_per_user,
             AVG(score) AS avg_score
           FROM events
-            LEFT JOIN event_user_totals_#{lookback}d ON event_id = events.id
-            LEFT JOIN current_user_scores_#{lookback}d USING (user_id)
+          LEFT JOIN #{table} eut
+            ON event_id = events.id
+            AND eut.user_id NOT IN (SELECT user_id FROM user_blacklist)
+          LEFT JOIN current_user_scores_#{score_lookback}d cus
+            ON profile_id = ?
+            AND cus.user_id = eut.user_id
           #{events}
           GROUP BY id
         ) t JOIN events USING (id)
         ORDER BY `#{escape(by)}` #{order}
         LIMIT ?
         OFFSET ?;
-      ].squish, limit, offset).to_a
-
-      total = query(%[
-        SELECT CAST(sum(counts.t) AS UNSIGNED) as total
-        FROM (
-                SELECT COUNT(DISTINCT id) as t
-                FROM events
-                    JOIN event_user_totals_#{lookback}d ON event_id = events.id
-                    LEFT JOIN current_user_scores_#{lookback}d USING (user_id)
-                #{events}
-                GROUP BY id
-        ) counts;
-      ].squish).to_a.first['total']
-
-      [results, total]
+      ].squish, *args).to_a
     end
   end
 end

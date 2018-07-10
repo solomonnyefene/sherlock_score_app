@@ -4,21 +4,23 @@ import styles from './details.scss'
 import { Link } from 'react-router-dom'
 import classNames from 'classnames'
 import Hero from 'components/hero'
-import lookup from 'decorators/lookup'
-import getScore from 'components/decorators/get_score'
 import Table from 'components/table/simple'
-import getEvents from 'components/decorators/get_events'
 import { toCapitalizedWords } from 'util/casing'
-import { get } from 'util/request_helpers'
-import { numeric, round, humanize, titleize } from 'util/format'
+import { numeric, round } from 'util/format'
 import { findWhere, keys } from 'underscore'
-import Select from 'components/km_select';
+import Select from 'components/km_select'
+import { withSession } from 'context'
+import { graphql } from 'react-apollo'
+import gql from 'graphql-tag'
+import { LOOKBACK_ENUM_TO_DAYS } from 'util/lookback_conversions'
+import { METHODS } from 'http';
 
 const LOOKBACK_OPTIONS = [
   { name: 'Yesterday', key: 1 },
   { name: 'Last 7 days', key: 7 },
   { name: 'Last 30 days', key: 30 },
   { name: 'Last 90 days', key: 90 },
+  { name: 'Ever', key: 0 }
 ]
 
 const LOADER_COLUMNS = [
@@ -27,7 +29,7 @@ const LOADER_COLUMNS = [
     name: 'Event'
   },
   {
-    id: 'event_count',
+    id: 'counts',
     name: 'Times',
     type: 'number',
     width: 90
@@ -39,6 +41,7 @@ const LOADER_COLUMNS = [
     width: 70
   },
   {
+    id: 'event_score',
     name: 'Total Weight',
     type: 'number',
     width: 110
@@ -51,7 +54,7 @@ const LOADER_COLUMNS = [
 ]
 
 
-const COLUMNS = rawScore => ([
+const COLUMNS =[
   {
     id: 'name',
     name: 'Event',
@@ -62,7 +65,7 @@ const COLUMNS = rawScore => ([
     name: 'Times',
     type: 'number',
     width: 90,
-    render: ({ event_count }) => numeric(event_count)
+    render: ({ total_events }) => numeric(total_events)
   },
   {
     id: 'weight',
@@ -76,17 +79,55 @@ const COLUMNS = rawScore => ([
     name: 'Total Weight',
     type: 'number',
     width: 110,
-    render: ({ total_weight }) => numeric(total_weight)
+    render: ({ total_weight }) => round(total_weight, 1)
   },
   {
     name: '% of Total Score',
     type: 'percent',
     width: 140,
-    render: ({ event_count = 0, weight = 0 }) => {
-      return round(((event_count * weight) / (rawScore || 1)) * 100, 1);
+    render: ({ percent_of_total_score }) => {
+      return round(percent_of_total_score, 1);
     }
   }
-])
+]
+
+const QUERY = gql`
+query User($id: Int!, $scoreId: Int!, $lookback: Int!, $first: Int, $after: Int, $by: String, $order: Order) {
+  user(id: $id, score_id: $scoreId) {
+    id
+    email
+    excluded
+    score
+    score_change
+    trendingIndicator: trending_indicator
+    scoreOverTime: score_over_time {
+      days_ago
+      score
+    }
+    segments {
+      id
+      name
+      kind
+    }
+    traits {
+      name
+      value
+    }
+    events {
+      name
+      count
+    }
+    breakdown(lookback: $lookback, first: $first, after: $after, by: $by, order: $order) {
+      id
+      name
+      percent_of_total_score
+      total_events
+      total_weight
+      weight
+    }
+  }
+}
+`
 
 const TRAITS = {
   city: {
@@ -151,40 +192,50 @@ const TRAITS = {
   }
 }
 
-
-@getScore({ loader: '' })
-@lookup({
-  id: 'person',
-  path: ({ score, match }) => `/scores/${score.id}/users/${match.params.userId}`,
-  params: ({ score }) => ({
-    lookback: score.getConfig().getLookbackInDays()
-  }),
-  sortBy: 'weight',
-  sortDirection: 'DESC'
+@withSession
+@graphql(QUERY, {
+  options: props => ({
+    fetchPolicy: 'cache-and-network',
+    variables: {
+      id: parseInt(props.id),
+      lookback: LOOKBACK_ENUM_TO_DAYS[props.session.score.lookback],
+      scoreId: props.session.score.id,
+      first: 50,
+      after: 0,
+      by: 'weight',
+      order: 'DESC'
+    }
+  })
 })
 export default class UserDetails extends Component {
   static propTypes = {
-    score: PropTypes.object.isRequired,
-    eventBreakdown: PropTypes.array,
-    scoreOverTime: PropTypes.array,
-    traits: PropTypes.array,
-    lastExport: PropTypes.string
-  };
+    data: PropTypes.object.isRequired,
+  }
 
+  constructor(props) {
+    super(props)
+
+    // Apollo's client has a bug where updated variables don't get passed
+    // down as props so we need to keep track of the lookback variables
+    // ourselves.
+    this.state = {
+      lookback: LOOKBACK_ENUM_TO_DAYS[props.session.score.lookback]
+    }
+  }
   componentDidMount() {
     analytics.track('Person detail page viewed');
   }
 
   renderSegments = () => {
-    const { segments } = this.props.person.data;
+    const { segments } = this.props.data.user
     return segments.map(s => <li><Link to={`/segments/${s.id}`}>{ s.name }</Link></li>)
   }
 
   traitList = list => {
-    const listItems = list.map(({ name, firstValue, lastValue }) => (
+    const listItems = list.map(({ name, value }) => (
       <li key={name}>
         <div title={name} className={styles.trait}>{TRAITS[name].name}</div>
-        <div title={lastValue} className={styles.value}>{lastValue}</div>
+        <div title={value} className={styles.value}>{value}</div>
       </li>
     ));
 
@@ -196,14 +247,43 @@ export default class UserDetails extends Component {
   }
 
   onLookbackChange = ({ key }) => {
-    const { person: { updateParams } } = this.props
-    updateParams({ lookback: key })
+    this.setState({ lookback: key })
+    this.props.data.fetchMore({
+      variables: { lookback: key },
+      updateQuery: (prev, { fetchMoreResult }) => {
+        if (!fetchMoreResult) {
+          return prev
+        }
+
+        return {
+          ...prev,
+          user: {
+            ...prev.user,
+            breakdown: fetchMoreResult.user.breakdown
+          }
+        }
+      }
+    })
+
   }
+  onSort = ({ sortBy, sortDirection }) => this.props.data.fetchMore({
+    variables: { by: sortBy, order: sortDirection },
+    updateQuery: (prev, { fetchMoreResult }) => {
+      if (!fetchMoreResult) {
+        return prev
+      }
 
-  renderLoading() {
-    const { score } = this.props
-    const lookbackInDays = score.getConfig().getLookbackInDays()
+      return {
+        ...prev,
+        user: {
+          ...prev.user,
+          breakdown: fetchMoreResult.user.breakdown
+        }
+      }
+    }
+  })
 
+  renderLoading(lookback) {
     return (
       <div>
 
@@ -225,7 +305,7 @@ export default class UserDetails extends Component {
         <div className={classNames(styles.people, styles.cell)}>
           <h1 className={ styles.breakdown }>Event breakdown</h1>
           <div className={styles.dateRange}>
-            <Select options={LOOKBACK_OPTIONS} onChange={this.onLookbackChange} value={lookbackInDays} />
+            <Select options={LOOKBACK_OPTIONS} onChange={this.onLookbackChange} value={lookback} />
           </div>
           <div>
           <Table loading={true} loaderColumns={LOADER_COLUMNS} columns={LOADER_COLUMNS} />
@@ -237,41 +317,36 @@ export default class UserDetails extends Component {
   }
 
   render() {
-    const { match, score: scoreObject, person } = this.props
-    const { excluded, lookback, scoreOverTime, traits, lastExport, eventBreakdown } = person.data
-    const lookbackInDays = scoreObject.getConfig().getLookbackInDays()
+    const { session, data } = this.props
+    const { networkStatus, error, user, variables } = data
 
-    if(person.loading) {
-      return this.renderLoading()
+    switch (networkStatus) {
+      case 1:
+        return this.renderLoading()
+      case 8:
+        console.error('[UserDetail] ', error)
     }
 
-    const day0 = scoreOverTime.find(s => s.days_ago === 0) || { days_ago: 0, score: 0 }
-    const lastPeriod = scoreOverTime.find(s => s.days_ago === lookbackInDays) || { days_ago: lookbackInDays, score: 0 }
-
-    const lastPeriodScore = round(lastPeriod.score * 100, 1)
-    const score = round(day0.score * 100, 1)
-
-    const change = score - lastPeriodScore
-    const yugeChange = Math.abs(change) > 25
-    const indicator = yugeChange ? ((change > 0) ? '🔥' : '❄️') : ''
-
-    const emailTrait = findWhere(traits, { name: 'email' }) || {};
-    const nameTrait = findWhere(traits, { name: 'name' }) || {};
-    const email = emailTrait.lastValue || '';
-    const name = nameTrait.lastValue || email;
-
-    const topTraits = traits.filter(trait => TRAITS[trait.name] && TRAITS[trait.name].primary);
-    const secondaryTraits = traits.filter(trait => TRAITS[trait.name] && !TRAITS[trait.name].primary);
-
-
-    const rawScore = eventBreakdown.reduce((total, { event_count = 0, weight = 0 }) => {
-      return total + (event_count * weight);
-    }, 0);
+    const nameTrait = findWhere(user.traits, { name: 'name' }) || {};
+    const name = nameTrait.value || user.email;
+    const topTraits = user.traits.filter(trait => TRAITS[trait.name] && TRAITS[trait.name].primary);
+    const secondaryTraits = user.traits.filter(trait => TRAITS[trait.name] && !TRAITS[trait.name].primary);
 
     return (
       <div>
 
-        <Hero scoreId={scoreObject.id} excluded={excluded} id={parseInt(match.params.userId)} scope="user" lastExport={lastExport} scoreOverTime={scoreOverTime} email={email} header={email} subHeader={name} score={score} scoreEmoji={indicator} showAvatar={true} />
+        <Hero
+          scoreId={session.score.id}
+          excluded={user.excluded}
+          id={user.id} scope="user"
+          lastExport={session.score.lastExport}
+          scoreOverTime={user.scoreOverTime}
+          email={user.email}
+          header={user.email}
+          subHeader={name}
+          score={round(user.score * 100, 1)}
+          scoreEmoji={user.trendingIndicator || ''}
+          showAvatar={true} />
         <div className={styles.container}>
           <div className={styles.stats}>
             <div className={styles.cell}>
@@ -292,10 +367,10 @@ export default class UserDetails extends Component {
           <div className={classNames(styles.people, styles.cell)}>
             <h1 className={ styles.breakdown }>Engagement score breakdown</h1>
             <div className={styles.dateRange}>
-              <Select options={LOOKBACK_OPTIONS} onChange={this.onLookbackChange} value={lookback} />
+              <Select options={LOOKBACK_OPTIONS} onChange={this.onLookbackChange} value={this.state.lookback} />
             </div>
             <div>
-            <Table loading={person.loading} onSort={person.onSort} columns={COLUMNS(rawScore)} data={eventBreakdown} />
+            <Table initialSortBy="weight" initialSortDirection="DESC" onSort={this.onSort} columns={COLUMNS} data={user.breakdown} />
             </div>
           </div>
         </div>

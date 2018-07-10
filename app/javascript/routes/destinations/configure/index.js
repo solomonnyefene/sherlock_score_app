@@ -13,27 +13,47 @@ import Score from './score'
 import allProviders from '../providers'
 import { isEmpty } from 'lodash'
 import Salesforce from './salesforce'
+import { graphql } from 'react-apollo'
+import gql from 'graphql-tag'
 
-@getScore({ loader: 'Loading score...' })
+const QUERY = gql`
+query Destinations {
+  viewer {
+    accounts {
+      products {
+        id
+        scores {
+          id
+          name
+        }
+      }
+    }
+  }
+}
+`
+
+@graphql(QUERY, { options: { fetchPolicy: 'cache-and-network' } })
 class ConfigureDestination extends Component {
   state = {
     authorization: null,
     connections: []
   }
 
-  componentWillMount() {
-    this.fetchAuthorizationWithConnections()
+  componentDidUpdate(prevProps) {
+    if(prevProps.data.networkStatus !== this.props.data.networkStatus) {
+      this.fetchAuthorizationWithConnections()
+    }
   }
 
   fetchAuthorizationWithConnections = () => {
     const {
-      score,
+      data,
       match: {
         params: { provider: providerParam }
       }
     } = this.props
 
-    fetch(`/products/${ score.get('product_id') }/connection_authorizations/${ providerParam }`, {
+    fetch(`/products/${ data.viewer.accounts[0].products[0].id }/connection_authorizations/${ providerParam }`, {
       credentials: 'same-origin'
     })
       .then(response => response.json())
@@ -50,16 +70,24 @@ class ConfigureDestination extends Component {
   render() {
     const { authorization, connections } = this.state
     const {
-      score,
+      data,
       location: { search },
       match: {
         params: { provider: providerParam }
       }
     } = this.props
 
-    if (!authorization) {
-      return 'Loading'
+    switch (data.networkStatus) {
+      case 1:
+        return 'Loading...'
+      case 8:
+        console.error('[Dashboard] ', data.error)
+        alert(data.error.message)
     }
+    if (!authorization) {
+      return 'Loading...'
+    }
+
 
     const provider = allProviders.find(i => i.name === providerParam)
     const isSF = provider.name === 'salesforce'
@@ -76,13 +104,14 @@ class ConfigureDestination extends Component {
     }
 
     // NOTE The "array" of scores
-    const scores = [score].map(score => {
-      const connection = connections.find(c => c.score_id = score.id)
+    const scores = data.viewer.accounts[0].products[0].scores.map(score => {
+      const connection = connections.find(c => c.score_id === score.id)
       return <Score
                 refetch={this.fetchAuthorizationWithConnections}
                 authorization={authorization}
                 connection={connection}
                 provider={provider}
+                productId={data.viewer.accounts[0].products[0].id}
                 score={score} />
     })
 

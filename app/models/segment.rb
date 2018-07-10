@@ -1,5 +1,6 @@
 class Segment < ApplicationRecord
   belongs_to :product
+  belongs_to :score
   belongs_to :created_by_user, class_name: 'User', optional: :default_segment_id?
 
   delegate :account, to: :product

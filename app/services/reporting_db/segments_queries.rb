@@ -15,19 +15,19 @@ module ReportingDB
       find_segment(where: "WHERE emails.user_id IN (#{escape(users.join(', '))})", **params)
     end
 
-    def find_custom_account_segment(accounts:, lookback: 7, limit: 50, offset: 0, by: 'score', order: 'DESC')
+    def find_custom_account_segment(profile_id: ,accounts:, lookback: 7, limit: 50, offset: 0, by: 'score', order: 'DESC')
       return [] if accounts.empty?
-      selects = weighted_event_map.map do |id, name|
+      selects = weighted_event_map(profile_id).map do |id, name|
         ", breakdown.`#{escape(name)}`"
       end
-      cases = weighted_event_map.map do |id, name|
+      cases = weighted_event_map(profile_id).map do |id, name|
         ", SUM(CASE WHEN score_events.event_id = #{id} THEN score_events.event_count ELSE 0 END) AS `#{escape(name)}`"
       end
 
       query(%[
         SELECT
         traits.group_id as id,
-        traits.last_value AS group_name,
+        traits.last_value AS name,
         scores.score,
         scores.score_yesterday,
         scores.score_last_period,
@@ -43,6 +43,7 @@ module ReportingDB
           scores.group_id
         FROM current_group_score_trends_#{lookback}d scores
         WHERE scores.group_id IN (#{escape(accounts.join(', '))})
+        AND profile_id = ?
       ) AS scores
       ON traits.group_id = scores.group_id
       LEFT JOIN (
@@ -55,43 +56,45 @@ module ReportingDB
         JOIN events
           ON events.id = event_id
         WHERE ug.group_id IN (#{escape(accounts.join(', '))})
+        AND profile_id = ?
         GROUP BY group_id
       ) as breakdown
       ON traits.group_id = breakdown.group_id
       WHERE traits.group_id IN (#{escape(accounts.join(', '))})
       AND traits.trait_name = "name"
-      ORDER BY `#{escape(by)}` #{escape(order)}, group_name DESC
+      ORDER BY `#{escape(by)}` #{escape(order)}, name DESC
       LIMIT ?
       OFFSET ?;
-      ].squish, limit, offset).to_a
+      ].squish, profile_id, profile_id, limit, offset).to_a
     end
 
-    def summarize_custom_user_segment(users: [], lookback: 7)
-      return [{ count: 0, average_score: 0 }] if users.empty?
+    def summarize_custom_user_segment(profile_id:, users: [], lookback: 7)
+      return { "count" => 0, "average_score" => 0 } if users.empty?
 
       query(%[
         SELECT
           COUNT(DISTINCT(id)) AS count,
-          ROUND(AVG(score) * 100, 1) AS average_score
+          AVG(score) AS average_score
         FROM users
         LEFT JOIN current_user_scores_#{lookback}d scores
           ON users.id = scores.user_id
         WHERE id IN (#{escape(users.join(', '))})
-      ].squish).to_a
+        AND profile_id = ?
+      ].squish, profile_id).to_a.first
     end
 
     def summarize_custom_account_segment(accounts: [], lookback: 7)
-      return [{ count: 0, average_score: 0 }] if accounts.empty?
+      return { "count" => 0, "average_score" => 0 } if accounts.empty?
 
       query(%[
         SELECT
           COUNT(DISTINCT(id)) AS count,
-          ROUND(AVG(score) * 100, 1) AS average_score
+          AVG(score) AS average_score
         FROM groups
         LEFT JOIN current_group_scores_#{lookback}d scores
           ON groups.id = scores.group_id
         WHERE id IN (#{escape(accounts.join(', '))})
-      ].squish).to_a
+      ].squish).to_a.first
     end
 
     def segments_by_user(user_id)
@@ -102,7 +105,7 @@ module ReportingDB
       ].squish, user_id).to_a
     end
 
-    def preview_user_segment(subjects: [], order: 'DESC', limit: 50, offset: 0, lookback: 7)
+    def preview_user_segment(profile_id:, subjects: [], order: 'DESC', limit: 50, offset: 0, lookback: 7)
       query(%[
         SELECT
           score_table.user_id as id,
@@ -118,13 +121,14 @@ module ReportingDB
             SELECT id FROM traits WHERE name = 'email' AND scope = "user"
           )
         WHERE score_table.user_id IN (#{escape(subjects.join(', '))})
+        AND profile_id = ?
         ORDER BY score #{order}
         LIMIT ?
         OFFSET ?
-      ].squish, limit, offset).to_a
+      ].squish, profile_id, limit, offset).to_a
     end
 
-    def preview_account_segment(subjects: [], order: 'DESC', limit: 50, offset: 0, lookback: 7)
+    def preview_account_segment(profile_id:, subjects: [], order: 'DESC', limit: 50, offset: 0, lookback: 7)
       query(%[
         SELECT
           score_table.group_id as id,
@@ -140,21 +144,23 @@ module ReportingDB
             SELECT id FROM traits WHERE name = 'name' AND scope = "group"
           )
         WHERE score_table.group_id IN (#{escape(subjects.join(', '))})
+            AND profile_id = ?
         ORDER BY score #{order}
         LIMIT ?
         OFFSET ?
-      ].squish, limit, offset).to_a
+      ].squish, profile_id, limit, offset).to_a
     end
 
     private
 
-    def find_segment(where:, lookback: 7, limit: 50, offset: 0, by: 'score', order: 'DESC')
-      cases = weighted_event_map.map do |id, name|
+    def find_segment(profile_id:, where:, lookback: 7, limit: 50, offset: 0, by: 'score', order: 'DESC')
+      cases = weighted_event_map(profile_id).map do |id, name|
         ", SUM(CASE WHEN score_events.event_id = #{id} THEN score_events.event_count ELSE 0 END) AS `#{escape(name)}`"
       end
 
       query(%[
         SELECT breakdown.*,
+          emails.user_id as id,
           emails.user_id as user_id,
           emails.last_value AS email
         FROM user_traits_resolved_values AS emails
@@ -171,7 +177,8 @@ module ReportingDB
               ON scores.user_id = score_events.user_id
             JOIN events
               ON events.id = event_id
-          GROUP BY score_events.user_id
+          WHERE score_events.profile_id = ? AND scores.profile_id = ?
+          GROUP BY 1,2,3,4,5
         ) AS breakdown
         ON emails.user_id = breakdown.user_id
         #{where}
@@ -179,7 +186,7 @@ module ReportingDB
         ORDER BY `#{escape(by)}` #{escape(order)}, email DESC
         LIMIT ?
         OFFSET ?;
-      ].squish, limit, offset).to_a
+      ].squish, profile_id, profile_id, limit, offset).to_a
     end
 
   end

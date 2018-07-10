@@ -1,5 +1,4 @@
 {
   lookback: @lookback,
-  activity: @result,
-  total: @total
+  activity: @result
 }

@@ -1,7 +1,5 @@
 import React, { Component } from 'react';
-import classNames from 'classnames';
 import { min } from 'underscore';
-import Select from 'components/km_select';
 import Pagination from 'components/pagination';
 
 import styles from './paginator.scss';

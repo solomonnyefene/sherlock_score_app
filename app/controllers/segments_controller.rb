@@ -44,7 +44,7 @@ class SegmentsController < KmAuthenticatedController
   end
 
   def update_params
-    params.permit(:name).merge(filter_definition_params)
+    params.permit(:name, :score_id).merge(filter_definition_params)
   end
 
   def filter_definition_params

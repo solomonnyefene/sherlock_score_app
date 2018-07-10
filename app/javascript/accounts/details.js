@@ -1,17 +1,49 @@
-import React, { Component } from 'react';
-import PropTypes from 'prop-types';
-import styles from './details.scss';
-import { Link } from 'react-router-dom';
-import classNames from 'classnames';
-import getScore from 'components/decorators/get_score';
-import lookup from 'decorators/lookup';
-import { omit, keys } from 'underscore';
-import Hero from 'components/hero';
-import Table from 'components/table/simple';
-import Paginator from 'components/paginator';
-import { numeric, round } from 'util/format';
+import React, { Component } from 'react'
+import PropTypes from 'prop-types'
+import styles from './details.scss'
+import classNames from 'classnames'
+import { withSession } from 'context'
+import Hero from 'components/hero'
+import Table from 'components/table/simple'
+import Paginator from 'components/paginator'
+import { round } from 'util/format'
+import { graphql } from 'react-apollo'
+import gql from 'graphql-tag'
 
-const NON_EVENT_COLUMNS = ['id', 'email', 'user_id', 'score', 'score_yesterday', 'score_last_period', 'score_change'];
+const QUERY = gql`
+query Account($id: Int!, $scoreId: Int!, $first: Int, $after: Int, $by: String, $order: Order) {
+	account(id: $id, score_id: $scoreId) {
+		id
+    score
+    excluded
+    totalPeopleCount: total_people_count
+    traits {
+      name
+      value
+    }
+    activePeople: active_people(first: $first, after: $after, by: $by, order: $order) {
+      total
+      first
+      after
+      by
+      order
+      results {
+        id
+      	email
+        score
+        score_change
+        score_last_period
+        events {
+          name
+          count
+        }
+      }
+    }
+  }
+}
+`
+
+const NON_EVENT_COLUMNS = ['id', 'email', 'user_id', 'score', 'score_yesterday', 'score_last_period', 'score_change', 'profile_id']
 const COLUMNS = [
   {
     id: 'email',
@@ -33,7 +65,7 @@ const COLUMNS = [
     type: 'scoreChange',
     render: ({ score_change, score_last_period, score }) => ({ score_change, score_last_period, score })
   }
-];
+]
 const LOADER_EVENTS = [
   {
     name: 'Event A'
@@ -47,18 +79,20 @@ const LOADER_EVENTS = [
   {
     name: 'Event D'
   }
-];
+]
 
-@getScore()
-@lookup({
-  id: 'groupsQuery',
-  path: ({ score, match }) => `/scores/${ score.id }/groups/${ match.params.groupId }`,
-  sortBy: 'score',
-  sortDirection: 'DESC',
-  skip: (p, s, context) => {
-    const { stripe_plan_id } = context.subscription
-    return (stripe_plan_id === 'watson_monthly' || stripe_plan_id === 'watson_annual')
-  }
+@withSession
+@graphql(QUERY, {
+  options: props => ({
+    variables: {
+      id: parseInt(props.id),
+      scoreId: props.session.score.id,
+      first: 50,
+      after: 0,
+      by: 'score',
+      order: 'DESC'
+    }
+  })
 })
 export default class AccountDetails extends Component {
 
@@ -70,14 +104,54 @@ export default class AccountDetails extends Component {
     }).isRequired
   }
 
-  componentDidMount() {
-    const { groupsQuery = {} } = this.props;
-    const { data = {} } = groupsQuery;
-    const { traits = [] } = data;
-    const name = traits.find(t => t.name === 'name') || {};
-    analytics.track('Account detail page viewed', {
-      "Account name": name.value
-    });
+  componentWillUpdate(nextProps) {
+    if (this.props.data.loading && !nextProps.data.loading) {
+      analytics.track('Account detail viewed', {
+        "Account name": (nextProps.data.account.traits.find(t => t.name === 'name') || {}).value
+      })
+    }
+  }
+
+  onSort = ({ sortBy, sortDirection }) => this.props.data.fetchMore({
+    variables: { by: sortBy, order: sortDirection },
+    updateQuery: (prev, { fetchMoreResult }) => {
+      if (!fetchMoreResult) {
+        return prev
+      }
+
+      return {
+        ...prev,
+        account: {
+          ...prev.account,
+          activePeople: fetchMoreResult.account.activePeople
+        }
+      }
+    }
+  })
+
+  onPageChange = page => {
+    const { account } = this.props.data
+    this.props.data.fetchMore({
+      variables: {
+        after: (page * account.first) - account.first,
+        first: account.first,
+        by: account.by,
+        order: account.order
+      },
+      updateQuery: (prev, { fetchMoreResult }) => {
+        if (!fetchMoreResult) {
+          return prev
+        }
+
+        return {
+          ...prev,
+          account: {
+            ...prev.account,
+            activePeople: fetchMoreResult.account.activePeople
+          }
+        }
+      }
+    })
   }
 
   render() {
@@ -87,46 +161,64 @@ export default class AccountDetails extends Component {
     if (stripe_plan_id === 'watson_monthly' || stripe_plan_id === 'watson_annual') {
       return <Upgrade />
     }
-    const { match, score, groupsQuery = {} } = this.props
-    const { loading, data = {}, onSort, ...paginator } = groupsQuery
-    const { excluded, breakdown = [], activeUsers, total, traits = [], scoreTrend = {} } = data
-    const name = traits.find(t => t.name === 'name') || {}
 
-    const [result = {}] = breakdown;
-    const eventNames = keys(omit(result, NON_EVENT_COLUMNS));
+    const { data, session } = this.props
+    const { networkStatus, error, account } = data
+    switch (networkStatus) {
+      case 1:
+        return "Loading...."
+      case 8:
+        console.error('[Account > Detail] ', error)
+        break
+    }
 
-    const columns = [
-      ...COLUMNS,
-      ...eventNames.map(name => ({
-        id: name,
-        name,
-        type: 'number',
-        width: 150,
-        render: row => round(row[name], 0)
-      }))
-    ];
+    const name = account.traits.find(t => t.name === 'name') || {}
+    let columns = COLUMNS
+    if (account.activePeople.results[0]) {
+      const eventColumns = account.activePeople.results[0].events
+        .filter(e => NON_EVENT_COLUMNS.indexOf(e.name) == -1)
+        .map(e => ({
+          id: e.name,
+          name: e.name,
+          type: 'number',
+          width: 150,
+          render: row => {
+            const event = row.events.find(x => x.name === e.name)
+            if (event) {
+              return round(event.count, 0)
+            }
+          }
+        }))
+
+        columns = [...columns, ...eventColumns]
+    }
 
     return (
       <div>
-        <Hero excluded={excluded} id={match.params.groupId} scoreId={score.id} scope="account" header={name.value} score={round(scoreTrend.score_today * 100, 1) || 0} scoreEmoji={''} showAvatar={true} />
+        <Hero excluded={account.excluded} id={account.id} scoreId={session.score.id} scope="account" header={name.value} score={round(account.score * 100, 1) || 0} scoreEmoji={''} showAvatar={true} />
 
         <div className={styles.container}>
           <div className={classNames(styles.people, styles.cell)}>
             <h1 className={ styles.count }>
-              <span className={ styles.activeUsers }>{ activeUsers } Active Users</span>
-              <span className={ styles.totalUsers }>{ total } total</span>
+              <span className={ styles.activeUsers }>{ account.activePeople.count } Active Users</span>
+              <span className={ styles.totalUsers }>{ account.totalPeopleCount } total</span>
             </h1>
             <Table
-            loading={loading}
+            loading={false}
             loaderColumns={COLUMNS}
-            onSort={onSort}
-            initialSortBy="score"
-            initialSortDirection="DESC"
-            data={breakdown}
+            onSort={this.onSort}
+            initialSortBy={account.activePeople.by}
+            initialSortDirection={account.activePeople.order}
+            data={account.activePeople.results}
             columns={columns}
             fixedColumn={true} />
           <div className={styles.footer}>
-            <Paginator {...paginator} />
+            <Paginator
+              onPageChange={this.onPageChange}
+              total={account.activePeople.total}
+              perPage={account.activePeople.first}
+              totalPages={Math.ceil(account.activePeople.total / account.activePeople.first)}
+              currentPage={(account.activePeople.after + account.activePeople.first) / account.activePeople.first} />
           </div>
           </div>
         </div>

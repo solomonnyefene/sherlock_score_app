@@ -5,16 +5,30 @@ import { withRouter } from 'react-router';
 import styles from './overview.scss';
 import Heading from 'components/layout/heading';
 import Table from 'components/table/simple';
-import Actions from 'components/table/cells/actions';
-import getScore from 'components/decorators/get_score';
-import compose from 'decorators/compose'
-import lookup from 'decorators/lookup';
 import LoadingTable from 'components/loading_table';
 import TooltipButton from 'components/core/tooltip_button';
-import MaterialIcon from 'material-icons-react';
 import buttonStyles from 'views/filters/edit_filter_button.scss';
 import { destroy } from 'util/request_helpers';
-import { capitalize, kebabCase, noop } from 'lodash';
+import { noop } from 'lodash';
+import { graphql } from 'react-apollo'
+import gql from 'graphql-tag'
+import { withSession } from 'context'
+import { round } from 'util/format'
+
+const QUERY = gql`
+query Segment($scoreId: Int!) {
+	segments(score_id: $scoreId) {
+    id
+    name
+    type: kind
+    filterDefinition: filter_definition
+    summary {
+      count
+      avgScore: avg_score
+    }
+  }
+}
+`
 
 const LINGO = {
   "users": {
@@ -49,13 +63,13 @@ const COLUMNS = ({ scope = "users", deleteAction, history }) => ([
   {
     id: 'count',
     name: LINGO[scope].activeCol,
-    render: ({ count }) => count
+    render: ({ summary }) => summary.count
   },
   {
     id: 'average_score',
     name: 'Avg Score',
     type: 'donut',
-    render: ({ average_score }) => average_score
+    render: ({ summary }) => round(summary.avgScore * 100, 1)
   },
   {
     id: 'actions',
@@ -79,28 +93,19 @@ const Loading = () => (
   </div>
 );
 
-@compose(
-  getScore({ loader: <Loading /> }),
-  lookup({
-    id: 'segmentMetadataQuery',
-    loader: <Loading />,
-    path: ({ score }) => `/scores/${score.id}/segments`,
-    params: {
-      metadata: true
+@withSession
+@graphql(QUERY, {
+  options: props => ({
+    variables: {
+      scoreId: props.session.score.id
     }
-  }),
-  lookup({
-    id: 'segmentDataQuery',
-    async: true,
-    path: ({ score }) => `/scores/${score.id}/segments`
   })
-)
+})
 class Overview extends Component {
   static propTypes = {
     scope: PropTypes.string.isRequired,
     product: PropTypes.object.isRequired,
-    segments: PropTypes.array.isRequired,
-    events: PropTypes.object.isRequired,
+    data: PropTypes.array.isRequired,
     history: PropTypes.object.isRequired
   };
 
@@ -158,28 +163,44 @@ class Overview extends Component {
   }
 
   render () {
-    const { scope, segmentMetadataQuery, segmentDataQuery, history, product } = this.props;
-    const oppScope = scope === "users" ? "accounts" : "users"
-    const { subscription: { stripe_plan_id }, account: { custom_segments_allowed } } = this.context;
-    const isAtCap = segmentMetadataQuery.data.segments.length >= custom_segments_allowed;
+    const { subscription: { stripe_plan_id }, account: { custom_segments_allowed } } = this.context
+    const { scope, data, session } = this.props
+    const { networkStatus, error, segments } = data
+
+    // Handle loading and error states.
+    switch (networkStatus) {
+      case 1:
+        return <Loading />
+      case 8:
+        console.error('[Segment > Overview] ', error)
+    }
+
+    // Helper constants.
+    const oppositeScope = scope === "users" ? "accounts" : "users"
+    const isAtCap = segments.length >= custom_segments_allowed;
     const allowedAccounts = stripe_plan_id !== 'watson_monthly' && stripe_plan_id !== 'watson_annual'
+
     // Filter segments by scope. If there's no scope it's pre "acccount-segments" and is
     // defaulted to user.
-    const segments = (segmentDataQuery.data.segments || segmentMetadataQuery.data.segments)
-      .filter(s => s.filter_definition.scope === scope.substring(0, scope.length - 1) || (!s.filter_definition.scope && scope.substring(0, scope.length - 1) === "user") )
+    const filteredSegments = segments
+      .filter(s =>{
+        const filter = JSON.parse(s.filterDefinition)
+        return filter.scope === scope.substring(0, scope.length - 1) ||
+        (!filter.scope && scope.substring(0, scope.length - 1) === "user")
+      })
 
     return (
       <div>
         <Heading>
           { LINGO[scope].title }
-          { allowedAccounts && <Link className={styles.scopeToggle} to={`/segments/${oppScope}`}>Switch to { LINGO[oppScope].title }</Link> }
+          { allowedAccounts && <Link className={styles.scopeToggle} to={`/segments/${oppositeScope}`}>Switch to { LINGO[oppositeScope].title }</Link> }
           <div className={styles.editContainer}>
             {isAtCap ? this._renderDisabledButton() : this._renderCreateSegmentButton()}
           </div>
         </Heading>
         <div className={styles.content}>
           <div className={styles.segments}>
-            <Table onSort={segmentDataQuery.onSort} columns={COLUMNS({ scope, deleteAction: this._deleteSegment, history })} data={segments} />
+            <Table onSort={noop} columns={COLUMNS({ scope, deleteAction: this._deleteSegment, history })} data={filteredSegments} />
           </div>
         </div>
       </div>

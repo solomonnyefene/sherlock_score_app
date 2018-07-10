@@ -16,18 +16,18 @@ module ReportingDB
     #   )
     # => true
     # ```
-    def refresh!(event_weights: [], quantile: 0.90)
+    def refresh!(profile_id, event_weights: [], quantile: 0.90)
       return false unless event_weights.present?
 
-      placeholders = ('(?, ?), ' * event_weights.length).chomp(', ')
+      placeholders = ('(?, ?, ?), ' * event_weights.length).chomp(', ')
       values = event_weights.flat_map do |event_weight|
-        [event_weight[:filter][:event], event_weight[:weight]]
+        [event_weight[:id], event_weight[:weight], profile_id]
       end
 
       transaction do
-        query('TRUNCATE TABLE event_weights;')
-        query("INSERT INTO event_weights VALUES #{placeholders};", *values)
-        query('CALL refresh_score_model(?);', quantile)
+        query('DELETE FROM event_weights WHERE profile_id = ?;', profile_id)
+        query("INSERT INTO event_weights(event_id, weight, profile_id) VALUES #{placeholders};", *values)
+        query('CALL refresh_score_model(?, ?);', profile_id, quantile)
       end
     end
   end

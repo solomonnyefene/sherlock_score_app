@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20180507154754) do
+ActiveRecord::Schema.define(version: 20180701001323) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
@@ -76,9 +76,13 @@ ActiveRecord::Schema.define(version: 20180507154754) do
 
   create_table "scores", force: :cascade do |t|
     t.bigint "product_id", null: false
-    t.json "config", null: false
+    t.json "config"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "scope", default: 1
+    t.string "name"
+    t.integer "lookback", null: false
+    t.json "filter"
     t.index ["product_id"], name: "index_scores_on_product_id"
   end
 
@@ -88,6 +92,7 @@ ActiveRecord::Schema.define(version: 20180507154754) do
     t.string "name"
     t.json "filter_definition"
     t.integer "default_segment_id"
+    t.integer "score_id", null: false
     t.index ["product_id"], name: "index_segments_on_product_id"
   end
 

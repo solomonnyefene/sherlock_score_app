@@ -11,16 +11,29 @@ import s from './new.scss'
 import EditableText from 'components/editable_text'
 import Button from 'components/core/new_button'
 import { debounce } from 'underscore'
+import { withSession } from 'context'
+import gql from 'graphql-tag'
+import { graphql } from 'react-apollo'
+
+const QUERY = gql`
+query SegmentCount($scoreId: Int!) {
+  segments(score_id: $scoreId) {
+    id
+  }
+}
+`
 
 const EXCEEDED_LIMIT_HEADLINE = 'You have met or exceeded your allowance of custom segments';
 const EXCEEDED_LIMIT_DESCRIPTION = 'To create more custom segments, upgrade your account, or delete existing segments.';
 
-@getScore()
+@withSession
 @getTraits()
-@lookup({
-  id: 'segments',
-  path: ({ score }) => `/scores/${score.id}/segments`,
-  loader: <h1>Loading…</h1>
+@graphql(QUERY, {
+  options: props => ({
+    variables: {
+      scoreId: props.session.score.id
+    }
+  })
 })
 class NewSegment extends Component {
   static propTypes = {
@@ -73,9 +86,15 @@ class NewSegment extends Component {
 
   render () {
     const { name } = this.state
-    const { product, score, segments } = this.props;
+    const { session, data: { networkStatus, error, segments } } = this.props;
     const { subscription: { stripe_plan_id }, account: { custom_segments_allowed } } = this.context;
     const allowedAccounts = stripe_plan_id !== 'watson_monthly' && stripe_plan_id !== 'watson_annual'
+    switch (networkStatus) {
+      case 1:
+        return "Loading..."
+      case 8:
+        console.error('[Segment > New], ', error)
+    }
 
     if (segments.length >= custom_segments_allowed) {
       return (
@@ -93,11 +112,11 @@ class NewSegment extends Component {
           <Button disabled={this.filter.isEmpty() || !this.filter.isValid()} onClick={() => this._editor._wrapped._onSave()} className={s.saveButton}>Save Segment</Button>
         </div>
         <div className={s.container}>
-          <EditFilter allowedAccounts={allowedAccounts} ref={n => { this._editor = n }} filter={this.filter} name={name} previewBeforeSaving editable />
+          <EditFilter score={session.score} allowedAccounts={allowedAccounts} ref={n => { this._editor = n }} filter={this.filter} name={name} previewBeforeSaving editable />
         </div>
         <div className={s.container}>
           <h1>Preview { (this.filter.scope === "account") ? "Accounts" : "Active Users" }</h1>
-          <PreviewFilter filter={this.filter} score={score} />
+          <PreviewFilter filter={this.filter} score={session.score} />
         </div>
       </div>
     );

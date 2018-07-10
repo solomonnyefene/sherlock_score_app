@@ -102,6 +102,7 @@ module Queries
       @filter_tree ||= FilterTree::Filter.from_type(
         db: db,
         timezone: product.timezone,
+        profile_id: params[:score_id],
         **segment_params
       )
     end
@@ -137,6 +138,7 @@ module Queries
 
     def preview_params
       params.permit(:limit, :offset, :order).merge(
+        profile_id: params[:score_id],
         subjects: @subjects,
         lookback: lookback
       ).to_h.compact.deep_symbolize_keys

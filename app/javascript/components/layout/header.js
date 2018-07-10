@@ -2,7 +2,7 @@ import React from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import Globosearch from './globosearch';
 import SettingsDropdown from 'views/settings_dropdown';
-
+import ScoreSelector from './score_selector'
 import style from './header.scss';
 import logo from './logo.png';
 
@@ -22,7 +22,8 @@ const Header = ({ product }) => (
       </ul>
     </nav>
     <nav className={ style.secondary }>
-      <ul>
+      <ScoreSelector />
+      <ul className={ style.list }>
         <li className={ style.navItem }>
           <NavLink
             to="/dashboard"

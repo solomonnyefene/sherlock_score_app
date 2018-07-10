@@ -9,15 +9,15 @@ import { round } from 'util/format';
 
 const DATE_FORMAT = 'll';
 const DATA_X = {
-  avg_score: 'Avg Score',
-  total_score: 'Total Score',
-  active_users: 'Active Users',
+  avgScore: 'Avg Score',
+  totalScore: 'Total Score',
+  activeUsers: 'Active Users',
 };
 const DATA_Y = 'Date';
 const CHART_MULTIPLIERS = {
-  'avg_score': 100,
-  'total_score': 100,
-  'active_users': 1
+  'avgScore': 100,
+  'totalScore': 100,
+  'activeUsers': 1
 };
 const RANGE_BUFFER = 0.1;
 const RANGE = [
@@ -65,17 +65,17 @@ class ScoreOverTime extends Component {
   };
 
   state = {
-    chartType: 'total_score'
+    chartType: 'totalScore'
   };
 
   getChartData (type, multiplier) {
     const { overTime, activeUsers, lastExport } = this.props;
-    const data = type === 'active_users' ? activeUsers : overTime
-    const sortedData = sortBy(data, ({ days_ago }) => -days_ago);
+    const data = type === 'activeUsers' ? activeUsers : overTime
+    const sortedData = sortBy(data, ({ daysAgo }) => -daysAgo);
     const labelX = DATA_X[type]
-    const chartData = sortedData.map(({ [type]: graphData, days_ago }) => ({
+    const chartData = sortedData.map(({ [type]: graphData, daysAgo }) => ({
       [labelX]: round(graphData * multiplier),
-      [DATA_Y]: moment(lastExport).subtract(days_ago, 'days').format(DATE_FORMAT)
+      [DATA_Y]: moment(lastExport).subtract(daysAgo, 'days').format(DATE_FORMAT)
     }));
 
     return chartData;
@@ -95,9 +95,9 @@ class ScoreOverTime extends Component {
             onChange={event => this.setState({ chartType: event.target.value })}
             value={chartType}
           >
-            <option value="total_score">Total Score Over Time</option>
-            <option value="avg_score">Average Score Over Time</option>
-            <option value="active_users">Active Users Over Time</option>
+            <option value="totalScore">Total Score Over Time</option>
+            <option value="avgScore">Average Score Over Time</option>
+            <option value="activeUsers">Active Users Over Time</option>
           </select>
         </h3>
         <ResponsiveContainer width="100%" height={400}>
