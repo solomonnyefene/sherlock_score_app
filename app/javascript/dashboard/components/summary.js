@@ -50,17 +50,17 @@ class Summary extends Component {
           <h3 className={style.resultLabel}>{ LOOKBACK_TO_TOTAL_SCORE[lookback] }</h3>
           <p className={style.result}>{numeric(round(totalScore * 100, 0))}</p>
           <div className={style.trendContainer}>
-            <Trend
-              smooth
-              autoDraw
-              autoDrawDuration={700}
-              autoDrawEasing="ease-out"
-              data={overTimeTotal}
-              gradient={['#91c5ff', '#4990e1']}
-              radius={10}
-              strokeWidth={3}
-              strokeLinecap={'butt'}
-            />
+            { overTimeTotal.length > 1
+              && <Trend
+                    smooth
+                    autoDraw
+                    autoDrawDuration={700}
+                    autoDrawEasing="ease-out"
+                    data={overTimeTotal}
+                    gradient={['#91c5ff', '#4990e1']}
+                    radius={10}
+                    strokeWidth={3}
+                    strokeLinecap={'butt'}/> }
           </div>
 
           <div className={style.divider} />
