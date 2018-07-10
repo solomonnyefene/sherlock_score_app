@@ -16,6 +16,7 @@ const LOOKBACK_ENUM_TO_DAYS = {
 const QUERY = gql`
 query User($scoreId: Int!, $first: Int, $after: Int, $by: String, $order: Order) {
   score(id: $scoreId) {
+    id
     lookback
   }
   users(score_id: $scoreId, first: $first, after: $after, by: $by, order: $order) {
