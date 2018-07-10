@@ -127,7 +127,7 @@ class ConfigureDestination extends Component {
             </span>
             { scores }
           </div>
-          { isSF && <Salesforce refetch={this.fetchAuthorizationWithConnections} {...this.props} {...this.state} /> }
+          { isSF && <Salesforce score={data.viewer.accounts[0].products[0].scores[0]} product={data.viewer.accounts[0].products[0]} refetch={this.fetchAuthorizationWithConnections} {...this.props} {...this.state} /> }
         </div>
       </div>
     )

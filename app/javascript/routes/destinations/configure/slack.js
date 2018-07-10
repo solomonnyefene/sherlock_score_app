@@ -37,8 +37,8 @@ class Slack extends Component {
   }
 
   componentWillMount() {
-    const { score } = this.props
-    fetch(`/products/${ score.get('product_id') }/slack_channels/`, {
+    const { data } = this.props
+    fetch(`/products/${ data.viewer.accounts[0].products[0].id }/slack_channels/`, {
       credentials: 'same-origin'
     })
       .then(r => r.json())
@@ -94,7 +94,7 @@ class Slack extends Component {
 
   render() {
     const { slackChannels, selectedChannel } = this.state
-    const { connection, score } = this.props
+    const { connection } = this.props
     const config = !!connection ? connection.config : {}
     const { channels = [] } = config
 
