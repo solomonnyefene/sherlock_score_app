@@ -97,7 +97,7 @@ module ReportingDB
           AND uec.event_id = ?
           AND days_ago < ?
         JOIN current_group_score_trends_#{lookback}d t
-          ON t.group_id = g.id
+          ON t.group_id = g.id AND t.profile_id = ?
         JOIN group_traits_resolved_values gtrv
           ON gtrv.group_id = g.id
           AND gtrv.trait_name = 'name'
@@ -106,7 +106,7 @@ module ReportingDB
         GROUP BY g.id, profile_id,  gtrv.last_value
         ORDER BY count DESC
         LIMIT ?
-      ].squish, event_id, lookback, profile_id, limit)
+      ].squish, event_id, lookback, profile_id, profile_id, limit)
     end
 
     def user_event_breakdown_for_group(group_id, profile_id, lookback: 7, by: 'score', order:'DESC', limit: 50, offset: 0)

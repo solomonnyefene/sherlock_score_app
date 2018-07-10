@@ -259,9 +259,10 @@ module ReportingDB
         JOIN user_traits_resolved_values utrv
           ON utrv.user_id = ec.user_id
             AND utrv.trait_name = 'email'
+        WHERE profile_id = ?
         ORDER BY count DESC
         LIMIT ?;
-      ].squish, event_id, lookback, profile_id, limit)
+      ].squish, event_id, lookback, profile_id, profile_id, limit)
     end
 
     # Returns a list of user IDs and emails for users with emails approximating
