@@ -12,6 +12,7 @@ import Button from 'components/button';
 import ScoreSlideout from 'views/score/edit/slideout';
 import { ScoreContext } from './context'
 import getTraits from '../components/decorators/get_traits';
+import getEvents from '../components/decorators/get_events';
 
 const LOOKBACK_TO_ENUM = {
   1: "ONE_DAY",
@@ -61,6 +62,7 @@ mutation UpdateScore($id: Int!, $score: ScoreInput!) {
 
 @withRouter
 @getTraits()
+@getEvents()
 @graphql(QUERY, {
   options: props => ({
     fetchPolicy: 'cache-and-network',
