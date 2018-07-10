@@ -204,31 +204,31 @@ module ReportingDB
 
     def group_blacklist
       query(%[
-        SELECT group_id, profile_id
+        SELECT group_id
         FROM group_blacklist
       ].squish).to_a
     end
 
     def blacklist_group(group_id, profile_id)
       query(%[
-        INSERT INTO group_blacklist(group_id, profile_id)
+        INSERT INTO group_blacklist(group_id)
         VALUES (?, ?)
-      ].squish, group_id, profile_id).to_a.first
+      ].squish, group_id).to_a.first
     end
 
     def whitelist_group(group_id, profile_id)
       query(%[
         DELETE FROM group_blacklist
-        WHERE group_id = ? AND profile_id = ?
-      ].squish, group_id, profile_id).to_a.first
+        WHERE group_id = ?
+      ].squish, group_id).to_a.first
     end
 
     def group_blacklisted?(group_id, profile_id)
       query(%[
-        SELECT group_id, profile_id
+        SELECT group_id
         FROM group_blacklist
-        WHERE group_id = ? AND profile_id = ?
-      ].squish, group_id, profile_id).to_a.first
+        WHERE group_id = ?
+      ].squish, group_id).to_a.first
     end
   end
 end
