@@ -8,7 +8,7 @@ class SegmentWorker
     @result = result
     @api = Providers::Segment.new(connection_authorization.credentials['access_token'])
 
-    #send_user_traits
+    send_user_traits
     send_group_traits
   end
 
@@ -40,11 +40,11 @@ class SegmentWorker
     {
       type: 'identify',
       userId: user_id,
-      traits: {
-        email: email,
-        'Sherlock Segments' => segments,
-        'Sherlock Score' => score
-      }
+      traits: Hash[
+        "email" => email,
+        "SherlockSegments_#{result['score_name'].titleize.gsub(/[[:space:]]/, '')}" => segments,
+        "SherlockScore_#{result['score_name'].titleize.gsub(/[[:space:]]/, '')}" => score
+      ]
     }
   end
 
@@ -66,9 +66,7 @@ class SegmentWorker
       type: 'group',
       groupId: group_id,
       userId: user_id,
-      traits: {
-        'Sherlock Score' => score
-      }
+      traits: Hash["SherlockScore_#{result['score_name'].titleize.gsub(/[[:space:]]/, '')}", score]
     }
   end
 

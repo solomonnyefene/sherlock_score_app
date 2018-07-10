@@ -28,7 +28,7 @@ Queries::User = GraphQL::ObjectType.define do
 
     resolve -> (query, args, ctx) {
       db, score = ctx[:db], ctx[:score]
-      puts args.to_h
+
       {
         total: db.count_active_users(score.id, lookback: score.lookback),
         first: args.first,

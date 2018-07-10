@@ -24,28 +24,29 @@ class SegmentRunnerWorker
 
       # Delete `segment_previous_users`
       connection.query(%[
-        TRUNCATE TABLE segment_previous_users;
-      ].squish)
+        DELETE FROM segment_previous_users WHERE profile_id = ?;
+      ].squish, score_id)
 
       # Move `segment_current_users` -> `segment_previous_users`
       connection.query(%[
-        INSERT INTO segment_previous_users (segment_id, user_id)
-        SELECT segment_id, user_id
-        FROM segment_current_users;
-      ].squish)
+        INSERT INTO segment_previous_users (segment_id, user_id, profile_id)
+        SELECT segment_id, user_id, profile_id
+        FROM segment_current_users
+        WHERE profile_id = ?;
+      ].squish, score_id)
 
       # Delete `segment_current_users`
       connection.query(%[
-        TRUNCATE TABLE segment_current_users;
-      ].squish)
+        DELETE FROM segment_current_users WHERE profile_id = ?;
+      ].squish, score_id)
 
       # Insert new users for each segment.
       new_users_by_segment_id.each do |id, users|
-        values = users.map { |u| "(#{id}, #{u})" }
+        values = users.map { |u| "(#{id}, #{u}, #{score_id})" }
         next if values.empty?
 
         connection.query(%[
-          INSERT INTO segment_current_users (segment_id, user_id)
+          INSERT INTO segment_current_users (segment_id, user_id, profile_id)
           VALUES #{ values.join(",") };
         ].squish)
       end
@@ -71,19 +72,20 @@ class SegmentRunnerWorker
   def seed_default_segments
     default_segment_ids = DefaultSegments.new(score.id).all.map { |s| s[:id] }
 
-    existing_default_segments = product.segments.where.not(default_segment_id: nil)
+    existing_default_segments = score.segments.where.not(default_segment_id: nil)
     existing_default_segment_ids = existing_default_segments.map { |s| s.default_segment_id }
 
     missing_default_segment_ids = default_segment_ids - existing_default_segment_ids
 
     missing_default_segment_ids.each do |default_segment_id|
-      segment = Segment.create(product_id: product_id, default_segment_id: default_segment_id)
+      puts "Creating default segment."
+      segment = Segment.create(product_id: product_id, default_segment_id: default_segment_id, score_id: score.id)
     end
   end
 
   def new_users_by_segment_id
     user_segments = segments.select { |s| !s.filter_definition[:scope] || s.filter_definition[:scope] == "user"  }
-     user_segments.map { |s| puts s.filter_definition }
+
     @new_users_by_segment_id ||= user_segments.map { |s| [s.id, new_users_by_segment(s)] }.to_h
   end
 

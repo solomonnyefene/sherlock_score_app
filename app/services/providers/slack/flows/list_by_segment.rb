@@ -132,8 +132,8 @@ module Providers
           db.query(%[
             SELECT count(user_id) as count
             FROM segment_users_joined
-            WHERE segment_id = ?;
-          ].squish, segment_id).to_a.first['count']
+            WHERE segment_id = ? AND profile_id = ?;
+          ].squish, segment_id, score.id).to_a.first['count']
         end
 
         def user_list
@@ -145,18 +145,18 @@ module Providers
               ROUND(score_today * 100, 1) AS score,
               ROUND(score_yesterday * 100, 1) AS score_yesterday
             FROM segment_users_joined users
-            LEFT JOIN current_user_score_trends_#{lookback}d USING (user_id)
+            LEFT JOIN current_user_score_trends_#{lookback}d USING (user_id, profile_id)
             LEFT JOIN user_traits_resolved_values c
               ON c.user_id = users.user_id
               AND c.trait_name = 'customer_id'
             LEFT JOIN user_traits_resolved_values e
               ON e.user_id = users.user_id
               AND e.trait_name = 'email'
-            WHERE segment_id = ?
+            WHERE segment_id = ? AND profile_id = ?
             ORDER BY score DESC
             LIMIT #{ LIMIT }
             OFFSET #{ offset }
-          ].squish, segment_id).to_a
+          ].squish, segment_id, score.id).to_a
         end
 
         def prev_page?

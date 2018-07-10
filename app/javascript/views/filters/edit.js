@@ -28,10 +28,11 @@ class EditFilter extends Component {
 
 
   _onSave () {
-    const { filter, name } = this.props;
+    const { score, filter, name } = this.props;
     const { product } = this.context;
     const params = {
       name: name,
+      score_id: score.id,
       filter_definition: filter.toJSON()
     };
 

@@ -112,7 +112,7 @@ class NewSegment extends Component {
           <Button disabled={this.filter.isEmpty() || !this.filter.isValid()} onClick={() => this._editor._wrapped._onSave()} className={s.saveButton}>Save Segment</Button>
         </div>
         <div className={s.container}>
-          <EditFilter allowedAccounts={allowedAccounts} ref={n => { this._editor = n }} filter={this.filter} name={name} previewBeforeSaving editable />
+          <EditFilter score={session.score} allowedAccounts={allowedAccounts} ref={n => { this._editor = n }} filter={this.filter} name={name} previewBeforeSaving editable />
         </div>
         <div className={s.container}>
           <h1>Preview { (this.filter.scope === "account") ? "Accounts" : "Active Users" }</h1>

@@ -122,7 +122,7 @@ export default class EditScore extends Component {
         this.setState({
           ...score,
           lookback: ENUM_TO_LOOKBACK[score.lookback],
-          filter: new Filters.parse(JSON.parse(score.filter), this.props.product)
+          filter: new Filters.parse(!!score.filter ? JSON.parse(score.filter) : { scope: 'user', type: 'and', operands: [] }, this.props.product)
         }, () => {
           this.state.filter.on('change', this._debounceUpdate)
           this.state.filter.on('treeChanged', this._debounceUpdate)

@@ -3,6 +3,7 @@ class Score < ApplicationRecord
   belongs_to :product
 
   has_many :connections
+  has_many :segments
 
   delegate :account, to: :product
 

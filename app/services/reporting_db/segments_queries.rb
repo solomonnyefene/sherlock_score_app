@@ -121,7 +121,7 @@ module ReportingDB
             SELECT id FROM traits WHERE name = 'email' AND scope = "user"
           )
         WHERE score_table.user_id IN (#{escape(subjects.join(', '))})
-        AND profile_id ?
+        AND profile_id = ?
         ORDER BY score #{order}
         LIMIT ?
         OFFSET ?

@@ -39,7 +39,7 @@ class IntegrationRunnerWorker
       config: connection.config,
       connection_authorization_id: connection.connection_authorization_id,
       score_id: connection.score_id,
-      score_name: 'Sherlock Score',
+      score_name: score.name,
       users: segments_by_user,
       diffs: diffs_by_segment,
       groups: groups,
@@ -57,6 +57,7 @@ class IntegrationRunnerWorker
   def groups
     return [] unless product.account_id_mapping === 'group id'
     connection.groups(
+      score_id,
       display_trait: product.account_display_name_mapping || 'name',
       trait_scope: product.account_id_mapping === 'group id' ? 'group' : 'user',
       limit: 18_446_744_073_709_551_615
@@ -101,15 +102,15 @@ class IntegrationRunnerWorker
         e.last_value as email,
         ROUND(score * 100, 1) AS score
       FROM segment_users_joined users
-      LEFT JOIN current_user_scores_#{lookback}d USING (user_id)
+      LEFT JOIN current_user_scores_#{lookback}d USING (user_id, profile_id)
       LEFT JOIN user_traits_resolved_values c
         ON c.user_id = users.user_id
         AND c.trait_name = 'customer_id'
       LEFT JOIN user_traits_resolved_values e
         ON e.user_id = users.user_id
         AND e.trait_name = 'email'
-      WHERE segment_id = ?;
-    ].squish, segment_id).to_a
+      WHERE segment_id = ? AND profile_id = ?;
+    ].squish, segment_id, score_id).to_a
   end
 
   def query_dropped_users(segment_id)
@@ -120,15 +121,15 @@ class IntegrationRunnerWorker
         e.last_value as email,
         ROUND(score * 100, 1) AS score
       FROM segment_users_dropped users
-      LEFT JOIN current_user_scores_#{lookback}d USING (user_id)
+      LEFT JOIN current_user_scores_#{lookback}d USING (user_id, profile_id)
       LEFT JOIN user_traits_resolved_values c
         ON c.user_id = users.user_id
         AND c.trait_name = 'customer_id'
       LEFT JOIN user_traits_resolved_values e
         ON e.user_id = users.user_id
         AND e.trait_name = 'email'
-      WHERE segment_id = ?;
-    ].squish, segment_id).to_a
+        WHERE segment_id = ? AND profile_id = ?;
+    ].squish, segment_id, score_id).to_a
   end
 
   def query_all_users
@@ -140,14 +141,15 @@ class IntegrationRunnerWorker
         e.last_value as email,
         ROUND(score * 100, 1) AS score
       FROM users_segments users
-      LEFT JOIN current_user_scores_#{lookback}d USING (user_id)
+      LEFT JOIN current_user_scores_#{lookback}d USING (user_id, profile_id)
       LEFT JOIN user_traits_resolved_values c
         ON c.user_id = users.user_id
         AND c.trait_name = 'customer_id'
       LEFT JOIN user_traits_resolved_values e
         ON e.user_id = users.user_id
-        AND e.trait_name = 'email';
-    ].squish).to_a
+        AND e.trait_name = 'email'
+      WHERE profile_id = ?;
+    ].squish, score_id).to_a
   end
 
   def connection
@@ -167,6 +169,6 @@ class IntegrationRunnerWorker
   end
 
   def lookback
-    @lookback ||= score.lookback_in_days
+    @lookback ||= score.lookback
   end
 end

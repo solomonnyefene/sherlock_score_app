@@ -275,7 +275,7 @@ module ReportingDB
     #      ...
     #    ]
     # ```
-    def search_globally_for(email, lookback: 7, limit: 10, offset: 0)
+    def search_globally_for(email, profile_id, lookback: 7, limit: 10, offset: 0)
       query(%[
         SELECT
           user_id as id,
@@ -287,11 +287,12 @@ module ReportingDB
         FROM user_traits_resolved_values
         LEFT JOIN current_user_score_trends_#{lookback}d USING (user_id)
         WHERE trait_name = "email"
+          AND user_id IN (SELECT user_id FROM profile_users WHERE profile_id = ? AND user_id NOT IN (SELECT user_id FROM user_blacklist))
         AND last_value LIKE CONCAT('%', ? ,'%')
         ORDER BY score DESC
         LIMIT ?
         OFFSET ?
-      ].squish, escape(email), limit, offset).to_a
+      ].squish, profile_id, escape(email), limit, offset).to_a
     end
 
     # Returns a list of email, score, and city for all active users

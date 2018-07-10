@@ -92,6 +92,7 @@ ActiveRecord::Schema.define(version: 20180701001323) do
     t.string "name"
     t.json "filter_definition"
     t.integer "default_segment_id"
+    t.integer "score_id", null: false
     t.index ["product_id"], name: "index_segments_on_product_id"
   end
 

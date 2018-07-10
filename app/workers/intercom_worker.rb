@@ -26,10 +26,10 @@ class IntercomWorker
   end
 
   def custom_attributes(segments:, score:)
-    {
-      'Sherlock Segments' => segments,
-      'Sherlock Score' => score
-    }
+    Hash[
+      "SherlockSegments_#{result['score_name'].titleize.gsub(/[[:space:]]/, '')}" => segments,
+      "SherlockScore_#{result['score_name'].titleize.gsub(/[[:space:]]/, '')}" => score
+    ]
   end
 
   def users
