@@ -137,8 +137,8 @@ class App extends Component {
     const hasPrevScore = !!this.state.score
     this.setState({ score }, () => {
       if(hasPrevScore) {
-        this.props.history.push('/dashboard')
         this.props.client.resetStore()
+        this.props.history.push('/dashboard')
       }
     })
     console.log(`Score #${score.id} set for session.`)
