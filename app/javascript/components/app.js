@@ -1,13 +1,11 @@
 import PropTypes from 'prop-types';
-import $ from 'jquery';
 import React, { Component } from 'react';
 import { StripeProvider } from 'react-stripe-elements';
 import {
   BrowserRouter as Router,
-  IndexRoute,
   Route,
-  Link,
-  Switch
+  Switch,
+  withRouter
 } from 'react-router-dom';
 import FocusStack, { ROUTE_CHANGE } from 'focus_stack/focus_stack';
 import Dashboard from '../dashboard';
@@ -32,7 +30,7 @@ import Test from 'test';
 import Filters from 'models/filters';
 import Paywall from 'views/paywall';
 import Blank from './blank'
-import { graphql } from 'react-apollo'
+import { withApollo, graphql } from 'react-apollo'
 import gql from 'graphql-tag'
 import { SessionContext } from 'context'
 import ConfigureScore from 'components/configure_score';
@@ -60,6 +58,8 @@ query App {
 }
 `
 
+@withRouter
+@withApollo
 @graphql(QUERY, {
   options: props => ({
     skip: props.subscription.paywalled,
@@ -134,7 +134,13 @@ class App extends Component {
   }
 
   setScore = score => {
-    this.setState({ score })
+    const hasPrevScore = !!this.state.score
+    this.setState({ score }, () => {
+      if(hasPrevScore) {
+        this.props.history.push('/dashboard')
+        this.props.client.resetStore()
+      }
+    })
     console.log(`Score #${score.id} set for session.`)
   }
 
