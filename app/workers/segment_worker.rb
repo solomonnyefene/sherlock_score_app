@@ -53,7 +53,8 @@ class SegmentWorker
       group_traits(
         group_id: group['tracking_id'],
         user_id: group['most_recent_customer_id'],
-        score: (group['score'] * 100).round(1)
+        score: (group['score'] * 100).round(1),
+        segments: group['segments'].join(', '),
       )
     end
 
@@ -61,12 +62,15 @@ class SegmentWorker
     responses = grouped_requests.map { |r| api.batch(r) }
   end
 
-  def group_traits(group_id:, user_id:, score:)
+  def group_traits(group_id:, user_id:, score:, segments:)
     {
       type: 'group',
       groupId: group_id,
       userId: user_id,
-      traits: Hash["SherlockScore_#{result['score_name'].titleize.gsub(/[[:space:]]/, '')}", score]
+      traits: Hash[
+        "SherlockSegments_#{result['score_name'].titleize.gsub(/[[:space:]]/, '')}" => segments,
+        "SherlockScore_#{result['score_name'].titleize.gsub(/[[:space:]]/, '')}" => score
+      ]
     }
   end
 
