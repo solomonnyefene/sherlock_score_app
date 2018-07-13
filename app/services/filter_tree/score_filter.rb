@@ -39,7 +39,7 @@ module FilterTree
     def account_sql
       %[
         SELECT group_id
-        FROM current_group_scores_#{score.lookback}d
+        FROM current_group_score_trends_#{score.lookback}d
         WHERE #{where_sql}
       ].squish
     end
@@ -47,7 +47,7 @@ module FilterTree
     def user_sql
       %[
         SELECT user_id
-        FROM current_user_scores_#{score.lookback}d
+        FROM current_user_score_trends_#{score.lookback}d
         WHERE #{where_sql}
       ].squish
     end
@@ -55,14 +55,20 @@ module FilterTree
     def where_sql
       comparison_score = db.escape(comparison_string)
       case comparison_mode
-      when 'equals' then "score = #{comparison_score}"
-      when 'greater_than' then "score > #{comparison_score}"
-      when 'less_than' then "score < #{comparison_score}"
-      when 'greater_than_or_equal_to' then "score >= #{comparison_score}"
-      when 'less_than_or_equal_to' then "score <= #{comparison_score}"
-      when 'in_range' then "score BETWEEN #{db.escape(min)} AND #{db.escape(max)}"
+      when 'equals' then "#{where_profile_sql} score_today = #{comparison_score}"
+      when 'greater_than' then "#{where_profile_sql} score_today > #{comparison_score}"
+      when 'less_than' then "#{where_profile_sql} score_today < #{comparison_score}"
+      when 'greater_than_or_equal_to' then "#{where_profile_sql} score_today >= #{comparison_score}"
+      when 'less_than_or_equal_to' then "#{where_profile_sql} score_today <= #{comparison_score}"
+      when 'in_range' then "#{where_profile_sql} score_today BETWEEN #{db.escape(min)} AND #{db.escape(max)}"
       else
-        'score != 0' # Waste of space?
+        "#{where_profile_sql} score_today != 0" # Waste of space?
+      end
+    end
+
+    def where_profile_sql
+      if segment_filter?
+        "profile_id = #{db.escape(profile_id)} AND "
       end
     end
 

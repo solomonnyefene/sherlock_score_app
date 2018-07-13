@@ -19,12 +19,12 @@ class AppcuesWorker
 
   def update_profiles
     requests = users.slice(0, 1).map do |user|
-      traits = {
-        'Sherlock Segments': user['segments'].join(', '),
-        'Sherlock Score': user['score']
-      }
+      traits = Hash[
+        "SherlockSegments_#{result['score_name'].titleize.gsub(/[[:space:]]/, '')}" => user['segments'].join(', '),
+        "SherlockScore_#{result['score_name'].titleize.gsub(/[[:space:]]/, '')}" => user['score']
+      ]
 
-      api.update_profile(user['id'], traits)
+      api.update_profile(user['customer_id'], traits)
     end
   end
 

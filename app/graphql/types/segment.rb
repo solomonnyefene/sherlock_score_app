@@ -4,29 +4,19 @@ Types::Segment = GraphQL::ObjectType.define do
   field :id, !types.Int
   field :name, !types.String
   field :kind, !types.String
+  field :scope, !types.String
   field :filter_definition, !Types::JSONType
   field :active_subject_count do
     type !types.Int
     resolve -> (segment, args, ctx) {
-      db, score, filter_trees = ctx[:db], ctx[:score], ctx[:filter_trees]
+      db, score = ctx[:db], ctx[:score]
 
-      filter_tree = filter_trees[segment.id]
-      raise GraphQL::ExecutionError, "Missing filter tree for segment ##{segment.id}." unless filter_tree
-
-      subjects = db.subjects_in_custom_segment(filter_tree.scope, filter_tree.to_sql)
-
-      if filter_tree.user_segment?
-        db.summarize_custom_user_segment(
-          profile_id: score.id,
-          users: subjects,
-          lookback: score.lookback
-        )["count"]
-      else
-        db.summarize_custom_account_segment(
-          accounts: subjects,
-          lookback: score.lookback
-        )["count"]
-      end
+      db.segment_subject_summary(
+        scope: segment.config[:scope],
+        segment_id: segment.id,
+        profile_id: score.id,
+        lookback: score.lookback
+      )["count"]
     }
   end
   field :active_subjects do
@@ -38,43 +28,25 @@ Types::Segment = GraphQL::ObjectType.define do
     argument :by, types.String, default_value: "score"
 
     resolve -> (segment, args, ctx) {
-      db, score, filter_trees = ctx[:db], ctx[:score], ctx[:filter_trees]
+      db, score = ctx[:db], ctx[:score]
 
-      filter_tree = filter_trees[segment.id]
-      raise GraphQL::ExecutionError, "Missing filter tree for segment ##{segment.id}." unless filter_tree
+      total = db.segment_subject_summary(
+        scope: segment.scope,
+        segment_id: segment.id,
+        profile_id: score.id,
+        lookback: score.lookback
+      )["count"]
 
-      subjects = db.subjects_in_custom_segment(filter_tree.scope, filter_tree.to_sql)
-
-      if filter_tree.user_segment?
-        total = db.summarize_custom_user_segment(
-          profile_id: score.id,
-          users: subjects,
-          lookback: score.lookback
-        )["count"]
-        results = db.find_custom_user_segment(
-          profile_id: score.id,
-          users: subjects,
-          lookback: score.lookback,
-          limit: args.first,
-          offset: args.after,
-          by: args.by,
-          order: args.order
-        )
-      else
-        total = db.summarize_custom_account_segment(
-          accounts: subjects,
-          lookback: score.lookback
-        )["count"]
-        results = db.find_custom_account_segment(
-          profile_id: score.id,
-          accounts: subjects,
-          lookback: score.lookback,
-          limit: args.first,
-          offset: args.after,
-          by: args.by,
-          order: args.order
-        )
-      end
+      results = db.segment_subjects(
+        scope: segment.scope,
+        segment_id: segment.id,
+        profile_id: score.id,
+        lookback: score.lookback,
+        limit: args.first,
+        offset: args.after,
+        by: args.by,
+        order: args.order
+      )
 
       {
         total: total,
@@ -89,25 +61,14 @@ Types::Segment = GraphQL::ObjectType.define do
   field :summary do
     type !Types::SegmentSummaryType
     resolve -> (segment, args, ctx) {
-      db, score, filter_trees = ctx[:db], ctx[:score], ctx[:filter_trees]
+      db, score = ctx[:db], ctx[:score]
 
-      filter_tree = filter_trees[segment.id]
-      raise GraphQL::ExecutionError, "Missing filter tree for segment ##{segment.id}." unless filter_tree
-
-      subjects = db.subjects_in_custom_segment(filter_tree.scope, filter_tree.to_sql)
-
-      if filter_tree.user_segment?
-        db.summarize_custom_user_segment(
-          profile_id: score.id,
-          users: subjects,
-          lookback: score.lookback
-        )
-      else
-        db.summarize_custom_account_segment(
-          accounts: subjects,
-          lookback: score.lookback
-        )
-      end
+      db.segment_subject_summary(
+        scope: segment.scope,
+        segment_id: segment.id,
+        profile_id: score.id,
+        lookback: score.lookback
+      )
     }
   end
 end

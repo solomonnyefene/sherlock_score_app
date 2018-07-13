@@ -38,7 +38,7 @@ module FilterTree
       @scope = attrs[:scope] || "user"
       @type = attrs[:type]
       @db = attrs[:db]
-      @profile_id = attrs[:profile_id]
+      @profile_id = attrs[:profileId]
       @timezone = attrs[:timezone]
       @date_range_input = attrs[:dateRange]
       @negate = negate

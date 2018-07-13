@@ -53,6 +53,10 @@ class Segment < ApplicationRecord
     end
   end
 
+  def scope
+    config[:scope] || "user"
+  end
+
   private
 
   def default_segment

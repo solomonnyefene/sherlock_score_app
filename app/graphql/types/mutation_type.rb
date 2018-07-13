@@ -21,7 +21,6 @@ Types::MutationType = GraphQL::ObjectType.define do
       end
 
       ScoreFilterWorker.perform_async(score.id)
-      SegmentRunnerWorker.perform_async(score.product_id, score.id)
       score
     }
   end
@@ -51,7 +50,6 @@ Types::MutationType = GraphQL::ObjectType.define do
       end
 
       ScoreFilterWorker.perform_async(score.id)
-      SegmentRunnerWorker.perform_async(score.product_id, score.id)
       score
     }
   end

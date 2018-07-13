@@ -63,14 +63,15 @@ class ScoreFilterWorker
     end
 
     connection.query('CALL refresh_score_model(?, ?);', score_id, 0.90)
-
     connection.close
+
+    SegmentRunnerWorker.perform_async(score.product_id, score.id)
   end
 
   private
 
   def user_ids
-    @user_ids ||= connection.subjects_in_custom_segment("user", filter_tree.to_sql)
+    @user_ids ||= connection.subjects_in_segment("user", filter_tree.to_sql)
   end
 
   def filter_tree

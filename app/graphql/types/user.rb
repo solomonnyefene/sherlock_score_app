@@ -9,10 +9,10 @@ Types::User = GraphQL::ObjectType.define do
   field :user_id, !types.Int, hash_key: "id"
   field :email, !types.String, hash_key: "email"
   field :count, !types.Int, hash_key: "count"
-  field :score, !types.Float, hash_key: "score"
-  field :score_yesterday, !types.Float, hash_key: "score_yesterday"
-  field :score_last_period, !types.Float, hash_key: "score_last_period"
-  field :score_change, !types.Float, hash_key: "score_change"
+  field :score, types.Float, hash_key: "score"
+  field :score_yesterday, types.Float, hash_key: "score_yesterday"
+  field :score_last_period, types.Float, hash_key: "score_last_period"
+  field :score_change, types.Float, hash_key: "score_change"
   field :excluded do
     type !types.Boolean
     resolve -> (person, args, ctx) {
@@ -84,9 +84,12 @@ Types::User = GraphQL::ObjectType.define do
   field :segments do
     type !types[!Types::Segment]
     resolve -> (person, args, ctx) {
-      segments_by_user = ctx[:db].segments_by_user(person["id"], ctx[:score].id)
+      db, score = ctx[:db], ctx[:score]
+
+      segments_by_user = db.segments_by_user(person["id"], score.id)
       segment_ids = segments_by_user.first["segments"].split(',') unless segments_by_user.empty?
-      Segment.where(id: segment_ids)
+
+      Segment.where(id: segment_ids, score_id: score.id)
     }
   end
 end

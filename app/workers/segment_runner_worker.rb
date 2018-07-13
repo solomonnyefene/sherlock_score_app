@@ -17,45 +17,55 @@ class SegmentRunnerWorker
     @score_id = score_id
 
     seed_default_segments
-    new_users_by_segment_id
+    new_subjects_by_segment_id.each do |segment_id, subjects|
+      segment = segments.find{ |s| s.id === segment_id }
+      id = segment.scope === "user" ? "user_id" : "group_id"
+      suffix = segment.scope === "user" ? "users" : "groups"
 
-    begin
-      connection.execute('START TRANSACTION')
+      begin
+        connection.execute('START TRANSACTION')
 
-      # Delete `segment_previous_users`
-      connection.query(%[
-        DELETE FROM segment_previous_users WHERE profile_id = ?;
-      ].squish, score_id)
+        # Delete `segment_previous_users`
+        connection.query(%[
+          DELETE FROM segment_previous_#{suffix} WHERE profile_id = ? AND segment_id = ?;
+        ].squish, score_id, segment_id)
 
-      # Move `segment_current_users` -> `segment_previous_users`
-      connection.query(%[
-        INSERT INTO segment_previous_users (segment_id, user_id, profile_id)
-        SELECT segment_id, user_id, profile_id
-        FROM segment_current_users
-        WHERE profile_id = ?;
-      ].squish, score_id)
+        # Move `segment_current_users` -> `segment_previous_users`
+        connection.query(%[
+          INSERT INTO segment_previous_#{suffix} (segment_id, #{id}, profile_id)
+          SELECT segment_id, #{id}, profile_id
+          FROM segment_current_#{suffix}
+          WHERE profile_id = ? AND segment_id = ?;
+        ].squish, score_id, segment_id)
 
-      # Delete `segment_current_users`
-      connection.query(%[
-        DELETE FROM segment_current_users WHERE profile_id = ?;
-      ].squish, score_id)
+        # Delete `segment_current_users`
+        connection.query(%[
+          DELETE FROM segment_current_#{suffix} WHERE profile_id = ? AND segment_id = ?;
+        ].squish, score_id, segment_id)
 
-      # Insert new users for each segment.
-      new_users_by_segment_id.each do |id, users|
-        values = users.map { |u| "(#{id}, #{u}, #{score_id})" }
+        # Insert new users for
+        values = subjects.map { |u| "(#{segment_id}, #{u}, #{score_id})" }
         next if values.empty?
 
         connection.query(%[
-          INSERT INTO segment_current_users (segment_id, user_id, profile_id)
+          INSERT INTO segment_current_#{suffix} (segment_id, #{id}, profile_id)
           VALUES #{ values.join(",") };
         ].squish)
+
+        connection.execute('COMMIT')
+      rescue
+        connection.execute('ROLLBACK')
+
+        raise
       end
 
-      connection.execute('COMMIT')
-    rescue
-      connection.execute('ROLLBACK')
-
-      raise
+      # Log the count of new users.
+      count = connection.query(%[
+        SELECT COUNT(DISTINCT #{id}) as count
+        FROM segment_#{suffix}_joined
+        WHERE profile_id = ? AND segment_id = ?;
+      ].squish, score_id, segment_id).to_a.first["count"]
+      log "#{count} #{suffix} joined segment ##{segment_id}"
     end
 
     IntegrationRunnerWorker.perform_async(product_id, score_id)
@@ -83,22 +93,19 @@ class SegmentRunnerWorker
     end
   end
 
-  def new_users_by_segment_id
-    user_segments = segments.select { |s| !s.filter_definition[:scope] || s.filter_definition[:scope] == "user"  }
-
-    @new_users_by_segment_id ||= user_segments.map { |s| [s.id, new_users_by_segment(s)] }.to_h
+  def new_subjects_by_segment_id
+    @new_subjects_by_segment_id ||= segments.map { |s| [s.id, new_subjects_by_segment(s)] }.to_h
   end
 
-  def new_users_by_segment(segment)
+  def new_subjects_by_segment(segment)
     filter_tree ||= FilterTree::Filter.from_type(
       db: connection,
       timezone: product.timezone,
+      profile_id: segment.score_id,
       **segment.config
     )
 
-    return [] unless filter_tree.user_segment?
-
-    connection.subjects_in_custom_segment("user", filter_tree.to_sql)
+    connection.subjects_in_segment(segment.scope || "user", filter_tree.to_sql)
   end
 
   def connection
@@ -115,5 +122,9 @@ class SegmentRunnerWorker
 
   def score
     @score ||= Score.find(score_id)
+  end
+
+  def log(message, level = :info)
+    Rails.logger.send(level, "#{self.class.name}: #{message}")
   end
 end

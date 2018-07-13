@@ -8,14 +8,11 @@ branches:
 services:
   - docker
 
-# Install the Heroku CLI.
 addons:
   apt:
     sources:
-      - heroku
       - mysql-5.7-trusty
     packages:
-      - heroku-toolbelt
       - mysql-server
       - mysql-client
 
@@ -26,10 +23,6 @@ before_install:
   - mysql -u root sherlock_tests < ./reporting_db/schema.sql
   - sudo apt-get update
   - sudo apt-get install chromium-chromedriver
-
-install:
-  # Login to docker using the Heroku credentials.
-  - docker login --username=_ --password=$(heroku auth:token) registry.heroku.com
 
 language: ruby
 rvm:
@@ -43,11 +36,7 @@ before_script:
   - bin/rake db:migrate RAILS_ENV=test
 script:
   # - bin/rspec spec
-  # Build the images and push the heroku preview server.
-  - if [ $TRAVIS_BRANCH == "master" ] && [ $TRAVIS_PULL_REQUEST == "false" ]; then docker build  -f Dockerfile-web.prod --build-arg SECRET_KEY_BASE=$SECRET_KEY_BASE --build-arg MOCK_PRODUCT_CREDENTIALS=$MOCK_PRODUCT_CREDENTIALS --build-arg MOCK_PRODUCT_ID=$MOCK_PRODUCT_ID --build-arg CLEARDB_HOST=$CLEARDB_HOST --build-arg CLEARDB_USERNAME=$CLEARDB_USERNAME --build-arg CLEARDB_PASSWORD=$CLEARDB_PASSWORD --build-arg CLEARDB_DATABASE=$CLEARDB_DATABASE -t registry.heroku.com/sherlock-preview-server/web .; fi
-  - if [ $TRAVIS_BRANCH == "master" ] && [ $TRAVIS_PULL_REQUEST == "false" ]; then docker push registry.heroku.com/sherlock-preview-server/web; fi
-  - if [ $TRAVIS_BRANCH == "master" ] && [ $TRAVIS_PULL_REQUEST == "false" ]; then docker build -f Dockerfile-worker.prod -t registry.heroku.com/sherlock-preview-server/worker .; fi
-  - if [ $TRAVIS_BRANCH == "master" ] && [ $TRAVIS_PULL_REQUEST == "false" ]; then docker push registry.heroku.com/sherlock-preview-server/worker; fi
+  - echo "Re-enable respec"
 
 notifications:
   slack: km:nhbSDlrPk0kARC9Ekc0ewSe7

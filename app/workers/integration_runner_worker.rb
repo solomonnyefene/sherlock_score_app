@@ -36,13 +36,13 @@ class IntegrationRunnerWorker
 
   def connection_message(connection)
     {
-      config: connection.config,
+      config: connection.config, # Only used by Slack
       connection_authorization_id: connection.connection_authorization_id,
-      score_id: connection.score_id,
+      score_id: score.id,
       score_name: score.name,
-      users: segments_by_user,
-      diffs: diffs_by_segment,
-      groups: groups,
+      users: segments_by_subject("user"),
+      diffs: diffs_by_segment, # Only used by Slack
+      groups: segments_by_subject("group"),
       sf_trait_values: connection.integration == 'salesforce' ? sf_trait_values(connection.connection_authorization) : []
     }
   end
@@ -54,28 +54,22 @@ class IntegrationRunnerWorker
     @sf_trait_values ||= connection.trait_for_all_groups(trait_name)
   end
 
-  def groups
-    return [] unless product.account_id_mapping === 'group id'
-    connection.groups(
-      score_id,
-      display_trait: product.account_display_name_mapping || 'name',
-      trait_scope: product.account_id_mapping === 'group id' ? 'group' : 'user',
-      limit: 18_446_744_073_709_551_615
-    )
-  end
+  def segments_by_subject(scope)
+    subjects = scope === "group" ? query_all_groups : query_all_users
 
-  def segments_by_user
-    query_all_users.map do |user|
+    subjects = subjects.map do |subject|
 
-      segment_ids = user['segments'].split(',')
+      segment_ids = subject['segments'].split(',')
       segments = segment_ids.map do |id|
-        ::Segment.find(id.to_i)
+        ::Segment.where(id: id.to_i, score_id: score.id).first
       end
 
-      user.deep_symbolize_keys.merge({
-        segments: segments.map { |s| s.name }
+      subject.deep_symbolize_keys.merge({
+        segments: segments.compact.map { |s| s.name }
       })
     end
+
+    subjects.select { |s| !s[:segments].empty? }
   end
 
   def diffs_by_segment
@@ -88,7 +82,6 @@ class IntegrationRunnerWorker
       }
     end
   end
-
 
   def all_segments
     @all_segments ||= product.segments
@@ -148,6 +141,24 @@ class IntegrationRunnerWorker
       LEFT JOIN user_traits_resolved_values e
         ON e.user_id = users.user_id
         AND e.trait_name = 'email'
+      WHERE profile_id = ?;
+    ].squish, score_id).to_a
+  end
+
+  def query_all_groups
+    @all_groups ||= connection.query(%[
+      SELECT
+      groups.group_id as id,
+        segments,
+        tracking_id,
+        n.last_value as name,
+        ROUND(score_today * 100, 1) AS score
+      FROM groups_segments groups
+      LEFT JOIN current_group_score_trends_#{lookback}d USING (group_id, profile_id)
+      LEFT JOIN groups g ON g.id = groups.group_id
+      LEFT JOIN group_traits_resolved_values n
+        ON n.group_id = groups.group_id
+        AND n.trait_name = 'name'
       WHERE profile_id = ?;
     ].squish, score_id).to_a
   end
