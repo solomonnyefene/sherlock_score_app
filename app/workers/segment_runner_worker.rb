@@ -68,7 +68,7 @@ class SegmentRunnerWorker
       log "#{count} #{suffix} joined segment ##{segment_id}"
     end
 
-    #IntegrationRunnerWorker.perform_async(product_id, score_id)
+    IntegrationRunnerWorker.perform_async(product_id, score_id)
 
     connection.close
   end

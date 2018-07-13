@@ -71,7 +71,7 @@ class ScoreFilterWorker
   private
 
   def user_ids
-    @user_ids ||= connection.subjects_in_custom_segment("user", filter_tree.to_sql)
+    @user_ids ||= connection.subjects_in_segment("user", filter_tree.to_sql)
   end
 
   def filter_tree
