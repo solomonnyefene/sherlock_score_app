@@ -9,10 +9,10 @@ Types::User = GraphQL::ObjectType.define do
   field :user_id, !types.Int, hash_key: "id"
   field :email, !types.String, hash_key: "email"
   field :count, !types.Int, hash_key: "count"
-  field :score, !types.Float, hash_key: "score"
-  field :score_yesterday, !types.Float, hash_key: "score_yesterday"
-  field :score_last_period, !types.Float, hash_key: "score_last_period"
-  field :score_change, !types.Float, hash_key: "score_change"
+  field :score, types.Float, hash_key: "score"
+  field :score_yesterday, types.Float, hash_key: "score_yesterday"
+  field :score_last_period, types.Float, hash_key: "score_last_period"
+  field :score_change, types.Float, hash_key: "score_change"
   field :excluded do
     type !types.Boolean
     resolve -> (person, args, ctx) {

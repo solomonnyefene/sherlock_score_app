@@ -35,10 +35,11 @@ module FilterTree
     validate :date_range_is_valid, if: :date_range_input
 
     def initialize(negate: false, **attrs)
+      puts attrs
       @scope = attrs[:scope] || "user"
       @type = attrs[:type]
       @db = attrs[:db]
-      @profile_id = attrs[:profile_id]
+      @profile_id = attrs[:profileId]
       @timezone = attrs[:timezone]
       @date_range_input = attrs[:dateRange]
       @negate = negate

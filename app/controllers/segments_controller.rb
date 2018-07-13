@@ -32,8 +32,7 @@ class SegmentsController < KmAuthenticatedController
 
   def queue_segment_runner
     @product.scores.map do |score|
-      SegmentRunnerWorker.perform_async(
-        @product.id,
+      ScoreFilterWorker.perform_async(
         score.id
       )
     end

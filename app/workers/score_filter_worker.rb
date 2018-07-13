@@ -63,8 +63,9 @@ class ScoreFilterWorker
     end
 
     connection.query('CALL refresh_score_model(?, ?);', score_id, 0.90)
-
     connection.close
+
+    SegmentRunnerWorker.perform_async(score.product_id, score.id)
   end
 
   private

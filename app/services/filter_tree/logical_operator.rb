@@ -16,7 +16,7 @@ module FilterTree
       convert_kwargs_to_camel_case!(attrs)
       super
       @operands = operands.map do |operand|
-        FilterTree::Filter.from_type(db: db, timezone: timezone, scope: scope, **operand)
+        FilterTree::Filter.from_type(db: db, timezone: timezone, scope: scope, profile_id: profile_id, **operand)
       end
     end
 

@@ -29,6 +29,7 @@ query Segment($id: Int!, $scoreId: Int!, $first: Int, $after: Int, $by: String, 
     id
     name
     kind
+    scope
     filterDefinition: filter_definition
     activeSubjectCount: active_subject_count
     activeSubjects: active_subjects(first: $first, after: $after, by: $by, order: $order) {
@@ -269,10 +270,9 @@ class SegmentsDetail extends Component {
 
     // Helper constants
     const allowedAccounts = stripe_plan_id !== 'watson_monthly' && stripe_plan_id !== 'watson_annual'
-    const scope = first(segment.activeSubjects.results).__typename.toLowerCase()
     const isDefault = segment.kind === 'default'
 
-    let columns = COLUMNS(scope)
+    let columns = COLUMNS(segment.scope)
     if (first(segment.activeSubjects.results)) {
       const eventColumns = first(segment.activeSubjects.results).events
         .filter(e => NON_EVENT_COLUMNS.indexOf(e.name) == -1)
@@ -295,7 +295,7 @@ class SegmentsDetail extends Component {
     return (
       <div>
         <Heading>
-          <Link to={`/segments/${scope}s`}>{ capitalize(scope) } Segments</Link> / <EditableText disabled={isDefault} onEnter={this.onSaveName} onChange={this.onNameChange} text={name}/>
+          <Link to={`/segments/${segment.scope}s`}>{ capitalize(segment.scope) } Segments</Link> / <EditableText disabled={isDefault} onEnter={this.onSaveName} onChange={this.onNameChange} text={name}/>
           { !viewConditions &&
             <Button disabled={!this.filter} onClick={this.showConditions} className={s.headingBtn}>Show conditions</Button> }
           { viewConditions && !isDefault &&
@@ -322,7 +322,7 @@ class SegmentsDetail extends Component {
         <div className={s.container}>
           <div className={s.card}>
             { !viewConditions && [
-              <h1>{ segment.activeSubjects.total } { (scope === "account") ? "Accounts" : "Active Users" }</h1>,
+              <h1>{ segment.activeSubjects.total } { (segment.scope === "account") ? "Accounts" : "Active Users" }</h1>,
               <Table
                 onSort={this.onSort}
                 data={segment.activeSubjects.results}
@@ -330,7 +330,7 @@ class SegmentsDetail extends Component {
                 fixedColumn={true} />,
             ] }
             { viewConditions && [
-              <h1>Preview { (scope === "account") ? "Accounts" : "Active Users" }</h1>,
+              <h1>Preview { (segment.scope === "account") ? "Accounts" : "Active Users" }</h1>,
               <PreviewFilter filter={this.filter} score={session.score} prefetch />
             ] }
           </div>

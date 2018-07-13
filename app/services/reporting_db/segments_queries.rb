@@ -5,8 +5,103 @@ module ReportingDB
   # defining some interface.  They also rely on the methods defined in
   # ReportingDB::Connection: #query/2, #execute/2, #escape/1, #transaction/1
   module SegmentsQueries
-    def subjects_in_custom_segment(scope, sql)
+    def subjects_in_segment(scope, sql)
       query(sql).map { |result| result[scope === "user" ? "user_id" : "group_id"] }
+    end
+
+    def segment_subjects(scope:, **args)
+      puts scope
+      if scope == "account"
+        segment_accounts(**args)
+      else
+        segment_users(**args)
+      end
+    end
+
+
+    def segment_subject_summary(scope:, **args)
+      if scope == "account"
+        segment_account_summary(**args)
+      else
+        segment_user_summary(**args)
+      end
+    end
+
+    def segment_user_summary(profile_id:, segment_id:, lookback:)
+      query(%[
+        SELECT COUNT(user_id) as count,
+          AVG(score_today) as average_score
+        FROM segment_current_users
+        LEFT JOIN current_user_score_trends_#{lookback}d USING (profile_id, user_id)
+        WHERE profile_id = ? AND segment_id = ?;
+      ].squish, profile_id, segment_id).to_a.first
+    end
+
+    def segment_users(profile_id:, segment_id:, lookback:, limit:, offset:, order:, by:)
+      puts profile_id
+      cases = weighted_event_map(profile_id).map do |id, name|
+        ", SUM(CASE WHEN score_events.event_id = #{id} THEN score_events.event_count ELSE 0 END) AS `#{escape(name)}`"
+      end
+
+      query(%[
+        SELECT
+          segment_current_users.user_id AS id,
+          segment_current_users.user_id AS user_id,
+          user_traits_resolved_values.last_value AS email,
+          current_user_score_trends_#{lookback}d.score_today as score,
+          current_user_score_trends_#{lookback}d.score_yesterday,
+          current_user_score_trends_#{lookback}d.score_#{lookback}d_ago as score_last_period,
+          (current_user_score_trends_#{lookback}d.score_today - current_user_score_trends_#{lookback}d.score_#{lookback}d_ago) as score_change
+          #{cases.join(' ')}
+        FROM segment_current_users
+        LEFT JOIN current_user_score_trends_#{lookback}d USING (profile_id, user_id)
+        LEFT JOIN user_traits_resolved_values USING (user_id)
+        LEFT JOIN current_user_score_events_#{lookback}d score_events USING (profile_id, user_id)
+        WHERE segment_current_users.profile_id = ? AND segment_id = ? AND user_traits_resolved_values.trait_name = 'email'
+        GROUP BY 1, 2, 3, 4, 5, 6, 7
+        ORDER BY `#{escape(by)}` #{escape(order)}, email DESC
+        LIMIT ?
+        OFFSET ?;
+      ].squish, profile_id, segment_id, limit, offset).to_a
+    end
+
+    def segment_account_summary(profile_id:, segment_id:, lookback:)
+      query(%[
+        SELECT COUNT(group_id) as count,
+          AVG(score_today) as average_score
+        FROM segment_current_groups
+        LEFT JOIN current_group_score_trends_#{lookback}d USING (profile_id, group_id)
+        WHERE profile_id = ? AND segment_id = ?;
+      ].squish, profile_id, segment_id).to_a.first
+    end
+
+    def segment_accounts(profile_id:, segment_id:, lookback:, limit:, offset:, order:, by:)
+      cases = weighted_event_map(profile_id).map do |id, name|
+        ", SUM(CASE WHEN current_user_score_events_#{lookback}d.event_id = #{id} THEN current_user_score_events_#{lookback}d.event_count ELSE 0 END) AS `#{escape(name)}`"
+      end
+
+      query(%[
+        SELECT
+          segment_current_groups.group_id as id,
+          segment_current_groups.group_id as group_id,
+          group_traits_resolved_values.last_value AS name,
+          current_group_score_trends_#{lookback}d.score_today as score,
+          current_group_score_trends_#{lookback}d.score_yesterday,
+          current_group_score_trends_#{lookback}d.score_#{lookback}d_ago as score_last_period,
+          (current_group_score_trends_#{lookback}d.score_today - current_group_score_trends_#{lookback}d.score_#{lookback}d_ago) as score_change
+          #{cases.join(' ')}
+        FROM segment_current_groups
+        LEFT JOIN current_group_score_trends_#{lookback}d USING (profile_id, group_id)
+        LEFT JOIN group_traits_resolved_values USING (group_id)
+        LEFT JOIN user_groups USING (group_id)
+        LEFT JOIN current_user_score_events_#{lookback}d USING (profile_id, user_id)
+        WHERE segment_current_groups.profile_id = ? AND segment_id = ?
+          AND group_traits_resolved_values.trait_name = "name"
+        GROUP BY 1, 2, 3, 4, 5, 6, 7
+        ORDER BY `#{escape(by)}` #{escape(order)}, name DESC
+        LIMIT ?
+        OFFSET ?;
+      ].squish, profile_id, segment_id, limit, offset).to_a
     end
 
     # TODO: Merge find custom and find default queries into one.
