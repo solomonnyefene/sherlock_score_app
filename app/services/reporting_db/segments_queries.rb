@@ -10,7 +10,6 @@ module ReportingDB
     end
 
     def segment_subjects(scope:, **args)
-      puts scope
       if scope == "account"
         segment_accounts(**args)
       else
@@ -38,7 +37,6 @@ module ReportingDB
     end
 
     def segment_users(profile_id:, segment_id:, lookback:, limit:, offset:, order:, by:)
-      puts profile_id
       cases = weighted_event_map(profile_id).map do |id, name|
         ", SUM(CASE WHEN score_events.event_id = #{id} THEN score_events.event_count ELSE 0 END) AS `#{escape(name)}`"
       end
