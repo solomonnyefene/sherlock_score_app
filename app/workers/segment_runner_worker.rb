@@ -19,8 +19,8 @@ class SegmentRunnerWorker
     seed_default_segments
     new_subjects_by_segment_id.each do |segment_id, subjects|
       segment = segments.find{ |s| s.id === segment_id }
-      id = segment.scope === "user" ? "user_id" : "group_id"
-      suffix = segment.scope === "user" ? "users" : "groups"
+      id = segment.scope === "account" ? "group_id" : "user_id"
+      suffix = segment.scope === "account" ? "groups" : "users"
 
       begin
         connection.execute('START TRANSACTION')
