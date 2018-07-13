@@ -45,7 +45,8 @@ class Destination extends Component {
   }
   renderScoreCount = () => {
     const { connections } = this.props.authorization
-    const connectionsByScore = groupBy(connections, 'score_id')
+    const activeConnections = connections.filter(c => c.active)
+    const connectionsByScore = groupBy(activeConnections, 'score_id')
     const count = Object.keys(connectionsByScore).length
 
     return (
