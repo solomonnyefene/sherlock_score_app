@@ -10,6 +10,19 @@ module FilterTree
     end
 
     def to_sql
+      meth = "#{scope}_sql"
+      send(meth)
+    end
+
+    def account_sql
+      %[
+        SELECT id as group_id
+        FROM groups
+        #{date_range&.to_timestamp_sql}
+      ].squish
+    end
+
+    def user_sql
       %[
         SELECT id as user_id
         FROM users
