@@ -12,7 +12,7 @@
     width:100%;
   }
 
-  td {
+  th, td {
     padding: 10px;
     border: 1px solid #ccc;
     white-space: nowrap;
@@ -26,15 +26,15 @@
 
 <table>
   <tr>
-    <td>Account Number</td>
-    <td>Email</td>
-    <td>Company</td>
-    <td>Role</td>
-    <td>Signup Date</td>
-    <td>Trial End</td>
-    <td>KM Product Id</td>
-    <td style="max-width:150px">KM Auth Token</td>
-    <td>Impersonate</td>
+    <th>Account Number</th>
+    <th>Email</th>
+    <th>Company</th>
+    <th>Role</th>
+    <th>Signup Date</th>
+    <th>Trial End</th>
+    <th>KM Product Id</th>
+    <th style="max-width:150px">KM Auth Token</th>
+    <th>Impersonate</th>
   </tr>
 
   <% @users.each do |user| %>
@@ -48,7 +48,7 @@
         class="trial_end"
         data-id="<%= user.id %>"
         data-email="<%= user.email %>"
-      ><%= user.accounts.first.subscription.trial_end.to_s.split(' ')[0] %>
+      ><%= user.accounts.first.subscription.trial_end&.iso8601.to_s.sub(/T.*/, '') %>
       <td
         class="product_id"
         data-id="<%= user.id %>"
@@ -130,7 +130,7 @@
 
     var trial = prompt(`${email} - Trial end`, user.innerText);
 
-    if(trial) {
+    if (trial) {
       var myHeaders = new Headers();
       var auth = window.btoa('<%= ENV['ADMIN_USER'] || "test" %>:<%= ENV['ADMIN_PASSWORD'] || "test" %>');
 

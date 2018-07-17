@@ -91,8 +91,10 @@ Rails.application.routes.draw do
     get 'become/:id' => 'users#become'
     post 'update_product/:id' => 'users#update_product'
     post 'update_subscription/:id' => 'users#update_subscription'
+    post 'products/:id/refresh' => 'products#refresh'
 
     resources :users
+    resources :products, only: :index
   end
 
   namespace 'billing' do

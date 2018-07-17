@@ -32,12 +32,25 @@ module Admin
     def update_subscription
       user = User.find(params[:id])
       subscription = user.accounts.first.subscription
-      req = JSON.parse(request.raw_post)
+      valid_input = subscription.present? && date?(params.require(:trial_end))
 
-      subscription.trial_end = req['trial_end'] if req['trial_end']
-      subscription.save
+      if valid_input && subscription.update(trial_params)
+        render json: { updated: true }
+      else
+        render json: { updated: false }, status: 400
+      end
+    end
 
-      render json: { updated: true }
+    def trial_params
+      {
+        trial_end: DateTime.iso8601(params.require(:trial_end)).iso8601
+      }
+    end
+
+    def date?(date)
+      DateTime.iso8601(date).present?
+    rescue ArgumentError
+      false
     end
   end
 end

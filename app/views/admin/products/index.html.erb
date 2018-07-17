@@ -1,0 +1,92 @@
+<style>
+  body {
+    padding: 25px;
+  }
+
+  h1 {
+    font-size: 30px;
+    padding: 25px 0;
+  }
+
+  table {
+    width:100%;
+  }
+
+  th, td {
+    padding: 10px;
+    border: 1px solid #ccc;
+    white-space: nowrap;
+    max-width: 300px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+</style>
+
+<h1>Admin: Products</h1>
+
+<table>
+  <tr>
+    <th>ID</th>
+    <th>Name</th>
+    <th>Account ID</th>
+    <th>KM Product ID</th>
+    <th>Reporting DB</th>
+    <th>Created at</th>
+    <th>Timezone</th>
+    <th>Account ID Mapping</th>
+    <th>Account Display Name Mapping</th>
+    <th>Refresh DB</th>
+  </tr>
+  <% @products.each do |product| %>
+    <tr>
+      <td><%= product.id %></td>
+      <td><%= product.name %></td>
+      <td><%= product.account_id %></td>
+      <td><%= product.km_product_id %></td>
+      <td><%= product.reporting_database %></td>
+      <td><%= product.created_at.iso8601.to_s.sub(/T.*/, '') %></td>
+      <td><%= product.timezone.to_s %></td>
+      <td><%= product.account_id_mapping %></td>
+      <td><%= product.account_display_name_mapping %></td>
+      <td>
+        <a
+          href="#"
+          class="refresh"
+          data-id="<%= product.id %>"
+        >
+          refresh
+        </a>
+      </td>
+    </tr>
+  <% end %>
+</table>
+
+<script>
+  !function () {
+    var refreshLinks = document.querySelectorAll('.refresh');
+    var handler = function (e) {
+      e.preventDefault();
+
+      if (confirm('Are you sure you want to refresh?')) {
+        var productId = e.target.dataset.id;
+
+        window.fetch(`/admin/products/${productId}/refresh`, {
+          method: 'post',
+          headers: {
+            'Authorization': "Basic <%= @token %>"
+          }
+        }).then(function (response) {
+          return response.json();
+        }).then(function () {
+          alert('Database refreshed');
+        }).catch(function () {
+          alert('There was a problem refreshing the database');
+        });
+      }
+    }
+
+    refreshLinks.forEach(function (link) {
+      link.addEventListener('click', handler);
+    });
+  }()
+</script>
