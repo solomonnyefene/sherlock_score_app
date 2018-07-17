@@ -30,7 +30,7 @@ class Summary extends Component {
     lookback: PropTypes.string.isRequired,
     activeUsers: PropTypes.number.isRequired,
     avgScore: PropTypes.number.isRequired,
-    scoreOverTime: PropTypes.object.isRequired
+    scoreOverTime: PropTypes.array.isRequired
   }
 
   render () {

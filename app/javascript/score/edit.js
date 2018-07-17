@@ -208,8 +208,9 @@ export default class EditScore extends Component {
             </div>
           </div>
           <div className={ style.sliders }>
-              <ScoreSlideout
-                events={events} />
+            <ScoreSlideout
+              events={events}
+            />
           </div>
         </div>
       </ScoreContext.Provider>

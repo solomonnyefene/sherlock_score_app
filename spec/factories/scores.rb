@@ -1,7 +1,8 @@
 FactoryBot.define do
   factory :score do
     product
-    config do
+    lookback 7 # 1, 7, or 30 days
+    config do  # deprecated
       {
         event_weights: [
           {

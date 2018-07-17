@@ -25,7 +25,7 @@ const Event = ({ name, weighted, onClick }) =>
 @withScore
 class AddEvent extends Component {
   static propTypes = {
-    events: PropTypes.object.isRequired,
+    events: PropTypes.array.isRequired,
     score: PropTypes.object.isRequired
   };
 
@@ -97,6 +97,7 @@ class AddEvent extends Component {
         <ul className={ styles.list }>
           { items.map(e =>
               <Event
+                key={e.id}
                 name={e.name}
                 onClick={() => this._toggleEvent(e)}
                 weighted={weighted.find(w => w.id === e.id)} />

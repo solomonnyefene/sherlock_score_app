@@ -26,7 +26,6 @@ gem 'dotenv-rails', '~> 2.2.1'
 gem 'faraday', '~> 0.13.1'
 gem 'faraday_middleware', '~> 0.12.2'
 gem 'graphql'
-gem "graphiql-rails"
 gem 'graphql-guard'
 gem 'hashie', '~> 3.5.6'
 gem 'iso8601', '~> 0.9'

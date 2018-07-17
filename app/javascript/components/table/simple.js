@@ -18,7 +18,7 @@ export default class Table extends Component {
 
   static propTypes = {
     emptyMessage: PropTypes.any,
-    loading: PropTypes.boolean,
+    loading: PropTypes.bool,
     loaderRowCount: PropTypes.number,
     loaderColumns: PropTypes.array,
     columns: PropTypes.array,
