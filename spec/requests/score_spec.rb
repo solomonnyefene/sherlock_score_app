@@ -220,26 +220,6 @@ RSpec.describe ScoresController do
           end
         end
 
-        context 'when score is invalid' do
-          let(:product) { user.products.first }
-          let(:params) do
-            { product_id: product.id, config: { wu: 'tang' } }
-          end
-
-          it 'returns a 400' do
-            subject
-
-            expect(json).to eq(
-              status: 400,
-              messages: [
-                'Lookback in days must be one of 1, 7, 30',
-                "Configuration contains top-level keys other than 'eventWeights', 'lookback', 'relativeTo', 'dateRange', 'censorAt', 'rescale'",
-                'A date range or lookback is required'
-              ]
-            )
-          end
-        end
-
         context 'when score is valid' do
           let(:product) { user.products.first }
           let(:params) do
@@ -357,25 +337,6 @@ RSpec.describe ScoresController do
           context 'when score belongs to the user' do
             let(:product) { user.products.first }
             let(:score) { create(:score, product: product) }
-
-            context 'when score is invalid' do
-              let(:params) do
-                { product_id: product.id, config: { wu: 'tang' } }
-              end
-
-              it 'returns a 400' do
-                subject
-
-                expect(json).to eq(
-                  status: 400,
-                  messages: [
-                    'Lookback in days must be one of 1, 7, 30',
-                    "Configuration contains top-level keys other than 'eventWeights', 'lookback', 'relativeTo', 'dateRange', 'censorAt', 'rescale'",
-                    'A date range or lookback is required'
-                  ]
-                )
-              end
-            end
 
             context 'when score is valid' do
               let(:params) do

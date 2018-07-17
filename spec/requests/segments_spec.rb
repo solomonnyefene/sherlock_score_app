@@ -4,6 +4,7 @@ RSpec.describe SegmentsController do
   let(:json) { Oj.load(response.body, symbol_keys: true) }
   let(:user) { create(:user) }
   let(:product) { create(:product) }
+  let(:score) { create(:score) }
 
   before(:each) do
     create(:subscription, status: 'active', account: product.account)
@@ -162,7 +163,7 @@ RSpec.describe SegmentsController do
           let(:product) { user.products.first }
 
           context 'when invalid' do
-            let(:params) { { name: 'My Custom Segment' } }
+            let(:params) { { name: 'My Custom Segment', score_id: score.id } }
 
             it 'returns a 400 Bad Request' do
               subject
@@ -174,28 +175,11 @@ RSpec.describe SegmentsController do
             end
           end
 
-          context 'when config is invalid' do
-            let(:params) do
-              {
-                name: 'My Custom Segment',
-                filter_definition: { wu: 'tang' }
-              }
-            end
-
-            it 'returns a 400 Bad Request' do
-              subject
-
-              expect(json).to eq(
-                status: 400,
-                messages: ["Type can't be blank"]
-              )
-            end
-          end
-
           context 'when valid' do
             let(:params) do
               {
                 name: 'My Custom Segment',
+                score_id: score.id,
                 filter_definition: {
                   type: 'and',
                   operands: [
