@@ -139,6 +139,7 @@ export default class NewScore extends Component {
       alert(error.message)
       window.location.reload
     }
+
     return (
       <ScoreContext.Provider value={this.state}>
         <div className={ style.container }>
@@ -152,8 +153,9 @@ export default class NewScore extends Component {
             </div>
           </div>
           <div className={ style.sliders }>
-              <ScoreSlideout
-                events={events} />
+            <ScoreSlideout
+              events={events}
+            />
           </div>
         </div>
       </ScoreContext.Provider>

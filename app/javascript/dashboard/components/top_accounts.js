@@ -26,7 +26,7 @@ const COLUMNS = [
 
 class TopAccounts extends Component {
   static propTypes = {
-    accounts: PropTypes.array
+    accounts: PropTypes.object
   };
 
   render () {

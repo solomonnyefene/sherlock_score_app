@@ -13,7 +13,7 @@ const EMPTY_DESCRIPTION = 'Prioritize your events to configure your score.';
 export default class WeightList extends Component {
   static propTypes = {
     score: PropTypes.object.isRequired,
-    events: PropTypes.object.isRequired
+    events: PropTypes.array.isRequired
   }
 
   _renderWeights () {
