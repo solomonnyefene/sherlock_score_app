@@ -81,7 +81,7 @@ class App extends Component {
     user: PropTypes.object,
     account: PropTypes.object,
     subscription: PropTypes.object
-  }
+  };
 
   constructor(props) {
     super(props)
@@ -217,12 +217,5 @@ class App extends Component {
     );
   }
 }
-
-App.childContextTypes = {
-  product: PropTypes.object,
-  user: PropTypes.object,
-  account: PropTypes.object,
-  subscription: PropTypes.object
-};
 
 export default App
