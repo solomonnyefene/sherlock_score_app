@@ -1,5 +1,3 @@
-require 'base64'
-
 module Admin
   class ProductsController < ApplicationController
     skip_before_action :verify_authenticity_token
@@ -11,7 +9,6 @@ module Admin
 
     def index
       @products = Product.all
-      @token = Base64.encode64("#{ENV['ADMIN_USER']}:#{ENV['ADMIN_PASSWORD']}").chomp
     end
 
     def refresh
