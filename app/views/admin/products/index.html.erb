@@ -69,11 +69,12 @@
 
       if (confirm('Are you sure you want to refresh?')) {
         var productId = e.target.dataset.id;
+        var auth = window.btoa('<%= ENV['ADMIN_USER'] || "test" %>:<%= ENV['ADMIN_PASSWORD'] || "test" %>');
 
         window.fetch(`/admin/products/${productId}/refresh`, {
           method: 'post',
           headers: {
-            'Authorization': "Basic <%= @token %>"
+            Authorization: 'Basic ' + auth
           }
         }).then(function (response) {
           return response.json();
