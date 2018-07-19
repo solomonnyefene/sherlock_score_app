@@ -27,7 +27,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const subscriptionJSON = window.Score.subscription || {};
   const stripeApiKey = window.Score.stripeApiKey || '';
   const product = new Product(productJSON);
-  const lastExport = window.Score.lastExport
+  const lastExport = window.Score.lastExport;
+
+  if (window.Raven) {
+    const DSN = 'https://5b428bfdae794bb0abd14df9e6f92455@sentry.io/1246426';
+
+    window.Raven.config(DSN).install();
+  }
 
   $.ajaxSetup({
     headers: {
