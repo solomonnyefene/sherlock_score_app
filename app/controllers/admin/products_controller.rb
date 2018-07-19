@@ -1,32 +1,23 @@
 module Admin
-  class ProductsController < ApplicationController
-    skip_before_action :verify_authenticity_token
-    http_basic_authenticate_with name: ENV['ADMIN_USER'], password: ENV['ADMIN_PASSWORD']
+  class ProductsController < Admin::ApplicationController
+    # To customize the behavior of this controller,
+    # you can overwrite any of the RESTful actions. For example:
+    #
+    # def index
+    #   super
+    #   @resources = Product.
+    #     page(params[:page]).
+    #     per(10)
+    # end
 
-    load_resource :product
+    # Define a custom finder by overriding the `find_resource` method:
+    # def find_resource(param)
+    #   Product.find_by!(slug: param)
+    # end
 
-    after_action :close_reporting_db_connection, only: :refresh
-
-    def index
-      @products = Product.all
-    end
-
-    def refresh
-      @product.scores.pluck(:id).each do |score_id|
-        db.refresh_without_rewrite!(score_id)
-      end
-
-      render json: { updated: true }
-    end
-
-    private
-
-    def db
-      @db ||= ReportingDB::Connection.new(@product.reporting_database)
-    end
-
-    def close_reporting_db_connection
-      db.close
+    # disable 'new' link -- action is one of new, edit, show, destroy.
+    def valid_action?(name, resource = resource_class)
+      %w[new].exclude?(name.to_s) && super
     end
   end
 end
