@@ -87,9 +87,11 @@ Rails.application.routes.draw do
      post 'webhooks/etl', to: 'etl#refresh'
   end
 
-  namespace :admin do
-    get '/admin/users/:id/impersonate', to: "admin/users#impersonate"
+  get '/admin/users/:id/impersonate',
+    to: 'users#impersonate',
+    as: :impersonate_admin_user
 
+  namespace :admin do
     resources :accounts, except: %i[new create]
     resources :products, except: %i[new create]
     resources :scores

@@ -5,6 +5,8 @@ class ApplicationController < ActionController::Base
 
   before_action :set_raven_context
 
+  impersonates :user
+
   def log(message, level = :info)
     Rails.logger.send(level, message)
   end

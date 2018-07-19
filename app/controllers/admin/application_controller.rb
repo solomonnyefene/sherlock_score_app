@@ -10,8 +10,6 @@ module Admin
     before_action :authenticate_admin!
     before_action :set_raven_context
 
-    impersonates :user
-
     private
 
     def authenticate_admin!
