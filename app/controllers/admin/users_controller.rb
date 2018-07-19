@@ -19,11 +19,5 @@ module Admin
     def valid_action?(name, resource = resource_class)
       %w[new].exclude?(name.to_s) && super
     end
-
-    def impersonate
-      impersonate_user(User.find(params[:id]))
-
-      redirect_to root_path
-    end
   end
 end
