@@ -41,6 +41,7 @@ class UserDashboard < Administrate::BaseDashboard
     invitation_accepted_at: Field::DateTime,
     invitation_limit: Field::Number,
     invitations_count: Field::Number,
+    admin: Field::Boolean,
   }.freeze
 
   # COLLECTION_ATTRIBUTES
@@ -67,7 +68,8 @@ class UserDashboard < Administrate::BaseDashboard
     :created_at,
     :accounts,
     :products,
-    :invited_by
+    :invited_by,
+    :admin,
   ].freeze
 
   # FORM_ATTRIBUTES
@@ -77,7 +79,8 @@ class UserDashboard < Administrate::BaseDashboard
     :name,
     :email,
     :company,
-    :role
+    :role,
+    :admin,
   ].freeze
 
   # Overwrite this method to customize how users are displayed
