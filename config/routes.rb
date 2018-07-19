@@ -88,13 +88,19 @@ Rails.application.routes.draw do
   end
 
   namespace :admin do
-    get 'become/:id' => 'users#become'
-    post 'update_product/:id' => 'users#update_product'
-    post 'update_subscription/:id' => 'users#update_subscription'
-    post 'products/:id/refresh' => 'products#refresh'
+    get '/admin/users/:id/impersonate', to: "admin/users#impersonate"
 
-    resources :users
-    resources :products, only: :index
+    resources :accounts, except: %i[new create]
+    resources :products, except: %i[new create]
+    resources :scores
+    resources :subscriptions, except: %i[new create]
+    resources :users, except: %i[new create] do
+      member do
+        get 'impersonate'
+      end
+    end
+
+    root to: 'users#index'
   end
 
   namespace 'billing' do
