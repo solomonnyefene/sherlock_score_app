@@ -4,7 +4,7 @@ import EditFilter from 'views/filters/edit';
 import PreviewFilter from 'views/filters/preview';
 import EmptyState from 'components/empty_state';
 import Filters from 'models/filters';
-import getScore from 'components/decorators/get_score';
+import getEvents from 'components/decorators/get_events';
 import getTraits from 'components/decorators/get_traits';
 import lookup from 'decorators/lookup';
 import s from './new.scss'
@@ -27,6 +27,7 @@ const EXCEEDED_LIMIT_HEADLINE = 'You have met or exceeded your allowance of cust
 const EXCEEDED_LIMIT_DESCRIPTION = 'To create more custom segments, upgrade your account, or delete existing segments.';
 
 @withSession
+@getEvents()
 @getTraits()
 @graphql(QUERY, {
   options: props => ({
