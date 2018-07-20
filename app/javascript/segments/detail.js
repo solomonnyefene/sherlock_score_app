@@ -6,7 +6,7 @@ import { Link } from 'react-router-dom'
 import s from './detail.scss'
 import Heading from 'components/layout/heading'
 import Table from 'components/table/simple'
-import getScore from 'components/decorators/get_score'
+import getEvents from 'components/decorators/get_events'
 import getTraits from 'components/decorators/get_traits'
 import lookup from 'decorators/lookup'
 import { round } from 'util/format'
@@ -104,6 +104,7 @@ const COLUMNS = scope => ([
 ])
 
 @withSession
+@getEvents()
 @getTraits({ loader: <h1>Loading traits...</h1> })
 @graphql(QUERY, {
   options: props => ({
