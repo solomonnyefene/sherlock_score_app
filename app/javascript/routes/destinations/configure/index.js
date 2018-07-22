@@ -107,6 +107,7 @@ class ConfigureDestination extends Component {
     const scores = data.viewer.accounts[0].products[0].scores.map(score => {
       const connection = connections.find(c => c.score_id === score.id)
       return <Score
+                data={data}
                 refetch={this.fetchAuthorizationWithConnections}
                 authorization={authorization}
                 connection={connection}
