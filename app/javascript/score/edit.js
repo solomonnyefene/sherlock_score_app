@@ -32,6 +32,8 @@ query Score($scoreId: Int!, $productId: Int!) {
     name
     lookback
     filter
+    status
+    status_changed_at
     event_weights {
       id
       name
@@ -195,6 +197,7 @@ export default class EditScore extends Component {
       alert(error.message)
       window.location.reload
     }
+
     return (
       <ScoreContext.Provider value={this.state}>
         <div className={ style.container }>

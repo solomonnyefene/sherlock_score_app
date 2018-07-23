@@ -14,6 +14,12 @@ Types::ScoreType = GraphQL::ObjectType.define do
   field :product_id, !types.ID
   field :filter, Types::JSONType
   field :status, !types.String
+  field :status_changed_at do
+    type !types.String
+    resolve -> (score, args, ctx) {
+      score.status_changed_at.iso8601
+    }
+  end
 
   field :product do
     type !Types::Product

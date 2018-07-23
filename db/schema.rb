@@ -84,6 +84,7 @@ ActiveRecord::Schema.define(version: 20180723161554) do
     t.json "filter"
     t.string "status", default: "completed", null: false
     t.text "status_message"
+    t.datetime "status_changed_at", default: -> { "CURRENT_TIMESTAMP" }, null: false
     t.index ["product_id"], name: "index_scores_on_product_id"
   end
 

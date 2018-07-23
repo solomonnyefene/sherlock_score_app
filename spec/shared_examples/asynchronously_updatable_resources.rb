@@ -1,11 +1,23 @@
 RSpec.shared_examples_for :asynchronously_updatable_resources do
   let(:status) { nil }
   let(:status_message) { nil }
+  let(:now) { '2018-01-15T01:00:00Z' }
 
-  subject { described_class.new(status: status, status_message: status_message) }
+  before { Timecop.freeze(now) }
+
+  subject do
+    described_class.new(
+      status: status,
+      status_message: status_message,
+      status_changed_at: 10.days.ago
+    )
+  end
+
+  after { Timecop.return }
 
   context 'validations' do
     it { expect(subject).to validate_inclusion_of(:status).in_array(described_class::ASYNC_STATUSES) }
+    it { expect(subject).to validate_presence_of(:status_changed_at) }
   end
 
   context 'scope' do
@@ -271,6 +283,10 @@ RSpec.shared_examples_for :asynchronously_updatable_resources do
     it 'changes the status to enqueued' do
       expect { subject.enqueue }.to change { subject.enqueued? }.from(false).to(true)
     end
+
+    it 'updates the "status changed at" time' do
+      expect { subject.enqueue }.to change { subject.status_changed_at }.from(10.days.ago).to(Time.current)
+    end
   end
 
   describe '#start' do
@@ -279,6 +295,10 @@ RSpec.shared_examples_for :asynchronously_updatable_resources do
     it 'changes the status to in progress' do
       expect { subject.start }.to change { subject.in_progress? }.from(false).to(true)
     end
+
+    it 'updates the "status changed at" time' do
+      expect { subject.start }.to change { subject.status_changed_at }.from(10.days.ago).to(Time.current)
+    end
   end
 
   describe '#complete' do
@@ -286,6 +306,10 @@ RSpec.shared_examples_for :asynchronously_updatable_resources do
 
     it 'changes the status to completed' do
       expect { subject.complete }.to change { subject.completed? }.from(false).to(true)
+    end
+
+    it 'updates the "status changed at" time' do
+      expect { subject.complete }.to change { subject.status_changed_at }.from(10.days.ago).to(Time.current)
     end
   end
 

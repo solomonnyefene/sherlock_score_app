@@ -10,6 +10,7 @@ module AsynchronouslyUpdatable
       in: ASYNC_STATUSES,
       message: "must be one of #{ASYNC_STATUSES.map(&:inspect).join(', ')}"
     }
+    validates :status_changed_at, presence: true
 
     scope :enqueued, -> { where(status: :enqueued) }
     scope :in_progress, -> { where(status: :in_progress) }
@@ -39,22 +40,22 @@ module AsynchronouslyUpdatable
   end
 
   def enqueue
-    update(status: :enqueued)
+    update(status: :enqueued, status_changed_at: Time.current)
   end
 
   def start
-    update(status: :in_progress)
+    update(status: :in_progress, status_changed_at: Time.current)
   end
 
   def complete
-    update(status: :completed)
+    update(status: :completed, status_changed_at: Time.current)
   end
 
   def cancel(reason: '')
-    update(status: :cancelled, status_message: reason)
+    update(status: :cancelled, status_message: reason, status_changed_at: Time.current)
   end
 
   def error(message: '')
-    update(status: :errored, status_message: message)
+    update(status: :errored, status_message: message, status_changed_at: Time.current)
   end
 end
