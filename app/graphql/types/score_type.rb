@@ -13,6 +13,7 @@ Types::ScoreType = GraphQL::ObjectType.define do
   field :lookback, !Types::LookbackEnum
   field :product_id, !types.ID
   field :filter, Types::JSONType
+  field :status, !types.String
 
   field :product do
     type !Types::Product

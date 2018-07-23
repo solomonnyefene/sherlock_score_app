@@ -10,6 +10,8 @@ class ScoreFilterWorker
   def perform(score_id)
     @score_id = score_id
 
+    score.start
+
     if score.filter
       raise StandardError, "Segment has invalid filter tree." unless filter_tree.valid?
 
@@ -35,8 +37,9 @@ class ScoreFilterWorker
         end
 
         connection.execute('COMMIT')
-      rescue
+      rescue Exception => e
         connection.execute('ROLLBACK')
+        score.error(message: "#{class.name} error: #{e.message}")
 
         raise
       end
@@ -57,6 +60,7 @@ class ScoreFilterWorker
         connection.execute('COMMIT')
       rescue
         connection.execute('ROLLBACK')
+        score.error(message: "#{class.name} error: #{e.message}")
 
         raise
       end

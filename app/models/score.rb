@@ -1,5 +1,6 @@
 class Score < ApplicationRecord
   VALID_LOOKBACKS = [1, 7, 30].freeze
+
   belongs_to :product
 
   has_many :connections
@@ -10,10 +11,11 @@ class Score < ApplicationRecord
   validates :product, presence: true
   #validate :config_conforms_to_spec, if: :config?
 
+  include AsynchronouslyUpdatable
+
   def config?
     config.present?
   end
-
 
   def lookback_in_days
     config_hash[:lookback].to_i / (24 * 60 * 60 * 1000)

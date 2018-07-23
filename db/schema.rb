@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20180719131614) do
+ActiveRecord::Schema.define(version: 20180723161554) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
@@ -82,6 +82,8 @@ ActiveRecord::Schema.define(version: 20180719131614) do
     t.string "name"
     t.integer "lookback", null: false
     t.json "filter"
+    t.string "status", default: "completed", null: false
+    t.text "status_message"
     t.index ["product_id"], name: "index_scores_on_product_id"
   end
 

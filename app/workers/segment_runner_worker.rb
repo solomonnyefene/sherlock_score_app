@@ -53,8 +53,9 @@ class SegmentRunnerWorker
         ].squish)
 
         connection.execute('COMMIT')
-      rescue
+      rescue Exception => e
         connection.execute('ROLLBACK')
+        score.error(message: "#{class.name} error: #{e.message}")
 
         raise
       end
@@ -70,6 +71,7 @@ class SegmentRunnerWorker
 
     IntegrationRunnerWorker.perform_async(product_id, score_id)
 
+    score.complete
     connection.close
   end
 
