@@ -2,7 +2,8 @@ import $ from 'jquery';
 import React from 'react'
 import ReactDOM from 'react-dom'
 import {  BrowserRouter as Router } from 'react-router-dom'
-import App from 'start_up/App'
+import App from 'start_up/App';
+import AppProvider from 'start_up/AppProvider';
 import Product from 'models/product'
 import ApolloClient from "apollo-boost"
 import { ApolloProvider } from "react-apollo"
@@ -42,18 +43,20 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   ReactDOM.render(
-    <ApolloProvider client={client}>
-      <Router onChange={() => $(window).trigger(ROUTE_CHANGE)}>
-      <App
-        product={product}
-        user={userJSON}
-        account={accountJSON}
-        subscription={subscriptionJSON}
-        stripeApiKey={stripeApiKey}
-        lastExport={lastExport}
-      />
-      </Router>
-    </ApolloProvider>,
+    <AppProvider>
+      <ApolloProvider client={client}>
+        <Router onChange={() => $(window).trigger(ROUTE_CHANGE)}>
+        <App
+          product={product}
+          user={userJSON}
+          account={accountJSON}
+          subscription={subscriptionJSON}
+          stripeApiKey={stripeApiKey}
+          lastExport={lastExport}
+        />
+        </Router>
+      </ApolloProvider>
+    </AppProvider>,
     document.getElementById('app-root')
   );
 });
