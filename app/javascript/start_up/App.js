@@ -8,28 +8,28 @@ import {
   withRouter
 } from 'react-router-dom';
 import FocusStack, { ROUTE_CHANGE } from 'focus_stack/focus_stack';
-import Dashboard from '../dashboard';
-import Preview from '../preview';
-import Users from '../users';
+import Dashboard from 'dashboard';
+import Preview from 'preview';
+import Users from 'users';
 import UserDetails from 'users/details';
 import Accounts from 'accounts';
 import AccountDetails from 'accounts/details';
-import Activity from '../activity';
-import ActivityDetails from '../activity/details';
-import SegmentsOverview from '../segments/overview';
+import Activity from 'activity';
+import ActivityDetails from 'activity/details';
+import SegmentsOverview from 'segments/overview';
 import SegmentsDetail from 'segments/detail';
 import NewSegment from 'segments/new';
 import NewScore from 'score/new';
 import EditScore from 'score/edit'
-import Settings from '../settings';
-import MyAccount from '../my_account';
+import Settings from 'settings';
+import MyAccount from 'my_account';
 import { Destinations, ConnectDestination, ConfigureDestination } from 'routes/destinations';
-import Header from './layout/header';
-import Footer from './layout/footer';
+import Header from 'components/layout/header';
+import Footer from 'components/layout/footer';
 import Test from 'test';
 import Filters from 'models/filters';
 import Paywall from 'views/paywall';
-import Blank from './blank'
+import Blank from 'components/blank'
 import { withApollo, graphql } from 'react-apollo'
 import gql from 'graphql-tag'
 import { SessionContext } from 'context'

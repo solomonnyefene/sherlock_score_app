@@ -2,7 +2,7 @@ import $ from 'jquery';
 import React from 'react'
 import ReactDOM from 'react-dom'
 import {  BrowserRouter as Router } from 'react-router-dom'
-import App from 'components/app'
+import App from 'start_up/App'
 import Product from 'models/product'
 import ApolloClient from "apollo-boost"
 import { ApolloProvider } from "react-apollo"
