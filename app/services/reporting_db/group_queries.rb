@@ -80,30 +80,43 @@ module ReportingDB
       ].squish, profile_id).first.values.first
     end
 
-    def top_groups_by_event(event_id, profile_id, lookback: 7, limit: 20)
+    def top_groups_by_event(event_id, profile_id, display_trait:, trait_scope:, lookback: 7, limit: 20)
+      group_select = "trv.last_value as name"
+      group_join = %[
+        LEFT JOIN group_traits_resolved_values trv
+          ON trv.group_id = g.id
+          AND trv.trait_name = '#{ escape(display_trait) }'
+      ].squish
+
+      user_select = "MIN(trv.last_value) as name"
+      user_join = %[
+        LEFT JOIN user_traits_resolved_values trv
+          ON trv.user_id = ug.user_id
+          AND trv.trait_name = '#{ escape(display_trait) }'
+          AND trv.last_value IS NOT NULL
+      ].squish
+
       query(%[
         SELECT
+          #{ trait_scope === 'user' ? user_select : group_select },
           g.id as id,
           profile_id,
-          gtrv.last_value as name,
           SUM(uec.count) as count,
           t.score_today as score,
           t.score_#{lookback}d_ago as score_last_period
         FROM groups g
-        JOIN user_groups ug
+        LEFT JOIN user_groups ug
           ON ug.group_id = g.id AND ug.user_id NOT IN (SELECT user_id FROM user_blacklist)
-        JOIN user_event_counts uec
+          LEFT JOIN user_event_counts uec
           ON uec.user_id = ug.user_id
           AND uec.event_id = ?
           AND days_ago < ?
-        JOIN current_group_score_trends_#{lookback}d t
+          LEFT JOIN current_group_score_trends_#{lookback}d t
           ON t.group_id = g.id AND t.profile_id = ?
-        JOIN group_traits_resolved_values gtrv
-          ON gtrv.group_id = g.id
-          AND gtrv.trait_name = 'name'
+          #{ trait_scope === 'user' ? user_join : group_join }
         WHERE id NOT IN (SELECT group_id FROM group_blacklist)
           AND profile_id = ?
-        GROUP BY g.id, profile_id,  gtrv.last_value
+        GROUP BY g.id, profile_id #{ trait_scope === 'user' ? '' : ',1' }
         ORDER BY count DESC
         LIMIT ?
       ].squish, event_id, lookback, profile_id, profile_id, limit)

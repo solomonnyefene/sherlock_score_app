@@ -34,7 +34,12 @@ Types::Event = GraphQL::ObjectType.define do
   field :top_accounts do
     type !types[!Types::Account]
     resolve -> (event, args, ctx) {
-      ctx[:db].top_groups_by_event(event["id"], ctx[:score].id, lookback: ctx[:lookback] || ctx[:score].lookback)
+      ctx[:db].top_groups_by_event(
+        event["id"],
+        ctx[:score].id,
+        display_trait: ctx[:score].product.account_display_name_mapping || 'name' || 'account name' || 'tracking_id',
+        trait_scope: ctx[:score].product.account_id_mapping === 'group id' ? 'group' : 'user',
+        lookback: ctx[:lookback] || ctx[:score].lookback)
     }
   end
 end
