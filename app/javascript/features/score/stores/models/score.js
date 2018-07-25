@@ -14,6 +14,9 @@ class Score extends PersistedModel {
   @computed get isValid() {
     return true // return this.filter.isValid;
   }
+
+  // TODO: Rake task to set config
+  // Getting event weights
 }
 
 export default Score;

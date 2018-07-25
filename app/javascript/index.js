@@ -54,7 +54,7 @@ document.addEventListener('DOMContentLoaded', () => {
           account={accountJSON}
           subscription={subscriptionJSON}
           lastExport={lastExport}
-          scores={scoresJSON}
+          scores={scoresJSON || []}
         />
       </Router>
     </AppProvider>,
