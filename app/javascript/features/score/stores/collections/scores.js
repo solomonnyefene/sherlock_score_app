@@ -1,6 +1,6 @@
 import { action, } from 'mobx';
 import { Collection, } from 'lib/stores';
-// import { siteStore, } from 'features/stores';
+import currentProductStore from 'features/current_product/store';
 // import { DEFAULT_OPERAND, } from 'features/campaigns/constants';
 
 import { Score } from '../models';
@@ -10,7 +10,7 @@ class Scores extends Collection {
 
   constructor(config = {}) {
     const endpoints = {
-      load: `products/${productStore.id}/scores`,
+      load: `products/${currentProductStore.id}/scores`,
       mutate: '/scores',
     };
 

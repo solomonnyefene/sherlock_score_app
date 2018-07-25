@@ -1,5 +1,7 @@
 {
   "presets": [
+    "es2015",
+    "stage-1",
     [
       "env",
       {
@@ -11,12 +13,13 @@
         "useBuiltIns": true
       }
     ],
-    "react"
+    "react",
+    "mobx"
   ],
   "plugins": [
+    "transform-decorators-legacy",
     "syntax-dynamic-import",
     "transform-class-properties",
-    "transform-decorators-legacy",
     "transform-object-rest-spread",
     [
       "transform-class-properties",

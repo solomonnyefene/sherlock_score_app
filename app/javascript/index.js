@@ -20,6 +20,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const productJSON = window.Score.product || {};
   const userJSON = window.Score.user || {};
   const accountJSON = window.Score.account || {};
+  const scoresJSON = window.Score.scores || [];
   const subscriptionJSON = window.Score.subscription || {};
   const stripeApiKey = window.Score.stripeApiKey || '';
   const product = new Product(productJSON);
@@ -53,6 +54,7 @@ document.addEventListener('DOMContentLoaded', () => {
           account={accountJSON}
           subscription={subscriptionJSON}
           lastExport={lastExport}
+          scores={scoresJSON}
         />
       </Router>
     </AppProvider>,

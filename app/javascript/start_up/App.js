@@ -33,6 +33,7 @@ import { withApollo, graphql } from 'react-apollo'
 import gql from 'graphql-tag'
 import { SessionContext } from 'context'; // TODO: Remove/bootstrap score
 import ConfigureScore from 'components/configure_score';
+import { injectStores } from 'lib/stores';
 
 const QUERY = gql`
 query App {
@@ -57,6 +58,11 @@ query App {
 }
 `
 
+const stores = {
+  currentProductStore: 'currentProductStore',
+  scoresStore: 'scoresStore'
+};
+
 @withRouter
 @withApollo
 @graphql(QUERY, {
@@ -65,6 +71,7 @@ query App {
     fetchPolicy: 'cache-and-network'
   })
 })
+@injectStores(stores)
 class App extends Component {
   static propTypes = {
     user: PropTypes.object,
@@ -84,6 +91,13 @@ class App extends Component {
 
   componentWillMount() {
     this._focusStack = new FocusStack();
+  }
+
+  componentWillMount () {
+    const { scores, scoresStore, product, currentProductStore } = this.props;
+
+    currentProductStore.id = product.id;
+    scoresStore.scores.replace(scores);
   }
 
   componentDidUpdate(prevProps) {

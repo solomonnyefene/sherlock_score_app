@@ -1,9 +1,9 @@
-import { currentUserStore } from './current_user';
-import { currentProductStore } from './current_product';
-import { scoreStore } from './score';
+import currentUserStore from './current_user/stores/current_user';
+import currentProductStore from './current_product/store';
+import scoresStore from './score/stores/stores';
 
 export {
   currentUserStore,
   currentProductStore,
-  scoreStore,
+  scoresStore,
 };

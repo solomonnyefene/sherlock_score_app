@@ -1,5 +1,5 @@
 import { computed, observable, } from 'mobx';
-import { PersistedModel, } from 'lib/stores';
+import PersistedModel from 'lib/stores/persisted_model';
 // import Filter from 'features/filters/stores/models/filter';
 import { DEFAULT_FILTER, } from 'features/score/constants';
 

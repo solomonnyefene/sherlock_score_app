@@ -36,6 +36,7 @@
     name: "<%= current_user.email.sub(/@.*/, '') %>",
     role: "<%= @accounts_user.role %>"
   };
+  window.Score.scores = <%= raw @scores.to_json %>
   window.Score.stripeApiKey = "<%= ENV['STRIPE_PUBLISHABLE_API_KEY'] %>";
   window.Score.lastExport = <%= @last_export.nil? ? 'null' : "\"#{@last_export}\"".html_safe %>;
 </script>
