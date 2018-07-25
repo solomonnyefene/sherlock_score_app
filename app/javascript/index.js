@@ -6,7 +6,6 @@ import App from 'start_up/App';
 import AppProvider from 'start_up/AppProvider';
 import Product from 'models/product'
 import ApolloClient from "apollo-boost"
-import { ApolloProvider } from "react-apollo"
 import { InMemoryCache } from 'apollo-cache-inmemory'
 import { persistCache } from 'apollo-cache-persist'
 
@@ -16,12 +15,8 @@ const cache = new InMemoryCache()
   storage: window.localStorage,
 });*/
 
-const client = new ApolloClient({
-  cache,
-  connectDevTools: true
-})
-
 document.addEventListener('DOMContentLoaded', () => {
+  const apollo = new ApolloClient({ cache, connectDevTools: true });
   const productJSON = window.Score.product || {};
   const userJSON = window.Score.user || {};
   const accountJSON = window.Score.account || {};
@@ -43,19 +38,23 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   ReactDOM.render(
-    <AppProvider>
-      <ApolloProvider client={client}>
-        <Router onChange={() => $(window).trigger(ROUTE_CHANGE)}>
+    <AppProvider
+      stripeApiKey={stripeApiKey}
+      product={product}
+      user={userJSON}
+      account={accountJSON}
+      subscription={subscriptionJSON}
+      apollo={apollo}
+    >
+      <Router onChange={() => $(window).trigger(ROUTE_CHANGE)}>
         <App
           product={product}
           user={userJSON}
           account={accountJSON}
           subscription={subscriptionJSON}
-          stripeApiKey={stripeApiKey}
           lastExport={lastExport}
         />
-        </Router>
-      </ApolloProvider>
+      </Router>
     </AppProvider>,
     document.getElementById('app-root')
   );

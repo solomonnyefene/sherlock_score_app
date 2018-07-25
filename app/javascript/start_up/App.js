@@ -1,6 +1,5 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
-import { StripeProvider } from 'react-stripe-elements';
 import {
   BrowserRouter as Router,
   Route,
@@ -32,7 +31,7 @@ import Paywall from 'views/paywall';
 import Blank from 'components/blank'
 import { withApollo, graphql } from 'react-apollo'
 import gql from 'graphql-tag'
-import { SessionContext } from 'context'
+import { SessionContext } from 'context'; // TODO: Remove/bootstrap score
 import ConfigureScore from 'components/configure_score';
 
 const QUERY = gql`
@@ -72,44 +71,19 @@ class App extends Component {
     account: PropTypes.object,
     product: PropTypes.object,
     subscription: PropTypes.object,
-    stripeApiKey: PropTypes.string.isRequired,
     lastExport: PropTypes.string
-  };
-
-  static childContextTypes = {
-    product: PropTypes.object,
-    user: PropTypes.object,
-    account: PropTypes.object,
-    subscription: PropTypes.object
   };
 
   constructor(props) {
     super(props)
     this.state = {
-      stripe: null,
       score: null,
       setScore: this.setScore
     }
   }
 
-  getChildContext () {
-    const { product, user, account, subscription } = this.props;
-
-    return { product, user, account, subscription };
-  }
-
   componentWillMount() {
     this._focusStack = new FocusStack();
-  }
-
-  componentDidMount () {
-    const { stripeApiKey } = this.props;
-
-    if (window.Stripe) {
-      this._setStripe();
-    } else {
-      document.querySelector('#stripe-js').addEventListener('load', () => this._setStripe());
-    }
   }
 
   componentDidUpdate(prevProps) {
@@ -144,14 +118,7 @@ class App extends Component {
     console.log(`Score #${score.id} set for session.`)
   }
 
-  _setStripe () {
-    const { stripeApiKey } = this.props;
-    const stripe = window.Stripe(stripeApiKey);
-
-    this.setState({ stripe });
-  }
-
-  _renderApp() {
+  render () {
     const { score } = this.state
     const { lastExport, account, product, subscription: { paywalled } } = this.props;
     const routeProps = { product };
@@ -204,16 +171,6 @@ class App extends Component {
           <Footer />
         </div>
       </SessionContext.Provider>
-    );
-  }
-
-  render() {
-    const { stripe } = this.state;
-
-    return (
-      <StripeProvider stripe={stripe}>
-        {this._renderApp()}
-      </StripeProvider>
     );
   }
 }
