@@ -6,6 +6,14 @@ import ScoreSelector from './score_selector'
 import style from './header.scss';
 import logo from './logo.png';
 
+const LINKS = [
+ { name: 'Dashboard', to: '/dashboard' },
+ { name: 'Users', to: '/users' },
+ { name: 'Accounts', to: '/account-overview' },
+ { name: 'Activity', to: '/activity' },
+ { name: 'Segments', to: '/segments/users' },
+];
+
 const Header = ({ product }) => (
   <header className={ style.header }>
     <nav className={ style.primary }>
@@ -24,47 +32,13 @@ const Header = ({ product }) => (
     <nav className={ style.secondary }>
       <ScoreSelector />
       <ul className={ style.list }>
-        <li className={ style.navItem }>
-          <NavLink
-            to="/dashboard"
-            activeClassName={ style.active }
-          >
-            Dashboard
-          </NavLink>
-        </li>
-        <li className={ style.navItem }>
-          <NavLink
-            to="/users"
-            activeClassName={ style.active }
-          >
-            Users
-          </NavLink>
-        </li>
-        <li className={ style.navItem }>
-          <NavLink
-            to="/account-overview"
-            activeClassName={ style.active }
-          >
-            Accounts
-          </NavLink>
-        </li>
-        <li className={ style.navItem }>
-          <NavLink
-            to="/activity"
-            activeClassName={ style.active }
-          >
-            Activity
-          </NavLink>
-        </li>
-        <li className={ style.navItem }>
-          <NavLink
-            to="/segments/users"
-            activeClassName={ style.active }
-          >
-            Segments
-          </NavLink>
-        </li>
-
+        {LINKS.map(({ name, to }) => (
+          <li key={name} className={style.navItem}>
+            <NavLink to={to} activeClassName={style.active}>
+              {name}
+            </NavLink>
+          </li>
+        ))}
         <li className={ style.search }>
           <Globosearch product={product} />
         </li>
