@@ -7,7 +7,6 @@ import PopupInput from 'components/core/popup_input';
 import Table from 'components/table/simple';
 import { get } from 'util/request_helpers';
 import { round } from 'util/format';
-import { withSession } from 'context';
 import { injectStores } from 'lib/stores';
 
 import styles from './globosearch.scss';

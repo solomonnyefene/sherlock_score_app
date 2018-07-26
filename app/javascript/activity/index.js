@@ -8,7 +8,6 @@ import Table from 'components/table/simple';
 import { titleize } from 'util/format';
 import Paginator from 'components/paginator';
 import LoadingTable from 'components/loading_table';
-import { withSession } from 'context';
 import gql from 'graphql-tag';
 import { graphql } from 'react-apollo';
 import { injectStores } from 'lib/stores';

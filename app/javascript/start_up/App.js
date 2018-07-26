@@ -1,6 +1,7 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
-import { BrowserRouter } from 'react-router-dom'
+import { BrowserRouter } from 'react-router-dom';
+import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import FocusStack, { ROUTE_CHANGE } from 'focus_stack/focus_stack';
 import Header from 'components/layout/header';
 import Footer from 'components/layout/footer';
@@ -17,13 +18,15 @@ const stores = {
 };
 
 @injectStores(stores)
+@observer
 class App extends Component {
   static propTypes = {
     user: PropTypes.object,
     account: PropTypes.object,
     product: PropTypes.object,
     subscription: PropTypes.object,
-    lastExport: PropTypes.string
+    lastExport: PropTypes.string,
+    scoresStore: MobxTypes.observableObject.isRequired,
   };
 
   componentWillMount () {
@@ -34,7 +37,9 @@ class App extends Component {
     scoresStore.scores.replace(scores);
 
     if (scores.length) {
-      scoresStore.currentScoreId = scores[0].id;
+      const [, id,] = window.location.pathname.match(/^\/scores\/(\d+)/) || [];
+
+      scoresStore.currentScoreId = parseInt(id, 10) || scores[0].id;
     }
   }
 
@@ -42,7 +47,6 @@ class App extends Component {
     const {
       lastExport, account, product, subscription: { paywalled }, scoresStore
     } = this.props;
-    const routeProps = { product };
     const score = scoresStore.scores.items[0];
 
     if (paywalled) {
@@ -55,12 +59,6 @@ class App extends Component {
       return <Blank />
     }
 
-    /**
-     * See https://github.com/ReactTraining/react-router/blob/master/packages/react-router/docs/api/Route.md#route-render-methods
-     * to understand why you should use "render" prop instead of "component".
-    */
-    // const hasScoreEventWeights = score && score.event_weights.length !== 0
-    // const isConfiguringScore = window.location.pathname.startsWith("/scores")
     return (
       <BrowserRouter onChange={() => $(window).trigger(ROUTE_CHANGE)}>
         <SessionContext.Provider value={{ score }}>

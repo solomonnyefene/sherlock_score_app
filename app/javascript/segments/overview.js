@@ -1,5 +1,6 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
+import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import { Link } from 'react-router-dom';
 import { withRouter } from 'react-router';
 import styles from './overview.scss';
@@ -10,25 +11,25 @@ import TooltipButton from 'components/core/tooltip_button';
 import buttonStyles from 'views/filters/edit_filter_button.scss';
 import { destroy } from 'util/request_helpers';
 import { noop } from 'lodash';
-import { graphql } from 'react-apollo'
-import gql from 'graphql-tag'
-import { withSession } from 'context'
-import { round } from 'util/format'
+import { graphql } from 'react-apollo';
+import gql from 'graphql-tag';
+import { injectStores } from 'lib/stores';
+import { round } from 'util/format';
 
 const QUERY = gql`
-query Segment($scoreId: Int!) {
-	segments(score_id: $scoreId) {
-    id
-    name
-    type: kind
-    filterDefinition: filter_definition
-    summary {
-      count
-      avgScore: avg_score
+  query Segment($scoreId: Int!) {
+  	segments(score_id: $scoreId) {
+      id
+      name
+      type: kind
+      filterDefinition: filter_definition
+      summary {
+        count
+        avgScore: avg_score
+      }
     }
   }
-}
-`
+`;
 
 const LINGO = {
   "users": {
@@ -39,7 +40,7 @@ const LINGO = {
     title: "Account Segments",
     activeCol: "Accounts"
   }
-}
+};
 
 const actions = ({ id, deleteAction, history }) => ([
   {
@@ -93,19 +94,25 @@ const Loading = () => (
   </div>
 );
 
-@withSession
-@graphql(QUERY, {
-  options: props => ({
-    variables: {
-      scoreId: props.session.score.id
-    }
-  })
-})
+const stores = {
+  scoresStore: 'scoresStore',
+};
+
+const options = ({ scoresStore }) => ({
+  variables: {
+    scoreId: scoresStore.currentScoreId
+  }
+});
+
+@injectStores(stores)
+@observer
+@graphql(QUERY, { options })
 class Overview extends Component {
   static propTypes = {
+    scoresStore: MobxTypes.observableObject.isRequired,
     scope: PropTypes.string.isRequired,
     product: PropTypes.object.isRequired,
-    data: PropTypes.array.isRequired,
+    data: PropTypes.object.isRequired,
     history: PropTypes.object.isRequired
   };
 
@@ -118,7 +125,7 @@ class Overview extends Component {
     }).isRequired
   };
 
-  componentDidMount() {
+  componentDidMount () {
     analytics.track('Segment tab viewed');
   }
 

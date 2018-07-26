@@ -18,6 +18,13 @@ class ScoreSelector extends Component {
     scoresStore: MobxTypes.observableObject.isRequired,
   };
 
+  _handleChange (newId) {
+    const { scoresStore, history } = this.props;
+
+    scoresStore.currentScoreId = newId;
+    history.push(`/scores/${newId}/dashboard`);
+  }
+
   render () {
     const { scoresStore, history } = this.props;
     const scores = scoresStore.scores.items;
@@ -32,7 +39,7 @@ class ScoreSelector extends Component {
         <Select
           valueClass={styles.select}
           options={options}
-          onChange={newId => scoresStore.currentScoreId = newId}
+          onChange={newId => this._handleChange(newId)}
           value={scoresStore.currentScoreId}
           action="+ New score profile"
           onAction={() => history.push('/scores/new')}

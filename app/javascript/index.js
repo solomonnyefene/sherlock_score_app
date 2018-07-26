@@ -1,6 +1,7 @@
 import $ from 'jquery';
 import React from 'react'
 import ReactDOM from 'react-dom'
+import FocusStack, { ROUTE_CHANGE } from 'focus_stack/focus_stack';
 import App from 'start_up/App';
 import AppProvider from 'start_up/AppProvider';
 import Product from 'models/product'

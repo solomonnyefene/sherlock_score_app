@@ -20,6 +20,7 @@ import { Destinations, ConnectDestination, ConfigureDestination } from 'routes/d
 import Test from 'test';
 import Filters from 'models/filters';
 
+// injectScoreStore pass to URLS
 class Router extends Component {
   static propTypes = {
     product: PropTypes.object,
@@ -29,9 +30,15 @@ class Router extends Component {
     const { product } = this.props; // TODO: pull from store
     const routeProps = { product };
 
+    // TODO: Group routes!!!
     return (
       <Switch>
         <Route
+          exact
+          path="/scores/:id/dashboard"
+          component={() => <Dashboard product={product} />}
+        />
+        <Route // deprecated, do not use
           path="/dashboard"
           component={() => <Dashboard product={product} />}
         />
