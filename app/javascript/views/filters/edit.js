@@ -26,7 +26,6 @@ class EditFilter extends Component {
     }).isRequired
   }
 
-
   _onSave () {
     const { score, filter, name } = this.props;
     const { product } = this.context;

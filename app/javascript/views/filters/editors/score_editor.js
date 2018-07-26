@@ -1,20 +1,31 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
+import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import BackboneConnections from 'higher_orders/backbone_connections';
 import Scores from 'collections/scores'
+import { injectStores } from 'lib/stores';
 
+const stores = {
+  scoresStore: 'scoresStore'
+};
+
+@injectStores(stores)
+@observer
 class ScoreEditor extends Component {
+  static propTypes = {
+    scoresStore: MobxTypes.observableObject.isRequired,
+  };
+
   static contextTypes = {
-    score: PropTypes.object,
     product: PropTypes.object
   }
 
   componentDidMount() {
-    const { product, score } = this.context
-    const { filter, filterValues  } = this.props
+    const { product } = this.context
+    const { filter, filterValues, scoresStore  } = this.props
 
-    if (!filterValues.score) {
-      filter.set({ score });
+    if (!filterValues.score || !filterValues.scoreId) {
+      filter.set({ scoreId: scoresStore.currentScoreId });
     }
 
     this.setScoreComparisonMode()
