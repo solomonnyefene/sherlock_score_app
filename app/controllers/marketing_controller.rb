@@ -3,7 +3,8 @@ class MarketingController < ApplicationController
 
   def home
     if current_user
-      redirect_to '/dashboard'
+      redirect_to '/scores/new' unless current_user.products.first.scores.any?
+      redirect_to "/scores/#{current_user.products.first.scores.first.id}/dashboard"
     end
   end
 
@@ -26,7 +27,6 @@ class MarketingController < ApplicationController
     track_events
     redirect_to '/dashboard'
   end
-
 
   private
 

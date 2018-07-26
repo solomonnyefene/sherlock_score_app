@@ -38,7 +38,9 @@
   };
   window.Score.scores = <%= raw @scores.to_json %>
   window.Score.stripeApiKey = "<%= ENV['STRIPE_PUBLISHABLE_API_KEY'] %>";
-  window.Score.lastExport = <%= @last_export.nil? ? 'null' : "\"#{@last_export}\"".html_safe %>;
+  <% if @last_export %>
+    window.Score.lastExport = "<%= @last_export %>";
+  <% end %>
 </script>
 
 <%= javascript_pack_tag 'app' %>

@@ -99,7 +99,7 @@ export default class Dashboard extends Component {
     scoresStore: MobxTypes.observableObject.isRequired,
     data: PropTypes.object.isRequired,
     error: PropTypes.string,
-  }
+  };
 
   _renderLoadingState () {
     return <Heading>Loading…</Heading>;

@@ -29,6 +29,16 @@ class App extends Component {
     scoresStore: MobxTypes.observableObject.isRequired,
   };
 
+  static childContextTypes = {
+    lastExport: PropTypes.string,
+  };
+
+  getChildContext () {
+    const { lastExport } = this.props;
+
+    return { lastExport };
+  }
+
   componentWillMount () {
     const { scores, scoresStore, product, currentProductStore } = this.props;
 
