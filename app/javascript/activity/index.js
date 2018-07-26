@@ -1,17 +1,18 @@
-import React, { Component } from 'react'
-import { Link } from 'react-router-dom'
-import { round } from 'util/format'
-import Heading from 'components/layout/heading'
-import Select from 'components/km_select'
-import Table from 'components/table/simple'
-import { titleize } from 'util/format'
-import Paginator from 'components/paginator'
-import LoadingTable from 'components/loading_table'
-import { LOOKBACK_ENUM_TO_DAYS } from 'util/lookback_conversions'
-import { withSession } from 'context'
-import gql from 'graphql-tag'
-import { graphql } from 'react-apollo'
-import styles from './index.scss'
+import React, { Component } from 'react';
+import { observer, PropTypes as MobxTypes, } from 'mobx-react';
+import { Link } from 'react-router-dom';
+import { round } from 'util/format';
+import Heading from 'components/layout/heading';
+import Select from 'components/km_select';
+import Table from 'components/table/simple';
+import { titleize } from 'util/format';
+import Paginator from 'components/paginator';
+import LoadingTable from 'components/loading_table';
+import { withSession } from 'context';
+import gql from 'graphql-tag';
+import { graphql } from 'react-apollo';
+import { injectStores } from 'lib/stores';
+import styles from './index.scss';
 
 const QUERY = gql`
   query ActivityEvents($scoreId: Int!, $filter: EventsFilter!, $lookback: Int!, $first: Int, $after: Int, $by: String, $order: Order) {
@@ -31,19 +32,19 @@ const QUERY = gql`
       }
     }
   }
-`
+`;
 
 const LOOKBACK_OPTIONS = [
   { name: 'Yesterday', key: 1 },
   { name: 'Last 7 days', key: 7 },
   { name: 'Last 30 days', key: 30 },
   { name: 'Ever', key: 0 },
-]
+];
 const OPTIONS = [
   { name: 'Scored events', key: 'SCORE' },
   { name: 'Non-scored events', key: 'NONSCORED' },
   { name: 'All events', key: 'ALL' }
-]
+];
 
 const COLUMNS = lookback => ([
   {
@@ -73,7 +74,7 @@ const COLUMNS = lookback => ([
     type: 'donut',
     render: ({ avgScorePerUser }) => round((avgScorePerUser * 100), 0)
   }
-])
+]);
 
 const Loading = () => (
   <div>
@@ -85,37 +86,46 @@ const Loading = () => (
       </div>
     </div>
   </div>
-)
+);
 
-@withSession
-@graphql(QUERY, {
-  options: props => ({
-    fetchPolicy: 'cache-and-network',
-    variables: {
-      scoreId: props.session.score.id,
-      filter: 'SCORED',
-      lookback: LOOKBACK_ENUM_TO_DAYS[props.session.score.lookback],
-      first: 50,
-      after: 0,
-      by: 'active_users',
-      order: 'DESC'
-    }
-  })
-})
+const stores = {
+  scoresStore: 'scoresStore',
+};
+
+const options = ({ scoresStore }) => ({
+  fetchPolicy: 'cache-and-network',
+  variables: {
+    scoreId: scoresStore.currentScoreId,
+    filter: 'SCORED',
+    lookback: scoresStore.currentScore.lookback,
+    first: 50,
+    after: 0,
+    by: 'active_users',
+    order: 'DESC'
+  }
+});
+
+@injectStores(stores)
+@observer
+@graphql(QUERY, { options })
 export default class Activity extends Component {
+  static propTypes = {
+    scoresStore: MobxTypes.observableObject.isRequired,
+  };
 
-  constructor(props) {
-    super(props)
+  constructor (props) {
+    super(props);
+
     this.state = {
       by: props.data.variables.by,
       order: props.data.variables.order,
       filter: props.data.variables.filter,
       lookback: props.data.variables.lookback
-    }
+    };
   }
 
-  componentDidMount() {
-    analytics.track('Activity tab viewed')
+  componentDidMount () {
+    analytics.track('Activity tab viewed');
   }
 
   onFilterChange = ({ key }) => {
@@ -168,7 +178,8 @@ export default class Activity extends Component {
       }
     })
   }
-  render() {
+
+  render () {
     const { filter, lookback, by, order } = this.state
     const { networkStatus, error, events } = this.props.data
     switch (networkStatus) {
@@ -190,7 +201,6 @@ export default class Activity extends Component {
               <Select options={OPTIONS} onChange={this.onFilterChange} value={filter} />
             </h1>
             <Table initialSortBy={by} initialSortDirection={order} onSort={this.onSort} columns={COLUMNS(lookback)} data={events.results} />
-
           </div>
         </div>
       </div>
