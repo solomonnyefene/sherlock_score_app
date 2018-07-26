@@ -1,5 +1,5 @@
 import React, { Component } from 'react';
-import PropTypes from 'prop-types';
+import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import { Link, withRouter } from 'react-router-dom';
 import Select from 'components/select';
 import MaterialIcon from 'material-icons-react';
@@ -12,9 +12,10 @@ const stores = {
 
 @withRouter
 @injectStores(stores)
+@observer
 class ScoreSelector extends Component {
   static propTypes = {
-    scoresStore: PropTypes.object.isRequired,
+    scoresStore: MobxTypes.observableObject.isRequired,
   };
 
   render () {

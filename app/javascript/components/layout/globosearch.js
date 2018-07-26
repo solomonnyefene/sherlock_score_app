@@ -1,12 +1,14 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import { withRouter } from 'react-router-dom';
+import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import { any, debounce } from 'underscore';
 import PopupInput from 'components/core/popup_input';
 import Table from 'components/table/simple';
 import { get } from 'util/request_helpers';
 import { round } from 'util/format';
 import { withSession } from 'context';
+import { injectStores } from 'lib/stores';
 
 import styles from './globosearch.scss';
 
@@ -27,9 +29,14 @@ const COLUMNS = [
     type: 'scoreChange',
     render: ({ score_change, score_last_period, score }) => ({ score_change, score_last_period, score })
   }
-]
+];
 
-@withSession
+const stores = {
+  scoresStore: 'scoresStore',
+};
+
+@injectStores(stores)
+@observer
 class Globosearch extends Component {
   state = {
     results: [],
@@ -38,14 +45,13 @@ class Globosearch extends Component {
 
   static propTypes = {
     product: PropTypes.object.isRequired,
-    session: PropTypes.object.isRequired,
-    history: PropTypes.object.isRequired
+    scoresStore: MobxTypes.observableObject.isRequired,
   };
 
   _search (query) {
-    const { session } = this.props;
+    const { scoresStore } = this.props;
     const escapedQuery = window.encodeURIComponent(query);
-    const url = `/scores/${session.score.id}/globosearches/${escapedQuery}`;
+    const url = `/scores/${scoresStore.currentScoreId}/globosearches/${escapedQuery}`;
 
     this.setState({ querying: true }, () => {
       get(url, ({ results }) => this.setState({ results, querying: false }));
@@ -65,6 +71,12 @@ class Globosearch extends Component {
   }
 
   render () {
+    const { scoresStore } = this.props;
+
+    if (!scoresStore.currentScoreId) {
+      return null;
+    }
+
     return (
       <div className={styles.container}>
         <PopupInput
@@ -79,4 +91,4 @@ class Globosearch extends Component {
   }
 }
 
-export default withRouter(Globosearch);
+export default Globosearch;

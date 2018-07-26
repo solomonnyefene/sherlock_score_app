@@ -39,7 +39,7 @@ const Header = ({ product }) => (
             </NavLink>
           </li>
         ))}
-        <li className={ style.search }>
+        <li className={style.search}>
           <Globosearch product={product} />
         </li>
       </ul>
