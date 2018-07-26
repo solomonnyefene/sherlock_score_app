@@ -31,6 +31,10 @@ class App extends Component {
     this._focusStack = new FocusStack();
     currentProductStore.id = product.id;
     scoresStore.scores.replace(scores);
+
+    if (scores.length) {
+      scoresStore.currentScoreId = scores[0].id;
+    }
   }
 
   render () {
