@@ -171,7 +171,7 @@ class Overview extends Component {
 
   render () {
     const { subscription: { stripe_plan_id }, account: { custom_segments_allowed } } = this.context
-    const { scope, data, session } = this.props
+    const { scope, data } = this.props
     const { networkStatus, error, segments } = data
 
     // Handle loading and error states.

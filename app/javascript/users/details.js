@@ -1,18 +1,18 @@
-import React, { Component } from 'react'
-import PropTypes from 'prop-types'
-import styles from './details.scss'
-import { Link } from 'react-router-dom'
-import classNames from 'classnames'
-import Hero from 'components/hero'
-import Table from 'components/table/simple'
-import { toCapitalizedWords } from 'util/casing'
-import { numeric, round } from 'util/format'
-import { findWhere, keys } from 'underscore'
-import Select from 'components/km_select'
-import { withSession } from 'context'
-import { graphql } from 'react-apollo'
-import gql from 'graphql-tag'
-import { LOOKBACK_ENUM_TO_DAYS } from 'util/lookback_conversions'
+import React, { Component } from 'react';
+import PropTypes from 'prop-types';
+import { observer, PropTypes as MobxTypes, } from 'mobx-react';
+import styles from './details.scss';
+import { Link } from 'react-router-dom';
+import classNames from 'classnames';
+import Hero from 'components/hero';
+import Table from 'components/table/simple';
+import { toCapitalizedWords } from 'util/casing';
+import { numeric, round } from 'util/format';
+import { findWhere, keys } from 'underscore';
+import Select from 'components/km_select';
+import { injectStores } from 'lib/stores';
+import { graphql } from 'react-apollo';
+import gql from 'graphql-tag';
 import { METHODS } from 'http';
 
 const LOOKBACK_OPTIONS = [
@@ -192,25 +192,35 @@ const TRAITS = {
   }
 }
 
-@withSession
-@graphql(QUERY, {
-  options: props => ({
-    fetchPolicy: 'cache-and-network',
-    variables: {
-      id: parseInt(props.id),
-      lookback: LOOKBACK_ENUM_TO_DAYS[props.session.score.lookback],
-      scoreId: props.session.score.id,
-      first: 50,
-      after: 0,
-      by: 'weight',
-      order: 'DESC'
-    }
-  })
-})
+const stores = {
+  scoresStore: 'scoresStore'
+};
+
+const options = ({ id, scoresStore }) => ({
+  fetchPolicy: 'cache-and-network',
+  variables: {
+    id: parseInt(id, 10),
+    lookback: scoresStore.currentScore.lookback,
+    scoreId: scoresStore.currentScoreId,
+    first: 50,
+    after: 0,
+    by: 'weight',
+    order: 'DESC'
+  }
+});
+
+@injectStores(stores)
+@observer
+@graphql(QUERY, { options })
 export default class UserDetails extends Component {
   static propTypes = {
     data: PropTypes.object.isRequired,
-  }
+    scoresStore: MobxTypes.observableObject.isRequired,
+  };
+
+  static contextTypes = {
+    lastExport: PropTypes.string.isRequired,
+  };
 
   constructor(props) {
     super(props)
@@ -219,7 +229,7 @@ export default class UserDetails extends Component {
     // down as props so we need to keep track of the lookback variables
     // ourselves.
     this.state = {
-      lookback: LOOKBACK_ENUM_TO_DAYS[props.session.score.lookback]
+      lookback: props.scoresStore.currentScore.lookback
     }
   }
   componentDidMount() {
@@ -287,7 +297,7 @@ export default class UserDetails extends Component {
     return (
       <div>
 
-      <Hero scope="user" lastExport={""} scoreOverTime={[]} email={""} header={""} subHeader={""} score={0} scoreEmoji={""} showAvatar={true} />
+      <Hero scope="user" lastExport="" scoreOverTime={[]} email="" header="" subHeader="" score={0} scoreEmoji="" showAvatar />
       <div className={styles.container}>
         <div className={styles.stats}>
           <div className={styles.cell}>
@@ -317,7 +327,7 @@ export default class UserDetails extends Component {
   }
 
   render() {
-    const { session, data } = this.props
+    const { scoresStore, data } = this.props
     const { networkStatus, error, user, variables } = data
 
     switch (networkStatus) {
@@ -336,10 +346,10 @@ export default class UserDetails extends Component {
       <div>
 
         <Hero
-          scoreId={session.score.id}
+          scoreId={scoresStore.currentScoreId}
           excluded={user.excluded}
           id={user.id} scope="user"
-          lastExport={session.score.lastExport}
+          lastExport={this.context.lastExport}
           scoreOverTime={user.scoreOverTime}
           email={user.email}
           header={user.email}
