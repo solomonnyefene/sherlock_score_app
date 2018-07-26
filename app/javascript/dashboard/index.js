@@ -97,7 +97,8 @@ const options = ({ scoresStore }) => ({
 export default class Dashboard extends Component {
   static propTypes = {
     scoresStore: MobxTypes.observableObject.isRequired,
-    data: PropTypes.object.isRequired
+    data: PropTypes.object.isRequired,
+    error: PropTypes.string,
   }
 
   _renderLoadingState () {

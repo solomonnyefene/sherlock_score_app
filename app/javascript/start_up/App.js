@@ -1,5 +1,6 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
+import { BrowserRouter } from 'react-router-dom'
 import FocusStack, { ROUTE_CHANGE } from 'focus_stack/focus_stack';
 import Header from 'components/layout/header';
 import Footer from 'components/layout/footer';
@@ -61,15 +62,17 @@ class App extends Component {
     // const hasScoreEventWeights = score && score.event_weights.length !== 0
     // const isConfiguringScore = window.location.pathname.startsWith("/scores")
     return (
-      <SessionContext.Provider value={{ score }}>
-        <div>
-          <Header product={product} />
-          <main>
-            <Router product={product} />
-          </main>
-          <Footer />
-        </div>
-      </SessionContext.Provider>
+      <BrowserRouter onChange={() => $(window).trigger(ROUTE_CHANGE)}>
+        <SessionContext.Provider value={{ score }}>
+          <div>
+            <Header product={product} />
+            <main>
+              <Router product={product} />
+            </main>
+            <Footer />
+          </div>
+        </SessionContext.Provider>
+      </BrowserRouter>
     );
   }
 }

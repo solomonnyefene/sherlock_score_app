@@ -5,7 +5,7 @@ import Paginator from 'components/paginator'
 import { round } from 'util/format'
 import styles from './overview.scss'
 
-const NON_EVENT_COLUMNS = ['id', 'email', 'user_id', 'score', 'score_yesterday', 'score_last_period', 'score_change', 'profile_id']
+const NON_EVENT_COLUMNS = ['id', 'email', 'user_id', 'score', 'score_yesterday', 'score_last_period', 'score_change', 'profile_id'];
 const COLUMNS = [
   {
     id: 'email',
@@ -28,26 +28,17 @@ const COLUMNS = [
     width: 100,
     render: ({ score_change, score_last_period, score }) => ({ score_change, score_last_period, score })
   }
-]
+];
 const LOADER_EVENTS = [
-  {
-    name: 'Event A'
-  },
-  {
-    name: 'Event B'
-  },
-  {
-    name: 'Event C'
-  },
-  {
-    name: 'Event D'
-  }
-]
-
+  { name: 'Event A' },
+  { name: 'Event B' },
+  { name: 'Event C' },
+  { name: 'Event D' },
+];
 
 export default class Overview extends Component {
   static propTypes = {
-    error: PropTypes.object.isRequired,
+    error: PropTypes.string,
     networkStatus: PropTypes.number.isRequired,
     score: PropTypes.object,
     fetchMore: PropTypes.func.isRequired
@@ -98,14 +89,15 @@ export default class Overview extends Component {
           <Table
             loading={true}
             loaderColumns={[...COLUMNS, ...LOADER_EVENTS]}
-            fixedColumn={true}/>
-        )
+            fixedColumn={true}
+          />
+        );
       case 8:
-        console.error('[Users > Overview] ', error)
-        break
+        console.error('[Users > Overview] ', error);
+        break;
     }
 
-    let columns = COLUMNS
+    let columns = COLUMNS;
     if (users.results[0]) {
       const eventColumns = users.results[0].events
         .filter(e => NON_EVENT_COLUMNS.indexOf(e.name) == -1)
@@ -120,9 +112,9 @@ export default class Overview extends Component {
               return round(event.count, 0)
             }
           }
-        }))
+        }));
 
-        columns = [...columns, ...eventColumns]
+        columns = [...columns, ...eventColumns];
     }
 
     return (
@@ -136,12 +128,13 @@ export default class Overview extends Component {
           fixedColumn={true}
         />
         <div className={styles.footer}>
-            <Paginator
-              onPageChange={this.onPageChange}
-              total={users.total}
-              perPage={users.first}
-              totalPages={Math.ceil(users.total / users.first)}
-              currentPage={(users.after + users.first) / users.first} />
+          <Paginator
+            onPageChange={this.onPageChange}
+            total={users.total}
+            perPage={users.first}
+            totalPages={Math.ceil(users.total / users.first)}
+            currentPage={(users.after + users.first) / users.first}
+          />
         </div>
       </div>
     )

@@ -1,19 +1,20 @@
-import React, { Component } from 'react'
-import PropTypes from 'prop-types'
-import { Link } from 'react-router-dom'
-import getScore from 'components/decorators/get_score'
-import lookup from 'decorators/lookup'
-import styles from './index.scss'
-import Table from 'components/table/simple'
-import Paginator from 'components/paginator'
-import Heading from 'components/layout/heading'
-import { round } from 'util/format'
-import AccountSettings from './components/settings'
-import Notice from 'components/core/notice'
-import Upgrade from './upgrade'
-import gql from 'graphql-tag'
-import { graphql } from 'react-apollo'
-import { withSession } from 'context'
+import React, { Component } from 'react';
+import PropTypes from 'prop-types';
+import { observer, PropTypes as MobxTypes, } from 'mobx-react';
+import { Link } from 'react-router-dom';
+import getScore from 'components/decorators/get_score';
+import lookup from 'decorators/lookup';
+import styles from './index.scss';
+import Table from 'components/table/simple';
+import Paginator from 'components/paginator';
+import Heading from 'components/layout/heading';
+import { round } from 'util/format';
+import AccountSettings from './components/settings';
+import Notice from 'components/core/notice';
+import Upgrade from './upgrade';
+import gql from 'graphql-tag';
+import { graphql } from 'react-apollo';
+import { injectStores } from 'lib/stores';
 
 const QUERY = gql`
   query Accounts($scoreId: Int!, $first: Int, $after: Int, $by: String, $order: Order) {
@@ -34,7 +35,11 @@ const QUERY = gql`
       }
     }
   }
-`
+`;
+
+const stores = {
+  scoresStore: 'scoresStore'
+};
 
 const COLUMNS = [
   {
@@ -73,26 +78,26 @@ const COLUMNS = [
     id: 'created_at',
     name: "Days Since Sign Up",
     type: 'dash'
-  }
-]
+  },
+];
 
-@withSession
-@graphql(QUERY, {
-  options: props => ({
-    variables: {
-      scoreId: props.session.score.id,
-      limit: 50,
-      offset: 0,
-      by: 'score',
-      order: 'DESC'
-    }
-  })
-})
+const options = ({ scoresStore }) => ({
+  variables: {
+    scoreId: scoresStore.currentScoreId,
+    limit: 50,
+    offset: 0,
+    by: 'score',
+    order: 'DESC'
+  }
+});
+
+@injectStores(stores)
+@observer
+@graphql(QUERY, { options })
 class Accounts extends Component {
-
-  state = {
-    showSettings: false
-  }
+  static propTypes = {
+    scoresStore: MobxTypes.observableObject.isRequired,
+  };
 
   static contextTypes = {
     subscription: PropTypes.shape({
@@ -100,10 +105,14 @@ class Accounts extends Component {
       trial_end: PropTypes.string,
       stripe_plan_id: PropTypes.string
     }).isRequired
-  }
+  };
 
-  componentDidMount() {
-    analytics.track('Account overview viewed')
+  state = {
+    showSettings: false
+  };
+
+  componentDidMount () {
+    analytics.track('Account overview viewed');
   }
 
   onPageChange = page => {

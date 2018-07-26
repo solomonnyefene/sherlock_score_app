@@ -27,6 +27,7 @@ class Router extends Component {
 
   render () {
     const { product } = this.props; // TODO: pull from store
+    const routeProps = { product };
 
     return (
       <Switch>

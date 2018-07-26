@@ -1,7 +1,6 @@
 import $ from 'jquery';
 import React from 'react'
 import ReactDOM from 'react-dom'
-import {  BrowserRouter as Router } from 'react-router-dom'
 import App from 'start_up/App';
 import AppProvider from 'start_up/AppProvider';
 import Product from 'models/product'
@@ -47,16 +46,14 @@ document.addEventListener('DOMContentLoaded', () => {
       subscription={subscriptionJSON}
       apollo={apollo}
     >
-      <Router onChange={() => $(window).trigger(ROUTE_CHANGE)}>
-        <App
-          product={product}
-          user={userJSON}
-          account={accountJSON}
-          subscription={subscriptionJSON}
-          lastExport={lastExport}
-          scores={scoresJSON || []}
-        />
-      </Router>
+      <App
+        product={product}
+        user={userJSON}
+        account={accountJSON}
+        subscription={subscriptionJSON}
+        lastExport={lastExport}
+        scores={scoresJSON || []}
+      />
     </AppProvider>,
     document.getElementById('app-root')
   );
