@@ -1,5 +1,6 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
+import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import style from './index.scss';
 import classNames from 'classnames';
 import Summary from './components/summary';
@@ -7,12 +8,14 @@ import ChartWithTabs from './components/chart_with_tabs';
 import TopUsers from './components/top_users';
 import TopAccounts from './components/top_accounts';
 import Breakdown from './components/breakdown';
-import getScore from 'components/decorators/get_score'
-import BackboneConnections from 'higher_orders/backbone_connections';
 import Heading from 'components/layout/heading'
 import gql from 'graphql-tag'
 import { graphql } from 'react-apollo'
-import { withSession } from 'context'
+import { injectStores } from 'lib/stores';
+import {
+  APOLLO_LOADING, APOLLO_SET_VARIABLES, APOLLO_FETCH_MORE, APOLLO_REFETCH,
+  APOLLO_POLL, APOLLO_READY, APOLLO_ERROR
+} from 'constants/apollo';
 
 const QUERY = gql`
   query Dashboard($scoreId: Int!) {
@@ -78,37 +81,55 @@ const QUERY = gql`
   }
 `
 
-@withSession
-@graphql(QUERY, { options: props => ({ variables: { scoreId: props.session.score.id } }) })
+const stores = {
+  scoresStore: 'scoresStore'
+};
+
+const options = ({ scoresStore }) => ({
+  variables: {
+    scoreId: scoresStore.currentScoreId
+  }
+});
+
+@injectStores(stores)
+@observer
+@graphql(QUERY, { options })
 export default class Dashboard extends Component {
   static propTypes = {
-    session: PropTypes.object.isRequired,
+    scoresStore: MobxTypes.observableObject.isRequired,
     data: PropTypes.object.isRequired
   }
 
-  render () {
-    const { error, networkStatus, score, accounts, users } = this.props.data
-    switch (networkStatus) {
-      case 1:
-        return (
-          <Heading>
-            Loading...
-          </Heading>
-        )
-      case 8:
-        console.error('[Dashboard] ', error)
-        alert(error.message)
-    }
+  _renderLoadingState () {
+    return <Heading>Loading…</Heading>;
+  }
+
+  _renderErrorState () {
+    console.error('[Dashboard]', this.props.error);
+
+    return <Heading>There was an error loading your dashboard.</Heading>;
+  }
+
+  _renderDashboard () {
+    const { score, users, accounts } = this.props.data;
 
     return (
       <div>
         <Heading>
-          { score.name } dashboard
+          {score.name} dashboard
         </Heading>
-
         <div className={style.dashboardContainer}>
-          <Summary lookback={score.lookback} {...score.summary} />
-          <ChartWithTabs activeUsersCount={score.summary.activeUsers} lastExport={score.lastExport} quantiles={score.quantiles} scoreOverTime={score.scoreOverTime} activeUsersOverTime={score.activeUsersOverTime} />
+          <Summary
+            lookback={score.lookback}
+            {...score.summary}
+          />
+          <ChartWithTabs
+            activeUsersCount={score.summary.activeUsers}
+            lastExport={score.lastExport}
+            quantiles={score.quantiles}
+            scoreOverTime={score.scoreOverTime}
+            activeUsersOverTime={score.activeUsersOverTime}
+          />
           <div className={classNames(style.topContainer)}>
             <TopUsers users={users.results} />
             <TopAccounts accounts={accounts} />
@@ -117,5 +138,19 @@ export default class Dashboard extends Component {
         </div>
       </div>
     );
+  }
+
+  render () {
+    switch (this.props.data.networkStatus) {
+      case APOLLO_LOADING:
+      case APOLLO_SET_VARIABLES:
+      case APOLLO_FETCH_MORE:
+      case APOLLO_REFETCH:
+      case APOLLO_POLL: return this._renderLoadingState();
+      case APOLLO_READY: return this._renderDashboard();
+      case APOLLO_ERROR: return this._renderErrorState();
+      default:
+        return null;
+    }
   }
 }
