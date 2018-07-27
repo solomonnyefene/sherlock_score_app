@@ -46,7 +46,7 @@ export default class Hero extends Component {
   onOpenExclude = () => this.setState({ excludeModal: true })
   onCloseExclude = () => this.setState({ excludeModal: false })
   onSubmitExclude = () => {
-    post(`/scores/${this.props.scoreId}/blacklist/${this.props.scope}s`, { id: this.props.id })
+    post(`/queries/scores/${this.props.scoreId}/blacklist/${this.props.scope}s`, { id: this.props.id })
     .then(() => {
       this.setState({ includeModal: false })
       location.reload()
@@ -56,7 +56,7 @@ export default class Hero extends Component {
   onOpenInclude = () => this.setState({ includeModal: true })
   onCloseInclude = () => this.setState({ includeModal: false })
   onSubmitInclude = () => {
-    destroy(`/scores/${this.props.scoreId}/blacklist/${this.props.scope}s/${this.props.id}`)
+    destroy(`/queries/scores/${this.props.scoreId}/blacklist/${this.props.scope}s/${this.props.id}`)
     .then(() => {
       this.setState({ includeModal: false })
       location.reload()
