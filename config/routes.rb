@@ -65,19 +65,6 @@ Rails.application.routes.draw do
         resources :users, only: [:create, :index, :show, :destroy]
         resources :accounts, only: [:create, :index, :show, :destroy], controller: 'groups'
       end
-
-      # get '/event/:id', to: 'activity#show'
-      # get '/tenure', to: 'users#tenure'
-
-      # resources :groups, only: [:index, :show]
-      # resources :active_users, only: :index
-      # resources :activity, only: [:index, :show]
-      # resources :users, only: [:index, :show]
-      # resources :segments, only: [:index, :show]
-      # get '/dashboard/active_users', to: 'dashboard#active_users'
-      # get '/dashboard/summary', to: 'dashboard#summary'
-      # get '/dashboard/charts', to: 'dashboard#charts'
-      # get '/dashboard/event_breakdown', to: 'dashboard#event_breakdown'
     end
   end
 
