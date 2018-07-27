@@ -14,7 +14,7 @@ module Queries
 
         next unless filter_tree.valid?
 
-        subjects = db.subjects_in_custom_segment(filter_tree.scope, filter_tree.to_sql)
+        subjects = db.subjects_in_segment(filter_tree.scope, filter_tree.to_sql)
 
         if filter_tree.user_segment?
           results = db.summarize_custom_user_segment(
@@ -46,7 +46,7 @@ module Queries
 
       render json: { error: 'Segment has invalid filter tree.' }, status: 422 unless filter_tree.valid?
 
-      subjects = db.subjects_in_custom_segment(filter_tree.scope, filter_tree.to_sql)
+      subjects = db.subjects_in_segment(filter_tree.scope, filter_tree.to_sql)
 
       if filter_tree.user_segment?
         @result = db.find_custom_user_segment(
@@ -75,7 +75,7 @@ module Queries
       if filter_tree.valid?
         @preview = []
 
-        @subjects = db.subjects_in_custom_segment(filter_tree.scope, filter_tree.to_sql)
+        @subjects = db.subjects_in_segment(filter_tree.scope, filter_tree.to_sql)
         return unless @subjects.any?
 
         if filter_tree.user_segment?
