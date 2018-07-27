@@ -7,6 +7,7 @@ Install application dependencies:
 
 ```sh
 $ bundle install
+$ brew install redis
 ```
 
 Initialize the database:
@@ -44,6 +45,15 @@ Run webpack server: (separate window)
 $ ./bin/webpack-dev-server --host 127.0.0.1
 ```
 
+Sidekiq
+---
+
+Sidekiq is necessary to refresh the scores.
+
+```sh
+$ bundle exec sidekiq
+```
+
 Tests
 ---
 
@@ -62,6 +72,34 @@ $ git push origin stage -f
 $ git tag -f production
 $ git push origin production -f
 ```
+
+Development Setup
+---
+
+After following the above set up steps (including sidekiq) you'll need to create and load a scoring database. Note that your product ids must match in the following commands
+
+```sh
+$ mysql -uroot -e 'CREATE DATABASE score_data_219411'
+$ mysql -uroot score_data_219411 < score_data_219411.sql
+```
+
+Then run a rake task to setup a user, account, and product in sherlock:
+
+```sh
+$ bin/rake setup:test_user[219411]
+```
+
+Then visit [http://localhost:3000](http://localhost:3000) and sign in. Next create a Score by selecting some events and assigning weights.
+
+Finally grab the id for the score and run a worker to update it:
+
+```sh
+$ bin/rails c
+irb(main):001:0> ScoreFilterWorker.new.perform(Score.last.id)
+```
+
+Once that process finishes (in sidekiq), you can view the dashboard here [http://localhost:3000/dashboard](http://localhost:3000/dashboard)
+
 
 Onboarding
 ---
