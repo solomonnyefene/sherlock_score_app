@@ -9,6 +9,7 @@ import Paywall from 'views/paywall';
 import Blank from 'components/blank'
 import { SessionContext } from 'context'; // TODO: Remove/bootstrap score
 import { injectStores } from 'lib/stores';
+import ScoreStatus from 'components/score_status';
 
 import Router from './Router';
 
@@ -74,6 +75,7 @@ class App extends Component {
     return (
       <div>
         <Header product={product} />
+        <ScoreStatus />
         <main>
           <Router product={product} />
         </main>
