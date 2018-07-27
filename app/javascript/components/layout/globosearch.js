@@ -50,7 +50,7 @@ class Globosearch extends Component {
   _search (query) {
     const { scoresStore } = this.props;
     const escapedQuery = window.encodeURIComponent(query);
-    const url = `/scores/${scoresStore.currentScoreId}/globosearches/${escapedQuery}`;
+    const url = `/queries/scores/${scoresStore.currentScoreId}/globosearches/${escapedQuery}`;
 
     this.setState({ querying: true }, () => {
       get(url, ({ results }) => this.setState({ results, querying: false }));
