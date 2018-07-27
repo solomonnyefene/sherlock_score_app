@@ -203,7 +203,7 @@ class Overview extends Component {
 
   _renderDetails () {
     const { subscription: { stripe_plan_id }, account: { custom_segments_allowed } } = this.context
-    const { scope, data: { segments } } = this.props
+    const { scope, scoresStore, data: { segments } } = this.props
     const oppositeScope = scope === 'users' ? 'accounts' : 'users';
     const isAtCap = segments.length >= custom_segments_allowed;
     const allowedAccounts = stripe_plan_id !== 'watson_monthly' && stripe_plan_id !== 'watson_annual'
@@ -231,7 +231,7 @@ class Overview extends Component {
           {allowedAccounts && (
             <Link
               className={styles.scopeToggle}
-              to={`/segments/${oppositeScope}`}
+              to={`/scores/${scoresStore.currentScoreId}/segments/${oppositeScope}`}
             >
               Switch to {LINGO[oppositeScope].title}
             </Link>

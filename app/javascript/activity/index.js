@@ -12,6 +12,10 @@ import gql from 'graphql-tag';
 import { graphql } from 'react-apollo';
 import { injectStores } from 'lib/stores';
 import styles from './index.scss';
+import {
+  APOLLO_LOADING, APOLLO_SET_VARIABLES, APOLLO_FETCH_MORE, APOLLO_REFETCH,
+  APOLLO_POLL, APOLLO_READY, APOLLO_ERROR
+} from 'constants/apollo';
 
 const QUERY = gql`
   query ActivityEvents($scoreId: Int!, $filter: EventsFilter!, $lookback: Int!, $first: Int, $after: Int, $by: String, $order: Order) {
@@ -44,48 +48,6 @@ const OPTIONS = [
   { name: 'Non-scored events', key: 'NONSCORED' },
   { name: 'All events', key: 'ALL' }
 ];
-
-const COLUMNS = lookback => ([
-  {
-    id: 'name',
-    name: 'Event Name',
-    type: 'bold',
-    render: ({ id, name }) => <Link to={`/activity/${id}?lookback=${lookback}`}>{titleize(name)}</Link>
-  },
-  {
-    id: 'active_users',
-    name: 'Active Users',
-    render: ({ activeUsers }) => activeUsers
-  },
-  {
-    id: 'total_events',
-    name: 'Total Events',
-    render: ({ totalEvents }) => totalEvents
-  },
-  {
-    id: 'avg_times_per_user',
-    name: 'Avg times per user',
-    render: ({ avgEventsPerUser }) => round(avgEventsPerUser, 0)
-  },
-  {
-    id: 'avg_score',
-    name: 'Avg score of users',
-    type: 'donut',
-    render: ({ avgScorePerUser }) => round((avgScorePerUser * 100), 0)
-  }
-]);
-
-const Loading = () => (
-  <div>
-    <Heading>Activity</Heading>
-    <div className={styles.container}>
-      <div className={styles.activeUsers}>
-        <div className={styles.loading}></div>
-        <LoadingTable rows={20} columns={COLUMNS(7)} />
-      </div>
-    </div>
-  </div>
-);
 
 const stores = {
   scoresStore: 'scoresStore',
@@ -178,15 +140,74 @@ export default class Activity extends Component {
     })
   }
 
-  render () {
+  _getColumns ({ scoreId, lookback }) {
+    return [
+      {
+        id: 'name',
+        name: 'Event Name',
+        type: 'bold',
+        render: ({ id, name }) => (
+          <Link to={`/scores/${scoreId}/activity/${id}?lookback=${lookback}`}>
+            {titleize(name)}
+          </Link>
+        )
+      },
+      {
+        id: 'active_users',
+        name: 'Active Users',
+        render: ({ activeUsers }) => activeUsers
+      },
+      {
+        id: 'total_events',
+        name: 'Total Events',
+        render: ({ totalEvents }) => totalEvents
+      },
+      {
+        id: 'avg_times_per_user',
+        name: 'Avg times per user',
+        render: ({ avgEventsPerUser }) => round(avgEventsPerUser, 0)
+      },
+      {
+        id: 'avg_score',
+        name: 'Avg score of users',
+        type: 'donut',
+        render: ({ avgScorePerUser }) => round((avgScorePerUser * 100), 0)
+      }
+    ];
+  }
+
+  _renderLoading () {
+    const { scoresStore } = this.props;
+    const columns = this._getColumns({
+      scoreId: scoresStore.currentScoreId,
+      lookback: 7
+    });
+
+    return (
+      <div>
+        <Heading>Activity</Heading>
+        <div className={styles.container}>
+          <div className={styles.activeUsers}>
+            <div className={styles.loading}></div>
+            <LoadingTable rows={20} columns={columns} />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  _renderError () {
+    console.error('[Activity] ', this.props.error)
+
+    return <Heading>There was an error loading your activity.</Heading>;
+  }
+
+  _renderDetails () {
     const { filter, lookback, by, order } = this.state
-    const { networkStatus, error, events } = this.props.data
-    switch (networkStatus) {
-      case 1:
-        return <Loading />
-      case 8:
-        console.error('[Activity] ', error)
-    }
+    const { scoresStore, data: { events } } = this.props;
+    const columns = this._getColumns({
+      scoreId: scoresStore.currentScoreId, lookback
+    });
 
     return (
       <div>
@@ -195,14 +216,45 @@ export default class Activity extends Component {
           <div className={styles.activeUsers}>
             <h1 className={styles.events}>
               <div className={styles.dateRange}>
-                <Select options={LOOKBACK_OPTIONS} onChange={this.onLookbackChange} value={lookback} />
+                <Select
+                  options={LOOKBACK_OPTIONS}
+                  onChange={this.onLookbackChange}
+                  value={lookback}
+                />
               </div>
-              <Select options={OPTIONS} onChange={this.onFilterChange} value={filter} />
+              <Select
+                options={OPTIONS}
+                onChange={this.onFilterChange}
+                value={filter}
+              />
             </h1>
-            <Table initialSortBy={by} initialSortDirection={order} onSort={this.onSort} columns={COLUMNS(lookback)} data={events.results} />
+            <Table
+              initialSortBy={by}
+              initialSortDirection={order}
+              onSort={this.onSort}
+              columns={columns}
+              data={events.results}
+            />
           </div>
         </div>
       </div>
     )
+  }
+
+  render () {
+    switch (this.props.data.networkStatus) {
+      case APOLLO_LOADING:
+      case APOLLO_SET_VARIABLES:
+      case APOLLO_FETCH_MORE:
+      case APOLLO_REFETCH:
+      case APOLLO_POLL:
+        return this._renderLoading();
+      case APOLLO_READY:
+        return this._renderDetails();
+      case APOLLO_ERROR:
+        return this._renderError();
+      default:
+        return null;
+    }
   }
 }
