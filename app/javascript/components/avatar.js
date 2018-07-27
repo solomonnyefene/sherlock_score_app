@@ -28,7 +28,7 @@ class Avatar extends Component {
     const path = `${email}`.split('@')[1];
     const clearbitImage = `https://logo.clearbit.com/${path}`;
 
-    if (path && email !== '@null.com') {
+    if (path && email) {
       fetch(clearbitImage, {
         method: 'GET'
       }).then(() => {

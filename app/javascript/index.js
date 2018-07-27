@@ -1,6 +1,7 @@
 import $ from 'jquery';
 import React from 'react'
 import ReactDOM from 'react-dom'
+import { BrowserRouter } from 'react-router-dom';
 import FocusStack, { ROUTE_CHANGE } from 'focus_stack/focus_stack';
 import App from 'start_up/App';
 import AppProvider from 'start_up/AppProvider';
@@ -47,14 +48,16 @@ document.addEventListener('DOMContentLoaded', () => {
       subscription={subscriptionJSON}
       apollo={apollo}
     >
-      <App
-        product={product}
-        user={userJSON}
-        account={accountJSON}
-        subscription={subscriptionJSON}
-        lastExport={lastExport}
-        scores={scoresJSON || []}
-      />
+      <BrowserRouter onChange={() => $(window).trigger(ROUTE_CHANGE)}>
+        <App
+          product={product}
+          user={userJSON}
+          account={accountJSON}
+          subscription={subscriptionJSON}
+          lastExport={lastExport}
+          scores={scoresJSON || []}
+        />
+      </BrowserRouter>
     </AppProvider>,
     document.getElementById('app-root')
   );

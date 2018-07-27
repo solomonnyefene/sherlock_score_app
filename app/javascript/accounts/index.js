@@ -1,7 +1,6 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
-import { Link } from 'react-router-dom';
 import getScore from 'components/decorators/get_score';
 import lookup from 'decorators/lookup';
 import styles from './index.scss';
@@ -136,36 +135,39 @@ class Accounts extends Component {
 
   renderTable = () => {
     const { networkStatus, accounts } = this.props.data
+
     if (networkStatus === 1) {
       return (
-        <div className={ styles.segments }>
-          <h1 className={ styles.count }>Accounts</h1>
+        <div className={styles.segments}>
+          <h1 className={styles.count}>Accounts</h1>
           <Table
             loading={true}
-            loaderColumns={COLUMNS} />
+            loaderColumns={COLUMNS}
+          />
         </div>
       )
     }
 
     return (
-      <div className={ styles.segments }>
-        <h1 className={ styles.count }>{ accounts.total } Accounts</h1>
-
+      <div className={styles.segments}>
+        <h1 className={styles.count}>{accounts.total} Accounts</h1>
         <Table
-        onSort={this.onSort}
-        initialSortBy="score"
-        initialSortDirection="DESC"
-        data={accounts.results}
-        columns={COLUMNS}
-        fixedColumn={true} />
-      <div className={styles.footer}>
-        <Paginator
-          onPageChange={this.onPageChange}
-          total={accounts.total}
-          perPage={accounts.first}
-          totalPages={Math.ceil(accounts.total / accounts.first)}
-          currentPage={(accounts.after + accounts.first) / accounts.first} />
-      </div>
+          onSort={this.onSort}
+          initialSortBy="score"
+          initialSortDirection="DESC"
+          data={accounts.results}
+          columns={COLUMNS}
+          fixedColumn={true}
+        />
+        <div className={styles.footer}>
+          <Paginator
+            onPageChange={this.onPageChange}
+            total={accounts.total}
+            perPage={accounts.first}
+            totalPages={Math.ceil(accounts.total / accounts.first)}
+            currentPage={(accounts.after + accounts.first) / accounts.first}
+          />
+        </div>
       </div>
     )
   }

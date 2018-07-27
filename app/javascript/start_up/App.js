@@ -1,8 +1,8 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
-import { BrowserRouter } from 'react-router-dom';
+import { withRouter } from 'react-router-dom';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
-import FocusStack, { ROUTE_CHANGE } from 'focus_stack/focus_stack';
+import FocusStack from 'focus_stack/focus_stack';
 import Header from 'components/layout/header';
 import Footer from 'components/layout/footer';
 import Paywall from 'views/paywall';
@@ -17,6 +17,7 @@ const stores = {
   scoresStore: 'scoresStore'
 };
 
+@withRouter
 @injectStores(stores)
 @observer
 class App extends Component {
@@ -27,6 +28,7 @@ class App extends Component {
     subscription: PropTypes.object,
     lastExport: PropTypes.string,
     scoresStore: MobxTypes.observableObject.isRequired,
+    history: PropTypes.object.isRequired,
   };
 
   static childContextTypes = {
@@ -40,14 +42,14 @@ class App extends Component {
   }
 
   componentWillMount () {
-    const { scores, scoresStore, product, currentProductStore } = this.props;
+    const { scores, scoresStore, product, currentProductStore, history } = this.props;
 
     this._focusStack = new FocusStack();
     currentProductStore.id = product.id;
     scoresStore.scores.replace(scores);
 
     if (scores.length) {
-      const [, id,] = window.location.pathname.match(/^\/scores\/(\d+)/) || [];
+      const [, id,] = history.location.pathname.match(/^\/scores\/(\d+)/) || [];
 
       scoresStore.currentScoreId = parseInt(id, 10) || scores[0].id;
     }
@@ -70,17 +72,13 @@ class App extends Component {
     }
 
     return (
-      <BrowserRouter onChange={() => $(window).trigger(ROUTE_CHANGE)}>
-        <SessionContext.Provider value={{ score }}>
-          <div>
-            <Header product={product} />
-            <main>
-              <Router product={product} />
-            </main>
-            <Footer />
-          </div>
-        </SessionContext.Provider>
-      </BrowserRouter>
+      <div>
+        <Header product={product} />
+        <main>
+          <Router product={product} />
+        </main>
+        <Footer />
+      </div>
     );
   }
 }

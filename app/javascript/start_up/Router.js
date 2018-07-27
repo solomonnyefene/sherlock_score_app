@@ -1,6 +1,7 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
-import { Route, Switch } from 'react-router-dom';
+import { observer, PropTypes as MobxTypes, } from 'mobx-react';
+import { Route, Switch, Redirect, withRouter } from 'react-router-dom';
 import Dashboard from 'dashboard';
 import Preview from 'preview';
 import Users from 'users';
@@ -19,35 +20,51 @@ import MyAccount from 'my_account';
 import { Destinations, ConnectDestination, ConfigureDestination } from 'routes/destinations';
 import Test from 'test';
 import Filters from 'models/filters';
+import { injectStores } from 'lib/stores';
 
-// injectScoreStore pass to URLS
+const stores = {
+  scoresStore: 'scoresStore',
+};
+
+@withRouter
+@injectStores(stores)
+@observer
 class Router extends Component {
   static propTypes = {
     product: PropTypes.object,
+    scoresStore: MobxTypes.observableObject.isRequired,
   };
 
   render () {
-    const { product } = this.props; // TODO: pull from store
+    const { product, scoresStore } = this.props; // TODO: pull product from store
     const routeProps = { product };
+    const scoreId = scoresStore.currentScoreId;
 
-    // TODO: Group routes!!!
+    // TODO: Group routes
     return (
       <Switch>
+        <Route
+          exact
+          path="/scores/new"
+          render={() => <NewScore product={product} />}
+        />
+        <Redirect
+          from='/dashboard'
+          to={`/scores/${scoresStore.currentScoreId}/dashboard`}
+        />
         <Route
           exact
           path="/scores/:id/dashboard"
           component={() => <Dashboard product={product} />}
         />
-        <Route // deprecated, do not use
-          path="/dashboard"
-          component={() => <Dashboard product={product} />}
-        />
         <Route
-          path="/users"
+          exact
+          path="/scores/:id/users"
           render={() => <Users product={product} />}
         />
         <Route
-          path="/user/:id"
+          exact
+          path="/scores/:scoreId/users/:id"
           render={props => (
             <UserDetails
               id={props.match.params.id}
@@ -58,11 +75,13 @@ class Router extends Component {
           )}
         />
         <Route
-          path="/account-overview"
+          exact
+          path="/scores/:id/accounts"
           render={() => <Accounts {...routeProps} />}
         />
         <Route
-          path="/account/:groupId"
+          exact
+          path="/scores/:id/accounts/:groupId"
           render={props => (
             <AccountDetails
               id={props.match.params.groupId}
@@ -74,12 +93,12 @@ class Router extends Component {
         />
         <Route
           exact
-          path="/activity"
+          path="/scores/:id/activity"
           render={() => <Activity product={product} />}
         />
         <Route
           exact
-          path="/activity/:id"
+          path="/scores/:scoreId/activity/:id"
           render={props => (
             <ActivityDetails
               id={props.match.params.id}
@@ -89,40 +108,36 @@ class Router extends Component {
         />
         <Route
           exact
-          path="/segments/new"
+          path="/scores/:id/segments/new"
           render={() => <NewSegment product={product} />}
         />
         <Route
           exact
-          path="/segments/accounts"
+          path="/scores/:id/segments/accounts"
           render={() => (
             <SegmentsOverview scope="accounts" product={product} />
           )}
         />
         <Route
           exact
-          path="/segments/users"
-          render={() => <SegmentsOverview scope="users" product={product} />} />
+          path="/scores/:id/segments/users"
+          render={() => <SegmentsOverview scope="users" product={product} />}
+        />
         <Route
           exact
-          path="/segments/:bucket"
-          render={props => <SegmentsDetail id={props.match.params.bucket} segmentType="custom" {...props} {...routeProps} />} />
-        <Route
-          exact
-          path="/scores/new"
-          render={() => <NewScore product={product} />} />
-        <Route
-          exact
-          path="/scores/:id"
-          render={props => <EditScore id={props.match.params.id} product={product} />} />
+          path="/scores/:id/segments/:bucket"
+          render={props => <SegmentsDetail id={props.match.params.bucket} segmentType="custom" {...props} {...routeProps} />}
+        />
         <Route
           exact
           path="/destinations"
-          render={props => <Destinations {...props} {...routeProps} />} />
+          render={props => <Destinations {...props} {...routeProps} />}
+        />
         <Route
           exact
           path="/destinations/:provider/connect"
-          component={ConnectDestination} />
+          component={ConnectDestination}
+        />
         <Route
           exact
           path="/destinations/:provider/configure"
@@ -145,6 +160,16 @@ class Router extends Component {
         <Route
           path="/my-account"
           component={() => <MyAccount product={product} />}
+        />
+        <Route
+          exact
+          path="/scores/:id"
+          render={props => (
+            <EditScore
+              id={props.match.params.id}
+              product={product}
+            />
+          )}
         />
       </Switch>
     );

@@ -23,7 +23,7 @@ const COLUMNS = [
   },
   {
     id: 'score_change',
-    name: "Change",
+    name: 'Change',
     type: 'scoreChange',
     width: 100,
     render: ({ score_change, score_last_period, score }) => ({ score_change, score_last_period, score })

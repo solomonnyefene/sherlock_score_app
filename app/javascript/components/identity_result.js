@@ -7,11 +7,11 @@ class IdentityResult extends Component {
   static propTypes = {
     identity: PropTypes.string.isRequired,
     __kmid: PropTypes.number.isRequired,
-    styles: PropTypes.object
+    styles: PropTypes.object,
   };
 
   render () {
-    const { to = '/', identity, __kmid, styles = {} } = this.props;
+    const { to = '/', identity, __kmid, styles = {}, } = this.props;
 
     return (
       <Link to={to}>
