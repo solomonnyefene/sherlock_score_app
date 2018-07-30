@@ -8,12 +8,11 @@ class Score < ApplicationRecord
   delegate :account, to: :product
 
   validates :product, presence: true
-  #validate :config_conforms_to_spec, if: :config?
+  validate :config_conforms_to_spec, if: :config?
 
   def config?
     config.present?
   end
-
 
   def lookback_in_days
     config_hash[:lookback].to_i / (24 * 60 * 60 * 1000)
@@ -35,7 +34,7 @@ class Score < ApplicationRecord
 
   def config_conforms_to_spec
     db = ReportingDB::Connection.new(product.reporting_database)
-    filter_tree = FilterTree::Filter.from_type(
+    filter_tree = FilterTree::ScoreConfig.new(
       db: db,
       timezone: product.timezone,
       **config_hash
