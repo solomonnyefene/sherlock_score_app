@@ -1,6 +1,7 @@
 namespace :setup do
   TEST_USER_ARGS = %i[product_id].freeze
 
+  desc 'Set up a test user for development'
   task :test_user, TEST_USER_ARGS => :environment do |_task, args|
     product_id = args[:product_id]
     account = Account.new(
