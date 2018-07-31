@@ -22,17 +22,17 @@ task fix_scores: :environment do |_task|
 
           score_for_product = "score #{score.id} for product #{product.id}"
 
-          if score.update(config: config)
-            Rails.logger.info("Updated #{score_for_product}")
+          if config[:event_weights].present? && score.update(config: config)
+            Rails.logger.warn("Updated #{score_for_product}")
           else
             score.destroy
-            Rails.logger.info("Destroyed #{score_for_product}")
+            Rails.logger.warn("Destroyed #{score_for_product}")
           end
         end
 
         connection.close
       rescue Mysql2::Error => e
-        Rails.logger.info(e)
+        Rails.logger.warn(e)
         next
       end
     end
