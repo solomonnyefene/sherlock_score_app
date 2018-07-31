@@ -70,6 +70,10 @@ module ReportingDB
       ].squish).to_a.first.try(:[], 'ends_at')
     end
 
+    def select_all_events
+      query('SELECT id, name FROM events;').to_a
+    end
+
     private
 
     def pull_events(profile_id:, score_lookback:, event_lookback:, events:, by: 'active_users', order: 'DESC', limit: 50, offset: 0)

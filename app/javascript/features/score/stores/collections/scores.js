@@ -10,8 +10,8 @@ class Scores extends Collection {
 
   constructor(config = {}) {
     const endpoints = {
-      load: `products/${currentProductStore.id}/scores`,
-      mutate: '/scores',
+      load: `/app/products/${currentProductStore.id}/scores`,
+      mutate: '/app/scores',
     };
 
     super(Object.assign(config, { endpoints, }));

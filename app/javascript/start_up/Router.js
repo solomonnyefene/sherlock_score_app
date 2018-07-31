@@ -14,7 +14,8 @@ import SegmentsOverview from 'segments/overview';
 import SegmentsDetail from 'segments/detail';
 import NewSegment from 'segments/new';
 import NewScore from 'score/new';
-import EditScore from 'score/edit'
+import EditScore from 'score/edit';
+import Edit from 'features/score/containers/edit';
 import Settings from 'settings';
 import MyAccount from 'my_account';
 import { Destinations, ConnectDestination, ConfigureDestination } from 'routes/destinations';
@@ -47,6 +48,16 @@ class Router extends Component {
           exact
           path="/scores/new"
           render={() => <NewScore product={product} />}
+        />
+        <Route
+          exact
+          path="/scores/:id/edit"
+          render={props => (
+            <Edit
+              id={parseInt(props.match.params.id, 10)}
+              product={product}
+            />
+          )}
         />
         <Redirect
           from='/dashboard'

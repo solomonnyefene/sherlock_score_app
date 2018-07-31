@@ -4,7 +4,7 @@ import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import { Link, NavLink, withRouter } from 'react-router-dom';
 import Globosearch from './globosearch';
 import SettingsDropdown from 'views/settings_dropdown';
-import ScoreSelector from './score_selector'
+import ScoreSelector from 'features/score/containers/score_selector';
 import style from './header.scss';
 import logo from './logo.png';
 import { injectStores } from 'lib/stores';

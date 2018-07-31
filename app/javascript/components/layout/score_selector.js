@@ -29,6 +29,9 @@ class ScoreSelector extends Component {
     const { scoresStore, history } = this.props;
     const scores = scoresStore.scores.items;
     const options = scores.map(score => ({ key: score.id, name: score.name }));
+    const link = scoresStore.currentScoreId ?
+      `/scores/${scoresStore.currentScoreId}/edit` :
+      `/scores/new`;
 
     if (!options.length) {
       return null;
@@ -44,7 +47,7 @@ class ScoreSelector extends Component {
           action="+ New score profile"
           onAction={() => history.push('/scores/new')}
         />
-        <Link to={`/scores/${scoresStore.currentScoreId || 'new'}`}>
+        <Link to={link}>
           <MaterialIcon icon="settings" size={20} color="#ACACAC" />
         </Link>
       </div>

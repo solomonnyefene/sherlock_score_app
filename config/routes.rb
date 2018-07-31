@@ -56,6 +56,19 @@ Rails.application.routes.draw do
     resource :usage, only: :show, defaults: { format: :json }
   end
 
+  namespace :app do
+    resources :products, only: [], defaults: { format: :json } do
+      member do
+        get :events
+        get :scores
+      end
+    end
+
+    resources :scores,
+      only: [:show, :create, :update, :destroy],
+      defaults: { format: :json }
+  end
+
   namespace :queries do
     resources :scores, only: [], defaults: { format: :json } do
       get '/segments/preview', to: 'segments#preview'
