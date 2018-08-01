@@ -6,8 +6,8 @@ import WeightItem from 'features/score/components/weight_item';
 
 import styles from './weight_list.scss';
 
-const EMPTY_HEADLINE = "You don't have any weighted events";
-const EMPTY_DESCRIPTION = 'Prioritize your events to configure your score.';
+const EMPTY_HEADLINE = 'Click on any event on the left to add it to your scoring profile';
+const EMPTY_DESCRIPTION = 'Weigh your events to create your scoring model.';
 
 @observer
 class WeightList extends Component {
@@ -21,7 +21,7 @@ class WeightList extends Component {
 
     if (!eventWeights.length) {
       return (
-        <div className={styles.empty}>
+        <div className={styles.container}>
           <EmptyState
             headline={EMPTY_HEADLINE}
             description={EMPTY_DESCRIPTION}

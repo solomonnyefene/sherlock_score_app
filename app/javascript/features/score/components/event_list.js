@@ -36,7 +36,11 @@ class EventList extends Component {
     const displayedEvents = this.searchController.getArrangedItems();
 
     if (!events.length) {
-      return <p>No events.</p>;
+      return (
+        <p>
+          Still waiting for your events. It won't be long now...
+        </p>
+      );
     }
 
     return (

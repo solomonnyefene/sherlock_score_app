@@ -1,11 +1,11 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
-import { toJS } from 'mobx';
 import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import { withRouter } from 'react-router-dom';
 import { injectStores } from 'lib/stores';
-import NewScore from 'features/score/components/new';
-import { buildDefaultConfig } from 'features/score/constants';
+import Edit from 'features/score/components/edit';
+import Score from 'features/score/stores/models/score';
+import { NEW_SCORE_ATTRIBUTES } from 'features/score/constants';
 
 const GENERAL_ERROR = 'There was a problem creating your score.';
 
@@ -17,7 +17,7 @@ const stores = {
 @withRouter
 @injectStores(stores)
 @observer
-class NewScoreContainer extends Component {
+class NewContainer extends Component {
   static propTypes = {
     product: PropTypes.object.isRequired,
     scoresStore: MobxTypes.observableObject.isRequired,
@@ -28,67 +28,70 @@ class NewScoreContainer extends Component {
   state = {
     loading: false,
     error: null,
+    score: null
   };
 
-  componentDidMount () {
-    const { eventsStore } = this.props;
+  constructor (props) {
+    super(props);
 
-    if (eventsStore.events.items.length) {
-      this._createScore();
-    } else {
-      this._loadEvents();
-    }
+    this.state = {
+      loading: false,
+      error: null,
+      score: new Score(null, NEW_SCORE_ATTRIBUTES),
+    };
   }
 
-  _loadEvents () {
-    const { eventsStore } = this.props;
+  _handleSave = () => {
+    const { scoresStore, history } = this.props;
 
     this.setState({ loading: true }, () => {
-      eventsStore.events.loadEvents().then(() => {
-        this._createScore();
-      }).catch(this._handleError);
+      this._saveScore().then(score => {
+        scoresStore.currentScoreId = score.id;
+
+        history.push(`/scores/${score.id}/dashboard`);
+      }).catch(() => (
+        this.setState({
+          loading: false,
+          error: errorMessage || GENERAL_ERROR,
+        })
+      ))
     });
-  }
+   };
 
-  _createScore () {
-    const { eventsStore, scoresStore } = this.props;
-    const event = eventsStore.events.items[0];
+  _saveScore () {
+    const { scoresStore } = this.props;
+    const { score } = this.state;
 
-    if (event) {
+    score.cullUnweighted();
+
+    if (score.isValid) {
       return scoresStore.scores.createScore({
-        name: 'My New Scoring Profile',
-        config: buildDefaultConfig(event.id),
-        filter: null
-      }).then(() => {
-        this.setState({ loading: false });
-        scoresStore.currentScoreId = scoresStore.scores.items[0].id;
-      }).catch(this._handleError);
+        name: score.name,
+        config: score.config,
+        filter: score.filter
+      });
     } else {
-      this.setState({ loading: false });
+      return Promise.reject(score.errorMessage);
     }
   }
 
-  _handleError = errorMessage => {
-    this.setState({
-      loading: false,
-      error: errorMessage || GENERAL_ERROR,
-    });
-  };
-
   render () {
-    const { scoresStore, eventsStore, product } = this.props;
-    const { loading, error } = this.state;
+    const { history, product } = this.props;
+    const { loading, error, score } = this.state;
 
     return (
-      <NewScore
+      <Edit
+        name={score.name}
+        onChange={attrs => score.set(attrs)}
+        onSave={this._handleSave}
         loading={loading}
         error={error}
+        score={score}
         product={product}
-        hasEvents={!!eventsStore.events.items.length}
-        id={scoresStore.currentScoreId}
       />
     );
   }
 }
 
-export default NewScoreContainer;
+export default NewContainer;
+

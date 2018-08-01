@@ -3,15 +3,11 @@ export const DEFAULT_FILTER = {
   operands: [],
 };
 
-export const buildDefaultConfig = event => ({
-  lookback: 604800000,
-  event_weights: [
-    {
-      filter: {
-        type: 'event',
-        event
-      },
-      weight: 1,
-    }
-  ],
-});
+export const NEW_SCORE_ATTRIBUTES = {
+  name: 'My new scoring profile',
+  config: {
+    lookback: 604800000,
+    event_weights: [],
+  },
+  filter: null
+};
