@@ -28,6 +28,7 @@ class Score extends PersistedModel {
       isInteger(this.config.lookback) &&
       VALID_LOOKBACKS.includes(this.config.lookback) &&
       isArray(this.config.event_weights) &&
+      this.config.event_weights.length > 0 &&
       every(this.config.event_weights, eventWeight => (
         isInteger(eventWeight.weight) &&
         eventWeight.weight >= MIN_WEIGHT &&
