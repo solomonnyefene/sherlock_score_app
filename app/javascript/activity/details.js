@@ -1,18 +1,18 @@
-import PropTypes from 'prop-types'
-import React, { Component } from 'react'
-import { Link } from 'react-router-dom'
-import classNames from 'classnames'
-import Heading from 'components/layout/heading'
-import TopUsers from './components/top_users'
-import TopAccounts from './components/top_accounts'
-import CountsOverTime from './components/counts_over_time'
-import { numeric, round } from 'util/format'
-import { LOOKBACK_ENUM_TO_DAYS } from 'util/lookback_conversions'
-import Select from 'components/km_select'
-import gql from 'graphql-tag'
-import { graphql } from 'react-apollo'
-import { withSession } from 'context'
-import styles from './details.scss'
+import PropTypes from 'prop-types';
+import React, { Component } from 'react';
+import { observer, PropTypes as MobxTypes, } from 'mobx-react';
+import { Link } from 'react-router-dom';
+import classNames from 'classnames';
+import Heading from 'components/layout/heading';
+import TopUsers from './components/top_users';
+import TopAccounts from './components/top_accounts';
+import CountsOverTime from './components/counts_over_time';
+import { numeric, round } from 'util/format';
+import Select from 'components/km_select';
+import gql from 'graphql-tag';
+import { graphql } from 'react-apollo';
+import { injectStores } from 'lib/stores';
+import styles from './details.scss';
 
 const QUERY = gql`
   query Event($id: Int!, $scoreId: Int!, $lookback: Int!) {
@@ -54,24 +54,34 @@ const LOOKBACK_OPTIONS = [
   { name: 'Last 30 days', key: 30 },
 ]
 
-@withSession
-@graphql(QUERY, {
-  options: props => ({
-    fetchPolicy: 'cache-and-network',
-    variables: {
-      id: parseInt(props.id),
-      scoreId: props.session.score.id,
-      lookback: parseInt(urlParams.get('lookback')) || LOOKBACK_ENUM_TO_DAYS[props.session.score.lookback],
-    }
-  })
-})
+const stores = {
+  scoresStore: 'scoresStore'
+};
+
+const options = ({ id, scoresStore }) => ({
+  fetchPolicy: 'cache-and-network',
+  variables: {
+    id: parseInt(id, 10),
+    scoreId: scoresStore.currentScoreId,
+    lookback: parseInt(urlParams.get('lookback'), 10) || scoresStore.currentScore.lookback,
+  }
+});
+
+@injectStores(stores)
+@observer
+@graphql(QUERY, { options })
 class ActivityDetail extends Component {
+  static contextTypes = {
+    lastExport: PropTypes.string.isRequired,
+  };
+
   constructor(props) {
     super(props)
     this.state = {
       lookback: props.data.variables.lookback
     }
   }
+
   componentWillUpdate(nextProps) {
     if (this.props.data.loading && !nextProps.data.loading) {
       analytics.track('Activity detail viewed', {
@@ -104,7 +114,7 @@ class ActivityDetail extends Component {
   }
 
   render() {
-    const { session, data } = this.props
+    const { scoresStore, data } = this.props
     const { networkStatus, error, event } = data
     switch (networkStatus) {
       case 1:
@@ -137,7 +147,7 @@ class ActivityDetail extends Component {
             <CountsOverTime
               occurrencesOverTime={event.occurrencesOverTime}
               peopleOverTime={event.peopleOverTime}
-              lastExport={session.score.lastExport}
+              lastExport={this.context.lastExport}
             />
           </div>
           <div className={styles.topUsers}>

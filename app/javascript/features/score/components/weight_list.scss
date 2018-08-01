@@ -1,0 +1,43 @@
+@import '../../../lib/ui_common/score_theme';
+
+.container {
+  flex: 3;
+}
+
+.list {
+  clear: both;
+}
+
+.empty {
+  width: 100%;
+}
+
+// NEEDED? v
+
+.addBox {
+  text-align: left;
+}
+
+@mixin header {
+  font-size: 12px;
+  color: $lightTextColor;
+  height: 35px;
+  line-height: 35px;
+}
+
+.events {
+  @include header;
+  float: left;
+}
+
+.weight {
+  @include header;
+  float: right;
+}
+
+.item {
+  padding: 0 25px;
+  border-bottom: 1px solid $contrastBackground;
+  list-style: none;
+  text-align: left;
+}

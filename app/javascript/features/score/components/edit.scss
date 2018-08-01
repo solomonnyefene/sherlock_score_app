@@ -1,0 +1,64 @@
+@import '../../../lib/ui_common/z_indices.scss';
+
+.container {
+  position: relative;
+  background: #fff;
+  min-height: 120vh;
+  padding: 24px 48px 0 48px;
+
+  .header {
+    display: flex;
+    flex-direction: row;
+    justify-items: space-between;
+    align-items: center;
+    position: relative;
+  }
+
+  .sliders {
+    padding-top: 20px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .buttonContainer {
+    position: absolute;
+    top: 0;
+    right: 0;
+
+    .cancel {
+      font-size: 14px;
+      font-weight: 400;
+      background: #d0d0d0;
+      color: #ffffff;
+      padding: 15px 25px;
+      border-radius: 3px;
+      margin-right: 15px;
+    }
+
+    .save {
+      font-size: 14px;
+      font-weight: 400;
+      background: #4b90e2;
+      color: #fff;
+      padding: 15px 25px;
+      border-radius: 3px;
+    }
+  }
+}
+
+.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.loadingContainer {
+  padding-top: 20px;
+
+  img {
+    margin: 0 auto;
+    display: block;
+  }
+}

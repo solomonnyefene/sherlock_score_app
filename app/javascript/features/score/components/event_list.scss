@@ -1,0 +1,50 @@
+@import '../../../lib/ui_common/score_theme';
+
+.container {
+  padding: 10px 0;
+  flex: 1;
+  transition: transform 100ms ease-in-out;
+  overflow: scroll;
+}
+
+.searchbox {
+  position: relative;
+  top: -1px;
+  padding: 7px;
+  border: 1px solid $borderColor;
+  border-radius: 5px;
+  width: 190px;
+  -webkit-transition: all 200ms ease-in-out;
+  transition: all 200ms ease-in-out;
+  padding: 10px;
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+}
+
+.item {
+  margin: 0;
+  padding: 0;
+  display: inline-block;
+  border: 1px solid $borderColor;
+  border-radius: 3px;
+  font-size: 14px;
+  padding: 6px 12px;
+  margin-bottom: 10px;
+  margin-right: 10px;
+  cursor: pointer;
+
+  i {
+    vertical-align: middle;
+    margin-right: 4px;
+  }
+}
+
+.weighted {
+  color: $carribbeanGreen;
+  border: 1px solid $carribbeanGreen;
+}

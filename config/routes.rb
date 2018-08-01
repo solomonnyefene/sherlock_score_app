@@ -56,28 +56,28 @@ Rails.application.routes.draw do
     resource :usage, only: :show, defaults: { format: :json }
   end
 
-  scope module: 'queries' do
+  namespace :app do
+    resources :products, only: [], defaults: { format: :json } do
+      member do
+        get :events
+        get :scores
+      end
+    end
+
+    resources :scores,
+      only: [:show, :create, :update, :destroy],
+      defaults: { format: :json }
+  end
+
+  namespace :queries do
     resources :scores, only: [], defaults: { format: :json } do
       get '/segments/preview', to: 'segments#preview'
 
-      resources :groups, only: [:index, :show]
-      resources :active_users, only: :index
-      resources :activity, only: [:index, :show]
-      resources :users, only: [:index, :show]
-      resources :segments, only: [:index, :show]
       resources :globosearches, only: :show
       namespace :blacklist do
         resources :users, only: [:create, :index, :show, :destroy]
         resources :accounts, only: [:create, :index, :show, :destroy], controller: 'groups'
       end
-
-      get '/event/:id', to: 'activity#show'
-      get '/tenure', to: 'users#tenure'
-
-      get '/dashboard/active_users', to: 'dashboard#active_users'
-      get '/dashboard/summary', to: 'dashboard#summary'
-      get '/dashboard/charts', to: 'dashboard#charts'
-      get '/dashboard/event_breakdown', to: 'dashboard#event_breakdown'
     end
   end
 

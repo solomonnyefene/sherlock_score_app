@@ -35,8 +35,9 @@ class ScoreFilterWorker
         end
 
         connection.execute('COMMIT')
-      rescue
+      rescue Exception => e
         connection.execute('ROLLBACK')
+        score.error(message: "#{self.class.name} error: #{e.message}")
 
         raise
       end
@@ -57,6 +58,7 @@ class ScoreFilterWorker
         connection.execute('COMMIT')
       rescue
         connection.execute('ROLLBACK')
+        score.error(message: "#{self.class.name} error: #{e.message}")
 
         raise
       end

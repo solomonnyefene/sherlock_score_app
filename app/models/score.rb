@@ -1,5 +1,6 @@
 class Score < ApplicationRecord
   VALID_LOOKBACKS = [1, 7, 30].freeze
+
   belongs_to :product
 
   has_many :connections
@@ -9,6 +10,8 @@ class Score < ApplicationRecord
 
   validates :product, presence: true
   validate :config_conforms_to_spec, if: :config?
+
+  include AsynchronouslyUpdatable
 
   def config?
     config.present?
@@ -28,6 +31,12 @@ class Score < ApplicationRecord
 
   def events
     event_weights.map { |event_weight| event_weight[:filter][:event] }
+  end
+
+  def event_weights_for_reporting_db
+    event_weights.map do |pair|
+      { id: pair[:filter][:event], weight: pair[:weight] }
+    end
   end
 
   private

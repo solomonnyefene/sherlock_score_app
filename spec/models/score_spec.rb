@@ -1,6 +1,8 @@
 require 'rails_helper'
 
 RSpec.describe Score do
+  it_behaves_like :asynchronously_updatable_resources
+
   describe 'associations' do
     it { expect(subject).to belong_to :product }
     it { expect(subject).to have_many :segments }

@@ -17,12 +17,24 @@ const ScoreMixin = {
   hasError () {
     const score = this.get('score');
 
-    if (!score) {
+    if (!score && !this.get('scoreId')) {
       return 'no score selected';
     }
   },
 
   attributes: {
+    scoreId: {
+      set (scoreId) {
+        this._attributes.scoreId = scoreId;
+      },
+
+      serialize (hash) {
+        const { scoreId } = this._attributes;
+
+        hash.score_id = scoreId;
+      }
+    },
+
     score: {
       set (score) {
         if (score instanceof Score) {

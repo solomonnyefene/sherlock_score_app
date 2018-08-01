@@ -1,49 +1,50 @@
-import React, { Component } from 'react'
-import PropTypes from 'prop-types'
-import styles from './details.scss'
-import classNames from 'classnames'
-import { withSession } from 'context'
-import Hero from 'components/hero'
-import Table from 'components/table/simple'
-import Paginator from 'components/paginator'
-import { round } from 'util/format'
-import { graphql } from 'react-apollo'
-import gql from 'graphql-tag'
+import React, { Component } from 'react';
+import PropTypes from 'prop-types';
+import { observer, PropTypes as MobxTypes, } from 'mobx-react';
+import styles from './details.scss';
+import classNames from 'classnames';
+import Hero from 'components/hero';
+import Table from 'components/table/simple';
+import Paginator from 'components/paginator';
+import { round } from 'util/format';
+import { graphql } from 'react-apollo';
+import gql from 'graphql-tag';
+import { injectStores } from 'lib/stores';
 
 const QUERY = gql`
-query Account($id: Int!, $scoreId: Int!, $first: Int, $after: Int, $by: String, $order: Order) {
-	account(id: $id, score_id: $scoreId) {
-		id
-    score
-    excluded
-    totalPeopleCount: total_people_count
-    traits {
-      name
-      value
-    }
-    activePeople: active_people(first: $first, after: $after, by: $by, order: $order) {
-      total
-      first
-      after
-      by
-      order
-      results {
-        id
-      	email
-        score
-        score_change
-        score_last_period
-        events {
-          name
-          count
+  query Account($id: Int!, $scoreId: Int!, $first: Int, $after: Int, $by: String, $order: Order) {
+	  account(id: $id, score_id: $scoreId) {
+	  	id
+      score
+      excluded
+      totalPeopleCount: total_people_count
+      traits {
+        name
+        value
+      }
+      activePeople: active_people(first: $first, after: $after, by: $by, order: $order) {
+        total
+        first
+        after
+        by
+        order
+        results {
+          id
+        	email
+          score
+          score_change
+          score_last_period
+          events {
+            name
+            count
+          }
         }
       }
     }
   }
-}
-`
+`;
 
-const NON_EVENT_COLUMNS = ['id', 'email', 'user_id', 'score', 'score_yesterday', 'score_last_period', 'score_change', 'profile_id']
+const NON_EVENT_COLUMNS = ['id', 'email', 'user_id', 'score', 'score_yesterday', 'score_last_period', 'score_change', 'profile_id'];
 const COLUMNS = [
   {
     id: 'email',
@@ -61,40 +62,41 @@ const COLUMNS = [
   },
   {
     id: 'score_change',
-    name: "Change",
+    name: 'Change',
     type: 'scoreChange',
     render: ({ score_change, score_last_period, score }) => ({ score_change, score_last_period, score })
   }
-]
-const LOADER_EVENTS = [
-  {
-    name: 'Event A'
-  },
-  {
-    name: 'Event B'
-  },
-  {
-    name: 'Event C'
-  },
-  {
-    name: 'Event D'
-  }
-]
+];
 
-@withSession
-@graphql(QUERY, {
-  options: props => ({
-    variables: {
-      id: parseInt(props.id),
-      scoreId: props.session.score.id,
-      first: 50,
-      after: 0,
-      by: 'score',
-      order: 'DESC'
-    }
-  })
-})
+const LOADER_EVENTS = [
+  { name: 'Event A' },
+  { name: 'Event B' },
+  { name: 'Event C' },
+  { name: 'Event D' }
+];
+
+const stores = {
+  scoresStore: 'scoresStore'
+};
+
+const options = ({ scoresStore, id }) => ({
+  variables: {
+    id: parseInt(id, 10),
+    scoreId: scoresStore.currentScoreId,
+    first: 50,
+    after: 0,
+    by: 'score',
+    order: 'DESC'
+  }
+});
+
+@injectStores(stores)
+@observer
+@graphql(QUERY, { options })
 export default class AccountDetails extends Component {
+  static propTypes = {
+    scoresStore: MobxTypes.observableObject.isRequired,
+  };
 
   static contextTypes = {
     subscription: PropTypes.shape({
@@ -104,7 +106,7 @@ export default class AccountDetails extends Component {
     }).isRequired
   }
 
-  componentWillUpdate(nextProps) {
+  componentWillUpdate (nextProps) {
     if (this.props.data.loading && !nextProps.data.loading) {
       analytics.track('Account detail viewed', {
         "Account name": (nextProps.data.account.traits.find(t => t.name === 'name') || {}).value
@@ -154,7 +156,7 @@ export default class AccountDetails extends Component {
     })
   }
 
-  render() {
+  render () {
     const { stripe_plan_id } = this.context.subscription
 
     // Trial users will get hit with the pay wall so we don't worry about them.
@@ -162,7 +164,7 @@ export default class AccountDetails extends Component {
       return <Upgrade />
     }
 
-    const { data, session } = this.props
+    const { data, scoresStore } = this.props
     const { networkStatus, error, account } = data
     switch (networkStatus) {
       case 1:
@@ -195,7 +197,7 @@ export default class AccountDetails extends Component {
 
     return (
       <div>
-        <Hero excluded={account.excluded} id={account.id} scoreId={session.score.id} scope="account" header={name.value} score={round(account.score * 100, 1) || 0} scoreEmoji={''} showAvatar={true} />
+        <Hero excluded={account.excluded} id={account.id} scoreId={scoresStore.currentScoreId} scope="account" header={name.value} score={round(account.score * 100, 1) || 0} scoreEmoji={''} showAvatar={true} />
 
         <div className={styles.container}>
           <div className={classNames(styles.people, styles.cell)}>

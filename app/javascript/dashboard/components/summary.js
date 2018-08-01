@@ -29,12 +29,12 @@ class Summary extends Component {
   static propTypes = {
     lookback: PropTypes.string.isRequired,
     activeUsers: PropTypes.number.isRequired,
-    avgScore: PropTypes.number.isRequired,
+    avgScore: PropTypes.number,
     scoreOverTime: PropTypes.array.isRequired
   }
 
   render () {
-    const { lookback, activeUsers, avgScore, totalScore, scoreOverTime } = this.props;
+    const { lookback, activeUsers, avgScore = 0, totalScore, scoreOverTime } = this.props;
 
     const percent = round(avgScore * 100, 1)
     const totalUsers = numeric(round(activeUsers))

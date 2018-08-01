@@ -9,7 +9,13 @@ Types::MutationType = GraphQL::ObjectType.define do
 
     resolve -> (obj, args, ctx) {
       updates = args.score
-      score = Score.new(product_id: args[:product_id], lookback: updates.lookback, name: updates.name, filter: updates.filter)
+      score = Score.new(
+        product_id: args[:product_id],
+        lookback: updates.lookback,
+        name: updates.name,
+        filter: updates.filter,
+        status: :enqueued
+      )
 
       begin
         score.save!
@@ -41,6 +47,7 @@ Types::MutationType = GraphQL::ObjectType.define do
         name: updates.name,
         lookback: updates.lookback,
         filter: updates.filter,
+        status: :enqueued
       )
 
       if updates.event_weights

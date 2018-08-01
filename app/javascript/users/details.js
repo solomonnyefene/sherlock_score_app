@@ -1,19 +1,23 @@
-import React, { Component } from 'react'
-import PropTypes from 'prop-types'
-import styles from './details.scss'
-import { Link } from 'react-router-dom'
-import classNames from 'classnames'
-import Hero from 'components/hero'
-import Table from 'components/table/simple'
-import { toCapitalizedWords } from 'util/casing'
-import { numeric, round } from 'util/format'
-import { findWhere, keys } from 'underscore'
-import Select from 'components/km_select'
-import { withSession } from 'context'
-import { graphql } from 'react-apollo'
-import gql from 'graphql-tag'
-import { LOOKBACK_ENUM_TO_DAYS } from 'util/lookback_conversions'
+import React, { Component } from 'react';
+import PropTypes from 'prop-types';
+import { observer, PropTypes as MobxTypes, } from 'mobx-react';
+import styles from './details.scss';
+import { Link } from 'react-router-dom';
+import classNames from 'classnames';
+import Hero from 'components/hero';
+import Table from 'components/table/simple';
+import { toCapitalizedWords } from 'util/casing';
+import { numeric, round } from 'util/format';
+import { findWhere, keys } from 'underscore';
+import Select from 'components/km_select';
+import { injectStores } from 'lib/stores';
+import { graphql } from 'react-apollo';
+import gql from 'graphql-tag';
 import { METHODS } from 'http';
+import {
+  APOLLO_LOADING, APOLLO_SET_VARIABLES, APOLLO_FETCH_MORE, APOLLO_REFETCH,
+  APOLLO_POLL, APOLLO_READY, APOLLO_ERROR
+} from 'constants/apollo';
 
 const LOOKBACK_OPTIONS = [
   { name: 'Yesterday', key: 1 },
@@ -21,7 +25,7 @@ const LOOKBACK_OPTIONS = [
   { name: 'Last 30 days', key: 30 },
   { name: 'Last 90 days', key: 90 },
   { name: 'Ever', key: 0 }
-]
+];
 
 const LOADER_COLUMNS = [
   {
@@ -51,8 +55,7 @@ const LOADER_COLUMNS = [
     type: 'percent',
     width: 140
   }
-]
-
+];
 
 const COLUMNS =[
   {
@@ -89,7 +92,7 @@ const COLUMNS =[
       return round(percent_of_total_score, 1);
     }
   }
-]
+];
 
 const QUERY = gql`
 query User($id: Int!, $scoreId: Int!, $lookback: Int!, $first: Int, $after: Int, $by: String, $order: Order) {
@@ -192,44 +195,63 @@ const TRAITS = {
   }
 }
 
-@withSession
-@graphql(QUERY, {
-  options: props => ({
-    fetchPolicy: 'cache-and-network',
-    variables: {
-      id: parseInt(props.id),
-      lookback: LOOKBACK_ENUM_TO_DAYS[props.session.score.lookback],
-      scoreId: props.session.score.id,
-      first: 50,
-      after: 0,
-      by: 'weight',
-      order: 'DESC'
-    }
-  })
-})
+const stores = {
+  scoresStore: 'scoresStore'
+};
+
+const options = ({ id, scoresStore }) => ({
+  fetchPolicy: 'cache-and-network',
+  variables: {
+    id: parseInt(id, 10),
+    lookback: scoresStore.currentScore.lookback,
+    scoreId: scoresStore.currentScoreId,
+    first: 50,
+    after: 0,
+    by: 'weight',
+    order: 'DESC'
+  }
+});
+
+@injectStores(stores)
+@observer
+@graphql(QUERY, { options })
 export default class UserDetails extends Component {
   static propTypes = {
     data: PropTypes.object.isRequired,
-  }
+    scoresStore: MobxTypes.observableObject.isRequired,
+  };
 
-  constructor(props) {
+  static contextTypes = {
+    lastExport: PropTypes.string.isRequired,
+  };
+
+  constructor (props) {
     super(props)
 
     // Apollo's client has a bug where updated variables don't get passed
     // down as props so we need to keep track of the lookback variables
     // ourselves.
     this.state = {
-      lookback: LOOKBACK_ENUM_TO_DAYS[props.session.score.lookback]
+      lookback: props.scoresStore.currentScore.lookback
     }
   }
-  componentDidMount() {
+
+  componentDidMount () {
     analytics.track('Person detail page viewed');
   }
 
-  renderSegments = () => {
-    const { segments } = this.props.data.user
-    return segments.map(s => <li><Link to={`/segments/${s.id}`}>{ s.name }</Link></li>)
-  }
+  _renderSegments () {
+    const { scoresStore, data: { user } } = this.props;
+    const { segments } = user;
+
+    return segments.map(segment => (
+      <li key={segment.id}>
+        <Link to={`/scores/${scoresStore.currentScoreId}/segments/${segment.id}`}>
+          {segment.name}
+        </Link>
+      </li>
+    ));
+  };
 
   traitList = list => {
     const listItems = list.map(({ name, value }) => (
@@ -244,7 +266,7 @@ export default class UserDetails extends Component {
         {listItems}
       </div>
     );
-  }
+  };
 
   onLookbackChange = ({ key }) => {
     this.setState({ lookback: key })
@@ -264,8 +286,8 @@ export default class UserDetails extends Component {
         }
       }
     })
+  };
 
-  }
   onSort = ({ sortBy, sortDirection }) => this.props.data.fetchMore({
     variables: { by: sortBy, order: sortDirection },
     updateQuery: (prev, { fetchMoreResult }) => {
@@ -281,52 +303,66 @@ export default class UserDetails extends Component {
         }
       }
     }
-  })
+  });
 
-  renderLoading(lookback) {
+  _renderLoading (lookback) {
+    const { scoresStore } = this.props;
+
     return (
       <div>
-
-      <Hero scope="user" lastExport={""} scoreOverTime={[]} email={""} header={""} subHeader={""} score={0} scoreEmoji={""} showAvatar={true} />
-      <div className={styles.container}>
-        <div className={styles.stats}>
-          <div className={styles.cell}>
-            <h1>Segments</h1>
-            <ul className={styles.segments}>
-            </ul>
+        <Hero
+          id={0}
+          scoreId={scoresStore.currentScoreId}
+          scope="user"
+          lastExport=""
+          scoreOverTime={[]}
+          email=""
+          header=""
+          subHeader=""
+          score={0}
+          scoreEmoji=""
+          showAvatar
+          excluded={false}
+        />
+        <div className={styles.container}>
+          <div className={styles.stats}>
+            <div className={styles.cell}>
+              <h1>Segments</h1>
+              <ul className={styles.segments}></ul>
+            </div>
+            <div className={styles.cell}>
+              <h1>Traits</h1>
+              <ul></ul>
+            </div>
           </div>
-
-          <div className={styles.cell}>
-            <h1>Traits</h1>
-            <ul>
-            </ul>
-          </div>
-        </div>
-        <div className={classNames(styles.people, styles.cell)}>
-          <h1 className={ styles.breakdown }>Event breakdown</h1>
-          <div className={styles.dateRange}>
-            <Select options={LOOKBACK_OPTIONS} onChange={this.onLookbackChange} value={lookback} />
-          </div>
-          <div>
-          <Table loading={true} loaderColumns={LOADER_COLUMNS} columns={LOADER_COLUMNS} />
+          <div className={classNames(styles.people, styles.cell)}>
+            <h1 className={styles.breakdown}>Event breakdown</h1>
+            <div className={styles.dateRange}>
+              <Select
+                options={LOOKBACK_OPTIONS}
+                onChange={this.onLookbackChange}
+                value={lookback}
+              />
+            </div>
+            <div>
+            <Table
+              loading={true}
+              loaderColumns={LOADER_COLUMNS}
+              columns={LOADER_COLUMNS}
+            />
+            </div>
           </div>
         </div>
       </div>
-    </div>
-    )
+    );
   }
 
-  render() {
-    const { session, data } = this.props
-    const { networkStatus, error, user, variables } = data
+  _renderError () {
+    return <p>There was an error fetching this user.</p>;
+  }
 
-    switch (networkStatus) {
-      case 1:
-        return this.renderLoading()
-      case 8:
-        console.error('[UserDetail] ', error)
-    }
-
+  _renderDetails () {
+    const { scoresStore, data: { user } } = this.props
     const nameTrait = findWhere(user.traits, { name: 'name' }) || {};
     const name = nameTrait.value || user.email;
     const topTraits = user.traits.filter(trait => TRAITS[trait.name] && TRAITS[trait.name].primary);
@@ -334,47 +370,74 @@ export default class UserDetails extends Component {
 
     return (
       <div>
-
         <Hero
-          scoreId={session.score.id}
+          scoreId={scoresStore.currentScoreId}
           excluded={user.excluded}
-          id={user.id} scope="user"
-          lastExport={session.score.lastExport}
+          id={user.id}
+          scope="user"
+          lastExport={this.context.lastExport}
           scoreOverTime={user.scoreOverTime}
           email={user.email}
           header={user.email}
           subHeader={name}
           score={round(user.score * 100, 1)}
           scoreEmoji={user.trendingIndicator || ''}
-          showAvatar={true} />
+          showAvatar={true}
+        />
         <div className={styles.container}>
           <div className={styles.stats}>
             <div className={styles.cell}>
               <h1>Segments</h1>
               <ul className={styles.segments}>
-                  { this.renderSegments() }
+                {this._renderSegments()}
               </ul>
             </div>
-
             <div className={styles.cell}>
               <h1>Traits</h1>
               <ul>
-                { this.traitList(topTraits) }
-                { this.traitList(secondaryTraits) }
+                {this.traitList(topTraits)}
+                {this.traitList(secondaryTraits)}
               </ul>
             </div>
           </div>
           <div className={classNames(styles.people, styles.cell)}>
             <h1 className={ styles.breakdown }>Engagement score breakdown</h1>
             <div className={styles.dateRange}>
-              <Select options={LOOKBACK_OPTIONS} onChange={this.onLookbackChange} value={this.state.lookback} />
+              <Select
+                options={LOOKBACK_OPTIONS}
+                onChange={this.onLookbackChange}
+                value={this.state.lookback}
+              />
             </div>
             <div>
-            <Table initialSortBy="weight" initialSortDirection="DESC" onSort={this.onSort} columns={COLUMNS} data={user.breakdown} />
+              <Table
+                initialSortBy="weight"
+                initialSortDirection="DESC"
+                onSort={this.onSort}
+                columns={COLUMNS}
+                data={user.breakdown}
+              />
             </div>
           </div>
         </div>
       </div>
-    )
+    );
+  }
+
+  render () {
+    switch (this.props.data.networkStatus) {
+      case APOLLO_LOADING:
+      case APOLLO_SET_VARIABLES:
+      case APOLLO_FETCH_MORE:
+      case APOLLO_REFETCH:
+      case APOLLO_POLL:
+        return this._renderLoading();
+      case APOLLO_READY:
+        return this._renderDetails();
+      case APOLLO_ERROR:
+        return this._renderError();
+      default:
+        return null;
+    }
   }
 }

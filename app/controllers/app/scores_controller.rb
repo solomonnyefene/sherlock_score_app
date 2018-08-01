@@ -1,0 +1,60 @@
+module App
+  class ScoresController < KmAuthenticatedController
+    load_resource :score
+
+    def show
+      authorize! :read, @score.product
+    end
+
+    def create
+      authorize! :create, @score.product
+
+      if @score.save
+        RefreshWorker.perform_async(@score.id)
+      else
+        render_error status: 400, messages: @score.errors.full_messages
+      end
+    end
+
+    def update
+      authorize! :update, @score.product
+
+      if @score.update(update_params)
+        RefreshWorker.perform_async(@score.id)
+      else
+        render_error status: 400, messages: @score.errors.full_messages
+      end
+    end
+
+    def destroy
+      authorize! :destroy, @score.product
+
+      if @score.destroy
+        # TODO: make a clean-up task for the reporting db
+      else
+        render_error status: 400, messages: @score.errors.full_messages
+      end
+    end
+
+    private
+
+    def create_params
+      params.permit(:product_id).merge(update_params)
+    end
+
+    def update_params
+      {
+        name: params[:name],
+        config: params.require(:config).permit!,
+        filter: params[:filter]&.permit!,
+        lookback: params[:lookback] || lookback_in_days,
+        status: :enqueued,
+        status_changed_at: Time.current
+      }
+    end
+
+    def lookback_in_days
+      params[:config][:lookback] / (24 * 60 * 60 * 1000) if params[:config][:lookback]
+    end
+  end
+end

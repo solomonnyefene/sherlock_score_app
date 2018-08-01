@@ -1,70 +1,71 @@
-import PropTypes from 'prop-types'
-import React, { Component } from 'react'
-import cx from 'classnames'
-import { first, omit, keys, debounce, isEqual } from 'underscore'
-import { Link } from 'react-router-dom'
-import s from './detail.scss'
-import Heading from 'components/layout/heading'
-import Table from 'components/table/simple'
-import getEvents from 'components/decorators/get_events'
-import getTraits from 'components/decorators/get_traits'
-import lookup from 'decorators/lookup'
-import { round } from 'util/format'
-import Paginator from 'components/paginator'
-import EditableText from 'components/editable_text'
-import Notice from 'components/core/notice'
-import { patch } from 'util/request_helpers'
-import EditFilter from 'views/filters/edit'
-import PreviewFilter from 'views/filters/preview'
-import Filters from 'models/filters'
-import Button from 'components/core/new_button'
-import { capitalize } from 'lodash'
-import gql from 'graphql-tag'
-import { graphql } from 'react-apollo'
-import { withSession } from 'context'
+import PropTypes from 'prop-types';
+import React, { Component } from 'react';
+import { observer, PropTypes as MobxTypes, } from 'mobx-react';
+import cx from 'classnames';
+import { first, omit, keys, debounce, isEqual } from 'underscore';
+import { Link } from 'react-router-dom';
+import s from './detail.scss';
+import Heading from 'components/layout/heading';
+import Table from 'components/table/simple';
+import getEvents from 'components/decorators/get_events';
+import getTraits from 'components/decorators/get_traits';
+import lookup from 'decorators/lookup';
+import { round } from 'util/format';
+import Paginator from 'components/paginator';
+import EditableText from 'components/editable_text';
+import Notice from 'components/core/notice';
+import { patch } from 'util/request_helpers';
+import EditFilter from 'views/filters/edit';
+import PreviewFilter from 'views/filters/preview';
+import Filters from 'models/filters';
+import Button from 'components/core/new_button';
+import { capitalize } from 'lodash';
+import gql from 'graphql-tag';
+import { graphql } from 'react-apollo';
+import { injectStores } from 'lib/stores';
 
 const QUERY = gql`
-query Segment($id: Int!, $scoreId: Int!, $first: Int, $after: Int, $by: String, $order: Order) {
-	segment(id: $id, score_id: $scoreId) {
-    id
-    name
-    kind
-    scope
-    filterDefinition: filter_definition
-    activeSubjectCount: active_subject_count
-    activeSubjects: active_subjects(first: $first, after: $after, by: $by, order: $order) {
-      total
-      first
-      after
-      order
-      by
-      results {
-        __typename
-        id
-        score
-        ... on User {
-          email
-          score_change
-          score_last_period
-          events {
-            name
-            count
+  query Segment($id: Int!, $scoreId: Int!, $first: Int, $after: Int, $by: String, $order: Order) {
+    segment(id: $id, score_id: $scoreId) {
+      id
+      name
+      kind
+      scope
+      filterDefinition: filter_definition
+      activeSubjectCount: active_subject_count
+      activeSubjects: active_subjects(first: $first, after: $after, by: $by, order: $order) {
+        total
+        first
+        after
+        order
+        by
+        results {
+          __typename
+          id
+          score
+          ... on User {
+            email
+            score_change
+            score_last_period
+            events {
+              name
+              count
+            }
           }
-        }
-        ... on Account {
-          name
-          score_change
-          score_last_period
-          events {
+          ... on Account {
             name
-            count
+            score_change
+            score_last_period
+            events {
+              name
+              count
+            }
           }
         }
       }
     }
   }
-}
-`
+`;
 
 const SAVE_NAME_FAILURE = 'There was an error updating your segment name.'
 const SAVE_NAME_SUCCESS = 'Your segment name has been updated!'
@@ -103,26 +104,31 @@ const COLUMNS = scope => ([
   }
 ])
 
-@withSession
+const stores = {
+  scoresStore: 'scoresStore'
+};
+
+const options = ({ scoresStore, id }) => ({
+  variables: {
+    id: parseInt(id, 10),
+    scoreId: scoresStore.currentScoreId,
+    first: 50,
+    after: 0,
+    by: 'score',
+    order: 'DESC'
+  }
+});
+
 @getEvents()
 @getTraits({ loader: <h1>Loading traits...</h1> })
-@graphql(QUERY, {
-  options: props => ({
-    variables: {
-      id: parseInt(props.id),
-      scoreId: props.session.score.id,
-      first: 50,
-      after: 0,
-      by: 'score',
-      order: 'DESC'
-    }
-  })
-})
+@injectStores(stores)
+@observer
+@graphql(QUERY, { options })
 class SegmentsDetail extends Component {
   static propTypes = {
-    session: PropTypes.object.isRequired,
+    scoresStore: MobxTypes.observableObject.isRequired,
     data: PropTypes.object.isRequired
-  }
+  };
 
   static contextTypes = {
     subscription: PropTypes.shape({
@@ -130,20 +136,15 @@ class SegmentsDetail extends Component {
       trial_end: PropTypes.string,
       stripe_plan_id: PropTypes.string
     }).isRequired
-  }
-
-
-  static childContextTypes = {
-    score: PropTypes.object.isRequired
-  }
+  };
 
   constructor(props) {
-    super(props)
+    super(props);
 
     this.state = {
       name: '',
       viewConditions: false
-    }
+    };
   }
 
   componentWillUpdate(nextProps) {
@@ -164,10 +165,6 @@ class SegmentsDetail extends Component {
   componentWillUnmount () {
     this.filter.off('change', this._debounceUpdate)
     this.filter.off('treeChanged', this._debounceUpdate)
-  }
-
-  getChildContext() {
-    return { score: this.props.score }
   }
 
   onNameChange = name => this.setState({ name })
@@ -257,10 +254,10 @@ class SegmentsDetail extends Component {
     })
   }
 
-  render() {
+  render () {
     const { subscription: { stripe_plan_id } } = this.context
     const { name, viewConditions } = this.state
-    const { session, data } = this.props
+    const { scoresStore, data } = this.props
     const { networkStatus, error, segment } = data
     switch (networkStatus) {
       case 1:
@@ -307,40 +304,60 @@ class SegmentsDetail extends Component {
           { viewConditions && isDefault && <Button onClick={this.cancelConditions} className={s.headingBtn}>Hide conditions</Button> }
         </Heading>
         <Notice ref={notice => this._notice = notice} />
-        { viewConditions &&
+        {viewConditions && (
           <div className={s.container}>
             <div className={s.card}>
               <EditFilter
-                score={session.score}
+                score={scoresStore.currentScore}
                 allowedAccounts={allowedAccounts}
                 editable={!isDefault}
                 ref={n => { this._editor = n }}
                 filter={this.filter}
                 name={name}
-                previewBeforeSaving />
+                previewBeforeSaving
+              />
             </div>
-          </div> }
+          </div>
+        )}
         <div className={s.container}>
           <div className={s.card}>
-            { !viewConditions && [
-              <h1>{ segment.activeSubjects.total } { (segment.scope === "account") ? "Accounts" : "Active Users" }</h1>,
-              <Table
-                onSort={this.onSort}
-                data={segment.activeSubjects.results}
-                columns={columns}
-                fixedColumn={true} />,
-            ] }
-            { viewConditions && [
-              <h1>Preview { (segment.scope === "account") ? "Accounts" : "Active Users" }</h1>,
-              <PreviewFilter filter={this.filter} score={session.score} prefetch />
-            ] }
+            {!viewConditions && (
+              <div>
+                <h1>
+                  {segment.activeSubjects.total}
+                  {' '}
+                  {segment.scope === 'account' ? 'Accounts' : 'Active Users'}
+                </h1>
+                <Table
+                  onSort={this.onSort}
+                  data={segment.activeSubjects.results}
+                  columns={columns}
+                  fixedColumn={true}
+                />
+              </div>
+            )}
+            {viewConditions && (
+              <div>
+                <h1>
+                  Preview
+                  {' '}
+                  {segment.scope === 'account' ? 'Accounts' : 'Active Users'}
+                </h1>
+                <PreviewFilter
+                  filter={this.filter}
+                  score={scoresStore.currentScore}
+                  prefetch
+                />
+              </div>
+            )}
           </div>
           <Paginator
             onPageChange={this.onPageChange}
             total={segment.activeSubjects.total}
             perPage={segment.activeSubjects.first}
             totalPages={Math.ceil(segment.activeSubjects.total / segment.activeSubjects.first)}
-            currentPage={(segment.activeSubjects.after + segment.activeSubjects.first) / segment.activeSubjects.first} />
+            currentPage={(segment.activeSubjects.after + segment.activeSubjects.first) / segment.activeSubjects.first}
+          />
         </div>
       </div>
     )

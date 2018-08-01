@@ -1,0 +1,11 @@
+{
+  id: score.id,
+  product_id: score.product_id,
+  name: score.name,
+  config: score.config,
+  created_at: score.created_at.iso8601,
+  lookback: score.lookback,
+  filter: score.filter,
+  status: score.status,
+  status_changed_at: score.status_changed_at.iso8601
+}

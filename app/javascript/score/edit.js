@@ -18,47 +18,50 @@ const LOOKBACK_TO_ENUM = {
   1: "ONE_DAY",
   7: "SEVEN_DAYS",
   30: "THIRTY_DAYS"
-}
+};
+
 const ENUM_TO_LOOKBACK = {
   "ONE_DAY": 1,
   "SEVEN_DAYS": 7,
   "THIRTY_DAYS": 30
-}
+};
 
 const QUERY = gql`
-query Score($scoreId: Int!, $productId: Int!) {
-  score(id: $scoreId) {
-    id
-    name
-    lookback
-    filter
-    event_weights {
+  query Score($scoreId: Int!, $productId: Int!) {
+    score(id: $scoreId) {
       id
       name
-      weight
+      lookback
+      filter
+      status
+      status_changed_at
+      event_weights {
+        id
+        name
+        weight
+      }
+    }
+    events: all_events(product_id: $productId) {
+      id
+      name
     }
   }
-  events: all_events(product_id: $productId) {
-    id
-    name
-  }
-}
-`
+`;
 
 const MUTATION = gql`
-mutation UpdateScore($id: Int!, $score: ScoreInput!) {
-  updateScore(id: $id, score: $score) {
-    id
-    name
-    lookback
-    event_weights {
+  mutation UpdateScore($id: Int!, $score: ScoreInput!) {
+    updateScore(id: $id, score: $score) {
       id
       name
-      weight
+      lookback
+      event_weights {
+        id
+        name
+        weight
+      }
     }
   }
-}
-`
+`;
 
 @withRouter
 @getTraits()
@@ -78,12 +81,12 @@ export default class EditScore extends Component {
   static propTypes = {
     id: PropTypes.string.isRequired,
     product: PropTypes.object.isRequired,
-  }
+  };
 
-  constructor(props) {
-    super(props)
+  constructor (props) {
+    super(props);
 
-    const  { data:  { score } } = props
+    const { data:  { score } } = props
     this.state = {
       name: (score && score.name) || '',
       showFilter: false,
@@ -195,6 +198,7 @@ export default class EditScore extends Component {
       alert(error.message)
       window.location.reload
     }
+
     return (
       <ScoreContext.Provider value={this.state}>
         <div className={ style.container }>
@@ -207,10 +211,8 @@ export default class EditScore extends Component {
               </div>
             </div>
           </div>
-          <div className={ style.sliders }>
-            <ScoreSlideout
-              events={events}
-            />
+          <div className={style.sliders}>
+            <ScoreSlideout events={events} />
           </div>
         </div>
       </ScoreContext.Provider>

@@ -1,0 +1,24 @@
+@import '../../../lib/ui_common/score_theme.scss';
+
+.container {
+  position: absolute;
+  top: 20px;
+  right: 0;
+  text-align: right;
+}
+
+.label {
+  color: $lightTextColor;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.lookback {
+  margin: 0;
+  padding: 5px 10px;
+}
+
+.lookbackContainer {
+  display: inline-block;
+  margin: 0 10px;
+}

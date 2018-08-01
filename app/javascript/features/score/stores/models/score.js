@@ -1,0 +1,129 @@
+import { computed, observable, set, action } from 'mobx';
+import PersistedModel from 'lib/stores/persisted_model';
+import { isString, isObject, isInteger, isArray, every, isNull } from 'lodash';
+import Filters from 'models/filters';
+import { DEFAULT_FILTER, } from 'features/score/constants';
+
+const VALID_LOOKBACKS = [
+  86400000,   // 1 day
+  604800000,  // 7 days
+  2592000000, // 30 days
+];
+
+const MIN_WEIGHT = 1;
+const MAX_WEIGHT = 10;
+
+class Score extends PersistedModel {
+  @computed get isValid () {
+    return this.hasValidName && this.hasValidConfig;
+  }
+
+  @computed get hasValidName () {
+    return isString(this.name) && !!this.name.length;
+  }
+
+  @computed get hasValidConfig () {
+    return (
+      isObject(this.config) &&
+      isInteger(this.config.lookback) &&
+      VALID_LOOKBACKS.includes(this.config.lookback) &&
+      isArray(this.config.event_weights) &&
+      every(this.config.event_weights, eventWeight => (
+        isInteger(eventWeight.weight) &&
+        eventWeight.weight >= MIN_WEIGHT &&
+        eventWeight.weight <= MAX_WEIGHT &&
+        isObject(eventWeight.filter) &&
+        isInteger(eventWeight.filter.event) &&
+        eventWeight.filter.type === 'event'
+      ))
+    );
+  }
+
+  // TODO: actual validation when filters are in MobX
+  @computed get hasValidFilter () {
+    return isNull(this.filter) || (
+      isObject(this.filter) &&
+      this.filter.type === 'and' &&
+      isArray(this.filter.operands) &&
+      !!this.filter.operands.length
+    );
+  }
+
+  @computed get errorMessage () {
+    if (!this.hasValidName) {
+      return 'Name cannot be blank';
+    }
+
+    if (!this.hasValidConfig) {
+      return 'This scoring profile is misconfigured';
+    }
+  }
+
+  @computed get events () {
+    return this.config.event_weights.map(pair => pair.filter.event);
+  }
+
+  @computed get eventWeights () {
+    return this.config.event_weights.map(pair => ({
+      event: pair.filter.event, weight: pair.weight
+    }));
+  }
+
+  @action set (body) {
+    set(this, body);
+  }
+
+  addWeightedEvent ({ event, weight = 1 }) {
+    const config = JSON.parse(JSON.stringify(this.config));
+
+    config.event_weights.push({
+      weight,
+      filter: {
+        type: 'event',
+        event
+      }
+    });
+
+    this.set({ config });
+  }
+
+  removeWeightedEvent (event) {
+    const config = JSON.parse(JSON.stringify(this.config));
+
+    config.event_weights = config.event_weights.filter(pair => (
+      pair.filter.event !== event
+    ));
+
+    this.set({ config });
+  }
+
+  weigh ({ event, weight }) {
+    const config = JSON.parse(JSON.stringify(this.config));
+    const eventWeight = config.event_weights.find(pair => (
+      pair.filter.event === event
+    ));
+
+    eventWeight.weight = parseInt(weight, 10);
+
+    this.set({ config });
+  }
+
+  setLookback (lookback) {
+    const config = JSON.parse(JSON.stringify(this.config));
+
+    config.lookback = lookback
+
+    this.set({ config });
+  }
+
+  cullUnweighted () {
+    const config = JSON.parse(JSON.stringify(this.config));
+    const eventWeights = config.event_weights.filter(pair => pair.weight);
+
+    config.event_weights = eventWeights;
+
+    this.set({ config });
+  }
+}
+
+export default Score;

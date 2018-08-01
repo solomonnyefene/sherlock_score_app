@@ -1,5 +1,7 @@
 {
   id: score.id,
   product_id: score.product_id,
-  config: score.config
+  config: score.config,
+  status: score.status,
+  status_changed_at: score.status_changed_at.iso8601
 }

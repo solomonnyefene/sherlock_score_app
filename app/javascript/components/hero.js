@@ -1,5 +1,6 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
+import { noop } from 'lodash';
 import classNames from 'classnames';
 import LineChart from 'components/charts/line';
 import Select from 'components/km_select';
@@ -14,7 +15,7 @@ import ExcludeModal from 'modals/exclude_modal'
 import IncludeModal from 'modals/include_modal'
 import { post, destroy } from 'util/request_helpers'
 
-const DATE_FORMAT = 'll'
+const DATE_FORMAT = 'll';
 
 const OPTIONS = [
   { name: 'Last 30 days', key: 30 },
@@ -45,7 +46,7 @@ export default class Hero extends Component {
   onOpenExclude = () => this.setState({ excludeModal: true })
   onCloseExclude = () => this.setState({ excludeModal: false })
   onSubmitExclude = () => {
-    post(`/scores/${this.props.scoreId}/blacklist/${this.props.scope}s`, { id: this.props.id })
+    post(`/queries/scores/${this.props.scoreId}/blacklist/${this.props.scope}s`, { id: this.props.id })
     .then(() => {
       this.setState({ includeModal: false })
       location.reload()
@@ -55,7 +56,7 @@ export default class Hero extends Component {
   onOpenInclude = () => this.setState({ includeModal: true })
   onCloseInclude = () => this.setState({ includeModal: false })
   onSubmitInclude = () => {
-    destroy(`/scores/${this.props.scoreId}/blacklist/${this.props.scope}s/${this.props.id}`)
+    destroy(`/queries/scores/${this.props.scoreId}/blacklist/${this.props.scope}s/${this.props.id}`)
     .then(() => {
       this.setState({ includeModal: false })
       location.reload()
@@ -125,7 +126,7 @@ export default class Hero extends Component {
           </div>
 
           <div className={styles.scoreContainer}>
-            <Donut onClick={!!scoreOverTime && this.toggleScoreOverTime} percent={score} text={`${score}${scoreEmoji}`} fillColor="#45c29e" textColor="#ffffff" topLabel="SCORE" bottomLabel={scoreOverTimeLabel} radius={70} strokeWidth={10} />
+            <Donut onClick={!!scoreOverTime ? this.toggleScoreOverTime : noop} percent={score} text={`${score}${scoreEmoji}`} fillColor="#45c29e" textColor="#ffffff" topLabel="SCORE" bottomLabel={scoreOverTimeLabel} radius={70} strokeWidth={10} />
           </div>
         </div>
 

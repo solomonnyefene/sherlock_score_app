@@ -1,0 +1,65 @@
+import PropTypes from 'prop-types';
+import React, { Component } from 'react';
+import { observer, } from 'mobx-react';
+import TextInput from 'components/core/text_input';
+import Event from 'features/score/components/event';
+import SearchController from 'util/search_controller';
+
+import styles from './event_list.scss';
+
+@observer
+class EventList extends Component {
+  static propTypes = {
+    events: PropTypes.array.isRequired,
+    onClick: PropTypes.func.isRequired,
+  };
+
+  state = {
+    query: '',
+  };
+
+  constructor (props) {
+    super(props);
+
+    this.searchController = new SearchController(props.events);
+  }
+
+  _handleSearch (query) {
+    this.searchController.setSearch(query);
+
+    this.setState({ query });
+  }
+
+  render () {
+    const { events, onClick, onSearch } = this.props;
+    const { query } = this.state;
+    const displayedEvents = this.searchController.getArrangedItems();
+
+    if (!events.length) {
+      return <p>No events.</p>;
+    }
+
+    return (
+      <div className={styles.container}>
+        <TextInput
+          className={styles.searchbox}
+          placeholder="Search events"
+          onChange={newQuery => this._handleSearch(newQuery)}
+          value={query}
+        />
+        <ul className={styles.list}>
+          {displayedEvents.map(event => (
+            <Event
+              key={event.id}
+              name={event.name}
+              onClick={() => onClick(event)}
+              weighted={event.isWeighted}
+            />
+          ))}
+        </ul>
+      </div>
+    );
+  }
+}
+
+export default EventList;
