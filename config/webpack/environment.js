@@ -5,18 +5,22 @@ const dotenv = require('dotenv');
 
 const dotenvFiles = [
   '.env'
-]
-dotenvFiles.forEach((dotenvFile) => {
-  dotenv.config({ path: dotenvFile, silent: true })
-});
+];
 
-environment.plugins.set('Environment', new webpack.EnvironmentPlugin(JSON.parse(JSON.stringify(process.env))));
+dotenvFiles.forEach(path => dotenv.config({ path }));
+
+environment.plugins.set(
+  'Environment',
+  new webpack.EnvironmentPlugin(
+    JSON.parse(JSON.stringify(process.env))
+  )
+);
 
 const myCssLoaderOptions = {
   modules: true,
   sourceMap: true,
   localIdentName: '[folder]__[local]___[hash:base64:5]'
-}
+};
 
 const CSSLoader = environment.loaders.get('sass').use.find(el => el.loader === 'css-loader');
 
