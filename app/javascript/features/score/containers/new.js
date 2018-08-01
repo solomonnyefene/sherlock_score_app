@@ -31,7 +31,7 @@ class NewScoreContainer extends Component {
   };
 
   componentDidMount () {
-    const { eventsStore, scoresStore } = this.props;
+    const { eventsStore } = this.props;
 
     if (eventsStore.events.items.length) {
       this._createScore();
