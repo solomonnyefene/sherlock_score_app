@@ -1,7 +1,7 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
-import style from './index.scss';
+import style from 'dashboard/index.scss';
 import classNames from 'classnames';
 import Summary from './components/summary';
 import ChartWithTabs from './components/chart_with_tabs';
