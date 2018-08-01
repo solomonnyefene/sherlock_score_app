@@ -8,20 +8,18 @@ import { track } from 'util/track';
 
 const stores = {
   eventsStore: 'eventsStore',
-  scoresStore: 'scoresStore',
 };
 
 @injectStores(stores)
 @observer
 class WeightListContainer extends Component {
   static propTypes = {
-    scoresStore: MobxTypes.observableObject.isRequired,
+    score: MobxTypes.observableObject.isRequired,
     eventsStore: MobxTypes.observableObject.isRequired,
   }
 
   handleChange ({ eventId, eventName, weight }) {
-    const { scoresStore } = this.props;
-    const score = scoresStore.currentScore;
+    const { score } = this.props;
 
     score.weigh({ event: eventId, weight });
 
@@ -32,8 +30,8 @@ class WeightListContainer extends Component {
   }
 
   render () {
-    const { scoresStore, eventsStore } = this.props;
-    const eventWeights = scoresStore.currentScore.eventWeights.map(pair => {
+    const { score, eventsStore } = this.props;
+    const eventWeights = score.eventWeights.map(pair => {
       const event = eventsStore.events.get(pair.event);
       const name = get(event, 'name', '');
 

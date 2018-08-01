@@ -5,7 +5,7 @@ import Loading from 'components/loading';
 import Edit from 'features/score/containers/edit';
 import EmptyState from 'components/empty_state';
 
-import style from './edit.scss';
+import style from 'features/score/components/edit.scss';
 
 const EMPTY_HEADLINE = "You don't have any tracked events yet";
 const EMPTY_DESCRIPTION = 'Come back later to configure your score.';
@@ -33,7 +33,12 @@ class NewScore extends Component {
     const { error, loading, hasEvents, id, product } = this.props;
 
     if (error) {
-      return <p>{error}</p>;
+      return (
+        <EmptyState
+          headline={APP_ERROR}
+          description={error}
+        />
+      );
     }
 
     if (loading) {

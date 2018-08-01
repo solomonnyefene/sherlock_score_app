@@ -6,7 +6,6 @@ import EventList from 'features/score/components/event_list';
 
 const stores = {
   eventsStore: 'eventsStore',
-  scoresStore: 'scoresStore',
 };
 
 @injectStores(stores)
@@ -14,7 +13,7 @@ const stores = {
 class EventListContainer extends Component {
   static propTypes = {
     eventsStore: MobxTypes.observableObject.isRequired,
-    scoresStore: MobxTypes.observableObject.isRequired,
+    score: MobxTypes.observableObject.isRequired,
   };
 
   componentWillMount () {
@@ -26,8 +25,7 @@ class EventListContainer extends Component {
   }
 
   _toggleEvent (event) {
-    const { scoresStore } = this.props;
-    const score = scoresStore.currentScore;
+    const { score } = this.props;
     const id = parseInt(event.id, 10);
 
     if (score.events.includes(id)) {
@@ -38,13 +36,13 @@ class EventListContainer extends Component {
   }
 
   render () {
-    const { eventsStore, scoresStore } = this.props;
-    const weighted = scoresStore.currentScore.events;
+    const { eventsStore, score } = this.props;
+    const weighted = score.events;
     const events = eventsStore.events.items.map(event => ({
       id: event.id,
       name: event.name,
       isWeighted: weighted.includes(event.id),
-    }))
+    }));
 
     if (eventsStore.events.syncing) {
       return <p>Loading...</p>;

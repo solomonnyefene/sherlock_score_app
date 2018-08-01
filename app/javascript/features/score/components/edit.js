@@ -19,7 +19,7 @@ class Edit extends Component {
     name: PropTypes.string,
     onChange: PropTypes.func.isRequired,
     onSave: PropTypes.func.isRequired,
-    onCancel: PropTypes.func.isRequired,
+    onCancel: PropTypes.func,
     loading: PropTypes.bool,
     score: MobxTypes.observableObject.isRequired,
     error: PropTypes.string,
@@ -56,7 +56,7 @@ class Edit extends Component {
   };
 
   _renderButton (text, handler, styles) {
-    const { loading } = this.props;
+    const { loading, onCancel } = this.props;
     const classes = loading ?
       cx(StyleSheet.button, styles, style.disabled) :
       cx(StyleSheet.button, styles);
@@ -65,17 +65,17 @@ class Edit extends Component {
   }
 
   render () {
-    const { name, error, loading, product } = this.props;
+    const { name, error, loading, product, score, onCancel } = this.props;
     const tabs = [
       {
         key: 'config',
         name: 'Configure score',
-        render: () => <EventsAndWeights />
+        render: () => <EventsAndWeights score={score} />
       },
       {
         key: 'filter',
         name: 'Filter users',
-        render: () => <GlobalFilter product={product} />
+        render: () => <GlobalFilter product={product} score={score} />
       },
     ];
 
@@ -89,13 +89,13 @@ class Edit extends Component {
         <div className={style.header}>
           <EditableText text={name} onChange={this._onChangeName} />
           <div className={style.buttonContainer}>
-            {this._renderButton('Cancel', this._handleCancel, style.cancel)}
+            {onCancel && this._renderButton('Cancel', this._handleCancel, style.cancel)}
             {this._renderButton('Update Score', this._handleSave, style.save)}
           </div>
         </div>
         <div className={style.sliders}>
           <Tabs tabs={tabs} />
-          <Lookback />
+          <Lookback score={score} />
         </div>
       </div>
     );

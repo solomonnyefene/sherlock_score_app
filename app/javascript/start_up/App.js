@@ -7,16 +7,14 @@ import Header from 'components/layout/header';
 import Footer from 'components/layout/footer';
 import Paywall from 'views/paywall';
 import Blank from 'components/blank'
-import { SessionContext } from 'context'; // TODO: Remove/bootstrap score
 import { injectStores } from 'lib/stores';
 import ScoreStatus from 'components/score_status';
 import NewScore from 'features/score/containers/new';
-
 import Router from './Router';
 
 const stores = {
   currentProductStore: 'currentProductStore',
-  scoresStore: 'scoresStore'
+  scoresStore: 'scoresStore',
 };
 
 @withRouter
@@ -67,7 +65,7 @@ class App extends Component {
     if (paywalled) {
       return <Paywall />;
     }
-    if (!scoresStore.scores.items.length) {
+    if (!score) {
       return <NewScore product={product} />;
     }
     if (!lastExport) {

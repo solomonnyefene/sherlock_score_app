@@ -1,7 +1,7 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
-import style from './index.scss';
+import style from 'dashboard/index.scss';
 import classNames from 'classnames';
 import Summary from './components/summary';
 import ChartWithTabs from './components/chart_with_tabs';
@@ -113,12 +113,12 @@ export default class Dashboard extends Component {
   }
 
   _renderDashboard () {
-    const { score, users, accounts } = this.props.data;
+    const { scoresStore, score, users, accounts } = this.props.data;
 
     return (
       <div>
         <Heading>
-          {score.name} dashboard
+          {scoresStore.currentScore.name} dashboard
         </Heading>
         <div className={style.dashboardContainer}>
           <Summary

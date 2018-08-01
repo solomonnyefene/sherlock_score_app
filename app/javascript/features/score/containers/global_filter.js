@@ -1,38 +1,24 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
-import { debounce } from 'lodash';
-import { injectStores } from 'lib/stores';
 import GlobalFilter from 'features/score/components/global_filter';
 import { DEFAULT_FILTER } from 'features/score/constants';
 import Filters from 'models/filters';
 
-const stores = {
-  scoresStore: 'scoresStore',
-};
-
-@injectStores(stores)
 @observer
 class GlobalFilterContainer extends Component {
   static propTypes = {
-    scoresStore: MobxTypes.observableObject.isRequired,
+    score: MobxTypes.observableObject.isRequired,
   };
 
   static contextTypes = {
     product: PropTypes.object.isRequired,
   };
 
-  constructor (props) {
-    super(props);
-
-    const { scoresStore } = props;
-    const score = scoresStore.currentScore;
-
-    this.state = {
-      error: null,
-      loading: false,
-    };
-  }
+  state = {
+    error: null,
+    loading: false,
+  };
 
   // TODO: Remove this once filters are in MobX
   componentDidMount () {
@@ -55,15 +41,14 @@ class GlobalFilterContainer extends Component {
   }
 
   _setFilter (filter) {
-    const { scoresStore } = this.props;
+    const { score } = this.props;
 
-    scoresStore.currentScore.set({ filter });
+    score.set({ filter });
   }
 
   // TODO: Remove when filters are in MobX
   _handleChange = filter => {
-    const { scoresStore } = this.props;
-    const score = scoresStore.currentScore;
+    const { score } = this.props;
     const rootNode = filter.getRootNode();
 
     if (rootNode.isValid()) {
@@ -72,13 +57,11 @@ class GlobalFilterContainer extends Component {
   }
 
   render () {
-    const { filterJSON, error, loading } = this.state;
+    const { error, loading } = this.state;
     const { product } = this.context;
-    const { scoresStore } = this.props;
-    const hasFilter = !!scoresStore.currentScore.filter;
-    const filter = hasFilter ?
-      Filters.parse(scoresStore.currentScore.filter, product) :
-      null;
+    const { score } = this.props;
+    const hasFilter = !!score.filter;
+    const filter = hasFilter ? Filters.parse(score.filter, product) : null;
 
     return (
       <GlobalFilter
