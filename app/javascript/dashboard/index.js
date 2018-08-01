@@ -113,7 +113,8 @@ export default class Dashboard extends Component {
   }
 
   _renderDashboard () {
-    const { scoresStore, score, users, accounts } = this.props.data;
+    const { scoresStore } = this.props;
+    const { score, users, accounts } = this.props.data;
 
     return (
       <div>
