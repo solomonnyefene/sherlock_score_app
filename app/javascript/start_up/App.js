@@ -6,7 +6,7 @@ import FocusStack from 'focus_stack/focus_stack';
 import Header from 'components/layout/header';
 import Footer from 'components/layout/footer';
 import Paywall from 'views/paywall';
-import Blank from 'components/blank'
+import NoDataYet from 'components/blank'
 import { injectStores } from 'lib/stores';
 import ScoreStatus from 'components/score_status';
 import NewScore from 'features/score/containers/new';
@@ -65,11 +65,13 @@ class App extends Component {
     if (paywalled) {
       return <Paywall />;
     }
+
+    if (!lastExport) {
+      return <NoDataYet />;
+    }
+
     if (!score) {
       return <NewScore product={product} />;
-    }
-    if (!lastExport) {
-      return <Blank />
     }
 
     return (

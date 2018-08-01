@@ -3,9 +3,8 @@ import classNames from 'classnames'
 import styles from './blank.scss'
 import logo from './layout/logo.png';
 
-
 export default class Blank extends Component {
-  render() {
+  render () {
     return (
       <div className={styles.container}>
         <div className={styles.card}>
@@ -24,6 +23,6 @@ export default class Blank extends Component {
           </div>
         </div>
       </div>
-    )
+    );
   }
 }
