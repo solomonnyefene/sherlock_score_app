@@ -1,9 +1,0 @@
-@import '../../../lib/ui_common/score_theme.scss';
-
-.content {
-  background: $contentBackground;
-  height: 70vh;
-  padding-bottom: 5vh;
-  border-bottom: 25vh solid $contentBackground;
-  overflow-y: scroll;
-}

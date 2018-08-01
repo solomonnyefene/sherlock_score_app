@@ -67,7 +67,7 @@ class App extends Component {
     if (paywalled) {
       return <Paywall />;
     }
-    if (!scoresStore.scores.items.length) {
+    if (!score) {
       return <NewScore product={product} />;
     }
     if (!lastExport) {
