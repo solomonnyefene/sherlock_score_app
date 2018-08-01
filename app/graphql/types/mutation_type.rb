@@ -26,7 +26,7 @@ Types::MutationType = GraphQL::ObjectType.define do
         raise GraphQL::ExecutionError, e.message
       end
 
-      ScoreFilterWorker.perform_async(score.id)
+      RefreshWorker.perform_async(score.id)
       score
     }
   end
@@ -56,7 +56,7 @@ Types::MutationType = GraphQL::ObjectType.define do
         db.refresh!(score.id, event_weights: updates.event_weights.map { |ew| ew.to_h.deep_symbolize_keys })
       end
 
-      ScoreFilterWorker.perform_async(score.id)
+      RefreshWorker.perform_async(score.id)
       score
     }
   end

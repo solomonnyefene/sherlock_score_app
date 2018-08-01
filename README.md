@@ -95,7 +95,7 @@ Finally grab the id for the score and run a worker to update it:
 
 ```sh
 $ bin/rails c
-irb(main):001:0> ScoreFilterWorker.new.perform(Score.last.id)
+irb(main):001:0> RefreshWorker.new.perform(Score.last.id)
 ```
 
 Once that process finishes (in sidekiq), you can view the dashboard here [http://localhost:3000/dashboard](http://localhost:3000/dashboard)

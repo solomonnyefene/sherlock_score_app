@@ -7,7 +7,7 @@ module Connections
 
     def refresh
       product.scores.map do |score|
-        ScoreFilterWorker.perform_async(
+        RefreshWorker.perform_async(
           score.id
         )
       end
