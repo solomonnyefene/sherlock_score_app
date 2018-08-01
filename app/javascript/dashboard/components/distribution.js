@@ -1,11 +1,17 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
+import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import { withRouter } from 'react-router-dom'
 import { find, kebabCase } from 'lodash';
 import classNames from 'classnames';
 import BarChart from 'components/bar_chart';
 import { percentage } from 'util/format';
 import lookup from 'decorators/lookup';
+import { injectStores } from 'lib/stores';
+
+const stores = {
+  scoresStore: 'scoresStore'
+};
 
 const BAR_COLORS = {
   1: '#f4aa33', // orange (Least Engaged)
@@ -21,16 +27,19 @@ const LABELS = {
   4: 'Most Engaged'
 };
 
+@injectStores(stores)
+@observer
 class Distribution extends Component {
   static propTypes = {
     quantiles: PropTypes.array.isRequired,
-    total: PropTypes.number.isRequired
+    total: PropTypes.number.isRequired,
+    scoresStore: MobxTypes.observableObject.isRequired,
   };
 
   _linkToSegment ({ activePayload: [{ payload: { segmentId } }] }) {
-    const { history } = this.props;
+    const { history, scoresStore } = this.props;
 
-    history.push(`/segments/${ segmentId }`);
+    history.push(`/scores/${scoresStore.currentScoreId}/segments/${segmentId}`);
   }
 
   render () {
