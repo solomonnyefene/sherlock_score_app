@@ -32,6 +32,10 @@ class ScoreSelectorContainer extends Component {
       `/scores/${scoresStore.currentScoreId}/edit` :
       `/scores/new`;
 
+    if (!score) {
+      return null;
+    }
+
     return (
       <ScoreSelector
         options={options}

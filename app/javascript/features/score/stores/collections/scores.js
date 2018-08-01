@@ -8,7 +8,7 @@ import { Score } from '../models';
 class Scores extends Collection {
   static Model = Score;
 
-  constructor(config = {}) {
+  constructor (config = {}) {
     const endpoints = {
       load: `/app/products/${currentProductStore.id}/scores`,
       mutate: '/app/scores',
@@ -18,25 +18,26 @@ class Scores extends Collection {
   }
 
   @action.bound
-  loadScores() {
+  loadScores () {
     return this.load();
   }
 
-  getScore(id) {
+  getScore (id) {
     return this.get(id);
   }
 
   @action.bound
-  createScore(name) {
+  createScore ({ name, config, filter }) {
     return this.create({
       name,
-      site_id: siteStore.id,
-      // goal: DEFAULT_OPERAND,
+      config,
+      filter,
+      product_id: currentProductStore.id,
     });
   }
 
   @action.bound
-  deleteScore(id) {
+  deleteScore (id) {
     return this.delete(id);
   }
 }

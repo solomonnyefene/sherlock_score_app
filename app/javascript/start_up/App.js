@@ -10,6 +10,7 @@ import Blank from 'components/blank'
 import { SessionContext } from 'context'; // TODO: Remove/bootstrap score
 import { injectStores } from 'lib/stores';
 import ScoreStatus from 'components/score_status';
+import NewScore from 'features/score/containers/new';
 
 import Router from './Router';
 
