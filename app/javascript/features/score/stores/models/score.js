@@ -1,7 +1,7 @@
 import { computed, observable, set, action } from 'mobx';
 import PersistedModel from 'lib/stores/persisted_model';
-import { isString, isObject, isInteger, isArray, every } from 'lodash';
-// import Filter from 'features/filters/stores/models/filter';
+import { isString, isObject, isInteger, isArray, every, isNull } from 'lodash';
+import Filters from 'models/filters';
 import { DEFAULT_FILTER, } from 'features/score/constants';
 
 const VALID_LOOKBACKS = [
@@ -14,13 +14,6 @@ const MIN_WEIGHT = 1;
 const MAX_WEIGHT = 10;
 
 class Score extends PersistedModel {
-  constructor(collection, props) {
-    super(collection, props);
-
-    // const filter = Filter.parse(props.filter || DEFAULT_FILTER);
-    // this.filter = observable(filter);
-  }
-
   @computed get isValid () {
     return this.hasValidName && this.hasValidConfig;
   }
@@ -43,6 +36,16 @@ class Score extends PersistedModel {
         isInteger(eventWeight.filter.event) &&
         eventWeight.filter.type === 'event'
       ))
+    );
+  }
+
+  // TODO: actual validation when filters are in MobX
+  @computed get hasValidFilter () {
+    return isNull(this.filter) || (
+      isObject(this.filter) &&
+      this.filter.type === 'and' &&
+      isArray(this.filter.operands) &&
+      !!this.filter.operands.length
     );
   }
 
@@ -101,6 +104,14 @@ class Score extends PersistedModel {
     ));
 
     eventWeight.weight = parseInt(weight, 10);
+
+    this.set({ config });
+  }
+
+  setLookback (lookback) {
+    const config = JSON.parse(JSON.stringify(this.config));
+
+    config.lookback = lookback
 
     this.set({ config });
   }

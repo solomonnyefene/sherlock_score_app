@@ -40,6 +40,7 @@ class EditContainer extends Component {
         return score.update({
           name: score.name,
           config: score.config,
+          filter: score.filter
         });
       } else {
         return Promise.reject(score.errorMessage);
@@ -68,7 +69,7 @@ class EditContainer extends Component {
   };
 
   render () {
-    const { scoresStore, id, history } = this.props;
+    const { scoresStore, id, history, product } = this.props;
     const { loading, error } = this.state;
     const score = scoresStore.scores.get(id);
 
@@ -85,6 +86,7 @@ class EditContainer extends Component {
         loading={loading}
         error={error}
         score={score}
+        product={product}
       />
     );
   }

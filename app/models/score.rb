@@ -33,6 +33,12 @@ class Score < ApplicationRecord
     event_weights.map { |event_weight| event_weight[:filter][:event] }
   end
 
+  def event_weights_for_reporting_db
+    event_weights.map do |pair|
+      { id: pair[:filter][:event], weight: pair[:weight] }
+    end
+  end
+
   private
 
   def config_conforms_to_spec

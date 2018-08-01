@@ -2,8 +2,6 @@ module App
   class ScoresController < KmAuthenticatedController
     load_resource :score
 
-    after_action :close_reporting_db_connection, only: %i(create update)
-
     def show
       authorize! :read, @score.product
     end
@@ -12,7 +10,7 @@ module App
       authorize! :create, @score.product
 
       if @score.save
-        # db.refresh!(event_weights: @score.event_weights)
+        RefreshWorker.perform_async(@score.id)
       else
         render_error status: 400, messages: @score.errors.full_messages
       end
@@ -22,7 +20,7 @@ module App
       authorize! :update, @score.product
 
       if @score.update(update_params)
-        # db.refresh!(event_weights: @score.event_weights)
+        RefreshWorker.perform_async(@score.id)
       else
         render_error status: 400, messages: @score.errors.full_messages
       end
@@ -32,7 +30,7 @@ module App
       authorize! :destroy, @score.product
 
       if @score.destroy
-        # db.refresh!(event_weights: @score.event_weights) ????
+        # TODO: make a clean-up task for the reporting db
       else
         render_error status: 400, messages: @score.errors.full_messages
       end
@@ -48,6 +46,7 @@ module App
       {
         name: params[:name],
         config: params.require(:config).permit!,
+        filter: params[:filter]&.permit!,
         lookback: params[:lookback] || lookback_in_days,
         status: :enqueued,
         status_changed_at: Time.current
@@ -56,14 +55,6 @@ module App
 
     def lookback_in_days
       params[:config][:lookback] / (24 * 60 * 60 * 1000) if params[:config][:lookback]
-    end
-
-    def db
-      @db ||= ReportingDB::Connection.new(@score.product.reporting_database)
-    end
-
-    def close_reporting_db_connection
-      db.close
     end
   end
 end

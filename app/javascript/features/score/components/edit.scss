@@ -53,3 +53,12 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+.loadingContainer {
+  padding-top: 20px;
+
+  img {
+    margin: 0 auto;
+    display: block;
+  }
+}

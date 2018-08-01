@@ -55,7 +55,7 @@ class SegmentRunnerWorker
         connection.execute('COMMIT')
       rescue Exception => e
         connection.execute('ROLLBACK')
-        score.error(message: "#{class.name} error: #{e.message}")
+        score.error(message: "#{self.class.name} error: #{e.message}")
 
         raise
       end

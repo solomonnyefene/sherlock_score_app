@@ -8,6 +8,15 @@ header.engagementHeader {
   position: relative;
 }
 
+.loadingContainer {
+  padding-top: 20px;
+
+  img {
+    margin: 0 auto;
+    display: block;
+  }
+}
+
 .selectContainer {
   position: absolute;
   top: 50%;

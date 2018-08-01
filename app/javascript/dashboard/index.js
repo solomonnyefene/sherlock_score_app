@@ -12,6 +12,7 @@ import Heading from 'components/layout/heading'
 import gql from 'graphql-tag'
 import { graphql } from 'react-apollo'
 import { injectStores } from 'lib/stores';
+import Loading from 'components/loading';
 import {
   APOLLO_LOADING, APOLLO_SET_VARIABLES, APOLLO_FETCH_MORE, APOLLO_REFETCH,
   APOLLO_POLL, APOLLO_READY, APOLLO_ERROR
@@ -102,7 +103,7 @@ export default class Dashboard extends Component {
   };
 
   _renderLoadingState () {
-    return <Heading>Loading…</Heading>;
+    return <div className={style.loadingContainer}><Loading /></div>;
   }
 
   _renderErrorState () {

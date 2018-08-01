@@ -1,5 +1,6 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
+import { noop } from 'lodash';
 import FilterListView from 'views/filters/list';
 import Filters from 'models/filters';
 import FilterOptions from 'views/filters/filter_options';
@@ -9,45 +10,35 @@ import Notice from 'components/core/notice';
 import BackboneConnections from 'higher_orders/backbone_connections';
 import { post } from 'util/request_helpers';
 
-const ERROR_SAVING = 'There was an error saving your segment.';
-const SAVED_SUCCESSFULLY = 'Your segment has been saved!';
-
 class EditFilter extends Component {
   static propTypes = {
-    name: PropTypes.string.isRequired,
-    filter: PropTypes.object.isRequired
+    filter: PropTypes.object.isRequired,
+    onChange: PropTypes.func,
   };
 
-  static contextTypes = {
-    subscription: PropTypes.shape({
-      status: PropTypes.string,
-      trial_end: PropTypes.string,
-      stripe_plan_id: PropTypes.string
-    }).isRequired
+  static defaultProps = {
+    onChange: noop,
+  };
+
+  componentDidMount () {
+    const { filter, onChange } = this.props;
+
+    filter.on('treeChanged', onChange);
   }
 
-  _onSave () {
-    const { score, filter, name } = this.props;
-    const { product } = this.context;
-    const params = {
-      name: name,
-      score_id: score.id,
-      filter_definition: filter.toJSON()
-    };
+  componentDidUpdate (prevProps) {
+    const { filter, onChange } = this.props;
 
-    if (filter.validate()) {
-      const url = `/products/${product.id}/segments`;
-
-      post(url, params, json => {
-        if (json.status && json.status !== 200) {
-          this._notice.show(ERROR_SAVING, 'error');
-        } else {
-          this._notice.show(SAVED_SUCCESSFULLY, 'success');
-          analytics.track('Segment saved');
-          window.location = `/segments/${ json.id }`
-        }
-      });
+    if (filter !== prevProps.filter) {
+      prevProps.filter.off('treeChanged', prevProps.onChange);
+      filter.on('treeChanged', onChange);
     }
+  }
+
+  componentWillUnmount () {
+    const { filter, onChange } = this.props;
+
+    filter.off('treeChanged', onChange);
   }
 
   render () {

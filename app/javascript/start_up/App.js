@@ -34,12 +34,13 @@ class App extends Component {
 
   static childContextTypes = {
     lastExport: PropTypes.string,
+    product: PropTypes.object,
   };
 
   getChildContext () {
-    const { lastExport } = this.props;
+    const { lastExport, product } = this.props;
 
-    return { lastExport };
+    return { lastExport, product };
   }
 
   componentWillMount () {

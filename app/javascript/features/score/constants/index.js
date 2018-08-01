@@ -1,1 +1,4 @@
-export const DEFAULT_FILTER = {};
+export const DEFAULT_FILTER = {
+  type: 'and',
+  operands: [],
+};
