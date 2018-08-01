@@ -8,8 +8,6 @@ const getCSRFToken = () => {
   }
 };
 
-console.log('App root', `${process.env.APP_ROOT}`);
-
 axios.defaults.baseURL = `${process.env.APP_ROOT}`;
 axios.defaults.withCredentials = true;
 axios.defaults.headers.common['Content-Type'] = 'application/json';
