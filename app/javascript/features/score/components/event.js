@@ -17,6 +17,7 @@ class Event extends Component {
 
   static defaultProps = {
     onClick: noop,
+    weighted: false,
   };
 
   render () {

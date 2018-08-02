@@ -9,7 +9,7 @@ import styles from 'features/score/components/events_and_weights.scss';
 @observer
 class EventsAndWeights extends Component {
   static propTypes = {
-    score: MobxTypes.observableObject.isRequired
+    score: MobxTypes.observableObject.isRequired,
   };
 
   render () {

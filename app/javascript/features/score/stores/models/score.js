@@ -74,7 +74,7 @@ class Score extends PersistedModel {
     set(this, body);
   }
 
-  addWeightedEvent ({ event, weight = 1 }) {
+  @action addWeightedEvent ({ event, weight = 1 }) {
     const config = JSON.parse(JSON.stringify(this.config));
 
     config.event_weights.push({
@@ -88,7 +88,7 @@ class Score extends PersistedModel {
     this.set({ config });
   }
 
-  removeWeightedEvent (event) {
+  @action removeWeightedEvent (event) {
     const config = JSON.parse(JSON.stringify(this.config));
 
     config.event_weights = config.event_weights.filter(pair => (
@@ -98,7 +98,7 @@ class Score extends PersistedModel {
     this.set({ config });
   }
 
-  weigh ({ event, weight }) {
+  @action weigh ({ event, weight }) {
     const config = JSON.parse(JSON.stringify(this.config));
     const eventWeight = config.event_weights.find(pair => (
       pair.filter.event === event
@@ -109,7 +109,7 @@ class Score extends PersistedModel {
     this.set({ config });
   }
 
-  setLookback (lookback) {
+  @action setLookback (lookback) {
     const config = JSON.parse(JSON.stringify(this.config));
 
     config.lookback = lookback
@@ -117,7 +117,7 @@ class Score extends PersistedModel {
     this.set({ config });
   }
 
-  cullUnweighted () {
+  @action cullUnweighted () {
     const config = JSON.parse(JSON.stringify(this.config));
     const eventWeights = config.event_weights.filter(pair => pair.weight);
 
