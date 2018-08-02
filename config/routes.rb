@@ -56,17 +56,17 @@ Rails.application.routes.draw do
     resource :usage, only: :show, defaults: { format: :json }
   end
 
-  namespace :app do
-    resources :products, only: [], defaults: { format: :json } do
+  namespace :app, defaults: { format: :json } do
+    resources :products, only: [] do
       member do
         get :events
         get :scores
       end
     end
 
-    resources :scores,
-      only: [:show, :create, :update, :destroy],
-      defaults: { format: :json }
+    resources :scores, only: [:show, :create, :update, :destroy] do
+      get '/dashboard/summary', to: 'dashboards#summary'
+    end
   end
 
   namespace :queries do

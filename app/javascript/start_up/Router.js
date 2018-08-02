@@ -2,7 +2,7 @@ import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import { Route, Switch, Redirect, withRouter } from 'react-router-dom';
-import Dashboard from 'dashboard';
+import Dashboard from 'features/dashboard/containers/dashboard';
 import Preview from 'preview';
 import Users from 'users';
 import UserDetails from 'users/details';
@@ -65,7 +65,7 @@ class Router extends Component {
         <Route
           exact
           path="/scores/:id/dashboard"
-          component={() => <Dashboard product={product} />}
+          render={() => <Dashboard />}
         />
         <Route
           exact
