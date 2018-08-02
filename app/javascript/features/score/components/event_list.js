@@ -24,6 +24,13 @@ class EventList extends Component {
     this.searchController = new SearchController(props.events);
   }
 
+  componentWillReceiveProps (nextProps) {
+    const { query } = this.state;
+
+    this.searchController.setItems(nextProps.events);
+    this.searchController.setSearch(query);
+  }
+
   _handleSearch (query) {
     this.searchController.setSearch(query);
 
@@ -54,7 +61,7 @@ class EventList extends Component {
         <ul className={styles.list}>
           {displayedEvents.map(event => (
             <Event
-              key={event.id}
+              key={`${event.id}-${event.isWeighted}`}
               name={event.name}
               onClick={() => onClick(event)}
               weighted={event.isWeighted}
