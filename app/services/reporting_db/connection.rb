@@ -18,9 +18,9 @@ module ReportingDB
         password: ENV['CLEARDB_PASSWORD'],
         database: database || ENV['MOCK_PRODUCT_DATABASE'],
         reconnect: true,
-        # ENV ify these timeouts
-        read_timeout: ENV['CLEARDB_TIMEOUT'].to_i,
-        connect_timeout: ENV['CLEARDB_TIMEOUT'].to_i,
+        write_timeout: ENV['CLEARDB_WRITE_TIMEOUT'].to_i,
+        read_timeout: ENV['CLEARDB_READ_TIMEOUT'].to_i,
+        connect_timeout: 30,
         flags: Mysql2::Client::FOUND_ROWS | Mysql2::Client::MULTI_STATEMENTS
       )
     end
