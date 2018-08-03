@@ -6,15 +6,17 @@ class RefreshWorker
     @score_id = score_id
 
     score.start
-
+    db.execute('START TRANSACTION')
     db.refresh!(score.id, event_weights: score.event_weights_for_reporting_db)
 
     # TODO: Remove once profile_users isn't needed
     perform_filter_work
     perform_segment_runner
 
+    db.execute('COMMIT')
     db.close
   rescue Mysql2::Error => e
+    db.execute('ROLLBACK')
     message = "#{self.class.name}: #{e.message}"
 
     score.error(message: message)
@@ -88,55 +90,33 @@ class RefreshWorker
     if score.filter
       raise StandardError, "Segment has invalid filter tree." unless filter_tree.valid?
 
-      begin
-        db.execute('START TRANSACTION')
+      # Delete relevant `profile_users`
+      db.query(%[
+        DELETE FROM profile_users WHERE profile_id = ?
+      ].squish, score.id)
 
-        # Delete relevant `profile_users`
-        db.query(%[
-          DELETE FROM profile_users WHERE profile_id = ?
-        ].squish, score.id)
-
-        # Insert new users for each segment.
-        values = user_ids.map do |id|
-          "(#{id}, #{score.id})"
-        end
-
-
-        if !values.empty?
-          db.query(%[
-            INSERT INTO profile_users(user_id, profile_id)
-            VALUES #{ values.join(",") };
-          ].squish)
-        end
-
-        db.execute('COMMIT')
-      rescue Exception => e
-        db.execute('ROLLBACK')
-        score.error(message: "#{self.class.name} error: #{e.message}")
-
-        raise
+      # Insert new users for each segment.
+      values = user_ids.map do |id|
+        "(#{id}, #{score.id})"
       end
-    else
-      begin
-        db.execute('START TRANSACTION')
 
-        # Delete relevant `profile_users`
-        db.query(%[
-          DELETE FROM profile_users WHERE profile_id = ?
-        ].squish, score.id)
 
+      if !values.empty?
         db.query(%[
           INSERT INTO profile_users(user_id, profile_id)
-          SELECT id as user_id, #{score.id} FROM users;
+          VALUES #{ values.join(",") };
         ].squish)
-
-        db.execute('COMMIT')
-      rescue => e
-        db.execute('ROLLBACK')
-        score.error(message: "#{self.class.name} error: #{e.message}")
-
-        raise
       end
+    else
+      # Delete relevant `profile_users`
+      db.query(%[
+        DELETE FROM profile_users WHERE profile_id = ?
+      ].squish, score.id)
+
+      db.query(%[
+        INSERT INTO profile_users(user_id, profile_id)
+        SELECT id as user_id, #{score.id} FROM users;
+      ].squish)
     end
   end
 
@@ -149,43 +129,32 @@ class RefreshWorker
       id = segment.scope === "account" ? "group_id" : "user_id"
       suffix = segment.scope === "account" ? "groups" : "users"
 
-      begin
-        db.execute('START TRANSACTION')
+      # Delete `segment_previous_users`
+      db.query(%[
+        DELETE FROM segment_previous_#{suffix} WHERE profile_id = ? AND segment_id = ?;
+      ].squish, score.id, segment_id)
 
-        # Delete `segment_previous_users`
-        db.query(%[
-          DELETE FROM segment_previous_#{suffix} WHERE profile_id = ? AND segment_id = ?;
-        ].squish, score.id, segment_id)
+      # Move `segment_current_users` -> `segment_previous_users`
+      db.query(%[
+        INSERT INTO segment_previous_#{suffix} (segment_id, #{id}, profile_id)
+        SELECT segment_id, #{id}, profile_id
+        FROM segment_current_#{suffix}
+        WHERE profile_id = ? AND segment_id = ?;
+      ].squish, score.id, segment_id)
 
-        # Move `segment_current_users` -> `segment_previous_users`
-        db.query(%[
-          INSERT INTO segment_previous_#{suffix} (segment_id, #{id}, profile_id)
-          SELECT segment_id, #{id}, profile_id
-          FROM segment_current_#{suffix}
-          WHERE profile_id = ? AND segment_id = ?;
-        ].squish, score.id, segment_id)
+      # Delete `segment_current_users`
+      db.query(%[
+        DELETE FROM segment_current_#{suffix} WHERE profile_id = ? AND segment_id = ?;
+      ].squish, score.id, segment_id)
 
-        # Delete `segment_current_users`
-        db.query(%[
-          DELETE FROM segment_current_#{suffix} WHERE profile_id = ? AND segment_id = ?;
-        ].squish, score.id, segment_id)
+      # Insert new users for
+      values = subjects.map { |u| "(#{segment_id}, #{u}, #{score.id})" }
+      next if values.empty?
 
-        # Insert new users for
-        values = subjects.map { |u| "(#{segment_id}, #{u}, #{score.id})" }
-        next if values.empty?
-
-        db.query(%[
-          INSERT INTO segment_current_#{suffix} (segment_id, #{id}, profile_id)
-          VALUES #{ values.join(",") };
-        ].squish)
-
-        db.execute('COMMIT')
-      rescue Exception => e
-        db.execute('ROLLBACK')
-        score.error(message: "#{self.class.name} error: #{e.message}")
-
-        raise
-      end
+      db.query(%[
+        INSERT INTO segment_current_#{suffix} (segment_id, #{id}, profile_id)
+        VALUES #{ values.join(",") };
+      ].squish)
 
       # Log the count of new users.
       count = db.query(%[
