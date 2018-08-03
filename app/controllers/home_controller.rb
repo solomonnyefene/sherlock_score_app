@@ -7,7 +7,8 @@ class HomeController < KmAuthenticatedController
     @account = @product.account
     @subscription = @account.subscription
     @last_export = db&.updated_at&.iso8601
-    @admin_authenticated = session[:admin_authenticated]
+    @admin_authenticated = current_user != true_user
+
     @accounts_user = AccountsUser.find_by(user_id: current_user.id, account_id: @account.id)
     @owners = @account.users.select{ |u| u.accounts_users.first.role === 'owner'}
     @scores = @product.scores.map do |score|
