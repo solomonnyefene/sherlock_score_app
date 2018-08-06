@@ -34,7 +34,7 @@ class Summary extends Component {
     const stats = [
       {
         title: `${HUMANIZE[lookback]} total score`,
-        value: round(averageScore * 100, 1),
+        value: round(totalScore * 100, 1),
         trend,
       },
       {

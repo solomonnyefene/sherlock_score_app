@@ -66,6 +66,7 @@ Rails.application.routes.draw do
 
     resources :scores, only: [:show, :create, :update, :destroy] do
       get '/dashboard/summary', to: 'dashboards#summary'
+      get '/dashboard/charts', to: 'dashboards#charts'
     end
   end
 

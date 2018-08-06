@@ -2,13 +2,13 @@ import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import lookup from 'decorators/simple_lookup';
-import ChartWithTabs from 'features/dashboard/components/summary';
+import ChartWithTabs from 'features/dashboard/components/chart_with_tabs';
 import Loading from 'components/loading';
 
 const path = ({ scoresStore }) => {
   const scoreId = scoresStore.currentScoreId;
 
-  return `/app/scores/${scoreId}/dashboard/summary`;
+  return `/app/scores/${scoreId}/dashboard/charts`;
 };
 
 @lookup({ path })
@@ -28,10 +28,15 @@ class ChartWithTabsContainer extends Component {
     }
 
     return (
-      <ChartWithTabs />
+      <ChartWithTabs
+        quantiles={lookup.quantiles} // distribution
+        activeUsersCount={lookup.active_users_count} // distribution
+        scoreOverTime={lookup.score_over_time} // overtime
+        lastExportedAt={lookup.last_exported_at} // overtime
+        activeUsersOverTime={lookup.active_users_over_time} // overtime
+      />
     );
   }
 }
 
 export default ChartWithTabsContainer;
-
