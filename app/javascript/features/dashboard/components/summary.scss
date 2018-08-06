@@ -2,7 +2,8 @@
 
 .container {
   grid-row: 1;
-  grid-column: 1 / 2;
+  grid-column-start: 1;
+  grid-column-end: 3;
   text-align: center;
   background: $contentBackground;
   border: 1px solid $borderColor;

@@ -25,6 +25,14 @@ module App
       end
     end
 
+    def top_users
+      authorize! :read, @score
+
+      with_reporting_db do |db|
+        @top_users = db.top_active_users(@score.id, **query_params)
+      end
+    end
+
     private
 
     def query_params
