@@ -16,7 +16,7 @@ Initialize the database:
 $ bin/rake db:create && bin/rake db:migrate
 ```
 
-Initialize and edit your local environment variables:
+Initialize your local environment variables:
 
 ```sh
 $ cp .env.sample .env
