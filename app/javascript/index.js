@@ -11,10 +11,12 @@ import { InMemoryCache } from 'apollo-cache-inmemory'
 import { persistCache } from 'apollo-cache-persist'
 
 const cache = new InMemoryCache()
-/*persistCache({
+/*
+persistCache({
   cache,
   storage: window.localStorage,
-});*/
+});
+*/
 
 document.addEventListener('DOMContentLoaded', () => {
   const apollo = new ApolloClient({ cache, connectDevTools: true });
