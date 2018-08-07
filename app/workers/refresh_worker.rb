@@ -7,9 +7,7 @@ class RefreshWorker
 
     score.start
 
-    db.execute('START TRANSACTION')
     db.refresh!(score.id, event_weights: score.event_weights_for_reporting_db)
-    db.execute('COMMIT')
 
     db.execute('START TRANSACTION')
 
