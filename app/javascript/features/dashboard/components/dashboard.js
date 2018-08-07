@@ -4,8 +4,8 @@ import { observer } from 'mobx-react';
 import Summary from 'features/dashboard/containers/summary';
 import ChartWithTabs from 'features/dashboard/containers/chart_with_tabs';
 import TopUsers from 'features/dashboard/containers/top_users';
-// import TopAccounts from 'dashboard/components/top_accounts';
-// import Breakdown from 'dashboard/components/breakdown';
+import TopAccounts from 'features/dashboard/containers/top_accounts';
+import EventBreakdown from 'features/dashboard/containers/event_breakdown';
 import Heading from 'components/layout/heading';
 
 import styles from 'features/dashboard/components/dashboard.scss';
@@ -26,15 +26,12 @@ class Dashboard extends Component {
           <Summary />
           <ChartWithTabs />
           <TopUsers />
+          <TopAccounts />
+          <EventBreakdown />
         </div>
       </div>
     );
   }
 }
-          // <div className={style.topContainer}>
-           // <TopUsers users={users.results} />
-           // <TopAccounts accounts={accounts} />
-          // </div>
-          //<Breakdown events={score.breakdown} />
 
 export default Dashboard;

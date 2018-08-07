@@ -33,6 +33,22 @@ module App
       end
     end
 
+    def top_accounts
+      authorize! :read, @score
+
+      with_reporting_db do |db|
+        @top_accounts = db.top_accounts(@score.id, **query_params)
+      end
+    end
+
+    def event_breakdown
+      authorize! :read, @score
+
+      with_reporting_db do |db|
+        @events = db.score_breakdown(@score.id, **query_params)
+      end
+    end
+
     private
 
     def query_params

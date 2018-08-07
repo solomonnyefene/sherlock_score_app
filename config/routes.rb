@@ -68,6 +68,8 @@ Rails.application.routes.draw do
       get '/dashboard/summary', to: 'dashboards#summary'
       get '/dashboard/charts', to: 'dashboards#charts'
       get '/dashboard/top_users', to: 'dashboards#top_users'
+      get '/dashboard/top_accounts', to: 'dashboards#top_accounts'
+      get '/dashboard/events', to: 'dashboards#event_breakdown'
     end
   end
 

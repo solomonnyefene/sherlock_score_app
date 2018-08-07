@@ -1,0 +1,16 @@
+@import '../../../lib/ui_common/score_theme.scss';
+
+.container {
+  grid-row: 2;
+  grid-column-start: 4;
+  grid-column-end: 8;
+  background: $contentBackground;
+  border: 1px solid $borderColor;
+  border-radius: 5px;
+  min-height: 300px;
+}
+
+.header {
+  border-bottom: 1px solid $borderColor;
+  padding: 20px 25px;
+}

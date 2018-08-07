@@ -15,7 +15,7 @@ const withApollo = (query, { options }) => (
     class WrappedComponent extends Component {
       static propTypes = {
         data: PropTypes.object.isRequired,
-        error: PropTypes.object.isRequired,
+        error: PropTypes.string.isRequired,
       };
 
       render () {
@@ -31,21 +31,20 @@ const withApollo = (query, { options }) => (
           case APOLLO_READY:
             return <MyComponent {...this.props} />;
           case APOLLO_ERROR:
-            const errors = error.graphQLErrors.map({ message } => message).join('; ')
-            console.error(errors);
+            console.error(error);
 
             return (
               <EmptyState
                 headline={ERROR_HEADLINE}
-                description={errors}
+                description={error}
               />
             );
           default:
             return null;
         }
       }
-    )
+    }
   )
-};
+);
 
 export default withApollo;

@@ -215,6 +215,15 @@ module ReportingDB
       ].squish, profile_id, limit, offset).to_a
     end
 
+    def top_accounts(profile_id, limit: 10, offset: 0, order: 'DESC', lookback: 7)
+      query(%[
+        SELECT
+          score_table.group_id AS id,
+          score_table.score AS average_score
+        FROM current_group_scores_#{lookback}d AS score_table
+      ].squish, profile_id, limit, offset).to_a
+    end
+
     # Returns the user id, email, score and event count for
     # the top active users of a specific event.
     #
