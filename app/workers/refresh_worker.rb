@@ -7,14 +7,14 @@ class RefreshWorker
 
     score.start
 
+    db.execute('START TRANSACTION')
+    perform_filter_work
+    db.execute('COMMIT')
+
     db.refresh!(score.id, event_weights: score.event_weights_for_reporting_db)
 
     db.execute('START TRANSACTION')
-
-    # TODO: Remove once profile_users isn't needed
-    perform_filter_work
     perform_segment_runner
-
     db.execute('COMMIT')
     db.close
   rescue Mysql2::Error => e
@@ -32,7 +32,11 @@ class RefreshWorker
   end
 
   def db
-    @db ||= ReportingDB::Connection.new(score.product.reporting_database)
+    @db ||= ReportingDB::Connection.new(
+      score.product.reporting_database,
+      read_timeout: 720,
+      write_timeout: 720
+    )
   end
 
   def score
