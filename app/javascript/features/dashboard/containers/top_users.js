@@ -3,7 +3,9 @@ import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import lookup from 'decorators/simple_lookup';
 import TopUsers from 'features/dashboard/components/top_users';
-import Loading from 'components/loading';
+import LoadingTable from 'features/dashboard/components/loading/table';
+
+import styles from 'features/dashboard/components/top_users.scss';
 
 const path = ({ scoresStore }) => {
   const scoreId = scoresStore.currentScoreId;
@@ -20,11 +22,10 @@ class TopUsersContainer extends Component {
   };
 
   render () {
-    const { scoresStore, lookup } = this.props;
-    const score = scoresStore.currentScore;
+    const { lookup } = this.props;
 
     if (!lookup) {
-      return <Loading />;
+      return <LoadingTable rows={10} columns={3} styles={styles} />;
     }
 
     return (
@@ -34,4 +35,3 @@ class TopUsersContainer extends Component {
 }
 
 export default TopUsersContainer;
-

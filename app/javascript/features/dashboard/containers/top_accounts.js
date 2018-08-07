@@ -5,6 +5,9 @@ import { injectStores } from 'lib/stores';
 import gql from 'graphql-tag';
 import withApollo from 'higher_orders/with_apollo';
 import TopAccounts from 'features/dashboard/components/top_accounts';
+import LoadingTable from 'features/dashboard/components/loading/table';
+
+import styles from 'features/dashboard/components/top_accounts.scss';
 
 const stores = {
   scoresStore: 'scoresStore'
@@ -29,9 +32,13 @@ const options = ({ scoresStore }) => ({
   }
 });
 
+const loading = () => (
+  <LoadingTable rows={10} columns={2} styles={styles} />
+);
+
 @injectStores(stores)
 @observer
-@withApollo(QUERY, { options })
+@withApollo(QUERY, { options, loading })
 class TopAccountsContainer extends Component {
   static propTypes = {
     scoresStore: MobxTypes.observableObject.isRequired,
@@ -42,7 +49,7 @@ class TopAccountsContainer extends Component {
     const { data } = this.props;
 
     if (!data) {
-      return <Loading />;
+      return null;
     }
 
     return (

@@ -9,7 +9,7 @@ import {
 
 const ERROR_HEADLINE = 'Error';
 
-const withApollo = (query, { options }) => (
+const withApollo = (query, { options, loading }) => (
   MyComponent => (
     @graphql(query, { options })
     class WrappedComponent extends Component {
@@ -27,7 +27,7 @@ const withApollo = (query, { options }) => (
           case APOLLO_FETCH_MORE:
           case APOLLO_REFETCH:
           case APOLLO_POLL:
-            return <Loading />;
+            return loading ? loading() : <Loading />;
           case APOLLO_READY:
             return <MyComponent {...this.props} />;
           case APOLLO_ERROR:

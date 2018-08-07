@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import lookup from 'decorators/simple_lookup';
 import Summary from 'features/dashboard/components/summary';
-import Loading from 'components/loading';
+import LoadingSummary from 'features/dashboard/components/loading/summary';
 
 const path = ({ scoresStore }) => {
   const scoreId = scoresStore.currentScoreId;
@@ -24,7 +24,7 @@ class SummaryContainer extends Component {
     const score = scoresStore.currentScore;
 
     if (!lookup) {
-      return <Loading />;
+      return <LoadingSummary lookback={score.lookback} />;
     }
 
     return (

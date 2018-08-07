@@ -3,7 +3,9 @@ import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import lookup from 'decorators/simple_lookup';
 import EventBreakdown from 'features/dashboard/components/event_breakdown';
-import Loading from 'components/loading';
+import LoadingTable from 'features/dashboard/components/loading/table';
+
+import styles from 'features/dashboard/components/event_breakdown.scss';
 
 const path = ({ scoresStore }) => {
   const scoreId = scoresStore.currentScoreId;
@@ -26,10 +28,10 @@ class EventBreakdownContainer extends Component {
   };
 
   render () {
-    const { scoresStore, lookup } = this.props;
+    const { lookup } = this.props;
 
     if (!lookup) {
-      return <Loading />;
+      return <LoadingTable rows={1} columns={5} styles={styles} />;
     }
 
     return (

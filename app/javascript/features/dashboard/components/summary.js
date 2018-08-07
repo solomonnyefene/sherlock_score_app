@@ -1,6 +1,5 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
-import cx from 'classnames';
 import Stat from 'features/dashboard/components/summary/stat';
 import { round, numeric } from 'util/format';
 
