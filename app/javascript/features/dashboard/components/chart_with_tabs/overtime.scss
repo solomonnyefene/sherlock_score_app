@@ -1,0 +1,20 @@
+.select {
+  padding: 10px;
+  margin-left: 25px;
+  margin-bottom: 25px;
+  border-radius: 3px;
+  border: 1px solid #ddd;
+  font-size: 14px;
+  width: 200px;
+  font-weight: bold;
+  color: #4d556a;
+  vertical-align: middle;
+  -webkit-appearance: none;
+  box-sizing: content-box;
+  background-color: #fff;
+  background-image: url('./overtime.svg');
+  background-size: 12px;
+  background-position: right 8px center;
+  background-repeat: no-repeat;
+  transform: translate(0px, -10px);
+}

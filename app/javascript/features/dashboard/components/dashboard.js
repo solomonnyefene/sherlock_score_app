@@ -1,0 +1,37 @@
+import React, { Component } from 'react';
+import PropTypes from 'prop-types';
+import { observer } from 'mobx-react';
+import Summary from 'features/dashboard/containers/summary';
+import ChartWithTabs from 'features/dashboard/containers/chart_with_tabs';
+import TopUsers from 'features/dashboard/containers/top_users';
+import TopAccounts from 'features/dashboard/containers/top_accounts';
+import EventBreakdown from 'features/dashboard/containers/event_breakdown';
+import Heading from 'components/layout/heading';
+
+import styles from 'features/dashboard/components/dashboard.scss';
+
+@observer
+class Dashboard extends Component {
+  static propTypes = {
+    name: PropTypes.string.isRequired,
+  };
+
+  render () {
+    const { name } = this.props;
+
+    return (
+      <div>
+        <Heading>{name} dashboard</Heading>
+        <div className={styles.container}>
+          <Summary />
+          <ChartWithTabs />
+          <TopUsers />
+          <TopAccounts />
+          <EventBreakdown />
+        </div>
+      </div>
+    );
+  }
+}
+
+export default Dashboard;

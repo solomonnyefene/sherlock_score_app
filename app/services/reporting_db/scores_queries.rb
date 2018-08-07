@@ -115,8 +115,8 @@ module ReportingDB
     # Returns the days ago and average score for the previous 90 days
     #
     # ```
-    # > connection = ReportingDB::Connection.new('score_data')
-    # > connection.score_over_time(lookback: 7)
+    # > connection = ReportingDB::Connection.new('score_data_9814')
+    # > connection.score_over_time(score.id, lookback: 7)
     # => [
     #      {
     #        'days_ago' => 0,
