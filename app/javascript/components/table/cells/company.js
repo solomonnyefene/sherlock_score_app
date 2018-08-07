@@ -26,7 +26,7 @@ class Company extends Component {
 
     return (
       <Link to={`/scores/${scoresStore.currentScoreId}/accounts/${id}`}>
-        <Avatar className={styles.avatar} email={name ? `@${name}.com` : null} />
+        <Avatar className={styles.avatar} email={name ? `@${name.toLowerCase().replace(/ /g,'')}.com` : null} />
         <div className={styles.email}>{name || trackingId}</div>
       </Link>
     )
