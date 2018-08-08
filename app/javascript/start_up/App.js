@@ -6,6 +6,7 @@ import FocusStack from 'focus_stack/focus_stack';
 import Header from 'components/layout/header';
 import Footer from 'components/layout/footer';
 import Paywall from 'views/paywall';
+import ScoreUpdating from 'features/score/containers/updating';
 import NoDataYet from 'components/blank'
 import { injectStores } from 'lib/stores';
 import ScoreStatus from 'components/score_status';
@@ -79,6 +80,10 @@ class App extends Component {
 
     if (!score) {
       return <NewScore product={product} />;
+    }
+
+    if (score.isUpdating) {
+      return <ScoreUpdating />;
     }
 
     return (
