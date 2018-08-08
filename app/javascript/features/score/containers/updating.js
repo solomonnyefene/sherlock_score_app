@@ -4,6 +4,8 @@ import { withRouter } from 'react-router-dom';
 import { injectStores } from 'lib/stores';
 import Updating from 'features/score/components/updating';
 
+const POLL_INTERVAL = 3000;
+
 const stores = {
   scoresStore: 'scoresStore',
 };
@@ -23,7 +25,7 @@ class UpdatingContainer extends Component {
     if (score.isUpdating) {
       setTimeout(() => (
         score.load().then(this._fetchStatus)
-      ), 1000);
+      ), POLL_INTERVAL);
     } else {
       history.push(`/scores/${scoresStore.currentScoreId}/dashboard`);
     }
