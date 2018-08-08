@@ -5,6 +5,7 @@ import { injectStores } from 'lib/stores';
 
 const stores = {
   scoresStore: 'scoresStore',
+  currentScore: 'scoresStore.currentScore',
 };
 
 const lookup = options => (
@@ -14,6 +15,7 @@ const lookup = options => (
     class Lookup extends Component {
       static propTypes = {
         scoresStore: MobxTypes.observableObject.isRequired,
+        currentScore: MobxTypes.observableObject.isRequired,
       };
 
       state = {
@@ -22,6 +24,12 @@ const lookup = options => (
 
       componentDidMount () {
         this._performLookup();
+      }
+
+      componentDidUpdate (prevProps) {
+        if (prevProps.currentScore.id !== this.props.currentScore.id) {
+          this.setState({ lookup: null }, () => this._performLookup());
+        }
       }
 
       _performLookup () {
