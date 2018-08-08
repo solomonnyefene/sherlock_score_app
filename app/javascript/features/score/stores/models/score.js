@@ -60,6 +60,14 @@ class Score extends PersistedModel {
     }
   }
 
+  @computed get isUpdating () {
+    return this.status === 'enqueued' || this.status === 'in_progress';
+  }
+
+  @computed get hasCrashed () {
+    return this.status === 'cancelled' || this.status === 'errored';
+  }
+
   @computed get events () {
     return this.config.event_weights.map(pair => pair.filter.event);
   }
@@ -72,6 +80,10 @@ class Score extends PersistedModel {
 
   @action set (body) {
     set(this, body);
+  }
+
+  @action load () {
+    return this.getAction().then(response => this.parse(response));
   }
 
   @action addWeightedEvent ({ event, weight = 1 }) {

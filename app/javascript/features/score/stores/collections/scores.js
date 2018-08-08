@@ -38,6 +38,15 @@ class Scores extends Collection {
   deleteScore (id) {
     return this.delete(id);
   }
+
+  @action.bound
+  updateSuccess(response) {
+    const model = this.get(response.id);
+
+    model.parse(response);
+
+    return Promise.resolve(model);
+  }
 }
 
 export default Scores;
