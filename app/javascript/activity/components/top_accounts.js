@@ -1,8 +1,7 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import classNames from 'classnames';
-import Header from 'dashboard/components/header';
-import styles from 'dashboard/components/top_accounts.scss';
+import styles from './top_accounts.scss';
 import Table from 'components/table/simple';
 import { numeric, round } from 'util/format';
 
@@ -38,7 +37,7 @@ class TopAccounts extends Component {
 
     return (
       <div className={classNames(styles.topUsers, styles.cell)}>
-        <Header styles={styles.header} label="Top Accounts" />
+        <h1 className={styles.header}>Top accounts</h1>
         <Table sortable={false} data={topAccounts} columns={COLUMNS} rows={20} />
       </div>
     );
