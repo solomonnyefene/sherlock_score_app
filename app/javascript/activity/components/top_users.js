@@ -1,9 +1,8 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import classNames from 'classnames';
-import Header from 'dashboard/components/header';
 import Table from 'components/table/simple';
-import styles from 'dashboard/components//top_users.scss';
+import styles from './top_accounts.scss';
 import { round } from 'util/format'
 
 const COLUMNS = [
@@ -36,7 +35,7 @@ class TopUsers extends Component {
 
     return (
       <div className={classNames(styles.topUsers, styles.cell)}>
-        <Header styles={styles.header} label="Top users" />
+        <h1 className={styles.header}>Top users</h1>
         <Table sortable={false} data={data} columns={COLUMNS} />
       </div>
     );
