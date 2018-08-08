@@ -2,6 +2,7 @@ import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import Loading from 'components/loading';
 import { graphql } from 'react-apollo';
+import EmptyState from 'components/empty_state';
 import {
   APOLLO_LOADING, APOLLO_SET_VARIABLES, APOLLO_FETCH_MORE, APOLLO_REFETCH,
   APOLLO_POLL, APOLLO_READY, APOLLO_ERROR
