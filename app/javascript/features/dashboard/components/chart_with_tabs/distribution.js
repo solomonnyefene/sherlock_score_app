@@ -11,22 +11,18 @@ const BUCKETS = {
   1: {
     fill: '#f4aa33', // orange
     label: 'Least Engaged',
-    segmentId: 4,
   },
   2: {
     fill: '#f2e335', // yellow
     label: 'Passive',
-    segmentId: 3,
   },
   3: {
     fill: '#4a90e1', // blue
     label: 'Engaged',
-    segmentId: 2,
   },
   4: {
     fill: '#5ec29f', // green
     label: 'Most Engaged',
-    segmentId: 1,
   },
 };
 
@@ -43,14 +39,15 @@ class Distribution extends Component {
 
   render () {
     const { quantiles, total, onClick } = this.props;
-    const chartData = quantiles.map(({ bucket, count }) => {
+    const chartData = quantiles.map(datum => {
+      const { bucket, count } = datum;
       const { label, fill, segmentId } = BUCKETS[bucket];
 
       return {
         name: `${label} (${percentage(count / total, 1)})`,
         value: count / total,
         fill,
-        segmentId,
+        segmentId: datum.segment_id,
       };
     });
 
