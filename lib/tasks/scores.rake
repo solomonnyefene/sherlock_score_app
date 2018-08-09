@@ -43,5 +43,21 @@ namespace :scores do
 
   desc 'Scores deleted from app db will be removed from reporting db'
   task cleanup_missing: :environment do |_task|
+    Product.find_in_batches.each do |batch|
+      batch.each do |product|
+        connection = ReportingDB::Connection.new(product.reporting_database)
+
+        scores = connection.query(%[
+          SELECT DISTINCT(profile_id) FROM profile_users;
+        ].squish)
+
+        scores.each do |score|
+          next if Score.find_by(id: score['profile_id'])
+          DeleteScoreWorker.perform_async(id, product.id)
+        end
+
+        connection.close
+      end
+    end
   end
 end
