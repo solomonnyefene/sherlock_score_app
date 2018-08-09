@@ -1,40 +1,47 @@
-desc 'Fix scores missing config or invalid'
-task fix_scores: :environment do |_task|
-  Product.find_in_batches.each do |batch|
-    batch.each do |product|
-      begin
-        connection = ReportingDB::Connection.new(product.reporting_database)
+namespace :scores do
 
-        product.scores.each do |score|
-          event_weights = connection.event_weights(score.id)
+  desc 'Fix scores missing config or invalid'
+  task fix: :environment do |_task|
+    Product.find_in_batches.each do |batch|
+      batch.each do |product|
+        begin
+          connection = ReportingDB::Connection.new(product.reporting_database)
 
-          config = {
-            event_weights: event_weights.map do |pair|
-              next if pair['weight'] == 0.0
+          product.scores.each do |score|
+            event_weights = connection.event_weights(score.id)
 
-              {
-                weight: pair['weight'],
-                filter: { type: 'event', event: pair['id'] }
-              }
-            end.compact,
-            lookback: score.lookback * 24 * 60 * 60 * 1000
-          }
+            config = {
+              event_weights: event_weights.map do |pair|
+                next if pair['weight'] == 0.0
 
-          score_for_product = "score #{score.id} for product #{product.id}"
+                {
+                  weight: pair['weight'],
+                  filter: { type: 'event', event: pair['id'] }
+                }
+              end.compact,
+              lookback: score.lookback * 24 * 60 * 60 * 1000
+            }
 
-          if config[:event_weights].present? && score.update(config: config)
-            Rails.logger.warn("Updated #{score_for_product}")
-          else
-            score.destroy
-            Rails.logger.warn("Destroyed #{score_for_product}")
+            score_for_product = "score #{score.id} for product #{product.id}"
+
+            if config[:event_weights].present? && score.update(config: config)
+              Rails.logger.warn("Updated #{score_for_product}")
+            else
+              score.destroy
+              Rails.logger.warn("Destroyed #{score_for_product}")
+            end
           end
-        end
 
-        connection.close
-      rescue Mysql2::Error => e
-        Rails.logger.warn(e)
-        next
+          connection.close
+        rescue Mysql2::Error => e
+          Rails.logger.warn(e)
+          next
+        end
       end
     end
+  end
+
+  desc 'Scores deleted from app db will be removed from reporting db'
+  task cleanup_missing: :environment do |_task|
   end
 end
