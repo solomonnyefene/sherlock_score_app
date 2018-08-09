@@ -11,5 +11,6 @@ RSpec.describe Score do
 
   describe 'validations' do
     it { expect(subject).to validate_presence_of :product }
+    it { expect(subject).to validate_inclusion_of(:lookback).in_array([1, 7, 30]) }
   end
 end
