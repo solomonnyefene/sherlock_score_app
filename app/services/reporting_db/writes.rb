@@ -5,6 +5,8 @@ module ReportingDB
   # interface.  They also rely on the methods defined in ReportingDB::Connection:
   # #query/2, #execute/2, #escape/1, #transaction/1
   module Writes
+    PROFILE_TABLES = %w[event_weights profile_users score_parameters segment_current_groups segment_previous_groups segment_previous_users].freeze
+
     # NOTE: This method will *WRITE* to the reporting database!
     # Updates all tables and views after a change to the weighted events
     #
@@ -33,6 +35,16 @@ module ReportingDB
 
     def refresh_without_rewrite!(profile_id, quantile: 0.90)
       query('CALL refresh_score_model(?, ?);', profile_id, quantile)
+    end
+
+    def delete_score(score_id)
+      transaction do
+        PROFILE_TABLES.each do |table|
+          query(%[
+            DELETE FROM #{table} WHERE profile_id = ?
+          ].squish, score_id)
+        end
+      end
     end
   end
 end
