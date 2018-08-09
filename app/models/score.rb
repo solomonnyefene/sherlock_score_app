@@ -10,6 +10,7 @@ class Score < ApplicationRecord
 
   validates :product, presence: true
   validate :config_conforms_to_spec, if: :config?
+  validates :lookback, inclusion: { in: VALID_LOOKBACKS, message: "must be one of #{VALID_LOOKBACKS.map(&:inspect).join(', ')}" }
 
   include AsynchronouslyUpdatable
 
