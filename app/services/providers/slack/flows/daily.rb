@@ -40,7 +40,7 @@ module Providers
           {
             channel: @channel_id,
             mrkdwn: true,
-            text: "What's up, Holmes! *#{count}* users have entered a new *#{result['score_name']}* segment today.",
+            text: "What's up, Holmes! *#{count}* users have entered a new *#{result['score_name']} segment today.",
             attachments: Oj.generate([
               *daily_segment_attachments,
               daily_action_attachment

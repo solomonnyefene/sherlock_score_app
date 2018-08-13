@@ -19,7 +19,7 @@ class IntegrationRunnerWorker
       if connection.integration === 'slack'
         next if scheduled_slack_worker
         Time.use_zone(product.timezone) do
-          next if Time.zone.now.hour >= 9
+          next if Time.zone.now.hour >= 9 
           klass.perform_at(Time.zone.now.change({hour: 9, min: 0}).to_f, connection_message(connection))
         end
       else
@@ -74,21 +74,21 @@ class IntegrationRunnerWorker
   end
 
   def diffs_by_segment
-    all_user_segments.map do |segment|
+    all_segments.map do |segment|
       {
         segment_id: segment.id,
         segment_kind: segment.kind,
-        dropped: query_dropped_subjects(segment.id),
-        joined: query_joined_subjects(segment.id)
+        dropped: query_dropped_users(segment.id),
+        joined: query_joined_users(segment.id)
       }
     end
   end
 
-  def all_user_segments
-    @all_user_segments ||= product.segments.where(score_id: score_id).select { |s| s.scope === "user" }
+  def all_segments
+    @all_segments ||= product.segments
   end
 
-  def query_joined_subjects(segment_id)
+  def query_joined_users(segment_id)
     connection.query(%[
       SELECT
         users.user_id as id,
@@ -107,7 +107,7 @@ class IntegrationRunnerWorker
     ].squish, segment_id, score_id).to_a
   end
 
-  def query_dropped_subjects(segment_id)
+  def query_dropped_users(segment_id)
     connection.query(%[
       SELECT
         users.user_id as id,
