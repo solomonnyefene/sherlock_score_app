@@ -33,10 +33,6 @@ module ReportingDB
       end
     end
 
-    def refresh_without_rewrite!(profile_id, quantile: 0.90)
-      query('CALL refresh_score_model(?, ?);', profile_id, quantile)
-    end
-
     def delete_score(score_id)
       transaction do
         PROFILE_TABLES.each do |table|

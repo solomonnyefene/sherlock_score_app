@@ -53,99 +53,6 @@ module ReportingDB
       ].squish, profile_id, profile_id, limit, offset).to_a
     end
 
-    # Returns the email, score, and created_at of each weighted event for
-    # all active users
-    #
-    # ```
-    # > connection = ReportingDB::Connection.new('score_data')
-    # > connection.active_users_tenure(lookback: 7)
-    # => [
-    #      {
-    #        "id" => 41046455,
-    #        "email" => "shantaperera87@gmail.com",
-    #        "score" => 100.0,
-    #        "created_at" => 1324361821000
-    #      },
-    #      ...
-    #    ]
-    # ```
-    def active_users_tenure(lookback: 7, limit: 50, offset: 0)
-      cases = weighted_event_map.map do |id, name|
-        ", SUM(CASE WHEN ues.event_id = #{id} THEN ues.event_count ELSE 0 END) AS `#{escape(name)}`"
-      end
-
-      query(%[
-        SELECT scores.user_id AS id, utrv.last_value AS email, scores.score, users.created_at
-        FROM (
-          SELECT
-            ues.user_id,
-            score
-            #{cases.join(' ')}
-          FROM current_user_score_events_#{lookback}d AS ues
-            JOIN current_user_scores_#{lookback}d USING (user_id)
-          GROUP BY ues.user_id
-        ) AS scores
-        JOIN user_traits_resolved_values utrv
-          ON utrv.user_id = scores.user_id
-          AND utrv.trait_name = 'email'
-        JOIN users
-          ON users.id = scores.user_id
-        ORDER BY users.created_at
-        LIMIT ?
-        OFFSET ?
-      ].squish, limit, offset).to_a
-    end
-
-    # Returns the id, email, username, email, today's score, yday's score of each
-    # active user.
-    #
-    # ```
-    # > connection = ReportingDB::Connection.new('score_data')
-    # > connection.active_users_with_history(lookback: 7, limit: 123, segment: 3)
-    # => [
-    #      {
-    #        "id" => 41046455,
-    #        "email" => "shantaperera87@gmail.com",
-    #        "old_score" => 97.0,
-    #        "new_score" => 100.0
-    #      },
-    #      ...
-    #    ]
-    # ```
-    def active_users_trends(lookback: 7, limit: 50, offset: 0, segment: nil)
-      where = segment && "WHERE segment = #{segment}"
-
-      query(%[
-        SELECT
-          trends.user_id as id,
-          trends.segment as segment,
-          trends.score_yesterday as old_score,
-          trends.score_today as new_score,
-          CASE
-            WHEN utrv.trait_name = 'email' THEN utrv.last_value
-          END as email,
-          CASE
-            WHEN utrv.trait_name = 'username' THEN utrv.last_value
-          END as username,
-          CASE
-            WHEN utrv.trait_name = 'name' THEN utrv.last_value
-          END as name
-        FROM (
-          SELECT
-            *,
-            CEIL(score_today * 4) as segment
-          FROM current_user_score_trends_#{lookback}d
-          WHERE ROUND(score_today * 100, 1) != ROUND(score_yesterday * 100, 1)
-        ) trends
-        JOIN user_traits_resolved_values utrv
-          ON utrv.user_id = trends.user_id
-            AND utrv.trait_name IN ('email', 'username', 'name')
-        #{where}
-        ORDER BY new_score DESC
-        LIMIT ? OFFSET ?;
-    ].squish, limit, offset).to_a
-    end
-
     # Returns a count of the total number of active users
     #
     # ```
@@ -160,26 +67,6 @@ module ReportingDB
         WHERE user_id NOT IN (SELECT user_id FROM user_blacklist)
           AND profile_id = ?
       ].squish, profile_id).first.values.first
-    end
-
-    # Counts the total number of active users between some score (min, max)
-    #
-    # ```
-    # > connection = ReportingDB::Connection.new('score_data')
-    # > connection.count_active_users_between(
-    #     score_min: 0.01,
-    #     score_max: 0.5,
-    #     lookback: 7
-    #   )
-    # => 596
-    # ```
-    def count_active_users_between(score_min:, score_max:, lookback: 7)
-      query(%[
-        SELECT COUNT(DISTINCT(user_id))
-        FROM current_user_scores_#{lookback}d
-        WHERE score > ? AND score <= ?
-        AND user_id NOT IN (SELECT user_id FROM user_blacklist)
-      ].squish, score_min, score_max).first.values.first
     end
 
     # Returns the email and score for the top active users by score
@@ -280,7 +167,7 @@ module ReportingDB
     #
     # ```
     # > connection = ReportingDB::Connection.new('score_data')
-    # > connection.active_users_tenure(lookback: 7)
+    # > connection.search_globally_for
     # => [
     #      { 'id' => 123, 'email' => 'bob@example.com' },
     #      ...
@@ -305,43 +192,6 @@ module ReportingDB
         OFFSET ?
       ].squish, profile_id, escape(email), limit, offset).to_a
     end
-
-    # Returns a list of email, score, and city for all active users
-    #
-    # ```
-    # > connection = ReportingDB::Connection.new('score_data')
-    # > connection.active_users_tenure(lookback: 7)
-    # => [
-    #      {
-    #        'email' => 'sebastien.bellotto@digimind.com',
-    #        'city' => 'Paris',
-    #        'score' => 1.0
-    #      },
-    #      ...
-    #    ]
-    # ```
-    #
-    # TODO: Replace city_trait with signup_trait once that trait becomes available
-    # TODO: Can we condense the two JOINs with an OR?
-    # def active_users_tenure(limit: 1000, offset: 0, order: 'DESC', lookback: 7)
-    #   query(%[
-    #     SELECT email_trait.last_value as email, city_trait.last_value as city, score_table.score
-    #     FROM current_user_scores_#{lookback}d AS score_table
-    #       JOIN user_traits_resolved_values AS email_trait
-    #       ON email_trait.user_id = score_table.user_id
-    #       AND email_trait.trait_id = (
-    #         SELECT id FROM traits WHERE name = 'email'
-    #       )
-    #       JOIN user_traits_resolved_values AS city_trait
-    #       ON city_trait.user_id = score_table.user_id
-    #       AND city_trait.trait_id = (
-    #         SELECT id FROM traits WHERE name = 'city'
-    #       )
-    #     ORDER BY score #{order}
-    #     LIMIT ?
-    #     OFFSET ?
-    #   ].squish, limit, offset).to_a
-    # end
 
     # Returns a mapping of event id to event name for weighted events
     #
