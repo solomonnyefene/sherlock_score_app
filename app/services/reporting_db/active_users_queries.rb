@@ -251,20 +251,18 @@ module ReportingDB
     def active_users_over_time(profile_id, lookback: 7)
       query(%[
         SELECT
-          COUNT(DISTINCT user_id) as active_users,
+          COUNT(DISTINCT user_id) active_users,
           days_ago
-        FROM user_event_counts
-        WHERE event_id IN (SELECT event_id from event_weights WHERE profile_id = ?)
-        AND user_id IN (
-          SELECT user_id
-          FROM profile_users
-          WHERE profile_id = ?
+        FROM profile_users
+        INNER JOIN user_event_counts USING (user_id)
+        INNER JOIN event_weights USING (profile_id)
+        WHERE user_event_counts.event_id = event_weights.event_id
           AND user_id NOT IN (SELECT user_id FROM user_blacklist)
-        )
+          AND profile_id = ?
+          AND days_ago < ?
         GROUP BY days_ago
         ORDER BY days_ago ASC
-        LIMIT #{lookback}
-      ].squish, profile_id, profile_id).to_a
+      ].squish, profile_id, lookback).to_a
     end
 
     def user_blacklist
