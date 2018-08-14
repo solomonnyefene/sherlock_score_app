@@ -114,8 +114,8 @@ module Providers
         def user_list_fields_by_segment
           user_list.map do |user|
             display_name = user['email']
-            old_score = user['score_yesterday']
-            new_score = user['score']
+            old_score = user['score_yesterday'].to_f
+            new_score = user['score'].to_f
 
             score_diff = new_score - old_score
             abs_change = score_diff.abs.round(1)
