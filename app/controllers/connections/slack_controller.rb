@@ -4,6 +4,7 @@ module Connections
 
     def action
       if params['challenge']
+        Rails.logger.info('SlackController#action respond to challenge')
         render plain: params['challenge'] and return
       end
 
@@ -11,19 +12,24 @@ module Connections
         params.to_unsafe_h,
         params['team_id']
       )
+      Rails.logger.info("SlackController#action queue response worker #{params.to_unsafe_h}")
 
       head :ok
     end
 
     def load
+      Rails.logger.info("SlackController#load find score")
       score_id = payload['callback_id'].split(':').second
 
       score = Score.find(score_id.to_i)
+
+      Rails.logger.info("SlackController#load find segment")
       segments = Segment.where(product_id: score.product_id).all
       options = segments.map do |segment|
         { text: segment.name, value: segment.id.to_s }
       end
 
+      Rails.logger.info("SlackController#load #{options}")
       render json: { options: options }
     end
 
