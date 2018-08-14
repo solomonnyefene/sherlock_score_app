@@ -62,7 +62,7 @@ module ReportingDB
     # ```
     def count_active_users(profile_id, lookback: 7)
       query(%[
-        SELECT COUNT(DISTINCT user_id)
+        SELECT COUNT(user_id)
         FROM profile_users
         INNER JOIN (
           SELECT DISTINCT user_id
