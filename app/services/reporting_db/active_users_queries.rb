@@ -105,9 +105,17 @@ module ReportingDB
     def top_accounts(profile_id, limit: 10, offset: 0, order: 'DESC', lookback: 7)
       query(%[
         SELECT
-          score_table.group_id AS id,
-          score_table.score AS average_score
-        FROM current_group_scores_#{lookback}d AS score_table
+          score_table.group_id as id,
+          score_table.score_today as score,
+          score_table.score_yesterday as score_yesterday,
+          score_table.score_#{lookback}d_ago as score_last_period,
+          (score_table.score_today - score_table.score_#{lookback}d_ago) as score_change
+        FROM current_group_score_trends_#{lookback}d AS score_table
+        WHERE score_table.group_id NOT IN (SELECT group_id FROM group_blacklist)
+        AND score_table.profile_id = ?
+        ORDER BY score #{order}
+        LIMIT ?
+        OFFSET ?
       ].squish, profile_id, limit, offset).to_a
     end
 
