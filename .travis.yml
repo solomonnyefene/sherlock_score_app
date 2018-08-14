@@ -25,6 +25,7 @@ before_install:
   - sudo apt-get install chromium-chromedriver
 
 language: ruby
+cache: bundler
 rvm:
   - 2.4.2
 before_script:

@@ -60,8 +60,8 @@ module App
 
     def top_accounts_params
       query_params.merge(
-        display_trait: @score.product.account_display_name_mapping || 'name',
-        trait_scope: @score.product.account_id_mapping === 'group id' ? 'group' : 'user'
+        display_trait: @score.product.display_trait,
+        trait_scope: @score.product.display_trait_scope
       )
     end
 
