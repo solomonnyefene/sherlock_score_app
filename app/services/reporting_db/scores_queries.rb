@@ -131,22 +131,21 @@ module ReportingDB
     # ```
     def score_over_time(profile_id, lookback: 7)
       query(%[
-        SELECT profile_id, days_ago, AVG(score) AS avg_score, SUM(score) AS total_score
+        SELECT ? profile_id, days_ago, AVG(score) AS avg_score, SUM(score) AS total_score
         FROM (
           SELECT
-            profile_id,
             days.days_ago,
-            1 - EXP(SUM(score) * (SELECT -lambda FROM score_parameters WHERE duration = ? AND profile_id = scores.profile_id)) score
+            1 - EXP(SUM(score) * (SELECT -lambda FROM score_parameters WHERE duration = ? AND profile_id = ?)) score
           FROM over_time_reporting_days days
           JOIN user_event_profile_scores scores
             ON scores.days_ago >= days.days_ago AND scores.days_ago - days.days_ago < ?
           WHERE days.days_ago <= (SELECT MAX(days_ago) FROM over_time_reporting_days) - ?
             AND user_id NOT IN (SELECT user_id FROM user_blacklist)
-          GROUP BY user_id, profile_id, days.days_ago
+            AND profile_id = ?
+          GROUP BY user_id, days.days_ago
         ) scores
-        GROUP BY profile_id, days_ago
-        HAVING profile_id = ?
-      ].squish, lookback, lookback, lookback, profile_id)
+        GROUP BY days_ago
+      ].squish, profile_id, lookback, profile_id, lookback, lookback, profile_id)
     end
 
     def event_weights(profile_id)
