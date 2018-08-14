@@ -41,6 +41,17 @@ module ReportingDB
       ).first.values.first
     end
 
+    def score_aggregates(profile_id, lookback: 7)
+      query(
+        %[
+          SELECT SUM(score) total_score, AVG(score) average_score
+          FROM current_user_scores_#{lookback}d
+          WHERE user_id NOT IN (SELECT user_id FROM user_blacklist)
+          AND profile_id = ?
+        ].squish, profile_id
+      ).first.symbolize_keys
+    end
+
     # Returns the number of active users in each score quantile
     #
     # ```
