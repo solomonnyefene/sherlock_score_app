@@ -131,6 +131,7 @@ module ReportingDB
         INNER JOIN `groups` ON id = group_id
         #{ trait_scope === 'user' ? user_join : group_join }
         WHERE user_groups.user_id NOT IN (SELECT user_id FROM user_blacklist)
+          AND user_groups.group_id NOT IN (SELECT group_id FROM group_blacklist)
           AND profile_id = ?
         GROUP BY group_id
         ORDER BY score #{order}
