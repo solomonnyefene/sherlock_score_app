@@ -10,6 +10,7 @@ import Accounts from 'accounts';
 import AccountDetails from 'accounts/details';
 import Activity from 'activity';
 import ActivityDetails from 'activity/details';
+import SegmentsIndex from 'features/segments/containers/index';
 import SegmentsOverview from 'segments/overview';
 import SegmentsDetail from 'segments/detail';
 import NewSegment from 'segments/new';
@@ -132,6 +133,16 @@ class Router extends Component {
           exact
           path="/scores/:id/segments/users"
           render={() => <SegmentsOverview scope="users" product={product} />}
+        />
+        <Route
+          exact
+          path="/scores/:id/user_segments"
+          render={() => <SegmentsIndex scope="user" />}
+        />
+        <Route
+          exact
+          path="/scores/:id/account_segments"
+          render={() => <SegmentsIndex scope="account" />}
         />
         <Route
           exact

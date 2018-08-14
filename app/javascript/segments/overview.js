@@ -69,9 +69,6 @@ const options = ({ scoresStore }) => ({
   }
 });
 
-// TODO: Scoping links on detail pages to /score/:id
-// TODO: Checking if the query namespace broke anything
-// TODO: GraphQL controller returns JSON not HTML
 @injectStores(stores)
 @observer
 @graphql(QUERY, { options })

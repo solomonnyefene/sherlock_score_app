@@ -1,0 +1,10 @@
+{
+  id: segment.id,
+  name: segment.name,
+  default: segment.default,
+  config: segment.filter_definition,
+  scope: segment.scope,
+  product_id: segment.product_id,
+  created_by_user_id: segment.created_by_user_id,
+  score_id: segment.score_id
+}

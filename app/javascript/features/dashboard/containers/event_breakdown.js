@@ -13,7 +13,11 @@ const path = ({ scoresStore }) => {
   return `/app/scores/${scoreId}/dashboard/events`;
 };
 
-@lookup({ path })
+const shouldUpdate = (prevProps, props) => (
+  prevProps.currentScore.id !== props.currentScore.id
+);
+
+@lookup({ path, shouldUpdate })
 @observer
 class EventBreakdownContainer extends Component {
   static propTypes = {

@@ -13,7 +13,11 @@ const path = ({ scoresStore }) => {
   return `/app/scores/${scoreId}/dashboard/top_users`;
 };
 
-@lookup({ path })
+const shouldUpdate = (prevProps, props) => (
+  prevProps.currentScore.id !== props.currentScore.id
+);
+
+@lookup({ path, shouldUpdate })
 @observer
 class TopUsersContainer extends Component {
   static propTypes = {

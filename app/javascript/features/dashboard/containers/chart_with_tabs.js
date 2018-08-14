@@ -11,7 +11,11 @@ const path = ({ scoresStore }) => {
   return `/app/scores/${scoreId}/dashboard/charts`;
 };
 
-@lookup({ path })
+const shouldUpdate = (prevProps, props) => (
+  prevProps.currentScore.id !== props.currentScore.id
+);
+
+@lookup({ path, shouldUpdate })
 @observer
 class ChartWithTabsContainer extends Component {
   static propTypes = {
