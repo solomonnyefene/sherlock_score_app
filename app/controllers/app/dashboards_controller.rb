@@ -44,7 +44,7 @@ module App
       authorize! :read, @score
 
       with_reporting_db do |db|
-        @top_accounts = db.top_accounts(@score.id, **query_params)
+        @top_accounts = db.top_accounts(@score.id, **top_accounts_params)
       end
     end
 
@@ -57,6 +57,13 @@ module App
     end
 
     private
+
+    def top_accounts_params
+      query_params.merge(
+        display_trait: @score.product.display_trait,
+        trait_scope: @score.product.display_trait_scope
+      )
+    end
 
     def query_params
       { lookback: @score.lookback_in_days }

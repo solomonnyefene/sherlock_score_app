@@ -102,12 +102,41 @@ module ReportingDB
       ].squish, profile_id, limit, offset).to_a
     end
 
-    def top_accounts(profile_id, limit: 10, offset: 0, order: 'DESC', lookback: 7)
+    def top_accounts(profile_id, display_trait:, trait_scope:, limit: 10, offset: 0, order: 'DESC', lookback: 7)
+      group_select = "trv.last_value AS name"
+      group_join = %[
+        LEFT JOIN group_traits_resolved_values trv
+          ON trv.group_id = g.id
+          AND trv.trait_name = '#{escape(display_trait)}'
+      ].squish
+
+      user_select = "MIN(trv.last_value) AS name"
+      user_join = %[
+        LEFT JOIN user_traits_resolved_values trv
+          ON trv.user_id = user_groups.user_id
+          AND trv.trait_name = '#{escape(display_trait)}'
+          AND trv.last_value IS NOT NULL
+      ].squish
+
       query(%[
         SELECT
-          score_table.group_id AS id,
-          score_table.score AS average_score
-        FROM current_group_scores_#{lookback}d AS score_table
+          #{ trait_scope === 'user' ? user_select : group_select },
+          group_id id,
+          AVG(score_today) AS score,
+          AVG(score_yesterday) AS score_yesterday,
+          AVG(score_#{lookback}d_ago) AS score_last_period,
+          AVG(score_today) - AVG(score_#{lookback}d_ago) AS score_change
+        FROM user_groups
+        LEFT JOIN current_user_score_trends_#{lookback}d USING (user_id)
+        INNER JOIN `groups` ON id = group_id
+        #{ trait_scope === 'user' ? user_join : group_join }
+        WHERE user_groups.user_id NOT IN (SELECT user_id FROM user_blacklist)
+          AND user_groups.group_id NOT IN (SELECT group_id FROM group_blacklist)
+          AND profile_id = ?
+        GROUP BY group_id
+        ORDER BY score #{order}
+        LIMIT ?
+        OFFSET ?
       ].squish, profile_id, limit, offset).to_a
     end
 

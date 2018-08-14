@@ -16,4 +16,56 @@ RSpec.describe Product do
     it { expect(subject).to validate_presence_of :km_key }
     it { expect(subject).to validate_presence_of :timezone }
   end
+
+  describe '#display_trait' do
+    subject { product.display_trait }
+
+    context 'when the product is not configured with an account display name mapping' do
+      let(:product) { create(:product) }
+
+      it 'is the default' do
+        expect(subject).to eq 'name'
+      end
+    end
+
+    context 'when the product has an account display name mapping' do
+      let(:product) { create(:product, account_display_name_mapping: 'account_name') }
+
+      it 'is the configured value' do
+        expect(subject).to eq 'account_name'
+      end
+    end
+  end
+
+  describe '#display_trait_scope' do
+    subject { product.display_trait_scope }
+
+    context 'when the product is not configured with an account ID mapping' do
+      let(:product) { create(:product) }
+
+      it 'is the default' do
+        expect(subject).to eq 'user'
+      end
+    end
+
+    context 'when the product has an account display name mapping' do
+      let(:product) { create(:product, account_id_mapping: account_id_mapping) }
+
+      context 'when the ID mapping uses the "group id" trait' do
+        let(:account_id_mapping) { 'group id' }
+
+        it 'is the group scope' do
+          expect(subject).to eq 'group'
+        end
+      end
+
+      context 'when the ID mapping uses some other trait' do
+        let(:account_id_mapping) { 'account ID' }
+
+        it 'is the user scope' do
+          expect(subject).to eq 'user'
+        end
+      end
+    end
+  end
 end
