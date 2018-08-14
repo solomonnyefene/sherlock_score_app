@@ -45,10 +45,18 @@ module ReportingDB
       query(
         %[
           SELECT SUM(score) total_score, AVG(score) average_score
-          FROM current_user_scores_#{lookback}d
+          FROM (
+            SELECT user_id,
+              1 - EXP(SUM(score) * (SELECT -lambda FROM score_parameters
+                                    WHERE duration = ?
+                                    AND profile_id = ?)) AS score
+            FROM user_event_profile_scores
+            WHERE days_ago < ?
+              AND profile_id = ?
+            GROUP BY user_id
+          ) user_scores
           WHERE user_id NOT IN (SELECT user_id FROM user_blacklist)
-          AND profile_id = ?
-        ].squish, profile_id
+        ].squish, lookback, profile_id, lookback, profile_id
       ).first.symbolize_keys
     end
 
