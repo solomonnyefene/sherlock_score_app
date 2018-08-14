@@ -64,11 +64,14 @@ module ReportingDB
       query(%[
         SELECT COUNT(DISTINCT user_id)
         FROM profile_users
-        INNER JOIN user_event_counts USING (user_id)
+        INNER JOIN (
+          SELECT DISTINCT user_id
+          FROM user_event_counts
+          WHERE days_ago < ?
+        ) active_users USING (user_id)
         WHERE profile_id = ?
           AND profile_users.user_id NOT IN (SELECT user_id FROM user_blacklist)
-          AND days_ago < ?
-      ].squish, profile_id, lookback).first.values.first
+      ].squish, lookback, profile_id).first.values.first
     end
 
     # Returns the email and score for the top active users by score
