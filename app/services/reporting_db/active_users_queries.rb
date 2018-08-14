@@ -62,11 +62,13 @@ module ReportingDB
     # ```
     def count_active_users(profile_id, lookback: 7)
       query(%[
-        SELECT COUNT(DISTINCT(user_id))
-        FROM current_user_scores_#{lookback}d
-        WHERE user_id NOT IN (SELECT user_id FROM user_blacklist)
-          AND profile_id = ?
-      ].squish, profile_id).first.values.first
+        SELECT COUNT(DISTINCT user_id)
+        FROM profile_users
+        INNER JOIN user_event_counts USING (user_id)
+        WHERE profile_id = ?
+          AND profile_users.user_id NOT IN (SELECT user_id FROM user_blacklist)
+          AND days_ago < ?
+      ].squish, profile_id, lookback).first.values.first
     end
 
     # Returns the email and score for the top active users by score
