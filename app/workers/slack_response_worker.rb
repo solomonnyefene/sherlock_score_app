@@ -98,7 +98,7 @@ class SlackResponseWorker
       display_name = user['email']
       if !user['score']
         next {
-          value: "*<https://www.sherlockscore.com/user/#{user['id']}|#{display_name}>*",
+          value: "*<#{ENV['APP_ROOT']}/user/#{user['id']}|#{display_name}>*",
           short: false
         }
       end
@@ -113,7 +113,7 @@ class SlackResponseWorker
       indicator = yugeChange ? (score_diff.positive? ? ' 🔥' : ' ❄️') : ''
 
       {
-        value: "*<https://www.sherlockscore.com/user/#{user['id']}|#{display_name}>* *#{new_score}* (#{verb}#{abs_change} points)#{ indicator }",
+        value: "*<#{ENV['APP_ROOT']}/user/#{user['id']}|#{display_name}>* *#{new_score}* (#{verb}#{abs_change} points)#{ indicator }",
         short: false
       }
     end
