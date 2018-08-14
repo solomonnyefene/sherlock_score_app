@@ -254,7 +254,7 @@ module ReportingDB
           COUNT(DISTINCT user_id) as active_users,
           days_ago
         FROM user_event_counts
-        WHERE event_id IN (SELECT event_id from event_weights)
+        WHERE event_id IN (SELECT event_id from event_weights WHERE profile_id = ?)
         AND user_id IN (
           SELECT user_id
           FROM profile_users
@@ -264,7 +264,7 @@ module ReportingDB
         GROUP BY days_ago
         ORDER BY days_ago ASC
         LIMIT #{lookback}
-      ].squish, profile_id).to_a
+      ].squish, profile_id, profile_id).to_a
     end
 
     def user_blacklist
