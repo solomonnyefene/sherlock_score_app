@@ -26,31 +26,46 @@ module ReportingDB
     # ```
     def active_users(profile_id, lookback: 7, by: 'score', order: 'DESC', limit: 50, offset: 0)
       cases = weighted_event_map(profile_id).map do |id, name|
-        ", SUM(CASE WHEN ues.event_id = #{id} THEN ues.event_count ELSE 0 END) AS `#{escape(name)}`"
+        ", SUM(IF(event_id = #{id} AND days_ago < #{escape(lookback)}, count, 0)) AS `#{escape(name)}`"
       end
 
       query(%[
-        SELECT scores.user_id AS id, utrv.last_value AS email, scores.*
+        SELECT
+          scores.user_id AS id,
+          utrv.last_value AS email,
+          scores.*,
+          score - score_last_period AS score_change
         FROM (
           SELECT
-            ues.user_id,
-            score_today as score,
-            score_yesterday,
-            score_#{lookback}d_ago as score_last_period,
-            (score_today - score_#{lookback}d_ago) as score_change
+            user_id,
+            1 - EXP(SUM(IF(days_ago < ?, score, 0))
+                    * (SELECT -lambda FROM score_parameters
+                       WHERE duration = ?
+                       AND profile_id = ?))
+              AS score,
+            1 - EXP(SUM(IF(days_ago BETWEEN 1 AND ?, score, 0))
+                    * (SELECT -lambda FROM score_parameters
+                       WHERE duration = ?
+                       AND profile_id = ?))
+              AS score_yesterday,
+            1 - EXP(SUM(IF(days_ago >= ? AND days_ago < ? * 2, score, 0))
+                    * (SELECT -lambda FROM score_parameters
+                       WHERE duration = ?
+                       AND profile_id = ?))
+              AS score_last_period
             #{cases.join(' ')}
-          FROM current_user_score_events_#{lookback}d AS ues
-            JOIN current_user_score_trends_#{lookback}d USING (user_id, profile_id)
-          WHERE ues.profile_id = ? AND event_id IN (SELECT event_id FROM event_weights WHERE profile_id = ?)
-          GROUP BY ues.user_id, ues.profile_id
+          FROM user_event_profile_scores
+          WHERE days_ago < ? * 2 AND profile_id = ?
+          GROUP BY user_id
         ) AS scores
         JOIN user_traits_resolved_values utrv
           ON utrv.user_id = scores.user_id
           AND utrv.trait_name = 'email'
-        ORDER BY `#{escape(by)}` #{order}, email DESC
+        ORDER BY `#{escape(by)}` #{escape(order)}, email DESC
         LIMIT ?
         OFFSET ?
-      ].squish, profile_id, profile_id, limit, offset).to_a
+      ].squish, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, lookback, lookback,
+        profile_id, lookback, profile_id, limit, offset).to_a
     end
 
     # Returns a count of the total number of active users
