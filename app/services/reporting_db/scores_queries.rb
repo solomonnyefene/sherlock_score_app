@@ -171,6 +171,7 @@ module ReportingDB
           GROUP BY user_id, days.days_ago
         ) scores
         GROUP BY days_ago
+        ORDER BY days_ago
       ].squish, profile_id, lookback, profile_id, lookback, lookback, profile_id)
     end
 
