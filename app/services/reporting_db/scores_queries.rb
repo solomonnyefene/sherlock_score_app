@@ -41,6 +41,25 @@ module ReportingDB
       ).first.values.first
     end
 
+    def score_aggregates(profile_id, lookback: 7)
+      query(
+        %[
+          SELECT SUM(score) total_score, AVG(score) average_score
+          FROM (
+            SELECT user_id,
+              1 - EXP(SUM(score) * (SELECT -lambda FROM score_parameters
+                                    WHERE duration = ?
+                                    AND profile_id = ?)) AS score
+            FROM user_event_profile_scores
+            WHERE days_ago < ?
+              AND profile_id = ?
+            GROUP BY user_id
+          ) user_scores
+          WHERE user_id NOT IN (SELECT user_id FROM user_blacklist)
+        ].squish, lookback, profile_id, lookback, profile_id
+      ).first.symbolize_keys
+    end
+
     # Returns the number of active users in each score quantile
     #
     # ```
@@ -57,12 +76,19 @@ module ReportingDB
       query(
         %[
           SELECT CEIL(score * #{bins}) AS bucket, COUNT(*) AS count
-          FROM current_user_scores_#{lookback}d
+          FROM (
+            SELECT user_id,
+              1 - EXP(SUM(score) * (SELECT -lambda FROM score_parameters
+                                    WHERE duration = ?
+                                    AND profile_id = ?)) AS score
+            FROM user_event_profile_scores
+            WHERE days_ago < ? AND profile_id = ?
+            GROUP BY user_id
+          ) user_scores
           WHERE user_id NOT IN (SELECT user_id FROM user_blacklist)
-            AND profile_id = ?
           GROUP BY 1
           ORDER BY bucket DESC
-        ].squish, profile_id
+        ].squish, lookback, profile_id, lookback, profile_id
       ).to_a
     end
 
@@ -130,7 +156,23 @@ module ReportingDB
     #    ]
     # ```
     def score_over_time(profile_id, lookback: 7)
-      query("SELECT * FROM score_over_time_#{lookback}d WHERE profile_id = ?", profile_id).to_a
+      query(%[
+        SELECT ? profile_id, days_ago, AVG(score) AS avg_score, SUM(score) AS total_score
+        FROM (
+          SELECT
+            days.days_ago,
+            1 - EXP(SUM(score) * (SELECT -lambda FROM score_parameters WHERE duration = ? AND profile_id = ?)) score
+          FROM over_time_reporting_days days
+          JOIN user_event_profile_scores scores
+            ON scores.days_ago >= days.days_ago AND scores.days_ago - days.days_ago < ?
+          WHERE days.days_ago <= (SELECT MAX(days_ago) FROM over_time_reporting_days) - ?
+            AND user_id NOT IN (SELECT user_id FROM user_blacklist)
+            AND profile_id = ?
+          GROUP BY user_id, days.days_ago
+        ) scores
+        GROUP BY days_ago
+        ORDER BY days_ago
+      ].squish, profile_id, lookback, profile_id, lookback, lookback, profile_id)
     end
 
     def event_weights(profile_id)

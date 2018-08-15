@@ -6,8 +6,10 @@ module App
       authorize! :read, @score
 
       with_reporting_db do |db|
-         @average_score = db.average_score(@score.id, query_params)
-         @total_score = db.total_score(@score.id, query_params)
+         score_aggregates = db.score_aggregates(@score.id, query_params)
+         @average_score = score_aggregates[:average_score]
+         @total_score = score_aggregates[:total_score]
+
          @count = db.count_active_users(@score.id, query_params)
          @over_time = db.score_over_time(@score.id, query_params)
       end
