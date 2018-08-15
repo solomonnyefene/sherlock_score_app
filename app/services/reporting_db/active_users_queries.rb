@@ -158,7 +158,6 @@ module ReportingDB
           AVG(score_today) - AVG(score_#{lookback}d_ago) AS score_change
         FROM user_groups
         LEFT JOIN current_user_score_trends_#{lookback}d USING (user_id)
-        INNER JOIN `groups` ON id = group_id
         #{ trait_scope === 'user' ? user_join : group_join }
         WHERE user_groups.user_id NOT IN (SELECT user_id FROM user_blacklist)
           AND user_groups.group_id NOT IN (SELECT group_id FROM group_blacklist)
