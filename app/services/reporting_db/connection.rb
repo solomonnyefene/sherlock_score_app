@@ -2,6 +2,7 @@ module ReportingDB
   class Connection
     attr_reader :db, :connection
 
+    include AccountQueries
     include ActiveUserQueries
     include ActiveUsersQueries
     include EventsQueries
