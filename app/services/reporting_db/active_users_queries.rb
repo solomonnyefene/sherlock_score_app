@@ -89,24 +89,47 @@ module ReportingDB
     def top_active_users(profile_id, limit: 10, offset: 0, order: 'DESC', lookback: 7)
       query(%[
         SELECT
-          score_table.user_id as id,
+          score_table.user_id AS id,
           utrvs.last_value as email,
-          score_table.score_today as score,
-          score_table.score_yesterday as score_yesterday,
-          score_table.score_#{lookback}d_ago as score_last_period,
-          (score_table.score_today - score_table.score_#{lookback}d_ago) as score_change
-        FROM current_user_score_trends_#{lookback}d AS score_table
-          JOIN user_traits_resolved_values AS utrvs
+          score,
+          score_yesterday,
+          score_last_period,
+          (score - score_last_period) AS score_change
+        FROM (
+          SELECT
+            user_id,
+            SUM(IF(days_ago < ?, score, 0)) AS raw_score_today,
+            1 - EXP(SUM(IF(days_ago < ?, score, 0))
+                    * (SELECT -lambda FROM score_parameters
+                       WHERE duration = ?
+                       AND profile_id = ?))
+              AS score,
+            1 - EXP(SUM(IF(days_ago BETWEEN 1 AND ?, score, 0))
+                    * (SELECT -lambda FROM score_parameters
+                       WHERE duration = ?
+                       AND profile_id = ?))
+              AS score_yesterday,
+            1 - EXP(SUM(IF(days_ago BETWEEN ? AND (? * 2 - 1), score, 0))
+                    * (SELECT -lambda FROM score_parameters
+                       WHERE duration = ?
+                       AND profile_id = ?))
+              AS score_last_period
+          FROM user_event_profile_scores
+          WHERE days_ago < ? * 2 AND profile_id = ?
+          GROUP BY user_id
+          HAVING raw_score_today > 0
+        ) AS score_table
+        JOIN user_traits_resolved_values AS utrvs
           ON utrvs.user_id = score_table.user_id
           AND utrvs.trait_id = (
             SELECT id FROM traits WHERE name = 'email' AND scope = 'user'
           )
         WHERE score_table.user_id NOT IN (SELECT user_id FROM user_blacklist)
-        AND score_table.profile_id = ?
         ORDER BY score #{order}
         LIMIT ?
         OFFSET ?
-      ].squish, profile_id, limit, offset).to_a
+      ].squish, lookback, lookback, lookback, profile_id, lookback, lookback,
+        profile_id, lookback, lookback, lookback, profile_id, lookback, profile_id, limit, offset).to_a
     end
 
     def top_accounts(profile_id, display_trait:, trait_scope:, limit: 10, offset: 0, order: 'DESC', lookback: 7)
