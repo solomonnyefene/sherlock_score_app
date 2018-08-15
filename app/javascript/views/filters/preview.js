@@ -44,7 +44,8 @@ class PreviewFilter extends Component {
 
   static propTypes = {
     filter: PropTypes.object.isRequired,
-    score: PropTypes.object.isRequired
+    score: PropTypes.object.isRequired,
+    scope: PropTypes.string.isRequired,
   };
 
   constructor ({ filter }) {
@@ -83,11 +84,11 @@ class PreviewFilter extends Component {
   }
 
   render () {
-    const { filter } = this.props;
+    const { filter, scope } = this.props;
     const { preview = [], loading } = this.state;
 
     return (
-        <Table emptyMessage={ (!filter.isEmpty() && !filter.isValid()) ? "Something's up with your filter..." : 'No results.' } loading={loading} loaderRowCount={5} data={preview} columns={COLUMNS[filter.scope || "user"]} />
+        <Table emptyMessage={ (!filter.isEmpty() && !filter.isValid()) ? "Something's up with your filter..." : 'No results.' } loading={loading} loaderRowCount={5} data={preview} columns={COLUMNS[scope]} />
     );
   }
 }

@@ -2,9 +2,9 @@ import { computed, set, action } from 'mobx';
 import PersistedModel from 'lib/stores/persisted_model';
 
 class Segment extends PersistedModel {
-  // @computed get isValid () {
-  //   return false;
-  // }
+  @computed get isValid () {
+    return false;
+  }
 
   // @computed get errorMessage () {
   //   if (!this.isValid) {

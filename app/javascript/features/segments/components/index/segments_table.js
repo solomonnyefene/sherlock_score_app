@@ -6,6 +6,9 @@ import { Link } from 'react-router-dom';
 import Table from 'components/table/simple';
 import { pluralize, round } from 'util/format';
 import { segmentPath } from 'features/segments/routes/helpers';
+import LoadingTable from 'components/loading/table';
+
+import styles from 'features/segments/components/index/segments_table.scss';
 
 @observer
 class SegmentsTable extends Component {
@@ -14,11 +17,13 @@ class SegmentsTable extends Component {
     handleEdit: PropTypes.func,
     handleDelete: PropTypes.func,
     scope: PropTypes.string.isRequired,
+    isLoading: PropTypes.bool,
   };
 
-  static propTypes = {
+  static defaultProps = {
     handleEdit: noop,
     handleDelete: noop,
+    isLoading: false
   };
 
   _getColumns () {
@@ -69,7 +74,11 @@ class SegmentsTable extends Component {
   }
 
   render () {
-    const { segments } = this.props;
+    const { segments, isLoading } = this.props;
+
+    if (isLoading) {
+      return <LoadingTable rows={segments.length} columns={4} styles={styles} />;
+    }
 
     return (
       <Table

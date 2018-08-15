@@ -1,4 +1,5 @@
 import { action, computed } from 'mobx';
+import { orderBy } from 'lodash';
 import { Collection, } from 'lib/stores';
 import scoresStore from 'features/score/stores/stores';
 import Segment from 'features/segments/stores/models/segment';
@@ -16,12 +17,18 @@ class Segments extends Collection {
   }
 
   scope (value) {
-    return this.items.filter(segment => segment.scope === value);
+    return this.items.filter(segment => (
+      !segment.default && segment.scope === value
+    ));
   }
 
-  // @computed get default () {
-  //   return this.items.filter(segment => segment.default);
-  // }
+  default (scope) {
+    const defaults = this.items.filter(segment => (
+      segment.default && segment.scope === scope
+    ));
+
+    return orderBy(defaults, 'id', 'asc');
+  }
 
   // @computed get custom () {
   //   return this.items.filter(segment => !segment.default);

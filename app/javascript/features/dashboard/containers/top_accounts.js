@@ -4,7 +4,7 @@ import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import { injectStores } from 'lib/stores';
 import lookup from 'decorators/simple_lookup';
 import TopAccounts from 'features/dashboard/components/top_accounts';
-import LoadingTable from 'features/dashboard/components/loading/table';
+import LoadingTable from 'components/loading/table';
 
 import styles from 'features/dashboard/components/top_accounts.scss';
 

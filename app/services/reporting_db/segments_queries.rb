@@ -22,7 +22,9 @@ module ReportingDB
     end
 
     def subjects_in_segment(scope, sql)
-      query(sql).map { |result| result[scope === "user" ? "user_id" : "group_id"] }
+      subject_id = scope == 'user' ? 'user_id' : 'group_id'
+
+      query(sql).map { |result| result[subject_id] }
     end
 
     def segment_subjects(scope:, **args)

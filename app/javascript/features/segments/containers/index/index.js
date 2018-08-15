@@ -4,7 +4,7 @@ import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import { withRouter } from 'react-router-dom';
 import { injectStores } from 'lib/stores';
 import Loading from 'components/loading';
-import Index from 'features/segments/components/index';
+import Index from 'features/segments/components/index/index';
 import { track } from 'util/track';
 import { segmentsEditPath } from 'features/segments/routes/helpers';
 
@@ -77,12 +77,10 @@ class IndexContainer extends Component {
   _renderSegments () {
     const { scope, segmentsStore } = this.props;
     const { account: { custom_segments_allowed } } = this.context;
-    const segments = segmentsStore.segments.scope(scope);
     const hasMaxSegments = segmentsStore.segments.length >= custom_segments_allowed;
 
     return (
       <Index
-        segments={segments}
         scope={scope}
         hasMaxSegments={hasMaxSegments}
         disallowAccountSegments={this._disallowAccountSegments()}
@@ -91,7 +89,6 @@ class IndexContainer extends Component {
   }
 
   render () {
-    const { scope, segmentsStore } = this.props;
     const { loading, error } = this.state;
 
     if (loading) return this._renderLoading();

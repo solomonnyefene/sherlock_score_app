@@ -114,45 +114,46 @@ class RefreshWorker
   def perform_segment_runner
     @product_id = product.id
 
-    new_subjects_by_segment_id.each do |segment_id, subjects|
-      segment = segments.find{ |s| s.id === segment_id }
-      id = segment.scope == "account" ? "group_id" : "user_id"
-      suffix = segment.scope == "account" ? "groups" : "users"
+    segments.each do |segment|
+      subject = segment.scope == 'account' ? 'group' : 'user'
 
-      # Delete `segment_previous_users`
+      # delete previous users
       db.query(%[
-        DELETE FROM segment_previous_#{suffix} WHERE profile_id = ? AND segment_id = ?;
-      ].squish, score.id, segment_id)
+        DELETE FROM segment_previous_#{subject}s
+        WHERE profile_id = ?
+        AND segment_id = ?
+      ].squish, score.id, segment.id)
 
-      # Move `segment_current_users` -> `segment_previous_users`
+      # swap current users to previous users
       db.query(%[
-        INSERT INTO segment_previous_#{suffix} (segment_id, #{id}, profile_id)
-        SELECT segment_id, #{id}, profile_id
-        FROM segment_current_#{suffix}
-        WHERE profile_id = ? AND segment_id = ?;
-      ].squish, score.id, segment_id)
+        INSERT INTO segment_previous_#{subject}s
+        (segment_id, #{subject}_id, profile_id)
+          SELECT segment_id, #{subject}_id, profile_id
+          FROM segment_current_#{subject}s
+          WHERE profile_id = ?
+          AND segment_id = ?;
+      ].squish, score.id, segment.id)
 
-      # Delete `segment_current_users`
+      # delete current users (already swapped to previous)
       db.query(%[
-        DELETE FROM segment_current_#{suffix} WHERE profile_id = ? AND segment_id = ?;
-      ].squish, score.id, segment_id)
+        DELETE FROM segment_current_#{subject}s
+        WHERE profile_id = ?
+        AND segment_id = ?;
+      ].squish, score.id, segment.id)
 
-      # Insert new users for
-      next if subjects.compact.empty?
-      values = subjects.map { |u| "(#{segment_id}, #{u}, #{score.id})" }
+      # insert new users for segment
+      subjects = new_subjects_by_segment(segment).compact
+
+      next if subjects.empty?
+
+      values = subjects.map do |subject_id|
+        "(#{segment.id}, #{subject_id}, #{score.id})"
+      end
 
       db.query(%[
-        INSERT INTO segment_current_#{suffix} (segment_id, #{id}, profile_id)
-        VALUES #{ values.join(",") };
+        INSERT INTO segment_current_#{subject}s (segment_id, #{subject}_id, profile_id)
+        VALUES #{values.join(',')};
       ].squish)
-
-      # Log the count of new users.
-      count = db.query(%[
-        SELECT COUNT(DISTINCT #{id}) as count
-        FROM segment_#{suffix}_joined
-        WHERE profile_id = ? AND segment_id = ?;
-      ].squish, score.id, segment_id).to_a.first["count"]
-      log "#{count} #{suffix} joined segment ##{segment_id}"
     end
 
     IntegrationRunnerWorker.perform_async(product.id, score.id)

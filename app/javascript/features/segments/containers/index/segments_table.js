@@ -1,14 +1,15 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
+import { find, get } from 'lodash';
 import lookup from 'decorators/simple_lookup';
-import SegmentsTable from 'features/segments/components/segments_table';
+import SegmentsTable from 'features/segments/components/index/segments_table';
 import { injectStores } from 'lib/stores';
 
 const path = ({ scoresStore, scope }) => {
   const scoreId = scoresStore.currentScoreId;
 
-  return `/app/scores/${scoreId}/segments/overview?scope=${scope}`;
+  return `/app/scores/${scoreId}/segment_queries?scope=${scope}`;
 };
 
 const shouldUpdate = (prevProps, props) => {
@@ -19,6 +20,7 @@ const shouldUpdate = (prevProps, props) => {
 };
 
 const stores = {
+  scoresStore: 'scoresStore',
   segmentsStore: 'segmentsStore',
 };
 
@@ -28,6 +30,7 @@ const stores = {
 class SegmentsTableContainer extends Component {
   static propTypes = {
     scoresStore: MobxTypes.observableObject.isRequired,
+    segmentsStore: MobxTypes.observableObject.isRequired,
     scope: PropTypes.string.isRequired,
     lookup: PropTypes.object,
   };
@@ -45,23 +48,19 @@ class SegmentsTableContainer extends Component {
   };
 
   render () {
-    const { scoresStore, segmentsStore, lookup, scope } = this.props;
-    const score = scoresStore.currentScore;
-
-    if (!lookup) {
-      return null;
-    }
-
-    const data = lookup.segments.map(({ count, average_score, segment_id }) => {
-      const segment = segmentsStore.segments.get(segment_id);
-      const name = segment ? segment.name : 'NO NAME';
+    const { segmentsStore, lookup, scope } = this.props;
+    const defaults = segmentsStore.segments.default(scope);
+    const custom = segmentsStore.segments.scope(scope);
+    const data = [...defaults, ...custom].map(segment => {
+      const results = get(lookup, 'segments', []);
+      const result = find(results, { id: segment.id }) || {};
 
       return {
-        id: segment_id,
+        id: segment.id,
         isDefault: segment.default,
-        name,
-        count,
-        average_score,
+        name: segment.name,
+        count: result.count || 0,
+        average_score: result.average_score || 0
       };
     });
 
@@ -71,6 +70,7 @@ class SegmentsTableContainer extends Component {
         handleEdit={this._handleEdit}
         handleDelete={this._handleDelete}
         segments={data}
+        isLoading={!lookup}
       />
     );
   }

@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import lookup from 'decorators/simple_lookup';
 import EventBreakdown from 'features/dashboard/components/event_breakdown';
-import LoadingTable from 'features/dashboard/components/loading/table';
+import LoadingTable from 'components/loading/table';
 
 import styles from 'features/dashboard/components/event_breakdown.scss';
 

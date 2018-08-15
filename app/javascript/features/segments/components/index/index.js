@@ -3,15 +3,11 @@ import PropTypes from 'prop-types';
 import { observer, } from 'mobx-react';
 import { Link } from 'react-router-dom';
 import Heading from 'components/layout/heading';
-import EmptyState from 'components/empty_state';
-import SegmentsTable from 'features/segments/containers/segments_table';
+import SegmentsTable from 'features/segments/containers/index/segments_table';
 import { titleize } from 'util/format';
 import { segmentsNewPath, segmentsPath } from 'features/segments/routes/helpers';
 
-import styles from 'features/segments/components/index.scss';
-
-const EMPTY_HEADLINE = 'Womp womp';
-const EMPTY_DESCRIPTION = 'No segments found.';
+import styles from 'features/segments/components/index/index.scss';
 
 const OPPOSITE_SCOPE = {
   user: 'account',
@@ -21,7 +17,6 @@ const OPPOSITE_SCOPE = {
 @observer
 class Index extends Component {
   static propTypes = {
-    segments: PropTypes.array.isRequired,
     scope: PropTypes.string.isRequired,
     hasMaxSegments: PropTypes.bool,
     disallowAccountSegments: PropTypes.bool,
@@ -47,7 +42,7 @@ class Index extends Component {
   }
 
   _renderCreateButton () {
-    const { segments, hasMaxSegments } = this.props;
+    const { hasMaxSegments } = this.props;
 
     return (
       <div className={styles.editContainer}>
@@ -66,16 +61,7 @@ class Index extends Component {
   }
 
   render () {
-    const { segments, scope } = this.props;
-
-    if (!segments.length) {
-      return (
-        <EmptyState
-          headline={EMPTY_HEADLINE}
-          description={EMPTY_DESCRIPTION}
-        />
-      );
-    }
+    const { scope } = this.props;
 
     return (
       <div className={styles.container}>
