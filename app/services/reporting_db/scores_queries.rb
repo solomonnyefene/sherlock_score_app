@@ -76,12 +76,19 @@ module ReportingDB
       query(
         %[
           SELECT CEIL(score * #{bins}) AS bucket, COUNT(*) AS count
-          FROM current_user_scores_#{lookback}d
+          FROM (
+            SELECT user_id,
+              1 - EXP(SUM(score) * (SELECT -lambda FROM score_parameters
+                                    WHERE duration = ?
+                                    AND profile_id = ?)) AS score
+            FROM user_event_profile_scores
+            WHERE days_ago < ? AND profile_id = ?
+            GROUP BY user_id
+          ) user_scores
           WHERE user_id NOT IN (SELECT user_id FROM user_blacklist)
-            AND profile_id = ?
           GROUP BY 1
           ORDER BY bucket DESC
-        ].squish, profile_id
+        ].squish, lookback, profile_id, lookback, profile_id
       ).to_a
     end
 
