@@ -15,15 +15,8 @@ module App
       authorize! :read, @score
 
       with_reporting_db do |db|
-        segment = @segment_query
-        filter_tree = FilterTree::Filter.from_type(
-          db: db,
-          timezone: @score.product.timezone,
-          profile_id: @score.id,
-          **segment.config
-        )
-
-        @results = db.subjects_in_segment(segment.scope, filter_tree.to_sql)
+        @results = db.segment_subjects(**show_params)
+        @total = @results.count # need a count query
       end
     end
 
@@ -36,6 +29,23 @@ module App
         scope: params.require(:scope),
         ids: scoped_ids
       }
+    end
+
+    def show_params
+      {
+        scope: segment.scope,
+        profile_id: @score.id,
+        segment_id: segment.id,
+        lookback: @score.lookback_in_days,
+        limit: 10,
+        offset: 0,
+        by: 'score',
+        order: 'desc'
+      }
+    end
+
+    def segment
+      @segment_query
     end
 
     def scoped_ids

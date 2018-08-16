@@ -40,11 +40,11 @@ class ResultsContainer extends Component {
     const { lookup, scope, segmentsStore, id } = this.props;
     const segment = segmentsStore.segments.get(id);
     const total = get(lookup, 'total', 0);
-    const data = get(lookup, 'data', []);
+    const data = get(lookup, 'results', []);
 
     return (
       <Results
-        total={total}
+        total={data.length}
         data={data}
         isLoading={!lookup}
         scope={segment.scope}
