@@ -58,7 +58,7 @@ module ReportingDB
       query(%[
         SELECT
           scores.user_id AS id,
-          utrv.last_value AS email,
+          tv.value AS email,
           scores.*,
           score - score_last_period AS score_change
         FROM segment_current_users
@@ -85,9 +85,9 @@ module ReportingDB
           WHERE days_ago < ? * 2 AND profile_id = ?
           GROUP BY user_id
         ) AS scores USING (user_id)
-        JOIN user_traits_resolved_values utrv
-          ON utrv.user_id = segment_current_users.user_id
-          AND utrv.trait_name = 'email'
+        INNER JOIN user_trait_values utv
+          ON utv.user_id = segment_current_users.user_id AND utv.trait_id = (SELECT id FROM traits WHERE name = 'email')
+        INNER JOIN trait_values tv ON tv.id = last_value_id
         WHERE segment_id = ?
           AND segment_current_users.user_id NOT IN (SELECT user_id FROM user_blacklist)
         ORDER BY `#{escape(by)}` #{escape(order)}, email DESC
