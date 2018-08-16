@@ -61,6 +61,7 @@ module ReportingDB
         JOIN user_traits_resolved_values utrv
           ON utrv.user_id = scores.user_id
           AND utrv.trait_name = 'email'
+        WHERE scores.user_id NOT IN (SELECT user_id FROM user_blacklist)
         ORDER BY `#{escape(by)}` #{escape(order)}, email DESC
         LIMIT ?
         OFFSET ?
