@@ -28,12 +28,26 @@ module ReportingDB
 
     def segment_user_summary(profile_id:, segment_id:, lookback:)
       query(%[
-        SELECT COUNT(user_id) as count,
-          AVG(score_today) as average_score
+        SELECT
+          COUNT(user_id) as count,
+          AVG(score) as average_score
         FROM segment_current_users
-        LEFT JOIN current_user_score_trends_#{lookback}d USING (profile_id, user_id)
-        WHERE profile_id = ? AND segment_id = ?;
-      ].squish, profile_id, segment_id).to_a.first
+        LEFT JOIN (
+          SELECT
+            user_id,
+            1 - EXP(SUM(score)
+                    * (SELECT -lambda FROM score_parameters
+                       WHERE duration = ?
+                       AND profile_id = ?))
+              AS score
+          FROM user_event_profile_scores
+          WHERE days_ago < ? AND profile_id = ?
+          GROUP BY user_id
+          HAVING SUM(score) > 0
+        ) user_scores USING (user_id)
+        WHERE segment_id = ?
+          AND user_scores.user_id NOT IN (SELECT user_id FROM user_blacklist)
+      ].squish, lookback, profile_id, lookback, profile_id, segment_id).to_a.first
     end
 
     def segment_users(profile_id:, segment_id:, lookback:, limit:, offset:, order:, by:)
@@ -65,12 +79,34 @@ module ReportingDB
 
     def segment_account_summary(profile_id:, segment_id:, lookback:)
       query(%[
-        SELECT COUNT(group_id) as count,
-          AVG(score_today) as average_score
+        SELECT
+          COUNT(group_id) as count,
+          AVG(score) as average_score
         FROM segment_current_groups
-        LEFT JOIN current_group_score_trends_#{lookback}d USING (profile_id, group_id)
-        WHERE profile_id = ? AND segment_id = ?;
-      ].squish, profile_id, segment_id).to_a.first
+        LEFT JOIN (
+          SELECT
+            group_id,
+            AVG(score) AS score
+          FROM user_groups
+          LEFT JOIN (
+            SELECT
+              user_id,
+              1 - EXP(SUM(score)
+                      * (SELECT -lambda FROM score_parameters
+                         WHERE duration = ?
+                         AND profile_id = ?))
+                AS score
+            FROM user_event_profile_scores
+            WHERE days_ago < ? AND profile_id = ?
+            GROUP BY user_id
+            HAVING SUM(score) > 0
+          ) user_scores USING (user_id)
+          WHERE user_scores.user_id NOT IN (SELECT user_id FROM user_blacklist)
+          GROUP BY group_id
+        ) group_scores USING (group_id)
+        WHERE segment_id = ?
+          AND group_scores.group_id NOT IN (SELECT group_id FROM group_blacklist)
+      ].squish, lookback, profile_id, lookback, profile_id, segment_id).to_a.first
     end
 
     def segment_accounts(profile_id:, segment_id:, lookback:, limit:, offset:, order:, by:)
