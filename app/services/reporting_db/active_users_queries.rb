@@ -335,7 +335,7 @@ module ReportingDB
 
     def blacklist_user(user_id, profile_id)
       query(%[
-        INSERT INTO user_blacklist(user_id)
+        INSERT IGNORE INTO user_blacklist(user_id)
         VALUES (?)
       ].squish, user_id).to_a.first
     end

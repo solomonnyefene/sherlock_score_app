@@ -231,7 +231,7 @@ module ReportingDB
 
     def blacklist_group(group_id, profile_id)
       query(%[
-        INSERT INTO group_blacklist(group_id)
+        INSERT IGNORE INTO group_blacklist(group_id)
         VALUES (?, ?)
       ].squish, group_id).to_a.first
     end
