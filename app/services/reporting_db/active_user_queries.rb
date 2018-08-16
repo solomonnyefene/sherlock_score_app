@@ -8,19 +8,38 @@ module ReportingDB
     def active_user(profile_id, user_id, lookback: 7)
       query(%[
         SELECT
-          user_id as id,
-          profile_id,
-          score_today as score,
+          ? AS id,
+          score,
           score_yesterday,
-          score_#{lookback}d_ago as score_last_period,
-          (score_today - score_#{lookback}d_ago) as score_change,
-          last_value as email
-        FROM current_user_score_trends_#{lookback}d
-        JOIN user_traits_resolved_values USING (user_id)
-        WHERE profile_id = ? AND
-              user_id = ? AND
-              trait_name = 'email';
-      ].squish, profile_id, user_id).to_a.first
+          score_last_period,
+          score - score_last_period AS score_change,
+          (
+            SELECT last_value
+            FROM user_traits_resolved_values
+            WHERE trait_name = 'email' AND user_id = ?
+          ) AS email
+        FROM (
+          SELECT
+            1 - EXP(SUM(IF(days_ago < ?, score, 0))
+                    * (SELECT -lambda FROM score_parameters
+                       WHERE duration = ?
+                       AND profile_id = ?))
+              AS score,
+            1 - EXP(SUM(IF(days_ago BETWEEN 1 AND ?, score, 0))
+                    * (SELECT -lambda FROM score_parameters
+                       WHERE duration = ?
+                       AND profile_id = ?))
+              AS score_yesterday,
+            1 - EXP(SUM(IF(days_ago >= ? AND days_ago < ? * 2, score, 0))
+                    * (SELECT -lambda FROM score_parameters
+                       WHERE duration = ?
+                       AND profile_id = ?))
+              AS score_last_period
+          FROM user_event_profile_scores
+          WHERE days_ago < ? * 2 AND profile_id = ? AND user_id = ?
+        ) user_scores
+      ].squish, user_id, user_id, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, lookback,
+        lookback, profile_id, lookback, profile_id, user_id).to_a.first
     end
     # Returns first and last values for a user's traits:
     #   campaign_name, campaign_medium, site_referrer, url, device_type, channel,

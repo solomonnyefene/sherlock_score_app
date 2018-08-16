@@ -71,13 +71,20 @@ module ReportingDB
       ].squish, profile_id, limit, offset).to_a
     end
 
-    def count_groups(profile_id)
+    def count_groups(profile_id, lookback: 7)
       query(%[
-        SELECT COUNT(group_id)
-        FROM current_group_score_trends_7d
-        WHERE group_id NOT IN (SELECT group_id FROM group_blacklist)
-        AND profile_id = ?
-      ].squish, profile_id).first.values.first
+        SELECT COUNT(DISTINCT group_id)
+        FROM user_groups
+        INNER JOIN (
+          SELECT user_id
+          FROM user_event_profile_scores
+          WHERE days_ago < ? AND profile_id = ?
+          GROUP BY user_id
+          HAVING SUM(score) > 0
+        ) user_scores USING (user_id)
+        WHERE user_groups.user_id NOT IN (SELECT user_id FROM user_blacklist)
+          AND user_groups.group_id NOT IN (SELECT group_id FROM group_blacklist)
+      ].squish, lookback, profile_id).first.values.first
     end
 
     def top_groups_by_event(event_id, profile_id, display_trait:, trait_scope:, lookback: 7, limit: 20)
@@ -224,7 +231,7 @@ module ReportingDB
 
     def blacklist_group(group_id, profile_id)
       query(%[
-        INSERT INTO group_blacklist(group_id)
+        INSERT IGNORE INTO group_blacklist(group_id)
         VALUES (?, ?)
       ].squish, group_id).to_a.first
     end

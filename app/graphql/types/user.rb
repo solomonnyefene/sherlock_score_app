@@ -23,7 +23,7 @@ Types::User = GraphQL::ObjectType.define do
   field :trending_indicator do
     type types.String
     resolve -> (person, args, ctx) {
-      trending = person["score"].abs > 25
+      trending = (person["score"] || 0).abs > 25
       return unless trending
 
       if person["score_change"] > 0

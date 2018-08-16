@@ -26,31 +26,47 @@ module ReportingDB
     # ```
     def active_users(profile_id, lookback: 7, by: 'score', order: 'DESC', limit: 50, offset: 0)
       cases = weighted_event_map(profile_id).map do |id, name|
-        ", SUM(CASE WHEN ues.event_id = #{id} THEN ues.event_count ELSE 0 END) AS `#{escape(name)}`"
+        ", SUM(IF(event_id = #{id} AND days_ago < #{escape(lookback)}, count, 0)) AS `#{escape(name)}`"
       end
 
       query(%[
-        SELECT scores.user_id AS id, utrv.last_value AS email, scores.*
+        SELECT
+          scores.user_id AS id,
+          utrv.last_value AS email,
+          scores.*,
+          score - score_last_period AS score_change
         FROM (
           SELECT
-            ues.user_id,
-            score_today as score,
-            score_yesterday,
-            score_#{lookback}d_ago as score_last_period,
-            (score_today - score_#{lookback}d_ago) as score_change
+            user_id,
+            1 - EXP(SUM(IF(days_ago < ?, score, 0))
+                    * (SELECT -lambda FROM score_parameters
+                       WHERE duration = ?
+                       AND profile_id = ?))
+              AS score,
+            1 - EXP(SUM(IF(days_ago BETWEEN 1 AND ?, score, 0))
+                    * (SELECT -lambda FROM score_parameters
+                       WHERE duration = ?
+                       AND profile_id = ?))
+              AS score_yesterday,
+            1 - EXP(SUM(IF(days_ago >= ? AND days_ago < ? * 2, score, 0))
+                    * (SELECT -lambda FROM score_parameters
+                       WHERE duration = ?
+                       AND profile_id = ?))
+              AS score_last_period
             #{cases.join(' ')}
-          FROM current_user_score_events_#{lookback}d AS ues
-            JOIN current_user_score_trends_#{lookback}d USING (user_id, profile_id)
-          WHERE ues.profile_id = ? AND event_id IN (SELECT event_id FROM event_weights WHERE profile_id = ?)
-          GROUP BY ues.user_id, ues.profile_id
+          FROM user_event_profile_scores
+          WHERE days_ago < ? * 2 AND profile_id = ?
+          GROUP BY user_id
         ) AS scores
         JOIN user_traits_resolved_values utrv
           ON utrv.user_id = scores.user_id
           AND utrv.trait_name = 'email'
-        ORDER BY `#{escape(by)}` #{order}, email DESC
+        WHERE scores.user_id NOT IN (SELECT user_id FROM user_blacklist)
+        ORDER BY `#{escape(by)}` #{escape(order)}, email DESC
         LIMIT ?
         OFFSET ?
-      ].squish, profile_id, profile_id, limit, offset).to_a
+      ].squish, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, lookback, lookback,
+        profile_id, lookback, profile_id, limit, offset).to_a
     end
 
     # Returns a count of the total number of active users
@@ -257,21 +273,47 @@ module ReportingDB
     def search_globally_for(email, profile_id, lookback: 7, limit: 10, offset: 0)
       query(%[
         SELECT
-          user_id as id,
+          profile_users.user_id AS id,
           last_value AS email,
-          score_today as score,
+          score,
           score_yesterday,
-          score_#{lookback}d_ago as score_last_period,
-          (score_today - score_#{lookback}d_ago) as score_change
-        FROM user_traits_resolved_values
-        LEFT JOIN current_user_score_trends_#{lookback}d USING (user_id)
-        WHERE trait_name = "email"
-          AND user_id IN (SELECT user_id FROM profile_users WHERE profile_id = ? AND user_id NOT IN (SELECT user_id FROM user_blacklist))
-        AND last_value LIKE CONCAT('%', ? ,'%')
+          score_last_period,
+          (score - score_last_period) as score_change
+        FROM profile_users
+        INNER JOIN user_traits_resolved_values utrv
+          ON profile_users.user_id = utrv.user_id AND utrv.trait_name = "email"
+        LEFT JOIN (
+          SELECT
+            user_id,
+            SUM(IF(days_ago < ?, score, 0)) AS raw_score_today,
+            1 - EXP(SUM(IF(days_ago < ?, score, 0))
+                    * (SELECT -lambda FROM score_parameters
+                       WHERE duration = ?
+                       AND profile_id = ?))
+              AS score,
+            1 - EXP(SUM(IF(days_ago BETWEEN 1 AND ?, score, 0))
+                    * (SELECT -lambda FROM score_parameters
+                       WHERE duration = ?
+                       AND profile_id = ?))
+              AS score_yesterday,
+            1 - EXP(SUM(IF(days_ago BETWEEN ? AND (? * 2 - 1), score, 0))
+                    * (SELECT -lambda FROM score_parameters
+                       WHERE duration = ?
+                       AND profile_id = ?))
+              AS score_last_period
+          FROM user_event_profile_scores
+          WHERE days_ago < ? * 2 AND profile_id = ?
+          GROUP BY user_id
+          HAVING raw_score_today > 0
+        ) user_scores ON user_scores.user_id = profile_users.user_id
+        WHERE profile_id = ?
+          AND last_value LIKE CONCAT('%', ?, '%')
+          AND profile_users.user_id NOT IN (SELECT user_id FROM user_blacklist)
         ORDER BY score DESC
         LIMIT ?
         OFFSET ?
-      ].squish, profile_id, escape(email), limit, offset).to_a
+      ].squish, lookback, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback,
+        lookback, lookback, profile_id, lookback, profile_id, profile_id, email, limit, offset).to_a
     end
 
     # Returns a mapping of event id to event name for weighted events
@@ -319,7 +361,7 @@ module ReportingDB
 
     def blacklist_user(user_id, profile_id)
       query(%[
-        INSERT INTO user_blacklist(user_id)
+        INSERT IGNORE INTO user_blacklist(user_id)
         VALUES (?)
       ].squish, user_id).to_a.first
     end
