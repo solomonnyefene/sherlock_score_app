@@ -306,7 +306,6 @@ module ReportingDB
         ) user_scores ON user_scores.user_id = profile_users.user_id
         WHERE profile_id = ?
           AND last_value LIKE CONCAT('%', ?, '%')
-          AND profile_users.user_id NOT IN (SELECT user_id FROM user_blacklist)
         ORDER BY score DESC
         LIMIT ?
         OFFSET ?
