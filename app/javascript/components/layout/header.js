@@ -31,7 +31,7 @@ class Header extends Component {
       { name: 'Users', to: `/scores/${id}/users` },
       { name: 'Accounts', to: `/scores/${id}/accounts` },
       { name: 'Activity', to: `/scores/${id}/activity` },
-      { name: 'Segments', to: `/scores/${id}/segments/users` },
+      { name: 'Segments', to: `/scores/${id}/user_segments` },
     ];
 
     return (
