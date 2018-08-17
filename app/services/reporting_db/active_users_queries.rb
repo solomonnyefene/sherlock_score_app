@@ -32,7 +32,7 @@ module ReportingDB
       query(%[
         SELECT
           scores.user_id AS id,
-          utrv.last_value AS email,
+          tv.value AS email,
           scores.*,
           score - score_last_period AS score_change
         FROM (
@@ -58,9 +58,9 @@ module ReportingDB
           WHERE days_ago < ? * 2 AND profile_id = ?
           GROUP BY user_id
         ) AS scores
-        JOIN user_traits_resolved_values utrv
-          ON utrv.user_id = scores.user_id
-          AND utrv.trait_name = 'email'
+        INNER JOIN user_trait_values utv
+          ON utv.user_id = scores.user_id AND utv.trait_id = (SELECT id FROM traits WHERE name = 'email')
+        INNER JOIN trait_values tv ON tv.id = last_value_id
         WHERE scores.user_id NOT IN (SELECT user_id FROM user_blacklist)
         ORDER BY `#{escape(by)}` #{escape(order)}, email DESC
         LIMIT ?
@@ -106,7 +106,7 @@ module ReportingDB
       query(%[
         SELECT
           score_table.user_id AS id,
-          utrvs.last_value as email,
+          tv.value as email,
           score,
           score_yesterday,
           score_last_period,
@@ -135,11 +135,9 @@ module ReportingDB
           GROUP BY user_id
           HAVING raw_score_today > 0
         ) AS score_table
-        JOIN user_traits_resolved_values AS utrvs
-          ON utrvs.user_id = score_table.user_id
-          AND utrvs.trait_id = (
-            SELECT id FROM traits WHERE name = 'email' AND scope = 'user'
-          )
+        INNER JOIN user_trait_values utv
+          ON utv.user_id = score_table.user_id AND utv.trait_id = (SELECT id FROM traits WHERE name = 'email')
+        INNER JOIN trait_values tv ON tv.id = last_value_id
         WHERE score_table.user_id NOT IN (SELECT user_id FROM user_blacklist)
         ORDER BY score #{order}
         LIMIT ?
@@ -248,7 +246,6 @@ module ReportingDB
         ) user_scores ON user_scores.user_id = profile_users.user_id
         WHERE profile_id = ?
           AND last_value LIKE CONCAT('%', ?, '%')
-          AND profile_users.user_id NOT IN (SELECT user_id FROM user_blacklist)
         ORDER BY score DESC
         LIMIT ?
         OFFSET ?

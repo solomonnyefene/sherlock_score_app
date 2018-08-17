@@ -17,7 +17,6 @@ module ReportingDB
       end
     end
 
-
     def segment_subject_summary(scope:, **args)
       if scope == "account"
         segment_account_summary(**args)
@@ -26,9 +25,10 @@ module ReportingDB
       end
     end
 
-    def segment_user_summary(profile_id:, segment_id:, lookback:)
+    def segment_user_summary(profile_id:, lookback:, **options)
       query(%[
         SELECT
+          segment_id,
           COUNT(user_id) as count,
           AVG(score) as average_score
         FROM segment_current_users
@@ -45,12 +45,14 @@ module ReportingDB
           GROUP BY user_id
           HAVING SUM(score) > 0
         ) user_scores USING (user_id)
-        WHERE segment_id = ?
-          AND user_scores.user_id NOT IN (SELECT user_id FROM user_blacklist)
-      ].squish, lookback, profile_id, lookback, profile_id, segment_id).to_a.first
+        WHERE user_scores.user_id NOT IN (SELECT user_id FROM user_blacklist)
+        #{options[:segment_id] ? "AND segment_id = #{escape(options[:segment_id])}" : ''}
+        GROUP BY segment_id
+        ORDER BY segment_id
+      ].squish, lookback, profile_id, lookback, profile_id).to_a.first
     end
 
-    def segment_users(profile_id:, segment_id:, lookback:, limit:, offset:, order:, by:)
+    def segment_users(profile_id:, segment_id:, lookback:, limit:, offset:, order:, by:, **options)
       cases = weighted_event_map(profile_id).map do |id, name|
         ", SUM(IF(event_id = #{id} AND days_ago < #{escape(lookback)}, count, 0)) AS `#{escape(name)}`"
       end
@@ -58,7 +60,7 @@ module ReportingDB
       query(%[
         SELECT
           scores.user_id AS id,
-          utrv.last_value AS email,
+          tv.value AS email,
           scores.*,
           score - score_last_period AS score_change
         FROM segment_current_users
@@ -85,9 +87,9 @@ module ReportingDB
           WHERE days_ago < ? * 2 AND profile_id = ?
           GROUP BY user_id
         ) AS scores USING (user_id)
-        JOIN user_traits_resolved_values utrv
-          ON utrv.user_id = segment_current_users.user_id
-          AND utrv.trait_name = 'email'
+        INNER JOIN user_trait_values utv
+          ON utv.user_id = segment_current_users.user_id AND utv.trait_id = (SELECT id FROM traits WHERE name = 'email')
+        INNER JOIN trait_values tv ON tv.id = last_value_id
         WHERE segment_id = ?
           AND segment_current_users.user_id NOT IN (SELECT user_id FROM user_blacklist)
         ORDER BY `#{escape(by)}` #{escape(order)}, email DESC
@@ -97,9 +99,10 @@ module ReportingDB
         profile_id, lookback, profile_id, segment_id, limit, offset).to_a
     end
 
-    def segment_account_summary(profile_id:, segment_id:, lookback:)
+    def segment_account_summary(profile_id:, lookback:, **options)
       query(%[
         SELECT
+          segment_id,
           COUNT(group_id) as count,
           AVG(score) as average_score
         FROM segment_current_groups
@@ -124,38 +127,145 @@ module ReportingDB
           WHERE user_scores.user_id NOT IN (SELECT user_id FROM user_blacklist)
           GROUP BY group_id
         ) group_scores USING (group_id)
-        WHERE segment_id = ?
-          AND group_scores.group_id NOT IN (SELECT group_id FROM group_blacklist)
-      ].squish, lookback, profile_id, lookback, profile_id, segment_id).to_a.first
+        WHERE group_scores.group_id NOT IN (SELECT group_id FROM group_blacklist)
+        #{options[:segment_id] ? "AND segment_id = #{escape(options[:segment_id])}" : ''}
+        GROUP BY segment_id
+        ORDER BY segment_id
+      ].squish, lookback, profile_id, lookback, profile_id).to_a.first
     end
 
-    def segment_accounts(profile_id:, segment_id:, lookback:, limit:, offset:, order:, by:)
-      cases = weighted_event_map(profile_id).map do |id, name|
-        ", SUM(CASE WHEN current_user_score_events_#{lookback}d.event_id = #{id} THEN current_user_score_events_#{lookback}d.event_count ELSE 0 END) AS `#{escape(name)}`"
+    def segment_accounts(trait_scope:, **options)
+      if trait_scope == 'group'
+        segment_accounts_with_group_scoped_name(**options)
+      else
+        segment_accounts_with_user_scoped_name(**options)
+      end
+    end
+
+    def segment_accounts_with_user_scoped_name(profile_id:, display_trait:, segment_id:, lookback:, limit:, offset:, order:, by:, **options)
+      event_map = weighted_event_map(profile_id).to_a
+
+      user_aggs = event_map.map do |id, name|
+        ", SUM(IF(event_id = #{id} AND days_ago < #{escape(lookback)}, count, 0)) AS event_#{id}_counts"
+      end
+
+      group_aggs = event_map.each_with_index.map do |(id, name), i|
+        ", SUM(event_#{id}_counts) AS `#{escape(name)}`"
       end
 
       query(%[
         SELECT
-          segment_current_groups.group_id as id,
-          segment_current_groups.group_id as group_id,
-          group_traits_resolved_values.last_value AS name,
-          current_group_score_trends_#{lookback}d.score_today as score,
-          current_group_score_trends_#{lookback}d.score_yesterday,
-          current_group_score_trends_#{lookback}d.score_#{lookback}d_ago as score_last_period,
-          (current_group_score_trends_#{lookback}d.score_today - current_group_score_trends_#{lookback}d.score_#{lookback}d_ago) as score_change
-          #{cases.join(' ')}
+          group_scores.*
         FROM segment_current_groups
-        LEFT JOIN current_group_score_trends_#{lookback}d USING (profile_id, group_id)
-        LEFT JOIN group_traits_resolved_values USING (group_id)
-        LEFT JOIN user_groups USING (group_id)
-        LEFT JOIN current_user_score_events_#{lookback}d USING (profile_id, user_id)
-        WHERE segment_current_groups.profile_id = ? AND segment_id = ?
-          AND group_traits_resolved_values.trait_name = "name"
-        GROUP BY 1, 2, 3, 4, 5, 6, 7
-        ORDER BY `#{escape(by)}` #{escape(order)}, name DESC
+        LEFT JOIN (
+          SELECT
+            group_id AS id,
+            MIN(tv.value) AS name,
+            AVG(score) AS score,
+            AVG(score_yesterday) AS score_yesterday,
+            AVG(score_last_period) AS score_last_period,
+            AVG(score) - AVG(score_last_period) AS score_change
+            #{group_aggs.join(' ')}
+          FROM user_groups
+          LEFT JOIN (
+            SELECT
+              user_event_profile_scores.user_id,
+              1 - EXP(SUM(IF(days_ago < ?, score, 0))
+                      * (SELECT -lambda FROM score_parameters
+                         WHERE duration = ?
+                         AND profile_id = ?))
+                AS score,
+              1 - EXP(SUM(IF(days_ago BETWEEN 1 AND ?, score, 0))
+                      * (SELECT -lambda FROM score_parameters
+                         WHERE duration = ?
+                         AND profile_id = ?))
+                AS score_yesterday,
+              1 - EXP(SUM(IF(days_ago >= ? AND days_ago < ? * 2, score, 0))
+                      * (SELECT -lambda FROM score_parameters
+                         WHERE duration = ?
+                         AND profile_id = ?))
+                AS score_last_period
+              #{user_aggs.join(' ')}
+            FROM user_event_profile_scores
+            WHERE days_ago < ? * 2 AND profile_id = ?
+            GROUP BY user_id
+          ) user_scores USING (user_id)
+          LEFT JOIN user_trait_values utv
+            ON utv.user_id = user_scores.user_id AND utv.trait_id = (SELECT id FROM traits WHERE name = ?)
+          LEFT JOIN trait_values tv ON tv.id = last_value_id
+          WHERE user_scores.user_id NOT IN (SELECT user_id FROM user_blacklist)
+          GROUP BY group_id
+        ) group_scores ON segment_current_groups.group_id = group_scores.id
+        WHERE segment_id = ?
+          AND id NOT IN (SELECT group_id FROM group_blacklist)
+        ORDER BY `#{escape(by)}` #{escape(order)}, email DESC
         LIMIT ?
-        OFFSET ?;
-      ].squish, profile_id, segment_id, limit, offset).to_a
+        OFFSET ?
+      ].squish, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, lookback, lookback,
+        profile_id, lookback, profile_id, display_trait, segment_id, limit, offset).to_a
+    end
+
+    def segment_accounts_with_group_scoped_name(profile_id:, display_trait:, segment_id:, lookback:, limit:, offset:, order:, by:, **options)
+      event_map = weighted_event_map(profile_id).to_a
+
+      user_aggs = event_map.map do |id, name|
+        ", SUM(IF(event_id = #{id} AND days_ago < #{escape(lookback)}, count, 0)) AS event_#{id}_counts"
+      end
+
+      group_aggs = event_map.each_with_index.map do |(id, name), i|
+        ", SUM(event_#{id}_counts) AS `#{escape(name)}`"
+      end
+
+      query(%[
+        SELECT
+          tv.value AS name,
+          group_scores.*
+        FROM segment_current_groups
+        LEFT JOIN (
+          SELECT
+            group_id AS id,
+            AVG(score) AS score,
+            AVG(score_yesterday) AS score_yesterday,
+            AVG(score_last_period) AS score_last_period,
+            AVG(score) - AVG(score_last_period) AS score_change
+            #{group_aggs.join(' ')}
+          FROM user_groups
+          LEFT JOIN (
+            SELECT
+              user_event_profile_scores.user_id,
+              1 - EXP(SUM(IF(days_ago < ?, score, 0))
+                      * (SELECT -lambda FROM score_parameters
+                         WHERE duration = ?
+                         AND profile_id = ?))
+                AS score,
+              1 - EXP(SUM(IF(days_ago BETWEEN 1 AND ?, score, 0))
+                      * (SELECT -lambda FROM score_parameters
+                         WHERE duration = ?
+                         AND profile_id = ?))
+                AS score_yesterday,
+              1 - EXP(SUM(IF(days_ago >= ? AND days_ago < ? * 2, score, 0))
+                      * (SELECT -lambda FROM score_parameters
+                         WHERE duration = ?
+                         AND profile_id = ?))
+                AS score_last_period
+              #{user_aggs.join(' ')}
+            FROM user_event_profile_scores
+            WHERE days_ago < ? * 2 AND profile_id = ?
+            GROUP BY user_id
+          ) user_scores USING (user_id)
+          WHERE user_scores.user_id NOT IN (SELECT user_id FROM user_blacklist)
+          GROUP BY group_id
+        ) group_scores ON segment_current_groups.group_id = group_scores.id
+        LEFT JOIN group_trait_values gtv
+          ON gtv.group_id = group_scores.id AND gtv.trait_id = (SELECT id FROM traits WHERE name = ?)
+        LEFT JOIN trait_values tv ON tv.id = last_value_id
+        WHERE segment_id = ?
+          AND group_scores.id NOT IN (SELECT group_id FROM group_blacklist)
+        ORDER BY `#{escape(by)}` #{escape(order)}, email DESC
+        LIMIT ?
+        OFFSET ?
+      ].squish, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, lookback, lookback,
+        profile_id, lookback, profile_id, display_trait, segment_id, limit, offset).to_a
     end
 
     def segments_by_user(user_id, profile_id)
@@ -212,44 +322,5 @@ module ReportingDB
         OFFSET ?
       ].squish, profile_id, limit, offset).to_a
     end
-
-    private
-
-    def find_segment(profile_id:, where:, lookback: 7, limit: 50, offset: 0, by: 'score', order: 'DESC')
-      cases = weighted_event_map(profile_id).map do |id, name|
-        ", SUM(CASE WHEN score_events.event_id = #{id} THEN score_events.event_count ELSE 0 END) AS `#{escape(name)}`"
-      end
-
-      query(%[
-        SELECT breakdown.*,
-          emails.user_id as id,
-          emails.user_id as user_id,
-          emails.last_value AS email
-        FROM user_traits_resolved_values AS emails
-        LEFT JOIN (
-          SELECT
-            scores.score_today as score,
-            scores.score_yesterday,
-            scores.score_#{lookback}d_ago as score_last_period,
-            (scores.score_today - scores.score_#{lookback}d_ago) as score_change,
-            score_events.user_id
-            #{cases.join(' ')}
-          FROM current_user_score_events_#{lookback}d AS score_events
-            JOIN current_user_score_trends_#{lookback}d AS scores
-              ON scores.user_id = score_events.user_id
-            JOIN events
-              ON events.id = event_id
-          WHERE score_events.profile_id = ? AND scores.profile_id = ?
-          GROUP BY 1,2,3,4,5
-        ) AS breakdown
-        ON emails.user_id = breakdown.user_id
-        #{where}
-        AND emails.trait_name = 'email'
-        ORDER BY `#{escape(by)}` #{escape(order)}, email DESC
-        LIMIT ?
-        OFFSET ?;
-      ].squish, profile_id, profile_id, limit, offset).to_a
-    end
-
   end
 end
