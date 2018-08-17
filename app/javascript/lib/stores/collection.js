@@ -98,10 +98,10 @@ class Collection {
   }
 
   @action
-  delete(id) {
+  delete(id, options = {}) {
     this.reset();
 
-    return this.transportLayer.delete(id)
+    return this.transportLayer.delete(id, options)
       .then(() => this.deleteSuccess(id), this.syncError);
   }
 

@@ -19,6 +19,16 @@ module App
       end
     end
 
+    def destroy
+      authorize! :destroy, @segment
+
+      if @segment.destroy
+        # Kick off worker to remove segment from the reporting db
+      else
+        render_error status: 400, messages: @segment.errors.full_messages
+      end
+    end
+
     private
 
     def create_params

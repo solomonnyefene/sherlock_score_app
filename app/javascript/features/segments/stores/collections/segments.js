@@ -53,7 +53,7 @@ class Segments extends Collection {
 
   @action.bound
   deleteSegment (id) {
-    return this.delete(id);
+    return this.delete(id, { scoreId: scoresStore.currentScoreId });
   }
 
   @action.bound

@@ -42,9 +42,9 @@ class SegmentsTableContainer extends Component {
   };
 
   _handleDelete = ({ id }) => {
-    const { scoresStore } = this.props;
+    const { segmentsStore } = this.props;
 
-    // ...
+    segmentsStore.segments.deleteSegment(id);
   };
 
   render () {
