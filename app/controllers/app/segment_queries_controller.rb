@@ -7,7 +7,13 @@ module App
       authorize! :read, @score
 
       with_reporting_db do |db|
-        @segments = db.segments(**query_params)
+        @segments = scoped_segments.map do |segment|
+          db.segment_subject_summary(
+            scope: segment.scope,
+            segment_id: segment.id,
+            **query_params
+          )
+        end
       end
     end
 
@@ -15,32 +21,31 @@ module App
       authorize! :read, @score
 
       with_reporting_db do |db|
-        @results = db.segment_subjects(**show_params)
-        @total = @results.count # need a count query
+        @results = db.segment_subjects(**subject_params)
+        @total = db.count_segment_subjects(**count_params)
       end
     end
 
     private
 
-    def query_params
+    def subject_params
+      params.permit(:limit, :offset, :by, :order).to_h.symbolize_keys
+        .merge(query_params)
+        .merge(scope: segment.scope, segment_id: segment.id)
+    end
+
+    def count_params
       {
-        profile_id: @score.id,
-        lookback: @score.lookback_in_days,
-        scope: params.require(:scope),
-        ids: scoped_ids
+        scope: segment.scope,
+        segment_id: segment.id,
+        profile_id: @score.id
       }
     end
 
-    def show_params
+    def query_params
       {
-        scope: segment.scope,
         profile_id: @score.id,
-        segment_id: segment.id,
-        lookback: @score.lookback_in_days,
-        limit: 10,
-        offset: 0,
-        by: 'score',
-        order: 'desc'
+        lookback: @score.lookback_in_days
       }
     end
 
@@ -48,14 +53,14 @@ module App
       @segment_query
     end
 
-    def scoped_ids
+    def scoped_segments
       case params.require(:scope).to_sym
       when :user
-        @score.segments.user.pluck(:id)
+        @score.segments.user
       when :account
-        @score.segments.account.pluck(:id)
+        @score.segments.account
       else
-        []
+        @score.segments
       end
     end
 

@@ -28,15 +28,25 @@ module ReportingDB
     end
 
     def segment_subjects(scope:, **args)
-      if scope == "account"
+      if scope == 'account'
         segment_accounts(**args)
       else
         segment_users(**args)
       end
     end
 
+    def count_segment_subjects(scope:, profile_id:, segment_id:)
+      subject = scope == 'account' ? 'group' : 'user'
+
+      query(%[
+        SELECT COUNT(DISTINCT(#{subject}_id)) AS count
+        FROM segment_current_#{subject}s
+        WHERE profile_id = ? AND segment_id = ?;
+      ].squish, profile_id, segment_id).to_a.first['count'].to_i
+    end
+
     def segment_subject_summary(scope:, **args)
-      if scope == "account"
+      if scope == 'account'
         segment_account_summary(**args)
       else
         segment_user_summary(**args)
@@ -70,7 +80,7 @@ module ReportingDB
       ].squish, lookback, profile_id, lookback, profile_id).to_a.first
     end
 
-    def segment_users(profile_id:, segment_id:, lookback:, limit:, offset:, order:, by:, **options)
+    def segment_users(profile_id:, segment_id:, lookback:, limit: 10, offset: 0, order: 'DESC', by: 'score', **options)
       cases = weighted_event_map(profile_id).map do |id, name|
         ", SUM(IF(event_id = #{id} AND days_ago < #{escape(lookback)}, count, 0)) AS `#{escape(name)}`"
       end
