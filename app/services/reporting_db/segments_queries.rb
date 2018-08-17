@@ -130,32 +130,64 @@ module ReportingDB
     end
 
     def segment_accounts(profile_id:, segment_id:, lookback:, limit:, offset:, order:, by:)
-      cases = weighted_event_map(profile_id).map do |id, name|
-        ", SUM(CASE WHEN current_user_score_events_#{lookback}d.event_id = #{id} THEN current_user_score_events_#{lookback}d.event_count ELSE 0 END) AS `#{escape(name)}`"
+      event_map = weighted_event_map(profile_id).to_a
+
+      user_aggs = event_map.map do |id, name|
+        ", SUM(IF(event_id = #{id} AND days_ago < #{escape(lookback)}, count, 0)) AS event_#{id}_counts"
+      end
+
+      group_aggs = event_map.each_with_index.map do |(id, name), i|
+        ", SUM(event_#{id}_counts) AS `#{escape(name)}`"
       end
 
       query(%[
         SELECT
-          segment_current_groups.group_id as id,
-          segment_current_groups.group_id as group_id,
-          group_traits_resolved_values.last_value AS name,
-          current_group_score_trends_#{lookback}d.score_today as score,
-          current_group_score_trends_#{lookback}d.score_yesterday,
-          current_group_score_trends_#{lookback}d.score_#{lookback}d_ago as score_last_period,
-          (current_group_score_trends_#{lookback}d.score_today - current_group_score_trends_#{lookback}d.score_#{lookback}d_ago) as score_change
-          #{cases.join(' ')}
+          'FIXME' AS name,
+          'FIXME' AS email,
+          group_scores.*
         FROM segment_current_groups
-        LEFT JOIN current_group_score_trends_#{lookback}d USING (profile_id, group_id)
-        LEFT JOIN group_traits_resolved_values USING (group_id)
-        LEFT JOIN user_groups USING (group_id)
-        LEFT JOIN current_user_score_events_#{lookback}d USING (profile_id, user_id)
-        WHERE segment_current_groups.profile_id = ? AND segment_id = ?
-          AND group_traits_resolved_values.trait_name = "name"
-        GROUP BY 1, 2, 3, 4, 5, 6, 7
-        ORDER BY `#{escape(by)}` #{escape(order)}, name DESC
+        LEFT JOIN (
+          SELECT
+            group_id AS id,
+            AVG(score) AS score,
+            AVG(score_yesterday) AS score_yesterday,
+            AVG(score_last_period) AS score_last_period,
+            AVG(score) - AVG(score_last_period) AS score_change
+            #{group_aggs.join(' ')}
+          FROM user_groups
+          LEFT JOIN (
+            SELECT
+              user_id,
+              1 - EXP(SUM(IF(days_ago < ?, score, 0))
+                      * (SELECT -lambda FROM score_parameters
+                         WHERE duration = ?
+                         AND profile_id = ?))
+                AS score,
+              1 - EXP(SUM(IF(days_ago BETWEEN 1 AND ?, score, 0))
+                      * (SELECT -lambda FROM score_parameters
+                         WHERE duration = ?
+                         AND profile_id = ?))
+                AS score_yesterday,
+              1 - EXP(SUM(IF(days_ago >= ? AND days_ago < ? * 2, score, 0))
+                      * (SELECT -lambda FROM score_parameters
+                         WHERE duration = ?
+                         AND profile_id = ?))
+                AS score_last_period
+              #{user_aggs.join(' ')}
+            FROM user_event_profile_scores
+            WHERE days_ago < ? * 2 AND profile_id = ?
+            GROUP BY user_id
+          ) user_scores USING (user_id)
+          WHERE user_scores.user_id NOT IN (SELECT user_id FROM user_blacklist)
+          GROUP BY group_id
+        ) group_scores ON segment_current_groups.group_id = group_scores.id
+        WHERE segment_id = ?
+          AND id NOT IN (SELECT group_id FROM group_blacklist)
+        ORDER BY `#{escape(by)}` #{escape(order)}, email DESC
         LIMIT ?
-        OFFSET ?;
-      ].squish, profile_id, segment_id, limit, offset).to_a
+        OFFSET ?
+      ].squish, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, lookback, lookback,
+        profile_id, lookback, profile_id, segment_id, limit, offset).to_a
     end
 
     def segments_by_user(user_id, profile_id)
