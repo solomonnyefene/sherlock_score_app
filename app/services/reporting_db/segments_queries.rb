@@ -26,9 +26,10 @@ module ReportingDB
       end
     end
 
-    def segment_user_summary(profile_id:, segment_id:, lookback:)
+    def segment_user_summary(profile_id:, lookback:, **options)
       query(%[
         SELECT
+          segment_id,
           COUNT(user_id) as count,
           AVG(score) as average_score
         FROM segment_current_users
@@ -45,9 +46,11 @@ module ReportingDB
           GROUP BY user_id
           HAVING SUM(score) > 0
         ) user_scores USING (user_id)
-        WHERE segment_id = ?
-          AND user_scores.user_id NOT IN (SELECT user_id FROM user_blacklist)
-      ].squish, lookback, profile_id, lookback, profile_id, segment_id).to_a.first
+        WHERE user_scores.user_id NOT IN (SELECT user_id FROM user_blacklist)
+        #{options[:segment_id] ? "AND segment_id = #{escape(options[:segment_id])}" : ''}
+        GROUP BY segment_id
+        ORDER BY segment_id
+      ].squish, lookback, profile_id, lookback, profile_id).to_a.first
     end
 
     def segment_users(profile_id:, segment_id:, lookback:, limit:, offset:, order:, by:)
@@ -97,9 +100,10 @@ module ReportingDB
         profile_id, lookback, profile_id, segment_id, limit, offset).to_a
     end
 
-    def segment_account_summary(profile_id:, segment_id:, lookback:)
+    def segment_account_summary(profile_id:, lookback:, **options)
       query(%[
         SELECT
+          segment_id,
           COUNT(group_id) as count,
           AVG(score) as average_score
         FROM segment_current_groups
@@ -124,9 +128,11 @@ module ReportingDB
           WHERE user_scores.user_id NOT IN (SELECT user_id FROM user_blacklist)
           GROUP BY group_id
         ) group_scores USING (group_id)
-        WHERE segment_id = ?
-          AND group_scores.group_id NOT IN (SELECT group_id FROM group_blacklist)
-      ].squish, lookback, profile_id, lookback, profile_id, segment_id).to_a.first
+        WHERE group_scores.group_id NOT IN (SELECT group_id FROM group_blacklist)
+        #{options[:segment_id] ? "AND segment_id = #{escape(options[:segment_id])}" : ''}
+        GROUP BY segment_id
+        ORDER BY segment_id
+      ].squish, lookback, profile_id, lookback, profile_id).to_a.first
     end
 
     def segment_accounts(profile_id:, segment_id:, lookback:, limit:, offset:, order:, by:)
