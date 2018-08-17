@@ -17,7 +17,6 @@ module ReportingDB
       end
     end
 
-
     def segment_subject_summary(scope:, **args)
       if scope == "account"
         segment_account_summary(**args)
@@ -53,7 +52,7 @@ module ReportingDB
       ].squish, lookback, profile_id, lookback, profile_id).to_a.first
     end
 
-    def segment_users(profile_id:, segment_id:, lookback:, limit:, offset:, order:, by:)
+    def segment_users(profile_id:, segment_id:, lookback:, limit:, offset:, order:, by:, **options)
       cases = weighted_event_map(profile_id).map do |id, name|
         ", SUM(IF(event_id = #{id} AND days_ago < #{escape(lookback)}, count, 0)) AS `#{escape(name)}`"
       end
@@ -135,7 +134,7 @@ module ReportingDB
       ].squish, lookback, profile_id, lookback, profile_id).to_a.first
     end
 
-    def segment_accounts(profile_id:, segment_id:, lookback:, limit:, offset:, order:, by:)
+    def segment_accounts(profile_id:, segment_id:, lookback:, limit:, offset:, order:, by:, **options)
       event_map = weighted_event_map(profile_id).to_a
 
       user_aggs = event_map.map do |id, name|

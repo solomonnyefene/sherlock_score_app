@@ -42,6 +42,8 @@ Types::Segment = GraphQL::ObjectType.define do
         segment_id: segment.id,
         profile_id: score.id,
         lookback: score.lookback,
+        display_trait: 'name',
+        trait_scope: 'group',
         limit: args.first,
         offset: args.after,
         by: args.by,
