@@ -244,44 +244,5 @@ module ReportingDB
         OFFSET ?
       ].squish, profile_id, limit, offset).to_a
     end
-
-    private
-
-    def find_segment(profile_id:, where:, lookback: 7, limit: 50, offset: 0, by: 'score', order: 'DESC')
-      cases = weighted_event_map(profile_id).map do |id, name|
-        ", SUM(CASE WHEN score_events.event_id = #{id} THEN score_events.event_count ELSE 0 END) AS `#{escape(name)}`"
-      end
-
-      query(%[
-        SELECT breakdown.*,
-          emails.user_id as id,
-          emails.user_id as user_id,
-          emails.last_value AS email
-        FROM user_traits_resolved_values AS emails
-        LEFT JOIN (
-          SELECT
-            scores.score_today as score,
-            scores.score_yesterday,
-            scores.score_#{lookback}d_ago as score_last_period,
-            (scores.score_today - scores.score_#{lookback}d_ago) as score_change,
-            score_events.user_id
-            #{cases.join(' ')}
-          FROM current_user_score_events_#{lookback}d AS score_events
-            JOIN current_user_score_trends_#{lookback}d AS scores
-              ON scores.user_id = score_events.user_id
-            JOIN events
-              ON events.id = event_id
-          WHERE score_events.profile_id = ? AND scores.profile_id = ?
-          GROUP BY 1,2,3,4,5
-        ) AS breakdown
-        ON emails.user_id = breakdown.user_id
-        #{where}
-        AND emails.trait_name = 'email'
-        ORDER BY `#{escape(by)}` #{escape(order)}, email DESC
-        LIMIT ?
-        OFFSET ?;
-      ].squish, profile_id, profile_id, limit, offset).to_a
-    end
-
   end
 end
