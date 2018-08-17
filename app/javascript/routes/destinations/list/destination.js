@@ -1,12 +1,24 @@
 import React, { Component } from 'react'
 import PropTypes from 'prop-types'
+import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import classNames from 'classnames'
 import styles from './destination.scss'
 import { groupBy } from 'lodash'
 import MaterialIcon from 'material-icons-react'
 import Button from 'components/button'
+import { injectStores } from 'lib/stores';
 
-class Destination extends Component {
+const stores = {
+  scoresStore: 'scoresStore'
+};
+
+@injectStores(stores)
+@observer
+export default class Destination extends Component {
+
+  static propTypes = {
+    scoresStore: MobxTypes.observableObject.isRequired,
+  };
 
   static contextTypes = {
     subscription: PropTypes.shape({
@@ -29,10 +41,10 @@ class Destination extends Component {
     if (this.needsUpgrade()) {
       return window.location = `/my-account`
     }
-    const { id, integration } = this.props.authorization
+    const { authorization: { id, integration }, scoresStore} = this.props;
 
     if (id) {
-      window.location = `/destinations/${ integration }/configure`
+      window.location = `/scores/${scoresStore.currentScoreId}/destinations/${ integration }/configure`
     }
   }
   needsUpgrade = () => {
@@ -87,7 +99,7 @@ class Destination extends Component {
         readableName,
         description
       }
-    } = this.props
+    } = this.props;
 
     return (
       <div key={name} onClick={this.onConfigureClick} className={ classNames(styles.destination, { [styles.connected]: !!id }) }>
@@ -107,5 +119,3 @@ class Destination extends Component {
     )
   }
 }
-
-export default Destination
