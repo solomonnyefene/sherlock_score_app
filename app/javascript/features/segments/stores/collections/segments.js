@@ -10,7 +10,7 @@ class Segments extends Collection {
   constructor (config = {}) {
     const endpoints = {
       load: ({ scoreId }) => `/app/scores/${scoreId}/segments`,
-      mutate: `/app/segments`,
+      mutate: ({ scoreId }) => `/app/scores/${scoreId}/segments`,
     };
 
     super(Object.assign(config, { endpoints, }));
@@ -23,16 +23,16 @@ class Segments extends Collection {
   }
 
   default (scope) {
-    const defaults = this.items.filter(segment => (
-      segment.default && segment.scope === scope
-    ));
+    const defaults = scope ?
+      this.items.filter(segment => segment.default && segment.scope === scope) :
+      this.items.filter(segment => segment.default);
 
     return orderBy(defaults, 'id', 'asc');
   }
 
-  // @computed get custom () {
-  //   return this.items.filter(segment => !segment.default);
-  // }
+  @computed get custom () {
+    return this.items.filter(segment => !segment.default);
+  }
 
   @action.bound
   loadSegments () {
@@ -44,8 +44,11 @@ class Segments extends Collection {
   }
 
   @action.bound
-  createSegment ({ name, config, scope }) {
-    return this.create({ name, config, scope });
+  createSegment ({ name, filter_definition, scope }) {
+    return this.create(
+      { name, filter_definition, scope },
+      { scoreId: scoresStore.currentScoreId }
+    );
   }
 
   @action.bound

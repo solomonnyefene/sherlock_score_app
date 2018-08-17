@@ -1,11 +1,34 @@
 module App
   class SegmentsController < KmAuthenticatedController
-    load_resource :score
+    load_resource :score, parent: true
+    load_resource
 
     def index
       authorize! :read, @score
 
       @segments = @score.segments
+    end
+
+    def create
+      authorize! :create, @segment
+
+      if @segment.save
+        # TODO: add segment refresh worker
+      else
+        render_error status: 400, messages: @segment.errors.full_messages
+      end
+    end
+
+    private
+
+    def create_params
+      params.permit(:name, :scope).merge(
+        filter_definition: params.require(:filter_definition).permit!,
+        default: false,
+        product_id: @score.product_id,
+        score_id: @score.id,
+        created_by_user_id: current_user.id,
+      )
     end
   end
 end

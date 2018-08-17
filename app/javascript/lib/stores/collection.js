@@ -79,10 +79,10 @@ class Collection {
   }
 
   @action
-  create(body = {}) {
+  create(body = {}, options = {}) {
     this.reset();
 
-    return this.transportLayer.create(body)
+    return this.transportLayer.create(body, options)
       .then(this.mutateSuccess, this.syncError)
       .then((item) => {
         runInAction(() => { this.created = item; });

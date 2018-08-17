@@ -1,16 +1,52 @@
 import { computed, set, action } from 'mobx';
+import { isObject, isArray, isString, isEmpty } from 'lodash';
 import PersistedModel from 'lib/stores/persisted_model';
+
+const VALID_SCOPES = [
+  'user',
+  'account',
+];
 
 class Segment extends PersistedModel {
   @computed get isValid () {
-    return false;
+    return (
+      this.hasValidName &&
+      this.hasValidScope &&
+      this.hasValidFilter
+    );
   }
 
-  // @computed get errorMessage () {
-  //   if (!this.isValid) {
-  //     return 'Segment model has no validation logic';
-  //   }
-  // }
+  @computed get hasValidScope () {
+    return isString(this.scope) && VALID_SCOPES.includes(this.scope);
+  }
+
+  @computed get hasValidName () {
+    return isString(this.name) && !isEmpty(this.name);
+  }
+
+  // TODO: actual validation when filters are in MobX
+  @computed get hasValidFilter () {
+    return (
+      isObject(this.filter_definition) &&
+      this.filter_definition.type === 'and' &&
+      isArray(this.filter_definition.operands) &&
+      !!this.filter_definition.operands.length
+    );
+  }
+
+  @computed get errorMessage () {
+    if (!this.hasValidName) {
+      return 'Name cannot be blank';
+    }
+
+    if (!this.hasValidScope) {
+      return 'Please select a valid scope';
+    }
+
+    if (!this.hasValidFilter) {
+      return 'This segment is missing conditions or has invalid conditions';
+    }
+  }
 
   @action set (body) {
     set(this, body);

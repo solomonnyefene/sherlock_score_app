@@ -56,9 +56,18 @@ class PreviewFilter extends Component {
     filter.on('treeChanged', this._debouncedFetch);
   }
 
-  componentDidMount() {
+  componentDidMount () {
     if (this.props.prefetch) {
       this._fetch()
+    }
+  }
+
+  componentDidUpdate (prevProps) {
+    if (JSON.stringify(this.props.filter) !== JSON.stringify(prevProps.filter)) {
+      prevProps.filter.off('change', this._debouncedFetch);
+      prevProps.filter.off('treeChanged', this._debouncedFetch);
+
+      this._fetch();
     }
   }
 
@@ -70,8 +79,9 @@ class PreviewFilter extends Component {
   }
 
   _fetch () {
-    const { score, filter } = this.props;
-    const params = window.encodeURIComponent(JSON.stringify(filter.toJSON()));
+    const { score, scope, filter } = this.props;
+    const json = { ...filter.toJSON(), scope };
+    const params = window.encodeURIComponent(JSON.stringify(json));
     const url = `/queries/scores/${score.id}/segments/preview?segment=${params}`;
 
     if (filter.isValid()) {

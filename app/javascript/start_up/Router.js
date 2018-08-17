@@ -12,9 +12,7 @@ import Activity from 'activity';
 import ActivityDetails from 'activity/details';
 import SegmentsIndex from 'features/segments/containers/index/index';
 import SegmentsShow from 'features/segments/containers/show/show';
-import SegmentsOverview from 'segments/overview';
-import SegmentsDetail from 'segments/detail';
-import NewSegment from 'segments/new';
+import SegmentsNew from 'features/segments/containers/new/new';
 import EditScore from 'features/score/containers/edit';
 import NewScore from 'features/score/containers/new';
 import Settings from 'settings';
@@ -121,19 +119,7 @@ class Router extends Component {
         <Route
           exact
           path="/scores/:id/segments/new"
-          render={() => <NewSegment product={product} />}
-        />
-        <Route
-          exact
-          path="/scores/:id/segments/accounts"
-          render={() => (
-            <SegmentsOverview scope="accounts" product={product} />
-          )}
-        />
-        <Route
-          exact
-          path="/scores/:id/segments/users"
-          render={() => <SegmentsOverview scope="users" product={product} />}
+          render={() => <SegmentsNew product={product} />}
         />
         <Route
           exact
@@ -149,11 +135,6 @@ class Router extends Component {
           exact
           path="/scores/:scoreId/segments/:id"
           render={props => <SegmentsShow id={props.match.params.id} />}
-        />
-        <Route
-          exact
-          path="/scores/:id/segments/:bucket"
-          render={props => <SegmentsDetail id={props.match.params.bucket} segmentType="custom" {...props} {...routeProps} />}
         />
         <Route
           exact
