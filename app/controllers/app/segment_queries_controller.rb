@@ -21,32 +21,31 @@ module App
       authorize! :read, @score
 
       with_reporting_db do |db|
-        @results = db.segment_subjects(**subject_params)
-        @total = db.count_segment_subjects(**count_params)
+        @results = db.segment_subjects(**show_params)
+        @total = db.count_segment_subjects(**show_params)
       end
     end
 
     private
 
-    def subject_params
-      params.permit(:limit, :offset, :by, :order).to_h.symbolize_keys
-        .merge(query_params)
-        .merge(scope: segment.scope, segment_id: segment.id)
-    end
-
-    def count_params
-      {
+    def show_params
+      query_params.merge(
         scope: segment.scope,
         segment_id: segment.id,
-        profile_id: @score.id
-      }
+      )
+    end
+
+    def sort_params
+      params.permit(:limit, :offset, :by, :order).to_h.symbolize_keys
     end
 
     def query_params
-      {
+      sort_params.merge(
         profile_id: @score.id,
-        lookback: @score.lookback_in_days
-      }
+        lookback: @score.lookback_in_days,
+        display_trait: @score.product.display_trait,
+        trait_scope: @score.product.display_trait_scope
+      )
     end
 
     def segment
