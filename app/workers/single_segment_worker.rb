@@ -8,56 +8,63 @@ class SingleSegmentWorker
     @segment = Segment.find_by(id: id)
     return unless @segment
 
+    @segment.start
+
     db.execute('START TRANSACTION')
     perform_segment_runner
     db.execute('COMMIT')
 
+    @segment.complete
   rescue Mysql2::Error => e
     db.execute('ROLLBACK')
-    Rails.logger.error("#{self.class.name}: #{e.message}")
+    message = "#{self.class.name}: #{e.message}"
+
+    @segment.error(message: message)
+    Rails.logger.error(message)
   end
 
   private
 
   def perform_segment_runner
-    id = segment.scope === "account" ? "group_id" : "user_id"
-    suffix = segment.scope === "account" ? "groups" : "users"
-    subjects = new_subjects_by_segment(segment)
+    subject = @segment.scope == 'account' ? 'group' : 'user'
 
-    # Delete `segment_previous_users`
+    # delete previous users
     db.query(%[
-      DELETE FROM segment_previous_#{suffix} WHERE profile_id = ? AND segment_id = ?;
-    ].squish, segment.score_id, segment.id)
+      DELETE FROM segment_previous_#{subject}s
+      WHERE profile_id = ?
+      AND segment_id = ?
+    ].squish, @segment.score_id, @segment.id)
 
-    # Move `segment_current_users` -> `segment_previous_users`
+    # swap current users to previous users
     db.query(%[
-      INSERT INTO segment_previous_#{suffix} (segment_id, #{id}, profile_id)
-      SELECT segment_id, #{id}, profile_id
-      FROM segment_current_#{suffix}
-      WHERE profile_id = ? AND segment_id = ?;
-    ].squish, segment.score_id, segment.id)
+      INSERT INTO segment_previous_#{subject}s
+      (segment_id, #{subject}_id, profile_id)
+        SELECT segment_id, #{subject}_id, profile_id
+        FROM segment_current_#{subject}s
+        WHERE profile_id = ?
+        AND segment_id = ?;
+    ].squish, @segment.score_id, @segment.id)
 
-    # Delete `segment_current_users`
+    # delete current users (already swapped to previous)
     db.query(%[
-      DELETE FROM segment_current_#{suffix} WHERE profile_id = ? AND segment_id = ?;
-    ].squish, segment.score_id, segment.id)
+      DELETE FROM segment_current_#{subject}s
+      WHERE profile_id = ?
+      AND segment_id = ?;
+    ].squish, @segment.score_id, @segment.id)
 
-    # Insert new users for
-    values = subjects.map { |u| "(#{segment.id}, #{u}, #{segment.score_id})" }
-    return if values.empty?
+    # insert new users for segment
+    subjects = new_subjects_by_segment(@segment).compact
+
+    next if subjects.empty?
+
+    values = subjects.map do |subject_id|
+      "(#{@segment.id}, #{subject_id}, #{@segment.score_id})"
+    end
 
     db.query(%[
-      INSERT INTO segment_current_#{suffix} (segment_id, #{id}, profile_id)
-      VALUES #{ values.join(",") };
+      INSERT INTO segment_current_#{subject}s (segment_id, #{subject}_id, profile_id)
+      VALUES #{values.join(',')};
     ].squish)
-
-    # Log the count of new users.
-    count = db.query(%[
-      SELECT COUNT(DISTINCT #{id}) as count
-      FROM segment_#{suffix}_joined
-      WHERE profile_id = ? AND segment_id = ?;
-    ].squish, segment.score_id, segment.id).to_a.first["count"]
-    log "#{count} #{suffix} joined segment ##{segment.id}"
   end
 
   def new_subjects_by_segment(segment)
@@ -68,7 +75,7 @@ class SingleSegmentWorker
       **segment.config
     )
 
-    db.subjects_in_segment(segment.scope || "user", filter_tree.to_sql)
+    db.subjects_in_segment(segment.scope, filter_tree.to_sql)
   end
 
   def log(message, level = :info)

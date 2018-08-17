@@ -1,6 +1,7 @@
 {
   id: segment.id,
   name: segment.name,
+  status: segment.status,
   default: segment.default,
   config: segment.filter_definition,
   scope: segment.scope,

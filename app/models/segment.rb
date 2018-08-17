@@ -1,6 +1,8 @@
 class Segment < ApplicationRecord
   VALID_SCOPES = %w[user account].freeze
 
+  include AsynchronouslyUpdatable
+
   belongs_to :product
   belongs_to :score
   belongs_to :created_by_user, class_name: 'User', optional: :default?

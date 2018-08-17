@@ -115,6 +115,7 @@ class RefreshWorker
     @product_id = product.id
 
     segments.each do |segment|
+      segment.start
       subject = segment.scope == 'account' ? 'group' : 'user'
 
       # delete previous users
@@ -154,6 +155,10 @@ class RefreshWorker
         INSERT INTO segment_current_#{subject}s (segment_id, #{subject}_id, profile_id)
         VALUES #{values.join(',')};
       ].squish)
+
+      # TODO: anyway to handle segment error?
+
+      segment.complete
     end
 
     IntegrationRunnerWorker.perform_async(product.id, score.id)

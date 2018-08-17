@@ -13,7 +13,7 @@ module App
       authorize! :create, @segment
 
       if @segment.save
-        # TODO: add segment refresh worker
+        SingleSegmentWorker.perform_async(@segment.id)
       else
         render_error status: 400, messages: @segment.errors.full_messages
       end
@@ -28,6 +28,8 @@ module App
         product_id: @score.product_id,
         score_id: @score.id,
         created_by_user_id: current_user.id,
+        status: :enqueued,
+        status_changed_at: Time.current
       )
     end
   end
