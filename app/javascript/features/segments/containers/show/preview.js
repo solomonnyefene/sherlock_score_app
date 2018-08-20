@@ -28,7 +28,7 @@ class PreviewContainer extends Component {
     const { id, score, segmentsStore } = this.props;
     const { product } = this.context;
     const segment = segmentsStore.segments.get(id);
-    const filter = Filters.parse(segment.config, product);
+    const filter = Filters.parse(segment.filter_definition, product);
 
     return (
       <PreviewFilter

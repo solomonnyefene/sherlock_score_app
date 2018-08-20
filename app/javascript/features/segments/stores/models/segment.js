@@ -12,7 +12,7 @@ class Segment extends PersistedModel {
     return (
       this.hasValidName &&
       this.hasValidScope &&
-      this.hasValidFilter
+      this.hasValidFilterDefinition
     );
   }
 
@@ -25,7 +25,7 @@ class Segment extends PersistedModel {
   }
 
   // TODO: actual validation when filters are in MobX
-  @computed get hasValidFilter () {
+  @computed get hasValidFilterDefinition () {
     return (
       isObject(this.filter_definition) &&
       this.filter_definition.type === 'and' &&
@@ -43,7 +43,7 @@ class Segment extends PersistedModel {
       return 'Please select a valid scope';
     }
 
-    if (!this.hasValidFilter) {
+    if (!this.hasValidFilterDefinition) {
       return 'This segment is missing conditions or has invalid conditions';
     }
   }

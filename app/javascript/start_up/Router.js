@@ -13,8 +13,9 @@ import ActivityDetails from 'activity/details';
 import SegmentsIndex from 'features/segments/containers/index/index';
 import SegmentsShow from 'features/segments/containers/show/show';
 import SegmentsNew from 'features/segments/containers/new/new';
-import EditScore from 'features/score/containers/edit';
+import SegmentsEdit from 'features/segments/containers/edit/edit';
 import NewScore from 'features/score/containers/new';
+import EditScore from 'features/score/containers/edit';
 import Settings from 'settings';
 import MyAccount from 'my_account';
 import { Destinations, ConnectDestination, ConfigureDestination } from 'routes/destinations';
@@ -53,7 +54,7 @@ class Router extends Component {
           path="/scores/:id/edit"
           render={props => (
             <EditScore
-              id={parseInt(props.match.params.id, 10)}
+              id={props.match.params.id}
               product={product}
             />
           )}
@@ -130,6 +131,16 @@ class Router extends Component {
           exact
           path="/scores/:id/account_segments"
           render={() => <SegmentsIndex scope="account" />}
+        />
+        <Route
+          exact
+          path="/scores/:scoreId/segments/:id/edit"
+          render={props => (
+            <SegmentsEdit
+              id={props.match.params.id}
+              {...routeProps}
+            />
+          )}
         />
         <Route
           exact

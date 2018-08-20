@@ -1,10 +1,12 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
+import { withRouter } from 'react-router-dom';
 import { find, get } from 'lodash';
 import lookup from 'decorators/simple_lookup';
 import SegmentsTable from 'features/segments/components/index/segments_table';
 import { injectStores } from 'lib/stores';
+import { segmentsEditPath } from 'features/segments/routes/helpers';
 
 const path = ({ scoresStore, scope }) => {
   const scoreId = scoresStore.currentScoreId;
@@ -24,6 +26,7 @@ const stores = {
   segmentsStore: 'segmentsStore',
 };
 
+@withRouter
 @injectStores(stores)
 @lookup({ path, shouldUpdate })
 @observer
@@ -33,6 +36,7 @@ class SegmentsTableContainer extends Component {
     segmentsStore: MobxTypes.observableObject.isRequired,
     scope: PropTypes.string.isRequired,
     lookup: PropTypes.object,
+    history: PropTypes.object.isRequired,
   };
 
   _handleEdit = ({ id }) => {

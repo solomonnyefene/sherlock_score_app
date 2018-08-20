@@ -7,8 +7,7 @@ import { noop } from 'lodash';
 import getEvents from 'components/decorators/get_events';
 import getTraits from 'components/decorators/get_traits';
 import Loading from 'components/loading';
-import New from 'features/segments/components/new/new';
-import { track } from 'util/track';
+import Edit from 'features/segments/components/shared/edit';
 import { segmentPath } from 'features/segments/routes/helpers';
 import Segment from 'features/segments/stores/models/segment';
 import { DEFAULT_SEGMENT } from 'features/segments/constants/defaults';
@@ -103,7 +102,7 @@ class NewContainer extends Component {
     const segment = this._segment;
 
     return (
-      <New
+      <Edit
         name={segment.name}
         scope={segment.scope}
         atLimit={atLimit}

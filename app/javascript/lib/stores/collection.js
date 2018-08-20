@@ -91,8 +91,8 @@ class Collection {
   }
 
   @action
-  update(id, body = {}) {
-    return this.transportLayer.update(id, body)
+  update(id, body = {}, options = {}) {
+    return this.transportLayer.update(id, body, options)
       .then(this.updateSuccess)
       .catch(error => Promise.reject(String(error)));
   }

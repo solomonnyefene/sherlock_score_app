@@ -55,7 +55,7 @@ class SingleSegmentWorker
     # insert new users for segment
     subjects = new_subjects_by_segment(@segment).compact
 
-    next if subjects.empty?
+    return if subjects.empty?
 
     values = subjects.map do |subject_id|
       "(#{@segment.id}, #{subject_id}, #{@segment.score_id})"

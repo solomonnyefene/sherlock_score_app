@@ -10,13 +10,13 @@ import Conditions from 'features/segments/containers/new/conditions';
 import Notice from 'components/core/notice';
 import Preview from 'features/segments/containers/shared/preview';
 
-import styles from 'features/segments/components/new/new.scss';
+import styles from 'features/segments/components/shared/edit.scss';
 
 const EXCEEDED_LIMIT_HEADLINE = 'You have met or exceeded your allowance of custom segments';
 const EXCEEDED_LIMIT_DESCRIPTION = 'To create more custom segments, upgrade your account, or delete existing custom segments.';
 
 @observer
-class New extends Component {
+class Edit extends Component {
   static propTypes = {
     name: PropTypes.string.isRequired,
     atLimit: PropTypes.bool,
@@ -24,6 +24,7 @@ class New extends Component {
     onChangeName: PropTypes.func,
     onChangeScope: PropTypes.func,
     onSave: PropTypes.func,
+    onCancel: PropTypes.func,
     scope: PropTypes.string.isRequired,
     segment: MobxTypes.observableObject.isRequired,
     error: PropTypes.string,
@@ -39,7 +40,8 @@ class New extends Component {
 
   render () {
     const {
-      atLimit, isValid, onSave, onChangeName, name, segment, scope, onChangeScope, error
+      atLimit, isValid, onSave, onChangeName, name, segment, scope,
+      onChangeScope, error, onCancel
     } = this.props;
 
     if (atLimit) {
@@ -57,6 +59,9 @@ class New extends Component {
           <EditableText onChange={onChangeName} text={name} />
           <div className={styles.actions}>
             <ScopeToggle value={scope} onChange={onChangeScope} />
+            {onCancel && (
+              <Button onClick={onCancel} theme="secondary">Cancel</Button>
+            )}
             <Button disabled={!isValid} onClick={onSave}>
               Save Segment
             </Button>
@@ -75,4 +80,4 @@ class New extends Component {
   }
 }
 
-export default New;
+export default Edit;

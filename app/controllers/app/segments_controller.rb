@@ -19,6 +19,16 @@ module App
       end
     end
 
+    def update
+      authorize! :update, @segment
+
+      if @segment.update(update_params)
+        SingleSegmentWorker.perform_async(@segment.id)
+      else
+        render_error status: 400, messages: @segment.errors.full_messages
+      end
+    end
+
     def destroy
       authorize! :destroy, @segment
 
@@ -32,14 +42,19 @@ module App
     private
 
     def create_params
-      params.permit(:name, :scope).merge(
-        filter_definition: params.require(:filter_definition).permit!,
+      update_params.merge(
         default: false,
         product_id: @score.product_id,
         score_id: @score.id,
         created_by_user_id: current_user.id,
+      )
+    end
+
+    def update_params
+      params.permit(:name, :scope).merge(
+        filter_definition: params.require(:filter_definition).permit!,
         status: :enqueued,
-        status_changed_at: Time.current
+        status_changed_at: Time.current,
       )
     end
   end

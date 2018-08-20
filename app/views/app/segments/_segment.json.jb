@@ -3,7 +3,7 @@
   name: segment.name,
   status: segment.status,
   default: segment.default,
-  config: segment.filter_definition,
+  filter_definition: segment.filter_definition,
   scope: segment.scope,
   product_id: segment.product_id,
   created_by_user_id: segment.created_by_user_id,
