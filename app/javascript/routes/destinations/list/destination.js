@@ -41,7 +41,7 @@ export default class Destination extends Component {
     if (this.needsUpgrade()) {
       return window.location = `/my-account`
     }
-    const { authorization: { id, integration }, scoresStore} = this.props;
+    const { authorization: { id, integration }, scoresStore } = this.props;
 
     if (id) {
       window.location = `/scores/${scoresStore.currentScoreId}/destinations/${ integration }/configure`
