@@ -6,7 +6,7 @@ class OauthController < AuthenticatedController
     # strategy so we have to do a conditional here that redirects
     # if the provider doesn't exist.
     if auth.nil?
-      redirect_to '/destinations' if auth.nil?
+      redirect_to '/dashboard' if auth.nil?
       return
     end
 
@@ -23,8 +23,7 @@ class OauthController < AuthenticatedController
     token = @oauth_provider.request_token # Why?
     @oauth_provider.update_connection_authorization(token) # Should up date connection with credentials
 
-    redirect_to "#{ENV['OAUTH_FULL_HOST']}/destinations/#{auth.provider}/configure?success=%E2%9C%94%EF%B8%8F"
-
+    redirect_to request.env['omniauth.origin'] || '/dashboard'
   rescue StandardError => e
     redirect_to "#{ENV['OAUTH_FULL_HOST']}/destinations?error=#{e.message}&provider=#{auth.provider}"
   end
