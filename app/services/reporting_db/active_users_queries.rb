@@ -59,7 +59,8 @@ module ReportingDB
           GROUP BY user_id
         ) AS scores
         INNER JOIN user_trait_values utv
-          ON utv.user_id = scores.user_id AND utv.trait_id = (SELECT id FROM traits WHERE name = 'email')
+           ON utv.user_id = scores.user_id
+          AND utv.trait_id = (SELECT id FROM traits WHERE name = 'email' AND scope = 'user')
         INNER JOIN trait_values tv ON tv.id = last_value_id
         WHERE scores.user_id NOT IN (SELECT user_id FROM user_blacklist)
         ORDER BY `#{escape(by)}` #{escape(order)}, email DESC
@@ -136,7 +137,8 @@ module ReportingDB
           HAVING raw_score_today > 0
         ) AS score_table
         INNER JOIN user_trait_values utv
-          ON utv.user_id = score_table.user_id AND utv.trait_id = (SELECT id FROM traits WHERE name = 'email')
+           ON utv.user_id = score_table.user_id
+          AND utv.trait_id = (SELECT id FROM traits WHERE name = 'email' AND scope = 'user')
         INNER JOIN trait_values tv ON tv.id = last_value_id
         WHERE score_table.user_id NOT IN (SELECT user_id FROM user_blacklist)
         ORDER BY score #{order}

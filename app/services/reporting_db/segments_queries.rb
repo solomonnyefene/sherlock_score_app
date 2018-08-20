@@ -88,7 +88,8 @@ module ReportingDB
           GROUP BY user_id
         ) AS scores USING (user_id)
         INNER JOIN user_trait_values utv
-          ON utv.user_id = segment_current_users.user_id AND utv.trait_id = (SELECT id FROM traits WHERE name = 'email')
+           ON utv.user_id = segment_current_users.user_id
+          AND utv.trait_id = (SELECT id FROM traits WHERE name = 'email' AND scope = 'user')
         INNER JOIN trait_values tv ON tv.id = last_value_id
         WHERE segment_id = ?
           AND segment_current_users.user_id NOT IN (SELECT user_id FROM user_blacklist)
@@ -191,7 +192,8 @@ module ReportingDB
             GROUP BY user_id
           ) user_scores USING (user_id)
           LEFT JOIN user_trait_values utv
-            ON utv.user_id = user_scores.user_id AND utv.trait_id = (SELECT id FROM traits WHERE name = ?)
+            ON utv.user_id = user_scores.user_id
+           AND utv.trait_id = (SELECT id FROM traits WHERE name = ? AND scope = 'user')
           LEFT JOIN trait_values tv ON tv.id = last_value_id
           WHERE user_scores.user_id NOT IN (SELECT user_id FROM user_blacklist)
           GROUP BY group_id
@@ -257,7 +259,8 @@ module ReportingDB
           GROUP BY group_id
         ) group_scores ON segment_current_groups.group_id = group_scores.id
         LEFT JOIN group_trait_values gtv
-          ON gtv.group_id = group_scores.id AND gtv.trait_id = (SELECT id FROM traits WHERE name = ?)
+          ON gtv.group_id = group_scores.id
+         AND gtv.trait_id = (SELECT id FROM traits WHERE name = ? AND scope = 'group')
         LEFT JOIN trait_values tv ON tv.id = last_value_id
         WHERE segment_id = ?
           AND group_scores.id NOT IN (SELECT group_id FROM group_blacklist)
