@@ -101,7 +101,7 @@ class EditContainer extends Component {
   };
 
   _renderEdit () {
-    const { segmentsStore, id } = this.props;
+    const { segmentsStore, id, history } = this.props;
     const segment = segmentsStore.segments.get(id);
 
     if (!segment) {
@@ -111,6 +111,12 @@ class EditContainer extends Component {
           description="We couldn't find a segment with the ID you've provided"
         />
       );
+    }
+
+    if (segment.default) {
+      history.push(segmentPath({ id }));
+
+      return null;
     }
 
     return (

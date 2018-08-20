@@ -32,8 +32,6 @@ class UpdatingContainer extends Component {
       setTimeout(() => (
         segmentsStore.segments.loadSegments().then(this._fetchStatus)
       ), POLL_INTERVAL);
-    } else {
-      window.location.reload();
     }
   };
 
