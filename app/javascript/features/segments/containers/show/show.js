@@ -1,7 +1,6 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes } from 'mobx-react';
-import { withRouter } from 'react-router-dom';
 import { injectStores } from 'lib/stores';
 import Loading from 'components/loading';
 import EmptyState from 'components/empty_state';
@@ -17,13 +16,11 @@ const stores = {
 const ERROR_TITLE = 'Error updating segment';
 const ERROR_SUBTITLE = 'We had some trouble updating this segment';
 
-@withRouter
 @injectStores(stores)
 @observer
 class ShowContainer extends Component {
   static propTypes = {
     id: PropTypes.string.isRequired,
-    history: PropTypes.object.isRequired,
     segmentsStore: MobxTypes.observableObject.isRequired,
     scoresStore: MobxTypes.observableObject.isRequired,
   };
@@ -87,7 +84,7 @@ class ShowContainer extends Component {
     }
 
     if (segment.isUpdating) {
-      return <Updating />;
+      return <Updating id={id} />;
     }
 
     if (segment.hasCrashed) {
