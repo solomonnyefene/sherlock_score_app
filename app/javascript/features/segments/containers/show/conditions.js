@@ -34,10 +34,9 @@ class ConditionsContainer extends Component {
       <EditFilter
         score={scoresStore.currentScore}
         scopable={false}
-        editable={!segment.default}
+        editable={false}
         filter={filter}
         name={segment.name}
-        previewBeforeSaving
       />
     );
   }

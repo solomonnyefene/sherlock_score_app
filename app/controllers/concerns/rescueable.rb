@@ -10,6 +10,7 @@ module Rescueable
     rescue_from ::CanCan::AccessDenied, with: :forbidden
     rescue_from ::ActiveRecord::RecordNotFound, with: :not_found
     rescue_from ::Faraday::ParsingError, with: :bad_gateway
+    rescue_from ::Mysql2::Error, with: :internal_server_error
   end
 
   def render_error(**kwargs)
@@ -39,5 +40,9 @@ module Rescueable
 
   def bad_gateway(exception)
     render_error(status: 502, messages: [exception.message])
+  end
+
+  def internal_server_error(exception)
+    render_error(status: 500, messages: [exception.message])
   end
 end

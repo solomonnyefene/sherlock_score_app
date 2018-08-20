@@ -74,14 +74,6 @@ class ShowContainer extends Component {
     return <p>{error}</p>;
   }
 
-  _onChangeName = () => {
-
-  };
-
-  _onSaveName = () => {
-
-  };
-
   _renderSegment () {
     const { segmentsStore, id } = this.props;
     const segment = segmentsStore.segments.get(id);
@@ -96,11 +88,6 @@ class ShowContainer extends Component {
         name={segment.name}
         scope={segment.scope}
         isDefault={segment.default}
-        isValid={segment.isValid}
-        onChangeName={this._onChangeName}
-        onSaveName={this._onSaveName}
-        onCancel={this._onCancel}
-        onSaveFilter={this._onSaveFilter}
       />
     );
   }
