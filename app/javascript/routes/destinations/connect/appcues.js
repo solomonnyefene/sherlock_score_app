@@ -1,12 +1,20 @@
 import React, { Component } from 'react'
+import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import { Link } from 'react-router-dom'
 import Heading from 'components/layout/heading'
 import Button from 'components/button'
 import MaterialIcon from 'material-icons-react'
 import allProviders from '../providers'
 import styles from './appcues.scss'
+import { injectStores } from 'lib/stores'
 
-class ConnectAppcues extends Component {
+const stores = {
+  scoresStore: 'scoresStore'
+};
+
+@injectStores(stores)
+@observer
+export default class ConnectAppcues extends Component {
   state = {
     accountId: ''
   }
@@ -53,5 +61,3 @@ class ConnectAppcues extends Component {
     )
   }
 }
-
-export default ConnectAppcues

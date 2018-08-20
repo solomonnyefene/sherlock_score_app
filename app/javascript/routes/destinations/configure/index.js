@@ -1,4 +1,5 @@
 import React, { Component } from 'react'
+import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import classNames from 'classnames'
 import Toggle from 'react-toggle'
 import styles from './index.scss'
@@ -15,6 +16,7 @@ import { isEmpty } from 'lodash'
 import Salesforce from './salesforce'
 import { graphql } from 'react-apollo'
 import gql from 'graphql-tag'
+import { injectStores } from 'lib/stores'
 
 const QUERY = gql`
 query Destinations {
@@ -32,12 +34,22 @@ query Destinations {
 }
 `
 
+const stores = {
+  scoresStore: 'scoresStore'
+};
+
+@injectStores(stores)
+@observer
 @graphql(QUERY, { options: { fetchPolicy: 'cache-and-network' } })
-class ConfigureDestination extends Component {
+export default class ConfigureDestination extends Component {
   state = {
     authorization: null,
     connections: []
-  }
+  };
+
+  static propTypes = {
+    scoresStore: MobxTypes.observableObject.isRequired,
+  };
 
   componentDidUpdate(prevProps) {
     if(prevProps.data.networkStatus !== this.props.data.networkStatus) {
@@ -74,7 +86,8 @@ class ConfigureDestination extends Component {
       location: { search },
       match: {
         params: { provider: providerParam }
-      }
+      },
+      scoresStore
     } = this.props
 
     switch (data.networkStatus) {
@@ -118,7 +131,7 @@ class ConfigureDestination extends Component {
 
     return (
       <div>
-        <Heading><Link to="/destinations">Destinations</Link> / { provider.readableName }</Heading>
+        <Heading><Link to={`/scores/${scoresStore.currentScoreId}/destinations`}>Destinations</Link> / { provider.readableName }</Heading>
         { showSuccess && <Notification.Success className={styles.success} message={`Congratulations! You are now connected with ${ provider.readableName }!`} /> }
         <div className={ styles.content }>
           <div className={ classNames(styles.card, { [styles.hasSidebar]: isSF }) }>
@@ -134,5 +147,3 @@ class ConfigureDestination extends Component {
     )
   }
 }
-
-export default ConfigureDestination
