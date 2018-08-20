@@ -1,15 +1,27 @@
 import React, { Component } from 'react'
+import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import { Link } from 'react-router-dom'
 import Heading from 'components/layout/heading'
 import Button from 'components/button'
 import MaterialIcon from 'material-icons-react'
 import allProviders from '../providers'
 import styles from './segment.scss'
+import { injectStores } from 'lib/stores'
 
-class ConnectSegment extends Component {
+const stores = {
+  scoresStore: 'scoresStore'
+};
+
+@injectStores(stores)
+@observer
+export default class ConnectSegment extends Component {
   state = {
     writeKey: ''
   }
+
+  static propTypes = {
+    scoresStore: MobxTypes.observableObject.isRequired,
+  };
 
   onWriteKey = e => this.setState({ writeKey: e.target.value })
   onSave = () => {
@@ -22,17 +34,18 @@ class ConnectSegment extends Component {
 
     window.location = `/destinations/auth/${ provider }/callback?write_key=${ writeKey }`
   }
+
   render() {
     const { writeKey } = this.state
     const {
-      provider
+      provider, scoresStore
     } = this.props
 
     const { readableName, description } = allProviders.find(p => p.name === provider)
 
     return (
       <div>
-        <Heading><Link to="/destinations">Destinations</Link> / Connect to { readableName }</Heading>
+        <Heading><Link to={`/scores/${scoresStore.currentScoreId}/destinations`}>Destinations</Link> / Connect to { readableName }</Heading>
         <div className={ styles.content }>
           <div className={ styles.card }>
             <span className={ styles.description }>
@@ -52,5 +65,3 @@ class ConnectSegment extends Component {
     )
   }
 }
-
-export default ConnectSegment
