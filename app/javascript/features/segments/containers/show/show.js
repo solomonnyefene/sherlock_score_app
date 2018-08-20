@@ -4,14 +4,18 @@ import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import { withRouter } from 'react-router-dom';
 import { injectStores } from 'lib/stores';
 import Loading from 'components/loading';
+import EmptyState from 'components/empty_state';
 import Show from 'features/segments/components/show/show';
+import Updating from 'features/segments/containers/show/updating';
 import { track } from 'util/track';
-import { } from 'features/segments/routes/helpers';
 
 const stores = {
   segmentsStore: 'segmentsStore',
   scoresStore: 'scoresStore',
 };
+
+const ERROR_TITLE = 'Error updating segment';
+const ERROR_SUBTITLE = 'We had some trouble updating this segment';
 
 @withRouter
 @injectStores(stores)
@@ -80,6 +84,19 @@ class ShowContainer extends Component {
 
     if (!segment) {
       return <p>Could not find segment with ID {id}</p>;
+    }
+
+    if (segment.isUpdating) {
+      return <Updating />;
+    }
+
+    if (segment.hasCrashed) {
+      return (
+        <EmptyState
+          headline={ERROR_TITLE}
+          description={ERROR_SUBTITLE}
+        />
+      );
     }
 
     return (

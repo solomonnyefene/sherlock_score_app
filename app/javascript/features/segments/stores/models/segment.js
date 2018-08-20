@@ -48,6 +48,14 @@ class Segment extends PersistedModel {
     }
   }
 
+  @computed get isUpdating () {
+    return this.status === 'enqueued' || this.status === 'in_progress';
+  }
+
+  @computed get hasCrashed () {
+    return this.status === 'cancelled' || this.status === 'errored';
+  }
+
   @action set (body) {
     set(this, body);
   }

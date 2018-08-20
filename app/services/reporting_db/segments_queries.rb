@@ -35,7 +35,7 @@ module ReportingDB
       end
     end
 
-    def count_segment_subjects(scope:, profile_id:, segment_id:)
+    def count_segment_subjects(scope:, profile_id:, segment_id:, **options)
       subject = scope == 'account' ? 'group' : 'user'
 
       query(%[
