@@ -286,12 +286,26 @@ module ReportingDB
 
     def score_trend_for_group(group_id, profile_id, lookback: 7)
       query(%[
-        SELECT *,
-          group_id as id,
-          score_today as score
-        FROM current_group_score_trends_#{lookback}d
-        WHERE group_id = ? AND profile_id = ?;
-      ].squish, group_id, profile_id).to_a.first
+        SELECT
+          group_id AS id,
+          AVG(score) AS score
+        FROM user_groups
+        LEFT JOIN (
+          SELECT
+            user_id,
+            1 - EXP(SUM(score)
+                    * (SELECT -lambda FROM score_parameters
+                       WHERE duration = ?
+                       AND profile_id = ?))
+              AS score
+          FROM user_event_profile_scores
+          WHERE days_ago < ? AND profile_id = ?
+          GROUP BY user_id
+        ) user_scores USING (user_id)
+        WHERE user_scores.user_id NOT IN (SELECT user_id FROM user_blacklist)
+          AND group_id = ?
+        GROUP BY group_id
+      ].squish, lookback, profile_id, lookback, profile_id, group_id).to_a.first
     end
 
     def group_blacklist
