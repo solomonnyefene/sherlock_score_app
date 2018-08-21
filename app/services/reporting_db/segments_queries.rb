@@ -282,24 +282,43 @@ module ReportingDB
     def preview_user_segment(profile_id:, subjects: [], order: 'DESC', limit: 50, offset: 0, lookback: 7)
       query(%[
         SELECT
-          score_table.user_id as id,
-          utrvs.last_value as email,
-          score_table.score_today as score,
-          score_table.score_yesterday as score_yesterday,
-          score_table.score_#{lookback}d_ago as score_last_period,
-          (score_table.score_today - score_table.score_#{lookback}d_ago) as score_change
-        FROM current_user_score_trends_#{lookback}d AS score_table
-          JOIN user_traits_resolved_values AS utrvs
-          ON utrvs.user_id = score_table.user_id
-          AND utrvs.trait_id = (
-            SELECT id FROM traits WHERE name = 'email' AND scope = "user"
-          )
-        WHERE score_table.user_id IN (#{escape(subjects.join(', '))})
-        AND profile_id = ?
-        ORDER BY score #{order}
+          scores.user_id AS id,
+          tv.value AS email,
+          scores.*,
+          score - score_last_period AS score_change
+        FROM (
+          SELECT
+            user_id,
+            1 - EXP(SUM(IF(days_ago < ?, score, 0))
+                    * (SELECT -lambda FROM score_parameters
+                       WHERE duration = ?
+                       AND profile_id = ?))
+              AS score,
+            1 - EXP(SUM(IF(days_ago BETWEEN 1 AND ?, score, 0))
+                    * (SELECT -lambda FROM score_parameters
+                       WHERE duration = ?
+                       AND profile_id = ?))
+              AS score_yesterday,
+            1 - EXP(SUM(IF(days_ago >= ? AND days_ago < ? * 2, score, 0))
+                    * (SELECT -lambda FROM score_parameters
+                       WHERE duration = ?
+                       AND profile_id = ?))
+              AS score_last_period
+          FROM user_event_profile_scores
+          WHERE days_ago < ? * 2
+            AND profile_id = ?
+            AND user_id IN (#{escape(subjects.join(', '))})
+          GROUP BY user_id
+        ) AS scores
+        INNER JOIN user_trait_values utv
+           ON utv.user_id = scores.user_id
+          AND utv.trait_id = (SELECT id FROM traits WHERE name = 'email' AND scope = 'user')
+        INNER JOIN trait_values tv ON tv.id = last_value_id
+        ORDER BY score #{escape(order)}
         LIMIT ?
         OFFSET ?
-      ].squish, profile_id, limit, offset).to_a
+      ].squish, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, lookback, lookback,
+        profile_id, lookback, profile_id, limit, offset).to_a
     end
 
     def preview_account_segment(profile_id:, subjects: [], order: 'DESC', limit: 50, offset: 0, lookback: 7)
