@@ -5,8 +5,8 @@ module ReportingDB
   # defining some interface.  They also rely on the methods defined in
   # ReportingDB::Connection: #query/2, #execute/2, #escape/1, #transaction/1
   module EventsQueries
-    WEIGHTED = 'WHERE id IN (SELECT event_id FROM event_weights WHERE profile_id = ?)'.freeze
-    UNWEIGHTED = 'WHERE id NOT IN (SELECT event_id FROM event_weights WHERE profile_id = ?)'.freeze
+    WEIGHTED = 'event_id IN (SELECT event_id FROM event_weights WHERE profile_id = ?)'.freeze
+    UNWEIGHTED = 'event_id NOT IN (SELECT event_id FROM event_weights WHERE profile_id = ?)'.freeze
 
     def events_by_type(type, **options)
       case type&.to_sym
@@ -32,7 +32,7 @@ module ReportingDB
     end
 
     def find_event(id, **options)
-      pull_events(events: "WHERE id = #{escape(id)} AND profile_id = ?", **options).first
+      pull_events(events: "event_id = #{escape(id)}", **options).first
     end
 
     def occurrences_over_time_for_event(event_id:, profile_id:)
@@ -84,31 +84,33 @@ module ReportingDB
       table = event_lookback == 0 ? "user_event_counts_all_time" : "event_user_totals_#{event_lookback}d"
       col = event_lookback === 0 ? "count" : "total"
 
-
-      args = [profile_id, limit, offset]
+      args = [profile_id, profile_id, limit, offset]
       if events.present?
         args.unshift(profile_id)
+      else
+        events = '1=1'
       end
 
       query(%[
         SELECT
           id, name, active_users, total_events, avg_times_per_user, avg_score
         FROM (
-          SELECT id,
-            COUNT(eut.user_id) AS active_users,
+          SELECT
+            event_id AS id,
+            COUNT(*) AS active_users,
             CAST(SUM(#{col}) AS UNSIGNED) AS total_events,
-            SUM(#{col}) / COUNT(eut.user_id) as avg_times_per_user,
+            SUM(#{col}) / COUNT(*) as avg_times_per_user,
             AVG(score) AS avg_score
-          FROM events
-          LEFT JOIN #{table} eut
-            ON event_id = events.id
-            AND eut.user_id NOT IN (SELECT user_id FROM user_blacklist)
+          FROM profile_users
+          INNER JOIN #{table} eut USING (user_id)
           LEFT JOIN current_user_scores_#{score_lookback}d cus
-            ON profile_id = ?
-            AND cus.user_id = eut.user_id
-          #{events}
-          GROUP BY id
-        ) t JOIN events USING (id)
+            ON cus.user_id = eut.user_id AND cus.profile_id = ?
+          WHERE #{events}
+            AND profile_users.profile_id = ?
+            AND eut.user_id NOT IN (SELECT user_id FROM user_blacklist)
+          GROUP BY event_id
+        ) t
+        INNER JOIN events USING (id)
         ORDER BY `#{escape(by)}` #{order}
         LIMIT ?
         OFFSET ?;
