@@ -251,7 +251,11 @@ class Segment < ApplicationRecord
         }
       },
     ].each do |default|
-      create(default)
+      create(
+        status: :completed,
+        status_changed_at: Time.current,
+        **default
+      )
     end
   end
 
