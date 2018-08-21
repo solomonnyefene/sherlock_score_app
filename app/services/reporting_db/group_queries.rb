@@ -29,6 +29,13 @@ module ReportingDB
     end
 
     def groups_with_user_scoped_name(profile_id:, display_trait:, lookback: 7, by: 'score', order:'DESC', limit: 50, offset: 0)
+
+      # FIXME:
+      # - review user exclusion from group score calculations. It currently ignores users unless `score > 0`, but should that be the score in each period? the raw score?
+      # - the inner query has a `days_ago < lookback * 2` filter which may impact the total user count
+      # - should blacklisted users be omitted from count and score calculations? what about when determining the account name?
+      # - should a group be excluded if all its users are blacklisted?
+
       query(%[
         SELECT
           user_groups.group_id AS id,
@@ -71,7 +78,7 @@ module ReportingDB
          AND utv.trait_id = (SELECT id FROM traits WHERE name = ? AND scope = 'user')
         LEFT JOIN trait_values tv ON tv.id = last_value_id
         WHERE user_groups.user_id NOT IN (SELECT user_id FROM user_blacklist)
-          AND user_groups.group_id NOT IN (SELECT group_blacklist.group_id FROM group_blacklist)
+          AND user_groups.group_id NOT IN (SELECT group_id FROM group_blacklist)
         GROUP BY user_groups.group_id
         ORDER BY `#{escape(by)}` #{order}
         LIMIT ?
