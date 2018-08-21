@@ -16,13 +16,20 @@ class RefreshWorker
     db.execute('START TRANSACTION')
     perform_segment_runner
     db.execute('COMMIT')
-    db.close
   rescue Mysql2::Error => e
-    db.execute('ROLLBACK')
+    begin
+      db.execute('ROLLBACK')
+    rescue Mysql2::Error => e
+      Rails.logger.error("failed to rollback transaction: #{e.message}")
+    end
+
     message = "#{self.class.name}: #{e.message}"
 
     score.error(message: message)
     Rails.logger.error(message)
+
+  ensure
+    db.close
   end
 
   private
