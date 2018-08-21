@@ -203,36 +203,52 @@ module ReportingDB
 
     def user_event_breakdown_for_group(group_id, profile_id, lookback: 7, by: 'score', order:'DESC', limit: 50, offset: 0)
       cases = weighted_event_map(profile_id).map do |id, name|
-        ", SUM(CASE WHEN user_events.event_id = #{id} THEN user_events.event_count ELSE 0 END) AS `#{escape(name)}`"
+        ", SUM(IF(event_id = #{id} AND days_ago < #{escape(lookback)}, count, 0)) AS `#{escape(name)}`"
       end
 
       query(%[
         SELECT
-          event_counts.user_id as id,
-          event_counts.*,
-          utrv.last_value as email,
-          cust.score_today as score,
-          cust.score_yesterday as score_yesterday,
-          cust.score_#{lookback}d_ago as score_last_period,
-          (cust.score_today - cust.score_#{lookback}d_ago) as score_change
-        FROM (
+          scores.user_id AS id,
+          tv.value AS email,
+          scores.*,
+          score - score_last_period AS score_change
+        FROM user_groups
+        INNER JOIN (
           SELECT
-            user_id
+            user_id,
+            SUM(IF(days_ago < ?, score, 0)) AS raw_score_today,
+            1 - EXP(SUM(IF(days_ago < ?, score, 0))
+                    * (SELECT -lambda FROM score_parameters
+                       WHERE duration = ?
+                       AND profile_id = ?))
+              AS score,
+            1 - EXP(SUM(IF(days_ago BETWEEN 1 AND ?, score, 0))
+                    * (SELECT -lambda FROM score_parameters
+                       WHERE duration = ?
+                       AND profile_id = ?))
+              AS score_yesterday,
+            1 - EXP(SUM(IF(days_ago >= ? AND days_ago < ? * 2, score, 0))
+                    * (SELECT -lambda FROM score_parameters
+                       WHERE duration = ?
+                       AND profile_id = ?))
+              AS score_last_period
             #{cases.join(' ')}
-          FROM current_user_score_events_#{lookback}d AS user_events
-          WHERE user_events.user_id IN (SELECT user_id FROM user_groups WHERE group_id = ?)
-            AND user_events.user_id IN (SELECT user_id FROM profile_users WHERE profile_id = ? AND user_id NOT IN (SELECT user_id FROM user_blacklist))
-          GROUP BY user_events.user_id
-        ) as event_counts
-        LEFT JOIN user_traits_resolved_values utrv
-          ON utrv.user_id = event_counts.user_id
-            AND utrv.trait_name = 'email'
-        LEFT JOIN current_user_score_trends_#{lookback}d cust
-          ON cust.user_id = event_counts.user_id
-        ORDER BY `#{escape(by)}` #{order}, email DESC
+          FROM user_event_profile_scores
+          WHERE days_ago < ? * 2 AND profile_id = ?
+          GROUP BY user_id
+          HAVING raw_score_today > 0
+        ) AS scores USING (user_id)
+        INNER JOIN user_trait_values utv
+           ON utv.user_id = user_groups.user_id
+          AND utv.trait_id = (SELECT id FROM traits WHERE name = 'email' AND scope = 'user')
+        INNER JOIN trait_values tv ON tv.id = last_value_id
+        WHERE group_id = ?
+          AND user_groups.user_id NOT IN (SELECT user_id FROM user_blacklist)
+        ORDER BY `#{escape(by)}` #{escape(order)}, email DESC
         LIMIT ?
         OFFSET ?
-      ].squish, group_id, profile_id, limit, offset)
+      ].squish, lookback, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, lookback, lookback,
+        profile_id, lookback, profile_id, group_id, limit, offset).to_a
     end
 
     def count_active_users_for_group(group_id, profile_id, lookback: 7)
