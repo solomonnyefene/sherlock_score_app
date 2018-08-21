@@ -273,57 +273,156 @@ module ReportingDB
 
     def segments_by_user(user_id, profile_id)
       query(%[
-        SELECT *
-        FROM users_segments
-        WHERE user_id = ?
-        AND profile_id = ?
+        SELECT GROUP_CONCAT(segment_id) as segments
+        FROM segment_current_users
+        WHERE user_id = ? AND profile_id = ?
       ].squish, user_id, profile_id).to_a
     end
 
-    def preview_user_segment(profile_id:, subjects: [], order: 'DESC', limit: 50, offset: 0, lookback: 7)
+    def preview_user_segment(profile_id:, subjects: [], order: 'DESC', limit: 50, offset: 0, lookback: 7, **options)
       query(%[
         SELECT
-          score_table.user_id as id,
-          utrvs.last_value as email,
-          score_table.score_today as score,
-          score_table.score_yesterday as score_yesterday,
-          score_table.score_#{lookback}d_ago as score_last_period,
-          (score_table.score_today - score_table.score_#{lookback}d_ago) as score_change
-        FROM current_user_score_trends_#{lookback}d AS score_table
-          JOIN user_traits_resolved_values AS utrvs
-          ON utrvs.user_id = score_table.user_id
-          AND utrvs.trait_id = (
-            SELECT id FROM traits WHERE name = 'email' AND scope = "user"
-          )
-        WHERE score_table.user_id IN (#{escape(subjects.join(', '))})
-        AND profile_id = ?
-        ORDER BY score #{order}
+          scores.user_id AS id,
+          tv.value AS email,
+          scores.*,
+          score - score_last_period AS score_change
+        FROM (
+          SELECT
+            user_id,
+            1 - EXP(SUM(IF(days_ago < ?, score, 0))
+                    * (SELECT -lambda FROM score_parameters
+                       WHERE duration = ?
+                       AND profile_id = ?))
+              AS score,
+            1 - EXP(SUM(IF(days_ago BETWEEN 1 AND ?, score, 0))
+                    * (SELECT -lambda FROM score_parameters
+                       WHERE duration = ?
+                       AND profile_id = ?))
+              AS score_yesterday,
+            1 - EXP(SUM(IF(days_ago >= ? AND days_ago < ? * 2, score, 0))
+                    * (SELECT -lambda FROM score_parameters
+                       WHERE duration = ?
+                       AND profile_id = ?))
+              AS score_last_period
+          FROM user_event_profile_scores
+          WHERE days_ago < ? * 2
+            AND profile_id = ?
+            AND user_id IN (#{escape(subjects.join(', '))})
+          GROUP BY user_id
+        ) AS scores
+        INNER JOIN user_trait_values utv
+           ON utv.user_id = scores.user_id
+          AND utv.trait_id = (SELECT id FROM traits WHERE name = 'email' AND scope = 'user')
+        INNER JOIN trait_values tv ON tv.id = last_value_id
+        ORDER BY score #{escape(order)}
         LIMIT ?
         OFFSET ?
-      ].squish, profile_id, limit, offset).to_a
+      ].squish, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, lookback, lookback,
+        profile_id, lookback, profile_id, limit, offset).to_a
     end
 
-    def preview_account_segment(profile_id:, subjects: [], order: 'DESC', limit: 50, offset: 0, lookback: 7)
+    def preview_account_segment(trait_scope:, **options)
+      if trait_scope == 'group'
+        preview_account_segment_with_group_scoped_name(**options)
+      else
+        preview_account_segment_with_user_scoped_name(**options)
+      end
+    end
+
+    def preview_account_segment_with_group_scoped_name(profile_id:, display_trait:, subjects: [], order: 'DESC', limit: 50, offset: 0, lookback: 7)
       query(%[
         SELECT
-          score_table.group_id as id,
-          utrvs.last_value as group_name,
-          score_table.score_today as score,
-          score_table.score_yesterday as score_yesterday,
-          score_table.score_#{lookback}d_ago as score_last_period,
-          (score_table.score_today - score_table.score_#{lookback}d_ago) as score_change
-        FROM current_group_score_trends_#{lookback}d AS score_table
-          JOIN group_traits_resolved_values AS utrvs
-          ON utrvs.group_id = score_table.group_id
-          AND utrvs.trait_id = (
-            SELECT id FROM traits WHERE name = 'name' AND scope = "group"
-          )
-        WHERE score_table.group_id IN (#{escape(subjects.join(', '))})
-            AND profile_id = ?
-        ORDER BY score #{order}
+          tv.value AS name,
+          group_scores.*
+        FROM (
+          SELECT
+            group_id AS id,
+            AVG(score) AS score,
+            AVG(score_yesterday) AS score_yesterday,
+            AVG(score_last_period) AS score_last_period,
+            AVG(score) - AVG(score_last_period) AS score_change
+          FROM user_groups
+          LEFT JOIN (
+            SELECT
+              user_event_profile_scores.user_id,
+              1 - EXP(SUM(IF(days_ago < ?, score, 0))
+                      * (SELECT -lambda FROM score_parameters
+                         WHERE duration = ?
+                         AND profile_id = ?))
+                AS score,
+              1 - EXP(SUM(IF(days_ago BETWEEN 1 AND ?, score, 0))
+                      * (SELECT -lambda FROM score_parameters
+                         WHERE duration = ?
+                         AND profile_id = ?))
+                AS score_yesterday,
+              1 - EXP(SUM(IF(days_ago >= ? AND days_ago < ? * 2, score, 0))
+                      * (SELECT -lambda FROM score_parameters
+                         WHERE duration = ?
+                         AND profile_id = ?))
+                AS score_last_period
+            FROM user_event_profile_scores
+            WHERE days_ago < ? * 2 AND profile_id = ?
+            GROUP BY user_id
+          ) user_scores USING (user_id)
+          WHERE user_scores.user_id NOT IN (SELECT user_id FROM user_blacklist)
+            AND group_id IN (#{escape(subjects.join(', '))})
+          GROUP BY group_id
+        ) group_scores
+        LEFT JOIN group_trait_values gtv
+          ON gtv.group_id = group_scores.id
+         AND gtv.trait_id = (SELECT id FROM traits WHERE name = ? AND scope = 'group')
+        LEFT JOIN trait_values tv ON tv.id = last_value_id
+        ORDER BY score #{escape(order)}
         LIMIT ?
         OFFSET ?
-      ].squish, profile_id, limit, offset).to_a
+      ].squish, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, lookback, lookback,
+        profile_id, lookback, profile_id, display_trait, limit, offset).to_a
+    end
+
+    def preview_account_segment_with_user_scoped_name(profile_id:, display_trait:, subjects: [], order: 'DESC', limit: 50, offset: 0, lookback: 7)
+      query(%[
+        SELECT
+          group_id AS id,
+          MIN(tv.value) AS name,
+          AVG(score) AS score,
+          AVG(score_yesterday) AS score_yesterday,
+          AVG(score_last_period) AS score_last_period,
+          AVG(score) - AVG(score_last_period) AS score_change
+        FROM user_groups
+        LEFT JOIN (
+          SELECT
+            user_event_profile_scores.user_id,
+            1 - EXP(SUM(IF(days_ago < ?, score, 0))
+                    * (SELECT -lambda FROM score_parameters
+                       WHERE duration = ?
+                       AND profile_id = ?))
+              AS score,
+            1 - EXP(SUM(IF(days_ago BETWEEN 1 AND ?, score, 0))
+                    * (SELECT -lambda FROM score_parameters
+                       WHERE duration = ?
+                       AND profile_id = ?))
+              AS score_yesterday,
+            1 - EXP(SUM(IF(days_ago >= ? AND days_ago < ? * 2, score, 0))
+                    * (SELECT -lambda FROM score_parameters
+                       WHERE duration = ?
+                       AND profile_id = ?))
+              AS score_last_period
+          FROM user_event_profile_scores
+          WHERE days_ago < ? * 2 AND profile_id = ?
+          GROUP BY user_id
+        ) user_scores USING (user_id)
+        LEFT JOIN user_trait_values utv
+          ON utv.user_id = user_scores.user_id
+         AND utv.trait_id = (SELECT id FROM traits WHERE name = ? AND scope = 'user')
+        LEFT JOIN trait_values tv ON tv.id = last_value_id
+        WHERE user_scores.user_id NOT IN (SELECT user_id FROM user_blacklist)
+          AND group_id IN (#{escape(subjects.join(', '))})
+        GROUP BY group_id
+        ORDER BY score #{escape(order)}
+        LIMIT ?
+        OFFSET ?
+      ].squish, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, lookback, lookback,
+        profile_id, lookback, profile_id, display_trait, limit, offset).to_a
     end
   end
 end

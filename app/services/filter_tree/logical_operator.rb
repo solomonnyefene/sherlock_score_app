@@ -26,10 +26,12 @@ module FilterTree
 
     # This should select DISTINCT group_id if the scope if group
     def to_sql
+      return operands.first.to_sql if operands.length == 1
+
       id = user_segment? ? "user_id" : "group_id"
 
       %[
-        SELECT DISTINCT #{id}
+        SELECT #{id}
         FROM (
           (
             #{operands.map(&:to_sql).join(' ) UNION ALL ( ')}

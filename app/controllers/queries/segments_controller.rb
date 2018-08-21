@@ -36,9 +36,11 @@ module Queries
 
     def preview_params
       params.permit(:limit, :offset, :order).merge(
-        profile_id: params[:score_id],
+        profile_id: params[:score_id].to_i,
         subjects: @subjects,
-        lookback: lookback
+        lookback: lookback,
+        display_trait: @score.product.display_trait,
+        trait_scope: @score.product.display_trait_scope
       ).to_h.compact.deep_symbolize_keys
     end
   end
