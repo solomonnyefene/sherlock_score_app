@@ -32,7 +32,7 @@ module ReportingDB
           COUNT(user_id) as count,
           AVG(score) as average_score
         FROM segment_current_users
-        LEFT JOIN (
+        INNER JOIN (
           SELECT
             user_id,
             1 - EXP(SUM(score)
@@ -64,7 +64,7 @@ module ReportingDB
           scores.*,
           score - score_last_period AS score_change
         FROM segment_current_users
-        LEFT JOIN (
+        INNER JOIN (
           SELECT
             user_id,
             1 - EXP(SUM(IF(days_ago < ?, score, 0))
@@ -107,12 +107,12 @@ module ReportingDB
           COUNT(group_id) as count,
           AVG(score) as average_score
         FROM segment_current_groups
-        LEFT JOIN (
+        INNER JOIN (
           SELECT
             group_id,
             AVG(score) AS score
           FROM user_groups
-          LEFT JOIN (
+          INNER JOIN (
             SELECT
               user_id,
               1 - EXP(SUM(score)
@@ -158,7 +158,7 @@ module ReportingDB
         SELECT
           group_scores.*
         FROM segment_current_groups
-        LEFT JOIN (
+        INNER JOIN (
           SELECT
             group_id AS id,
             MIN(tv.value) AS name,
@@ -168,7 +168,7 @@ module ReportingDB
             AVG(score) - AVG(score_last_period) AS score_change
             #{group_aggs.join(' ')}
           FROM user_groups
-          LEFT JOIN (
+          INNER JOIN (
             SELECT
               user_event_profile_scores.user_id,
               1 - EXP(SUM(IF(days_ago < ?, score, 0))
@@ -223,7 +223,7 @@ module ReportingDB
           tv.value AS name,
           group_scores.*
         FROM segment_current_groups
-        LEFT JOIN (
+        INNER JOIN (
           SELECT
             group_id AS id,
             AVG(score) AS score,
@@ -232,7 +232,7 @@ module ReportingDB
             AVG(score) - AVG(score_last_period) AS score_change
             #{group_aggs.join(' ')}
           FROM user_groups
-          LEFT JOIN (
+          INNER JOIN (
             SELECT
               user_event_profile_scores.user_id,
               1 - EXP(SUM(IF(days_ago < ?, score, 0))
@@ -342,7 +342,7 @@ module ReportingDB
             AVG(score_last_period) AS score_last_period,
             AVG(score) - AVG(score_last_period) AS score_change
           FROM user_groups
-          LEFT JOIN (
+          INNER JOIN (
             SELECT
               user_event_profile_scores.user_id,
               1 - EXP(SUM(IF(days_ago < ?, score, 0))
@@ -389,7 +389,7 @@ module ReportingDB
           AVG(score_last_period) AS score_last_period,
           AVG(score) - AVG(score_last_period) AS score_change
         FROM user_groups
-        LEFT JOIN (
+        INNER JOIN (
           SELECT
             user_event_profile_scores.user_id,
             1 - EXP(SUM(IF(days_ago < ?, score, 0))
