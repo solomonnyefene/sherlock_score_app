@@ -18,8 +18,12 @@ const path = ({ scoresStore }) => {
   return `/app/scores/${scoreId}/dashboard/top_accounts`;
 };
 
+const shouldUpdate = (prevProps, props) => (
+  prevProps.currentScore.id !== props.currentScore.id
+);
+
 @injectStores(stores)
-@lookup({ path })
+@lookup({ path, shouldUpdate })
 @observer
 class TopAccountsContainer extends Component {
   static propTypes = {
