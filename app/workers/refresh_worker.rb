@@ -69,10 +69,11 @@ class RefreshWorker
 
   def new_subjects_by_segment(segment)
     filter_tree ||= FilterTree::Filter.from_type(
+      **segment.config,
       db: db,
       timezone: product.timezone,
       profile_id: segment.score_id,
-      **segment.config
+      scope: segment.scope,
     )
 
     db.subjects_in_segment(segment.scope || "user", filter_tree.to_sql)

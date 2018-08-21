@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import { injectStores } from 'lib/stores';
 import { get } from 'lodash';
-import lookup from 'decorators/simple_lookup';
+import lookup from 'decorators/simple_lookup_with_pagination';
 import Results from 'features/segments/components/show/results';
 
 const stores = {
@@ -11,10 +11,10 @@ const stores = {
   scoresStore: 'scoresStore',
 };
 
-const path = ({ scoresStore, id }) => {
+const path = ({ scoresStore, id, order = 'DESC', by = 'score', limit = 10, offset = 0 }) => {
   const scoreId = scoresStore.currentScoreId;
 
-  return `/app/scores/${scoreId}/segment_queries/${id}`;
+  return `/app/scores/${scoreId}/segment_queries/${id}?order=${order}&by=${by}&limit=${limit}&offset=${offset}`;
 };
 
 const shouldUpdate = (prevProps, props) => {
@@ -25,6 +25,8 @@ const shouldUpdate = (prevProps, props) => {
   );
 };
 
+const PER_PAGE = 10;
+
 @injectStores(stores)
 @lookup({ path, shouldUpdate })
 @observer
@@ -34,13 +36,28 @@ class ResultsContainer extends Component {
     segmentsStore: MobxTypes.observableObject.isRequired,
     scoresStore: MobxTypes.observableObject.isRequired,
     lookup: PropTypes.object,
+    currentOrder: PropTypes.string,
+    currentOrderBy: PropTypes.string,
+    currentLimit: PropTypes.number.isRequired,
+    currentOffset: PropTypes.number.isRequired,
+    handleOrder: PropTypes.func.isRequired,
+    handleOrderBy: PropTypes.func.isRequired,
+    handleLimit: PropTypes.func.isRequired,
+    handleOffset: PropTypes.func.isRequired,
   };
 
+  _handlePageChange = page => {
+    const { handleOffset } = this.props;
+
+    handleOffset((page - 1) * PER_PAGE);
+  }
+
   render () {
-    const { lookup, scope, segmentsStore, id } = this.props;
+    const { lookup, scope, segmentsStore, id, currentOffset } = this.props;
     const segment = segmentsStore.segments.get(id);
     const total = get(lookup, 'total', 0);
     const data = get(lookup, 'results', []);
+    const errors = get(lookup, 'messages', []);
 
     return (
       <Results
@@ -48,39 +65,14 @@ class ResultsContainer extends Component {
         data={data}
         isLoading={!lookup}
         scope={segment.scope}
+        errors={errors}
+        onPageChange={this._handlePageChange}
+        perPage={PER_PAGE}
+        totalPages={total / PER_PAGE}
+        currentPage={Math.floor(currentOffset / PER_PAGE) + 1}
       />
     );
   }
 }
-
-  // TODO: sort and pagination
-    // onSort = ({ sortBy, sortDirection }) => this.props.data.fetchMore({
-  //   variables: { by: sortBy, order: sortDirection },
-  //   updateQuery: (prev, { fetchMoreResult }) => {
-  //     if (!fetchMoreResult) {
-  //       return prev
-  //     }
-
-  //     return {
-  //       ...prev,
-  //       segment: {
-  //         ...prev.segment,
-  //         activeSubjects: fetchMoreResult.segment.activeSubjects
-  //       }
-  //     }
-  //   }
-  // })
-
-  //       {viewConditions && (
-  //
-  //   </div>
-  //   <Paginator
-  //     onPageChange={this.onPageChange}
-  //     total={segment.activeSubjects.total}
-  //     perPage={segment.activeSubjects.first}
-  //     totalPages={Math.ceil(segment.activeSubjects.total / segment.activeSubjects.first)}
-  //     currentPage={(segment.activeSubjects.after + segment.activeSubjects.first) / segment.activeSubjects.first}
-  //   />
-  // </div>
 
 export default ResultsContainer;
