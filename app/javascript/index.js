@@ -28,7 +28,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const stripeApiKey = window.Score.stripeApiKey || '';
   const product = new Product(productJSON);
   const lastExport = window.Score.lastExport;
-  const DSN = `${process.env.SENTRY_FRONTEND_KEY}`;
+  const DSN = `${process.env.SENTRY_FRONTEND_KEY || ''}`;
 
   if (window.Raven && DSN) {
     window.Raven.config(DSN).install();
