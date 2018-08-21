@@ -273,10 +273,9 @@ module ReportingDB
 
     def segments_by_user(user_id, profile_id)
       query(%[
-        SELECT *
-        FROM users_segments
-        WHERE user_id = ?
-        AND profile_id = ?
+        SELECT GROUP_CONCAT(segment_id) as segments
+        FROM segment_current_users
+        WHERE user_id = ? AND profile_id = ?
       ].squish, user_id, profile_id).to_a
     end
 
