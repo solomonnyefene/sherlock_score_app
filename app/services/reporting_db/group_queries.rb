@@ -237,31 +237,28 @@ module ReportingDB
 
     def count_active_users_for_group(group_id, profile_id, lookback: 7)
       query(%[
-        SELECT COUNT(DISTINCT user_id)
+        SELECT COUNT(*)
         FROM user_groups
-        RIGHT JOIN current_user_scores_#{lookback}d USING (user_id)
-        WHERE group_id = ?
-        AND user_id IN (
+        INNER JOIN (
           SELECT user_id
-          FROM profile_users
-          WHERE user_id NOT IN (SELECT user_id FROM user_blacklist)
-          AND profile_id = ?
-        )
-      ].squish, group_id, profile_id).first.values.first
+          FROM user_event_profile_scores
+          WHERE days_ago < ? AND profile_id = ?
+          GROUP BY user_id
+          HAVING SUM(score) > 0
+        ) user_scores USING (user_id)
+        WHERE group_id = ?
+          AND user_id NOT IN (SELECT user_id FROM user_blacklist)
+      ].squish, lookback, profile_id, group_id).first.values.first
     end
 
     def count_total_users_for_group(group_id, profile_id)
       query(%[
-        SELECT COUNT(DISTINCT user_id)
+        SELECT COUNT(*)
         FROM user_groups
+        INNER JOIN profile_users ON profile_users.user_id = user_groups.user_id AND profile_id = ?
         WHERE group_id = ?
-        AND user_id IN (
-          SELECT user_id
-          FROM profile_users
-          WHERE user_id NOT IN (SELECT user_id FROM user_blacklist)
-          AND profile_id = ?
-        )
-      ].squish, group_id, profile_id).first.values.first
+          AND user_groups.user_id NOT IN (SELECT user_id FROM user_blacklist)
+      ].squish, profile_id, group_id).first.values.first
     end
 
     def traits_for_group(group_id)
@@ -270,7 +267,7 @@ module ReportingDB
           trait_name as name,
           last_value as lastValue
         FROM group_traits_resolved_values
-        WHERE group_id = ?;
+        WHERE group_id = ?
       ].squish, group_id).to_a
     end
 
@@ -280,7 +277,7 @@ module ReportingDB
           group_id,
           last_value as value
         FROM group_traits_resolved_values
-        WHERE trait_name = ?;
+        WHERE trait_name = ?
       ].squish, trait_name).to_a
     end
 
