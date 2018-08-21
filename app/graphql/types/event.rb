@@ -12,13 +12,19 @@ Types::Event = GraphQL::ObjectType.define do
   field :occurrences_over_time do
     type !types[!Types::OverTimeType]
     resolve -> (event, args, ctx) {
-      ctx[:db].occurrences_over_time_for_event(event["id"])
+      ctx[:db].occurrences_over_time_for_event(
+        event_id: event["id"],
+        profile_id: ctx[:score].id
+      )
     }
   end
   field :people_over_time do
     type !types[!Types::OverTimeType]
     resolve -> (event, args, ctx) {
-      ctx[:db].people_over_time_for_event(event["id"])
+      ctx[:db].people_over_time_for_event(
+        event_id: event["id"],
+        profile_id: ctx[:score].id
+      )
     }
   end
   field :top_users do

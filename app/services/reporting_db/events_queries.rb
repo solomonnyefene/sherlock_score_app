@@ -35,30 +35,34 @@ module ReportingDB
       pull_events(events: "WHERE id = #{escape(id)} AND profile_id = ?", **options).first
     end
 
-    def occurrences_over_time_for_event(id)
+    def occurrences_over_time_for_event(event_id:, profile_id:)
       query(%[
         SELECT
           CAST(SUM(count) AS UNSIGNED) AS count,
           FLOOR(days_ago / 7) AS weeks_ago
-        FROM user_event_counts
-        WHERE event_id = ?
-          AND user_id NOT IN (SELECT user_id FROM user_blacklist)
+        FROM profile_users
+        INNER JOIN user_event_counts USING (user_id)
+        WHERE profile_id = ?
+          AND event_id = ?
+          AND profile_users.user_id NOT IN (SELECT user_id FROM user_blacklist)
         GROUP BY weeks_ago
         ORDER BY weeks_ago DESC;
-      ].squish, id).to_a
+      ].squish, profile_id, event_id).to_a
     end
 
-    def people_over_time_for_event(id)
+    def people_over_time_for_event(event_id:, profile_id:)
       query(%[
         SELECT
           CAST(COUNT(DISTINCT(user_id)) AS UNSIGNED) AS count,
           FLOOR(days_ago / 7) AS weeks_ago
-        FROM user_event_counts
-        WHERE event_id = ?
-          AND user_id NOT IN (SELECT user_id FROM user_blacklist)
+        FROM profile_users
+        INNER JOIN user_event_counts USING (user_id)
+        WHERE profile_id = ?
+          AND event_id = ?
+          AND profile_users.user_id NOT IN (SELECT user_id FROM user_blacklist)
         GROUP BY weeks_ago
         ORDER BY weeks_ago DESC
-      ].squish, id).to_a
+      ].squish, profile_id, event_id).to_a
     end
 
     def updated_at
