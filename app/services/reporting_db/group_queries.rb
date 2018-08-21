@@ -216,7 +216,6 @@ module ReportingDB
         INNER JOIN (
           SELECT
             user_id,
-            SUM(IF(days_ago < ?, score, 0)) AS raw_score_today,
             1 - EXP(SUM(IF(days_ago < ?, score, 0))
                     * (SELECT -lambda FROM score_parameters
                        WHERE duration = ?
@@ -236,7 +235,7 @@ module ReportingDB
           FROM user_event_profile_scores
           WHERE days_ago < ? * 2 AND profile_id = ?
           GROUP BY user_id
-          HAVING raw_score_today > 0
+          HAVING SUM(IF(days_ago < ?, score, 0)) > 0
         ) AS scores USING (user_id)
         INNER JOIN user_trait_values utv
            ON utv.user_id = user_groups.user_id
@@ -247,8 +246,8 @@ module ReportingDB
         ORDER BY `#{escape(by)}` #{escape(order)}, email DESC
         LIMIT ?
         OFFSET ?
-      ].squish, lookback, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, lookback, lookback,
-        profile_id, lookback, profile_id, group_id, limit, offset).to_a
+      ].squish, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, lookback, lookback,
+        profile_id, lookback, profile_id, lookback, group_id, limit, offset).to_a
     end
 
     def count_active_users_for_group(group_id, profile_id, lookback: 7)
