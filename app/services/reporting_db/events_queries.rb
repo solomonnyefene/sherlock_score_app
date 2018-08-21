@@ -32,7 +32,7 @@ module ReportingDB
     end
 
     def find_event(id, **options)
-      pull_events(events: "event_id = #{escape(id)}", **options).first
+      pull_events(events: "event_id = #{escape(id)} AND profile_id = ?", **options).first
     end
 
     def occurrences_over_time_for_event(event_id:, profile_id:)
@@ -84,12 +84,13 @@ module ReportingDB
       table = event_lookback == 0 ? "user_event_counts_all_time" : "event_user_totals_#{event_lookback}d"
       col = event_lookback === 0 ? "count" : "total"
 
-      args = [profile_id, profile_id, limit, offset]
+      args = [profile_id, limit, offset]
       if events.present?
         args.unshift(profile_id)
       else
         events = '1=1'
       end
+      args.unshift(event_lookback, profile_id, event_lookback, profile_id)
 
       query(%[
         SELECT
@@ -103,8 +104,18 @@ module ReportingDB
             AVG(score) AS avg_score
           FROM profile_users
           INNER JOIN #{table} eut USING (user_id)
-          LEFT JOIN current_user_scores_#{score_lookback}d cus
-            ON cus.user_id = eut.user_id AND cus.profile_id = ?
+          INNER JOIN (
+            SELECT
+              user_id,
+              1 - EXP(SUM(score)
+                      * (SELECT -lambda FROM score_parameters
+                         WHERE duration = ?
+                         AND profile_id = ?))
+                AS score
+            FROM user_event_profile_scores
+            WHERE days_ago < ? AND profile_id = ?
+            GROUP BY user_id
+          ) scores ON scores.user_id = profile_users.user_id
           WHERE #{events}
             AND profile_users.profile_id = ?
             AND eut.user_id NOT IN (SELECT user_id FROM user_blacklist)
