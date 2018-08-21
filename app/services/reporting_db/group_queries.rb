@@ -33,13 +33,13 @@ module ReportingDB
         SELECT
           user_groups.group_id AS id,
           MIN(tv.value) AS name,
-          AVG(score) AS score,
-          AVG(score_yesterday) AS score_yesterday,
-          AVG(score_last_period) AS score_last_period,
-          AVG(score) - AVG(score_last_period) AS score_change,
+          AVG(IF(score > 0, score, NULL)) AS score,
+          AVG(IF(score > 0, score_yesterday, NULL)) AS score_yesterday,
+          AVG(IF(score > 0, score_last_period, NULL)) AS score_last_period,
+          AVG(IF(score > 0, score, NULL)) - AVG(IF(score > 0, score_last_period, NULL)) AS score_change,
           COUNT(*) AS total_users,
-          COUNT(*) AS active_users,
-          (COUNT(*) / COUNT(*)) AS active_user_percentage,
+          SUM(IF(score > 0, 1, 0)) AS active_users,
+          (SUM(IF(score > 0, 1, 0)) / COUNT(*)) AS active_user_percentage,
           created_at,
           tracking_id
         FROM user_groups
@@ -47,7 +47,6 @@ module ReportingDB
         INNER JOIN (
           SELECT
             user_id,
-            SUM(IF(days_ago < ?, score, 0)) AS raw_score_today,
             1 - EXP(SUM(IF(days_ago < ?, score, 0))
                     * (SELECT -lambda FROM score_parameters
                        WHERE duration = ?
@@ -66,7 +65,6 @@ module ReportingDB
           FROM user_event_profile_scores
           WHERE days_ago < ? * 2 AND profile_id = ?
           GROUP BY user_id
-          HAVING raw_score_today > 0
         ) user_scores USING (user_id)
         LEFT JOIN user_trait_values utv
           ON utv.user_id = user_scores.user_id
@@ -78,7 +76,7 @@ module ReportingDB
         ORDER BY `#{escape(by)}` #{order}
         LIMIT ?
         OFFSET ?
-      ].squish, lookback, lookback, lookback, profile_id, lookback, lookback, profile_id,
+      ].squish, lookback, lookback, profile_id, lookback, lookback, profile_id,
         lookback, lookback, lookback, profile_id, lookback, profile_id, display_trait, limit, offset).to_a
     end
 
