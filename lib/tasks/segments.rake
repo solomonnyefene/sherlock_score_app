@@ -2,6 +2,7 @@ namespace :segments do
   desc 'Repairs segments'
   task repair: :environment do
     Segment.where.not(default_segment_id: nil).destroy_all
+    Segment.default.destroy_all
 
     Score.find_in_batches do |batch|
       batch.each do |score|
