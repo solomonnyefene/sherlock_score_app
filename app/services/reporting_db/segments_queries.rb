@@ -200,7 +200,7 @@ module ReportingDB
         ) group_scores ON segment_current_groups.group_id = group_scores.id
         WHERE segment_id = ?
           AND id NOT IN (SELECT group_id FROM group_blacklist)
-        ORDER BY `#{escape(by)}` #{escape(order)}, email DESC
+        ORDER BY `#{escape(by)}` #{escape(order)}
         LIMIT ?
         OFFSET ?
       ].squish, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, lookback, lookback,
@@ -264,7 +264,7 @@ module ReportingDB
         LEFT JOIN trait_values tv ON tv.id = last_value_id
         WHERE segment_id = ?
           AND group_scores.id NOT IN (SELECT group_id FROM group_blacklist)
-        ORDER BY `#{escape(by)}` #{escape(order)}, email DESC
+        ORDER BY `#{escape(by)}` #{escape(order)}
         LIMIT ?
         OFFSET ?
       ].squish, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, lookback, lookback,
