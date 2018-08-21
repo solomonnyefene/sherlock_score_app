@@ -167,36 +167,46 @@ module ReportingDB
     def top_active_users_by_event(event_id, profile_id:, lookback: 7, limit: 50)
       query(%[
         SELECT
-          ec.user_id AS id,
-          ec.count as count,
-          utrv.last_value AS email,
-          score_today as score,
+          score_table.user_id AS id,
+          tv.value as email,
+          event_count AS count,
+          score,
           score_yesterday,
-          score_#{lookback}d_ago as score_last_period,
-          (score_today - score_#{lookback}d_ago) as score_change
+          score_last_period,
+          (score - score_last_period) AS score_change
         FROM (
           SELECT
             user_id,
-            SUM(count) as count
-          FROM user_event_counts
-          WHERE event_id = ?
-            AND days_ago < ?
-            AND user_id IN (
-              SELECT user_id
-              FROM profile_users
-              WHERE profile_id = ?
-                AND user_id NOT IN (SELECT user_id FROM user_blacklist)
-            )
+            SUM(IF(event_id = ? AND days_ago < ?, count, 0)) AS event_count,
+            1 - EXP(SUM(IF(days_ago < ?, score, 0))
+                    * (SELECT -lambda FROM score_parameters
+                       WHERE duration = ?
+                       AND profile_id = ?))
+              AS score,
+            1 - EXP(SUM(IF(days_ago BETWEEN 1 AND ?, score, 0))
+                    * (SELECT -lambda FROM score_parameters
+                       WHERE duration = ?
+                       AND profile_id = ?))
+              AS score_yesterday,
+            1 - EXP(SUM(IF(days_ago BETWEEN ? AND (? * 2 - 1), score, 0))
+                    * (SELECT -lambda FROM score_parameters
+                       WHERE duration = ?
+                       AND profile_id = ?))
+              AS score_last_period
+          FROM user_event_profile_scores
+          WHERE days_ago < ? * 2 AND profile_id = ?
           GROUP BY user_id
-        ) ec
-        JOIN current_user_score_trends_#{lookback}d USING (user_id)
-        JOIN user_traits_resolved_values utrv
-          ON utrv.user_id = ec.user_id
-            AND utrv.trait_name = 'email'
-        WHERE profile_id = ?
+          HAVING event_count > 0
+        ) AS score_table
+        INNER JOIN user_trait_values utv
+           ON utv.user_id = score_table.user_id
+          AND utv.trait_id = (SELECT id FROM traits WHERE name = 'email' AND scope = 'user')
+        INNER JOIN trait_values tv ON tv.id = last_value_id
+        WHERE score_table.user_id NOT IN (SELECT user_id FROM user_blacklist)
         ORDER BY count DESC
-        LIMIT ?;
-      ].squish, event_id, lookback, profile_id, profile_id, limit)
+        LIMIT ?
+      ].squish, event_id, lookback, lookback, lookback, profile_id, lookback, lookback,
+        profile_id, lookback, lookback, lookback, profile_id, lookback, profile_id, limit).to_a
     end
 
     # Returns a list of user IDs and emails for users with emails approximating

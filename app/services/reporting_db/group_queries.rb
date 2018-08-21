@@ -20,55 +20,127 @@ module ReportingDB
     #      ...
     #    ]
     # ```
-    # TODO Change the trait_name value to use the global setting.
-    def groups(profile_id, display_trait:, trait_scope:, lookback: 7, by: 'score', order:'DESC', limit: 50, offset: 0)
-      group_select = "trv.last_value as name"
-      group_join = %[
-        LEFT JOIN group_traits_resolved_values trv
-          ON trv.group_id = scores.group_id
-          AND trv.trait_name = '#{ escape(display_trait) }'
-      ].squish
+    def groups(trait_scope:, **options)
+      if trait_scope == 'group'
+        groups_with_group_scoped_name(**options)
+      else
+        groups_with_user_scoped_name(**options)
+      end
+    end
 
-      user_select = "MIN(trv.last_value) as name"
-      user_join = %[
-        LEFT JOIN user_groups ug USING (group_id)
-        LEFT JOIN user_traits_resolved_values trv
-          ON trv.user_id = ug.user_id
-          AND trv.trait_name = '#{ escape(display_trait) }'
-          AND trv.last_value IS NOT NULL
-      ].squish
+    def groups_with_user_scoped_name(profile_id:, display_trait:, lookback: 7, by: 'score', order:'DESC', limit: 50, offset: 0)
+
+      # FIXME:
+      # - review user exclusion from group score calculations. It currently ignores users unless `score > 0`, but should that be the score in each period? the raw score?
+      # - the inner query has a `days_ago < lookback * 2` filter which may impact the total user count
+      # - should blacklisted users be omitted from count and score calculations? what about when determining the account name?
+      # - should a group be excluded if all its users are blacklisted?
 
       query(%[
         SELECT
-          scores.group_id as id,
-          scores.score_today as score,
-          scores.score_#{lookback}d_ago,
-          scores.active_users,
-          scores.total_users,
-          (scores.active_users / scores.total_users) as active_user_percentage,
-          (
-            SELECT last_value
-            FROM user_groups u
-            LEFT JOIN user_traits_resolved_values t
-              ON t.user_id = u.user_id
-              AND trait_name = 'customer_id'
-            WHERE group_id = scores.group_id
-            ORDER BY joined_at DESC
-            LIMIT 1
-          ) as most_recent_customer_id,
-          g.created_at as created_at,
-          g.tracking_id as tracking_id,
-          #{ trait_scope === 'user' ? user_select : group_select }
-        FROM current_group_score_trends_#{lookback}d as scores
-        LEFT JOIN groups g ON g.id = scores.group_id
-        #{ trait_scope === 'user' ? user_join : group_join }
-        WHERE scores.group_id NOT IN (SELECT group_id FROM group_blacklist)
-            AND profile_id = ?
-        #{ trait_scope === 'user' ? "GROUP BY 1, scores.profile_id" : "" }
-        ORDER BY #{escape(by)} #{order}, name DESC
+          user_groups.group_id AS id,
+          MIN(tv.value) AS name,
+          AVG(IF(score > 0, score, NULL)) AS score,
+          AVG(IF(score > 0, score_yesterday, NULL)) AS score_yesterday,
+          AVG(IF(score > 0, score_last_period, NULL)) AS score_last_period,
+          AVG(IF(score > 0, score, NULL)) - AVG(IF(score > 0, score_last_period, NULL)) AS score_change,
+          COUNT(*) AS total_users,
+          SUM(IF(score > 0, 1, 0)) AS active_users,
+          (SUM(IF(score > 0, 1, 0)) / COUNT(*)) AS active_user_percentage,
+          created_at,
+          tracking_id
+        FROM user_groups
+        INNER JOIN groups ON user_groups.group_id = groups.id
+        INNER JOIN (
+          SELECT
+            user_id,
+            1 - EXP(SUM(IF(days_ago < ?, score, 0))
+                    * (SELECT -lambda FROM score_parameters
+                       WHERE duration = ?
+                       AND profile_id = ?))
+              AS score,
+            1 - EXP(SUM(IF(days_ago BETWEEN 1 AND ?, score, 0))
+                    * (SELECT -lambda FROM score_parameters
+                       WHERE duration = ?
+                       AND profile_id = ?))
+              AS score_yesterday,
+            1 - EXP(SUM(IF(days_ago BETWEEN ? AND (? * 2 - 1), score, 0))
+                    * (SELECT -lambda FROM score_parameters
+                       WHERE duration = ?
+                       AND profile_id = ?))
+              AS score_last_period
+          FROM user_event_profile_scores
+          WHERE days_ago < ? * 2 AND profile_id = ?
+          GROUP BY user_id
+        ) user_scores USING (user_id)
+        LEFT JOIN user_trait_values utv
+          ON utv.user_id = user_scores.user_id
+         AND utv.trait_id = (SELECT id FROM traits WHERE name = ? AND scope = 'user')
+        LEFT JOIN trait_values tv ON tv.id = last_value_id
+        WHERE user_groups.user_id NOT IN (SELECT user_id FROM user_blacklist)
+          AND user_groups.group_id NOT IN (SELECT group_id FROM group_blacklist)
+        GROUP BY user_groups.group_id
+        ORDER BY `#{escape(by)}` #{order}
         LIMIT ?
         OFFSET ?
-      ].squish, profile_id, limit, offset).to_a
+      ].squish, lookback, lookback, profile_id, lookback, lookback, profile_id,
+        lookback, lookback, lookback, profile_id, lookback, profile_id, display_trait, limit, offset).to_a
+    end
+
+    def groups_with_group_scoped_name(profile_id:, display_trait:, lookback: 7, by: 'score', order:'DESC', limit: 50, offset: 0)
+      query(%[
+        SELECT
+          tv.value AS name,
+          group_scores.*,
+          created_at,
+          tracking_id
+        FROM (
+          SELECT
+            user_groups.group_id AS id,
+            AVG(IF(score > 0, score, NULL)) AS score,
+            AVG(IF(score > 0, score_yesterday, NULL)) AS score_yesterday,
+            AVG(IF(score > 0, score_last_period, NULL)) AS score_last_period,
+            AVG(IF(score > 0, score, NULL)) - AVG(IF(score > 0, score_last_period, NULL)) AS score_change,
+            COUNT(*) AS total_users,
+            SUM(IF(score > 0, 1, 0)) AS active_users,
+            (SUM(IF(score > 0, 1, 0)) / COUNT(*)) AS active_user_percentage
+          FROM user_groups
+          INNER JOIN (
+            SELECT
+              user_id,
+              1 - EXP(SUM(IF(days_ago < ?, score, 0))
+                      * (SELECT -lambda FROM score_parameters
+                         WHERE duration = ?
+                         AND profile_id = ?))
+                AS score,
+              1 - EXP(SUM(IF(days_ago BETWEEN 1 AND ?, score, 0))
+                      * (SELECT -lambda FROM score_parameters
+                         WHERE duration = ?
+                         AND profile_id = ?))
+                AS score_yesterday,
+              1 - EXP(SUM(IF(days_ago BETWEEN ? AND (? * 2 - 1), score, 0))
+                      * (SELECT -lambda FROM score_parameters
+                         WHERE duration = ?
+                         AND profile_id = ?))
+                AS score_last_period
+            FROM user_event_profile_scores
+            WHERE days_ago < ? * 2 AND profile_id = ?
+            GROUP BY user_id
+          ) user_scores USING (user_id)
+          WHERE user_groups.user_id NOT IN (SELECT user_id FROM user_blacklist)
+          GROUP BY user_groups.group_id
+        ) group_scores
+        INNER JOIN groups USING (id)
+        LEFT JOIN group_trait_values gtv
+          ON gtv.group_id = group_scores.id
+         AND gtv.trait_id = (SELECT id FROM traits WHERE name = ? AND scope = 'group')
+        LEFT JOIN trait_values tv ON tv.id = last_value_id
+        WHERE groups.id NOT IN (SELECT group_id FROM group_blacklist)
+        ORDER BY `#{escape(by)}` #{order}
+        LIMIT ?
+        OFFSET ?
+      ].squish, lookback, lookback, profile_id, lookback, lookback, profile_id,
+        lookback, lookback, lookback, profile_id, lookback, profile_id, display_trait, limit, offset).to_a
     end
 
     def count_groups(profile_id, lookback: 7)
@@ -87,109 +159,191 @@ module ReportingDB
       ].squish, lookback, profile_id).first.values.first
     end
 
-    def top_groups_by_event(event_id, profile_id, display_trait:, trait_scope:, lookback: 7, limit: 20)
-      group_select = "trv.last_value as name"
-      group_join = %[
-        LEFT JOIN group_traits_resolved_values trv
-          ON trv.group_id = g.id
-          AND trv.trait_name = '#{ escape(display_trait) }'
-      ].squish
+    def top_groups_by_event(trait_scope:, **options)
+      if trait_scope == 'group'
+        top_groups_with_group_scoped_name_by_event(**options)
+      else
+        top_groups_with_user_scoped_name_by_event(**options)
+      end
+    end
 
-      user_select = "MIN(trv.last_value) as name"
-      user_join = %[
-        LEFT JOIN user_traits_resolved_values trv
-          ON trv.user_id = ug.user_id
-          AND trv.trait_name = '#{ escape(display_trait) }'
-          AND trv.last_value IS NOT NULL
-      ].squish
-
+    def top_groups_with_group_scoped_name_by_event(event_id:, profile_id:, display_trait:, lookback: 7, limit: 20)
       query(%[
         SELECT
-          #{ trait_scope === 'user' ? user_select : group_select },
-          g.id as id,
-          profile_id,
-          SUM(uec.count) as count,
-          t.score_today as score,
-          t.score_#{lookback}d_ago as score_last_period
-        FROM groups g
-        LEFT JOIN user_groups ug
-          ON ug.group_id = g.id AND ug.user_id NOT IN (SELECT user_id FROM user_blacklist)
-          LEFT JOIN user_event_counts uec
-          ON uec.user_id = ug.user_id
-          AND uec.event_id = ?
-          AND days_ago < ?
-          LEFT JOIN current_group_score_trends_#{lookback}d t
-          ON t.group_id = g.id AND t.profile_id = ?
-          #{ trait_scope === 'user' ? user_join : group_join }
-        WHERE id NOT IN (SELECT group_id FROM group_blacklist)
-          AND profile_id = ?
-        GROUP BY g.id, profile_id #{ trait_scope === 'user' ? '' : ',1' }
+          tv.value AS name,
+          group_scores.*
+        FROM (
+          SELECT
+            group_id AS id,
+            SUM(event_count) AS count,
+            AVG(score) AS score,
+            AVG(score_yesterday) AS score_yesterday,
+            AVG(score_last_period) AS score_last_period,
+            AVG(score) - AVG(score_last_period) AS score_change
+          FROM user_groups
+          INNER JOIN (
+            SELECT
+              user_id,
+              SUM(IF(event_id = ? AND days_ago < ?, count, 0)) AS event_count,
+              1 - EXP(SUM(IF(days_ago < ?, score, 0))
+                      * (SELECT -lambda FROM score_parameters
+                         WHERE duration = ?
+                         AND profile_id = ?))
+                AS score,
+              1 - EXP(SUM(IF(days_ago BETWEEN 1 AND ?, score, 0))
+                      * (SELECT -lambda FROM score_parameters
+                         WHERE duration = ?
+                         AND profile_id = ?))
+                AS score_yesterday,
+              1 - EXP(SUM(IF(days_ago >= ? AND days_ago < ? * 2, score, 0))
+                      * (SELECT -lambda FROM score_parameters
+                         WHERE duration = ?
+                         AND profile_id = ?))
+                AS score_last_period
+            FROM user_event_profile_scores
+            WHERE days_ago < ? * 2 AND profile_id = ?
+            GROUP BY user_id
+            HAVING event_count > 0
+          ) user_scores USING (user_id)
+          WHERE user_scores.user_id NOT IN (SELECT user_id FROM user_blacklist)
+          GROUP BY group_id
+        ) group_scores
+        LEFT JOIN group_trait_values gtv
+          ON gtv.group_id = group_scores.id
+         AND gtv.trait_id = (SELECT id FROM traits WHERE name = ? AND scope = 'group')
+        LEFT JOIN trait_values tv ON tv.id = last_value_id
+        WHERE group_scores.id NOT IN (SELECT group_id FROM group_blacklist)
         ORDER BY count DESC
         LIMIT ?
-      ].squish, event_id, lookback, profile_id, profile_id, limit)
+      ].squish, event_id, lookback, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback,
+        lookback, lookback, profile_id, lookback, profile_id, display_trait, limit).to_a
+    end
+
+    def top_groups_with_user_scoped_name_by_event(event_id:, profile_id:, display_trait:, lookback: 7, limit: 20)
+      query(%[
+        SELECT
+          group_scores.*
+        FROM (
+          SELECT
+            group_id AS id,
+            MIN(tv.value) AS name,
+            SUM(event_count) AS count,
+            AVG(score) AS score,
+            AVG(score_yesterday) AS score_yesterday,
+            AVG(score_last_period) AS score_last_period,
+            AVG(score) - AVG(score_last_period) AS score_change
+          FROM user_groups
+          INNER JOIN (
+            SELECT
+              user_id,
+              SUM(IF(event_id = ? AND days_ago < ?, count, 0)) AS event_count,
+              1 - EXP(SUM(IF(days_ago < ?, score, 0))
+                      * (SELECT -lambda FROM score_parameters
+                         WHERE duration = ?
+                         AND profile_id = ?))
+                AS score,
+              1 - EXP(SUM(IF(days_ago BETWEEN 1 AND ?, score, 0))
+                      * (SELECT -lambda FROM score_parameters
+                         WHERE duration = ?
+                         AND profile_id = ?))
+                AS score_yesterday,
+              1 - EXP(SUM(IF(days_ago >= ? AND days_ago < ? * 2, score, 0))
+                      * (SELECT -lambda FROM score_parameters
+                         WHERE duration = ?
+                         AND profile_id = ?))
+                AS score_last_period
+            FROM user_event_profile_scores
+            WHERE days_ago < ? * 2 AND profile_id = ?
+            GROUP BY user_id
+            HAVING event_count > 0
+          ) user_scores USING (user_id)
+          LEFT JOIN user_trait_values utv
+            ON utv.user_id = user_scores.user_id
+           AND utv.trait_id = (SELECT id FROM traits WHERE name = ? AND scope = 'user')
+          LEFT JOIN trait_values tv ON tv.id = last_value_id
+          WHERE user_scores.user_id NOT IN (SELECT user_id FROM user_blacklist)
+          GROUP BY group_id
+        ) group_scores
+        WHERE id NOT IN (SELECT group_id FROM group_blacklist)
+        ORDER BY count DESC
+        LIMIT ?
+      ].squish, event_id, lookback, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback,
+        lookback, lookback, profile_id, lookback, profile_id, display_trait, limit).to_a
     end
 
     def user_event_breakdown_for_group(group_id, profile_id, lookback: 7, by: 'score', order:'DESC', limit: 50, offset: 0)
       cases = weighted_event_map(profile_id).map do |id, name|
-        ", SUM(CASE WHEN user_events.event_id = #{id} THEN user_events.event_count ELSE 0 END) AS `#{escape(name)}`"
+        ", SUM(IF(event_id = #{id} AND days_ago < #{escape(lookback)}, count, 0)) AS `#{escape(name)}`"
       end
 
       query(%[
         SELECT
-          event_counts.user_id as id,
-          event_counts.*,
-          utrv.last_value as email,
-          cust.score_today as score,
-          cust.score_yesterday as score_yesterday,
-          cust.score_#{lookback}d_ago as score_last_period,
-          (cust.score_today - cust.score_#{lookback}d_ago) as score_change
-        FROM (
+          scores.user_id AS id,
+          tv.value AS email,
+          scores.*,
+          score - score_last_period AS score_change
+        FROM user_groups
+        INNER JOIN (
           SELECT
-            user_id
+            user_id,
+            1 - EXP(SUM(IF(days_ago < ?, score, 0))
+                    * (SELECT -lambda FROM score_parameters
+                       WHERE duration = ?
+                       AND profile_id = ?))
+              AS score,
+            1 - EXP(SUM(IF(days_ago BETWEEN 1 AND ?, score, 0))
+                    * (SELECT -lambda FROM score_parameters
+                       WHERE duration = ?
+                       AND profile_id = ?))
+              AS score_yesterday,
+            1 - EXP(SUM(IF(days_ago >= ? AND days_ago < ? * 2, score, 0))
+                    * (SELECT -lambda FROM score_parameters
+                       WHERE duration = ?
+                       AND profile_id = ?))
+              AS score_last_period
             #{cases.join(' ')}
-          FROM current_user_score_events_#{lookback}d AS user_events
-          WHERE user_events.user_id IN (SELECT user_id FROM user_groups WHERE group_id = ?)
-            AND user_events.user_id IN (SELECT user_id FROM profile_users WHERE profile_id = ? AND user_id NOT IN (SELECT user_id FROM user_blacklist))
-          GROUP BY user_events.user_id
-        ) as event_counts
-        LEFT JOIN user_traits_resolved_values utrv
-          ON utrv.user_id = event_counts.user_id
-            AND utrv.trait_name = 'email'
-        LEFT JOIN current_user_score_trends_#{lookback}d cust
-          ON cust.user_id = event_counts.user_id
-        ORDER BY `#{escape(by)}` #{order}, email DESC
+          FROM user_event_profile_scores
+          WHERE days_ago < ? * 2 AND profile_id = ?
+          GROUP BY user_id
+          HAVING SUM(IF(days_ago < ?, score, 0)) > 0
+        ) AS scores USING (user_id)
+        INNER JOIN user_trait_values utv
+           ON utv.user_id = user_groups.user_id
+          AND utv.trait_id = (SELECT id FROM traits WHERE name = 'email' AND scope = 'user')
+        INNER JOIN trait_values tv ON tv.id = last_value_id
+        WHERE group_id = ?
+          AND user_groups.user_id NOT IN (SELECT user_id FROM user_blacklist)
+        ORDER BY `#{escape(by)}` #{escape(order)}, email DESC
         LIMIT ?
         OFFSET ?
-      ].squish, group_id, profile_id, limit, offset)
+      ].squish, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, lookback, lookback,
+        profile_id, lookback, profile_id, lookback, group_id, limit, offset).to_a
     end
 
     def count_active_users_for_group(group_id, profile_id, lookback: 7)
       query(%[
-        SELECT COUNT(DISTINCT user_id)
+        SELECT COUNT(*)
         FROM user_groups
-        RIGHT JOIN current_user_scores_#{lookback}d USING (user_id)
-        WHERE group_id = ?
-        AND user_id IN (
+        INNER JOIN (
           SELECT user_id
-          FROM profile_users
-          WHERE user_id NOT IN (SELECT user_id FROM user_blacklist)
-          AND profile_id = ?
-        )
-      ].squish, group_id, profile_id).first.values.first
+          FROM user_event_profile_scores
+          WHERE days_ago < ? AND profile_id = ?
+          GROUP BY user_id
+          HAVING SUM(score) > 0
+        ) user_scores USING (user_id)
+        WHERE group_id = ?
+          AND user_id NOT IN (SELECT user_id FROM user_blacklist)
+      ].squish, lookback, profile_id, group_id).first.values.first
     end
 
     def count_total_users_for_group(group_id, profile_id)
       query(%[
-        SELECT COUNT(DISTINCT user_id)
+        SELECT COUNT(*)
         FROM user_groups
+        INNER JOIN profile_users ON profile_users.user_id = user_groups.user_id AND profile_id = ?
         WHERE group_id = ?
-        AND user_id IN (
-          SELECT user_id
-          FROM profile_users
-          WHERE user_id NOT IN (SELECT user_id FROM user_blacklist)
-          AND profile_id = ?
-        )
-      ].squish, group_id, profile_id).first.values.first
+          AND user_groups.user_id NOT IN (SELECT user_id FROM user_blacklist)
+      ].squish, profile_id, group_id).first.values.first
     end
 
     def traits_for_group(group_id)
@@ -198,7 +352,7 @@ module ReportingDB
           trait_name as name,
           last_value as lastValue
         FROM group_traits_resolved_values
-        WHERE group_id = ?;
+        WHERE group_id = ?
       ].squish, group_id).to_a
     end
 
@@ -208,18 +362,32 @@ module ReportingDB
           group_id,
           last_value as value
         FROM group_traits_resolved_values
-        WHERE trait_name = ?;
+        WHERE trait_name = ?
       ].squish, trait_name).to_a
     end
 
     def score_trend_for_group(group_id, profile_id, lookback: 7)
       query(%[
-        SELECT *,
-          group_id as id,
-          score_today as score
-        FROM current_group_score_trends_#{lookback}d
-        WHERE group_id = ? AND profile_id = ?;
-      ].squish, group_id, profile_id).to_a.first
+        SELECT
+          group_id AS id,
+          AVG(score) AS score
+        FROM user_groups
+        LEFT JOIN (
+          SELECT
+            user_id,
+            1 - EXP(SUM(score)
+                    * (SELECT -lambda FROM score_parameters
+                       WHERE duration = ?
+                       AND profile_id = ?))
+              AS score
+          FROM user_event_profile_scores
+          WHERE days_ago < ? AND profile_id = ?
+          GROUP BY user_id
+        ) user_scores USING (user_id)
+        WHERE user_scores.user_id NOT IN (SELECT user_id FROM user_blacklist)
+          AND group_id = ?
+        GROUP BY group_id
+      ].squish, lookback, profile_id, lookback, profile_id, group_id).to_a.first
     end
 
     def group_blacklist
@@ -231,8 +399,8 @@ module ReportingDB
 
     def blacklist_group(group_id, profile_id)
       query(%[
-        INSERT IGNORE INTO group_blacklist(group_id)
-        VALUES (?, ?)
+        INSERT IGNORE INTO group_blacklist (group_id)
+        VALUES (?)
       ].squish, group_id).to_a.first
     end
 

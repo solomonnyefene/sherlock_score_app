@@ -111,30 +111,37 @@ module ReportingDB
     def score_breakdown(profile_id, lookback: 7, by: 'percentage_of_total_score', order: 'DESC')
       query(
         %[
-          SELECT event_weights.event_id as id,
-            events.name,
-            CAST(SUM(count) as UNSIGNED) AS counts,
-            weight,
-            SUM(weight * count) AS event_score,
-            (SUM(weight * count) / MIN(total_score)) * 100 AS percentage_of_total_score
+          SELECT
+           events.name,
+           weight,
+           CAST(IFNULL(stats.counts, 0) AS UNSIGNED) AS counts,
+           IFNULL(stats.event_score, 0) AS event_score,
+           IFNULL(
+             stats.event_score * 100 / (
+               SELECT SUM(score)
+               FROM user_event_profile_scores
+               WHERE days_ago < ?
+                 AND profile_id = ?
+                 AND user_id NOT IN (SELECT user_id FROM user_blacklist)
+             ),
+             0
+           ) AS percentage_of_total_score
           FROM event_weights
-            JOIN events ON events.id = event_weights.event_id
-            JOIN user_event_counts counts ON counts.event_id = event_weights.event_id AND
-                                            days_ago < ? AND
-                                            user_id IN (SELECT user_id FROM profile_users where profile_id = ?) AND
-                                            user_id NOT IN (SELECT user_id FROM user_blacklist)
-            JOIN (SELECT SUM(weight * count) AS total_score
-                  FROM event_weights
-                    JOIN user_event_counts
-                      ON user_event_counts.event_id = event_weights.event_id AND
-                        days_ago < ? AND
-                        user_id IN (SELECT user_id FROM profile_users where profile_id = ?) AND
-                        user_id NOT IN (SELECT user_id FROM user_blacklist)
-                  WHERE profile_id = ?) totals
+          INNER JOIN events ON events.id = event_weights.event_id
+          LEFT JOIN (
+            SELECT
+              event_id AS id,
+              SUM(count) AS counts,
+              SUM(score) AS event_score
+            FROM user_event_profile_scores
+            WHERE user_id NOT IN (SELECT user_id FROM user_blacklist)
+              AND days_ago < ?
+              AND profile_id = ?
+            GROUP BY event_id
+          ) stats USING (id)
           WHERE profile_id = ?
-          GROUP BY 1, weight
-          ORDER BY `#{escape(by)}` #{escape(order)};
-        ].squish, lookback, profile_id, lookback, profile_id, profile_id, profile_id
+          ORDER BY `#{escape(by)}` #{escape(order)}
+        ].squish, lookback, profile_id, lookback, profile_id, profile_id
       ).to_a
     end
 
@@ -160,19 +167,33 @@ module ReportingDB
         SELECT ? profile_id, days_ago, AVG(score) AS avg_score, SUM(score) AS total_score
         FROM (
           SELECT
+            user_id,
             days.days_ago,
-            1 - EXP(SUM(score) * (SELECT -lambda FROM score_parameters WHERE duration = ? AND profile_id = ?)) score
+            1 - EXP(SUM(score) * (SELECT -lambda FROM score_parameters
+                                  WHERE duration = ?
+                                  AND profile_id = ?)) AS score
           FROM over_time_reporting_days days
-          JOIN user_event_profile_scores scores
-            ON scores.days_ago >= days.days_ago AND scores.days_ago - days.days_ago < ?
+          INNER JOIN (
+            SELECT
+              user_id,
+              days_ago,
+              SUM(count * weight) AS score
+            FROM profile_users
+            INNER JOIN user_event_counts USING (user_id)
+            INNER JOIN event_weights
+               ON event_weights.profile_id = ?
+              AND user_event_counts.event_id = event_weights.event_id
+            WHERE profile_users.profile_id = ?
+            GROUP BY user_id, days_ago
+            HAVING score > 0
+          ) scores ON scores.days_ago >= days.days_ago AND scores.days_ago - days.days_ago < ?
           WHERE days.days_ago <= (SELECT MAX(days_ago) FROM over_time_reporting_days) - ?
-            AND user_id NOT IN (SELECT user_id FROM user_blacklist)
-            AND profile_id = ?
           GROUP BY user_id, days.days_ago
         ) scores
+        WHERE user_id NOT IN (SELECT user_id FROM user_blacklist)
         GROUP BY days_ago
         ORDER BY days_ago
-      ].squish, profile_id, lookback, profile_id, lookback, lookback, profile_id)
+      ].squish, profile_id, lookback, profile_id, profile_id, profile_id, lookback, lookback)
     end
 
     def event_weights(profile_id)

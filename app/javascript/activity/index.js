@@ -44,7 +44,7 @@ const LOOKBACK_OPTIONS = [
   { name: 'Ever', key: 0 },
 ];
 const OPTIONS = [
-  { name: 'Scored events', key: 'SCORE' },
+  { name: 'Scored events', key: 'SCORED' },
   { name: 'Non-scored events', key: 'NONSCORED' },
   { name: 'All events', key: 'ALL' }
 ];

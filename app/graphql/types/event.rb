@@ -12,13 +12,19 @@ Types::Event = GraphQL::ObjectType.define do
   field :occurrences_over_time do
     type !types[!Types::OverTimeType]
     resolve -> (event, args, ctx) {
-      ctx[:db].occurrences_over_time_for_event(event["id"])
+      ctx[:db].occurrences_over_time_for_event(
+        event_id: event["id"],
+        profile_id: ctx[:score].id
+      )
     }
   end
   field :people_over_time do
     type !types[!Types::OverTimeType]
     resolve -> (event, args, ctx) {
-      ctx[:db].people_over_time_for_event(event["id"])
+      ctx[:db].people_over_time_for_event(
+        event_id: event["id"],
+        profile_id: ctx[:score].id
+      )
     }
   end
   field :top_users do
@@ -35,8 +41,8 @@ Types::Event = GraphQL::ObjectType.define do
     type !types[!Types::Account]
     resolve -> (event, args, ctx) {
       ctx[:db].top_groups_by_event(
-        event["id"],
-        ctx[:score].id,
+        event_id: event["id"],
+        profile_id: ctx[:score].id,
         display_trait: ctx[:score].product.account_display_name_mapping || 'name' || 'account name' || 'tracking_id',
         trait_scope: ctx[:score].product.account_id_mapping === 'group id' ? 'group' : 'user',
         lookback: ctx[:lookback] || ctx[:score].lookback)
