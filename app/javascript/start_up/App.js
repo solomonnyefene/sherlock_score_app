@@ -35,6 +35,8 @@ class App extends Component {
   static childContextTypes = {
     lastExport: PropTypes.string,
     product: PropTypes.object,
+    account: PropTypes.object, // used on segment overview, TODO: remove
+    subscription: PropTypes.object, // used on segment overview, TODO: remove
   };
 
   getChildContext () {
@@ -66,7 +68,7 @@ class App extends Component {
 
   render () {
     const {
-      lastExport, account, product, subscription: { paywalled }, scoresStore
+      lastExport, product, subscription: { paywalled }, scoresStore
     } = this.props;
     const score = scoresStore.currentScore;
 

@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import lookup from 'decorators/simple_lookup';
 import TopUsers from 'features/dashboard/components/top_users';
-import LoadingTable from 'features/dashboard/components/loading/table';
+import LoadingTable from 'components/loading/table';
 
 import styles from 'features/dashboard/components/top_users.scss';
 
@@ -13,7 +13,11 @@ const path = ({ scoresStore }) => {
   return `/app/scores/${scoreId}/dashboard/top_users`;
 };
 
-@lookup({ path })
+const shouldUpdate = (prevProps, props) => (
+  prevProps.currentScore.id !== props.currentScore.id
+);
+
+@lookup({ path, shouldUpdate })
 @observer
 class TopUsersContainer extends Component {
   static propTypes = {

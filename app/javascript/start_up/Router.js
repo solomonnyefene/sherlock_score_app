@@ -10,11 +10,12 @@ import Accounts from 'accounts';
 import AccountDetails from 'accounts/details';
 import Activity from 'activity';
 import ActivityDetails from 'activity/details';
-import SegmentsOverview from 'segments/overview';
-import SegmentsDetail from 'segments/detail';
-import NewSegment from 'segments/new';
-import EditScore from 'features/score/containers/edit';
+import SegmentsIndex from 'features/segments/containers/index/index';
+import SegmentsShow from 'features/segments/containers/show/show';
+import SegmentsNew from 'features/segments/containers/new/new';
+import SegmentsEdit from 'features/segments/containers/edit/edit';
 import NewScore from 'features/score/containers/new';
+import EditScore from 'features/score/containers/edit';
 import Settings from 'settings';
 import MyAccount from 'my_account';
 import { Destinations, ConnectDestination, ConfigureDestination } from 'routes/destinations';
@@ -53,7 +54,7 @@ class Router extends Component {
           path="/scores/:id/edit"
           render={props => (
             <EditScore
-              id={parseInt(props.match.params.id, 10)}
+              id={props.match.params.id}
               product={product}
             />
           )}
@@ -119,24 +120,32 @@ class Router extends Component {
         <Route
           exact
           path="/scores/:id/segments/new"
-          render={() => <NewSegment product={product} />}
+          render={() => <SegmentsNew product={product} />}
         />
         <Route
           exact
-          path="/scores/:id/segments/accounts"
-          render={() => (
-            <SegmentsOverview scope="accounts" product={product} />
+          path="/scores/:id/user_segments"
+          render={() => <SegmentsIndex scope="user" />}
+        />
+        <Route
+          exact
+          path="/scores/:id/account_segments"
+          render={() => <SegmentsIndex scope="account" />}
+        />
+        <Route
+          exact
+          path="/scores/:scoreId/segments/:id/edit"
+          render={props => (
+            <SegmentsEdit
+              id={props.match.params.id}
+              {...routeProps}
+            />
           )}
         />
         <Route
           exact
-          path="/scores/:id/segments/users"
-          render={() => <SegmentsOverview scope="users" product={product} />}
-        />
-        <Route
-          exact
-          path="/scores/:id/segments/:bucket"
-          render={props => <SegmentsDetail id={props.match.params.bucket} segmentType="custom" {...props} {...routeProps} />}
+          path="/scores/:scoreId/segments/:id"
+          render={props => <SegmentsShow id={props.match.params.id} />}
         />
         <Route
           exact

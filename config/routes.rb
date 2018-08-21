@@ -59,6 +59,9 @@ Rails.application.routes.draw do
     end
 
     resources :scores, only: [:show, :create, :update, :destroy] do
+      resources :segments, only: [:index, :create, :update, :destroy]
+      resources :segment_queries, only: [:index, :show]
+
       get '/dashboard/summary', to: 'dashboards#summary'
       get '/dashboard/charts', to: 'dashboards#charts'
       get '/dashboard/top_users', to: 'dashboards#top_users'

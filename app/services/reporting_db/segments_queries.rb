@@ -5,20 +5,48 @@ module ReportingDB
   # defining some interface.  They also rely on the methods defined in
   # ReportingDB::Connection: #query/2, #execute/2, #escape/1, #transaction/1
   module SegmentsQueries
+    def segments(profile_id:, lookback:, ids: [], scope:)
+      subject = scope == 'user' ? 'user' : 'group'
+
+      query(%[
+        SELECT
+          segment_id,
+          COUNT(#{subject}_id) AS count,
+          AVG(score_today) AS average_score
+        FROM segment_current_#{subject}s
+        LEFT JOIN current_#{subject}_score_trends_#{lookback}d USING (profile_id, #{subject}_id)
+        WHERE profile_id = ?
+        AND segment_id IN (#{escape(ids.join(', '))})
+        GROUP BY segment_id
+      ].squish, profile_id).to_a
+    end
+
     def subjects_in_segment(scope, sql)
-      query(sql).map { |result| result[scope === "user" ? "user_id" : "group_id"] }
+      subject_id = scope == 'user' ? 'user_id' : 'group_id'
+
+      query(sql).map { |result| result[subject_id] }
     end
 
     def segment_subjects(scope:, **args)
-      if scope == "account"
+      if scope == 'account'
         segment_accounts(**args)
       else
         segment_users(**args)
       end
     end
 
+    def count_segment_subjects(scope:, profile_id:, segment_id:, **options)
+      subject = scope == 'account' ? 'group' : 'user'
+
+      query(%[
+        SELECT COUNT(DISTINCT(#{subject}_id)) AS count
+        FROM segment_current_#{subject}s
+        WHERE profile_id = ? AND segment_id = ?;
+      ].squish, profile_id, segment_id).to_a.first['count'].to_i
+    end
+
     def segment_subject_summary(scope:, **args)
-      if scope == "account"
+      if scope == 'account'
         segment_account_summary(**args)
       else
         segment_user_summary(**args)
@@ -52,7 +80,7 @@ module ReportingDB
       ].squish, lookback, profile_id, lookback, profile_id).to_a.first
     end
 
-    def segment_users(profile_id:, segment_id:, lookback:, limit:, offset:, order:, by:, **options)
+    def segment_users(profile_id:, segment_id:, lookback:, limit: 50, offset: 0, order: 'DESC', by: 'score', **options)
       cases = weighted_event_map(profile_id).map do |id, name|
         ", SUM(IF(event_id = #{id} AND days_ago < #{escape(lookback)}, count, 0)) AS `#{escape(name)}`"
       end
@@ -143,7 +171,7 @@ module ReportingDB
       end
     end
 
-    def segment_accounts_with_user_scoped_name(profile_id:, display_trait:, segment_id:, lookback:, limit:, offset:, order:, by:, **options)
+    def segment_accounts_with_user_scoped_name(profile_id:, display_trait:, segment_id:, lookback:, limit: 50, offset: 0, order: 'DESC', by: 'score', **options)
       event_map = weighted_event_map(profile_id).to_a
 
       user_aggs = event_map.map do |id, name|
@@ -200,14 +228,14 @@ module ReportingDB
         ) group_scores ON segment_current_groups.group_id = group_scores.id
         WHERE segment_id = ?
           AND id NOT IN (SELECT group_id FROM group_blacklist)
-        ORDER BY `#{escape(by)}` #{escape(order)}
+        ORDER BY `#{escape(by)}` #{escape(order)}, name DESC
         LIMIT ?
         OFFSET ?
       ].squish, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, lookback, lookback,
         profile_id, lookback, profile_id, display_trait, segment_id, limit, offset).to_a
     end
 
-    def segment_accounts_with_group_scoped_name(profile_id:, display_trait:, segment_id:, lookback:, limit:, offset:, order:, by:, **options)
+    def segment_accounts_with_group_scoped_name(profile_id:, display_trait:, segment_id:, lookback:, limit: 50, offset: 0, order: 'DESC', by: 'score', **options)
       event_map = weighted_event_map(profile_id).to_a
 
       user_aggs = event_map.map do |id, name|
@@ -264,7 +292,7 @@ module ReportingDB
         LEFT JOIN trait_values tv ON tv.id = last_value_id
         WHERE segment_id = ?
           AND group_scores.id NOT IN (SELECT group_id FROM group_blacklist)
-        ORDER BY `#{escape(by)}` #{escape(order)}
+        ORDER BY `#{escape(by)}` #{escape(order)}, name DESC
         LIMIT ?
         OFFSET ?
       ].squish, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, lookback, lookback,

@@ -33,6 +33,14 @@ class Ability
       subscription.in_good_standing? && users.find_by(id: user.id).present?
     end
 
+    can :crud, Segment do |segment|
+      account = segment.account
+      users = account.users
+      subscription = account.subscription
+
+      subscription.in_good_standing? && users.find_by(id: user.id).present?
+    end
+
     can :crud, Score do |score|
       account = score.account
       users = account.users
@@ -43,14 +51,6 @@ class Ability
 
     can :crud, Connection do |connection|
       account = connection.account
-      users = account.users
-      subscription = account.subscription
-
-      subscription.in_good_standing? && users.find_by(id: user.id).present?
-    end
-
-    can :crud, Segment do |segment|
-      account = segment.account
       users = account.users
       subscription = account.subscription
 

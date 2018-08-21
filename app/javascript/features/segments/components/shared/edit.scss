@@ -1,0 +1,52 @@
+@import '../../../../lib/ui_common/score_theme.scss';
+
+.container {
+
+}
+
+.header {
+  position: relative;
+  line-height: 80px;
+  background-color: $contentBackground;
+  padding: 0 32px;
+  border-bottom: 1px solid $borderColor;
+}
+
+.actions {
+  float: right;
+
+  & > * {
+    margin-left: 10px;
+  }
+}
+
+.conditions {
+  background-color: $contentBackground;
+  border: 1px solid $borderColor;
+  border-radius: 5px;
+  margin: 30px;
+  padding: 25px;
+
+  /* TODO: Remove once filters is reworked */
+  :global(button i) {
+    vertical-align: bottom;
+    margin-left: 0;
+  }
+
+  /* TODO: Remove once filters is reworked */
+  :global(.filter-v2-list p) {
+    display: none;
+  }
+}
+
+.preview {
+  background-color: $contentBackground;
+  border: 1px solid $borderColor;
+  border-radius: 5px;
+  margin: 30px;
+}
+
+.tableHeader {
+  border-bottom: 1px solid $borderColor;
+  padding: 20px 25px;
+}

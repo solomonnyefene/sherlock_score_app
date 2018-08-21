@@ -7,38 +7,38 @@ class CRUDTransport {
     this.endpoints = endpoints;
   }
 
-  fetch(params = {}) {
-    return this.api.get(this.loadEndpoint(params));
+  fetch(options = {}) {
+    return this.api.get(this.loadEndpoint(options));
   }
 
-  create(params = {}) {
-    return this.api.post(this.mutateEndpoint(), params);
+  create(params = {}, options = {}) {
+    return this.api.post(this.mutateEndpoint(null, null, options), params);
   }
 
-  delete(id) {
-    return this.api.delete(this.mutateEndpoint(id));
+  delete(id, options = {}) {
+    return this.api.delete(this.mutateEndpoint(id, null, options));
   }
 
-  update(id, params) {
-    return this.api.put(this.mutateEndpoint(id), params);
+  update(id, params = {}, options = {}) {
+    return this.api.put(this.mutateEndpoint(id, null, options), params);
   }
 
-  clone(id) {
-    return this.api.post(this.mutateEndpoint(id, 'clone'));
+  clone(id, options = {}) {
+    return this.api.post(this.mutateEndpoint(id, 'clone', options));
   }
 
-  getAction(id, action, params = {}) {
-    return this.api.get(this.mutateEndpoint(id, action), { params, });
+  getAction(id, action, params = {}, options = {}) {
+    return this.api.get(this.mutateEndpoint(id, action, options), { params, });
   }
 
   postAction(id, action, params = {}) {
     return this.api.post(this.mutateEndpoint(id, action), params);
   }
 
-  mutateEndpoint(id, verb) {
+  mutateEndpoint(id, verb, options = {}) {
     const { mutate, } = this.endpoints;
     return compact([
-      mutate,
+      isFunction(mutate) ? mutate(options) : mutate,
       id,
       verb,
     ]).join('/');

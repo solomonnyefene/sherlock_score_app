@@ -1,0 +1,10 @@
+import scoresStore from 'features/score/stores/stores';
+
+export const segmentsPath = ({ scope }) => (
+  `/scores/${scoresStore.currentScoreId}/${scope}_segments`
+);
+export const segmentPath = ({ id }) => (
+  `/scores/${scoresStore.currentScoreId}/segments/${id}`
+);
+export const segmentsNewPath = () => segmentPath({ id: 'new' });
+export const segmentsEditPath = ({ id }) => `${segmentPath({ id })}/edit`;

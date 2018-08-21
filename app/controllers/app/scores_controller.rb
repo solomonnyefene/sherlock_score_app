@@ -10,6 +10,8 @@ module App
       authorize! :create, @score.product
 
       if @score.save
+        Segment.create_defaults_for(@score)
+
         RefreshWorker.perform_async(@score.id)
       else
         render_error status: 400, messages: @score.errors.full_messages

@@ -8,8 +8,8 @@ class PersistedModel extends Model {
     set(this, response);
   }
 
-  @action update(body = {}) {
-    return this.collection.update(this.id, body);
+  @action update(body = {}, options = {}) {
+    return this.collection.update(this.id, body, options);
   }
 
   @action load() {

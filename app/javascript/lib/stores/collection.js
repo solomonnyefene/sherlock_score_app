@@ -79,10 +79,10 @@ class Collection {
   }
 
   @action
-  create(body = {}) {
+  create(body = {}, options = {}) {
     this.reset();
 
-    return this.transportLayer.create(body)
+    return this.transportLayer.create(body, options)
       .then(this.mutateSuccess, this.syncError)
       .then((item) => {
         runInAction(() => { this.created = item; });
@@ -91,17 +91,17 @@ class Collection {
   }
 
   @action
-  update(id, body = {}) {
-    return this.transportLayer.update(id, body)
+  update(id, body = {}, options = {}) {
+    return this.transportLayer.update(id, body, options)
       .then(this.updateSuccess)
       .catch(error => Promise.reject(String(error)));
   }
 
   @action
-  delete(id) {
+  delete(id, options = {}) {
     this.reset();
 
-    return this.transportLayer.delete(id)
+    return this.transportLayer.delete(id, options)
       .then(() => this.deleteSuccess(id), this.syncError);
   }
 

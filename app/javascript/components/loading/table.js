@@ -11,7 +11,9 @@ class LoadingTable extends Component {
 
   render () {
     const { rows, columns, styles } = this.props;
-    const emptyColumns = new Array(columns).fill(0).map(column => ({ render: () => '' }));
+    const emptyColumns = new Array(columns).fill(0).map(column => (
+      { render: () => '' }
+    ));
     const emptyRow = new Array(columns).fill(0);
     const data = new Array(rows).fill(0).map(() => emptyRow);
 

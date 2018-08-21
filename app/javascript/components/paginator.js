@@ -1,9 +1,9 @@
 import React, { Component } from 'react';
-import { min } from 'underscore';
+import PropTypes from 'prop-types';
+import { noop } from 'lodash';
 import Pagination from 'components/pagination';
 
 import styles from './paginator.scss';
-
 
 const RESULTS_PER_PAGE = [
   { key: 10, name: '10' },
@@ -14,15 +14,27 @@ const RESULTS_PER_PAGE = [
 ];
 
 class Paginator extends Component {
-  _setResultsPerPage = option => {
-    this.props.onPerPageChange(option.key);
-  }
+  static propTypes = {
+    total: PropTypes.number,
+    perPage: PropTypes.number,
+    currentPage: PropTypes.number,
+    onPerPageChange: PropTypes.func,
+    onPageChange: PropTypes.func,
+  };
+
+  static defaultProps = {
+    total: 0,
+    perPage: 0,
+    currentPage: 0,
+    onPerPageChange: noop,
+    onPageChange: noop,
+  };
 
   _renderResultsRange = () => {
     const { total, perPage, currentPage } = this.props;
     const maxEnd = perPage * currentPage;
     const start = maxEnd - perPage + 1;
-    const end = min([total, maxEnd]);
+    const end = Math.min(total, maxEnd);
 
     return (
       <span> <strong>{start}-{end}</strong> of {total} </span>

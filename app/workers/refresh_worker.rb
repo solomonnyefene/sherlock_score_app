@@ -63,30 +63,17 @@ class RefreshWorker
     @segments ||= Segment.where(product_id: product.id)
   end
 
-  def seed_default_segments
-    default_segment_ids = DefaultSegments.new(score.id).all.map { |s| s[:id] }
-
-    existing_default_segments = score.segments.where.not(default_segment_id: nil)
-    existing_default_segment_ids = existing_default_segments.map { |s| s.default_segment_id }
-
-    missing_default_segment_ids = default_segment_ids - existing_default_segment_ids
-
-    missing_default_segment_ids.each do |default_segment_id|
-      puts "Creating default segment."
-      segment = Segment.create(product_id: product.id, default_segment_id: default_segment_id, score_id: score.id)
-    end
-  end
-
   def new_subjects_by_segment_id
     @new_subjects_by_segment_id ||= segments.map { |s| [s.id, new_subjects_by_segment(s)] }.to_h
   end
 
   def new_subjects_by_segment(segment)
     filter_tree ||= FilterTree::Filter.from_type(
+      **segment.config,
       db: db,
       timezone: product.timezone,
       profile_id: segment.score_id,
-      **segment.config
+      scope: segment.scope,
     )
 
     db.subjects_in_segment(segment.scope || "user", filter_tree.to_sql)
@@ -105,7 +92,6 @@ class RefreshWorker
       values = user_ids.map do |id|
         "(#{id}, #{score.id})"
       end
-
 
       if !values.empty?
         db.query(%[
@@ -129,46 +115,51 @@ class RefreshWorker
   def perform_segment_runner
     @product_id = product.id
 
-    seed_default_segments
-    new_subjects_by_segment_id.each do |segment_id, subjects|
-      segment = segments.find{ |s| s.id === segment_id }
-      id = segment.scope === "account" ? "group_id" : "user_id"
-      suffix = segment.scope === "account" ? "groups" : "users"
+    segments.each do |segment|
+      segment.start
+      subject = segment.scope == 'account' ? 'group' : 'user'
 
-      # Delete `segment_previous_users`
+      # delete previous users
       db.query(%[
-        DELETE FROM segment_previous_#{suffix} WHERE profile_id = ? AND segment_id = ?;
-      ].squish, score.id, segment_id)
+        DELETE FROM segment_previous_#{subject}s
+        WHERE profile_id = ?
+        AND segment_id = ?
+      ].squish, score.id, segment.id)
 
-      # Move `segment_current_users` -> `segment_previous_users`
+      # swap current users to previous users
       db.query(%[
-        INSERT INTO segment_previous_#{suffix} (segment_id, #{id}, profile_id)
-        SELECT segment_id, #{id}, profile_id
-        FROM segment_current_#{suffix}
-        WHERE profile_id = ? AND segment_id = ?;
-      ].squish, score.id, segment_id)
+        INSERT INTO segment_previous_#{subject}s
+        (segment_id, #{subject}_id, profile_id)
+          SELECT segment_id, #{subject}_id, profile_id
+          FROM segment_current_#{subject}s
+          WHERE profile_id = ?
+          AND segment_id = ?;
+      ].squish, score.id, segment.id)
 
-      # Delete `segment_current_users`
+      # delete current users (already swapped to previous)
       db.query(%[
-        DELETE FROM segment_current_#{suffix} WHERE profile_id = ? AND segment_id = ?;
-      ].squish, score.id, segment_id)
+        DELETE FROM segment_current_#{subject}s
+        WHERE profile_id = ?
+        AND segment_id = ?;
+      ].squish, score.id, segment.id)
 
-      # Insert new users for
-      values = subjects.map { |u| "(#{segment_id}, #{u}, #{score.id})" }
-      next if values.empty?
+      # insert new users for segment
+      subjects = new_subjects_by_segment(segment).compact
+
+      next if subjects.empty?
+
+      values = subjects.map do |subject_id|
+        "(#{segment.id}, #{subject_id}, #{score.id})"
+      end
 
       db.query(%[
-        INSERT INTO segment_current_#{suffix} (segment_id, #{id}, profile_id)
-        VALUES #{ values.join(",") };
+        INSERT INTO segment_current_#{subject}s (segment_id, #{subject}_id, profile_id)
+        VALUES #{values.join(',')};
       ].squish)
 
-      # Log the count of new users.
-      count = db.query(%[
-        SELECT COUNT(DISTINCT #{id}) as count
-        FROM segment_#{suffix}_joined
-        WHERE profile_id = ? AND segment_id = ?;
-      ].squish, score.id, segment_id).to_a.first["count"]
-      log "#{count} #{suffix} joined segment ##{segment_id}"
+      # TODO: anyway to handle segment error?
+
+      segment.complete
     end
 
     IntegrationRunnerWorker.perform_async(product.id, score.id)

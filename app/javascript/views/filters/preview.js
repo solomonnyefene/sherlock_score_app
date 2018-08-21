@@ -44,7 +44,8 @@ class PreviewFilter extends Component {
 
   static propTypes = {
     filter: PropTypes.object.isRequired,
-    score: PropTypes.object.isRequired
+    score: PropTypes.object.isRequired,
+    scope: PropTypes.string.isRequired,
   };
 
   constructor ({ filter }) {
@@ -55,9 +56,18 @@ class PreviewFilter extends Component {
     filter.on('treeChanged', this._debouncedFetch);
   }
 
-  componentDidMount() {
+  componentDidMount () {
     if (this.props.prefetch) {
       this._fetch()
+    }
+  }
+
+  componentDidUpdate (prevProps) {
+    if (JSON.stringify(this.props.filter) !== JSON.stringify(prevProps.filter)) {
+      prevProps.filter.off('change', this._debouncedFetch);
+      prevProps.filter.off('treeChanged', this._debouncedFetch);
+
+      this._fetch();
     }
   }
 
@@ -69,8 +79,9 @@ class PreviewFilter extends Component {
   }
 
   _fetch () {
-    const { score, filter } = this.props;
-    const params = window.encodeURIComponent(JSON.stringify(filter.toJSON()));
+    const { score, scope, filter } = this.props;
+    const json = { ...filter.toJSON(), scope };
+    const params = window.encodeURIComponent(JSON.stringify(json));
     const url = `/queries/scores/${score.id}/segments/preview?segment=${params}`;
 
     if (filter.isValid()) {
@@ -83,11 +94,11 @@ class PreviewFilter extends Component {
   }
 
   render () {
-    const { filter } = this.props;
+    const { filter, scope } = this.props;
     const { preview = [], loading } = this.state;
 
     return (
-        <Table emptyMessage={ (!filter.isEmpty() && !filter.isValid()) ? "Something's up with your filter..." : 'No results.' } loading={loading} loaderRowCount={5} data={preview} columns={COLUMNS[filter.scope || "user"]} />
+        <Table emptyMessage={ (!filter.isEmpty() && !filter.isValid()) ? "Something's up with your filter..." : 'No results.' } loading={loading} loaderRowCount={5} data={preview} columns={COLUMNS[scope]} />
     );
   }
 }

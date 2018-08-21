@@ -30,9 +30,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const lastExport = window.Score.lastExport;
 
   if (window.Raven) {
-    const DSN = 'https://5b428bfdae794bb0abd14df9e6f92455@sentry.io/1246426';
+    // const DSN = 'https://5b428bfdae794bb0abd14df9e6f92455@sentry.io/1246426';
 
-    window.Raven.config(DSN).install();
+    // window.Raven.config(DSN).install();
   }
 
   $.ajaxSetup({

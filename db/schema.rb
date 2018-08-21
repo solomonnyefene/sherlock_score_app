@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20180723161554) do
+ActiveRecord::Schema.define(version: 20180817203735) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
@@ -95,6 +95,11 @@ ActiveRecord::Schema.define(version: 20180723161554) do
     t.json "filter_definition"
     t.integer "default_segment_id"
     t.integer "score_id", null: false
+    t.string "scope", default: "user", null: false
+    t.boolean "default", default: false, null: false
+    t.string "status", default: "completed", null: false
+    t.text "status_message"
+    t.datetime "status_changed_at", default: -> { "CURRENT_TIMESTAMP" }, null: false
     t.index ["product_id"], name: "index_segments_on_product_id"
   end
 

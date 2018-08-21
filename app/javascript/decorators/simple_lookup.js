@@ -27,7 +27,7 @@ const lookup = options => (
       }
 
       componentDidUpdate (prevProps) {
-        if (prevProps.currentScore.id !== this.props.currentScore.id) {
+        if (options.shouldUpdate(prevProps, this.props)) {
           this.setState({ lookup: null }, () => this._performLookup());
         }
       }

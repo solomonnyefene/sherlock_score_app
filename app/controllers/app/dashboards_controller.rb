@@ -2,6 +2,13 @@ module App
   class DashboardsController < KmAuthenticatedController
     load_resource :score
 
+    BUCKET_TO_NAME = {
+      1 => 'Most Engaged',
+      2 => 'Engaged',
+      3 => 'Passive',
+      4 => 'Least Engaged'
+    }.freeze
+
     def summary
       authorize! :read, @score
 
@@ -25,7 +32,8 @@ module App
         @last_export = db.updated_at
         @quantiles = db.score_quantiles(@score.id, **query_params).map do |quantile|
           segment = @score.segments.find_by(
-            default_segment_id: 5 - quantile[:bucket].to_i
+            default: true,
+            name: BUCKET_TO_NAME[quantile[:bucket].to_i]
           )
 
           quantile[:segment_id] = segment.id

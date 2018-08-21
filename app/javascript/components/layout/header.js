@@ -8,6 +8,7 @@ import ScoreSelector from 'features/score/containers/score_selector';
 import style from './header.scss';
 import logo from './logo.png';
 import { injectStores } from 'lib/stores';
+import { segmentsPath } from 'features/segments/routes/helpers';
 
 const stores = {
   scoresStore: 'scoresStore'
@@ -31,7 +32,7 @@ class Header extends Component {
       { name: 'Users', to: `/scores/${id}/users` },
       { name: 'Accounts', to: `/scores/${id}/accounts` },
       { name: 'Activity', to: `/scores/${id}/activity` },
-      { name: 'Segments', to: `/scores/${id}/segments/users` },
+      { name: 'Segments', to: segmentsPath({ scope: 'user' }) },
     ];
 
     return (
