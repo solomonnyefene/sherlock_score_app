@@ -13,7 +13,7 @@ module App
             segment_id: segment.id,
             **query_params
           )
-        end
+        end.compact
       end
     end
 

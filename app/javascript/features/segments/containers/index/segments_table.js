@@ -57,7 +57,7 @@ class SegmentsTableContainer extends Component {
     const custom = segmentsStore.segments.scope(scope);
     const data = [...defaults, ...custom].map(segment => {
       const results = get(lookup, 'segments', []);
-      const result = find(results, { id: segment.id }) || {};
+      const result = find(results, { segment_id: segment.id }) || {};
 
       return {
         id: segment.id,
