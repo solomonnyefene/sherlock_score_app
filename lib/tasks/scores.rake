@@ -68,16 +68,10 @@ namespace :scores do
 
   desc 'Refresh all scores'
   task refresh: :environment do |_task|
-    Product.find_in_batches.each do |batch|
-      batch.each do |product|
-        db = ReportingDB::Connection.new(product.reporting_database)
-        begin
-          product.scores.each do |score|
-            RefreshWorker.perform_async(score.id)
-          end
-        ensure
-          db.close
-        end
+    Score.find_in_batches.each do |batch|
+      batch.each do |score|
+        Rails.logger.info("Submitting async refresh job for score profile #{score.id}")
+        RefreshWorker.perform_async(score.id)
       end
     end
   end
