@@ -62,7 +62,7 @@ module FilterTree
         min_timestamp = (Date.today - days_ago_min).to_time.strftime('%s%3N')
         max_timestamp = (Date.today - days_ago_max).to_time.strftime('%s%3N')
 
-        "created_at BETWEEN #{db.escape(min_timestamp)} AND #{db.escape(max_timestamp)}"
+        "created_at BETWEEN #{db.escape(max_timestamp)} AND #{db.escape(min_timestamp)}"
       end
 
       private
