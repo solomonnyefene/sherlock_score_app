@@ -20,10 +20,6 @@ const lookup = options => (
 
       state = {
         lookup: null,
-        order: null,
-        by: null,
-        limit: 10,
-        offset: 0,
       };
 
       componentDidMount () {
