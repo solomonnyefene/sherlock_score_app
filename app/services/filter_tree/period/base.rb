@@ -51,10 +51,7 @@ module FilterTree
         days_ago_min = [(zero - end_date.to_date).to_i, MIN_SCORE_DAYS_AGO].max
         days_ago_max = [(zero - start_date.to_date).to_i, MAX_SCORE_DAYS_AGO].min
 
-        %[
-          AND days_ago >= #{db.escape(days_ago_min)}
-          AND days_ago <= #{db.escape(days_ago_max)}
-        ].squish
+        "days_ago BETWEEN #{db.escape(days_ago_min)} AND #{db.escape(days_ago_max)}"
       end
 
       def to_timestamp_sql
@@ -62,14 +59,10 @@ module FilterTree
         days_ago_min = [(zero - end_date.to_date).to_i, MIN_SCORE_DAYS_AGO].max
         days_ago_max = [(zero - start_date.to_date).to_i, MAX_SCORE_DAYS_AGO].min
 
-        min_timstamp = (Date.today - days_ago_min).to_time.strftime('%s%3N')
-        max_timstamp = (Date.today - days_ago_max).to_time.strftime('%s%3N')
+        min_timestamp = (Date.today - days_ago_min).to_time.strftime('%s%3N')
+        max_timestamp = (Date.today - days_ago_max).to_time.strftime('%s%3N')
 
-        %[
-          WHERE
-            created_at <= #{db.escape(min_timstamp)}
-            AND created_at >= #{db.escape(max_timstamp)}
-        ].squish
+        "created_at BETWEEN #{db.escape(max_timestamp)} AND #{db.escape(min_timestamp)}"
       end
 
       private

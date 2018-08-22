@@ -19,6 +19,7 @@ module FilterTree
     validates :max, numericality: { only_float: true, greater_than_or_equal_to: 0 }, if: :ranged?
     validate :range_is_valid, if: :ranged?
     validates :score_id, presence: true, numericality: { only_integer: true }
+    validates :profile_id, presence: true, numericality: { only_integer: true }
     validates :negate, inclusion: { in: [true, false], message: 'must be a Boolean' }
 
     def initialize(**attrs)
@@ -34,22 +35,68 @@ module FilterTree
     end
 
     def to_sql
-      if negate
-        where_direction = 'score_change < 0 AND'
-      else
-        where_direction = 'score_change > 0 AND'
-      end
+      meth = "#{scope}_sql"
+      send(meth)
+    end
 
+    def account_sql
+      %[
+        SELECT group_id
+        FROM (
+          SELECT
+            group_id,
+            AVG(score_today) AS score_today,
+            AVG(score_today - score_last_period) AS score_change
+          FROM user_groups
+          INNER JOIN (
+            SELECT
+              user_id,
+              1 - EXP(SUM(IF(days_ago < #{score.lookback}, score, 0))
+                      * (SELECT -lambda FROM score_parameters
+                         WHERE duration = #{score.lookback}
+                         AND profile_id = #{db.escape(profile_id)}))
+                AS score_today,
+              1 - EXP(SUM(IF(days_ago >= #{score.lookback}, score, 0))
+                      * (SELECT -lambda FROM score_parameters
+                         WHERE duration = #{score.lookback}
+                         AND profile_id = #{db.escape(profile_id)}))
+                AS score_last_period
+            FROM user_event_profile_scores
+            WHERE days_ago < #{score.lookback * 2} AND profile_id = #{db.escape(profile_id)}
+            GROUP BY user_id
+          ) AS user_scores USING (user_id)
+          GROUP BY group_id
+        ) group_scores
+        WHERE #{negate ? 'NOT' : ''} (#{where_sql})
+      ].squish
+    end
+
+    def user_sql
       %[
         SELECT user_id
         FROM (
-          SELECT user_id,
-            (score_today - score_#{score.lookback}d_ago) as score_change
-          FROM
-          current_user_score_trends_#{score.lookback}d
-        ) trends
-        WHERE #{ where_direction }
-          #{where_sql}
+          SELECT
+            user_id,
+            score_today - score_last_period AS score_change
+          FROM (
+            SELECT
+              user_id,
+              1 - EXP(SUM(IF(days_ago < #{score.lookback}, score, 0))
+                      * (SELECT -lambda FROM score_parameters
+                         WHERE duration = #{score.lookback}
+                         AND profile_id = #{db.escape(profile_id)}))
+                AS score_today,
+              1 - EXP(SUM(IF(days_ago >= #{score.lookback}, score, 0))
+                      * (SELECT -lambda FROM score_parameters
+                         WHERE duration = #{score.lookback}
+                         AND profile_id = #{db.escape(profile_id)}))
+                AS score_last_period
+            FROM user_event_profile_scores
+            WHERE days_ago < #{score.lookback * 2} AND profile_id = #{db.escape(profile_id)}
+            GROUP BY user_id
+          ) user_scores
+        ) user_scores_2
+        WHERE #{negate ? 'NOT' : ''} (#{where_sql})
       ].squish
     end
 

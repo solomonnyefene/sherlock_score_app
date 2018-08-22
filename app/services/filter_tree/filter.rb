@@ -84,10 +84,6 @@ module FilterTree
     end
 
     def profile_filter?
-      profile_id.nil?
-    end
-
-    def segment_filter?
       profile_id.present?
     end
 

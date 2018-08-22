@@ -1,6 +1,6 @@
 module FilterTree
   class ScoreFilter < FilterTree::Filter
-    attr_reader :db, :type, :comparison_mode, :comparison_string, :min, :max, :score_id
+    attr_reader :db, :type, :comparison_mode, :comparison_string, :min, :max, :score_id, :negate
 
     COMPARISON_MODES = %w(
       equals
@@ -19,6 +19,8 @@ module FilterTree
     validates :max, numericality: { only_float: true, greater_than_or_equal_to: 0 }, if: :ranged?
     validate :range_is_valid, if: :ranged?
     validates :score_id, presence: true, numericality: { only_integer: true }
+    validates :profile_id, presence: true, numericality: { only_integer: true }
+    validates :negate, inclusion: { in: [true, false], message: 'must be a Boolean' }
 
     def initialize(**attrs)
       convert_kwargs_to_camel_case!(attrs)
@@ -29,6 +31,7 @@ module FilterTree
       @min = attrs[:comparisonRangeMin].to_f / 100
       @max = attrs[:comparisonRangeMax].to_f / 100
       @score_id = attrs[:scoreId]
+      @negate = attrs[:negate]
     end
 
     def to_sql
@@ -39,36 +42,59 @@ module FilterTree
     def account_sql
       %[
         SELECT group_id
-        FROM current_group_score_trends_#{score.lookback}d
-        WHERE #{where_sql}
+        FROM (
+          SELECT
+            group_id,
+            AVG(score_today) AS score_today
+          FROM user_groups
+          INNER JOIN (
+            SELECT
+              user_id,
+              1 - EXP(SUM(score)
+                      * (SELECT -lambda FROM score_parameters
+                         WHERE duration = #{score.lookback}
+                         AND profile_id = #{db.escape(profile_id)}))
+                AS score_today
+            FROM user_event_profile_scores
+            WHERE days_ago < #{score.lookback} AND profile_id = #{db.escape(profile_id)}
+            GROUP BY user_id
+          ) AS user_scores USING (user_id)
+          GROUP BY group_id
+        ) group_scores
+        WHERE #{negate ? 'NOT' : ''} (#{where_sql})
       ].squish
     end
 
     def user_sql
       %[
         SELECT user_id
-        FROM current_user_score_trends_#{score.lookback}d
-        WHERE #{where_sql}
+        FROM (
+          SELECT
+            user_id,
+            1 - EXP(SUM(score)
+                    * (SELECT -lambda FROM score_parameters
+                       WHERE duration = #{score.lookback}
+                       AND profile_id = #{db.escape(profile_id)}))
+              AS score_today
+          FROM user_event_profile_scores
+          WHERE days_ago < #{score.lookback} AND profile_id = #{db.escape(profile_id)}
+          GROUP BY user_id
+        ) user_scores
+        WHERE #{negate ? 'NOT' : ''} (#{where_sql})
       ].squish
     end
 
     def where_sql
       comparison_score = db.escape(comparison_string)
       case comparison_mode
-      when 'equals' then "#{where_profile_sql} score_today = #{comparison_score}"
-      when 'greater_than' then "#{where_profile_sql} score_today > #{comparison_score}"
-      when 'less_than' then "#{where_profile_sql} score_today < #{comparison_score}"
-      when 'greater_than_or_equal_to' then "#{where_profile_sql} score_today >= #{comparison_score}"
-      when 'less_than_or_equal_to' then "#{where_profile_sql} score_today <= #{comparison_score}"
-      when 'in_range' then "#{where_profile_sql} score_today BETWEEN #{db.escape(min)} AND #{db.escape(max)}"
+      when 'equals' then "score_today = #{comparison_score}"
+      when 'greater_than' then "score_today > #{comparison_score}"
+      when 'less_than' then "score_today < #{comparison_score}"
+      when 'greater_than_or_equal_to' then "score_today >= #{comparison_score}"
+      when 'less_than_or_equal_to' then "score_today <= #{comparison_score}"
+      when 'in_range' then "score_today BETWEEN #{db.escape(min)} AND #{db.escape(max)}"
       else
-        "#{where_profile_sql} score_today != 0" # Waste of space?
-      end
-    end
-
-    def where_profile_sql
-      if segment_filter?
-        "profile_id = #{db.escape(profile_id)} AND "
+        "score_today > 0"
       end
     end
 

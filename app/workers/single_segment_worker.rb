@@ -49,41 +49,32 @@ class SingleSegmentWorker
         SELECT segment_id, #{subject}_id, profile_id
         FROM segment_current_#{subject}s
         WHERE profile_id = ?
-        AND segment_id = ?;
+        AND segment_id = ?
     ].squish, @segment.score_id, @segment.id)
 
     # delete current users (already swapped to previous)
     db.query(%[
       DELETE FROM segment_current_#{subject}s
       WHERE profile_id = ?
-      AND segment_id = ?;
+      AND segment_id = ?
     ].squish, @segment.score_id, @segment.id)
 
-    # insert new users for segment
-    subjects = new_subjects_by_segment(@segment).compact
-
-    return if subjects.empty?
-
-    values = subjects.map do |subject_id|
-      "(#{@segment.id}, #{subject_id}, #{@segment.score_id})"
-    end
-
     db.query(%[
-      INSERT INTO segment_current_#{subject}s (segment_id, #{subject}_id, profile_id)
-      VALUES #{values.join(',')};
+      INSERT IGNORE INTO segment_current_#{subject}s
+      (segment_id, #{subject}_id, profile_id)
+        SELECT #{@segment.id}, #{subject}_id, #{@segment.score_id}
+        FROM (#{segment_filter_tree(@segment).to_sql}) subjects
     ].squish)
   end
 
-  def new_subjects_by_segment(segment)
-    filter_tree ||= FilterTree::Filter.from_type(
+  def segment_filter_tree(segment)
+    FilterTree::Filter.from_type(
       **segment.config,
       db: db,
       timezone: segment.score.product.timezone,
       profile_id: segment.score_id,
       scope: segment.scope
     )
-
-    db.subjects_in_segment(segment.scope, filter_tree.to_sql)
   end
 
   def log(message, level = :info)

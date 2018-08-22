@@ -26,7 +26,8 @@ module FilterTree
 
     # This should select DISTINCT group_id if the scope if group
     def to_sql
-      return operands.first.to_sql if operands.length == 1
+      # FIXME: enable this optimization once subqueries return distinct users/groups from the profile
+      # return operands.first.to_sql if operands.length == 1
 
       id = user_segment? ? "user_id" : "group_id"
 
@@ -39,26 +40,32 @@ module FilterTree
         ) #{id}s
         #{where}
         GROUP BY #{id}
-        HAVING COUNT(*) = #{operands.length};
+        HAVING COUNT(*) = #{operands.length}
       ].squish
     end
 
     private
 
     def where
+      clauses = []
       if account_segment?
-        if segment_filter?
-          "WHERE group_id IN (SELECT group_id FROM current_group_score_trends_7d WHERE profile_id = #{db.escape(profile_id)} AND group_id NOT IN (SELECT group_id FROM group_blacklist))"
-        else
-          "WHERE group_id NOT IN (SELECT group_id FROM group_blacklist)"
+        if profile_filter?
+          clauses << %[
+            group_id IN (
+              SELECT group_id
+              FROM user_groups
+              INNER JOIN profile_users USING (user_id)
+            )
+          ].squish
         end
+        clauses << 'group_id NOT IN (SELECT group_id FROM group_blacklist)'
       else
-        if segment_filter?
-          "WHERE user_id IN (SELECT user_id FROM profile_users WHERE profile_id = #{db.escape(profile_id)} AND user_id NOT IN (SELECT user_id FROM user_blacklist))"
-        else
-          "WHERE user_id NOT IN (SELECT user_id FROM user_blacklist)"
+        if profile_filter?
+          clauses << "user_id IN (SELECT user_id FROM profile_users WHERE profile_id = #{db.escape(profile_id)})"
         end
+        clauses << 'user_id NOT IN (SELECT user_id FROM user_blacklist)'
       end
+      "WHERE #{clauses.join(' AND ')}"
     end
 
     def children

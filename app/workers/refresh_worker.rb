@@ -54,10 +54,6 @@ class RefreshWorker
     @product ||= score.product
   end
 
-  def user_ids
-    @user_ids ||= db.subjects_in_segment("user", filter_tree.to_sql)
-  end
-
   def filter_tree
     @filter_tree ||= FilterTree::Filter.from_type(
       db: db,
@@ -70,20 +66,14 @@ class RefreshWorker
     @segments ||= @score.segments
   end
 
-  def new_subjects_by_segment_id
-    @new_subjects_by_segment_id ||= segments.map { |s| [s.id, new_subjects_by_segment(s)] }.to_h
-  end
-
-  def new_subjects_by_segment(segment)
-    filter_tree ||= FilterTree::Filter.from_type(
+  def segment_filter_tree(segment)
+    FilterTree::Filter.from_type(
       **segment.config,
       db: db,
       timezone: product.timezone,
       profile_id: segment.score_id,
-      scope: segment.scope,
+      scope: segment.scope
     )
-
-    db.subjects_in_segment(segment.scope || "user", filter_tree.to_sql)
   end
 
   def perform_filter_work
@@ -95,17 +85,10 @@ class RefreshWorker
         DELETE FROM profile_users WHERE profile_id = ?
       ].squish, score.id)
 
-      # Insert new users for each segment.
-      values = user_ids.map do |id|
-        "(#{id}, #{score.id})"
-      end
-
-      if !values.empty?
-        db.query(%[
-          INSERT INTO profile_users(user_id, profile_id)
-          VALUES #{ values.join(",") };
-        ].squish)
-      end
+      db.query(%[
+        INSERT IGNORE INTO profile_users (user_id, profile_id)
+        SELECT user_id, #{score.id} FROM (#{filter_tree.to_sql}) subjects
+      ].squish)
     else
       # Delete relevant `profile_users`
       db.query(%[
@@ -114,7 +97,7 @@ class RefreshWorker
 
       db.query(%[
         INSERT INTO profile_users(user_id, profile_id)
-        SELECT id as user_id, #{score.id} FROM users;
+        SELECT id as user_id, #{score.id} FROM users
       ].squish)
     end
   end
@@ -140,28 +123,21 @@ class RefreshWorker
           SELECT segment_id, #{subject}_id, profile_id
           FROM segment_current_#{subject}s
           WHERE profile_id = ?
-          AND segment_id = ?;
+          AND segment_id = ?
       ].squish, score.id, segment.id)
 
       # delete current users (already swapped to previous)
       db.query(%[
         DELETE FROM segment_current_#{subject}s
         WHERE profile_id = ?
-        AND segment_id = ?;
+        AND segment_id = ?
       ].squish, score.id, segment.id)
 
-      # insert new users for segment
-      subjects = new_subjects_by_segment(segment).compact
-
-      next if subjects.empty?
-
-      values = subjects.map do |subject_id|
-        "(#{segment.id}, #{subject_id}, #{score.id})"
-      end
-
       db.query(%[
-        INSERT INTO segment_current_#{subject}s (segment_id, #{subject}_id, profile_id)
-        VALUES #{values.join(',')};
+        INSERT IGNORE INTO segment_current_#{subject}s
+        (segment_id, #{subject}_id, profile_id)
+          SELECT #{segment.id}, #{subject}_id, #{score.id}
+          FROM (#{segment_filter_tree(segment).to_sql}) subjects
       ].squish)
 
       # TODO: anyway to handle segment error?

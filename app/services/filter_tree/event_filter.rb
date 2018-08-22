@@ -44,62 +44,48 @@ module FilterTree
     private
 
     def account_sql
-      if negate
-        %[
-          SELECT id as group_id
-          FROM groups
-          WHERE id NOT IN (
-            SELECT DISTINCT(group_id)
-            FROM #{event_counts_table} uec
-            JOIN user_groups ug ON uec.user_id = ug.user_id
+      %[
+        SELECT id AS group_id
+        FROM groups
+        LEFT JOIN (
+          SELECT DISTINCT group_id
+          FROM user_groups
+          INNER JOIN (
+            SELECT user_id
+            FROM #{event_counts_table}
             WHERE event_id = #{db.escape(event)}
-            #{date_range_with_ever}
-            #{frequency_sql}
-          )
-        ].squish
-      else
-        %[
-          SELECT DISTINCT(group_id)
-          FROM #{event_counts_table} uec
-          JOIN user_groups ug ON uec.user_id = ug.user_id
-          WHERE event_id = #{db.escape(event)}
-          #{date_range_with_ever}
-          #{frequency_sql}
-        ].squish
-      end
+              AND #{date_range_sql}
+            GROUP BY user_id
+            HAVING #{frequency_sql}
+          ) matching_users USING (user_id)
+        ) matching_groups ON groups.id = matching_gropus.group_id
+        WHERE matching_groups.group_id IS #{negate ? '' : 'NOT'} NULL
+      ].squish
     end
 
     def user_sql
-      if negate
-        %[
-          SELECT id as user_id
-          FROM users
-          WHERE id NOT IN (
-            SELECT DISTINCT(user_id)
-            FROM #{event_counts_table}
-            WHERE event_id = #{db.escape(event)}
-            #{date_range_with_ever}
-            #{frequency_sql}
-          )
-        ].squish
-      else
-        %[
-          SELECT DISTINCT(user_id)
+      %[
+        SELECT id AS user_id
+        FROM users
+        LEFT JOIN (
+          SELECT user_id
           FROM #{event_counts_table}
           WHERE event_id = #{db.escape(event)}
-          #{date_range_with_ever}
-          #{frequency_sql}
-        ].squish
-      end
+            AND #{date_range_sql}
+          GROUP BY user_id
+          HAVING #{frequency_sql}
+        ) matching_users ON users.id = matching_users.user_id
+        WHERE matching_users.user_id IS #{negate ? '' : 'NOT'} NULL
+      ].squish
     end
 
     def frequency_sql
       case frequency_occurrence
-      when 'at_least' then "AND count >= #{db.escape(frequency_value)}"
-      when 'at_most' then "AND count <= #{db.escape(frequency_value)}"
-      when 'exactly' then "AND count = #{db.escape(frequency_value)}"
+      when 'at_least' then "SUM(count) >= #{db.escape(frequency_value)}"
+      when 'at_most' then "SUM(count) <= #{db.escape(frequency_value)}"
+      when 'exactly' then "SUM(count) = #{db.escape(frequency_value)}"
       else
-        'AND count >= 1'
+        'SUM(count) >= 1'
       end
     end
 
@@ -119,12 +105,10 @@ module FilterTree
       end
     end
 
-    def date_range_with_ever
-      if ever?
-        ""
-      else
-        date_range&.to_sql
-      end
+    def date_range_sql
+      return '1=1' if ever?
+
+      date_range.to_sql
     end
 
     def ever?
