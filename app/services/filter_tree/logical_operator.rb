@@ -47,19 +47,19 @@ module FilterTree
     private
 
     def where
+      clauses = []
       if account_segment?
         if profile_filter?
-          "WHERE group_id IN (SELECT group_id FROM current_group_score_trends_7d WHERE profile_id = #{db.escape(profile_id)} AND group_id NOT IN (SELECT group_id FROM group_blacklist))"
-        else
-          "WHERE group_id NOT IN (SELECT group_id FROM group_blacklist)"
+          clauses << "group_id IN (SELECT group_id FROM current_group_score_trends_7d WHERE profile_id = #{db.escape(profile_id)})"
         end
+        clauses << 'group_id NOT IN (SELECT group_id FROM group_blacklist)'
       else
         if profile_filter?
-          "WHERE user_id IN (SELECT user_id FROM profile_users WHERE profile_id = #{db.escape(profile_id)} AND user_id NOT IN (SELECT user_id FROM user_blacklist))"
-        else
-          "WHERE user_id NOT IN (SELECT user_id FROM user_blacklist)"
+          clauses << "user_id IN (SELECT user_id FROM profile_users WHERE profile_id = #{db.escape(profile_id)})"
         end
+        clauses << 'user_id NOT IN (SELECT user_id FROM user_blacklist)'
       end
+      "WHERE #{clauses.join(' AND ')}"
     end
 
     def children
