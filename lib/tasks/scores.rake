@@ -65,4 +65,23 @@ namespace :scores do
       end
     end
   end
+
+  desc 'Refresh all scores'
+  task refresh: :environment do |_task|
+    Product.find_in_batches.each do |batch|
+      batch.each do |product|
+        begin
+          db = ReportingDB::Connection.new(product.reporting_database)
+
+          product.scores.each do |score|
+            RefreshWorker.perform_async(score.id)
+          end
+        rescue Mysql2::Error => e
+          Rails.logger.warn(e.message)
+        ensure
+          db.close
+        end
+      end
+    end
+  end
 end
