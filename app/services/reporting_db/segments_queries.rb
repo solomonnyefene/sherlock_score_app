@@ -57,7 +57,7 @@ module ReportingDB
       query(%[
         SELECT
           segment_id,
-          COUNT(user_id) as count,
+          COUNT(segment_current_users.user_id) as count,
           AVG(score) as average_score
         FROM segment_current_users
         INNER JOIN (
@@ -72,12 +72,12 @@ module ReportingDB
           WHERE days_ago < ? AND profile_id = ?
           GROUP BY user_id
           HAVING SUM(score) > 0
-        ) user_scores USING (user_id)
+        ) user_scores ON user_scores.user_id = segment_current_users.user_id AND segment_current_users.profile_id = ?
         WHERE user_scores.user_id NOT IN (SELECT user_id FROM user_blacklist)
         #{options[:segment_id] ? "AND segment_id = #{escape(options[:segment_id])}" : ''}
         GROUP BY segment_id
         ORDER BY segment_id
-      ].squish, lookback, profile_id, lookback, profile_id).to_a.first
+      ].squish, lookback, profile_id, lookback, profile_id, profile_id).to_a.first
     end
 
     def segment_users(profile_id:, segment_id:, lookback:, limit: 50, offset: 0, order: 'DESC', by: 'score', **options)
@@ -114,7 +114,7 @@ module ReportingDB
           FROM user_event_profile_scores
           WHERE days_ago < ? * 2 AND profile_id = ?
           GROUP BY user_id
-        ) AS scores USING (user_id)
+        ) scores ON scores.user_id = segment_current_users.user_id AND segment_current_users.profile_id = ?
         INNER JOIN user_trait_values utv
            ON utv.user_id = segment_current_users.user_id
           AND utv.trait_id = (SELECT id FROM traits WHERE name = 'email' AND scope = 'user')
@@ -125,14 +125,14 @@ module ReportingDB
         LIMIT ?
         OFFSET ?
       ].squish, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, lookback, lookback,
-        profile_id, lookback, profile_id, segment_id, limit, offset).to_a
+        profile_id, lookback, profile_id, profile_id, segment_id, limit, offset).to_a
     end
 
     def segment_account_summary(profile_id:, lookback:, **options)
       query(%[
         SELECT
           segment_id,
-          COUNT(group_id) as count,
+          COUNT(segment_current_groups.group_id) as count,
           AVG(score) as average_score
         FROM segment_current_groups
         INNER JOIN (
@@ -155,12 +155,12 @@ module ReportingDB
           ) user_scores USING (user_id)
           WHERE user_scores.user_id NOT IN (SELECT user_id FROM user_blacklist)
           GROUP BY group_id
-        ) group_scores USING (group_id)
+        ) group_scores ON group_scores.group_id = segment_current_groups.group_id AND segment_current_groups.profile_id = ?
         WHERE group_scores.group_id NOT IN (SELECT group_id FROM group_blacklist)
         #{options[:segment_id] ? "AND segment_id = #{escape(options[:segment_id])}" : ''}
         GROUP BY segment_id
         ORDER BY segment_id
-      ].squish, lookback, profile_id, lookback, profile_id).to_a.first
+      ].squish, lookback, profile_id, lookback, profile_id, profile_id).to_a.first
     end
 
     def segment_accounts(trait_scope:, **options)
@@ -225,14 +225,14 @@ module ReportingDB
           LEFT JOIN trait_values tv ON tv.id = last_value_id
           WHERE user_scores.user_id NOT IN (SELECT user_id FROM user_blacklist)
           GROUP BY group_id
-        ) group_scores ON segment_current_groups.group_id = group_scores.id
+        ) group_scores ON group_scores.id = segment_current_groups.group_id AND segment_current_groups.profile_id = ?
         WHERE segment_id = ?
           AND id NOT IN (SELECT group_id FROM group_blacklist)
         ORDER BY `#{escape(by)}` #{escape(order)}, name DESC
         LIMIT ?
         OFFSET ?
       ].squish, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, lookback, lookback,
-        profile_id, lookback, profile_id, display_trait, segment_id, limit, offset).to_a
+        profile_id, lookback, profile_id, display_trait, profile_id, segment_id, limit, offset).to_a
     end
 
     def segment_accounts_with_group_scoped_name(profile_id:, display_trait:, segment_id:, lookback:, limit: 50, offset: 0, order: 'DESC', by: 'score', **options)
@@ -285,7 +285,7 @@ module ReportingDB
           ) user_scores USING (user_id)
           WHERE user_scores.user_id NOT IN (SELECT user_id FROM user_blacklist)
           GROUP BY group_id
-        ) group_scores ON segment_current_groups.group_id = group_scores.id
+        ) group_scores ON group_scores.id = segment_current_groups.group_id AND segment_current_groups.profile_id = ?
         LEFT JOIN group_trait_values gtv
           ON gtv.group_id = group_scores.id
          AND gtv.trait_id = (SELECT id FROM traits WHERE name = ? AND scope = 'group')
@@ -296,7 +296,7 @@ module ReportingDB
         LIMIT ?
         OFFSET ?
       ].squish, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, lookback, lookback,
-        profile_id, lookback, profile_id, display_trait, segment_id, limit, offset).to_a
+        profile_id, lookback, profile_id, display_trait, profile_id, segment_id, limit, offset).to_a
     end
 
     def segments_by_user(user_id, profile_id)
