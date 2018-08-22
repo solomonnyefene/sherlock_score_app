@@ -10,7 +10,7 @@ module FilterTree
 
     def account_sql
       %[
-        SELECT group_id
+        SELECT DISTINCT group_id
         FROM group_traits_resolved_values
         WHERE trait_id = #{db.escape(property)}
           AND #{negate ? 'NOT' : ''} (#{comparison_sql})
@@ -19,7 +19,7 @@ module FilterTree
 
     def user_sql
       %[
-        SELECT user_id
+        SELECT DISTINCT user_id
         FROM user_traits_resolved_values
         WHERE trait_id = #{db.escape(property)}
           AND #{negate ? 'NOT' : ''} (#{comparison_sql})
@@ -30,7 +30,7 @@ module FilterTree
 
     def comparison_sql
       case comparison_mode
-      when 'empty' then "last_value = ''"
+      when 'empty' then 'last_value IS NULL'
       when 'contains' then "last_value LIKE '%#{db.escape(comparison_string)}%'"
       when 'starts_with' then "last_value LIKE '#{db.escape(comparison_string)}%'"
       when 'begins_with' then "last_value LIKE '#{db.escape(comparison_string)}%'"
