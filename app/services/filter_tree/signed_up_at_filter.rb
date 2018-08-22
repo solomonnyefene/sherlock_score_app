@@ -18,7 +18,7 @@ module FilterTree
       %[
         SELECT id as group_id
         FROM groups
-        #{date_range&.to_timestamp_sql}
+        WHERE #{where_sql}
       ].squish
     end
 
@@ -26,11 +26,17 @@ module FilterTree
       %[
         SELECT id as user_id
         FROM users
-        #{date_range&.to_timestamp_sql}
+        WHERE #{where_sql}
       ].squish
     end
 
     private
+
+    def where_sql
+      return '1=1' if date_range.nil?
+
+      date_range.to_timestamp_sql
+    end
 
     def score
       @score ||= Score.find(score_id)
