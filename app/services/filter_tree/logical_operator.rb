@@ -50,7 +50,13 @@ module FilterTree
       clauses = []
       if account_segment?
         if profile_filter?
-          clauses << "group_id IN (SELECT group_id FROM current_group_score_trends_7d WHERE profile_id = #{db.escape(profile_id)})"
+          clauses << %[
+            group_id IN (
+              SELECT group_id
+              FROM user_groups
+              INNER JOIN profile_users USING (user_id)
+            )
+          ].squish
         end
         clauses << 'group_id NOT IN (SELECT group_id FROM group_blacklist)'
       else
