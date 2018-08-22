@@ -58,6 +58,7 @@ class RefreshWorker
     @filter_tree ||= FilterTree::Filter.from_type(
       db: db,
       timezone: product.timezone,
+      profile_id: score.id,
       **score.filter.to_h.deep_symbolize_keys
     )
   end
