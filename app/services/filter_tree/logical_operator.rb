@@ -40,7 +40,7 @@ module FilterTree
         ) #{id}s
         #{where}
         GROUP BY #{id}
-        HAVING COUNT(*) = #{operands.length};
+        HAVING COUNT(*) = #{operands.length}
       ].squish
     end
 
