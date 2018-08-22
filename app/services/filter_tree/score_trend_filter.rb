@@ -103,7 +103,7 @@ module FilterTree
     private
 
     def direction
-      "score_change #{negate ? '<' : '>'} 0"
+      "score_change #{negate ? '<=' : '>='} 0"
     end
 
     def where_sql
