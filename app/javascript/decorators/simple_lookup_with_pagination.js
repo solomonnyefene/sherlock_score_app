@@ -1,6 +1,7 @@
 import React, { Component } from 'react';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import { get } from 'util/request_helpers';
+import { isNumber } from 'lodash';
 import { injectStores } from 'lib/stores';
 
 const stores = {
@@ -17,6 +18,15 @@ const lookup = options => (
         scoresStore: MobxTypes.observableObject.isRequired,
         currentScore: MobxTypes.observableObject.isRequired,
       };
+
+      constructor (props) {
+        super(props);
+
+        this.state = {
+          lookup: null,
+          ...options.defaults()
+        }
+      }
 
       state = {
         lookup: null,
@@ -38,26 +48,6 @@ const lookup = options => (
         });
       }
 
-      _order (order) {
-        this.setState({ order });
-        this._performLookup();
-      }
-
-      _by (by) {
-        this.setState({ by });
-        this._performLookup();
-      }
-
-      _limit (limit) {
-        this.setState({ limit });
-        this._performLookup();
-      }
-
-      _offset (offset) {
-        this.setState({ offset });
-        this._performLookup();
-      }
-
       _paginate (attributes) {
         this.setState(attributes, () => this._performLookup());
       }
@@ -69,10 +59,10 @@ const lookup = options => (
           <ComposedComponent
             {...this.props}
             lookup={lookup}
-            currentOrder={this.state.order}
-            currentOrderBy={this.state.by}
-            currentLimit={this.state.limit}
-            currentOffset={this.state.offset}
+            order={this.state.order}
+            by={this.state.by}
+            limit={this.state.limit}
+            offset={this.state.offset}
             handleOrder={order => this._paginate({ order })}
             handleOrderBy={by => this._paginate({ by })}
             handleLimit={limit => this._paginate({ limit })}

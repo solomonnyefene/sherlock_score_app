@@ -11,7 +11,7 @@ const stores = {
   scoresStore: 'scoresStore',
 };
 
-const path = ({ scoresStore, id, order = 'DESC', by = 'score', limit = 10, offset = 0 }) => {
+const path = ({ scoresStore, id, order, by, limit, offset }) => {
   const scoreId = scoresStore.currentScoreId;
 
   return `/app/scores/${scoreId}/segment_queries/${id}?order=${order}&by=${by}&limit=${limit}&offset=${offset}`;
@@ -25,10 +25,15 @@ const shouldUpdate = (prevProps, props) => {
   );
 };
 
-const PER_PAGE = 10;
+const defaults = () => ({
+  order: 'DESC',
+  by: 'score',
+  limit: 10,
+  offset: 0,
+});
 
 @injectStores(stores)
-@lookup({ path, shouldUpdate })
+@lookup({ path, shouldUpdate, defaults })
 @observer
 class ResultsContainer extends Component {
   static propTypes = {
@@ -36,10 +41,8 @@ class ResultsContainer extends Component {
     segmentsStore: MobxTypes.observableObject.isRequired,
     scoresStore: MobxTypes.observableObject.isRequired,
     lookup: PropTypes.object,
-    currentOrder: PropTypes.string,
-    currentOrderBy: PropTypes.string,
-    currentLimit: PropTypes.number,
-    currentOffset: PropTypes.number,
+    limit: PropTypes.number,
+    offset: PropTypes.number,
     handleOrder: PropTypes.func.isRequired,
     handleOrderBy: PropTypes.func.isRequired,
     handleLimit: PropTypes.func.isRequired,
@@ -47,13 +50,13 @@ class ResultsContainer extends Component {
   };
 
   _handlePageChange = page => {
-    const { handleOffset } = this.props;
+    const { handleOffset, limit } = this.props;
 
-    handleOffset((page - 1) * PER_PAGE);
+    handleOffset((page - 1) * limit);
   }
 
   render () {
-    const { lookup, scope, segmentsStore, id, currentOffset } = this.props;
+    const { lookup, scope, segmentsStore, id, offset, limit } = this.props;
     const segment = segmentsStore.segments.get(id);
     const total = get(lookup, 'total', 0);
     const data = get(lookup, 'results', []);
@@ -67,9 +70,9 @@ class ResultsContainer extends Component {
         scope={segment.scope}
         errors={errors}
         onPageChange={this._handlePageChange}
-        perPage={PER_PAGE}
-        totalPages={total / PER_PAGE}
-        currentPage={Math.floor(currentOffset / PER_PAGE) + 1}
+        perPage={limit}
+        totalPages={Math.ceil(total / limit)}
+        currentPage={Math.ceil(offset / limit) + 1}
       />
     );
   }
