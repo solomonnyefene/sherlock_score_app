@@ -266,6 +266,7 @@ class Segment < ApplicationRecord
     filter_tree = FilterTree::Filter.from_type(
       db: db,
       timezone: product.timezone,
+      profile_id: score_id,
       **config
     )
 
