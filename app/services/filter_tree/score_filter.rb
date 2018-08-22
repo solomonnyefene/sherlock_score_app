@@ -1,6 +1,6 @@
 module FilterTree
   class ScoreFilter < FilterTree::Filter
-    attr_reader :db, :type, :comparison_mode, :comparison_string, :min, :max, :score_id
+    attr_reader :db, :type, :comparison_mode, :comparison_string, :min, :max, :score_id, :negate
 
     COMPARISON_MODES = %w(
       equals
@@ -20,6 +20,7 @@ module FilterTree
     validate :range_is_valid, if: :ranged?
     validates :score_id, presence: true, numericality: { only_integer: true }
     validates :profile_id, presence: true, numericality: { only_integer: true }
+    validates :negate, inclusion: { in: [true, false], message: 'must be a Boolean' }
 
     def initialize(**attrs)
       convert_kwargs_to_camel_case!(attrs)
@@ -30,6 +31,7 @@ module FilterTree
       @min = attrs[:comparisonRangeMin].to_f / 100
       @max = attrs[:comparisonRangeMax].to_f / 100
       @score_id = attrs[:scoreId]
+      @negate = attrs[:negate]
     end
 
     def to_sql
@@ -59,7 +61,7 @@ module FilterTree
           ) AS user_scores USING (user_id)
           GROUP BY group_id
         ) group_scores
-        WHERE #{where_sql}
+        WHERE #{negate ? 'NOT' : ''} (#{where_sql})
       ].squish
     end
 
@@ -78,7 +80,7 @@ module FilterTree
           WHERE days_ago < #{score.lookback} AND profile_id = #{db.escape(profile_id)}
           GROUP BY user_id
         ) user_scores
-        WHERE #{where_sql}
+        WHERE #{negate ? 'NOT' : ''} (#{where_sql})
       ].squish
     end
 
