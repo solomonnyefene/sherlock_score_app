@@ -70,9 +70,8 @@ namespace :scores do
   task refresh: :environment do |_task|
     Product.find_in_batches.each do |batch|
       batch.each do |product|
+        db = ReportingDB::Connection.new(product.reporting_database)
         begin
-          db = ReportingDB::Connection.new(product.reporting_database)
-
           product.scores.each do |score|
             RefreshWorker.perform_async(score.id)
           end
