@@ -47,13 +47,13 @@ module FilterTree
 
     def where
       if account_segment?
-        if segment_filter?
+        if profile_filter?
           "WHERE group_id IN (SELECT group_id FROM current_group_score_trends_7d WHERE profile_id = #{db.escape(profile_id)} AND group_id NOT IN (SELECT group_id FROM group_blacklist))"
         else
           "WHERE group_id NOT IN (SELECT group_id FROM group_blacklist)"
         end
       else
-        if segment_filter?
+        if profile_filter?
           "WHERE user_id IN (SELECT user_id FROM profile_users WHERE profile_id = #{db.escape(profile_id)} AND user_id NOT IN (SELECT user_id FROM user_blacklist))"
         else
           "WHERE user_id NOT IN (SELECT user_id FROM user_blacklist)"

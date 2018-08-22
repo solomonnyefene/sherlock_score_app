@@ -67,7 +67,7 @@ module FilterTree
     end
 
     def where_profile_sql
-      if segment_filter?
+      if profile_filter?
         "profile_id = #{db.escape(profile_id)} AND "
       end
     end
