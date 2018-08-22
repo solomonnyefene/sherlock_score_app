@@ -75,8 +75,6 @@ namespace :scores do
           product.scores.each do |score|
             RefreshWorker.perform_async(score.id)
           end
-        rescue Mysql2::Error => e
-          Rails.logger.warn(e.message)
         ensure
           db.close
         end
