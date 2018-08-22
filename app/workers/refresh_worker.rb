@@ -67,7 +67,7 @@ class RefreshWorker
   end
 
   def segments
-    @segments ||= Segment.where(product_id: product.id)
+    @segments ||= @score.segments
   end
 
   def new_subjects_by_segment_id
