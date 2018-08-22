@@ -40,7 +40,25 @@ module FilterTree
     def account_sql
       %[
         SELECT group_id
-        FROM current_group_score_trends_#{score.lookback}d
+        FROM (
+          SELECT
+            group_id,
+            AVG(score_today) AS score_today
+          FROM user_groups
+          INNER JOIN (
+            SELECT
+              user_id,
+              1 - EXP(SUM(score)
+                      * (SELECT -lambda FROM score_parameters
+                         WHERE duration = #{score.lookback}
+                         AND profile_id = #{db.escape(profile_id)}))
+                AS score_today
+            FROM user_event_profile_scores
+            WHERE days_ago < #{score.lookback} AND profile_id = #{db.escape(profile_id)}
+            GROUP BY user_id
+          ) AS user_scores USING (user_id)
+          GROUP BY group_id
+        ) group_scores
         WHERE #{where_sql}
       ].squish
     end
@@ -48,7 +66,18 @@ module FilterTree
     def user_sql
       %[
         SELECT user_id
-        FROM current_user_score_trends_#{score.lookback}d
+        FROM (
+          SELECT
+            user_id,
+            1 - EXP(SUM(score)
+                    * (SELECT -lambda FROM score_parameters
+                       WHERE duration = #{score.lookback}
+                       AND profile_id = #{db.escape(profile_id)}))
+              AS score_today
+          FROM user_event_profile_scores
+          WHERE days_ago < #{score.lookback} AND profile_id = #{db.escape(profile_id)}
+          GROUP BY user_id
+        ) user_scores
         WHERE #{where_sql}
       ].squish
     end
@@ -56,20 +85,14 @@ module FilterTree
     def where_sql
       comparison_score = db.escape(comparison_string)
       case comparison_mode
-      when 'equals' then "#{where_profile_sql} score_today = #{comparison_score}"
-      when 'greater_than' then "#{where_profile_sql} score_today > #{comparison_score}"
-      when 'less_than' then "#{where_profile_sql} score_today < #{comparison_score}"
-      when 'greater_than_or_equal_to' then "#{where_profile_sql} score_today >= #{comparison_score}"
-      when 'less_than_or_equal_to' then "#{where_profile_sql} score_today <= #{comparison_score}"
-      when 'in_range' then "#{where_profile_sql} score_today BETWEEN #{db.escape(min)} AND #{db.escape(max)}"
+      when 'equals' then "score_today = #{comparison_score}"
+      when 'greater_than' then "score_today > #{comparison_score}"
+      when 'less_than' then "score_today < #{comparison_score}"
+      when 'greater_than_or_equal_to' then "score_today >= #{comparison_score}"
+      when 'less_than_or_equal_to' then "score_today <= #{comparison_score}"
+      when 'in_range' then "score_today BETWEEN #{db.escape(min)} AND #{db.escape(max)}"
       else
-        "#{where_profile_sql} score_today != 0" # Waste of space?
-      end
-    end
-
-    def where_profile_sql
-      if profile_filter?
-        "profile_id = #{db.escape(profile_id)} AND "
+        "score_today > 0"
       end
     end
 
