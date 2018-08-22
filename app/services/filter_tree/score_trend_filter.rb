@@ -67,7 +67,7 @@ module FilterTree
           ) AS user_scores USING (user_id)
           GROUP BY group_id
         ) group_scores
-        WHERE #{negate ? 'NOT' : ''} (#{where_sql})
+        where #{direction} and #{where_sql}
       ].squish
     end
 
@@ -96,8 +96,14 @@ module FilterTree
             GROUP BY user_id
           ) user_scores
         ) user_scores_2
-        WHERE #{negate ? 'NOT' : ''} (#{where_sql})
+        where #{direction} and #{where_sql}
       ].squish
+    end
+
+    private
+
+    def direction
+      "score_change #{negate ? '<' : '>'} 0"
     end
 
     def where_sql
@@ -114,8 +120,6 @@ module FilterTree
         'ABS(score_change) != 0' # Waste of space?
       end
     end
-
-    private
 
     def score
       @score ||= Score.find(score_id)
