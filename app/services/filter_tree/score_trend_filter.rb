@@ -67,7 +67,7 @@ module FilterTree
           ) AS user_scores USING (user_id)
           GROUP BY group_id
         ) group_scores
-        where #{direction} and #{where_sql}
+        WHERE #{direction} AND #{where_sql}
       ].squish
     end
 
@@ -96,7 +96,7 @@ module FilterTree
             GROUP BY user_id
           ) user_scores
         ) user_scores_2
-        where #{direction} and #{where_sql}
+        WHERE #{direction} AND #{where_sql}
       ].squish
     end
 
