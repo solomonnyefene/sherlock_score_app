@@ -69,7 +69,7 @@ class SingleSegmentWorker
     end
 
     db.query(%[
-      INSERT INTO segment_current_#{subject}s (segment_id, #{subject}_id, profile_id)
+      INSERT IGNORE INTO segment_current_#{subject}s (segment_id, #{subject}_id, profile_id)
       VALUES #{values.join(',')};
     ].squish)
   end
