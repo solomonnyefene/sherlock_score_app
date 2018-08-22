@@ -7,7 +7,13 @@ module App
       authorize! :read, @score
 
       with_reporting_db do |db|
-        @segments = db.segment_subject_summary(index_params).to_a
+        @segments = scoped_segments.map do |segment|
+          db.segment_subject_summary(
+            scope: segment.scope,
+            segment_id: segment.id,
+            **query_params
+          )
+        end.compact
       end
     end
 
@@ -21,10 +27,6 @@ module App
     end
 
     private
-
-    def index_params
-      query_params.merge(scope: params.require(:scope))
-    end
 
     def show_params
       query_params.merge(
@@ -44,6 +46,17 @@ module App
         display_trait: @score.product.display_trait,
         trait_scope: @score.product.display_trait_scope
       )
+    end
+
+    def scoped_segments
+      case params.require(:scope).to_sym
+      when :user
+        @score.segments.user
+      when :account
+        @score.segments.account
+      else
+        @score.segments
+      end
     end
 
     def segment
