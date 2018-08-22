@@ -87,7 +87,7 @@ class RefreshWorker
 
       db.query(%[
         INSERT IGNORE INTO profile_users (user_id, profile_id)
-        SELECT user_id, #{score.id} FROM (#{filter_tree.sql}) subjects
+        SELECT user_id, #{score.id} FROM (#{filter_tree.to_sql}) subjects
       ].squish)
     else
       # Delete relevant `profile_users`
