@@ -34,7 +34,7 @@ module ReportingDB
       start = Time.now
       results = connection.prepare(sql).execute(*conditions)
       elapsed = Time.now - start
-      Rails.logger.debug("Reporting query: #{sql} #{conditions} got results in #{elapsed} seconds") if Rails.env.development?
+      Rails.logger.debug("Reporting query: #{sql} #{conditions} finished in #{elapsed} seconds") if Rails.env.development?
       results
     end
 
