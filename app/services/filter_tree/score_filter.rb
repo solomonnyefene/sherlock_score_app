@@ -19,6 +19,7 @@ module FilterTree
     validates :max, numericality: { only_float: true, greater_than_or_equal_to: 0 }, if: :ranged?
     validate :range_is_valid, if: :ranged?
     validates :score_id, presence: true, numericality: { only_integer: true }
+    validates :profile_id, presence: true, numericality: { only_integer: true }
 
     def initialize(**attrs)
       convert_kwargs_to_camel_case!(attrs)
