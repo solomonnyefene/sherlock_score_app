@@ -64,7 +64,7 @@ class ResultsContainer extends Component {
 
     return (
       <Results
-        total={data.length}
+        total={total}
         data={data}
         isLoading={!lookup}
         scope={segment.scope}
