@@ -91,10 +91,8 @@ module ReportingDB
         SELECT
           scores.user_id AS id,
           tv.value AS email,
-          IFNULL(score, 0) AS score,
-          IFNULL(score_yesterday, 0) AS score_yesterday,
-          IFNULL(score_last_period, 0) AS score_last_period,
-          IFNULL(score - score_last_period, 0) AS score_change
+          score - score_last_period AS score_change,
+          scores.*
         FROM segment_current_users
         LEFT JOIN (
           SELECT

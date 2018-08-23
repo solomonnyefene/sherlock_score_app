@@ -112,6 +112,7 @@ module ReportingDB
       query(
         %[
           SELECT
+           events.id,
            events.name,
            weight,
            CAST(IFNULL(stats.counts, 0) AS UNSIGNED) AS counts,
