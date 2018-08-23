@@ -2,6 +2,8 @@ class RefreshWorker
   include Sidekiq::Worker
   include Sidekiq::Throttled::Worker
 
+  SCOPES = %w(user group).freeze
+
   def perform(score_id)
     @score_id = score_id
 
@@ -106,16 +108,12 @@ class RefreshWorker
   def perform_segment_runner
     @product_id = product.id
 
-    segments.each do |segment|
-      segment.start
-      subject = segment.scope == 'account' ? 'group' : 'user'
-
+    SCOPES.each do |subject|
       # delete previous users
       db.query(%[
         DELETE FROM segment_previous_#{subject}s
         WHERE profile_id = ?
-        AND segment_id = ?
-      ].squish, score.id, segment.id)
+      ].squish, score.id)
 
       # swap current users to previous users
       db.query(%[
@@ -124,15 +122,18 @@ class RefreshWorker
           SELECT segment_id, #{subject}_id, profile_id
           FROM segment_current_#{subject}s
           WHERE profile_id = ?
-          AND segment_id = ?
-      ].squish, score.id, segment.id)
+      ].squish, score.id)
 
-      # delete current users (already swapped to previous)
+      # delete current users
       db.query(%[
         DELETE FROM segment_current_#{subject}s
         WHERE profile_id = ?
-        AND segment_id = ?
-      ].squish, score.id, segment.id)
+      ].squish, score.id)
+    end
+
+    segments.each do |segment|
+      segment.start
+      subject = segment.scope == 'account' ? 'group' : 'user'
 
       db.query(%[
         INSERT IGNORE INTO segment_current_#{subject}s
