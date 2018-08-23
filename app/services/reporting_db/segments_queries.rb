@@ -39,9 +39,11 @@ module ReportingDB
       subject = scope == 'account' ? 'group' : 'user'
 
       query(%[
-        SELECT COUNT(DISTINCT(#{subject}_id)) AS count
+        SELECT COUNT(*) AS count
         FROM segment_current_#{subject}s
-        WHERE profile_id = ? AND segment_id = ?;
+        WHERE profile_id = ?
+          AND segment_id = ?
+          AND #{subject}_id NOT IN (SELECT #{subject}_id FROM user_blacklist)
       ].squish, profile_id, segment_id).to_a.first['count'].to_i
     end
 
