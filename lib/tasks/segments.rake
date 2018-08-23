@@ -34,8 +34,8 @@ namespace :segments do
 
     Product.find_in_batches.each do |batch|
       batch.each do |product|
+        db = ReportingDB::Connection.new(product.reporting_database)
         begin
-          db = ReportingDB::Connection.new(product.reporting_database)
           existing_segments = product.segments.pluck(:id)
 
           product.scores.each do |score|
@@ -57,10 +57,11 @@ namespace :segments do
             end
           end
 
-          db.close
         rescue Mysql2::Error => e
           Rails.logger.warn(e.message)
           next
+        ensure
+          db.close
         end
       end
     end

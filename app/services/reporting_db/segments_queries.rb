@@ -39,9 +39,11 @@ module ReportingDB
       subject = scope == 'account' ? 'group' : 'user'
 
       query(%[
-        SELECT COUNT(DISTINCT(#{subject}_id)) AS count
+        SELECT COUNT(*) AS count
         FROM segment_current_#{subject}s
-        WHERE profile_id = ? AND segment_id = ?;
+        WHERE profile_id = ?
+          AND segment_id = ?
+          AND #{subject}_id NOT IN (SELECT #{subject}_id FROM user_blacklist)
       ].squish, profile_id, segment_id).to_a.first['count'].to_i
     end
 
@@ -60,7 +62,7 @@ module ReportingDB
           COUNT(segment_current_users.user_id) as count,
           AVG(score) as average_score
         FROM segment_current_users
-        INNER JOIN (
+        LEFT JOIN (
           SELECT
             user_id,
             1 - EXP(SUM(score)
@@ -71,9 +73,9 @@ module ReportingDB
           FROM user_event_profile_scores
           WHERE days_ago < ? AND profile_id = ?
           GROUP BY user_id
-          HAVING SUM(score) > 0
-        ) user_scores ON user_scores.user_id = segment_current_users.user_id AND segment_current_users.profile_id = ?
-        WHERE user_scores.user_id NOT IN (SELECT user_id FROM user_blacklist)
+        ) user_scores ON user_scores.user_id = segment_current_users.user_id
+        WHERE segment_current_users.user_id NOT IN (SELECT user_id FROM user_blacklist)
+          AND profile_id = ?
         #{options[:segment_id] ? "AND segment_id = #{escape(options[:segment_id])}" : ''}
         GROUP BY segment_id
         ORDER BY segment_id
@@ -89,10 +91,12 @@ module ReportingDB
         SELECT
           scores.user_id AS id,
           tv.value AS email,
-          scores.*,
-          score - score_last_period AS score_change
+          IFNULL(score, 0) AS score,
+          IFNULL(score_yesterday, 0) AS score_yesterday,
+          IFNULL(score_last_period, 0) AS score_last_period,
+          IFNULL(score - score_last_period, 0) AS score_change
         FROM segment_current_users
-        INNER JOIN (
+        LEFT JOIN (
           SELECT
             user_id,
             1 - EXP(SUM(IF(days_ago < ?, score, 0))
@@ -114,18 +118,19 @@ module ReportingDB
           FROM user_event_profile_scores
           WHERE days_ago < ? * 2 AND profile_id = ?
           GROUP BY user_id
-        ) scores ON scores.user_id = segment_current_users.user_id AND segment_current_users.profile_id = ?
+        ) scores ON scores.user_id = segment_current_users.user_id
         INNER JOIN user_trait_values utv
            ON utv.user_id = segment_current_users.user_id
           AND utv.trait_id = (SELECT id FROM traits WHERE name = 'email' AND scope = 'user')
         INNER JOIN trait_values tv ON tv.id = last_value_id
         WHERE segment_id = ?
+          AND profile_id = ?
           AND segment_current_users.user_id NOT IN (SELECT user_id FROM user_blacklist)
         ORDER BY `#{escape(by)}` #{escape(order)}, email DESC
         LIMIT ?
         OFFSET ?
       ].squish, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, lookback, lookback,
-        profile_id, lookback, profile_id, profile_id, segment_id, limit, offset).to_a
+        profile_id, lookback, profile_id, segment_id, profile_id, limit, offset).to_a
     end
 
     def segment_account_summary(profile_id:, lookback:, **options)
@@ -133,14 +138,14 @@ module ReportingDB
         SELECT
           segment_id,
           COUNT(segment_current_groups.group_id) as count,
-          AVG(score) as average_score
+          IFNULL(AVG(score), 0) as average_score
         FROM segment_current_groups
-        INNER JOIN (
+        LEFT JOIN (
           SELECT
             group_id,
             AVG(score) AS score
           FROM user_groups
-          INNER JOIN (
+          LEFT JOIN (
             SELECT
               user_id,
               1 - EXP(SUM(score)
@@ -151,12 +156,12 @@ module ReportingDB
             FROM user_event_profile_scores
             WHERE days_ago < ? AND profile_id = ?
             GROUP BY user_id
-            HAVING SUM(score) > 0
           ) user_scores USING (user_id)
-          WHERE user_scores.user_id NOT IN (SELECT user_id FROM user_blacklist)
+          WHERE user_groups.user_id NOT IN (SELECT user_id FROM user_blacklist)
           GROUP BY group_id
-        ) group_scores ON group_scores.group_id = segment_current_groups.group_id AND segment_current_groups.profile_id = ?
-        WHERE group_scores.group_id NOT IN (SELECT group_id FROM group_blacklist)
+        ) group_scores ON group_scores.group_id = segment_current_groups.group_id
+        WHERE segment_current_groups.group_id NOT IN (SELECT group_id FROM group_blacklist)
+          AND profile_id = ?
         #{options[:segment_id] ? "AND segment_id = #{escape(options[:segment_id])}" : ''}
         GROUP BY segment_id
         ORDER BY segment_id
@@ -186,7 +191,7 @@ module ReportingDB
         SELECT
           group_scores.*
         FROM segment_current_groups
-        INNER JOIN (
+        LEFT JOIN (
           SELECT
             group_id AS id,
             MIN(tv.value) AS name,
@@ -196,7 +201,7 @@ module ReportingDB
             AVG(score) - AVG(score_last_period) AS score_change
             #{group_aggs.join(' ')}
           FROM user_groups
-          INNER JOIN (
+          LEFT JOIN (
             SELECT
               user_event_profile_scores.user_id,
               1 - EXP(SUM(IF(days_ago < ?, score, 0))
@@ -220,14 +225,15 @@ module ReportingDB
             GROUP BY user_id
           ) user_scores USING (user_id)
           LEFT JOIN user_trait_values utv
-            ON utv.user_id = user_scores.user_id
+            ON utv.user_id = user_groups.user_id
            AND utv.trait_id = (SELECT id FROM traits WHERE name = ? AND scope = 'user')
           LEFT JOIN trait_values tv ON tv.id = last_value_id
-          WHERE user_scores.user_id NOT IN (SELECT user_id FROM user_blacklist)
+          WHERE user_groups.user_id NOT IN (SELECT user_id FROM user_blacklist)
           GROUP BY group_id
-        ) group_scores ON group_scores.id = segment_current_groups.group_id AND segment_current_groups.profile_id = ?
-        WHERE segment_id = ?
-          AND id NOT IN (SELECT group_id FROM group_blacklist)
+        ) group_scores ON group_scores.id = segment_current_groups.group_id
+        WHERE segment_current_groups.group_id NOT IN (SELECT group_id FROM group_blacklist)
+          AND profile_id = ?
+          AND segment_id = ?
         ORDER BY `#{escape(by)}` #{escape(order)}, name DESC
         LIMIT ?
         OFFSET ?
@@ -251,7 +257,7 @@ module ReportingDB
           tv.value AS name,
           group_scores.*
         FROM segment_current_groups
-        INNER JOIN (
+        LEFT JOIN (
           SELECT
             group_id AS id,
             AVG(score) AS score,
@@ -260,7 +266,7 @@ module ReportingDB
             AVG(score) - AVG(score_last_period) AS score_change
             #{group_aggs.join(' ')}
           FROM user_groups
-          INNER JOIN (
+          LEFT JOIN (
             SELECT
               user_event_profile_scores.user_id,
               1 - EXP(SUM(IF(days_ago < ?, score, 0))
@@ -283,20 +289,21 @@ module ReportingDB
             WHERE days_ago < ? * 2 AND profile_id = ?
             GROUP BY user_id
           ) user_scores USING (user_id)
-          WHERE user_scores.user_id NOT IN (SELECT user_id FROM user_blacklist)
+          WHERE user_groups.user_id NOT IN (SELECT user_id FROM user_blacklist)
           GROUP BY group_id
-        ) group_scores ON group_scores.id = segment_current_groups.group_id AND segment_current_groups.profile_id = ?
+        ) group_scores ON group_scores.id = segment_current_groups.group_id
         LEFT JOIN group_trait_values gtv
-          ON gtv.group_id = group_scores.id
+          ON gtv.group_id = segment_current_groups.group_id
          AND gtv.trait_id = (SELECT id FROM traits WHERE name = ? AND scope = 'group')
         LEFT JOIN trait_values tv ON tv.id = last_value_id
         WHERE segment_id = ?
+          AND profile_id = ?
           AND group_scores.id NOT IN (SELECT group_id FROM group_blacklist)
         ORDER BY `#{escape(by)}` #{escape(order)}, name DESC
         LIMIT ?
         OFFSET ?
       ].squish, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, lookback, lookback,
-        profile_id, lookback, profile_id, display_trait, profile_id, segment_id, limit, offset).to_a
+        profile_id, lookback, profile_id, display_trait, segment_id, profile_id, limit, offset).to_a
     end
 
     def segments_by_user(user_id, profile_id)
@@ -310,11 +317,14 @@ module ReportingDB
     def preview_user_segment(profile_id:, subjects: [], order: 'DESC', limit: 50, offset: 0, lookback: 7, **options)
       query(%[
         SELECT
-          scores.user_id AS id,
+          users.id,
           tv.value AS email,
-          scores.*,
-          score - score_last_period AS score_change
-        FROM (
+          IFNULL(score, 0) AS score,
+          IFNULL(score_yesterday, 0) AS score_yesterday,
+          IFNULL(score_last_period, 0) AS score_last_period,
+          IFNULL(score - score_last_period, 0) AS score_change
+        FROM users
+        LEFT JOIN (
           SELECT
             user_id,
             1 - EXP(SUM(IF(days_ago < ?, score, 0))
@@ -335,13 +345,13 @@ module ReportingDB
           FROM user_event_profile_scores
           WHERE days_ago < ? * 2
             AND profile_id = ?
-            AND user_id IN (#{escape(subjects.join(', '))})
           GROUP BY user_id
-        ) AS scores
+        ) AS scores ON scores.user_id = users.id
         INNER JOIN user_trait_values utv
-           ON utv.user_id = scores.user_id
+           ON utv.user_id = users.id
           AND utv.trait_id = (SELECT id FROM traits WHERE name = 'email' AND scope = 'user')
         INNER JOIN trait_values tv ON tv.id = last_value_id
+        WHERE users.id IN (#{escape(subjects.join(', '))})
         ORDER BY score #{escape(order)}
         LIMIT ?
         OFFSET ?
@@ -370,7 +380,7 @@ module ReportingDB
             AVG(score_last_period) AS score_last_period,
             AVG(score) - AVG(score_last_period) AS score_change
           FROM user_groups
-          INNER JOIN (
+          LEFT JOIN (
             SELECT
               user_event_profile_scores.user_id,
               1 - EXP(SUM(IF(days_ago < ?, score, 0))
@@ -392,7 +402,7 @@ module ReportingDB
             WHERE days_ago < ? * 2 AND profile_id = ?
             GROUP BY user_id
           ) user_scores USING (user_id)
-          WHERE user_scores.user_id NOT IN (SELECT user_id FROM user_blacklist)
+          WHERE user_groups.user_id NOT IN (SELECT user_id FROM user_blacklist)
             AND group_id IN (#{escape(subjects.join(', '))})
           GROUP BY group_id
         ) group_scores
@@ -412,12 +422,12 @@ module ReportingDB
         SELECT
           group_id AS id,
           MIN(tv.value) AS name,
-          AVG(score) AS score,
-          AVG(score_yesterday) AS score_yesterday,
-          AVG(score_last_period) AS score_last_period,
-          AVG(score) - AVG(score_last_period) AS score_change
+          IFNULL(AVG(score), 0) AS score,
+          IFNULL(AVG(score_yesterday), 0) AS score_yesterday,
+          IFNULL(AVG(score_last_period), 0) AS score_last_period,
+          IFNULL(AVG(score) - AVG(score_last_period), 0) AS score_change
         FROM user_groups
-        INNER JOIN (
+        LEFT JOIN (
           SELECT
             user_event_profile_scores.user_id,
             1 - EXP(SUM(IF(days_ago < ?, score, 0))
@@ -440,11 +450,10 @@ module ReportingDB
           GROUP BY user_id
         ) user_scores USING (user_id)
         LEFT JOIN user_trait_values utv
-          ON utv.user_id = user_scores.user_id
+          ON utv.user_id = user_groups.user_id
          AND utv.trait_id = (SELECT id FROM traits WHERE name = ? AND scope = 'user')
         LEFT JOIN trait_values tv ON tv.id = last_value_id
-        WHERE user_scores.user_id NOT IN (SELECT user_id FROM user_blacklist)
-          AND group_id IN (#{escape(subjects.join(', '))})
+        WHERE group_id IN (#{escape(subjects.join(', '))})
         GROUP BY group_id
         ORDER BY score #{escape(order)}
         LIMIT ?

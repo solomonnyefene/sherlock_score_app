@@ -3,10 +3,10 @@ module App
     load_resource :score
 
     BUCKET_TO_NAME = {
-      1 => 'Most Engaged',
-      2 => 'Engaged',
-      3 => 'Passive',
-      4 => 'Least Engaged'
+      1 => 'Least Engaged',
+      2 => 'Passive',
+      3 => 'Engaged',
+      4 => 'Most Engaged'
     }.freeze
 
     def summary

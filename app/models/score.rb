@@ -44,18 +44,20 @@ class Score < ApplicationRecord
 
   def config_conforms_to_spec
     db = ReportingDB::Connection.new(product.reporting_database)
-    filter_tree = FilterTree::ScoreConfig.new(
-      db: db,
-      timezone: product.timezone,
-      **config_hash
-    )
+    begin
+      filter_tree = FilterTree::ScoreConfig.new(
+        db: db,
+        timezone: product.timezone,
+        **config_hash
+      )
 
-    if filter_tree.invalid?
-      filter_tree.errors.full_messages.each do |message|
-        errors.add(:base, message)
+      if filter_tree.invalid?
+        filter_tree.errors.full_messages.each do |message|
+          errors.add(:base, message)
+        end
       end
+    ensure
+      db.close
     end
-
-    db.close
   end
 end
