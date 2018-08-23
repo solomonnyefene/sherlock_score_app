@@ -90,7 +90,7 @@ module ReportingDB
       else
         events = '1=1'
       end
-      args.unshift(event_lookback, profile_id, event_lookback, profile_id)
+      args.unshift(score_lookback, profile_id, score_lookback, profile_id)
 
       query(%[
         SELECT
