@@ -104,7 +104,7 @@ module ReportingDB
             AVG(score) AS avg_score
           FROM profile_users
           INNER JOIN #{table} eut USING (user_id)
-          INNER JOIN (
+          LEFT JOIN (
             SELECT
               user_id,
               1 - EXP(SUM(score)
@@ -115,6 +115,7 @@ module ReportingDB
             FROM user_event_profile_scores
             WHERE days_ago < ? AND profile_id = ?
             GROUP BY user_id
+            HAVING SUM(score) > 0
           ) scores ON scores.user_id = profile_users.user_id
           WHERE #{events}
             AND profile_users.profile_id = ?
