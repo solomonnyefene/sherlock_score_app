@@ -58,7 +58,7 @@ module FilterTree
             GROUP BY user_id
             HAVING #{frequency_sql}
           ) matching_users USING (user_id)
-        ) matching_groups ON groups.id = matching_gropus.group_id
+        ) matching_groups ON groups.id = matching_groups.group_id
         WHERE matching_groups.group_id IS #{negate ? '' : 'NOT'} NULL
       ].squish
     end
