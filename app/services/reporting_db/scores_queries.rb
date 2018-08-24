@@ -201,7 +201,7 @@ module ReportingDB
         WHERE user_id NOT IN (SELECT user_id FROM user_blacklist)
         GROUP BY days_ago
         ORDER BY days_ago
-      ].squish, profile_id, lookback, profile_id, profile_id, profile_id, lookback, lookback)
+      ].squish, profile_id, lookback, profile_id, profile_id, profile_id, lookback, lookback).to_a
     end
 
     def event_weights(profile_id)
