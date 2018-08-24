@@ -51,7 +51,7 @@ module ReportingDB
           tracking_id
         FROM user_groups
         INNER JOIN groups ON user_groups.group_id = groups.id
-        INNER JOIN (
+        LEFT JOIN (
           SELECT
             user_id,
             1 - EXP(SUM(IF(days_ago < ?, score, 0))
@@ -105,7 +105,7 @@ module ReportingDB
             SUM(IF(score > 0, 1, 0)) AS active_users,
             (SUM(IF(score > 0, 1, 0)) / COUNT(*)) AS active_user_percentage
           FROM user_groups
-          INNER JOIN (
+          LEFT JOIN (
             SELECT
               user_id,
               1 - EXP(SUM(IF(days_ago < ?, score, 0))
