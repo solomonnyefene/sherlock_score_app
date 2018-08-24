@@ -11,8 +11,7 @@ class ChartWithTabs extends Component {
     quantiles: PropTypes.array.isRequired,
     activeUsersCount: PropTypes.number,
     scoreOverTime: PropTypes.array.isRequired,
-    lastExportedAt: PropTypes.string,
-    activeUsersOverTime: PropTypes.array.isRequired,
+    lastExportedAt: PropTypes.string
   };
 
   static defaultProps = {
@@ -22,7 +21,6 @@ class ChartWithTabs extends Component {
   render () {
     const {
       quantiles, activeUsersCount, scoreOverTime, lastExportedAt,
-      activeUsersOverTime,
     } = this.props;
     const tabs = [
       {
@@ -42,7 +40,6 @@ class ChartWithTabs extends Component {
           <Overtime
             scoreOverTime={scoreOverTime}
             lastExportedAt={lastExportedAt}
-            activeUsersOverTime={activeUsersOverTime}
           />
         )
       },

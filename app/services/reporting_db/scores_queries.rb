@@ -165,19 +165,26 @@ module ReportingDB
     # ```
     def score_over_time(profile_id, lookback: 7)
       query(%[
-        SELECT ? profile_id, days_ago, AVG(score) AS avg_score, SUM(score) AS total_score
+        SELECT
+          ? profile_id,
+          days_ago,
+          AVG(score) AS avg_score,
+          SUM(score) AS total_score,
+          SUM(IF(event_count > 0, 1, 0)) AS active_users
         FROM (
           SELECT
             user_id,
             days.days_ago,
             1 - EXP(SUM(score) * (SELECT -lambda FROM score_parameters
                                   WHERE duration = ?
-                                  AND profile_id = ?)) AS score
+                                  AND profile_id = ?)) AS score,
+            SUM(event_count) AS event_count
           FROM over_time_reporting_days days
           INNER JOIN (
             SELECT
               user_id,
               days_ago,
+              SUM(count) AS event_count,
               SUM(count * weight) AS score
             FROM profile_users
             INNER JOIN user_event_counts USING (user_id)

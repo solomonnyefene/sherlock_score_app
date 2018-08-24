@@ -28,7 +28,6 @@ module App
       with_reporting_db do |db|
         @active_users_count = db.count_active_users(@score.id, **query_params)
         @over_time = db.score_over_time(@score.id, **query_params)
-        @active_users = db.active_users_over_time(@score.id, **query_params)
         @last_export = db.updated_at
         @quantiles = db.score_quantiles(@score.id, **query_params).map do |quantile|
           segment = @score.segments.find_by(

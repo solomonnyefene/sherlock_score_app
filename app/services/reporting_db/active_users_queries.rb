@@ -284,23 +284,6 @@ module ReportingDB
       ].squish, as: :array).to_h
     end
 
-    def active_users_over_time(profile_id, lookback: 7)
-      query(%[
-        SELECT
-          COUNT(DISTINCT user_id) active_users,
-          days_ago
-        FROM profile_users
-        INNER JOIN user_event_counts USING (user_id)
-        INNER JOIN event_weights USING (profile_id)
-        WHERE user_event_counts.event_id = event_weights.event_id
-          AND user_id NOT IN (SELECT user_id FROM user_blacklist)
-          AND profile_id = ?
-          AND days_ago < ?
-        GROUP BY days_ago
-        ORDER BY days_ago ASC
-      ].squish, profile_id, lookback).to_a
-    end
-
     def user_blacklist
       query(%[
         SELECT user_id
