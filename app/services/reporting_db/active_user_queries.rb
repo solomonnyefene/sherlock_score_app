@@ -140,7 +140,21 @@ module ReportingDB
     #    ]
     # ```
     def score_over_time_for_user(profile_id, user_id, lookback: 7)
-      query('CALL user_scores_over_time(?, ?, ?);', user_id, profile_id, lookback)
+      query(%[
+        SELECT
+          days.days_ago,
+          1 - EXP(SUM(score) * (SELECT -lambda FROM score_parameters
+                                WHERE score_parameters.duration = ?
+                                AND profile_id = ?)) score
+        FROM over_time_reporting_days days
+        INNER JOIN user_event_profile_scores scores
+           ON scores.days_ago >= days.days_ago AND scores.days_ago - days.days_ago < ?
+        WHERE days.days_ago <= (SELECT MAX(days_ago) FROM over_time_reporting_days) - ?
+          AND scores.user_id = ?
+          AND profile_id = ?
+        GROUP BY 1
+        ORDER BY 1
+      ].squish, lookback, profile_id, lookback, lookback, user_id, profile_id ).to_a
     end
   end
 end
