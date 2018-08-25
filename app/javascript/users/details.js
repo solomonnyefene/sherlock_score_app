@@ -64,7 +64,7 @@ const COLUMNS =[
     render: ({ name }) => toCapitalizedWords(name)
   },
   {
-    id: 'event_count',
+    id: 'counts',
     name: 'Times',
     type: 'number',
     width: 90,
@@ -78,13 +78,14 @@ const COLUMNS =[
     render: ({ weight }) => numeric(weight)
   },
   {
-    id: 'total_weight',
+    id: 'event_score',
     name: 'Total Weight',
     type: 'number',
     width: 110,
     render: ({ total_weight }) => round(total_weight, 1)
   },
   {
+    id: 'event_score',
     name: '% of Total Score',
     type: 'percent',
     width: 140,
