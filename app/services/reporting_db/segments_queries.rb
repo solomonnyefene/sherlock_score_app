@@ -55,7 +55,7 @@ module ReportingDB
       end
     end
 
-    def segment_user_summary(profile_id:, lookback:, **options)
+    def segment_user_summary(profile_id:, lookback:, limit: 50, offset: 0, order: 'DESC', by: 'average_score', **options)
       query(%[
         SELECT
           segment_id,
@@ -78,8 +78,10 @@ module ReportingDB
           AND profile_id = ?
         #{options[:segment_id] ? "AND segment_id = #{escape(options[:segment_id])}" : ''}
         GROUP BY segment_id
-        ORDER BY segment_id
-      ].squish, lookback, profile_id, lookback, profile_id, profile_id).to_a
+        ORDER BY `#{escape(by)}` #{escape(order)}
+        LIMIT ?
+        OFFSET ?
+      ].squish, lookback, profile_id, lookback, profile_id, profile_id, limit, offset).to_a
     end
 
     def segment_users(profile_id:, segment_id:, lookback:, limit: 50, offset: 0, order: 'DESC', by: 'score', **options)
@@ -131,7 +133,7 @@ module ReportingDB
         profile_id, lookback, profile_id, segment_id, profile_id, limit, offset).to_a
     end
 
-    def segment_account_summary(profile_id:, lookback:, **options)
+    def segment_account_summary(profile_id:, lookback:, limit: 50, offset: 0, order: 'DESC', by: 'average_score', **options)
       query(%[
         SELECT
           segment_id,
@@ -162,8 +164,10 @@ module ReportingDB
           AND profile_id = ?
         #{options[:segment_id] ? "AND segment_id = #{escape(options[:segment_id])}" : ''}
         GROUP BY segment_id
-        ORDER BY segment_id
-      ].squish, lookback, profile_id, lookback, profile_id, profile_id).to_a
+        ORDER BY `#{escape(by)}` #{escape(order)}
+        LIMIT ?
+        OFFSET ?
+      ].squish, lookback, profile_id, lookback, profile_id, profile_id, limit, offset).to_a
     end
 
     def segment_accounts(trait_scope:, **options)
