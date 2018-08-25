@@ -5,22 +5,6 @@ module ReportingDB
   # defining some interface.  They also rely on the methods defined in
   # ReportingDB::Connection: #query/2, #execute/2, #escape/1, #transaction/1
   module SegmentsQueries
-    def segments(profile_id:, lookback:, ids: [], scope:)
-      subject = scope == 'user' ? 'user' : 'group'
-
-      query(%[
-        SELECT
-          segment_id,
-          COUNT(#{subject}_id) AS count,
-          AVG(score_today) AS average_score
-        FROM segment_current_#{subject}s
-        LEFT JOIN current_#{subject}_score_trends_#{lookback}d USING (profile_id, #{subject}_id)
-        WHERE profile_id = ?
-        AND segment_id IN (#{escape(ids.join(', '))})
-        GROUP BY segment_id
-      ].squish, profile_id).to_a
-    end
-
     def subjects_in_segment(scope, sql)
       subject_id = scope == 'user' ? 'user_id' : 'group_id'
 
