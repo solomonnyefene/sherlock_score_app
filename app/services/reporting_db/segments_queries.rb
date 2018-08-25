@@ -79,7 +79,7 @@ module ReportingDB
         #{options[:segment_id] ? "AND segment_id = #{escape(options[:segment_id])}" : ''}
         GROUP BY segment_id
         ORDER BY segment_id
-      ].squish, lookback, profile_id, lookback, profile_id, profile_id).to_a.first
+      ].squish, lookback, profile_id, lookback, profile_id, profile_id).to_a
     end
 
     def segment_users(profile_id:, segment_id:, lookback:, limit: 50, offset: 0, order: 'DESC', by: 'score', **options)
@@ -163,7 +163,7 @@ module ReportingDB
         #{options[:segment_id] ? "AND segment_id = #{escape(options[:segment_id])}" : ''}
         GROUP BY segment_id
         ORDER BY segment_id
-      ].squish, lookback, profile_id, lookback, profile_id, profile_id).to_a.first
+      ].squish, lookback, profile_id, lookback, profile_id, profile_id).to_a
     end
 
     def segment_accounts(trait_scope:, **options)
