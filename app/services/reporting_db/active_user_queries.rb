@@ -86,44 +86,50 @@ module ReportingDB
     #      ...
     #    ]
     # ```
-    def event_breakdown_for_user(profile_id, user_id, lookback:, order: 'DESC', by: 'weight', limit:, offset:)
+    def event_breakdown_for_user(profile_id, user_id, lookback:, order: 'DESC', by: 'event_score', limit:, offset:)
       if lookback == 0
         query(%[
           SELECT
-            uec.event_id as id,
+            events.id,
             events.name,
-            weight,
-            SUM(count) as counts,
-            (SUM(count) * weight) as event_score
-          FROM user_event_counts_all_time AS uec
-          LEFT JOIN events AS events
-          ON events.id = uec.event_id
-          LEFT JOIN event_weights AS weights
-          ON events.id = weights.event_id
-          WHERE uec.user_id = ?
-            AND profile_id = ?
-          GROUP BY id, user_id, profile_id
-          ORDER BY `#{escape(by)}` #{order}
-        ].squish, user_id, profile_id).to_a
+            IFNULL(weight, 0) AS weight,
+            counts,
+            IFNULL(counts * weight, 0) AS event_score
+          FROM (
+            SELECT
+              event_id AS id,
+              count AS counts
+            FROM user_event_counts_all_time
+            WHERE user_id = ?
+          ) AS uec
+          INNER JOIN events USING (id)
+          LEFT JOIN event_weights AS weights ON events.id = weights.event_id AND profile_id = ?
+          ORDER BY `#{escape(by)}` #{escape(order)}
+          LIMIT ?
+          OFFSET ?
+        ].squish, user_id, profile_id, limit, offset).to_a
       else
         query(%[
           SELECT
-            uec.event_id as id,
+            events.id,
             events.name,
-            weight,
-            SUM(count) as counts,
-            (SUM(count) * weight) as event_score
-          FROM user_event_counts AS uec
-          LEFT JOIN events AS events
-          ON events.id = uec.event_id
-          LEFT JOIN event_weights AS weights
-          ON events.id = weights.event_id
-          WHERE uec.user_id = ?
-            AND uec.days_ago < ?
-            AND profile_id = ?
-          GROUP BY id, user_id, profile_id
-          ORDER BY `#{escape(by)}` #{order}
-        ].squish, user_id, lookback, profile_id).to_a
+            IFNULL(weight, 0) AS weight,
+            counts,
+            IFNULL(counts * weight, 0) AS event_score
+          FROM (
+            SELECT
+              event_id AS id,
+              SUM(count) AS counts
+            FROM user_event_counts
+            WHERE days_ago < ? AND user_id = ?
+            GROUP BY event_id
+          ) AS uec
+          INNER JOIN events USING (id)
+          LEFT JOIN event_weights AS weights ON events.id = weights.event_id AND profile_id = ?
+          ORDER BY `#{escape(by)}` #{escape(order)}
+          LIMIT ?
+          OFFSET ?
+        ].squish, lookback, user_id, profile_id, limit, offset).to_a
       end
     end
 

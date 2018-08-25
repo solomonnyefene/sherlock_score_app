@@ -208,7 +208,7 @@ const options = ({ id, scoresStore }) => ({
     scoreId: scoresStore.currentScoreId,
     first: 50,
     after: 0,
-    by: 'weight',
+    by: 'event_score',
     order: 'DESC'
   }
 });
@@ -412,7 +412,7 @@ export default class UserDetails extends Component {
             </div>
             <div>
               <Table
-                initialSortBy="weight"
+                initialSortBy="event_score"
                 initialSortDirection="DESC"
                 onSort={this.onSort}
                 columns={COLUMNS}
