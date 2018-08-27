@@ -56,7 +56,7 @@ module App
     end
 
     def lookback_in_days
-      params[:config][:lookback] / (24 * 60 * 60 * 1000) if params[:config][:lookback]
+      params[:config][:lookback].to_i / (24 * 60 * 60 * 1000) if params[:config][:lookback]
     end
   end
 end
