@@ -151,16 +151,11 @@ module ReportingDB
       query(%[
         SELECT COUNT(DISTINCT group_id)
         FROM user_groups
-        INNER JOIN (
-          SELECT user_id
-          FROM user_event_profile_scores
-          WHERE days_ago < ? AND profile_id = ?
-          GROUP BY user_id
-          HAVING SUM(score) > 0
-        ) user_scores USING (user_id)
-        WHERE user_groups.user_id NOT IN (SELECT user_id FROM user_blacklist)
+        INNER JOIN profile_users USING (user_id)
+        WHERE profile_id = ?
+          AND user_groups.user_id NOT IN (SELECT user_id FROM user_blacklist)
           AND user_groups.group_id NOT IN (SELECT group_id FROM group_blacklist)
-      ].squish, lookback, profile_id).first.values.first
+      ].squish, profile_id).first.values.first
     end
 
     def top_groups_by_event(trait_scope:, **options)
