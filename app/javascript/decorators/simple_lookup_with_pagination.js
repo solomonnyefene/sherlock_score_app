@@ -63,6 +63,7 @@ const lookup = options => (
             by={this.state.by}
             limit={this.state.limit}
             offset={this.state.offset}
+            handleSort={({ order, by }) => this._paginate({ order, by })}
             handleOrder={order => this._paginate({ order })}
             handleOrderBy={by => this._paginate({ by })}
             handleLimit={limit => this._paginate({ limit })}

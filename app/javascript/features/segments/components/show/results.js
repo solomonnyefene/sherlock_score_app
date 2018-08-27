@@ -1,6 +1,7 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import { observer } from 'mobx-react';
+import { noop } from 'lodash';
 import Table from 'components/table/simple';
 import LoadingTable from 'components/loading/table';
 import EmptyState from 'components/empty_state';
@@ -8,6 +9,17 @@ import Paginator from 'components/paginator';
 import { titleize, pluralize, round } from 'util/format';
 
 import styles from 'features/segments/components/show/results.scss';
+
+const NON_EVENT_COLUMNS = [
+  'id',
+  'email',
+  'name',
+  'score_change',
+  'user_id',
+  'score',
+  'score_yesterday',
+  'score_last_period',
+];
 
 const SHARED_COLUMNS = [
   {
@@ -56,6 +68,7 @@ class Results extends Component {
     isLoading: PropTypes.bool,
     scope: PropTypes.string.isRequired,
     errors: PropTypes.array,
+    onSort: PropTypes.func,
     onPageChange: PropTypes.func.isRequired,
     perPage: PropTypes.number.isRequired,
     currentPage: PropTypes.number.isRequired,
@@ -67,14 +80,43 @@ class Results extends Component {
     data: [],
     errors: [],
     isLoading: false,
+    onSort: noop,
   };
+
+  _handleSort = ({ sortBy, sortDirection }) => {
+    const { onSort } = this.props;
+
+    onSort({ by: sortBy, order: sortDirection });
+  };
+
+  _getEventColumns () {
+    const { total, isLoading, errors, data } = this.props;
+
+    if (!total || isLoading || errors.length || !data || !data[0]) {
+      return [];
+    }
+
+    const allKeys = Object.keys(data[0]);
+    const eventColumns = allKeys.filter(key => !NON_EVENT_COLUMNS.includes(key));
+
+    return eventColumns.map(key => ({
+      id: key,
+      name: titleize(key),
+      type: 'number',
+      width: 150,
+      render ({ [key]: value }) {
+        return round(value, 0);
+      }
+    }));
+  }
 
   render () {
     const {
       data, total, scope, isLoading, errors, onPageChange, perPage,
       currentPage, totalPages,
     } = this.props;
-    const columns = [SCOPED_COLUMN[scope], ...SHARED_COLUMNS];
+    const eventColumns = this._getEventColumns();
+    const columns = [SCOPED_COLUMN[scope], ...SHARED_COLUMNS, ...eventColumns];
 
     if (isLoading) {
       return (
@@ -115,10 +157,11 @@ class Results extends Component {
             {total} {titleize(pluralize(total, LINGO[scope]))}
           </h1>
           <Table
-            onSort={() => ({})}
+            onSort={this._handleSort}
             data={data}
             columns={columns}
             fixedColumn={true}
+            sortable={true}
           />
         </div>
         <Paginator

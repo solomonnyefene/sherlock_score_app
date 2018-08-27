@@ -1,11 +1,9 @@
 .cell {
   cursor: default;
-  
+  text-align: center;
+
   i {
-    position: absolute;
-    top: 50%;
-    left: 0;
-    transform: translate(5px, -50%);
+    margin: 0;
   }
 }
 

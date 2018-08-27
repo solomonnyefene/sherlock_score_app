@@ -6,6 +6,9 @@ module ReportingDBMacros
   end
 
   def seed_event(id: 1, name: nil)
+    db.query(%[
+      DELETE FROM events WHERE id = ?
+    ].squish, id)
     seed(table: 'events', columns: %w[id name], values: [id, name])
   end
 

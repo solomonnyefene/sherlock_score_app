@@ -23,10 +23,10 @@ const Cell = ({ column, name, index, onSort, sortBy, sortDirection, sortable }) 
       className={tdClasses}
       title={name}
     >
-      {name}
       {column.id === sortBy && (
         <MaterialIcon icon={ARROWS[sortDirection]} size={24} />
       )}
+      {name}
     </td>
   );
 }
