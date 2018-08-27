@@ -50,6 +50,7 @@ module ReportingDB
           created_at,
           tracking_id
         FROM user_groups
+        INNER JOIN profile_users USING (user_id)
         INNER JOIN groups ON user_groups.group_id = groups.id
         LEFT JOIN (
           SELECT
@@ -77,14 +78,15 @@ module ReportingDB
           ON utv.user_id = user_scores.user_id
          AND utv.trait_id = (SELECT id FROM traits WHERE name = ? AND scope = 'user')
         LEFT JOIN trait_values tv ON tv.id = last_value_id
-        WHERE user_groups.user_id NOT IN (SELECT user_id FROM user_blacklist)
+        WHERE profile_id = ?
+          AND user_groups.user_id NOT IN (SELECT user_id FROM user_blacklist)
           AND user_groups.group_id NOT IN (SELECT group_id FROM group_blacklist)
         GROUP BY user_groups.group_id
         ORDER BY `#{escape(by)}` #{order}
         LIMIT ?
         OFFSET ?
       ].squish, lookback, lookback, profile_id, lookback, lookback, profile_id,
-        lookback, lookback, lookback, profile_id, lookback, profile_id, display_trait, limit, offset).to_a
+        lookback, lookback, lookback, profile_id, lookback, profile_id, display_trait, profile_id, limit, offset).to_a
     end
 
     def groups_with_group_scoped_name(profile_id:, display_trait:, lookback: 7, by: 'score', order:'DESC', limit: 50, offset: 0)
@@ -105,6 +107,7 @@ module ReportingDB
             SUM(IF(score > 0, 1, 0)) AS active_users,
             (SUM(IF(score > 0, 1, 0)) / COUNT(*)) AS active_user_percentage
           FROM user_groups
+          INNER JOIN profile_users USING (user_id)
           LEFT JOIN (
             SELECT
               user_id,
@@ -127,7 +130,8 @@ module ReportingDB
             WHERE days_ago < ? * 2 AND profile_id = ?
             GROUP BY user_id
           ) user_scores USING (user_id)
-          WHERE user_groups.user_id NOT IN (SELECT user_id FROM user_blacklist)
+          WHERE profile_id = ?
+            AND user_groups.user_id NOT IN (SELECT user_id FROM user_blacklist)
           GROUP BY user_groups.group_id
         ) group_scores
         INNER JOIN groups USING (id)
@@ -140,7 +144,7 @@ module ReportingDB
         LIMIT ?
         OFFSET ?
       ].squish, lookback, lookback, profile_id, lookback, lookback, profile_id,
-        lookback, lookback, lookback, profile_id, lookback, profile_id, display_trait, limit, offset).to_a
+        lookback, lookback, lookback, profile_id, lookback, profile_id, profile_id, display_trait, limit, offset).to_a
     end
 
     def count_groups(profile_id, lookback: 7)
@@ -181,6 +185,7 @@ module ReportingDB
             AVG(score_last_period) AS score_last_period,
             AVG(score) - AVG(score_last_period) AS score_change
           FROM user_groups
+          INNER JOIN profile_users USING (user_id)
           INNER JOIN (
             SELECT
               user_id,
@@ -205,7 +210,8 @@ module ReportingDB
             GROUP BY user_id
             HAVING event_count > 0
           ) user_scores USING (user_id)
-          WHERE user_scores.user_id NOT IN (SELECT user_id FROM user_blacklist)
+          WHERE profile_id = ?
+            AND user_groups.user_id NOT IN (SELECT user_id FROM user_blacklist)
           GROUP BY group_id
         ) group_scores
         LEFT JOIN group_trait_values gtv
@@ -216,7 +222,7 @@ module ReportingDB
         ORDER BY count DESC
         LIMIT ?
       ].squish, event_id, lookback, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback,
-        lookback, lookback, profile_id, lookback, profile_id, display_trait, limit).to_a
+        lookback, lookback, profile_id, lookback, profile_id, profile_id, display_trait, limit).to_a
     end
 
     def top_groups_with_user_scoped_name_by_event(event_id:, profile_id:, display_trait:, lookback: 7, limit: 20)
@@ -233,6 +239,7 @@ module ReportingDB
             AVG(score_last_period) AS score_last_period,
             AVG(score) - AVG(score_last_period) AS score_change
           FROM user_groups
+          INNER JOIN profile_users USING (user_id)
           INNER JOIN (
             SELECT
               user_id,
@@ -261,14 +268,15 @@ module ReportingDB
             ON utv.user_id = user_scores.user_id
            AND utv.trait_id = (SELECT id FROM traits WHERE name = ? AND scope = 'user')
           LEFT JOIN trait_values tv ON tv.id = last_value_id
-          WHERE user_scores.user_id NOT IN (SELECT user_id FROM user_blacklist)
+          WHERE profile_id = ?
+            AND user_groups.user_id NOT IN (SELECT user_id FROM user_blacklist)
           GROUP BY group_id
         ) group_scores
         WHERE id NOT IN (SELECT group_id FROM group_blacklist)
         ORDER BY count DESC
         LIMIT ?
       ].squish, event_id, lookback, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback,
-        lookback, lookback, profile_id, lookback, profile_id, display_trait, limit).to_a
+        lookback, lookback, profile_id, lookback, profile_id, display_trait, profile_id, limit).to_a
     end
 
     def user_event_breakdown_for_group(group_id, profile_id, lookback: 7, by: 'score', order:'DESC', limit: 50, offset: 0)
@@ -283,6 +291,7 @@ module ReportingDB
           scores.*,
           score - score_last_period AS score_change
         FROM user_groups
+        INNER JOIN profile_users USING (user_id)
         LEFT JOIN (
           SELECT
             user_id,
@@ -310,13 +319,14 @@ module ReportingDB
            ON utv.user_id = user_groups.user_id
           AND utv.trait_id = (SELECT id FROM traits WHERE name = 'email' AND scope = 'user')
         INNER JOIN trait_values tv ON tv.id = last_value_id
-        WHERE group_id = ?
+        WHERE profile_id = ?
+          AND group_id = ?
           AND user_groups.user_id NOT IN (SELECT user_id FROM user_blacklist)
         ORDER BY `#{escape(by)}` #{escape(order)}, email DESC
         LIMIT ?
         OFFSET ?
       ].squish, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, lookback, lookback,
-        profile_id, lookback, profile_id, group_id, limit, offset).to_a
+        profile_id, lookback, profile_id, profile_id, group_id, limit, offset).to_a
     end
 
     def count_active_users_for_group(group_id, profile_id, lookback: 7)
@@ -339,8 +349,9 @@ module ReportingDB
       query(%[
         SELECT COUNT(*)
         FROM user_groups
-        INNER JOIN profile_users ON profile_users.user_id = user_groups.user_id AND profile_id = ?
-        WHERE group_id = ?
+        INNER JOIN profile_users USING (user_id)
+        WHERE profile_id = ?
+          AND group_id = ?
           AND user_groups.user_id NOT IN (SELECT user_id FROM user_blacklist)
       ].squish, profile_id, group_id).first.values.first
     end
@@ -371,6 +382,7 @@ module ReportingDB
           group_id AS id,
           AVG(score) AS score
         FROM user_groups
+        INNER JOIN profile_users USING (user_id)
         LEFT JOIN (
           SELECT
             user_id,
@@ -383,10 +395,11 @@ module ReportingDB
           WHERE days_ago < ? AND profile_id = ?
           GROUP BY user_id
         ) user_scores USING (user_id)
-        WHERE user_scores.user_id NOT IN (SELECT user_id FROM user_blacklist)
+        WHERE user_groups.user_id NOT IN (SELECT user_id FROM user_blacklist)
+          AND profile_id = ?
           AND group_id = ?
         GROUP BY group_id
-      ].squish, lookback, profile_id, lookback, profile_id, group_id).to_a.first
+      ].squish, lookback, profile_id, lookback, profile_id, profile_id, group_id).to_a.first
     end
 
     def group_blacklist
