@@ -21,7 +21,7 @@ module ReportingDB
         FROM segment_current_#{subject}s
         WHERE profile_id = ?
           AND segment_id = ?
-          AND #{subject}_id NOT IN (SELECT #{subject}_id FROM user_blacklist)
+          AND #{subject}_id NOT IN (SELECT #{subject}_id FROM #{subject}_blacklist)
       ].squish, profile_id, segment_id).to_a.first['count'].to_i
     end
 
