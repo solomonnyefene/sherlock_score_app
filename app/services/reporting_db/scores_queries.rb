@@ -151,7 +151,7 @@ module ReportingDB
           days_ago,
           AVG(score) AS avg_score,
           SUM(score) AS total_score,
-          SUM(IF(event_count > 0, 1, 0)) AS active_users
+          CAST(SUM(IF(event_count > 0, 1, 0)) AS UNSIGNED) AS active_users
         FROM (
           SELECT
             user_id,
