@@ -115,7 +115,7 @@ module ReportingDB
       query(%[
         SELECT
           segment_id,
-          COUNT(segment_current_groups.group_id) as count,
+          COUNT(*) as count,
           IFNULL(AVG(score), 0) as average_score
         FROM segment_current_groups
         LEFT JOIN (
@@ -123,7 +123,7 @@ module ReportingDB
             group_id,
             AVG(score) AS score
           FROM user_groups
-          LEFT JOIN (
+          INNER JOIN (
             SELECT
               user_id,
               1 - EXP(SUM(score)
@@ -134,10 +134,11 @@ module ReportingDB
             FROM user_event_profile_scores
             WHERE days_ago < ? AND profile_id = ?
             GROUP BY user_id
+            HAVING SUM(score) > 0
           ) user_scores USING (user_id)
           WHERE user_groups.user_id NOT IN (SELECT user_id FROM user_blacklist)
           GROUP BY group_id
-        ) group_scores ON group_scores.group_id = segment_current_groups.group_id
+        ) group_scores USING (group_id)
         WHERE segment_current_groups.group_id NOT IN (SELECT group_id FROM group_blacklist)
           AND profile_id = ?
         #{options[:segment_id] ? "AND segment_id = #{escape(options[:segment_id])}" : ''}
