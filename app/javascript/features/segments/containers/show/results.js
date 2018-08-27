@@ -45,8 +45,7 @@ class ResultsContainer extends Component {
     offset: PropTypes.number,
     handleOrder: PropTypes.func.isRequired,
     handleOrderBy: PropTypes.func.isRequired,
-    handleLimit: PropTypes.func.isRequired,
-    handleOffset: PropTypes.func.isRequired,
+    handleSort: PropTypes.func.isRequired,
   };
 
   _handlePageChange = page => {
@@ -56,7 +55,7 @@ class ResultsContainer extends Component {
   }
 
   render () {
-    const { lookup, scope, segmentsStore, id, offset, limit } = this.props;
+    const { lookup, scope, segmentsStore, id, offset, limit, handleSort } = this.props;
     const segment = segmentsStore.segments.get(id);
     const total = get(lookup, 'total', 0);
     const data = get(lookup, 'results', []);
@@ -73,6 +72,7 @@ class ResultsContainer extends Component {
         perPage={limit}
         totalPages={Math.ceil(total / limit)}
         currentPage={Math.ceil(offset / limit) + 1}
+        onSort={handleSort}
       />
     );
   }
