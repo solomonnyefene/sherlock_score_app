@@ -10,6 +10,17 @@ import { titleize, pluralize, round } from 'util/format';
 
 import styles from 'features/segments/components/show/results.scss';
 
+const NON_EVENT_COLUMNS = [
+  'id',
+  'email',
+  'name',
+  'score_change',
+  'user_id',
+  'score',
+  'score_yesterday',
+  'score_last_period',
+];
+
 const SHARED_COLUMNS = [
   {
     id: 'score',
@@ -78,12 +89,34 @@ class Results extends Component {
     onSort({ by: sortBy, order: sortDirection });
   };
 
+  _getEventColumns () {
+    const { total, isLoading, errors, data } = this.props;
+
+    if (!total || isLoading || errors.length || !data || !data[0]) {
+      return [];
+    }
+
+    const allKeys = Object.keys(data[0]);
+    const eventColumns = allKeys.filter(key => !NON_EVENT_COLUMNS.includes(key));
+
+    return eventColumns.map(key => ({
+      id: key,
+      name: titleize(key),
+      type: 'number',
+      width: 150,
+      render ({ [key]: value }) {
+        return round(value, 0);
+      }
+    }));
+  }
+
   render () {
     const {
       data, total, scope, isLoading, errors, onPageChange, perPage,
       currentPage, totalPages,
     } = this.props;
-    const columns = [SCOPED_COLUMN[scope], ...SHARED_COLUMNS];
+    const eventColumns = this._getEventColumns();
+    const columns = [SCOPED_COLUMN[scope], ...SHARED_COLUMNS, ...eventColumns];
 
     if (isLoading) {
       return (
