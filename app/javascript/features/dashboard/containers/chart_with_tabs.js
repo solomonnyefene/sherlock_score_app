@@ -37,7 +37,6 @@ class ChartWithTabsContainer extends Component {
         activeUsersCount={lookup.active_users_count} // distribution
         scoreOverTime={lookup.score_over_time} // overtime
         lastExportedAt={lookup.last_exported_at} // overtime
-        activeUsersOverTime={lookup.active_users_over_time} // overtime
       />
     );
   }

@@ -133,7 +133,7 @@ class ActivityDetail extends Component {
     return (
       <div>
         <Heading>
-          <Link to="/activity">Activity</Link> / { event.name }
+          <Link to={`/scores/${scoresStore.currentScoreId}/activity`}>Activity</Link> / { event.name }
           <div className={styles.lookback}>
             <Select options={LOOKBACK_OPTIONS} onChange={this.onLookbackChange} value={this.state.lookback} />
           </div>

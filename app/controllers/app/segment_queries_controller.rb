@@ -7,13 +7,7 @@ module App
       authorize! :read, @score
 
       with_reporting_db do |db|
-        @segments = scoped_segments.map do |segment|
-          db.segment_subject_summary(
-            scope: segment.scope,
-            segment_id: segment.id,
-            **query_params
-          )
-        end.compact
+        @segments = db.segment_subject_summary(**query_params)
       end
     end
 
@@ -36,7 +30,7 @@ module App
     end
 
     def sort_params
-      params.permit(:limit, :offset, :by, :order).to_h.symbolize_keys
+      params.permit(:limit, :offset, :by, :order, :scope).to_h.symbolize_keys
     end
 
     def query_params
@@ -44,19 +38,8 @@ module App
         profile_id: @score.id,
         lookback: @score.lookback_in_days,
         display_trait: @score.product.display_trait,
-        trait_scope: @score.product.display_trait_scope
+        trait_scope: @score.product.display_trait_scope,
       )
-    end
-
-    def scoped_segments
-      case params.require(:scope).to_sym
-      when :user
-        @score.segments.user
-      when :account
-        @score.segments.account
-      else
-        @score.segments
-      end
     end
 
     def segment

@@ -13,12 +13,11 @@ module App
       authorize! :read, @score
 
       with_reporting_db do |db|
-         score_aggregates = db.score_aggregates(@score.id, query_params)
-         @average_score = score_aggregates[:average_score]
-         @total_score = score_aggregates[:total_score]
-
-         @count = db.count_active_users(@score.id, query_params)
          @over_time = db.score_over_time(@score.id, query_params)
+
+         @total_score = @over_time.blank? ? 0 : @over_time.first['total_score']
+         @average_score = @over_time.blank? ? 0 : @over_time.first['avg_score']
+         @count = @over_time.blank? ? 0 : @over_time.first['active_users'].to_i
       end
     end
 
@@ -26,9 +25,8 @@ module App
       authorize! :read, @score
 
       with_reporting_db do |db|
-        @active_users_count = db.count_active_users(@score.id, **query_params)
         @over_time = db.score_over_time(@score.id, **query_params)
-        @active_users = db.active_users_over_time(@score.id, **query_params)
+        @active_users_count = @over_time.blank? ? 0 : @over_time.first['active_users'].to_i
         @last_export = db.updated_at
         @quantiles = db.score_quantiles(@score.id, **query_params).map do |quantile|
           segment = @score.segments.find_by(

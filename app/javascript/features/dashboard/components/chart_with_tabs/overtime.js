@@ -67,7 +67,6 @@ const OPTIONS = [
 
 class OverTime extends Component {
   static propTypes = {
-    activeUsersOverTime: PropTypes.array.isRequired,
     scoreOverTime: PropTypes.array.isRequired,
     lastExportedAt: PropTypes.string,
   };
@@ -82,9 +81,9 @@ class OverTime extends Component {
 
   _getChartData () {
     const { chartType } = this.state;
-    const { scoreOverTime, activeUsersOverTime, lastExportedAt } = this.props;
+    const { scoreOverTime, lastExportedAt } = this.props;
     const multiplier = CHART_MULTIPLIERS[chartType];
-    const data = chartType === 'active_users' ? activeUsersOverTime : scoreOverTime;
+    const data = scoreOverTime;
     const sortedData = sortBy(data, datum => -datum.days_ago);
     const labelX = DATA_X[chartType];
     const chartData = sortedData.map(datum => {
