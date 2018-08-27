@@ -4,16 +4,11 @@ module Queries
 
     def preview
       if filter_tree.valid?
-        @preview = []
-
-        @subjects = db.subjects_in_segment(filter_tree.scope, filter_tree.to_sql)
-        return unless @subjects.any?
-
-        if filter_tree.user_segment?
-          @preview = db.preview_user_segment(preview_params)
-        else
-          @preview = db.preview_account_segment(preview_params)
-        end
+        @preview = if filter_tree.user_segment?
+                     db.preview_user_segment(**preview_params)
+                   else
+                     db.preview_account_segment(**preview_params)
+                   end
       else
         render_error status: 400, messages: filter_tree.errors.full_messages
       end
@@ -37,7 +32,7 @@ module Queries
     def preview_params
       params.permit(:limit, :offset, :order).merge(
         profile_id: params[:score_id].to_i,
-        subjects: @subjects,
+        subquery: filter_tree.to_sql,
         lookback: lookback,
         display_trait: @score.product.display_trait,
         trait_scope: @score.product.display_trait_scope
