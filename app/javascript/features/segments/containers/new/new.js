@@ -17,6 +17,22 @@ const stores = {
   scoresStore: 'scoresStore',
 };
 
+const generateDefaultSegment = scoreId => {
+  const attrs = DEFAULT_SEGMENT;
+
+  if (!attrs.filter_definition.operands.length) {
+    attrs.filter_definition.operands.push({
+      type: 'score',
+      score_id: scoreId,
+      negate: false,
+      comparison_mode: 'greater_than',
+      comparison_string: '75',
+    });
+  }
+
+  return attrs;
+};
+
 @withRouter
 @injectStores(stores)
 @getEvents({})
@@ -43,7 +59,8 @@ class NewContainer extends Component {
   constructor (props) {
     super(props);
 
-    this._segment = new Segment(null, DEFAULT_SEGMENT);
+    const attrs = generateDefaultSegment(props.scoresStore.currentScore.id);
+    this._segment = new Segment(null, attrs);
   }
 
   componentDidMount () {
