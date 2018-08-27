@@ -2,16 +2,16 @@ import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import { withRouter } from 'react-router-dom';
-import { find, get } from 'lodash';
-import lookup from 'decorators/simple_lookup';
+import { find, get, orderBy } from 'lodash';
+import lookup from 'decorators/simple_lookup_with_pagination';
 import SegmentsTable from 'features/segments/components/index/segments_table';
 import { injectStores } from 'lib/stores';
 import { segmentsEditPath } from 'features/segments/routes/helpers';
 
-const path = ({ scoresStore, scope }) => {
+const path = ({ scoresStore, scope, order, by, limit, offset }) => {
   const scoreId = scoresStore.currentScoreId;
 
-  return `/app/scores/${scoreId}/segment_queries?scope=${scope}`;
+  return `/app/scores/${scoreId}/segment_queries?scope=${scope}&order=${order}&by=${by}&limit=${limit}&offset=${offset}`;
 };
 
 const shouldUpdate = (prevProps, props) => {
@@ -21,6 +21,13 @@ const shouldUpdate = (prevProps, props) => {
   );
 };
 
+const defaults = () => ({
+  order: 'DESC',
+  by: 'average_score',
+  limit: 50,
+  offset: 0,
+});
+
 const stores = {
   scoresStore: 'scoresStore',
   segmentsStore: 'segmentsStore',
@@ -28,7 +35,7 @@ const stores = {
 
 @withRouter
 @injectStores(stores)
-@lookup({ path, shouldUpdate })
+@lookup({ path, shouldUpdate, defaults })
 @observer
 class SegmentsTableContainer extends Component {
   static propTypes = {
@@ -37,6 +44,11 @@ class SegmentsTableContainer extends Component {
     scope: PropTypes.string.isRequired,
     lookup: PropTypes.object,
     history: PropTypes.object.isRequired,
+    limit: PropTypes.number,
+    offset: PropTypes.number,
+    order: PropTypes.string,
+    by: PropTypes.string,
+    handleSort: PropTypes.func.isRequired,
   };
 
   _handleEdit = ({ id }) => {
@@ -51,11 +63,12 @@ class SegmentsTableContainer extends Component {
     segmentsStore.segments.deleteSegment(id);
   };
 
-  render () {
+  _getData () {
     const { segmentsStore, lookup, scope } = this.props;
     const defaults = segmentsStore.segments.default(scope);
     const custom = segmentsStore.segments.scope(scope);
-    const data = [...defaults, ...custom].map(segment => {
+
+    return [...defaults, ...custom].map(segment => {
       const results = get(lookup, 'segments', []);
       const result = find(results, { segment_id: segment.id }) || {};
 
@@ -67,14 +80,21 @@ class SegmentsTableContainer extends Component {
         average_score: result.average_score || 0
       };
     });
+  }
+
+  render () {
+    const { lookup, scope, handleSort, by, order } = this.props;
+    const data = this._getData();
+    const sortedData = orderBy(data, by, order);
 
     return (
       <SegmentsTable
         scope={scope}
         handleEdit={this._handleEdit}
         handleDelete={this._handleDelete}
-        segments={data}
+        segments={sortedData}
         isLoading={!lookup}
+        handleSort={handleSort}
       />
     );
   }
