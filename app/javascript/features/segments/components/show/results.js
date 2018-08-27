@@ -1,6 +1,7 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import { observer } from 'mobx-react';
+import { noop } from 'lodash';
 import Table from 'components/table/simple';
 import LoadingTable from 'components/loading/table';
 import EmptyState from 'components/empty_state';
@@ -56,6 +57,7 @@ class Results extends Component {
     isLoading: PropTypes.bool,
     scope: PropTypes.string.isRequired,
     errors: PropTypes.array,
+    onSort: PropTypes.func,
     onPageChange: PropTypes.func.isRequired,
     perPage: PropTypes.number.isRequired,
     currentPage: PropTypes.number.isRequired,
@@ -67,6 +69,13 @@ class Results extends Component {
     data: [],
     errors: [],
     isLoading: false,
+    onSort: noop,
+  };
+
+  _handleSort = ({ sortBy, sortDirection }) => {
+    const { onSort } = this.props;
+
+    onSort({ by: sortBy, order: sortDirection });
   };
 
   render () {
@@ -115,10 +124,11 @@ class Results extends Component {
             {total} {titleize(pluralize(total, LINGO[scope]))}
           </h1>
           <Table
-            onSort={() => ({})}
+            onSort={this._handleSort}
             data={data}
             columns={columns}
             fixedColumn={true}
+            sortable={true}
           />
         </div>
         <Paginator
