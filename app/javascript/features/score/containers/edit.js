@@ -17,7 +17,7 @@ const stores = {
 @observer
 class EditContainer extends Component {
   static propTypes = {
-    id: PropTypes.number.isRequired,
+    id: PropTypes.string.isRequired,
     product: PropTypes.object.isRequired,
     scoresStore: MobxTypes.observableObject.isRequired,
     history: PropTypes.object.isRequired,
@@ -30,6 +30,24 @@ class EditContainer extends Component {
 
   _handleCancel = () => {
     this._handleChange(score => score.load());
+  };
+
+  _handleDelete = () => {
+    const { scoresStore, history } = this.props;
+
+    this._handleChange(score => {
+      const anotherScore = scoresStore.scores.items.find(item => item.id !== score.id);
+
+      if (anotherScore) {
+        return scoresStore.scores.deleteScore(score.id).then(() => {
+          scoresStore.currentScoreId = anotherScore.id;
+
+          history.push(`/scores/${anotherScore.id}/dashboard`);
+        });
+      } else {
+        return Promise.reject('You cannot delete your only scoring profile.');
+      }
+    });
   };
 
   _handleSave = () => {
@@ -54,9 +72,11 @@ class EditContainer extends Component {
 
     this.setState({ loading: true }, () => {
       callback(score).then(() => {
-        this.setState({ loading: false }, () => (
-          history.push(`/scores/${id}/dashboard`)
-        ));
+        if (this) {
+          this.setState({ loading: false }, () => (
+            history.push(`/scores/${id}/dashboard`)
+          ));
+        }
       }).catch(this._handleError);
     });
   };
@@ -83,6 +103,7 @@ class EditContainer extends Component {
         onChange={attrs => score.set(attrs)}
         onSave={this._handleSave}
         onCancel={this._handleCancel}
+        onDelete={this._handleDelete}
         loading={loading}
         error={error}
         score={score}
