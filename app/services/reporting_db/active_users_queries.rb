@@ -176,26 +176,30 @@ module ReportingDB
           (score - score_last_period) AS score_change
         FROM (
           SELECT
-            user_id,
-            SUM(IF(event_id = ? AND days_ago < ?, count, 0)) AS event_count,
-            1 - EXP(SUM(IF(days_ago < ?, score, 0))
+            profile_users.user_id,
+            SUM(IF(user_event_counts.event_id = ? AND days_ago < ?, count, 0)) AS event_count,
+            1 - EXP(SUM(IF(days_ago < ?, count * weight, 0))
                     * (SELECT -lambda FROM score_parameters
                        WHERE duration = ?
                        AND profile_id = ?))
               AS score,
-            1 - EXP(SUM(IF(days_ago BETWEEN 1 AND ?, score, 0))
+            1 - EXP(SUM(IF(days_ago BETWEEN 1 AND ?, count * weight, 0))
                     * (SELECT -lambda FROM score_parameters
                        WHERE duration = ?
                        AND profile_id = ?))
               AS score_yesterday,
-            1 - EXP(SUM(IF(days_ago BETWEEN ? AND (? * 2 - 1), score, 0))
+            1 - EXP(SUM(IF(days_ago BETWEEN ? AND (? * 2 - 1), count * weight, 0))
                     * (SELECT -lambda FROM score_parameters
                        WHERE duration = ?
                        AND profile_id = ?))
               AS score_last_period
-          FROM user_event_profile_scores
-          WHERE days_ago < ? * 2 AND profile_id = ?
-          GROUP BY user_id
+          FROM profile_users
+            INNER JOIN user_event_counts USING (user_id)
+            LEFT JOIN event_weights
+              ON profile_users.profile_id = event_weights.profile_id
+              AND user_event_counts.event_id = event_weights.event_id
+          WHERE days_ago < ? * 2 AND profile_users.profile_id = ?
+          GROUP BY profile_users.user_id
           HAVING event_count > 0
         ) AS score_table
         INNER JOIN user_trait_values utv
