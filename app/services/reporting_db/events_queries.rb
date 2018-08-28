@@ -79,7 +79,11 @@ module ReportingDB
         LIMIT 1
       ].squish).to_a.first['count'] > 0
     rescue Mysql2::Error => e
-      false
+      if e.error_number == 1146 # Table doesn't exist
+        false
+      else
+        raise
+      end
     end
 
     def select_all_events
