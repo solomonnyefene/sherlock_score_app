@@ -34,7 +34,7 @@ module App
       if @score.product.scores.count > 1
         render_error status: 400, messages: ['You cannot destroy your only scoring profile']
       elsif @score.destroy
-        # TODO: make a clean-up task for the reporting db
+        DeleteScoreWorker.perform_async(@score.id, @score.product_id)
       else
         render_error status: 400, messages: @score.errors.full_messages
       end
