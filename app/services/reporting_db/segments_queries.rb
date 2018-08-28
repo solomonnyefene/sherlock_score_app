@@ -69,7 +69,7 @@ module ReportingDB
 
       query(%[
         SELECT
-          scores.user_id AS id,
+          segment_current_users.user_id AS id,
           tv.value AS email,
           score - score_last_period AS score_change,
           scores.*
