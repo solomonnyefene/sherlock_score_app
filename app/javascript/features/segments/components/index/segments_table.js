@@ -18,12 +18,20 @@ class SegmentsTable extends Component {
     handleDelete: PropTypes.func,
     scope: PropTypes.string.isRequired,
     isLoading: PropTypes.bool,
+    handleSort: PropTypes.func,
   };
 
   static defaultProps = {
     handleEdit: noop,
     handleDelete: noop,
-    isLoading: false
+    handleSort: noop,
+    isLoading: false,
+  };
+
+  _handleSort = ({ sortBy, sortDirection }) => {
+    const { handleSort } = this.props;
+
+    handleSort({ by: sortBy, order: sortDirection });
   };
 
   _getColumns () {
@@ -84,6 +92,8 @@ class SegmentsTable extends Component {
       <Table
         columns={this._getColumns()}
         data={segments}
+        sortable={true}
+        onSort={this._handleSort}
       />
     );
   }

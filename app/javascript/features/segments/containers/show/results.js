@@ -43,8 +43,6 @@ class ResultsContainer extends Component {
     lookup: PropTypes.object,
     limit: PropTypes.number,
     offset: PropTypes.number,
-    handleOrder: PropTypes.func.isRequired,
-    handleOrderBy: PropTypes.func.isRequired,
     handleSort: PropTypes.func.isRequired,
   };
 
