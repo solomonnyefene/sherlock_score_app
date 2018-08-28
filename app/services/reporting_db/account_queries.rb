@@ -49,7 +49,7 @@ module ReportingDB
         WHERE user_groups.user_id NOT IN (SELECT user_id FROM user_blacklist)
           AND user_groups.group_id NOT IN (SELECT group_blacklist.group_id FROM group_blacklist)
         GROUP BY user_groups.group_id
-        ORDER BY score #{order}
+        ORDER BY score #{escape(order)}
         LIMIT ?
         OFFSET ?
       ].squish, lookback, lookback, lookback, profile_id, lookback, lookback, profile_id,
@@ -104,7 +104,7 @@ module ReportingDB
           ON trv.group_id = group_scores.group_id
           AND trv.trait_name = ?
         WHERE group_scores.group_id NOT IN (SELECT group_blacklist.group_id FROM group_blacklist)
-        ORDER BY score #{order}
+        ORDER BY score #{escape(order)}
         LIMIT ?
         OFFSET ?
       ].squish, lookback, lookback, lookback, profile_id, lookback, lookback, profile_id,

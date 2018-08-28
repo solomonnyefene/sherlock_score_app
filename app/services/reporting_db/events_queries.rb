@@ -134,7 +134,7 @@ module ReportingDB
           GROUP BY event_id
         ) event_scores USING (id)
         WHERE #{where}
-        ORDER BY `#{escape(by)}` #{order}
+        ORDER BY `#{escape(by)}` #{escape(order)}
         LIMIT ?
         OFFSET ?
       ].squish, *args).to_a

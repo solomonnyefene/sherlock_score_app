@@ -82,7 +82,7 @@ module ReportingDB
           AND user_groups.user_id NOT IN (SELECT user_id FROM user_blacklist)
           AND user_groups.group_id NOT IN (SELECT group_id FROM group_blacklist)
         GROUP BY user_groups.group_id
-        ORDER BY `#{escape(by)}` #{order}
+        ORDER BY `#{escape(by)}` #{escape(order)}
         LIMIT ?
         OFFSET ?
       ].squish, lookback, lookback, profile_id, lookback, lookback, profile_id,
@@ -140,11 +140,48 @@ module ReportingDB
          AND gtv.trait_id = (SELECT id FROM traits WHERE name = ? AND scope = 'group')
         LEFT JOIN trait_values tv ON tv.id = last_value_id
         WHERE groups.id NOT IN (SELECT group_id FROM group_blacklist)
-        ORDER BY `#{escape(by)}` #{order}
+        ORDER BY `#{escape(by)}` #{escape(order)}
         LIMIT ?
         OFFSET ?
       ].squish, lookback, lookback, profile_id, lookback, lookback, profile_id,
         lookback, lookback, lookback, profile_id, lookback, profile_id, profile_id, display_trait, limit, offset).to_a
+    end
+
+    def group_name(trait_scope:, **options)
+      if trait_scope == 'group'
+        group_name_with_group_scope(**options)
+      else
+        group_name_with_user_scope(**options)
+      end
+    end
+
+    def group_name_with_group_scope(group_id:, display_trait:)
+      query(%[
+        SELECT
+          tv.value AS name
+        FROM groups
+        LEFT JOIN group_trait_values gtv
+          ON gtv.group_id = groups.id
+         AND gtv.trait_id = (SELECT id FROM traits WHERE name = ? AND scope = 'group')
+        LEFT JOIN trait_values tv ON tv.id = last_value_id
+        WHERE groups.id = ?
+      ].squish, display_trait, group_id).to_a.first['name']
+    end
+
+    def group_name_with_user_scope(group_id:, display_trait:)
+      query(%[
+        SELECT
+          MIN(tv.value) AS name
+        FROM groups
+        LEFT JOIN user_groups ON user_groups.group_id = groups.id
+        INNER JOIN profile_users USING (user_id)
+        LEFT JOIN user_trait_values utv
+          ON utv.user_id = user_groups.user_id
+         AND utv.trait_id = (SELECT id FROM traits WHERE name = ? AND scope = 'user')
+        LEFT JOIN trait_values tv ON tv.id = last_value_id
+        WHERE groups.id = ?
+          AND user_groups.user_id NOT IN (SELECT user_id FROM user_blacklist)
+      ].squish, display_trait, group_id).to_a.first['name']
     end
 
     def count_groups(profile_id, lookback: 7)
@@ -183,26 +220,30 @@ module ReportingDB
           INNER JOIN profile_users USING (user_id)
           INNER JOIN (
             SELECT
-              user_id,
-              SUM(IF(event_id = ? AND days_ago < ?, count, 0)) AS event_count,
-              1 - EXP(SUM(IF(days_ago < ?, score, 0))
+              profile_users.user_id,
+              SUM(IF(user_event_counts.event_id = ? AND days_ago < ?, count, 0)) AS event_count,
+              1 - EXP(SUM(IF(days_ago < ?, count * weight, 0))
                       * (SELECT -lambda FROM score_parameters
                          WHERE duration = ?
                          AND profile_id = ?))
                 AS score,
-              1 - EXP(SUM(IF(days_ago BETWEEN 1 AND ?, score, 0))
+              1 - EXP(SUM(IF(days_ago BETWEEN 1 AND ?, count * weight, 0))
                       * (SELECT -lambda FROM score_parameters
                          WHERE duration = ?
                          AND profile_id = ?))
                 AS score_yesterday,
-              1 - EXP(SUM(IF(days_ago >= ? AND days_ago < ? * 2, score, 0))
+              1 - EXP(SUM(IF(days_ago BETWEEN ? AND (? * 2 - 1), count * weight, 0))
                       * (SELECT -lambda FROM score_parameters
                          WHERE duration = ?
                          AND profile_id = ?))
                 AS score_last_period
-            FROM user_event_profile_scores
-            WHERE days_ago < ? * 2 AND profile_id = ?
-            GROUP BY user_id
+            FROM profile_users
+              INNER JOIN user_event_counts USING (user_id)
+              LEFT JOIN event_weights
+                ON profile_users.profile_id = event_weights.profile_id
+                AND user_event_counts.event_id = event_weights.event_id
+            WHERE days_ago < ? * 2 AND profile_users.profile_id = ?
+            GROUP BY profile_users.user_id
             HAVING event_count > 0
           ) user_scores USING (user_id)
           WHERE profile_id = ?
@@ -237,26 +278,30 @@ module ReportingDB
           INNER JOIN profile_users USING (user_id)
           INNER JOIN (
             SELECT
-              user_id,
-              SUM(IF(event_id = ? AND days_ago < ?, count, 0)) AS event_count,
-              1 - EXP(SUM(IF(days_ago < ?, score, 0))
+              profile_users.user_id,
+              SUM(IF(user_event_counts.event_id = ? AND days_ago < ?, count, 0)) AS event_count,
+              1 - EXP(SUM(IF(days_ago < ?, count * weight, 0))
                       * (SELECT -lambda FROM score_parameters
                          WHERE duration = ?
                          AND profile_id = ?))
                 AS score,
-              1 - EXP(SUM(IF(days_ago BETWEEN 1 AND ?, score, 0))
+              1 - EXP(SUM(IF(days_ago BETWEEN 1 AND ?, count * weight, 0))
                       * (SELECT -lambda FROM score_parameters
                          WHERE duration = ?
                          AND profile_id = ?))
                 AS score_yesterday,
-              1 - EXP(SUM(IF(days_ago >= ? AND days_ago < ? * 2, score, 0))
+              1 - EXP(SUM(IF(days_ago BETWEEN ? AND (? * 2 - 1), count * weight, 0))
                       * (SELECT -lambda FROM score_parameters
                          WHERE duration = ?
                          AND profile_id = ?))
                 AS score_last_period
-            FROM user_event_profile_scores
-            WHERE days_ago < ? * 2 AND profile_id = ?
-            GROUP BY user_id
+            FROM profile_users
+              INNER JOIN user_event_counts USING (user_id)
+              LEFT JOIN event_weights
+                ON profile_users.profile_id = event_weights.profile_id
+                AND user_event_counts.event_id = event_weights.event_id
+            WHERE days_ago < ? * 2 AND profile_users.profile_id = ?
+            GROUP BY profile_users.user_id
             HAVING event_count > 0
           ) user_scores USING (user_id)
           LEFT JOIN user_trait_values utv
@@ -276,7 +321,7 @@ module ReportingDB
 
     def user_event_breakdown_for_group(group_id, profile_id, lookback: 7, by: 'score', order:'DESC', limit: 50, offset: 0)
       cases = weighted_event_map(profile_id).map do |id, name|
-        ", SUM(IF(event_id = #{id} AND days_ago < #{escape(lookback)}, count, 0)) AS `#{escape(name)}`"
+        ", SUM(IF(event_id = #{escape(id)} AND days_ago < #{escape(lookback)}, count, 0)) AS `#{escape(name)}`"
       end
 
       query(%[

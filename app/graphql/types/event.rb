@@ -29,6 +29,9 @@ Types::Event = GraphQL::ObjectType.define do
   end
   field :top_users do
     type !types[!Types::User]
+
+    argument :lookback, !types.Int
+
     resolve -> (event, args, ctx) {
       ctx[:db].top_active_users_by_event(
         event["id"],
@@ -39,13 +42,16 @@ Types::Event = GraphQL::ObjectType.define do
   end
   field :top_accounts do
     type !types[!Types::Account]
+
+    argument :lookback, !types.Int
+
     resolve -> (event, args, ctx) {
       ctx[:db].top_groups_by_event(
         event_id: event["id"],
         profile_id: ctx[:score].id,
         display_trait: ctx[:score].product.account_display_name_mapping || 'name' || 'account name' || 'tracking_id',
         trait_scope: ctx[:score].product.account_id_mapping === 'group id' ? 'group' : 'user',
-        lookback: ctx[:lookback] || ctx[:score].lookback)
+        lookback: args[:lookback] || ctx[:score].lookback)
     }
   end
 end
