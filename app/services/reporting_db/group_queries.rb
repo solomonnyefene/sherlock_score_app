@@ -147,6 +147,43 @@ module ReportingDB
         lookback, lookback, lookback, profile_id, lookback, profile_id, profile_id, display_trait, limit, offset).to_a
     end
 
+    def group_name(trait_scope:, **options)
+      if trait_scope == 'group'
+        group_name_with_group_scope(**options)
+      else
+        group_name_with_user_scope(**options)
+      end
+    end
+
+    def group_name_with_group_scope(group_id:, display_trait:)
+      query(%[
+        SELECT
+          tv.value AS name
+        FROM groups
+        LEFT JOIN group_trait_values gtv
+          ON gtv.group_id = groups.id
+         AND gtv.trait_id = (SELECT id FROM traits WHERE name = ? AND scope = 'group')
+        LEFT JOIN trait_values tv ON tv.id = last_value_id
+        WHERE groups.id = ?
+      ].squish, display_trait, group_id).to_a.first['name']
+    end
+
+    def group_name_with_user_scope(group_id:, display_trait:)
+      query(%[
+        SELECT
+          MIN(tv.value) AS name
+        FROM groups
+        LEFT JOIN user_groups ON user_groups.group_id = groups.id
+        INNER JOIN profile_users USING (user_id)
+        LEFT JOIN user_trait_values utv
+          ON utv.user_id = user_groups.user_id
+         AND utv.trait_id = (SELECT id FROM traits WHERE name = ? AND scope = 'user')
+        LEFT JOIN trait_values tv ON tv.id = last_value_id
+        WHERE groups.id = ?
+          AND user_groups.user_id NOT IN (SELECT user_id FROM user_blacklist)
+      ].squish, display_trait, group_id).to_a.first['name']
+    end
+
     def count_groups(profile_id, lookback: 7)
       query(%[
         SELECT COUNT(DISTINCT group_id)

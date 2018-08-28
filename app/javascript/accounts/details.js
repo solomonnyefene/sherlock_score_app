@@ -15,6 +15,7 @@ const QUERY = gql`
   query Account($id: Int!, $scoreId: Int!, $first: Int, $after: Int, $by: String, $order: Order) {
 	  account(id: $id, score_id: $scoreId) {
 	  	id
+      name
       score
       excluded
       totalPeopleCount: total_people_count
