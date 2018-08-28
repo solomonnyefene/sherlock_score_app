@@ -17,7 +17,7 @@ module App
 
          @total_score = @over_time.blank? ? 0 : @over_time.first['total_score']
          @average_score = @over_time.blank? ? 0 : @over_time.first['avg_score']
-         @count = @over_time.blank? ? 0 : @over_time.first['active_users'].to_i
+         @count = @over_time.blank? ? 0 : @over_time.first['active_users']
       end
     end
 
@@ -26,7 +26,7 @@ module App
 
       with_reporting_db do |db|
         @over_time = db.score_over_time(@score.id, **query_params)
-        @active_users_count = @over_time.blank? ? 0 : @over_time.first['active_users'].to_i
+        @active_users_count = @over_time.blank? ? 0 : @over_time.first['active_users']
         @last_export = db.updated_at
         @quantiles = db.score_quantiles(@score.id, **query_params).map do |quantile|
           segment = @score.segments.find_by(

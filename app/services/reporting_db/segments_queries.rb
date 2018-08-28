@@ -5,12 +5,6 @@ module ReportingDB
   # defining some interface.  They also rely on the methods defined in
   # ReportingDB::Connection: #query/2, #execute/2, #escape/1, #transaction/1
   module SegmentsQueries
-    def subjects_in_segment(scope, sql)
-      subject_id = scope == 'user' ? 'user_id' : 'group_id'
-
-      query(sql).map { |result| result[subject_id] }
-    end
-
     def segment_subjects(scope:, **args)
       if scope == 'account'
         segment_accounts(**args)
@@ -27,7 +21,7 @@ module ReportingDB
         FROM segment_current_#{subject}s
         WHERE profile_id = ?
           AND segment_id = ?
-          AND #{subject}_id NOT IN (SELECT #{subject}_id FROM user_blacklist)
+          AND #{subject}_id NOT IN (SELECT #{subject}_id FROM #{subject}_blacklist)
       ].squish, profile_id, segment_id).to_a.first['count'].to_i
     end
 
@@ -121,7 +115,7 @@ module ReportingDB
       query(%[
         SELECT
           segment_id,
-          COUNT(segment_current_groups.group_id) as count,
+          COUNT(*) as count,
           IFNULL(AVG(score), 0) as average_score
         FROM segment_current_groups
         LEFT JOIN (
@@ -129,7 +123,7 @@ module ReportingDB
             group_id,
             AVG(score) AS score
           FROM user_groups
-          LEFT JOIN (
+          INNER JOIN (
             SELECT
               user_id,
               1 - EXP(SUM(score)
@@ -140,10 +134,11 @@ module ReportingDB
             FROM user_event_profile_scores
             WHERE days_ago < ? AND profile_id = ?
             GROUP BY user_id
+            HAVING SUM(score) > 0
           ) user_scores USING (user_id)
           WHERE user_groups.user_id NOT IN (SELECT user_id FROM user_blacklist)
           GROUP BY group_id
-        ) group_scores ON group_scores.group_id = segment_current_groups.group_id
+        ) group_scores USING (group_id)
         WHERE segment_current_groups.group_id NOT IN (SELECT group_id FROM group_blacklist)
           AND profile_id = ?
         #{options[:segment_id] ? "AND segment_id = #{escape(options[:segment_id])}" : ''}
@@ -300,7 +295,7 @@ module ReportingDB
       ].squish, user_id, profile_id).to_a
     end
 
-    def preview_user_segment(profile_id:, subjects: [], order: 'DESC', limit: 50, offset: 0, lookback: 7, **options)
+    def preview_user_segment(profile_id:, subquery:, order: 'DESC', limit: 50, offset: 0, lookback: 7, **options)
       query(%[
         SELECT
           users.id,
@@ -337,7 +332,7 @@ module ReportingDB
            ON utv.user_id = users.id
           AND utv.trait_id = (SELECT id FROM traits WHERE name = 'email' AND scope = 'user')
         INNER JOIN trait_values tv ON tv.id = last_value_id
-        WHERE users.id IN (#{escape(subjects.join(', '))})
+        WHERE users.id IN (#{subquery})
         ORDER BY score #{escape(order)}
         LIMIT ?
         OFFSET ?
@@ -353,7 +348,7 @@ module ReportingDB
       end
     end
 
-    def preview_account_segment_with_group_scoped_name(profile_id:, display_trait:, subjects: [], order: 'DESC', limit: 50, offset: 0, lookback: 7)
+    def preview_account_segment_with_group_scoped_name(profile_id:, display_trait:, subquery:, order: 'DESC', limit: 50, offset: 0, lookback: 7)
       query(%[
         SELECT
           tv.value AS name,
@@ -389,7 +384,7 @@ module ReportingDB
             GROUP BY user_id
           ) user_scores USING (user_id)
           WHERE user_groups.user_id NOT IN (SELECT user_id FROM user_blacklist)
-            AND group_id IN (#{escape(subjects.join(', '))})
+            AND group_id IN (#{subquery})
           GROUP BY group_id
         ) group_scores
         LEFT JOIN group_trait_values gtv
@@ -403,7 +398,7 @@ module ReportingDB
         profile_id, lookback, profile_id, display_trait, limit, offset).to_a
     end
 
-    def preview_account_segment_with_user_scoped_name(profile_id:, display_trait:, subjects: [], order: 'DESC', limit: 50, offset: 0, lookback: 7)
+    def preview_account_segment_with_user_scoped_name(profile_id:, display_trait:, subquery:, order: 'DESC', limit: 50, offset: 0, lookback: 7)
       query(%[
         SELECT
           group_id AS id,
@@ -439,7 +434,7 @@ module ReportingDB
           ON utv.user_id = user_groups.user_id
          AND utv.trait_id = (SELECT id FROM traits WHERE name = ? AND scope = 'user')
         LEFT JOIN trait_values tv ON tv.id = last_value_id
-        WHERE group_id IN (#{escape(subjects.join(', '))})
+        WHERE group_id IN (#{subquery})
         GROUP BY group_id
         ORDER BY score #{escape(order)}
         LIMIT ?
