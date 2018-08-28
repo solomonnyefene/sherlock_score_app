@@ -7,6 +7,7 @@ class HomeController < KmAuthenticatedController
     @account = @product.account
     @subscription = @account.subscription
     @last_export = db&.updated_at&.iso8601
+    @has_data = db&.has_data?
     @admin_authenticated = current_user != true_user
 
     @accounts_user = AccountsUser.find_by(user_id: current_user.id, account_id: @account.id)

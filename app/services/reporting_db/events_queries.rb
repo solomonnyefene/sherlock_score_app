@@ -71,6 +71,17 @@ module ReportingDB
       ].squish).to_a.first.try(:[], 'ends_at')
     end
 
+    def has_data?
+      query(%[
+        SELECT count
+        FROM user_event_counts
+        WHERE count > 0
+        LIMIT 1
+      ].squish).to_a.first['count'] > 0
+    rescue Mysql2::Error => e
+      false
+    end
+
     def select_all_events
       query('SELECT id, name FROM events;').to_a
     end

@@ -41,6 +41,7 @@
   <% if @last_export %>
     window.Score.lastExport = "<%= @last_export %>";
   <% end %>
+  window.Score.hasData = <%= raw @has_data.to_json %>;
 </script>
 
 <%= javascript_pack_tag 'app' %>
