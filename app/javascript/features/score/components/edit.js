@@ -20,6 +20,7 @@ class Edit extends Component {
     onChange: PropTypes.func.isRequired,
     onSave: PropTypes.func.isRequired,
     onCancel: PropTypes.func,
+    onDelete: PropTypes.func,
     loading: PropTypes.bool,
     score: MobxTypes.observableObject.isRequired,
     error: PropTypes.string,
@@ -55,6 +56,15 @@ class Edit extends Component {
     }
   };
 
+  _handleDelete = e => {
+    const { onDelete, loading } = this.props;
+    e.preventDefault();
+
+    if (!loading) {
+      onDelete();
+    }
+  };
+
   _renderButton (text, handler, styles) {
     const { loading, onCancel } = this.props;
     const classes = loading ?
@@ -65,7 +75,7 @@ class Edit extends Component {
   }
 
   render () {
-    const { name, error, loading, product, score, onCancel } = this.props;
+    const { name, error, loading, product, score, onCancel, onDelete } = this.props;
     const tabs = [
       {
         key: 'config',
@@ -89,6 +99,7 @@ class Edit extends Component {
         <div className={style.header}>
           <EditableText text={name} onChange={this._onChangeName} />
           <div className={style.buttonContainer}>
+            {onDelete && this._renderButton('Delete', this._handleDelete, style.delete)}
             {onCancel && this._renderButton('Cancel', this._handleCancel, style.cancel)}
             {this._renderButton('Update Score', this._handleSave, style.save)}
           </div>
