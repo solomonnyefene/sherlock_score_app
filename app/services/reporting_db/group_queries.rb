@@ -82,7 +82,7 @@ module ReportingDB
           AND user_groups.user_id NOT IN (SELECT user_id FROM user_blacklist)
           AND user_groups.group_id NOT IN (SELECT group_id FROM group_blacklist)
         GROUP BY user_groups.group_id
-        ORDER BY `#{escape(by)}` #{order}
+        ORDER BY `#{escape(by)}` #{escape(order)}
         LIMIT ?
         OFFSET ?
       ].squish, lookback, lookback, profile_id, lookback, lookback, profile_id,
@@ -140,7 +140,7 @@ module ReportingDB
          AND gtv.trait_id = (SELECT id FROM traits WHERE name = ? AND scope = 'group')
         LEFT JOIN trait_values tv ON tv.id = last_value_id
         WHERE groups.id NOT IN (SELECT group_id FROM group_blacklist)
-        ORDER BY `#{escape(by)}` #{order}
+        ORDER BY `#{escape(by)}` #{escape(order)}
         LIMIT ?
         OFFSET ?
       ].squish, lookback, lookback, profile_id, lookback, lookback, profile_id,
@@ -321,7 +321,7 @@ module ReportingDB
 
     def user_event_breakdown_for_group(group_id, profile_id, lookback: 7, by: 'score', order:'DESC', limit: 50, offset: 0)
       cases = weighted_event_map(profile_id).map do |id, name|
-        ", SUM(IF(event_id = #{id} AND days_ago < #{escape(lookback)}, count, 0)) AS `#{escape(name)}`"
+        ", SUM(IF(event_id = #{escape(id)} AND days_ago < #{escape(lookback)}, count, 0)) AS `#{escape(name)}`"
       end
 
       query(%[

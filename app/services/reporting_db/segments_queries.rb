@@ -64,7 +64,7 @@ module ReportingDB
 
     def segment_users(profile_id:, segment_id:, lookback:, limit: 50, offset: 0, order: 'DESC', by: 'score', **options)
       cases = weighted_event_map(profile_id).map do |id, name|
-        ", SUM(IF(event_id = #{id} AND days_ago < #{escape(lookback)}, count, 0)) AS `#{escape(name)}`"
+        ", SUM(IF(event_id = #{escape(id)} AND days_ago < #{escape(lookback)}, count, 0)) AS `#{escape(name)}`"
       end
 
       query(%[
@@ -161,11 +161,11 @@ module ReportingDB
       event_map = weighted_event_map(profile_id).to_a
 
       user_aggs = event_map.map do |id, name|
-        ", SUM(IF(event_id = #{id} AND days_ago < #{escape(lookback)}, count, 0)) AS event_#{id}_counts"
+        ", SUM(IF(event_id = #{escape(id)} AND days_ago < #{escape(lookback)}, count, 0)) AS event_#{id}_counts"
       end
 
       group_aggs = event_map.each_with_index.map do |(id, name), i|
-        ", SUM(event_#{id}_counts) AS `#{escape(name)}`"
+        ", SUM(event_#{escape(id)}_counts) AS `#{escape(name)}`"
       end
 
       query(%[

@@ -16,7 +16,7 @@ module ReportingDB
       query(
         %[
           SELECT AVG(score)
-          FROM current_user_scores_#{lookback}d
+          FROM current_user_scores_#{escape(lookback)}d
           WHERE user_id NOT IN (SELECT user_id FROM user_blacklist)
           AND profile_id = ?
         ].squish, profile_id
@@ -34,7 +34,7 @@ module ReportingDB
       query(
         %[
           SELECT SUM(score)
-          FROM current_user_scores_#{lookback}d
+          FROM current_user_scores_#{escape(lookback)}d
           WHERE user_id NOT IN (SELECT user_id FROM user_blacklist)
           AND profile_id = ?
         ].squish, profile_id
@@ -56,7 +56,7 @@ module ReportingDB
     def score_quantiles(profile_id, bins: 4, lookback: 7)
       query(
         %[
-          SELECT CEIL(score * #{bins}) AS bucket, COUNT(*) AS count
+          SELECT CEIL(score * #{escape(bins)}) AS bucket, COUNT(*) AS count
           FROM (
             SELECT user_id,
               1 - EXP(SUM(score) * (SELECT -lambda FROM score_parameters
@@ -190,7 +190,7 @@ module ReportingDB
         SELECT id, name, weight
         FROM event_weights
         JOIN events ON event_weights.event_id = events.id
-        WHERE profile_id = ?;
+        WHERE profile_id = ?
       ].squish, profile_id).to_a
     end
   end
