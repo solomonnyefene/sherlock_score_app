@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe FilterTree::Period::Before do
+RSpec.xdescribe FilterTree::Period::Before do
   describe 'validations' do
     let(:attrs) { { type: 'before', date: date } }
 
