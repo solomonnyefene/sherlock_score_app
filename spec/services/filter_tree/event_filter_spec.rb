@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe FilterTree::EventFilter do
+RSpec.xdescribe FilterTree::EventFilter do
   let(:type) { 'event' }
 
   it_behaves_like :particle_filters

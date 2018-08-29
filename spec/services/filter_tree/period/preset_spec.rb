@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe FilterTree::Period::Preset do
+RSpec.xdescribe FilterTree::Period::Preset do
   describe 'validations' do
     subject { described_class.new(type: 'preset', preset: preset) }
 

@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe FilterTree::Period::On do
+RSpec.xdescribe FilterTree::Period::On do
   describe 'validations' do
     let(:attrs) { { type: 'on', date: date } }
 
