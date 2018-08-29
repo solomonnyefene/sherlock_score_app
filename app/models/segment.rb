@@ -18,6 +18,8 @@ class Segment < ApplicationRecord
   validate :config_conforms_to_spec, if: :config?
 
   scope :user, -> { where(scope: 'user') }
+  before_validation :default_status_changed_at
+
   scope :account, -> { where(scope: 'account') }
   scope :default, -> { where(default: true) }
   scope :custom, -> { where(default: false) }
@@ -260,6 +262,11 @@ class Segment < ApplicationRecord
   end
 
   private
+
+  def default_status_changed_at
+    return unless new_record?
+    self.status_changed_at ||= Time.current
+  end
 
   def config_conforms_to_spec
     db = ReportingDB::Connection.new(product.reporting_database)
