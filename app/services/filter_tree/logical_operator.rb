@@ -1,5 +1,7 @@
 module FilterTree
   class LogicalOperator < FilterTree::Filter
+    include ReportingDB::Blacklist
+
     LOGICAL_OPERATORS = %w(and).freeze
 
     attr_reader :operands
@@ -58,12 +60,12 @@ module FilterTree
             )
           ].squish
         end
-        clauses << 'group_id NOT IN (SELECT group_id FROM group_blacklist)'
+        clauses << "group_id NOT IN (#{BLACKLISTED_GROUPS})"
       else
         if profile_filter?
           clauses << "user_id IN (SELECT user_id FROM profile_users WHERE profile_id = #{db.escape(profile_id)})"
         end
-        clauses << 'user_id NOT IN (SELECT user_id FROM user_blacklist)'
+        clauses << "user_id NOT IN (#{BLACKLISTED_USERS})"
       end
       "WHERE #{clauses.join(' AND ')}"
     end

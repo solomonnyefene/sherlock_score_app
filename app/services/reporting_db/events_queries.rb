@@ -5,6 +5,8 @@ module ReportingDB
   # defining some interface.  They also rely on the methods defined in
   # ReportingDB::Connection: #query/2, #execute/2, #escape/1, #transaction/1
   module EventsQueries
+    include Blacklist
+
     def events_by_type(type, **options)
       case type&.to_sym
       when :scored
@@ -41,7 +43,7 @@ module ReportingDB
         INNER JOIN user_event_counts USING (user_id)
         WHERE profile_id = ?
           AND event_id = ?
-          AND profile_users.user_id NOT IN (SELECT user_id FROM user_blacklist)
+          AND profile_users.user_id NOT IN (#{BLACKLISTED_USERS})
         GROUP BY weeks_ago
         ORDER BY weeks_ago DESC;
       ].squish, profile_id, event_id).to_a
@@ -56,7 +58,7 @@ module ReportingDB
         INNER JOIN user_event_counts USING (user_id)
         WHERE profile_id = ?
           AND event_id = ?
-          AND profile_users.user_id NOT IN (SELECT user_id FROM user_blacklist)
+          AND profile_users.user_id NOT IN (#{BLACKLISTED_USERS})
         GROUP BY weeks_ago
         ORDER BY weeks_ago DESC
       ].squish, profile_id, event_id).to_a
@@ -130,7 +132,7 @@ module ReportingDB
             HAVING SUM(score) > 0
           ) scores ON scores.user_id = profile_users.user_id
           WHERE profile_users.profile_id = ?
-            AND profile_users.user_id NOT IN (SELECT user_id FROM user_blacklist)
+            AND profile_users.user_id NOT IN (#{BLACKLISTED_USERS})
           GROUP BY event_id
         ) event_scores USING (id)
         WHERE #{where}

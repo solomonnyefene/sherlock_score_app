@@ -5,6 +5,8 @@ module ReportingDB
   # defining some interface.  They also rely on the methods defined in
   # ReportingDB::Connection: #query/2, #execute/2, #escape/1, #transaction/1
   module ActiveUserQueries
+    include Blacklist
+
     def active_user(profile_id, user_id, lookback: 7)
       query(%[
         SELECT
@@ -12,7 +14,7 @@ module ReportingDB
           score,
           score_yesterday,
           score_last_period,
-          score - score_last_period AS score_change,
+          score - score_yesterday AS score_change,
           (
             SELECT last_value
             FROM user_traits_resolved_values

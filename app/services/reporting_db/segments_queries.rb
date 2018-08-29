@@ -5,6 +5,8 @@ module ReportingDB
   # defining some interface.  They also rely on the methods defined in
   # ReportingDB::Connection: #query/2, #execute/2, #escape/1, #transaction/1
   module SegmentsQueries
+    include Blacklist
+
     def segment_subjects(scope:, **args)
       if scope == 'account'
         segment_accounts(**args)
@@ -16,12 +18,14 @@ module ReportingDB
     def count_segment_subjects(scope:, profile_id:, segment_id:, **options)
       subject = scope == 'account' ? 'group' : 'user'
 
+      blacklist = scope == 'account' ? BLACKLISTED_GROUPS : BLACKLISTED_USERS
+
       query(%[
         SELECT COUNT(*) AS count
         FROM segment_current_#{subject}s
         WHERE profile_id = ?
           AND segment_id = ?
-          AND #{subject}_id NOT IN (SELECT #{subject}_id FROM #{subject}_blacklist)
+          AND #{subject}_id NOT IN (#{blacklist})
       ].squish, profile_id, segment_id).to_a.first['count'].to_i
     end
 
@@ -52,7 +56,7 @@ module ReportingDB
           WHERE days_ago < ? AND profile_id = ?
           GROUP BY user_id
         ) user_scores ON user_scores.user_id = segment_current_users.user_id
-        WHERE segment_current_users.user_id NOT IN (SELECT user_id FROM user_blacklist)
+        WHERE segment_current_users.user_id NOT IN (#{BLACKLISTED_USERS})
           AND profile_id = ?
         #{options[:segment_id] ? "AND segment_id = #{escape(options[:segment_id])}" : ''}
         GROUP BY segment_id
@@ -71,7 +75,7 @@ module ReportingDB
         SELECT
           segment_current_users.user_id AS id,
           tv.value AS email,
-          score - score_last_period AS score_change,
+          score - score_yesterday AS score_change,
           scores.*
         FROM segment_current_users
         LEFT JOIN (
@@ -103,7 +107,7 @@ module ReportingDB
         INNER JOIN trait_values tv ON tv.id = last_value_id
         WHERE segment_id = ?
           AND profile_id = ?
-          AND segment_current_users.user_id NOT IN (SELECT user_id FROM user_blacklist)
+          AND segment_current_users.user_id NOT IN (#{BLACKLISTED_USERS})
         ORDER BY `#{escape(by)}` #{escape(order)}, email DESC
         LIMIT ?
         OFFSET ?
@@ -136,10 +140,10 @@ module ReportingDB
             GROUP BY user_id
             HAVING SUM(score) > 0
           ) user_scores USING (user_id)
-          WHERE user_groups.user_id NOT IN (SELECT user_id FROM user_blacklist)
+          WHERE user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
           GROUP BY group_id
         ) group_scores USING (group_id)
-        WHERE segment_current_groups.group_id NOT IN (SELECT group_id FROM group_blacklist)
+        WHERE segment_current_groups.group_id NOT IN (#{BLACKLISTED_GROUPS})
           AND profile_id = ?
         #{options[:segment_id] ? "AND segment_id = #{escape(options[:segment_id])}" : ''}
         GROUP BY segment_id
@@ -179,7 +183,7 @@ module ReportingDB
             AVG(score) AS score,
             AVG(score_yesterday) AS score_yesterday,
             AVG(score_last_period) AS score_last_period,
-            AVG(score) - AVG(score_last_period) AS score_change
+            AVG(score) - AVG(score_yesterday) AS score_change
             #{group_aggs.join(' ')}
           FROM user_groups
           LEFT JOIN (
@@ -209,10 +213,10 @@ module ReportingDB
             ON utv.user_id = user_groups.user_id
            AND utv.trait_id = (SELECT id FROM traits WHERE name = ? AND scope = 'user')
           LEFT JOIN trait_values tv ON tv.id = last_value_id
-          WHERE user_groups.user_id NOT IN (SELECT user_id FROM user_blacklist)
+          WHERE user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
           GROUP BY group_id
         ) group_scores ON group_scores.id = segment_current_groups.group_id
-        WHERE segment_current_groups.group_id NOT IN (SELECT group_id FROM group_blacklist)
+        WHERE segment_current_groups.group_id NOT IN (#{BLACKLISTED_GROUPS})
           AND profile_id = ?
           AND segment_id = ?
         ORDER BY `#{escape(by)}` #{escape(order)}, name DESC
@@ -244,7 +248,7 @@ module ReportingDB
             AVG(score) AS score,
             AVG(score_yesterday) AS score_yesterday,
             AVG(score_last_period) AS score_last_period,
-            AVG(score) - AVG(score_last_period) AS score_change
+            AVG(score) - AVG(score_yesterday) AS score_change
             #{group_aggs.join(' ')}
           FROM user_groups
           LEFT JOIN (
@@ -270,7 +274,7 @@ module ReportingDB
             WHERE days_ago < ? * 2 AND profile_id = ?
             GROUP BY user_id
           ) user_scores USING (user_id)
-          WHERE user_groups.user_id NOT IN (SELECT user_id FROM user_blacklist)
+          WHERE user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
           GROUP BY group_id
         ) group_scores ON group_scores.id = segment_current_groups.group_id
         LEFT JOIN group_trait_values gtv
@@ -279,7 +283,7 @@ module ReportingDB
         LEFT JOIN trait_values tv ON tv.id = last_value_id
         WHERE segment_id = ?
           AND profile_id = ?
-          AND group_scores.id NOT IN (SELECT group_id FROM group_blacklist)
+          AND group_scores.id NOT IN (#{BLACKLISTED_GROUPS})
         ORDER BY `#{escape(by)}` #{escape(order)}, name DESC
         LIMIT ?
         OFFSET ?
@@ -303,7 +307,7 @@ module ReportingDB
           IFNULL(score, 0) AS score,
           IFNULL(score_yesterday, 0) AS score_yesterday,
           IFNULL(score_last_period, 0) AS score_last_period,
-          IFNULL(score - score_last_period, 0) AS score_change
+          IFNULL(score - score_yesterday, 0) AS score_change
         FROM users
         LEFT JOIN (
           SELECT
@@ -359,7 +363,7 @@ module ReportingDB
             AVG(score) AS score,
             AVG(score_yesterday) AS score_yesterday,
             AVG(score_last_period) AS score_last_period,
-            AVG(score) - AVG(score_last_period) AS score_change
+            AVG(score) - AVG(score_yesterday) AS score_change
           FROM user_groups
           LEFT JOIN (
             SELECT
@@ -383,7 +387,7 @@ module ReportingDB
             WHERE days_ago < ? * 2 AND profile_id = ?
             GROUP BY user_id
           ) user_scores USING (user_id)
-          WHERE user_groups.user_id NOT IN (SELECT user_id FROM user_blacklist)
+          WHERE user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
             AND group_id IN (#{subquery})
           GROUP BY group_id
         ) group_scores
@@ -406,7 +410,7 @@ module ReportingDB
           IFNULL(AVG(score), 0) AS score,
           IFNULL(AVG(score_yesterday), 0) AS score_yesterday,
           IFNULL(AVG(score_last_period), 0) AS score_last_period,
-          IFNULL(AVG(score) - AVG(score_last_period), 0) AS score_change
+          IFNULL(AVG(score) - AVG(score_yesterday), 0) AS score_change
         FROM user_groups
         LEFT JOIN (
           SELECT
@@ -435,6 +439,7 @@ module ReportingDB
          AND utv.trait_id = (SELECT id FROM traits WHERE name = ? AND scope = 'user')
         LEFT JOIN trait_values tv ON tv.id = last_value_id
         WHERE group_id IN (#{subquery})
+          AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
         GROUP BY group_id
         ORDER BY score #{escape(order)}
         LIMIT ?

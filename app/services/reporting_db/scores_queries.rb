@@ -5,6 +5,8 @@ module ReportingDB
   # defining some interface.  They also rely on the methods defined in
   # ReportingDB::Connection: #query/2, #execute/2, #escape/1, #transaction/1
   module ScoresQueries
+    include Blacklist
+
     # Returns the average score of active users
     #
     # ```
@@ -17,7 +19,7 @@ module ReportingDB
         %[
           SELECT AVG(score)
           FROM current_user_scores_#{escape(lookback)}d
-          WHERE user_id NOT IN (SELECT user_id FROM user_blacklist)
+          WHERE user_id NOT IN (#{BLACKLISTED_USERS})
           AND profile_id = ?
         ].squish, profile_id
       ).first.values.first
@@ -35,7 +37,7 @@ module ReportingDB
         %[
           SELECT SUM(score)
           FROM current_user_scores_#{escape(lookback)}d
-          WHERE user_id NOT IN (SELECT user_id FROM user_blacklist)
+          WHERE user_id NOT IN (#{BLACKLISTED_USERS})
           AND profile_id = ?
         ].squish, profile_id
       ).first.values.first
@@ -66,7 +68,7 @@ module ReportingDB
             WHERE days_ago < ? AND profile_id = ?
             GROUP BY user_id
           ) user_scores
-          WHERE user_id NOT IN (SELECT user_id FROM user_blacklist)
+          WHERE user_id NOT IN (#{BLACKLISTED_USERS})
           GROUP BY 1
           ORDER BY bucket DESC
         ].squish, lookback, profile_id, lookback, profile_id
@@ -104,7 +106,7 @@ module ReportingDB
                FROM user_event_profile_scores
                WHERE days_ago < ?
                  AND profile_id = ?
-                 AND user_id NOT IN (SELECT user_id FROM user_blacklist)
+                 AND user_id NOT IN (#{BLACKLISTED_USERS})
              ),
              0
            ) AS percentage_of_total_score
@@ -116,7 +118,7 @@ module ReportingDB
               SUM(count) AS counts,
               SUM(score) AS event_score
             FROM user_event_profile_scores
-            WHERE user_id NOT IN (SELECT user_id FROM user_blacklist)
+            WHERE user_id NOT IN (#{BLACKLISTED_USERS})
               AND days_ago < ?
               AND profile_id = ?
             GROUP BY event_id
@@ -179,7 +181,7 @@ module ReportingDB
           WHERE days.days_ago <= (SELECT MAX(days_ago) FROM over_time_reporting_days) - ?
           GROUP BY user_id, days.days_ago
         ) scores
-        WHERE user_id NOT IN (SELECT user_id FROM user_blacklist)
+        WHERE user_id NOT IN (#{BLACKLISTED_USERS})
         GROUP BY days_ago
         ORDER BY days_ago
       ].squish, profile_id, lookback, profile_id, profile_id, profile_id, lookback, lookback).to_a
