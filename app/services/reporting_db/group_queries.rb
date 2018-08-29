@@ -421,27 +421,34 @@ module ReportingDB
     def score_trend_for_group(group_id, profile_id, lookback: 7)
       query(%[
         SELECT
-          group_id AS id,
-          AVG(score) AS score
-        FROM user_groups
-        INNER JOIN profile_users USING (user_id)
+          groups.id,
+          score
+        FROM groups
         LEFT JOIN (
           SELECT
-            user_id,
-            1 - EXP(SUM(score)
-                    * (SELECT -lambda FROM score_parameters
-                       WHERE duration = ?
-                       AND profile_id = ?))
-              AS score
-          FROM user_event_profile_scores
-          WHERE days_ago < ? AND profile_id = ?
-          GROUP BY user_id
-        ) user_scores USING (user_id)
-        WHERE user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
-          AND profile_id = ?
-          AND group_id = ?
-        GROUP BY group_id
-      ].squish, lookback, profile_id, lookback, profile_id, profile_id, group_id).to_a.first
+            group_id AS id,
+            AVG(score) AS score
+          FROM user_groups
+          INNER JOIN profile_users USING (user_id)
+          LEFT JOIN (
+            SELECT
+              user_id,
+              1 - EXP(SUM(score)
+                      * (SELECT -lambda FROM score_parameters
+                         WHERE duration = ?
+                         AND profile_id = ?))
+                AS score
+            FROM user_event_profile_scores
+            WHERE days_ago < ? AND profile_id = ?
+            GROUP BY user_id
+          ) user_scores USING (user_id)
+          WHERE user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
+            AND profile_id = ?
+            AND group_id = ?
+          GROUP BY group_id
+        ) group_scores USING (id)
+        WHERE groups.id = ?
+      ].squish, lookback, profile_id, lookback, profile_id, profile_id, group_id, group_id).to_a.first
     end
 
     def group_blacklist
