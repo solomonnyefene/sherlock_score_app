@@ -20,7 +20,7 @@ before_install:
   - sudo mysql_upgrade
   - sudo service mysql restart
   - mysql -e 'CREATE DATABASE sherlock_tests;'
-  - mysql -u root sherlock_tests < ./reporting_db/schema.sql
+  - mysql -u root sherlock_tests < ./reporting_db/score_test_reportingdb.sql
   - sudo apt-get update
   - sudo apt-get install chromium-chromedriver
 
