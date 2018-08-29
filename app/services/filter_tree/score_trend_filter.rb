@@ -56,13 +56,13 @@ module FilterTree
                          WHERE duration = #{score.lookback}
                          AND profile_id = #{db.escape(profile_id)}))
                 AS score_today,
-              1 - EXP(SUM(IF(days_ago >= #{score.lookback}, score, 0))
+              1 - EXP(SUM(IF(days_ago BETWEEN 1 AND #{score.lookback}, score, 0))
                       * (SELECT -lambda FROM score_parameters
                          WHERE duration = #{score.lookback}
                          AND profile_id = #{db.escape(profile_id)}))
-                AS score_last_period
+                AS score_yesterday
             FROM user_event_profile_scores
-            WHERE days_ago < #{score.lookback * 2} AND profile_id = #{db.escape(profile_id)}
+            WHERE days_ago <= #{score.lookback} AND profile_id = #{db.escape(profile_id)}
             GROUP BY user_id
           ) AS user_scores USING (user_id)
           GROUP BY group_id
@@ -86,13 +86,13 @@ module FilterTree
                          WHERE duration = #{score.lookback}
                          AND profile_id = #{db.escape(profile_id)}))
                 AS score_today,
-              1 - EXP(SUM(IF(days_ago >= #{score.lookback}, score, 0))
+              1 - EXP(SUM(IF(days_ago BETWEEN 1 AND #{score.lookback}, score, 0))
                       * (SELECT -lambda FROM score_parameters
                          WHERE duration = #{score.lookback}
                          AND profile_id = #{db.escape(profile_id)}))
-                AS score_last_period
+                AS score_yesterday
             FROM user_event_profile_scores
-            WHERE days_ago < #{score.lookback * 2} AND profile_id = #{db.escape(profile_id)}
+            WHERE days_ago <= #{score.lookback} AND profile_id = #{db.escape(profile_id)}
             GROUP BY user_id
           ) user_scores
         ) user_scores_2
