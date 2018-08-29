@@ -69,7 +69,9 @@ RSpec.describe ScoresController do
                 {
                   id: users_score.id,
                   product_id: product.id,
-                  config: users_score.config.deep_symbolize_keys
+                  config: users_score.config.deep_symbolize_keys,
+                  status: 'completed',
+                  status_changed_at: users_score.reload.status_changed_at.iso8601
                 }
               ]
             )
@@ -160,7 +162,9 @@ RSpec.describe ScoresController do
               expect(json).to eq(
                 id: score.id,
                 product_id: score.product_id,
-                config: score.config.deep_symbolize_keys
+                config: score.config.deep_symbolize_keys,
+                status: 'completed',
+                status_changed_at: score.reload.status_changed_at.iso8601
               )
             end
           end
