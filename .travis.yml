@@ -36,8 +36,7 @@ before_script:
   - bin/rake db:create
   - bin/rake db:migrate RAILS_ENV=test
 script:
-  # - bin/rspec spec
-  - echo "Re-enable respec"
+  - bin/rspec spec
 
 notifications:
   slack: km:nhbSDlrPk0kARC9Ekc0ewSe7
