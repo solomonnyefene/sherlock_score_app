@@ -1005925,7 +1005925,7 @@ CREATE TABLE `users_segments` (
 
 DROP TABLE `groups_segments`;
 
-CREATE ALGORITHM=UNDEFINED DEFINER=`etl`@`%` SQL SECURITY DEFINER VIEW `groups_segments`
+CREATE ALGORITHM=UNDEFINED VIEW `groups_segments`
 AS SELECT
    `segment_current_groups`.`group_id` AS `group_id`,
    `segment_current_groups`.`profile_id` AS `profile_id`,group_concat(`segment_current_groups`.`segment_id` separator ',') AS `segments`
@@ -1005937,7 +1005937,7 @@ FROM `segment_current_groups` group by `segment_current_groups`.`group_id`,`segm
 
 DROP TABLE `user_event_scores`;
 
-CREATE ALGORITHM=UNDEFINED DEFINER=`etl`@`%` SQL SECURITY DEFINER VIEW `user_event_scores`
+CREATE ALGORITHM=UNDEFINED VIEW `user_event_scores`
 AS SELECT
    `user_event_counts`.`user_id` AS `user_id`,
    `user_event_counts`.`event_id` AS `event_id`,
@@ -1005951,7 +1005951,7 @@ FROM (`user_event_counts` join `event_weights` on((`user_event_counts`.`event_id
 
 DROP TABLE `score_over_time_7d`;
 
-CREATE ALGORITHM=UNDEFINED DEFINER=`etl`@`%` SQL SECURITY DEFINER VIEW `score_over_time_7d`
+CREATE ALGORITHM=UNDEFINED VIEW `score_over_time_7d`
 AS SELECT
    `scores`.`profile_id` AS `profile_id`,
    `scores`.`days_ago` AS `days_ago`,avg(`scores`.`score`) AS `avg_score`,sum(`scores`.`score`) AS `total_score`
@@ -1005963,7 +1005963,7 @@ FROM (select `scores`.`profile_id` AS `profile_id`,`days`.`days_ago` AS `days_ag
 
 DROP TABLE `current_group_score_trends_7d`;
 
-CREATE ALGORITHM=UNDEFINED DEFINER=`etl`@`%` SQL SECURITY DEFINER VIEW `current_group_score_trends_7d`
+CREATE ALGORITHM=UNDEFINED VIEW `current_group_score_trends_7d`
 AS SELECT
    `user_groups`.`group_id` AS `group_id`,
    `current_user_score_trends_7d`.`profile_id` AS `profile_id`,avg(`current_user_score_trends_7d`.`score_today`) AS `score_today`,avg(`current_user_score_trends_7d`.`raw_score_today`) AS `raw_score_today`,avg(`current_user_score_trends_7d`.`score_yesterday`) AS `score_yesterday`,avg(`current_user_score_trends_7d`.`raw_score_yesterday`) AS `raw_score_yesterday`,avg(`current_user_score_trends_7d`.`score_7d_ago`) AS `score_7d_ago`,avg(`current_user_score_trends_7d`.`raw_score_7d_ago`) AS `raw_score_7d_ago`,count(`current_user_score_trends_7d`.`score_today`) AS `active_users`,count(`user_groups`.`user_id`) AS `total_users`,
@@ -1005976,7 +1005976,7 @@ FROM ((`user_groups` left join `current_user_score_trends_7d` on((`user_groups`.
 
 DROP TABLE `current_user_score_events_7d`;
 
-CREATE ALGORITHM=UNDEFINED DEFINER=`etl`@`%` SQL SECURITY DEFINER VIEW `current_user_score_events_7d`
+CREATE ALGORITHM=UNDEFINED VIEW `current_user_score_events_7d`
 AS SELECT
    `user_event_profile_scores`.`user_id` AS `user_id`,
    `user_event_profile_scores`.`profile_id` AS `profile_id`,
@@ -1005989,7 +1005989,7 @@ FROM `user_event_profile_scores` where (`user_event_profile_scores`.`days_ago` <
 
 DROP TABLE `group_traits_resolved_values`;
 
-CREATE ALGORITHM=UNDEFINED DEFINER=`etl`@`%` SQL SECURITY DEFINER VIEW `group_traits_resolved_values`
+CREATE ALGORITHM=UNDEFINED VIEW `group_traits_resolved_values`
 AS SELECT
    `gtv`.`group_id` AS `group_id`,
    `t`.`id` AS `trait_id`,
@@ -1006004,7 +1006004,7 @@ FROM ((`group_trait_values` `gtv` join `traits` `t` on((`t`.`id` = `gtv`.`trait_
 
 DROP TABLE `users_segments`;
 
-CREATE ALGORITHM=UNDEFINED DEFINER=`etl`@`%` SQL SECURITY DEFINER VIEW `users_segments`
+CREATE ALGORITHM=UNDEFINED VIEW `users_segments`
 AS SELECT
    `segment_current_users`.`user_id` AS `user_id`,
    `segment_current_users`.`profile_id` AS `profile_id`,group_concat(`segment_current_users`.`segment_id` separator ',') AS `segments`
@@ -1006016,7 +1006016,7 @@ FROM `segment_current_users` group by `segment_current_users`.`user_id`,`segment
 
 DROP TABLE `current_group_score_trends_30d`;
 
-CREATE ALGORITHM=UNDEFINED DEFINER=`etl`@`%` SQL SECURITY DEFINER VIEW `current_group_score_trends_30d`
+CREATE ALGORITHM=UNDEFINED VIEW `current_group_score_trends_30d`
 AS SELECT
    `user_groups`.`group_id` AS `group_id`,
    `current_user_score_trends_30d`.`profile_id` AS `profile_id`,avg(`current_user_score_trends_30d`.`score_today`) AS `score_today`,avg(`current_user_score_trends_30d`.`raw_score_today`) AS `raw_score_today`,avg(`current_user_score_trends_30d`.`score_yesterday`) AS `score_yesterday`,avg(`current_user_score_trends_30d`.`raw_score_yesterday`) AS `raw_score_yesterday`,avg(`current_user_score_trends_30d`.`score_30d_ago`) AS `score_30d_ago`,avg(`current_user_score_trends_30d`.`raw_score_30d_ago`) AS `raw_score_30d_ago`,count(`current_user_score_trends_30d`.`score_today`) AS `active_users`,count(`user_groups`.`user_id`) AS `total_users`,
@@ -1006029,7 +1006029,7 @@ FROM ((`user_groups` left join `current_user_score_trends_30d` on((`user_groups`
 
 DROP TABLE `current_group_scores_7d`;
 
-CREATE ALGORITHM=UNDEFINED DEFINER=`etl`@`%` SQL SECURITY DEFINER VIEW `current_group_scores_7d`
+CREATE ALGORITHM=UNDEFINED VIEW `current_group_scores_7d`
 AS SELECT
    `user_groups`.`group_id` AS `group_id`,avg(`current_user_scores_7d`.`score`) AS `score`,avg(`current_user_scores_7d`.`raw_score`) AS `raw_score`,count(`current_user_scores_7d`.`score`) AS `active_users`,count(`user_groups`.`user_id`) AS `total_users`,
    `groups`.`created_at` AS `created_at`
@@ -1006041,7 +1006041,7 @@ FROM ((`user_groups` left join `current_user_scores_7d` on((`user_groups`.`user_
 
 DROP TABLE `score_over_time_30d`;
 
-CREATE ALGORITHM=UNDEFINED DEFINER=`etl`@`%` SQL SECURITY DEFINER VIEW `score_over_time_30d`
+CREATE ALGORITHM=UNDEFINED VIEW `score_over_time_30d`
 AS SELECT
    `scores`.`profile_id` AS `profile_id`,
    `scores`.`days_ago` AS `days_ago`,avg(`scores`.`score`) AS `avg_score`,sum(`scores`.`score`) AS `total_score`
@@ -1006053,7 +1006053,7 @@ FROM (select `scores`.`profile_id` AS `profile_id`,`days`.`days_ago` AS `days_ag
 
 DROP TABLE `current_group_score_trends_1d`;
 
-CREATE ALGORITHM=UNDEFINED DEFINER=`etl`@`%` SQL SECURITY DEFINER VIEW `current_group_score_trends_1d`
+CREATE ALGORITHM=UNDEFINED VIEW `current_group_score_trends_1d`
 AS SELECT
    `user_groups`.`group_id` AS `group_id`,
    `current_user_score_trends_1d`.`profile_id` AS `profile_id`,avg(`current_user_score_trends_1d`.`score_today`) AS `score_today`,avg(`current_user_score_trends_1d`.`raw_score_today`) AS `raw_score_today`,avg(`current_user_score_trends_1d`.`score_yesterday`) AS `score_yesterday`,avg(`current_user_score_trends_1d`.`raw_score_yesterday`) AS `raw_score_yesterday`,avg(`current_user_score_trends_1d`.`score_1d_ago`) AS `score_1d_ago`,avg(`current_user_score_trends_1d`.`raw_score_1d_ago`) AS `raw_score_1d_ago`,count(`current_user_score_trends_1d`.`score_today`) AS `active_users`,count(`user_groups`.`user_id`) AS `total_users`,
@@ -1006066,7 +1006066,7 @@ FROM ((`user_groups` left join `current_user_score_trends_1d` on((`user_groups`.
 
 DROP TABLE `current_user_scores_30d`;
 
-CREATE ALGORITHM=UNDEFINED DEFINER=`etl`@`%` SQL SECURITY DEFINER VIEW `current_user_scores_30d`
+CREATE ALGORITHM=UNDEFINED VIEW `current_user_scores_30d`
 AS SELECT
    `user_event_profile_scores`.`user_id` AS `user_id`,
    `user_event_profile_scores`.`profile_id` AS `profile_id`,sum(`user_event_profile_scores`.`score`) AS `raw_score`,(1 - exp((sum(`user_event_profile_scores`.`score`) * (select -(`score_parameters`.`lambda`)
@@ -1006078,7 +1006078,7 @@ FROM `score_parameters` where ((`score_parameters`.`duration` = 30) and (`score_
 
 DROP TABLE `current_user_score_trends_30d`;
 
-CREATE ALGORITHM=UNDEFINED DEFINER=`etl`@`%` SQL SECURITY DEFINER VIEW `current_user_score_trends_30d`
+CREATE ALGORITHM=UNDEFINED VIEW `current_user_score_trends_30d`
 AS SELECT
    `user_event_profile_scores`.`user_id` AS `user_id`,
    `user_event_profile_scores`.`profile_id` AS `profile_id`,sum(if((`user_event_profile_scores`.`days_ago` < 30),`user_event_profile_scores`.`score`,0)) AS `raw_score_today`,(1 - exp((sum(if((`user_event_profile_scores`.`days_ago` < 30),`user_event_profile_scores`.`score`,0)) * (select -(`score_parameters`.`lambda`)
@@ -1006090,7 +1006090,7 @@ FROM `score_parameters` where ((`score_parameters`.`duration` = 30) and (`score_
 
 DROP TABLE `current_user_score_trends_7d`;
 
-CREATE ALGORITHM=UNDEFINED DEFINER=`etl`@`%` SQL SECURITY DEFINER VIEW `current_user_score_trends_7d`
+CREATE ALGORITHM=UNDEFINED VIEW `current_user_score_trends_7d`
 AS SELECT
    `user_event_profile_scores`.`user_id` AS `user_id`,
    `user_event_profile_scores`.`profile_id` AS `profile_id`,sum(if((`user_event_profile_scores`.`days_ago` < 7),`user_event_profile_scores`.`score`,0)) AS `raw_score_today`,(1 - exp((sum(if((`user_event_profile_scores`.`days_ago` < 7),`user_event_profile_scores`.`score`,0)) * (select -(`score_parameters`.`lambda`)
@@ -1006102,7 +1006102,7 @@ FROM `score_parameters` where ((`score_parameters`.`duration` = 7) and (`score_p
 
 DROP TABLE `current_user_score_events_1d`;
 
-CREATE ALGORITHM=UNDEFINED DEFINER=`etl`@`%` SQL SECURITY DEFINER VIEW `current_user_score_events_1d`
+CREATE ALGORITHM=UNDEFINED VIEW `current_user_score_events_1d`
 AS SELECT
    `user_event_profile_scores`.`user_id` AS `user_id`,
    `user_event_profile_scores`.`profile_id` AS `profile_id`,
@@ -1006115,7 +1006115,7 @@ FROM `user_event_profile_scores` where (`user_event_profile_scores`.`days_ago` =
 
 DROP TABLE `segment_users_dropped`;
 
-CREATE ALGORITHM=UNDEFINED DEFINER=`etl`@`%` SQL SECURITY DEFINER VIEW `segment_users_dropped`
+CREATE ALGORITHM=UNDEFINED VIEW `segment_users_dropped`
 AS SELECT
    `segment_previous_users`.`segment_id` AS `segment_id`,
    `segment_previous_users`.`user_id` AS `user_id`,
@@ -1006128,7 +1006128,7 @@ FROM (`segment_previous_users` left join `segment_current_users` on(((`segment_p
 
 DROP TABLE `over_time_reporting_days`;
 
-CREATE ALGORITHM=UNDEFINED DEFINER=`etl`@`%` SQL SECURITY DEFINER VIEW `over_time_reporting_days` AS select 0 AS `days_ago` union select 1 AS `1` union select 2 AS `2` union select 3 AS `3` union select 4 AS `4` union select 5 AS `5` union select 6 AS `6` union select 7 AS `7` union select 8 AS `8` union select 9 AS `9` union select 10 AS `10` union select 11 AS `11` union select 12 AS `12` union select 13 AS `13` union select 14 AS `14` union select 15 AS `15` union select 16 AS `16` union select 17 AS `17` union select 18 AS `18` union select 19 AS `19` union select 20 AS `20` union select 21 AS `21` union select 22 AS `22` union select 23 AS `23` union select 24 AS `24` union select 25 AS `25` union select 26 AS `26` union select 27 AS `27` union select 28 AS `28` union select 29 AS `29` union select 30 AS `30` union select 31 AS `31` union select 32 AS `32` union select 33 AS `33` union select 34 AS `34` union select 35 AS `35` union select 36 AS `36` union select 37 AS `37` union select 38 AS `38` union select 39 AS `39` union select 40 AS `40` union select 41 AS `41` union select 42 AS `42` union select 43 AS `43` union select 44 AS `44` union select 45 AS `45` union select 46 AS `46` union select 47 AS `47` union select 48 AS `48` union select 49 AS `49` union select 50 AS `50` union select 51 AS `51` union select 52 AS `52` union select 53 AS `53` union select 54 AS `54` union select 55 AS `55` union select 56 AS `56` union select 57 AS `57` union select 58 AS `58` union select 59 AS `59` union select 60 AS `60` union select 61 AS `61` union select 62 AS `62` union select 63 AS `63` union select 64 AS `64` union select 65 AS `65` union select 66 AS `66` union select 67 AS `67` union select 68 AS `68` union select 69 AS `69` union select 70 AS `70` union select 71 AS `71` union select 72 AS `72` union select 73 AS `73` union select 74 AS `74` union select 75 AS `75` union select 76 AS `76` union select 77 AS `77` union select 78 AS `78` union select 79 AS `79` union select 80 AS `80` union select 81 AS `81` union select 82 AS `82` union select 83 AS `83` union select 84 AS `84` union select 85 AS `85` union select 86 AS `86` union select 87 AS `87` union select 88 AS `88` union select 89 AS `89`;
+CREATE ALGORITHM=UNDEFINED VIEW `over_time_reporting_days` AS select 0 AS `days_ago` union select 1 AS `1` union select 2 AS `2` union select 3 AS `3` union select 4 AS `4` union select 5 AS `5` union select 6 AS `6` union select 7 AS `7` union select 8 AS `8` union select 9 AS `9` union select 10 AS `10` union select 11 AS `11` union select 12 AS `12` union select 13 AS `13` union select 14 AS `14` union select 15 AS `15` union select 16 AS `16` union select 17 AS `17` union select 18 AS `18` union select 19 AS `19` union select 20 AS `20` union select 21 AS `21` union select 22 AS `22` union select 23 AS `23` union select 24 AS `24` union select 25 AS `25` union select 26 AS `26` union select 27 AS `27` union select 28 AS `28` union select 29 AS `29` union select 30 AS `30` union select 31 AS `31` union select 32 AS `32` union select 33 AS `33` union select 34 AS `34` union select 35 AS `35` union select 36 AS `36` union select 37 AS `37` union select 38 AS `38` union select 39 AS `39` union select 40 AS `40` union select 41 AS `41` union select 42 AS `42` union select 43 AS `43` union select 44 AS `44` union select 45 AS `45` union select 46 AS `46` union select 47 AS `47` union select 48 AS `48` union select 49 AS `49` union select 50 AS `50` union select 51 AS `51` union select 52 AS `52` union select 53 AS `53` union select 54 AS `54` union select 55 AS `55` union select 56 AS `56` union select 57 AS `57` union select 58 AS `58` union select 59 AS `59` union select 60 AS `60` union select 61 AS `61` union select 62 AS `62` union select 63 AS `63` union select 64 AS `64` union select 65 AS `65` union select 66 AS `66` union select 67 AS `67` union select 68 AS `68` union select 69 AS `69` union select 70 AS `70` union select 71 AS `71` union select 72 AS `72` union select 73 AS `73` union select 74 AS `74` union select 75 AS `75` union select 76 AS `76` union select 77 AS `77` union select 78 AS `78` union select 79 AS `79` union select 80 AS `80` union select 81 AS `81` union select 82 AS `82` union select 83 AS `83` union select 84 AS `84` union select 85 AS `85` union select 86 AS `86` union select 87 AS `87` union select 88 AS `88` union select 89 AS `89`;
 
 
 # Replace placeholder table for user_event_profile_scores with correct view syntax
@@ -1006136,7 +1006136,7 @@ CREATE ALGORITHM=UNDEFINED DEFINER=`etl`@`%` SQL SECURITY DEFINER VIEW `over_tim
 
 DROP TABLE `user_event_profile_scores`;
 
-CREATE ALGORITHM=UNDEFINED DEFINER=`etl`@`%` SQL SECURITY DEFINER VIEW `user_event_profile_scores`
+CREATE ALGORITHM=UNDEFINED VIEW `user_event_profile_scores`
 AS SELECT
    `profile_users`.`user_id` AS `user_id`,
    `profile_users`.`profile_id` AS `profile_id`,
@@ -1006151,7 +1006151,7 @@ FROM ((`profile_users` join `user_event_counts` on((`profile_users`.`user_id` = 
 
 DROP TABLE `avg_score_over_time_1d`;
 
-CREATE ALGORITHM=UNDEFINED DEFINER=`etl`@`%` SQL SECURITY DEFINER VIEW `avg_score_over_time_1d`
+CREATE ALGORITHM=UNDEFINED VIEW `avg_score_over_time_1d`
 AS SELECT
    `score_over_time_1d`.`days_ago` AS `days_ago`,
    `score_over_time_1d`.`avg_score` AS `avg_score`
@@ -1006163,7 +1006163,7 @@ FROM `score_data_219411`.`score_over_time_1d`;
 
 DROP TABLE `current_user_scores_1d`;
 
-CREATE ALGORITHM=UNDEFINED DEFINER=`etl`@`%` SQL SECURITY DEFINER VIEW `current_user_scores_1d`
+CREATE ALGORITHM=UNDEFINED VIEW `current_user_scores_1d`
 AS SELECT
    `user_event_profile_scores`.`user_id` AS `user_id`,
    `user_event_profile_scores`.`profile_id` AS `profile_id`,sum(`user_event_profile_scores`.`score`) AS `raw_score`,(1 - exp((sum(`user_event_profile_scores`.`score`) * (select -(`score_parameters`.`lambda`)
@@ -1006175,7 +1006175,7 @@ FROM `score_parameters` where ((`score_parameters`.`duration` = 1) and (`score_p
 
 DROP TABLE `avg_score_over_time_7d`;
 
-CREATE ALGORITHM=UNDEFINED DEFINER=`etl`@`%` SQL SECURITY DEFINER VIEW `avg_score_over_time_7d`
+CREATE ALGORITHM=UNDEFINED VIEW `avg_score_over_time_7d`
 AS SELECT
    `score_over_time_7d`.`days_ago` AS `days_ago`,
    `score_over_time_7d`.`avg_score` AS `avg_score`
@@ -1006187,7 +1006187,7 @@ FROM `score_data_219411`.`score_over_time_7d`;
 
 DROP TABLE `current_user_scores_7d`;
 
-CREATE ALGORITHM=UNDEFINED DEFINER=`etl`@`%` SQL SECURITY DEFINER VIEW `current_user_scores_7d`
+CREATE ALGORITHM=UNDEFINED VIEW `current_user_scores_7d`
 AS SELECT
    `user_event_profile_scores`.`user_id` AS `user_id`,
    `user_event_profile_scores`.`profile_id` AS `profile_id`,sum(`user_event_profile_scores`.`score`) AS `raw_score`,(1 - exp((sum(`user_event_profile_scores`.`score`) * (select -(`score_parameters`.`lambda`)
@@ -1006199,7 +1006199,7 @@ FROM `score_parameters` where ((`score_parameters`.`duration` = 7) and (`score_p
 
 DROP TABLE `current_user_score_events_30d`;
 
-CREATE ALGORITHM=UNDEFINED DEFINER=`etl`@`%` SQL SECURITY DEFINER VIEW `current_user_score_events_30d`
+CREATE ALGORITHM=UNDEFINED VIEW `current_user_score_events_30d`
 AS SELECT
    `user_event_profile_scores`.`user_id` AS `user_id`,
    `user_event_profile_scores`.`profile_id` AS `profile_id`,
@@ -1006212,7 +1006212,7 @@ FROM `user_event_profile_scores` where (`user_event_profile_scores`.`days_ago` <
 
 DROP TABLE `current_user_score_trends_1d`;
 
-CREATE ALGORITHM=UNDEFINED DEFINER=`etl`@`%` SQL SECURITY DEFINER VIEW `current_user_score_trends_1d`
+CREATE ALGORITHM=UNDEFINED VIEW `current_user_score_trends_1d`
 AS SELECT
    `user_event_profile_scores`.`user_id` AS `user_id`,
    `user_event_profile_scores`.`profile_id` AS `profile_id`,sum(if((`user_event_profile_scores`.`days_ago` = 0),`user_event_profile_scores`.`score`,0)) AS `raw_score_today`,(1 - exp((sum(if((`user_event_profile_scores`.`days_ago` = 0),`user_event_profile_scores`.`score`,0)) * (select -(`score_parameters`.`lambda`)
@@ -1006224,7 +1006224,7 @@ FROM `score_parameters` where ((`score_parameters`.`duration` = 1) and (`score_p
 
 DROP TABLE `current_group_scores_30d`;
 
-CREATE ALGORITHM=UNDEFINED DEFINER=`etl`@`%` SQL SECURITY DEFINER VIEW `current_group_scores_30d`
+CREATE ALGORITHM=UNDEFINED VIEW `current_group_scores_30d`
 AS SELECT
    `user_groups`.`group_id` AS `group_id`,avg(`current_user_scores_30d`.`score`) AS `score`,avg(`current_user_scores_30d`.`raw_score`) AS `raw_score`,count(`current_user_scores_30d`.`score`) AS `active_users`,count(`user_groups`.`user_id`) AS `total_users`,
    `groups`.`created_at` AS `created_at`
@@ -1006236,7 +1006236,7 @@ FROM ((`user_groups` left join `current_user_scores_30d` on((`user_groups`.`user
 
 DROP TABLE `score_over_time_1d`;
 
-CREATE ALGORITHM=UNDEFINED DEFINER=`etl`@`%` SQL SECURITY DEFINER VIEW `score_over_time_1d`
+CREATE ALGORITHM=UNDEFINED VIEW `score_over_time_1d`
 AS SELECT
    `scores`.`profile_id` AS `profile_id`,
    `scores`.`days_ago` AS `days_ago`,avg(`scores`.`score`) AS `avg_score`,sum(`scores`.`score`) AS `total_score`
@@ -1006248,7 +1006248,7 @@ FROM (select `scores`.`profile_id` AS `profile_id`,`days`.`days_ago` AS `days_ag
 
 DROP TABLE `current_group_scores_1d`;
 
-CREATE ALGORITHM=UNDEFINED DEFINER=`etl`@`%` SQL SECURITY DEFINER VIEW `current_group_scores_1d`
+CREATE ALGORITHM=UNDEFINED VIEW `current_group_scores_1d`
 AS SELECT
    `user_groups`.`group_id` AS `group_id`,avg(`current_user_scores_1d`.`score`) AS `score`,avg(`current_user_scores_1d`.`raw_score`) AS `raw_score`,count(`current_user_scores_1d`.`score`) AS `active_users`,count(`user_groups`.`user_id`) AS `total_users`,
    `groups`.`created_at` AS `created_at`
@@ -1006260,7 +1006260,7 @@ FROM ((`user_groups` left join `current_user_scores_1d` on((`user_groups`.`user_
 
 DROP TABLE `avg_score_over_time_30d`;
 
-CREATE ALGORITHM=UNDEFINED DEFINER=`etl`@`%` SQL SECURITY DEFINER VIEW `avg_score_over_time_30d`
+CREATE ALGORITHM=UNDEFINED VIEW `avg_score_over_time_30d`
 AS SELECT
    `score_over_time_30d`.`days_ago` AS `days_ago`,
    `score_over_time_30d`.`avg_score` AS `avg_score`
@@ -1006272,7 +1006272,7 @@ FROM `score_data_219411`.`score_over_time_30d`;
 
 DROP TABLE `segment_groups_dropped`;
 
-CREATE ALGORITHM=UNDEFINED DEFINER=`etl`@`%` SQL SECURITY DEFINER VIEW `segment_groups_dropped`
+CREATE ALGORITHM=UNDEFINED VIEW `segment_groups_dropped`
 AS SELECT
    `segment_previous_groups`.`segment_id` AS `segment_id`,
    `segment_previous_groups`.`group_id` AS `group_id`,
@@ -1006285,7 +1006285,7 @@ FROM (`segment_previous_groups` left join `segment_current_groups` on(((`segment
 
 DROP TABLE `segment_users_joined`;
 
-CREATE ALGORITHM=UNDEFINED DEFINER=`etl`@`%` SQL SECURITY DEFINER VIEW `segment_users_joined`
+CREATE ALGORITHM=UNDEFINED VIEW `segment_users_joined`
 AS SELECT
    `segment_current_users`.`segment_id` AS `segment_id`,
    `segment_current_users`.`user_id` AS `user_id`,
@@ -1006298,7 +1006298,7 @@ FROM (`segment_current_users` left join `segment_previous_users` on(((`segment_c
 
 DROP TABLE `user_traits_resolved_values`;
 
-CREATE ALGORITHM=UNDEFINED DEFINER=`etl`@`%` SQL SECURITY DEFINER VIEW `user_traits_resolved_values`
+CREATE ALGORITHM=UNDEFINED VIEW `user_traits_resolved_values`
 AS SELECT
    `utv`.`user_id` AS `user_id`,
    `t`.`id` AS `trait_id`,
@@ -1006313,7 +1006313,7 @@ FROM ((`user_trait_values` `utv` join `traits` `t` on((`t`.`id` = `utv`.`trait_i
 
 DROP TABLE `segment_groups_joined`;
 
-CREATE ALGORITHM=UNDEFINED DEFINER=`etl`@`%` SQL SECURITY DEFINER VIEW `segment_groups_joined`
+CREATE ALGORITHM=UNDEFINED VIEW `segment_groups_joined`
 AS SELECT
    `segment_current_groups`.`segment_id` AS `segment_id`,
    `segment_current_groups`.`group_id` AS `group_id`,
