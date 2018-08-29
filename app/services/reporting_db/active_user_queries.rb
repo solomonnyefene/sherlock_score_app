@@ -12,7 +12,7 @@ module ReportingDB
           score,
           score_yesterday,
           score_last_period,
-          score - score_last_period AS score_change,
+          score - score_yesterday AS score_change,
           (
             SELECT last_value
             FROM user_traits_resolved_values

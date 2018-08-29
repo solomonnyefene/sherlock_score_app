@@ -16,7 +16,7 @@ module ReportingDB
           AVG(score) AS score,
           AVG(score_yesterday) AS score_yesterday,
           AVG(score_last_period) AS score_last_period,
-          AVG(score) - AVG(score_last_period) AS score_change
+          AVG(score) - AVG(score_yesterday) AS score_change
         FROM user_groups
         INNER JOIN (
           SELECT
@@ -71,7 +71,7 @@ module ReportingDB
             AVG(score) AS score,
             AVG(score_yesterday) AS score_yesterday,
             AVG(score_last_period) AS score_last_period,
-            AVG(score) - AVG(score_last_period) AS score_change
+            AVG(score) - AVG(score_yesterday) AS score_change
           FROM user_groups
           INNER JOIN (
             SELECT

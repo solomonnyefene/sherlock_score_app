@@ -34,7 +34,7 @@ module ReportingDB
           scores.user_id AS id,
           tv.value AS email,
           scores.*,
-          score - score_last_period AS score_change
+          score - score_yesterday AS score_change
         FROM (
           SELECT
             user_id,
@@ -111,7 +111,7 @@ module ReportingDB
           score,
           score_yesterday,
           score_last_period,
-          (score - score_last_period) AS score_change
+          (score - score_yesterday) AS score_change
         FROM (
           SELECT
             user_id,
@@ -173,7 +173,7 @@ module ReportingDB
           score,
           score_yesterday,
           score_last_period,
-          (score - score_last_period) AS score_change
+          (score - score_yesterday) AS score_change
         FROM (
           SELECT
             profile_users.user_id,
@@ -232,7 +232,7 @@ module ReportingDB
           score,
           score_yesterday,
           score_last_period,
-          (score - score_last_period) as score_change
+          (score - score_yesterday) as score_change
         FROM profile_users
         INNER JOIN user_traits_resolved_values utrv
           ON profile_users.user_id = utrv.user_id AND utrv.trait_name = "email"

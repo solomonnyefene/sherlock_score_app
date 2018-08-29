@@ -71,7 +71,7 @@ module ReportingDB
         SELECT
           segment_current_users.user_id AS id,
           tv.value AS email,
-          score - score_last_period AS score_change,
+          score - score_yesterday AS score_change,
           scores.*
         FROM segment_current_users
         LEFT JOIN (
@@ -179,7 +179,7 @@ module ReportingDB
             AVG(score) AS score,
             AVG(score_yesterday) AS score_yesterday,
             AVG(score_last_period) AS score_last_period,
-            AVG(score) - AVG(score_last_period) AS score_change
+            AVG(score) - AVG(score_yesterday) AS score_change
             #{group_aggs.join(' ')}
           FROM user_groups
           LEFT JOIN (
@@ -244,7 +244,7 @@ module ReportingDB
             AVG(score) AS score,
             AVG(score_yesterday) AS score_yesterday,
             AVG(score_last_period) AS score_last_period,
-            AVG(score) - AVG(score_last_period) AS score_change
+            AVG(score) - AVG(score_yesterday) AS score_change
             #{group_aggs.join(' ')}
           FROM user_groups
           LEFT JOIN (
@@ -303,7 +303,7 @@ module ReportingDB
           IFNULL(score, 0) AS score,
           IFNULL(score_yesterday, 0) AS score_yesterday,
           IFNULL(score_last_period, 0) AS score_last_period,
-          IFNULL(score - score_last_period, 0) AS score_change
+          IFNULL(score - score_yesterday, 0) AS score_change
         FROM users
         LEFT JOIN (
           SELECT
@@ -359,7 +359,7 @@ module ReportingDB
             AVG(score) AS score,
             AVG(score_yesterday) AS score_yesterday,
             AVG(score_last_period) AS score_last_period,
-            AVG(score) - AVG(score_last_period) AS score_change
+            AVG(score) - AVG(score_yesterday) AS score_change
           FROM user_groups
           LEFT JOIN (
             SELECT
@@ -406,7 +406,7 @@ module ReportingDB
           IFNULL(AVG(score), 0) AS score,
           IFNULL(AVG(score_yesterday), 0) AS score_yesterday,
           IFNULL(AVG(score_last_period), 0) AS score_last_period,
-          IFNULL(AVG(score) - AVG(score_last_period), 0) AS score_change
+          IFNULL(AVG(score) - AVG(score_yesterday), 0) AS score_change
         FROM user_groups
         LEFT JOIN (
           SELECT

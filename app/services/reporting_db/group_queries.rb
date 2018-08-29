@@ -43,7 +43,7 @@ module ReportingDB
           AVG(IF(score > 0, score, NULL)) AS score,
           AVG(IF(score > 0, score_yesterday, NULL)) AS score_yesterday,
           AVG(IF(score > 0, score_last_period, NULL)) AS score_last_period,
-          AVG(IF(score > 0, score, NULL)) - AVG(IF(score > 0, score_last_period, NULL)) AS score_change,
+          AVG(IF(score > 0, score, NULL)) - AVG(IF(score > 0, score_yesterday, NULL)) AS score_change,
           COUNT(*) AS total_users,
           SUM(IF(score > 0, 1, 0)) AS active_users,
           (SUM(IF(score > 0, 1, 0)) / COUNT(*)) AS active_user_percentage,
@@ -102,7 +102,7 @@ module ReportingDB
             AVG(IF(score > 0, score, NULL)) AS score,
             AVG(IF(score > 0, score_yesterday, NULL)) AS score_yesterday,
             AVG(IF(score > 0, score_last_period, NULL)) AS score_last_period,
-            AVG(IF(score > 0, score, NULL)) - AVG(IF(score > 0, score_last_period, NULL)) AS score_change,
+            AVG(IF(score > 0, score, NULL)) - AVG(IF(score > 0, score_yesterday, NULL)) AS score_change,
             COUNT(*) AS total_users,
             SUM(IF(score > 0, 1, 0)) AS active_users,
             (SUM(IF(score > 0, 1, 0)) / COUNT(*)) AS active_user_percentage
@@ -215,7 +215,7 @@ module ReportingDB
             AVG(score) AS score,
             AVG(score_yesterday) AS score_yesterday,
             AVG(score_last_period) AS score_last_period,
-            AVG(score) - AVG(score_last_period) AS score_change
+            AVG(score) - AVG(score_yesterday) AS score_change
           FROM user_groups
           INNER JOIN profile_users USING (user_id)
           INNER JOIN (
@@ -273,7 +273,7 @@ module ReportingDB
             AVG(score) AS score,
             AVG(score_yesterday) AS score_yesterday,
             AVG(score_last_period) AS score_last_period,
-            AVG(score) - AVG(score_last_period) AS score_change
+            AVG(score) - AVG(score_yesterday) AS score_change
           FROM user_groups
           INNER JOIN profile_users USING (user_id)
           INNER JOIN (
@@ -329,7 +329,7 @@ module ReportingDB
           user_groups.user_id AS id,
           tv.value AS email,
           scores.*,
-          score - score_last_period AS score_change
+          score - score_yesterday AS score_change
         FROM user_groups
         INNER JOIN profile_users USING (user_id)
         LEFT JOIN (
