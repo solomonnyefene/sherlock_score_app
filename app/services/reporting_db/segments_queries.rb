@@ -439,6 +439,7 @@ module ReportingDB
          AND utv.trait_id = (SELECT id FROM traits WHERE name = ? AND scope = 'user')
         LEFT JOIN trait_values tv ON tv.id = last_value_id
         WHERE group_id IN (#{subquery})
+          AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
         GROUP BY group_id
         ORDER BY score #{escape(order)}
         LIMIT ?
