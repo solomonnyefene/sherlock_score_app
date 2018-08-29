@@ -9,7 +9,7 @@ const dotenvFiles = [
 
 dotenvFiles.forEach(path => dotenv.config({ path }));
 
-environment.plugins.set(
+environment.plugins.append(
   'Environment',
   new webpack.EnvironmentPlugin(
     JSON.parse(JSON.stringify(process.env))
