@@ -1,6 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe Score do
+  before { seed_event(id: 1, name: 'visited site') }
   it_behaves_like :asynchronously_updatable_resources
 
   describe 'associations' do
