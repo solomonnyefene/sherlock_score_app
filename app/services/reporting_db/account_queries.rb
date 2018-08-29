@@ -1,5 +1,7 @@
 module ReportingDB
   module AccountQueries
+    include Blacklist
+
     def top_accounts(profile_id, trait_scope:, **options)
       if trait_scope == 'user'
         top_accounts_with_user_scoped_name(profile_id, **options)
@@ -46,8 +48,8 @@ module ReportingDB
           ON trv.user_id = user_groups.user_id
           AND trv.trait_name = ?
           AND trv.last_value IS NOT NULL
-        WHERE user_groups.user_id NOT IN (SELECT user_id FROM user_blacklist)
-          AND user_groups.group_id NOT IN (SELECT group_blacklist.group_id FROM group_blacklist)
+        WHERE user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
+          AND user_groups.group_id NOT IN (#{BLACKLISTED_GROUPS})
         GROUP BY user_groups.group_id
         ORDER BY score #{escape(order)}
         LIMIT ?
@@ -97,13 +99,13 @@ module ReportingDB
             GROUP BY user_id
             HAVING raw_score_today > 0
           ) user_scores USING (user_id)
-          WHERE user_groups.user_id NOT IN (SELECT user_id FROM user_blacklist)
+          WHERE user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
           GROUP BY user_groups.group_id
         ) group_scores
         LEFT JOIN group_traits_resolved_values trv
           ON trv.group_id = group_scores.group_id
           AND trv.trait_name = ?
-        WHERE group_scores.group_id NOT IN (SELECT group_blacklist.group_id FROM group_blacklist)
+        WHERE group_scores.group_id NOT IN (#{BLACKLISTED_GROUPS})
         ORDER BY score #{escape(order)}
         LIMIT ?
         OFFSET ?

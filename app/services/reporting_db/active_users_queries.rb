@@ -5,6 +5,8 @@ module ReportingDB
   # defining some interface.  They also rely on the methods defined in
   # ReportingDB::Connection: #query/2, #execute/2, #escape/1, #transaction/1
   module ActiveUsersQueries
+    include Blacklist
+
     # Returns the email, score, and occurrence counts of each weighted event for
     # all active users
     #
@@ -62,7 +64,7 @@ module ReportingDB
            ON utv.user_id = scores.user_id
           AND utv.trait_id = (SELECT id FROM traits WHERE name = 'email' AND scope = 'user')
         INNER JOIN trait_values tv ON tv.id = last_value_id
-        WHERE scores.user_id NOT IN (SELECT user_id FROM user_blacklist)
+        WHERE scores.user_id NOT IN (#{BLACKLISTED_USERS})
         ORDER BY `#{escape(by)}` #{escape(order)}, email DESC
         LIMIT ?
         OFFSET ?
@@ -89,7 +91,7 @@ module ReportingDB
           WHERE days_ago < ?
         ) active_users USING (user_id)
         WHERE profile_id = ?
-          AND profile_users.user_id NOT IN (SELECT user_id FROM user_blacklist)
+          AND profile_users.user_id NOT IN (#{BLACKLISTED_USERS})
       ].squish, profile_id, lookback, profile_id).first.values.first
     end
 
@@ -140,7 +142,7 @@ module ReportingDB
            ON utv.user_id = score_table.user_id
           AND utv.trait_id = (SELECT id FROM traits WHERE name = 'email' AND scope = 'user')
         INNER JOIN trait_values tv ON tv.id = last_value_id
-        WHERE score_table.user_id NOT IN (SELECT user_id FROM user_blacklist)
+        WHERE score_table.user_id NOT IN (#{BLACKLISTED_USERS})
         ORDER BY score #{escape(order)}
         LIMIT ?
         OFFSET ?
@@ -206,7 +208,7 @@ module ReportingDB
            ON utv.user_id = score_table.user_id
           AND utv.trait_id = (SELECT id FROM traits WHERE name = 'email' AND scope = 'user')
         INNER JOIN trait_values tv ON tv.id = last_value_id
-        WHERE score_table.user_id NOT IN (SELECT user_id FROM user_blacklist)
+        WHERE score_table.user_id NOT IN (#{BLACKLISTED_USERS})
         ORDER BY count DESC
         LIMIT ?
       ].squish, event_id, lookback, lookback, lookback, profile_id, lookback, lookback,
