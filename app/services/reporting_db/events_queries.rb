@@ -77,7 +77,7 @@ module ReportingDB
         FROM user_event_counts
         WHERE count > 0
         LIMIT 1
-      ].squish).to_a.first['count'] > 0
+      ].squish).to_a.any?
     rescue Mysql2::Error => e
       if e.error_number == 1146 # Table doesn't exist
         false
