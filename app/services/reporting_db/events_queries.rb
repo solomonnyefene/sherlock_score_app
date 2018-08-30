@@ -73,6 +73,21 @@ module ReportingDB
       ].squish).to_a.first.try(:[], 'ends_at')
     end
 
+    def has_data?
+      query(%[
+        SELECT count
+        FROM user_event_counts
+        WHERE count > 0
+        LIMIT 1
+      ].squish).to_a.any?
+    rescue Mysql2::Error => e
+      if e.error_number == 1146 # Table doesn't exist
+        false
+      else
+        raise
+      end
+    end
+
     def select_all_events
       query('SELECT id, name FROM events;').to_a
     end

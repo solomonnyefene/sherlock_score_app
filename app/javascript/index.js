@@ -28,6 +28,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const stripeApiKey = window.Score.stripeApiKey || '';
   const product = new Product(productJSON);
   const lastExport = window.Score.lastExport;
+  const hasData = window.Score.hasData || false;
   const DSN = `${process.env.SENTRY_FRONTEND_KEY || ''}`;
 
   if (window.Raven && DSN) {
@@ -56,6 +57,7 @@ document.addEventListener('DOMContentLoaded', () => {
           account={accountJSON}
           subscription={subscriptionJSON}
           lastExport={lastExport}
+          hasData={hasData}
           scores={scoresJSON || []}
         />
       </BrowserRouter>

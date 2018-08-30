@@ -28,6 +28,7 @@ class App extends Component {
     product: PropTypes.object,
     subscription: PropTypes.object,
     lastExport: PropTypes.string,
+    hasData: PropTypes.bool,
     scoresStore: MobxTypes.observableObject.isRequired,
     history: PropTypes.object.isRequired,
   };
@@ -37,6 +38,10 @@ class App extends Component {
     product: PropTypes.object,
     account: PropTypes.object, // used on segment overview, TODO: remove
     subscription: PropTypes.object, // used on segment overview, TODO: remove
+  };
+
+  static defaultProps = {
+    hasData: false,
   };
 
   getChildContext () {
@@ -68,7 +73,7 @@ class App extends Component {
 
   render () {
     const {
-      lastExport, product, subscription: { paywalled }, scoresStore
+      hasData, product, subscription: { paywalled }, scoresStore
     } = this.props;
     const score = scoresStore.currentScore;
 
@@ -76,7 +81,7 @@ class App extends Component {
       return <Paywall />;
     }
 
-    if (!lastExport) {
+    if (!hasData) {
       return <NoDataYet />;
     }
 
