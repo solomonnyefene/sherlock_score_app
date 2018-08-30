@@ -71,14 +71,29 @@ RSpec.describe '/app/scores/' do
 
 
     context 'delete' do
-      it 'renders the score' do
-        delete "/app/scores/#{score.id}"
+      context 'when the user has a single score' do
+        it '400s' do
+          delete "/app/scores/#{score.id}"
 
-        expect(response.status).to eq(200)
-        expect(json.keys).to include(*%i[
-          id product_id name config lookback status
-        ])
-        expect { score.reload }.to raise_error ActiveRecord::RecordNotFound
+          expect(response.status).to eq(400)
+          expect(json[:messages]).to include(
+            'You cannot destroy your only scoring profile'
+          )
+        end
+      end
+
+      context 'when the user has another score' do
+        before { create(:score, product_id: score.product_id) }
+
+        it 'deletes the score' do
+          delete "/app/scores/#{score.id}"
+
+          expect(response.status).to eq(200)
+          expect(json.keys).to include(*%i[
+            id product_id name config lookback status
+          ])
+          expect { score.reload }.to raise_error ActiveRecord::RecordNotFound
+        end
       end
     end
 
