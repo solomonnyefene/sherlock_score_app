@@ -31,7 +31,7 @@ module App
     def destroy
       authorize! :destroy, @score.product
 
-      if @score.product.scores.count > 1
+      if @score.product.scores.count <= 1
         render_error status: 400, messages: ['You cannot destroy your only scoring profile']
       elsif @score.destroy
         DeleteScoreWorker.perform_async(@score.id, @score.product_id)
