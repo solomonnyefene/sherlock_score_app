@@ -15,10 +15,10 @@ module ReportingDB
         SELECT
           user_groups.group_id AS id,
           MIN(trv.last_value) AS name,
-          AVG(score) AS score,
-          AVG(score_yesterday) AS score_yesterday,
-          AVG(score_last_period) AS score_last_period,
-          AVG(score) - AVG(score_yesterday) AS score_change
+          AVG(IF(score > 0, score, NULL)) AS score,
+          AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_yesterday,
+          AVG(IF(score_last_period > 0, score_last_period, NULL)) AS score_last_period,
+          AVG(IF(score > 0, score, NULL)) - AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_change
         FROM user_groups
         INNER JOIN (
           SELECT
@@ -48,7 +48,7 @@ module ReportingDB
           ON trv.user_id = user_groups.user_id
           AND trv.trait_name = ?
           AND trv.last_value IS NOT NULL
-        WHERE user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
+        WHERE user_groups.user_id NOT IN (#{BLACKLISTED_USERS_ONLY})
           AND user_groups.group_id NOT IN (#{BLACKLISTED_GROUPS})
         GROUP BY user_groups.group_id
         ORDER BY score #{escape(order)}
@@ -70,10 +70,10 @@ module ReportingDB
         FROM (
           SELECT
             user_groups.group_id,
-            AVG(score) AS score,
-            AVG(score_yesterday) AS score_yesterday,
-            AVG(score_last_period) AS score_last_period,
-            AVG(score) - AVG(score_yesterday) AS score_change
+            AVG(IF(score > 0, score, NULL)) AS score,
+            AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_yesterday,
+            AVG(IF(score_last_period > 0, score_last_period, NULL)) AS score_last_period,
+            AVG(IF(score > 0, score, NULL)) - AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_change
           FROM user_groups
           INNER JOIN (
             SELECT
@@ -99,7 +99,7 @@ module ReportingDB
             GROUP BY user_id
             HAVING raw_score_today > 0
           ) user_scores USING (user_id)
-          WHERE user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
+          WHERE user_groups.user_id NOT IN (#{BLACKLISTED_USERS_ONLY})
           GROUP BY user_groups.group_id
         ) group_scores
         LEFT JOIN group_traits_resolved_values trv
@@ -112,5 +112,43 @@ module ReportingDB
       ].squish, lookback, lookback, lookback, profile_id, lookback, lookback, profile_id,
         lookback, lookback, lookback, profile_id, lookback, profile_id, display_trait, limit, offset).to_a
     end
+  end
+
+  def score_over_time_for_account(profile_id, group_id, lookback: 7)
+    query(%[
+      SELECT
+        days_ago,
+        AVG(score) AS score
+      FROM user_groups
+      INNER JOIN (
+        SELECT
+          user_id,
+          days.days_ago,
+          1 - EXP(SUM(score) * (SELECT -lambda FROM score_parameters
+                                WHERE duration = ?
+                                AND profile_id = ?)) AS score
+        FROM over_time_reporting_days days
+        INNER JOIN (
+          SELECT
+            user_id,
+            days_ago,
+            SUM(count * weight) AS score
+          FROM profile_users
+          INNER JOIN user_event_counts USING (user_id)
+          INNER JOIN event_weights
+             ON event_weights.profile_id = ?
+            AND user_event_counts.event_id = event_weights.event_id
+          WHERE profile_users.profile_id = ?
+          GROUP BY user_id, days_ago
+          HAVING score > 0
+        ) scores ON scores.days_ago >= days.days_ago AND scores.days_ago - days.days_ago < ?
+        WHERE days.days_ago <= (SELECT MAX(days_ago) FROM over_time_reporting_days) - ?
+        GROUP BY user_id, days.days_ago
+      ) scores USING (user_id)
+      WHERE user_id NOT IN (#{BLACKLISTED_USERS_ONLY})
+        AND group_id = ?
+      GROUP BY days_ago
+      ORDER BY days_ago
+    ].squish, lookback, profile_id, profile_id, profile_id, lookback, lookback, group_id).to_a
   end
 end

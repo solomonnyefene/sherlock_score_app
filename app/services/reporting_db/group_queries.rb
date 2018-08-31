@@ -31,21 +31,14 @@ module ReportingDB
     end
 
     def groups_with_user_scoped_name(profile_id:, display_trait:, lookback: 7, by: 'score', order:'DESC', limit: 50, offset: 0)
-
-      # FIXME:
-      # - review user exclusion from group score calculations. It currently ignores users unless `score > 0`, but should that be the score in each period? the raw score?
-      # - the inner query has a `days_ago < lookback * 2` filter which may impact the total user count
-      # - should blacklisted users be omitted from count and score calculations? what about when determining the account name?
-      # - should a group be excluded if all its users are blacklisted?
-
       query(%[
         SELECT
           user_groups.group_id AS id,
           MIN(tv.value) AS name,
           AVG(IF(score > 0, score, NULL)) AS score,
-          AVG(IF(score > 0, score_yesterday, NULL)) AS score_yesterday,
-          AVG(IF(score > 0, score_last_period, NULL)) AS score_last_period,
-          AVG(IF(score > 0, score, NULL)) - AVG(IF(score > 0, score_yesterday, NULL)) AS score_change,
+          AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_yesterday,
+          AVG(IF(score_last_period > 0, score_last_period, NULL)) AS score_last_period,
+          AVG(IF(score > 0, score, NULL)) - AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_change,
           COUNT(*) AS total_users,
           SUM(IF(score > 0, 1, 0)) AS active_users,
           (SUM(IF(score > 0, 1, 0)) / COUNT(*)) AS active_user_percentage,
@@ -81,7 +74,7 @@ module ReportingDB
          AND utv.trait_id = (SELECT id FROM traits WHERE name = ? AND scope = 'user')
         LEFT JOIN trait_values tv ON tv.id = last_value_id
         WHERE profile_id = ?
-          AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
+          AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS_ONLY})
           AND user_groups.group_id NOT IN (#{BLACKLISTED_GROUPS})
         GROUP BY user_groups.group_id
         ORDER BY `#{escape(by)}` #{escape(order)}
@@ -102,9 +95,9 @@ module ReportingDB
           SELECT
             user_groups.group_id AS id,
             AVG(IF(score > 0, score, NULL)) AS score,
-            AVG(IF(score > 0, score_yesterday, NULL)) AS score_yesterday,
-            AVG(IF(score > 0, score_last_period, NULL)) AS score_last_period,
-            AVG(IF(score > 0, score, NULL)) - AVG(IF(score > 0, score_yesterday, NULL)) AS score_change,
+            AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_yesterday,
+            AVG(IF(score_last_period > 0, score_last_period, NULL)) AS score_last_period,
+            AVG(IF(score > 0, score, NULL)) - AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_change,
             COUNT(*) AS total_users,
             SUM(IF(score > 0, 1, 0)) AS active_users,
             (SUM(IF(score > 0, 1, 0)) / COUNT(*)) AS active_user_percentage
@@ -133,7 +126,7 @@ module ReportingDB
             GROUP BY user_id
           ) user_scores USING (user_id)
           WHERE profile_id = ?
-            AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
+            AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS_ONLY})
           GROUP BY user_groups.group_id
         ) group_scores
         INNER JOIN groups USING (id)
@@ -182,7 +175,7 @@ module ReportingDB
          AND utv.trait_id = (SELECT id FROM traits WHERE name = ? AND scope = 'user')
         LEFT JOIN trait_values tv ON tv.id = last_value_id
         WHERE groups.id = ?
-          AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
+          AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS_ONLY})
       ].squish, display_trait, group_id).to_a.first['name']
     end
 
@@ -192,7 +185,7 @@ module ReportingDB
         FROM user_groups
         INNER JOIN profile_users USING (user_id)
         WHERE profile_id = ?
-          AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
+          AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS_ONLY})
           AND user_groups.group_id NOT IN (#{BLACKLISTED_GROUPS})
       ].squish, profile_id).first.values.first
     end
@@ -214,13 +207,13 @@ module ReportingDB
           SELECT
             group_id AS id,
             SUM(event_count) AS count,
-            AVG(score) AS score,
-            AVG(score_yesterday) AS score_yesterday,
-            AVG(score_last_period) AS score_last_period,
-            AVG(score) - AVG(score_yesterday) AS score_change
+            AVG(IF(score > 0, score, NULL)) AS score,
+            AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_yesterday,
+            AVG(IF(score_last_period > 0, score_last_period, NULL)) AS score_last_period,
+            AVG(IF(score > 0, score, NULL)) - AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_change
           FROM user_groups
           INNER JOIN profile_users USING (user_id)
-          INNER JOIN (
+          LEFT JOIN (
             SELECT
               profile_users.user_id,
               SUM(IF(user_event_counts.event_id = ? AND days_ago < ?, count, 0)) AS event_count,
@@ -246,10 +239,9 @@ module ReportingDB
                 AND user_event_counts.event_id = event_weights.event_id
             WHERE days_ago < ? * 2 AND profile_users.profile_id = ?
             GROUP BY profile_users.user_id
-            HAVING event_count > 0
           ) user_scores USING (user_id)
           WHERE profile_id = ?
-            AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
+            AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS_ONLY})
           GROUP BY group_id
         ) group_scores
         LEFT JOIN group_trait_values gtv
@@ -272,13 +264,13 @@ module ReportingDB
             group_id AS id,
             MIN(tv.value) AS name,
             SUM(event_count) AS count,
-            AVG(score) AS score,
-            AVG(score_yesterday) AS score_yesterday,
-            AVG(score_last_period) AS score_last_period,
-            AVG(score) - AVG(score_yesterday) AS score_change
+            AVG(IF(score > 0, score, NULL)) AS score,
+            AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_yesterday,
+            AVG(IF(score_last_period > 0, score_last_period, NULL)) AS score_last_period,
+            AVG(IF(score > 0, score, NULL)) - AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_change
           FROM user_groups
           INNER JOIN profile_users USING (user_id)
-          INNER JOIN (
+          LEFT JOIN (
             SELECT
               profile_users.user_id,
               SUM(IF(user_event_counts.event_id = ? AND days_ago < ?, count, 0)) AS event_count,
@@ -304,14 +296,13 @@ module ReportingDB
                 AND user_event_counts.event_id = event_weights.event_id
             WHERE days_ago < ? * 2 AND profile_users.profile_id = ?
             GROUP BY profile_users.user_id
-            HAVING event_count > 0
           ) user_scores USING (user_id)
           LEFT JOIN user_trait_values utv
             ON utv.user_id = user_scores.user_id
            AND utv.trait_id = (SELECT id FROM traits WHERE name = ? AND scope = 'user')
           LEFT JOIN trait_values tv ON tv.id = last_value_id
           WHERE profile_id = ?
-            AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
+            AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS_ONLY})
           GROUP BY group_id
         ) group_scores
         WHERE id NOT IN (#{BLACKLISTED_GROUPS})
@@ -363,7 +354,7 @@ module ReportingDB
         INNER JOIN trait_values tv ON tv.id = last_value_id
         WHERE profile_id = ?
           AND group_id = ?
-          AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
+          AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS_ONLY})
         ORDER BY `#{escape(by)}` #{escape(order)}, email DESC
         LIMIT ?
         OFFSET ?
@@ -383,7 +374,7 @@ module ReportingDB
           HAVING SUM(score) > 0
         ) user_scores USING (user_id)
         WHERE group_id = ?
-          AND user_id NOT IN (#{BLACKLISTED_USERS})
+          AND user_id NOT IN (#{BLACKLISTED_USERS_ONLY})
       ].squish, lookback, profile_id, group_id).first.values.first
     end
 
@@ -394,7 +385,7 @@ module ReportingDB
         INNER JOIN profile_users USING (user_id)
         WHERE profile_id = ?
           AND group_id = ?
-          AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
+          AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS_ONLY})
       ].squish, profile_id, group_id).first.values.first
     end
 
@@ -442,7 +433,7 @@ module ReportingDB
             WHERE days_ago < ? AND profile_id = ?
             GROUP BY user_id
           ) user_scores USING (user_id)
-          WHERE user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
+          WHERE user_groups.user_id NOT IN (#{BLACKLISTED_USERS_ONLY})
             AND profile_id = ?
             AND group_id = ?
           GROUP BY group_id
