@@ -15,10 +15,10 @@ module ReportingDB
         SELECT
           user_groups.group_id AS id,
           MIN(trv.last_value) AS name,
-          AVG(score) AS score,
-          AVG(score_yesterday) AS score_yesterday,
-          AVG(score_last_period) AS score_last_period,
-          AVG(score) - AVG(score_yesterday) AS score_change
+          AVG(IF(score > 0, score, NULL)) AS score,
+          AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_yesterday,
+          AVG(IF(score_last_period > 0, score_last_period, NULL)) AS score_last_period,
+          AVG(IF(score > 0, score, NULL)) - AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_change
         FROM user_groups
         INNER JOIN (
           SELECT
@@ -70,10 +70,10 @@ module ReportingDB
         FROM (
           SELECT
             user_groups.group_id,
-            AVG(score) AS score,
-            AVG(score_yesterday) AS score_yesterday,
-            AVG(score_last_period) AS score_last_period,
-            AVG(score) - AVG(score_yesterday) AS score_change
+            AVG(IF(score > 0, score, NULL)) AS score,
+            AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_yesterday,
+            AVG(IF(score_last_period > 0, score_last_period, NULL)) AS score_last_period,
+            AVG(IF(score > 0, score, NULL)) - AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_change
           FROM user_groups
           INNER JOIN (
             SELECT
