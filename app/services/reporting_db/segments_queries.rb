@@ -174,7 +174,8 @@ module ReportingDB
 
       query(%[
         SELECT
-          group_scores.*
+          group_scores.*,
+          segment_current_groups.group_id AS id
         FROM segment_current_groups
         LEFT JOIN (
           SELECT
@@ -240,7 +241,8 @@ module ReportingDB
       query(%[
         SELECT
           tv.value AS name,
-          group_scores.*
+          group_scores.*,
+          segment_current_groups.group_id AS id
         FROM segment_current_groups
         LEFT JOIN (
           SELECT
