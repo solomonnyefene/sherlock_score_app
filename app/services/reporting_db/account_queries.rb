@@ -48,7 +48,7 @@ module ReportingDB
           ON trv.user_id = user_groups.user_id
           AND trv.trait_name = ?
           AND trv.last_value IS NOT NULL
-        WHERE user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
+        WHERE user_groups.user_id NOT IN (#{BLACKLISTED_USERS_ONLY})
           AND user_groups.group_id NOT IN (#{BLACKLISTED_GROUPS})
         GROUP BY user_groups.group_id
         ORDER BY score #{escape(order)}
@@ -99,7 +99,7 @@ module ReportingDB
             GROUP BY user_id
             HAVING raw_score_today > 0
           ) user_scores USING (user_id)
-          WHERE user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
+          WHERE user_groups.user_id NOT IN (#{BLACKLISTED_USERS_ONLY})
           GROUP BY user_groups.group_id
         ) group_scores
         LEFT JOIN group_traits_resolved_values trv

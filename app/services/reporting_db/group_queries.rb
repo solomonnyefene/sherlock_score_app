@@ -81,7 +81,7 @@ module ReportingDB
          AND utv.trait_id = (SELECT id FROM traits WHERE name = ? AND scope = 'user')
         LEFT JOIN trait_values tv ON tv.id = last_value_id
         WHERE profile_id = ?
-          AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
+          AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS_ONLY})
           AND user_groups.group_id NOT IN (#{BLACKLISTED_GROUPS})
         GROUP BY user_groups.group_id
         ORDER BY `#{escape(by)}` #{escape(order)}
@@ -133,7 +133,7 @@ module ReportingDB
             GROUP BY user_id
           ) user_scores USING (user_id)
           WHERE profile_id = ?
-            AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
+            AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS_ONLY})
           GROUP BY user_groups.group_id
         ) group_scores
         INNER JOIN groups USING (id)
@@ -182,7 +182,7 @@ module ReportingDB
          AND utv.trait_id = (SELECT id FROM traits WHERE name = ? AND scope = 'user')
         LEFT JOIN trait_values tv ON tv.id = last_value_id
         WHERE groups.id = ?
-          AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
+          AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS_ONLY})
       ].squish, display_trait, group_id).to_a.first['name']
     end
 
@@ -192,7 +192,7 @@ module ReportingDB
         FROM user_groups
         INNER JOIN profile_users USING (user_id)
         WHERE profile_id = ?
-          AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
+          AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS_ONLY})
           AND user_groups.group_id NOT IN (#{BLACKLISTED_GROUPS})
       ].squish, profile_id).first.values.first
     end
@@ -249,7 +249,7 @@ module ReportingDB
             HAVING event_count > 0
           ) user_scores USING (user_id)
           WHERE profile_id = ?
-            AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
+            AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS_ONLY})
           GROUP BY group_id
         ) group_scores
         LEFT JOIN group_trait_values gtv
@@ -311,7 +311,7 @@ module ReportingDB
            AND utv.trait_id = (SELECT id FROM traits WHERE name = ? AND scope = 'user')
           LEFT JOIN trait_values tv ON tv.id = last_value_id
           WHERE profile_id = ?
-            AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
+            AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS_ONLY})
           GROUP BY group_id
         ) group_scores
         WHERE id NOT IN (#{BLACKLISTED_GROUPS})
@@ -363,7 +363,7 @@ module ReportingDB
         INNER JOIN trait_values tv ON tv.id = last_value_id
         WHERE profile_id = ?
           AND group_id = ?
-          AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
+          AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS_ONLY})
         ORDER BY `#{escape(by)}` #{escape(order)}, email DESC
         LIMIT ?
         OFFSET ?
@@ -383,7 +383,7 @@ module ReportingDB
           HAVING SUM(score) > 0
         ) user_scores USING (user_id)
         WHERE group_id = ?
-          AND user_id NOT IN (#{BLACKLISTED_USERS})
+          AND user_id NOT IN (#{BLACKLISTED_USERS_ONLY})
       ].squish, lookback, profile_id, group_id).first.values.first
     end
 
@@ -394,7 +394,7 @@ module ReportingDB
         INNER JOIN profile_users USING (user_id)
         WHERE profile_id = ?
           AND group_id = ?
-          AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
+          AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS_ONLY})
       ].squish, profile_id, group_id).first.values.first
     end
 
@@ -442,7 +442,7 @@ module ReportingDB
             WHERE days_ago < ? AND profile_id = ?
             GROUP BY user_id
           ) user_scores USING (user_id)
-          WHERE user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
+          WHERE user_groups.user_id NOT IN (#{BLACKLISTED_USERS_ONLY})
             AND profile_id = ?
             AND group_id = ?
           GROUP BY group_id
