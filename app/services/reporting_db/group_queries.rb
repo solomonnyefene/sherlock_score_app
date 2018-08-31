@@ -213,7 +213,7 @@ module ReportingDB
             AVG(IF(score > 0, score, NULL)) - AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_change
           FROM user_groups
           INNER JOIN profile_users USING (user_id)
-          INNER JOIN (
+          LEFT JOIN (
             SELECT
               profile_users.user_id,
               SUM(IF(user_event_counts.event_id = ? AND days_ago < ?, count, 0)) AS event_count,
@@ -239,7 +239,6 @@ module ReportingDB
                 AND user_event_counts.event_id = event_weights.event_id
             WHERE days_ago < ? * 2 AND profile_users.profile_id = ?
             GROUP BY profile_users.user_id
-            HAVING event_count > 0
           ) user_scores USING (user_id)
           WHERE profile_id = ?
             AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS_ONLY})
@@ -271,7 +270,7 @@ module ReportingDB
             AVG(IF(score > 0, score, NULL)) - AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_change
           FROM user_groups
           INNER JOIN profile_users USING (user_id)
-          INNER JOIN (
+          LEFT JOIN (
             SELECT
               profile_users.user_id,
               SUM(IF(user_event_counts.event_id = ? AND days_ago < ?, count, 0)) AS event_count,
@@ -297,7 +296,6 @@ module ReportingDB
                 AND user_event_counts.event_id = event_weights.event_id
             WHERE days_ago < ? * 2 AND profile_users.profile_id = ?
             GROUP BY profile_users.user_id
-            HAVING event_count > 0
           ) user_scores USING (user_id)
           LEFT JOIN user_trait_values utv
             ON utv.user_id = user_scores.user_id
