@@ -360,10 +360,10 @@ module ReportingDB
         FROM (
           SELECT
             group_id AS id,
-            AVG(score) AS score,
-            AVG(score_yesterday) AS score_yesterday,
-            AVG(score_last_period) AS score_last_period,
-            AVG(score) - AVG(score_yesterday) AS score_change
+            AVG(IF(score > 0, score, NULL)) AS score,
+            AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_yesterday,
+            AVG(IF(score_last_period > 0, score_last_period, NULL)) AS score_last_period,
+            AVG(IF(score > 0, score, NULL)) - AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_change
           FROM user_groups
           LEFT JOIN (
             SELECT
@@ -407,10 +407,10 @@ module ReportingDB
         SELECT
           group_id AS id,
           MIN(tv.value) AS name,
-          IFNULL(AVG(score), 0) AS score,
-          IFNULL(AVG(score_yesterday), 0) AS score_yesterday,
-          IFNULL(AVG(score_last_period), 0) AS score_last_period,
-          IFNULL(AVG(score) - AVG(score_yesterday), 0) AS score_change
+          AVG(IF(score > 0, score, NULL)) AS score,
+          AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_yesterday,
+          AVG(IF(score_last_period > 0, score_last_period, NULL)) AS score_last_period,
+          AVG(IF(score > 0, score, NULL)) - AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_change
         FROM user_groups
         LEFT JOIN (
           SELECT
