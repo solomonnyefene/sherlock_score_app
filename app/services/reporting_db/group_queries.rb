@@ -31,21 +31,14 @@ module ReportingDB
     end
 
     def groups_with_user_scoped_name(profile_id:, display_trait:, lookback: 7, by: 'score', order:'DESC', limit: 50, offset: 0)
-
-      # FIXME:
-      # - review user exclusion from group score calculations. It currently ignores users unless `score > 0`, but should that be the score in each period? the raw score?
-      # - the inner query has a `days_ago < lookback * 2` filter which may impact the total user count
-      # - should blacklisted users be omitted from count and score calculations? what about when determining the account name?
-      # - should a group be excluded if all its users are blacklisted?
-
       query(%[
         SELECT
           user_groups.group_id AS id,
           MIN(tv.value) AS name,
           AVG(IF(score > 0, score, NULL)) AS score,
-          AVG(IF(score > 0, score_yesterday, NULL)) AS score_yesterday,
-          AVG(IF(score > 0, score_last_period, NULL)) AS score_last_period,
-          AVG(IF(score > 0, score, NULL)) - AVG(IF(score > 0, score_yesterday, NULL)) AS score_change,
+          AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_yesterday,
+          AVG(IF(score_last_period > 0, score_last_period, NULL)) AS score_last_period,
+          AVG(IF(score > 0, score, NULL)) - AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_change,
           COUNT(*) AS total_users,
           SUM(IF(score > 0, 1, 0)) AS active_users,
           (SUM(IF(score > 0, 1, 0)) / COUNT(*)) AS active_user_percentage,
@@ -102,9 +95,9 @@ module ReportingDB
           SELECT
             user_groups.group_id AS id,
             AVG(IF(score > 0, score, NULL)) AS score,
-            AVG(IF(score > 0, score_yesterday, NULL)) AS score_yesterday,
-            AVG(IF(score > 0, score_last_period, NULL)) AS score_last_period,
-            AVG(IF(score > 0, score, NULL)) - AVG(IF(score > 0, score_yesterday, NULL)) AS score_change,
+            AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_yesterday,
+            AVG(IF(score_last_period > 0, score_last_period, NULL)) AS score_last_period,
+            AVG(IF(score > 0, score, NULL)) - AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_change,
             COUNT(*) AS total_users,
             SUM(IF(score > 0, 1, 0)) AS active_users,
             (SUM(IF(score > 0, 1, 0)) / COUNT(*)) AS active_user_percentage
