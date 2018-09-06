@@ -1,31 +1,36 @@
 import React from 'react';
+import { isNumber } from 'lodash';
 import { round } from 'util/format'
 import styles from './score_change.scss';
 
-const EMOJI_WORTHY = 25
+const EMOJI_WORTHY = 0.10;
 
-const ScoreChange = ({ cellData = {} }) => {
-  if (!cellData) {
-    return null
+const emoji = change => {
+  if (change >= EMOJI_WORTHY) {
+    return '🔥';
   }
 
-  const { score, score_change, score_last_period } = cellData
+  if (change <= -EMOJI_WORTHY) {
+    return '❄️';
+  }
 
-  const isPositive = score > score_last_period
-  const change = round(Math.abs(score_change) * 100, 1)
+  return '';
+}
 
-  const onFire = (change > EMOJI_WORTHY && isPositive) ? '🔥' : ''
-  const iceCold = (change > EMOJI_WORTHY && !isPositive) ? '❄️' : ''
+const ScoreChange = ({ cellData }) => {
+  const { score_change } = cellData || {};
 
-  const changeClass = isPositive ? styles.plus : styles.minus
-  const text = `${ change }`
-  const indicator = onFire + iceCold
+  if (!isNumber(score_change)) {
+    return null;
+  }
 
   return (
-    <div className={ styles.container }>
-      <span className={changeClass}>{ text }</span>
+    <div className={styles.container}>
+      <span className={score_change >= 0 ? styles.plus : styles.minus}>
+        {round(Math.abs(score_change) * 100, 1)}
+      </span>
       <span className={styles.pts}>pts</span>
-      <span>{ indicator }</span>
+      <span>{emoji(score_change)}</span>
     </div>
   );
 }
