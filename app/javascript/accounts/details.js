@@ -216,9 +216,13 @@ export default class AccountDetails extends Component {
         />
         <div className={styles.container}>
           <div className={classNames(styles.people, styles.cell)}>
-            <h1 className={ styles.count }>
-              <span className={ styles.activeUsers }>{ account.activePeople.count } Active Users</span>
-              <span className={ styles.totalUsers }>{ account.totalPeopleCount } total</span>
+            <h1 className={styles.count}>
+              <span className={styles.totalUsers}>
+                {account.totalPeopleCount} Total Users
+              </span>
+              <span className={styles.activeUsers}>
+                {account.activePeople.total} Active
+              </span>
             </h1>
             <Table
             loading={false}
