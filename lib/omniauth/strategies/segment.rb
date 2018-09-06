@@ -16,7 +16,9 @@ module OmniAuth
         # Just redirect to the specific route
         # we built for sherlock. If we publish this
         # as a gem this should be passed in as a param.
-        redirect '/destinations/segment/connect'
+        score_id =
+          session['omniauth.origin'].match(/scores\/\d+/).to_s.split("/").last
+        redirect "/scores/#{score_id}/destinations/segment/connect"
       end
 
       def callback_phase
