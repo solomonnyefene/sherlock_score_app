@@ -1,0 +1,10 @@
+.link {
+  font-weight: bold;
+  cursor: pointer;
+  display: block;
+  margin-bottom: 20px;
+}
+
+.link[disabled] {
+  cursor: not-allowed;
+}

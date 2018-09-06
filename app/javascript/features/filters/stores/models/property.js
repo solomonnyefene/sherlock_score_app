@@ -1,0 +1,180 @@
+import { observable, computed, action, set, } from 'mobx';
+import { Model, } from 'lib/stores';
+import Period from 'features/date_picker/stores/models/period';
+import { find, omitBy, isUndefined, isNull, isEmpty, isString, isInteger, isBoolean, } from 'lodash';
+import {
+  ALL_COMPARISON_MODES, DEFAULT_DATE_RANGE, DEFAULT_COMPARISON_MODE,
+  DEFAULT_COMPARISON_STRING, DEFAULT_COMPARISON_RANGE_MIN,
+  DEFAULT_COMPARISON_RANGE_MAX,
+} from '../../constants';
+
+class Property extends Model {
+  @observable negate = false;
+  @observable property;
+  @observable comparisonMode = DEFAULT_COMPARISON_MODE;
+  @observable comparisonString = DEFAULT_COMPARISON_STRING;
+  @observable comparisonRangeMin = DEFAULT_COMPARISON_RANGE_MIN;
+  @observable comparisonRangeMax = DEFAULT_COMPARISON_RANGE_MAX;
+  @observable dateRange = new Period(null, DEFAULT_DATE_RANGE);
+
+  constructor(props) {
+    super(null, props);
+
+    this.update(props);
+  }
+
+  @computed get isValid() {
+    return this.getIsValid();
+  }
+
+  // Uncomputed b/c inherited, see: https://github.com/mobxjs/mobx/issues/527
+  getIsValid() {
+    return (
+      this.hasValidProperty &&
+      this.hasValidNegate &&
+      this.hasValidComparisonMode &&
+      this.hasValidComparisonString &&
+      this.hasValidComparisonRange &&
+      this.hasValidDateRange
+    );
+  }
+
+  @computed get hasValidProperty() {
+    // TODO:
+    // Implement property store
+    return false
+    // return !!find(TRAITS, { key: this.property, });
+  }
+
+  @computed get hasValidNegate() {
+    return isBoolean(this.negate);
+  }
+
+  @computed get hasValidComparisonMode() {
+    return !!find(ALL_COMPARISON_MODES, { key: this.comparisonMode, });
+  }
+
+  @computed get hasValidComparisonString() {
+    return !this.requiresComparisonString || (
+      isString(this.comparisonString) && !isEmpty(this.comparisonString)
+    );
+  }
+
+  @computed get requiresComparisonString() {
+    return this.comparisonModeDefinition.comparisonString;
+  }
+
+  @computed get requiresComparisonRange() {
+    return this.comparisonModeDefinition.comparisonRange;
+  }
+
+  @computed get hasValidComparisonRangeMin() {
+    return !this.requiresComparisonRange || isInteger(this.comparisonRangeMin);
+  }
+
+  @computed get hasValidComparisonRangeMax() {
+    return !this.requiresComparisonRange || isInteger(this.comparisonRangeMax);
+  }
+
+  @computed get hasValidComparisonRange() {
+    return !this.requiresComparisonRange || (
+      this.hasValidComparisonRangeMin &&
+      this.hasValidComparisonRangeMax &&
+      this.comparisonRangeMin < this.comparisonRangeMax
+    );
+  }
+
+  @computed get hasValidDateRange() {
+    return this.dateRange.isValid;
+  }
+
+  @computed get errorMessages() {
+    let errors = this.getErrorMessages();
+
+    if (!this.hasValidDateRange) {
+      errors = errors.concat(this.dateRange.errorMessages);
+    }
+
+    return errors;
+  }
+
+  // Uncomputed b/c inherited, see: https://github.com/mobxjs/mobx/issues/527
+  getErrorMessages() {
+    const errors = [];
+
+    if (!this.hasValidComparisonString) {
+      errors.push('Please provide a comparison value.');
+    }
+
+    if (!this.hasValidComparisonRangeMin) {
+      errors.push('Please provide a minimum value.');
+    }
+
+    if (!this.hasValidComparisonRangeMax) {
+      errors.push('Please provide a maximum value.');
+    }
+
+    if (
+      this.hasValidComparisonRangeMin &&
+      this.hasValidComparisonRangeMax &&
+      !this.hasValidComparisonRange
+    ) {
+      errors.push('Maximum value must be greater than mininum value.');
+    }
+
+    return errors;
+  }
+
+  @computed get toObject() {
+    return this.getObject();
+  }
+
+  // Uncomputed b/c inherited, see: https://github.com/mobxjs/mobx/issues/527
+  getObject() {
+    const js = {
+      negate: Boolean(this.negate),
+      property: this.property,
+      comparison_mode: this.comparisonMode,
+      date_range: this.dateRange.toObject,
+    };
+
+    if (this.requiresComparisonString) {
+      js.comparison_string = this.comparisonString;
+    }
+
+    if (this.requiresComparisonRange) {
+      js.comparison_range_min = this.comparisonRangeMin;
+      js.comparison_range_max = this.comparisonRangeMax;
+    }
+
+    return omitBy(js, value => isNull(value) || isUndefined(value));
+  }
+
+  @computed get comparisonModeDefinition() {
+    return find(ALL_COMPARISON_MODES, { key: this.comparisonMode, });
+  }
+
+  @action update = (attributes) => {
+    const updatedAttributes = attributes;
+    const { dateRange, } = updatedAttributes || {};
+
+    if (dateRange) {
+      const js = dateRange instanceof Period ? dateRange.toObject : dateRange;
+
+      updatedAttributes.dateRange = new Period(null, js);
+    }
+
+    set(this, updatedAttributes);
+  };
+
+  @action updateComparisonMode = (comparisonMode) => {
+    this.update({
+      comparisonMode,
+      comparisonString: DEFAULT_COMPARISON_STRING,
+      comparisonRangeMin: DEFAULT_COMPARISON_RANGE_MIN,
+      comparisonRangeMax: DEFAULT_COMPARISON_RANGE_MAX,
+    });
+  };
+}
+
+export default Property;

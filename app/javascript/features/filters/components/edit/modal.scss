@@ -1,0 +1,45 @@
+@import '../../../../lib/ui_common/score_theme.scss';
+
+.container {
+  position: relative;
+  width: 600px;
+  border: 1px solid $borderColor;
+  border-radius: 5px;
+
+  .node {
+    display: inline-block;
+    width: 120px;
+    border-right: 1px solid $borderColor;
+  }
+
+  ul {
+    padding: 20px;
+  }
+
+  ul li {
+    padding: 8px 0;
+  }
+
+  ul li input[type="radio"] {
+    margin-right: 7px;
+  }
+
+  .filter {
+    width: 430px;
+    display: inline-block;
+    vertical-align: top;
+    padding: 20px;
+  }
+
+  .footer {
+    .secondary {
+      margin-right: 10px;
+      background-color: $secondaryButton;
+      color: $darkTextColor;
+    }
+
+    .primary, .secondary {
+      width: 210px;
+    }
+  }
+}

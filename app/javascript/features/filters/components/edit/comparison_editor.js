@@ -1,0 +1,77 @@
+import React from 'react';
+import PropTypes from 'prop-types';
+import { observer, PropTypes as MobxTypes, } from 'mobx-react';
+import { noop, find } from 'lodash';
+import Select from 'react-select';
+import ButtonWithIcon from 'components/button_with_icon';
+
+import styles from 'features/filters/components/edit/comparison_editor.scss';
+
+const ComparisonEditor = props => {
+  const {
+    comparisonMode, comparisonModes, comparisonRangeMin, comparisonRangeMax,
+    comparisonString, onChangeComparisonMode, onChangeComparisonString,
+    onChangeComparisonRangeMin, onChangeComparisonRangeMax,
+  } = props;
+  const options = comparisonModes.map(({ key, label }) => ({ value: key, label }));
+  const value = find(options, { value: comparisonMode });
+  const valueDefinition = find(comparisonModes, { key: comparisonMode });
+
+  return (
+    <div>
+      <Select
+        options={options}
+        value={value}
+        onChange={onChangeComparisonMode}
+      />
+      {valueDefinition.comparisonString && (
+        <input
+          type="text"
+          className={styles.comparisonString}
+          value={comparisonString}
+          onChange={onChangeComparisonString}
+        />
+      )}
+      {valueDefinition.comparisonRange && (
+        <div>
+          <input
+            type="number"
+            className={styles.range}
+            value={comparisonRangeMin}
+            onChange={onChangeComparisonRangeMin}
+          />
+          <input
+            type="number"
+            className={styles.range}
+            value={comparisonRangeMax}
+            onChange={onChangeComparisonRangeMax}
+          />
+        </div>
+      )}
+    </div>
+  );
+};
+
+ComparisonEditor.propTypes = {
+  comparisonMode: PropTypes.string.isRequired,
+  comparisonModes: PropTypes.arrayOf(PropTypes.shape({
+    key: PropTypes.string.isRequired,
+    label: PropTypes.string.isRequired,
+  })),
+  comparisonRangeMin: PropTypes.number,
+  comparisonRangeMax: PropTypes.number,
+  comparisonString: PropTypes.number,
+  onChangeComparisonMode: PropTypes.func,
+  onChangeComparisonString: PropTypes.func,
+  onChangeComparisonRangeMin: PropTypes.func,
+  onChangeComparisonRangeMax: PropTypes.func,
+};
+
+ComparisonEditor.defaultProps = {
+  onChangeComparisonMode: noop,
+  onChangeComparisonString: noop,
+  onChangeComparisonRangeMin: noop,
+  onChangeComparisonRangeMax: noop,
+};
+
+export default observer(ComparisonEditor);

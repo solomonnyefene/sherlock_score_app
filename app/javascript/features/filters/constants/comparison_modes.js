@@ -1,0 +1,93 @@
+const GREATER_THAN = {
+  key: 'greater_than',
+  label: 'greater than',
+  comparisonString: true,
+  comparisonRange: false,
+};
+const LESS_THAN = {
+  key: 'less_than',
+  label: 'less than',
+  comparisonString: true,
+  comparisonRange: false,
+};
+
+const TEXT_MODES = [
+  {
+    key: 'contains',
+    label: 'containing',
+    comparisonString: true,
+    comparisonRange: false,
+  },
+  {
+    key: 'begins_with',
+    label: 'beginning with',
+    comparisonString: true,
+    comparisonRange: false,
+  },
+  {
+    key: 'ends_with',
+    label: 'ending with',
+    comparisonString: true,
+    comparisonRange: false,
+  },
+];
+
+const NUMERIC_MODES = [
+  GREATER_THAN,
+  LESS_THAN,
+  {
+    key: 'greater_than_or_equal_to',
+    label: 'greater than or equal to',
+    comparisonString: true,
+    comparisonRange: false,
+  },
+  {
+    key: 'less_than_or_equal_to',
+    label: 'less than or equal to',
+    comparisonString: true,
+    comparisonRange: false,
+  },
+  {
+    key: 'in_range',
+    label: 'between',
+    comparisonString: false,
+    comparisonRange: true,
+  },
+];
+
+const TEXT_AND_NUMERIC_MODES = [
+  {
+    key: 'any_value',
+    label: 'with any value',
+    comparisonString: false,
+    comparisonRange: false,
+  },
+  {
+    key: 'empty',
+    label: 'with no value',
+    comparisonString: false,
+    comparisonRange: false,
+  },
+  {
+    key: 'equals',
+    label: 'equalling',
+    comparisonString: true,
+    comparisonRange: false,
+  },
+];
+
+export const TEXT_COMPARISON_MODES = [
+  ...TEXT_MODES,
+  ...TEXT_AND_NUMERIC_MODES,
+];
+
+export const NUMERIC_COMPARISON_MODES = [
+  ...NUMERIC_MODES,
+  ...TEXT_AND_NUMERIC_MODES,
+];
+
+export const ALL_COMPARISON_MODES = [
+  ...TEXT_MODES,
+  ...NUMERIC_MODES,
+  ...TEXT_AND_NUMERIC_MODES,
+];
