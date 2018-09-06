@@ -23,6 +23,10 @@ const QUERY = gql`
         name
         value
       }
+      scoreOverTime: score_over_time {
+        days_ago
+        score
+      }
       activePeople: active_people(first: $first, after: $after, by: $by, order: $order) {
         total
         first
@@ -198,8 +202,18 @@ export default class AccountDetails extends Component {
 
     return (
       <div>
-        <Hero excluded={account.excluded} id={account.id} scoreId={scoresStore.currentScoreId} scope="account" header={name.value} score={round(account.score * 100, 1) || 0} scoreEmoji={''} showAvatar={true} />
-
+        <Hero
+          scoreId={scoresStore.currentScoreId}
+          excluded={account.excluded}
+          id={account.id}
+          scope="account"
+          header={name.value}
+          score={round(account.score * 100, 1) || 0}
+          scoreOverTime={account.scoreOverTime}
+          lastExport={this.context.lastExport}
+          scoreEmoji={''}
+          showAvatar
+        />
         <div className={styles.container}>
           <div className={classNames(styles.people, styles.cell)}>
             <h1 className={ styles.count }>

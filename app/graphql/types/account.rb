@@ -28,6 +28,19 @@ Types::Account = GraphQL::ObjectType.define do
     }
   end
 
+  field :score_over_time do
+    type !types[!Types::OverTimeType]
+    resolve -> (account, args, ctx) {
+      db, score = ctx[:db], ctx[:score]
+
+      db.score_over_time_for_account(
+        score.id,
+        account['id'],
+        lookback: score.lookback
+      )
+    }
+  end
+
   field :excluded do
     type !types.Boolean
     resolve -> (group, args, ctx) {
