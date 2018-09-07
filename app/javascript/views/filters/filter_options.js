@@ -46,5 +46,15 @@ export default {
     listDateRangePicker: true,
     calculatedProperties: true,
     periods: SCORE_PERIODS
-  }, DEFAULT_OPTIONS)
+  }, DEFAULT_OPTIONS),
+
+  GLOBAL_FILTER: _.defaults({
+    periods: SCORE_PERIODS,
+    filterTypes: [
+      'event',
+      'property',
+      'group_trait',
+      'signed_up_at'
+    ],
+  }, DEFAULT_OPTIONS),
 };
