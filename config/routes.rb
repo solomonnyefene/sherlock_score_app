@@ -94,12 +94,18 @@ Rails.application.routes.draw do
 
   namespace :admin do
     resources :accounts, except: %i[new create]
-    resources :products, except: %i[new create]
     resources :scores
     resources :subscriptions, except: %i[new create]
     resources :users, except: %i[new create] do
       member do
         get 'impersonate'
+      end
+    end
+
+    resources :products, except: %i[new create] do
+      member do
+        get 'import'
+        post 'upload'
       end
     end
 
