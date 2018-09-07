@@ -14,10 +14,12 @@ class EditFilter extends Component {
   static propTypes = {
     filter: PropTypes.object.isRequired,
     onChange: PropTypes.func,
+    options: PropTypes.object,
   };
 
   static defaultProps = {
     onChange: noop,
+    options: FilterOptions.PEOPLE_SEARCH,
   };
 
   componentDidMount () {
@@ -42,7 +44,7 @@ class EditFilter extends Component {
   }
 
   render () {
-    const { filter, editable, allowedAccounts, scopable, descText } = this.props;
+    const { filter, editable, allowedAccounts, scopable, descText, options } = this.props;
 
     return (
       <div>
@@ -55,7 +57,7 @@ class EditFilter extends Component {
         <FilterListView
           allowedAccounts={allowedAccounts}
           filter={filter}
-          options={FilterOptions.PEOPLE_SEARCH}
+          options={options}
           editable={editable}
           scopable={scopable}
           descText={descText}

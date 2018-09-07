@@ -5,6 +5,7 @@ import { noop } from 'lodash';
 import cx from 'classnames';
 import EditFilter from 'views/filters/edit';
 import Notice from 'components/core/notice';
+import FilterOptions from 'views/filters/filter_options';
 
 import styles from 'features/score/components/global_filter.scss';
 
@@ -67,6 +68,7 @@ class GlobalFilter extends Component {
             scopable={false}
             descText="Score profile will only include users who meet ALL of the following:"
             onChange={onChange}
+            options={FilterOptions.GLOBAL_FILTER}
           />
         )}
       </div>
