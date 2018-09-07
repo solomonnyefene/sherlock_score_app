@@ -10,6 +10,24 @@ module Admin
     #     per(10)
     # end
 
+    # new import form (GET)
+    def import
+      @product = Product.find(params[:id])
+    end
+
+    # create import (POST)
+    def upload
+      @product = Product.find(params[:id])
+
+      @notice = s3_object.upload_file(tempfile.path) ?
+        'Your import was successfully uploaded!' :
+        'There was an error uploading your file'
+    rescue Aws::S3::Errors::ServiceError, Aws::Errors => e
+      @notice = "There was an error uploading your file: #{e.message}"
+    ensure
+      redirect_to import_admin_product_path, notice: @notice
+    end
+
     # Define a custom finder by overriding the `find_resource` method:
     # def find_resource(param)
     #   Product.find_by!(slug: param)
@@ -18,6 +36,35 @@ module Admin
     # disable 'new' link -- action is one of new, edit, show, destroy.
     def valid_action?(name, resource = resource_class)
       %w[new].exclude?(name.to_s) && super
+    end
+
+    private
+
+    def s3
+      @s3 ||= Aws::S3::Resource.new(region: ENV['AWS_REGION'])
+    end
+
+    def s3_object
+      @s3_object ||= s3.bucket(ENV['AWS_IMPORT_BUCKET']).object(filename)
+    end
+
+    def tempfile
+      @tempfile ||= params[:csv].tempfile
+    end
+
+    def filename
+      @filename ||= [
+        Time.current.strftime('%Y/%m/%d'),
+        @product.km_product_id,
+        params[:csv].original_filename
+      ].join('/')
+    end
+
+    def import_options
+      {
+        acl: 'authenticated-read',
+        expires: 10.hours.from_now.utc.strftime('%Y-%m-%dT%H:%M:%S.000Z')
+      }
     end
   end
 end
