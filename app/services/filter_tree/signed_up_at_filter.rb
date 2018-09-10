@@ -2,6 +2,8 @@ module FilterTree
   class SignedUpAtFilter < FilterTree::Filter
     attr_reader :db, :type
 
+    CREATED_AT_TRAIT = 'created_at'.freeze
+
     validates :type, format: { with: /\Asigned_up_at\z/ }
 
     def initialize(**attrs)
@@ -20,14 +22,14 @@ module FilterTree
         FROM groups
         LEFT JOIN group_trait_values gtv
            ON gtv.group_id = groups.id
-          AND gtv.trait_id = (SELECT id FROM traits WHERE name = 'created_at' AND scope = 'group')
+          AND gtv.trait_id = (SELECT id FROM traits WHERE name = '#{CREATED_AT_TRAIT}' AND scope = 'group')
         LEFT JOIN trait_values tv ON tv.id = last_value_id
         LEFT JOIN (
            SELECT group_id, MIN(#{tenure_expr('tv.value')}) AS min_created_at
            FROM user_groups
            INNER JOIN user_trait_values utv
               ON utv.user_id = user_groups.user_id
-             AND utv.trait_id = (SELECT id FROM traits WHERE name = 'created_at' AND scope = 'user')
+             AND utv.trait_id = (SELECT id FROM traits WHERE name = '#{CREATED_AT_TRAIT}' AND scope = 'user')
            INNER JOIN trait_values tv ON tv.id = last_value_id
            GROUP BY group_id
         ) min_created_at ON min_created_at.group_id = groups.id
@@ -41,7 +43,7 @@ module FilterTree
         FROM users
         INNER JOIN user_trait_values utv
            ON utv.user_id = users.id
-          AND utv.trait_id = (SELECT id FROM traits WHERE name = 'created_at' AND scope = 'user')
+          AND utv.trait_id = (SELECT id FROM traits WHERE name = '#{CREATED_AT_TRAIT}' AND scope = 'user')
         INNER JOIN trait_values tv ON tv.id = last_value_id
         WHERE #{where_sql('tv.value')}
       ].squish
