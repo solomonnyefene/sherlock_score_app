@@ -31,8 +31,8 @@ module Providers
             user: user_id,
             text: "Let's do this, <@#{user_id}>!",
             attachments: Oj.generate([{
-              "fallback": 'Which segment do you want a list of people for?',
-              "title": 'Which segment do you want a list of people for?',
+              "fallback": 'Select a segment to see the new people in it',
+              "title": 'Select a segment to see the new people in it',
               "callback_id": "list_by_segment:#{score_id}",
               "color": '#F4F4F4',
               "attachment_type": 'default',
@@ -48,10 +48,34 @@ module Providers
 
         def user_list_message
           attachment_text = next_page? ? "There's more users, my friend." : "That's the end of this party."
+          custom_action =
+            if total_users > 0
+              {
+                "name": 'list',
+                "text": 'Try another segment',
+                "type": 'button',
+                "value": 'list_by_segment'
+              }
+            else
+              {
+                "name": 'no',
+                "text": "Brilliant!",
+                "type": 'button',
+                "value": 'clear_list'
+              }
+            end
+
+          text =
+            if total_users > 0
+              "There are #{total_users} new #{segment.scope}s in #{segment.name} today"
+            else
+              "There are no new #{segment.scope}s in #{segment.name} today"
+            end
+
           {
             "response_type": 'ephemeral',
             "replace_original": true,
-            text: "Here are today's #{total_users} *#{segment.name}* users.",
+            text: text,
             attachments: [{
               "color": '#62C19F',
               "attachment_type": 'default',
@@ -67,12 +91,7 @@ module Providers
               "actions": [
                 prev_page_action,
                 next_page_action,
-                {
-                  "name": 'no',
-                  "text": "We're done here",
-                  "type": 'button',
-                  "value": 'clear_list'
-                }
+                custom_action
               ]
             }
             ]
@@ -105,7 +124,7 @@ module Providers
           api.respond_with_url response_url, {
             "response_type": 'ephemeral',
             "replace_original": true,
-            text: "Cool, I'm not an analytics tool."
+            text: "Have a great day!"
           }
         end
 
