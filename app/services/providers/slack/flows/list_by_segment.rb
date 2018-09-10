@@ -68,10 +68,10 @@ module Providers
                 prev_page_action,
                 next_page_action,
                 {
-                  "name": 'no',
-                  "text": "We're done here",
+                  "name": 'list',
+                  "text": 'Try another segment',
                   "type": 'button',
-                  "value": 'clear_list'
+                  "value": 'list_by_segment'
                 }
               ]
             }
