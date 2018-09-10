@@ -16,9 +16,13 @@ module FilterTree
 
     def account_sql
       %[
-        SELECT id as group_id
+        SELECT groups.id AS group_id
         FROM groups
-        WHERE #{where_sql}
+        LEFT JOIN group_trait_values gtv
+           ON gtv.group_id = groups.id
+          AND gtv.trait_id = (SELECT id FROM traits WHERE name = 'created_at' AND scope = 'group')
+        LEFT JOIN trait_values tv ON tv.id = last_value_id
+        WHERE #{where_sql('tv.value')}
       ].squish
     end
 
