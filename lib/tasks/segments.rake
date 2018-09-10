@@ -66,4 +66,36 @@ namespace :segments do
       end
     end
   end
+
+  desc 'Redefines default segments'
+  task redefine: :environment do
+    trending = ['Red Hot 🔥', 'Ice Cold ❄️'].freeze
+    threshold = 10.to_s.freeze
+
+    Product.find_in_batches.each do |batch|
+      batch.each do |product|
+        db = ReportingDB::Connection.new(product.reporting_database)
+
+        begin
+          product.segments.default.where(name: trending).each do |segment|
+            filter_definition = segment.config
+            filter_definition[:operands][0][:comparison_string] = threshold
+
+            if segment.update(filter_definition: filter_definition)
+              SingleSegmentWorker.perform_async(segment.id)
+            else
+              Rails.logger.warn(
+                "command='rake segments:redefine' warning='unable to update segment' id='#{segment.id}' errors='#{segment.errors.full_messages.join(', ')}'"
+              )
+            end
+          end
+        rescue Mysql2::Error => e
+          Rails.logger.warn(e.message)
+          next
+        ensure
+          db.close
+        end
+      end
+    end
+  end
 end
