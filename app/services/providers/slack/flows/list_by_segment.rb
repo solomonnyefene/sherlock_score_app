@@ -48,11 +48,28 @@ module Providers
 
         def user_list_message
           attachment_text = next_page? ? "There's more users, my friend." : "That's the end of this party."
+          custom_action =
+            if total_users > 0
+              {
+                "name": 'list',
+                "text": 'Try another segment',
+                "type": 'button',
+                "value": 'list_by_segment'
+              }
+            else
+              {
+                "name": 'no',
+                "text": "Brilliant!",
+                "type": 'button',
+                "value": 'clear_list'
+              }
+            end
+
           text =
             if total_users > 0
-              "There are #{total_users} new  #{segment.scope}s in #{segment.name} today"
+              "There are #{total_users} new #{segment.scope}s in #{segment.name} today"
             else
-              "There are no new  #{segment.scope}s in #{segment.name} today"
+              "There are no new #{segment.scope}s in #{segment.name} today"
             end
 
           {
@@ -74,12 +91,7 @@ module Providers
               "actions": [
                 prev_page_action,
                 next_page_action,
-                {
-                  "name": 'list',
-                  "text": 'Try another segment',
-                  "type": 'button',
-                  "value": 'list_by_segment'
-                }
+                custom_action
               ]
             }
             ]
@@ -112,7 +124,7 @@ module Providers
           api.respond_with_url response_url, {
             "response_type": 'ephemeral',
             "replace_original": true,
-            text: "Cool, I'm not an analytics tool."
+            text: "Have a great day!"
           }
         end
 
