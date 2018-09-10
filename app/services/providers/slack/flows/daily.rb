@@ -51,6 +51,8 @@ module Providers
         def daily_segment_attachments
           result['diffs'].map do |diff|
             segment = ::Segment.find(diff['segment_id'])
+
+            next unless diff['joined'].length > 0
             {
               mrkdwn_in: ['fields'],
               color: quantile_color(segment),
@@ -59,7 +61,7 @@ module Providers
                 short: true
               }]
             }
-          end
+          end.compact
         end
 
         def daily_action_attachment
