@@ -143,7 +143,7 @@ class DefaultSegments
             type: 'score_trend',
             negate: false,
             comparison_mode: 'greater_than_or_equal_to',
-            comparison_string: '25',
+            comparison_string: '10',
             score_id: score_id
           }
         ],
@@ -166,7 +166,7 @@ class DefaultSegments
             type: 'score_trend',
             negate: true,
             comparison_mode: 'greater_than_or_equal_to',
-            comparison_string: '25',
+            comparison_string: '10',
             score_id: score_id
           }
         ],
