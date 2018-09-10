@@ -1,5 +1,7 @@
 module FilterTree
   class ScoreTrendFilter < FilterTree::Filter
+    include ReportingDB::Blacklist
+
     attr_reader :db, :type, :comparison_mode, :comparison_string, :min, :max, :score_id, :negate
 
     COMPARISON_MODES = %w(
@@ -65,6 +67,7 @@ module FilterTree
             WHERE days_ago <= #{score.lookback} AND profile_id = #{db.escape(profile_id)}
             GROUP BY user_id
           ) AS user_scores USING (user_id)
+          WHERE user_groups.user_id NOT IN (#{BLACKLISTED_USERS_ONLY})
           GROUP BY group_id
         ) group_scores
         WHERE #{direction} AND #{where_sql}
