@@ -31,8 +31,8 @@ module Providers
             user: user_id,
             text: "Let's do this, <@#{user_id}>!",
             attachments: Oj.generate([{
-              "fallback": 'Which segment do you want a list of people for?',
-              "title": 'Which segment do you want a list of people for?',
+              "fallback": 'Select a segment to see the new people in it',
+              "title": 'Select a segment to see the new people in it',
               "callback_id": "list_by_segment:#{score_id}",
               "color": '#F4F4F4',
               "attachment_type": 'default',
