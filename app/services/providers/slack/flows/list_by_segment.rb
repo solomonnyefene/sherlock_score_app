@@ -48,10 +48,17 @@ module Providers
 
         def user_list_message
           attachment_text = next_page? ? "There's more users, my friend." : "That's the end of this party."
+          text =
+            if total_users > 0
+              "There are #{total_users} new  #{segment.scope}s in #{segment.name} today"
+            else
+              "There are no new  #{segment.scope}s in #{segment.name} today"
+            end
+
           {
             "response_type": 'ephemeral',
             "replace_original": true,
-            text: "Here are today's #{total_users} *#{segment.name}* users.",
+            text: text,
             attachments: [{
               "color": '#62C19F',
               "attachment_type": 'default',
