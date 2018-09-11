@@ -60,6 +60,7 @@ module FilterTree
             FROM user_event_profile_scores
             WHERE days_ago < #{score.lookback} AND profile_id = #{db.escape(profile_id)}
             GROUP BY user_id
+            HAVING score_today > 0
           ) AS user_scores USING (user_id)
           WHERE user_groups.user_id NOT IN (#{BLACKLISTED_USERS_ONLY})
           GROUP BY group_id
