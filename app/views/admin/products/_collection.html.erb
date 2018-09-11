@@ -48,7 +48,8 @@ to display a collection of resources in an HTML table.
       <% end %>
       <% [valid_action?(:edit, collection_presenter.resource_name),
           valid_action?(:destroy, collection_presenter.resource_name),
-          valid_action?(:import, collection_presenter.resource_name)
+          valid_action?(:import, collection_presenter.resource_name),
+          valid_action?(:reporting_db, collection_presenter.resource_name)
          ].count(true).times do %>
         <th scope="col"></th>
       <% end %>
@@ -100,6 +101,16 @@ to display a collection of resources in an HTML table.
               [:import, namespace, resource],
               class: "action-edit",
               ) if show_action? :import, resource %>
+          </td>
+        <% end %>
+
+        <% if valid_action? :reporting_db, collection_presenter.resource_name %>
+          <td>
+            <%= link_to(
+              t("administrate.actions.reporting_db"),
+              [:reporting_db, namespace, resource],
+              class: "action-edit",
+              ) if show_action? :reporting_db, resource %>
           </td>
         <% end %>
       </tr>

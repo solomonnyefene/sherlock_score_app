@@ -104,6 +104,7 @@ Rails.application.routes.draw do
 
     resources :products, except: %i[new create] do
       member do
+        get 'reporting_db'
         get 'import'
         post 'upload'
       end
