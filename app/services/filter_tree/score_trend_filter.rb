@@ -47,7 +47,7 @@ module FilterTree
         FROM (
           SELECT
             group_id,
-            AVG(score_today) - AVG(score_yesterday) AS score_change
+            AVG(IF(score_today > 0, score_today, NULL)) - AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_change
           FROM user_groups
           INNER JOIN (
             SELECT
