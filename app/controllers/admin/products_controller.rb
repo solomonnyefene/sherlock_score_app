@@ -10,6 +10,14 @@ module Admin
     #     per(10)
     # end
 
+    def reporting_db
+      @product = Product.find(params[:id])
+      @db = ReportingDB::Connection.new(@product.reporting_database)
+    rescue Mysql2::Error => e
+      redirect_to admin_products_path,
+        notice: "There was an error connecting to the reporting database: #{e.message}"
+    end
+
     # new import form (GET)
     def import
       @product = Product.find(params[:id])

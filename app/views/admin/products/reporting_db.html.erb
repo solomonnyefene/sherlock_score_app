@@ -1,0 +1,44 @@
+<style>
+  .container {
+    width: 800px;
+    padding: 20px 40px;
+    color: #444;
+  }
+
+  .header {
+    font-weight: bold;
+    margin-top: 1.5rem;
+    margin-bottom: 1.5rem;
+    font-size: 2rem;
+    line-height: 2rem;
+  }
+
+  .key, .value {
+    margin-top: 0.3rem;
+    margin-bottom: 0.3rem;
+    vertical-align: baseline;
+    font-size: 1.4rem;
+    line-height: 2rem;
+    display: inline-block;
+  }
+
+  .key {
+    font-style: italic;
+    width: 200px;
+  }
+</style>
+<div class="container">
+  <h1 class="header">Reporting Database</h1>
+  <div class="field">
+    <span class="key">Database</span>
+    <span class="value"><%= @product.reporting_database %></span>
+  </div>
+  <div class="field">
+    <span class="key">Last updated at</span>
+    <span class="value"><%= @db&.updated_at&.iso8601 %></span>
+  </div>
+  <div class="field">
+    <span class="key">Has data?</span>
+    <span class="value"><%= @db&.has_data? %></span>
+  </div>
+</div>
