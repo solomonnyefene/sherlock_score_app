@@ -48,22 +48,6 @@ module Providers
 
         def user_list_message
           attachment_text = next_page? ? "There's more users, my friend." : "That's the end of this party."
-          custom_action =
-            if total_users > 0
-              {
-                "name": 'list',
-                "text": 'Try another segment',
-                "type": 'button',
-                "value": 'list_by_segment'
-              }
-            else
-              {
-                "name": 'no',
-                "text": "Brilliant!",
-                "type": 'button',
-                "value": 'clear_list'
-              }
-            end
 
           text =
             if total_users > 0
@@ -91,7 +75,12 @@ module Providers
               "actions": [
                 prev_page_action,
                 next_page_action,
-                custom_action
+                {
+                  "name": 'no',
+                  "text": "Brilliant!",
+                  "type": 'button',
+                  "value": 'clear_list'
+                }
               ]
             }
             ]
