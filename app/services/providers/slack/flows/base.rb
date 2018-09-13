@@ -86,7 +86,7 @@ module Providers
         end
 
         def segments
-          product.segments
+          product.segments.where(score_id: score.id)
         end
       end
     end
