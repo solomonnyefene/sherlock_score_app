@@ -49,19 +49,31 @@ module Providers
         end
 
         def daily_segment_attachments
-          result['diffs'].map do |diff|
-            segment = ::Segment.find(diff['segment_id'])
+          header = nil
 
-            next unless diff['joined'].length > 0
+          result['diffs'].select do |diff|
+            diff['joined'].length > 0
+          end.sort_by do |diff|
+            segment = ::Segment.find(diff['segment_id'])
+            segment.scope
+          end.map do |diff|
+            segment = ::Segment.find(diff['segment_id'])
+            value = "*#{segment.name}*: #{diff['joined'].length} users"
+
+            if header != segment.scope
+              value = "*segment.scope.capitalize*\n" + value
+              header = segment.scope
+            end
+
             {
               mrkdwn_in: ['fields'],
               color: quantile_color(segment),
               fields: [{
-                value: "*#{segment.name}*: #{diff['joined'].length} users",
+                value: value,
                 short: true
               }]
             }
-          end.compact
+          end
         end
 
         def daily_action_attachment
