@@ -61,7 +61,7 @@ module Providers
             value = "*#{segment.name}*: #{diff['joined'].length} users"
 
             if header != segment.scope
-              value = "*segment.scope.capitalize*\n" + value
+              value = "*#{segment.scope.capitalize}*\n" + value
               header = segment.scope
             end
 
