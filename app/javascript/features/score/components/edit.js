@@ -48,8 +48,12 @@ class Edit extends Component {
   };
 
   _handleSave = e => {
-    const { onSave, loading } = this.props;
+    const { onSave, loading, onDelete } = this.props;
     e.preventDefault();
+
+    if (!onDelete) { // new score profile
+      analytics.track('Score profile created');
+    }
 
     if (!loading) {
       onSave();

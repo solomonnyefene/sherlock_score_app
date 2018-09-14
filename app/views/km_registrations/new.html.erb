@@ -17,15 +17,27 @@
 <script type="text/javascript">
   !function(){var analytics=window.analytics=window.analytics||[];if(!analytics.initialize)if(analytics.invoked)window.console&&console.error&&console.error("Segment snippet included twice.");else{analytics.invoked=!0;analytics.methods=["trackSubmit","trackClick","trackLink","trackForm","pageview","identify","reset","group","track","ready","alias","debug","page","once","off","on"];analytics.factory=function(t){return function(){var e=Array.prototype.slice.call(arguments);e.unshift(t);analytics.push(e);return analytics}};for(var t=0;t<analytics.methods.length;t++){var e=analytics.methods[t];analytics[e]=analytics.factory(e)}analytics.load=function(t){var e=document.createElement("script");e.type="text/javascript";e.async=!0;e.src=("https:"===document.location.protocol?"https://":"http://")+"cdn.segment.com/analytics.js/v1/"+t+"/analytics.min.js";var n=document.getElementsByTagName("script")[0];n.parentNode.insertBefore(e,n)};analytics.SNIPPET_VERSION="4.0.0";
   analytics.load("M5SQtfDNxT7xrpuaLP729MzkS1j6p6Zk");
-  analytics.track('Sign up', {
-    name: '<%= current_user.name %>',
-    email: '<%= current_user.email %>',
-    "Created date": '<%= current_user.created_at %>',
-    "User status": 'Trial'
-  });
+
+  analytics.track(
+    '<%= current_user.invitation_created_at? 'Team member signup' : 'Sign up' %>',
+    {
+      name: '<%= current_user.name %>',
+      email: '<%= current_user.email %>',
+      'Created date': <%= current_user.created_at.to_i %>,
+      <%= current_user.invitation_created_at? '' : '"User status": "Trial"' %>
+    }
+  );
+  
   analytics.identify('<%= current_user.email %>', {
     name: '<%= current_user.name %>',
     email: '<%= current_user.email %>'
   });
-  }}();
-</script>
+
+  // TODO Should group by current product, not first
+  analytics.group(
+    '<%= current_user.products.first.id %>',
+    {
+      name: '<%= current_user.products.first.name %>'
+    }
+  );
+  </script>

@@ -165,6 +165,10 @@ class PlansTab extends Component {
     if (planId) {
       post(`/accounts/${account.id}/subscription`, { plan_id: planId }, ({ status }) => {
         if (status === 200) {
+          analytics.track('Upgraded to paid', {
+            'Plan name': planId,
+            'MRR': mrr[planId]
+          });
           this._renderSuccess('Account updated!')
           setTimeout(() => window.location.reload(), 1000); // :(
         } else {
@@ -182,11 +186,6 @@ class PlansTab extends Component {
       put(`/accounts/${account.id}/subscription`, { plan_id: planId }, ({ status }) => {
         status === 200 ? this._renderSuccess('Account updated!') : this._renderError();
         this._hideModal();
-
-        analytics.track('Upgraded to paid', {
-          "Plan name": planId,
-          "MRR": mrr[planId]
-        });
       });
     }
   }

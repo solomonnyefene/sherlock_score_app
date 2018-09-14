@@ -51,6 +51,20 @@ export default class ConfigureDestination extends Component {
     scoresStore: MobxTypes.observableObject.isRequired,
   };
 
+  constructor(props) {
+    super(props);
+
+    const queryParams = this.parseQueryParams(props.location.search)
+    if (queryParams.success) {
+      const providerParam = props.match.params.provider
+      const provider = allProviders.find(i => i.name === providerParam)
+
+      analytics.track('Destination integrated', {
+        'Destination name': provider.readableName
+      });
+    }
+  }
+
   componentDidUpdate(prevProps) {
     if(prevProps.data.networkStatus !== this.props.data.networkStatus) {
       this.fetchAuthorizationWithConnections()
