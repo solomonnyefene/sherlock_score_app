@@ -53,6 +53,8 @@ class Edit extends Component {
 
     if (!onDelete) { // new score profile
       analytics.track('Score profile created');
+    } else {
+      analytics.track('Score saved');
     }
 
     if (!loading) {
