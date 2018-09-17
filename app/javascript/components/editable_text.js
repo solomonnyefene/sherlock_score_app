@@ -11,7 +11,7 @@ class EditableText extends Component {
   };
 
   state = {
-    width: 200
+    width: 225
   }
 
   componentDidUpdate(prevProps) {

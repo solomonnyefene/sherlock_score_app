@@ -1,7 +1,10 @@
 import classNames from 'classnames';
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
+import MaterialIcon from 'material-icons-react';
 import { chain, result, omit } from 'underscore';
+
+import styles from './km_select.scss';
 
 class Select extends Component {
   static propTypes = {
@@ -74,10 +77,13 @@ class Select extends Component {
 
     return (
       <div className={classNames('core-select', containerClass)}>
-        <select {...selectProps} onChange={e => this._selectionChanged(e)}>
+        <select {...selectProps} onChange={e => this._selectionChanged(e)} className={styles.select}>
           {defaultLabel && <option value="">{defaultLabel}</option>}
           {useGroups ? this._renderOptGroups() : this._renderOptions(options)}
         </select>
+        <span className={styles.arrow}>
+          <MaterialIcon icon="arrow_drop_down" size={22} />
+        </span>
       </div>
     );
   }
