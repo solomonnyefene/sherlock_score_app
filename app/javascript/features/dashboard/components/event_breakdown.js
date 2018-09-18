@@ -34,7 +34,7 @@ class EventBreakdown extends Component {
       {
         id: 'event_score',
         name: 'Total Weight',
-        render: datum => round(datum.event_score, 1)
+        render: datum => numeric(round(datum.event_score, 1))
       },
       {
         id: 'percentage_of_total_score',
