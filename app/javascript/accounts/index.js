@@ -7,7 +7,7 @@ import styles from './index.scss';
 import Table from 'components/table/simple';
 import Paginator from 'components/paginator';
 import Heading from 'components/layout/heading';
-import { round } from 'util/format';
+import { round, numeric } from 'util/format';
 import AccountSettings from './components/settings';
 import Notice from 'components/core/notice';
 import Upgrade from './upgrade';
@@ -59,13 +59,13 @@ const COLUMNS = [
     id: 'active_users',
     name: "Active Users",
     type: 'number',
-    render: ({ activeUsers }) => activeUsers
+    render: ({ activeUsers }) => numeric(activeUsers)
   },
   {
     id: 'total_users',
     name: "Total Users",
     type: 'number',
-    render: ({ totalUsers }) => totalUsers
+    render: ({ totalUsers }) => numeric(totalUsers)
   },
   {
     id: 'active_user_percentage',

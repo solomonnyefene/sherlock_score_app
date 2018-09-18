@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import { Link } from 'react-router-dom';
-import { round } from 'util/format';
+import { round, numeric } from 'util/format';
 import Heading from 'components/layout/heading';
 import Select from 'components/km_select';
 import Table from 'components/table/simple';
@@ -155,12 +155,12 @@ export default class Activity extends Component {
       {
         id: 'active_users',
         name: 'Active Users',
-        render: ({ activeUsers }) => activeUsers
+        render: ({ activeUsers }) => numeric(activeUsers)
       },
       {
         id: 'total_events',
         name: 'Total Events',
-        render: ({ totalEvents }) => totalEvents
+        render: ({ totalEvents }) => numeric(totalEvents)
       },
       {
         id: 'avg_times_per_user',

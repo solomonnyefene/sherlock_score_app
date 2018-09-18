@@ -82,7 +82,7 @@ const COLUMNS =[
     name: 'Total Weight',
     type: 'number',
     width: 110,
-    render: ({ total_weight }) => round(total_weight, 1)
+    render: ({ total_weight }) => numeric(round(total_weight, 1))
   },
   {
     id: 'event_score',
