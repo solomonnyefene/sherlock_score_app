@@ -31,6 +31,10 @@ class EventListContainer extends Component {
     if (score.events.includes(id)) {
       score.removeWeightedEvent(id);
     } else {
+      analytics.track('Event added to Score', {
+        eventName: event.name
+      });
+      
       score.addWeightedEvent({ event: id, weight: 1 });
     }
   }

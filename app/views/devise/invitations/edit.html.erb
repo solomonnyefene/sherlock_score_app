@@ -45,7 +45,37 @@
 </div>
 </div>
 
-<script>
+<%= render "shared/tracking" %>
+<script type="application/javascript">
+  try {
+    var token = "invitation_token=";
+    var query = window.location.search;
+    var inviteCode = query.substring(query.indexOf(token) + token.length).split('&')[0];
+    if (inviteCode) {
+      var email = document.getElementById("user_email").value;
+      var companyId = '<%= User.find_by_invitation_token(params[:invitation_token], true).products.first.id %>';
+      var companyName = '<%= User.find_by_invitation_token(params[:invitation_token], true).products.first.name %>';
+
+      if(companyId && email) {
+        analytics.identify(email, {
+          email: email
+        });
+
+        // TODO Should group by current product, not first
+        analytics.group(companyId, { name: companyName });
+
+        analytics.track("Team member signup",
+          {
+            email: email,
+            "Created date": Date.now()
+          }
+        );
+      }
+    }
+  } catch(e) {
+    console.error(e);
+  }
+  
   var eye = document.querySelector(".showpass");
   eye.addEventListener("click", function(){
     var pass = document.getElementById("user_password");

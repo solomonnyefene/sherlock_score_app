@@ -40,9 +40,15 @@ class Edit extends Component {
 
   render () {
     const {
-      atLimit, isValid, onSave, onChangeName, name, segment, scope,
+      atLimit, isValid, onChangeName, name, segment, scope,
       onChangeScope, error, onCancel
     } = this.props;
+
+    const onSave = () => {
+      analytics.track('Segment saved');
+
+      this.props.onSave();
+    }
 
     if (atLimit) {
       return (

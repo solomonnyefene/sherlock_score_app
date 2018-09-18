@@ -59,6 +59,7 @@ class NewContainer extends Component {
   constructor (props) {
     super(props);
 
+    analytics.track('Segment creation page');
     const attrs = generateDefaultSegment(props.scoresStore.currentScore.id);
     this._segment = new Segment(null, attrs);
   }

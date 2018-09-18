@@ -111,12 +111,10 @@ export default class AccountDetails extends Component {
     }).isRequired
   }
 
-  componentWillUpdate (nextProps) {
-    if (this.props.data.loading && !nextProps.data.loading) {
-      analytics.track('Account detail viewed', {
-        "Account name": (nextProps.data.account.traits.find(t => t.name === 'name') || {}).value
-      })
-    }
+  constructor (props) {
+    super(props);
+    
+    analytics.track('Account detail page viewed');
   }
 
   onSort = ({ sortBy, sortDirection }) => this.props.data.fetchMore({
