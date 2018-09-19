@@ -17,6 +17,7 @@ gem 'mysql2', '~> 0.4.10'
 
 gem 'administrate'
 gem 'api-ai-ruby'
+gem 'analytics-ruby', require: false
 gem 'aws-sdk-s3', '~> 1'
 gem 'bootstrap', '~> 4.1.1'
 gem 'cancancan', '~> 2.0.0'
