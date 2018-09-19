@@ -55,11 +55,14 @@
       email: '<%= current_user.email %>'
     });
 
+    <% accountId = current_user.accounts.first.id %>
+    <% companyName = AccountsUser.where(account_id: accountId, role: 0).first.user.company %>
+
     // TODO Should group by current product, not first
     analytics.group(
       '<%= current_user.products.first.id %>',
       {
-        name: '<%= current_user.products.first.name %>'
+        name: '<%= companyName %>'
       }
     );
 

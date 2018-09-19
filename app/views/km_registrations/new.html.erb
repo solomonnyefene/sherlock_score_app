@@ -21,14 +21,6 @@
     email: '<%= current_user.email %>'
   });
 
-  // TODO Should group by current product, not first
-  analytics.group(
-    '<%= current_user.products.first.id %>',
-    {
-      name: '<%= current_user.products.first.name %>'
-    }
-  );
-
   analytics.track("Sign up",
     {
       name: '<%= current_user.name %>',
