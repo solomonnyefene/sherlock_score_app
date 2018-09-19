@@ -53,8 +53,14 @@
     var inviteCode = query.substring(query.indexOf(token) + token.length).split('&')[0];
     if (inviteCode) {
       var email = document.getElementById("user_email").value;
-      var companyId = '<%= User.find_by_invitation_token(params[:invitation_token], true).products.first.id %>';
-      var companyName = '<%= User.find_by_invitation_token(params[:invitation_token], true).products.first.name %>';
+
+      <% user = User.find_by_invitation_token(params[:invitation_token], true) %>
+      <% product = user.products.first %>
+      <% accountId = user.accounts.first.id %>
+      <% companyName = AccountsUser.where(account_id: accountId, role: 0).first.user.company %>
+
+      var companyId = '<%= product.id %>';
+      var companyName = '<%= companyName %>';
 
       if(companyId && email) {
         analytics.identify(email, {
