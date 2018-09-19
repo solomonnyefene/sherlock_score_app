@@ -1,3 +1,5 @@
+require 'segment/analytics'
+
 namespace :track do
   desc 'Make group calls for all users'
   task group: :environment do
