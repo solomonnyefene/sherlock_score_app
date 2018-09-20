@@ -10,7 +10,7 @@ namespace :track do
         account = product.account
         owner = AccountsUser.find_by(account: account, role: :owner)&.user
 
-        analytics.group(user_id: user.id, group_id: product.id, traits: {
+        analytics.group(user_id: user.email, group_id: product.id, traits: {
           'Account Name' => owner&.company,
           'Account Status': account.tracking_status.to_s,
           'Created at': account.created_at.iso8601,
@@ -25,7 +25,7 @@ namespace :track do
     analytics = Segment::Analytics.new(write_key: ENV['SEGMENT_WRITE_KEY'])
 
     User.all.each do |user|
-      analytics.identify(user_id: user.id, traits: {
+      analytics.identify(user_id: user.email, traits: {
         'Email' => user.email,
         'Name' => user.name,
         'Created at': user.created_at.iso8601
