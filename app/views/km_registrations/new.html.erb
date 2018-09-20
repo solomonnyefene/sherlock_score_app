@@ -25,7 +25,7 @@
     {
       name: '<%= current_user.name %>',
       email: '<%= current_user.email %>',
-      "Created date": <%= current_user.created_at.to_i %>,
+      "Created date": <%= current_user.created_at.iso8601 %>,
       "User status": "Trial"
     }
   );
