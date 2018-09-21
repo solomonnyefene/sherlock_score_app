@@ -68,7 +68,7 @@
         });
 
         // TODO Should group by current product, not first
-        analytics.group(companyId, { name: companyName });
+        analytics.group(companyId, { 'Account Name': companyName });
 
         analytics.track("Team member signup",
           {
