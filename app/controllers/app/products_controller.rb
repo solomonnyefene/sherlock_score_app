@@ -16,6 +16,12 @@ module App
       @events = db.select_all_events
     end
 
+    def traits
+      authorize! :read, @product
+
+      @traits = db.traits
+    end
+
     private
 
     def db

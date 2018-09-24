@@ -5,6 +5,7 @@ import { injectStores } from 'lib/stores';
 import { noop, } from 'lodash';
 import EditModal from 'features/filters/components/edit/modal';
 import EventEditor from 'features/filters/containers/edit/event_editor';
+import TraitEditor from 'features/filters/containers/edit/trait_editor';
 import ScoreEditor from 'features/filters/containers/edit/score_editor';
 import TrendEditor from 'features/filters/containers/edit/trend_editor';
 
@@ -14,7 +15,7 @@ const stores = {
 
 const EDITORS = {
   event: EventEditor,
-  trait: <div />,
+  property: TraitEditor,
   score: ScoreEditor,
   score_trend: TrendEditor,
 };

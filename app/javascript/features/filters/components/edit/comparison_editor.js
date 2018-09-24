@@ -63,7 +63,7 @@ ComparisonEditor.propTypes = {
   })),
   comparisonRangeMin: PropTypes.number,
   comparisonRangeMax: PropTypes.number,
-  comparisonString: PropTypes.number,
+  comparisonString: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
   onChangeComparisonMode: PropTypes.func,
   onChangeComparisonString: PropTypes.func,
   onChangeComparisonRangeMin: PropTypes.func,

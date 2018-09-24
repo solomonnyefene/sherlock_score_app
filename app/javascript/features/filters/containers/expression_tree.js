@@ -10,6 +10,7 @@ import Loading from 'components/loading';
 
 const stores = {
   eventsStore: 'eventsStore',
+  traitsStore: 'traitsStore',
 };
 
 const TYPES = {
@@ -18,6 +19,7 @@ const TYPES = {
   event: Node,
   property: Node,
   score: Node,
+  score_trend: Node,
 };
 
 @injectStores(stores)
@@ -52,18 +54,22 @@ class ExpressionTree extends Component {
   };
 
   componentDidMount () {
-    const { eventsStore } = this.props;
+    const { eventsStore, traitsStore } = this.props;
 
     if (!eventsStore.events.items.length) {
       eventsStore.events.loadEvents();
     }
+
+    if (!traitsStore.traits.items.length) {
+      traitsStore.traits.loadTraits();
+    }
   }
 
   render() {
-    const { editable, expressionTree, options, eventsStore } = this.props;
+    const { editable, expressionTree, options, eventsStore, traitsStore } = this.props;
     const Editor = TYPES[expressionTree.type];
 
-    if (eventsStore.syncing) {
+    if (eventsStore.syncing || traitsStore.syncing) {
       return <Loading />;
     }
 

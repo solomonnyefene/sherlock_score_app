@@ -8,11 +8,12 @@ import { NODE_TYPES, } from 'features/filters/constants/index';
 const stores = {
   scoresStore: 'scoresStore',
   eventsStore: 'eventsStore',
+  traitsStore: 'traitsStore',
 };
 
 const ATTRIBUTES = {
   event: ({ eventsStore }) => ({ event: eventsStore.events.alphabetize[0].id }),
-  trait: ({ traitsStore }) => ({}),
+  property: ({ traitsStore }) => ({ property: traitsStore.traits.alphabetize[0].id }),
   score: ({ scoresStore }) => ({ scoreId: scoresStore.currentScoreId }),
   score_trend: ({ scoresStore }) => ({ scoreId: scoresStore.currentScoreId }),
 };
@@ -24,6 +25,7 @@ class NodeTypeSelector extends Component {
     node: MobxTypes.observableObject.isRequired,
     scoresStore: MobxTypes.observableObject.isRequired,
     eventsStore: MobxTypes.observableObject.isRequired,
+    traitsStore: MobxTypes.observableObject.isRequired,
   };
 
   onChange = type => {

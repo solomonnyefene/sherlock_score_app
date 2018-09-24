@@ -4,7 +4,7 @@ export const NODE_TYPES = [
     label: 'Event',
   },
   {
-    key: 'trait',
+    key: 'property',
     label: 'Trait',
   },
   {
