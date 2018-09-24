@@ -1,14 +1,15 @@
 @import '../../../../lib/ui_common/score_theme.scss';
 
 .container {
+  display: grid;
+  grid-template-columns: 120px 480px;
   position: relative;
   width: 600px;
   border: 1px solid $borderColor;
   border-radius: 5px;
 
   .node {
-    display: inline-block;
-    width: 120px;
+    grid-column: 1 / 2;
     border-right: 1px solid $borderColor;
   }
 
@@ -25,21 +26,19 @@
   }
 
   .filter {
-    width: 430px;
-    display: inline-block;
-    vertical-align: top;
+    grid-column: 2 / 2;
     padding: 20px;
   }
 
   .footer {
     .secondary {
-      margin-right: 10px;
+      margin-right: 5px;
       background-color: $secondaryButton;
       color: $darkTextColor;
     }
 
     .primary, .secondary {
-      width: 210px;
+      width: 212px;
     }
   }
 }

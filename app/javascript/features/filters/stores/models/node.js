@@ -10,6 +10,7 @@ const FILTER_TYPES = {
   event: Event,
   property: Property,
   score: Score,
+  score_trend: Score,
 };
 
 const VALID_NODE_TYPES = Object.keys(FILTER_TYPES).concat([AND, OR]);

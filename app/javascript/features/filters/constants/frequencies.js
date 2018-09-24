@@ -1,22 +1,19 @@
 export const FREQUENCIES = [
   {
-    key: 'at_least',
+    value: 'at_least',
     label: 'at least',
   },
   {
-    key: 'at_most',
+    value: 'at_most',
     label: 'at most',
   },
   {
-    key: 'exactly',
+    value: 'exactly',
     label: 'exactly',
   },
-  {
-    key: 'top_percent',
-    label: 'top',
-  },
-  {
-    key: 'first_ever',
-    label: 'first time ever',
-  },
+  // TODO: Add translation support for first time ever
+  // {
+  //   value: 'first_ever',
+  //   label: 'first time ever',
+  // },
 ];

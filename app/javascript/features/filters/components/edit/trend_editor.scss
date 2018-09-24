@@ -1,0 +1,13 @@
+@import '../../../../lib/ui_common/score_theme.scss';
+
+.input {
+  width: 410px;
+  border-radius: 5px;
+  border: 1px solid $borderColor;
+  padding: 10px;
+}
+
+.field {
+  margin: 5px 0;
+  width: 430px;
+}

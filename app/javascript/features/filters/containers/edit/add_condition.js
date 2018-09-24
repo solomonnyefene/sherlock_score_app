@@ -50,6 +50,10 @@ class AddConditionContainer extends Component {
     onAdd(operand);
   }
 
+  onCancel = () => {
+    this.setState({ node: null });
+  }
+
   render() {
     const { list, disabled, editable } = this.props;
     const { node } = this.state;
@@ -63,7 +67,13 @@ class AddConditionContainer extends Component {
           isEmpty={list.isEmpty}
           onClick={this.onClick}
         />
-        {!!node && <EditModal node={node} onSave={noop} onCancel={noop} />}
+        {!!node && (
+          <EditModal
+            node={node}
+            onSave={noop}
+            onCancel={this.onCancel}
+          />
+        )}
       </div>
     );
   }

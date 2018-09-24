@@ -5,7 +5,6 @@
   border-radius: 5px;
   border: 1px solid $borderColor;
   padding: 10px;
-  margin: 5px 0;
 }
 
 .range {
@@ -13,9 +12,13 @@
   border-radius: 5px;
   border: 1px solid $borderColor;
   padding: 10px;
-  margin: 5px 0;
 }
 
 .range:first-of-type {
   margin-right: 5px;
+}
+
+.field {
+  margin: 5px 0;
+  width: 430px;
 }

@@ -3,7 +3,6 @@ import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import { noop, find } from 'lodash';
 import Select from 'react-select';
-import ButtonWithIcon from 'components/button_with_icon';
 
 import styles from 'features/filters/components/edit/comparison_editor.scss';
 
@@ -19,21 +18,25 @@ const ComparisonEditor = props => {
 
   return (
     <div>
-      <Select
-        options={options}
-        value={value}
-        onChange={onChangeComparisonMode}
-      />
-      {valueDefinition.comparisonString && (
-        <input
-          type="text"
-          className={styles.comparisonString}
-          value={comparisonString}
-          onChange={onChangeComparisonString}
+      <div className={styles.field}>
+        <Select
+          options={options}
+          value={value}
+          onChange={onChangeComparisonMode}
         />
+      </div>
+      {valueDefinition.comparisonString && (
+        <div className={styles.field}>
+          <input
+            type="text"
+            className={styles.comparisonString}
+            value={comparisonString}
+            onChange={onChangeComparisonString}
+          />
+        </div>
       )}
       {valueDefinition.comparisonRange && (
-        <div>
+        <div className={styles.field}>
           <input
             type="number"
             className={styles.range}

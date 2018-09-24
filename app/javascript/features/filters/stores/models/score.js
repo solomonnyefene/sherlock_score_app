@@ -1,8 +1,12 @@
 import { observable, computed, action, set, } from 'mobx';
 import { Model, } from 'lib/stores';
 import { find, omitBy, isUndefined, isNull, isInteger, isBoolean, } from 'lodash';
-import { DEFAULT_SCORE_FILTER_COMPARISON_MODE, DEFAULT_SCORE_FILTER_COMPARISON_STRING } from 'features/filters/constants/defaults';
-import { NUMERIC_COMPARISON_MODES } from 'features/filters/constants/comparison_modes';
+import {
+  DEFAULT_SCORE_FILTER_COMPARISON_MODE, DEFAULT_SCORE_FILTER_COMPARISON_STRING,
+  DEFAULT_COMPARISON_RANGE_MIN, DEFAULT_COMPARISON_RANGE_MAX,
+} from 'features/filters/constants/defaults';
+import { NUMERIC_MODES } from 'features/filters/constants/comparison_modes';
+import ScoresStore from 'features/score/stores/stores';
 
 class Score extends Model {
   @observable negate = false;
@@ -40,7 +44,7 @@ class Score extends Model {
   }
 
   @computed get hasValidComparisonMode () {
-    return !!find(NUMERIC_COMPARISON_MODES, { key: this.comparisonMode });
+    return !!find(NUMERIC_MODES, { key: this.comparisonMode });
   }
 
   @computed get hasValidComparisonString () {
@@ -100,6 +104,21 @@ class Score extends Model {
 
     return omitBy(js, value => isNull(value) || isUndefined(value));
   }
+
+  updateComparisonMode = comparisonMode => {
+    if (comparisonMode === 'in_range') {
+      this.update({
+        comparisonMode,
+        comparisonRangeMin: DEFAULT_COMPARISON_RANGE_MIN,
+        comparisonRangeMax: DEFAULT_COMPARISON_RANGE_MAX,
+      });
+    } else {
+      this.update({
+        comparisonMode,
+        comparisonString: DEFAULT_SCORE_FILTER_COMPARISON_STRING,
+      });
+    }
+  };
 
   @action update = (attributes) => {
     set(this, attributes);

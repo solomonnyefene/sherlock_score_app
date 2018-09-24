@@ -15,17 +15,17 @@ export const LAST = {
   units: 'days',
   suffix: '',
 };
-export const TODAY = {
-  key: 'today',
-  value: 'today',
-  type: 'preset',
-  preset: 'today',
-  label: 'today',
-  rolling: true,
-  unit: '',
-  units: '',
-  suffix: '',
-};
+// export const TODAY = {
+//   key: 'today',
+//   value: 'today',
+//   type: 'preset',
+//   preset: 'today',
+//   label: 'today',
+//   rolling: true,
+//   unit: '',
+//   units: '',
+//   suffix: '',
+// };
 export const YESTERDAY = {
   key: 'yesterday',
   value: 'yesterday',
@@ -37,16 +37,16 @@ export const YESTERDAY = {
   units: '',
   suffix: '',
 };
-export const RANGE = {
-  key: 'range',
-  value: 'range',
-  type: 'between',
-  date: '-P7D/-P1D',
-  label: 'range',
+export const THIS_MONTH_TO_DATE = {
+  key: 'this_month_to_date',
+  value: 'this_month_to_date',
+  type: 'preset',
+  preset: 'this_month_to_date',
+  label: 'month to date',
   rolling: true,
-  unit: 'day',
-  units: 'days',
-  suffix: 'ago',
+  unit: '',
+  units: '',
+  suffix: '',
 };
 export const MORE_THAN = {
   key: 'more_than',
@@ -70,70 +70,82 @@ export const LESS_THAN = {
   units: 'days',
   suffix: 'ago',
 };
-export const EXACTLY = {
-  key: 'exactly',
-  value: 'exactly',
-  type: 'on',
-  date: '-P2D',
-  label: 'exactly',
+export const RANGE = {
+  key: 'range',
+  value: 'range',
+  type: 'between',
+  date: '-P7D/-P1D',
+  label: 'between',
   rolling: true,
   unit: 'day',
   units: 'days',
   suffix: 'ago',
 };
+// export const EXACTLY = {
+//   key: 'exactly',
+//   value: 'exactly',
+//   type: 'on',
+//   date: '-P2D',
+//   label: 'exactly',
+//   rolling: true,
+//   unit: 'day',
+//   units: 'days',
+//   suffix: 'ago',
+// };
 
 // Static Period Definitions
-export const AFTER = {
-  key: 'after',
-  value: 'after',
-  type: 'after',
-  date: now,
-  label: 'after',
-  rolling: false,
-  unit: '',
-  units: '',
-  suffix: '',
-};
-export const ON = {
-  key: 'on',
-  value: 'on',
-  type: 'on',
-  date: now,
-  label: 'on',
-  rolling: false,
-  unit: '',
-  units: '',
-  suffix: '',
-};
-export const BETWEEN = {
-  key: 'between',
-  value: 'between',
-  type: 'between',
-  date: `${yesterday}/${now}`,
-  label: 'between',
-  rolling: false,
-  unit: '',
-  units: '',
-  suffix: '',
-};
-export const EVER = {
-  key: 'ever',
-  value: 'ever',
-  type: 'preset',
-  preset: 'ever',
-  label: 'ever',
-  rolling: false,
-  unit: '',
-  units: '',
-  suffix: '',
-};
+// export const AFTER = {
+//   key: 'after',
+//   value: 'after',
+//   type: 'after',
+//   date: now,
+//   label: 'after',
+//   rolling: false,
+//   unit: '',
+//   units: '',
+//   suffix: '',
+// };
+// export const ON = {
+//   key: 'on',
+//   value: 'on',
+//   type: 'on',
+//   date: now,
+//   label: 'on',
+//   rolling: false,
+//   unit: '',
+//   units: '',
+//   suffix: '',
+// };
+// export const BETWEEN = {
+//   key: 'between',
+//   value: 'between',
+//   type: 'between',
+//   date: `${yesterday}/${now}`,
+//   label: 'between',
+//   rolling: false,
+//   unit: '',
+//   units: '',
+//   suffix: '',
+// };
+// export const EVER = {
+//   key: 'ever',
+//   value: 'ever',
+//   type: 'preset',
+//   preset: 'ever',
+//   label: 'ever',
+//   rolling: false,
+//   unit: '',
+//   units: '',
+//   suffix: '',
+// };
 
 // Definitions for use as options in Period Pickers throughout the app.
 export const DYNAMIC = [
-  LAST, TODAY, YESTERDAY, RANGE, MORE_THAN, LESS_THAN, EXACTLY,
+  // TODAY, EXACTLY,
+  LAST, YESTERDAY, THIS_MONTH_TO_DATE, MORE_THAN, LESS_THAN, RANGE
 ];
 export const FIXED = [
-  AFTER, ON, BETWEEN, EVER,
+  // AFTER, ON, BETWEEN, EVER,
 ];
 export const ALL = [
   ...DYNAMIC, ...FIXED,

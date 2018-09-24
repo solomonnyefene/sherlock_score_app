@@ -2,9 +2,9 @@ import React, { Component, } from 'react';
 import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import { injectStores } from 'lib/stores';
-import { noop, } from 'lodash';
+import { noop, find, } from 'lodash';
 import ComparisonEditor from 'features/filters/components/edit/comparison_editor';
-import { NUMERIC_COMPARISON_MODES } from 'features/filters/constants/index';
+import { NUMERIC_MODES } from 'features/filters/constants/index';
 
 const stores = {
   scoresStore: 'scoresStore',
@@ -15,39 +15,70 @@ const stores = {
 class ComparisonEditorContainer extends Component {
   static propTypes = {
     filter: MobxTypes.observableObject.isRequired,
+    min: PropTypes.number,
+    max: PropTypes.number,
+    options: PropTypes.arrayOf(PropTypes.shape({
+      key: PropTypes.string.isRequired,
+      label: PropTypes.string.isRequired,
+      comparisonString: PropTypes.bool.isRequired,
+      comparisonRange: PropTypes.bool.isRequired,
+    })).isRequired,
   };
 
   static defaultProps = {
-
+    min: 0,
+    max: 100,
   };
+
+  _bound (value, min, max) {
+    const coerced = parseInt(value, 10) || 0;
+    const bounded = Math.min(max, coerced);
+
+    return Math.max(min, bounded);
+  }
 
   _handleChangeComparisonMode = ({ value }) => {
     const { filter } = this.props;
 
-    filter.update({ comparisonMode: value });
+    filter.updateComparisonMode(value);
   };
 
   _handleChangeComparisonString = ({ target: { value } }) => {
-    const { filter } = this.props;
+    const { filter, min, max } = this.props;
+    const isNumeric = !!find(NUMERIC_MODES, { key: filter.comparisonMode })
+    const comparisonString = isNumeric ? this._bound(value, min, max) : value;
 
-    // TODO: Need min/max bounds? Allow flows?  Negatives?
-    filter.update({ comparisonString: parseInt(value, 10) });
+    filter.update({ comparisonString });
+  };
+
+  _handleChangeComparisonRangeMin = ({ target: { value } }) => {
+    const { filter, min, max } = this.props;
+    const comparisonRangeMin = this._bound(value, min, max);
+
+    filter.update({ comparisonRangeMin });
+  };
+
+  _handleChangeComparisonRangeMax = ({ target: { value } }) => {
+    const { filter, min, max } = this.props;
+    const comparisonRangeMax = this._bound(value, min, max);
+
+    filter.update({ comparisonRangeMax });
   };
 
   render () {
-    const { filter } = this.props;
+    const { filter, options } = this.props;
 
     return (
       <ComparisonEditor
         comparisonMode={filter.comparisonMode}
-        comparisonModes={NUMERIC_COMPARISON_MODES}
+        comparisonModes={options}
         comparisonString={filter.comparisonString}
-        hasComparisonRange={filter.requiresComparisonRange}
-        hasComparisonString={filter.requiresComparisonString}
         comparisonRangeMin={filter.comparisonRangeMin}
         comparisonRangeMax={filter.comparisonRangeMax}
         onChangeComparisonMode={this._handleChangeComparisonMode}
         onChangeComparisonString={this._handleChangeComparisonString}
+        onChangeComparisonRangeMin={this._handleChangeComparisonRangeMin}
+        onChangeComparisonRangeMax={this._handleChangeComparisonRangeMax}
       />
     );
   }

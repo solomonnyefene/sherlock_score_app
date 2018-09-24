@@ -4,14 +4,19 @@ import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import { injectStores } from 'lib/stores';
 import { noop, } from 'lodash';
 import EditModal from 'features/filters/components/edit/modal';
-import ComparisonEditor from 'features/filters/containers/edit/comparison_editor';
+import EventEditor from 'features/filters/containers/edit/event_editor';
+import ScoreEditor from 'features/filters/containers/edit/score_editor';
+import TrendEditor from 'features/filters/containers/edit/trend_editor';
 
 const stores = {
   scoresStore: 'scoresStore',
 };
 
 const EDITORS = {
-  score: ComparisonEditor,
+  event: EventEditor,
+  trait: <div />,
+  score: ScoreEditor,
+  score_trend: TrendEditor,
 };
 
 @injectStores(stores)

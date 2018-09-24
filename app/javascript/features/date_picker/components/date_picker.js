@@ -9,10 +9,13 @@ import StaticInterval from 'features/date_picker/containers/static_interval';
 import RollingDate from 'features/date_picker/containers/rolling_date';
 import RollingInterval from 'features/date_picker/containers/rolling_interval';
 
+import styles from 'features/date_picker/components/date_picker.scss';
+
 const DATE_EDITORS = {
   last: LastXDays,
   today: null,
   yesterday: null,
+  this_month_to_date: null,
   range: RollingInterval,
   more_than: RollingDate,
   less_than: RollingDate,
@@ -39,9 +42,7 @@ class DatePicker extends Component {
   static propTypes = propTypes;
 
   render() {
-    const {
-      period, options, editor, onChange, disabled,
-    } = this.props;
+    const { period, options, editor, onChange, disabled, } = this.props;
     const DateEditor = DATE_EDITORS[editor];
 
     if (disabled) {
@@ -49,21 +50,17 @@ class DatePicker extends Component {
     }
 
     return (
-      <Grid container spacing={8}>
-        <Grid item xs>
-          <TypeSelector
-            disabled={disabled}
-            period={period}
-            options={options}
-            onChange={onChange}
-          />
-        </Grid>
-        {DateEditor && (
-          <Grid item xs>
-            <DateEditor disabled={disabled} period={period} onChange={onChange} />
-          </Grid>
+      <div className={styles.container}>
+        <TypeSelector
+          disabled={disabled}
+          period={period}
+          options={options}
+          onChange={onChange}
+        />
+        {!!DateEditor && (
+          <DateEditor disabled={disabled} period={period} onChange={onChange} />
         )}
-      </Grid>
+      </div>
     );
   }
 }

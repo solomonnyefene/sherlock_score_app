@@ -7,10 +7,6 @@ const propTypes = {
   end: PropTypes.string.isRequired,
   onChange: PropTypes.func.isRequired,
   disabled: PropTypes.bool.isRequired,
-  classes: PropTypes.shape({
-    dateInput: PropTypes.string.isRequired,
-    marginBoth: PropTypes.string.isRequired,
-  }).isRequired,
 };
 
 @observer
@@ -24,12 +20,7 @@ class StaticInterval extends Component {
   };
 
   render() {
-    const {
-      start,
-      end,
-      disabled,
-      classes,
-    } = this.props;
+    const { start, end, disabled, } = this.props;
 
     return (
       <div>
@@ -40,9 +31,8 @@ class StaticInterval extends Component {
           max="2050-01-01"
           onChange={this.handleChange('start')}
           value={start}
-          className={classes.dateInput}
         />
-        <span className={classes.marginBoth}>and</span>
+        <span>and</span>
         <input
           disabled={disabled}
           type="date"
@@ -50,7 +40,6 @@ class StaticInterval extends Component {
           max="2050-01-01"
           onChange={this.handleChange('end')}
           value={end}
-          className={classes.dateInput}
         />
       </div>
     );

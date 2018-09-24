@@ -8,12 +8,6 @@ const propTypes = {
   end: PropTypes.number.isRequired,
   onChange: PropTypes.func.isRequired,
   disabled: PropTypes.bool.isRequired,
-  classes: PropTypes.shape({
-    input: PropTypes.string.isRequired,
-    marginLeft: PropTypes.string.isRequired,
-    marginBoth: PropTypes.string.isRequired,
-    marginRight: PropTypes.string.isRequired,
-  }).isRequired,
 };
 
 @observer
@@ -27,34 +21,26 @@ class RollingInterval extends Component {
   };
 
   render() {
-    const {
-      start,
-      end,
-      disabled,
-      classes,
-    } = this.props;
+    const { start, end, disabled, } = this.props;
 
     return (
       <div>
-        <span className={classes.marginRight}>from</span>
         <input
           disabled={disabled}
           type="number"
           min="0"
           onChange={this.handleChange('end')}
           value={end}
-          className={classes.input}
         />
-        <span className={classes.marginBoth}>to</span>
+        <span>to</span>
         <input
           disabled={disabled}
           type="number"
           min="1"
           onChange={this.handleChange('start')}
           value={start}
-          className={classes.input}
         />
-        <span className={classes.marginLeft}>days ago</span>
+        <span>days ago</span>
       </div>
     );
   }

@@ -7,10 +7,6 @@ const propTypes = {
   value: PropTypes.number.isRequired,
   onChange: PropTypes.func.isRequired,
   disabled: PropTypes.bool.isRequired,
-  classes: PropTypes.shape({
-    dateInput: PropTypes.string.isRequired,
-    marginLeft: PropTypes.string.isRequired,
-  }).isRequired,
 };
 
 @observer
@@ -24,7 +20,7 @@ class RollingDate extends Component {
   };
 
   render() {
-    const { value, disabled, classes, } = this.props;
+    const { value, disabled, } = this.props;
 
     return (
       <div>
@@ -34,9 +30,8 @@ class RollingDate extends Component {
           min="0"
           onChange={this.handleChange}
           value={value}
-          className={classes.dateInput}
         />
-        <span className={classes.marginLeft}>days ago</span>
+        <span>days ago</span>
       </div>
     );
   }

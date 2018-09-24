@@ -32,7 +32,7 @@ const TEXT_MODES = [
   },
 ];
 
-const NUMERIC_MODES = [
+export const NUMERIC_MODES = [
   GREATER_THAN,
   LESS_THAN,
   {

@@ -1,18 +1,36 @@
 import React, { Component, } from 'react';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
+import { injectStores } from 'lib/stores';
+import { orderBy } from 'lodash';
 import RadioList from 'components/radio_list';
 import { NODE_TYPES, } from 'features/filters/constants/index';
 
+const stores = {
+  scoresStore: 'scoresStore',
+  eventsStore: 'eventsStore',
+};
+
+const ATTRIBUTES = {
+  event: ({ eventsStore }) => ({ event: eventsStore.events.alphabetize[0].id }),
+  trait: ({ traitsStore }) => ({}),
+  score: ({ scoresStore }) => ({ scoreId: scoresStore.currentScoreId }),
+  score_trend: ({ scoresStore }) => ({ scoreId: scoresStore.currentScoreId }),
+};
+
+@injectStores(stores)
 @observer
 class NodeTypeSelector extends Component {
   static propTypes = {
     node: MobxTypes.observableObject.isRequired,
+    scoresStore: MobxTypes.observableObject.isRequired,
+    eventsStore: MobxTypes.observableObject.isRequired,
   };
 
   onChange = type => {
     const { node, } = this.props;
+    const attributes = ATTRIBUTES[type](this.props) || {};
 
-    node.update({ type });
+    node.update({ type, ...attributes });
   };
 
   render() {

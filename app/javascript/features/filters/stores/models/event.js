@@ -1,8 +1,8 @@
 import { observable, computed, } from 'mobx';
 import { find, omitBy, isUndefined, isNull, isInteger, isBoolean, } from 'lodash';
-// import { EVENTS, } from 'constants/index';
 import Property from './property';
 import { FREQUENCIES, } from '../../constants';
+import eventsStore from 'features/events/stores/events';
 
 class Event extends Property {
   @observable event;
@@ -25,16 +25,18 @@ class Event extends Property {
   }
 
   @computed get hasValidEvent() {
-    // TODO: use event store
-    // return !!find(EVENTS, { key: this.event, });
-    return false
+    return isInteger(this.event) && !!eventsStore.events.get(this.event);
   }
 
   @computed get hasValidFrequencyOccurrence() {
-    return !!find(FREQUENCIES, { key: this.frequencyOccurrence, });
+    return !!find(FREQUENCIES, { value: this.frequencyOccurrence, });
   }
 
   @computed get hasValidFrequencyValue() {
+    if (this.frequencyOccurrence === 'first_ever') {
+      return true;
+    }
+
     if (this.frequencyOccurrence === 'top_percent') {
       return (
         isInteger(this.frequencyValue) &&
@@ -82,11 +84,15 @@ class Event extends Property {
       negate: Boolean(this.negate),
       event: this.event,
       frequency_occurrence: this.frequencyOccurrence,
-      frequency_value: this.frequencyValue,
       first_ever: this.firstEver,
       with_property: this.withProperty,
       date_range: this.dateRange.toObject,
     };
+
+    if (!this.firstEver) {
+      eventJS.frequency_value = this.frequencyValue;
+    }
+
     const js = this.withProperty ? { ...eventJS, ...propertyJS, } : eventJS;
 
     return omitBy(js, value => isNull(value) || isUndefined(value));

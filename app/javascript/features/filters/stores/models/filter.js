@@ -8,6 +8,8 @@ const FILTER_TYPES = {
   or: List,
   event: Node,
   property: Node,
+  score: Node,
+  trend: Node,
 };
 
 class Filter extends Node {

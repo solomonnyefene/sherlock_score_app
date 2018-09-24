@@ -2,7 +2,7 @@ import React, { Component, } from 'react';
 import PropTypes from 'prop-types';
 import { find, } from 'lodash';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
-import ReactSelect from 'components/react_select';
+import ReactSelect from 'react-select';
 
 const propTypes = {
   period: MobxTypes.observableObject.isRequired,
@@ -40,3 +40,5 @@ class TypeSelectorContainer extends Component {
     );
   }
 }
+
+export default TypeSelectorContainer;
