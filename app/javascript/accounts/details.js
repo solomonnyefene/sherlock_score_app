@@ -97,7 +97,7 @@ const options = ({ scoresStore, id }) => ({
   variables: {
     id: parseInt(id, 10),
     scoreId: scoresStore.currentScoreId,
-    first: 20,
+    first: 50,
     after: 0,
     by: 'score',
     order: 'DESC'

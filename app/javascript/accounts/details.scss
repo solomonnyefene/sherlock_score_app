@@ -121,55 +121,6 @@ $grayBorder: #CEDBDB;
   .tableCard {
     margin-bottom: 50px;
   }
-
-  .tableTitle {
-    display: flex;
-    padding: 22px 0 14px 34px;
-
-    h5 { flex: 1; }
-  }
-
-  .tableBody {
-    & > table {
-      width: 100%;
-      text-align: left;
-
-      & > thead {
-        width: 100%;
-        border-top: 1px solid $lightGrayBorder;
-        border-bottom: 1px solid $lightGrayBorder;
-        background: #F9F9FC;
-
-        & > tr > th {
-          text-transform: uppercase;
-          color: #ADBBBC;
-          font-size: 12px;
-          border-bottom: 0;
-          height: 40px;
-          line-height: 40px;
-        }
-      }
-
-      & > tbody {
-        & > tr > td {
-          color: #424B5B;
-          font-size: 14px;
-        }
-      }
-    }
-  }
-
-  .selectContainer {
-    margin-top: -6px;
-    margin-right: 40px;
-
-    & select {
-      font-family: $fontFamily;
-      color: #424B5B;
-      font-size: 12px;
-    }
-  }
-
 }
 
 .container {
