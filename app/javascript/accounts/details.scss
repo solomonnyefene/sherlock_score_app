@@ -6,6 +6,172 @@
   border-radius: 5px;
 }
 
+$grayBorder: #CEDBDB;
+
+.wrapper {
+  display: flex;
+  flex-direction: row;
+
+  .left { flex: 1; }
+  .right { flex: 3; }
+
+  .photoContainer {
+    background: $blueSherlock;
+    text-align: center;
+    padding: 30px 0;
+  }
+
+  .innerContainer {
+    padding: 10px 30px;
+    font-size: 14px;
+    line-height: 35px;
+    font-weight: thin;
+  }
+
+  .segmentsContainer {
+    padding: 20px 30px;
+    border-top: 1px solid #E9F0F0;
+
+    .segments {
+      margin-top: 20px;
+
+      .segment {
+        display: inline-block;
+        margin: 5px;
+      }
+    }
+  }
+
+  .chartHeader {
+    padding: 30px;
+    font-weight: bold;
+    border-bottom: 1px solid $grayBorder;
+
+    & > .fa-caret-down {
+      margin-left: 10px;
+    }
+  }
+
+  .chartBody {
+    display: flex;
+    flex-direction: row;
+    padding: 20px;
+  }
+
+  .chartMetrics {
+    text-align: center;
+    display: flex;
+    flex: 1;
+
+    .pieAndLabel {
+      flex: 1;
+      align-self: center;
+    }
+
+    .donutWrapper {
+      & > div {
+        margin: 0 auto;
+      }
+    }
+
+    .numberWrapper {
+      margin-top: 20px;
+      color: $grayMidnight;
+      font-size: 12px;
+   
+      .number {
+        font-size: 18px;
+        color: $greenAqua;
+      }
+    }
+  }
+
+  .chartContainer {
+    flex: 3;
+    
+    .chartTitle {
+      padding: 20px 10px;
+      display: flex;
+
+      h6 {
+        flex: 1;
+        padding-left: 35px;
+      }
+    }
+    .chart {
+      min-height: 250px;
+      padding-bottom: 30px;
+    }
+  }
+
+  .chartCard {
+    box-shadow: 0 1px 4px 0 rgba(0,0,0,0.15);
+  }
+
+  .center { 
+    margin: 0 auto;
+  }
+
+  h1 {
+    color: white;
+    font-size: 18px;
+    margin-top: 10px;
+  }
+
+  .tableCard {
+    margin-bottom: 50px;
+  }
+
+  .tableTitle {
+    display: flex;
+    padding: 22px 0 14px 34px;
+
+    h5 { flex: 1; }
+  }
+
+  .tableBody {
+    & > table {
+      width: 100%;
+      text-align: left;
+
+      & > thead {
+        width: 100%;
+        border-top: 1px solid $lightGrayBorder;
+        border-bottom: 1px solid $lightGrayBorder;
+        background: #F9F9FC;
+
+        & > tr > th {
+          text-transform: uppercase;
+          color: #ADBBBC;
+          font-size: 12px;
+          border-bottom: 0;
+          height: 40px;
+          line-height: 40px;
+        }
+      }
+
+      & > tbody {
+        & > tr > td {
+          color: #424B5B;
+          font-size: 14px;
+        }
+      }
+    }
+  }
+
+  .selectContainer {
+    margin-top: -6px;
+    margin-right: 40px;
+
+    & select {
+      font-family: $fontFamily;
+      color: #424B5B;
+      font-size: 12px;
+    }
+  }
+
+}
+
 .container {
   display: grid;
   grid-template-columns: 315px 1fr;

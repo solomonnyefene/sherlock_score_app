@@ -1,0 +1,21 @@
+@import '../lib/ui_common/theme.scss';
+
+$grayBorder: #CEDBDB;
+
+.card {
+  background: white;
+  margin: 30px;
+  margin-bottom: 0;
+  border: 1px solid $grayBorder;
+  border-radius: 3px;
+
+  h5 {
+    font-size: 16px;
+    font-weight: bold;
+  }
+
+  h6 {
+    font-weight: bold;
+    font-size: 14px;
+  }
+}

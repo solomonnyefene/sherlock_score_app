@@ -1,0 +1,24 @@
+@import '../lib/ui_common/theme.scss';
+
+.traits {
+  color: $graySlate;
+
+  .trait {
+    display: flex;
+    flex-direction: row;
+
+    div:first-child {
+      flex: 1;
+    }
+
+    div:last-child {
+      font-weight: bold;
+    }
+  }
+
+  .showMore {
+    color: $grayMidnight;
+    font-weight: bold;
+    font-size: 12px;
+  }
+}

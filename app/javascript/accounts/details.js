@@ -1,15 +1,24 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
+import moment from 'moment';
+import createRange from 'lodash/range';
+
 import styles from './details.scss';
-import classNames from 'classnames';
-import Hero from 'components/hero';
+import LineChart from 'components/charts/line';
+import Donut from 'components/donut';
+import Avatar from 'components/avatar';
+import Card from 'components/card';
+import TabbedView from 'components/tabbed_view';
+import TraitList from 'components/trait_list';
 import Table from 'components/table/simple';
 import Paginator from 'components/paginator';
 import { round } from 'util/format';
 import { graphql } from 'react-apollo';
 import gql from 'graphql-tag';
 import { injectStores } from 'lib/stores';
+
+const DATE_FORMAT = 'll';
 
 const QUERY = gql`
   query Account($id: Int!, $scoreId: Int!, $first: Int, $after: Int, $by: String, $order: Order) {
@@ -88,7 +97,7 @@ const options = ({ scoresStore, id }) => ({
   variables: {
     id: parseInt(id, 10),
     scoreId: scoresStore.currentScoreId,
-    first: 50,
+    first: 20,
     after: 0,
     by: 'score',
     order: 'DESC'
@@ -159,7 +168,33 @@ export default class AccountDetails extends Component {
     })
   }
 
+  chartData = () => {
+    const scoreOverTime = this.props.data.account.scoreOverTime
+    const range = 30
+    const { lastExport } = this.context
+
+    moment.locale()
+
+    return createRange(range)
+    .map(days_ago => scoreOverTime.find(s => s.days_ago === days_ago) || ({ days_ago, score: 0 }))
+    .reverse()
+    .map(({ score, days_ago }) => {
+      const roundedScore = round(score * 100, 1)
+      const date = moment(lastExport).subtract(days_ago, 'days').format(DATE_FORMAT)
+
+      return {
+        date,
+        score: roundedScore
+      }
+    })
+  }
+
   render () {
+    const { data } = this.props
+    const { networkStatus, error, account } = data
+
+    const score = (account && account.score) || 0
+
     const { stripe_plan_id } = this.context.subscription
 
     // Trial users will get hit with the pay wall so we don't worry about them.
@@ -167,8 +202,6 @@ export default class AccountDetails extends Component {
       return <Upgrade />
     }
 
-    const { data, scoresStore } = this.props
-    const { networkStatus, error, account } = data
     switch (networkStatus) {
       case 1:
         return "Loading...."
@@ -198,48 +231,131 @@ export default class AccountDetails extends Component {
         columns = [...columns, ...eventColumns]
     }
 
+    const traits = [
+      {
+        label: 'Active users',
+        value: account.activePeople.total.toString(),
+        visible: true
+      },
+      {
+        label: 'Total users',
+        value: account.totalPeopleCount.toString(),
+        visible: true
+      }
+    ];
+    
     return (
-      <div>
-        <Hero
-          scoreId={scoresStore.currentScoreId}
-          excluded={account.excluded}
-          id={account.id}
-          scope="account"
-          header={name.value}
-          score={round(account.score * 100, 1) || 0}
-          scoreOverTime={account.scoreOverTime}
-          lastExport={this.context.lastExport}
-          scoreEmoji={''}
-          showAvatar
-        />
-        <div className={styles.container}>
-          <div className={classNames(styles.people, styles.cell)}>
-            <h1 className={styles.count}>
-              <span className={styles.totalUsers}>
-                {account.totalPeopleCount} Total Users
-              </span>
-              <span className={styles.activeUsers}>
-                {account.activePeople.total} Active
-              </span>
-            </h1>
-            <Table
-            loading={false}
-            loaderColumns={COLUMNS}
-            onSort={this.onSort}
-            initialSortBy={account.activePeople.by}
-            initialSortDirection={account.activePeople.order}
-            data={account.activePeople.results}
-            columns={columns}
-            fixedColumn={true} />
-          <div className={styles.footer}>
-            <Paginator
-              onPageChange={this.onPageChange}
-              total={account.activePeople.total}
-              perPage={account.activePeople.first}
-              totalPages={Math.ceil(account.activePeople.total / account.activePeople.first)}
-              currentPage={(account.activePeople.after + account.activePeople.first) / account.activePeople.first} />
-          </div>
-          </div>
+      <div className={styles.wrapper}>
+        <div className={styles.left}>
+          <Card>
+            <div className={styles.photoContainer}>
+              <Avatar email="none" size={75} className={styles.center} />
+              <h1>{name.value || 'VR Resíduos' || account.id}</h1>
+            </div>
+            <div className={styles.innerContainer}>
+              <h5>Traits</h5>
+              <TraitList traits={traits} />
+            </div>
+            {/*<div className={styles.segmentsContainer}>
+              <h5>Segments</h5>
+              <div className={styles.segments}>
+                <Badge className={styles.segment}>Red Hot 🔥</Badge>
+              </div>
+            </div>*/}
+          </Card>
+        </div>
+        <div className={styles.right}>
+          <Card className={styles.chartCard}>
+            <div className={styles.chartHeader}>
+              Average score {/*<i className="fa fa-caret-down"/>*/}
+            </div>
+            <div className={styles.chartBody}>
+              <div className={styles.chartMetrics}>
+                <div className={styles.pieAndLabel}>
+                  <div className={styles.donutWrapper}>
+                    <Donut
+                      percent={score * 100}
+                      text={score ? round(score * 100, 1) : '-'}
+                      fillColor="#45c29e"
+                      textColor="#45c29e"
+                      bottomLabel="Avg score"
+                      radius={70}
+                      strokeWidth={10}
+                      bottomTextColor="#ADBBBC"
+                    />
+                  </div>
+                  <div className={styles.numberWrapper}>
+                    {/*<span className={styles.number}>+ 14%</span> vs last period*/}
+                  </div>
+                </div>
+              </div>
+              <div className={styles.chartContainer}>
+                <div className={styles.chartTitle}>
+                  <h6>Average score over time</h6>
+                  <div className={styles.selectContainer}>
+                    {/* <Select options={OPTIONS} value={30} /> */}
+                  </div>
+                </div>
+                <div className={styles.chart}>
+                  <LineChart data={this.chartData()} hideDate={true} />
+                </div>
+              </div>
+            </div>
+          </Card>
+          <Card className={styles.tableCard}>
+            <TabbedView>
+              <TabbedView.View tab="users" label="Users">
+                <div>
+                  <Table
+                    loading={false}
+                    loaderColumns={COLUMNS}
+                    onSort={this.onSort}
+                    initialSortBy={account.activePeople.by}
+                    initialSortDirection={account.activePeople.order}
+                    data={account.activePeople.results}
+                    columns={columns}
+                    fixedColumn={true} />
+                  <div className={styles.footer}>
+                    <Paginator
+                      onPageChange={this.onPageChange}
+                      total={account.activePeople.total}
+                      perPage={account.activePeople.first}
+                      totalPages={Math.ceil(account.activePeople.total / account.activePeople.first)}
+                      currentPage={(account.activePeople.after + account.activePeople.first) / account.activePeople.first} />
+                  </div>
+                </div>
+              </TabbedView.View>
+              <TabbedView.View tab="activity" label="Activity breakdown" hidden />
+              {/*<TabbedView.View tab="activity" label="Activity breakdown">
+                <div className={styles.tableContainer}>
+                  <div className={styles.tableTitle}>
+                    <h5>Activity breakdown</h5>
+                    <div className={styles.selectContainer}>
+                      <Select options={OPTIONS} value={30} />
+                    </div>
+                  </div>
+                  <div className={styles.tableBody}>
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Event</th>
+                          <th>Times</th>
+                          <th>% of Total Score</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td>Campaigns selected</td>
+                          <td>10</td>
+                          <td><Percent cellData={47} /></td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </TabbedView.View>*/}
+            </TabbedView>
+          </Card>
         </div>
       </div>
     )
