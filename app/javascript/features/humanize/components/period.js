@@ -3,27 +3,18 @@ import PropTypes from 'prop-types';
 import { observer, } from 'mobx-react';
 import { pluralize, } from 'util/format';
 
-const HumanizePeriod = ({
-  preset,
-  usePreset,
-  label,
-  unit,
-  units,
-  suffix,
-  date,
-}) => {
-  if (usePreset) {
-    return <span>{preset}</span>;
-  }
+import styles from 'features/humanize/components/humanize.scss';
 
-  const unitLabel = pluralize(date, unit, units);
-  return <span>{`${label} ${date} ${unitLabel} ${suffix}`.trim()}</span>;
+const HumanizePeriod = ({ presetOnly, label, date, unit, units, suffix }) => {
+  const humanized = presetOnly ? label :
+    `${label} ${date} ${pluralize(date, unit, units)} ${suffix}`.trim();
+
+  return <span className={styles.date}>{humanized}</span>;
 };
 
 HumanizePeriod.propTypes = {
-  preset: PropTypes.string,
-  usePreset: PropTypes.bool.isRequired,
   label: PropTypes.string,
+  presetOnly: PropTypes.bool,
   unit: PropTypes.string,
   units: PropTypes.string,
   suffix: PropTypes.string,
@@ -33,7 +24,7 @@ HumanizePeriod.propTypes = {
 };
 
 HumanizePeriod.defaultProps = {
-  preset: '',
+  presetOnly: false,
   label: '',
   unit: '',
   units: '',

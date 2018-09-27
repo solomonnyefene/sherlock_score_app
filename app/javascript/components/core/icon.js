@@ -29,7 +29,7 @@ const ICONS = {
   COLLAPSIBLE_COLLAPSED: 'fa-caret-right fa-fw',
   COLLAPSIBLE_EXPANDED:  'fa-caret-down fa-fw',
   CONVERSION_BASE:       'fa-map-marker',
-  EDIT:                  'fa-pencil',
+  EDIT:                  'fa-pencil-alt',
   EMAIL:                 'fa-envelope-o',
   ENVELOPE:              'fa-envelope',
   ERROR:                 'fa-ban',

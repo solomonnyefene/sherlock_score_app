@@ -1,7 +1,7 @@
 import { reduce } from 'underscore';
 import { map, isArray, isObject, camelCase, fromPairs, toPairs, } from 'lodash';
 
-export function deepCamelizeKeys(value) {
+export function deepCamelizeKeys (value) {
   if (isArray(value)) {
     return map(value, deepCamelizeKeys);
   }

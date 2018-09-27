@@ -3,19 +3,20 @@ import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import { injectStores } from 'lib/stores';
 import { noop, } from 'lodash';
+import { deepCamelizeKeys, } from 'util/object';
 import Node from 'features/filters/stores/models/node';
 import AddCondition from 'features/filters/components/edit/add_condition';
 import EditModal from 'features/filters/containers/edit/modal';
 
 const stores = {
-  scoresStore: 'scoresStore',
+  eventsStore: 'eventsStore',
 };
 
 @injectStores(stores)
 @observer
 class AddConditionContainer extends Component {
   static propTypes = {
-    scoresStore: MobxTypes.observableObject.isRequired,
+    eventsStore: MobxTypes.observableObject.isRequired,
     list: MobxTypes.observableObject.isRequired,
     disabled: PropTypes.bool,
     editable: PropTypes.bool,
@@ -33,24 +34,27 @@ class AddConditionContainer extends Component {
   };
 
   onClick = () => {
-    const { list, onAdd, scoresStore, } = this.props;
+    const { list, onAdd, eventsStore, } = this.props;
+    const event = eventsStore.events.alphabetize[0].id;
     const node = new Node({
-      type: 'score', negate: false, scoreId: scoresStore.currentScoreId,
+      type: 'event',
+      negate: false,
+      event,
     });
 
     this.setState({ node });
   };
 
-  onSave = () => {
-    const { list, onAdd, scoresStore, } = this.props;
-    const operand = list.createFilterOperand({
-      type: 'score', negate: false, scoreId: scoresStore.currentScoreId,
-    });
-
+  _handleSave = () => {
+    const { list, onAdd, } = this.props;
+    const { node } = this.state;
+    const operand = list.createFilterOperand(deepCamelizeKeys(node.toObject));
+    // TODO: needs to save?
     onAdd(operand);
+    this.setState({ node: null });
   }
 
-  onCancel = () => {
+  _handleCancel = () => {
     this.setState({ node: null });
   }
 
@@ -70,8 +74,8 @@ class AddConditionContainer extends Component {
         {!!node && (
           <EditModal
             node={node}
-            onSave={noop}
-            onCancel={this.onCancel}
+            onSave={this._handleSave}
+            onCancel={this._handleCancel}
           />
         )}
       </div>

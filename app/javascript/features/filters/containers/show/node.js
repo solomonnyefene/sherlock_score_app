@@ -2,8 +2,10 @@ import React, { Component, } from 'react';
 import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import Humanize from 'features/humanize/containers/humanize';
-import Node from 'features/filters/components/node';
+import Node from 'features/filters/components/show/node';
 import List from 'features/filters/stores/models/list';
+import { deepCamelizeKeys, } from 'util/object';
+import Filter from 'features/filters/stores/models/filter';
 
 const propTypes = {
   editable: PropTypes.bool.isRequired,
@@ -17,23 +19,15 @@ const propTypes = {
   }).isRequired,
 };
 
-const MAX_DEPTH = 1;
-
 @observer
 class NodeContainer extends Component {
   static propTypes = propTypes;
 
-  onRemove = () => {
+  _onRemove = () => {
     const { node, } = this.props;
-
     const list = node.parentNode;
+
     list.removeOperand(node);
-  };
-
-  onNest = () => {
-    const { node, } = this.props;
-
-    node.nestNode(new List({}));
   };
 
   render() {
@@ -43,16 +37,16 @@ class NodeContainer extends Component {
     const dateRangeText = hasDate ?
       <Humanize type="period" value={node.filter.dateRange} /> :
       '';
+    const clone = Filter.parse(node.toObject);
 
     return (
       <Node
         editable={editable}
         node={node}
+        clone={clone}
         text={text}
         dateRangeText={dateRangeText}
-        isNestable={node.depth <= MAX_DEPTH}
-        onRemove={this.onRemove}
-        onNest={this.onNest}
+        onRemove={this._onRemove}
         errors={node.errorMessages}
         showDateRange={node.requiresDateRange}
         options={options}

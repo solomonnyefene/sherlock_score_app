@@ -7,6 +7,7 @@ import {
   DEFAULT_COMPARISON_STRING, DEFAULT_COMPARISON_RANGE_MIN,
   DEFAULT_COMPARISON_RANGE_MAX,
 } from '../../constants';
+import traitsStore from 'features/traits/stores/traits';
 
 class Property extends Model {
   @observable negate = false;
@@ -40,10 +41,7 @@ class Property extends Model {
   }
 
   @computed get hasValidProperty() {
-    // TODO:
-    // Implement property store
-    return false
-    // return !!find(TRAITS, { key: this.property, });
+    return isInteger(this.property) && !!traitsStore.traits.get(this.property);
   }
 
   @computed get hasValidNegate() {
@@ -51,7 +49,7 @@ class Property extends Model {
   }
 
   @computed get hasValidComparisonMode() {
-    return !!find(ALL_COMPARISON_MODES, { key: this.comparisonMode, });
+    return !!find(ALL_COMPARISON_MODES, { key: this.comparisonMode });
   }
 
   @computed get hasValidComparisonString() {
@@ -86,6 +84,10 @@ class Property extends Model {
 
   @computed get hasValidDateRange() {
     return this.dateRange.isValid;
+  }
+
+  @computed get requiresDateRange () {
+    return true;
   }
 
   @computed get errorMessages() {

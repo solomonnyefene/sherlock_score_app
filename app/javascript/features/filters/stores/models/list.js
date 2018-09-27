@@ -8,7 +8,7 @@ const FILTER_TYPES = {
   event: Node,
   property: Node,
   score: Node,
-  trend: Node,
+  score_trend: Node,
 };
 
 class List extends Node {

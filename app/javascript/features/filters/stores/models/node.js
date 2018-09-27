@@ -22,7 +22,7 @@ class Node extends Model {
   @observable type;
   @observable filter;
 
-  constructor(props) {
+  constructor (props) {
     super(null, props);
 
     this.update(props);

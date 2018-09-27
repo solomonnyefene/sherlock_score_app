@@ -4,16 +4,13 @@ import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import HumanizeEventOperand from 'features/humanize/containers/event_operand';
 import HumanizeTraitOperand from 'features/humanize/containers/trait_operand';
 import HumanizeScoreOperand from 'features/humanize/containers/score_operand';
-
-const HUMANIZEABLE_VALUES = [
-  PropTypes.object,
-  MobxTypes.observableObject,
-];
+import HumanizeTrendOperand from 'features/humanize/containers/trend_operand';
 
 const TYPE_MAP = {
   event: HumanizeEventOperand,
   property: HumanizeTraitOperand,
   score: HumanizeScoreOperand,
+  score_trend: HumanizeTrendOperand,
 };
 
 const HumanizeOperand = ({ value, }) => {
@@ -23,7 +20,7 @@ const HumanizeOperand = ({ value, }) => {
 };
 
 HumanizeOperand.propTypes = {
-  value: PropTypes.oneOfType(HUMANIZEABLE_VALUES).isRequired,
+  value: MobxTypes.observableObject.isRequired,
 };
 
 export default observer(HumanizeOperand);

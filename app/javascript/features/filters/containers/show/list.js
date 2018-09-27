@@ -1,24 +1,26 @@
 import React, { Component, } from 'react';
 import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
-import List from 'features/filters/components/list';
-
-const propTypes = {
-  editable: PropTypes.bool.isRequired,
-  list: MobxTypes.observableObject.isRequired,
-  options: PropTypes.shape({
-    listText: PropTypes.string,
-    listTypes: PropTypes.arrayOf(PropTypes.string),
-    dateRanges: PropTypes.arrayOf(PropTypes.shape({
-      value: PropTypes.string.isRequired,
-      label: PropTypes.string.isRequired,
-    })),
-  }).isRequired,
-};
+import List from 'features/filters/components/show/list';
 
 @observer
 class ListContainer extends Component {
-  static propTypes = propTypes;
+  static propTypes = {
+    editable: PropTypes.bool,
+    list: MobxTypes.observableObject.isRequired,
+    options: PropTypes.shape({
+      listText: PropTypes.string,
+      listTypes: PropTypes.arrayOf(PropTypes.string),
+      dateRanges: PropTypes.arrayOf(PropTypes.shape({
+        value: PropTypes.string.isRequired,
+        label: PropTypes.string.isRequired,
+      })),
+    }).isRequired,
+  };
+
+  static defaultProps = {
+    editable: false,
+  };
 
   onChange = ({ value }) => {
     const { list, } = this.props;

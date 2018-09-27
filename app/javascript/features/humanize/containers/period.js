@@ -3,33 +3,27 @@ import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import moment from 'moment';
 import HumanizePeriod from 'features/humanize/components/period';
 
-const propTypes = {
-  value: MobxTypes.observableObject.isRequired,
-};
-
 const DATE_FORMAT = 'll';
 
 @observer
 class HumanizePeriodContainer extends Component {
-  static propTypes = propTypes;
+  static propTypes = {
+    value: MobxTypes.observableObject.isRequired,
+  };
 
-  getDate() {
+  _getDate() {
     const { value, } = this.props;
 
     if (value.isInterval && value.hasDuration) {
-      const [
-        start, end,
-      ] = value.intervalAsDays;
+      const [start, end] = value.intervalAsDays;
 
-      return `from ${end}-${start}`;
+      return `${end}–${start}`;
     }
 
     if (value.isInterval && !value.hasDuration) {
-      const [
-        start, end,
-      ] = value.interval;
+      const [start, end] = value.interval;
 
-      return `${moment(start).format(DATE_FORMAT)} - ${moment(end).format(DATE_FORMAT)}`;
+      return `${moment(start).format(DATE_FORMAT)}–${moment(end).format(DATE_FORMAT)}`;
     }
 
     if (value.isLastXDays) {
@@ -45,19 +39,16 @@ class HumanizePeriodContainer extends Component {
 
   render() {
     const { value, } = this.props;
-    const {
-      label, unit, units, suffix,
-    } = value.definition;
+    const { label, unit, units, suffix, } = value.definition;
 
     return (
       <HumanizePeriod
-        preset={value.preset}
-        usePreset={value.isPreset && !value.isLastXDays}
         label={label}
+        presetOnly={value.isPreset && !value.isLastXDays}
         unit={unit}
         units={units}
         suffix={suffix}
-        date={this.getDate()}
+        date={this._getDate()}
       />
     );
   }

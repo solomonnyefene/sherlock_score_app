@@ -9,16 +9,12 @@ const FILTER_TYPES = {
   event: Node,
   property: Node,
   score: Node,
-  trend: Node,
+  score_trend: Node,
 };
 
 class Filter extends Node {
   @observable options = {};
   @observable attributes = {};
-
-  @computed get requiresDateRange () {
-    return true;
-  }
 
   static parse (json) {
     if (json instanceof Node) {

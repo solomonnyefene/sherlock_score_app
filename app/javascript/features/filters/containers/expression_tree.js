@@ -3,8 +3,8 @@ import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import { injectStores } from 'lib/stores';
 import { ALL, } from 'features/date_picker/constants/index';
-import List from 'features/filters/containers/list';
-import Node from 'features/filters/containers/node';
+import List from 'features/filters/containers/show/list';
+import Node from 'features/filters/containers/show/node';
 import { AND, OR, } from 'features/filters/constants/index';
 import Loading from 'components/loading';
 

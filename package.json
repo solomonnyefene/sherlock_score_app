@@ -16,6 +16,7 @@
     "classnames": "^2.2.5",
     "dotenv": "^4.0.0",
     "faker": "4.1.0",
+    "font-awesome": "^4.7.0",
     "freezer-js": "0.13.0",
     "graphql": "^0.13.2",
     "graphql-tag": "^2.9.2",

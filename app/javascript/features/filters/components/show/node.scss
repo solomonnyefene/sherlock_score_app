@@ -1,0 +1,18 @@
+@import '../../../../lib/ui_common/score_theme.scss';
+
+.humanize {
+  padding: 10px;
+  background-color: $contrastBackground;
+  border-radius: 5px;
+  display: inline-block;
+  margin-bottom: 5px;
+}
+
+.action {
+  margin-left: 5px;
+  cursor: pointer;
+
+  path {
+    fill: $lightTextColor;
+  }
+}
