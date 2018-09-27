@@ -44,9 +44,10 @@ class ComparisonEditorContainer extends Component {
   };
 
   _handleChangeComparisonString = ({ target: { value } }) => {
-    const { filter, min, max } = this.props;
+    const { filter, min, max, coerceNumeric } = this.props;
     const isNumeric = !!find(NUMERIC_MODES, { key: filter.comparisonMode })
-    const comparisonString = isNumeric ? this._bound(value, min, max) : value;
+    const bounded = isNumeric ? this._bound(value, min, max) : value;
+    const comparisonString = `${bounded}`;
 
     filter.update({ comparisonString });
   };
@@ -67,6 +68,7 @@ class ComparisonEditorContainer extends Component {
 
   render () {
     const { filter, options } = this.props;
+    const isNumeric = !!find(NUMERIC_MODES, { key: filter.comparisonMode });
 
     return (
       <ComparisonEditor
@@ -79,6 +81,7 @@ class ComparisonEditorContainer extends Component {
         onChangeComparisonString={this._handleChangeComparisonString}
         onChangeComparisonRangeMin={this._handleChangeComparisonRangeMin}
         onChangeComparisonRangeMax={this._handleChangeComparisonRangeMax}
+        isNumeric={isNumeric}
       />
     );
   }

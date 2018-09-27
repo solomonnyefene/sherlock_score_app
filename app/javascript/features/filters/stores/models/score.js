@@ -1,8 +1,8 @@
 import { observable, computed, action, set, } from 'mobx';
 import { Model, } from 'lib/stores';
-import { find, omitBy, isUndefined, isNull, isInteger, isBoolean, } from 'lodash';
+import { find, omitBy, isUndefined, isNull, isInteger, isBoolean, isString, isEmpty, } from 'lodash';
 import {
-  DEFAULT_SCORE_FILTER_COMPARISON_MODE, DEFAULT_SCORE_FILTER_COMPARISON_STRING,
+  DEFAULT_SCORE_FILTER_COMPARISON_MODE, DEFAULT_COMPARISON_STRING,
   DEFAULT_COMPARISON_RANGE_MIN, DEFAULT_COMPARISON_RANGE_MAX,
 } from 'features/filters/constants/defaults';
 import { NUMERIC_MODES } from 'features/filters/constants/comparison_modes';
@@ -11,7 +11,7 @@ import ScoresStore from 'features/score/stores/stores';
 class Score extends Model {
   @observable negate = false;
   @observable comparisonMode = DEFAULT_SCORE_FILTER_COMPARISON_MODE;
-  @observable comparisonString = DEFAULT_SCORE_FILTER_COMPARISON_STRING;
+  @observable comparisonString = DEFAULT_COMPARISON_STRING;
   @observable comparisonRangeMin;
   @observable comparisonRangeMax;
   @observable scoreId;
@@ -30,17 +30,10 @@ class Score extends Model {
     return (
       this.hasValidNegate &&
       this.hasValidComparisonMode &&
-      (this.hasValidComparisonString || this.hasValidComparisonRange) &&
+      this.hasValidComparisonString &&
+      this.hasValidComparisonRange &&
       this.hasValidScoreId
     );
-  }
-
-  @computed get requiresComparisonRange () {
-    return this.comparisonMode === 'in_range';
-  }
-
-  @computed get requiresComparisonString () {
-    return !this.requiresComparisonRange;
   }
 
   @computed get hasValidComparisonMode () {
@@ -48,16 +41,39 @@ class Score extends Model {
   }
 
   @computed get hasValidComparisonString () {
-    return this.requiresComparisonString && isInteger(this.comparisonString);
+    return !this.requiresComparisonString || (
+      isString(this.comparisonString) &&
+      !isEmpty(this.comparisonString) &&
+      isInteger(parseInt(this.comparisonString, 10))
+    );
+  }
+
+  @computed get requiresComparisonString () {
+    return this.comparisonModeDefinition.comparisonString;
+  }
+
+  @computed get requiresComparisonRange () {
+    return this.comparisonModeDefinition.comparisonRange;
+  }
+
+  @computed get hasValidComparisonRangeMin () {
+    return !this.requiresComparisonRange || isInteger(this.comparisonRangeMin);
+  }
+
+  @computed get hasValidComparisonRangeMax () {
+    return !this.requiresComparisonRange || isInteger(this.comparisonRangeMax);
   }
 
   @computed get hasValidComparisonRange () {
-    return (
-      this.requiresComparisonRange &&
-      isInteger(this.comparisonRangeMin) &&
-      isInteger(this.comparisonRangeMax) &&
+    return !this.requiresComparisonRange || (
+      this.hasValidComparisonRangeMin &&
+      this.hasValidComparisonRangeMax &&
       this.comparisonRangeMin < this.comparisonRangeMax
     );
+  }
+
+  @computed get comparisonModeDefinition () {
+    return find(NUMERIC_MODES, { key: this.comparisonMode, });
   }
 
   @computed get hasValidNegate () {
@@ -79,7 +95,7 @@ class Score extends Model {
       errors.push('Please select a valid comparison mode.');
     }
 
-    if (!this.hasValidComparisonString && !this.hasValidComparisonRange) {
+    if (!(this.hasValidComparisonString && this.hasValidComparisonRange)) {
       errors.push('Please enter valid comparison values.');
     }
 
@@ -94,7 +110,7 @@ class Score extends Model {
     };
 
     if (this.requiresComparisonString) {
-      js.comparison_string = this.comparisonString;
+      js.comparison_string = parseInt(this.comparisonString, 10);
     }
 
     if (this.requiresComparisonRange) {
@@ -106,21 +122,19 @@ class Score extends Model {
   }
 
   updateComparisonMode = comparisonMode => {
-    if (comparisonMode === 'in_range') {
-      this.update({
-        comparisonMode,
-        comparisonRangeMin: DEFAULT_COMPARISON_RANGE_MIN,
-        comparisonRangeMax: DEFAULT_COMPARISON_RANGE_MAX,
-      });
-    } else {
-      this.update({
-        comparisonMode,
-        comparisonString: DEFAULT_SCORE_FILTER_COMPARISON_STRING,
-      });
-    }
+    this.update({
+      comparisonMode,
+      comparisonString: DEFAULT_COMPARISON_STRING,
+      comparisonRangeMin: DEFAULT_COMPARISON_RANGE_MIN,
+      comparisonRangeMax: DEFAULT_COMPARISON_RANGE_MAX,
+    });
   };
 
   @action update = (attributes) => {
+    if (isInteger(attributes.comparisonString)) {
+      attributes.comparisonString = `${attributes.comparisonString}`;
+    }
+
     set(this, attributes);
   };
 }

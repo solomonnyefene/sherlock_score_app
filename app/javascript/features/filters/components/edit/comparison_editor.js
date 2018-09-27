@@ -10,7 +10,7 @@ const ComparisonEditor = props => {
   const {
     comparisonMode, comparisonModes, comparisonRangeMin, comparisonRangeMax,
     comparisonString, onChangeComparisonMode, onChangeComparisonString,
-    onChangeComparisonRangeMin, onChangeComparisonRangeMax,
+    onChangeComparisonRangeMin, onChangeComparisonRangeMax, isNumeric,
   } = props;
   const options = comparisonModes.map(({ key, label }) => ({ value: key, label }));
   const value = find(options, { value: comparisonMode });
@@ -28,7 +28,7 @@ const ComparisonEditor = props => {
       {valueDefinition.comparisonString && (
         <div className={styles.field}>
           <input
-            type="text"
+            type={isNumeric ? 'number' : 'text'}
             className={styles.comparisonString}
             value={comparisonString}
             onChange={onChangeComparisonString}
