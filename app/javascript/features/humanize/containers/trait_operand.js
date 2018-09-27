@@ -1,0 +1,43 @@
+import React, { Component } from 'react';
+import PropTypes from 'prop-types';
+import { observer, PropTypes as MobxTypes, } from 'mobx-react';
+import { injectStores } from 'lib/stores';
+import { ALL_COMPARISON_MODES, } from 'features/filters/constants';
+import HumanizeTraitOperand from 'features/humanize/components/trait_operand';
+import HumanizeComparisonMode from 'features/humanize/components/comparison_mode';
+
+const stores = {
+  traitsStore: 'traitsStore',
+};
+
+@injectStores(stores)
+@observer
+class HumanizeTraitOperandContainer extends Component {
+  static propTypes = {
+    traitsStore: MobxTypes.observableObject.isRequired,
+    value: MobxTypes.observableObject.isRequired,
+  };
+
+  static defaultProps = {
+
+  };
+
+  render () {
+    const { value, traitsStore } = this.props;
+    const trait = traitsStore.traits.get(value.property);
+
+    return (
+      <HumanizeTraitOperand trait={trait.name}>
+        <HumanizeComparisonMode
+          comparisonMode={value.comparisonMode}
+          comparisonModes={ALL_COMPARISON_MODES}
+          comparisonString={`${value.comparisonString}`}
+          comparisonRangeMin={value.comparisonRangeMin}
+          comparisonRangeMax={value.comparisonRangeMax}
+        />
+      </HumanizeTraitOperand>
+    );
+  }
+}
+
+export default HumanizeTraitOperandContainer;

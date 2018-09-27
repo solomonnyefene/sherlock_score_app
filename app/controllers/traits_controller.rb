@@ -1,4 +1,4 @@
-class TraitsController < KmAuthenticatedController
+class TraitsController < Queries::QueryController
   load_and_authorize_resource :product
 
   after_action :close_reporting_db_connection

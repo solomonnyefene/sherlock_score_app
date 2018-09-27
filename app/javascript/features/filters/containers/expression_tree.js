@@ -1,0 +1,89 @@
+import React, { Component, } from 'react';
+import PropTypes from 'prop-types';
+import { observer, PropTypes as MobxTypes, } from 'mobx-react';
+import { injectStores } from 'lib/stores';
+import { ALL, } from 'features/date_picker/constants/index';
+import List from 'features/filters/containers/show/list';
+import Node from 'features/filters/containers/show/node';
+import { AND, OR, } from 'features/filters/constants/index';
+import Loading from 'components/loading';
+
+const stores = {
+  eventsStore: 'eventsStore',
+  traitsStore: 'traitsStore',
+};
+
+const TYPES = {
+  and: List,
+  or: List,
+  event: Node,
+  property: Node,
+  score: Node,
+  score_trend: Node,
+};
+
+@injectStores(stores)
+@observer
+class ExpressionTree extends Component {
+  static propTypes = {
+    editable: PropTypes.bool.isRequired,
+    expressionTree: MobxTypes.observableObject.isRequired,
+    eventsStore: MobxTypes.observableObject.isRequired,
+    options: PropTypes.shape({
+      listTextPrefix: PropTypes.string,
+      listTextSuffix: PropTypes.string,
+      allowDelete: PropTypes.bool,
+      listTypes: PropTypes.arrayOf(PropTypes.oneOf([
+        AND, OR,
+      ])),
+      dateRanges: PropTypes.arrayOf(PropTypes.shape({
+        value: PropTypes.string.isRequired,
+        label: PropTypes.string.isRequired,
+      })),
+    }),
+  };
+
+  static defaultProps = {
+    options: {
+      allowDelete: true,
+      listTypes: [
+        AND, OR,
+      ],
+      dateRanges: ALL,
+    },
+  };
+
+  componentDidMount () {
+    const { eventsStore, traitsStore } = this.props;
+
+    if (!eventsStore.events.items.length) {
+      eventsStore.events.loadEvents();
+    }
+
+    if (!traitsStore.traits.items.length) {
+      traitsStore.traits.loadTraits();
+    }
+  }
+
+  render() {
+    const { editable, expressionTree, options, eventsStore, traitsStore } = this.props;
+    const Editor = TYPES[expressionTree.type];
+
+    if (eventsStore.syncing || traitsStore.syncing) {
+      return <Loading />;
+    }
+
+    return (
+      <Editor
+        editable={editable}
+        type={expressionTree.type}
+        operands={expressionTree.operands}
+        list={expressionTree}
+        node={expressionTree}
+        options={options}
+      />
+    );
+  }
+}
+
+export default ExpressionTree;

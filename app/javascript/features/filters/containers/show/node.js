@@ -1,0 +1,66 @@
+import React, { Component, } from 'react';
+import PropTypes from 'prop-types';
+import { observer, PropTypes as MobxTypes, } from 'mobx-react';
+import Humanize from 'features/humanize/containers/humanize';
+import Node from 'features/filters/components/show/node';
+import List from 'features/filters/stores/models/list';
+import { deepCamelizeKeys, } from 'util/object';
+import Filter from 'features/filters/stores/models/filter';
+
+const propTypes = {
+  editable: PropTypes.bool.isRequired,
+  node: MobxTypes.observableObject.isRequired,
+  options: PropTypes.shape({
+    allowDelete: PropTypes.bool.isRequired,
+    dateRanges: PropTypes.arrayOf(PropTypes.shape({
+      value: PropTypes.string.isRequired,
+      label: PropTypes.string.isRequired,
+    })),
+  }).isRequired,
+};
+
+@observer
+class NodeContainer extends Component {
+  static propTypes = propTypes;
+
+  _onRemove = () => {
+    const { node, } = this.props;
+    const list = node.parentNode;
+
+    list.removeOperand(node);
+  };
+
+  _onSave = clone => {
+    const { node } = this.props;
+
+    // TODO: Save to server
+    node.update(deepCamelizeKeys(clone.toObject));
+  };
+
+  render() {
+    const { editable, node, options, } = this.props;
+    const hasDate = node.filter.requiresDateRange;
+    const text = <Humanize type="operand" value={node} />;
+    const dateRangeText = hasDate ?
+      <Humanize type="period" value={node.filter.dateRange} /> :
+      '';
+    const clone = Filter.parse(node.toObject);
+
+    return (
+      <Node
+        editable={editable}
+        node={node}
+        clone={clone}
+        text={text}
+        dateRangeText={dateRangeText}
+        onRemove={this._onRemove}
+        onSave={this._onSave}
+        errors={node.errorMessages}
+        showDateRange={node.requiresDateRange}
+        options={options}
+      />
+    );
+  }
+}
+
+export default NodeContainer;

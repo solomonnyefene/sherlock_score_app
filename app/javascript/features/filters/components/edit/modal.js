@@ -1,0 +1,63 @@
+import React from 'react';
+import PropTypes from 'prop-types';
+import { observer, PropTypes as MobxTypes, } from 'mobx-react';
+import { noop } from 'lodash';
+import NodeTypeSelector from 'features/filters/containers/edit/node_type_selector';
+import ButtonWithIcon from 'components/button_with_icon';
+
+import styles from 'features/filters/components/edit/modal.scss';
+
+const EditModal = ({ node, onCancel, onSave, isValid, children }) => {
+  const buttons = [
+    {
+      label: 'Cancel',
+      handler: onCancel,
+      style: styles.secondary,
+      isDisabled: false,
+    },
+    {
+      label: 'Save',
+      handler: onSave,
+      style: styles.primary,
+      isDisabled: !isValid
+    },
+  ];
+
+  return (
+    <div className={styles.container}>
+      <div className={styles.node}>
+        <NodeTypeSelector node={node} />
+      </div>
+      <div className={styles.filter}>
+        {children}
+        <div className={styles.footer}>
+          {buttons.map(({ label, handler, style, isDisabled }) => (
+            <ButtonWithIcon
+              key={label}
+              className={style}
+              onClick={handler}
+              disabled={isDisabled}
+            >
+              {label}
+            </ButtonWithIcon>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+EditModal.propTypes = {
+  node: MobxTypes.observableObject.isRequired,
+  onCancel: PropTypes.func,
+  onSave: PropTypes.func,
+  isValid: PropTypes.bool,
+};
+
+EditModal.defaultProps = {
+  onCancel: noop,
+  onSave: noop,
+  isValid: false,
+};
+
+export default observer(EditModal);

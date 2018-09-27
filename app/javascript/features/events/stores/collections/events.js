@@ -1,4 +1,5 @@
-import { action, } from 'mobx';
+import { action, computed } from 'mobx';
+import { orderBy } from 'lodash';
 import { Collection, } from 'lib/stores';
 import currentProductStore from 'features/current_product/store';
 
@@ -22,6 +23,11 @@ class Events extends Collection {
 
   getUnweighted (weighted) {
     return this.items.filter(event => !weighted.includes(event));
+  }
+
+  @computed
+  get alphabetize () {
+    return orderBy(this.items, event => event.name.toLowerCase(), 'asc');
   }
 }
 

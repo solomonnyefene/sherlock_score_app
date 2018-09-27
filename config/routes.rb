@@ -54,6 +54,7 @@ Rails.application.routes.draw do
     resources :products, only: [] do
       member do
         get :events
+        get :traits
         get :scores
       end
     end
