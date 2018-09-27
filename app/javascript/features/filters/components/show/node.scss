@@ -1,5 +1,9 @@
 @import '../../../../lib/ui_common/score_theme.scss';
 
+.container {
+  position: relative;
+}
+
 .humanize {
   padding: 10px;
   background-color: $contrastBackground;
@@ -15,4 +19,11 @@
   path {
     fill: $lightTextColor;
   }
+}
+
+.edit {
+  position: absolute;
+  left: 0;
+  z-index: 1;
+  background-color: $contentBackground;
 }

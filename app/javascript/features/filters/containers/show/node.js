@@ -30,6 +30,13 @@ class NodeContainer extends Component {
     list.removeOperand(node);
   };
 
+  _onSave = clone => {
+    const { node } = this.props;
+
+    // TODO: Save to server
+    node.update(deepCamelizeKeys(clone.toObject));
+  };
+
   render() {
     const { editable, node, options, } = this.props;
     const hasDate = node.filter.requiresDateRange;
@@ -47,6 +54,7 @@ class NodeContainer extends Component {
         text={text}
         dateRangeText={dateRangeText}
         onRemove={this._onRemove}
+        onSave={this._onSave}
         errors={node.errorMessages}
         showDateRange={node.requiresDateRange}
         options={options}

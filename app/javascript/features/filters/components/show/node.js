@@ -23,6 +23,7 @@ class Node extends Component {
       PropTypes.string, PropTypes.func, PropTypes.element,
     ]).isRequired,
     onRemove: PropTypes.func,
+    onSave: PropTypes.func,
     errors: PropTypes.arrayOf(PropTypes.string).isRequired,
     showDateRange: PropTypes.bool.isRequired,
     options: PropTypes.shape({
@@ -38,6 +39,7 @@ class Node extends Component {
     editable: false,
     isNestable: false,
     onRemove: noop,
+    onSave: noop,
   };
 
   state = {
@@ -52,8 +54,10 @@ class Node extends Component {
     }
   };
 
-  _onSave = () => {
-    this.setState({ editing: false, });
+  _onSave = clone => {
+    const { onSave } = this.props;
+
+    this.setState({ editing: false, }, () => onSave(clone));
   };
 
   _onCancel = () => {
@@ -115,11 +119,13 @@ class Node extends Component {
     const { clone, options } = this.props;
 
     return (
-      <EditModal
-        node={clone}
-        onSave={this._onSave}
-        onCancel={this._onCancel}
-      />
+      <div className={styles.edit}>
+        <EditModal
+          node={clone}
+          onSave={() => this._onSave(clone)}
+          onCancel={this._onCancel}
+        />
+      </div>
     );
   }
 
@@ -128,7 +134,7 @@ class Node extends Component {
     const { editing } = this.state;
 
     return (
-      <div>
+      <div className={styles.container}>
         {this._renderSummary()}
         {editing && this._renderEditor()}
         {!!errors.length && <ErrorList errors={errors} />}
