@@ -1,6 +1,6 @@
 import { observable, computed, action, set, } from 'mobx';
 import { Model, } from 'lib/stores';
-import { find, omitBy, isUndefined, isNull, isInteger, isBoolean, isString, isEmpty, } from 'lodash';
+import { find, omitBy, isNil, isInteger, isBoolean, isString, isEmpty, } from 'lodash';
 import {
   DEFAULT_SCORE_FILTER_COMPARISON_MODE, DEFAULT_COMPARISON_STRING,
   DEFAULT_COMPARISON_RANGE_MIN, DEFAULT_COMPARISON_RANGE_MAX,
@@ -118,7 +118,7 @@ class Score extends Model {
       js.comparison_range_max = this.comparisonRangeMax;
     }
 
-    return omitBy(js, value => isNull(value) || isUndefined(value));
+    return omitBy(js, isNil);
   }
 
   updateComparisonMode = comparisonMode => {

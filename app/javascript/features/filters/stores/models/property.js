@@ -1,7 +1,7 @@
 import { observable, computed, action, set, } from 'mobx';
 import { Model, } from 'lib/stores';
 import Period from 'features/date_picker/stores/models/period';
-import { find, omitBy, isUndefined, isNull, isEmpty, isString, isInteger, isBoolean, } from 'lodash';
+import { find, omitBy, isNil, isEmpty, isString, isInteger, isBoolean, } from 'lodash';
 import {
   ALL_COMPARISON_MODES, DEFAULT_DATE_RANGE, DEFAULT_COMPARISON_MODE,
   DEFAULT_COMPARISON_STRING, DEFAULT_COMPARISON_RANGE_MIN,
@@ -149,7 +149,7 @@ class Property extends Model {
       js.comparison_range_max = this.comparisonRangeMax;
     }
 
-    return omitBy(js, value => isNull(value) || isUndefined(value));
+    return omitBy(js, isNil);
   }
 
   @computed get comparisonModeDefinition() {

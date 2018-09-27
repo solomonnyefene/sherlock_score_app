@@ -1,6 +1,6 @@
 import { observable, computed, action, } from 'mobx';
 import { Model, } from 'lib/stores';
-import { noop, isNull, isUndefined, omitBy, uniqueId, } from 'lodash';
+import { noop, isNil, omitBy, uniqueId, } from 'lodash';
 import Event from './event';
 import Property from './property';
 import Score from './score';
@@ -100,7 +100,7 @@ class Node extends Model {
       js.date_range = null;
     }
 
-    return omitBy(js, value => isNull(value) || isUndefined(value));
+    return omitBy(js, isNil);
   }
 
   @action setType = (type) => {

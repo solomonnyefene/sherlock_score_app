@@ -1,5 +1,5 @@
 import { observable, computed, } from 'mobx';
-import { find, omitBy, isUndefined, isNull, isInteger, isBoolean, } from 'lodash';
+import { find, omitBy, isNil, isInteger, isBoolean, } from 'lodash';
 import Property from './property';
 import { FREQUENCIES, } from '../../constants';
 import eventsStore from 'features/events/stores/events';
@@ -95,7 +95,7 @@ class Event extends Property {
 
     const js = this.withProperty ? { ...eventJS, ...propertyJS, } : eventJS;
 
-    return omitBy(js, value => isNull(value) || isUndefined(value));
+    return omitBy(js, isNil);
   }
 }
 

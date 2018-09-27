@@ -1,6 +1,6 @@
 import { observable, computed, action, set, } from 'mobx';
 import { Model, } from 'lib/stores';
-import { toInteger, find, omitBy, isNull, isUndefined, } from 'lodash';
+import { toInteger, find, omitBy, isNil, } from 'lodash';
 import moment from 'moment';
 import { ALL, LAST, } from '../../constants';
 
@@ -138,7 +138,7 @@ class Period extends Model {
       preset: this.preset,
     };
 
-    return find(ALL, omitBy(criteria, value => isNull(value) || isUndefined(value)));
+    return find(ALL, omitBy(criteria, isNil));
   }
 
   // Methods for presets
