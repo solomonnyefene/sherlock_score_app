@@ -1,7 +1,7 @@
-@import '../lib/ui_common/theme.scss';
+@import '../lib/ui_common/score_theme.scss';
 
 .traits {
-  color: $graySlate;
+  color: $darkTextColor;
 
   .trait {
     display: flex;
@@ -17,7 +17,6 @@
   }
 
   .showMore {
-    color: $grayMidnight;
     font-weight: bold;
     font-size: 12px;
   }

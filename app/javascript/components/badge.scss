@@ -1,7 +1,9 @@
+@import '../lib/ui_common/score_theme.scss';
+
 .badge {
-  background: $lightGrayBg;
+  background: $contrastBackground;
   font-size: 10px;
   padding: 7.5px 6px;
   border-radius: 2px;
-  border: 1px solid $lightGrayBorder;
+  border: 1px solid $borderColor;
 }

@@ -1,12 +1,10 @@
-@import '../lib/ui_common/theme.scss';
+@import '../lib/ui_common/score_theme.scss';
 
 .cell {
   background: $white;
-  border: 1px solid $black20;
+  border: 1px solid $borderColor;
   border-radius: 5px;
 }
-
-$grayBorder: #CEDBDB;
 
 .wrapper {
   display: flex;
@@ -30,7 +28,7 @@ $grayBorder: #CEDBDB;
 
   .segmentsContainer {
     padding: 20px 30px;
-    border-top: 1px solid #E9F0F0;
+    border-top: 1px solid $borderColor;
 
     .segments {
       margin-top: 20px;
@@ -45,7 +43,7 @@ $grayBorder: #CEDBDB;
   .chartHeader {
     padding: 30px;
     font-weight: bold;
-    border-bottom: 1px solid $grayBorder;
+    border-bottom: 1px solid $borderColor;
 
     & > .fa-caret-down {
       margin-left: 10px;
@@ -76,12 +74,12 @@ $grayBorder: #CEDBDB;
 
     .numberWrapper {
       margin-top: 20px;
-      color: $grayMidnight;
+      color: $darkTextColor;
       font-size: 12px;
    
       .number {
         font-size: 18px;
-        color: $greenAqua;
+        color: $carribbeanGreen;
       }
     }
   }
@@ -113,82 +111,12 @@ $grayBorder: #CEDBDB;
   }
 
   h1 {
-    color: white;
+    color: $white;
     font-size: 18px;
     margin-top: 10px;
   }
 
   .tableCard {
     margin-bottom: 50px;
-  }
-}
-
-.container {
-  display: grid;
-  grid-template-columns: 315px 1fr;
-  grid-gap: 25px;
-  padding: 0 25px;
-  margin-bottom: 25px;
-
-  .stats {
-    grid-column: 1;
-
-    h1 {
-      height: 40px;
-      background: $black00;
-      padding: 0 25px;
-      line-height: 40px;
-      border-bottom: 1px solid $black15;
-      margin-bottom: 20px;
-      border-radius: 5px 5px 0 0;
-    }
-
-    ul {
-      padding: 0 0 25px 25px;
-
-      li {
-        height: 40px;
-      }
-
-      .trait {
-        line-height: 40px;
-        width: 50%;
-        float: left;
-        font-weight: bold;
-      }
-      .value {
-        line-height: 40px;
-        width: 50%;
-        float: left;
-      }
-    }
-  }
-
-  .people {
-    grid-column: 1/3;
-
-    h1.count {
-      font-size: 18px;
-      color: $blueMidnight;
-      margin: 20px 32px;
-      position: relative;
-
-      .activeUsers {
-        margin-left: 14px;
-        font-size: 16px;
-        color: #aaa;
-        font-weight: normal;
-      }
-    }
-  }
-}
-
-.donut {
-  display: inline-block;
-  top: 8px;
-  margin-left: 8px;
-
-  text {
-    display: none;
   }
 }

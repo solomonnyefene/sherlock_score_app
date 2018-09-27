@@ -5,10 +5,12 @@ import moment from 'moment';
 import createRange from 'lodash/range';
 
 import styles from './details.scss';
+import theme from '../lib/ui_common/score_theme.scss';
 import LineChart from 'components/charts/line';
 import Donut from 'components/donut';
 import Avatar from 'components/avatar';
 import Card from 'components/card';
+import Badge from 'components/badge';
 import TabbedView from 'components/tabbed_view';
 import TraitList from 'components/trait_list';
 import Table from 'components/table/simple';
@@ -80,13 +82,6 @@ const COLUMNS = [
     type: 'scoreChange',
     render: ({ score_change, score_last_period, score }) => ({ score_change, score_last_period, score })
   }
-];
-
-const LOADER_EVENTS = [
-  { name: 'Event A' },
-  { name: 'Event B' },
-  { name: 'Event C' },
-  { name: 'Event D' }
 ];
 
 const stores = {
@@ -250,7 +245,7 @@ export default class AccountDetails extends Component {
           <Card>
             <div className={styles.photoContainer}>
               <Avatar email="none" size={75} className={styles.center} />
-              <h1>{name.value || 'VR Resíduos' || account.id}</h1>
+              <h1>{name.value || account.id}</h1>
             </div>
             <div className={styles.innerContainer}>
               <h5>Traits</h5>
@@ -276,12 +271,12 @@ export default class AccountDetails extends Component {
                     <Donut
                       percent={score * 100}
                       text={score ? round(score * 100, 1) : '-'}
-                      fillColor="#45c29e"
-                      textColor="#45c29e"
+                      fillColor={theme.carribbeanGreen}
+                      textColor={theme.carribbeanGreen}
                       bottomLabel="Avg score"
                       radius={70}
                       strokeWidth={10}
-                      bottomTextColor="#ADBBBC"
+                      bottomTextColor={theme.lightTextColor}
                     />
                   </div>
                   <div className={styles.numberWrapper}>
@@ -297,7 +292,7 @@ export default class AccountDetails extends Component {
                   </div>
                 </div>
                 <div className={styles.chart}>
-                  <LineChart data={this.chartData()} hideDate={true} />
+                  <LineChart data={this.chartData()} hideDate />
                 </div>
               </div>
             </div>
@@ -314,7 +309,8 @@ export default class AccountDetails extends Component {
                     initialSortDirection={account.activePeople.order}
                     data={account.activePeople.results}
                     columns={columns}
-                    fixedColumn={true} />
+                    fixedColumn
+                  />
                   <div className={styles.footer}>
                     <Paginator
                       onPageChange={this.onPageChange}

@@ -1,21 +1,21 @@
-@import '../lib/ui_common/theme.scss';
+@import '../lib/ui_common/score_theme.scss';
 
 .tabs {
   padding: 8px 0 0 16px;
-  border-bottom: 1px solid $lightGrayBorder;
+  border-bottom: 1px solid $borderColor;
 
   .tab {
     display: inline-block;
     font-size: 12px;
     text-transform: uppercase;
-    color: $inactiveGray;
+    color: $lightTextColor;
     padding: 14px 0;
     margin: 0 16px;
     cursor: pointer;
   }
 
   .activeTab {
-    color: $activeBlue;
-    border-bottom: 3px solid $activeBlue;
+    color: $linkColor;
+    border-bottom: 3px solid $linkColor;
   }
 }

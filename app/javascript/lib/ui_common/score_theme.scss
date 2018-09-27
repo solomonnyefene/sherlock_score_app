@@ -12,6 +12,15 @@ $white: #ffffff;
 $whiteLilac: #f7f9fc;
 $yellowSea: #f4aa33;
 $blueSherlock: #4E566B;
+$transparent: rgba(0,0,0,.08);
+
+// intensity
+$percent100: $carribbeanGreen;
+$percent80: $blueDeFrance;
+$percent60: $lemon;
+$percent40: $yellowSea;
+$percent20: $mandy;
+$percent0: $whiteLilac;
 
 // theme
 $blueMidnight: #51596D;
@@ -27,12 +36,54 @@ $disabledPrimaryButton: rgba(94, 194, 159, 0.5);
 $secondaryButton: $black05;
 $primaryButtonText: $whiteLilac;
 
+// application
 $leastEngaged: $yellowSea;
 $passive: $lemon;
 $engaged: $blueDeFrance;
 $mostEngaged: $carribbeanGreen;
-
 $sherlock: $blueDeFrance;
 $detective: $deepLilac;
 $apprentice: $mandy;
 
+:export {
+  black05: $black05;
+  black15: $black15;
+  blueDeFrance: $blueDeFrance;
+  carribbeanGreen: $carribbeanGreen;
+  deepLilac: $deepLilac;
+  grayMidnight: $grayMidnight;
+  lemon: $lemon;
+  mandy: $mandy;
+  silverChalice: $silverChalice;
+  white: $white;
+  whiteLilac: $whiteLilac;
+  yellowSea: $yellowSea;
+  blueSherlock: $blueSherlock;
+  transparent: $transparent;
+
+  percent100: $percent100;
+  percent80: $percent80;
+  percent60: $percent60;
+  percent40: $percent40;
+  percent20: $percent20;
+  percent0: $percent0;
+
+  blueMidnight: $blueMidnight;
+  appBackground: $whiteLilac;
+  borderColor: $black15;
+  contentBackground: $white;
+  contrastBackground: $black05;
+  darkTextColor: $grayMidnight;
+  lightTextColor: $silverChalice;
+  linkColor: $blueDeFrance;
+  primaryButton: $carribbeanGreen;
+  secondaryButton: $black05;
+  
+  leastEngaged: $yellowSea;
+  passive: $lemon;
+  engaged: $blueDeFrance;
+  mostEngaged: $carribbeanGreen;
+  sherlock: $blueDeFrance;
+  detective: $deepLilac;
+  apprentice: $mandy;
+}
