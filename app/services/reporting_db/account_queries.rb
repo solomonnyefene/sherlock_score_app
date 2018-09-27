@@ -117,7 +117,8 @@ module ReportingDB
       query(%[
         SELECT
           days_ago,
-          AVG(score) AS score
+          AVG(score) AS avg_score,
+          SUM(score) AS total_score
         FROM user_groups
         INNER JOIN (
           SELECT

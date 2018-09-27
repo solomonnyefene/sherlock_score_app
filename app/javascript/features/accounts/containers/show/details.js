@@ -1,13 +1,9 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
-import moment from 'moment';
-import createRange from 'lodash/range';
+import uuid from 'uuid/v4';
 
 import styles from './details.scss';
-import theme from '../lib/ui_common/score_theme.scss';
-import LineChart from 'components/charts/line';
-import Donut from 'components/donut';
 import Avatar from 'components/avatar';
 import Card from 'components/card';
 import Badge from 'components/badge';
@@ -19,24 +15,18 @@ import { round } from 'util/format';
 import { graphql } from 'react-apollo';
 import gql from 'graphql-tag';
 import { injectStores } from 'lib/stores';
-
-const DATE_FORMAT = 'll';
+import GraphContainer from './graph';
 
 const QUERY = gql`
   query Account($id: Int!, $scoreId: Int!, $first: Int, $after: Int, $by: String, $order: Order) {
 	  account(id: $id, score_id: $scoreId) {
 	  	id
       name
-      score
       excluded
       totalPeopleCount: total_people_count
       traits {
         name
         value
-      }
-      scoreOverTime: score_over_time {
-        days_ago
-        score
       }
       activePeople: active_people(first: $first, after: $after, by: $by, order: $order) {
         total
@@ -163,32 +153,9 @@ export default class AccountDetails extends Component {
     })
   }
 
-  chartData = () => {
-    const scoreOverTime = this.props.data.account.scoreOverTime
-    const range = 30
-    const { lastExport } = this.context
-
-    moment.locale()
-
-    return createRange(range)
-    .map(days_ago => scoreOverTime.find(s => s.days_ago === days_ago) || ({ days_ago, score: 0 }))
-    .reverse()
-    .map(({ score, days_ago }) => {
-      const roundedScore = round(score * 100, 1)
-      const date = moment(lastExport).subtract(days_ago, 'days').format(DATE_FORMAT)
-
-      return {
-        date,
-        score: roundedScore
-      }
-    })
-  }
-
   render () {
-    const { data } = this.props
+    const { data, id } = this.props
     const { networkStatus, error, account } = data
-
-    const score = (account && account.score) || 0
 
     const { stripe_plan_id } = this.context.subscription
 
@@ -228,12 +195,14 @@ export default class AccountDetails extends Component {
 
     const traits = [
       {
-        label: 'Active users',
+        id: uuid(),
+        name: 'Active users',
         value: account.activePeople.total.toString(),
         visible: true
       },
       {
-        label: 'Total users',
+        id: uuid(),
+        name: 'Total users',
         value: account.totalPeopleCount.toString(),
         visible: true
       }
@@ -249,7 +218,7 @@ export default class AccountDetails extends Component {
             </div>
             <div className={styles.innerContainer}>
               <h5>Traits</h5>
-              <TraitList traits={traits} />
+              <TraitList traits={traits.concat(account.traits)} />
             </div>
             {/*<div className={styles.segmentsContainer}>
               <h5>Segments</h5>
@@ -261,41 +230,7 @@ export default class AccountDetails extends Component {
         </div>
         <div className={styles.right}>
           <Card className={styles.chartCard}>
-            <div className={styles.chartHeader}>
-              Average score {/*<i className="fa fa-caret-down"/>*/}
-            </div>
-            <div className={styles.chartBody}>
-              <div className={styles.chartMetrics}>
-                <div className={styles.pieAndLabel}>
-                  <div className={styles.donutWrapper}>
-                    <Donut
-                      percent={score * 100}
-                      text={score ? round(score * 100, 1) : '-'}
-                      fillColor={theme.carribbeanGreen}
-                      textColor={theme.carribbeanGreen}
-                      bottomLabel="Avg score"
-                      radius={70}
-                      strokeWidth={10}
-                      bottomTextColor={theme.lightTextColor}
-                    />
-                  </div>
-                  <div className={styles.numberWrapper}>
-                    {/*<span className={styles.number}>+ 14%</span> vs last period*/}
-                  </div>
-                </div>
-              </div>
-              <div className={styles.chartContainer}>
-                <div className={styles.chartTitle}>
-                  <h6>Average score over time</h6>
-                  <div className={styles.selectContainer}>
-                    {/* <Select options={OPTIONS} value={30} /> */}
-                  </div>
-                </div>
-                <div className={styles.chart}>
-                  <LineChart data={this.chartData()} hideDate />
-                </div>
-              </div>
-            </div>
+            <GraphContainer id={id} />
           </Card>
           <Card className={styles.tableCard}>
             <TabbedView>

@@ -1,0 +1,164 @@
+import React from 'react';
+import { observer } from 'mobx-react';
+import { graphql } from 'react-apollo';
+import gql from 'graphql-tag';
+import moment from 'moment';
+import createRange from 'lodash/range';
+import get from 'lodash/get';
+
+import { injectStores } from 'lib/stores';
+import theme from '../../../../lib/ui_common/score_theme.scss';
+import LineChart from 'components/charts/line';
+import Donut from 'components/donut';
+import styles from './graph.scss';
+import { round } from 'util/format';
+import Select from 'components/km_select';
+
+const DATE_FORMAT = 'll';
+
+const getGraphData = (scoreKey, scoreOverTime, range, lastExport) => {
+  moment.locale();
+
+  return createRange(range)
+  .map(daysAgo => scoreOverTime.find(s => s.daysAgo === daysAgo) || ({ daysAgo, [scoreKey]: 0 }))
+  .reverse()
+  .map(({ daysAgo, ...props }) => {
+    const score = props[scoreKey];
+    const roundedScore = round(score * 100, 1);
+    const date = moment(lastExport).subtract(daysAgo, 'days').format(DATE_FORMAT);
+
+    return {
+      date,
+      score: roundedScore
+    }
+  })
+};
+
+const METRICS = {
+  avgScore: {
+    name: 'avgScore',
+    title: 'Average score',
+    graphTitle: 'Average score over time',
+    graphData: getGraphData.bind(null, 'avgScore'),
+    color: theme.carribbeanGreen,
+    getMetric: (account) => round((account.score || 0) * 100, 1)
+  },
+  totalScore: {
+    name: 'totalScore',
+    title: 'Total score',
+    graphTitle: 'Total score over time',
+    graphData: getGraphData.bind(null, 'totalScore'),
+    color: theme.blueDeFrance,
+    getMetric: (account) => round(get(account, 'scoreOverTime[0].totalScore', 0))
+  }
+};
+
+const OPTIONS = [
+  { name: 'Last 30 days', key: 30 },
+  { name: 'Last 60 days', key: 60 },
+  { name: 'Last 90 days', key: 90 }
+];
+
+const QUERY = gql`
+  query Test($id: Int!, $scoreId: Int!) {
+    account(id: $id, score_id: $scoreId) {
+      id
+      score
+      scoreOverTime: score_over_time {
+        daysAgo: days_ago
+        avgScore: avg_score
+        totalScore: total_score
+      }
+    }
+  }
+`
+
+const stores = {
+  scoresStore: 'scoresStore'
+};
+
+const options = ({ scoresStore, id }) => ({
+  variables: {
+    id: parseInt(id, 10),
+    scoreId: scoresStore.currentScoreId
+  }
+});
+
+@injectStores(stores)
+@observer
+@graphql(QUERY, { options })
+export default class GraphContainer extends React.Component {
+  state = {
+    metric: 'avgScore',
+    period: 30
+  };
+
+  handleToggleMetric() {
+    const { metric } = this.state;
+    this.setState({ metric: metric === 'avgScore' ? 'totalScore' : 'avgScore' });
+  }
+
+  handleChangePeriod = ({ key }) => {
+    this.setState({ period: key });
+  };
+
+  render() {
+    const { account } = this.props.data;
+    const metric = METRICS[this.state.metric];
+
+    if (!account) {
+      return 'Loading...';
+    }
+
+    const score = metric.getMetric(account);
+    const graphData = metric.graphData(
+      account.scoreOverTime,
+      this.state.period,
+      this.context.lastExport
+    );
+
+    return (
+      <React.Fragment>
+        <div className={styles.chartHeader} onClick={() => this.handleToggleMetric()}>
+          {metric.title} <i className="fa fa-caret-down"/>
+        </div>
+        <div className={styles.chartBody}>
+          <div className={styles.chartMetrics}>
+            <div className={styles.pieAndLabel}>
+              <div className={styles.donutWrapper}>
+                <Donut
+                  percent={score}
+                  text={score ? score : '-'}
+                  fillColor={metric.color}
+                  textColor={metric.color}
+                  bottomLabel={metric.title}
+                  radius={70}
+                  strokeWidth={10}
+                  bottomTextColor={theme.lightTextColor}
+                />
+              </div>
+              <div className={styles.numberWrapper}>
+                {/*<span className={styles.number}>+ 14%</span> vs last period*/}
+              </div>
+            </div>
+          </div>
+          <div className={styles.chartContainer}>
+            <div className={styles.chartTitle}>
+              <h6>{metric.graphTitle}</h6>
+              <div className={styles.selectContainer}>
+                <Select
+                  options={OPTIONS}
+                  value={this.state.period}
+                  onChange={this.handleChangePeriod}
+                />
+              </div>
+            </div>
+            <div className={styles.chart}>
+              <LineChart data={graphData} lineStroke={metric.color} hideDate />
+            </div>
+          </div>
+        </div>
+      </React.Fragment>
+    )
+  }
+}
