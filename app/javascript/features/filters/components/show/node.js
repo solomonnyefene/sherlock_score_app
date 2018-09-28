@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import { noop } from 'lodash';
 import Icon from 'components/core/icon';
+import Overlay from 'components/core/overlay';
 import NodeTypeSelector from 'features/filters/containers/edit/node_type_selector';
 import ErrorList from 'features/filters/components/error_list';
 import EditModal from 'features/filters/containers/edit/modal';
@@ -119,12 +120,15 @@ class Node extends Component {
     const { clone, options } = this.props;
 
     return (
-      <div className={styles.edit}>
-        <EditModal
-          node={clone}
-          onSave={() => this._onSave(clone)}
-          onCancel={this._onCancel}
-        />
+      <div>
+        <Overlay type="fixed" onClick={this._onCancel} className={styles.overlay} />
+        <div className={styles.edit}>
+          <EditModal
+            node={clone}
+            onSave={() => this._onSave(clone)}
+            onCancel={this._onCancel}
+          />
+        </div>
       </div>
     );
   }
