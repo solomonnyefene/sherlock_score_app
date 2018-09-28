@@ -1,6 +1,7 @@
 @import '../lib/ui_common/score_theme.scss';
 
 .badge {
+  color: $darkTextColor;
   background: $contrastBackground;
   font-size: 10px;
   padding: 7.5px 6px;

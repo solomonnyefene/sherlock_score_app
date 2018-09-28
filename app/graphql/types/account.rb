@@ -57,6 +57,15 @@ Types::Account = GraphQL::ObjectType.define do
     }
   end
 
+  field :segments do
+    type !types[!Types::Segment]
+    resolve -> (group, args, ctx) {
+      score = ctx[:score]
+
+      Segment.where(product_id: score.product_id, score_id: score.id).all
+    }
+  end
+
   field :events do
     type !types[!Types::EventCountType]
     resolve -> (person, args, ctx) {
@@ -105,4 +114,14 @@ Types::Account = GraphQL::ObjectType.define do
       db.count_total_users_for_group(group["id"], score.id)
     }
   end
+
+  field :total_active_people_count do
+    type !types.Int
+    resolve -> (group, args, ctx) {
+      db, score = ctx[:db], ctx[:score]
+
+      db.count_active_users_for_group(group["id"], score.id, lookback: score.lookback)
+    }
+  end
+
 end

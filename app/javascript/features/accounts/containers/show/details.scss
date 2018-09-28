@@ -26,20 +26,6 @@
     font-weight: thin;
   }
 
-  .segmentsContainer {
-    padding: 20px 30px;
-    border-top: 1px solid $borderColor;
-
-    .segments {
-      margin-top: 20px;
-
-      .segment {
-        display: inline-block;
-        margin: 5px;
-      }
-    }
-  }
-
   .chartCard {
     box-shadow: 0 1px 4px 0 rgba(0,0,0,0.15);
   }

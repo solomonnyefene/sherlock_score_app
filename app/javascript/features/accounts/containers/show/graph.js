@@ -60,7 +60,7 @@ const OPTIONS = [
 ];
 
 const QUERY = gql`
-  query Test($id: Int!, $scoreId: Int!) {
+  query Account($id: Int!, $scoreId: Int!) {
     account(id: $id, score_id: $scoreId) {
       id
       score
@@ -106,16 +106,17 @@ export default class GraphContainer extends React.Component {
     const { account } = this.props.data;
     const metric = METRICS[this.state.metric];
 
-    if (!account) {
-      return 'Loading...';
-    }
+    let graphData;
+    let score;
 
-    const score = metric.getMetric(account);
-    const graphData = metric.graphData(
-      account.scoreOverTime,
-      this.state.period,
-      this.context.lastExport
-    );
+    if (account) {
+      score = metric.getMetric(account);
+      graphData = metric.graphData(
+        account.scoreOverTime,
+        this.state.period,
+        this.context.lastExport
+      );
+    }
 
     return (
       <React.Fragment>
@@ -154,7 +155,13 @@ export default class GraphContainer extends React.Component {
               </div>
             </div>
             <div className={styles.chart}>
-              <LineChart data={graphData} lineStroke={metric.color} hideDate />
+              {graphData && (
+                <LineChart
+                  data={graphData}
+                  lineStroke={metric.color}
+                  hideDate
+                />
+              )}
             </div>
           </div>
         </div>
