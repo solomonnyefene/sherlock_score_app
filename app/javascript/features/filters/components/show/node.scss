@@ -7,9 +7,15 @@
 .humanize {
   padding: 10px;
   background-color: $contrastBackground;
+  border: 1px solid $contrastBackground;
   border-radius: 5px;
   display: inline-block;
   margin-bottom: 5px;
+
+  &:hover {
+    border: 1px solid $borderColor;
+    cursor: pointer;
+  }
 }
 
 .action {
