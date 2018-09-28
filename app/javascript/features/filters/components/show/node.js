@@ -68,17 +68,6 @@ class Node extends Component {
     const { editable, onRemove, options: { allowDelete } } = this.props;
     const ACTIONS = [
       {
-        shouldRender: editable,
-        render: () => (
-          <a key="edit" onClick={this._onEdit}>
-            <Icon
-              className={styles.action}
-              icon={Icon.COG}
-            />
-          </a>
-        )
-      },
-      {
         shouldRender: editable && allowDelete,
         render: () => (
           <a key="trash" onClick={onRemove}>
@@ -99,9 +88,14 @@ class Node extends Component {
   }
 
   _renderSummaryText () {
-    const { dateRangeText, showDateRange, text, } = this.props;
+    const { dateRangeText, showDateRange, text, editable } = this.props;
+    const handler = editable ? this._onEdit : noop;
 
-    return <span>{text} {showDateRange && dateRangeText}</span>;
+    return (
+      <span onClick={handler}>
+        {text} {showDateRange && dateRangeText}
+      </span>
+    );
   }
 
   _renderSummary () {
