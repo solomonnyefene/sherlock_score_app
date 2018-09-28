@@ -168,4 +168,8 @@ export default class UserTableContainer extends React.Component {
       </div>
     )
   }
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> Added segments, created table container
