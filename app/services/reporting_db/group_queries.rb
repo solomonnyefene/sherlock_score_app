@@ -388,7 +388,7 @@ module ReportingDB
           AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS_ONLY})
       ].squish, profile_id, group_id).first.values.first
     end
-
+    
     def traits_for_group(group_id)
       query(%[
         SELECT
@@ -407,6 +407,24 @@ module ReportingDB
         FROM group_traits_resolved_values
         WHERE trait_name = ?
       ].squish, trait_name).to_a
+    end
+
+    def group_first_seen_date(group_id)
+      query(%[
+        SELECT min(user_groups.joined_at) AS first_seen
+        FROM user_groups
+        WHERE group_id = ?
+      ].squish, group_id).first.values.first
+    end
+
+    def group_last_seen(group_id)
+      query(%[
+        SELECT min(user_active_days.days_ago) as last_seen
+        FROM user_groups
+        INNER JOIN user_active_days
+        ON user_groups.user_id = user_active_days.user_id
+        WHERE group_id = ?
+      ].squish, group_id).first.values.first
     end
 
     def score_trend_for_group(group_id, profile_id, lookback: 7)

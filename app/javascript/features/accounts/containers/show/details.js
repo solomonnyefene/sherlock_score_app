@@ -1,19 +1,20 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
-import uuid from 'uuid/v4';
 
 import styles from './details.scss';
 import Avatar from 'components/avatar';
 import Card from 'components/card';
 import TabbedView from 'components/tabbed_view';
-import TraitList from 'components/trait_list';
+
 import { graphql } from 'react-apollo';
 import gql from 'graphql-tag';
 import { injectStores } from 'lib/stores';
 import Graph from './graph';
 import Segments from './segments';
 import UserTable from './user_table';
+import Traits from './traits';
+
 // import ActivityTable from './activity_table';
 
 const QUERY = gql`
@@ -21,12 +22,6 @@ const QUERY = gql`
 	  account(id: $id, score_id: $scoreId) {
 	  	id
       name
-      totalPeopleCount: total_people_count
-      totalActivePeopleCount: total_active_people_count
-      traits {
-        name
-        value
-      }
     }
   }
 `;
@@ -76,26 +71,8 @@ export default class AccountDetails extends Component {
     }
 
     let name = { value: '-' };
-    let traits = [
-      {
-        id: uuid(),
-        name: 'Active users',
-        value: '-',
-        visible: true
-      },
-      {
-        id: uuid(),
-        name: 'Total users',
-        value: '-',
-        visible: true
-      }
-    ];
-
     if(account) {
-      name = account.traits.find(t => t.name === 'name') || { value: account.id };
-      traits[0].value = account.totalActivePeopleCount.toString();
-      traits[1].value = account.totalPeopleCount.toString();
-      traits = traits.concat(account.traits);
+      name = { value: account.name || account.id };
     }
 
     return (
@@ -107,8 +84,7 @@ export default class AccountDetails extends Component {
               <h1>{name.value}</h1>
             </div>
             <div className={styles.innerContainer}>
-              <h5>Traits</h5>
-              <TraitList traits={traits} />
+              <Traits id={id} />
             </div>
             <Segments id={id} />
           </Card>
