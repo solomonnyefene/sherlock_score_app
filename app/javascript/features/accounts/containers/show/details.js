@@ -61,7 +61,7 @@ export default class AccountDetails extends Component {
 
   render () {
     const { data, id } = this.props
-    const { networkStatus, error, account } = data
+    const { account } = data
 
     const { stripe_plan_id } = this.context.subscription
 
@@ -71,8 +71,10 @@ export default class AccountDetails extends Component {
     }
 
     let name = { value: '-' };
+    let email = 'none';
     if(account) {
-      name = { value: account.name || account.id };
+      name = { value: account.name || account.id.toString() };
+      email = `@${name.value.toLowerCase().replace(/ /g,'')}.com`;
     }
 
     return (
@@ -80,7 +82,11 @@ export default class AccountDetails extends Component {
         <div className={styles.left}>
           <Card>
             <div className={styles.photoContainer}>
-              <Avatar email="none" size={75} className={styles.center} />
+              <Avatar
+                email={email}
+                size={75}
+                className={styles.center}
+              />
               <h1>{name.value}</h1>
             </div>
             <div className={styles.innerContainer}>

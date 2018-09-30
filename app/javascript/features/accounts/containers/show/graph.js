@@ -122,7 +122,7 @@ export default class GraphContainer extends React.Component {
         this.state.period,
         this.context.lastExport
       );
-      console.log(graphData)
+
       const final = last(graphData).score;
       const initial = graphData[0].score;
       const delta = ((final - initial) / initial) * 100;

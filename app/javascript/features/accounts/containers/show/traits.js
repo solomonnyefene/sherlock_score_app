@@ -4,6 +4,8 @@ import { graphql } from 'react-apollo';
 import gql from 'graphql-tag';
 import uuid from 'uuid/v4';
 import moment from 'moment';
+import findIndex from 'lodash/findIndex';
+import cloneDeep from 'lodash/cloneDeep';
 
 import TraitList from 'components/trait_list';
 import { injectStores } from 'lib/stores';
@@ -46,8 +48,7 @@ export default class TraitsContainer extends React.Component {
       { id: uuid(), value: '-', visible: true, name: 'Active users' },
       { id: uuid(), value: '-', visible: true, name: 'Total users'  },
       { id: uuid(), value: '-', visible: true, name: 'Last active'  },
-      { id: uuid(), value: '-', visible: false, name: 'First seen'   },
-      //{ id: uuid(), value: '-', visible: true, name: 'MRR'          }
+      { id: uuid(), value: '-', visible: true, name: 'First seen'   }
     ];
 
     if(account) {
@@ -57,7 +58,21 @@ export default class TraitsContainer extends React.Component {
         ? 'Today'
         : `${account.lastSeen} day${account.lastSeen !== 1 ? 's' : ''} ago`;
       traits[3].value = `${moment.unix(account.firstSeenDate / 1000).fromNow()}`;
-      traits = traits.concat(account.traits);
+      
+      const accountTraits = cloneDeep(account.traits);
+      const mrrIndex = findIndex(
+        accountTraits,
+        trait => (trait.name || '').toLowerCase().indexOf('mrr') !== -1
+      );
+      
+      if (mrrIndex !== -1) {
+        traits.push({
+          ...accountTraits[mrrIndex],
+          visible: true
+        });
+        accountTraits.splice(mrrIndex, 1);
+      }
+      traits = traits.concat(accountTraits);
     }
 
     return (
