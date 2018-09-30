@@ -44,7 +44,7 @@ const QUERY = gql`
         order
         results {
           id
-        	email
+          email
           score
           score_change
           score_last_period
@@ -168,8 +168,4 @@ export default class UserTableContainer extends React.Component {
       </div>
     )
   }
-<<<<<<< HEAD
 }
-=======
-}
->>>>>>> Added segments, created table container

@@ -19,8 +19,8 @@ import Traits from './traits';
 
 const QUERY = gql`
   query Account($id: Int!, $scoreId: Int!) {
-	  account(id: $id, score_id: $scoreId) {
-	  	id
+    account(id: $id, score_id: $scoreId) {
+	    id
       name
     }
   }
