@@ -60,9 +60,30 @@ Types::Account = GraphQL::ObjectType.define do
   field :segments do
     type !types[!Types::Segment]
     resolve -> (group, args, ctx) {
-      score = ctx[:score]
+      db, score = ctx[:db], ctx[:score]
 
-      Segment.where(product_id: score.product_id, score_id: score.id).all
+      segments_by_group = db.segments_by_group(group["id"], score.id)
+      segment_ids = (segments_by_group.first["segments"] || '').split(',') unless segments_by_group.empty?
+
+      Segment.where(id: segment_ids, score_id: score.id)
+    }
+  end
+
+  field :first_seen_date do
+    type !types.Int
+    resolve -> (group, args, ctx) {
+      db = ctx[:db]
+
+      db.group_first_seen_date(group["id"])
+    }
+  end
+
+  field :last_seen do
+    type !types.Int
+    resolve -> (group, args, ctx) {
+      db = ctx[:db]
+
+      db.group_last_seen(group["id"])
     }
   end
 

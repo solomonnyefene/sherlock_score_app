@@ -5,6 +5,7 @@ import gql from 'graphql-tag';
 import moment from 'moment';
 import createRange from 'lodash/range';
 import get from 'lodash/get';
+import last from 'lodash/last';
 
 import { injectStores } from 'lib/stores';
 import theme from '../../../../lib/ui_common/score_theme.scss';
@@ -49,7 +50,8 @@ const METRICS = {
     graphTitle: 'Total score over time',
     graphData: getGraphData.bind(null, 'totalScore'),
     color: theme.blueDeFrance,
-    getMetric: (account) => round(get(account, 'scoreOverTime[0].totalScore', 0))
+    getMetric: (account) => round(get(account, 'scoreOverTime[0].totalScore', 0) * 100, 0),
+    getPercentage: () => 0
   }
 };
 
@@ -108,27 +110,37 @@ export default class GraphContainer extends React.Component {
 
     let graphData;
     let score;
+    let percentage;
+    let improvement;
+    let positiveImprovement;
 
     if (account) {
       score = metric.getMetric(account);
+      percentage = metric.getPercentage ? metric.getPercentage(account) : score;
       graphData = metric.graphData(
         account.scoreOverTime,
         this.state.period,
         this.context.lastExport
       );
+      console.log(graphData)
+      const final = last(graphData).score;
+      const initial = graphData[0].score;
+      const delta = ((final - initial) / initial) * 100;
+      improvement = isFinite(delta) ? round(Math.abs(delta), 1).toString() : '∞';
+      positiveImprovement = delta > 0 && styles.positive;
     }
 
     return (
       <React.Fragment>
         <div className={styles.chartHeader} onClick={() => this.handleToggleMetric()}>
-          {metric.title} <i className="fa fa-caret-down"/>
+          <h5>{metric.title} <i className="fa fa-caret-down"/></h5>
         </div>
         <div className={styles.chartBody}>
           <div className={styles.chartMetrics}>
             <div className={styles.pieAndLabel}>
               <div className={styles.donutWrapper}>
                 <Donut
-                  percent={score}
+                  percent={percentage}
                   text={score ? score : '-'}
                   fillColor={metric.color}
                   textColor={metric.color}
@@ -139,7 +151,14 @@ export default class GraphContainer extends React.Component {
                 />
               </div>
               <div className={styles.numberWrapper}>
-                {/*<span className={styles.number}>+ 14%</span> vs last period*/}
+                {improvement && (
+                  <React.Fragment>
+                    <span className={`${styles.number} ${positiveImprovement}`}>
+                      {positiveImprovement ? '+' : '-'}{improvement}%
+                    </span>
+                    {'  '} vs last period
+                  </React.Fragment>
+                )}
               </div>
             </div>
           </div>

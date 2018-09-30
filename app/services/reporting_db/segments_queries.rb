@@ -301,6 +301,14 @@ module ReportingDB
       ].squish, user_id, profile_id).to_a
     end
 
+    def segments_by_group(group_id, profile_id)
+      query(%[
+        SELECT GROUP_CONCAT(segment_id) as segments
+        FROM segment_current_groups
+        WHERE group_id = ? AND profile_id = ?
+      ].squish, group_id, profile_id).to_a
+    end
+
     def preview_user_segment(profile_id:, subquery:, order: 'DESC', limit: 50, offset: 0, lookback: 7, **options)
       query(%[
         SELECT

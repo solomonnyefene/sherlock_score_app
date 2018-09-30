@@ -50,13 +50,13 @@ export default class SegmentsContainer extends React.Component {
         <h5>Segments</h5>
         <div className={styles.segments}>
           {segments.map(segment => (
-            <div key={segment.id}>
+            <div key={segment.id} className={styles.segment}>
               <Link to={`/scores/${currentScoreId}/segments/${segment.id}`}>
-                <Badge className={styles.segment}>{segment.name}</Badge>
+                <Badge>{segment.name}</Badge>
               </Link>
             </div>
           ))}
-          {!segments.length && <span>No segments yet for this account.</span>}
+          {!segments.length && <p>No segments yet for this account.</p>}
         </div>
       </div>
     )
