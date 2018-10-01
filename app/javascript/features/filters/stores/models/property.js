@@ -4,8 +4,8 @@ import Period from 'features/date_picker/stores/models/period';
 import { find, omitBy, isNil, isEmpty, isString, isInteger, isBoolean, } from 'lodash';
 import {
   ALL_COMPARISON_MODES, DEFAULT_DATE_RANGE, DEFAULT_COMPARISON_MODE,
-  DEFAULT_COMPARISON_STRING, DEFAULT_COMPARISON_RANGE_MIN,
-  DEFAULT_COMPARISON_RANGE_MAX,
+  DEFAULT_NUMERIC_COMPARISON_STRING, DEFAULT_TEXT_COMPARISON_STRING,
+  DEFAULT_COMPARISON_RANGE_MIN, DEFAULT_COMPARISON_RANGE_MAX, NUMERIC_MODES,
 } from '../../constants';
 import traitsStore from 'features/traits/stores/traits';
 
@@ -13,7 +13,7 @@ class Property extends Model {
   @observable negate = false;
   @observable property;
   @observable comparisonMode = DEFAULT_COMPARISON_MODE;
-  @observable comparisonString = DEFAULT_COMPARISON_STRING;
+  @observable comparisonString = DEFAULT_TEXT_COMPARISON_STRING;
   @observable comparisonRangeMin = DEFAULT_COMPARISON_RANGE_MIN;
   @observable comparisonRangeMax = DEFAULT_COMPARISON_RANGE_MAX;
   @observable dateRange = new Period(null, DEFAULT_DATE_RANGE);
@@ -170,9 +170,12 @@ class Property extends Model {
   };
 
   @action updateComparisonMode = (comparisonMode) => {
+    const comparisonString = find(NUMERIC_MODES, { key: comparisonMode }) ?
+      DEFAULT_NUMERIC_COMPARISON_STRING : DEFAULT_TEXT_COMPARISON_STRING;
+
     this.update({
       comparisonMode,
-      comparisonString: DEFAULT_COMPARISON_STRING,
+      comparisonString,
       comparisonRangeMin: DEFAULT_COMPARISON_RANGE_MIN,
       comparisonRangeMax: DEFAULT_COMPARISON_RANGE_MAX,
     });
