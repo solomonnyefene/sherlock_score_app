@@ -71,12 +71,7 @@ class Node extends Component {
       {
         shouldRender: editable && allowDelete,
         render: () => (
-          <a key="trash" onClick={onRemove}>
-            <Icon
-              className={styles.action}
-              icon={Icon.REMOVE}
-            />
-          </a>
+          <a key="trash" className={styles.action} onClick={onRemove}>X</a>
         )
       },
     ];
