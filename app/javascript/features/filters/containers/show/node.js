@@ -7,27 +7,29 @@ import List from 'features/filters/stores/models/list';
 import { deepCamelizeKeys, } from 'util/object';
 import Filter from 'features/filters/stores/models/filter';
 
-const propTypes = {
-  editable: PropTypes.bool.isRequired,
-  node: MobxTypes.observableObject.isRequired,
-  options: PropTypes.shape({
-    allowDelete: PropTypes.bool.isRequired,
-    dateRanges: PropTypes.arrayOf(PropTypes.shape({
-      value: PropTypes.string.isRequired,
-      label: PropTypes.string.isRequired,
-    })),
-  }).isRequired,
-};
+const CONFIRMATION = 'Are you sure you want to remove this condition?';
 
 @observer
 class NodeContainer extends Component {
-  static propTypes = propTypes;
+  static propTypes = {
+    editable: PropTypes.bool.isRequired,
+    node: MobxTypes.observableObject.isRequired,
+    options: PropTypes.shape({
+      allowDelete: PropTypes.bool.isRequired,
+      dateRanges: PropTypes.arrayOf(PropTypes.shape({
+        value: PropTypes.string.isRequired,
+        label: PropTypes.string.isRequired,
+      })),
+    }).isRequired,
+  };
 
   _onRemove = () => {
     const { node, } = this.props;
     const list = node.parentNode;
 
-    list.removeOperand(node);
+    if (confirm(CONFIRMATION)) {
+      list.removeOperand(node);
+    }
   };
 
   _onSave = clone => {
