@@ -2,7 +2,7 @@ import { observable, computed, action, set, } from 'mobx';
 import { Model, } from 'lib/stores';
 import { find, omitBy, isNil, isInteger, isBoolean, isString, isEmpty, } from 'lodash';
 import {
-  DEFAULT_SCORE_FILTER_COMPARISON_MODE, DEFAULT_COMPARISON_STRING,
+  DEFAULT_SCORE_FILTER_COMPARISON_MODE, DEFAULT_NUMERIC_COMPARISON_STRING,
   DEFAULT_COMPARISON_RANGE_MIN, DEFAULT_COMPARISON_RANGE_MAX,
 } from 'features/filters/constants/defaults';
 import { NUMERIC_MODES } from 'features/filters/constants/comparison_modes';
@@ -11,7 +11,7 @@ import ScoresStore from 'features/score/stores/stores';
 class Score extends Model {
   @observable negate = false;
   @observable comparisonMode = DEFAULT_SCORE_FILTER_COMPARISON_MODE;
-  @observable comparisonString = DEFAULT_COMPARISON_STRING;
+  @observable comparisonString = DEFAULT_NUMERIC_COMPARISON_STRING;
   @observable comparisonRangeMin;
   @observable comparisonRangeMax;
   @observable scoreId;
@@ -124,7 +124,7 @@ class Score extends Model {
   updateComparisonMode = comparisonMode => {
     this.update({
       comparisonMode,
-      comparisonString: DEFAULT_COMPARISON_STRING,
+      comparisonString: DEFAULT_NUMERIC_COMPARISON_STRING,
       comparisonRangeMin: DEFAULT_COMPARISON_RANGE_MIN,
       comparisonRangeMax: DEFAULT_COMPARISON_RANGE_MAX,
     });

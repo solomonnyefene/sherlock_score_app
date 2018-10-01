@@ -19,12 +19,9 @@
 }
 
 .action {
-  margin-left: 5px;
+  margin-left: 15px;
   cursor: pointer;
-
-  path {
-    fill: $lightTextColor;
-  }
+  color: $lightTextColor;
 }
 
 .edit {
