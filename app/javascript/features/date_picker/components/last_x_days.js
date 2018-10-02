@@ -1,7 +1,7 @@
 import React, { Component, } from 'react';
 import PropTypes from 'prop-types';
 import { observer, } from 'mobx-react';
-import { toInteger, } from 'lodash';
+import { pluralize } from 'util/format';
 
 const propTypes = {
   value: PropTypes.number.isRequired,
@@ -16,7 +16,7 @@ class LastXDays extends Component {
   handleChange = ({ target: { value, }, }) => {
     const { onChange, } = this.props;
 
-    onChange(toInteger(value));
+    onChange(value);
   };
 
   render() {
@@ -29,9 +29,9 @@ class LastXDays extends Component {
           type="number"
           min="1"
           onChange={this.handleChange}
-          value={value}
+          value={`${value}`}
         />
-        <span>days</span>
+        <span>{pluralize(value, 'day')}</span>
       </div>
     );
   }

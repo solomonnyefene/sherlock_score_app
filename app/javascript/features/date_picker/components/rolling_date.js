@@ -1,7 +1,7 @@
 import React, { Component, } from 'react';
 import PropTypes from 'prop-types';
 import { observer, } from 'mobx-react';
-import { toInteger, } from 'lodash';
+import { pluralize, } from 'util/format';
 
 const propTypes = {
   value: PropTypes.number.isRequired,
@@ -16,7 +16,7 @@ class RollingDate extends Component {
   handleChange = ({ target: { value, }, }) => {
     const { onChange, } = this.props;
 
-    onChange(Math.max(toInteger(value), 0));
+    onChange(value);
   };
 
   render() {
@@ -27,11 +27,11 @@ class RollingDate extends Component {
         <input
           disabled={disabled}
           type="number"
-          min="0"
+          min="1"
           onChange={this.handleChange}
-          value={value}
+          value={`${value}`}
         />
-        <span>days ago</span>
+        <span>{pluralize(value, 'day')} ago</span>
       </div>
     );
   }
