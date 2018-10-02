@@ -5,6 +5,7 @@ import { BrowserRouter } from 'react-router-dom';
 import FocusStack, { ROUTE_CHANGE } from 'focus_stack/focus_stack';
 import App from 'start_up/App';
 import AppProvider from 'start_up/AppProvider';
+import ScrollToTop from 'start_up/ScrollToTop';
 import Product from 'models/product'
 import ApolloClient from "apollo-boost"
 import { InMemoryCache } from 'apollo-cache-inmemory'
@@ -51,15 +52,17 @@ document.addEventListener('DOMContentLoaded', () => {
       apollo={apollo}
     >
       <BrowserRouter onChange={() => $(window).trigger(ROUTE_CHANGE)}>
-        <App
-          product={product}
-          user={userJSON}
-          account={accountJSON}
-          subscription={subscriptionJSON}
-          lastExport={lastExport}
-          hasData={hasData}
-          scores={scoresJSON || []}
-        />
+        <ScrollToTop>
+          <App
+            product={product}
+            user={userJSON}
+            account={accountJSON}
+            subscription={subscriptionJSON}
+            lastExport={lastExport}
+            hasData={hasData}
+            scores={scoresJSON || []}
+          />
+        </ScrollToTop>
       </BrowserRouter>
     </AppProvider>,
     document.getElementById('app-root')
