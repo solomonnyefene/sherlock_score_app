@@ -1,6 +1,7 @@
 import React, { Component, } from 'react';
 import PropTypes from 'prop-types';
 import { observer, } from 'mobx-react';
+import { pluralize, } from 'util/format';
 
 const propTypes = {
   value: PropTypes.number.isRequired,
@@ -30,7 +31,7 @@ class RollingDate extends Component {
           onChange={this.handleChange}
           value={`${value}`}
         />
-        <span>days ago</span>
+        <span>{pluralize(value, 'day')} ago</span>
       </div>
     );
   }
