@@ -1,6 +1,7 @@
-import { computed, set, action } from 'mobx';
+import { computed, set, action, toJS, observable } from 'mobx';
 import { isObject, isArray, isString, isEmpty } from 'lodash';
 import PersistedModel from 'lib/stores/persisted_model';
+import Filter from 'features/filters/stores/models/filter';
 
 const VALID_SCOPES = [
   'user',
@@ -8,6 +9,12 @@ const VALID_SCOPES = [
 ];
 
 class Segment extends PersistedModel {
+  constructor (collection, props) {
+    super(collection, props);
+
+    this.filter = observable(Filter.parse(toJS(this.filter_definition)));
+  }
+
   @computed get isValid () {
     return (
       this.hasValidName &&
@@ -24,14 +31,8 @@ class Segment extends PersistedModel {
     return isString(this.name) && !isEmpty(this.name);
   }
 
-  // TODO: actual validation when filters are in MobX
   @computed get hasValidFilterDefinition () {
-    return (
-      isObject(this.filter_definition) &&
-      this.filter_definition.type === 'and' &&
-      isArray(this.filter_definition.operands) &&
-      !!this.filter_definition.operands.length
-    );
+    return this.filter.isValid;
   }
 
   @computed get errorMessage () {

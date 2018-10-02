@@ -83,7 +83,7 @@ class EditContainer extends Component {
       this._load(() => (
         segment.update({
           name: segment.name,
-          filter_definition: segment.filter_definition,
+          filter_definition: segment.filter.toObject,
           scope: segment.scope,
         }, { scoreId: scoresStore.currentScoreId })
       ), ({ id }) => history.push(segmentPath({ id })));

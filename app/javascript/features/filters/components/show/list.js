@@ -28,6 +28,7 @@ class List extends Component {
     editable: PropTypes.bool,
     isNested: PropTypes.bool.isRequired,
     options: PropTypes.shape({
+      listHeader: PropTypes.node,
       listTypes: PropTypes.arrayOf(PropTypes.string),
       dateRanges: PropTypes.arrayOf(PropTypes.shape({
         value: PropTypes.string.isRequired,

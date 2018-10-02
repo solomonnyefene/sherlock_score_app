@@ -1,7 +1,6 @@
 import { computed, observable, set, action } from 'mobx';
 import PersistedModel from 'lib/stores/persisted_model';
 import { isString, isObject, isInteger, isArray, every, isNull } from 'lodash';
-import Filters from 'models/filters';
 import { DEFAULT_FILTER, } from 'features/score/constants';
 
 const VALID_LOOKBACKS = [

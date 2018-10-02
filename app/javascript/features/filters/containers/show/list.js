@@ -9,7 +9,7 @@ class ListContainer extends Component {
     editable: PropTypes.bool,
     list: MobxTypes.observableObject.isRequired,
     options: PropTypes.shape({
-      listText: PropTypes.string,
+      listHeader: PropTypes.node,
       listTypes: PropTypes.arrayOf(PropTypes.string),
       dateRanges: PropTypes.arrayOf(PropTypes.shape({
         value: PropTypes.string.isRequired,
