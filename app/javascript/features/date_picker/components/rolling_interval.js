@@ -1,7 +1,6 @@
 import React, { Component, } from 'react';
 import PropTypes from 'prop-types';
 import { observer, } from 'mobx-react';
-import { toInteger, } from 'lodash';
 
 const propTypes = {
   start: PropTypes.number.isRequired,
@@ -17,7 +16,7 @@ class RollingInterval extends Component {
   handleChange = name => ({ target: { value, }, }) => {
     const { onChange, } = this.props;
 
-    onChange(name, Math.max(toInteger(value), 0));
+    onChange(name, value);
   };
 
   render() {
@@ -28,17 +27,17 @@ class RollingInterval extends Component {
         <input
           disabled={disabled}
           type="number"
-          min="0"
+          min="1"
           onChange={this.handleChange('end')}
-          value={end}
+          value={`${end}`}
         />
         <span>to</span>
         <input
           disabled={disabled}
           type="number"
-          min="1"
+          min="2"
           onChange={this.handleChange('start')}
-          value={start}
+          value={`${start}`}
         />
         <span>days ago</span>
       </div>
