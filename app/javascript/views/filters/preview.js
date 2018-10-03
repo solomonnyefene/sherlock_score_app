@@ -52,8 +52,6 @@ class PreviewFilter extends Component {
     super();
 
     this._debouncedFetch = debounce(() => this._fetch(), 500);
-    filter.on('change', this._debouncedFetch);
-    filter.on('treeChanged', this._debouncedFetch);
   }
 
   componentDidMount () {
@@ -71,20 +69,13 @@ class PreviewFilter extends Component {
     }
   }
 
-  componentWillUnmount () {
-    const { filter } = this.props;
-
-    filter.off('change', this._debouncedFetch);
-    filter.off('treeChanged', this._debouncedFetch);
-  }
-
   _fetch () {
     const { score, scope, filter } = this.props;
     const json = { ...filter.toJSON(), scope };
     const params = window.encodeURIComponent(JSON.stringify(json));
     const url = `/queries/scores/${score.id}/segments/preview?segment=${params}`;
 
-    if (filter.isValid()) {
+    if (filter.isValid) {
       this.setState({ loading: true })
       get(url, ({ preview }) => this.setState({ preview, loading: false, }));
     } else {
@@ -97,8 +88,18 @@ class PreviewFilter extends Component {
     const { filter, scope } = this.props;
     const { preview = [], loading } = this.state;
 
+    if (!filter.isValid) {
+      return null;
+    }
+
     return (
-        <Table emptyMessage={ (!filter.isEmpty() && !filter.isValid()) ? "Something's up with your filter..." : 'No results.' } loading={loading} loaderRowCount={5} data={preview} columns={COLUMNS[scope]} />
+      <Table
+        emptyMessage='No results.'
+        loading={loading}
+        loaderRowCount={5}
+        data={preview}
+        columns={COLUMNS[scope]}
+      />
     );
   }
 }

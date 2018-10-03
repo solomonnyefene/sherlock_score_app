@@ -2,11 +2,13 @@ import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import { injectStores } from 'lib/stores';
-import PreviewFilter from 'views/filters/preview';
-import Filters from 'models/filters';
+import { debounce } from 'underscore';
+import { get } from 'util/request_helpers';
+import Preview from 'features/segments/components/shared/preview';
+
+const DEBOUNCE = 500;
 
 const stores = {
-  segmentsStore: 'segmentsStore',
   score: 'scoresStore.currentScore',
 };
 
@@ -15,25 +17,59 @@ const stores = {
 class PreviewContainer extends Component {
   static propTypes = {
     segment: MobxTypes.observableObject.isRequired,
+    filter: MobxTypes.observableObject.isRequired,
     score: MobxTypes.observableObject.isRequired,
   };
 
-  // TODO: Remove context once stores implemented
-  static contextTypes = {
-    product: PropTypes.object.isRequired,
+  state = {
+    preview: [],
+    loading: false,
   };
 
+  constructor () {
+    super()
+
+    this._debouncedFetch = debounce(() => this._fetch(), DEBOUNCE);
+  }
+
+  componentDidMount () {
+    this._debouncedFetch();
+  }
+
+  componentDidUpdate (prevProps) {
+    const { filter } = this.props;
+
+    if (JSON.stringify(prevProps.filter.toObject) !== JSON.stringify(filter.toObject)) {
+      this._debouncedFetch();
+    }
+  }
+
+  _fetch () {
+    const { score, segment, filter } = this.props;
+
+    if (filter.isValid) {
+      const json = { ...filter.toObject, scope: segment.scope };
+      const params = window.encodeURIComponent(JSON.stringify(json));
+      const url = `/queries/scores/${score.id}/segments/preview?segment=${params}`;
+
+      this.setState({ loading: true })
+      get(url, ({ preview }) => this.setState({ preview, loading: false, }));
+    }
+  }
+
   render () {
-    const { score, segment } = this.props;
-    const { product } = this.context;
-    const filter = Filters.parse(segment.filter_definition, product);
+    const { score, filter, segment } = this.props;
+    const { preview = [], loading = false } = this.state;
+
+    if (!filter.isValid) {
+      return null;
+    }
 
     return (
-      <PreviewFilter
-        filter={filter}
-        score={score}
+      <Preview
+        results={preview}
+        loading={loading}
         scope={segment.scope}
-        prefetch
       />
     );
   }
