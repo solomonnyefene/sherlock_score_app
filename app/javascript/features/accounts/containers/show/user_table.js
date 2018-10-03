@@ -43,11 +43,22 @@ const COLUMNS = [
     id: 'last_seen',
     name: 'Last Seen',
     width: 110,
-    render: ({ last_seen }) => (
-      isNil(last_seen)
-        ? ''
-        : (!last_seen ? 'Today' : `${last_seen} days ago`)
-    )
+    render: ({ last_seen }) => {
+      
+      if (isNil(last_seen)) {
+        return null;
+      }
+
+      if (!last_seen) {
+        return 'Today';
+      }
+
+      if (last_seen === 1) {
+        return 'Yesterday';
+      }
+
+      return moment().subtract(last_seen, 'days').fromNow();
+    }
   }
 ];
 
