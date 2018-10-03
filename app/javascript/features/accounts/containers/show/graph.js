@@ -133,9 +133,10 @@ export default class GraphContainer extends React.Component {
         this.state.period,
         this.context.lastExport
       );
-
-      const final = last(graphData).score;
-      const initial = graphData[0].score;
+      
+      const graphDataLength = graphData.length;
+      const final = graphData[graphDataLength - 1].score;
+      const initial = graphData[graphDataLength - 2].score;
       const delta = ((final - initial) / initial) * 100;
       improvement = isFinite(delta) ? round(Math.abs(delta), 1).toString() : '∞';
       positiveImprovement = delta > 0 && styles.positive;
@@ -171,7 +172,7 @@ export default class GraphContainer extends React.Component {
                     <span className={`${styles.number} ${positiveImprovement}`}>
                       {positiveImprovement ? '+' : '-'}{improvement}%
                     </span>
-                    {'  '} vs last period
+                    {'  '} vs yesterday
                   </React.Fragment>
                 )}
               </div>
