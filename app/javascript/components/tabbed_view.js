@@ -1,0 +1,49 @@
+import React from 'react';
+import map from 'lodash/map';
+import find from 'lodash/find';
+import classNames from 'classnames';
+
+import styles from './tabbed_view.scss';
+
+export default class TabbedView extends React.Component {
+  static View = ({ children }) => <div>{children}</div>;
+
+  static Tab = ({ children, isActive }) => (
+    <div className={classNames(styles.tab, isActive && styles.activeTab)}>
+      {children}
+    </div>
+  );
+
+  constructor(props) {
+    super(props);
+
+    this.state = {
+      activeTab: props.children[0].props.tab
+    };
+  }
+
+  setActiveTab(activeTab) {
+    this.setState({ activeTab });
+  }
+
+  render() {
+    const views = map(this.props.children, 'props');
+    const activeTabName = this.state.activeTab;
+    const activeTab = find(views, view => view.tab === activeTabName);
+
+    return (
+      <React.Fragment>
+        <div className={styles.tabs}>
+          {views.map(view => !view.hidden && (
+            <span key={view.tab} onClick={() => this.setActiveTab(view.tab)}>
+              <TabbedView.Tab isActive={activeTabName === view.tab}>
+                {view.label}
+              </TabbedView.Tab>
+            </span>
+          ))}
+        </div>
+        {activeTab.children}
+      </React.Fragment>
+    );
+  }
+}

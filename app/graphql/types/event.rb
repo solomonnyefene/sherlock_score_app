@@ -9,6 +9,8 @@ Types::Event = GraphQL::ObjectType.define do
   field :total_events, types.Int, hash_key: "total_events"
   field :avg_events_per_user, types.Float, hash_key: "avg_times_per_user"
   field :avg_score_of_user, types.Float, hash_key: "avg_score"
+  field :weight, types.Float, hash_key: "weight"
+  field :total_score, types.Int, hash_key: "total_score"
   field :occurrences_over_time do
     type !types[!Types::OverTimeType]
     resolve -> (event, args, ctx) {

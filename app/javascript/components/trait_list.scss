@@ -1,0 +1,24 @@
+@import '../lib/ui_common/score_theme.scss';
+
+.traits {
+  color: $darkTextColor;
+
+  .trait {
+    display: flex;
+    flex-direction: row;
+
+    div:first-child {
+      flex: 1;
+    }
+
+    div:last-child {
+      font-weight: bold;
+    }
+  }
+
+  .showMore {
+    font-weight: bold;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+}

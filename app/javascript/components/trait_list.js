@@ -1,0 +1,57 @@
+import React from 'react';
+import PropTypes from 'prop-types';
+import classNames from 'classnames';
+import some from 'lodash/some';
+
+import styles from './trait_list.scss';
+
+export default class TraitList extends React.Component {
+  static propTypes = {
+    traits: PropTypes.arrayOf(PropTypes.shape({
+      name: PropTypes.string.isRequired,
+      value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
+      visible: PropTypes.bool
+    })).isRequired,
+    className: PropTypes.string
+  };
+
+  static defaultProps = {
+    className: null
+  };
+
+  state = {
+    showMore: false
+  };
+
+  toggleShowMore() {
+    this.setState({ showMore: !this.state.showMore });
+  }
+
+  render() {
+    const { traits, className } = this.props;
+    const { showMore } = this.state;
+    let showMoreText;
+
+    if (some(traits, trait => !trait.visible)) {
+      showMoreText = this.state.showMore ? 'Show less traits' : 'Show more traits';
+    }
+
+    const visibleTraits = showMore ? traits : traits.filter(trait => trait.visible);
+
+    return (
+      <div className={classNames(styles.traits, className)}>
+        {visibleTraits.map(trait => (
+          <div className={styles.trait} key={trait.id || trait.name}>
+            <div>{trait.name}</div>
+            <div>{trait.value}</div>
+          </div>
+        ))}
+        { showMoreText && (
+          <div className={styles.showMore} onClick={() => this.toggleShowMore()}>
+            {showMoreText}
+          </div>
+        )}
+      </div>
+    )
+  }
+}

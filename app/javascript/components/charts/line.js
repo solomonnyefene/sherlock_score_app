@@ -1,6 +1,8 @@
 import React from 'react';
 import { ResponsiveContainer, LineChart, CartesianGrid, XAxis, YAxis, Tooltip, Line } from 'recharts';
+
 import styles from './line.scss';
+import theme from '../../lib/ui_common/score_theme.scss';
 
 const XAxisTick = ({ x, y, stroke, payload }) => {
   return (
@@ -18,16 +20,44 @@ const YAxisTick = ({ x, y, stroke, payload }) => {
   );
 }
 
-const Chart = ({data, percent, radius=125, strokeWidth=20, showNum=true, fillColor=null, textColor='#4e566b', topLabel=null, bottomLabel=null, ...props}) => (
-  <ResponsiveContainer width="100%" height={250}>
+const Chart = ({
+  data,
+  percent,
+  radius = 125,
+  strokeWidth = 20,
+  showNum = true, 
+  fillColor = null,
+  textColor = theme.blueSherlock,
+  topLabel = null,
+  bottomLabel = null,
+  height = 250,
+  hideDate = false,
+  lineStroke = theme.carribbeanGreen,
+  ...props
+}) => (
+  <ResponsiveContainer width="100%" height={height}>
     <LineChart
       data={data}
       margin={{ top: 5, right: 50, left: 20, bottom: 5 }}>
       <CartesianGrid strokeDasharray="3 3" vertical={false} axisLine={false} />
-      <XAxis dataKey="date" tick={<XAxisTick />} axisLine={false} tickLine={false} tickSize={15} />
-      <YAxis dataKey="score" tick={<YAxisTick />} domain={[0, 100]} axisLine={false} tickLine={false} tickSize={25} />
+      <XAxis
+        dataKey="date"
+        tick={<XAxisTick />}
+        axisLine={false}
+        tickLine={false}
+        tickSize={15}
+        hide={hideDate}
+      />
+      <YAxis
+        dataKey="score"
+        tick={<YAxisTick />}
+        domain={[0, 100]}
+        axisLine={false}
+        tickLine={false}
+        tickSize={25}
+      />
       <Tooltip />
-      <Line type="monotone" dataKey="score" strokeWidth={3} stroke="#65cca3" dot={false} />
+      <Line type="monotone" dataKey="score" strokeWidth={3} stroke={lineStroke} dot={false} />
     </LineChart>
   </ResponsiveContainer>
 )

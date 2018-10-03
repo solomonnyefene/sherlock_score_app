@@ -57,6 +57,53 @@ Types::Account = GraphQL::ObjectType.define do
     }
   end
 
+  field :segments do
+    type !types[!Types::Segment]
+    resolve -> (group, args, ctx) {
+      db, score = ctx[:db], ctx[:score]
+      segment_ids = db.segment_ids_by_group(group["id"], score.id)
+      Segment.where(id: segment_ids, score_id: score.id)
+    }
+  end
+
+  field :activity_breakdown do
+    type !types[!Types::Event]
+
+    resolve -> (group, args, ctx) {
+      db, score = ctx[:db], ctx[:score]
+      
+      db.events_by_type(
+        'scored',
+        profile_id: score.id,
+        score_lookback: score.lookback,
+        event_lookback: score.lookback,
+        limit: 100,
+        offset: 0,
+        by: "active_users",
+        order: "DESC",
+        group_id: group["id"]
+      )
+    }
+  end
+
+  field :first_seen_date do
+    type !types.Int
+    resolve -> (group, args, ctx) {
+      db = ctx[:db]
+
+      db.group_first_seen_date(group["id"])
+    }
+  end
+
+  field :last_seen do
+    type !types.Int
+    resolve -> (group, args, ctx) {
+      db = ctx[:db]
+
+      db.group_last_seen(group["id"])
+    }
+  end
+
   field :events do
     type !types[!Types::EventCountType]
     resolve -> (person, args, ctx) {
@@ -105,4 +152,14 @@ Types::Account = GraphQL::ObjectType.define do
       db.count_total_users_for_group(group["id"], score.id)
     }
   end
+
+  field :total_active_people_count do
+    type !types.Int
+    resolve -> (group, args, ctx) {
+      db, score = ctx[:db], ctx[:score]
+
+      db.count_active_users_for_group(group["id"], score.id, lookback: score.lookback)
+    }
+  end
+
 end

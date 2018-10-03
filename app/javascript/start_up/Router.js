@@ -7,7 +7,7 @@ import Preview from 'preview';
 import Users from 'users';
 import UserDetails from 'users/details';
 import Accounts from 'accounts';
-import AccountDetails from 'accounts/details';
+import AccountDetails from 'features/accounts/containers/show/details';
 import Activity from 'activity';
 import ActivityDetails from 'activity/details';
 import SegmentsIndex from 'features/segments/containers/index/index';
