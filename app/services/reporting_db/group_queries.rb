@@ -429,10 +429,10 @@ module ReportingDB
 
     def group_last_seen(group_id)
       query(%[
-        SELECT min(user_active_days.days_ago) as last_seen
+        SELECT MIN(user_event_counts.days_ago) AS last_seen
         FROM user_groups
-        INNER JOIN user_active_days
-        ON user_groups.user_id = user_active_days.user_id
+        INNER JOIN user_event_counts
+        ON user_groups.user_id = user_event_counts.user_id
         WHERE group_id = ?
       ].squish, group_id).first.values.first
     end
