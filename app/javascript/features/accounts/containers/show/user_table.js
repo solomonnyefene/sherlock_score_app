@@ -23,24 +23,31 @@ const COLUMNS = [
     id: 'score',
     name: 'Score',
     type: 'donut',
-    width: 100,
+    width: 110,
     render: ({ score }) => round(score * 100, 1)
   },
   {
     id: 'score_change',
     name: 'Change',
     type: 'scoreChange',
+    width: 110,
     render: ({ score_change, score_last_period, score }) => ({ score_change, score_last_period, score })
   },
   {
     id: 'first_seen',
     name: 'First Seen',
+    width: 110,
     render: ({ first_seen }) => moment.unix(first_seen / 1000).fromNow()
   },
   {
     id: 'last_seen',
     name: 'Last Seen',
-    render: ({ last_seen }) => isNil(last_seen) ? '' : `${last_seen} days ago`
+    width: 110,
+    render: ({ last_seen }) => (
+      isNil(last_seen)
+        ? ''
+        : (!last_seen ? 'Today' : `${last_seen} days ago`)
+    )
   }
 ];
 
