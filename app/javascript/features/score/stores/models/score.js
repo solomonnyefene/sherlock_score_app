@@ -25,7 +25,7 @@ class Score extends PersistedModel {
   }
 
   @computed get isValid () {
-    return this.hasValidName && this.hasValidConfig;
+    return this.hasValidName && this.hasValidConfig && this.hasValidFilter;
   }
 
   @computed get hasValidName () {
