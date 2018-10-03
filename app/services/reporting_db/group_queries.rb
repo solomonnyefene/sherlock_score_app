@@ -321,7 +321,6 @@ module ReportingDB
         SELECT
           user_groups.user_id AS id,
           user_groups.joined_at AS first_seen,
-          uad.last_seen AS last_seen,
           tv.value AS email,
           scores.*,
           score - score_yesterday AS score_change
@@ -330,6 +329,7 @@ module ReportingDB
         LEFT JOIN (
           SELECT
             user_id,
+            MIN(days_ago) AS last_seen,
             1 - EXP(SUM(IF(days_ago < ?, score, 0))
                     * (SELECT -lambda FROM score_parameters
                        WHERE duration = ?
@@ -347,20 +347,13 @@ module ReportingDB
               AS score_last_period
             #{cases.join(' ')}
           FROM user_event_profile_scores
-          WHERE days_ago < ? * 2 AND profile_id = ?
+          WHERE profile_id = ?
           GROUP BY user_id
         ) AS scores USING (user_id)
         INNER JOIN user_trait_values utv
            ON utv.user_id = user_groups.user_id
           AND utv.trait_id = (SELECT id FROM traits WHERE name = 'email' AND scope = 'user')
         INNER JOIN trait_values tv ON tv.id = last_value_id
-        LEFT JOIN (
-          SELECT
-            min(days_ago) AS last_seen,
-            user_id
-          FROM user_active_days
-          GROUP BY user_id
-        ) uad ON uad.user_id = user_groups.user_id
         WHERE profile_id = ?
           AND group_id = ?
           AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS_ONLY})
@@ -368,7 +361,7 @@ module ReportingDB
         LIMIT ?
         OFFSET ?
       ].squish, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, lookback, lookback,
-        profile_id, lookback, profile_id, profile_id, group_id, limit, offset).to_a
+        profile_id, profile_id, profile_id, group_id, limit, offset).to_a
     end
 
     def count_active_users_for_group(group_id, profile_id, lookback: 7)
