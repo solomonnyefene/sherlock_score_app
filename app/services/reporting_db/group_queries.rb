@@ -320,8 +320,8 @@ module ReportingDB
       query(%[
         SELECT
           user_groups.user_id AS id,
-          user_groups.joined_at AS first_seen,
-          tv.value AS email,
+          #{tenure_expr('created_at_tv.value')} AS first_seen,
+          email_tv.value AS email,
           scores.*,
           score - score_yesterday AS score_change
         FROM user_groups
@@ -350,10 +350,14 @@ module ReportingDB
           WHERE profile_id = ?
           GROUP BY user_id
         ) AS scores USING (user_id)
-        INNER JOIN user_trait_values utv
-           ON utv.user_id = user_groups.user_id
-          AND utv.trait_id = (SELECT id FROM traits WHERE name = 'email' AND scope = 'user')
-        INNER JOIN trait_values tv ON tv.id = last_value_id
+        INNER JOIN user_trait_values email_utv
+           ON email_utv.user_id = user_groups.user_id
+          AND email_utv.trait_id = (SELECT id FROM traits WHERE name = 'email' AND scope = 'user')
+        INNER JOIN trait_values email_tv ON email_tv.id = email_utv.last_value_id
+        LEFT JOIN user_trait_values created_at_utv
+           ON created_at_utv.user_id = user_groups.user_id
+          AND created_at_utv.trait_id = (SELECT id FROM traits WHERE name = 'created_at' AND scope = 'user')
+        LEFT JOIN trait_values created_at_tv ON created_at_tv.id = created_at_utv.last_value_id
         WHERE profile_id = ?
           AND group_id = ?
           AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS_ONLY})
