@@ -14,8 +14,7 @@ import Graph from './graph';
 import Segments from './segments';
 import UserTable from './user_table';
 import Traits from './traits';
-
-// import ActivityTable from './activity_table';
+import ActivityTable from './activity_table';
 
 const QUERY = gql`
   query Account($id: Int!, $scoreId: Int!) {
@@ -104,7 +103,9 @@ export default class AccountDetails extends Component {
               <TabbedView.View tab="users" label="Users">
                 <UserTable id={id} />
               </TabbedView.View>
-              <TabbedView.View tab="activity" label="Activity breakdown" hidden />
+              <TabbedView.View tab="activity" label="Activity breakdown">
+                <ActivityTable id={id} />
+              </TabbedView.View>
               {/*<TabbedView.View tab="activity" label="Activity breakdown">
                 <div className={styles.tableContainer}>
                   <div className={styles.tableTitle}>

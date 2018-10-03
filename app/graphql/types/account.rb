@@ -61,11 +61,28 @@ Types::Account = GraphQL::ObjectType.define do
     type !types[!Types::Segment]
     resolve -> (group, args, ctx) {
       db, score = ctx[:db], ctx[:score]
-
-      segments_by_group = db.segments_by_group(group["id"], score.id)
-      segment_ids = (segments_by_group.first["segments"] || '').split(',') unless segments_by_group.empty?
-
+      segment_ids = db.segment_ids_by_group(group["id"], score.id)
       Segment.where(id: segment_ids, score_id: score.id)
+    }
+  end
+
+  field :activity_breakdown do
+    type !types[!Types::Event]
+
+    resolve -> (group, args, ctx) {
+      db, score = ctx[:db], ctx[:score]
+      
+      db.events_by_type(
+        'scored',
+        profile_id: score.id,
+        score_lookback: score.lookback,
+        event_lookback: score.lookback,
+        limit: 100,
+        offset: 0,
+        by: "active_users",
+        order: "DESC",
+        group_id: group["id"]
+      )
     }
   end
 

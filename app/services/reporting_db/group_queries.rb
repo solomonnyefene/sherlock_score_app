@@ -320,6 +320,7 @@ module ReportingDB
       query(%[
         SELECT
           user_groups.user_id AS id,
+          user_groups.joined_at AS first_seen,
           tv.value AS email,
           scores.*,
           score - score_yesterday AS score_change

@@ -2,6 +2,7 @@ import React from 'react';
 import { observer } from 'mobx-react';
 import { graphql } from 'react-apollo';
 import gql from 'graphql-tag';
+import moment from 'moment';
 
 import Table from 'components/table/simple';
 import Paginator from 'components/paginator';
@@ -29,6 +30,11 @@ const COLUMNS = [
     name: 'Change',
     type: 'scoreChange',
     render: ({ score_change, score_last_period, score }) => ({ score_change, score_last_period, score })
+  },
+  {
+    id: 'first_seen',
+    name: 'First Seen',
+    render: ({ first_seen }) => moment.unix(first_seen / 1000).fromNow()
   }
 ];
 
@@ -48,6 +54,7 @@ const QUERY = gql`
           score
           score_change
           score_last_period
+          first_seen
           events {
             name
             count
@@ -122,28 +129,30 @@ export default class UserTableContainer extends React.Component {
   render() {
     const { account } = this.props.data;
     if (!account) {
-      return null;
+      return <h5>Loading...</h5>;
     }
+
+    console.log(account.activePeople)
 
     let columns = COLUMNS
-    if (account.activePeople.results[0]) {
-      const eventColumns = account.activePeople.results[0].events
-        .filter(e => NON_EVENT_COLUMNS.indexOf(e.name) == -1)
-        .map(e => ({
-          id: e.name,
-          name: e.name,
-          type: 'number',
-          width: 150,
-          render: row => {
-            const event = row.events.find(x => x.name === e.name)
-            if (event) {
-              return round(event.count, 0)
-            }
-          }
-        }))
+    // if (account.activePeople.results[0]) {
+    //   const eventColumns = account.activePeople.results[0].events
+    //     .filter(e => NON_EVENT_COLUMNS.indexOf(e.name) == -1)
+    //     .map(e => ({
+    //       id: e.name,
+    //       name: e.name,
+    //       type: 'number',
+    //       width: 150,
+    //       render: row => {
+    //         const event = row.events.find(x => x.name === e.name)
+    //         if (event) {
+    //           return round(event.count, 0)
+    //         }
+    //       }
+    //     }))
 
-        columns = [...columns, ...eventColumns]
-    }
+    //     columns = [...columns, ...eventColumns]
+    // }
 
     return (
       <div>
