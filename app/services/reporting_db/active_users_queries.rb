@@ -5,7 +5,7 @@ module ReportingDB
   # defining some interface.  They also rely on the methods defined in
   # ReportingDB::Connection: #query/2, #execute/2, #escape/1, #transaction/1
   module ActiveUsersQueries
-    include Blacklist
+    include Snippets
 
     # Returns the email, score, and occurrence counts of each weighted event for
     # all active users

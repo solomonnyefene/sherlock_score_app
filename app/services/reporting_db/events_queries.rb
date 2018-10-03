@@ -5,7 +5,7 @@ module ReportingDB
   # defining some interface.  They also rely on the methods defined in
   # ReportingDB::Connection: #query/2, #execute/2, #escape/1, #transaction/1
   module EventsQueries
-    include Blacklist
+    include Snippets
 
     def events_by_type(type, **options)
       case type&.to_sym

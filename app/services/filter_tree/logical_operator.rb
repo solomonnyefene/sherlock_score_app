@@ -1,6 +1,6 @@
 module FilterTree
   class LogicalOperator < FilterTree::Filter
-    include ReportingDB::Blacklist
+    include ReportingDB::Snippets
 
     LOGICAL_OPERATORS = %w(and).freeze
 

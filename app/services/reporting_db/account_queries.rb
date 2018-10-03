@@ -1,6 +1,6 @@
 module ReportingDB
   module AccountQueries
-    include Blacklist
+    include Snippets
 
     def top_accounts(profile_id, trait_scope:, **options)
       if trait_scope == 'user'

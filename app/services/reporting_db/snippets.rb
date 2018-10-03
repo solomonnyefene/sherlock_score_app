@@ -1,5 +1,5 @@
 module ReportingDB
-  module Blacklist
+  module Snippets
     BLACKLISTED_USERS_ONLY = 'SELECT user_id FROM user_blacklist'.freeze
 
     BLACKLISTED_USERS_FROM_GROUPS = %[

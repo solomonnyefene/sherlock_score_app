@@ -1,6 +1,6 @@
 module FilterTree
   class ScoreTrendFilter < FilterTree::Filter
-    include ReportingDB::Blacklist
+    include ReportingDB::Snippets
 
     attr_reader :db, :type, :comparison_mode, :comparison_string, :min, :max, :score_id, :negate
 

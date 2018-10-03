@@ -1,6 +1,6 @@
 module ReportingDB
   module GroupQueries
-    include Blacklist
+    include Snippets
 
     # Returns the name, score, and names for all accounts.
     #
