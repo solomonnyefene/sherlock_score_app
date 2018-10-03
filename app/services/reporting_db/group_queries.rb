@@ -417,8 +417,12 @@ module ReportingDB
 
     def group_first_seen_date(group_id)
       query(%[
-        SELECT min(user_groups.joined_at) AS first_seen
+        SELECT MIN(#{tenure_expr('tv.value')}) AS first_seen
         FROM user_groups
+        INNER JOIN user_trait_values utv
+           ON utv.user_id = user_groups.user_id
+          AND utv.trait_id = (SELECT id FROM traits WHERE name = 'created_at' AND scope = 'user')
+        INNER JOIN trait_values tv ON tv.id = utv.last_value_id
         WHERE group_id = ?
       ].squish, group_id).first.values.first
     end
