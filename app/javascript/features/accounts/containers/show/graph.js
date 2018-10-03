@@ -35,6 +35,15 @@ const getGraphData = (scoreKey, scoreOverTime, range, lastExport) => {
   })
 };
 
+const COLORS = [
+  theme.percent0,
+  theme.percent20,
+  theme.percent40,
+  theme.percent60,
+  theme.percent80,
+  theme.percent100
+];
+
 const METRICS = {
   avgScore: {
     name: 'avgScore',
@@ -42,6 +51,7 @@ const METRICS = {
     graphTitle: 'Average score over time',
     graphData: getGraphData.bind(null, 'avgScore'),
     color: theme.carribbeanGreen,
+    getMetricColor: (account) => COLORS[Math.ceil((account.score * 100) / 20)],
     getMetric: (account) => round((account.score || 0) * 100, 1)
   },
   totalScore: {
@@ -113,6 +123,7 @@ export default class GraphContainer extends React.Component {
     let percentage;
     let improvement;
     let positiveImprovement;
+    let donutColor = metric.color;
 
     if (account) {
       score = metric.getMetric(account);
@@ -128,6 +139,10 @@ export default class GraphContainer extends React.Component {
       const delta = ((final - initial) / initial) * 100;
       improvement = isFinite(delta) ? round(Math.abs(delta), 1).toString() : '∞';
       positiveImprovement = delta > 0 && styles.positive;
+
+      if (metric.getMetricColor) {
+        donutColor = metric.getMetricColor(account);
+      }
     }
 
     return (
@@ -142,8 +157,8 @@ export default class GraphContainer extends React.Component {
                 <Donut
                   percent={percentage}
                   text={score ? score : '-'}
-                  fillColor={metric.color}
-                  textColor={metric.color}
+                  fillColor={donutColor}
+                  textColor={donutColor}
                   bottomLabel={metric.title}
                   radius={70}
                   strokeWidth={10}

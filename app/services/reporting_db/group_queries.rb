@@ -321,6 +321,7 @@ module ReportingDB
         SELECT
           user_groups.user_id AS id,
           user_groups.joined_at AS first_seen,
+          uad.last_seen AS last_seen,
           tv.value AS email,
           scores.*,
           score - score_yesterday AS score_change
@@ -353,6 +354,13 @@ module ReportingDB
            ON utv.user_id = user_groups.user_id
           AND utv.trait_id = (SELECT id FROM traits WHERE name = 'email' AND scope = 'user')
         INNER JOIN trait_values tv ON tv.id = last_value_id
+        LEFT JOIN (
+          SELECT
+            min(days_ago) AS last_seen,
+            user_id
+          FROM user_active_days
+          GROUP BY user_id
+        ) uad ON uad.user_id = user_groups.user_id
         WHERE profile_id = ?
           AND group_id = ?
           AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS_ONLY})

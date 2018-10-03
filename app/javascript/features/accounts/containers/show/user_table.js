@@ -3,6 +3,7 @@ import { observer } from 'mobx-react';
 import { graphql } from 'react-apollo';
 import gql from 'graphql-tag';
 import moment from 'moment';
+import isNil from 'lodash/isNil';
 
 import Table from 'components/table/simple';
 import Paginator from 'components/paginator';
@@ -35,6 +36,11 @@ const COLUMNS = [
     id: 'first_seen',
     name: 'First Seen',
     render: ({ first_seen }) => moment.unix(first_seen / 1000).fromNow()
+  },
+  {
+    id: 'last_seen',
+    name: 'Last Seen',
+    render: ({ last_seen }) => isNil(last_seen) ? '' : `${last_seen} days ago`
   }
 ];
 
@@ -55,6 +61,7 @@ const QUERY = gql`
           score_change
           score_last_period
           first_seen
+          last_seen
           events {
             name
             count
@@ -131,8 +138,6 @@ export default class UserTableContainer extends React.Component {
     if (!account) {
       return <h5>Loading...</h5>;
     }
-
-    console.log(account.activePeople)
 
     let columns = COLUMNS
     // if (account.activePeople.results[0]) {
