@@ -9,6 +9,7 @@ import Table from 'components/table/simple';
 import { round, numeric } from 'util/format';
 import { injectStores } from 'lib/stores';
 import { titleize } from 'util/format';
+import styles from './table.scss';
 //import Paginator from 'components/paginator';
 
 const QUERY = gql`
@@ -137,28 +138,36 @@ export default class ActivityTableContainer extends React.Component {
   render() {
     const { account } = this.props.data;
     if (!account) {
-      return <h5>Loading...</h5>;
+      return <h6>Loading...</h6>;
     }
 
     return (
-      <div>
-        <Table
-          loading={false}
-          initialSortBy={"times"}
-          initialSortDirection={"desc"}
-          data={account.activityBreakdown}
-          columns={this.getColumns()}
-          fixedColumn
-          sortable={false}
-        />
-        {/* <div>
-          <Paginator
-            onPageChange={this.onPageChange}
-            total={account.activePeople.total}
-            perPage={account.activePeople.first}
-            totalPages={Math.ceil(account.activePeople.total / account.activePeople.first)}
-            currentPage={(account.activePeople.after + account.activePeople.first) / account.activePeople.first} />
-        </div> */}
+      <div className={styles.tableContainer}>
+        <div className={styles.tableTitle}>
+          <h5>Activity breakdown</h5>
+          <div className={styles.selectContainer}>
+            {/* <Select options={OPTIONS} value={30} /> */}
+          </div>
+        </div>
+        <div className={styles.tableBody}>
+          <Table
+            loading={false}
+            initialSortBy={"times"}
+            initialSortDirection={"desc"}
+            data={account.activityBreakdown}
+            columns={this.getColumns()}
+            fixedColumn
+            sortable={false}
+          />
+          {/* <div>
+            <Paginator
+              onPageChange={this.onPageChange}
+              total={account.activePeople.total}
+              perPage={account.activePeople.first}
+              totalPages={Math.ceil(account.activePeople.total / account.activePeople.first)}
+              currentPage={(account.activePeople.after + account.activePeople.first) / account.activePeople.first} />
+          </div> */}
+        </div>
       </div>
     )
   }

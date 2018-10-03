@@ -20,13 +20,14 @@
   }
 
   .innerContainer {
-    padding: 10px 30px;
+    padding: 14px 24px;
     font-size: 14px;
     line-height: 35px;
     font-weight: thin;
   }
 
   .chartCard {
+    margin-left: 0;
     box-shadow: 0 1px 4px 0 rgba(0,0,0,0.15);
   }
 
@@ -41,9 +42,10 @@
   }
 
   .tableCard {
+    margin-left: 0;
     margin-bottom: 50px;
 
-    h5 {
+    h6 {
       margin: 60px;
     }
   }

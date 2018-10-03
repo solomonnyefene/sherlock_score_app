@@ -9,6 +9,7 @@ import Table from 'components/table/simple';
 import Paginator from 'components/paginator';
 import { round } from 'util/format';
 import { injectStores } from 'lib/stores';
+import styles from './table.scss';
 
 const NON_EVENT_COLUMNS = ['id', 'email', 'user_id', 'score', 'score_yesterday', 'score_last_period', 'score_change', 'profile_id'];
 const COLUMNS = [
@@ -34,12 +35,6 @@ const COLUMNS = [
     render: ({ score_change, score_last_period, score }) => ({ score_change, score_last_period, score })
   },
   {
-    id: 'first_seen',
-    name: 'First Seen',
-    width: 110,
-    render: ({ first_seen }) => moment.unix(first_seen / 1000).fromNow()
-  },
-  {
     id: 'last_seen',
     name: 'Last Seen',
     width: 110,
@@ -59,6 +54,12 @@ const COLUMNS = [
 
       return moment().subtract(last_seen, 'days').fromNow();
     }
+  },
+  {
+    id: 'first_seen',
+    name: 'First Seen',
+    width: 110,
+    render: ({ first_seen }) => moment.unix(first_seen / 1000).fromNow()
   }
 ];
 
@@ -66,6 +67,8 @@ const QUERY = gql`
   query Account($id: Int!, $scoreId: Int!, $first: Int, $after: Int, $by: String, $order: Order) {
     account(id: $id, score_id: $scoreId) {
       id
+      totalPeopleCount: total_people_count
+      totalActivePeopleCount: total_active_people_count
       activePeople: active_people(first: $first, after: $after, by: $by, order: $order) {
         total
         first
@@ -154,7 +157,7 @@ export default class UserTableContainer extends React.Component {
   render() {
     const { account } = this.props.data;
     if (!account) {
-      return <h5>Loading...</h5>;
+      return <h6>Loading...</h6>;
     }
 
     let columns = COLUMNS
@@ -178,24 +181,35 @@ export default class UserTableContainer extends React.Component {
     // }
 
     return (
-      <div>
-        <Table
-          loading={false}
-          loaderColumns={COLUMNS}
-          onSort={this.onSort}
-          initialSortBy={account.activePeople.by}
-          initialSortDirection={account.activePeople.order}
-          data={account.activePeople.results}
-          columns={columns}
-          fixedColumn
-        />
-        <div>
-          <Paginator
-            onPageChange={this.onPageChange}
-            total={account.activePeople.total}
-            perPage={account.activePeople.first}
-            totalPages={Math.ceil(account.activePeople.total / account.activePeople.first)}
-            currentPage={(account.activePeople.after + account.activePeople.first) / account.activePeople.first} />
+      <div className={styles.tableContainer}>
+        <div className={styles.tableTitle}>
+          <h5>
+            {account.totalActivePeopleCount} active users
+            <i>/ {account.totalPeopleCount} total</i>
+          </h5>
+          <div className={styles.selectContainer}>
+            {/* <Select options={OPTIONS} value={30} /> */}
+          </div>
+        </div>
+        <div className={styles.tableBody}>
+          <Table
+            loading={false}
+            loaderColumns={COLUMNS}
+            onSort={this.onSort}
+            initialSortBy={account.activePeople.by}
+            initialSortDirection={account.activePeople.order}
+            data={account.activePeople.results}
+            columns={columns}
+            fixedColumn
+          />
+          <div>
+            <Paginator
+              onPageChange={this.onPageChange}
+              total={account.activePeople.total}
+              perPage={account.activePeople.first}
+              totalPages={Math.ceil(account.activePeople.total / account.activePeople.first)}
+              currentPage={(account.activePeople.after + account.activePeople.first) / account.activePeople.first} />
+          </div>
         </div>
       </div>
     )

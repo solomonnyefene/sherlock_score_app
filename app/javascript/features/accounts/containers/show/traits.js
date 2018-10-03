@@ -6,6 +6,8 @@ import uuid from 'uuid/v4';
 import moment from 'moment';
 import findIndex from 'lodash/findIndex';
 import cloneDeep from 'lodash/cloneDeep';
+import filter from 'lodash/filter';
+import startsWith from 'lodash/startsWith';
 
 import TraitList from 'components/trait_list';
 import { injectStores } from 'lib/stores';
@@ -48,7 +50,7 @@ export default class TraitsContainer extends React.Component {
       { id: uuid(), value: '-', visible: true, name: 'Active users' },
       { id: uuid(), value: '-', visible: true, name: 'Total users'  },
       { id: uuid(), value: '-', visible: true, name: 'Last active'  },
-      { id: uuid(), value: '-', visible: true, name: 'First seen'   }
+      { id: uuid(), value: '-', visible: true, name: 'Tenure'       }
     ];
 
     if(account) {
@@ -57,7 +59,7 @@ export default class TraitsContainer extends React.Component {
       traits[2].value = !account.lastSeen
         ? 'Today'
         : `${account.lastSeen} day${account.lastSeen !== 1 ? 's' : ''} ago`;
-      traits[3].value = `${moment.unix(account.firstSeenDate / 1000).fromNow()}`;
+      traits[3].value = `${moment.unix(account.firstSeenDate / 1000).fromNow(true)}`;
       
       const accountTraits = cloneDeep(account.traits);
       const mrrIndex = findIndex(
@@ -72,7 +74,11 @@ export default class TraitsContainer extends React.Component {
         });
         accountTraits.splice(mrrIndex, 1);
       }
-      traits = traits.concat(accountTraits);
+
+      const filteredAccountTraits = filter(
+        accountTraits, trait => !startsWith(trait.name, 'sherlock_score')
+      );
+      traits = traits.concat(filteredAccountTraits);
     }
 
     return (
