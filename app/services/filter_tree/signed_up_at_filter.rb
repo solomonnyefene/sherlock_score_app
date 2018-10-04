@@ -1,8 +1,8 @@
 module FilterTree
   class SignedUpAtFilter < FilterTree::Filter
-    attr_reader :db, :type
+    include ReportingDB::Snippets
 
-    CREATED_AT_TRAIT = 'created_at'.freeze
+    attr_reader :db, :type
 
     validates :type, format: { with: /\Asigned_up_at\z/ }
 

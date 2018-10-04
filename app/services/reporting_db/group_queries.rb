@@ -356,7 +356,7 @@ module ReportingDB
         INNER JOIN trait_values email_tv ON email_tv.id = email_utv.last_value_id
         LEFT JOIN user_trait_values created_at_utv
            ON created_at_utv.user_id = user_groups.user_id
-          AND created_at_utv.trait_id = (SELECT id FROM traits WHERE name = 'created_at' AND scope = 'user')
+          AND created_at_utv.trait_id = (SELECT id FROM traits WHERE name = '#{CREATED_AT_TRAIT}' AND scope = 'user')
         LEFT JOIN trait_values created_at_tv ON created_at_tv.id = created_at_utv.last_value_id
         WHERE profile_id = ?
           AND group_id = ?
@@ -421,7 +421,7 @@ module ReportingDB
         FROM user_groups
         INNER JOIN user_trait_values utv
            ON utv.user_id = user_groups.user_id
-          AND utv.trait_id = (SELECT id FROM traits WHERE name = 'created_at' AND scope = 'user')
+          AND utv.trait_id = (SELECT id FROM traits WHERE name = '#{CREATED_AT_TRAIT}' AND scope = 'user')
         INNER JOIN trait_values tv ON tv.id = utv.last_value_id
         WHERE group_id = ?
       ].squish, group_id).first.values.first
