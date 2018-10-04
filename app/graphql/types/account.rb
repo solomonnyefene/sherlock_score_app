@@ -87,7 +87,7 @@ Types::Account = GraphQL::ObjectType.define do
   end
 
   field :first_seen_date do
-    type !types.Int
+    type types.Int
     resolve -> (group, args, ctx) {
       db = ctx[:db]
 

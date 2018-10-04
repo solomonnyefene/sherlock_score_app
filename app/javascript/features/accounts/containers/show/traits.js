@@ -8,6 +8,7 @@ import findIndex from 'lodash/findIndex';
 import cloneDeep from 'lodash/cloneDeep';
 import filter from 'lodash/filter';
 import startsWith from 'lodash/startsWith';
+import isNil from 'lodash/isNil';
 
 import TraitList from 'components/trait_list';
 import { injectStores } from 'lib/stores';
@@ -59,7 +60,9 @@ export default class TraitsContainer extends React.Component {
       traits[2].value = !account.lastSeen
         ? 'Today'
         : `${account.lastSeen} day${account.lastSeen !== 1 ? 's' : ''} ago`;
-      traits[3].value = `${moment.unix(account.firstSeenDate / 1000).fromNow(true)}`;
+      traits[3].value = isNil(account.firstSeenDate)
+        ? 'N/A'
+        : `${moment.unix(account.firstSeenDate / 1000).fromNow(true)}`;
       
       const accountTraits = cloneDeep(account.traits);
       const mrrIndex = findIndex(
