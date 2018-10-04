@@ -21,6 +21,15 @@ class AddConditionContainer extends Component {
     disabled: PropTypes.bool,
     editable: PropTypes.bool,
     onAdd: PropTypes.func,
+    options: PropTypes.shape({
+      listHeader: PropTypes.func,
+      listTypes: PropTypes.arrayOf(PropTypes.string),
+      filterTypes: PropTypes.arrayOf(PropTypes.string),
+      dateRanges: PropTypes.arrayOf(PropTypes.shape({
+        value: PropTypes.string.isRequired,
+        label: PropTypes.string.isRequired,
+      })),
+    }),
   };
 
   static defaultProps = {
@@ -59,7 +68,7 @@ class AddConditionContainer extends Component {
   }
 
   render() {
-    const { list, disabled, editable } = this.props;
+    const { list, disabled, editable, options } = this.props;
     const { node } = this.state;
 
     return (
@@ -76,6 +85,7 @@ class AddConditionContainer extends Component {
             node={node}
             onSave={this._handleSave}
             onCancel={this._handleCancel}
+            options={options}
           />
         )}
       </div>

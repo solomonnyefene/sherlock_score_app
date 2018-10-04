@@ -30,8 +30,9 @@ class ExpressionTree extends Component {
     expressionTree: MobxTypes.observableObject.isRequired,
     eventsStore: MobxTypes.observableObject.isRequired,
     options: PropTypes.shape({
-      listHeader: PropTypes.node,
+      listHeader: PropTypes.func,
       allowDelete: PropTypes.bool,
+      filterTypes: PropTypes.arrayOf(PropTypes.string),
       listTypes: PropTypes.arrayOf(PropTypes.oneOf([
         AND, OR,
       ])),

@@ -6,7 +6,7 @@ import { ALL, } from 'features/date_picker/constants/index';
 import Select from 'react-select';
 import AddCondition from 'features/filters/containers/edit/add_condition';
 import ExpressionTree from 'features/filters/containers/expression_tree';
-import { LIST_TYPES, AND, OR, } from 'features/filters/constants';
+import { LIST_TYPES, AND, OR, NODE_TYPES } from 'features/filters/constants';
 import ErrorList from 'features/filters/components/error_list';
 import ListHeader from 'features/filters/components/list_header';
 
@@ -14,6 +14,7 @@ import styles from 'features/filters/components/show/list.scss';
 
 const DEFAULT_OPTIONS = {
   listHeader: ListHeader,
+  filterTypes: NODE_TYPES.map(({ key }) => key),
   listTypes: [
     AND, OR,
   ],
@@ -28,8 +29,9 @@ class List extends Component {
     editable: PropTypes.bool,
     isNested: PropTypes.bool.isRequired,
     options: PropTypes.shape({
-      listHeader: PropTypes.node,
+      listHeader: PropTypes.func,
       listTypes: PropTypes.arrayOf(PropTypes.string),
+      filterTypes: PropTypes.arrayOf(PropTypes.string),
       dateRanges: PropTypes.arrayOf(PropTypes.shape({
         value: PropTypes.string.isRequired,
         label: PropTypes.string.isRequired,
@@ -106,7 +108,7 @@ class List extends Component {
   }
 
   render() {
-    const { list, editable, isNested, errors, disabled, } = this.props;
+    const { list, editable, isNested, errors, disabled, options } = this.props;
 
     return (
       <div>
@@ -117,6 +119,7 @@ class List extends Component {
           editable={editable}
           list={list}
           disabled={disabled}
+          options={options}
         />
       </div>
     );

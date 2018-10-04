@@ -29,6 +29,8 @@ class Node extends Component {
     showDateRange: PropTypes.bool.isRequired,
     options: PropTypes.shape({
       allowDelete: PropTypes.bool.isRequired,
+      filterTypes: PropTypes.arrayOf(PropTypes.string),
+      listTypes: PropTypes.arrayOf(PropTypes.string),
       dateRanges: PropTypes.arrayOf(PropTypes.shape({
         value: PropTypes.string.isRequired,
         label: PropTypes.string.isRequired,
@@ -116,6 +118,7 @@ class Node extends Component {
             node={clone}
             onSave={() => this._onSave(clone)}
             onCancel={this._onCancel}
+            options={options}
           />
         </div>
       </div>

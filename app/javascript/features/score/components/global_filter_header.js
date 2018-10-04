@@ -44,14 +44,14 @@ class GlobalFilterHeader extends Component {
 
     return (
       <div className={styles.container}>
-        <p className={styles.header}>
+        <span className={styles.header}>
           This score profile will include
-          <ReactSelect
-            options={OPTIONS}
-            onChange={this._handleChange}
-            value={value}
-          />
-        </p>
+        </span>
+        <ReactSelect
+          options={OPTIONS}
+          onChange={this._handleChange}
+          value={value}
+        />
       </div>
     );
   }

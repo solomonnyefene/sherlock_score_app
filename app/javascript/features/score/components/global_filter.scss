@@ -1,14 +1,10 @@
-.container {
-
+.container > div {
+  margin-left: 5px;
+  width: 250px;
+  display: inline-block;
 }
 
 .header {
   margin: 16px 0;
   font-size: 22px;
-
-  & > div {
-    margin-left: 5px;
-    width: 250px;
-    display: inline-block;
-  }
 }

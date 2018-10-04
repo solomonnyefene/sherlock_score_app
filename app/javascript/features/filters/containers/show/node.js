@@ -16,6 +16,7 @@ class NodeContainer extends Component {
     node: MobxTypes.observableObject.isRequired,
     options: PropTypes.shape({
       allowDelete: PropTypes.bool.isRequired,
+      filterTypes: PropTypes.arrayOf(PropTypes.string),
       dateRanges: PropTypes.arrayOf(PropTypes.shape({
         value: PropTypes.string.isRequired,
         label: PropTypes.string.isRequired,

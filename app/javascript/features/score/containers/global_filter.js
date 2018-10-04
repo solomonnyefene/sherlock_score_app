@@ -4,7 +4,17 @@ import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import Notice from 'components/core/notice';
 import GlobalFilterHeader from 'features/score/components/global_filter_header';
 import ExpressionTree from 'features/filters/containers/expression_tree';
+import GlobalFilterListHeader from 'features/score/components/global_filter_list_header';
 import { DEFAULT_FILTER } from 'features/score/constants/index';
+
+const OPTIONS = {
+  allowDelete: true,
+  listHeader: GlobalFilterListHeader,
+  filterTypes: [
+    'event',
+    'property',
+  ],
+}
 
 @observer
 class GlobalFilterContainer extends Component {
@@ -51,7 +61,11 @@ class GlobalFilterContainer extends Component {
           onDestroy={this._handleDestroy}
         />
         {hasFilter && (
-          <ExpressionTree expressionTree={filter} editable />
+          <ExpressionTree
+            expressionTree={filter}
+            options={OPTIONS}
+            editable
+          />
         )}
       </div>
     );
@@ -59,8 +73,3 @@ class GlobalFilterContainer extends Component {
 }
 
 export default GlobalFilterContainer;
-
-// import FilterOptions from 'views/filters/filter_options';
-//             previewBeforeSaving
-//             descText="Score profile will only include users who meet ALL of the following:"
-//             options={FilterOptions.GLOBAL_FILTER}
