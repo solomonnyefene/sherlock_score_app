@@ -1,6 +1,6 @@
 module ReportingDB
   module GroupQueries
-    include Blacklist
+    include Snippets
 
     # Returns the name, score, and names for all accounts.
     #
@@ -320,9 +320,8 @@ module ReportingDB
       query(%[
         SELECT
           user_groups.user_id AS id,
-          user_groups.joined_at AS first_seen,
-          uad.last_seen AS last_seen,
-          tv.value AS email,
+          #{tenure_expr('created_at_tv.value')} AS first_seen,
+          email_tv.value AS email,
           scores.*,
           score - score_yesterday AS score_change
         FROM user_groups
@@ -330,6 +329,7 @@ module ReportingDB
         LEFT JOIN (
           SELECT
             user_id,
+            MIN(days_ago) AS last_seen,
             1 - EXP(SUM(IF(days_ago < ?, score, 0))
                     * (SELECT -lambda FROM score_parameters
                        WHERE duration = ?
@@ -347,20 +347,17 @@ module ReportingDB
               AS score_last_period
             #{cases.join(' ')}
           FROM user_event_profile_scores
-          WHERE days_ago < ? * 2 AND profile_id = ?
+          WHERE profile_id = ?
           GROUP BY user_id
         ) AS scores USING (user_id)
-        INNER JOIN user_trait_values utv
-           ON utv.user_id = user_groups.user_id
-          AND utv.trait_id = (SELECT id FROM traits WHERE name = 'email' AND scope = 'user')
-        INNER JOIN trait_values tv ON tv.id = last_value_id
-        LEFT JOIN (
-          SELECT
-            min(days_ago) AS last_seen,
-            user_id
-          FROM user_active_days
-          GROUP BY user_id
-        ) uad ON uad.user_id = user_groups.user_id
+        INNER JOIN user_trait_values email_utv
+           ON email_utv.user_id = user_groups.user_id
+          AND email_utv.trait_id = (SELECT id FROM traits WHERE name = 'email' AND scope = 'user')
+        INNER JOIN trait_values email_tv ON email_tv.id = email_utv.last_value_id
+        LEFT JOIN user_trait_values created_at_utv
+           ON created_at_utv.user_id = user_groups.user_id
+          AND created_at_utv.trait_id = (SELECT id FROM traits WHERE name = 'created_at' AND scope = 'user')
+        LEFT JOIN trait_values created_at_tv ON created_at_tv.id = created_at_utv.last_value_id
         WHERE profile_id = ?
           AND group_id = ?
           AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS_ONLY})
@@ -368,7 +365,7 @@ module ReportingDB
         LIMIT ?
         OFFSET ?
       ].squish, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, lookback, lookback,
-        profile_id, lookback, profile_id, profile_id, group_id, limit, offset).to_a
+        profile_id, profile_id, profile_id, group_id, limit, offset).to_a
     end
 
     def count_active_users_for_group(group_id, profile_id, lookback: 7)
@@ -420,18 +417,22 @@ module ReportingDB
 
     def group_first_seen_date(group_id)
       query(%[
-        SELECT min(user_groups.joined_at) AS first_seen
+        SELECT MIN(#{tenure_expr('tv.value')}) AS first_seen
         FROM user_groups
+        INNER JOIN user_trait_values utv
+           ON utv.user_id = user_groups.user_id
+          AND utv.trait_id = (SELECT id FROM traits WHERE name = 'created_at' AND scope = 'user')
+        INNER JOIN trait_values tv ON tv.id = utv.last_value_id
         WHERE group_id = ?
       ].squish, group_id).first.values.first
     end
 
     def group_last_seen(group_id)
       query(%[
-        SELECT min(user_active_days.days_ago) as last_seen
+        SELECT MIN(user_event_counts.days_ago) AS last_seen
         FROM user_groups
-        INNER JOIN user_active_days
-        ON user_groups.user_id = user_active_days.user_id
+        INNER JOIN user_event_counts
+        ON user_groups.user_id = user_event_counts.user_id
         WHERE group_id = ?
       ].squish, group_id).first.values.first
     end

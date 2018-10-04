@@ -5,7 +5,7 @@ module ReportingDB
   # defining some interface.  They also rely on the methods defined in
   # ReportingDB::Connection: #query/2, #execute/2, #escape/1, #transaction/1
   module ActiveUserQueries
-    include Blacklist
+    include Snippets
 
     def active_user(profile_id, user_id, lookback: 7)
       query(%[
