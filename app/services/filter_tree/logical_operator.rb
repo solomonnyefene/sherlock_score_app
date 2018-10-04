@@ -2,7 +2,7 @@ module FilterTree
   class LogicalOperator < FilterTree::Filter
     include ReportingDB::Blacklist
 
-    LOGICAL_OPERATORS = %w(and or).freeze
+    LOGICAL_OPERATORS = %w(and or xor).freeze
 
     attr_reader :operands, :type
 
@@ -30,6 +30,8 @@ module FilterTree
       case type
       when 'and'
         match_exactly(operands.length)
+      when 'xor'
+        match_exactly(1)
       else
         match_any
       end
