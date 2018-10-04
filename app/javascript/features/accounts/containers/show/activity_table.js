@@ -4,6 +4,8 @@ import { graphql } from 'react-apollo';
 import gql from 'graphql-tag';
 import { Link } from 'react-router-dom';
 import sumBy from 'lodash/sumBy';
+import sortBy from 'lodash/sortBy';
+import filter from 'lodash/filter';
 
 import Table from 'components/table/simple';
 import { round, numeric } from 'util/format';
@@ -91,6 +93,11 @@ export default class ActivityTableContainer extends React.Component {
   //   })
   // }
 
+  state = {
+    sortedData: null,
+    showUnscored: false
+  };
+
   getColumns() {
     const { activityBreakdown } = this.props.data.account;
     const scoreId = this.props.scoresStore.currentScoreId;
@@ -135,11 +142,26 @@ export default class ActivityTableContainer extends React.Component {
 
   }
 
+  handleTableSort = ({ sortBy: by, sortDirection }) => {
+    const { activityBreakdown } = this.props.data.account;
+    const sortedData = sortBy(activityBreakdown, by, sortDirection);
+    this.setState({ sortedData });
+  };
+
+  toggleShowUnscored = () => {
+    this.setState({ showUnscored: !this.state.showUnscored });
+  };
+
   render() {
     const { account } = this.props.data;
     if (!account) {
       return <h6>Loading...</h6>;
     }
+
+    const data = this.state.sortedData || account.activityBreakdown;
+    const filteredData = this.state.showUnscored ? data : filter(
+      data, event => event.weight
+    );
 
     return (
       <div className={styles.tableContainer}>
@@ -154,21 +176,22 @@ export default class ActivityTableContainer extends React.Component {
             loading={false}
             initialSortBy={"times"}
             initialSortDirection={"desc"}
-            data={account.activityBreakdown}
+            data={filteredData}
             columns={this.getColumns()}
             fixedColumn
-            sortable={false}
+            onSort={this.handleTableSort}
           />
-          {/* <div>
-            <Paginator
-              onPageChange={this.onPageChange}
-              total={account.activePeople.total}
-              perPage={account.activePeople.first}
-              totalPages={Math.ceil(account.activePeople.total / account.activePeople.first)}
-              currentPage={(account.activePeople.after + account.activePeople.first) / account.activePeople.first} />
-          </div> */}
+          <div className={styles.unscoredToggle}>
+            <a onClick={this.toggleShowUnscored}>
+              {
+                this.state.showUnscored
+                  ? 'Hide unscored events'
+                  : 'Show unscored events'
+              }
+            </a>
+          </div>
         </div>
       </div>
-    )
+    );
   }
 }

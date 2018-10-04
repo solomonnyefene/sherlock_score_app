@@ -56,3 +56,13 @@
     font-size: 12px;
   }
 }
+
+.unscoredToggle {
+  padding: 20px;
+  text-align: center;
+
+  & > a {
+    color: $darkTextColor;
+    cursor: pointer;
+  }
+}
