@@ -33,6 +33,7 @@ const Chart = ({
   height = 250,
   hideDate = false,
   lineStroke = theme.carribbeanGreen,
+  animationDuration = 1500,
   ...props
 }) => (
   <ResponsiveContainer width="100%" height={height}>
@@ -56,7 +57,14 @@ const Chart = ({
         tickSize={25}
       />
       <Tooltip />
-      <Line type="monotone" dataKey="score" strokeWidth={3} stroke={lineStroke} dot={false} />
+      <Line
+        type="monotone"
+        dataKey="score"
+        strokeWidth={3}
+        stroke={lineStroke}
+        dot={false}
+        animationDuration={animationDuration}
+      />
     </LineChart>
   </ResponsiveContainer>
 )

@@ -36,7 +36,7 @@ const COLUMNS = [
   },
   {
     id: 'last_seen',
-    name: 'Last Seen',
+    name: 'Last Active',
     width: 110,
     render: ({ last_seen }) => {
       
@@ -45,21 +45,21 @@ const COLUMNS = [
       }
 
       if (!last_seen) {
-        return 'Today';
-      }
-
-      if (last_seen === 1) {
         return 'Yesterday';
       }
 
-      return moment().subtract(last_seen, 'days').fromNow();
+      const daysAgo = last_seen + 1;
+
+      return moment().subtract(daysAgo, 'days').fromNow();
     }
   },
   {
     id: 'first_seen',
-    name: 'First Seen',
+    name: 'Tenure',
     width: 110,
-    render: ({ first_seen }) => moment.unix(first_seen / 1000).fromNow()
+    render: ({ first_seen }) => (
+      first_seen ? moment.unix(first_seen / 1000).fromNow(true) : 'N/A'
+    )
   }
 ];
 
