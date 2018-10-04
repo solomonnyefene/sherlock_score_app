@@ -4,8 +4,8 @@ import { ResponsiveContainer, LineChart, CartesianGrid, XAxis, YAxis, Tooltip, L
 import styles from './line.scss';
 import theme from '../../lib/ui_common/score_theme.scss';
 
-const XAxisTick = ({ x, y, stroke, payload }) => {
-  return (
+const XAxisTick = ({ x, y, stroke, payload, hideDate }) => {
+  return hideDate ? null : (
     <g transform={`translate(${x},${y})`}>
       <text className={styles.label} x={0} y={0} dy={16} textAnchor="middle">{payload.value}</text>
     </g>
@@ -42,11 +42,10 @@ const Chart = ({
       <CartesianGrid strokeDasharray="3 3" vertical={false} axisLine={false} />
       <XAxis
         dataKey="date"
-        tick={<XAxisTick />}
+        tick={<XAxisTick hideDate={hideDate} />}
         axisLine={false}
         tickLine={false}
         tickSize={15}
-        hide={hideDate}
       />
       <YAxis
         dataKey="score"
