@@ -2,9 +2,9 @@ module FilterTree
   class LogicalOperator < FilterTree::Filter
     include ReportingDB::Blacklist
 
-    LOGICAL_OPERATORS = %w(and).freeze
+    LOGICAL_OPERATORS = %w(and or xor).freeze
 
-    attr_reader :operands
+    attr_reader :operands, :type
 
     validates :type, inclusion: {
       in: LOGICAL_OPERATORS,
@@ -26,27 +26,48 @@ module FilterTree
       super.merge(operands: operands.map(&:to_h)).compact.with_indifferent_access
     end
 
-    # This should select DISTINCT group_id if the scope if group
     def to_sql
-      # FIXME: enable this optimization once subqueries return distinct users/groups from the profile
-      # return operands.first.to_sql if operands.length == 1
+      case type
+      when 'and'
+        match_exactly(operands.length)
+      when 'xor'
+        match_exactly(1)
+      else
+        match_any
+      end
+    end
 
-      id = user_segment? ? "user_id" : "group_id"
+    private
 
+    def match_exactly(count)
       %[
-        SELECT #{id}
+        SELECT #{id_field}
         FROM (
           (
             #{operands.map(&:to_sql).join(' ) UNION ALL ( ')}
           )
-        ) #{id}s
+        ) candidates
         #{where}
-        GROUP BY #{id}
-        HAVING COUNT(*) = #{operands.length}
+        GROUP BY #{id_field}
+        HAVING COUNT(*) = #{count}
       ].squish
     end
 
-    private
+    def match_any
+      # note: UNION eliminates duplicates during the merge and so a DISTINCT or
+      # GROUP BY {id} isn't necessary (unlike UNION ALL which retains duplicates)
+      %[
+        SELECT #{id_field}
+        FROM (
+          (#{operands.map(&:to_sql).join(' ) UNION ( ')})
+        ) candidates
+        #{where}
+      ].squish
+    end
+
+    def id_field
+      user_segment? ? 'user_id' : 'group_id'
+    end
 
     def where
       clauses = []
