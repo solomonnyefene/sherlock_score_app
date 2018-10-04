@@ -13,6 +13,7 @@ export default class Select extends Component {
     onChange: PropTypes.func,
     onAction: PropTypes.func,
     valueClass: PropTypes.string,
+    containerClass: PropTypes.string
   };
 
   static defaultProps = {
@@ -20,7 +21,8 @@ export default class Select extends Component {
     options: [],
     action: null,
     onChange: noop,
-    valueClass: ''
+    valueClass: '',
+    containerClass: ''
   };
 
   constructor (props) {
@@ -30,6 +32,26 @@ export default class Select extends Component {
       currentValue: props.options.find(o => o.key === props.value),
       expanded: false
     }
+  };
+
+  componentWillMount () {
+    document.addEventListener('mousedown', this.handleClick, false);
+  }
+
+  componentWillUnmount () {
+    document.removeEventListener('mousedown', this.handleClick, false);
+  }
+
+  handleClick = event => {
+    if (!this.ref) {
+      return;
+    }
+
+    if (this.ref.contains(event.target)) {
+      return;
+    }
+
+    this.setState({ expanded: false });
   };
 
   valueChanged (value) {
@@ -48,7 +70,7 @@ export default class Select extends Component {
   }
 
   render() {
-    const { options, valueClass, action, onAction } = this.props;
+    const { options, containerClass, valueClass, action } = this.props;
     const { currentValue, expanded } = this.state;
 
     const dropdownClasses = classNames(styles.dropdown, {
@@ -59,8 +81,10 @@ export default class Select extends Component {
       [styles.active]: expanded
     });
 
+    const containerClasses = classNames(styles.container, containerClass);
+
     return (
-      <div className={ styles.container }>
+      <div className={containerClasses} ref={ref => { this.ref = ref; }}>
         <div
           className={valueClasses}
           onClick={() => this.setState({ expanded: !expanded })}

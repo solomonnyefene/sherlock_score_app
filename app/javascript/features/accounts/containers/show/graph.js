@@ -5,7 +5,8 @@ import gql from 'graphql-tag';
 import moment from 'moment';
 import createRange from 'lodash/range';
 import get from 'lodash/get';
-import last from 'lodash/last';
+import Select from 'components/km_select';
+import MetricSelect from 'components/select';
 
 import { injectStores } from 'lib/stores';
 import theme from '../../../../lib/ui_common/score_theme.scss';
@@ -13,7 +14,6 @@ import LineChart from 'components/charts/line';
 import Donut from 'components/donut';
 import styles from './graph.scss';
 import { round } from 'util/format';
-import Select from 'components/km_select';
 
 const DATE_FORMAT = 'll';
 
@@ -65,6 +65,11 @@ const METRICS = {
   }
 };
 
+const METRIC_OPTIONS = [
+  { key: 'avgScore', name: 'Average score' },
+  { key: 'totalScore', name: 'Total score' }
+];
+
 const OPTIONS = [
   { name: 'Last 30 days', key: 30 },
   { name: 'Last 60 days', key: 60 },
@@ -105,13 +110,12 @@ export default class GraphContainer extends React.Component {
     period: 30
   };
 
-  handleToggleMetric() {
-    const { metric } = this.state;
-    this.setState({ metric: metric === 'avgScore' ? 'totalScore' : 'avgScore' });
-  }
-
   handleChangePeriod = ({ key }) => {
     this.setState({ period: key });
+  };
+
+  handleChangeMetric = (metric) => {
+    this.setState({ metric })
   };
 
   render() {
@@ -148,8 +152,15 @@ export default class GraphContainer extends React.Component {
 
     return (
       <React.Fragment>
-        <div className={styles.chartHeader} onClick={() => this.handleToggleMetric()}>
-          <h5>{metric.title} <i className="fa fa-caret-down"/></h5>
+        <div className={styles.chartHeader}>
+          <MetricSelect
+            key={metric.name}
+            containerClass={styles.metricSelectContainer}
+            valueClass={styles.metricSelectValue}
+            options={METRIC_OPTIONS}
+            onChange={this.handleChangeMetric}
+            value={metric.name}
+          />
         </div>
         <div className={styles.chartBody}>
           <div className={styles.chartMetrics}>
