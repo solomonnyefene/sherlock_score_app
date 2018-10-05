@@ -12,25 +12,11 @@ import { segmentPath } from 'features/segments/routes/helpers';
 import Segment from 'features/segments/stores/models/segment';
 import { DEFAULT_SEGMENT } from 'features/segments/constants/defaults';
 
+import styles from 'features/segments/components/shared/edit.scss';
+
 const stores = {
   segmentsStore: 'segmentsStore',
   scoresStore: 'scoresStore',
-};
-
-const generateDefaultSegment = scoreId => {
-  const attrs = DEFAULT_SEGMENT;
-
-  if (!attrs.filter_definition.operands.length) {
-    attrs.filter_definition.operands.push({
-      type: 'score',
-      score_id: scoreId,
-      negate: false,
-      comparison_mode: 'greater_than',
-      comparison_string: '75',
-    });
-  }
-
-  return attrs;
 };
 
 @withRouter
@@ -60,8 +46,7 @@ class NewContainer extends Component {
     super(props);
 
     analytics.track('Segment creation page');
-    const attrs = generateDefaultSegment(props.scoresStore.currentScore.id);
-    this._segment = new Segment(null, attrs);
+    this._segment = new Segment(null, DEFAULT_SEGMENT);
   }
 
   componentDidMount () {
@@ -81,7 +66,11 @@ class NewContainer extends Component {
   }
 
   _renderLoading () {
-    return <Loading />;
+    return (
+      <div className={styles.loadingContainer}>
+        <Loading />
+      </div>
+    );
   }
 
   _renderError () {

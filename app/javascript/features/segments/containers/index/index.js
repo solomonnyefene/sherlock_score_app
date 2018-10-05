@@ -7,6 +7,8 @@ import Index from 'features/segments/components/index/index';
 import { track } from 'util/track';
 import { segmentsEditPath } from 'features/segments/routes/helpers';
 
+import styles from 'features/segments/components/shared/edit.scss';
+
 const stores = {
   segmentsStore: 'segmentsStore',
   scoresStore: 'scoresStore',
@@ -54,7 +56,11 @@ class IndexContainer extends Component {
   }
 
   _renderLoading () {
-    return <Loading />;
+    return (
+      <div className={styles.loadingContainer}>
+        <Loading />
+      </div>
+    );
   }
 
   _renderError () {

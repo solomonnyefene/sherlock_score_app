@@ -43,10 +43,6 @@ class Segment extends PersistedModel {
     if (!this.hasValidScope) {
       return 'Please select a valid scope';
     }
-
-    if (!this.hasValidFilterDefinition) {
-      return 'This segment is missing conditions or has invalid conditions';
-    }
   }
 
   @computed get isUpdating () {

@@ -8,6 +8,8 @@ import Show from 'features/segments/components/show/show';
 import Updating from 'features/segments/containers/show/updating';
 import { track } from 'util/track';
 
+import styles from 'features/segments/components/shared/edit.scss';
+
 const stores = {
   segmentsStore: 'segmentsStore',
   scoresStore: 'scoresStore',
@@ -66,7 +68,11 @@ class ShowContainer extends Component {
   }
 
   _renderLoading () {
-    return <Loading />;
+    return (
+      <div className={styles.loadingContainer}>
+        <Loading />
+      </div>
+    );
   }
 
   _renderError () {

@@ -50,3 +50,12 @@
   border-bottom: 1px solid $borderColor;
   padding: 20px 25px;
 }
+
+.loadingContainer {
+  padding-top: 20px;
+
+  img {
+    margin: 0 auto;
+    display: block;
+  }
+}

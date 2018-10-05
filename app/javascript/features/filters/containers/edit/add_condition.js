@@ -58,7 +58,7 @@ class AddConditionContainer extends Component {
     const { list, onAdd, } = this.props;
     const { node } = this.state;
     const operand = list.createFilterOperand(deepCamelizeKeys(node.toObject));
-    // TODO: needs to save?
+
     onAdd(operand);
     this.setState({ node: null });
   }
@@ -86,6 +86,7 @@ class AddConditionContainer extends Component {
             onSave={this._handleSave}
             onCancel={this._handleCancel}
             options={options}
+            changeText="Add"
           />
         )}
       </div>

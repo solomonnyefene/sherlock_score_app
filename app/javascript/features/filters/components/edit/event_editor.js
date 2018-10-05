@@ -4,6 +4,7 @@ import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import { noop, find } from 'lodash';
 import Select from 'react-select';
 import DatePicker from 'features/date_picker/containers/date_picker';
+import { pluralize } from 'util/format';
 
 import styles from 'features/filters/components/edit/event_editor.scss';
 
@@ -27,12 +28,15 @@ const EventEditor = (props) => {
           value={frequency}
           onChange={onChangeFrequencyOccurrence}
         />
-        <input
-          type="number"
-          min="1"
-          value={frequencyValue}
-          onChange={onChangeFrequencyValue}
-        />
+        <div class={styles.times}>
+          <input
+            type="number"
+            min="1"
+            value={frequencyValue}
+            onChange={onChangeFrequencyValue}
+          />
+          <span>{pluralize(frequencyValue, 'time')}</span>
+        </div>
       </div>
       <div className={styles.field}>
         <DatePicker period={dateRange} />

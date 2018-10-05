@@ -40,7 +40,6 @@ class TraitEditorContainer extends Component {
         traits={traits}
         trait={filter.property}
         onChangeTrait={this._handleChangeTrait}
-        dateRange={filter.dateRange}
       >
         <ComparisonEditor
           filter={filter}
