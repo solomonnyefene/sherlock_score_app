@@ -1,4 +1,5 @@
 @import '../../../../lib/ui_common/score_theme.scss';
+@import '../../../../lib/ui_common/z_indices.scss';
 
 .container {
   display: grid;
@@ -41,4 +42,15 @@
       width: 212px;
     }
   }
+}
+
+.edit {
+  position: absolute;
+  left: 0;
+  z-index: $modal;
+  background-color: $contentBackground;
+}
+
+.overlay {
+  background: transparent;
 }
