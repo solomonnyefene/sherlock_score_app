@@ -28,6 +28,15 @@ class EditModalContainer extends Component {
     scoresStore: MobxTypes.observableObject.isRequired,
     onSave: PropTypes.func,
     onCancel: PropTypes.func,
+    options: PropTypes.shape({
+      listHeader: PropTypes.func,
+      listTypes: PropTypes.arrayOf(PropTypes.string),
+      filterTypes: PropTypes.arrayOf(PropTypes.string),
+      dateRanges: PropTypes.arrayOf(PropTypes.shape({
+        value: PropTypes.string.isRequired,
+        label: PropTypes.string.isRequired,
+      })),
+    }),
   };
 
   static defaultProps = {
@@ -36,7 +45,7 @@ class EditModalContainer extends Component {
   };
 
   render () {
-    const { node, onCancel, onSave } = this.props;
+    const { node, onCancel, onSave, options } = this.props;
     const Editor = EDITORS[node.type];
 
     return (
@@ -45,6 +54,7 @@ class EditModalContainer extends Component {
         onCancel={onCancel}
         onSave={onSave}
         isValid={node.isValid}
+        options={options}
       >
         <Editor filter={node.filter} />
       </EditModal>

@@ -79,7 +79,11 @@ class Edit extends Component {
         </div>
         <div className={styles.preview}>
           <h1 className={styles.tableHeader}>Preview</h1>
-          <Preview segment={segment} />
+          <Preview
+            key={JSON.stringify(segment.filter.toObject)}
+            segment={segment}
+            filter={segment.filter}
+          />
         </div>
       </div>
     );

@@ -1,8 +1,8 @@
-import { computed, observable, set, action } from 'mobx';
+import { computed, observable, set, action, toJS } from 'mobx';
 import PersistedModel from 'lib/stores/persisted_model';
 import { isString, isObject, isInteger, isArray, every, isNull } from 'lodash';
-import Filters from 'models/filters';
 import { DEFAULT_FILTER, } from 'features/score/constants';
+import Filter from 'features/filters/stores/models/filter';
 
 const VALID_LOOKBACKS = [
   86400000,   // 1 day
@@ -14,8 +14,18 @@ const MIN_WEIGHT = 1;
 const MAX_WEIGHT = 10;
 
 class Score extends PersistedModel {
+  constructor (collection, props) {
+    super(collection, props);
+
+    if (this.filter) {
+      this.globalFilter = observable(Filter.parse(toJS(this.filter)));
+    } else {
+      this.globalFilter = null;
+    }
+  }
+
   @computed get isValid () {
-    return this.hasValidName && this.hasValidConfig;
+    return this.hasValidName && this.hasValidConfig && this.hasValidFilter;
   }
 
   @computed get hasValidName () {
@@ -40,13 +50,10 @@ class Score extends PersistedModel {
     );
   }
 
-  // TODO: actual validation when filters are in MobX
   @computed get hasValidFilter () {
-    return isNull(this.filter) || (
-      isObject(this.filter) &&
-      this.filter.type === 'and' &&
-      isArray(this.filter.operands) &&
-      !!this.filter.operands.length
+    return (
+      isNull(this.filter) ||
+      (this.globalFilter && this.globalFilter.isValid)
     );
   }
 
@@ -79,6 +86,14 @@ class Score extends PersistedModel {
   }
 
   @action set (body) {
+    if (body.filter) {
+      this.globalFilter = observable(Filter.parse(toJS(body.filter)));
+    }
+
+    if (isNull(body.filter)) {
+      this.globalFilter = null;
+    }
+
     set(this, body);
   }
 

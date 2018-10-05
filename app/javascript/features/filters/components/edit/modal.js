@@ -7,7 +7,7 @@ import ButtonWithIcon from 'components/button_with_icon';
 
 import styles from 'features/filters/components/edit/modal.scss';
 
-const EditModal = ({ node, onCancel, onSave, isValid, children }) => {
+const EditModal = ({ node, onCancel, onSave, isValid, children, options }) => {
   const buttons = [
     {
       label: 'Cancel',
@@ -26,7 +26,7 @@ const EditModal = ({ node, onCancel, onSave, isValid, children }) => {
   return (
     <div className={styles.container}>
       <div className={styles.node}>
-        <NodeTypeSelector node={node} />
+        <NodeTypeSelector node={node} options={options} />
       </div>
       <div className={styles.filter}>
         {children}

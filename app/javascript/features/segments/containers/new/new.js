@@ -106,7 +106,7 @@ class NewContainer extends Component {
       this._load(() => (
         segmentsStore.segments.createSegment({
           name: segment.name,
-          filter_definition: segment.filter_definition,
+          filter_definition: segment.filter.toObject,
           scope: segment.scope,
         })
       ), ({ id }) => history.push(segmentPath({ id })));

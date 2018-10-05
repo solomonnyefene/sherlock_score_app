@@ -91,7 +91,7 @@ class Edit extends Component {
       {
         key: 'filter',
         name: 'Filter users',
-        render: () => <GlobalFilter product={product} score={score} />
+        render: () => <GlobalFilter score={score} />
       },
     ];
 

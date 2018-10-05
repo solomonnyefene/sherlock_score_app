@@ -58,7 +58,7 @@ class EditContainer extends Component {
         return score.update({
           name: score.name,
           config: score.config,
-          filter: score.filter
+          filter: score.globalFilter ? score.globalFilter.toObject : score.filter
         });
       } else {
         return Promise.reject(score.errorMessage);

@@ -1,4 +1,5 @@
 import React, { Component, } from 'react';
+import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import { injectStores } from 'lib/stores';
 import { orderBy } from 'lodash';
@@ -26,6 +27,15 @@ class NodeTypeSelector extends Component {
     scoresStore: MobxTypes.observableObject.isRequired,
     eventsStore: MobxTypes.observableObject.isRequired,
     traitsStore: MobxTypes.observableObject.isRequired,
+    options: PropTypes.shape({
+      listHeader: PropTypes.func,
+      listTypes: PropTypes.arrayOf(PropTypes.string),
+      filterTypes: PropTypes.arrayOf(PropTypes.string),
+      dateRanges: PropTypes.arrayOf(PropTypes.shape({
+        value: PropTypes.string.isRequired,
+        label: PropTypes.string.isRequired,
+      })),
+    }),
   };
 
   onChange = type => {
@@ -36,11 +46,13 @@ class NodeTypeSelector extends Component {
   };
 
   render() {
-    const { node, } = this.props;
+    const { node, options } = this.props;
+    const allowedTypes = options.filterTypes || NODE_TYPES.map(({ key }) => key);
+    const nodeTypes = NODE_TYPES.filter(({ key }) => allowedTypes.includes(key));
 
     return (
       <RadioList
-        options={NODE_TYPES}
+        options={nodeTypes}
         value={node.type}
         onChange={this.onChange}
       />

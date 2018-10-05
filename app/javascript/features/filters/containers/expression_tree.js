@@ -30,9 +30,9 @@ class ExpressionTree extends Component {
     expressionTree: MobxTypes.observableObject.isRequired,
     eventsStore: MobxTypes.observableObject.isRequired,
     options: PropTypes.shape({
-      listTextPrefix: PropTypes.string,
-      listTextSuffix: PropTypes.string,
+      listHeader: PropTypes.func,
       allowDelete: PropTypes.bool,
+      filterTypes: PropTypes.arrayOf(PropTypes.string),
       listTypes: PropTypes.arrayOf(PropTypes.oneOf([
         AND, OR,
       ])),
@@ -68,6 +68,10 @@ class ExpressionTree extends Component {
   render() {
     const { editable, expressionTree, options, eventsStore, traitsStore } = this.props;
     const Editor = TYPES[expressionTree.type];
+
+    if (!eventsStore.events.items.length || !traitsStore.traits.items.length) {
+      return <p>Missing events or traits.</p>;
+    }
 
     if (eventsStore.syncing || traitsStore.syncing) {
       return <Loading />;
