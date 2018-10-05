@@ -10,6 +10,8 @@ module ReportingDB
 
     BLACKLISTED_GROUPS = 'SELECT group_id FROM group_blacklist'.freeze
 
+    CREATED_AT_TRAIT = 'created_at'.freeze
+
     def tenure_expr(trait_value)
       # If the trait value is an integer string with 9 or 10 digits, assume it's a unix timestamp
       # in seconds. This covers the range ~1973-2286. Millisecond unix timestamps are not currently supported.

@@ -1,8 +1,8 @@
 module FilterTree
   class SignedUpAtFilter < FilterTree::Filter
-    attr_reader :db, :type
+    include ReportingDB::Snippets
 
-    CREATED_AT_TRAIT = 'created_at'.freeze
+    attr_reader :db, :type
 
     validates :type, format: { with: /\Asigned_up_at\z/ }
 
@@ -33,7 +33,7 @@ module FilterTree
            INNER JOIN trait_values tv ON tv.id = last_value_id
            GROUP BY group_id
         ) min_created_at ON min_created_at.group_id = groups.id
-        WHERE #{where_sql('IFNULL(tv.value, min_created_at)')}
+        WHERE #{where_sql("IFNULL(#{tenure_expr('tv.value')}, min_created_at)")}
       ].squish
     end
 
@@ -45,16 +45,16 @@ module FilterTree
            ON utv.user_id = users.id
           AND utv.trait_id = (SELECT id FROM traits WHERE name = '#{CREATED_AT_TRAIT}' AND scope = 'user')
         INNER JOIN trait_values tv ON tv.id = last_value_id
-        WHERE #{where_sql('tv.value')}
+        WHERE #{where_sql(tenure_expr('tv.value'))}
       ].squish
     end
 
     private
 
-    def where_sql(trait_value)
+    def where_sql(tenure)
       return '1=1' if date_range.nil?
 
-      date_range.to_timestamp_sql(tenure_expr(trait_value))
+      date_range.to_timestamp_sql(tenure)
     end
 
     def score

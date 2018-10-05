@@ -356,7 +356,7 @@ module ReportingDB
         INNER JOIN trait_values email_tv ON email_tv.id = email_utv.last_value_id
         LEFT JOIN user_trait_values created_at_utv
            ON created_at_utv.user_id = user_groups.user_id
-          AND created_at_utv.trait_id = (SELECT id FROM traits WHERE name = 'created_at' AND scope = 'user')
+          AND created_at_utv.trait_id = (SELECT id FROM traits WHERE name = '#{CREATED_AT_TRAIT}' AND scope = 'user')
         LEFT JOIN trait_values created_at_tv ON created_at_tv.id = created_at_utv.last_value_id
         WHERE profile_id = ?
           AND group_id = ?
@@ -417,14 +417,26 @@ module ReportingDB
 
     def group_first_seen_date(group_id)
       query(%[
-        SELECT MIN(#{tenure_expr('tv.value')}) AS first_seen
-        FROM user_groups
-        INNER JOIN user_trait_values utv
-           ON utv.user_id = user_groups.user_id
-          AND utv.trait_id = (SELECT id FROM traits WHERE name = 'created_at' AND scope = 'user')
-        INNER JOIN trait_values tv ON tv.id = utv.last_value_id
-        WHERE group_id = ?
-      ].squish, group_id).first.values.first
+        SELECT
+          IFNULL(
+            #{tenure_expr('tv.value')},
+            (
+              SELECT MIN(#{tenure_expr('tv.value')}) AS min_created_at
+              FROM user_groups
+              INNER JOIN user_trait_values utv
+                 ON utv.user_id = user_groups.user_id
+                AND utv.trait_id = (SELECT id FROM traits WHERE name = '#{CREATED_AT_TRAIT}' AND scope = 'user')
+              INNER JOIN trait_values tv ON tv.id = last_value_id
+              WHERE group_id = ?
+            )
+          ) AS first_seen
+        FROM groups
+        LEFT JOIN group_trait_values gtv
+           ON gtv.group_id = groups.id
+          AND gtv.trait_id = (SELECT id FROM traits WHERE name = '#{CREATED_AT_TRAIT}' AND scope = 'group')
+        LEFT JOIN trait_values tv ON tv.id = last_value_id
+        WHERE groups.id = ?
+      ].squish, group_id, group_id).first.values.first
     end
 
     def group_last_seen(group_id)
