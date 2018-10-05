@@ -16,9 +16,6 @@ const TraitEditor = ({ traits, trait, onChangeTrait, dateRange, children }) => {
         <Select options={traits} value={value} onChange={onChangeTrait} />
       </div>
       {children}
-      <div className={styles.field}>
-        <DatePicker period={dateRange} />
-      </div>
     </div>
   );
 };
@@ -30,7 +27,6 @@ TraitEditor.propTypes = {
   })),
   trait: PropTypes.number.isRequired,
   onChangeTrait: PropTypes.func,
-  dateRange: MobxTypes.observableObject.isRequired,
 };
 
 TraitEditor.defaultProps = {

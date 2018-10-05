@@ -1,9 +1,8 @@
 import { observable, computed, action, set, } from 'mobx';
 import { Model, } from 'lib/stores';
-import Period from 'features/date_picker/stores/models/period';
 import { find, omitBy, isNil, isEmpty, isString, isInteger, isBoolean, } from 'lodash';
 import {
-  ALL_COMPARISON_MODES, DEFAULT_DATE_RANGE, DEFAULT_COMPARISON_MODE,
+  ALL_COMPARISON_MODES, DEFAULT_COMPARISON_MODE,
   DEFAULT_NUMERIC_COMPARISON_STRING, DEFAULT_TEXT_COMPARISON_STRING,
   DEFAULT_COMPARISON_RANGE_MIN, DEFAULT_COMPARISON_RANGE_MAX, NUMERIC_MODES,
 } from '../../constants';
@@ -16,7 +15,6 @@ class Property extends Model {
   @observable comparisonString = DEFAULT_TEXT_COMPARISON_STRING;
   @observable comparisonRangeMin = DEFAULT_COMPARISON_RANGE_MIN;
   @observable comparisonRangeMax = DEFAULT_COMPARISON_RANGE_MAX;
-  @observable dateRange = new Period(null, DEFAULT_DATE_RANGE);
 
   constructor(props) {
     super(null, props);
@@ -35,8 +33,7 @@ class Property extends Model {
       this.hasValidNegate &&
       this.hasValidComparisonMode &&
       this.hasValidComparisonString &&
-      this.hasValidComparisonRange &&
-      this.hasValidDateRange
+      this.hasValidComparisonRange
     );
   }
 
@@ -82,22 +79,12 @@ class Property extends Model {
     );
   }
 
-  @computed get hasValidDateRange() {
-    return this.dateRange.isValid;
-  }
-
   @computed get requiresDateRange () {
-    return true;
+    return false;
   }
 
   @computed get errorMessages() {
-    let errors = this.getErrorMessages();
-
-    if (!this.hasValidDateRange) {
-      errors = errors.concat(this.dateRange.errorMessages);
-    }
-
-    return errors;
+    return this.getErrorMessages();
   }
 
   // Uncomputed b/c inherited, see: https://github.com/mobxjs/mobx/issues/527
@@ -137,7 +124,6 @@ class Property extends Model {
       negate: Boolean(this.negate),
       property: this.property,
       comparison_mode: this.comparisonMode,
-      date_range: this.dateRange.toObject,
     };
 
     if (this.requiresComparisonString) {
@@ -157,16 +143,7 @@ class Property extends Model {
   }
 
   @action update = (attributes) => {
-    const updatedAttributes = attributes;
-    const { dateRange, } = updatedAttributes || {};
-
-    if (dateRange) {
-      const js = dateRange instanceof Period ? dateRange.toObject : dateRange;
-
-      updatedAttributes.dateRange = new Period(null, js);
-    }
-
-    set(this, updatedAttributes);
+    set(this, attributes);
   };
 
   @action updateComparisonMode = (comparisonMode) => {

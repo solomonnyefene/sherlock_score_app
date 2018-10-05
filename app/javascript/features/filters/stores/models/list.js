@@ -40,7 +40,7 @@ class List extends Node {
   }
 
   @computed get requiresDateRange() {
-    return this.type === THEN;
+    return false;
   }
 
   @computed get hasValidDateRange() {

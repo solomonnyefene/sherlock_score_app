@@ -17,7 +17,11 @@ const EditModal = ({ node, onCancel, onSave, isValid, children, options }) => {
     },
     {
       label: 'Save',
-      handler: onSave,
+      handler: () => {
+        if (isValid) {
+          onSave()
+        }
+      },
       style: styles.primary,
       isDisabled: !isValid
     },
