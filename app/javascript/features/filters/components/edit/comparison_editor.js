@@ -31,6 +31,7 @@ const ComparisonEditor = props => {
             type={isNumeric ? 'number' : 'text'}
             className={styles.comparisonString}
             value={comparisonString}
+            placeholder="Enter text here"
             onChange={onChangeComparisonString}
           />
         </div>
