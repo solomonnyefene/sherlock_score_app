@@ -57,7 +57,7 @@ module FilterTree
           ) matching_users USING (user_id)
           GROUP BY group_id
         ) matching_groups ON groups.id = matching_groups.group_id
-        WHERE #{negate ? '' : 'NOT'} (
+        WHERE #{negate ? 'NOT' : ''} (
           IFNULL(event_count, 0) #{frequency_sql}
         )
       ].squish
@@ -70,7 +70,7 @@ module FilterTree
         LEFT JOIN (
           #{event_counts_by_user}
         ) matching_users ON users.id = matching_users.user_id
-        WHERE #{negate ? '' : 'NOT'} (
+        WHERE #{negate ? 'NOT' : ''} (
           IFNULL(event_count, 0) #{frequency_sql}
         )
       ].squish
