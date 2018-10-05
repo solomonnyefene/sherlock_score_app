@@ -40,3 +40,12 @@
   border: 1px solid $borderColor;
   border-radius: 4px;
 }
+
+.loadingContainer {
+  padding-top: 20px;
+
+  img {
+    margin: 0 auto;
+    display: block;
+  }
+}

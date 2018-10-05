@@ -12,6 +12,8 @@ import { segmentPath } from 'features/segments/routes/helpers';
 import Segment from 'features/segments/stores/models/segment';
 import { DEFAULT_SEGMENT } from 'features/segments/constants/defaults';
 
+import styles from 'features/segments/components/shared/edit.scss';
+
 const stores = {
   segmentsStore: 'segmentsStore',
   scoresStore: 'scoresStore',
@@ -64,7 +66,11 @@ class NewContainer extends Component {
   }
 
   _renderLoading () {
-    return <Loading />;
+    return (
+      <div className={styles.loadingContainer}>
+        <Loading />
+      </div>
+    );
   }
 
   _renderError () {

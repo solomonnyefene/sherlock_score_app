@@ -11,6 +11,8 @@ import Edit from 'features/segments/components/shared/edit';
 import EmptyState from 'components/empty_state';
 import { segmentPath, segmentsPath } from 'features/segments/routes/helpers';
 
+import styles from 'features/segments/components/shared/edit.scss';
+
 const stores = {
   segmentsStore: 'segmentsStore',
   scoresStore: 'scoresStore',
@@ -52,7 +54,11 @@ class EditContainer extends Component {
   }
 
   _renderLoading () {
-    return <Loading />;
+    return (
+      <div className={styles.loadingContainer}>
+        <Loading />
+      </div>
+    );
   }
 
   _renderError () {
