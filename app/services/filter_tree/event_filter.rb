@@ -50,14 +50,16 @@ module FilterTree
         LEFT JOIN (
           SELECT DISTINCT group_id
           FROM user_groups
-          INNER JOIN (
-            SELECT user_id
+          LEFT JOIN (
+            SELECT
+              user_id,
+              SUM(count) event_count
             FROM #{event_counts_table}
             WHERE event_id = #{db.escape(event)}
               AND #{date_range_sql}
             GROUP BY user_id
-            HAVING #{frequency_sql}
           ) matching_users USING (user_id)
+          WHERE IFNULL(event_count, 0) #{frequency_sql}
         ) matching_groups ON groups.id = matching_groups.group_id
         WHERE matching_groups.group_id IS #{negate ? '' : 'NOT'} NULL
       ].squish
@@ -68,24 +70,27 @@ module FilterTree
         SELECT id AS user_id
         FROM users
         LEFT JOIN (
-          SELECT user_id
+          SELECT
+            user_id,
+            SUM(count) AS event_count
           FROM #{event_counts_table}
           WHERE event_id = #{db.escape(event)}
             AND #{date_range_sql}
           GROUP BY user_id
-          HAVING #{frequency_sql}
         ) matching_users ON users.id = matching_users.user_id
-        WHERE matching_users.user_id IS #{negate ? '' : 'NOT'} NULL
+        WHERE #{negate ? '' : 'NOT'} (
+          IFNULL(event_count, 0) #{frequency_sql}
+        )
       ].squish
     end
 
     def frequency_sql
       case frequency_occurrence
-      when 'at_least' then "SUM(count) >= #{db.escape(frequency_value)}"
-      when 'at_most' then "SUM(count) <= #{db.escape(frequency_value)}"
-      when 'exactly' then "SUM(count) = #{db.escape(frequency_value)}"
+      when 'at_least' then ">= #{db.escape(frequency_value)}"
+      when 'at_most' then "<= #{db.escape(frequency_value)}"
+      when 'exactly' then "= #{db.escape(frequency_value)}"
       else
-        'SUM(count) >= 1'
+        '>= 1'
       end
     end
 
