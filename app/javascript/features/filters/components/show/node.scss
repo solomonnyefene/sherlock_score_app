@@ -1,5 +1,4 @@
 @import '../../../../lib/ui_common/score_theme.scss';
-@import '../../../../lib/ui_common/z_indices.scss';
 
 .container {
   position: relative;
@@ -23,15 +22,4 @@
   margin-left: 15px;
   cursor: pointer;
   color: $lightTextColor;
-}
-
-.edit {
-  position: absolute;
-  left: 0;
-  z-index: $modal;
-  background-color: $contentBackground;
-}
-
-.overlay {
-  background: transparent;
 }

@@ -28,7 +28,7 @@ const EventEditor = (props) => {
           value={frequency}
           onChange={onChangeFrequencyOccurrence}
         />
-        <div class={styles.times}>
+        <div className={styles.times}>
           <input
             type="number"
             min="1"

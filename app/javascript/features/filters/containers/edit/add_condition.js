@@ -8,6 +8,8 @@ import Node from 'features/filters/stores/models/node';
 import AddCondition from 'features/filters/components/edit/add_condition';
 import EditModal from 'features/filters/containers/edit/modal';
 
+import styles from 'features/filters/components/edit/add_condition.scss';
+
 const stores = {
   eventsStore: 'eventsStore',
 };
@@ -72,7 +74,7 @@ class AddConditionContainer extends Component {
     const { node } = this.state;
 
     return (
-      <div>
+      <div className={styles.container}>
         <AddCondition
           disabled={!!node || disabled}
           editable={editable}
