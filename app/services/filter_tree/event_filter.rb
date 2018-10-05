@@ -48,20 +48,18 @@ module FilterTree
         SELECT id AS group_id
         FROM groups
         LEFT JOIN (
-          SELECT DISTINCT group_id
+          SELECT
+            group_id,
+            SUM(event_count) event_count
           FROM user_groups
-          LEFT JOIN (
-            SELECT
-              user_id,
-              SUM(count) event_count
-            FROM #{event_counts_table}
-            WHERE event_id = #{db.escape(event)}
-              AND #{date_range_sql}
-            GROUP BY user_id
+          INNER JOIN (
+            #{event_counts_by_user}
           ) matching_users USING (user_id)
-          WHERE IFNULL(event_count, 0) #{frequency_sql}
+          GROUP BY group_id
         ) matching_groups ON groups.id = matching_groups.group_id
-        WHERE matching_groups.group_id IS #{negate ? '' : 'NOT'} NULL
+        WHERE #{negate ? '' : 'NOT'} (
+          IFNULL(event_count, 0) #{frequency_sql}
+        )
       ].squish
     end
 
@@ -70,17 +68,23 @@ module FilterTree
         SELECT id AS user_id
         FROM users
         LEFT JOIN (
-          SELECT
-            user_id,
-            SUM(count) AS event_count
-          FROM #{event_counts_table}
-          WHERE event_id = #{db.escape(event)}
-            AND #{date_range_sql}
-          GROUP BY user_id
+          #{event_counts_by_user}
         ) matching_users ON users.id = matching_users.user_id
         WHERE #{negate ? '' : 'NOT'} (
           IFNULL(event_count, 0) #{frequency_sql}
         )
+      ].squish
+    end
+
+    def event_counts_by_user
+      %[
+        SELECT
+          user_id,
+          SUM(count) AS event_count
+        FROM #{event_counts_table}
+        WHERE event_id = #{db.escape(event)}
+          AND #{date_range_sql}
+        GROUP BY user_id
       ].squish
     end
 
