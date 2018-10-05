@@ -86,6 +86,7 @@ class AddConditionContainer extends Component {
             onSave={this._handleSave}
             onCancel={this._handleCancel}
             options={options}
+            changeText="Add"
           />
         )}
       </div>

@@ -7,7 +7,7 @@ import ButtonWithIcon from 'components/button_with_icon';
 
 import styles from 'features/filters/components/edit/modal.scss';
 
-const EditModal = ({ node, onCancel, onSave, isValid, children, options }) => {
+const EditModal = ({ node, onCancel, onSave, isValid, children, options, changeText }) => {
   const buttons = [
     {
       label: 'Cancel',
@@ -16,7 +16,7 @@ const EditModal = ({ node, onCancel, onSave, isValid, children, options }) => {
       isDisabled: false,
     },
     {
-      label: 'Save',
+      label: changeText,
       handler: () => {
         if (isValid) {
           onSave()
@@ -56,12 +56,14 @@ EditModal.propTypes = {
   onCancel: PropTypes.func,
   onSave: PropTypes.func,
   isValid: PropTypes.bool,
+  changeText: PropTypes.string,
 };
 
 EditModal.defaultProps = {
   onCancel: noop,
   onSave: noop,
   isValid: false,
+  changeText: 'Update',
 };
 
 export default observer(EditModal);
