@@ -40,8 +40,7 @@ const EventEditor = (props) => {
         <div className={styles.times}>
           <input
             type="number"
-            min="1"
-            value={frequencyValue}
+            value={`${frequencyValue}`}
             onChange={onChangeFrequencyValue}
           />
           <span>{pluralize(frequencyValue, 'time')}</span>

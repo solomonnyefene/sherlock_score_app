@@ -39,19 +39,10 @@ class Event extends Property {
   }
 
   @computed get hasValidFrequencyValue() {
-    if (this.frequencyOccurrence === 'first_ever') {
-      return true;
-    }
-
-    if (this.frequencyOccurrence === 'top_percent') {
-      return (
-        isInteger(this.frequencyValue) &&
-        this.frequencyValue >= 0 &&
-        this.frequencyValue <= 100
-      );
-    }
-
-    return isInteger(this.frequencyValue) && this.frequencyValue >= 0;
+    return (
+      this.frequencyOccurrence === 'first_ever' ||
+      (isInteger(this.frequencyValue) && this.frequencyValue > 0)
+    );
   }
 
   @computed get hasValidWithProperty() {
@@ -69,11 +60,7 @@ class Event extends Property {
   @computed get errorMessages() {
     let errors = [];
 
-    if (this.frequencyOccurrence === 'top_percent' && !this.hasValidFrequencyValue) {
-      errors.push('Percentage must be between 1-100.');
-    }
-
-    if (this.frequencyOccurrence !== 'top_percent' && !this.hasValidFrequencyValue) {
+    if (!this.hasValidFrequencyValue) {
       errors.push('Please provide a valid frequency value.');
     }
 
