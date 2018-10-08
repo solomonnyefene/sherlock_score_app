@@ -52,7 +52,8 @@ const METRICS = {
     graphData: getGraphData.bind(null, 'avgScore'),
     color: theme.carribbeanGreen,
     getMetricColor: (account) => COLORS[Math.ceil((account.score * 100) / 20)],
-    getMetric: (account) => round((account.score || 0) * 100, 1)
+    getMetric: (account) => round((account.score || 0) * 100, 1),
+    getMaxRange: () => 100
   },
   totalScore: {
     name: 'totalScore',
@@ -61,7 +62,8 @@ const METRICS = {
     graphData: getGraphData.bind(null, 'totalScore'),
     color: theme.blueDeFrance,
     getMetric: (account) => round(get(account, 'scoreOverTime[0].totalScore', 0) * 100, 0),
-    getPercentage: () => 0
+    getPercentage: () => 0,
+    getMaxRange: (dataMax) => Math.ceil(dataMax * 1.1)
   }
 };
 
@@ -207,6 +209,7 @@ export default class GraphContainer extends React.Component {
                   lineStroke={metric.color}
                   hideDate
                   animationDuration={1000}
+                  domain={[0, metric.getMaxRange]}
                 />
               )}
             </div>

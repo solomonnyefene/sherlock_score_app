@@ -34,6 +34,7 @@ const Chart = ({
   hideDate = false,
   lineStroke = theme.carribbeanGreen,
   animationDuration = 1500,
+  domain = [0, 100],
   ...props
 }) => (
   <ResponsiveContainer width="100%" height={height}>
@@ -51,7 +52,7 @@ const Chart = ({
       <YAxis
         dataKey="score"
         tick={<YAxisTick />}
-        domain={[0, 100]}
+        domain={domain}
         axisLine={false}
         tickLine={false}
         tickSize={25}

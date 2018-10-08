@@ -76,5 +76,10 @@
 }
 
 .metricSelectValue {
+  font-size: 18px;
   background: $white;
+
+  & > span {
+    overflow: visible!important;
+  }
 }

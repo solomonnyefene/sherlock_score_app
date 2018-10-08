@@ -163,7 +163,7 @@ module ReportingDB
           GROUP BY event_id
         ) event_scores USING (id)
         LEFT JOIN event_weights
-        ON event_scores.id = event_weights.event_id
+        ON events.id = event_weights.event_id
         AND event_weights.profile_id = ?
         WHERE #{where}
         ORDER BY `#{escape(by)}` #{escape(order)}

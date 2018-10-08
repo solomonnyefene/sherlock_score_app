@@ -69,14 +69,16 @@ Types::Account = GraphQL::ObjectType.define do
   field :activity_breakdown do
     type !types[!Types::Event]
 
+    argument :lookback, types.Int, default_value: 30
+
     resolve -> (group, args, ctx) {
       db, score = ctx[:db], ctx[:score]
       
       db.events_by_type(
-        'scored',
+        'all',
         profile_id: score.id,
         score_lookback: score.lookback,
-        event_lookback: score.lookback,
+        event_lookback: args.lookback,
         limit: 100,
         offset: 0,
         by: "active_users",
