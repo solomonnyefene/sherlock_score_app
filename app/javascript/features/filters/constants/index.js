@@ -1,4 +1,3 @@
-// import { EVENTS, } from 'constants/index';
 import { FREQUENCIES, } from './frequencies';
 import { TEXT_COMPARISON_MODES, NUMERIC_COMPARISON_MODES, ALL_COMPARISON_MODES, REVENUE_COMPARISON_MODES, NUMERIC_MODES, GROUPED_COMPARISON_MODES, } from './comparison_modes';
 import { LIST_TYPES, NESTED_LIST_TYPES, AND, OR, THEN, OPERATORS, } from './list_types';
