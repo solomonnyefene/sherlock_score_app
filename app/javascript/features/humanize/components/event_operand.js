@@ -6,8 +6,11 @@ import { pluralize, } from 'util/format';
 
 import styles from 'features/humanize/components/humanize.scss';
 
+const DID = 'Did event ';
+const NOT = 'Did not do event ';
+
 const HumanizeEventOperand = (props) => {
-  const { event, frequencyOccurrence, frequencies, frequencyValue, firstEver } = props;
+  const { event, negate, frequencyOccurrence, frequencies, frequencyValue, firstEver } = props;
   const occurrence = firstEver ? 'first_ever' : frequencyOccurrence;
   const frequency = find(frequencies, { value: occurrence }).label;
   const value = firstEver ? '' : frequencyValue;
@@ -16,6 +19,7 @@ const HumanizeEventOperand = (props) => {
   return (
     <span className={styles.summary}>
       <span className={styles.type}>Event</span>
+      {negate ? NOT : DID}
       <span className={styles.value}>{event}</span>
       {' '}
       {frequency}
@@ -29,6 +33,7 @@ const HumanizeEventOperand = (props) => {
 
 HumanizeEventOperand.propTypes = {
   event: PropTypes.string.isRequired,
+  negate: PropTypes.bool,
   frequencyOccurrence: PropTypes.string.isRequired,
   frequencies: PropTypes.arrayOf(PropTypes.shape({
     value: PropTypes.string.isRequired,
@@ -39,6 +44,7 @@ HumanizeEventOperand.propTypes = {
 };
 
 HumanizeEventOperand.defaultProps = {
+  negate: false,
   firstEver: false,
 };
 

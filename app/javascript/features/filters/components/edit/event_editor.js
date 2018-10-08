@@ -8,17 +8,26 @@ import { pluralize } from 'util/format';
 
 import styles from 'features/filters/components/edit/event_editor.scss';
 
+const NEGATES = [
+  { label: 'Did event', value: false, },
+  { label: 'Did not do event', value: true, },
+];
+
 const EventEditor = (props) => {
   const {
     events, event, onChangeEvent, frequencies, frequencyOccurrence,
     frequencyValue, onChangeFrequencyValue, onChangeFrequencyOccurrence,
-    dateRange,
+    dateRange, negate, onChangeNegate,
   } = props;
   const value = find(events, { value: event });
   const frequency = find(frequencies, { value: frequencyOccurrence });
+  const negateValue = find(NEGATES, { value: negate });
 
   return (
     <div>
+      <div className={styles.field}>
+        <Select options={NEGATES} value={negateValue} onChange={onChangeNegate} />
+      </div>
       <div className={styles.field}>
         <Select options={events} value={value} onChange={onChangeEvent} />
       </div>
@@ -51,6 +60,8 @@ EventEditor.propTypes = {
     label: PropTypes.string.isRequired,
   })),
   event: PropTypes.number.isRequired,
+  negate: PropTypes.bool,
+  onChangeNegate: PropTypes.func,
   onChangeEvent: PropTypes.func,
   frequencies: PropTypes.arrayOf(PropTypes.shape({
     value: PropTypes.string.isRequired,
@@ -64,6 +75,8 @@ EventEditor.propTypes = {
 };
 
 EventEditor.defaultProps = {
+  negate: false,
+  onChangeNegate: noop,
   onChangeEvent: noop,
   onChangeFrequencyOccurrence: noop,
   onChangeFrequencyValue: noop,

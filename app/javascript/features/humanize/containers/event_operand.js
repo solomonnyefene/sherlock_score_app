@@ -28,6 +28,7 @@ class HumanizeEventOperandContainer extends Component {
     return (
       <HumanizeEventOperand
         event={event.name}
+        negate={value.negate}
         frequencyOccurrence={value.frequencyOccurrence}
         frequencies={FREQUENCIES}
         frequencyValue={value.frequencyValue}

@@ -2,7 +2,7 @@ import React, { Component, } from 'react';
 import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import { injectStores } from 'lib/stores';
-import { noop, } from 'lodash';
+import { noop, curry, } from 'lodash';
 import EventEditor from 'features/filters/components/edit/event_editor';
 import { NUMERIC_MODES, FREQUENCIES } from 'features/filters/constants/index';
 
@@ -22,16 +22,10 @@ class EventEditorContainer extends Component {
 
   };
 
-  _handleChangeEvent = ({ value }) => {
+  _handleUpdate = (key, { value }) => {
     const { filter } = this.props;
 
-    filter.update({ event: value });
-  };
-
-  _handleChangeFrequencyOccurrence = ({ value }) => {
-    const { filter } = this.props;
-
-    filter.update({ frequencyOccurrence: value });
+    filter.update({ [key]: value });
   };
 
   _handleChangeFrequencyValue = ({ target: { value } }) => {
@@ -44,6 +38,7 @@ class EventEditorContainer extends Component {
 
   render () {
     const { filter, eventsStore } = this.props;
+    const curriedUpdate = curry(this._handleUpdate);
     const events = eventsStore.events.alphabetize.map(event => ({
       value: event.id, label: event.name,
     }));
@@ -51,14 +46,17 @@ class EventEditorContainer extends Component {
     return (
       <EventEditor
         events={events}
-        event={filter.event}
-        onChangeEvent={this._handleChangeEvent}
         frequencies={FREQUENCIES}
+        event={filter.event}
+        negate={filter.negate}
         frequencyOccurrence={filter.frequencyOccurrence}
         frequencyValue={filter.frequencyValue}
+        dateRange={filter.dateRange}
+        onChangeEvent={curriedUpdate('event')}
+        onChangeNegate={curriedUpdate('negate')}
+        onChangeEvent={curriedUpdate('frequencyOccurrence')}
         onChangeFrequencyValue={this._handleChangeFrequencyValue}
         onChangeFrequencyOccurrence={this._handleChangeFrequencyOccurrence}
-        dateRange={filter.dateRange}
       />
     );
   }

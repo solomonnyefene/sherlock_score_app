@@ -7,11 +7,20 @@ import DatePicker from 'features/date_picker/containers/date_picker';
 
 import styles from 'features/filters/components/edit/trait_editor.scss';
 
-const TraitEditor = ({ traits, trait, onChangeTrait, dateRange, children }) => {
+const NEGATES = [
+  { label: 'Has trait', value: false, },
+  { label: 'Does not have trait', value: true, },
+];
+
+const TraitEditor = ({ traits, trait, negate, onChangeTrait, onChangeNegate, dateRange, children }) => {
   const value = find(traits, { value: trait });
+  const negateValue = find(NEGATES, { value: negate })
 
   return (
     <div>
+      <div className={styles.field}>
+        <Select options={NEGATES} value={negateValue} onChange={onChangeNegate} />
+      </div>
       <div className={styles.field}>
         <Select options={traits} value={value} onChange={onChangeTrait} />
       </div>
@@ -21,15 +30,19 @@ const TraitEditor = ({ traits, trait, onChangeTrait, dateRange, children }) => {
 };
 
 TraitEditor.propTypes = {
+  negate: PropTypes.bool,
   traits: PropTypes.arrayOf(PropTypes.shape({
     value: PropTypes.number.isRequired,
     label: PropTypes.string.isRequired,
   })),
   trait: PropTypes.number.isRequired,
+  onChangeNegate: PropTypes.func,
   onChangeTrait: PropTypes.func,
 };
 
 TraitEditor.defaultProps = {
+  negate: false,
+  onChangeNegate: noop,
   onChangeTrait: noop,
 };
 
