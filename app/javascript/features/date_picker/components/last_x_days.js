@@ -27,7 +27,6 @@ class LastXDays extends Component {
         <input
           disabled={disabled}
           type="number"
-          min="1"
           onChange={this.handleChange}
           value={`${value}`}
         />

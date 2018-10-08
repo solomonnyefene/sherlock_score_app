@@ -57,11 +57,11 @@ class Period extends Model {
     return (
       !this.isPreset ||
       VALID_PRESETS.includes(this.preset) ||
-      LAST_X_DAYS.test(this.preset)
+      (LAST_X_DAYS.test(this.preset) && this.lastXDays > 0)
     );
   }
 
-  @computed get hasValidDate() {
+  @computed get hasValidDate () {
     if (this.isInterval) {
       return this.hasValidInterval;
     }
@@ -69,7 +69,7 @@ class Period extends Model {
     return (
       this.isPreset ||
       this.hasISO8601Date ||
-      this.hasISO8601Duration
+      (this.hasISO8601Duration && toInteger(this.date.match(DURATION)[1]) > 0)
     );
   }
 
@@ -81,14 +81,12 @@ class Period extends Model {
     return DURATION.test(this.date);
   }
 
-  @computed get hasValidInterval() {
+  @computed get hasValidInterval () {
     return this.hasValidDurationInterval || this.hasValidDateInterval;
   }
 
-  @computed get hasValidDateInterval() {
-    const [
-      startDate, endDate,
-    ] = this.date.split('/');
+  @computed get hasValidDateInterval () {
+    const [startDate, endDate] = this.date.split('/');
 
     return (
       DATE.test(startDate) &&
@@ -97,15 +95,15 @@ class Period extends Model {
     );
   }
 
-  @computed get hasValidDurationInterval() {
-    const [
-      startDate, endDate,
-    ] = this.date.split('/');
+  @computed get hasValidDurationInterval () {
+    const [startDate, endDate] = this.date.split('/');
 
     return (
       DURATION.test(startDate) &&
       DURATION.test(endDate) &&
-      toInteger(startDate.match(DURATION)[1]) > toInteger(endDate.match(DURATION)[1])
+      toInteger(startDate.match(DURATION)[1]) > toInteger(endDate.match(DURATION)[1]) &&
+      toInteger(endDate.match(DURATION)[1]) > 0 &&
+      toInteger(startDate.match(DURATION)[1]) > 1
     );
   }
 

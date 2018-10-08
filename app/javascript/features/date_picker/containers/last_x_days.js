@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import LastXDays from 'features/date_picker/components/last_x_days';
 
-const MIN_DAYS_AGO = 1;
+const MIN_DAYS_AGO = 0;
 
 @observer
 class LastXDaysContainer extends Component {

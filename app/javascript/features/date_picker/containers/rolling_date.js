@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import RollingDate from 'features/date_picker/components/rolling_date';
 
-const MIN_DAYS_AGO = 1;
+const MIN_DAYS_AGO = 0;
 
 @observer
 class RollingDateContainer extends Component {
