@@ -91,3 +91,18 @@ export const ALL_COMPARISON_MODES = [
   ...NUMERIC_MODES,
   ...TEXT_AND_NUMERIC_MODES,
 ];
+
+export const GROUPED_COMPARISON_MODES = [
+  {
+    label: 'Text and Numeric',
+    options: TEXT_AND_NUMERIC_MODES.map(({ key, label }) => ({ value: key, label })),
+  },
+  {
+    label: 'Text',
+    options: TEXT_MODES.map(({ key, label }) => ({ value: key, label })),
+  },
+  {
+    label: 'Numeric',
+    options: NUMERIC_MODES.map(({ key, label }) => ({ value: key, label })),
+  }
+]
