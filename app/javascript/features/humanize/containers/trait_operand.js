@@ -27,7 +27,7 @@ class HumanizeTraitOperandContainer extends Component {
     const trait = traitsStore.traits.get(value.property);
 
     return (
-      <HumanizeTraitOperand trait={trait.name}>
+      <HumanizeTraitOperand trait={trait.name} negate={value.negate}>
         <HumanizeComparisonMode
           comparisonMode={value.comparisonMode}
           comparisonModes={ALL_COMPARISON_MODES}

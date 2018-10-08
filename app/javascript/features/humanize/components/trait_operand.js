@@ -4,10 +4,14 @@ import { observer, } from 'mobx-react';
 
 import styles from 'features/humanize/components/humanize.scss';
 
-const HumanizeTraitOperand = ({ trait, children }) => {
+const DID = 'Has trait ';
+const NOT = 'Does not have trait ';
+
+const HumanizeTraitOperand = ({ trait, negate, children }) => {
   return (
     <span className={styles.summary}>
       <span className={styles.type}>Trait</span>
+      {negate ? NOT : DID}
       <span className={styles.value}>{trait}</span>
       {' '}
       {children}
@@ -17,6 +21,11 @@ const HumanizeTraitOperand = ({ trait, children }) => {
 
 HumanizeTraitOperand.propTypes = {
   trait: PropTypes.string.isRequired,
+  negate: PropTypes.bool,
+};
+
+HumanizeTraitOperand.defaultProps = {
+  negate: false,
 };
 
 export default observer(HumanizeTraitOperand);
