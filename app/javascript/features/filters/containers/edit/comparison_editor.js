@@ -4,7 +4,7 @@ import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import { injectStores } from 'lib/stores';
 import { noop, find, } from 'lodash';
 import ComparisonEditor from 'features/filters/components/edit/comparison_editor';
-import { NUMERIC_MODES } from 'features/filters/constants/index';
+import { NUMERIC_MODES, GROUPED_COMPARISON_MODES, } from 'features/filters/constants/index';
 
 const stores = {
   scoresStore: 'scoresStore',
@@ -73,7 +73,7 @@ class ComparisonEditorContainer extends Component {
     return (
       <ComparisonEditor
         comparisonMode={filter.comparisonMode}
-        comparisonModes={options}
+        comparisonModes={GROUPED_COMPARISON_MODES}
         comparisonString={filter.comparisonString}
         comparisonRangeMin={filter.comparisonRangeMin}
         comparisonRangeMax={filter.comparisonRangeMax}

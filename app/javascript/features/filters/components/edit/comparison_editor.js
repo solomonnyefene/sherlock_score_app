@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import { noop, find } from 'lodash';
 import Select from 'react-select';
+import { ALL_COMPARISON_MODES } from 'features/filters/constants/index';
 
 import styles from 'features/filters/components/edit/comparison_editor.scss';
 
@@ -12,15 +13,17 @@ const ComparisonEditor = props => {
     comparisonString, onChangeComparisonMode, onChangeComparisonString,
     onChangeComparisonRangeMin, onChangeComparisonRangeMax, isNumeric,
   } = props;
-  const options = comparisonModes.map(({ key, label }) => ({ value: key, label }));
-  const value = find(options, { value: comparisonMode });
-  const valueDefinition = find(comparisonModes, { key: comparisonMode });
+  const flattenedOptions = comparisonModes.reduce((memo, group) => {
+    return memo.concat(group.options)
+  }, []);
+  const value = find(flattenedOptions, { value: comparisonMode });
+  const valueDefinition = find(ALL_COMPARISON_MODES, { key: comparisonMode });
 
   return (
     <div>
       <div className={styles.field}>
         <Select
-          options={options}
+          options={comparisonModes}
           value={value}
           onChange={onChangeComparisonMode}
         />
@@ -59,8 +62,11 @@ const ComparisonEditor = props => {
 ComparisonEditor.propTypes = {
   comparisonMode: PropTypes.string.isRequired,
   comparisonModes: PropTypes.arrayOf(PropTypes.shape({
-    key: PropTypes.string.isRequired,
     label: PropTypes.string.isRequired,
+    options: PropTypes.arrayOf(PropTypes.shape({
+      value: PropTypes.string.isRequired,
+      label: PropTypes.string.isRequired,
+    })),
   })),
   comparisonRangeMin: PropTypes.number,
   comparisonRangeMax: PropTypes.number,
