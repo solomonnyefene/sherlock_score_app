@@ -54,9 +54,8 @@ class EventEditorContainer extends Component {
         dateRange={filter.dateRange}
         onChangeEvent={curriedUpdate('event')}
         onChangeNegate={curriedUpdate('negate')}
-        onChangeEvent={curriedUpdate('frequencyOccurrence')}
+        onChangeFrequencyOccurrence={curriedUpdate('frequencyOccurrence')}
         onChangeFrequencyValue={this._handleChangeFrequencyValue}
-        onChangeFrequencyOccurrence={this._handleChangeFrequencyOccurrence}
       />
     );
   }
