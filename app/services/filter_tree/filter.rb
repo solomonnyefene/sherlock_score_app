@@ -10,6 +10,7 @@ module FilterTree
 
     FILTERS = {
       and: 'FilterTree::LogicalOperator',
+      or: 'FilterTree::LogicalOperator',
       engagement_score: 'FilterTree::EngagementScoreFilter',
       score: 'FilterTree::ScoreFilter',
       score_trend: 'FilterTree::ScoreTrendFilter',
