@@ -11,7 +11,6 @@ import { round } from 'util/format';
 import { injectStores } from 'lib/stores';
 import styles from './table.scss';
 
-const NON_EVENT_COLUMNS = ['id', 'email', 'user_id', 'score', 'score_yesterday', 'score_last_period', 'score_change', 'profile_id'];
 const COLUMNS = [
   {
     id: 'email',
@@ -83,10 +82,6 @@ const QUERY = gql`
           score_last_period
           first_seen
           last_seen
-          events {
-            name
-            count
-          }
         }
       }
     }
@@ -160,26 +155,6 @@ export default class UserTableContainer extends React.Component {
       return <h6>Loading...</h6>;
     }
 
-    let columns = COLUMNS
-    // if (account.activePeople.results[0]) {
-    //   const eventColumns = account.activePeople.results[0].events
-    //     .filter(e => NON_EVENT_COLUMNS.indexOf(e.name) == -1)
-    //     .map(e => ({
-    //       id: e.name,
-    //       name: e.name,
-    //       type: 'number',
-    //       width: 150,
-    //       render: row => {
-    //         const event = row.events.find(x => x.name === e.name)
-    //         if (event) {
-    //           return round(event.count, 0)
-    //         }
-    //       }
-    //     }))
-
-    //     columns = [...columns, ...eventColumns]
-    // }
-
     return (
       <div className={styles.tableContainer}>
         <div className={styles.tableTitle}>
@@ -187,9 +162,6 @@ export default class UserTableContainer extends React.Component {
             {account.totalActivePeopleCount} active users
             <i>/ {account.totalPeopleCount} total</i>
           </h5>
-          <div className={styles.selectContainer}>
-            {/* <Select options={OPTIONS} value={30} /> */}
-          </div>
         </div>
         <div className={styles.tableBody}>
           <Table
@@ -199,7 +171,7 @@ export default class UserTableContainer extends React.Component {
             initialSortBy={account.activePeople.by}
             initialSortDirection={account.activePeople.order}
             data={account.activePeople.results}
-            columns={columns}
+            columns={COLUMNS}
             fixedColumn
           />
           <div>

@@ -4,21 +4,35 @@ import { graphql } from 'react-apollo';
 import gql from 'graphql-tag';
 import { Link } from 'react-router-dom';
 import sumBy from 'lodash/sumBy';
-import sortBy from 'lodash/sortBy';
+import orderBy from 'lodash/orderBy';
 import filter from 'lodash/filter';
 
+import Select from 'components/km_select';
 import Table from 'components/table/simple';
 import { round, numeric } from 'util/format';
 import { injectStores } from 'lib/stores';
 import { titleize } from 'util/format';
 import styles from './table.scss';
-//import Paginator from 'components/paginator';
+
+const COLS = {
+  name: 'name',
+  times: 'totalEvents',
+  weight: 'weight',
+  totalWeight: 'totalScore',
+  percent: 'totalScore'
+};
+
+const LOOKBACK_OPTIONS = [
+  { name: 'Yesterday', key: 1 },
+  { name: 'Last 7 days', key: 7 },
+  { name: 'Last 30 days', key: 30 },
+];
 
 const QUERY = gql`
-  query Account($id: Int!, $scoreId: Int!) {
+  query Account($id: Int!, $scoreId: Int!, $lookback: Int!) {
     account(id: $id, score_id: $scoreId) {
       id
-      activityBreakdown: activity_breakdown {
+      activityBreakdown: activity_breakdown(lookback: $lookback) {
         id
         name
         activeUsers: active_users
@@ -30,7 +44,7 @@ const QUERY = gql`
       }
     }
   }
-`
+`;
 
 const stores = {
   scoresStore: 'scoresStore'
@@ -40,10 +54,7 @@ const options = ({ scoresStore, id }) => ({
   variables: {
     id: parseInt(id, 10),
     scoreId: scoresStore.currentScoreId,
-    first: 50,
-    after: 0,
-    by: 'score',
-    order: 'DESC'
+    lookback: 7
   }
 });
 
@@ -51,51 +62,11 @@ const options = ({ scoresStore, id }) => ({
 @observer
 @graphql(QUERY, { options })
 export default class ActivityTableContainer extends React.Component {
-  // onSort = ({ sortBy, sortDirection }) => this.props.data.fetchMore({
-  //   variables: { by: sortBy, order: sortDirection },
-  //   updateQuery: (prev, { fetchMoreResult }) => {
-  //     if (!fetchMoreResult) {
-  //       return prev
-  //     }
-
-  //     return {
-  //       ...prev,
-  //       account: {
-  //         ...prev.account,
-  //         activePeople: fetchMoreResult.account.activePeople
-  //       }
-  //     }
-  //   }
-  // })
-
-  // onPageChange = page => {
-  //   const { account } = this.props.data
-  //   this.props.data.fetchMore({
-  //     variables: {
-  //       after: (page * account.first) - account.first,
-  //       first: account.first,
-  //       by: account.by,
-  //       order: account.order
-  //     },
-  //     updateQuery: (prev, { fetchMoreResult }) => {
-  //       if (!fetchMoreResult) {
-  //         return prev
-  //       }
-
-  //       return {
-  //         ...prev,
-  //         account: {
-  //           ...prev.account,
-  //           activePeople: fetchMoreResult.account.activePeople
-  //         }
-  //       }
-  //     }
-  //   })
-  // }
-
   state = {
-    sortedData: null,
-    showUnscored: false
+    sort: 'totalScore',
+    direction: 'desc',
+    showUnscored: false,
+    lookback: 7
   };
 
   getColumns() {
@@ -142,14 +113,33 @@ export default class ActivityTableContainer extends React.Component {
 
   }
 
-  handleTableSort = ({ sortBy: by, sortDirection }) => {
-    const { activityBreakdown } = this.props.data.account;
-    const sortedData = sortBy(activityBreakdown, by, sortDirection);
-    this.setState({ sortedData });
+  handleTableSort = ({ sortBy, sortDirection }) => {
+    this.setState({
+      sort: COLS[sortBy],
+      direction: sortDirection.toLowerCase()
+    });
   };
 
   toggleShowUnscored = () => {
     this.setState({ showUnscored: !this.state.showUnscored });
+  };
+
+  onLookbackChange = ({ key }) => {
+    this.setState({ lookback: key });
+
+    this.props.data.fetchMore({
+      variables: { lookback: key },
+      updateQuery: (prev, { fetchMoreResult }) => {
+        if (!fetchMoreResult) {
+          return prev;
+        }
+
+        return {
+          ...prev,
+          account: fetchMoreResult.account
+        };
+      }
+    });
   };
 
   render() {
@@ -158,7 +148,10 @@ export default class ActivityTableContainer extends React.Component {
       return <h6>Loading...</h6>;
     }
 
-    const data = this.state.sortedData || account.activityBreakdown;
+    const { sort, direction } = this.state;
+    const data = orderBy(
+      account.activityBreakdown, [sort, 'weight'], [direction, 'asc']
+    );
     const filteredData = this.state.showUnscored ? data : filter(
       data, event => event.weight
     );
@@ -168,7 +161,11 @@ export default class ActivityTableContainer extends React.Component {
         <div className={styles.tableTitle}>
           <h5>Activity breakdown</h5>
           <div className={styles.selectContainer}>
-            {/* <Select options={OPTIONS} value={30} /> */}
+            <Select
+              options={LOOKBACK_OPTIONS}
+              value={this.state.lookback}
+              onChange={this.onLookbackChange}
+            />
           </div>
         </div>
         <div className={styles.tableBody}>
