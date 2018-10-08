@@ -27,7 +27,6 @@ class RollingInterval extends Component {
         <input
           disabled={disabled}
           type="number"
-          min="1"
           onChange={this.handleChange('end')}
           value={`${end}`}
         />
@@ -35,7 +34,6 @@ class RollingInterval extends Component {
         <input
           disabled={disabled}
           type="number"
-          min="2"
           onChange={this.handleChange('start')}
           value={`${start}`}
         />

@@ -13,7 +13,7 @@ const propTypes = {
 class StaticDateContainer extends Component {
   static propTypes = propTypes;
 
-  onChange = (date) => {
+  onChange = date => {
     const { period, onChange, } = this.props;
 
     period.update({ date, });

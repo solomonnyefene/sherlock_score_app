@@ -31,7 +31,7 @@ class EventEditorContainer extends Component {
   _handleChangeFrequencyValue = ({ target: { value } }) => {
     const { filter } = this.props;
     const coerced = parseInt(value, 10) || 0;
-    const bounded = Math.max(1, coerced);
+    const bounded = Math.max(0, coerced);
 
     filter.update({ frequencyValue: bounded });
   };

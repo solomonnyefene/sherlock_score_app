@@ -3,10 +3,7 @@ import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import RollingInterval from 'features/date_picker/components/rolling_interval';
 
-const MIN_DAYS_AGO = {
-  start: 2,
-  end: 1,
-};
+const MIN_DAYS_AGO = 0;
 
 @observer
 class RollingIntervalContainer extends Component {
@@ -18,8 +15,8 @@ class RollingIntervalContainer extends Component {
 
   onChange = (startOrEnd, value) => {
     const { period, onChange, } = this.props;
-    const days = parseInt(value, 10) || MIN_DAYS_AGO[startOrEnd];
-    const bounded = Math.max(MIN_DAYS_AGO[startOrEnd], days);
+    const days = parseInt(value, 10) || MIN_DAYS_AGO;
+    const bounded = Math.max(MIN_DAYS_AGO, days);
 
     period.setInterval({ [startOrEnd]: `-P${bounded}D`, });
     onChange(period);
