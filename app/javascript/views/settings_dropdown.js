@@ -50,7 +50,7 @@ class SettingsDropdown extends Component {
               <a target="_blank" href="https://intercom.help/sherlockscore">Support Docs</a>
             </li>
             <li className={styles.link}>
-              <Link to="/settings">Settings</Link>
+              <Link to="/account-settings">Settings</Link>
             </li>
             <li className={styles.link}>
               <a href="/logout">Log out</a>
