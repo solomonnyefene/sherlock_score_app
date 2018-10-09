@@ -17,6 +17,14 @@ class Traits extends Collection {
     return this.load();
   }
 
+  @computed get user () {
+    return this.items.filter(item => item.scope === 'user');
+  }
+
+  @computed get group () {
+    return this.items.filter(item => item.scope === 'group');
+  }
+
   getTrait (id) {
     return this.get(id);
   }

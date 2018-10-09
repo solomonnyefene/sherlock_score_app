@@ -186,7 +186,7 @@ class Router extends Component {
         <Route
           exact
           path="/account-settings"
-          component={() => <AccountSettings />}
+          component={() => <AccountSettings product={product} />}
         />
         <Route
           path="/my-account"

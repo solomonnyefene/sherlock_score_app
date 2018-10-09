@@ -1,5 +1,9 @@
 @import '../../../lib/ui_common/score_theme.scss';
 
+.loading {
+  margin: 0 auto;
+}
+
 .container {
   text-align: center;
   width: 500px;
@@ -21,6 +25,10 @@
 
 .field {
   padding-bottom: 20px;
+
+  div {
+    text-align: left;
+  }
 }
 
 .info {
