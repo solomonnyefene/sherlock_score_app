@@ -3,6 +3,7 @@
     {
       id: trait['id'],
       index: trait['id'],
+      scope: trait['scope'],
       product_id: @product.id,
       name: trait['name'],
       visible: true,

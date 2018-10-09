@@ -1,4 +1,5 @@
 {
   id: trait['id'],
-  name: trait['name']
+  name: trait['name'],
+  scope: trait['scope'],
 }

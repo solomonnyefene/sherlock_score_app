@@ -17,6 +17,7 @@ import SegmentsEdit from 'features/segments/containers/edit/edit';
 import NewScore from 'features/score/containers/new';
 import EditScore from 'features/score/containers/edit';
 import Settings from 'settings';
+import AccountSettings from 'features/settings/containers/account_settings';
 import MyAccount from 'my_account';
 import FiltersTest from 'features/filters/containers/test';
 import { Destinations, ConnectDestination, ConfigureDestination } from 'routes/destinations';
