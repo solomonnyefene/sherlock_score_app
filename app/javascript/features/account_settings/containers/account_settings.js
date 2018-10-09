@@ -4,12 +4,12 @@ import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import { injectStores } from 'lib/stores';
 import { noop } from 'lodash';
 import Loading from 'components/loading';
-import Header from 'features/settings/components/header';
-import Mapping from 'features/settings/components/mapping';
+import Header from 'features/account_settings/components/header';
+import Mapping from 'features/account_settings/components/mapping';
 import { put } from 'util/request_helpers';
 import { track } from 'util/track';
 
-import styles from 'features/settings/components/mapping.scss';
+import styles from 'features/account_settings/components/mapping.scss';
 
 const ACCOUNT_ID_MAPPING = 'account_id_mapping';
 const ACCOUNT_DISPLAY_NAME_MAPPING = 'account_display_name_mapping';
