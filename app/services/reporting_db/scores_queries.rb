@@ -95,32 +95,26 @@ module ReportingDB
       query(
         %[
           SELECT
-           events.id,
-           events.name,
-           weight,
-           CAST(IFNULL(stats.counts, 0) AS UNSIGNED) AS counts,
-           IFNULL(stats.event_score, 0) AS event_score,
-           IFNULL(
-             stats.event_score * 100 / (
-               SELECT SUM(score)
-               FROM user_event_profile_scores
-               WHERE days_ago < ?
-                 AND profile_id = ?
-                 AND user_id NOT IN (#{BLACKLISTED_USERS})
-             ),
-             0
-           ) AS percentage_of_total_score
-          FROM event_weights
-          INNER JOIN events ON events.id = event_weights.event_id
+            e.id,
+            name,
+            weight,
+            CAST(IFNULL(counts, 0) AS UNSIGNED) counts,
+            CAST(IFNULL(counts * weight, 0) AS UNSIGNED) event_score,
+            IFNULL(counts * weight * 100 / (
+              SELECT SUM(score)
+              FROM user_event_profile_scores
+              WHERE days_ago < ? AND profile_id = ?
+                AND user_id NOT IN (#{BLACKLISTED_USERS})
+            ), 0) AS percentage_of_total_score
+          FROM event_weights w
+          INNER JOIN events e ON e.id = w.event_id
           LEFT JOIN (
             SELECT
               event_id AS id,
-              SUM(count) AS counts,
-              SUM(score) AS event_score
+              SUM(count) AS counts
             FROM user_event_profile_scores
-            WHERE user_id NOT IN (#{BLACKLISTED_USERS})
-              AND days_ago < ?
-              AND profile_id = ?
+            WHERE days_ago < ? AND profile_id = ?
+              AND user_id NOT IN (#{BLACKLISTED_USERS})
             GROUP BY event_id
           ) stats USING (id)
           WHERE profile_id = ?
