@@ -13,17 +13,14 @@ module ReportingDB
     include GroupQueries
 
     def initialize(database, opts = {})
-      opts[:read_timeout] ||= ENV['CLEARDB_READ_TIMEOUT'].to_i
-      opts[:write_timeout] ||= ENV['CLEARDB_WRITE_TIMEOUT'].to_i
-
       @connection = Mysql2::Client.new(
         host: ENV['CLEARDB_HOST'],
         username: ENV['CLEARDB_USERNAME'],
         password: ENV['CLEARDB_PASSWORD'],
         database: database || ENV['MOCK_PRODUCT_DATABASE'],
         reconnect: true,
-        write_timeout: 90 || opts[:write_timeout].to_i,
-        read_timeout: 30 || opts[:read_timeout].to_i,
+        write_timeout: ENV['CLEARDB_WRITE_TIMEOUT'],
+        read_timeout: ENV['CLEARDB_READ_TIMEOUT'],
         connect_timeout: 30,
         flags: Mysql2::Client::FOUND_ROWS | Mysql2::Client::MULTI_STATEMENTS
       )
