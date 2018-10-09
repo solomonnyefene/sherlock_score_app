@@ -8,7 +8,7 @@ import Table from 'components/table/simple';
 import Paginator from 'components/paginator';
 import Heading from 'components/layout/heading';
 import { round, numeric } from 'util/format';
-import AccountSettings from './components/settings';
+import AccountSettings from 'features/account_settings/containers/account_settings';
 import Notice from 'components/core/notice';
 import Upgrade from './upgrade';
 import gql from 'graphql-tag';
@@ -204,7 +204,7 @@ class Accounts extends Component {
 
     const { showSettings } = this.state
     const { product } = this.props
-    const needsMapping = !product.get('account_id_mapping') || !product.get('account_display_name_mapping')
+    const needsMapping = !product.get('account_id_mapping') || !product.get('account_display_name_mapping');
 
     return (
       <div>

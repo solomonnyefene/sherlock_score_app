@@ -2,10 +2,10 @@ import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import { injectStores } from 'lib/stores';
+import { noop } from 'lodash';
 import Loading from 'components/loading';
 import Header from 'features/settings/components/header';
 import Mapping from 'features/settings/components/mapping';
-import Notice from 'components/core/notice';
 import { put } from 'util/request_helpers';
 import { track } from 'util/track';
 
@@ -26,6 +26,12 @@ class AccountSettings extends Component {
   static propTypes = {
     traitsStore: MobxTypes.observableObject.isRequired,
     product: PropTypes.object.isRequired,
+    onSave: PropTypes.func,
+    notice: PropTypes.object.isRequired,
+  };
+
+  static defaultProps = {
+    onSave: noop,
   };
 
   constructor (props) {
@@ -143,17 +149,19 @@ class AccountSettings extends Component {
   };
 
   _handleSaveFailure = ({ messages = [] }) => {
-    this._notice.show(`
+    const { notice } = this.props;
+
+    notice.show(`
       There was an error saving your account mapping: ${messages.join(', ')}
     `, 'error');
   };
 
   _handleSaveSuccess = ({ account_id_mapping, account_display_name_mapping }) => {
-    const { product } = this.props;
+    const { product, notice } = this.props;
 
     product.set(ACCOUNT_ID_MAPPING, account_id_mapping);
     product.set(ACCOUNT_DISPLAY_NAME_MAPPING, account_display_name_mapping);
-    this._notice.show(SUCCESS_MESSAGE, 'success');
+    notice.show(SUCCESS_MESSAGE, 'success');
     track(SUCCESS_EVENT);
   };
 
@@ -174,7 +182,6 @@ class AccountSettings extends Component {
 
     return (
       <Header>
-        <Notice ref={el => this._notice = el} />
         <Mapping
           accountId={this._getAccountIdOption()}
           accountDisplayName={this._getAccountDisplayNameOption()}
