@@ -4,7 +4,7 @@ import { noop } from 'lodash';
 import ReactSelect from 'react-select';
 import ButtonWithIcon from 'components/button_with_icon';
 
-import styles from 'features/settings/components/mapping.scss';
+import styles from 'features/account_settings/components/mapping.scss';
 
 const Mapping = props => {
   const {
