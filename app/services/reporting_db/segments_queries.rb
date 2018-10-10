@@ -15,17 +15,32 @@ module ReportingDB
       end
     end
 
-    def count_segment_subjects(scope:, profile_id:, segment_id:, **options)
-      subject = scope == 'account' ? 'group' : 'user'
+    def count_segment_subjects(scope:, **args)
+      if scope == 'account'
+        count_account_segment_subjects(**args)
+      else
+        count_user_segment_subjects(**args)
+      end
+    end
 
-      blacklist = scope == 'account' ? BLACKLISTED_GROUPS : BLACKLISTED_USERS
-
+    def count_account_segment_subjects(profile_id:, segment_id:, **options)
       query(%[
         SELECT COUNT(*) AS count
-        FROM segment_current_#{subject}s
+        FROM segment_current_groups
         WHERE profile_id = ?
           AND segment_id = ?
-          AND #{subject}_id NOT IN (#{blacklist})
+          AND group_id NOT IN (#{BLACKLISTED_GROUPS})
+      ].squish, profile_id, segment_id).to_a.first['count'].to_i
+    end
+
+    def count_user_segment_subjects(profile_id:, segment_id:, **options)
+      query(%[
+        SELECT COUNT(*) AS count
+        FROM segment_current_users
+        WHERE profile_id = ?
+          AND segment_id = ?
+          AND user_id NOT IN (#{BLACKLISTED_USERS})
+          AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
       ].squish, profile_id, segment_id).to_a.first['count'].to_i
     end
 
@@ -57,6 +72,7 @@ module ReportingDB
           GROUP BY user_id
         ) user_scores ON user_scores.user_id = segment_current_users.user_id
         WHERE segment_current_users.user_id NOT IN (#{BLACKLISTED_USERS})
+          AND segment_current_users.user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
           AND profile_id = ?
         #{options[:segment_id] ? "AND segment_id = #{escape(options[:segment_id])}" : ''}
         GROUP BY segment_id
@@ -108,6 +124,7 @@ module ReportingDB
         WHERE segment_id = ?
           AND profile_id = ?
           AND segment_current_users.user_id NOT IN (#{BLACKLISTED_USERS})
+          AND segment_current_users.user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
         ORDER BY `#{escape(by)}` #{escape(order)}, email DESC
         LIMIT ?
         OFFSET ?
@@ -398,8 +415,7 @@ module ReportingDB
             WHERE days_ago < ? * 2 AND profile_id = ?
             GROUP BY user_id
           ) user_scores USING (user_id)
-          WHERE user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
-            AND group_id IN (#{subquery})
+          WHERE group_id IN (#{subquery})
           GROUP BY group_id
         ) group_scores
         LEFT JOIN group_trait_values gtv
@@ -450,7 +466,6 @@ module ReportingDB
          AND utv.trait_id = (SELECT id FROM traits WHERE name = ? AND scope = 'user')
         LEFT JOIN trait_values tv ON tv.id = last_value_id
         WHERE group_id IN (#{subquery})
-          AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
         GROUP BY group_id
         ORDER BY score #{escape(order)}
         LIMIT ?

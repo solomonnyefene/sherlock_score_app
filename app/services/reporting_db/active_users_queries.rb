@@ -65,6 +65,7 @@ module ReportingDB
           AND utv.trait_id = (SELECT id FROM traits WHERE name = 'email' AND scope = 'user')
         INNER JOIN trait_values tv ON tv.id = last_value_id
         WHERE scores.user_id NOT IN (#{BLACKLISTED_USERS})
+          AND scores.user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
         ORDER BY `#{escape(by)}` #{escape(order)}, email DESC
         LIMIT ?
         OFFSET ?
@@ -92,6 +93,7 @@ module ReportingDB
         ) active_users USING (user_id)
         WHERE profile_id = ?
           AND profile_users.user_id NOT IN (#{BLACKLISTED_USERS})
+          AND profile_users.user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
       ].squish, profile_id, lookback, profile_id).first.values.first
     end
 
@@ -143,6 +145,7 @@ module ReportingDB
           AND utv.trait_id = (SELECT id FROM traits WHERE name = 'email' AND scope = 'user')
         INNER JOIN trait_values tv ON tv.id = last_value_id
         WHERE score_table.user_id NOT IN (#{BLACKLISTED_USERS})
+          AND score_table.user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
         ORDER BY score #{escape(order)}
         LIMIT ?
         OFFSET ?
@@ -209,6 +212,7 @@ module ReportingDB
           AND utv.trait_id = (SELECT id FROM traits WHERE name = 'email' AND scope = 'user')
         INNER JOIN trait_values tv ON tv.id = last_value_id
         WHERE score_table.user_id NOT IN (#{BLACKLISTED_USERS})
+          AND score_table.user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
         ORDER BY count DESC
         LIMIT ?
       ].squish, event_id, lookback, lookback, lookback, profile_id, lookback, lookback,

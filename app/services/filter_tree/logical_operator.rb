@@ -87,6 +87,7 @@ module FilterTree
           clauses << "user_id IN (SELECT user_id FROM profile_users WHERE profile_id = #{db.escape(profile_id)})"
         end
         clauses << "user_id NOT IN (#{BLACKLISTED_USERS})"
+        clauses << "user_id NOT IN (#{BLACKLISTED_GROUP_USERS})"
       end
       "WHERE #{clauses.join(' AND ')}"
     end

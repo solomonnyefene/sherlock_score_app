@@ -62,7 +62,7 @@ module FilterTree
             GROUP BY user_id
             HAVING score_today > 0
           ) AS user_scores USING (user_id)
-          WHERE user_groups.user_id NOT IN (#{BLACKLISTED_USERS_ONLY})
+          WHERE user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
           GROUP BY group_id
         ) group_scores
         WHERE #{negate ? 'NOT' : ''} (#{where_sql})

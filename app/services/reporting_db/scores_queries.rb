@@ -20,7 +20,8 @@ module ReportingDB
           SELECT AVG(score)
           FROM current_user_scores_#{escape(lookback)}d
           WHERE user_id NOT IN (#{BLACKLISTED_USERS})
-          AND profile_id = ?
+            AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
+            AND profile_id = ?
         ].squish, profile_id
       ).first.values.first
     end
@@ -38,7 +39,8 @@ module ReportingDB
           SELECT SUM(score)
           FROM current_user_scores_#{escape(lookback)}d
           WHERE user_id NOT IN (#{BLACKLISTED_USERS})
-          AND profile_id = ?
+            AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
+            AND profile_id = ?
         ].squish, profile_id
       ).first.values.first
     end
@@ -69,6 +71,7 @@ module ReportingDB
             GROUP BY user_id
           ) user_scores
           WHERE user_id NOT IN (#{BLACKLISTED_USERS})
+            AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
           GROUP BY 1
           ORDER BY bucket DESC
         ].squish, lookback, profile_id, lookback, profile_id
@@ -105,6 +108,7 @@ module ReportingDB
               FROM user_event_profile_scores
               WHERE days_ago < ? AND profile_id = ?
                 AND user_id NOT IN (#{BLACKLISTED_USERS})
+                AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
             ), 0) AS percentage_of_total_score
           FROM event_weights w
           INNER JOIN events e ON e.id = w.event_id
@@ -115,6 +119,7 @@ module ReportingDB
             FROM user_event_profile_scores
             WHERE days_ago < ? AND profile_id = ?
               AND user_id NOT IN (#{BLACKLISTED_USERS})
+              AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
             GROUP BY event_id
           ) stats USING (id)
           WHERE profile_id = ?
@@ -176,6 +181,7 @@ module ReportingDB
           GROUP BY user_id, days.days_ago
         ) scores
         WHERE user_id NOT IN (#{BLACKLISTED_USERS})
+          AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
         GROUP BY days_ago
         ORDER BY days_ago
       ].squish, profile_id, lookback, profile_id, profile_id, profile_id, lookback, lookback).to_a
