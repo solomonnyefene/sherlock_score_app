@@ -66,7 +66,7 @@ module FilterTree
             WHERE days_ago <= #{score.lookback} AND profile_id = #{db.escape(profile_id)}
             GROUP BY user_id
           ) AS user_scores USING (user_id)
-          WHERE user_groups.user_id NOT IN (#{BLACKLISTED_USERS_ONLY})
+          WHERE user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
           GROUP BY group_id
         ) group_scores
         WHERE #{direction} AND #{where_sql}

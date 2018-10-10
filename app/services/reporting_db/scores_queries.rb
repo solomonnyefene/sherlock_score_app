@@ -20,7 +20,8 @@ module ReportingDB
           SELECT AVG(score)
           FROM current_user_scores_#{escape(lookback)}d
           WHERE user_id NOT IN (#{BLACKLISTED_USERS})
-          AND profile_id = ?
+            AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
+            AND profile_id = ?
         ].squish, profile_id
       ).first.values.first
     end
@@ -38,7 +39,8 @@ module ReportingDB
           SELECT SUM(score)
           FROM current_user_scores_#{escape(lookback)}d
           WHERE user_id NOT IN (#{BLACKLISTED_USERS})
-          AND profile_id = ?
+            AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
+            AND profile_id = ?
         ].squish, profile_id
       ).first.values.first
     end
@@ -69,6 +71,7 @@ module ReportingDB
             GROUP BY user_id
           ) user_scores
           WHERE user_id NOT IN (#{BLACKLISTED_USERS})
+            AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
           GROUP BY 1
           ORDER BY bucket DESC
         ].squish, lookback, profile_id, lookback, profile_id
@@ -95,32 +98,28 @@ module ReportingDB
       query(
         %[
           SELECT
-           events.id,
-           events.name,
-           weight,
-           CAST(IFNULL(stats.counts, 0) AS UNSIGNED) AS counts,
-           IFNULL(stats.event_score, 0) AS event_score,
-           IFNULL(
-             stats.event_score * 100 / (
-               SELECT SUM(score)
-               FROM user_event_profile_scores
-               WHERE days_ago < ?
-                 AND profile_id = ?
-                 AND user_id NOT IN (#{BLACKLISTED_USERS})
-             ),
-             0
-           ) AS percentage_of_total_score
-          FROM event_weights
-          INNER JOIN events ON events.id = event_weights.event_id
+            e.id,
+            name,
+            weight,
+            CAST(IFNULL(counts, 0) AS UNSIGNED) counts,
+            CAST(IFNULL(counts * weight, 0) AS UNSIGNED) event_score,
+            IFNULL(counts * weight * 100 / (
+              SELECT SUM(score)
+              FROM user_event_profile_scores
+              WHERE days_ago < ? AND profile_id = ?
+                AND user_id NOT IN (#{BLACKLISTED_USERS})
+                AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
+            ), 0) AS percentage_of_total_score
+          FROM event_weights w
+          INNER JOIN events e ON e.id = w.event_id
           LEFT JOIN (
             SELECT
               event_id AS id,
-              SUM(count) AS counts,
-              SUM(score) AS event_score
+              SUM(count) AS counts
             FROM user_event_profile_scores
-            WHERE user_id NOT IN (#{BLACKLISTED_USERS})
-              AND days_ago < ?
-              AND profile_id = ?
+            WHERE days_ago < ? AND profile_id = ?
+              AND user_id NOT IN (#{BLACKLISTED_USERS})
+              AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
             GROUP BY event_id
           ) stats USING (id)
           WHERE profile_id = ?
@@ -182,6 +181,7 @@ module ReportingDB
           GROUP BY user_id, days.days_ago
         ) scores
         WHERE user_id NOT IN (#{BLACKLISTED_USERS})
+          AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
         GROUP BY days_ago
         ORDER BY days_ago
       ].squish, profile_id, lookback, profile_id, profile_id, profile_id, lookback, lookback).to_a

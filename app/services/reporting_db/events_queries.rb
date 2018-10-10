@@ -44,6 +44,7 @@ module ReportingDB
         WHERE profile_id = ?
           AND event_id = ?
           AND profile_users.user_id NOT IN (#{BLACKLISTED_USERS})
+          AND profile_users.user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
         GROUP BY weeks_ago
         ORDER BY weeks_ago DESC;
       ].squish, profile_id, event_id).to_a
@@ -59,6 +60,7 @@ module ReportingDB
         WHERE profile_id = ?
           AND event_id = ?
           AND profile_users.user_id NOT IN (#{BLACKLISTED_USERS})
+          AND profile_users.user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
         GROUP BY weeks_ago
         ORDER BY weeks_ago DESC
       ].squish, profile_id, event_id).to_a
@@ -159,6 +161,7 @@ module ReportingDB
           ) scores ON scores.user_id = profile_users.user_id
           WHERE profile_users.profile_id = ?
             AND profile_users.user_id NOT IN (#{BLACKLISTED_USERS})
+            AND profile_users.user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
             AND #{group}
           GROUP BY event_id
         ) event_scores USING (id)

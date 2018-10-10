@@ -6,6 +6,7 @@ Types::Account = GraphQL::ObjectType.define do
   implements Interfaces::Subject
 
   field :id, !types.Int, hash_key: "id"
+  field :name, !types.String, hash_key: "name"
   field :account_id, !types.Int, hash_key: "id"
   field :count, types.Float, hash_key: "count"
   field :score, types.Float, hash_key: "score"
@@ -15,18 +16,6 @@ Types::Account = GraphQL::ObjectType.define do
   field :total_users, !types.Int, hash_key: "total_users"
   field :active_user_percentage, !types.Float, hash_key: "active_user_percentage"
   field :tracking_id, !types.String, hash_key: "tracking_id"
-
-  field :name do
-    type types.String
-    resolve -> (group, args, ctx) {
-      product = ctx[:score].product
-      ctx[:db].group_name(
-        group_id: group['id'],
-        display_trait: product.display_trait,
-        trait_scope: product.display_trait_scope
-      )
-    }
-  end
 
   field :score_over_time do
     type !types[!Types::OverTimeType]
