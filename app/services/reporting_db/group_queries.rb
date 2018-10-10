@@ -394,7 +394,7 @@ module ReportingDB
           AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
       ].squish, profile_id, group_id).first.values.first
     end
-    
+
     def traits_for_group(group_id)
       query(%[
         SELECT

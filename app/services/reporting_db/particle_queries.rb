@@ -13,6 +13,14 @@ module ReportingDB
       id_for_trait(id_or_name).present?
     end
 
+    def group_trait_exists?(id_or_name)
+      query(%[
+        SELECT id
+        FROM #{table}
+        WHERE id = ? OR name = ? AND scope = "group"
+      ].squish, id_or_name, id_or_name).first.try(:[], 'id')
+    end
+
     def id_for_event(id_or_name)
       id_for_particle('events', id_or_name)
     end
@@ -23,6 +31,10 @@ module ReportingDB
 
     def traits
       query('SELECT * FROM traits').to_a
+    end
+
+    def has_group_traits?
+      query('SELECT * FROM traits WHERE scope="group" LIMIT 1').to_a.any?
     end
 
     def events

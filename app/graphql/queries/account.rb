@@ -44,8 +44,8 @@ Queries::Account = GraphQL::ObjectType.define do
         by: args.by,
         results: db.groups(
           profile_id: score.id,
-          display_trait: score.product.account_display_name_mapping || 'name' || 'account name' || 'tracking_id',
-          trait_scope: score.product.account_id_mapping === 'group id' ? 'group' : 'user',
+          display_trait: score.product.display_trait,
+          trait_scope: score.product.id_trait,
           lookback: score.lookback,
           limit: args.first,
           offset: args.after,

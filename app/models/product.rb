@@ -1,10 +1,11 @@
 class Product < ApplicationRecord
-  DEFAULT_DISPLAY_TRAIT = 'name'
+  DISPLAY_TRAIT_FALLBACKS = ['name', 'account name', 'company name'].freeze
+  GROUP_SCOPE_TRAIT = 'group id'.freeze
+  GROUP_SCOPE = 'group'.freeze
+  USER_SCOPE = 'user'.freeze
 
-  GROUP_SCOPE_TRAIT = 'group id'
-
-  GROUP_SCOPE = 'group'
-  USER_SCOPE = 'user'
+  # Provides a nonsense value so queries return nothing but do not fail
+  NO_TRAIT = 'name'.freeze
 
   belongs_to :account
   has_many :scores
@@ -20,10 +21,41 @@ class Product < ApplicationRecord
   validates :timezone, presence: true
 
   def display_trait
-    account_display_name_mapping || DEFAULT_DISPLAY_TRAIT
+    set_trait = with_reporting_db do |db|
+      if db.has_group_traits?
+        account_display_name_mapping || DISPLAY_TRAIT_FALLBACKS.find do |trait|
+          group_trait_exists?(trait)
+        end
+      else
+        account_display_name_mapping
+      end
+    end
+
+    set_trait || NO_TRAIT
+  end
+
+  def id_trait
+    with_reporting_db do |db|
+      db.has_group_traits? ? GROUP_SCOPE_TRAIT : (account_id_mapping || NO_TRAIT)
+    end
   end
 
   def display_trait_scope
-    account_id_mapping === GROUP_SCOPE_TRAIT ? GROUP_SCOPE : USER_SCOPE
+    return GROUP_SCOPE if account_id_mapping == GROUP_SCOPE_TRAIT
+
+    with_reporting_db do |db|
+      db.has_group_traits? ? GROUP_SCOPE : USER_SCOPE
+    end
+  end
+
+  private
+
+  def with_reporting_db(&_block)
+    db = ReportingDB::Connection.new(reporting_database)
+
+    value = yield db
+
+    db.close
+    value
   end
 end
