@@ -6,7 +6,7 @@ Types::Account = GraphQL::ObjectType.define do
   implements Interfaces::Subject
 
   field :id, !types.Int, hash_key: "id"
-  field :name, !types.String, hash_key: "name"
+  field :name, types.String, hash_key: "name"
   field :account_id, !types.Int, hash_key: "id"
   field :count, types.Float, hash_key: "count"
   field :score, types.Float, hash_key: "score"
@@ -62,7 +62,7 @@ Types::Account = GraphQL::ObjectType.define do
 
     resolve -> (group, args, ctx) {
       db, score = ctx[:db], ctx[:score]
-      
+
       db.events_by_type(
         'all',
         profile_id: score.id,
