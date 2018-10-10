@@ -52,7 +52,7 @@ Types::Event = GraphQL::ObjectType.define do
         event_id: event["id"],
         profile_id: ctx[:score].id,
         display_trait: ctx[:score].product.display_trait,
-        trait_scope: ctx[:score].product.id_trait,
+        trait_scope: ctx[:score].product.display_trait_scope,
         lookback: args[:lookback] || ctx[:score].lookback)
     }
   end
