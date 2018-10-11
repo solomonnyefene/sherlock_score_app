@@ -40,6 +40,7 @@ class ScoreDashboard < Administrate::BaseDashboard
     :name,
     :product,
     :config,
+    :filter,
     :lookback,
     :created_at,
   ].freeze
@@ -51,6 +52,7 @@ class ScoreDashboard < Administrate::BaseDashboard
     :name,
     :product,
     :config,
+    :filter,
     :lookback,
   ].freeze
 
