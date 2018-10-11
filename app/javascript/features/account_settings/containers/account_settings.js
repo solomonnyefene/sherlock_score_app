@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import { injectStores } from 'lib/stores';
-import { noop } from 'lodash';
+import { noop, omitBy, isNil, get } from 'lodash';
 import Loading from 'components/loading';
 import Header from 'features/account_settings/components/header';
 import Mapping from 'features/account_settings/components/mapping';
@@ -133,10 +133,12 @@ class AccountSettings extends Component {
     const { product } = this.props;
 
     if (this._isValid()) {
-      const params = {
-        account_id_mapping: this._getAccountIdOption().value,
-        account_display_name_mapping: this._getAccountDisplayNameOption().value,
-      };
+      const idMapping = this._getAccountIdOption();
+      const nameMapping = this._getAccountDisplayNameOption();
+      const params = omitBy({
+        account_id_mapping: get(idMapping, 'value'),
+        account_display_name_mapping: get(nameMapping, 'value'),
+      }, isNil);
 
       put(`/products/${product.id}`, params, response => {
         if (status && status !== 200) {
