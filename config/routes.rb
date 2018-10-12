@@ -97,6 +97,7 @@ Rails.application.routes.draw do
     resources :accounts, except: %i[new create]
     resources :scores
     resources :subscriptions, except: %i[new create]
+    resources :segments, except: %i[new create]
     resources :users, except: %i[new create] do
       member do
         get 'impersonate'
