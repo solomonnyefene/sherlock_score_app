@@ -5,12 +5,14 @@ import HumanizeEventOperand from 'features/humanize/containers/event_operand';
 import HumanizeTraitOperand from 'features/humanize/containers/trait_operand';
 import HumanizeScoreOperand from 'features/humanize/containers/score_operand';
 import HumanizeTrendOperand from 'features/humanize/containers/trend_operand';
+import HumanizeSignedUpAtOperand from 'features/humanize/components/signed_up_at_operand';
 
 const TYPE_MAP = {
   event: HumanizeEventOperand,
   property: HumanizeTraitOperand,
   score: HumanizeScoreOperand,
   score_trend: HumanizeTrendOperand,
+  signed_up_at: HumanizeSignedUpAtOperand,
 };
 
 const HumanizeOperand = ({ value, }) => {
