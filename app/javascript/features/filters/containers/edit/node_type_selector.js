@@ -17,6 +17,7 @@ const ATTRIBUTES = {
   property: ({ traitsStore }) => ({ property: traitsStore.traits.alphabetize[0].id }),
   score: ({ scoresStore }) => ({ scoreId: scoresStore.currentScoreId }),
   score_trend: ({ scoresStore }) => ({ scoreId: scoresStore.currentScoreId }),
+  signed_up_at: ({}) => ({}),
 };
 
 @injectStores(stores)

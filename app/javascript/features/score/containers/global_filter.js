@@ -13,6 +13,7 @@ const OPTIONS = {
   filterTypes: [
     'event',
     'property',
+    'signed_up_at',
   ],
 }
 

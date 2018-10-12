@@ -8,6 +8,7 @@ import EventEditor from 'features/filters/containers/edit/event_editor';
 import TraitEditor from 'features/filters/containers/edit/trait_editor';
 import ScoreEditor from 'features/filters/containers/edit/score_editor';
 import TrendEditor from 'features/filters/containers/edit/trend_editor';
+import SignedUpAtEditor from 'features/filters/containers/edit/signed_up_at_editor';
 
 const stores = {
   scoresStore: 'scoresStore',
@@ -18,6 +19,7 @@ const EDITORS = {
   property: TraitEditor,
   score: ScoreEditor,
   score_trend: TrendEditor,
+  signed_up_at: SignedUpAtEditor,
 };
 
 @injectStores(stores)

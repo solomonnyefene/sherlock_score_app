@@ -9,6 +9,7 @@ const FILTER_TYPES = {
   property: Node,
   score: Node,
   score_trend: Node,
+  signed_up_at: Node,
 };
 
 class List extends Node {
