@@ -9,7 +9,11 @@ export default class TraitList extends React.Component {
   static propTypes = {
     traits: PropTypes.arrayOf(PropTypes.shape({
       name: PropTypes.string.isRequired,
-      value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
+      value: PropTypes.oneOfType([
+        PropTypes.string,
+        PropTypes.number,
+        PropTypes.node
+      ]).isRequired,
       visible: PropTypes.bool
     })).isRequired,
     className: PropTypes.string

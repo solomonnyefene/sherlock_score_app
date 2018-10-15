@@ -10,6 +10,7 @@ import filter from 'lodash/filter';
 import startsWith from 'lodash/startsWith';
 import isNil from 'lodash/isNil';
 
+import NoTenure from 'components/no_tenure';
 import TraitList from 'components/trait_list';
 import { injectStores } from 'lib/stores';
 
@@ -61,8 +62,8 @@ export default class TraitsContainer extends React.Component {
         ? 'Today'
         : `${account.lastSeen} day${account.lastSeen !== 1 ? 's' : ''} ago`;
       traits[3].value = isNil(account.firstSeenDate)
-        ? 'N/A'
-        : `${moment.unix(account.firstSeenDate / 1000).fromNow(true)}`;
+       ? <NoTenure />
+       : `${moment.unix(account.firstSeenDate / 1000).fromNow(true)}`;
       
       const accountTraits = cloneDeep(account.traits);
       const mrrIndex = findIndex(
