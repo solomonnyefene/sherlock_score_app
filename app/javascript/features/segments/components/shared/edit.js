@@ -64,7 +64,9 @@ class Edit extends Component {
         <div className={styles.header}>
           <EditableText onChange={onChangeName} text={name} />
           <div className={styles.actions}>
-            <ScopeToggle value={scope} onChange={onChangeScope} />
+            <div className={styles.scoping}>
+              <ScopeToggle value={scope} onChange={onChangeScope} />
+            </div>
             {onCancel && (
               <Button onClick={onCancel} theme="secondary">Cancel</Button>
             )}
