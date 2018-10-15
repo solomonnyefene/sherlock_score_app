@@ -66,6 +66,7 @@ class GlobalFilterContainer extends Component {
             expressionTree={filter}
             options={OPTIONS}
             editable
+            scope="user"
           />
         )}
       </div>

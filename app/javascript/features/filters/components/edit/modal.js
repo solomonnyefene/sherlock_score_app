@@ -5,10 +5,11 @@ import { noop } from 'lodash';
 import NodeTypeSelector from 'features/filters/containers/edit/node_type_selector';
 import ButtonWithIcon from 'components/button_with_icon';
 import Overlay from 'components/core/overlay';
+import { SCOPES, DEFAULT_SCOPE } from 'features/filters/constants';
 
 import styles from 'features/filters/components/edit/modal.scss';
 
-const EditModal = ({ node, onCancel, onSave, isValid, children, options, changeText }) => {
+const EditModal = ({ node, onCancel, onSave, isValid, children, options, changeText, scope }) => {
   const buttons = [
     {
       label: 'Cancel',
@@ -34,7 +35,7 @@ const EditModal = ({ node, onCancel, onSave, isValid, children, options, changeT
       <div className={styles.edit}>
         <div className={styles.container}>
           <div className={styles.node}>
-            <NodeTypeSelector node={node} options={options} />
+            <NodeTypeSelector node={node} options={options} scope={scope} />
           </div>
           <div className={styles.filter}>
             {children}
@@ -59,6 +60,7 @@ const EditModal = ({ node, onCancel, onSave, isValid, children, options, changeT
 
 EditModal.propTypes = {
   node: MobxTypes.observableObject.isRequired,
+  scope: PropTypes.oneOf(SCOPES),
   onCancel: PropTypes.func,
   onSave: PropTypes.func,
   isValid: PropTypes.bool,
@@ -67,6 +69,7 @@ EditModal.propTypes = {
 
 EditModal.defaultProps = {
   onCancel: noop,
+  scope: DEFAULT_SCOPE,
   onSave: noop,
   isValid: false,
   changeText: 'Update',

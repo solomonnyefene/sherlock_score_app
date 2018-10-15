@@ -5,7 +5,7 @@ import { injectStores } from 'lib/stores';
 import { noop, curry, } from 'lodash';
 import TraitEditor from 'features/filters/components/edit/trait_editor';
 import ComparisonEditor from 'features/filters/containers/edit/comparison_editor';
-import { ALL_COMPARISON_MODES } from 'features/filters/constants/index';
+import { ALL_COMPARISON_MODES, DEFAULT_SCOPE, SCOPES, } from 'features/filters/constants/index';
 
 const stores = {
   traitsStore: 'traitsStore',
@@ -17,10 +17,11 @@ class TraitEditorContainer extends Component {
   static propTypes = {
     filter: MobxTypes.observableObject.isRequired,
     traitsStore: MobxTypes.observableObject.isRequired,
+    scope: PropTypes.oneOf(SCOPES),
   };
 
   static defaultProps = {
-
+    scope: DEFAULT_SCOPE,
   };
 
   _handleUpdate = (key, { value }) => {
@@ -30,15 +31,17 @@ class TraitEditorContainer extends Component {
   };
 
   render () {
-    const { filter, traitsStore } = this.props;
+    const { filter, traitsStore, scope } = this.props;
     const curriedUpdate = curry(this._handleUpdate);
-    const traits = traitsStore.traits.alphabetize.map(trait => ({
+    const traits = traitsStore.traits.alphabetize
+    const scopedTraits = traits.filter(item => item.scope === scope)
+    const traitOptions = scopedTraits.map(trait => ({
       value: trait.id, label: trait.name,
     }));
 
     return (
       <TraitEditor
-        traits={traits}
+        traits={traitOptions}
         trait={filter.property}
         negate={filter.negate}
         onChangeTrait={curriedUpdate('property')}

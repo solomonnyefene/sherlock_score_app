@@ -2,12 +2,14 @@ import React, { Component, } from 'react';
 import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import List from 'features/filters/components/show/list';
+import { DEFAULT_SCOPE, SCOPES, } from 'features/filters/constants/index';
 
 @observer
 class ListContainer extends Component {
   static propTypes = {
     editable: PropTypes.bool,
     list: MobxTypes.observableObject.isRequired,
+    scope: PropTypes.oneOf(SCOPES),
     options: PropTypes.shape({
       listHeader: PropTypes.func,
       listTypes: PropTypes.arrayOf(PropTypes.string),
@@ -16,12 +18,12 @@ class ListContainer extends Component {
         value: PropTypes.string.isRequired,
         label: PropTypes.string.isRequired,
       })),
-
     }).isRequired,
   };
 
   static defaultProps = {
     editable: false,
+    scope: DEFAULT_SCOPE,
   };
 
   onChange = ({ value }) => {
@@ -31,7 +33,7 @@ class ListContainer extends Component {
   };
 
   render() {
-    const { editable, list, options, } = this.props;
+    const { editable, list, options, scope, } = this.props;
 
     return (
       <List
@@ -43,6 +45,7 @@ class ListContainer extends Component {
         isNested={list.isNested}
         errors={list.errorMessages}
         options={options}
+        scope={scope}
       />
     );
   }

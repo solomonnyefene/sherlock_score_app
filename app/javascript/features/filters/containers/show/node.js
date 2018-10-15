@@ -5,6 +5,7 @@ import Humanize from 'features/humanize/containers/humanize';
 import Node from 'features/filters/components/show/node';
 import List from 'features/filters/stores/models/list';
 import { deepCamelizeKeys, } from 'util/object';
+import { DEFAULT_SCOPE, SCOPES, } from 'features/filters/constants';
 import Filter from 'features/filters/stores/models/filter';
 
 const CONFIRMATION = 'Are you sure you want to remove this condition?';
@@ -14,6 +15,7 @@ class NodeContainer extends Component {
   static propTypes = {
     editable: PropTypes.bool.isRequired,
     node: MobxTypes.observableObject.isRequired,
+    scope: PropTypes.oneOf(SCOPES),
     options: PropTypes.shape({
       allowDelete: PropTypes.bool.isRequired,
       filterTypes: PropTypes.arrayOf(PropTypes.string),
@@ -22,6 +24,10 @@ class NodeContainer extends Component {
         label: PropTypes.string.isRequired,
       })),
     }).isRequired,
+  };
+
+  static defaultProps = {
+    scope: DEFAULT_SCOPE,
   };
 
   _onRemove = () => {
@@ -41,7 +47,7 @@ class NodeContainer extends Component {
   };
 
   render() {
-    const { editable, node, options, } = this.props;
+    const { editable, node, options, scope, } = this.props;
     const hasDate = node.filter.requiresDateRange;
     const text = <Humanize type="operand" value={node} />;
     const dateRangeText = hasDate ?
@@ -61,6 +67,7 @@ class NodeContainer extends Component {
         errors={node.errorMessages}
         showDateRange={node.requiresDateRange}
         options={options}
+        scope={scope}
       />
     );
   }

@@ -6,6 +6,7 @@ import Heading from 'components/layout/heading';
 import SegmentsTable from 'features/segments/containers/index/segments_table';
 import { titleize } from 'util/format';
 import { segmentsNewPath, segmentsPath } from 'features/segments/routes/helpers';
+import { SCOPES } from 'features/filters/constants';
 
 import styles from 'features/segments/components/index/index.scss';
 
@@ -17,7 +18,7 @@ const OPPOSITE_SCOPE = {
 @observer
 class Index extends Component {
   static propTypes = {
-    scope: PropTypes.string.isRequired,
+    scope: PropTypes.oneOf(SCOPES).isRequired,
     hasMaxSegments: PropTypes.bool,
     disallowAccountSegments: PropTypes.bool,
   };

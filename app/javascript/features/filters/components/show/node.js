@@ -6,6 +6,7 @@ import Icon from 'components/core/icon';
 import NodeTypeSelector from 'features/filters/containers/edit/node_type_selector';
 import ErrorList from 'features/filters/components/error_list';
 import EditModal from 'features/filters/containers/edit/modal';
+import { DEFAULT_SCOPE, SCOPES } from 'features/filters/constants';
 
 import styles from 'features/filters/components/show/node.scss';
 
@@ -15,6 +16,7 @@ class Node extends Component {
     editable: PropTypes.bool,
     isNestable: PropTypes.bool,
     node: MobxTypes.observableObject.isRequired,
+    scope: PropTypes.oneOf(SCOPES),
     clone: MobxTypes.observableObject.isRequired,
     text: PropTypes.oneOfType([
       PropTypes.string, PropTypes.func, PropTypes.element,
@@ -42,6 +44,7 @@ class Node extends Component {
     isNestable: false,
     onRemove: noop,
     onSave: noop,
+    scope: DEFAULT_SCOPE,
   };
 
   state = {
@@ -107,11 +110,12 @@ class Node extends Component {
   }
 
   _renderEditor () {
-    const { clone, options } = this.props;
+    const { clone, options, scope, } = this.props;
 
     return (
       <EditModal
         node={clone}
+        scope={scope}
         onSave={() => this._onSave(clone)}
         onCancel={this._onCancel}
         options={options}
