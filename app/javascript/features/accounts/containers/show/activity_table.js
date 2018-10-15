@@ -26,6 +26,7 @@ const LOOKBACK_OPTIONS = [
   { name: 'Yesterday', key: 1 },
   { name: 'Last 7 days', key: 7 },
   { name: 'Last 30 days', key: 30 },
+  { name: 'Ever', key: 0 }
 ];
 
 const QUERY = gql`
@@ -68,6 +69,10 @@ export default class ActivityTableContainer extends React.Component {
     showUnscored: false,
     lookback: 7
   };
+
+  componentDidMount () {
+    analytics.track('Viewed account activity');
+  }
 
   getColumns() {
     const { activityBreakdown } = this.props.data.account;
@@ -125,6 +130,7 @@ export default class ActivityTableContainer extends React.Component {
   };
 
   onLookbackChange = ({ key }) => {
+    analytics.track('Toggled account activity date range');
     this.setState({ lookback: key });
 
     this.props.data.fetchMore({
