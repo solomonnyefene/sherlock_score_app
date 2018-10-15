@@ -1,11 +1,11 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
-import { noop } from 'lodash';
-import Select from 'components/core/select';
+import { noop, find, } from 'lodash';
+import ReactSelect from 'react-select';
 
 const OPTIONS = [
-  { key: 'user', name: 'User Segment' },
-  { key: 'account', name: 'Account Segment' },
+  { value: 'user', label: 'User Segment' },
+  { value: 'account', label: 'Account Segment' },
 ];
 
 class ScopeToggle extends Component {
@@ -41,10 +41,10 @@ class ScopeToggle extends Component {
     }
 
     return (
-      <Select
-        value={value}
+      <ReactSelect
+        value={find(OPTIONS, { value })}
         options={OPTIONS}
-        onChange={({ key }) => onChange(key)}
+        onChange={({ value }) => onChange(value)}
       />
     );
   }
