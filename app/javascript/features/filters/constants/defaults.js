@@ -5,3 +5,4 @@ export const DEFAULT_DATE_RANGE = { type: 'preset', preset: 'yesterday', };
 export const DEFAULT_SCORE_FILTER_COMPARISON_MODE = 'greater_than';
 export const DEFAULT_NUMERIC_COMPARISON_STRING = '10';
 export const DEFAULT_TEXT_COMPARISON_STRING = '';
+export const DEFAULT_SCOPE = 'user';

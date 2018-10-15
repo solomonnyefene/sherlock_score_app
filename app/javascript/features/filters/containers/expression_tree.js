@@ -5,7 +5,7 @@ import { injectStores } from 'lib/stores';
 import { ALL, } from 'features/date_picker/constants/index';
 import List from 'features/filters/containers/show/list';
 import Node from 'features/filters/containers/show/node';
-import { AND, OR, } from 'features/filters/constants/index';
+import { AND, OR, DEFAULT_SCOPE, SCOPES, } from 'features/filters/constants/index';
 import Loading from 'components/loading';
 
 const stores = {
@@ -30,6 +30,7 @@ class ExpressionTree extends Component {
     editable: PropTypes.bool.isRequired,
     expressionTree: MobxTypes.observableObject.isRequired,
     eventsStore: MobxTypes.observableObject.isRequired,
+    scope: PropTypes.oneOf(SCOPES).isRequired,
     options: PropTypes.shape({
       listHeader: PropTypes.func,
       allowDelete: PropTypes.bool,
@@ -45,6 +46,7 @@ class ExpressionTree extends Component {
   };
 
   static defaultProps = {
+    scope: DEFAULT_SCOPE,
     options: {
       allowDelete: true,
       listTypes: [
@@ -67,7 +69,7 @@ class ExpressionTree extends Component {
   }
 
   render() {
-    const { editable, expressionTree, options, eventsStore, traitsStore } = this.props;
+    const { editable, expressionTree, options, eventsStore, traitsStore, scope, } = this.props;
     const Editor = TYPES[expressionTree.type];
 
     if (!eventsStore.events.items.length || !traitsStore.traits.items.length) {
@@ -86,6 +88,7 @@ class ExpressionTree extends Component {
         list={expressionTree}
         node={expressionTree}
         options={options}
+        scope={scope}
       />
     );
   }

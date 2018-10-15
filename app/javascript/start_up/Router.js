@@ -18,9 +18,7 @@ import NewScore from 'features/score/containers/new';
 import EditScore from 'features/score/containers/edit';
 import Settings from 'settings';
 import MyAccount from 'my_account';
-import FiltersTest from 'features/filters/containers/test';
 import { Destinations, ConnectDestination, ConfigureDestination } from 'routes/destinations';
-import Test from 'test';
 import Filters from 'models/filters';
 import { injectStores } from 'lib/stores';
 
@@ -45,11 +43,6 @@ class Router extends Component {
     // TODO: Group routes
     return (
       <Switch>
-        <Route
-          exact
-          path="/scores/:id/filters/test"
-          render={() => <FiltersTest />}
-        />
         <Route
           exact
           path="/scores/new"
@@ -173,10 +166,6 @@ class Router extends Component {
           component={({ location: { state: { filter = {} } } }) =>
             <Preview product={product} filter={Filters.parse(filter, product)} />
           }
-        />
-        <Route
-          path="/test"
-          component={Test}
         />
         <Route
           path="/settings"

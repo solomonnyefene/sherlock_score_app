@@ -7,6 +7,7 @@ import { deepCamelizeKeys, } from 'util/object';
 import Node from 'features/filters/stores/models/node';
 import AddCondition from 'features/filters/components/edit/add_condition';
 import EditModal from 'features/filters/containers/edit/modal';
+import { DEFAULT_SCOPE, SCOPES, } from 'features/filters/constants';
 
 import styles from 'features/filters/components/edit/add_condition.scss';
 
@@ -20,6 +21,7 @@ class AddConditionContainer extends Component {
   static propTypes = {
     eventsStore: MobxTypes.observableObject.isRequired,
     list: MobxTypes.observableObject.isRequired,
+    scope: PropTypes.oneOf(SCOPES),
     disabled: PropTypes.bool,
     editable: PropTypes.bool,
     onAdd: PropTypes.func,
@@ -38,6 +40,7 @@ class AddConditionContainer extends Component {
     disabled: false,
     editable: true,
     onAdd: noop,
+    scope: DEFAULT_SCOPE,
   };
 
   state = {
@@ -70,7 +73,7 @@ class AddConditionContainer extends Component {
   }
 
   render() {
-    const { list, disabled, editable, options } = this.props;
+    const { list, disabled, editable, options, scope } = this.props;
     const { node } = this.state;
 
     return (
@@ -89,6 +92,7 @@ class AddConditionContainer extends Component {
             onCancel={this._handleCancel}
             options={options}
             changeText="Add"
+            scope={scope}
           />
         )}
       </div>

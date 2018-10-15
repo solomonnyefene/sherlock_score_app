@@ -4,6 +4,11 @@ import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import ExpressionTree from 'features/filters/containers/expression_tree';
 import Notice from 'components/core/notice';
 
+const SCOPES = {
+  user: 'user',
+  account: 'group',
+};
+
 @observer
 class ConditionsContainer extends Component {
   static propTypes = {
@@ -12,6 +17,7 @@ class ConditionsContainer extends Component {
 
   render () {
     const { segment } = this.props;
+    const scope = SCOPES[segment.scope];
 
     return (
       <div>
@@ -20,6 +26,7 @@ class ConditionsContainer extends Component {
         )}
         <ExpressionTree
           expressionTree={segment.filter}
+          scope={scope}
           editable
         />
       </div>

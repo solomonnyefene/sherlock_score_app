@@ -6,7 +6,7 @@ import { ALL, } from 'features/date_picker/constants/index';
 import Select from 'react-select';
 import AddCondition from 'features/filters/containers/edit/add_condition';
 import ExpressionTree from 'features/filters/containers/expression_tree';
-import { LIST_TYPES, AND, OR, NODE_TYPES } from 'features/filters/constants';
+import { LIST_TYPES, AND, OR, NODE_TYPES, DEFAULT_SCOPE, SCOPES, } from 'features/filters/constants';
 import ErrorList from 'features/filters/components/error_list';
 import ListHeader from 'features/filters/components/list_header';
 
@@ -42,6 +42,7 @@ class List extends Component {
     onChange: PropTypes.func.isRequired,
     operands: MobxTypes.observableArray.isRequired,
     errors: PropTypes.arrayOf(PropTypes.string),
+    scope: PropTypes.oneOf(SCOPES),
   };
 
   static defaultProps = {
@@ -49,6 +50,7 @@ class List extends Component {
     editable: true,
     options: DEFAULT_OPTIONS,
     errors: [],
+    scope: DEFAULT_SCOPE,
   };
 
   _renderHeader () {
@@ -84,7 +86,7 @@ class List extends Component {
   }
 
   _renderOperand = operand => {
-    const { disabled, editable, options } = this.props;
+    const { disabled, editable, options, scope, } = this.props;
 
     return (
       <li key={operand.nodeId} className={styles.operand}>
@@ -92,6 +94,7 @@ class List extends Component {
           editable={editable && !disabled}
           expressionTree={operand}
           options={options}
+          scope={scope}
         />
       </li>
     );
@@ -108,7 +111,7 @@ class List extends Component {
   }
 
   render() {
-    const { list, editable, isNested, errors, disabled, options } = this.props;
+    const { list, editable, isNested, errors, disabled, options, scope, } = this.props;
 
     return (
       <div>
@@ -120,6 +123,7 @@ class List extends Component {
           list={list}
           disabled={disabled}
           options={options}
+          scope={scope}
         />
       </div>
     );
