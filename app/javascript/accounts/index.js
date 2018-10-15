@@ -25,7 +25,6 @@ const QUERY = gql`
       order
       results {
         id
-        trackingId: tracking_id
         name
         score
         totalUsers: total_users
@@ -46,7 +45,7 @@ const COLUMNS = [
     name: 'Company',
     type: 'company',
     width: 280,
-    render: ({ id, name, trackingId }) => ({ id, name, trackingId })
+    render: ({ id, name }) => ({ id, name })
   },
   {
     id: 'score',

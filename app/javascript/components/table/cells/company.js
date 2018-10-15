@@ -15,19 +15,18 @@ const stores = {
 class Company extends Component {
   render () {
     const { cellData, rowData, scoresStore } = this.props;
-    let id, trackingId
+    let id
     let name = cellData
 
     if (typeof cellData === 'object') {
       id = cellData.id
       name = cellData.name
-      trackingId = cellData.trackingId
     }
 
     return (
       <Link to={`/scores/${scoresStore.currentScoreId}/accounts/${id}`}>
         <Avatar className={styles.avatar} email={name ? `@${name.toLowerCase().replace(/ /g,'')}.com` : null} />
-        <div className={styles.email}>{name || trackingId}</div>
+        <div className={styles.email}>{name || ''}</div>
       </Link>
     )
   }
