@@ -70,6 +70,10 @@ export default class ActivityTableContainer extends React.Component {
     lookback: 7
   };
 
+  componentDidMount () {
+    analytics.track('Viewed account activity');
+  }
+
   getColumns() {
     const { activityBreakdown } = this.props.data.account;
     const scoreId = this.props.scoresStore.currentScoreId;
@@ -126,6 +130,7 @@ export default class ActivityTableContainer extends React.Component {
   };
 
   onLookbackChange = ({ key }) => {
+    analytics.track('Toggled account activity date range');
     this.setState({ lookback: key });
 
     this.props.data.fetchMore({
