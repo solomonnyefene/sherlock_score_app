@@ -106,34 +106,6 @@ export default class AccountDetails extends Component {
               <TabbedView.View tab="activity" label="Activity breakdown">
                 <ActivityTable id={id} />
               </TabbedView.View>
-              {/*<TabbedView.View tab="activity" label="Activity breakdown">
-                <div className={styles.tableContainer}>
-                  <div className={styles.tableTitle}>
-                    <h5>Activity breakdown</h5>
-                    <div className={styles.selectContainer}>
-                      <Select options={OPTIONS} value={30} />
-                    </div>
-                  </div>
-                  <div className={styles.tableBody}>
-                    <table>
-                      <thead>
-                        <tr>
-                          <th>Event</th>
-                          <th>Times</th>
-                          <th>% of Total Score</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr>
-                          <td>Campaigns selected</td>
-                          <td>10</td>
-                          <td><Percent cellData={47} /></td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </TabbedView.View>*/}
             </TabbedView>
           </Card>
         </div>
