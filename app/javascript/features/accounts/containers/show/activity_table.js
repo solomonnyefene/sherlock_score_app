@@ -26,6 +26,7 @@ const LOOKBACK_OPTIONS = [
   { name: 'Yesterday', key: 1 },
   { name: 'Last 7 days', key: 7 },
   { name: 'Last 30 days', key: 30 },
+  { name: 'Ever', key: 0 }
 ];
 
 const QUERY = gql`
