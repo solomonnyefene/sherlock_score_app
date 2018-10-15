@@ -439,14 +439,13 @@ module ReportingDB
       ].squish, group_id, group_id).first.values.first
     end
 
-    def group_last_seen(group_id)
+    def group_last_seen(group_id, profile_id)
       query(%[
-        SELECT MIN(user_event_counts.days_ago) AS last_seen
+        SELECT MIN(user_event_profile_scores.days_ago) AS last_seen
         FROM user_groups
-        INNER JOIN user_event_counts
-        ON user_groups.user_id = user_event_counts.user_id
-        WHERE group_id = ?
-      ].squish, group_id).first.values.first
+        INNER JOIN user_event_profile_scores USING (user_id)
+        WHERE group_id = ? AND profile_id = ?
+      ].squish, group_id, profile_id).first.values.first
     end
 
     def score_trend_for_group(group_id, profile_id, lookback: 7)

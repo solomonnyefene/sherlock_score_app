@@ -106,9 +106,9 @@ Types::Account = GraphQL::ObjectType.define do
   field :last_seen do
     type !types.Int
     resolve -> (group, args, ctx) {
-      db = ctx[:db]
+      db, score = ctx[:db], ctx[:score]
 
-      db.group_last_seen(group["id"])
+      db.group_last_seen(group["id"], score.id)
     }
   end
 
