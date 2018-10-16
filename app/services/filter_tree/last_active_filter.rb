@@ -22,7 +22,7 @@ module FilterTree
       %[
         SELECT group_id
         FROM (#{user_sql}) AS t2
-        LEFT JOIN user_groups USING (user_id)
+        INNER JOIN user_groups USING (user_id)
         GROUP BY group_id
       ].squish
     end
