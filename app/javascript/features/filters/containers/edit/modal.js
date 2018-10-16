@@ -9,6 +9,7 @@ import TraitEditor from 'features/filters/containers/edit/trait_editor';
 import ScoreEditor from 'features/filters/containers/edit/score_editor';
 import TrendEditor from 'features/filters/containers/edit/trend_editor';
 import SignedUpAtEditor from 'features/filters/containers/edit/signed_up_at_editor';
+import LastActiveEditor from 'features/filters/containers/edit/last_active_editor';
 import { DEFAULT_SCOPE, SCOPES, } from 'features/filters/constants';
 
 const stores = {
@@ -21,6 +22,7 @@ const EDITORS = {
   score: ScoreEditor,
   score_trend: TrendEditor,
   signed_up_at: SignedUpAtEditor,
+  last_active: LastActiveEditor,
 };
 
 @injectStores(stores)

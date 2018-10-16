@@ -21,6 +21,7 @@ const TYPES = {
   score: Node,
   score_trend: Node,
   signed_up_at: Node,
+  last_active: Node,
 };
 
 @injectStores(stores)

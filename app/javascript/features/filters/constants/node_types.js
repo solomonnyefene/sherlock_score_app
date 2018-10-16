@@ -19,4 +19,8 @@ export const NODE_TYPES = [
     key: 'signed_up_at',
     label: 'Signed up',
   },
+  {
+    key: 'last_active',
+    label: 'Last active',
+  },
 ];

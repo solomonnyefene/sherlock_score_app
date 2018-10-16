@@ -6,6 +6,7 @@ import HumanizeTraitOperand from 'features/humanize/containers/trait_operand';
 import HumanizeScoreOperand from 'features/humanize/containers/score_operand';
 import HumanizeTrendOperand from 'features/humanize/containers/trend_operand';
 import HumanizeSignedUpAtOperand from 'features/humanize/components/signed_up_at_operand';
+import HumanizeLastActiveOperand from 'features/humanize/components/last_active_operand';
 
 const TYPE_MAP = {
   event: HumanizeEventOperand,
@@ -13,6 +14,7 @@ const TYPE_MAP = {
   score: HumanizeScoreOperand,
   score_trend: HumanizeTrendOperand,
   signed_up_at: HumanizeSignedUpAtOperand,
+  last_active: HumanizeLastActiveOperand,
 };
 
 const HumanizeOperand = ({ value, }) => {

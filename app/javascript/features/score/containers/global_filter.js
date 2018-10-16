@@ -14,6 +14,7 @@ const OPTIONS = {
     'event',
     'property',
     'signed_up_at',
+    'last_active',
   ],
 }
 
