@@ -17,6 +17,7 @@ const ATTRIBUTES = {
   score: ({ scoresStore }) => ({ scoreId: scoresStore.currentScoreId }),
   score_trend: ({ scoresStore }) => ({ scoreId: scoresStore.currentScoreId }),
   signed_up_at: ({}) => ({}),
+  last_active: ({}) => ({}),
   property: ({ traitsStore, scope }) => {
     const traits = traitsStore.traits.alphabetize.filter(trait => trait.scope === scope);
     const property = traits.length ? traits[0].id : null;
