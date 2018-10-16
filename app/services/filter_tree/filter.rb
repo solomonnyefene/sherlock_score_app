@@ -6,7 +6,7 @@ module FilterTree
     BASE_PARAMS = %I(dateRange negate).freeze
     INVALID_DATE_RANGE = 'Date range must be a JSON object'.freeze
 
-    SCOPES = ["user", "account"]
+    SCOPES = %w[user account].freeze
 
     FILTERS = {
       and: 'FilterTree::LogicalOperator',
@@ -17,6 +17,7 @@ module FilterTree
       event: 'FilterTree::EventFilter',
       property: 'FilterTree::PropertyFilter',
       signed_up_at: 'FilterTree::SignedUpAtFilter',
+      last_active: 'FilterTree::LastActiveFilter',
       group_trait: 'FilterTree::GroupTraitFilter'
     }.freeze
 
