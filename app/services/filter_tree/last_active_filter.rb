@@ -20,21 +20,23 @@ module FilterTree
 
     def account_sql
       %[
-        SELECT DISTINCT(group_id)
-        FROM user_event_profile_scores
+        SELECT group_id
+        FROM (#{user_sql}) AS t2
         LEFT JOIN user_groups USING (user_id)
-        WHERE profile_id = #{db.escape(score_id)}
-        AND #{date_range.to_sql}
         GROUP BY group_id
       ].squish
     end
 
     def user_sql
       %[
-        SELECT DISTINCT(user_id)
-        FROM user_event_profile_scores
-        WHERE profile_id = #{db.escape(profile_id)}
-        AND #{date_range.to_sql}
+        SELECT user_id
+        FROM (
+          SELECT user_id, MIN(days_ago) AS days_ago
+          FROM user_event_profile_scores
+          WHERE profile_id = #{db.escape(profile_id)}
+          GROUP BY user_id
+        ) AS t
+        WHERE #{date_range.to_sql}
       ].squish
     end
   end
