@@ -93,15 +93,16 @@ class NewContainer extends Component {
     const segment = this._segment;
 
     if (segment.isValid) {
-      this._load(() => {
-        track('Segment created');
-
-        return segmentsStore.segments.createSegment({
+      this._load(() => (
+        segmentsStore.segments.createSegment({
           name: segment.name,
           filter_definition: segment.filter.toObject,
           scope: segment.scope,
         })
-      }, ({ id }) => history.push(segmentPath({ id })));
+      ), ({ id }) => {
+        track('Segment created');
+        history.push(segmentPath({ id }));
+      });
     }
   };
 
