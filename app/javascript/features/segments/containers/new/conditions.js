@@ -16,8 +16,10 @@ class ConditionsContainer extends Component {
     segment: MobxTypes.observableObject.isRequired,
   };
 
-  _handleUpdate () {
-    track('Segment filter updated');
+  _handleUpdate (node) {
+    track('Segment filter updated', {
+      'Filter type': node.type,
+    });
   }
 
   render () {

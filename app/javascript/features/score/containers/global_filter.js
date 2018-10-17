@@ -48,8 +48,10 @@ class GlobalFilterContainer extends Component {
     this.setState({ hasFilter: false });
   };
 
-  _handleUpdate () {
-    track('Score filter updated');
+  _handleUpdate (node) {
+    track('Score filter updated', {
+      'Filter type': node.type,
+    });
   }
 
   render () {
