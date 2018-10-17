@@ -3,6 +3,7 @@ import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import { withRouter } from 'react-router-dom';
 import { injectStores } from 'lib/stores';
 import ScoreSelector from 'features/score/components/score_selector';
+import { track } from 'util/track';
 
 const stores = {
   scoresStore: 'scoresStore',
@@ -22,6 +23,13 @@ class ScoreSelectorContainer extends Component {
     scoresStore.currentScoreId = newId;
     history.push(`/scores/${newId}/dashboard`);
   }
+
+  _handleNew = () => {
+    const { history } = this.props;
+
+    track('Score profile created');
+    history.push('/scores/new');
+  };
 
   render () {
     const { scoresStore, history } = this.props;
@@ -43,7 +51,7 @@ class ScoreSelectorContainer extends Component {
         value={score.id}
         currentName={score.name}
         editLink={link}
-        onNew={() => history.push('/scores/new')}
+        onNew={this._handleNew}
       />
     );
   }
