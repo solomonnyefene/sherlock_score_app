@@ -10,6 +10,7 @@ import Loading from 'components/loading';
 import Edit from 'features/segments/components/shared/edit';
 import EmptyState from 'components/empty_state';
 import { segmentPath, segmentsPath } from 'features/segments/routes/helpers';
+import { track } from 'util/track';
 
 import styles from 'features/segments/components/shared/edit.scss';
 
@@ -92,7 +93,10 @@ class EditContainer extends Component {
           filter_definition: segment.filter.toObject,
           scope: segment.scope,
         }, { scoreId: scoresStore.currentScoreId })
-      ), ({ id }) => history.push(segmentPath({ id })));
+      ), ({ id }) => {
+        track('Segment saved');
+        history.push(segmentPath({ id }));
+      });
     }
   };
 

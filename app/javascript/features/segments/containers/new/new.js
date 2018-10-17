@@ -11,6 +11,7 @@ import Edit from 'features/segments/components/shared/edit';
 import { segmentPath } from 'features/segments/routes/helpers';
 import Segment from 'features/segments/stores/models/segment';
 import { DEFAULT_SEGMENT } from 'features/segments/constants/defaults';
+import { track } from 'util/track';
 
 import styles from 'features/segments/components/shared/edit.scss';
 
@@ -98,7 +99,10 @@ class NewContainer extends Component {
           filter_definition: segment.filter.toObject,
           scope: segment.scope,
         })
-      ), ({ id }) => history.push(segmentPath({ id })));
+      ), ({ id }) => {
+        track('Segment created');
+        history.push(segmentPath({ id }));
+      });
     }
   };
 
