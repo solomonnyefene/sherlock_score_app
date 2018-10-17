@@ -1,6 +1,7 @@
 import React, { Component, } from 'react';
 import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
+import { noop } from 'lodash';
 import List from 'features/filters/components/show/list';
 import { DEFAULT_SCOPE, SCOPES, } from 'features/filters/constants/index';
 
@@ -19,11 +20,13 @@ class ListContainer extends Component {
         label: PropTypes.string.isRequired,
       })),
     }).isRequired,
+    onUpdate: PropTypes.func,
   };
 
   static defaultProps = {
     editable: false,
     scope: DEFAULT_SCOPE,
+    onUpdate: noop,
   };
 
   onChange = ({ value }) => {
@@ -33,7 +36,7 @@ class ListContainer extends Component {
   };
 
   render() {
-    const { editable, list, options, scope, } = this.props;
+    const { editable, list, options, scope, onUpdate, } = this.props;
 
     return (
       <List
@@ -46,6 +49,7 @@ class ListContainer extends Component {
         errors={list.errorMessages}
         options={options}
         scope={scope}
+        onUpdate={onUpdate}
       />
     );
   }

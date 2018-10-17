@@ -6,6 +6,7 @@ import GlobalFilterHeader from 'features/score/components/global_filter_header';
 import ExpressionTree from 'features/filters/containers/expression_tree';
 import GlobalFilterListHeader from 'features/score/components/global_filter_list_header';
 import { DEFAULT_FILTER } from 'features/score/constants/index';
+import { track } from 'util/track';
 
 const OPTIONS = {
   allowDelete: true,
@@ -47,6 +48,12 @@ class GlobalFilterContainer extends Component {
     this.setState({ hasFilter: false });
   };
 
+  _handleUpdate (node) {
+    track('Score filter updated', {
+      'Filter type': node.type,
+    });
+  }
+
   render () {
     const { score } = this.props;
     const { hasFilter } = this.state;
@@ -68,6 +75,7 @@ class GlobalFilterContainer extends Component {
             options={OPTIONS}
             editable
             scope="user"
+            onUpdate={this._handleUpdate}
           />
         )}
       </div>
