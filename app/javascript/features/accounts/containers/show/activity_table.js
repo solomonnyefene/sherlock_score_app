@@ -8,11 +8,12 @@ import orderBy from 'lodash/orderBy';
 import filter from 'lodash/filter';
 
 import Select from 'components/km_select';
-import Table from 'components/table/simple';
+import Table from 'components/table.js';
 import { round, numeric } from 'util/format';
 import { injectStores } from 'lib/stores';
 import { titleize } from 'util/format';
 import styles from './table.scss';
+import Percent from 'components/table/cells/percent';
 
 const COLS = {
   name: 'name',
@@ -114,7 +115,11 @@ export default class ActivityTableContainer extends React.Component {
         id: 'percent',
         name: '% Of Total Score',
         type: 'percent',
-        render: ({ totalScore }) => round(totalScore / overallScore * 100, 0)
+        render: ({ totalScore }) => {
+          const cellData = round(totalScore / overallScore * 100, 0);
+
+          return Percent({ cellData });
+        }
       }
     ];
 
