@@ -41,11 +41,11 @@ export default class Table extends React.Component {
         </div>
         <div className={styles.shadow} /> */}
         <ReactTable
+          {...this.props}
           className={classes}
           data={data}
           columns={this.mapColumns(columns)}
           showPagination={false}
-          defaultPageSize={data.length}
         />
       </div>
     )

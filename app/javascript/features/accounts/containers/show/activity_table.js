@@ -86,7 +86,7 @@ export default class ActivityTableContainer extends React.Component {
         id: 'name',
         name: 'Event',
         render: ({ id, name }) => (
-          <Link to={`/scores/${scoreId}/activity/${id}`}>
+          <Link value={name} to={`/scores/${scoreId}/activity/${id}`}>
             {titleize(name)}
           </Link>
         )
@@ -102,14 +102,22 @@ export default class ActivityTableContainer extends React.Component {
         name: 'Weight',
         type: 'number',
         width: 110,
-        render: ({ weight }) => weight ? numeric(weight) : null
+        render: ({ weight }) => (
+          <span value={weight}>
+            {numeric(weight)}
+          </span>
+        )
       },
       {
         id: 'totalWeight',
         name: 'Total Score',
         type: 'number',
         width: 110,
-        render: ({ totalScore }) => totalScore ? numeric(totalScore) : null
+        render: ({ totalScore }) => (
+          <span value={totalScore}>
+            {numeric(totalScore)}
+          </span>
+        )
       },
       {
         id: 'percent',
@@ -118,18 +126,36 @@ export default class ActivityTableContainer extends React.Component {
         render: ({ totalScore }) => {
           const cellData = round(totalScore / overallScore * 100, 0);
 
-          return Percent({ cellData });
+          return (
+            <span value={totalScore}>
+              {Percent({ cellData })}
+            </span>
+          )
         }
       }
     ];
 
   }
 
-  handleTableSort = ({ sortBy, sortDirection }) => {
-    this.setState({
-      sort: COLS[sortBy],
-      direction: sortDirection.toLowerCase()
-    });
+  handleTableSort = (aElement, bElement) => {
+    let a = aElement.props.value;
+    let b = bElement.props.value;
+
+    a = a === null || a === undefined ? -Infinity : a;
+    b = b === null || b === undefined ? -Infinity : b;
+
+    a = typeof a === "string" ? a.toLowerCase() : a;
+    b = typeof b === "string" ? b.toLowerCase() : b;
+
+    if (a > b) {
+      return 1;
+    }
+
+    if (a < b) {
+      return -1;
+    }
+
+    return 0;
   };
 
   toggleShowUnscored = () => {
@@ -184,12 +210,10 @@ export default class ActivityTableContainer extends React.Component {
         <div className={styles.tableBody}>
           <Table
             loading={false}
-            initialSortBy={"times"}
-            initialSortDirection={"desc"}
             data={filteredData}
             columns={this.getColumns()}
-            fixedColumn
-            onSort={this.handleTableSort}
+            pageSize={filteredData.length}
+            defaultSortMethod={this.handleTableSort}
           />
           <div className={styles.unscoredToggle}>
             <a onClick={this.toggleShowUnscored}>
