@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import ExpressionTree from 'features/filters/containers/expression_tree';
 import Notice from 'components/core/notice';
+import { track } from 'util/track';
 
 const SCOPES = {
   user: 'user',
@@ -14,6 +15,10 @@ class ConditionsContainer extends Component {
   static propTypes = {
     segment: MobxTypes.observableObject.isRequired,
   };
+
+  _handleUpdate () {
+    track('Segment filter updated');
+  }
 
   render () {
     const { segment } = this.props;
@@ -28,6 +33,7 @@ class ConditionsContainer extends Component {
           expressionTree={segment.filter}
           scope={scope}
           editable
+          onUpdate={this._handleUpdate}
         />
       </div>
     );

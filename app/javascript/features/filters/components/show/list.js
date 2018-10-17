@@ -1,7 +1,7 @@
 import React, { Component, } from 'react';
 import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
-import { find, flatMap } from 'lodash';
+import { find, flatMap, noop, } from 'lodash';
 import { ALL, } from 'features/date_picker/constants/index';
 import Select from 'react-select';
 import AddCondition from 'features/filters/containers/edit/add_condition';
@@ -43,6 +43,7 @@ class List extends Component {
     operands: MobxTypes.observableArray.isRequired,
     errors: PropTypes.arrayOf(PropTypes.string),
     scope: PropTypes.oneOf(SCOPES),
+    onUpdate: PropTypes.func,
   };
 
   static defaultProps = {
@@ -51,6 +52,7 @@ class List extends Component {
     options: DEFAULT_OPTIONS,
     errors: [],
     scope: DEFAULT_SCOPE,
+    onUpdate: noop,
   };
 
   _renderHeader () {
@@ -86,7 +88,7 @@ class List extends Component {
   }
 
   _renderOperand = operand => {
-    const { disabled, editable, options, scope, } = this.props;
+    const { disabled, editable, options, scope, onUpdate, } = this.props;
 
     return (
       <li key={operand.nodeId} className={styles.operand}>
@@ -95,6 +97,7 @@ class List extends Component {
           expressionTree={operand}
           options={options}
           scope={scope}
+          onUpdate={onUpdate}
         />
       </li>
     );
@@ -111,7 +114,9 @@ class List extends Component {
   }
 
   render() {
-    const { list, editable, isNested, errors, disabled, options, scope, } = this.props;
+    const {
+      list, editable, isNested, errors, disabled, options, scope, onUpdate,
+    } = this.props;
 
     return (
       <div>
@@ -124,6 +129,7 @@ class List extends Component {
           disabled={disabled}
           options={options}
           scope={scope}
+          onAdd={onUpdate}
         />
       </div>
     );

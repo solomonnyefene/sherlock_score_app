@@ -2,6 +2,7 @@ import React, { Component, } from 'react';
 import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import { injectStores } from 'lib/stores';
+import { noop } from 'lodash';
 import { ALL, } from 'features/date_picker/constants/index';
 import List from 'features/filters/containers/show/list';
 import Node from 'features/filters/containers/show/node';
@@ -44,6 +45,7 @@ class ExpressionTree extends Component {
         label: PropTypes.string.isRequired,
       })),
     }),
+    onUpdate: PropTypes.func,
   };
 
   static defaultProps = {
@@ -55,6 +57,7 @@ class ExpressionTree extends Component {
       ],
       dateRanges: ALL,
     },
+    onUpdate: noop,
   };
 
   componentDidMount () {
@@ -70,7 +73,9 @@ class ExpressionTree extends Component {
   }
 
   render() {
-    const { editable, expressionTree, options, eventsStore, traitsStore, scope, } = this.props;
+    const {
+      editable, expressionTree, options, eventsStore, traitsStore, scope, onUpdate,
+    } = this.props;
     const Editor = TYPES[expressionTree.type];
 
     if (!eventsStore.events.items.length || !traitsStore.traits.items.length) {
@@ -90,6 +95,7 @@ class ExpressionTree extends Component {
         node={expressionTree}
         options={options}
         scope={scope}
+        onUpdate={onUpdate}
       />
     );
   }

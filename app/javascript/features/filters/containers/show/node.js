@@ -1,6 +1,7 @@
 import React, { Component, } from 'react';
 import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
+import { noop } from 'lodash';
 import Humanize from 'features/humanize/containers/humanize';
 import Node from 'features/filters/components/show/node';
 import List from 'features/filters/stores/models/list';
@@ -24,10 +25,12 @@ class NodeContainer extends Component {
         label: PropTypes.string.isRequired,
       })),
     }).isRequired,
+    onUpdate: PropTypes.func,
   };
 
   static defaultProps = {
     scope: DEFAULT_SCOPE,
+    onUpdate: noop,
   };
 
   _onRemove = () => {
@@ -40,10 +43,10 @@ class NodeContainer extends Component {
   };
 
   _onSave = clone => {
-    const { node } = this.props;
+    const { node, onUpdate } = this.props;
 
-    // TODO: Save to server
     node.update(deepCamelizeKeys(clone.toObject));
+    onUpdate(node);
   };
 
   render() {
