@@ -11,6 +11,7 @@ module App
         @blacklisted = db.user_blacklisted?(user_id, @score.id)
         @score_over_time = db.score_over_time_for_user(@score.id, user_id, lookback: @score.lookback)
         @segments = @score.segments.where(id: db.segments_by_user(user_id, @score.id))
+        @traits = db.traits_for_user(user_id)
       end
     end
 
