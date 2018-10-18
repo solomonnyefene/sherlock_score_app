@@ -15,6 +15,7 @@ const FILTER_TYPES = {
   score_trend: Score,
   signed_up_at: SignedUpAt,
   last_active: LastActive,
+  group_trait: Property,
 };
 
 const VALID_NODE_TYPES = Object.keys(FILTER_TYPES).concat([AND, OR]);

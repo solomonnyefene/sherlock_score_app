@@ -52,7 +52,7 @@ class NodeContainer extends Component {
   render() {
     const { editable, node, options, scope, } = this.props;
     const hasDate = node.filter.requiresDateRange;
-    const text = <Humanize type="operand" value={node} />;
+    const text = <Humanize type="operand" value={node} scope={scope} />;
     const dateRangeText = hasDate ?
       <Humanize type="period" value={node.filter.dateRange} /> :
       '';

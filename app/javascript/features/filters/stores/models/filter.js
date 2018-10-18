@@ -12,6 +12,7 @@ const FILTER_TYPES = {
   score_trend: Node,
   signed_up_at: Node,
   last_active: Node,
+  group_trait: Node,
 };
 
 class Filter extends Node {

@@ -16,6 +16,7 @@ const OPTIONS = {
     'property',
     'signed_up_at',
     'last_active',
+    'group_trait',
   ],
 }
 

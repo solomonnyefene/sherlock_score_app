@@ -13,20 +13,23 @@ const TYPE_MAP = {
 
 const HUMANIZEABLE_TYPES = Object.keys(TYPE_MAP);
 
-const propTypes = {
-  type: PropTypes.oneOf(HUMANIZEABLE_TYPES).isRequired,
-  value: MobxTypes.objectOrObservableObject.isRequired,
-};
-
 @observer
 class Humanize extends Component {
-  static propTypes = propTypes;
+  static propTypes = {
+    type: PropTypes.oneOf(HUMANIZEABLE_TYPES).isRequired,
+    value: MobxTypes.objectOrObservableObject.isRequired,
+    scope: PropTypes.oneOf(['user', 'group']),
+  };
+
+  static defaultProps = {
+    scope: 'user',
+  };
 
   render () {
-    const { type, value, } = this.props;
+    const { type, value, scope, } = this.props;
     const Humanizer = TYPE_MAP[type];
 
-    return <Humanizer value={value} />;
+    return <Humanizer value={value} scope={scope} />;
   }
 }
 
