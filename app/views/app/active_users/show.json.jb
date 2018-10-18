@@ -1,0 +1,17 @@
+{
+  id: @active_user['id'],
+  email: @active_user['email'],
+  score: @active_user['score'],
+  score_change: @active_user['score_change'],
+  excluded: @blacklisted,
+  score_over_time: @score_over_time,
+  segments: @segments.map do |segment|
+    {
+      id: segment.id,
+      name: segment.name,
+      default: segment.default,
+    }
+  end,
+  traits: @traits,
+  breakdown: @breakdown,
+}

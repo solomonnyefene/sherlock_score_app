@@ -19,7 +19,7 @@ Types::User = GraphQL::ObjectType.define do
     type !types.Boolean
     resolve -> (person, args, ctx) {
       db, score = ctx[:db], ctx[:score]
-      db.user_blacklisted?(person["id"], score.id).present?
+      db.user_blacklisted?(person["id"], score.id)
     }
   end
   field :trending_indicator do
@@ -70,17 +70,11 @@ Types::User = GraphQL::ObjectType.define do
     resolve -> (person, args, ctx) {
       db, score = ctx[:db], ctx[:score]
 
-      events = db.event_breakdown_for_user(
+      db.event_breakdown_for_user(
         score.id,
         person["id"],
         **args.to_h.symbolize_keys
       )
-
-      total_score = events.inject(0) { |sum, e|  sum + e["event_score"] }
-      events.map do |e|
-        e["percentage_of_total_score"] = (e["event_score"] / total_score) * 100
-        e
-      end
     }
   end
   field :segments do
@@ -88,10 +82,7 @@ Types::User = GraphQL::ObjectType.define do
     resolve -> (person, args, ctx) {
       db, score = ctx[:db], ctx[:score]
 
-      segments_by_user = db.segments_by_user(person["id"], score.id)
-      segment_ids = (segments_by_user.first["segments"] || '').split(',') unless segments_by_user.empty?
-
-      Segment.where(id: segment_ids, score_id: score.id)
+      Segment.where(id: db.segments_by_user(person["id"], score.id), score_id: score.id)
     }
   end
 end

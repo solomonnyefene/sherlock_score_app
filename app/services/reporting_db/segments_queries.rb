@@ -315,7 +315,7 @@ module ReportingDB
         SELECT GROUP_CONCAT(segment_id) as segments
         FROM segment_current_users
         WHERE user_id = ? AND profile_id = ?
-      ].squish, user_id, profile_id).to_a
+      ].squish, user_id, profile_id).to_a.first&.send(:[], 'segments')&.split(',').to_a
     end
 
     def segment_ids_by_group(group_id, profile_id)
@@ -324,7 +324,7 @@ module ReportingDB
         FROM segment_current_groups
         WHERE group_id = ? AND profile_id = ?
       ].squish, group_id, profile_id).to_a.map { |record| record['segment'] }
-      
+
     end
 
     def preview_user_segment(profile_id:, subquery:, order: 'DESC', limit: 50, offset: 0, lookback: 7, **options)

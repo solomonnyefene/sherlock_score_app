@@ -90,4 +90,3 @@ RSpec.describe '/app/scores/:score_id/segments/' do
     end
   end
 end
-

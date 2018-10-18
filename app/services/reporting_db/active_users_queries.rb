@@ -320,7 +320,7 @@ module ReportingDB
         SELECT user_id
         FROM user_blacklist
         WHERE user_id = ?
-      ].squish, user_id).to_a.first
+      ].squish, user_id).to_a.first.present?
     end
   end
 end
