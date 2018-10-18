@@ -89,7 +89,7 @@ module ReportingDB
     #    ]
     # ```
     def event_breakdown_for_user(profile_id, user_id, lookback:, order: 'DESC', by: 'event_score', limit:, offset:)
-      if lookback == 0
+      breakdown = if lookback == 0
         query(%[
           SELECT
             events.id,
@@ -132,6 +132,10 @@ module ReportingDB
           LIMIT ?
           OFFSET ?
         ].squish, lookback, user_id, profile_id, limit, offset).to_a
+      end
+      total_score = breakdown.map { |event| event['event_score'] }.sum
+      breakdown.each do |event|
+        event['percentage_of_total_score'] = (event['event_score'] / total_score) * 100
       end
     end
 

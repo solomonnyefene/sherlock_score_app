@@ -12,6 +12,7 @@ module App
         @score_over_time = db.score_over_time_for_user(@score.id, user_id, lookback: @score.lookback)
         @segments = @score.segments.where(id: db.segments_by_user(user_id, @score.id))
         @traits = db.traits_for_user(user_id)
+        @breakdown = db.event_breakdown_for_user(@score.id, user_id, **query_params)
       end
     end
 
@@ -23,6 +24,10 @@ module App
       yield db
 
       db.close
+    end
+
+    def query_params
+      params.permit(:first, :after, :by, :order).merge(lookback: @score.lookback)
     end
   end
 end

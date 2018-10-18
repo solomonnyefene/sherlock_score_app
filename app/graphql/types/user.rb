@@ -70,17 +70,11 @@ Types::User = GraphQL::ObjectType.define do
     resolve -> (person, args, ctx) {
       db, score = ctx[:db], ctx[:score]
 
-      events = db.event_breakdown_for_user(
+      db.event_breakdown_for_user(
         score.id,
         person["id"],
         **args.to_h.symbolize_keys
       )
-
-      total_score = events.inject(0) { |sum, e|  sum + e["event_score"] }
-      events.map do |e|
-        e["percentage_of_total_score"] = (e["event_score"] / total_score) * 100
-        e
-      end
     }
   end
   field :segments do

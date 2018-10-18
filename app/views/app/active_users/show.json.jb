@@ -13,4 +13,5 @@
     }
   end,
   traits: @traits,
+  breakdown: @breakdown,
 }
