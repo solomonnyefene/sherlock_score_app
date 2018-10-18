@@ -24,6 +24,12 @@ const ATTRIBUTES = {
 
     return { property };
   },
+  group_trait: ({ traitsStore }) => {
+    const traits = traitsStore.traits.alphabetize.filter(trait => trait.scope === 'group');
+    const property = traits.length ? traits[0].id : null;
+
+    return { property };
+  },
 };
 
 @injectStores(stores)
@@ -64,15 +70,19 @@ class NodeTypeSelector extends Component {
     let nodeTypes = NODE_TYPES.filter(({ key }) => allowedTypes.includes(key));
 
     if (!traits.length) {
-      nodeTypes = nodeTypes.filter(({ key }) => key !== 'property')
+      nodeTypes = nodeTypes.filter(({ key }) => key !== 'property');
     }
 
-    return nodeTypes
+    if (scope === 'group' || !traitsStore.traits.group.length) {
+      nodeTypes = nodeTypes.filter(({ key }) => key !== 'group_trait');
+    }
+
+    return nodeTypes;
   }
 
   render() {
     const { node } = this.props;
-    const nodeTypes = this._getAllowedNodeTypes()
+    const nodeTypes = this._getAllowedNodeTypes();
 
     return (
       <RadioList

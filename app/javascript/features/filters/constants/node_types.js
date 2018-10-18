@@ -8,6 +8,10 @@ export const NODE_TYPES = [
     label: 'Trait',
   },
   {
+    key: 'group_trait',
+    label: 'Account trait',
+  },
+  {
     key: 'score',
     label: 'Score',
   },

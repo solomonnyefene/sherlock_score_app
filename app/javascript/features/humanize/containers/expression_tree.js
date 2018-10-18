@@ -1,15 +1,19 @@
 import React, { Component, } from 'react';
+import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import { AND, OPERATORS, } from 'features/filters/constants/index';
 import HumanizeOperand from 'features/humanize/containers/operand';
 
-const propTypes = {
-  value: MobxTypes.objectOrObservableObject.isRequired,
-};
-
 @observer
 class HumanizeExpressionTree extends Component {
-  static propTypes = propTypes;
+  static propTypes = {
+    value: MobxTypes.objectOrObservableObject.isRequired,
+    scope: PropTypes.oneOf(['user', 'group']),
+  };
+
+  static defaultProps = {
+    scope: 'user',
+  };
 
   renderOperator () {
     const { value, } = this.props;
@@ -18,7 +22,7 @@ class HumanizeExpressionTree extends Component {
   }
 
   render () {
-    const { value, } = this.props;
+    const { value, scope, } = this.props;
 
     const hasManyOperands = value.isList && value.hasMany;
     let operator;
@@ -36,8 +40,8 @@ class HumanizeExpressionTree extends Component {
         {value.operands.map((operand, index) => (
           <span key={index}>
             {operand.isList ?
-              <HumanizeExpressionTree value={operand} /> :
-              <HumanizeOperand value={operand} />
+              <HumanizeExpressionTree value={operand} scope={scope} /> :
+              <HumanizeOperand value={operand} scope={scope} />
             }
             {index < value.operands.length - 1 && `${operator} `}
           </span>
