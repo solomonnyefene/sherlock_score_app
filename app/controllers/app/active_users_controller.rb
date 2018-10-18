@@ -27,7 +27,9 @@ module App
     end
 
     def query_params
-      params.permit(:first, :after, :by, :order).merge(lookback: @score.lookback)
+      params.permit(:limit, :offset, :order, :by).merge(
+        lookback: @score.lookback
+      ).to_h.symbolize_keys
     end
   end
 end

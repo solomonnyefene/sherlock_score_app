@@ -88,7 +88,7 @@ module ReportingDB
     #      ...
     #    ]
     # ```
-    def event_breakdown_for_user(profile_id, user_id, lookback:, order: 'DESC', by: 'event_score', limit:, offset:)
+    def event_breakdown_for_user(profile_id, user_id, lookback: 7, order: 'DESC', by: 'event_score', limit: 1000, offset: 0)
       breakdown = if lookback == 0
         query(%[
           SELECT
