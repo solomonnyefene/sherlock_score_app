@@ -1,1 +1,6 @@
-{}
+{
+  id: @active_user['id'],
+  email: @active_user['email'],
+  score: @active_user['score'],
+  score_change: @active_user['score_change'],
+}
