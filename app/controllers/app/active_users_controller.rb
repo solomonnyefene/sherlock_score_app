@@ -6,9 +6,9 @@ module App
       authorize! :read, @score
 
       with_reporting_db do |db|
-        @active_user = db.active_user(@score.id, params.require(:id), {
-          lookback: @score.lookback
-        })
+        user_id = params.require(:id)
+        @active_user = db.active_user(@score.id, user_id, lookback: @score.lookback)
+        @blacklisted = db.user_blacklisted?(user_id, @score.id)
       end
     end
 
