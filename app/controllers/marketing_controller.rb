@@ -2,11 +2,13 @@ class MarketingController < ApplicationController
   SEGMENT_API_URL = 'https://api.segment.io'.freeze
 
   def home
-    if current_user
+    if user_signed_in?
       score = current_user.products&.first&.scores&.first
       destination = score ? "/scores/#{score.id}/dashboard" : '/scores/new'
 
       redirect_to destination
+    else
+      redirect_to new_user_session_path
     end
   end
 

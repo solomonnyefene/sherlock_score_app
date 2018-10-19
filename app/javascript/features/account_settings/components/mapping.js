@@ -15,18 +15,20 @@ const Mapping = props => {
   return (
     <div className={styles.container}>
       <div className={styles.grid}>
-        <div className={styles.field}>
-          <label className={styles.label}>
-            Account ID
-          </label>
-          <ReactSelect
-            isDisabled={disallowAccountIdMapping}
-            value={accountId}
-            options={traits}
-            onChange={onChangeAccountId}
-          />
-        </div>
-        <div className={styles.field}>
+        {disallowAccountIdMapping && (
+          <div className={styles.field}>
+            <label className={styles.label}>
+              Account ID
+            </label>
+            <ReactSelect
+              isDisabled={disallowAccountIdMapping}
+              value={accountId}
+              options={traits}
+              onChange={onChangeAccountId}
+            />
+          </div>
+        )}
+        <div className={disallowAccountIdMapping ? styles.field : styles.fullwidth}>
           <label className={styles.label}>
             Account Display Name
           </label>
