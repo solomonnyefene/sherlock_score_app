@@ -50,7 +50,7 @@ class PreviewContainer extends Component {
     if (filter.isValid) {
       const json = { ...filter.toObject, scope: segment.scope };
       const params = window.encodeURIComponent(JSON.stringify(json));
-      const url = `/queries/scores/${score.id}/segments/preview?segment=${params}`;
+      const url = `/app/scores/${score.id}/previews?segment=${params}`;
 
       this.setState({ loading: true })
       get(url, ({ preview }) => this.setState({ preview, loading: false, }));

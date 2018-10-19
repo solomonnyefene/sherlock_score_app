@@ -70,6 +70,7 @@ Rails.application.routes.draw do
     resources :scores, only: [:show, :create, :update, :destroy] do
       resources :active_users, only: :show
       resources :globosearches, only: :show
+      resources :previews, only: :index
       resources :segments, only: [:index, :create, :update, :destroy]
       resources :segment_queries, only: [:index, :show]
 
@@ -84,8 +85,6 @@ Rails.application.routes.draw do
   # TODO: Remove or move into app namespace
   namespace :queries do
     resources :scores, only: [], defaults: { format: :json } do
-      get '/segments/preview', to: 'segments#preview'
-
       namespace :blacklist do
         resources :users, only: [:create, :index, :show, :destroy]
         resources :accounts, only: [:create, :index, :show, :destroy], controller: 'groups'

@@ -73,7 +73,7 @@ class PreviewFilter extends Component {
     const { score, scope, filter } = this.props;
     const json = { ...filter.toJSON(), scope };
     const params = window.encodeURIComponent(JSON.stringify(json));
-    const url = `/queries/scores/${score.id}/segments/preview?segment=${params}`;
+    const url = `/app/scores/${score.id}/previews?segment=${params}`;
 
     if (filter.isValid) {
       this.setState({ loading: true })
