@@ -23,7 +23,12 @@
   padding: 10px 0;
 }
 
-.field {
+.fullwidth {
+  grid-column-start: 1;
+  grid-column-end: 3;
+}
+
+.field, .fullwidth {
   padding-bottom: 20px;
 
   div {
