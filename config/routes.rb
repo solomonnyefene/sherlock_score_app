@@ -23,6 +23,8 @@ Rails.application.routes.draw do
   # An endpoint to get the current user object.
   get '/me', to: 'me#get'
 
+  get '/healthcheck', to: 'ops#index'
+
   resources :accounts, only: :index, defaults: { format: :json } do
     resource :customer, only: [:create, :update]
     resource :subscription, only: [:create, :update, :destroy]
