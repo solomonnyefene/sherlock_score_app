@@ -1,4 +1,0 @@
-{
-  lookback: @lookback,
-  activity: @result
-}

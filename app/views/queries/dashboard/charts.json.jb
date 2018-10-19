@@ -1,6 +1,0 @@
-{
-  score_quantiles: @quantiles,
-  active_users_count: @count,
-  score_over_time: @over_time,
-  last_exported_at: @last_export&.iso8601
-}
