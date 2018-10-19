@@ -1,8 +1,0 @@
-{
-  score_trend: @score_trend,
-  traits: @traits,
-  breakdown: @event_breakdown,
-  active_users: @active_users,
-  total: @total_users,
-  excluded: @excluded
-}

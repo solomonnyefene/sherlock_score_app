@@ -1,9 +1,0 @@
-{
-  event: @result,
-  top_users: @top_users,
-  top_groups: @top_groups,
-  occurrences_over_time: @occurrences_over_time,
-  people_over_time: @people_over_time,
-  last_export: @last_export&.iso8601,
-  lookback: @lookback
-}

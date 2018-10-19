@@ -5,7 +5,9 @@ Rails.application.routes.draw do
     mount GraphiQL::Rails::Engine, at: "/graphiql", graphql_path: "/graphql"
   end
 
+  # TODO: Remove when graphql is gone
   post "/graphql", to: "graphql#execute"
+  # TODO: Remove and move segment callbacks into onboarding namespace
   root to: 'marketing#home'
   devise_for :users, controllers: { registrations: 'registrations' }
   devise_scope :user do
@@ -25,6 +27,7 @@ Rails.application.routes.draw do
 
   get '/healthcheck', to: 'ops#index'
 
+  # TODO: Remove or move into app namespace
   resources :accounts, only: :index, defaults: { format: :json } do
     resource :customer, only: [:create, :update]
     resource :subscription, only: [:create, :update, :destroy]
@@ -34,7 +37,10 @@ Rails.application.routes.draw do
     resources :invoices, only: :index
   end
 
+  # TODO: Remove when on new pipeline
   resources :km_registrations, only: [:new, :create], path: :registrations
+
+  # TODO: Remove or move into app namespace
   resources :products, only: [:index, :update], defaults: { format: :json } do
     get 'slack_channels', to: 'connection_authorizations#slack_channels', member: true
     resources :connection_authorizations, only: [:index, :show, :create], defaults: { format: :json }
@@ -62,9 +68,11 @@ Rails.application.routes.draw do
     end
 
     resources :scores, only: [:show, :create, :update, :destroy] do
+      resources :active_users, only: :show
+      resources :globosearches, only: :show
+      resources :previews, only: :index
       resources :segments, only: [:index, :create, :update, :destroy]
       resources :segment_queries, only: [:index, :show]
-      resources :active_users, only: [:show]
 
       get '/dashboard/summary', to: 'dashboards#summary'
       get '/dashboard/charts', to: 'dashboards#charts'
@@ -74,11 +82,9 @@ Rails.application.routes.draw do
     end
   end
 
+  # TODO: Remove or move into app namespace
   namespace :queries do
     resources :scores, only: [], defaults: { format: :json } do
-      get '/segments/preview', to: 'segments#preview'
-
-      resources :globosearches, only: :show
       namespace :blacklist do
         resources :users, only: [:create, :index, :show, :destroy]
         resources :accounts, only: [:create, :index, :show, :destroy], controller: 'groups'

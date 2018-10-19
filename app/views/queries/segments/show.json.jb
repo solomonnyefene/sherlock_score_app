@@ -1,7 +1,0 @@
-{
-  segment: @result,
-  total: @total,
-  name: @segment.name,
-  type: @segment.kind,
-  filter: @segment.config
-}

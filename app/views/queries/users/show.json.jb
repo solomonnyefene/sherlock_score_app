@@ -1,9 +1,0 @@
-{
-  traits: @traits,
-  event_breakdown: @breakdown,
-  score_over_time: @over_time,
-  last_export: @last_export&.iso8601,
-  segments: @segments,
-  lookback: @lookback,
-  excluded: @excluded
-}
