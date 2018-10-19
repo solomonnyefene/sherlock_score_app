@@ -13,8 +13,8 @@ namespace :track do
         analytics.group(user_id: user.email, group_id: product.id, traits: {
           'Account Name' => owner&.company,
           'Account Status': account.tracking_status.to_s,
-          'Created at': account.created_at.iso8601,
-          'Plan name': account&.subscription&.stripe_plan_id
+          'Plan name': account&.subscription&.stripe_plan_id,
+          createdAt: account.created_at.iso8601,
         }.compact)
       end
     end
@@ -28,7 +28,7 @@ namespace :track do
       analytics.identify(user_id: user.email, traits: {
         'Email' => user.email,
         'Name' => user.name,
-        'Created at': user.created_at.iso8601
+        createdAt: user.created_at.iso8601,
       }.compact)
     end
   end
