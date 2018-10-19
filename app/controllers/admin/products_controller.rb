@@ -12,7 +12,12 @@ module Admin
 
     def reporting_db
       @product = Product.find(params[:id])
-      @db = ReportingDB::Connection.new(@product.reporting_database)
+      with_reporting_db do |db|
+        @events = db&.query('SELECT * FROM events').to_a
+        @traits = db&.query('SELECT * FROM traits').to_a
+        @has_data = db&.has_data?
+        @updated_at = db&.updated_at&.iso8601
+      end
     rescue Mysql2::Error => e
       redirect_to admin_products_path,
         notice: "There was an error connecting to the reporting database: #{e.message}"
@@ -47,6 +52,14 @@ module Admin
     end
 
     private
+
+    def with_reporting_db(&_block)
+      db = ReportingDB::Connection.new(@product.reporting_database)
+
+      yield db
+
+      db.close
+    end
 
     def s3
       @s3 ||= Aws::S3::Resource.new(region: ENV['AWS_REGION'])

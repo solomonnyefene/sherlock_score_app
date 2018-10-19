@@ -26,6 +26,13 @@
     font-style: italic;
     width: 200px;
   }
+
+  .grid {
+    margin-top: 25px;
+    display: grid;
+    grid-column-gap: 10px;
+    grid-template-columns: 400px 400px;
+  }
 </style>
 <div class="container">
   <h1 class="header">Reporting Database</h1>
@@ -35,10 +42,53 @@
   </div>
   <div class="field">
     <span class="key">Last updated at</span>
-    <span class="value"><%= @db&.updated_at&.iso8601 %></span>
+    <span class="value"><%= @updated_at %></span>
   </div>
   <div class="field">
     <span class="key">Has data?</span>
-    <span class="value"><%= @db&.has_data? %></span>
+    <span class="value"><%= @has_data %></span>
+  </div>
+  <div class="grid">
+    <div class="table-container">
+      <h2>Events</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>name</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @events.each do |event| %>
+            <tr>
+              <% ['id', 'name'].each do |header| %>
+                <td><%= event[header] %></td>
+              <% end %>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+    <div class="table-container">
+      <h2>Traits</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>name</th>
+            <th>scope</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @traits.each do |trait| %>
+            <tr>
+              <% ['id', 'name', 'scope'].each do |header| %>
+                <td><%= trait[header] %></td>
+              <% end %>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
   </div>
 </div>
