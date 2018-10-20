@@ -113,11 +113,11 @@ export default class GraphContainer extends React.Component {
   };
 
   handleChangePeriod = ({ key }) => {
-    analytics.track('Toggled account score overtime');
     this.setState({ period: key });
   };
 
   handleChangeMetric = (metric) => {
+    analytics.track('Toggled account score overtime');
     this.setState({ metric })
   };
 

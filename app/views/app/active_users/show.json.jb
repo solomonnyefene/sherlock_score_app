@@ -1,6 +1,8 @@
 {
   id: @active_user['id'],
   email: @active_user['email'],
+  last_seen: @active_user['last_seen'],
+  first_seen: @first_seen,
   score: @active_user['score'],
   score_change: @active_user['score_change'],
   excluded: @blacklisted,
@@ -13,5 +15,8 @@
     }
   end,
   traits: @traits,
-  breakdown: @breakdown,
+  account: {
+    id: @user_group_id,
+    name: @user_group_name,
+  },
 }

@@ -13,6 +13,7 @@ import isNil from 'lodash/isNil';
 import NoTenure from 'components/no_tenure';
 import TraitList from 'components/trait_list';
 import { injectStores } from 'lib/stores';
+import styles from 'components/trait_list.scss';
 
 const QUERY = gql`
   query Account($id: Int!, $scoreId: Int!) {
@@ -52,15 +53,15 @@ export default class TraitsContainer extends React.Component {
       { id: uuid(), value: '-', visible: true, name: 'Active users' },
       { id: uuid(), value: '-', visible: true, name: 'Total users'  },
       { id: uuid(), value: '-', visible: true, name: 'Last active'  },
-      { id: uuid(), value: '-', visible: true, name: 'Tenure'       }
+      { id: uuid(), value: '-', visible: true, name: 'Tenure', className: styles.overflow }
     ];
 
     if(account) {
       traits[0].value = account.totalActivePeopleCount.toString();
       traits[1].value = account.totalPeopleCount.toString();
       traits[2].value = !account.lastSeen
-        ? 'Today'
-        : `${account.lastSeen} day${account.lastSeen !== 1 ? 's' : ''} ago`;
+        ? 'Yesterday'
+        : `${account.lastSeen + 1} days ago`;
       traits[3].value = isNil(account.firstSeenDate)
        ? <NoTenure />
        : `${moment.unix(account.firstSeenDate / 1000).fromNow(true)}`;
@@ -85,11 +86,6 @@ export default class TraitsContainer extends React.Component {
       traits = traits.concat(filteredAccountTraits);
     }
 
-    return (
-      <React.Fragment>
-        <h5>Traits</h5>
-        <TraitList traits={traits} />
-      </React.Fragment>
-    )
+    return <TraitList traits={traits} />;
   }
 }

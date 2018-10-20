@@ -2,10 +2,8 @@ import React from 'react';
 import { observer } from 'mobx-react';
 import { graphql } from 'react-apollo';
 import gql from 'graphql-tag';
-import { Link } from 'react-router-dom'
 
-import Badge from 'components/badge';
-import styles from './segments.scss';
+import Segments from 'components/segments';
 import { injectStores } from 'lib/stores';
 
 const QUERY = gql`
@@ -45,20 +43,6 @@ export default class SegmentsContainer extends React.Component {
     const { currentScoreId } = this.props.scoresStore;
     const { segments } = account;
 
-    return (
-      <div className={styles.segmentsContainer}>
-        <h5>Segments</h5>
-        <div className={styles.segments}>
-          {segments.map(segment => (
-            <div key={segment.id} className={styles.segment}>
-              <Link to={`/scores/${currentScoreId}/segments/${segment.id}`}>
-                <Badge>{segment.name}</Badge>
-              </Link>
-            </div>
-          ))}
-          {!segments.length && <p>No segments yet for this account.</p>}
-        </div>
-      </div>
-    )
+    return <Segments scoreId={currentScoreId} segments={segments} />;
   }
 }

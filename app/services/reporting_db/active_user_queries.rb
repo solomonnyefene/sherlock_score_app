@@ -7,6 +7,24 @@ module ReportingDB
   module ActiveUserQueries
     include Snippets
 
+    def user_group(user_id)
+      query(%[
+        SELECT group_id
+        FROM user_groups
+        WHERE user_id = ?
+        LIMIT 1
+      ].squish, user_id).to_a.first.try(:[], 'group_id')
+    end
+
+    def user_first_seen(user_id)
+      query(%[
+        SELECT #{tenure_expr('last_value')} as first_seen
+        FROM user_traits_resolved_values
+        JOIN traits t ON t.id = trait_id
+        WHERE user_id = ? AND name = '#{CREATED_AT_TRAIT}'
+      ].squish, user_id).to_a.first.try(:[], 'first_seen')
+    end
+
     def active_user(profile_id, user_id, lookback: 7)
       query(%[
         SELECT
@@ -19,9 +37,11 @@ module ReportingDB
             SELECT last_value
             FROM user_traits_resolved_values
             WHERE trait_name = 'email' AND user_id = ?
-          ) AS email
+          ) AS email,
+          last_seen
         FROM (
           SELECT
+            MIN(days_ago) AS last_seen,
             1 - EXP(SUM(IF(days_ago < ?, score, 0))
                     * (SELECT -lambda FROM score_parameters
                        WHERE duration = ?
@@ -65,7 +85,7 @@ module ReportingDB
       query(%[
         SELECT
           name,
-          last_value as lastValue
+          last_value as value
         FROM user_traits_resolved_values
         JOIN traits t ON t.id = trait_id
         WHERE user_id = ?;

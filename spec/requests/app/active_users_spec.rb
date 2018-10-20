@@ -41,7 +41,7 @@ RSpec.describe 'GET /app/scores/:score_id/active_user/:id' do
 
         expect(response.status).to eq(200)
         expect(json.keys).to include(*%i[
-          id email score score_change excluded score_over_time segments traits breakdown
+          id email last_seen first_seen account score score_change excluded score_over_time segments traits
         ])
       end
     end
