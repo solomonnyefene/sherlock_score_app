@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import Badge from 'components/badge';
 import styles from './segments.scss';
 
-export default ({ scoreId, segments, key = 'account' }) => (
+export default ({ scoreId, segments, label = 'account' }) => (
   <div className={styles.segmentsContainer}>
     <h5>Segments</h5>
     <div className={styles.segments}>
@@ -15,7 +15,7 @@ export default ({ scoreId, segments, key = 'account' }) => (
           </Link>
         </div>
       ))}
-      {!segments.length && <p>No segments yet for this {key}.</p>}
+      {!segments.length && <p>No segments yet for this {label}.</p>}
     </div>
   </div>
 );
