@@ -64,7 +64,8 @@
 
       if(companyId && email) {
         analytics.identify(email, {
-          email: email
+          email: email,
+          createdAt: "<%= user&.created_at&.iso8601 %>",
         });
 
         // TODO Should group by current product, not first
@@ -72,8 +73,7 @@
 
         analytics.track("Team member signup",
           {
-            email: email,
-            "Created date": Date.now()
+            email: email
           }
         );
       }
@@ -81,7 +81,7 @@
   } catch(e) {
     console.error(e);
   }
-  
+
   var eye = document.querySelector(".showpass");
   eye.addEventListener("click", function(){
     var pass = document.getElementById("user_password");
