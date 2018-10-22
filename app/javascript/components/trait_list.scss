@@ -31,6 +31,14 @@
       flex: 1;
       min-width: 0;
     }
+
+    & a {
+      color: $darkTextColor;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
   }
 
   .showMore {

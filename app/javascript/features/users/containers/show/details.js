@@ -86,6 +86,7 @@ export default class UserDetails extends Component {
               lastSeen={last_seen}
               account={account}
               traits={traits}
+              scoreId={scoreId}
             />
             <Segments scoreId={scoreId} segments={segments} label="user" />;
           </Card>
