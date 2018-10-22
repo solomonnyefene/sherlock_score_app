@@ -1,9 +1,15 @@
 namespace :track do
-  desc 'Make group calls for all users'
-  task group: :environment do
-    Object.send(:remove_const, Segment)
+  desc 'Redefines Segment::Analytics to not collide with Segment'
+  task :segment do
     require 'segment/analytics'
-    analytics = Segment::Analytics.new(write_key: ENV['SEGMENT_WRITE_KEY'])
+
+    ::SegmentIO = ::Segment
+    ::Segment = nil
+  end
+
+  desc 'Make group calls for all users'
+  task group: [:segment, :environment] do
+    analytics = ::SegmentIO::Analytics.new(write_key: ENV['SEGMENT_WRITE_KEY'])
 
     User.all.each do |user|
       user.products.each do |product|
@@ -21,10 +27,8 @@ namespace :track do
   end
 
   desc 'Make identify calls for all users'
-  task identify: :environment do
-    Object.send(:remove_const, Segment)
-    require 'segment/analytics'
-    analytics = Segment::Analytics.new(write_key: ENV['SEGMENT_WRITE_KEY'])
+  task identify: [:segment, :environment] do
+    analytics = ::SegmentIO::Analytics.new(write_key: ENV['SEGMENT_WRITE_KEY'])
 
     User.all.each do |user|
       analytics.identify(user_id: user.email, traits: {
