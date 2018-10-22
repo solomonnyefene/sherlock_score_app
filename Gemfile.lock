@@ -52,8 +52,6 @@ GEM
       momentjs-rails (~> 2.8)
       sass-rails (~> 5.0)
       selectize-rails (~> 0.6)
-    analytics-ruby (2.2.5)
-      commander (~> 4.4)
     api-ai-ruby (2.1.0)
       http (~> 2.0)
     arel (8.0.0)
@@ -97,8 +95,6 @@ GEM
     childprocess (0.8.0)
       ffi (~> 1.0, >= 1.0.11)
     coderay (1.1.2)
-    commander (4.4.6)
-      highline (~> 1.7.2)
     concurrent-ruby (1.0.5)
     connection_pool (2.2.1)
     crack (0.4.3)
@@ -157,7 +153,6 @@ GEM
       graphql (>= 1.6.0, < 2)
     hashdiff (0.3.7)
     hashie (3.5.6)
-    highline (1.7.10)
     http (2.2.2)
       addressable (~> 2.3)
       http-cookie (~> 1.0)
@@ -381,7 +376,6 @@ PLATFORMS
 
 DEPENDENCIES
   administrate
-  analytics-ruby
   api-ai-ruby
   aws-sdk-s3 (~> 1)
   bootstrap (~> 4.1.1)
