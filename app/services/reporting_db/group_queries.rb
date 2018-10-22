@@ -160,7 +160,7 @@ module ReportingDB
          AND gtv.trait_id = (SELECT id FROM traits WHERE name = ? AND scope = 'group')
         LEFT JOIN trait_values tv ON tv.id = last_value_id
         WHERE groups.id = ?
-      ].squish, display_trait, group_id).to_a.first['name']
+      ].squish, display_trait, group_id).to_a.first.try(:[], 'name')
     end
 
     def group_name_with_user_scope(group_id:, display_trait:)
@@ -176,7 +176,7 @@ module ReportingDB
         LEFT JOIN trait_values tv ON tv.id = last_value_id
         WHERE groups.id = ?
           AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
-      ].squish, display_trait, group_id).to_a.first['name']
+      ].squish, display_trait, group_id).to_a.first.try(:[], 'name')
     end
 
     def count_groups(profile_id, lookback: 7)
