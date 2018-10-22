@@ -1,3 +1,4 @@
+Object.send(:remove_const, Segment)
 require 'segment/analytics'
 
 namespace :track do
