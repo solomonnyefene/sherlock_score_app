@@ -88,7 +88,7 @@ $_arrowOffset: -$_arrowSize * 2;
 }
 
 .minimal {
-  $_offset: $_smallSize;
+  $_offset: $_smallSize + 6px;
   @include offsets($_offset);
 
   width: $_smallSize;

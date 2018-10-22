@@ -49,21 +49,29 @@ export default class TruncatedText extends React.Component {
   }
 
   render() {
-    const { value } = this.props;
+    const { value, href, aProps } = this.props;
     const { overflow } = this.state;
 
     if(!isString(value) && !isNumber(value)) {
       return value;
     }
 
+    const hrefProps = {};
+    if(href) {
+      hrefProps.href = href;
+    }
+
     return (
-      <div className={styles.tooltipContainer}>
+      <div className={styles.tooltipContainer} {...hrefProps}>
         { overflow && (
             <TooltipButton
               size="minimal"
               theme="transparent"
               title={value}
               additionalClassNames={styles.tooltipBtn}
+              element="a"
+              target="_blank"
+              {...hrefProps}
             />
           )
         }
