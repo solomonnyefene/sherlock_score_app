@@ -13,6 +13,7 @@ import ActivityTable from './activity_table';
 import Segments from 'components/segments';
 import Avatar from 'components/avatar';
 import lookup from 'decorators/simple_lookup';
+import { track } from 'util/track';
 
 const LOOKBACK_OPTIONS = [
   { name: 'Yesterday', key: 1 },
@@ -44,7 +45,7 @@ export default class UserDetails extends Component {
   };
 
   componentDidMount () {
-    analytics.track('Person detail page viewed');
+    track('Person detail page viewed');
   }
 
   onLookbackChange = ({ key }) => {

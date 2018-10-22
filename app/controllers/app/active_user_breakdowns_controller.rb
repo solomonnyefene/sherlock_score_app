@@ -1,5 +1,5 @@
 module App
-  class ActiveUsersBreakdownController < KmAuthenticatedController
+  class ActiveUserBreakdownsController < KmAuthenticatedController
     load_resource :score, parent: true
 
     def show

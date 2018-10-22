@@ -1,29 +1,16 @@
 import React from 'react';
-import { observer } from 'mobx-react';
-import { graphql } from 'react-apollo';
 import moment from 'moment';
 import createRange from 'lodash/range';
-import get from 'lodash/get';
-import Select from 'components/km_select';
-import MetricSelect from 'components/select';
 
-import { injectStores } from 'lib/stores';
+import Select from 'components/km_select';
 import theme from '../../../../lib/ui_common/score_theme.scss';
 import LineChart from 'components/charts/line';
 import Donut from 'components/donut';
 import styles from './graph.scss';
 import { round } from 'util/format';
+import PercentageColors, { colors } from 'util/percentage_colors';
 
 const DATE_FORMAT = 'll';
-
-const COLORS = [
-  theme.percent0,
-  theme.percent20,
-  theme.percent40,
-  theme.percent60,
-  theme.percent80,
-  theme.percent100
-];
 
 const OPTIONS = [
   { name: 'Last 30 days', key: 30 },
@@ -64,12 +51,12 @@ export default class GraphContainer extends React.Component {
     let score;
     let improvement;
     let positiveImprovement;
-    let donutColor = COLORS[0];
+    let donutColor = colors[0];
     let mappedGraphData;
   
     if (graphData) {
       score = round(graphData.score * 100, 1);
-      donutColor = COLORS[Math.ceil(score / 20)];
+      donutColor = PercentageColors(score);
       mappedGraphData = this.getGraphData(
         graphData.score_over_time,
         this.state.period,

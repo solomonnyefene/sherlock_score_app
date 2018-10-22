@@ -49,7 +49,7 @@ const COLUMNS =[
 
 const path = ({ userId, scoresStore, lookback }) => {
   const scoreId = scoresStore.currentScoreId;
-  const url = `/app/scores/${scoreId}/active_users_breakdown/${userId}`;
+  const url = `/app/scores/${scoreId}/active_user_breakdowns/${userId}`;
 
   return isNil(lookback) ? url : `${url}?lookback=${lookback}`;
 };

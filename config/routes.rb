@@ -69,7 +69,7 @@ Rails.application.routes.draw do
 
     resources :scores, only: [:show, :create, :update, :destroy] do
       resources :active_users, only: :show
-      resources :active_users_breakdown, only: [:show]
+      resources :active_user_breakdowns, only: [:show]
       resources :globosearches, only: :show
       resources :previews, only: :index
       resources :segments, only: [:index, :create, :update, :destroy]
