@@ -14,6 +14,7 @@ import LineChart from 'components/charts/line';
 import Donut from 'components/donut';
 import styles from './graph.scss';
 import { round } from 'util/format';
+import { track } from 'util/track';
 
 const DATE_FORMAT = 'll';
 
@@ -113,11 +114,11 @@ export default class GraphContainer extends React.Component {
   };
 
   handleChangePeriod = ({ key }) => {
-    analytics.track('Toggled account score overtime');
     this.setState({ period: key });
   };
 
   handleChangeMetric = (metric) => {
+    track('Toggled account score overtime');
     this.setState({ metric })
   };
 

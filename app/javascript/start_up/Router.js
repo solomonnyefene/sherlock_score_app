@@ -5,7 +5,7 @@ import { Route, Switch, Redirect, withRouter } from 'react-router-dom';
 import Dashboard from 'features/dashboard/containers/dashboard';
 import Preview from 'preview';
 import Users from 'users';
-import UserDetails from 'users/details';
+import UserDetails from 'features/users/containers/show/details';
 import Accounts from 'accounts';
 import AccountDetails from 'features/accounts/containers/show/details';
 import Activity from 'activity';

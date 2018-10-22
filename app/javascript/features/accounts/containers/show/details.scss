@@ -10,8 +10,8 @@
   display: flex;
   flex-direction: row;
 
-  .left { flex: 1; }
-  .right { flex: 3; }
+  .left { flex: 1;  min-width: 0; }
+  .right { flex: 3; min-width: 0; }
 
   .photoContainer {
     background: $blueSherlock;

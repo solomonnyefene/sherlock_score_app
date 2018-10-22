@@ -88,9 +88,7 @@ export default class AccountDetails extends Component {
               />
               <h1>{name.value}</h1>
             </div>
-            <div className={styles.innerContainer}>
-              <Traits id={id} />
-            </div>
+            <Traits id={id} />
             <Segments id={id} />
           </Card>
         </div>

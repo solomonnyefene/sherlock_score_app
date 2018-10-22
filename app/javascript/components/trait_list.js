@@ -2,6 +2,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import classNames from 'classnames';
 import some from 'lodash/some';
+import isString from 'lodash/isString';
 
 import styles from './trait_list.scss';
 
@@ -43,18 +44,29 @@ export default class TraitList extends React.Component {
     const visibleTraits = showMore ? traits : traits.filter(trait => trait.visible);
 
     return (
-      <div className={classNames(styles.traits, className)}>
-        {visibleTraits.map(trait => (
-          <div className={styles.trait} key={trait.id || trait.name}>
-            <div>{trait.name}</div>
-            <div>{trait.value}</div>
-          </div>
-        ))}
-        { showMoreText && (
-          <div className={styles.showMore} onClick={() => this.toggleShowMore()}>
-            {showMoreText}
-          </div>
-        )}
+      <div className={styles.traitsContainer}>
+        <h5>Traits</h5>
+        <div className={classNames(styles.traits, className)}>
+          {visibleTraits.map(trait => (
+            <div
+              className={classNames(styles.trait, trait.className)}
+              key={trait.id || trait.name}
+            >
+              <div>{trait.name}</div>
+              <div title={isString(trait.value) ? trait.value : ""}>
+                {trait.value}
+              </div>
+            </div>
+          ))}
+          { showMoreText && (
+            <div
+              className={styles.showMore}
+              onClick={() => this.toggleShowMore()}
+            >
+              {showMoreText}
+            </div>
+          )}
+        </div>
       </div>
     )
   }
