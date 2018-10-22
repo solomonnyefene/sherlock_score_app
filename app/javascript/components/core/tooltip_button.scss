@@ -3,6 +3,7 @@
 @import '../../lib/ui_common/z_indices.scss';
 
 // Sizes
+$_minimalSize: 14px;
 $_smallSize: 24px;
 $_largeSize: 40px;
 
@@ -83,6 +84,24 @@ $_arrowOffset: -$_arrowSize * 2;
 
   &.right::before {
     left: $offset;
+  }
+}
+
+.minimal {
+  $_offset: $_smallSize;
+  @include offsets($_offset);
+
+  width: $_smallSize;
+  height: $_smallSize;
+  padding: 3px;
+  font-size: 11px;
+
+  &::before {
+    min-width: 100%;
+  }
+
+  &.above::after {
+    top: 0px;
   }
 }
 

@@ -1,0 +1,26 @@
+%ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  word-wrap: normal;
+}
+
+.tooltipContainer {
+  position: relative;
+}
+
+.tooltipBtn {
+  position: absolute;
+  top: 5px;
+  left: 10px;
+  width: 100%;
+  background: transparent;
+  
+  &:hover {
+    background-color: transparent;
+  }
+}
+
+.text {
+  @extend %ellipsis;
+}

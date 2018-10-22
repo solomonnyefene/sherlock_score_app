@@ -2,8 +2,8 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import classNames from 'classnames';
 import some from 'lodash/some';
-import isString from 'lodash/isString';
 
+import TruncatedText from './truncated_text';
 import styles from './trait_list.scss';
 
 export default class TraitList extends React.Component {
@@ -52,10 +52,8 @@ export default class TraitList extends React.Component {
               className={classNames(styles.trait, trait.className)}
               key={trait.id || trait.name}
             >
-              <div>{trait.name}</div>
-              <div title={isString(trait.value) ? trait.value : ""}>
-                {trait.value}
-              </div>
+              <div><TruncatedText value={trait.name}  /></div>
+              <div><TruncatedText value={trait.value} /></div>
             </div>
           ))}
           { showMoreText && (
