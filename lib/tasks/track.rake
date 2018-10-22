@@ -1,9 +1,8 @@
-Object.send(:remove_const, Segment)
-require 'segment/analytics'
-
 namespace :track do
   desc 'Make group calls for all users'
   task group: :environment do
+    Object.send(:remove_const, Segment)
+    require 'segment/analytics'
     analytics = Segment::Analytics.new(write_key: ENV['SEGMENT_WRITE_KEY'])
 
     User.all.each do |user|
@@ -23,6 +22,8 @@ namespace :track do
 
   desc 'Make identify calls for all users'
   task identify: :environment do
+    Object.send(:remove_const, Segment)
+    require 'segment/analytics'
     analytics = Segment::Analytics.new(write_key: ENV['SEGMENT_WRITE_KEY'])
 
     User.all.each do |user|
