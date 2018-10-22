@@ -17,7 +17,7 @@ module App
         @first_seen = db.user_first_seen(user_id)
         @user_group_id = db.user_group(user_id)
         @user_group_name = db.group_name(
-          group_id: @group_id,
+          group_id: @user_group_id,
           display_trait: product.display_trait,
           trait_scope: product.display_trait_scope
         )
