@@ -2,7 +2,6 @@
 # and fans it out to the connection workers.
 
 class IntegrationRunnerWorker
-
   include Sidekiq::Worker
 
   attr_reader :product_id, :score_id
@@ -11,8 +10,9 @@ class IntegrationRunnerWorker
     @product_id = product_id
     @score_id = score_id
 
-    score.connections.each do |connection|
-      next unless (connection.active && product.account.subscription.in_good_standing? && !product.account.subscription.watson?)
+    return unless authorized?
+
+    score.connections.active.each do |connection|
       klass = "#{connection.integration}Worker".camelize.safe_constantize
       next unless klass
 
@@ -174,6 +174,14 @@ class IntegrationRunnerWorker
 
   def product
     @product ||= Product.find_by(id: product_id)
+  end
+
+  def subscription
+    @subscription ||= product&.account&.subscription
+  end
+
+  def authorized?
+    subscription&.in_good_standing? && !subscription&.watson?
   end
 
   def score

@@ -11,4 +11,6 @@ class Connection < ApplicationRecord
   # Uncomment when we allow control over what segments to connect.
   # validates :default_segment, presence: true, unless: :custom_segment_id?
   # validates :custom_segment_id, presence: true, unless: :default_segment?
+
+  scope :active, -> { where(active: true) }
 end
