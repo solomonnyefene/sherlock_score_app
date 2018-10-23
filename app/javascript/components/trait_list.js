@@ -2,8 +2,9 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import classNames from 'classnames';
 import some from 'lodash/some';
-import isString from 'lodash/isString';
+import startsWith from 'lodash/startsWith';
 
+import TruncatedText from './truncated_text';
 import styles from './trait_list.scss';
 
 export default class TraitList extends React.Component {
@@ -32,6 +33,11 @@ export default class TraitList extends React.Component {
     this.setState({ showMore: !this.state.showMore });
   }
 
+  getHref(trait) {
+    return (startsWith(trait.value, 'https://')
+      || startsWith(trait.value, 'http://')) ? trait.value : null;
+  }
+
   render() {
     const { traits, className } = this.props;
     const { showMore } = this.state;
@@ -52,9 +58,9 @@ export default class TraitList extends React.Component {
               className={classNames(styles.trait, trait.className)}
               key={trait.id || trait.name}
             >
-              <div>{trait.name}</div>
-              <div title={isString(trait.value) ? trait.value : ""}>
-                {trait.value}
+              <div><TruncatedText value={trait.name} /></div>
+              <div>
+                <TruncatedText value={trait.value} href={this.getHref(trait)} />
               </div>
             </div>
           ))}

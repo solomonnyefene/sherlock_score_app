@@ -1,12 +1,5 @@
 @import '../lib/ui_common/score_theme.scss';
 
-%ellipsis {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  word-wrap: normal;
-}
-
 .traitsContainer {
   padding: 14px 24px;
   font-size: 14px;
@@ -27,16 +20,24 @@
     display: flex;
     flex-direction: row;
 
-    div:first-child {
-      @extend %ellipsis;
+    & > div:first-child {
       flex: 1;
+      min-width: 0;
     }
 
-    div:last-child {
-      @extend %ellipsis;
+    & > div:last-child {
       text-align: right;
       font-weight: bold;
       flex: 1;
+      min-width: 0;
+    }
+
+    & a {
+      color: $darkTextColor;
+
+      &:hover {
+        text-decoration: underline;
+      }
     }
   }
 

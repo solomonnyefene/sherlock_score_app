@@ -24,7 +24,7 @@ import styles from './tooltip_button.scss';
  */
 const TooltipButton = ({
   size='small', theme='gray', placement='above', shape='circle',
-  title, children, additionalClassNames, ...passedProps
+  title, children, additionalClassNames, element = 'button', ...passedProps
 }) => {
 
   const classes = classNames(
@@ -37,12 +37,14 @@ const TooltipButton = ({
       [additionalClassNames]: !!additionalClassNames
     }
   );
+  
+  const props = {
+    'data-title': title,
+    className: classes,
+    ...passedProps
+  };
 
-  return (
-    <button data-title={title} className={classes} {...passedProps}>
-      {children}
-    </button>
-  );
+  return React.createElement(element, props, children);
 };
 
 TooltipButton.propTypes = {
@@ -52,7 +54,8 @@ TooltipButton.propTypes = {
   theme: PropTypes.oneOf(['gray', 'transparent', 'none', 'text']),
   placement: PropTypes.oneOf(['above', 'below', 'left', 'right']),
   shape: PropTypes.oneOf(['circle', 'square']),
-  size: PropTypes.oneOf(['small', 'large', 'auto'])
+  size: PropTypes.oneOf(['minimal', 'small', 'large', 'auto']),
+  element: PropTypes.string
 };
 
 TooltipButton.displayName = 'TooltipButton';

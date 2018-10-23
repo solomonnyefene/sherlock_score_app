@@ -9,10 +9,11 @@ import isNil from 'lodash/isNil';
 
 import NoTenure from 'components/no_tenure';
 import TraitList from 'components/trait_list';
+import { Link } from 'react-router-dom';
 import styles from 'components/trait_list.scss';
 
 
-export default ({ traits, firstSeen, lastSeen, account }) => {
+export default ({ traits, firstSeen, lastSeen, account, scoreId }) => {
   let mappedTraits = [
     { id: uuid(), value: '-', visible: true, name: 'Account'      },
     { id: uuid(), value: '-', visible: true, name: 'Last active'  },
@@ -20,7 +21,14 @@ export default ({ traits, firstSeen, lastSeen, account }) => {
   ];
 
   if(traits) {
-    mappedTraits[0].value = account ? (account.name || account.id || '-') : '-';
+    if (account && account.id) {
+      mappedTraits[0].value = (
+        <Link to={`/scores/${scoreId}/accounts/${account.id}`}>
+          {account.name || account.id}
+        </Link>
+      )
+    }
+    
     mappedTraits[1].value = lastSeen ? `${lastSeen + 1} days ago` : 'Yesterday';
     mappedTraits[2].value = isNil(firstSeen)
       ? <NoTenure />
