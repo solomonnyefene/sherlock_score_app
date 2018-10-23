@@ -55,7 +55,7 @@ TooltipButton.propTypes = {
   placement: PropTypes.oneOf(['above', 'below', 'left', 'right']),
   shape: PropTypes.oneOf(['circle', 'square']),
   size: PropTypes.oneOf(['minimal', 'small', 'large', 'auto']),
-  element: PropTypes.element
+  element: PropTypes.string
 };
 
 TooltipButton.displayName = 'TooltipButton';
