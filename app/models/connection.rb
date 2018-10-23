@@ -1,5 +1,6 @@
 class Connection < ApplicationRecord
   VALID_INTEGRATIONS = %w[appcues facebook intercom salesforce segment slack].freeze
+  CONNECTIONS = (VALID_INTEGRATIONS - %w[facebook]).freeze
 
   belongs_to :connection_authorization
   belongs_to :product
@@ -16,4 +17,5 @@ class Connection < ApplicationRecord
   }
 
   scope :active, -> { where(active: true) }
+  scope :connectable, -> { where(integration: CONNECTIONS) }
 end

@@ -1,11 +1,10 @@
 class IntercomRequestWorker
-
   include Sidekiq::Worker
   include Sidekiq::Throttled::Worker
 
   sidekiq_throttle({
     # Per https://developers.intercom.com/reference#rate-limiting
-    threshold: { limit: 80, period: 10.seconds }
+    threshold: { limit: 83, period: 10.seconds }
   })
 
   attr_reader :connection_authorization_id

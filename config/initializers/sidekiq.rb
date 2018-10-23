@@ -1,4 +1,4 @@
-require "sidekiq/throttled"
+require 'sidekiq/throttled'
 
 Sidekiq::Throttled.setup!
 

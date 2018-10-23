@@ -1,5 +1,4 @@
 class IntercomWorker
-
   include Sidekiq::Worker
 
   attr_reader :result

@@ -43,5 +43,43 @@ RSpec.describe Connection, type: :model do
         expect(subject).to_not include inactive
       end
     end
+
+    describe '.connectable' do
+      before { seed_event(name: 'visited site') }
+
+      let(:score) do
+        create(:score, config: {
+          lookback: 604_800_000,
+          event_weights: [
+            {
+              weight: 1,
+              filter: {
+                type: 'event',
+                event: 'visited site'
+              }
+            }
+          ]
+        })
+      end
+
+      let!(:appcues) { create(:connection, score: score, integration: 'appcues') }
+      let!(:facebook) { create(:connection, score: score, integration: 'facebook') }
+      let!(:intercom) { create(:connection, score: score, integration: 'intercom') }
+      let!(:salesforce) { create(:connection, score: score, integration: 'salesforce') }
+      let!(:segment) { create(:connection, score: score, integration: 'segment') }
+      let!(:slack) { create(:connection, score: score, integration: 'slack') }
+
+      subject { Connection.connectable }
+
+      it 'returns only integrations that require a connections worker' do
+        expect(subject).to include appcues
+        expect(subject).to include intercom
+        expect(subject).to include salesforce
+        expect(subject).to include segment
+        expect(subject).to include slack
+
+        expect(subject).to_not include facebook
+      end
+    end
   end
 end
