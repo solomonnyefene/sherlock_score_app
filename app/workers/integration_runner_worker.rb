@@ -16,11 +16,13 @@ class IntegrationRunnerWorker
       klass = "#{connection.integration}Worker".camelize.safe_constantize
       next unless klass
 
-      if connection.integration === 'slack'
+      if connection.integration == 'slack'
         next if scheduled_slack_worker
+
         Time.use_zone(product.timezone) do
           next if Time.zone.now.hour >= 9
-          klass.perform_at(Time.zone.now.change({hour: 9, min: 0}).to_f, connection_message(connection))
+
+          klass.perform_at(Time.zone.now.change(hour: 9, min: 0).to_f, connection_message(connection))
         end
       else
         klass.perform_async(connection_message(connection))
