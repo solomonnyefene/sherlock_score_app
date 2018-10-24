@@ -94,7 +94,7 @@ class AccountSettings extends Component {
   _hasGroupTraits () {
     const { traitsStore } = this.props;
 
-    return !!traitsStore.traits.group.length;
+    return traitsStore.traits.group.length > 0;
   }
 
   _isValid () {

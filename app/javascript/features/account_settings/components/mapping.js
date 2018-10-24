@@ -1,5 +1,6 @@
 import React from 'react';
 import PropTypes from 'prop-types';
+import { observer } from 'mobx-react';
 import { noop } from 'lodash';
 import ReactSelect from 'react-select';
 import ButtonWithIcon from 'components/button_with_icon';
@@ -46,7 +47,7 @@ const Mapping = props => {
         Save Settings
       </ButtonWithIcon>
       <p className={styles.info}>
-        (don't worry - you can change this later)
+        {"(don't worry - you can change this later)"}
       </p>
     </div>
   );
@@ -80,4 +81,4 @@ Mapping.defaultProps = {
   onSave: noop,
 };
 
-export default Mapping;
+export default observer(Mapping);
