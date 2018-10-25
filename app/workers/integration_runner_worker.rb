@@ -1,10 +1,10 @@
-# Schedules downstream, integration-specific workers and enriches their params.
+# Schedules downstream, integration-specific workers and enriches their params
 class IntegrationRunnerWorker
   include Sidekiq::Worker
 
   WORKER = {
     appcues: AppcuesWorker,
-    intercom: IntercomWorker,
+    intercom: IntercomFanoutWorker,
     salesforce: SalesforceWorker,
     segment: SegmentWorker,
     slack: SlackWorker,
@@ -110,6 +110,11 @@ class IntegrationRunnerWorker
       end
     end
 
+    # TODO: We could eliminate some of these queries by pushing them into the
+    # downstream workers. Many workers do not require all of this information,
+    # but the trade-off is that the underlying data could change if a score was
+    # re-weighed, etc. Another solution may be to remove more queries from the
+    # shared params and push them into integration-specific params.
     def shared_params(connection)
       {
         connection_authorization_id: connection.connection_authorization_id,

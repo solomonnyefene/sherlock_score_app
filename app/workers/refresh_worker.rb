@@ -146,7 +146,7 @@ class RefreshWorker
       segment.complete
     end
 
-    IntegrationRunnerWorker.perform_async(product.id, score.id)
+    IntegrationRunnerWorker.perform_async(score.id)
 
     score.complete
   end

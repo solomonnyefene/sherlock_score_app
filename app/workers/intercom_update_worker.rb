@@ -1,0 +1,36 @@
+# This worker updates a user's score in Intercom.  If the response from Intercom
+# is a 429 (too many requests), the headers are parsed for a time when the rate
+# limit will be reset, and the worker is rescheduled to try then.  Intercom will
+# return the following headers with the API response:
+#   - X-RateLimit-Limit: 180
+#   - X-RateLimit-Remaining: 0
+#   - X-RateLimit-Reset: 1396447320
+class IntercomUpdateWorker
+  include Sidekiq::Worker
+
+  TOO_MANY_REQUESTS = 429
+
+  attr_reader :connection_authorization_id
+
+  def perform(connection_authorization_id, user)
+    auth = ConnectionAuthorization.find(connection_authorization_id)
+    api = Providers::Intercom.new(auth.credentials['access_token'])
+    response = api.update_user(user)
+
+    if response.status == TOO_MANY_REQUESTS
+      reset_at = response.headers['x-ratelimit-reset'].to_i
+      reset_in = (reset_at - Time.now.to_i).seconds.from_now
+
+      log("Rate limit exceeded. Rescheduling. #{response.body.to_json}")
+      IntercomUpdateWorker.perform_at(reset_in.to_f, connection_authorization_id, user)
+    elsif !response.successful?
+      log("Unable to update intercom user #{response.body.to_json}")
+    end
+  end
+
+  private
+
+  def log(message, level = :error)
+    Rails.logger.send(level, "#{self.class}: #{message}")
+  end
+end
