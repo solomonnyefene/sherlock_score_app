@@ -1,7 +1,3 @@
-require 'sidekiq/throttled'
-
-Sidekiq::Throttled.setup!
-
 Sidekiq.configure_server do |config|
   config.redis = { url: ENV['REDIS_URL'] }
   config.redis = { size: 12 }

@@ -1,6 +1,5 @@
 class DeleteScoreWorker
   include Sidekiq::Worker
-  include Sidekiq::Throttled::Worker
 
   def perform(score_id, product_id)
     @product_id = product_id

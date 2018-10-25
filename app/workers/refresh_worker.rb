@@ -1,6 +1,5 @@
 class RefreshWorker
   include Sidekiq::Worker
-  include Sidekiq::Throttled::Worker
 
   SCOPES = %w(user group).freeze
 

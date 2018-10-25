@@ -76,5 +76,4 @@ module ReportingDB
       ].squish, profile_id).to_a
     end
   end
-  end
 end
