@@ -3,6 +3,10 @@ import { orderBy } from 'lodash';
 import { Collection, } from 'lib/stores';
 import currentProductStore from 'features/current_product/store';
 
+const CREATED_AT_TRAIT = 'created_at';
+const USER_SCOPE = 'user';
+const GROUP_SCOPE = 'group';
+
 class Traits extends Collection {
   constructor(config = {}) {
     const endpoints = {
@@ -18,11 +22,11 @@ class Traits extends Collection {
   }
 
   @computed get user () {
-    return this.items.filter(item => item.scope === 'user');
+    return this.items.filter(item => item.scope === USER_SCOPE);
   }
 
   @computed get group () {
-    return this.items.filter(item => item.scope === 'group');
+    return this.items.filter(item => item.scope === GROUP_SCOPE);
   }
 
   getTrait (id) {
@@ -32,6 +36,12 @@ class Traits extends Collection {
   @computed
   get alphabetize () {
     return orderBy(this.items, trait => trait.name.toLowerCase(), 'asc');
+  }
+
+  @computed get hasCreatedAtTrait () {
+    return !!this.items.find(item => (
+      item.name.toLowerCase() === CREATED_AT_TRAIT && item.scope === USER_SCOPE
+    ));
   }
 }
 
