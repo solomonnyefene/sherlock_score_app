@@ -65,11 +65,9 @@ class AccountsTableContainer extends React.Component {
       totalPages = Math.ceil(total / perPage);
     }
 
-    const sortedData = orderBy(data, by, order.toLowerCase());
-
     return (
       <AccountsTable
-        accounts={sortedData}
+        accounts={data}
         isLoading={!lookup}
         total={total}
         currentPage={currentPage}
