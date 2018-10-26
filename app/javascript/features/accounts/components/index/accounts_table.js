@@ -1,0 +1,113 @@
+import React from 'react';
+import PropTypes from 'prop-types';
+import { observer } from 'mobx-react';
+import { noop } from 'lodash';
+
+import Paginator from 'components/paginator';
+import Table from 'components/table/simple';
+import { round, numeric } from 'util/format';
+import LoadingTable from 'components/loading/table';
+import styles from 'features/segments/components/index/segments_table.scss';
+
+const COLUMNS = [
+  {
+    id: 'name',
+    name: 'Company',
+    type: 'company',
+    width: 280,
+    render: ({ id, name }) => ({ id, name })
+  },
+  {
+    id: 'score',
+    name: 'Avg Score',
+    type: 'donut',
+    width: 100,
+    render: ({ score }) => round(score * 100, 1)
+  },
+  {
+    id: 'active_users',
+    name: 'Active Users',
+    type: 'number',
+    render: ({ active_users }) => numeric(active_users)
+  },
+  {
+    id: 'total_users',
+    name: 'Total Users',
+    type: 'number',
+    render: ({ total_users }) => numeric(total_users)
+  },
+  {
+    id: 'active_user_percentage',
+    name: '% Of Users Active',
+    type: 'percent',
+    render: ({ active_user_percentage }) => round(active_user_percentage*100, 1)
+  }
+];
+
+
+@observer
+class AccountsTable extends React.Component {
+  static propTypes = {
+    accounts: PropTypes.array.isRequired,
+    total: PropTypes.number,
+    perPage: PropTypes.number,
+    currentPage: PropTypes.number,
+    isLoading: PropTypes.bool,
+    handleSort: PropTypes.func,
+    handleOffset: PropTypes.func
+  };
+
+  static defaultProps = {
+    handleSort: noop,
+    isLoading: false
+  };
+
+  handleSort = ({ sortBy, sortDirection }) => {
+    const { handleSort } = this.props;
+
+    handleSort({ by: sortBy, order: sortDirection });
+  };
+
+  onPageChange = (page) => {
+    this.props.handleOffset((page - 1) * this.props.perPage);
+  };
+
+  render () {
+    const {
+      accounts,
+      isLoading,
+      total,
+      perPage,
+      currentPage,
+      totalPages
+    } = this.props;
+
+    if (isLoading) {
+      return <LoadingTable rows={accounts.length} columns={5} styles={styles} />;
+    }
+
+    return (
+      <div>
+        <Table
+          columns={COLUMNS}
+          data={accounts}
+          sortable={true}
+          onSort={this.handleSort}
+          initialSortBy="score"
+          initialSortDirection="DESC"
+        />
+        <div className={styles.footer}>
+          <Paginator
+            onPageChange={this.onPageChange}
+            total={total}
+            perPage={perPage}
+            totalPages={totalPages}
+            currentPage={currentPage}
+          />
+        </div>
+      </div>
+    );
+  }
+}
+
+export default AccountsTable;

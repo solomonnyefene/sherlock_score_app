@@ -1,6 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
+import { percentage as percent } from 'util/format';
 import styles from './metrics_card.scss';
 import MetricSelector from 'components/select';
 import theme from 'lib/ui_common/score_theme.scss';
@@ -11,9 +12,9 @@ export default class MetricsCard extends React.Component {
     metrics: PropTypes.arrayOf(PropTypes.shape({
       name: PropTypes.string.isRequired,
       key: PropTypes.string.isRequired,
-      metric: PropTypes.number.isRequired,
-      percentage: PropTypes.number.isRequired,
-      delta: PropTypes.number.isRequired,
+      metric: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
+      percentage: PropTypes.number,
+      delta: PropTypes.number,
       deltaLabel: PropTypes.string,
       color: PropTypes.string.isRequired,
     })).isRequired,
@@ -53,26 +54,28 @@ export default class MetricsCard extends React.Component {
         )}
         <div className={styles.dataContainer}>
           <span className={styles.metric} style={{ color }}>
-            {metric}
+            {metric ? metric : '-'}
           </span>
           { percentage && (
             <div className={styles.donutWrapper}>
               <Donut
-                percent={percentage}
+                percent={percentage * 100}
                 radius={styles.metricDonutSize / 2}
                 strokeWidth={6}
                 showNum={false}
               />
             </div>
           )}
+          { delta && ( 
           <div className={styles.deltaContainer}>
             <span style={{ color: deltaColor }}>
-              {`${delta >= 0 ? '+' : ''}${delta * 100}%`}
+              {`${delta >= 0 ? '+' : ''}${percent(delta, { maxDigits: 1 })}`}
             </span>
             <span className={styles.delta}>
               {label}
             </span>
           </div>
+          )}
         </div>
       </div>
     )

@@ -6,7 +6,7 @@ import Dashboard from 'features/dashboard/containers/dashboard';
 import Preview from 'preview';
 import Users from 'users';
 import UserDetails from 'features/users/containers/show/details';
-import Accounts from 'accounts';
+import Accounts from 'features/accounts/containers/index';
 import AccountDetails from 'features/accounts/containers/show/details';
 import Activity from 'activity';
 import ActivityDetails from 'activity/details';
