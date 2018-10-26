@@ -25,6 +25,13 @@ const COLUMNS = [
     render: ({ score }) => round(score * 100, 1)
   },
   {
+    id: 'score_change',
+    name: 'Change',
+    type: 'scoreChange',
+    width: 110,
+    render: ({ score_change, score_last_period, score }) => ({ score_change, score_last_period, score })
+  },
+  {
     id: 'active_users',
     name: 'Active Users',
     type: 'number',
