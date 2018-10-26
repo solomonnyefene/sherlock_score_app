@@ -2,7 +2,7 @@ module App
   class PreviewsController < KmAuthenticatedController
     load_resource :score, parent: true
 
-    def preview
+    def index
       authorize! :read, @score
 
       with_reporting_db do |db|
