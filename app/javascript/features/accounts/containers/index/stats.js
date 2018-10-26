@@ -8,6 +8,7 @@ import MetricsCard from 'components/metrics_card';
 import lookup from 'decorators/simple_lookup';
 import theme from 'lib/ui_common/score_theme.scss';
 import PercentageColors, { colors } from 'util/percentage_colors';
+import isNil from 'lodash/isNil';
 import styles from './stats.scss';
 
 const path = ({ scoresStore }) => {
@@ -53,7 +54,9 @@ export default class StatsContainer extends React.Component {
       {
         name: 'Number of accounts',
         key: 'numAccounts',
-        metric: total_accounts && numeric(total_accounts),
+        metric: !isNil(total_accounts)
+          ? numeric(total_accounts)
+          : '-',
         color: theme.darkTextColor
       }
     ];
@@ -62,7 +65,9 @@ export default class StatsContainer extends React.Component {
       {
         name: 'Average score',
         key: 'avgScore',
-        metric: current_average_score && round(current_average_score * 100, 1),
+        metric: !isNil(current_average_score)
+          ? round(current_average_score * 100, 1)
+          : '-',
         percentage: current_average_score,
         delta: avgScoreDelta,
         color: current_average_score
@@ -72,7 +77,9 @@ export default class StatsContainer extends React.Component {
       {
         name: 'Total score',
         key: 'totalScore',
-        metric: current_total_score && numeric(current_total_score),
+        metric: !isNil(current_total_score)
+          ? numeric(current_total_score)
+          : '-',
         delta: totalScoreDelta,
         color: theme.yellowSea
       }
@@ -82,14 +89,16 @@ export default class StatsContainer extends React.Component {
       {
         name: 'Avg % of users active',
         key: 'avgUsersActivePercentage',
-        metric: active_users_percentage && percentage(active_users_percentage),
+        metric: !isNil(active_users_percentage)
+          ? percentage(active_users_percentage, { maxDigits: 1 })
+          : '-',
         delta: activeUsersPercentDelta,
         color: theme.deepLilac
       },
       {
         name: 'Number of accounts',
         key: 'numAccounts',
-        metric: active_users && numeric(active_users),
+        metric: !isNil(active_users) ? numeric(active_users) : '-',
         delta: activeUsersDelta,
         color: theme.deepLilac
       }

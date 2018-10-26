@@ -1,19 +1,14 @@
 module App
-  DEFAULT_BY = 'score'.freeze
-  DEFAULT_ORDER = 'DESC'.freeze
-  DEFAULT_LIMIT = 50
-  DEFAULT_OFFSET = 0
-
   class AccountsController < KmAuthenticatedController
+    DEFAULT_BY = 'score'.freeze
+    DEFAULT_ORDER = 'DESC'.freeze
+    DEFAULT_LIMIT = 50
+    DEFAULT_OFFSET = 0
+
     load_resource :score, parent: true
 
     def index
       authorize! :read, @score
-
-      subscription = @score.product.account.subscription
-      if !subscription.in_good_standing? || subscription.watson?
-        render_error status: 401, messages: ['Unauthorized'] and return
-      end
 
       with_reporting_db do |db|
         @total = db.count_groups(@score.id)
@@ -30,11 +25,6 @@ module App
 
     def stats
       authorize! :read, @score
-
-      subscription = @score.product.account.subscription
-      if !subscription.in_good_standing? || subscription.watson?
-        render_error status: 401, messages: ['Unauthorized'] and return
-      end
 
       with_reporting_db do |db|
         @total = db.count_groups(@score.id)

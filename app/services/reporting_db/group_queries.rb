@@ -148,20 +148,20 @@ module ReportingDB
         SELECT
           SUM(IF(today_score > 0, 1, 0)) AS active_users,
           SUM(IF(yesterday_score > 0, 1, 0)) AS previous_active_users,
-          (
-            SUM(IF(today_score > 0, 1, 0)) / IFNULL(COUNT(*), 1)
+          IFNULL(
+            AVG(IF(today_score > 0, 1, 0)), 0
           ) AS active_users_percentage,
-          (
-            SUM(IF(yesterday_score > 0, 1, 0)) / IFNULL(COUNT(*), 1)
+          IFNULL(
+            AVG(IF(yesterday_score > 0, 1, 0)), 0
           ) AS previous_active_users_percentage,
           COUNT(*) AS total_users,
           IFNULL(SUM(today_score), 0) * 100 AS current_total_score,
           IFNULL(SUM(yesterday_score), 0) * 100 AS previous_total_score,
-          (
-            IFNULL(SUM(today_score), 0) / SUM(IF(today_score > 0, 1, 0))
+          IFNULL(
+            SUM(today_score) / SUM(IF(today_score > 0, 1, 0)), 0
           ) AS current_average_score,
-          (
-            IFNULL(SUM(yesterday_score), 0) / SUM(IF(today_score > 0, 1, 0))
+          IFNULL(
+            SUM(yesterday_score) / SUM(IF(yesterday_score > 0, 1, 0)), 0
           ) AS previous_average_score
         FROM user_groups
         INNER JOIN profile_users USING (user_id)

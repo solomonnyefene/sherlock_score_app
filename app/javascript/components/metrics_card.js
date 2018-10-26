@@ -1,5 +1,6 @@
 import React from 'react';
 import PropTypes from 'prop-types';
+import isNaN from 'lodash/isNaN';
 
 import { percentage as percent } from 'util/format';
 import styles from './metrics_card.scss';
@@ -31,10 +32,12 @@ export default class MetricsCard extends React.Component {
   render() {
     const { selectedMetric } = this.state;
     const { metrics } = this.props;
+    const metricObj = metrics.find(metric => metric.key === selectedMetric);
     const {
-      name, metric, percentage, delta, color, key, deltaLabel
-    } = metrics.find(metric => metric.key === selectedMetric);
+      name, metric, percentage, color, key, deltaLabel
+    } = metricObj;
 
+    const delta = isNaN(metricObj.delta) ? null : metricObj.delta;
     const deltaColor = delta >= 0 ? theme.carribbeanGreen : theme.mandy;
     const label = deltaLabel || 'vs yesterday';
 
@@ -56,7 +59,7 @@ export default class MetricsCard extends React.Component {
           <span className={styles.metric} style={{ color }}>
             {metric ? metric : '-'}
           </span>
-          { percentage && (
+          { percentage ? (
             <div className={styles.donutWrapper}>
               <Donut
                 percent={percentage * 100}
@@ -65,8 +68,8 @@ export default class MetricsCard extends React.Component {
                 showNum={false}
               />
             </div>
-          )}
-          { delta && ( 
+          ) : null}
+          { delta ? ( 
           <div className={styles.deltaContainer}>
             <span style={{ color: deltaColor }}>
               {`${delta >= 0 ? '+' : ''}${percent(delta, { maxDigits: 1 })}`}
@@ -75,7 +78,7 @@ export default class MetricsCard extends React.Component {
               {label}
             </span>
           </div>
-          )}
+          ) : null}
         </div>
       </div>
     )

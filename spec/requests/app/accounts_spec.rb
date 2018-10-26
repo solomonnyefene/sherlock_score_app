@@ -36,13 +36,6 @@ RSpec.describe 'GET /app/scores/:score_id/accounts/stats' do
     end
 
     context 'when authorized' do
-      before {
-        user.accounts.first.subscription.update(
-          stripe_plan_id: 'sherlock_annual',
-          status: 'active'
-        )
-      }
-
       it 'returns a 200 OK' do
         get "/app/scores/#{score.id}/accounts/stats"
 
