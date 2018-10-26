@@ -1,0 +1,82 @@
+@import '../lib/ui_common/score_theme.scss';
+
+$metricDonutSize: 42;
+$metricFontSize: 38;
+
+:export {
+  metricDonutSize: $metricDonutSize;
+}
+
+.cardContainer {
+  background: $white;
+  margin: 30px;
+  padding: 25px 25px 32px;
+  margin-bottom: 0;
+  border: 1px solid $borderColor;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: bold;
+
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+
+  h5 {
+    font-size: 13px;
+    color: $grayMidnight;
+    margin-bottom: 15px;
+    margin-top: 5px;
+  }
+
+  .dataContainer {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+
+    .deltaContainer {
+      margin-left: 12px;
+      font-size: 16px;
+    }
+
+    .delta {
+      margin-left: 5px;
+      font-size: 12px;
+      color: $grayMidnight;
+    }
+
+    .metric {
+      color: $grayMidnight;
+      font-size: 38px;
+      margin-right: 10px;
+    }
+
+    .donutWrapper {
+      & > div {
+        margin: ((($metricDonutSize - $metricFontSize) / 2) * -1px) auto;
+      }
+    }
+  }
+
+}
+
+.metricSelectContainer {
+  width: auto;
+  font-weight: bold;
+  font-size: 13px;
+  color: $grayMidnight;
+  margin-bottom: 15px;
+}
+
+.metricSelectValue {
+  font-size: 13px;
+  color: $grayMidnight;
+
+  background: $white;
+
+  & > span {
+    overflow: visible!important;
+  }
+}

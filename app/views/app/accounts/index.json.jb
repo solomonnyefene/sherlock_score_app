@@ -1,0 +1,8 @@
+{
+  total: @total,
+  offset: @sort_params[:offset].to_i,
+  order: @sort_params[:order],
+  limit: @sort_params[:limit].to_i,
+  by: @sort_params[:by],
+  results: @account_list,
+}

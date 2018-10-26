@@ -9,7 +9,7 @@ import Select from 'components/km_select';
 import MetricSelect from 'components/select';
 
 import { injectStores } from 'lib/stores';
-import theme from '../../../../lib/ui_common/score_theme.scss';
+import theme from 'lib/ui_common/score_theme.scss';
 import LineChart from 'components/charts/line';
 import Donut from 'components/donut';
 import styles from './graph.scss';

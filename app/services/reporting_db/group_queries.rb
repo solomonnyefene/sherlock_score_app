@@ -35,7 +35,7 @@ module ReportingDB
         SELECT
           user_groups.group_id AS id,
           MIN(tv.value) AS name,
-          AVG(IF(score > 0, score, NULL)) AS score,
+          IFNULL(AVG(IF(score > 0, score, NULL)), 0) AS score,
           AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_yesterday,
           AVG(IF(score_last_period > 0, score_last_period, NULL)) AS score_last_period,
           AVG(IF(score > 0, score, NULL)) - AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_change,
@@ -94,7 +94,7 @@ module ReportingDB
         FROM (
           SELECT
             user_groups.group_id AS id,
-            AVG(IF(score > 0, score, NULL)) AS score,
+            IFNULL(AVG(IF(score > 0, score, NULL)), 0) AS score,
             AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_yesterday,
             AVG(IF(score_last_period > 0, score_last_period, NULL)) AS score_last_period,
             AVG(IF(score > 0, score, NULL)) - AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_change,
@@ -139,7 +139,78 @@ module ReportingDB
         LIMIT ?
         OFFSET ?
       ].squish, lookback, lookback, profile_id, lookback, lookback, profile_id,
-        lookback, lookback, lookback, profile_id, lookback, profile_id, profile_id, display_trait, limit, offset).to_a
+        lookback, lookback, lookback, profile_id, lookback, profile_id, profile_id,
+        display_trait, limit, offset).to_a
+    end
+
+    def group_stats(profile_id, lookback)
+      query(%[
+        SELECT
+          SUM(IF(today_score > 0, 1, 0)) AS active_users,
+          SUM(IF(yesterday_score > 0, 1, 0)) AS previous_active_users,
+          IFNULL(
+            AVG(IF(today_score > 0, 1, 0)), 0
+          ) AS active_users_percentage,
+          IFNULL(
+            AVG(IF(yesterday_score > 0, 1, 0)), 0
+          ) AS previous_active_users_percentage,
+          COUNT(*) AS total_users,
+          IFNULL(SUM(today_score), 0) * 100 AS current_total_score,
+          IFNULL(SUM(yesterday_score), 0) * 100 AS previous_total_score,
+          IFNULL(
+            SUM(today_score) / SUM(IF(today_score > 0, 1, 0)), 0
+          ) AS current_average_score,
+          IFNULL(
+            SUM(yesterday_score) / SUM(IF(yesterday_score > 0, 1, 0)), 0
+          ) AS previous_average_score
+        FROM user_groups
+        INNER JOIN profile_users USING (user_id)
+        INNER JOIN groups ON user_groups.group_id = groups.id
+        LEFT JOIN (
+          SELECT
+            user_id,
+            SUM(IF(days_ago = 0, new_score, 0)) AS today_score,
+            SUM(IF(days_ago = 1, new_score, 0)) AS yesterday_score
+          FROM (
+            SELECT
+              user_id,
+              days.days_ago,
+              1 - EXP(SUM(new_score) * (
+                SELECT -lambda FROM score_parameters
+                WHERE duration = ?
+                AND profile_id = ?)
+              ) AS new_score
+            FROM over_time_reporting_days days
+            INNER JOIN (
+              SELECT
+                user_id,
+                days_ago,
+                SUM(count * weight) AS new_score
+              FROM profile_users
+              INNER JOIN user_event_counts USING (user_id)
+              INNER JOIN event_weights
+                ON event_weights.profile_id = ?
+                AND user_event_counts.event_id = event_weights.event_id
+              WHERE profile_users.profile_id = ?
+              GROUP BY user_id, days_ago
+              HAVING new_score > 0
+            ) scores ON (
+              scores.days_ago >= days.days_ago
+              AND scores.days_ago - days.days_ago < ?
+            )
+            WHERE days.days_ago <= (
+              SELECT MAX(days_ago) FROM over_time_reporting_days
+            ) - ?
+            GROUP BY user_id, days.days_ago
+          ) score_over_days
+          WHERE days_ago = 0 OR days_ago = 1
+          GROUP BY user_id
+        ) scores USING (user_id)
+        WHERE profile_id = ?
+          AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
+          AND user_groups.group_id NOT IN (#{BLACKLISTED_GROUPS})
+      ].squish, lookback, profile_id, profile_id,
+        profile_id, lookback, lookback, profile_id).to_a.first
     end
 
     def group_name(trait_scope:, **options)

@@ -1,8 +1,7 @@
 import React, { Component } from 'react'
-import classNames from 'classnames'
 import { Link } from 'react-router-dom'
-import styles from './upgrade.scss'
 
+import styles from './upgrade.scss'
 
 export default class Blank extends Component {
   componentDidMount() {

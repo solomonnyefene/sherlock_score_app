@@ -1,7 +1,6 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
-import classNames from 'classnames';
 import { findWhere } from 'underscore';
 
 import styles from './details.scss';
