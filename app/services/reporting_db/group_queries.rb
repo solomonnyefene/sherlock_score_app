@@ -35,7 +35,7 @@ module ReportingDB
         SELECT
           user_groups.group_id AS id,
           MIN(tv.value) AS name,
-          AVG(IF(score > 0, score, 0)) AS score,
+          IFNULL(AVG(IF(score > 0, score, NULL)), 0) AS score,
           AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_yesterday,
           AVG(IF(score_last_period > 0, score_last_period, NULL)) AS score_last_period,
           AVG(IF(score > 0, score, NULL)) - AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_change,
@@ -94,7 +94,7 @@ module ReportingDB
         FROM (
           SELECT
             user_groups.group_id AS id,
-            AVG(IF(score > 0, score, 0)) AS score,
+            IFNULL(AVG(IF(score > 0, score, NULL)), 0) AS score,
             AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_yesterday,
             AVG(IF(score_last_period > 0, score_last_period, NULL)) AS score_last_period,
             AVG(IF(score > 0, score, NULL)) - AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_change,

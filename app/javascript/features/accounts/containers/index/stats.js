@@ -2,6 +2,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 
+import last from 'lodash/last';
 import { numeric, percentage, round } from 'util/format';
 import MetricsCard from 'components/metrics_card';
 import lookup from 'decorators/simple_lookup';
@@ -66,7 +67,7 @@ export default class StatsContainer extends React.Component {
         delta: avgScoreDelta,
         color: current_average_score
           ? PercentageColors(current_average_score * 100)
-          : colors[0]
+          : last(colors)
       },
       {
         name: 'Total score',

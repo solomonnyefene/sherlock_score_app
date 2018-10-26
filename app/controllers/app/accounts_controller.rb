@@ -10,8 +10,9 @@ module App
     def index
       authorize! :read, @score
 
-      if false #group watson w/e
-        render_error status: 400, messages: ['Unauthorized'] and return
+      subscription = @score.product.account.subscription
+      if !subscription.in_good_standing? || subscription.watson?
+        render_error status: 401, messages: ['Unauthorized'] and return
       end
 
       with_reporting_db do |db|
@@ -30,8 +31,9 @@ module App
     def stats
       authorize! :read, @score
 
-      if false #group watson w/e
-        render_error status: 400, messages: ['Unauthorized'] and return
+      subscription = @score.product.account.subscription
+      if !subscription.in_good_standing? || subscription.watson?
+        render_error status: 401, messages: ['Unauthorized'] and return
       end
 
       with_reporting_db do |db|
