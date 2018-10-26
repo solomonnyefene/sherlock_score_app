@@ -77,6 +77,10 @@ class NodeTypeSelector extends Component {
       nodeTypes = nodeTypes.filter(({ key }) => key !== 'group_trait');
     }
 
+    if (scope === 'user' && !traitsStore.traits.hasCreatedAtTrait) {
+      nodeTypes = nodeTypes.filter(({ key }) => key !== 'signed_up_at');
+    }
+
     return nodeTypes;
   }
 
