@@ -5,7 +5,7 @@ class IntercomFanoutWorker
     @result = result
 
     users.each do |user|
-      IntercomUpdateWorker.perform_async(connection_authorization_id, {
+      IntercomUserUpdateWorker.perform_async(connection_authorization_id, {
         email: user['email'],
         custom_attributes: {
           "SherlockSegments_#{score_name}" => user['segments'].join(', '),
@@ -13,10 +13,25 @@ class IntercomFanoutWorker
         }
       })
     end
+
+    groups.each do |group|
+      IntercomCompanyUpdateWorker.perform_async(connection_authorization_id, {
+        company_id: group['name'],
+        name: group['name'],
+        custom_attributes: {
+          "SherlockSegments_#{score_name}" => group['segments'].join(', '),
+          "SherlockScore_#{score_name}" => group['score'] || 0
+        }
+      })
+    end
   end
 
   def users
     @users ||= @result['users'].to_a
+  end
+
+  def groups
+    @groups ||= @result['groups'].to_a
   end
 
   def score_name

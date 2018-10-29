@@ -5,7 +5,7 @@
 #   - X-RateLimit-Limit: 180
 #   - X-RateLimit-Remaining: 0
 #   - X-RateLimit-Reset: 1396447320
-class IntercomUpdateWorker
+class IntercomUserUpdateWorker
   include Sidekiq::Worker
 
   TOO_MANY_REQUESTS = 429
@@ -29,7 +29,10 @@ class IntercomUpdateWorker
         "reset=#{response.headers['x-ratelimit-reset']}",
         "body=#{response.body.to_json}"
       ].join(' '))
-      IntercomUpdateWorker.perform_at(reset_in.to_f, connection_authorization_id, user)
+
+      IntercomUserUpdateWorker.perform_at(
+        reset_in.to_f, connection_authorization_id, user
+      )
     elsif !response.successful?
       log([
         'msg="Unable to update intercom user."',

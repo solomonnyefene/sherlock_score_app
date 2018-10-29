@@ -17,6 +17,15 @@ module Providers
       post('/users', user)
     end
 
+    def update_company(group)
+      log([
+        'msg="Sending company update request"',
+        "json=#{group.to_json}"
+      ].join(' '))
+
+      post('/companies', group)
+    end
+
     private
 
     def log(message, level = :info)
