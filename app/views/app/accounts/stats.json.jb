@@ -1,12 +1,14 @@
 {
   total_accounts: @total,
+  current_active_accounts: @total_active['active_groups'].to_i,
+  previous_active_accounts: @total_active['previous_active_groups'].to_i,
   total_users: @stats['total_users'].to_i,
   active_users: @stats['active_users'].to_i,
   previous_active_users: @stats['previous_active_users'].to_i,
   active_users_percentage: @stats['active_users_percentage'].to_f,
   previous_active_users_percentage: @stats['previous_active_users_percentage'].to_f,
-  current_total_score: @stats['current_total_score'].to_i,
-  previous_total_score: @stats['previous_total_score'].to_i,
+  current_average_total_score: @stats['current_average_total_score'].to_i,
+  previous_average_total_score: @stats['previous_average_total_score'].to_i,
   current_average_score: @stats['current_average_score'].to_f,
   previous_average_score: @stats['previous_average_score'].to_f,
 }

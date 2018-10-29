@@ -32,25 +32,37 @@ export default class StatsContainer extends React.Component {
   render () {
     const {
       total_accounts,
+      current_active_accounts,
+      previous_active_accounts,
       current_average_score,
       previous_average_score,
-      current_total_score,
-      previous_total_score,
+      current_average_total_score,
+      previous_average_total_score,
       active_users,
       previous_active_users,
       active_users_percentage,
       previous_active_users_percentage
     } = (this.props.lookup || {});
 
-    let avgScoreDelta, totalScoreDelta, activeUsersPercentDelta, activeUsersDelta;
+    let activeAccountsDelta, avgScoreDelta, totalScoreDelta, activeUsersPercentDelta, activeUsersDelta;
     if (this.props.lookup) {
+      activeAccountsDelta = (current_active_accounts - previous_active_accounts) / previous_active_accounts;
       avgScoreDelta = (current_average_score - previous_average_score) / previous_average_score;
-      totalScoreDelta = (current_total_score - previous_total_score) / previous_total_score;
+      totalScoreDelta = (current_average_total_score - previous_average_total_score) / previous_average_total_score;
       activeUsersPercentDelta = (active_users_percentage - previous_active_users_percentage) / previous_active_users_percentage;
       activeUsersDelta = (active_users - previous_active_users) / previous_active_users;
     }
 
     const accountCountMetrics = [
+      {
+        name: 'Active accounts',
+        key: 'activeAccounts',
+        metric: !isNil(current_active_accounts)
+          ? numeric(current_active_accounts)
+          : '-',
+        delta: activeAccountsDelta,
+        color: theme.darkTextColor
+      },
       {
         name: 'Number of accounts',
         key: 'numAccounts',
@@ -75,10 +87,10 @@ export default class StatsContainer extends React.Component {
           : last(colors)
       },
       {
-        name: 'Total score',
+        name: 'Average total score',
         key: 'totalScore',
-        metric: !isNil(current_total_score)
-          ? numeric(current_total_score)
+        metric: !isNil(current_average_total_score)
+          ? numeric(current_average_total_score)
           : '-',
         delta: totalScoreDelta,
         color: theme.yellowSea
@@ -96,8 +108,8 @@ export default class StatsContainer extends React.Component {
         color: theme.deepLilac
       },
       {
-        name: 'Number of accounts',
-        key: 'numAccounts',
+        name: 'Average active users',
+        key: 'avgActiveUsers',
         metric: !isNil(active_users) ? numeric(active_users) : '-',
         delta: activeUsersDelta,
         color: theme.deepLilac
