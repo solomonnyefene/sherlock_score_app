@@ -9,7 +9,7 @@ class IntercomFanoutWorker
         email: user['email'],
         custom_attributes: {
           "SherlockSegments_#{score_name}" => user['segments'].join(', '),
-          "SherlockScore_#{score_name}" => user['score']
+          "SherlockScore_#{score_name}" => user['score'] || 0
         }
       })
     end

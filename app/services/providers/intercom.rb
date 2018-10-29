@@ -9,14 +9,18 @@ module Providers
     end
 
     def update_user(user)
-      log 'Sending user update requests'
+      log([
+        'msg="Sending user update request"',
+        "json=#{user.to_json}"
+      ].join(' '))
+
       post('/users', user)
     end
 
     private
 
     def log(message, level = :info)
-      Rails.logger.send(level, "Intercom: #{message}")
+      Rails.logger.send(level, "Providers::Intercom: #{message}")
     end
 
     def post(path, params = {}, headers = {})

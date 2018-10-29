@@ -1,4 +1,6 @@
-# Schedules downstream, integration-specific workers and enriches their params
+# Schedules downstream, integration-specific workers and enriches their parameters
+# with all required information. Querying for all data now prevents the underlying
+# data from changing between now and when the downstream worker runs.
 class IntegrationRunnerWorker
   include Sidekiq::Worker
 
@@ -102,23 +104,14 @@ class IntegrationRunnerWorker
     end
 
     def enrich_with_segment_names(subjects)
-      subjects.reduce([]) do |memo, subject|
-        segment_ids = subject['segments'].to_s.split(',').map(&:to_i)
+      subjects.map do |subject|
+        segment_ids = subject['segments'].to_s.split(',')
         segment_names = score.segments.where(id: segment_ids).pluck(:name)
 
-        if segment_names.any?
-          memo << subject.merge('segments' => segment_names)
-        else
-          memo
-        end
+        subject.merge('segments' => segment_names)
       end
     end
 
-    # TODO: We could eliminate some of these queries by pushing them into the
-    # downstream workers. Many workers do not require all of this information,
-    # but the trade-off is that the underlying data could change if a score was
-    # re-weighed, etc. Another solution may be to remove more queries from the
-    # shared params and push them into integration-specific params.
     def shared_params(connection)
       {
         connection_authorization_id: connection.connection_authorization_id,
@@ -148,6 +141,10 @@ class IntegrationRunnerWorker
       end
     end
 
+    def intercom_params_for(connection)
+
+    end
+
     def slack_params_for(connection)
       {
         config: connection.config,
@@ -168,6 +165,8 @@ class IntegrationRunnerWorker
 
     def enrich_params_for(connection)
       case connection.integration.to_sym
+      when :intercom
+        shared_params.merge(intercom_params_for(connection))
       when :slack
         shared_params.merge(slack_params_for(connection)))
       when :salesforce
