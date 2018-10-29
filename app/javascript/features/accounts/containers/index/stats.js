@@ -110,7 +110,9 @@ export default class StatsContainer extends React.Component {
       {
         name: 'Average active users',
         key: 'avgActiveUsers',
-        metric: !isNil(avg_active_users) ? numeric(avg_active_users) : '-',
+        metric: !isNil(avg_active_users)
+          ? numeric(round(avg_active_users || 0, 1))
+          : '-',
         delta: activeUsersDelta,
         color: theme.deepLilac
       }
