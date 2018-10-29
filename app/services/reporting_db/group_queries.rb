@@ -148,75 +148,56 @@ module ReportingDB
     def group_stats(profile_id, lookback)
       query(%[
         SELECT
-          SUM(IF(today_score > 0, 1, 0)) AS active_users,
-          SUM(IF(yesterday_score > 0, 1, 0)) AS previous_active_users,
-          IFNULL(
-            AVG(IF(today_score > 0, 1, 0)), 0
-          ) AS active_users_percentage,
-          IFNULL(
-            AVG(IF(yesterday_score > 0, 1, 0)), 0
-          ) AS previous_active_users_percentage,
-          COUNT(*) AS total_users,
-          IFNULL(
-            SUM(today_score) * 100 / COUNT(DISTINCT user_groups.group_id), 0
-          ) AS current_average_total_score,
-          IFNULL(
-            SUM(yesterday_score) * 100 / COUNT(DISTINCT user_groups.group_id), 0
-          ) AS previous_average_total_score,
-          IFNULL(
-            SUM(today_score) / SUM(IF(today_score > 0, 1, 0)), 0
-          ) AS current_average_score,
-          IFNULL(
-            SUM(yesterday_score) / SUM(IF(yesterday_score > 0, 1, 0)), 0
-          ) AS previous_average_score
-        FROM user_groups
-        INNER JOIN profile_users USING (user_id)
-        INNER JOIN groups ON user_groups.group_id = groups.id
-        LEFT JOIN (
+          SUM(IF(groups.active_users > 0, 1, 0)) AS active_groups,
+          SUM(IF(groups.active_users_yesterday > 0, 1, 0)) AS active_groups_yesterday,
+          COUNT(groups.id) AS total_groups,
+          AVG(groups.average_user_score) AS avg_score,
+          AVG(groups.average_user_score_yesterday) AS avg_score_yesterday,
+          AVG(groups.total_score) AS avg_total_score,
+          AVG(groups.total_score_yesterday) AS avg_total_score_yesterday,
+          AVG(IF(groups.active_users > 0, groups.active_users, NULL)) AS avg_active_users,
+          AVG(IF(
+            groups.active_users_yesterday > 0, groups.active_users_yesterday, NULL
+          )) AS avg_active_users_yesterday,
+          AVG(groups.active_users_percentage) AS avg_active_users_percentage,
+          AVG(groups.active_users_percentage_yesterday) AS avg_active_users_percentage_yesterday
+        FROM (
           SELECT
-            user_id,
-            SUM(IF(days_ago = 0, new_score, 0)) AS today_score,
-            SUM(IF(days_ago = 1, new_score, 0)) AS yesterday_score
-          FROM (
+            user_groups.group_id AS id,
+            SUM(score) * 100 AS total_score,
+            SUM(score_yesterday) * 100 AS total_score_yesterday,
+            SUM(score) / SUM(IF(score > 0, 1, 0)) AS average_user_score,
+            SUM(score_yesterday) /  SUM(IF(score_yesterday > 0, 1, 0)) AS average_user_score_yesterday,
+            SUM(IF(score > 0, 1, 0)) AS active_users,
+            SUM(IF(score_yesterday > 0, 1, 0)) AS active_users_yesterday,
+            AVG(IF(score > 0, 1, 0)) AS active_users_percentage,
+            AVG(IF(score_yesterday > 0, 1, 0)) AS active_users_percentage_yesterday
+          FROM user_groups
+          INNER JOIN profile_users USING (user_id)
+          LEFT JOIN (
             SELECT
-              user_id,
-              days.days_ago,
-              1 - EXP(SUM(new_score) * (
-                SELECT -lambda FROM score_parameters
-                WHERE duration = ?
-                AND profile_id = ?)
-              ) AS new_score
-            FROM over_time_reporting_days days
-            INNER JOIN (
-              SELECT
-                user_id,
-                days_ago,
-                SUM(count * weight) AS new_score
-              FROM profile_users
-              INNER JOIN user_event_counts USING (user_id)
-              INNER JOIN event_weights
-                ON event_weights.profile_id = ?
-                AND user_event_counts.event_id = event_weights.event_id
-              WHERE profile_users.profile_id = ?
-              GROUP BY user_id, days_ago
-              HAVING new_score > 0
-            ) scores ON (
-              scores.days_ago >= days.days_ago
-              AND scores.days_ago - days.days_ago < ?
-            )
-            WHERE days.days_ago <= (
-              SELECT MAX(days_ago) FROM over_time_reporting_days
-            ) - ?
-            GROUP BY user_id, days.days_ago
-          ) score_over_days
-          WHERE days_ago = 0 OR days_ago = 1
-          GROUP BY user_id
-        ) scores USING (user_id)
-        WHERE profile_id = ?
-          AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
-          AND user_groups.group_id NOT IN (#{BLACKLISTED_GROUPS})
-      ].squish, lookback, profile_id, profile_id,
-        profile_id, lookback, lookback, profile_id).to_a.first
+            user_id,
+            1 - EXP(SUM(IF(days_ago < ?, score, 0))
+                    * (SELECT -lambda FROM score_parameters
+                       WHERE duration = ?
+                       AND profile_id = ?))
+              AS score,
+            1 - EXP(SUM(IF(days_ago BETWEEN 1 AND ?, score, 0))
+                    * (SELECT -lambda FROM score_parameters
+                       WHERE duration = ?
+                       AND profile_id = ?))
+              AS score_yesterday
+            FROM user_event_profile_scores
+            WHERE days_ago <= ? AND profile_id = ?
+            GROUP BY user_id
+          ) user_scores USING (user_id)
+          WHERE profile_id = ?
+            AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
+          GROUP BY user_groups.group_id
+        ) groups
+        WHERE groups.id NOT IN (#{BLACKLISTED_GROUPS})
+      ].squish, lookback, lookback, profile_id, lookback, lookback,
+        profile_id, lookback, profile_id, profile_id).to_a.first
     end
 
     def group_name(trait_scope:, **options)
@@ -265,44 +246,6 @@ module ReportingDB
           AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
           AND user_groups.group_id NOT IN (#{BLACKLISTED_GROUPS})
       ].squish, profile_id).first.values.first
-    end
-
-    def count_active_groups(profile_id, lookback)
-      query(%[
-        SELECT
-          SUM(IF(group_scores.active_users > 0, 1, 0)) AS active_groups,
-          SUM(IF(group_scores.active_users_yesterday > 0, 1, 0)) AS previous_active_groups
-        FROM (
-          SELECT
-            user_groups.group_id AS id,
-            SUM(IF(score > 0, 1, 0)) as active_users,
-            SUM(IF(score_yesterday > 0, 1, 0)) as active_users_yesterday
-          FROM user_groups
-          INNER JOIN profile_users USING (user_id)
-          LEFT JOIN (
-            SELECT
-            user_id,
-            1 - EXP(SUM(IF(days_ago < ?, score, 0))
-                    * (SELECT -lambda FROM score_parameters
-                       WHERE duration = ?
-                       AND profile_id = ?))
-              AS score,
-            1 - EXP(SUM(IF(days_ago BETWEEN 1 AND ?, score, 0))
-                    * (SELECT -lambda FROM score_parameters
-                       WHERE duration = ?
-                       AND profile_id = ?))
-              AS score_yesterday
-            FROM user_event_profile_scores
-            WHERE days_ago <= ? AND profile_id = ?
-            GROUP BY user_id
-          ) user_scores USING (user_id)
-          WHERE profile_id = ?
-            AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
-          GROUP BY user_groups.group_id
-        ) group_scores
-        WHERE group_scores.id NOT IN (#{BLACKLISTED_GROUPS})
-      ].squish, lookback, lookback, profile_id, lookback, lookback,
-        profile_id, lookback, profile_id, profile_id).to_a.first
     end
 
     def top_groups_by_event(trait_scope:, **options)

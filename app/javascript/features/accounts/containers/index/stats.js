@@ -32,33 +32,33 @@ export default class StatsContainer extends React.Component {
   render () {
     const {
       total_accounts,
-      current_active_accounts,
-      previous_active_accounts,
-      current_average_score,
-      previous_average_score,
-      current_average_total_score,
-      previous_average_total_score,
-      active_users,
-      previous_active_users,
-      active_users_percentage,
-      previous_active_users_percentage
+      active_accounts,
+      active_accounts_yesterday,
+      avg_score,
+      avg_score_yesterday,
+      avg_total_score,
+      avg_total_score_yesterday,
+      avg_active_users,
+      avg_active_users_yesterday,
+      avg_active_users_percentage,
+      avg_active_users_percentage_yesterday
     } = (this.props.lookup || {});
 
     let activeAccountsDelta, avgScoreDelta, totalScoreDelta, activeUsersPercentDelta, activeUsersDelta;
     if (this.props.lookup) {
-      activeAccountsDelta = (current_active_accounts - previous_active_accounts) / previous_active_accounts;
-      avgScoreDelta = (current_average_score - previous_average_score) / previous_average_score;
-      totalScoreDelta = (current_average_total_score - previous_average_total_score) / previous_average_total_score;
-      activeUsersPercentDelta = (active_users_percentage - previous_active_users_percentage) / previous_active_users_percentage;
-      activeUsersDelta = (active_users - previous_active_users) / previous_active_users;
+      activeAccountsDelta = (active_accounts - active_accounts_yesterday) / active_accounts_yesterday;
+      avgScoreDelta = (avg_score - avg_score_yesterday) / avg_score_yesterday;
+      totalScoreDelta = (avg_total_score - avg_total_score_yesterday) / avg_total_score_yesterday;
+      activeUsersPercentDelta = (avg_active_users_percentage - avg_active_users_percentage_yesterday) / avg_active_users_percentage_yesterday;
+      activeUsersDelta = (avg_active_users - avg_active_users_yesterday) / avg_active_users_yesterday;
     }
 
     const accountCountMetrics = [
       {
         name: 'Active accounts',
         key: 'activeAccounts',
-        metric: !isNil(current_active_accounts)
-          ? numeric(current_active_accounts)
+        metric: !isNil(active_accounts)
+          ? numeric(active_accounts)
           : '-',
         delta: activeAccountsDelta,
         color: theme.darkTextColor
@@ -77,20 +77,20 @@ export default class StatsContainer extends React.Component {
       {
         name: 'Average score',
         key: 'avgScore',
-        metric: !isNil(current_average_score)
-          ? round(current_average_score * 100, 1)
+        metric: !isNil(avg_score)
+          ? round(avg_score * 100, 1)
           : '-',
-        percentage: current_average_score,
+        percentage: avg_score,
         delta: avgScoreDelta,
-        color: current_average_score
-          ? PercentageColors(current_average_score * 100)
+        color: avg_score
+          ? PercentageColors(avg_score * 100)
           : last(colors)
       },
       {
         name: 'Average total score',
         key: 'totalScore',
-        metric: !isNil(current_average_total_score)
-          ? numeric(current_average_total_score)
+        metric: !isNil(avg_total_score)
+          ? numeric(avg_total_score)
           : '-',
         delta: totalScoreDelta,
         color: theme.yellowSea
@@ -99,10 +99,10 @@ export default class StatsContainer extends React.Component {
 
     const userMetrics = [
       {
-        name: 'Avg % of users active',
+        name: 'Average % of users active',
         key: 'avgUsersActivePercentage',
-        metric: !isNil(active_users_percentage)
-          ? percentage(active_users_percentage, { maxDigits: 1 })
+        metric: !isNil(avg_active_users_percentage)
+          ? percentage(avg_active_users_percentage, { maxDigits: 1 })
           : '-',
         delta: activeUsersPercentDelta,
         color: theme.deepLilac
@@ -110,7 +110,7 @@ export default class StatsContainer extends React.Component {
       {
         name: 'Average active users',
         key: 'avgActiveUsers',
-        metric: !isNil(active_users) ? numeric(active_users) : '-',
+        metric: !isNil(avg_active_users) ? numeric(avg_active_users) : '-',
         delta: activeUsersDelta,
         color: theme.deepLilac
       }
