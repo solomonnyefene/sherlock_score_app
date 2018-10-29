@@ -28,6 +28,7 @@ module App
 
       with_reporting_db do |db|
         @total = db.count_groups(@score.id)
+        @total_active = db.count_active_groups(@score.id, @score.lookback)
         @stats = db.group_stats(@score.id, @score.lookback)
       end
     end

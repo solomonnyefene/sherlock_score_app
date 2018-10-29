@@ -32,10 +32,16 @@ const COLUMNS = [
     render: ({ score_change, score_last_period, score }) => ({ score_change, score_last_period, score })
   },
   {
+    id: 'total_score',
+    name: 'Total Score',
+    type: 'number',
+    render: ({ total_score }) => numeric(round((total_score || 0) * 100, 0))
+  },
+  {
     id: 'active_users',
     name: 'Active Users',
     type: 'number',
-    render: ({ active_users }) => numeric(active_users)
+    render: ({ active_users }) => numeric(round(active_users || 0, 0))
   },
   {
     id: 'total_users',

@@ -39,6 +39,7 @@ module ReportingDB
           AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_yesterday,
           AVG(IF(score_last_period > 0, score_last_period, NULL)) AS score_last_period,
           AVG(IF(score > 0, score, NULL)) - AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_change,
+          IFNULL(SUM(score), 0) AS total_score,
           COUNT(*) AS total_users,
           SUM(IF(score > 0, 1, 0)) AS active_users,
           (SUM(IF(score > 0, 1, 0)) / COUNT(*)) AS active_user_percentage,
@@ -98,6 +99,7 @@ module ReportingDB
             AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_yesterday,
             AVG(IF(score_last_period > 0, score_last_period, NULL)) AS score_last_period,
             AVG(IF(score > 0, score, NULL)) - AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_change,
+            IFNULL(SUM(score), 0) AS total_score,
             COUNT(*) AS total_users,
             SUM(IF(score > 0, 1, 0)) AS active_users,
             (SUM(IF(score > 0, 1, 0)) / COUNT(*)) AS active_user_percentage
@@ -155,8 +157,12 @@ module ReportingDB
             AVG(IF(yesterday_score > 0, 1, 0)), 0
           ) AS previous_active_users_percentage,
           COUNT(*) AS total_users,
-          IFNULL(SUM(today_score), 0) * 100 AS current_total_score,
-          IFNULL(SUM(yesterday_score), 0) * 100 AS previous_total_score,
+          IFNULL(
+            SUM(today_score) * 100 / COUNT(DISTINCT user_groups.group_id), 0
+          ) AS current_average_total_score,
+          IFNULL(
+            SUM(yesterday_score) * 100 / COUNT(DISTINCT user_groups.group_id), 0
+          ) AS previous_average_total_score,
           IFNULL(
             SUM(today_score) / SUM(IF(today_score > 0, 1, 0)), 0
           ) AS current_average_score,
@@ -250,7 +256,7 @@ module ReportingDB
       ].squish, display_trait, group_id).to_a.first.try(:[], 'name')
     end
 
-    def count_groups(profile_id, lookback: 7)
+    def count_groups(profile_id)
       query(%[
         SELECT COUNT(DISTINCT group_id)
         FROM user_groups
@@ -259,6 +265,44 @@ module ReportingDB
           AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
           AND user_groups.group_id NOT IN (#{BLACKLISTED_GROUPS})
       ].squish, profile_id).first.values.first
+    end
+
+    def count_active_groups(profile_id, lookback)
+      query(%[
+        SELECT
+          SUM(IF(group_scores.active_users > 0, 1, 0)) AS active_groups,
+          SUM(IF(group_scores.active_users_yesterday > 0, 1, 0)) AS previous_active_groups
+        FROM (
+          SELECT
+            user_groups.group_id AS id,
+            SUM(IF(score > 0, 1, 0)) as active_users,
+            SUM(IF(score_yesterday > 0, 1, 0)) as active_users_yesterday
+          FROM user_groups
+          INNER JOIN profile_users USING (user_id)
+          LEFT JOIN (
+            SELECT
+            user_id,
+            1 - EXP(SUM(IF(days_ago < ?, score, 0))
+                    * (SELECT -lambda FROM score_parameters
+                       WHERE duration = ?
+                       AND profile_id = ?))
+              AS score,
+            1 - EXP(SUM(IF(days_ago BETWEEN 1 AND ?, score, 0))
+                    * (SELECT -lambda FROM score_parameters
+                       WHERE duration = ?
+                       AND profile_id = ?))
+              AS score_yesterday
+            FROM user_event_profile_scores
+            WHERE days_ago <= ? AND profile_id = ?
+            GROUP BY user_id
+          ) user_scores USING (user_id)
+          WHERE profile_id = ?
+            AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
+          GROUP BY user_groups.group_id
+        ) group_scores
+        WHERE group_scores.id NOT IN (#{BLACKLISTED_GROUPS})
+      ].squish, lookback, lookback, profile_id, lookback, lookback,
+        profile_id, lookback, profile_id, profile_id).to_a.first
     end
 
     def top_groups_by_event(trait_scope:, **options)
