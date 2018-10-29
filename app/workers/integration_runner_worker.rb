@@ -101,12 +101,16 @@ class IntegrationRunnerWorker
       @all_groups ||= @db.all_groups(profile_id: score.id, lookback: score.lookback)
     end
 
-    def segments_for(subjects)
+    def enrich_with_segment_names(subjects)
       subjects.reduce([]) do |memo, subject|
         segment_ids = subject['segments'].to_s.split(',').map(&:to_i)
         segment_names = score.segments.where(id: segment_ids).pluck(:name)
 
-        segment_names.any? ? memo + segment_names : memo
+        if segment_names.any?
+          memo << subject.merge('segments' => segment_names)
+        else
+          memo
+        end
       end
     end
 
@@ -120,8 +124,8 @@ class IntegrationRunnerWorker
         connection_authorization_id: connection.connection_authorization_id,
         score_id: score_id,
         score_name: score.name,
-        users: segments_for(all_users),
-        groups: segments_for(all_groups)
+        users: enrich_with_segment_names(all_users),
+        groups: enrich_with_segment_names(all_groups)
       }
     end
 
