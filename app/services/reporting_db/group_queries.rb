@@ -155,12 +155,16 @@ module ReportingDB
           AVG(groups.average_user_score_yesterday) AS avg_score_yesterday,
           AVG(groups.total_score) AS avg_total_score,
           AVG(groups.total_score_yesterday) AS avg_total_score_yesterday,
-          AVG(IF(groups.active_users > 0, groups.active_users, NULL)) AS avg_active_users,
+          AVG(IF(groups.total_score > 0, groups.active_users, NULL)) AS avg_active_users,
           AVG(IF(
-            groups.active_users_yesterday > 0, groups.active_users_yesterday, NULL
+            groups.total_score_yesterday > 0, groups.active_users_yesterday, NULL
           )) AS avg_active_users_yesterday,
-          AVG(groups.active_users_percentage) AS avg_active_users_percentage,
-          AVG(groups.active_users_percentage_yesterday) AS avg_active_users_percentage_yesterday
+          AVG(IF(
+            groups.total_score > 0, groups.active_users_percentage, NULL
+          )) AS avg_active_users_percentage,
+          AVG(IF(
+            groups.total_score_yesterday > 0, groups.active_users_percentage_yesterday, NULL
+          )) AS avg_active_users_percentage_yesterday
         FROM (
           SELECT
             user_groups.group_id AS id,
