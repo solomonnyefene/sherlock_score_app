@@ -11,11 +11,9 @@ class RefreshWorker
 
     db.execute('START TRANSACTION')
     perform_filter_work
-    db.execute('COMMIT')
 
     db.refresh!(score.id, event_weights: score.event_weights_for_reporting_db)
 
-    db.execute('START TRANSACTION')
     perform_segment_runner
     db.execute('COMMIT')
   rescue Mysql2::Error => e

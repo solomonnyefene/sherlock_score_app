@@ -7,6 +7,8 @@ module ReportingDB
   module Writes
     PROFILE_TABLES = %w[event_weights profile_users score_parameters segment_current_groups segment_previous_groups segment_previous_users].freeze
 
+    LOOKBACKS = [1, 7, 30].freeze
+
     # NOTE: This method will *WRITE* to the reporting database!
     # Updates all tables and views after a change to the weighted events
     #
@@ -26,10 +28,35 @@ module ReportingDB
         [event_weight[:id], event_weight[:weight], profile_id]
       end
 
-      transaction do
-        query('DELETE FROM event_weights WHERE profile_id = ?;', profile_id)
-        query("INSERT INTO event_weights(event_id, weight, profile_id) VALUES #{placeholders};", *values)
-        query('CALL refresh_score_model(?, ?);', profile_id, quantile)
+      query('DELETE FROM event_weights WHERE profile_id = ?', profile_id)
+      query("INSERT INTO event_weights(event_id, weight, profile_id) VALUES #{placeholders}", *values)
+      query('DELETE FROM score_parameters WHERE profile_id = ?', profile_id)
+
+      LOOKBACKS.each do |lookback|
+        quantile_count = query(%[
+          SELECT FLOOR(? * COUNT(DISTINCT user_id)) quantile_count
+          FROM user_event_profile_scores
+          WHERE days_ago < ?
+            AND user_id NOT IN (SELECT user_id FROM user_blacklist)
+            AND profile_id = ?
+        ].squish, quantile, lookback, profile_id).first['quantile_count'].to_i
+
+        threshold = query(%[
+          SELECT SUM(score) threshold
+          FROM user_event_profile_scores
+          WHERE days_ago < ?
+            AND user_id NOT IN (SELECT user_id FROM user_blacklist)
+            AND profile_id = ?
+          GROUP BY user_id
+          ORDER BY 1
+          LIMIT 1
+          OFFSET ?
+        ].squish, lookback, profile_id, quantile_count).first['threshold']
+
+        query(%[
+          INSERT INTO score_parameters(profile_id, duration, lambda)
+          VALUES (?, ?, IFNULL(1 / ?, 0))
+        ].squish, profile_id, lookback, threshold)
       end
     end
 
