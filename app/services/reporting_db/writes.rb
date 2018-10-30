@@ -5,6 +5,8 @@ module ReportingDB
   # interface.  They also rely on the methods defined in ReportingDB::Connection:
   # #query/2, #execute/2, #escape/1, #transaction/1
   module Writes
+    include Snippets
+
     PROFILE_TABLES = %w[event_weights profile_users score_parameters segment_current_groups segment_previous_groups segment_previous_users].freeze
 
     LOOKBACKS = [1, 7, 30].freeze
@@ -37,7 +39,8 @@ module ReportingDB
           SELECT FLOOR(? * COUNT(DISTINCT user_id)) quantile_count
           FROM user_event_profile_scores
           WHERE days_ago < ?
-            AND user_id NOT IN (SELECT user_id FROM user_blacklist)
+            AND user_id NOT IN (#{BLACKLISTED_USERS})
+            AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
             AND profile_id = ?
         ].squish, quantile, lookback, profile_id).first['quantile_count'].to_i
 
@@ -45,7 +48,8 @@ module ReportingDB
           SELECT SUM(score) threshold
           FROM user_event_profile_scores
           WHERE days_ago < ?
-            AND user_id NOT IN (SELECT user_id FROM user_blacklist)
+            AND user_id NOT IN (#{BLACKLISTED_USERS})
+            AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
             AND profile_id = ?
           GROUP BY user_id
           ORDER BY 1
