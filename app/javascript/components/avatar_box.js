@@ -1,66 +1,24 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
-import classNames from 'classnames';
-import Gravatar from 'react-gravatar';
-import { noop } from 'lodash';
 
+import Avatar from 'components/avatar';
 import styles from './avatar_box.scss';
 
-const DEFAULT_URL = 'https://cdn.filestackcontent.com/bn0058dnSS2zyeDqkMO5';
 
 class AvatarBox extends Component {
   static propTypes = {
-    email: PropTypes.string,
-    className: PropTypes.string,
-    subtitle: PropTypes.string,
+    ...Avatar.propTypes,
+    subtitle: PropTypes.string
   };
-
-  state = {
-    defaultImage: DEFAULT_URL,
-  };
-
-  componentDidMount() {
-    this._fetch()
-  }
-
-  componentWillReceiveProps (nextProps) {
-    if (nextProps.email !== this.props.email) {
-      this.setState({ defaultImage: DEFAULT_URL }, () => this._fetch())
-    }
-  }
-
-  _fetch () {
-    const { email } = this.props;
-    const path = `${email}`.split('@')[1];
-    const clearbitImage = `https://logo.clearbit.com/${path}`;
-
-    if (path && email) {
-      fetch(clearbitImage).then(() => {
-        this.setState({ defaultImage: clearbitImage });
-      }).catch(noop);
-    }
-  }
 
   render() {
-    const { email, subtitle, className, size = 35 } = this.props;
-    const { defaultImage } = this.state;
-    const classes = classNames(className, styles.container);
+    const { title, subtitle } = this.props;
 
     return (
       <div className={styles.photoContainer}>
-        <div
-          className={classes}
-          style={{ width: size, height: size }}
-        >
-          <Gravatar
-            size={size}
-            email={email}
-            default={defaultImage}
-            className={styles.avatar}
-          />
-        </div>
-        <h1>{subtitle || email || ''}</h1>
-        {subtitle && <h2>{email}</h2>}
+        <Avatar {...this.props} />
+        <h1>{title}</h1>
+        {subtitle ? <h2>{subtitle}</h2> : null}
       </div>
     );
   }
