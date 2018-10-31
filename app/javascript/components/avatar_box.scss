@@ -1,0 +1,19 @@
+@import '../lib/ui_common/score_theme.scss';
+
+.container {
+  margin-right: 15px;
+  background-repeat: no-repeat;
+  background-position: center center;
+  background-size: 100%;
+  overflow: hidden;
+}
+
+.avatar {
+  border-radius: 100%;
+}
+
+.photoContainer {
+  background: $blueSherlock;
+  text-align: center;
+  padding: 30px 0;
+}

@@ -10,7 +10,7 @@ import Graph from './graph';
 import Traits from './traits';
 import ActivityTable from './activity_table';
 import Segments from 'components/segments';
-import Avatar from 'components/avatar';
+import Avatar from 'components/avatar_box';
 import lookup from 'decorators/simple_lookup';
 import { track } from 'util/track';
 
@@ -71,15 +71,12 @@ export default class UserDetails extends Component {
       <div className={styles.wrapper}>
         <div className={styles.left}>
           <Card>
-            <div className={styles.photoContainer}>
-              <Avatar
-                email={email}
-                size={75}
-                className={styles.center}
-              />
-              <h1>{nameTrait.value || email}</h1>
-              {nameTrait.value && <h2>{email}</h2>}
-            </div>
+            <Avatar
+              email={email}
+              size={75}
+              className={styles.center}
+              subtitle={nameTrait.value}
+            />
             <Traits
               firstSeen={first_seen}
               lastSeen={last_seen}
