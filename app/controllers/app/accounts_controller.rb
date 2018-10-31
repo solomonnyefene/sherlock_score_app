@@ -23,6 +23,34 @@ module App
       end
     end
 
+    def show
+      authorize! :read, @score
+
+      product = @score.product
+
+      with_reporting_db do |db|
+        group_id = params.require(:id)
+
+        @name = db.group_name(
+          group_id: group_id,
+          display_trait: product.display_trait,
+          trait_scope: product.display_trait_scope,
+        )
+        @excluded = db.group_blacklisted?(group_id, @score.id).present?
+        @total_people_count = db.count_total_users_for_group(group_id, @score.id)
+        @total_active_people_count = db.count_active_users_for_group(group_id, @score.id, lookback: @score.lookback)
+        @first_seen_date = db.group_first_seen_date(group_id)
+        @last_seen = db.group_last_seen(group_id, @score.id)
+        @traits = db.traits_for_group(group_id)
+        @segments = @score.segments.where(id: db.segment_ids_by_group(group_id, @score.id))
+        @score_over_time = db.score_over_time_for_account(
+          @score.id,
+          group_id,
+          lookback: @score.lookback
+        )
+      end
+    end
+
     def stats
       authorize! :read, @score
 

@@ -1,14 +1,11 @@
 import React from 'react';
-import { observer } from 'mobx-react';
-import { graphql } from 'react-apollo';
-import gql from 'graphql-tag';
 import moment from 'moment';
 import createRange from 'lodash/range';
 import get from 'lodash/get';
+import first from 'lodash/first';
 import Select from 'components/km_select';
 import MetricSelect from 'components/select';
 
-import { injectStores } from 'lib/stores';
 import theme from 'lib/ui_common/score_theme.scss';
 import LineChart from 'components/charts/line';
 import Donut from 'components/donut';
@@ -22,7 +19,7 @@ const getGraphData = (scoreKey, scoreOverTime, range, lastExport) => {
   moment.locale();
 
   return createRange(range)
-  .map(daysAgo => scoreOverTime.find(s => s.daysAgo === daysAgo) || ({ daysAgo, [scoreKey]: 0 }))
+  .map(daysAgo => scoreOverTime.find(s => s.days_ago === daysAgo) || ({ daysAgo, [scoreKey]: 0 }))
   .reverse()
   .map(({ daysAgo, ...props }) => {
     const score = props[scoreKey];
@@ -50,19 +47,19 @@ const METRICS = {
     name: 'avgScore',
     title: 'Average score',
     graphTitle: 'Average score over time',
-    graphData: getGraphData.bind(null, 'avgScore'),
+    graphData: getGraphData.bind(null, 'avg_score'),
     color: theme.carribbeanGreen,
-    getMetricColor: (account) => COLORS[Math.ceil((account.score * 100) / 20)],
-    getMetric: (account) => round((account.score || 0) * 100, 1),
+    getMetricColor: (scoreOverTime) => COLORS[Math.ceil(first(scoreOverTime).avg_score * 100 / 20)],
+    getMetric: (scoreOverTime) => round(first(scoreOverTime).avg_score * 100, 1),
     getMaxRange: () => 100
   },
   totalScore: {
     name: 'totalScore',
     title: 'Total score',
     graphTitle: 'Total score over time',
-    graphData: getGraphData.bind(null, 'totalScore'),
+    graphData: getGraphData.bind(null, 'total_score'),
     color: theme.blueDeFrance,
-    getMetric: (account) => round(get(account, 'scoreOverTime[0].totalScore', 0) * 100, 0),
+    getMetric: (scoreOverTime) => round(first(scoreOverTime).total_score * 100, 0),
     getPercentage: () => 0,
     getMaxRange: (dataMax) => Math.ceil(dataMax * 1.1)
   }
@@ -79,34 +76,6 @@ const OPTIONS = [
   { name: 'Last 90 days', key: 90 }
 ];
 
-const QUERY = gql`
-  query Account($id: Int!, $scoreId: Int!) {
-    account(id: $id, score_id: $scoreId) {
-      id
-      score
-      scoreOverTime: score_over_time {
-        daysAgo: days_ago
-        avgScore: avg_score
-        totalScore: total_score
-      }
-    }
-  }
-`
-
-const stores = {
-  scoresStore: 'scoresStore'
-};
-
-const options = ({ scoresStore, id }) => ({
-  variables: {
-    id: parseInt(id, 10),
-    scoreId: scoresStore.currentScoreId
-  }
-});
-
-@injectStores(stores)
-@observer
-@graphql(QUERY, { options })
 export default class GraphContainer extends React.Component {
   state = {
     metric: 'avgScore',
@@ -123,7 +92,7 @@ export default class GraphContainer extends React.Component {
   };
 
   render() {
-    const { account } = this.props.data;
+    const { scoreOverTime } = this.props;
     const metric = METRICS[this.state.metric];
 
     let graphData;
@@ -133,11 +102,11 @@ export default class GraphContainer extends React.Component {
     let positiveImprovement;
     let donutColor = metric.color;
 
-    if (account) {
-      score = metric.getMetric(account);
-      percentage = metric.getPercentage ? metric.getPercentage(account) : score;
+    if (scoreOverTime) {
+      score = metric.getMetric(scoreOverTime);
+      percentage = metric.getPercentage ? metric.getPercentage(scoreOverTime) : score;
       graphData = metric.graphData(
-        account.scoreOverTime,
+        scoreOverTime,
         this.state.period,
         this.context.lastExport
       );
@@ -150,7 +119,7 @@ export default class GraphContainer extends React.Component {
       positiveImprovement = delta > 0 && styles.positive;
 
       if (metric.getMetricColor) {
-        donutColor = metric.getMetricColor(account);
+        donutColor = metric.getMetricColor(scoreOverTime);
       }
     }
 

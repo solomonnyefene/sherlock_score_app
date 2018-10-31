@@ -1,7 +1,4 @@
 import React from 'react';
-import { observer } from 'mobx-react';
-import { graphql } from 'react-apollo';
-import gql from 'graphql-tag';
 import uuid from 'uuid/v4';
 import moment from 'moment';
 import findIndex from 'lodash/findIndex';
@@ -12,80 +9,45 @@ import isNil from 'lodash/isNil';
 
 import NoTenure from 'components/no_tenure';
 import TraitList from 'components/trait_list';
-import { injectStores } from 'lib/stores';
 import styles from 'components/trait_list.scss';
 
-const QUERY = gql`
-  query Account($id: Int!, $scoreId: Int!) {
-    account(id: $id, score_id: $scoreId) {
-      id
-      totalPeopleCount: total_people_count
-      totalActivePeopleCount: total_active_people_count
-      firstSeenDate: first_seen_date
-      lastSeen: last_seen
-      traits {
-        name
-        value
-      }
-    }
-  }
-`
+export default ({ totaPeopleCount, totalActivePeopleCount, firstSeen, lastSeen, traits }) => {
+  let mappedTraits = [
+    { id: uuid(), value: '-', visible: true, name: 'Active users' },
+    { id: uuid(), value: '-', visible: true, name: 'Total users'  },
+    { id: uuid(), value: '-', visible: true, name: 'Last active'  },
+    { id: uuid(), value: '-', visible: true, name: 'Tenure', className: styles.overflow }
+  ];
 
-const stores = {
-  scoresStore: 'scoresStore'
-};
-
-const options = ({ scoresStore, id }) => ({
-  variables: {
-    id: parseInt(id, 10),
-    scoreId: scoresStore.currentScoreId
-  }
-});
-
-@injectStores(stores)
-@observer
-@graphql(QUERY, { options })
-export default class TraitsContainer extends React.Component {
-  render() {
-    const { account } = this.props.data;
-
-    let traits = [
-      { id: uuid(), value: '-', visible: true, name: 'Active users' },
-      { id: uuid(), value: '-', visible: true, name: 'Total users'  },
-      { id: uuid(), value: '-', visible: true, name: 'Last active'  },
-      { id: uuid(), value: '-', visible: true, name: 'Tenure', className: styles.overflow }
-    ];
-
-    if(account) {
-      traits[0].value = account.totalActivePeopleCount.toString();
-      traits[1].value = account.totalPeopleCount.toString();
-      traits[2].value = !account.lastSeen
-        ? 'Yesterday'
-        : `${account.lastSeen + 1} days ago`;
-      traits[3].value = isNil(account.firstSeenDate)
-       ? <NoTenure />
-       : `${moment.unix(account.firstSeenDate / 1000).fromNow(true)}`;
-      
-      const accountTraits = cloneDeep(account.traits);
-      const mrrIndex = findIndex(
-        accountTraits,
-        trait => (trait.name || '').toLowerCase().indexOf('mrr') !== -1
-      );
-      
-      if (mrrIndex !== -1) {
-        traits.push({
-          ...accountTraits[mrrIndex],
-          visible: true
-        });
-        accountTraits.splice(mrrIndex, 1);
-      }
-
-      const filteredAccountTraits = filter(
-        accountTraits, trait => !startsWith(trait.name, 'sherlock_score')
-      );
-      traits = traits.concat(filteredAccountTraits);
+  if(traits) {
+    mappedTraits[0].value = totalActivePeopleCount.toString();
+    mappedTraits[1].value = totaPeopleCount.toString();
+    mappedTraits[2].value = lastSeen
+      ? 'Yesterday'
+      : `${lastSeen + 1} days ago`;
+    mappedTraits[3].value = isNil(firstSeen)
+      ? <NoTenure />
+      : `${moment.unix(firstSeen / 1000).fromNow(true)}`;
+    
+    const accountTraits = cloneDeep(traits);
+    const mrrIndex = findIndex(
+      accountTraits,
+      trait => (trait.name || '').toLowerCase().indexOf('mrr') !== -1
+    );
+    
+    if (mrrIndex !== -1) {
+      mappedTraits.push({
+        ...accountTraits[mrrIndex],
+        visible: true
+      });
+      accountTraits.splice(mrrIndex, 1);
     }
 
-    return <TraitList traits={traits} />;
+    const filteredAccountTraits = filter(
+      accountTraits, trait => !startsWith(trait.name, 'sherlock_score')
+    );
+    mappedTraits = mappedTraits.concat(filteredAccountTraits);
+
+    return <TraitList traits={mappedTraits} />;
   }
 }

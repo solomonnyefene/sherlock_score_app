@@ -15,6 +15,15 @@ Types::User = GraphQL::ObjectType.define do
   field :score_change, types.Float, hash_key: "score_change"
   field :last_seen, types.Int, hash_key: "last_seen"
   field :first_seen, types.Int, hash_key: "first_seen"
+
+  field :last_seen do
+    type types.Int
+    resolve -> (person, args, ctx) {
+      db, score = ctx[:db], ctx[:score]
+      db.user_last_seen(person["id"], score.id)
+    }
+  end
+
   field :excluded do
     type !types.Boolean
     resolve -> (person, args, ctx) {
@@ -22,6 +31,7 @@ Types::User = GraphQL::ObjectType.define do
       db.user_blacklisted?(person["id"], score.id)
     }
   end
+
   field :trending_indicator do
     type types.String
     resolve -> (person, args, ctx) {
@@ -34,8 +44,8 @@ Types::User = GraphQL::ObjectType.define do
         "\xE2\x9D\x84"
       end
     }
-
   end
+
   field :score_over_time do
     type !types[!Types::OverTimeType]
     resolve -> (person, args, ctx) {
@@ -43,12 +53,14 @@ Types::User = GraphQL::ObjectType.define do
       db.score_over_time_for_user(score.id, person["id"], lookback: score.lookback)
     }
   end
+
   field :traits do
     type !types[!Types::Trait]
     resolve -> (person, args, ctx) {
       ctx[:db].traits_for_user(person["id"])
     }
   end
+
   field :events do
     type !types[!Types::EventCountType]
     resolve -> (person, args, ctx) {
@@ -58,6 +70,7 @@ Types::User = GraphQL::ObjectType.define do
       end
     }
   end
+
   field :breakdown do
     type !types[!Types::EventWeightType]
 
@@ -77,6 +90,7 @@ Types::User = GraphQL::ObjectType.define do
       )
     }
   end
+
   field :segments do
     type !types[!Types::Segment]
     resolve -> (person, args, ctx) {

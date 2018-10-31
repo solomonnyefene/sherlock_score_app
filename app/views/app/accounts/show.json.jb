@@ -1,0 +1,17 @@
+{
+  name: @name,
+  total_people_count: @total_people_count,
+  total_active_people_count: @total_active_people_count,
+  first_seen_date: @first_seen_date,
+  last_seen: @last_seen,
+  traits: @traits,
+  segments: @segments.map do |segment|
+    {
+      id: segment.id,
+      name: segment.name,
+      default: segment.default,
+    }
+  end,
+  score_over_time: @score_over_time,
+  excluded: @excluded,
+}

@@ -15,6 +15,7 @@ module App
         @segments = @score.segments.where(id: db.segments_by_user(user_id, @score.id))
         @traits = db.traits_for_user(user_id)
         @first_seen = db.user_first_seen(user_id)
+        @last_seen = db.user_last_seen(user_id, @score.id)
         @user_group_id = db.user_group(user_id)
         @user_group_name = db.group_name(
           group_id: @user_group_id,
