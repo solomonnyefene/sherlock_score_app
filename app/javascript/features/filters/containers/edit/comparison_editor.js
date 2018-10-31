@@ -4,7 +4,7 @@ import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import { injectStores } from 'lib/stores';
 import { noop, find, } from 'lodash';
 import ComparisonEditor from 'features/filters/components/edit/comparison_editor';
-import { NUMERIC_MODES, GROUPED_COMPARISON_MODES, } from 'features/filters/constants/index';
+import { NUMERIC_MODES, GROUPED_COMPARISON_MODES } from 'features/filters/constants/index';
 
 const stores = {
   scoresStore: 'scoresStore',
@@ -18,16 +18,20 @@ class ComparisonEditorContainer extends Component {
     min: PropTypes.number,
     max: PropTypes.number,
     options: PropTypes.arrayOf(PropTypes.shape({
-      key: PropTypes.string.isRequired,
-      label: PropTypes.string.isRequired,
-      comparisonString: PropTypes.bool.isRequired,
-      comparisonRange: PropTypes.bool.isRequired,
-    })).isRequired,
+      label: PropTypes.string,
+      options: PropTypes.arrayOf(PropTypes.shape({
+        key: PropTypes.string,
+        label: PropTypes.string,
+        comparisonString: PropTypes.bool,
+        comparisonRange: PropTypes.bool,
+      })),
+    })),
   };
 
   static defaultProps = {
     min: 0,
     max: 100,
+    options: GROUPED_COMPARISON_MODES,
   };
 
   _bound (value, min, max) {
@@ -73,7 +77,7 @@ class ComparisonEditorContainer extends Component {
     return (
       <ComparisonEditor
         comparisonMode={filter.comparisonMode}
-        comparisonModes={GROUPED_COMPARISON_MODES}
+        comparisonModes={options}
         comparisonString={filter.comparisonString}
         comparisonRangeMin={filter.comparisonRangeMin}
         comparisonRangeMax={filter.comparisonRangeMax}

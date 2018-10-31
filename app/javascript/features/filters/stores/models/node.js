@@ -4,6 +4,7 @@ import { noop, isNil, omitBy, uniqueId, } from 'lodash';
 import Event from './event';
 import Property from './property';
 import Score from './score';
+import Count from './count';
 import SignedUpAt from './signed_up_at';
 import LastActive from './last_active';
 import { AND, OR, } from '../../constants';
@@ -16,6 +17,7 @@ const FILTER_TYPES = {
   signed_up_at: SignedUpAt,
   last_active: LastActive,
   group_trait: Property,
+  count: Count,
 };
 
 const VALID_NODE_TYPES = Object.keys(FILTER_TYPES).concat([AND, OR]);

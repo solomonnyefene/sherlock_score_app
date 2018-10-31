@@ -1,0 +1,152 @@
+require 'rails_helper'
+
+RSpec.describe FilterTree::CountFilter do
+  let(:type) { 'count' }
+  let(:scope) { 'account' }
+  let(:timezone) { 'UTC' }
+  let(:score_id) { 1 }
+  let(:ambit) { 'total' }
+  let(:comparison_mode) { 'greater_than' }
+  let(:comparison_string) { '10' }
+  let(:comparison_range_min) { 1 }
+  let(:comparison_range_max) { 10 }
+
+  subject do
+    described_class.new(
+      type: type,
+      db: db,
+      scope: scope,
+      timezone: timezone,
+      score_id: score_id,
+      ambit: ambit,
+      comparison_mode: comparison_mode,
+      comparison_string: comparison_string,
+      comparison_range_min: comparison_range_min,
+      comparison_range_max: comparison_range_max
+    )
+  end
+
+  describe 'validations' do
+    context 'when type is not "count"' do
+      let(:type) { 'event' }
+
+      it 'is invalid' do
+        expect(subject.valid?).to eq false
+      end
+
+      it 'has a helpful error message' do
+        subject.valid?
+
+        expect(subject.errors.full_messages).to include 'Type is invalid'
+      end
+    end
+
+    context 'when score ID is absent' do
+      let(:score_id) { nil }
+
+      it 'is invalid' do
+        expect(subject.valid?).to eq false
+      end
+
+      it 'has a helpful error message' do
+        subject.valid?
+
+        expect(subject.errors.full_messages).to include "Score can't be blank"
+      end
+    end
+
+    context 'when score ID is an incorrect type' do
+      let(:score_id) { 3.14 }
+
+      it 'is invalid' do
+        expect(subject.valid?).to eq false
+      end
+
+      it 'has a helpful error message' do
+        subject.valid?
+
+        expect(subject.errors.full_messages).to include 'Score must be an integer'
+      end
+    end
+
+    context 'when ambit is an invalid type' do
+      let(:ambit) { 'inactive' }
+
+      it 'is invalid' do
+        expect(subject.valid?).to eq false
+      end
+
+      it 'has a helpful error message' do
+        subject.valid?
+
+        expect(subject.errors.full_messages).to include 'Ambit must be one of "total", "active"'
+      end
+    end
+
+    context 'when scope is user' do
+      let(:scope) { 'user' }
+
+      it 'is invalid' do
+        expect(subject.valid?).to eq false
+      end
+
+      it 'has a helpful error message' do
+        subject.valid?
+
+        expect(subject.errors.full_messages).to include 'Expression tree containing a "count" filter must have account scoping'
+      end
+    end
+
+    context 'when comparison mode is invalid' do
+      let(:comparison_mode) { 'greater_than_and_less_than' }
+
+      it 'is invalid' do
+        expect(subject.valid?).to eq false
+      end
+
+      it 'has a helpful error message' do
+        subject.valid?
+
+        expect(subject.errors.full_messages).to include 'Comparison mode must be one of "any_value", "empty", "contains", "starts_with", "begins_with", "ends_with", "equals", "greater_than", "less_than", "greater_than_or_equal_to", "less_than_or_equal_to", "in_range", "in"'
+      end
+    end
+  end
+
+  describe '#to_sql' do
+    let(:comparison_mode) { 'greater_than' }
+    let(:comparison_string) { '10' }
+
+    context 'when scope is account' do
+      let(:scope) { 'account' }
+
+      context 'when ambit is total' do
+        let(:ambit) { 'total' }
+
+        it 'returns an appropriate SQL query' do
+          expect(subject.to_sql).to eq(%[
+            SELECT group_id, COUNT(user_id) AS count
+            FROM user_groups
+            GROUP BY group_id
+            HAVING count > 1
+          ].squish)
+        end
+      end
+
+      context 'when ambit is active' do
+        let(:score_id) { 1 }
+        let(:ambit) { 'active' }
+
+        it 'returns an appropriate SQL query' do
+          expect(subject.to_sql).to eq(%[
+            SELECT group_id, COUNT(user_id) AS count
+            FROM user_groups
+            INNER JOIN profile_users USING(user_id)
+            WHERE profile_id = 1
+            GROUP BY group_id
+            HAVING count > 10
+          ].squish)
+        end
+      end
+    end
+  end
+end
