@@ -29,7 +29,10 @@ export default ({ traits, firstSeen, lastSeen, account, scoreId }) => {
       )
     }
     
-    mappedTraits[1].value = lastSeen ? `${lastSeen + 1} days ago` : 'Yesterday';
+    if (!isNil(lastSeen)) {
+      mappedTraits[1].value = lastSeen ? `${lastSeen + 1} days ago` : 'Yesterday';
+    }
+
     mappedTraits[2].value = isNil(firstSeen)
       ? <NoTenure />
       : `${moment.unix(parseInt(firstSeen) / 1000).fromNow(true)}`;
