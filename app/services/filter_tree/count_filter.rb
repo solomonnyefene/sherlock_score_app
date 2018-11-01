@@ -36,6 +36,14 @@ module FilterTree
 
     private
 
+    def score
+      @score ||= Score.find_by(id: score_id)
+    end
+
+    def lookback
+      score&.lookback
+    end
+
     def proper_scope
       if user_segment?
         errors.add(:base, 'Expression tree containing a "count" filter must have account scoping')
@@ -55,8 +63,9 @@ module FilterTree
       %[
         SELECT group_id, COUNT(user_id) AS count
         FROM user_groups
-        INNER JOIN profile_users USING(user_id)
+        INNER JOIN current_user_scores_#{lookback}d USING(user_id)
         WHERE profile_id = #{db.escape(score_id)}
+          AND score > 0
         GROUP BY group_id
         HAVING count #{comparison_sql}
       ].squish

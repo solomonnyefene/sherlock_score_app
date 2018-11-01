@@ -127,21 +127,24 @@ RSpec.describe FilterTree::CountFilter do
             SELECT group_id, COUNT(user_id) AS count
             FROM user_groups
             GROUP BY group_id
-            HAVING count > 1
+            HAVING count > 10
           ].squish)
         end
       end
 
       context 'when ambit is active' do
-        let(:score_id) { 1 }
+        let!(:event) { seed_event(name: 'visited site') }
+        let(:score) { create(:score, lookback: 7) }
+        let(:score_id) { score.id }
         let(:ambit) { 'active' }
 
         it 'returns an appropriate SQL query' do
           expect(subject.to_sql).to eq(%[
             SELECT group_id, COUNT(user_id) AS count
             FROM user_groups
-            INNER JOIN profile_users USING(user_id)
-            WHERE profile_id = 1
+            INNER JOIN current_user_scores_7d USING(user_id)
+            WHERE profile_id = #{score.id}
+              AND score > 0
             GROUP BY group_id
             HAVING count > 10
           ].squish)
