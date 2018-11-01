@@ -59,7 +59,7 @@ module FilterTree
     end
 
     def property
-      @property ||= @db.id_for_trait(@property_input)
+      nil # override
     end
 
     private

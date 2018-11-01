@@ -26,6 +26,14 @@ module FilterTree
       ].squish
     end
 
+    def property
+      @property ||= if scope == 'account'
+                      @db.id_for_group_trait(@property_input)
+                    else
+                      @db.id_for_user_trait(@property_input)
+                    end
+    end
+
     private
 
     def comparison_sql

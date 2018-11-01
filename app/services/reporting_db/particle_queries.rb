@@ -5,36 +5,32 @@ module ReportingDB
   # defining some interface.  They also rely on the methods defined in
   # ReportingDB::Connection: #query/2, #execute/2, #escape/1, #transaction/1
   module ParticleQueries
-    def event_exists?(id_or_name)
-      id_for_event(id_or_name).present?
-    end
-
-    def trait_exists?(id_or_name)
-      id_for_trait(id_or_name).present?
-    end
-
     def group_trait_exists?(id_or_name)
-      query(%[
-        SELECT id
-        FROM #{table}
-        WHERE id = ? OR name = ? AND scope = "group"
-      ].squish, id_or_name, id_or_name).first.try(:[], 'id')
+      !id_for_group_trait(id_or_name).nil?
     end
 
     def id_for_event(id_or_name)
       id_for_particle('events', id_or_name)
     end
 
-    def id_for_trait(id_or_name)
-      id_for_particle('traits', id_or_name)
+    def id_for_user_trait(id_or_name)
+      id_for_particle('user_traits', id_or_name)
+    end
+
+    def id_for_group_trait(id_or_name)
+      id_for_particle('group_traits', id_or_name)
     end
 
     def traits
-      query('SELECT * FROM traits').to_a
+      query(%[
+        SELECT id, name, "user" scope FROM user_traits
+        UNION ALL
+        SELECT id, name, "group" scope FROM group_traits
+      ]).to_a
     end
 
     def has_group_traits?
-      query('SELECT * FROM traits WHERE scope="group" LIMIT 1').to_a.any?
+      query('SELECT * FROM group_traits LIMIT 1').to_a.any?
     end
 
     def events
