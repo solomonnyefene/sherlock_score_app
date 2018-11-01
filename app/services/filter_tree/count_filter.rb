@@ -47,7 +47,7 @@ module FilterTree
         SELECT group_id, COUNT(user_id) AS count
         FROM user_groups
         GROUP BY group_id
-        HAVING count > 1
+        HAVING count #{comparison_sql}
       ].squish
     end
 
