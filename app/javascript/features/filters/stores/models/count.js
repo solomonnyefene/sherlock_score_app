@@ -121,7 +121,17 @@ class Count extends Model {
     const js = {
       score_id: this.scoreId,
       ambit: this.ambit,
+      comparison_mode: this.comparisonMode,
     };
+
+    if (this.requiresComparisonString) {
+      js.comparison_string = this.comparisonString;
+    }
+
+    if (this.requiresComparisonRange) {
+      js.comparison_range_min = this.comparisonRangeMin;
+      js.comparison_range_max = this.comparisonRangeMax;
+    }
 
     return omitBy(js, isNil);
   }

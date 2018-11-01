@@ -9,8 +9,7 @@ const HumanizeCountOperand = ({ ambit, children }) => {
     <span className={styles.summary}>
       <span className={styles.type}>Users</span>
       <span className={styles.value}>{ambit}</span>
-      {' '}
-      users
+      {' users '}
       {children}
     </span>
   );
