@@ -78982,6 +78982,52 @@ VALUES
 UNLOCK TABLES;
 
 
+# Dump of table user_traits
+# ------------------------------------------------------------
+
+DROP TABLE IF EXISTS `user_traits`;
+
+CREATE TABLE `user_traits` (
+  id    INT NOT NULL PRIMARY KEY,
+  name  VARCHAR(250) NOT NULL
+) ENGINE=MyISAM DEFAULT CHARSET=latin1;
+
+LOCK TABLES `user_traits` WRITE;
+/*!40000 ALTER TABLE `user_traits` DISABLE KEYS */;
+
+INSERT INTO `user_traits` (`id`, `name`)
+VALUES
+	(1,'organization'),
+	(2,'area'),
+	(3,'name'),
+	(4,'shadowed_user'),
+	(5,'location'),
+	(6,'customer_id'),
+	(7,'email'),
+	(8,'role'),
+	(9,'url'),
+	(10,'company.id'),
+	(11,'company.created_at'),
+	(12,'default_trail'),
+	(13,'company.name'),
+	(14,'created_at');
+
+/*!40000 ALTER TABLE `user_traits` ENABLE KEYS */;
+UNLOCK TABLES;
+
+
+# Dump of table group_traits
+# ------------------------------------------------------------
+
+DROP TABLE IF EXISTS `group_traits`;
+
+CREATE TABLE `group_traits` (
+  id    INT NOT NULL PRIMARY KEY,
+  name  VARCHAR(250) NOT NULL
+) ENGINE=MyISAM DEFAULT CHARSET=latin1;
+
+
+
 # Dump of table user_active_days
 # ------------------------------------------------------------
 
