@@ -150,10 +150,26 @@ module Providers
               users.user_id as id,
               c.last_value as customer_id,
               e.last_value as email,
-              ROUND(score_today * 100, 1) AS score,
+              ROUND(score * 100, 1) AS score,
               ROUND(score_yesterday * 100, 1) AS score_yesterday
             FROM segment_users_joined users
-            LEFT JOIN current_user_score_trends_#{lookback}d USING (user_id, profile_id)
+            LEFT JOIN (
+              SELECT
+                user_id,
+                1 - EXP(SUM(IF(days_ago < ?, score, 0))
+                        * (SELECT -lambda FROM score_parameters
+                           WHERE duration = ?
+                           AND profile_id = ?))
+                  AS score,
+                1 - EXP(SUM(IF(days_ago BETWEEN 1 AND ?, score, 0))
+                        * (SELECT -lambda FROM score_parameters
+                           WHERE duration = ?
+                           AND profile_id = ?))
+                  AS score_yesterday
+              FROM user_event_profile_scores
+              WHERE days_ago <= ? AND profile_id = ?
+              GROUP BY user_id
+            ) user_scores USING (user_id)
             LEFT JOIN user_traits_resolved_values c
               ON c.user_id = users.user_id
               AND c.trait_name = 'customer_id'
@@ -164,7 +180,8 @@ module Providers
             ORDER BY score DESC
             LIMIT #{ LIMIT }
             OFFSET #{ offset }
-          ].squish, segment_id, score.id).to_a
+          ].squish, score.lookback, score.lookback, score.id, score.lookback, score.lookback, score.id,
+            score.lookback, score.id, segment_id, score.id).to_a
         end
 
         def prev_page?

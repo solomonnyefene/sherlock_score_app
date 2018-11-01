@@ -97,8 +97,18 @@ module ReportingDB
     private
 
     def pull_events(profile_id:, score_lookback:, event_lookback:, events:, by: 'active_users', order: 'DESC', limit: 50, offset: 0, group_id: nil)
-      table = event_lookback == 0 ? "user_event_counts_all_time" : "event_user_totals_#{event_lookback}d"
-      col = event_lookback === 0 ? "count" : "total"
+      table = if event_lookback == 0
+                'user_event_counts_all_time'
+              else
+                %[
+                  (
+                    SELECT user_id, event_id, SUM(count) AS count
+                    FROM user_event_counts
+                    WHERE days_ago < #{escape(event_lookback)}
+                    GROUP BY event_id, user_id
+                  )
+                ].squish
+              end
 
       args = [score_lookback, profile_id, score_lookback, profile_id, profile_id]
 
@@ -141,8 +151,8 @@ module ReportingDB
           SELECT
             event_id AS id,
             COUNT(eut.user_id) AS active_users,
-            CAST(SUM(#{col}) AS UNSIGNED) AS total_events,
-            SUM(#{col}) / COUNT(eut.user_id) as avg_times_per_user,
+            CAST(SUM(count) AS UNSIGNED) AS total_events,
+            SUM(count) / COUNT(eut.user_id) as avg_times_per_user,
             AVG(score) AS avg_score
           FROM profile_users
           INNER JOIN #{table} eut USING (user_id)
