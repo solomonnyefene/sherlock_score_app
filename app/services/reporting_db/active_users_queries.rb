@@ -240,7 +240,7 @@ module ReportingDB
           score_last_period,
           (score - score_yesterday) as score_change
         FROM profile_users
-        INNER JOIN user_traits_resolved_values utrv
+        INNER JOIN user_traits_with_values utrv
           ON profile_users.user_id = utrv.user_id AND utrv.trait_name = "email"
         LEFT JOIN (
           SELECT

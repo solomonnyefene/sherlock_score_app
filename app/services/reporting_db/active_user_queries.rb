@@ -19,7 +19,7 @@ module ReportingDB
     def user_first_seen(user_id)
       query(%[
         SELECT #{tenure_expr('last_value')} as first_seen
-        FROM user_traits_resolved_values
+        FROM user_traits_with_values
         JOIN traits t ON t.id = trait_id
         WHERE user_id = ? AND name = '#{CREATED_AT_TRAIT}'
       ].squish, user_id).to_a.first.try(:[], 'first_seen')
@@ -35,7 +35,7 @@ module ReportingDB
           score - score_yesterday AS score_change,
           (
             SELECT last_value
-            FROM user_traits_resolved_values
+            FROM user_traits_with_values
             WHERE trait_name = 'email' AND user_id = ?
           ) AS email,
           last_seen
@@ -86,7 +86,7 @@ module ReportingDB
         SELECT
           name,
           last_value as value
-        FROM user_traits_resolved_values
+        FROM user_traits_with_values
         JOIN traits t ON t.id = trait_id
         WHERE user_id = ?;
       ].squish, user_id)

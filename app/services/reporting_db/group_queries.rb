@@ -462,7 +462,7 @@ module ReportingDB
         SELECT
           trait_name as name,
           last_value as lastValue
-        FROM group_traits_resolved_values
+        FROM group_traits_with_values
         WHERE group_id = ?
       ].squish, group_id).to_a
     end
@@ -472,7 +472,7 @@ module ReportingDB
         SELECT
           group_id,
           last_value as value
-        FROM group_traits_resolved_values
+        FROM group_traits_with_values
         WHERE trait_name = ?
       ].squish, trait_name).to_a
     end
