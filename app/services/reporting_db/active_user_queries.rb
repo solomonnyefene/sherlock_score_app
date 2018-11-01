@@ -25,6 +25,14 @@ module ReportingDB
       ].squish, user_id).to_a.first.try(:[], 'first_seen')
     end
 
+    def user_last_seen(user_id, profile_id)
+      query(%[
+        SELECT min(days_ago) as last_seen
+        FROM user_event_profile_scores
+        WHERE user_id = ? AND profile_id = ?
+      ].squish, user_id, profile_id).to_a.first.try(:[], 'last_seen')
+    end
+
     def active_user(profile_id, user_id, lookback: 7)
       query(%[
         SELECT
@@ -37,11 +45,9 @@ module ReportingDB
             SELECT last_value
             FROM user_traits_resolved_values
             WHERE trait_name = 'email' AND user_id = ?
-          ) AS email,
-          last_seen
+          ) AS email
         FROM (
           SELECT
-            MIN(days_ago) AS last_seen,
             1 - EXP(SUM(IF(days_ago < ?, score, 0))
                     * (SELECT -lambda FROM score_parameters
                        WHERE duration = ?

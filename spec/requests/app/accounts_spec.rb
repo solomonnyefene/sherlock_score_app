@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe 'GET /app/scores/:score_id/accounts/stats' do
+RSpec.describe 'GET /app/scores/:score_id/accounts-stats' do
   let(:json) { Oj.load(response.body, symbol_keys: true) }
   let(:user) { create(:user, :registered) }
   let(:product) { user.products.first }
@@ -11,7 +11,7 @@ RSpec.describe 'GET /app/scores/:score_id/accounts/stats' do
 
   context 'when not authenticated' do
     it 'returns a 401 Unauthenticated' do
-      get "/app/scores/#{score.id}/accounts/stats"
+      get "/app/scores/#{score.id}/accounts-stats"
 
       expect(response.status).to eq(401)
       expect(json).to eq(error: 'You need to sign in or sign up before continuing.')
@@ -25,7 +25,7 @@ RSpec.describe 'GET /app/scores/:score_id/accounts/stats' do
       before { user.accounts.first.subscription.update(status: :canceled) }
 
       it 'returns a 403 Forbidden' do
-        get "/app/scores/#{score.id}/accounts/stats"
+        get "/app/scores/#{score.id}/accounts-stats"
 
         expect(response.status).to eq(403)
         expect(json).to eq(
@@ -37,7 +37,7 @@ RSpec.describe 'GET /app/scores/:score_id/accounts/stats' do
 
     context 'when authorized' do
       it 'returns a 200 OK' do
-        get "/app/scores/#{score.id}/accounts/stats"
+        get "/app/scores/#{score.id}/accounts-stats"
 
         expect(response.status).to eq(200)
       end

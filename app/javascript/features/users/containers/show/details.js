@@ -1,7 +1,8 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
-import { findWhere } from 'underscore';
+import find from 'lodash/find';
+import isNil from 'lodash/isNil';
 
 import styles from './details.scss';
 import Select from 'components/km_select';
@@ -10,7 +11,7 @@ import Graph from './graph';
 import Traits from './traits';
 import ActivityTable from './activity_table';
 import Segments from 'components/segments';
-import Avatar from 'components/avatar';
+import DetailAvatarBox from 'components/detail_avatar_box';
 import lookup from 'decorators/simple_lookup';
 import { track } from 'util/track';
 
@@ -36,7 +37,11 @@ const shouldUpdate = (prevProps, props) => (
 export default class UserDetails extends Component {
   static propTypes = {
     lookup: PropTypes.object,
-    scoresStore: MobxTypes.observableObject.isRequired,
+    scoresStore: MobxTypes.observableObject.isRequired
+  };
+
+  static defaultProps = {
+    lookup: {}
   };
 
   state = {
@@ -44,7 +49,7 @@ export default class UserDetails extends Component {
   };
 
   componentDidMount () {
-    track('Person detail page viewed');
+   track('Person detail page viewed');
   }
 
   onLookbackChange = ({ key }) => {
@@ -52,18 +57,19 @@ export default class UserDetails extends Component {
   };
 
   render () {
-    if (!this.props.lookup) return null;
-
     const {
       email,
       segments,
       traits,
       first_seen,
       last_seen,
-      account
+      account,
+      score_over_time,
+      score,
+      excluded
     } = this.props.lookup;
   
-    const nameTrait = findWhere(traits, { name: 'name' }) || {};
+    const nameTrait = find(traits, { name: 'name' }) || {};
 
     const scoreId = this.props.scoresStore.currentScoreId;
 
@@ -71,15 +77,17 @@ export default class UserDetails extends Component {
       <div className={styles.wrapper}>
         <div className={styles.left}>
           <Card>
-            <div className={styles.photoContainer}>
-              <Avatar
-                email={email}
-                size={75}
-                className={styles.center}
-              />
-              <h1>{nameTrait.value || email}</h1>
-              {nameTrait.value && <h2>{email}</h2>}
-            </div>
+            <DetailAvatarBox
+              scope="user"
+              id={this.props.id}
+              scoreId={scoreId}
+              excluded={excluded}
+              email={email}
+              size={75}
+              className={styles.center}
+              title={nameTrait.value || email}
+              subtitle={nameTrait.value ? email : ''}
+            />
             <Traits
               firstSeen={first_seen}
               lastSeen={last_seen}
@@ -92,7 +100,7 @@ export default class UserDetails extends Component {
         </div>
         <div className={styles.right}>
           <Card className={styles.chartCard}>
-            <Graph graphData={this.props.lookup}/>
+            <Graph scoreOverTime={score_over_time} score={score} />
           </Card> 
           <Card className={styles.tableCard}>
             <div className={styles.tableContainer}>

@@ -1,5 +1,8 @@
-import { isFinite, isNaN, isNull, isNumber } from 'underscore';
 import moment from 'moment';
+import isFinite from 'lodash/isFinite';
+import isNaN from 'lodash/isNaN';
+import isNull from 'lodash/isNull';
+import isNumber from 'lodash/isNumber';
 
 const DEFAULT_DATE_FORMAT = 'll';
 
@@ -123,4 +126,22 @@ export const oxfordify = function (list, separator) {
   } else {
     return '';
   }
+};
+
+export const improvement = function (current, previous) {
+  return (current - previous) / previous;
+};
+
+export const formattedImprovement = function (current, previous, maxDigits = 1) {
+  const percentage = improvement(current, previous) * 100;
+
+  if(!percentage) {
+    return ''
+  };
+
+  if(!isFinite(percentage)) {
+    return percentage > 0 ? '+∞%' : '-∞%';
+  }
+
+  return `${percentage > 0 ? '+' : ''}${round(percentage, maxDigits)}%`;
 };

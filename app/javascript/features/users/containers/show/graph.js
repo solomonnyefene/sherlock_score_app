@@ -1,11 +1,13 @@
 import React from 'react';
 import moment from 'moment';
 import createRange from 'lodash/range';
+import last from 'lodash/last';
 
 import Select from 'components/km_select';
 import theme from '../../../../lib/ui_common/score_theme.scss';
 import LineChart from 'components/charts/line';
 import Donut from 'components/donut';
+import Delta from 'components/delta';
 import styles from './graph.scss';
 import { round } from 'util/format';
 import PercentageColors, { colors } from 'util/percentage_colors';
@@ -21,6 +23,10 @@ const OPTIONS = [
 export default class GraphContainer extends React.Component {
   state = {
     period: 30
+  };
+
+  static defaultProps = {
+    scoreOverTime: []
   };
 
   handleChangePeriod = ({ key }) => {
@@ -46,29 +52,24 @@ export default class GraphContainer extends React.Component {
   };
 
   render() {
-    const { graphData } = this.props;
+    const { scoreOverTime } = this.props;
 
     let score;
-    let improvement;
-    let positiveImprovement;
+    let yesterday;
     let donutColor = colors[0];
     let mappedGraphData;
   
-    if (graphData) {
-      score = round(graphData.score * 100, 1);
-      donutColor = PercentageColors(score);
+    if (scoreOverTime && scoreOverTime.length) {
       mappedGraphData = this.getGraphData(
-        graphData.score_over_time,
+        scoreOverTime,
         this.state.period,
         this.context.lastExport
       );
     
-      const graphDataLength = mappedGraphData.length;
-      const final = mappedGraphData[graphDataLength - 1].score;
-      const initial = mappedGraphData[graphDataLength - 2].score;
-      const delta = ((final - initial) / initial) * 100;
-      improvement = isFinite(delta) ? round(Math.abs(delta), 1).toString() : '∞';
-      positiveImprovement = delta > 0 && styles.positive;
+      score = last(mappedGraphData).score;
+      donutColor = PercentageColors(score);
+
+      yesterday = mappedGraphData[mappedGraphData.length - 2].score;
     }
 
     return (
@@ -92,14 +93,7 @@ export default class GraphContainer extends React.Component {
                 />
               </div>
               <div className={styles.numberWrapper}>
-                {improvement && (
-                  <React.Fragment>
-                    <span className={`${styles.number} ${positiveImprovement}`}>
-                      {positiveImprovement ? '+' : '-'}{improvement}%
-                    </span>
-                    {'  '} vs yesterday
-                  </React.Fragment>
-                )}
+                <Delta current={score} previous={yesterday} />
               </div>
             </div>
           </div>

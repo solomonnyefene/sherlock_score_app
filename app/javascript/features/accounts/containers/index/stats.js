@@ -14,7 +14,7 @@ import styles from './stats.scss';
 const path = ({ scoresStore }) => {
   const scoreId = scoresStore.currentScoreId;
 
-  return `/app/scores/${scoreId}/accounts/stats`;
+  return `/app/scores/${scoreId}/accounts-stats`;
 };
 
 const shouldUpdate = (prevProps, props) => (
