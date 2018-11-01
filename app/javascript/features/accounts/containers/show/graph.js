@@ -1,7 +1,6 @@
 import React from 'react';
 import moment from 'moment';
 import createRange from 'lodash/range';
-import get from 'lodash/get';
 import first from 'lodash/first';
 import Select from 'components/km_select';
 import MetricSelect from 'components/select';
@@ -9,6 +8,7 @@ import MetricSelect from 'components/select';
 import theme from 'lib/ui_common/score_theme.scss';
 import LineChart from 'components/charts/line';
 import Donut from 'components/donut';
+import Delta from 'components/delta';
 import styles from './graph.scss';
 import { round } from 'util/format';
 import { track } from 'util/track';
@@ -98,8 +98,7 @@ export default class GraphContainer extends React.Component {
     let graphData;
     let score;
     let percentage;
-    let improvement;
-    let positiveImprovement;
+    let yesterday;
     let donutColor = metric.color;
 
     if (scoreOverTime) {
@@ -111,12 +110,7 @@ export default class GraphContainer extends React.Component {
         this.context.lastExport
       );
       
-      const graphDataLength = graphData.length;
-      const final = graphData[graphDataLength - 1].score;
-      const initial = graphData[graphDataLength - 2].score;
-      const delta = ((final - initial) / initial) * 100;
-      improvement = isFinite(delta) ? round(Math.abs(delta), 1).toString() : '∞';
-      positiveImprovement = delta > 0 && styles.positive;
+      yesterday = graphData[graphData.length - 2].score;
 
       if (metric.getMetricColor) {
         donutColor = metric.getMetricColor(scoreOverTime);
@@ -151,14 +145,7 @@ export default class GraphContainer extends React.Component {
                 />
               </div>
               <div className={styles.numberWrapper}>
-                {improvement && (
-                  <React.Fragment>
-                    <span className={`${styles.number} ${positiveImprovement}`}>
-                      {positiveImprovement ? '+' : '-'}{improvement}%
-                    </span>
-                    {'  '} vs yesterday
-                  </React.Fragment>
-                )}
+                <Delta current={score} previous={yesterday} />
               </div>
             </div>
           </div>

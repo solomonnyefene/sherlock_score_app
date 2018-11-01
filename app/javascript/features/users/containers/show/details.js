@@ -10,7 +10,7 @@ import Graph from './graph';
 import Traits from './traits';
 import ActivityTable from './activity_table';
 import Segments from 'components/segments';
-import Avatar from 'components/avatar_box';
+import AvatarBox from 'components/avatar_box';
 import lookup from 'decorators/simple_lookup';
 import { track } from 'util/track';
 
@@ -36,7 +36,11 @@ const shouldUpdate = (prevProps, props) => (
 export default class UserDetails extends Component {
   static propTypes = {
     lookup: PropTypes.object,
-    scoresStore: MobxTypes.observableObject.isRequired,
+    scoresStore: MobxTypes.observableObject.isRequired
+  };
+
+  static defaultProps = {
+    lookup: {}
   };
 
   state = {
@@ -44,7 +48,7 @@ export default class UserDetails extends Component {
   };
 
   componentDidMount () {
-    track('Person detail page viewed');
+   track('Person detail page viewed');
   }
 
   onLookbackChange = ({ key }) => {
@@ -52,15 +56,15 @@ export default class UserDetails extends Component {
   };
 
   render () {
-    if (!this.props.lookup) return null;
-
     const {
       email,
       segments,
       traits,
       first_seen,
       last_seen,
-      account
+      account,
+      score_over_time,
+      score
     } = this.props.lookup;
   
     const nameTrait = findWhere(traits, { name: 'name' }) || {};
@@ -71,11 +75,11 @@ export default class UserDetails extends Component {
       <div className={styles.wrapper}>
         <div className={styles.left}>
           <Card>
-            <Avatar
+            <AvatarBox
               email={email}
               size={75}
               className={styles.center}
-              subtitle={nameTrait.value}
+              title={nameTrait.value}
             />
             <Traits
               firstSeen={first_seen}
@@ -89,7 +93,7 @@ export default class UserDetails extends Component {
         </div>
         <div className={styles.right}>
           <Card className={styles.chartCard}>
-            <Graph graphData={this.props.lookup}/>
+            <Graph scoreOverTime={score_over_time} score={score} />
           </Card> 
           <Card className={styles.tableCard}>
             <div className={styles.tableContainer}>

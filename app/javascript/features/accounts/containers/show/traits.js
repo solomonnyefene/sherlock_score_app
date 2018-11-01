@@ -22,9 +22,13 @@ export default ({ totaPeopleCount, totalActivePeopleCount, firstSeen, lastSeen, 
   if(traits) {
     mappedTraits[0].value = totalActivePeopleCount.toString();
     mappedTraits[1].value = totaPeopleCount.toString();
-    mappedTraits[2].value = lastSeen
-      ? 'Yesterday'
-      : `${lastSeen + 1} days ago`;
+
+    if (!isNil(lastSeen)) {
+      mappedTraits[2].value = lastSeen
+        ? 'Yesterday'
+        : `${lastSeen + 2} days ago`;
+    }
+
     mappedTraits[3].value = isNil(firstSeen)
       ? <NoTenure />
       : `${moment.unix(firstSeen / 1000).fromNow(true)}`;
@@ -47,7 +51,7 @@ export default ({ totaPeopleCount, totalActivePeopleCount, firstSeen, lastSeen, 
       accountTraits, trait => !startsWith(trait.name, 'sherlock_score')
     );
     mappedTraits = mappedTraits.concat(filteredAccountTraits);
-
-    return <TraitList traits={mappedTraits} />;
   }
+
+  return <TraitList traits={mappedTraits} />;
 }

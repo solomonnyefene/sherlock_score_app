@@ -1,6 +1,7 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
+import isUndefined from 'lodash/isUndefined';
 
 import styles from './details.scss';
 import Avatar from 'components/avatar_box';
@@ -29,7 +30,11 @@ const shouldUpdate = (prevProps, props) => (
 export default class AccountDetails extends Component {
   static propTypes = {
     lookup: PropTypes.object,
-    scoresStore: MobxTypes.observableObject.isRequired,
+    scoresStore: MobxTypes.observableObject.isRequired
+  };
+
+  static defaultProps = {
+    lookup: {}
   };
 
   static contextTypes = {
@@ -50,8 +55,6 @@ export default class AccountDetails extends Component {
     const { stripe_plan_id } = this.context.subscription
     const { id } = this.props;
 
-    if (!this.props.lookup) return null;
-
     const {
       name,
       total_people_count,
@@ -66,7 +69,7 @@ export default class AccountDetails extends Component {
 
     const scoreId = this.props.scoresStore.currentScoreId;
 
-    const nameLabel = name || id.toString();
+    const nameLabel = name || (!isUndefined(name) && id.toString());
     let email = 'none';
 
     if (name) {
@@ -88,7 +91,7 @@ export default class AccountDetails extends Component {
               email={email}
               size={75}
               className={styles.center}
-              subtitle={nameLabel}
+              title={nameLabel}
             />
             <Traits
               id={scoreId}
