@@ -55137,6 +55137,21 @@ CREATE TABLE `group_traits_resolved_values` (
 
 
 
+# Dump of table group_traits_with_values
+# ------------------------------------------------------------
+
+DROP VIEW IF EXISTS `group_traits_with_values`;
+
+CREATE TABLE `group_traits_with_values` (
+   `group_id` INT(11) NOT NULL,
+   `trait_id` TINYINT(4) NOT NULL,
+   `trait_name` VARCHAR(32) NOT NULL,
+   `last_value_id` INT(11) NOT NULL,
+   `last_value` VARCHAR(192) NOT NULL
+) ENGINE=MyISAM;
+
+
+
 # Dump of table groups
 # ------------------------------------------------------------
 
@@ -1002236,6 +1002251,21 @@ CREATE TABLE `user_traits_resolved_values` (
 
 
 
+# Dump of table user_traits_with_values
+# ------------------------------------------------------------
+
+DROP VIEW IF EXISTS `user_traits_with_values`;
+
+CREATE TABLE `user_traits_with_values` (
+   `user_id` INT(11) NOT NULL,
+   `trait_id` TINYINT(4) NOT NULL,
+   `trait_name` VARCHAR(32) NOT NULL,
+   `last_value_id` INT(11) NOT NULL,
+   `last_value` VARCHAR(192) NOT NULL
+) ENGINE=MyISAM;
+
+
+
 # Dump of table users
 # ------------------------------------------------------------
 
@@ -1005999,6 +1006029,21 @@ AS SELECT
 FROM ((`group_trait_values` `gtv` join `traits` `t` on((`t`.`id` = `gtv`.`trait_id`))) join `trait_values` `tv` on((`tv`.`id` = `gtv`.`last_value_id`)));
 
 
+# Replace placeholder table for group_traits_with_values with correct view syntax
+# ------------------------------------------------------------
+
+DROP TABLE `group_traits_with_values`;
+
+CREATE ALGORITHM=UNDEFINED VIEW `group_traits_with_values`
+AS SELECT
+   `gtv`.`group_id` AS `group_id`,
+   `t`.`id` AS `trait_id`,
+   `t`.`name` AS `trait_name`,
+   `gtv`.`last_value_id` AS `last_value_id`,
+   `tv`.`value` AS `last_value`
+FROM ((`group_trait_values` `gtv` join `group_traits` `t` on((`t`.`id` = `gtv`.`trait_id`))) join `trait_values` `tv` on((`tv`.`id` = `gtv`.`last_value_id`)));
+
+
 # Replace placeholder table for users_segments with correct view syntax
 # ------------------------------------------------------------
 
@@ -1006306,6 +1006351,21 @@ AS SELECT
    `utv`.`last_value_id` AS `last_value_id`,
    `tv`.`value` AS `last_value`
 FROM ((`user_trait_values` `utv` join `traits` `t` on((`t`.`id` = `utv`.`trait_id`))) join `trait_values` `tv` on((`tv`.`id` = `utv`.`last_value_id`)));
+
+
+# Replace placeholder table for user_traits_with_values with correct view syntax
+# ------------------------------------------------------------
+
+DROP TABLE `user_traits_with_values`;
+
+CREATE ALGORITHM=UNDEFINED VIEW `user_traits_with_values`
+AS SELECT
+   `utv`.`user_id` AS `user_id`,
+   `t`.`id` AS `trait_id`,
+   `t`.`name` AS `trait_name`,
+   `utv`.`last_value_id` AS `last_value_id`,
+   `tv`.`value` AS `last_value`
+FROM ((`user_trait_values` `utv` join `user_traits` `t` on((`t`.`id` = `utv`.`trait_id`))) join `trait_values` `tv` on((`tv`.`id` = `utv`.`last_value_id`)));
 
 
 # Replace placeholder table for segment_groups_joined with correct view syntax
