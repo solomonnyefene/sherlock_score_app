@@ -10,13 +10,13 @@ export default ({ scoreId, segments, label = 'account' }) => {
   if (segments) {
     content = !segments.length
       ? <p>No segments yet for this {label}.</p>
-      : (
+      : segments.map(segment => (
         <div key={segment.id} className={styles.segment}>
           <Link to={`/scores/${scoreId}/segments/${segment.id}`}>
             <Badge>{segment.name}</Badge>
           </Link>
         </div>
-      );
+      ));
   }
 
   return (
