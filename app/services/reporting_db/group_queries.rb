@@ -72,7 +72,7 @@ module ReportingDB
         ) user_scores USING (user_id)
         LEFT JOIN user_trait_values utv
           ON utv.user_id = user_scores.user_id
-         AND utv.trait_id = (SELECT id FROM traits WHERE name = ? AND scope = 'user')
+         AND utv.trait_id = (SELECT id FROM user_traits WHERE name = ?)
         LEFT JOIN trait_values tv ON tv.id = last_value_id
         WHERE profile_id = ?
           AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
@@ -134,7 +134,7 @@ module ReportingDB
         INNER JOIN groups USING (id)
         LEFT JOIN group_trait_values gtv
           ON gtv.group_id = group_scores.id
-         AND gtv.trait_id = (SELECT id FROM traits WHERE name = ? AND scope = 'group')
+         AND gtv.trait_id = (SELECT id FROM group_traits WHERE name = ?)
         LEFT JOIN trait_values tv ON tv.id = last_value_id
         WHERE groups.id NOT IN (#{BLACKLISTED_GROUPS})
         ORDER BY `#{escape(by)}` #{escape(order)}
@@ -219,7 +219,7 @@ module ReportingDB
         FROM groups
         LEFT JOIN group_trait_values gtv
           ON gtv.group_id = groups.id
-         AND gtv.trait_id = (SELECT id FROM traits WHERE name = ? AND scope = 'group')
+         AND gtv.trait_id = (SELECT id FROM group_traits WHERE name = ?)
         LEFT JOIN trait_values tv ON tv.id = last_value_id
         WHERE groups.id = ?
       ].squish, display_trait, group_id).to_a.first.try(:[], 'name')
@@ -234,7 +234,7 @@ module ReportingDB
         INNER JOIN profile_users USING (user_id)
         LEFT JOIN user_trait_values utv
           ON utv.user_id = user_groups.user_id
-         AND utv.trait_id = (SELECT id FROM traits WHERE name = ? AND scope = 'user')
+         AND utv.trait_id = (SELECT id FROM user_traits WHERE name = ?)
         LEFT JOIN trait_values tv ON tv.id = last_value_id
         WHERE groups.id = ?
           AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
@@ -308,7 +308,7 @@ module ReportingDB
         ) group_scores
         LEFT JOIN group_trait_values gtv
           ON gtv.group_id = group_scores.id
-         AND gtv.trait_id = (SELECT id FROM traits WHERE name = ? AND scope = 'group')
+         AND gtv.trait_id = (SELECT id FROM group_traits WHERE name = ?)
         LEFT JOIN trait_values tv ON tv.id = last_value_id
         WHERE group_scores.id NOT IN (#{BLACKLISTED_GROUPS})
         ORDER BY count DESC
@@ -361,7 +361,7 @@ module ReportingDB
           ) user_scores USING (user_id)
           LEFT JOIN user_trait_values utv
             ON utv.user_id = user_scores.user_id
-           AND utv.trait_id = (SELECT id FROM traits WHERE name = ? AND scope = 'user')
+           AND utv.trait_id = (SELECT id FROM user_traits WHERE name = ?)
           LEFT JOIN trait_values tv ON tv.id = last_value_id
           WHERE profile_id = ?
             AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
@@ -414,11 +414,11 @@ module ReportingDB
         ) AS scores USING (user_id)
         INNER JOIN user_trait_values email_utv
            ON email_utv.user_id = user_groups.user_id
-          AND email_utv.trait_id = (SELECT id FROM traits WHERE name = 'email' AND scope = 'user')
+          AND email_utv.trait_id = (SELECT id FROM user_traits WHERE name = 'email')
         INNER JOIN trait_values email_tv ON email_tv.id = email_utv.last_value_id
         LEFT JOIN user_trait_values created_at_utv
            ON created_at_utv.user_id = user_groups.user_id
-          AND created_at_utv.trait_id = (SELECT id FROM traits WHERE name = '#{CREATED_AT_TRAIT}' AND scope = 'user')
+          AND created_at_utv.trait_id = (SELECT id FROM user_traits WHERE name = '#{CREATED_AT_TRAIT}')
         LEFT JOIN trait_values created_at_tv ON created_at_tv.id = created_at_utv.last_value_id
         WHERE profile_id = ?
           AND group_id = ?
@@ -487,7 +487,7 @@ module ReportingDB
               FROM user_groups
               INNER JOIN user_trait_values utv
                  ON utv.user_id = user_groups.user_id
-                AND utv.trait_id = (SELECT id FROM traits WHERE name = '#{CREATED_AT_TRAIT}' AND scope = 'user')
+                AND utv.trait_id = (SELECT id FROM user_traits WHERE name = '#{CREATED_AT_TRAIT}')
               INNER JOIN trait_values tv ON tv.id = last_value_id
               WHERE group_id = ?
             )
@@ -495,7 +495,7 @@ module ReportingDB
         FROM groups
         LEFT JOIN group_trait_values gtv
            ON gtv.group_id = groups.id
-          AND gtv.trait_id = (SELECT id FROM traits WHERE name = '#{CREATED_AT_TRAIT}' AND scope = 'group')
+          AND gtv.trait_id = (SELECT id FROM group_traits WHERE name = '#{CREATED_AT_TRAIT}')
         LEFT JOIN trait_values tv ON tv.id = last_value_id
         WHERE groups.id = ?
       ].squish, group_id, group_id).first.values.first
