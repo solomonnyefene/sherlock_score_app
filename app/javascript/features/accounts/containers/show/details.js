@@ -4,7 +4,7 @@ import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import isUndefined from 'lodash/isUndefined';
 
 import styles from './details.scss';
-import Avatar from 'components/avatar_box';
+import DetailAvatarBox from 'components/detail_avatar_box';
 import Card from 'components/card';
 import TabbedView from 'components/tabbed_view';
 
@@ -64,7 +64,7 @@ export default class AccountDetails extends Component {
       traits,
       segments,
       score_over_time,
-      excluded,
+      excluded
     } = this.props.lookup;
 
     const scoreId = this.props.scoresStore.currentScoreId;
@@ -87,7 +87,11 @@ export default class AccountDetails extends Component {
       <div className={styles.wrapper}>
         <div className={styles.left}>
           <Card>
-            <Avatar
+            <DetailAvatarBox
+              scope="account"
+              id={id}
+              scoreId={scoreId}
+              excluded={excluded}
               email={email}
               size={75}
               className={styles.center}

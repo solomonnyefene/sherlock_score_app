@@ -1,7 +1,8 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
-import { findWhere } from 'underscore';
+import find from 'lodash/find';
+import isNil from 'lodash/isNil';
 
 import styles from './details.scss';
 import Select from 'components/km_select';
@@ -10,7 +11,7 @@ import Graph from './graph';
 import Traits from './traits';
 import ActivityTable from './activity_table';
 import Segments from 'components/segments';
-import AvatarBox from 'components/avatar_box';
+import DetailAvatarBox from 'components/detail_avatar_box';
 import lookup from 'decorators/simple_lookup';
 import { track } from 'util/track';
 
@@ -64,10 +65,11 @@ export default class UserDetails extends Component {
       last_seen,
       account,
       score_over_time,
-      score
+      score,
+      excluded
     } = this.props.lookup;
   
-    const nameTrait = findWhere(traits, { name: 'name' }) || {};
+    const nameTrait = find(traits, { name: 'name' }) || {};
 
     const scoreId = this.props.scoresStore.currentScoreId;
 
@@ -75,11 +77,16 @@ export default class UserDetails extends Component {
       <div className={styles.wrapper}>
         <div className={styles.left}>
           <Card>
-            <AvatarBox
+            <DetailAvatarBox
+              scope="user"
+              id={this.props.id}
+              scoreId={scoreId}
+              excluded={excluded}
               email={email}
               size={75}
               className={styles.center}
-              title={nameTrait.value}
+              title={nameTrait.value || email}
+              subtitle={nameTrait.value ? email : ''}
             />
             <Traits
               firstSeen={first_seen}
