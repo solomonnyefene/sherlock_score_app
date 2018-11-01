@@ -20,8 +20,7 @@ module ReportingDB
       query(%[
         SELECT #{tenure_expr('last_value')} as first_seen
         FROM user_traits_with_values
-        JOIN traits t ON t.id = trait_id
-        WHERE user_id = ? AND name = '#{CREATED_AT_TRAIT}'
+        WHERE user_id = ? AND trait_name = '#{CREATED_AT_TRAIT}'
       ].squish, user_id).to_a.first.try(:[], 'first_seen')
     end
 
@@ -84,10 +83,9 @@ module ReportingDB
     def traits_for_user(user_id)
       query(%[
         SELECT
-          name,
-          last_value as value
+          trait_name name,
+          last_value value
         FROM user_traits_with_values
-        JOIN traits t ON t.id = trait_id
         WHERE user_id = ?;
       ].squish, user_id)
     end
