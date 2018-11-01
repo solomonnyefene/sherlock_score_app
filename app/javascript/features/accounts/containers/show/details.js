@@ -68,6 +68,7 @@ export default class AccountDetails extends Component {
     } = this.props.lookup;
 
     const scoreId = this.props.scoresStore.currentScoreId;
+    const scoreOverTime = excluded ? [] : score_over_time;
 
     const nameLabel = name || (!isUndefined(name) && id.toString());
     let email = 'none';
@@ -75,8 +76,6 @@ export default class AccountDetails extends Component {
     if (name) {
       email = `@${name.toLowerCase().replace(/ /g,'')}.com`;
     }
-
-    // Implement excluded logic
 
     // Trial users will get hit with the pay wall so we don't worry about them.
     if (stripe_plan_id === 'watson_monthly' || stripe_plan_id === 'watson_annual') {
@@ -115,7 +114,7 @@ export default class AccountDetails extends Component {
           <Card className={styles.chartCard}>
             <Graph
               id={id}
-              scoreOverTime={score_over_time}
+              scoreOverTime={scoreOverTime}
             />
           </Card>
           <Card className={styles.tableCard}>

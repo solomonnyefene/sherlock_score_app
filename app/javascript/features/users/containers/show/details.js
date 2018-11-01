@@ -72,6 +72,7 @@ export default class UserDetails extends Component {
     const nameTrait = find(traits, { name: 'name' }) || {};
 
     const scoreId = this.props.scoresStore.currentScoreId;
+    const scoreOverTime = excluded ? [] : score_over_time;
 
     return (
       <div className={styles.wrapper}>
@@ -100,7 +101,7 @@ export default class UserDetails extends Component {
         </div>
         <div className={styles.right}>
           <Card className={styles.chartCard}>
-            <Graph scoreOverTime={score_over_time} score={score} />
+            <Graph scoreOverTime={scoreOverTime} score={score} />
           </Card> 
           <Card className={styles.tableCard}>
             <div className={styles.tableContainer}>

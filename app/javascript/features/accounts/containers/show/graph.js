@@ -49,8 +49,12 @@ const METRICS = {
     graphTitle: 'Average score over time',
     graphData: getGraphData.bind(null, 'avg_score'),
     color: theme.carribbeanGreen,
-    getMetricColor: (scoreOverTime) => COLORS[Math.ceil(first(scoreOverTime).avg_score * 100 / 20)],
-    getMetric: (scoreOverTime) => round(first(scoreOverTime).avg_score * 100, 1),
+    getMetricColor: (scoreOverTime) => scoreOverTime.length
+      ? COLORS[Math.ceil(first(scoreOverTime).avg_score * 100 / 20)]
+      : 0,
+    getMetric: (scoreOverTime) => scoreOverTime.length
+      ? round(first(scoreOverTime).avg_score * 100, 1)
+      : 0,
     getMaxRange: () => 100
   },
   totalScore: {
@@ -59,7 +63,9 @@ const METRICS = {
     graphTitle: 'Total score over time',
     graphData: getGraphData.bind(null, 'total_score'),
     color: theme.blueDeFrance,
-    getMetric: (scoreOverTime) => round(first(scoreOverTime).total_score * 100, 0),
+    getMetric: (scoreOverTime) => scoreOverTime.length
+      ? round(first(scoreOverTime).total_score * 100, 0)
+      : 0,
     getPercentage: () => 0,
     getMaxRange: (dataMax) => Math.ceil(dataMax * 1.1)
   }
