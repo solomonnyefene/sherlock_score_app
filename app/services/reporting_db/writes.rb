@@ -55,7 +55,7 @@ module ReportingDB
           ORDER BY 1
           LIMIT 1
           OFFSET ?
-        ].squish, lookback, profile_id, quantile_count).first['threshold']
+        ].squish, lookback, profile_id, quantile_count).first.try(:[], 'threshold')
 
         query(%[
           INSERT INTO score_parameters(profile_id, duration, lambda)

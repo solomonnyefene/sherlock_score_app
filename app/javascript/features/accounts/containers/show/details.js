@@ -1,47 +1,40 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
+import isUndefined from 'lodash/isUndefined';
 
 import styles from './details.scss';
-import Avatar from 'components/avatar';
+import DetailAvatarBox from 'components/detail_avatar_box';
 import Card from 'components/card';
 import TabbedView from 'components/tabbed_view';
 
-import { graphql } from 'react-apollo';
-import gql from 'graphql-tag';
-import { injectStores } from 'lib/stores';
 import Graph from './graph';
-import Segments from './segments';
+import Segments from 'components/segments';
 import UserTable from './user_table';
 import Traits from './traits';
 import ActivityTable from './activity_table';
+import lookup from 'decorators/simple_lookup';
 
-const QUERY = gql`
-  query Account($id: Int!, $scoreId: Int!) {
-    account(id: $id, score_id: $scoreId) {
-	    id
-      name
-    }
-  }
-`;
+const path = ({ id, scoresStore }) => {
+  const scoreId = scoresStore.currentScoreId;
 
-const stores = {
-  scoresStore: 'scoresStore'
+  return `/app/scores/${scoreId}/accounts/${id}`;
 };
 
-const options = ({ scoresStore, id }) => ({
-  variables: {
-    id: parseInt(id, 10),
-    scoreId: scoresStore.currentScoreId
-  }
-});
+const shouldUpdate = (prevProps, props) => (
+  prevProps.currentScore.id !== props.currentScore.id
+);
 
-@injectStores(stores)
+@lookup({ path, shouldUpdate })
 @observer
-@graphql(QUERY, { options })
 export default class AccountDetails extends Component {
   static propTypes = {
-    scoresStore: MobxTypes.observableObject.isRequired,
+    lookup: PropTypes.object,
+    scoresStore: MobxTypes.observableObject.isRequired
+  };
+
+  static defaultProps = {
+    lookup: {}
   };
 
   static contextTypes = {
@@ -59,42 +52,70 @@ export default class AccountDetails extends Component {
   }
 
   render () {
-    const { data, id } = this.props
-    const { account } = data
-
     const { stripe_plan_id } = this.context.subscription
+    const { id } = this.props;
+
+    const {
+      name,
+      total_people_count,
+      total_active_people_count,
+      first_seen_date,
+      last_seen,
+      traits,
+      segments,
+      score_over_time,
+      excluded
+    } = this.props.lookup;
+
+    const scoreId = this.props.scoresStore.currentScoreId;
+    const scoreOverTime = excluded ? [] : score_over_time;
+
+    const nameLabel = name || (!isUndefined(name) && id.toString());
+    let email = 'none';
+
+    if (name) {
+      email = `@${name.toLowerCase().replace(/ /g,'')}.com`;
+    }
 
     // Trial users will get hit with the pay wall so we don't worry about them.
     if (stripe_plan_id === 'watson_monthly' || stripe_plan_id === 'watson_annual') {
       return <Upgrade />
     }
 
-    let name = { value: '-' };
-    let email = 'none';
-    if(account) {
-      name = { value: account.name || account.id.toString() };
-      email = `@${name.value.toLowerCase().replace(/ /g,'')}.com`;
-    }
-
     return (
       <div className={styles.wrapper}>
         <div className={styles.left}>
           <Card>
-            <div className={styles.photoContainer}>
-              <Avatar
-                email={email}
-                size={75}
-                className={styles.center}
-              />
-              <h1>{name.value}</h1>
-            </div>
-            <Traits id={id} />
-            <Segments id={id} />
+            <DetailAvatarBox
+              scope="account"
+              id={id}
+              scoreId={scoreId}
+              excluded={excluded}
+              email={email}
+              size={75}
+              className={styles.center}
+              title={nameLabel}
+            />
+            <Traits
+              id={scoreId}
+              firstSeen={first_seen_date}
+              lastSeen={last_seen}
+              traits={traits}
+              totaPeopleCount={total_people_count}
+              totalActivePeopleCount={total_active_people_count}
+            />
+            <Segments
+              id={scoreId}
+              segments={segments}
+            />
           </Card>
         </div>
         <div className={styles.right}>
           <Card className={styles.chartCard}>
-            <Graph id={id} />
+            <Graph
+              id={id}
+              scoreOverTime={scoreOverTime}
+            />
           </Card>
           <Card className={styles.tableCard}>
             <TabbedView>

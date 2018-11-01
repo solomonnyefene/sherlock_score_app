@@ -18,9 +18,7 @@ const lookup = options => (
         currentScore: MobxTypes.observableObject.isRequired,
       };
 
-      state = {
-        lookup: null,
-      };
+      state = {};
 
       componentDidMount () {
         this._performLookup();
@@ -28,7 +26,7 @@ const lookup = options => (
 
       componentDidUpdate (prevProps) {
         if (options.shouldUpdate(prevProps, this.props)) {
-          this.setState({ lookup: null }, () => this._performLookup());
+          this.setState({ lookup: undefined }, () => this._performLookup());
         }
       }
 

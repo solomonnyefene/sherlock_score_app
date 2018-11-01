@@ -1,7 +1,7 @@
 {
   id: @active_user['id'],
   email: @active_user['email'],
-  last_seen: @active_user['last_seen'],
+  last_seen: @last_seen,
   first_seen: @first_seen,
   score: @active_user['score'],
   score_change: @active_user['score_change'],
