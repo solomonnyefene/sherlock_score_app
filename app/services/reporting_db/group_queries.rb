@@ -43,7 +43,6 @@ module ReportingDB
           COUNT(*) AS total_users,
           SUM(IF(score > 0, 1, 0)) AS active_users,
           (SUM(IF(score > 0, 1, 0)) / COUNT(*)) AS active_user_percentage,
-          created_at,
           tracking_id
         FROM user_groups
         INNER JOIN profile_users USING (user_id)
@@ -90,7 +89,6 @@ module ReportingDB
         SELECT
           tv.value AS name,
           group_scores.*,
-          created_at,
           tracking_id
         FROM (
           SELECT
