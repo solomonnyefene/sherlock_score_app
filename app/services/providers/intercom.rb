@@ -45,7 +45,7 @@ module Providers
         request.body = params
       end
 
-      response.body
+      response
     rescue Faraday::ParsingError => e
       log("#{method.to_s.upcase} #{path}: #{e}", :error)
 
