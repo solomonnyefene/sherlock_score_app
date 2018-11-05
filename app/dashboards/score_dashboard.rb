@@ -18,6 +18,9 @@ class ScoreDashboard < Administrate::BaseDashboard
     name: Field::String,
     lookback: Field::Number,
     filter: Field::String.with_options(searchable: false),
+    status: Field::String,
+    status_message: Field::String,
+    status_changed_at: Field::DateTime,
   }.freeze
 
   # COLLECTION_ATTRIBUTES
@@ -43,6 +46,9 @@ class ScoreDashboard < Administrate::BaseDashboard
     :filter,
     :lookback,
     :created_at,
+    :status,
+    :status_message,
+    :status_changed_at,
   ].freeze
 
   # FORM_ATTRIBUTES
