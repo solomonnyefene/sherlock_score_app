@@ -1,3 +1,5 @@
+Sidekiq::Logging.logger.level = Logger::DEBUG
+
 Sidekiq.configure_server do |config|
   config.redis = { url: ENV['REDIS_URL'] }
   config.redis = { size: 12 }
