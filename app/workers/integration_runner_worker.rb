@@ -69,7 +69,7 @@ class IntegrationRunnerWorker
   end
 
   def product
-    @product ||= @score&.product
+    @product ||= score&.product
   end
 
   def subscription
