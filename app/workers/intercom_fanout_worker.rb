@@ -16,7 +16,7 @@ class IntercomFanoutWorker
       log([
         'msg="Fanning out to user."',
         "user=#{user.to_json}",
-        "score_name=#{score_name}"
+        "score_name=#{score_name}",
         "connection_authorization_id=#{connection_authorization_id}",
       ].join(' '), :info)
 

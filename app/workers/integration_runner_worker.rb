@@ -22,7 +22,7 @@ class IntegrationRunnerWorker
     if !authorized?
       return log([
         'msg="Unauthorized run."',
-        "score_id=#{@score_id}"
+        "score_id=#{@score_id}",
         "subscription=#{subscription&.id}",
         "is_in_good_standing=#{subscription&.in_good_standing?}",
         "is_watson=#{subscription&.watson?}",
