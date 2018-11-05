@@ -56,6 +56,12 @@ class IntercomFanoutWorker
     end
   end
 
+  private
+
+  def log(message, level = :error)
+    Rails.logger.send(level, "#{self.class}: #{message}")
+  end
+
   def users
     @users ||= @result['users'].to_a
   end
