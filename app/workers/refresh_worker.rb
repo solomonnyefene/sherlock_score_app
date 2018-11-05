@@ -19,13 +19,13 @@ class RefreshWorker
     begin
       db.execute('ROLLBACK')
     rescue Mysql2::Error => e
-      Rails.logger.error("failed to rollback transaction: #{e.message}")
+      log("failed to rollback transaction: #{e.message}", :error)
     end
 
     message = "#{self.class.name}: #{e.message}"
 
     score.error(message: message)
-    Rails.logger.error(message)
+    log(message, :error)
 
   ensure
     db.close
@@ -34,7 +34,7 @@ class RefreshWorker
   private
 
   def log(message, level = :info)
-    Rails.logger.send(level, "#{self.class.name}: #{message}")
+    logger.send(level, "#{self.class.name}: #{message}")
   end
 
   def db

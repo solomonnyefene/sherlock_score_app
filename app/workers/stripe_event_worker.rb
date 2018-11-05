@@ -24,7 +24,7 @@ class StripeEventWorker
   private
 
   def log(message, level = :info)
-    Rails.logger.send(level, "#{self.class.name}: #{message}")
+   logger.send(level, "#{self.class.name}: #{message}")
   end
 
   def valid_event?(payload, signature)

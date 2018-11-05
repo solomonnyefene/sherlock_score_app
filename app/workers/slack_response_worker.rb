@@ -179,6 +179,10 @@ class SlackResponseWorker
     raise
   end
 
+  def log(message, level = :info)
+    logger.send(level, "#{self.class.name}: #{message}")
+  end
+
   def connection
     @connection ||= Faraday.new(url: SEGMENT_API_URL) do |conn|
       conn.request :json
