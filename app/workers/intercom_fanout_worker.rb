@@ -4,7 +4,22 @@ class IntercomFanoutWorker
   def perform(result)
     @result = result
 
+    log([
+      'msg="Fanning out to users."',
+      "result=#{result.to_json}",
+      "users=#{users.to_json}",
+      "score_name=#{score_name}",
+      "connection_authorization_id=#{connection_authorization_id}",
+    ].join(' '), :info)
+
     users.each do |user|
+      log([
+        'msg="Fanning out to user."',
+        "user=#{user.to_json}",
+        "score_name=#{score_name}"
+        "connection_authorization_id=#{connection_authorization_id}",
+      ].join(' '), :info)
+
       IntercomUserUpdateWorker.perform_async(connection_authorization_id, {
         email: user['email'],
         custom_attributes: {
@@ -14,7 +29,22 @@ class IntercomFanoutWorker
       })
     end
 
+    log([
+      'msg="Fanning out to groups."',
+      "result=#{result.to_json}",
+      "groups=#{groups.to_json}",
+      "score_name=#{score_name}",
+      "connection_authorization_id=#{connection_authorization_id}",
+    ].join(' '), :info)
+
     groups.each do |group|
+      log([
+        'msg="Fanning out to group."',
+        "group=#{group.to_json}",
+        "score_name=#{score_name}",
+        "connection_authorization_id=#{connection_authorization_id}",
+      ].join(' '), :info)
+
       IntercomCompanyUpdateWorker.perform_async(connection_authorization_id, {
         company_id: group['name'],
         name: group['name'],

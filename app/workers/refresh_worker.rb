@@ -57,6 +57,8 @@ class RefreshWorker
     @filter_tree ||= FilterTree::Filter.from_type(
       db: db,
       timezone: product.timezone,
+      scope: 'user',
+      profile_id: score.id,
       **score.filter.to_h.deep_symbolize_keys
     )
   end
@@ -76,7 +78,7 @@ class RefreshWorker
   end
 
   def perform_filter_work
-    if score.filter
+    if score.filter.present?
       raise StandardError, "Segment has invalid filter tree." unless filter_tree.valid?
 
       # Delete relevant `profile_users`

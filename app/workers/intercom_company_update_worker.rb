@@ -13,6 +13,12 @@ class IntercomCompanyUpdateWorker
   attr_reader :connection_authorization_id
 
   def perform(connection_authorization_id, group)
+    log([
+      'msg="Sending update to Intercom."',
+      "connection_authorization_id=#{connection_authorization_id}",
+      "group=#{group.to_json}"
+    ].join(' '), :info)
+
     auth = ConnectionAuthorization.find(connection_authorization_id)
     api = Providers::Intercom.new(auth.credentials['access_token'])
     response = api.update_company(group)
@@ -38,7 +44,7 @@ class IntercomCompanyUpdateWorker
         'msg="Unable to update intercom company."',
         "status=#{response.status}",
         "body=#{response.body.to_json}"
-      ].join(' '))
+      ].join(' '), :info)
     end
   end
 

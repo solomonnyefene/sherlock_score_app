@@ -18,7 +18,18 @@ class IntegrationRunnerWorker
 
   def perform(score_id)
     @score_id = score_id
-    return unless authorized?
+
+    if !authorized?
+      return log([
+        'msg="Unauthorized run."',
+        "score_id=#{@score_id}"
+        "subscription=#{subscription&.id}",
+        "is_in_good_standing=#{subscription&.in_good_standing?}",
+        "is_watson=#{subscription&.watson?}",
+      ].join(' '))
+    end
+
+    log(['msg="Authorized run"', "score_id=#{@score_id}"].join(' '), :info)
 
     with_reporting_db do
       score.connections.active.connectable.each do |connection|
@@ -27,13 +38,31 @@ class IntegrationRunnerWorker
         deliver_at = schedule_delivery_for(integration)
 
         if should_deliver?(integration, deliver_at)
+          log([
+            'msg="Delivering to downstream worker."',
+            "score_id=#{@score_id}",
+            "integration=#{integration}",
+            "worker=#{worker}",
+            "deliver_at=#{deliver_at}",
+          ].join(' '), :info)
+
           worker.perform_at(deliver_at.to_f, enrich_params_for(connection))
+        else
+          log([
+            'msg="Delivery is aready scheduled. Skipping."',
+            "score_id=#{@score_id}",
+            "integration=#{integration}",
+          ].join(' '), :info)
         end
       end
     end
   end
 
   private
+
+  def log(message, level = :error)
+    Rails.logger.send(level, "#{self.class}: #{message}")
+  end
 
   def score
     @score ||= Score.find_by(id: score_id)
