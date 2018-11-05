@@ -170,10 +170,6 @@ class IntegrationRunnerWorker
       end
     end
 
-    def intercom_params_for(connection)
-
-    end
-
     def slack_params_for(connection)
       {
         config: connection.config,
@@ -194,8 +190,6 @@ class IntegrationRunnerWorker
 
     def enrich_params_for(connection)
       case connection.integration.to_sym
-      when :intercom
-        shared_params(connection).merge(intercom_params_for(connection))
       when :slack
         shared_params(connection).merge(slack_params_for(connection))
       when :salesforce
