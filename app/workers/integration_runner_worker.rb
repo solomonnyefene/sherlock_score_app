@@ -195,13 +195,13 @@ class IntegrationRunnerWorker
     def enrich_params_for(connection)
       case connection.integration.to_sym
       when :intercom
-        shared_params.merge(intercom_params_for(connection))
+        shared_params(connection).merge(intercom_params_for(connection))
       when :slack
-        shared_params.merge(slack_params_for(connection))
+        shared_params(connection).merge(slack_params_for(connection))
       when :salesforce
-        shared_params.merge(salesforce_params_for(connection))
+        shared_params(connection).merge(salesforce_params_for(connection))
       else
-        shared_params
+        shared_params(connection)
       end
     end
   end
