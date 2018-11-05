@@ -1,6 +1,5 @@
 class SingleSegmentWorker
   include Sidekiq::Worker
-  include Sidekiq::Throttled::Worker
 
   attr_reader :segment
 
