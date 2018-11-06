@@ -39,7 +39,7 @@ class IntercomUserUpdateWorker
       IntercomUserUpdateWorker.perform_at(
         reset_in.to_f, connection_authorization_id, user
       )
-    elsif !response.successful?
+    elsif !response.success?
       log([
         'msg="Unable to update intercom user."',
         "status=#{response.status}",
