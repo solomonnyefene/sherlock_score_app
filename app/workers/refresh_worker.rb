@@ -58,7 +58,6 @@ class RefreshWorker
       db: db,
       timezone: product.timezone,
       scope: 'user',
-      profile_id: score.id,
       **score.filter.to_h.deep_symbolize_keys
     )
   end
