@@ -9,14 +9,27 @@ module Providers
     end
 
     def update_user(user)
-      log 'Sending user update requests'
+      log([
+        'msg="Sending user update request"',
+        "json=#{user.to_json}"
+      ].join(' '))
+
       post('/users', user)
+    end
+
+    def update_company(group)
+      log([
+        'msg="Sending company update request"',
+        "json=#{group.to_json}"
+      ].join(' '))
+
+      post('/companies', group)
     end
 
     private
 
     def log(message, level = :info)
-      Rails.logger.send(level, "Intercom: #{message}")
+      Rails.logger.send(level, "Providers::Intercom: #{message}")
     end
 
     def post(path, params = {}, headers = {})
@@ -32,7 +45,7 @@ module Providers
         request.body = params
       end
 
-      response.body
+      response
     rescue Faraday::ParsingError => e
       log("#{method.to_s.upcase} #{path}: #{e}", :error)
 

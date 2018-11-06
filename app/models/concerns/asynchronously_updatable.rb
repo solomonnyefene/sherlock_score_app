@@ -44,11 +44,11 @@ module AsynchronouslyUpdatable
   end
 
   def start
-    update(status: :in_progress, status_changed_at: Time.current)
+    update(status: :in_progress, status_message: '', status_changed_at: Time.current)
   end
 
   def complete
-    update(status: :completed, status_changed_at: Time.current)
+    update(status: :completed, status_message: '', status_changed_at: Time.current)
   end
 
   def cancel(reason: '')

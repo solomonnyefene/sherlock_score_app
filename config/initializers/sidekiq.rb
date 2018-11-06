@@ -1,6 +1,4 @@
-require "sidekiq/throttled"
-
-Sidekiq::Throttled.setup!
+Sidekiq::Logging.logger.level = Logger::DEBUG
 
 Sidekiq.configure_server do |config|
   config.redis = { url: ENV['REDIS_URL'] }

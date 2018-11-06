@@ -174,7 +174,7 @@ RSpec.xdescribe FilterTree::LogicalOperator do
             AND count >= 1
           ) UNION ALL (
             SELECT user_id
-            FROM user_traits_resolved_values
+            FROM user_traits_with_values
             WHERE trait_id = 97
             AND last_value IS NOT NULL
           ) UNION ALL (

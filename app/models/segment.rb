@@ -17,9 +17,9 @@ class Segment < ApplicationRecord
   validates :scope, inclusion: { in: VALID_SCOPES }
   validate :config_conforms_to_spec, if: :config?
 
-  scope :user, -> { where(scope: 'user') }
   before_validation :default_status_changed_at
 
+  scope :user, -> { where(scope: 'user') }
   scope :account, -> { where(scope: 'account') }
   scope :default, -> { where(default: true) }
   scope :custom, -> { where(default: false) }

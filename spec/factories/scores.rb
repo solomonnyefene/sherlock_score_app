@@ -4,7 +4,7 @@ FactoryBot.define do
     lookback 7 # 1, 7, or 30 days
     status :completed
     status_changed_at Time.current
-    config do  # deprecated
+    config do
       {
         event_weights: [
           {

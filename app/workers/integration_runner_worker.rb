@@ -1,186 +1,202 @@
-# Sprinkles the raw diff results with more data
-# and fans it out to the connection workers.
-
+# Schedules downstream, integration-specific workers and enriches their parameters
+# with all required information. Querying for all data now prevents the underlying
+# data from changing between now and when the downstream worker runs.
 class IntegrationRunnerWorker
-
   include Sidekiq::Worker
 
-  attr_reader :product_id, :score_id
+  WORKER = {
+    appcues: AppcuesWorker,
+    intercom: IntercomFanoutWorker,
+    salesforce: SalesforceWorker,
+    segment: SegmentWorker,
+    slack: SlackWorker,
+  }.freeze
 
-  def perform(product_id, score_id)
-    @product_id = product_id
+  RECEIVE_SLACK_AT = 9 # a.m.
+
+  attr_reader :score_id
+
+  def perform(score_id)
     @score_id = score_id
 
-    score.connections.each do |connection|
-      next unless (connection.active && product.account.subscription.in_good_standing? && !product.account.subscription.watson?)
-      klass = "#{connection.integration}Worker".camelize.safe_constantize
-      next unless klass
+    if !authorized?
+      return log([
+        'msg="Unauthorized run."',
+        "score_id=#{@score_id}",
+        "subscription=#{subscription&.id}",
+        "is_in_good_standing=#{subscription&.in_good_standing?}",
+        "is_watson=#{subscription&.watson?}",
+      ].join(' '))
+    end
 
-      if connection.integration === 'slack'
-        next if scheduled_slack_worker
-        Time.use_zone(product.timezone) do
-          next if Time.zone.now.hour >= 9
-          klass.perform_at(Time.zone.now.change({hour: 9, min: 0}).to_f, connection_message(connection))
+    log(['msg="Authorized run"', "score_id=#{@score_id}"].join(' '), :info)
+
+    with_reporting_db do
+      score.connections.active.connectable.each do |connection|
+        integration = connection.integration.to_sym
+        worker = WORKER[integration]
+        deliver_at = schedule_delivery_for(integration)
+
+        if should_deliver?(integration, deliver_at)
+          log([
+            'msg="Delivering to downstream worker."',
+            "score_id=#{@score_id}",
+            "integration=#{integration}",
+            "worker=#{worker}",
+            "deliver_at=#{deliver_at}",
+          ].join(' '), :info)
+
+          worker.perform_at(deliver_at.to_f, enrich_params_for(connection))
+        else
+          log([
+            'msg="Delivery is aready scheduled. Skipping."',
+            "score_id=#{@score_id}",
+            "integration=#{integration}",
+          ].join(' '), :info)
         end
-      else
-        klass.perform_async(connection_message(connection))
       end
     end
   end
 
   private
 
-  def scheduled_slack_worker
-    @ssw ||= Sidekiq::ScheduledSet.new
-    @ssw.find { |set| set.args[0]['score_id'] === score_id }
-  end
-
-  def connection_message(connection)
-    {
-      config: connection.config, # Only used by Slack
-      connection_authorization_id: connection.connection_authorization_id,
-      score_id: score.id,
-      score_name: score.name,
-      users: segments_by_subject("user"),
-      diffs: diffs_by_segment, # Only used by Slack
-      groups: segments_by_subject("group"),
-      sf_trait_values: connection.integration == 'salesforce' ? sf_trait_values(connection.connection_authorization) : []
-    }
-  end
-
-  def sf_trait_values(connection_authorization)
-    trait_name = connection_authorization.metadata.dig('mapping', 'traitName')
-    return [] if trait_name.nil?
-
-    @sf_trait_values ||= connection.trait_for_all_groups(trait_name)
-  end
-
-  def segments_by_subject(scope)
-    subjects = scope === "group" ? query_all_groups : query_all_users
-
-    subjects = subjects.map do |subject|
-
-      segment_ids = subject['segments'].split(',')
-      segments = segment_ids.map do |id|
-        ::Segment.where(id: id.to_i, score_id: score.id).first
-      end
-
-      subject.deep_symbolize_keys.merge({
-        segments: segments.compact.map { |s| s.name }
-      })
-    end
-
-    subjects.select { |s| !s[:segments].empty? }
-  end
-
-  def diffs_by_segment
-    all_user_segments.map do |segment|
-      {
-        segment_id: segment.id,
-        segment_kind: segment.kind,
-        dropped: query_dropped_subjects(segment.id),
-        joined: query_joined_subjects(segment.id)
-      }
-    end
-  end
-
-  def all_user_segments
-    @all_user_segments ||= product.segments.where(score_id: score_id).select { |s| s.scope === "user" }
-  end
-
-  def query_joined_subjects(segment_id)
-    connection.query(%[
-      SELECT
-        users.user_id as id,
-        c.last_value as customer_id,
-        e.last_value as email,
-        ROUND(score * 100, 1) AS score
-      FROM segment_users_joined users
-      LEFT JOIN current_user_scores_#{lookback}d USING (user_id, profile_id)
-      LEFT JOIN user_traits_with_values c
-        ON c.user_id = users.user_id
-        AND c.trait_name = 'customer_id'
-      LEFT JOIN user_traits_with_values e
-        ON e.user_id = users.user_id
-        AND e.trait_name = 'email'
-      WHERE segment_id = ? AND profile_id = ?;
-    ].squish, segment_id, score_id).to_a
-  end
-
-  def query_dropped_subjects(segment_id)
-    connection.query(%[
-      SELECT
-        users.user_id as id,
-        c.last_value as customer_id,
-        e.last_value as email,
-        ROUND(score * 100, 1) AS score
-      FROM segment_users_dropped users
-      LEFT JOIN current_user_scores_#{lookback}d USING (user_id, profile_id)
-      LEFT JOIN user_traits_with_values c
-        ON c.user_id = users.user_id
-        AND c.trait_name = 'customer_id'
-      LEFT JOIN user_traits_with_values e
-        ON e.user_id = users.user_id
-        AND e.trait_name = 'email'
-        WHERE segment_id = ? AND profile_id = ?;
-    ].squish, segment_id, score_id).to_a
-  end
-
-  def query_all_users
-    @all_users ||= connection.query(%[
-      SELECT
-        users.user_id as id,
-        segments,
-        c.last_value as customer_id,
-        e.last_value as email,
-        ROUND(score * 100, 1) AS score
-      FROM users_segments users
-      LEFT JOIN current_user_scores_#{lookback}d USING (user_id, profile_id)
-      LEFT JOIN user_traits_with_values c
-        ON c.user_id = users.user_id
-        AND c.trait_name = 'customer_id'
-      LEFT JOIN user_traits_with_values e
-        ON e.user_id = users.user_id
-        AND e.trait_name = 'email'
-      WHERE profile_id = ?;
-    ].squish, score_id).to_a
-  end
-
-  def query_all_groups
-    @all_groups ||= connection.query(%[
-      SELECT
-      groups.group_id as id,
-        segments,
-        tracking_id,
-        n.last_value as name,
-        ROUND(score_today * 100, 1) AS score
-      FROM groups_segments groups
-      LEFT JOIN current_group_score_trends_#{lookback}d USING (group_id, profile_id)
-      LEFT JOIN groups g ON g.id = groups.group_id
-      LEFT JOIN group_traits_with_values n
-        ON n.group_id = groups.group_id
-        AND n.trait_name = 'name'
-      WHERE profile_id = ?;
-    ].squish, score_id).to_a
-  end
-
-  def connection
-    @connection ||= ReportingDB::Connection.new(product.reporting_database)
-  end
-
-  def db
-    @db ||= product.reporting_database
-  end
-
-  def product
-    @product ||= Product.find_by(id: product_id)
+  def log(message, level = :error)
+    Rails.logger.send(level, "#{self.class}: #{message}")
   end
 
   def score
-    @score ||= Score.find(score_id)
+    @score ||= Score.find_by(id: score_id)
   end
 
-  def lookback
-    @lookback ||= score.lookback
+  def product
+    @product ||= score&.product
+  end
+
+  def subscription
+    @subscription ||= product&.account&.subscription
+  end
+
+  def authorized?
+    subscription&.in_good_standing? && !subscription&.watson?
+  end
+
+  def with_reporting_db(&_block)
+    @db = ReportingDB::Connection.new(product.reporting_database)
+
+    yield @db
+
+    @db.close
+  end
+
+  concerning :IntegrationScheduling do
+    def should_deliver?(integration, deliver_at)
+      case integration
+      when :slack
+        !already_scheduled?(integration) && !already_ran?(deliver_at)
+      else
+        true
+      end
+    end
+
+    def now
+      Time.use_zone(product.timezone) { Time.zone.now }
+    end
+
+    def schedule_delivery_for(integration)
+      case integration
+      when :slack
+        now.change(hour: RECEIVE_SLACK_AT, min: 0)
+      else
+        now
+      end
+    end
+
+    def already_scheduled?(integration)
+      Sidekiq::ScheduledSet.new.find do |worker|
+        worker.klass == WORKER[integration] &&
+          worker.args.first['score_id'] == score_id
+      end.present?
+    end
+
+    def already_ran?(deliver_at)
+      deliver_at.hour < now.hour
+    end
+  end
+
+  concerning :DownstreamWorkerParameterEnrichment do
+    def all_users
+      @all_users ||= @db.all_users(profile_id: score.id, lookback: score.lookback)
+    end
+
+    def all_groups
+      @all_groups ||= @db.all_groups(profile_id: score.id, lookback: score.lookback)
+    end
+
+    def enrich_with_segment_names(subjects)
+      subjects.map do |subject|
+        segment_ids = subject['segments'].to_s.split(',')
+        segment_names = score.segments.where(id: segment_ids).pluck(:name)
+
+        subject.merge('segments' => segment_names)
+      end
+    end
+
+    def shared_params(connection)
+      {
+        connection_authorization_id: connection.connection_authorization_id,
+        score_id: score_id,
+        score_name: score.name,
+        users: enrich_with_segment_names(all_users),
+        groups: enrich_with_segment_names(all_groups)
+      }
+    end
+
+    def diffs_by_segment
+      score.segments.user.map do |segment|
+        {
+          segment_id: segment.id,
+          segment_kind: segment.default? ? 'default' : 'custom',
+          dropped: @db.dropped_subjects(
+            segment_id: segment.id,
+            profile_id: score.id,
+            lookback: score.lookback
+          ),
+          joined: @db.joined_subjects(
+            segment_id: segment.id,
+            profile_id: score.id,
+            lookback: score.lookback
+          )
+        }
+      end
+    end
+
+    def slack_params_for(connection)
+      {
+        config: connection.config,
+        diffs: diffs_by_segment
+      }
+    end
+
+    def salesforce_trait_values(connection)
+      auth = connection.connection_authorization
+      trait_name = auth.metadata.dig('mapping', 'traitName')
+
+      trait_name ? @db.trait_for_all_groups(trait_name) : []
+    end
+
+    def salesforce_params_for(connection)
+      { sf_trait_values: salesforce_trait_values(connection) }
+    end
+
+    def enrich_params_for(connection)
+      case connection.integration.to_sym
+      when :slack
+        shared_params(connection).merge(slack_params_for(connection))
+      when :salesforce
+        shared_params(connection).merge(salesforce_params_for(connection))
+      else
+        shared_params(connection)
+      end
+    end
   end
 end

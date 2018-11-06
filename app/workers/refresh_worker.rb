@@ -1,6 +1,5 @@
 class RefreshWorker
   include Sidekiq::Worker
-  include Sidekiq::Throttled::Worker
 
   SCOPES = %w(user group).freeze
 
@@ -20,13 +19,13 @@ class RefreshWorker
     begin
       db.execute('ROLLBACK')
     rescue Mysql2::Error => e
-      Rails.logger.error("failed to rollback transaction: #{e.message}")
+      log("failed to rollback transaction: #{e.message}", :error)
     end
 
     message = "#{self.class.name}: #{e.message}"
 
     score.error(message: message)
-    Rails.logger.error(message)
+    log(message, :error)
 
   ensure
     db.close
@@ -35,7 +34,7 @@ class RefreshWorker
   private
 
   def log(message, level = :info)
-    Rails.logger.send(level, "#{self.class.name}: #{message}")
+    logger.send(level, "#{self.class.name}: #{message}")
   end
 
   def db
@@ -58,6 +57,7 @@ class RefreshWorker
     @filter_tree ||= FilterTree::Filter.from_type(
       db: db,
       timezone: product.timezone,
+      scope: 'user',
       **score.filter.to_h.deep_symbolize_keys
     )
   end
@@ -77,7 +77,7 @@ class RefreshWorker
   end
 
   def perform_filter_work
-    if score.filter
+    if score.filter.present?
       raise StandardError, "Segment has invalid filter tree." unless filter_tree.valid?
 
       # Delete relevant `profile_users`
@@ -144,7 +144,7 @@ class RefreshWorker
       segment.complete
     end
 
-    IntegrationRunnerWorker.perform_async(product.id, score.id)
+    IntegrationRunnerWorker.perform_async(score.id)
 
     score.complete
   end
