@@ -96,7 +96,7 @@ export default class UserDetails extends Component {
               traits={traits}
               scoreId={scoreId}
             />
-            <Segments scoreId={scoreId} segments={segments} label="user" />;
+            <Segments scoreId={scoreId} segments={segments} label="user" />
           </Card>
         </div>
         <div className={styles.right}>
