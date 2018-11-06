@@ -19,12 +19,12 @@ const getGraphData = (scoreKey, scoreOverTime, range, lastExport) => {
   moment.locale();
 
   return createRange(range)
-  .map(daysAgo => scoreOverTime.find(s => s.days_ago === daysAgo) || ({ daysAgo, [scoreKey]: 0 }))
+  .map(days_ago => scoreOverTime.find(s => s.days_ago === days_ago) || ({ days_ago, [scoreKey]: 0 }))
   .reverse()
-  .map(({ daysAgo, ...props }) => {
+  .map(({ days_ago, ...props }) => {
     const score = props[scoreKey];
     const roundedScore = round(score * 100, 1);
-    const date = moment(lastExport).subtract(daysAgo, 'days').format(DATE_FORMAT);
+    const date = moment(lastExport).subtract(days_ago, 'days').format(DATE_FORMAT);
 
     return {
       date,
