@@ -13,8 +13,8 @@ module Admin
     def reporting_db
       @product = Product.find(params[:id])
       with_reporting_db do |db|
-        @events = db&.query('SELECT * FROM events').to_a
-        @traits = db&.query('SELECT * FROM traits').to_a
+        @events = db&.select_all_events
+        @traits = db&.traits
         @has_data = db&.has_data?
         @updated_at = db&.updated_at&.iso8601
       end
