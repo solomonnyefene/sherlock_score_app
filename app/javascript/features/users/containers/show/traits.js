@@ -53,7 +53,7 @@ export default ({ traits, firstSeen, lastSeen, account, scoreId }) => {
 
     const filteredAccountTraits = filter(
       accountTraits, trait => {
-        return !startsWith(trait.name, 'sherlock_score')
+        return !startsWith(trait.name, 'sherlock_')
           && trait.name.toLowerCase().indexOf('email') === -1;
       }
     );

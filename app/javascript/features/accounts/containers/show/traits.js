@@ -48,7 +48,7 @@ export default ({ totaPeopleCount, totalActivePeopleCount, firstSeen, lastSeen, 
     }
 
     const filteredAccountTraits = filter(
-      accountTraits, trait => !startsWith(trait.name, 'sherlock_score')
+      accountTraits, trait => !startsWith(trait.name, 'sherlock_')
     );
     mappedTraits = mappedTraits.concat(filteredAccountTraits);
   }
