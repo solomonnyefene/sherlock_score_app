@@ -59,7 +59,7 @@ export default class GraphContainer extends React.Component {
     let donutColor = colors[0];
     let mappedGraphData;
   
-    if (scoreOverTime && scoreOverTime.length) {
+    if (scoreOverTime) {
       mappedGraphData = this.getGraphData(
         scoreOverTime,
         this.state.period,
