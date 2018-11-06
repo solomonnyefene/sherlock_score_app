@@ -11,7 +11,7 @@ module FilterTree
     def account_sql
       %[
         SELECT DISTINCT group_id
-        FROM group_traits_resolved_values
+        FROM group_traits_with_values
         WHERE trait_id = #{db.escape(property)}
           AND #{negate ? 'NOT' : ''} (#{comparison_sql})
       ].squish
@@ -20,10 +20,18 @@ module FilterTree
     def user_sql
       %[
         SELECT DISTINCT user_id
-        FROM user_traits_resolved_values
+        FROM user_traits_with_values
         WHERE trait_id = #{db.escape(property)}
           AND #{negate ? 'NOT' : ''} (#{comparison_sql})
       ].squish
+    end
+
+    def property
+      @property ||= if scope == 'account'
+                      @db.id_for_group_trait(@property_input)
+                    else
+                      @db.id_for_user_trait(@property_input)
+                    end
     end
 
     private

@@ -9,10 +9,10 @@ module ReportingDB
           ROUND(score * 100, 1) AS score
         FROM segment_users_joined users
         LEFT JOIN current_user_scores_#{lookback}d USING (user_id, profile_id)
-        LEFT JOIN user_traits_resolved_values c
+        LEFT JOIN user_traits_with_values c
           ON c.user_id = users.user_id
           AND c.trait_name = 'customer_id'
-        LEFT JOIN user_traits_resolved_values e
+        LEFT JOIN user_traits_with_values e
           ON e.user_id = users.user_id
           AND e.trait_name = 'email'
         WHERE segment_id = ? AND profile_id = ?;
@@ -28,10 +28,10 @@ module ReportingDB
           ROUND(score * 100, 1) AS score
         FROM segment_users_dropped users
         LEFT JOIN current_user_scores_#{lookback}d USING (user_id, profile_id)
-        LEFT JOIN user_traits_resolved_values c
+        LEFT JOIN user_traits_with_values c
           ON c.user_id = users.user_id
           AND c.trait_name = 'customer_id'
-        LEFT JOIN user_traits_resolved_values e
+        LEFT JOIN user_traits_with_values e
           ON e.user_id = users.user_id
           AND e.trait_name = 'email'
           WHERE segment_id = ? AND profile_id = ?;
@@ -48,10 +48,10 @@ module ReportingDB
           ROUND(score * 100, 1) AS score
         FROM users_segments users
         LEFT JOIN current_user_scores_#{lookback}d USING (user_id, profile_id)
-        LEFT JOIN user_traits_resolved_values c
+        LEFT JOIN user_traits_with_values c
           ON c.user_id = users.user_id
           AND c.trait_name = 'customer_id'
-        LEFT JOIN user_traits_resolved_values e
+        LEFT JOIN user_traits_with_values e
           ON e.user_id = users.user_id
           AND e.trait_name = 'email'
         WHERE profile_id = ?;
@@ -69,7 +69,7 @@ module ReportingDB
         FROM groups_segments groups
         LEFT JOIN current_group_score_trends_#{lookback}d USING (group_id, profile_id)
         LEFT JOIN groups g ON g.id = groups.group_id
-        LEFT JOIN group_traits_resolved_values n
+        LEFT JOIN group_traits_with_values n
           ON n.group_id = groups.group_id
           AND n.trait_name = 'name'
         WHERE profile_id = ?;

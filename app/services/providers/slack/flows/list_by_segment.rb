@@ -170,10 +170,10 @@ module Providers
               WHERE days_ago <= ? AND profile_id = ?
               GROUP BY user_id
             ) user_scores USING (user_id)
-            LEFT JOIN user_traits_resolved_values c
+            LEFT JOIN user_traits_with_values c
               ON c.user_id = users.user_id
               AND c.trait_name = 'customer_id'
-            LEFT JOIN user_traits_resolved_values e
+            LEFT JOIN user_traits_with_values e
               ON e.user_id = users.user_id
               AND e.trait_name = 'email'
             WHERE segment_id = ? AND profile_id = ?

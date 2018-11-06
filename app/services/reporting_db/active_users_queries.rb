@@ -62,7 +62,7 @@ module ReportingDB
         ) AS scores
         INNER JOIN user_trait_values utv
            ON utv.user_id = scores.user_id
-          AND utv.trait_id = (SELECT id FROM traits WHERE name = 'email' AND scope = 'user')
+          AND utv.trait_id = (SELECT id FROM user_traits WHERE name = 'email')
         INNER JOIN trait_values tv ON tv.id = last_value_id
         WHERE scores.user_id NOT IN (#{BLACKLISTED_USERS})
           AND scores.user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
@@ -142,7 +142,7 @@ module ReportingDB
         ) AS score_table
         INNER JOIN user_trait_values utv
            ON utv.user_id = score_table.user_id
-          AND utv.trait_id = (SELECT id FROM traits WHERE name = 'email' AND scope = 'user')
+          AND utv.trait_id = (SELECT id FROM user_traits WHERE name = 'email')
         INNER JOIN trait_values tv ON tv.id = last_value_id
         WHERE score_table.user_id NOT IN (#{BLACKLISTED_USERS})
           AND score_table.user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
@@ -209,7 +209,7 @@ module ReportingDB
         ) AS score_table
         INNER JOIN user_trait_values utv
            ON utv.user_id = score_table.user_id
-          AND utv.trait_id = (SELECT id FROM traits WHERE name = 'email' AND scope = 'user')
+          AND utv.trait_id = (SELECT id FROM user_traits WHERE name = 'email')
         INNER JOIN trait_values tv ON tv.id = last_value_id
         WHERE score_table.user_id NOT IN (#{BLACKLISTED_USERS})
           AND score_table.user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
@@ -240,7 +240,7 @@ module ReportingDB
           score_last_period,
           (score - score_yesterday) as score_change
         FROM profile_users
-        INNER JOIN user_traits_resolved_values utrv
+        INNER JOIN user_traits_with_values utrv
           ON profile_users.user_id = utrv.user_id AND utrv.trait_name = "email"
         LEFT JOIN (
           SELECT

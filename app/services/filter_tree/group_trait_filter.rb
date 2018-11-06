@@ -9,11 +9,15 @@ module FilterTree
         FROM user_groups
         WHERE group_id IN (
           SELECT group_id
-          FROM group_traits_resolved_values
+          FROM group_traits_with_values
           WHERE trait_id = #{db.escape(property)}
             AND #{negate ? 'NOT' : ''} (#{comparison_sql})
         )
       ].squish
+    end
+
+    def property
+      @property ||= @db.id_for_group_trait(@property_input)
     end
 
     private
