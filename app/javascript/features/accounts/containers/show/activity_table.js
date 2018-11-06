@@ -99,14 +99,16 @@ export default class ActivityTableContainer extends React.Component {
       {
         id: 'weight',
         name: 'Weight',
+        type: 'number',
         width: 110,
-        render: ({ weight }) => numeric(weight)
+        render: ({ weight }) => weight ? numeric(weight) : null
       },
       {
         id: 'totalWeight',
         name: 'Total Score',
+        type: 'number',
         width: 110,
-        render: ({ totalScore }) => numeric(totalScore)
+        render: ({ totalScore }) => totalScore ? numeric(totalScore) : null
       },
       {
         id: 'percent',
