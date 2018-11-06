@@ -33,9 +33,9 @@ export default class TraitList extends React.Component {
     this.setState({ showMore: !this.state.showMore });
   }
 
-  getHref(trait) {
-    return (startsWith(trait.value, 'https://')
-      || startsWith(trait.value, 'http://')) ? trait.value : null;
+  getHref(value) {
+    return (startsWith(value, 'https://')
+      || startsWith(value, 'http://')) ? value : null;
   }
 
   render() {
@@ -60,7 +60,10 @@ export default class TraitList extends React.Component {
             >
               <div><TruncatedText value={trait.name} /></div>
               <div>
-                <TruncatedText value={trait.value} href={this.getHref(trait)} />
+                <TruncatedText
+                  value={trait.value || trait.lastValue}
+                  href={this.getHref(trait.value || trait.lastValue)}
+                />
               </div>
             </div>
           ))}

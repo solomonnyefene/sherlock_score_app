@@ -27,14 +27,14 @@ const COLUMNS =[
     name: 'Weight',
     type: 'number',
     width: 70,
-    render: ({ weight }) => numeric(weight)
+    render: ({ weight }) => weight ? numeric(weight) : null
   },
   {
     id: 'event_score',
     name: 'Total Weight',
     type: 'number',
     width: 110,
-    render: ({ event_score }) => numeric(round(event_score, 1))
+    render: ({ event_score }) => event_score ? numeric(round(event_score, 1)) : null
   },
   {
     id: 'event_score',
