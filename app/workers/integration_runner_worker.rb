@@ -129,7 +129,7 @@ class IntegrationRunnerWorker
     end
 
     def all_groups
-      @all_groups ||= @db.groups(
+      @all_groups ||= @db.all_groups(
         trait_scope: product.display_trait_scope,
         display_trait: product.display_trait,
         profile_id: score.id,
