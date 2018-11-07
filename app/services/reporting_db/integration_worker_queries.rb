@@ -156,7 +156,7 @@ module ReportingDB
         lookback, lookback, lookback, profile_id, lookback, profile_id, display_trait, profile_id, profile_id).to_a
     end
 
-    def groups_with_group_scoped_name(profile_id:, display_trait:, lookback: 7)
+    def all_groups_with_group_scoped_name(profile_id:, display_trait:, lookback: 7)
       query(%[
         SELECT
           tv.value AS name,
