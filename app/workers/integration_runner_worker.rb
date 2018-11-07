@@ -129,7 +129,12 @@ class IntegrationRunnerWorker
     end
 
     def all_groups
-      @all_groups ||= @db.all_groups(profile_id: score.id, lookback: score.lookback)
+      @all_groups ||= @db.groups(
+        trait_scope: product.display_trait_scope,
+        display_trait: product.display_trait,
+        profile_id: score.id,
+        lookback: score.lookback
+      )
     end
 
     def enrich_with_segment_names(subjects)

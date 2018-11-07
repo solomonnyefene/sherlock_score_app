@@ -43,7 +43,8 @@ module ReportingDB
           COUNT(*) AS total_users,
           SUM(IF(score > 0, 1, 0)) AS active_users,
           (SUM(IF(score > 0, 1, 0)) / COUNT(*)) AS active_user_percentage,
-          tracking_id
+          tracking_id,
+          group_segments.segments
         FROM user_groups
         INNER JOIN profile_users USING (user_id)
         INNER JOIN groups ON user_groups.group_id = groups.id
@@ -73,6 +74,12 @@ module ReportingDB
           ON utv.user_id = user_scores.user_id
          AND utv.trait_id = (SELECT id FROM user_traits WHERE name = ?)
         LEFT JOIN trait_values tv ON tv.id = last_value_id
+        LEFT JOIN (
+          SELECT group_id, GROUP_CONCAT(segment_id) as segments
+          FROM segment_current_groups
+          WHERE profile_id = ?
+          GROUP BY group_id
+        ) group_segments ON group_segments.group_id = user_groups.group_id
         WHERE profile_id = ?
           AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
           AND user_groups.group_id NOT IN (#{BLACKLISTED_GROUPS})
@@ -81,7 +88,7 @@ module ReportingDB
         LIMIT ?
         OFFSET ?
       ].squish, lookback, lookback, profile_id, lookback, lookback, profile_id,
-        lookback, lookback, lookback, profile_id, lookback, profile_id, display_trait, profile_id, limit, offset).to_a
+        lookback, lookback, lookback, profile_id, lookback, profile_id, display_trait, profile_id, profile_id, limit, offset).to_a
     end
 
     def groups_with_group_scoped_name(profile_id:, display_trait:, lookback: 7, by: 'score', order:'DESC', limit: 50, offset: 0)
@@ -89,7 +96,8 @@ module ReportingDB
         SELECT
           tv.value AS name,
           group_scores.*,
-          tracking_id
+          tracking_id,
+          segments
         FROM (
           SELECT
             user_groups.group_id AS id,
@@ -134,13 +142,19 @@ module ReportingDB
           ON gtv.group_id = group_scores.id
          AND gtv.trait_id = (SELECT id FROM group_traits WHERE name = ?)
         LEFT JOIN trait_values tv ON tv.id = last_value_id
+        LEFT JOIN (
+          SELECT group_id, GROUP_CONCAT(segment_id) as segments
+          FROM segment_current_groups
+          WHERE profile_id = ?
+          GROUP BY group_id
+        ) group_segments ON group_segments.group_id = groups.id
         WHERE groups.id NOT IN (#{BLACKLISTED_GROUPS})
         ORDER BY `#{escape(by)}` #{escape(order)}
         LIMIT ?
         OFFSET ?
       ].squish, lookback, lookback, profile_id, lookback, lookback, profile_id,
         lookback, lookback, lookback, profile_id, lookback, profile_id, profile_id,
-        display_trait, limit, offset).to_a
+        display_trait, profile_id, limit, offset).to_a
     end
 
     def group_stats(profile_id, lookback)

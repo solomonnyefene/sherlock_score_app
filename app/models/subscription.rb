@@ -6,6 +6,8 @@ class Subscription < ApplicationRecord
   validates :account_id, presence: true
   validates :status, inclusion: { in: VALID_STATUSES }
 
+  scope :active, -> { where(status: :active) }
+
   def on_trial?
     status == 'trialing'
   end

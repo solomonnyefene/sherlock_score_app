@@ -20,6 +20,10 @@ class Product < ApplicationRecord
   validates :km_key, presence: true
   validates :timezone, presence: true
 
+  scope :active, -> {
+    joins(account: :subscription).where(subscriptions: { status: :active })
+  }
+
   def display_trait
     set_trait = with_reporting_db do |db|
       if db.has_group_traits?

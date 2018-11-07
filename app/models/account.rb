@@ -6,6 +6,8 @@ class Account < ApplicationRecord
 
   validates :km_account_id, presence: true
 
+  scope :active, -> { joins(:subscription).where(subscriptions: { status: :active }) }
+
   TRACKING_STATUSES = {
     active: :paid,
     canceled: :cancelled

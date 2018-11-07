@@ -57,23 +57,5 @@ module ReportingDB
         WHERE profile_id = ?;
       ].squish, profile_id).to_a
     end
-
-    def all_groups(profile_id:, lookback: 7)
-      query(%[
-        SELECT
-        groups.group_id as id,
-          segments,
-          tracking_id,
-          n.last_value as name,
-          ROUND(score_today * 100, 1) AS score
-        FROM groups_segments groups
-        LEFT JOIN current_group_score_trends_#{lookback}d USING (group_id, profile_id)
-        LEFT JOIN groups g ON g.id = groups.group_id
-        LEFT JOIN group_traits_with_values n
-          ON n.group_id = groups.group_id
-          AND n.trait_name = 'name'
-        WHERE profile_id = ?;
-      ].squish, profile_id).to_a
-    end
   end
 end
