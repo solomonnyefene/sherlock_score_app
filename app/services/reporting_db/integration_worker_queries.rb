@@ -8,7 +8,18 @@ module ReportingDB
           e.last_value as email,
           ROUND(score * 100, 1) AS score
         FROM segment_users_joined users
-        LEFT JOIN current_user_scores_#{lookback}d USING (user_id, profile_id)
+        LEFT JOIN (
+          SELECT
+            user_id,
+            1 - EXP(SUM(score)
+                    * (SELECT -lambda FROM score_parameters
+                       WHERE duration = ?
+                       AND profile_id = ?))
+              AS score
+          FROM user_event_profile_scores
+          WHERE days_ago < ? AND profile_id = ?
+          GROUP BY user_id
+        ) user_scores USING (user_id)
         LEFT JOIN user_traits_with_values c
           ON c.user_id = users.user_id
           AND c.trait_name = 'customer_id'
@@ -16,7 +27,7 @@ module ReportingDB
           ON e.user_id = users.user_id
           AND e.trait_name = 'email'
         WHERE segment_id = ? AND profile_id = ?;
-      ].squish, segment_id, profile_id).to_a
+      ].squish, lookback, profile_id, lookback, profile_id, segment_id, profile_id).to_a
     end
 
     def dropped_subjects(segment_id:, profile_id:, lookback: 7)
@@ -27,7 +38,18 @@ module ReportingDB
           e.last_value as email,
           ROUND(score * 100, 1) AS score
         FROM segment_users_dropped users
-        LEFT JOIN current_user_scores_#{lookback}d USING (user_id, profile_id)
+        LEFT JOIN (
+          SELECT
+            user_id,
+            1 - EXP(SUM(score)
+                    * (SELECT -lambda FROM score_parameters
+                       WHERE duration = ?
+                       AND profile_id = ?))
+              AS score
+          FROM user_event_profile_scores
+          WHERE days_ago < ? AND profile_id = ?
+          GROUP BY user_id
+        ) user_scores USING (user_id)
         LEFT JOIN user_traits_with_values c
           ON c.user_id = users.user_id
           AND c.trait_name = 'customer_id'
@@ -35,7 +57,7 @@ module ReportingDB
           ON e.user_id = users.user_id
           AND e.trait_name = 'email'
           WHERE segment_id = ? AND profile_id = ?;
-      ].squish, segment_id, profile_id).to_a
+      ].squish, lookback, profile_id, lookback, profile_id, segment_id, profile_id).to_a
     end
 
     def all_users(profile_id:, lookback: 7)
