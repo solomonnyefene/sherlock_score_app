@@ -147,12 +147,13 @@ module Providers
         def user_list
           db.query(%[
             SELECT
-              users.user_id as id,
-              c.last_value as customer_id,
-              e.last_value as email,
+              users.id,
+              users.tracking_id customer_id,
+              e.last_value email,
               ROUND(score * 100, 1) AS score,
               ROUND(score_yesterday * 100, 1) AS score_yesterday
-            FROM segment_users_joined users
+            FROM segment_users_joined
+            INNER JOIN users ON users.id = segment_users_joined.user_id
             LEFT JOIN (
               SELECT
                 user_id,
@@ -170,11 +171,8 @@ module Providers
               WHERE days_ago <= ? AND profile_id = ?
               GROUP BY user_id
             ) user_scores USING (user_id)
-            LEFT JOIN user_traits_with_values c
-              ON c.user_id = users.user_id
-              AND c.trait_name = 'customer_id'
             LEFT JOIN user_traits_with_values e
-              ON e.user_id = users.user_id
+              ON e.user_id = users.id
               AND e.trait_name = 'email'
             WHERE segment_id = ? AND profile_id = ?
             ORDER BY score DESC

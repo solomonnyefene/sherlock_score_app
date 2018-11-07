@@ -3,11 +3,12 @@ module ReportingDB
     def joined_subjects(segment_id:, profile_id:, lookback: 7)
       query(%[
         SELECT
-          users.user_id as id,
-          c.last_value as customer_id,
-          e.last_value as email,
+          users.id,
+          users.tracking_id customer_id,
+          e.last_value email,
           ROUND(score * 100, 1) AS score
-        FROM segment_users_joined users
+        FROM segment_users_joined
+        INNER JOIN users ON users.id = segment_users_joined.user_id
         LEFT JOIN (
           SELECT
             user_id,
@@ -20,24 +21,22 @@ module ReportingDB
           WHERE days_ago < ? AND profile_id = ?
           GROUP BY user_id
         ) user_scores USING (user_id)
-        LEFT JOIN user_traits_with_values c
-          ON c.user_id = users.user_id
-          AND c.trait_name = 'customer_id'
         LEFT JOIN user_traits_with_values e
-          ON e.user_id = users.user_id
+          ON e.user_id = users.id
           AND e.trait_name = 'email'
-        WHERE segment_id = ? AND profile_id = ?;
+        WHERE segment_id = ? AND profile_id = ?
       ].squish, lookback, profile_id, lookback, profile_id, segment_id, profile_id).to_a
     end
 
     def dropped_subjects(segment_id:, profile_id:, lookback: 7)
       query(%[
         SELECT
-          users.user_id as id,
-          c.last_value as customer_id,
-          e.last_value as email,
+          users.id,
+          users.tracking_id customer_id,
+          e.last_value email,
           ROUND(score * 100, 1) AS score
-        FROM segment_users_dropped users
+        FROM segment_users_dropped
+        INNER JOIN users ON users.id = segment_users_dropped.user_id
         LEFT JOIN (
           SELECT
             user_id,
@@ -50,13 +49,10 @@ module ReportingDB
           WHERE days_ago < ? AND profile_id = ?
           GROUP BY user_id
         ) user_scores USING (user_id)
-        LEFT JOIN user_traits_with_values c
-          ON c.user_id = users.user_id
-          AND c.trait_name = 'customer_id'
         LEFT JOIN user_traits_with_values e
-          ON e.user_id = users.user_id
+          ON e.user_id = users.id
           AND e.trait_name = 'email'
-          WHERE segment_id = ? AND profile_id = ?;
+        WHERE segment_id = ? AND profile_id = ?
       ].squish, lookback, profile_id, lookback, profile_id, segment_id, profile_id).to_a
     end
 
@@ -67,10 +63,10 @@ module ReportingDB
 
       query(%[
         SELECT
-          scores.user_id AS id,
+          users.id,
           segments,
-          tv.value AS email,
-          ctv.value AS customer_id,
+          tv.value email,
+          users.tracking_id customer_id,
           scores.*,
           score - score_yesterday AS score_change
         FROM (
@@ -96,21 +92,18 @@ module ReportingDB
           WHERE days_ago < ? * 2 AND profile_id = ?
           GROUP BY user_id
         ) AS scores
-        LEFT JOIN user_trait_values cutv
-           ON cutv.user_id = scores.user_id
-          AND cutv.trait_id = (SELECT id FROM user_traits WHERE name = 'customer_id')
+        INNER JOIN users ON users.id = scores.user_id
+        INNER JOIN user_groups ON user_groups.user_id = users.id
         INNER JOIN user_trait_values utv
-           ON utv.user_id = scores.user_id
+           ON utv.user_id = users.id
           AND utv.trait_id = (SELECT id FROM user_traits WHERE name = 'email')
         INNER JOIN trait_values tv ON tv.id = utv.last_value_id
-        LEFT JOIN trait_values ctv ON ctv.id = cutv.last_value_id
-        INNER JOIN user_groups ON user_groups.user_id = scores.user_id
         LEFT JOIN (
           SELECT group_id, GROUP_CONCAT(segment_id) as segments
           FROM segment_current_groups
           WHERE profile_id = ?
           GROUP BY group_id
-        ) group_segments ON group_segments.group_id = user_groups.group_id
+        ) group_segments USING (group_id)
       ].squish, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, lookback, lookback, profile_id, lookback, profile_id, profile_id).to_a
     end
 
