@@ -31,6 +31,12 @@ module ReportingDB
 
     def has_group_traits?
       query('SELECT * FROM group_traits LIMIT 1').to_a.any?
+    rescue Mysql2::Error => e
+      if e.error_number == 1146 # Table doesn't exist
+        false
+      else
+        raise
+      end
     end
 
     def events
