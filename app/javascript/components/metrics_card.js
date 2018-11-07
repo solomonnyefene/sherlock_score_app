@@ -7,6 +7,7 @@ import styles from './metrics_card.scss';
 import MetricSelector from 'components/select';
 import theme from 'lib/ui_common/score_theme.scss';
 import Donut from 'components/donut';
+import Delta from 'components/delta';
 
 export default class MetricsCard extends React.Component {
   static propTypes = {
@@ -34,12 +35,8 @@ export default class MetricsCard extends React.Component {
     const { metrics } = this.props;
     const metricObj = metrics.find(metric => metric.key === selectedMetric);
     const {
-      name, metric, percentage, color, key, deltaLabel
+      name, metric, percentage, color, key, deltaLabel, current, previous
     } = metricObj;
-
-    const delta = isNaN(metricObj.delta) ? null : metricObj.delta;
-    const deltaColor = delta >= 0 ? theme.carribbeanGreen : theme.mandy;
-    const label = deltaLabel || 'vs yesterday';
 
     return (
       <div className={styles.cardContainer}>
@@ -69,16 +66,15 @@ export default class MetricsCard extends React.Component {
               />
             </div>
           ) : null}
-          { delta ? ( 
           <div className={styles.deltaContainer}>
-            <span style={{ color: deltaColor }}>
-              {`${delta >= 0 ? '+' : ''}${percent(delta, { maxDigits: 1 })}`}
-            </span>
-            <span className={styles.delta}>
-              {label}
-            </span>
+            <Delta
+              current={current}
+              previous={previous}
+              period={deltaLabel}
+              negativeColor={theme.mandy}
+              className={styles.delta}
+            />
           </div>
-          ) : null}
         </div>
       </div>
     )

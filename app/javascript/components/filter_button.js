@@ -1,0 +1,47 @@
+import React from 'react';
+import classnames from 'classnames';
+import PropTypes from 'prop-types';
+
+import styles from './filter_button.scss';
+
+const FilterButton = ({
+  id, label, count, active, standalone, onClick, className
+}) => {
+  const containerClasses = classnames(
+    styles.buttonContainer,
+    { [styles.standaloneButton]: standalone },
+    className
+  );
+
+  const buttonClasses = classnames(
+    styles.buttonContent,
+    { [styles.activeFilter]: active }
+  );
+
+  return (
+    <div
+      className={containerClasses}
+      onClick={() => onClick(id)}
+    >
+      <div className={buttonClasses}>
+        <div>
+          {label}
+        </div>
+        <div>
+          {count}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+FilterButton.propTypes = {
+  id: PropTypes.number.isRequired,
+  label: PropTypes.string.isRequired,
+  count: PropTypes.number.isRequired,
+  active: PropTypes.bool,
+  standalone: PropTypes.bool,
+  onClick: PropTypes.func
+};
+
+export default FilterButton;

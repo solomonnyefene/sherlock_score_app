@@ -59,6 +59,14 @@ module App
       end
     end
 
+    def segments
+      authorize! :read, @score
+
+      with_reporting_db do |db|
+        @segments = db.segment_subject_summary(scope: 'account', limit: 0, profile_id: @score.id, lookback: @score.lookback)
+      end
+    end
+
     private
 
     def with_reporting_db(&_block)

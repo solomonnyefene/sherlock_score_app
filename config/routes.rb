@@ -77,6 +77,7 @@ Rails.application.routes.draw do
       resources :segment_queries, only: [:index, :show]
 
       get '/accounts-stats', to: 'accounts#stats'
+      get '/accounts-segments', to: 'accounts#segments'
       get '/dashboard/summary', to: 'dashboards#summary'
       get '/dashboard/charts', to: 'dashboards#charts'
       get '/dashboard/top_users', to: 'dashboards#top_users'
