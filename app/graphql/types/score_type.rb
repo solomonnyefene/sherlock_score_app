@@ -59,19 +59,6 @@ Types::ScoreType = GraphQL::ObjectType.define do
     }
   end
 
-  field :summary do
-    type !Types::ScoreSummaryType
-    resolve -> (score, args, ctx) {
-      db = ctx[:db]
-      {
-        "avg_score" => db.average_score(score.id, lookback: score.lookback),
-        "total_score" => db.total_score(score.id, lookback: score.lookback),
-        "active_users" => db.count_active_users(score.id, lookback: score.lookback),
-        "score_over_time" => db.score_over_time(score.id, lookback: score.lookback)
-      }
-    }
-  end
-
   field :event_weights do
     type !types[!Types::EventWeightType]
     resolve -> (score, args, ctx) {
