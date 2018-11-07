@@ -17,6 +17,34 @@ RSpec.describe Product do
     it { expect(subject).to validate_presence_of :timezone }
   end
 
+  describe 'scopes' do
+    let!(:inactive_product) do
+      subscription = create(:subscription, status: :unpaid)
+      account = create(:account, subscription: subscription)
+      create(:product, account: account)
+    end
+
+    let!(:active_product) do
+      subscription = create(:subscription, status: :active)
+      account = create(:account, subscription: subscription)
+      create(:product, account: account)
+    end
+
+    describe '.active' do
+      context 'when subscription is active' do
+        it 'returns the product' do
+          expect(Product.active).to include active_product
+        end
+      end
+
+      context 'when subscription is inactive' do
+        it 'omits the product' do
+          expect(Product.active).to_not include inactive_product
+        end
+      end
+    end
+  end
+
   describe '#display_trait' do
     subject { product.display_trait }
 
