@@ -7,44 +7,6 @@ module ReportingDB
   module ScoresQueries
     include Snippets
 
-    # Returns the average score of active users
-    #
-    # ```
-    # > connection = ReportingDB::Connection.new('score_data')
-    # > connection.average_score(lookback: 7)
-    # => 0.28740920096852346
-    # ```
-    def average_score(profile_id, lookback: 7)
-      query(
-        %[
-          SELECT AVG(score)
-          FROM current_user_scores_#{escape(lookback)}d
-          WHERE user_id NOT IN (#{BLACKLISTED_USERS})
-            AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
-            AND profile_id = ?
-        ].squish, profile_id
-      ).first.values.first
-    end
-
-    # Returns the total score of active users
-    #
-    # ```
-    # > connection = ReportingDB::Connection.new('score_data')
-    # > connection.total_score(lookback: 7)
-    # => 2355
-    # ```
-    def total_score(profile_id, lookback: 7)
-      query(
-        %[
-          SELECT SUM(score)
-          FROM current_user_scores_#{escape(lookback)}d
-          WHERE user_id NOT IN (#{BLACKLISTED_USERS})
-            AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
-            AND profile_id = ?
-        ].squish, profile_id
-      ).first.values.first
-    end
-
     # Returns the number of active users in each score quantile
     #
     # ```
