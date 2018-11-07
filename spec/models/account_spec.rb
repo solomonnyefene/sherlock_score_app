@@ -11,6 +11,32 @@ RSpec.describe Account do
     it { expect(subject).to validate_presence_of :km_account_id }
   end
 
+  describe 'scopes' do
+    let!(:inactive_account) do
+      subscription = create(:subscription, status: :unpaid)
+      create(:account, subscription: subscription)
+    end
+
+    let!(:active_account) do
+      subscription = create(:subscription, status: :active)
+      create(:account, subscription: subscription)
+    end
+
+    describe '.active' do
+      context 'when subscription is active' do
+        it 'returns the account' do
+          expect(Account.active).to include active_account
+        end
+      end
+
+      context 'when subscription is inactive' do
+        it 'omits the account' do
+          expect(Account.active).to_not include inactive_account
+        end
+      end
+    end
+  end
+
   describe '#tracking_status' do
     let(:account) { create(:account) }
 

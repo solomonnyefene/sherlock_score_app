@@ -14,6 +14,25 @@ RSpec.describe Subscription do
     end
   end
 
+  describe 'scopes' do
+    let!(:inactive_subscription) { create(:subscription, status: :unpaid) }
+    let!(:active_subscription) { create(:subscription, status: :active) }
+
+    describe '.active' do
+      context 'when subscription is active' do
+        it 'returns the subscription' do
+          expect(Subscription.active).to include active_subscription
+        end
+      end
+
+      context 'when subscription is inactive' do
+        it 'omits the subscription' do
+          expect(Subscription.active).to_not include inactive_subscription
+        end
+      end
+    end
+  end
+
   describe '#on_trial?' do
     subject { build(:subscription, status: status) }
 
