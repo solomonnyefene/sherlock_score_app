@@ -46,7 +46,6 @@ class IntercomFanoutWorker
       ].join(' '), :info)
 
       IntercomCompanyUpdateWorker.perform_async(connection_authorization_id, {
-        company_id: group['name'],
         name: group['name'],
         custom_attributes: {
           "SherlockSegments_#{score_name}" => group['segments'].join(', '),
