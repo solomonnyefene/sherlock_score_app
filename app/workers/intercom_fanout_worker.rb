@@ -24,7 +24,7 @@ class IntercomFanoutWorker
         email: user['email'],
         custom_attributes: {
           "SherlockSegments_#{score_name}" => user['segments'].join(', '),
-          "SherlockScore_#{score_name}" => user['score'] || 0
+          "SherlockScore_#{score_name}" => (user['score'].to_f * 100).round(1)
         }
       })
     end
