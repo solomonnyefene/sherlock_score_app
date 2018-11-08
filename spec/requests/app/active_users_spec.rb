@@ -36,6 +36,12 @@ RSpec.describe 'GET /app/scores/:score_id/active_user/:id' do
     end
 
     context 'when authorized' do
+      before do 
+        seed_user()
+        seed_user_trait(trait_name: 'email', trait_value: 'test@example.com')
+        seed_user_event(event_name: 'event')
+      end
+
       it 'returns a 200 OK' do
         get "/app/scores/#{score.id}/active_users/1"
 
