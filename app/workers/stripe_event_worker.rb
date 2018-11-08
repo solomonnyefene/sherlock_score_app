@@ -5,19 +5,50 @@ class StripeEventWorker
   include Sidekiq::Worker
 
   def perform(payload, signature, stripe_event_id)
-    return unless valid_event?(payload, signature)
+    if !valid_event?(payload, signature)
+      log([
+        'msg="Received invalid event."',
+        "payload=#{payload.to_json}",
+        "signature=#{signature.to_json}",
+        "stripe_event_id=#{stripe_event_id.to_json}",
+      ].join(' '), :error)
+    end
 
     event = Stripe::Event.retrieve(stripe_event_id)
     stripe_subscription = Stripe::Subscription.retrieve(event.data.object.id)
     cached_subscription = Subscription.find(stripe_subscription.id)
 
-    cached_subscription.update(
+    did_update = cached_subscription.update(
       status: stripe_subscription.status,
       stripe_subscription_item_id: stripe_subscription.items.data[0].id,
       stripe_plan_id: stripe_subscription.plan.id
     )
+
+    if did_update
+      log([
+        'msg="Cached subscription successfully updated."',
+        "subscription_id=#{stripe_subscription.id}",
+        "new_status=#{stripe_subscription.status}",
+        "stripe_subscription_item_id=#{stripe_subscription.items.data[0].id}",
+        "stripe_plan_id=#{stripe_subscription.plan.id}",
+      ].join(' '), :info)
+    else
+      log([
+        'msg="Cached subscription did not update."',
+        "subscription_id=#{stripe_subscription.id}",
+        "new_status=#{stripe_subscription.status}",
+        "stripe_subscription_item_id=#{stripe_subscription.items.data[0].id}",
+        "stripe_plan_id=#{stripe_subscription.plan.id}",
+      ].join(' '), :error)
+    end
   rescue Stripe::APIConnectionError, Stripe::StripeError => e
-    log(e.message, :error)
+    log([
+      'msg="Error communicating with Stripe API"',
+      "error=#{e.message}",
+      "payload=#{payload.to_json}",
+      "signature=#{signature.to_json}",
+      "stripe_event_id=#{stripe_event_id.to_json}",
+    ].join(' '), :error)
     raise
   end
 
