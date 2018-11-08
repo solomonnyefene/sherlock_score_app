@@ -67,8 +67,10 @@ module ReportingDB
             CAST(IFNULL(counts * weight, 0) AS UNSIGNED) event_score,
             IFNULL(counts * weight * 100 / (
               SELECT SUM(score)
-              FROM user_event_profile_scores
-              WHERE days_ago < ? AND profile_id = ?
+              FROM user_event_scores_by_day
+              WHERE days_since_epoch >= #{days_since_epoch} - ?
+                AND days_since_epoch < #{days_since_epoch}
+                AND profile_id = ?
                 AND user_id NOT IN (#{BLACKLISTED_USERS})
                 AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
             ), 0) AS percentage_of_total_score
@@ -78,8 +80,10 @@ module ReportingDB
             SELECT
               event_id AS id,
               SUM(count) AS counts
-            FROM user_event_profile_scores
-            WHERE days_ago < ? AND profile_id = ?
+            FROM user_event_scores_by_day
+            WHERE days_since_epoch >= #{days_since_epoch} - ?
+              AND days_since_epoch < #{days_since_epoch}
+              AND profile_id = ?
               AND user_id NOT IN (#{BLACKLISTED_USERS})
               AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
             GROUP BY event_id
