@@ -19,7 +19,10 @@ module Instrumentation
 
       -> (obj, args, ctx) {
         db = reporting_db.call(obj, args, ctx)
-        conn = ReportingDB::Connection.new(db)
+
+        product = ctx[:score].product
+
+        conn = ReportingDB::Connection.new(db, product.timezone)
 
         ctx[:db] = conn
 
