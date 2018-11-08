@@ -28,7 +28,7 @@ class SegmentWorker
         user_id: user['customer_id'],
         email: user['email'],
         segments: user['segments'].join(', '),
-        score: user['score']
+        score: (user['score'].to_f * 100).round(1)
       )
     end
 
