@@ -4,8 +4,11 @@ RSpec.describe 'GET /app/scores/:score_id/active_user/:id' do
   let(:json) { Oj.load(response.body, symbol_keys: true) }
   let(:user) { create(:user, :registered) }
   let(:product) { user.products.first }
+  let(:event_id) { 1 }
+  let(:profile_id) { 1 }
+  let(:user_id) { 1 }
   let(:score) do
-    seed_event(id: 1, name: 'visited site')
+    seed_score(event_id: event_id, name: 'visited site', weight: 1, profile_id: profile_id)
     create(:score, product: product)
   end
 
@@ -36,20 +39,33 @@ RSpec.describe 'GET /app/scores/:score_id/active_user/:id' do
     end
 
     context 'when authorized' do
-      before do 
-        seed_user()
-        seed_user_trait(trait_name: 'email', trait_value: 'test@example.com')
-        seed_user_event(event_name: 'event')
+      context 'when the user does not exist in the reporting DB' do
+        let(:user_id) { 10 }
+
+        it 'returns a 404 Not Found' do
+          get "/app/scores/#{score.id}/active_users/#{user_id}"
+
+          expect(response.status).to eq 404
+          expect(json).to eq(
+            status: 404,
+            messages: ['Active user not found.']
+          )
+        end
       end
 
-      it 'returns a 200 OK' do
-        get "/app/scores/#{score.id}/active_users/1"
+      context 'when the user exists in the reporting DB' do
+        before do
+          seed_active_user(id: user_id, profile_id: profile_id, event_id: event_id)
+        end
 
-        expect(response.status).to eq(404)
-        # expect(response.status).to eq(200)
-        # expect(json.keys).to include(*%i[
-        #   id email last_seen first_seen account score score_change excluded score_over_time segments traits
-        # ])
+        it 'returns a 200 OK' do
+          get "/app/scores/#{score.id}/active_users/#{user_id}"
+
+          expect(response.status).to eq 200
+          expect(json.keys).to include(*%i[
+            id email last_seen first_seen account score score_change excluded score_over_time segments traits
+          ])
+        end
       end
     end
   end

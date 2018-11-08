@@ -29,6 +29,10 @@ module App
           trait_scope: product.display_trait_scope
         )
       end
+
+      unless @active_user['score']
+        render_error(status: 404, messages: ['Active user not found.'])
+      end
     end
 
     private
