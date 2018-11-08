@@ -22,7 +22,7 @@ class SalesforceWorker
       response = api.update_contact(
         email: user['email'],
         segments: user['segments'],
-        score: user['score']
+        score: (user['score'].to_f * 100).round(1)
       )
     end
   end

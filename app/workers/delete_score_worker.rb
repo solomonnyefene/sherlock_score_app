@@ -9,11 +9,10 @@ class DeleteScoreWorker
     begin
       db.execute('ROLLBACK')
     rescue Mysql2::Error => e
-      Rails.logger.error("failed to rollback transaction: #{e.message}")
+      log("failed to rollback transaction: #{e.message}", :error)
     end
-    message = "#{self.class.name}: #{e.message}"
 
-    Rails.logger.error(message)
+    log(e.message, :error)
   ensure
     db.close
   end

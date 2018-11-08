@@ -99,11 +99,11 @@ module ReportingDB
           AND utv.trait_id = (SELECT id FROM user_traits WHERE name = 'email')
         INNER JOIN trait_values tv ON tv.id = utv.last_value_id
         LEFT JOIN (
-          SELECT group_id, GROUP_CONCAT(segment_id) as segments
-          FROM segment_current_groups
+          SELECT user_id, GROUP_CONCAT(segment_id) as segments
+          FROM segment_current_users
           WHERE profile_id = ?
-          GROUP BY group_id
-        ) group_segments USING (group_id)
+          GROUP BY user_id
+        ) user_segments ON user_segments.user_id = users.id
       ].squish, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, lookback, lookback, profile_id, lookback, profile_id, profile_id).to_a
     end
 

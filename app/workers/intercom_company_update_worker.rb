@@ -45,6 +45,13 @@ class IntercomCompanyUpdateWorker
         "status=#{response.status}",
         "body=#{response.body.to_json}"
       ].join(' '), :info)
+    else
+      log([
+        'msg="Successful update with intercom."',
+        "connection_authorization_id=#{connection_authorization_id}",
+        "status=#{response.status}",
+        "body=#{response.body.to_json}"
+      ].join(' '), :info)
     end
   end
 
