@@ -64,10 +64,10 @@ class StripeEventWorker
     )
     true
   rescue JSON::ParserError => e
-    log('Invalid payload', :error)
+    log('msg="Invalid payload"', :error)
     false
   rescue Stripe::SignatureVerificationError => e
-    log('Invalid signature', :error)
+    log('msg="Invalid signature"', :error)
     false
   end
 end

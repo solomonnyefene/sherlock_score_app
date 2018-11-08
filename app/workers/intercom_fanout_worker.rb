@@ -26,7 +26,7 @@ class IntercomFanoutWorker
         name: group['name'],
         custom_attributes: {
           "SherlockSegments_#{score_name}" => group['segments'].join(', '),
-          "SherlockScore_#{score_name}" => group['score'] || 0
+          "SherlockScore_#{score_name}" => (group['score'].to_f * 100).round(1)
         }
       })
     end

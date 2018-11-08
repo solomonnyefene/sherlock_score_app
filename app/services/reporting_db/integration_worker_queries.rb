@@ -103,7 +103,7 @@ module ReportingDB
           FROM segment_current_users
           WHERE profile_id = ?
           GROUP BY user_id
-        ) user_segments ON user_segments.user_id = scores.user_id
+        ) user_segments ON user_segments.user_id = users.id
       ].squish, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, lookback, lookback, profile_id, lookback, profile_id, profile_id).to_a
     end
 
