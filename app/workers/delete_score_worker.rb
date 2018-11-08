@@ -11,9 +11,8 @@ class DeleteScoreWorker
     rescue Mysql2::Error => e
       log("failed to rollback transaction: #{e.message}", :error)
     end
-    message = "#{self.class.name}: #{e.message}"
 
-    log(message, :error)
+    log(e.message, :error)
   ensure
     db.close
   end
