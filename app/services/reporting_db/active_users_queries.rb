@@ -119,24 +119,27 @@ module ReportingDB
         FROM (
           SELECT
             user_id,
-            SUM(IF(days_ago < ?, score, 0)) AS raw_score_today,
-            1 - EXP(SUM(IF(days_ago < ?, score, 0))
+            SUM(IF(days_since_epoch >= #{days_since_epoch} - ?, score, 0)) AS raw_score_today,
+            1 - EXP(SUM(IF(days_since_epoch >= #{days_since_epoch} - ?, score, 0))
                     * (SELECT -lambda FROM score_parameters
                        WHERE duration = ?
                        AND profile_id = ?))
               AS score,
-            1 - EXP(SUM(IF(days_ago BETWEEN 1 AND ?, score, 0))
+            1 - EXP(SUM(IF(days_since_epoch >= #{days_since_epoch - 1} - ? AND
+                           days_since_epoch < #{days_since_epoch - 1}, score, 0))
                     * (SELECT -lambda FROM score_parameters
                        WHERE duration = ?
                        AND profile_id = ?))
               AS score_yesterday,
-            1 - EXP(SUM(IF(days_ago BETWEEN ? AND (? * 2 - 1), score, 0))
+            1 - EXP(SUM(IF(days_since_epoch < #{days_since_epoch} - ?, score, 0))
                     * (SELECT -lambda FROM score_parameters
                        WHERE duration = ?
                        AND profile_id = ?))
               AS score_last_period
-          FROM user_event_profile_scores
-          WHERE days_ago < ? * 2 AND profile_id = ?
+          FROM user_event_scores_by_day
+          WHERE days_since_epoch >= #{days_since_epoch} - ? * 2
+            AND days_since_epoch < #{days_since_epoch}
+            AND profile_id = ?
           GROUP BY user_id
           HAVING raw_score_today > 0
         ) AS score_table
@@ -150,7 +153,7 @@ module ReportingDB
         LIMIT ?
         OFFSET ?
       ].squish, lookback, lookback, lookback, profile_id, lookback, lookback,
-        profile_id, lookback, lookback, lookback, profile_id, lookback, profile_id, limit, offset).to_a
+        profile_id, lookback, lookback, profile_id, lookback, profile_id, limit, offset).to_a
     end
 
     # Returns the user id, email, score and event count for

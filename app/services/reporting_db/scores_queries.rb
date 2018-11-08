@@ -28,8 +28,10 @@ module ReportingDB
               1 - EXP(SUM(score) * (SELECT -lambda FROM score_parameters
                                     WHERE duration = ?
                                     AND profile_id = ?)) AS score
-            FROM user_event_profile_scores
-            WHERE days_ago < ? AND profile_id = ?
+            FROM user_event_scores_by_day
+            WHERE days_since_epoch >= #{days_since_epoch} - ?
+              AND days_since_epoch < #{days_since_epoch}
+              AND profile_id = ?
             GROUP BY user_id
           ) user_scores
           WHERE user_id NOT IN (#{BLACKLISTED_USERS})
@@ -131,16 +133,17 @@ module ReportingDB
           INNER JOIN (
             SELECT
               user_id,
-              days_ago,
+              #{days_since_epoch} - days_since_epoch - 1 AS days_ago,
               SUM(count) AS event_count,
               SUM(count * weight) AS score
             FROM profile_users
-            INNER JOIN user_event_counts USING (user_id)
+            INNER JOIN user_event_counts_by_day USING (user_id)
             INNER JOIN event_weights
                ON event_weights.profile_id = ?
-              AND user_event_counts.event_id = event_weights.event_id
+              AND user_event_counts_by_day.event_id = event_weights.event_id
             WHERE profile_users.profile_id = ?
-            GROUP BY user_id, days_ago
+              AND days_since_epoch < #{days_since_epoch}
+            GROUP BY 1, 2
             HAVING score > 0
           ) scores ON scores.days_ago >= days.days_ago AND scores.days_ago - days.days_ago < ?
           WHERE days.days_ago <= (SELECT MAX(days_ago) FROM over_time_reporting_days) - ?

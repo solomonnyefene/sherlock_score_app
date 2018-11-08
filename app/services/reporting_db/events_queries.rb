@@ -78,7 +78,7 @@ module ReportingDB
     def has_data?
       query(%[
         SELECT count
-        FROM user_event_counts
+        FROM user_event_counts_all_time
         WHERE count > 0
         LIMIT 1
       ].squish).to_a.any?
