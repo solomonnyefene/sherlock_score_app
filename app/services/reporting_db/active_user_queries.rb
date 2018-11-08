@@ -35,7 +35,7 @@ module ReportingDB
     def active_user(profile_id, user_id, lookback: 7)
       query(%[
         SELECT
-          ? AS id,
+          user_id AS id,
           score,
           score_yesterday,
           score_last_period,
@@ -47,6 +47,7 @@ module ReportingDB
           ) AS email
         FROM (
           SELECT
+            user_id,
             1 - EXP(SUM(IF(days_ago < ?, score, 0))
                     * (SELECT -lambda FROM score_parameters
                        WHERE duration = ?
@@ -64,8 +65,9 @@ module ReportingDB
               AS score_last_period
           FROM user_event_profile_scores
           WHERE days_ago < ? * 2 AND profile_id = ? AND user_id = ?
+          GROUP BY user_id
         ) user_scores
-      ].squish, user_id, user_id, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, lookback,
+      ].squish, user_id, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, lookback,
         lookback, profile_id, lookback, profile_id, user_id).to_a.first
     end
     # Returns first and last values for a user's traits:
