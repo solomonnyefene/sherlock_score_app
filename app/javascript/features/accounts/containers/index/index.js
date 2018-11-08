@@ -14,6 +14,7 @@ import AccountsTable from 'features/accounts/containers/index/accounts_table';
 import SegmentsMenu from 'components/segments_menu';
 import lookup from 'decorators/simple_lookup';
 import SegmentTitle from 'components/segment_title';
+import find from 'lodash/find';
 
 const path = ({ scoresStore }) => {
   const scoreId = scoresStore.currentScoreId;
@@ -55,6 +56,18 @@ class Accounts extends React.Component {
 
   onSave = () => {
     this.setState({ showSettings: false })
+  };
+
+  getSelectedSegmentName = () => {
+    const { selectedSegmentId } = this.state;
+    const { segments } = this.props.lookup || {};
+
+    if (selectedSegmentId === 0) {
+      return 'All accounts';
+    } else {
+      const segment = find(segments, segment => segment.id === selectedSegmentId);
+      return segment ? segment.name : 'Error loading name';
+    }
   };
 
   render() {
@@ -114,6 +127,7 @@ class Accounts extends React.Component {
             />
           </div>
           <div className={styles.rightSide}>
+            <SegmentTitle title={this.getSelectedSegmentName()} />
             <Stats />
             <Card className={styles.tableCard}>
               <TabbedView>
