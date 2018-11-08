@@ -58,6 +58,8 @@ export default class UserDetails extends Component {
   };
 
   render () {
+    const { id } = this.props
+
     const {
       email,
       segments,
@@ -67,8 +69,13 @@ export default class UserDetails extends Component {
       account,
       score_over_time,
       score,
-      excluded
+      excluded,
+      status
     } = this.props.lookup;
+
+    if (status && status === 404) {
+      return `Could not find user with ID ${id}`
+    }
   
     const nameTrait = find(traits, { name: 'name' }) || {};
 
@@ -118,7 +125,7 @@ export default class UserDetails extends Component {
               </div>
               <div className={styles.tableBody}>
                 <ActivityTable
-                  userId={this.props.id}
+                  userId={id}
                   lookback={this.state.lookback}
                 />
               </div>
