@@ -7,32 +7,36 @@ class IntercomFanoutWorker
 
     users.each do |user|
       log_user(user)
+      companies = companies_for_user(user)
 
       IntercomUserUpdateWorker.perform_async(connection_authorization_id, {
         email: user['email'],
-        custom_attributes: {
-          "SherlockSegments_#{score_name}" => user['segments'].join(', '),
-          "SherlockScore_#{score_name}" => (user['score'].to_f * 100).round(1)
-        }
-      })
-    end
-
-    log_group_count
-
-    groups.each do |group|
-      log_group(group)
-
-      IntercomCompanyUpdateWorker.perform_async(connection_authorization_id, {
-        name: group['name'],
-        custom_attributes: {
-          "SherlockSegments_#{score_name}" => group['segments'].join(', '),
-          "SherlockScore_#{score_name}" => (group['score'].to_f * 100).round(1)
-        }
-      })
+        custom_attributes: custom_attributes_for(user),
+        companies: companies.any? ? companies : nil
+      }.compact)
     end
   end
 
   private
+
+  def companies_for_user(user)
+    user['groups'].to_s.split(',').map do |group_id|
+      group = groups.find { |g| g['id'].to_i === group_id }
+
+      {
+        company_id: group['name'],
+        name: group['name'],
+        custom_attributes: custom_attributes_for(group)
+      }
+    end
+  end
+
+  def custom_attributes_for(subject)
+    {
+      "SherlockSegments_#{score_name}" => subject['segments'].join(', '),
+      "SherlockScore_#{score_name}" => (subject['score'].to_f * 100).round(1)
+    }
+  end
 
   def log(message, level = :error)
     logger.send(level, "#{self.class}: #{message}")
@@ -68,25 +72,6 @@ class IntercomFanoutWorker
     log([
       'msg="Fanning out to user."',
       "user=#{user.to_json}",
-      "score_name=#{score_name}",
-      "connection_authorization_id=#{connection_authorization_id}",
-    ].join(' '), :info)
-  end
-
-  def log_group_count
-    log([
-      'msg="Fanning out to groups."',
-      "result=#{@result.to_json}",
-      "groups=#{groups.length}",
-      "score_name=#{score_name}",
-      "connection_authorization_id=#{connection_authorization_id}",
-    ].join(' '), :info)
-  end
-
-  def log_group(group)
-    log([
-      'msg="Fanning out to group."',
-      "group=#{group.to_json}",
       "score_name=#{score_name}",
       "connection_authorization_id=#{connection_authorization_id}",
     ].join(' '), :info)
