@@ -49,6 +49,11 @@ module ReportingDBMacros
       columns: %w[event_id weight profile_id],
       values: [event_id, weight, profile_id]
     )
+    seed(
+      table: 'score_parameters',
+      columns: %w[profile_id duration lambda],
+      values: [profile_id, 1, 0.1]
+    )
   end
 
   def db
@@ -84,7 +89,7 @@ module ReportingDBMacros
   def seed_user_trait(trait_id: 1, trait_value: nil, trait_name: nil, user_id: 1)
     seed_trait(id: trait_id, name: trait_name, scope: 'user')
     seed_trait_value(trait_id: trait_id, value: trait_value)
-    seed_user_trait_values(user_id: user_id, trait_id: trait_id)
+    seed_user_trait_values(user_id: user_id, trait_id: trait_id, last_value_id: trait_id)
   end
 
   def seed(table: nil, columns: [], values: [])
@@ -103,7 +108,6 @@ module ReportingDBMacros
     )
   end
 
-  # TODO: there's a bug here with last value ID
   def seed_user_trait_values(user_id: 1, trait_id: 1, last_value_id: 1)
     seed(
       table: 'user_trait_values',

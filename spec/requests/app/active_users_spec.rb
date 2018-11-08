@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe 'GET /app/scores/:score_id/active_user/:id' do
+RSpec.describe 'GET /app/scores/:score_id/active_users/:id' do
   let(:json) { Oj.load(response.body, symbol_keys: true) }
   let(:user) { create(:user, :registered) }
   let(:product) { user.products.first }
@@ -9,7 +9,7 @@ RSpec.describe 'GET /app/scores/:score_id/active_user/:id' do
   let(:user_id) { 1 }
   let(:score) do
     seed_score(event_id: event_id, name: 'visited site', weight: 1, profile_id: profile_id)
-    create(:score, product: product)
+    create(:score, id: profile_id, product: product, lookback: 1)
   end
 
   context 'when not authenticated' do
