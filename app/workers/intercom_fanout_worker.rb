@@ -21,14 +21,16 @@ class IntercomFanoutWorker
 
   def companies_for_user(user)
     user['groups'].to_s.split(',').map do |group_id|
-      group = groups.find { |g| g['id'].to_i === group_id }
+      group = groups.find { |g| g['id'].to_i === group_id.to_i }
 
-      {
-        company_id: group['name'],
-        name: group['name'],
-        custom_attributes: custom_attributes_for(group)
-      }
-    end
+      if group
+        {
+          company_id: group['name'],
+          name: group['name'],
+          custom_attributes: custom_attributes_for(group)
+        }
+      end
+    end.compact
   end
 
   def custom_attributes_for(subject)
