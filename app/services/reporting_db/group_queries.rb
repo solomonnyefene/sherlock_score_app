@@ -51,23 +51,26 @@ module ReportingDB
         LEFT JOIN (
           SELECT
             user_id,
-            1 - EXP(SUM(IF(days_ago < ?, score, 0))
+            1 - EXP(SUM(IF(days_since_epoch >= #{days_since_epoch} - ?, score, 0))
                     * (SELECT -lambda FROM score_parameters
                        WHERE duration = ?
                        AND profile_id = ?))
               AS score,
-            1 - EXP(SUM(IF(days_ago BETWEEN 1 AND ?, score, 0))
+            1 - EXP(SUM(IF(days_since_epoch >= #{days_since_epoch - 1} - ? AND
+                           days_since_epoch < #{days_since_epoch - 1}, score, 0))
                     * (SELECT -lambda FROM score_parameters
                        WHERE duration = ?
                        AND profile_id = ?))
               AS score_yesterday,
-            1 - EXP(SUM(IF(days_ago BETWEEN ? AND (? * 2 - 1), score, 0))
+            1 - EXP(SUM(IF(days_since_epoch < #{days_since_epoch} - ?, score, 0))
                     * (SELECT -lambda FROM score_parameters
                        WHERE duration = ?
                        AND profile_id = ?))
               AS score_last_period
-          FROM user_event_profile_scores
-          WHERE days_ago < ? * 2 AND profile_id = ?
+          FROM user_event_scores_by_day
+          WHERE days_since_epoch >= #{days_since_epoch} - ? * 2
+            AND days_since_epoch < #{days_since_epoch}
+            AND profile_id = ?
           GROUP BY user_id
         ) user_scores USING (user_id)
         LEFT JOIN user_trait_values utv
@@ -88,7 +91,7 @@ module ReportingDB
         LIMIT ?
         OFFSET ?
       ].squish, lookback, lookback, profile_id, lookback, lookback, profile_id,
-        lookback, lookback, lookback, profile_id, lookback, profile_id, display_trait, profile_id, profile_id, limit, offset).to_a
+        lookback, lookback, profile_id, lookback, profile_id, display_trait, profile_id, profile_id, limit, offset).to_a
     end
 
     def groups_with_group_scoped_name(profile_id:, display_trait:, lookback: 7, by: 'score', order:'DESC', limit: 50, offset: 0)
@@ -114,23 +117,26 @@ module ReportingDB
           LEFT JOIN (
             SELECT
               user_id,
-              1 - EXP(SUM(IF(days_ago < ?, score, 0))
+              1 - EXP(SUM(IF(days_since_epoch >= #{days_since_epoch} - ?, score, 0))
                       * (SELECT -lambda FROM score_parameters
                          WHERE duration = ?
                          AND profile_id = ?))
                 AS score,
-              1 - EXP(SUM(IF(days_ago BETWEEN 1 AND ?, score, 0))
+              1 - EXP(SUM(IF(days_since_epoch >= #{days_since_epoch - 1} - ? AND
+                             days_since_epoch < #{days_since_epoch - 1}, score, 0))
                       * (SELECT -lambda FROM score_parameters
                          WHERE duration = ?
                          AND profile_id = ?))
                 AS score_yesterday,
-              1 - EXP(SUM(IF(days_ago BETWEEN ? AND (? * 2 - 1), score, 0))
+              1 - EXP(SUM(IF(days_since_epoch < #{days_since_epoch} - ?, score, 0))
                       * (SELECT -lambda FROM score_parameters
                          WHERE duration = ?
                          AND profile_id = ?))
                 AS score_last_period
-            FROM user_event_profile_scores
-            WHERE days_ago < ? * 2 AND profile_id = ?
+            FROM user_event_scores_by_day
+            WHERE days_since_epoch >= #{days_since_epoch} - ? * 2
+              AND days_since_epoch < #{days_since_epoch}
+              AND profile_id = ?
             GROUP BY user_id
           ) user_scores USING (user_id)
           WHERE profile_id = ?
@@ -153,7 +159,7 @@ module ReportingDB
         LIMIT ?
         OFFSET ?
       ].squish, lookback, lookback, profile_id, lookback, lookback, profile_id,
-        lookback, lookback, lookback, profile_id, lookback, profile_id, profile_id,
+        lookback, lookback, profile_id, lookback, profile_id, profile_id,
         display_trait, profile_id, limit, offset).to_a
     end
 
@@ -192,19 +198,21 @@ module ReportingDB
           INNER JOIN profile_users USING (user_id)
           LEFT JOIN (
             SELECT
-            user_id,
-            1 - EXP(SUM(IF(days_ago < ?, score, 0))
-                    * (SELECT -lambda FROM score_parameters
-                       WHERE duration = ?
-                       AND profile_id = ?))
-              AS score,
-            1 - EXP(SUM(IF(days_ago BETWEEN 1 AND ?, score, 0))
-                    * (SELECT -lambda FROM score_parameters
-                       WHERE duration = ?
-                       AND profile_id = ?))
-              AS score_yesterday
-            FROM user_event_profile_scores
-            WHERE days_ago <= ? AND profile_id = ?
+              user_id,
+              1 - EXP(SUM(IF(days_since_epoch >= #{days_since_epoch} - ?, score, 0))
+                      * (SELECT -lambda FROM score_parameters
+                         WHERE duration = ?
+                         AND profile_id = ?))
+                AS score,
+              1 - EXP(SUM(IF(days_since_epoch < #{days_since_epoch - 1}, score, 0))
+                      * (SELECT -lambda FROM score_parameters
+                         WHERE duration = ?
+                         AND profile_id = ?))
+                AS score_yesterday
+            FROM user_event_scores_by_day
+            WHERE days_since_epoch >= #{days_since_epoch} - ? - 1
+              AND days_since_epoch < #{days_since_epoch}
+              AND profile_id = ?
             GROUP BY user_id
           ) user_scores USING (user_id)
           WHERE profile_id = ?
@@ -212,7 +220,7 @@ module ReportingDB
           GROUP BY user_groups.group_id
         ) groups
         WHERE groups.id NOT IN (#{BLACKLISTED_GROUPS})
-      ].squish, lookback, lookback, profile_id, lookback, lookback,
+      ].squish, lookback, lookback, profile_id, lookback,
         profile_id, lookback, profile_id, profile_id).to_a.first
     end
 
@@ -448,8 +456,10 @@ module ReportingDB
         FROM user_groups
         INNER JOIN (
           SELECT user_id
-          FROM user_event_profile_scores
-          WHERE days_ago < ? AND profile_id = ?
+          FROM user_event_scores_by_day
+          WHERE days_since_epoch >= #{days_since_epoch} - ?
+            AND days_since_epoch < #{days_since_epoch}
+            AND profile_id = ?
           GROUP BY user_id
           HAVING SUM(score) > 0
         ) user_scores USING (user_id)
@@ -515,10 +525,10 @@ module ReportingDB
 
     def group_last_seen(group_id, profile_id)
       query(%[
-        SELECT MIN(user_event_profile_scores.days_ago) AS last_seen
+        SELECT #{days_since_epoch} - MAX(days_since_epoch) - 1 AS last_seen
         FROM user_groups
-        INNER JOIN user_event_profile_scores USING (user_id)
-        WHERE group_id = ? AND profile_id = ?
+        INNER JOIN user_event_scores_by_day USING (user_id)
+        WHERE group_id = ? AND profile_id = ? AND days_since_epoch < #{days_since_epoch}
       ].squish, group_id, profile_id).first.values.first
     end
 
@@ -542,8 +552,10 @@ module ReportingDB
                          WHERE duration = ?
                          AND profile_id = ?))
                 AS score
-            FROM user_event_profile_scores
-            WHERE days_ago < ? AND profile_id = ?
+            FROM user_event_scores_by_day
+            WHERE days_since_epoch >= #{days_since_epoch} - ?
+              AND days_since_epoch < #{days_since_epoch}
+              AND profile_id = ?
             GROUP BY user_id
           ) user_scores USING (user_id)
           WHERE user_groups.user_id NOT IN (#{BLACKLISTED_USERS})

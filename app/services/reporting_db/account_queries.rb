@@ -137,15 +137,15 @@ module ReportingDB
           INNER JOIN (
             SELECT
               user_id,
-              days_ago,
+              #{days_since_epoch} - days_since_epoch - 1 AS days_ago,
               SUM(count * weight) AS score
             FROM profile_users
-            INNER JOIN user_event_counts USING (user_id)
+            INNER JOIN user_event_counts_by_day USING (user_id)
             INNER JOIN event_weights
                ON event_weights.profile_id = ?
-              AND user_event_counts.event_id = event_weights.event_id
+              AND user_event_counts_by_day.event_id = event_weights.event_id
             WHERE profile_users.profile_id = ?
-            GROUP BY user_id, days_ago
+            GROUP BY 1, 2
             HAVING score > 0
           ) scores ON scores.days_ago >= days.days_ago AND scores.days_ago - days.days_ago < ?
           WHERE days.days_ago <= (SELECT MAX(days_ago) FROM over_time_reporting_days) - ?
