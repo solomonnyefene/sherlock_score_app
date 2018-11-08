@@ -13,39 +13,7 @@ import TabbedView from 'components/tabbed_view';
 import AccountsTable from 'features/accounts/containers/index/accounts_table';
 import SegmentsMenu from 'components/segments_menu';
 import lookup from 'decorators/simple_lookup';
-
-const segments = [
-  {
-    id: 1,
-    name: 'Ready for expansion',
-    count: 49,
-    default: false,
-  },
-  {
-    id: 2,
-    name: 'Needs help',
-    count: 32,
-    default: true,
-  },
-  {
-    id: 3,
-    name: 'Red Hot',
-    count: 27,
-    default: false,
-  },
-  {
-    id: 4,
-    name: 'Does not need help',
-    count: 32,
-    default: true,
-  },
-  {
-    id: 5,
-    name: 'Ice Cold',
-    count: 27,
-    default: true,
-  },
-];
+import SegmentTitle from 'components/segment_title';
 
 const path = ({ scoresStore }) => {
   const scoreId = scoresStore.currentScoreId;
@@ -90,7 +58,6 @@ class Accounts extends React.Component {
   };
 
   render() {
-    console.log(this.props.lookup)
     const plan = this.context.subscription.stripe_plan_id;
 
     // Trial users will get hit with the pay wall so we don't worry about them.
@@ -101,6 +68,8 @@ class Accounts extends React.Component {
     const { showSettings, selectedSegmentId } = this.state;
     const { product } = this.props;
     const needsMapping = !product.get('account_id_mapping') || !product.get('account_display_name_mapping');
+    
+    const { segments, total } = this.props.lookup || {};
 
     const heading = (
       <Heading>
@@ -141,7 +110,7 @@ class Accounts extends React.Component {
               segments={segments}
               selectedSegmentId={selectedSegmentId}
               onSelectSegment={this.onSelectSegment}
-              totalCount={49}
+              totalCount={total}
             />
           </div>
           <div className={styles.rightSide}>

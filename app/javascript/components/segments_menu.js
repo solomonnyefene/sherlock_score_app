@@ -11,19 +11,19 @@ export default ({
     <FilterButton
       id={0}
       label={`All ${scope}`}
-      count={totalCount}
+      count={totalCount || 0}
       active={selectedSegmentId === 0}
       standalone
       onClick={id => onSelectSegment(id)}
     />
     <FilterSection
-      filterOptions={segments.filter(segment => segment.default)}
+      filterOptions={segments ? segments.filter(segment => segment.default) : []}
       sectionTitle={'Default segments'}
       onClick={id => onSelectSegment(id)}
       selectedFilter={selectedSegmentId}
     />
     <FilterSection
-      filterOptions={segments.filter(segment => !segment.default)}
+      filterOptions={segments ? segments.filter(segment => !segment.default) : []}
       sectionTitle={'Custom segments'}
       onClick={id => onSelectSegment(id)}
       selectedFilter={selectedSegmentId}

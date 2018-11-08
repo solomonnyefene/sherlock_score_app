@@ -55,6 +55,7 @@ module App
       authorize! :read, @score
 
       with_reporting_db do |db|
+        @total_accounts = db.total_accounts()
         @stats = db.group_stats(@score.id, @score.lookback)
       end
     end
@@ -63,7 +64,24 @@ module App
       authorize! :read, @score
 
       with_reporting_db do |db|
-        @segments = db.segment_subject_summary(scope: 'account', limit: 0, profile_id: @score.id, lookback: @score.lookback)
+        segments = db.segment_account_info(@score.id)
+        segment_ids = segments.map { |segment| segment['segment_id'] }
+        app_segments = @score.segments.where(id: segment_ids)
+
+        @segments = segments.map { |segment|
+          id = segment['segment_id']
+          app_segment = app_segments.find_by(id: id)
+
+          {
+            id: id,
+            name: app_segment.name,
+            default: app_segment.default?,
+            count: segment['count'].to_i,
+            filter: app_segment.filter_definition
+          }
+        }
+
+        @total_accounts = db.total_accounts()
       end
     end
 

@@ -157,6 +157,15 @@ module ReportingDB
         display_trait, profile_id, limit, offset).to_a
     end
 
+    def total_accounts
+      query(%[
+        SELECT COUNT(DISTINCT group_id) as count
+        FROM user_groups
+        WHERE group_id not in (#{BLACKLISTED_GROUPS})
+        AND user_id NOT IN (#{BLACKLISTED_USERS})
+      ].squish).to_a.first['count'].to_i
+    end
+
     def group_stats(profile_id, lookback)
       query(%[
         SELECT
@@ -208,7 +217,7 @@ module ReportingDB
             GROUP BY user_id
           ) user_scores USING (user_id)
           WHERE profile_id = ?
-            AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
+          AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
           GROUP BY user_groups.group_id
         ) groups
         WHERE groups.id NOT IN (#{BLACKLISTED_GROUPS})

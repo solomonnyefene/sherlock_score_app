@@ -170,6 +170,30 @@ module ReportingDB
       ].squish, lookback, profile_id, lookback, profile_id, profile_id, limit, offset).to_a
     end
 
+    def segment_account_info(profile_id)
+      query(%[
+        SELECT
+          segment_id,
+          COUNT(*) as count
+        FROM segment_current_groups
+        WHERE segment_current_groups.group_id NOT IN (#{BLACKLISTED_GROUPS})
+          AND profile_id = ?
+        GROUP BY segment_id
+      ].squish, profile_id).to_a
+    end
+
+    def segment_user_info(profile_id)
+      query(%[
+        SELECT
+          segment_id,
+          COUNT(*) as count
+        FROM segment_current_users
+        WHERE segment_current_users.user_id NOT IN (#{BLACKLISTED_USERS})
+          AND profile_id = ?
+        GROUP BY segment_id
+      ].squish, profile_id).to_a
+    end
+
     def segment_accounts(trait_scope:, **options)
       if trait_scope == 'group'
         segment_accounts_with_group_scoped_name(**options)
@@ -324,7 +348,6 @@ module ReportingDB
         FROM segment_current_groups
         WHERE group_id = ? AND profile_id = ?
       ].squish, group_id, profile_id).to_a.map { |record| record['segment'] }
-
     end
 
     def preview_user_segment(profile_id:, subquery:, order: 'DESC', limit: 50, offset: 0, lookback: 7, **options)
