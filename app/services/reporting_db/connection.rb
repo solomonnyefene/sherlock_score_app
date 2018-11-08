@@ -60,6 +60,14 @@ module ReportingDB
       end
     end
 
+    def days_since_epoch
+      # 1. take the current timestamp in the user's timezone, e.g. 2018-11-09T07:00:00+10:00
+      # 2. strip the timezone *without* shifting the timestamp => 2018-11-09T07:00:00Z
+      # 3. calculate number of days since epoch (1970/1/1) by dividing by the # of seconds in one day,
+      #    and use integer (floor) division to ignore the time component
+      @days_since_epoch ||= Time.utc(*@timezone.now.to_a).to_i / 86_400
+    end
+
     # Use only for queries that cannot be run as a prepared statement via `.query`
     # e.g.
     # > ReportingDB::Connection.new(db).query('START TRANSACTION')
