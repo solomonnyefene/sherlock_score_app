@@ -48,27 +48,31 @@ module ReportingDB
         FROM (
           SELECT
             user_id,
-            1 - EXP(SUM(IF(days_ago < ?, score, 0))
+            1 - EXP(SUM(IF(days_since_epoch >= #{today} - ?, score, 0))
                     * (SELECT -lambda FROM score_parameters
                        WHERE duration = ?
                        AND profile_id = ?))
               AS score,
-            1 - EXP(SUM(IF(days_ago BETWEEN 1 AND ?, score, 0))
+            1 - EXP(SUM(IF(days_since_epoch >= #{today - 1} - ? AND
+                           days_since_epoch < #{today - 1}, score, 0))
                     * (SELECT -lambda FROM score_parameters
                        WHERE duration = ?
                        AND profile_id = ?))
               AS score_yesterday,
-            1 - EXP(SUM(IF(days_ago >= ? AND days_ago < ? * 2, score, 0))
+            1 - EXP(SUM(IF(days_since_epoch < #{today} - ?, score, 0))
                     * (SELECT -lambda FROM score_parameters
                        WHERE duration = ?
                        AND profile_id = ?))
               AS score_last_period
-          FROM user_event_profile_scores
-          WHERE days_ago < ? * 2 AND profile_id = ? AND user_id = ?
+          FROM user_event_scores_by_day
+          WHERE days_since_epoch >= #{today} - ? * 2
+            AND days_since_epoch < #{today}
+            AND profile_id = ?
+            AND user_id = ?
           GROUP BY user_id
         ) user_scores
       ].squish, user_id, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, lookback,
-        lookback, profile_id, lookback, profile_id, user_id).to_a.first
+        profile_id, lookback, profile_id, user_id).to_a.first
     end
     # Returns first and last values for a user's traits:
     #   campaign_name, campaign_medium, site_referrer, url, device_type, channel,
@@ -121,7 +125,7 @@ module ReportingDB
             events.id,
             events.name,
             IFNULL(weight, 0) AS weight,
-            counts,
+            CAST(counts AS UNSIGNED) counts,
             IFNULL(counts * weight, 0) AS event_score
           FROM (
             SELECT
@@ -142,14 +146,16 @@ module ReportingDB
             events.id,
             events.name,
             IFNULL(weight, 0) AS weight,
-            counts,
+            CAST(counts AS UNSIGNED) counts,
             IFNULL(counts * weight, 0) AS event_score
           FROM (
             SELECT
               event_id AS id,
               SUM(count) AS counts
-            FROM user_event_counts
-            WHERE days_ago < ? AND user_id = ?
+            FROM user_event_counts_by_day
+            WHERE days_since_epoch >= #{today} - ?
+              AND days_since_epoch < #{today}
+              AND user_id = ?
             GROUP BY event_id
           ) AS uec
           INNER JOIN events USING (id)
@@ -186,14 +192,19 @@ module ReportingDB
                                 WHERE score_parameters.duration = ?
                                 AND profile_id = ?)) score
         FROM over_time_reporting_days days
-        INNER JOIN user_event_profile_scores scores
-           ON scores.days_ago >= days.days_ago AND scores.days_ago - days.days_ago < ?
+        INNER JOIN (
+          SELECT
+            #{today} - days_since_epoch - 1 AS days_ago,
+            score
+          FROM user_event_scores_by_day
+          WHERE user_id = ?
+            AND profile_id = ?
+            AND days_since_epoch < #{today}
+        ) scores ON scores.days_ago >= days.days_ago AND scores.days_ago - days.days_ago < ?
         WHERE days.days_ago <= (SELECT MAX(days_ago) FROM over_time_reporting_days) - ?
-          AND scores.user_id = ?
-          AND profile_id = ?
         GROUP BY 1
         ORDER BY 1
-      ].squish, lookback, profile_id, lookback, lookback, user_id, profile_id ).to_a
+      ].squish, lookback, profile_id, user_id, profile_id, lookback, lookback).to_a
     end
   end
 end
