@@ -8,7 +8,7 @@ module Queries
     attr_reader :score
 
     def db
-      @db ||= ReportingDB::Connection.new(product.reporting_database)
+      @db ||= ReportingDB::Connection.new(product.reporting_database, product.timezone)
     end
 
     def product

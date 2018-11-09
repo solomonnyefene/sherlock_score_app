@@ -25,7 +25,7 @@ module App
     private
 
     def db
-      @db ||= ReportingDB::Connection.new(@product.reporting_database)
+      @db ||= ReportingDB::Connection.new(@product.reporting_database, @product.timezone)
     end
 
     def close_reporting_db_connection

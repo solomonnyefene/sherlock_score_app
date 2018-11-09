@@ -11,7 +11,8 @@ class AddNameToScores < ActiveRecord::Migration[5.1]
       Score.transaction do
         Segment.reset_column_information
         Segment.transaction do
-          db = ReportingDB::Connection.new(score.product.reporting_database)
+          product = score.product
+          db = ReportingDB::Connection.new(product.reporting_database, product.timezone)
           db.refresh!(score.id, event_weights: score.events)
           db.close
 

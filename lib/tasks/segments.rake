@@ -10,7 +10,7 @@ namespace :segments do
 
     Product.find_in_batches.each do |batch|
       batch.each do |product|
-        db = ReportingDB::Connection.new(product.reporting_database)
+        db = ReportingDB::Connection.new(product.reporting_database, product.timezone)
         begin
           existing_segments = product.segments.pluck(:id)
 

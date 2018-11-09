@@ -81,8 +81,7 @@ class SingleSegmentWorker
   end
 
   def db
-    @db ||= ReportingDB::Connection.new(
-      @segment.score.product.reporting_database,
-    )
+    product = @segment.score.product
+    @db ||= ReportingDB::Connection.new(product.reporting_database, product.timezone)
   end
 end

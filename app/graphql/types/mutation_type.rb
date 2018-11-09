@@ -19,7 +19,8 @@ Types::MutationType = GraphQL::ObjectType.define do
 
       begin
         score.save!
-        db = ReportingDB::Connection.new(score.product.reporting_database)
+        product = score.product
+        db = ReportingDB::Connection.new(product.reporting_database, product.timezone)
         ctx[:db] = db
         db.refresh!(score.id, event_weights: updates.event_weights.map { |ew| ew.to_h.deep_symbolize_keys })
       rescue => e
@@ -51,7 +52,8 @@ Types::MutationType = GraphQL::ObjectType.define do
       )
 
       if updates.event_weights
-        db = ReportingDB::Connection.new(score.product.reporting_database)
+        product = score.product
+        db = ReportingDB::Connection.new(product.reporting_database, product.timezone)
         ctx[:db] = db
         db.refresh!(score.id, event_weights: updates.event_weights.map { |ew| ew.to_h.deep_symbolize_keys })
       end

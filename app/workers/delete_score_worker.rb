@@ -28,6 +28,6 @@ class DeleteScoreWorker
   end
 
   def db
-    @db ||= ReportingDB::Connection.new(product.reporting_database)
+    @db ||= ReportingDB::Connection.new(product.reporting_database, product.timezone)
   end
 end

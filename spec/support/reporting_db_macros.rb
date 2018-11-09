@@ -26,7 +26,7 @@ module ReportingDBMacros
   end
 
   def db
-    @db ||= ReportingDB::Connection.new(ENV['MOCK_PRODUCT_DATABASE'])
+    @db ||= ReportingDB::Connection.new(ENV['MOCK_PRODUCT_DATABASE'], 'UTC')
   end
 
   def close!
