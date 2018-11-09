@@ -29,8 +29,8 @@ module ReportingDB
                                     WHERE duration = ?
                                     AND profile_id = ?)) AS score
             FROM user_event_scores_by_day
-            WHERE days_since_epoch >= #{days_since_epoch} - ?
-              AND days_since_epoch < #{days_since_epoch}
+            WHERE days_since_epoch >= #{today} - ?
+              AND days_since_epoch < #{today}
               AND profile_id = ?
             GROUP BY user_id
           ) user_scores
@@ -70,8 +70,8 @@ module ReportingDB
             IFNULL(counts * weight * 100 / (
               SELECT SUM(score)
               FROM user_event_scores_by_day
-              WHERE days_since_epoch >= #{days_since_epoch} - ?
-                AND days_since_epoch < #{days_since_epoch}
+              WHERE days_since_epoch >= #{today} - ?
+                AND days_since_epoch < #{today}
                 AND profile_id = ?
                 AND user_id NOT IN (#{BLACKLISTED_USERS})
                 AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
@@ -83,8 +83,8 @@ module ReportingDB
               event_id AS id,
               SUM(count) AS counts
             FROM user_event_scores_by_day
-            WHERE days_since_epoch >= #{days_since_epoch} - ?
-              AND days_since_epoch < #{days_since_epoch}
+            WHERE days_since_epoch >= #{today} - ?
+              AND days_since_epoch < #{today}
               AND profile_id = ?
               AND user_id NOT IN (#{BLACKLISTED_USERS})
               AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
@@ -133,7 +133,7 @@ module ReportingDB
           INNER JOIN (
             SELECT
               user_id,
-              #{days_since_epoch} - days_since_epoch - 1 AS days_ago,
+              #{today} - days_since_epoch - 1 AS days_ago,
               SUM(count) AS event_count,
               SUM(count * weight) AS score
             FROM profile_users
@@ -142,7 +142,7 @@ module ReportingDB
                ON event_weights.profile_id = ?
               AND user_event_counts_by_day.event_id = event_weights.event_id
             WHERE profile_users.profile_id = ?
-              AND days_since_epoch < #{days_since_epoch}
+              AND days_since_epoch < #{today}
             GROUP BY 1, 2
             HAVING score > 0
           ) scores ON scores.days_ago >= days.days_ago AND scores.days_ago - days.days_ago < ?

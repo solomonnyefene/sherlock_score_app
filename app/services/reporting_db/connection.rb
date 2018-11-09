@@ -60,17 +60,17 @@ module ReportingDB
       end
     end
 
-    def days_since_epoch
-      # This value represents the number of days since epoch (1970-01-01). When used in a query
-      # with user_event_{counts,score}_by_day.days_since_epoch, it can be used to select counts/scores
-      # *today* (so `days_since_epoch-1` would be yesterday, etc etc)
+    def today
+      # This value represents the number of days since epoch (1970-01-01), in the user's timezone. When
+      # used in a query with user_event_{counts,score}_by_day.days_since_epoch, it can be used to select
+      # counts/scores today (and "days_since_epoch = #{today} - 1" would select yesterday's, etc)
       #
-      # To calculate days_since_epoch:
+      # To calculate the number of days since epoch:
       # 1. take the current timestamp in the user's timezone, e.g. 2018-11-09T07:00:00+10:00
       # 2. strip the timezone *without* shifting the timestamp => 2018-11-09T07:00:00Z
       # 3. calculate number of days since epoch (1970/1/1) by dividing by the # of seconds in one day,
       #    and use integer (floor) division to ignore the time component => 17844
-      @days_since_epoch ||= Time.utc(*@timezone.now.to_a).to_i / 86_400
+      @today ||= Time.utc(*@timezone.now.to_a).to_i / 86_400
     end
 
     # Use only for queries that cannot be run as a prepared statement via `.query`

@@ -38,12 +38,12 @@ module ReportingDB
       query(%[
         SELECT
           CAST(SUM(count) AS UNSIGNED) AS count,
-          FLOOR((#{days_since_epoch} - days_since_epoch - 1) / 7) AS weeks_ago
+          FLOOR((#{today} - days_since_epoch - 1) / 7) AS weeks_ago
         FROM profile_users
         INNER JOIN user_event_counts_by_day USING (user_id)
         WHERE profile_id = ?
           AND event_id = ?
-          AND days_since_epoch < #{days_since_epoch}
+          AND days_since_epoch < #{today}
           AND profile_users.user_id NOT IN (#{BLACKLISTED_USERS})
           AND profile_users.user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
         GROUP BY weeks_ago
@@ -55,12 +55,12 @@ module ReportingDB
       query(%[
         SELECT
           CAST(COUNT(DISTINCT(user_id)) AS UNSIGNED) AS count,
-          FLOOR((#{days_since_epoch} - days_since_epoch - 1) / 7) AS weeks_ago
+          FLOOR((#{today} - days_since_epoch - 1) / 7) AS weeks_ago
         FROM profile_users
         INNER JOIN user_event_counts_by_day USING (user_id)
         WHERE profile_id = ?
           AND event_id = ?
-          AND days_since_epoch < #{days_since_epoch}
+          AND days_since_epoch < #{today}
           AND profile_users.user_id NOT IN (#{BLACKLISTED_USERS})
           AND profile_users.user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
         GROUP BY weeks_ago
@@ -106,8 +106,8 @@ module ReportingDB
                   (
                     SELECT user_id, event_id, SUM(count) AS count
                     FROM user_event_counts_by_day
-                    WHERE days_since_epoch >= #{days_since_epoch} - #{escape(event_lookback)}
-                      AND days_since_epoch < #{days_since_epoch}
+                    WHERE days_since_epoch >= #{today} - #{escape(event_lookback)}
+                      AND days_since_epoch < #{today}
                     GROUP BY event_id, user_id
                   )
                 ].squish
@@ -168,8 +168,8 @@ module ReportingDB
                          AND profile_id = ?))
                 AS score
             FROM user_event_scores_by_day
-            WHERE days_since_epoch >= #{days_since_epoch} - ?
-              AND days_since_epoch < #{days_since_epoch}
+            WHERE days_since_epoch >= #{today} - ?
+              AND days_since_epoch < #{today}
               AND profile_id = ?
             GROUP BY user_id
             HAVING SUM(score) > 0

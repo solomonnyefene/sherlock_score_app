@@ -119,26 +119,26 @@ module ReportingDB
         FROM (
           SELECT
             user_id,
-            SUM(IF(days_since_epoch >= #{days_since_epoch} - ?, score, 0)) AS raw_score_today,
-            1 - EXP(SUM(IF(days_since_epoch >= #{days_since_epoch} - ?, score, 0))
+            SUM(IF(days_since_epoch >= #{today} - ?, score, 0)) AS raw_score_today,
+            1 - EXP(SUM(IF(days_since_epoch >= #{today} - ?, score, 0))
                     * (SELECT -lambda FROM score_parameters
                        WHERE duration = ?
                        AND profile_id = ?))
               AS score,
-            1 - EXP(SUM(IF(days_since_epoch >= #{days_since_epoch - 1} - ? AND
-                           days_since_epoch < #{days_since_epoch - 1}, score, 0))
+            1 - EXP(SUM(IF(days_since_epoch >= #{today - 1} - ? AND
+                           days_since_epoch < #{today - 1}, score, 0))
                     * (SELECT -lambda FROM score_parameters
                        WHERE duration = ?
                        AND profile_id = ?))
               AS score_yesterday,
-            1 - EXP(SUM(IF(days_since_epoch < #{days_since_epoch} - ?, score, 0))
+            1 - EXP(SUM(IF(days_since_epoch < #{today} - ?, score, 0))
                     * (SELECT -lambda FROM score_parameters
                        WHERE duration = ?
                        AND profile_id = ?))
               AS score_last_period
           FROM user_event_scores_by_day
-          WHERE days_since_epoch >= #{days_since_epoch} - ? * 2
-            AND days_since_epoch < #{days_since_epoch}
+          WHERE days_since_epoch >= #{today} - ? * 2
+            AND days_since_epoch < #{today}
             AND profile_id = ?
           GROUP BY user_id
           HAVING raw_score_today > 0

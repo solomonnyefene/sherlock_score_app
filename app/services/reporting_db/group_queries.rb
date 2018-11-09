@@ -51,25 +51,25 @@ module ReportingDB
         LEFT JOIN (
           SELECT
             user_id,
-            1 - EXP(SUM(IF(days_since_epoch >= #{days_since_epoch} - ?, score, 0))
+            1 - EXP(SUM(IF(days_since_epoch >= #{today} - ?, score, 0))
                     * (SELECT -lambda FROM score_parameters
                        WHERE duration = ?
                        AND profile_id = ?))
               AS score,
-            1 - EXP(SUM(IF(days_since_epoch >= #{days_since_epoch - 1} - ? AND
-                           days_since_epoch < #{days_since_epoch - 1}, score, 0))
+            1 - EXP(SUM(IF(days_since_epoch >= #{today - 1} - ? AND
+                           days_since_epoch < #{today - 1}, score, 0))
                     * (SELECT -lambda FROM score_parameters
                        WHERE duration = ?
                        AND profile_id = ?))
               AS score_yesterday,
-            1 - EXP(SUM(IF(days_since_epoch < #{days_since_epoch} - ?, score, 0))
+            1 - EXP(SUM(IF(days_since_epoch < #{today} - ?, score, 0))
                     * (SELECT -lambda FROM score_parameters
                        WHERE duration = ?
                        AND profile_id = ?))
               AS score_last_period
           FROM user_event_scores_by_day
-          WHERE days_since_epoch >= #{days_since_epoch} - ? * 2
-            AND days_since_epoch < #{days_since_epoch}
+          WHERE days_since_epoch >= #{today} - ? * 2
+            AND days_since_epoch < #{today}
             AND profile_id = ?
           GROUP BY user_id
         ) user_scores USING (user_id)
@@ -117,25 +117,25 @@ module ReportingDB
           LEFT JOIN (
             SELECT
               user_id,
-              1 - EXP(SUM(IF(days_since_epoch >= #{days_since_epoch} - ?, score, 0))
+              1 - EXP(SUM(IF(days_since_epoch >= #{today} - ?, score, 0))
                       * (SELECT -lambda FROM score_parameters
                          WHERE duration = ?
                          AND profile_id = ?))
                 AS score,
-              1 - EXP(SUM(IF(days_since_epoch >= #{days_since_epoch - 1} - ? AND
-                             days_since_epoch < #{days_since_epoch - 1}, score, 0))
+              1 - EXP(SUM(IF(days_since_epoch >= #{today - 1} - ? AND
+                             days_since_epoch < #{today - 1}, score, 0))
                       * (SELECT -lambda FROM score_parameters
                          WHERE duration = ?
                          AND profile_id = ?))
                 AS score_yesterday,
-              1 - EXP(SUM(IF(days_since_epoch < #{days_since_epoch} - ?, score, 0))
+              1 - EXP(SUM(IF(days_since_epoch < #{today} - ?, score, 0))
                       * (SELECT -lambda FROM score_parameters
                          WHERE duration = ?
                          AND profile_id = ?))
                 AS score_last_period
             FROM user_event_scores_by_day
-            WHERE days_since_epoch >= #{days_since_epoch} - ? * 2
-              AND days_since_epoch < #{days_since_epoch}
+            WHERE days_since_epoch >= #{today} - ? * 2
+              AND days_since_epoch < #{today}
               AND profile_id = ?
             GROUP BY user_id
           ) user_scores USING (user_id)
@@ -199,19 +199,19 @@ module ReportingDB
           LEFT JOIN (
             SELECT
               user_id,
-              1 - EXP(SUM(IF(days_since_epoch >= #{days_since_epoch} - ?, score, 0))
+              1 - EXP(SUM(IF(days_since_epoch >= #{today} - ?, score, 0))
                       * (SELECT -lambda FROM score_parameters
                          WHERE duration = ?
                          AND profile_id = ?))
                 AS score,
-              1 - EXP(SUM(IF(days_since_epoch < #{days_since_epoch - 1}, score, 0))
+              1 - EXP(SUM(IF(days_since_epoch < #{today - 1}, score, 0))
                       * (SELECT -lambda FROM score_parameters
                          WHERE duration = ?
                          AND profile_id = ?))
                 AS score_yesterday
             FROM user_event_scores_by_day
-            WHERE days_since_epoch >= #{days_since_epoch} - ? - 1
-              AND days_since_epoch < #{days_since_epoch}
+            WHERE days_since_epoch >= #{today} - ? - 1
+              AND days_since_epoch < #{today}
               AND profile_id = ?
             GROUP BY user_id
           ) user_scores USING (user_id)
@@ -299,19 +299,19 @@ module ReportingDB
             SELECT
               profile_users.user_id,
               SUM(IF(user_event_counts_by_day.event_id = ? AND
-                     days_since_epoch >= #{days_since_epoch} - ?, count, 0)) AS event_count,
-              1 - EXP(SUM(IF(days_since_epoch >= #{days_since_epoch} - ?, count * weight, 0))
+                     days_since_epoch >= #{today} - ?, count, 0)) AS event_count,
+              1 - EXP(SUM(IF(days_since_epoch >= #{today} - ?, count * weight, 0))
                       * (SELECT -lambda FROM score_parameters
                          WHERE duration = ?
                          AND profile_id = ?))
                 AS score,
-              1 - EXP(SUM(IF(days_since_epoch >= #{days_since_epoch - 1} - ? AND
-                             days_since_epoch < #{days_since_epoch - 1}, count * weight, 0))
+              1 - EXP(SUM(IF(days_since_epoch >= #{today - 1} - ? AND
+                             days_since_epoch < #{today - 1}, count * weight, 0))
                       * (SELECT -lambda FROM score_parameters
                          WHERE duration = ?
                          AND profile_id = ?))
                 AS score_yesterday,
-              1 - EXP(SUM(IF(days_since_epoch < #{days_since_epoch} - ?, count * weight, 0))
+              1 - EXP(SUM(IF(days_since_epoch < #{today} - ?, count * weight, 0))
                       * (SELECT -lambda FROM score_parameters
                          WHERE duration = ?
                          AND profile_id = ?))
@@ -321,8 +321,8 @@ module ReportingDB
             LEFT JOIN event_weights
               ON profile_users.profile_id = event_weights.profile_id
               AND user_event_counts_by_day.event_id = event_weights.event_id
-            WHERE days_since_epoch >= #{days_since_epoch} - ? * 2
-              AND days_since_epoch < #{days_since_epoch}
+            WHERE days_since_epoch >= #{today} - ? * 2
+              AND days_since_epoch < #{today}
               AND profile_users.profile_id = ?
             GROUP BY profile_users.user_id
           ) user_scores USING (user_id)
@@ -360,19 +360,19 @@ module ReportingDB
             SELECT
               profile_users.user_id,
               SUM(IF(user_event_counts_by_day.event_id = ? AND
-                     days_since_epoch >= #{days_since_epoch} - ?, count, 0)) AS event_count,
-              1 - EXP(SUM(IF(days_since_epoch >= #{days_since_epoch} - ?, count * weight, 0))
+                     days_since_epoch >= #{today} - ?, count, 0)) AS event_count,
+              1 - EXP(SUM(IF(days_since_epoch >= #{today} - ?, count * weight, 0))
                       * (SELECT -lambda FROM score_parameters
                          WHERE duration = ?
                          AND profile_id = ?))
                 AS score,
-              1 - EXP(SUM(IF(days_since_epoch >= #{days_since_epoch - 1} - ? AND
-                             days_since_epoch < #{days_since_epoch - 1}, count * weight, 0))
+              1 - EXP(SUM(IF(days_since_epoch >= #{today - 1} - ? AND
+                             days_since_epoch < #{today - 1}, count * weight, 0))
                       * (SELECT -lambda FROM score_parameters
                          WHERE duration = ?
                          AND profile_id = ?))
                 AS score_yesterday,
-              1 - EXP(SUM(IF(days_since_epoch < #{days_since_epoch} - ?, count * weight, 0))
+              1 - EXP(SUM(IF(days_since_epoch < #{today} - ?, count * weight, 0))
                       * (SELECT -lambda FROM score_parameters
                          WHERE duration = ?
                          AND profile_id = ?))
@@ -382,8 +382,8 @@ module ReportingDB
             LEFT JOIN event_weights
               ON profile_users.profile_id = event_weights.profile_id
               AND user_event_counts_by_day.event_id = event_weights.event_id
-            WHERE days_since_epoch >= #{days_since_epoch} - ? * 2
-              AND days_since_epoch < #{days_since_epoch}
+            WHERE days_since_epoch >= #{today} - ? * 2
+              AND days_since_epoch < #{today}
               AND profile_users.profile_id = ?
             GROUP BY profile_users.user_id
           ) user_scores USING (user_id)
@@ -404,7 +404,7 @@ module ReportingDB
 
     def user_event_breakdown_for_group(group_id, profile_id, lookback: 7, by: 'score', order:'DESC', limit: 50, offset: 0)
       cases = weighted_event_map(profile_id).map do |id, name|
-        ", SUM(IF(event_id = #{escape(id)} AND days_since_epoch >= #{days_since_epoch} - #{escape(lookback)}, count, 0)) AS `#{escape(name)}`"
+        ", SUM(IF(event_id = #{escape(id)} AND days_since_epoch >= #{today} - #{escape(lookback)}, count, 0)) AS `#{escape(name)}`"
       end
 
       query(%[
@@ -419,27 +419,27 @@ module ReportingDB
         LEFT JOIN (
           SELECT
             user_id,
-            #{days_since_epoch} - MAX(days_since_epoch) - 1 AS last_seen,
-            1 - EXP(SUM(IF(days_since_epoch >= #{days_since_epoch} - ?, score, 0))
+            #{today} - MAX(days_since_epoch) - 1 AS last_seen,
+            1 - EXP(SUM(IF(days_since_epoch >= #{today} - ?, score, 0))
                     * (SELECT -lambda FROM score_parameters
                        WHERE duration = ?
                        AND profile_id = ?))
               AS score,
-            1 - EXP(SUM(IF(days_since_epoch >= #{days_since_epoch - 1} - ? AND
-                           days_since_epoch < #{days_since_epoch - 1}, score, 0))
+            1 - EXP(SUM(IF(days_since_epoch >= #{today - 1} - ? AND
+                           days_since_epoch < #{today - 1}, score, 0))
                     * (SELECT -lambda FROM score_parameters
                        WHERE duration = ?
                        AND profile_id = ?))
               AS score_yesterday,
-            1 - EXP(SUM(IF(days_since_epoch >= #{days_since_epoch} - ? * 2 AND
-                           days_since_epoch < #{days_since_epoch} - ?, score, 0))
+            1 - EXP(SUM(IF(days_since_epoch >= #{today} - ? * 2 AND
+                           days_since_epoch < #{today} - ?, score, 0))
                     * (SELECT -lambda FROM score_parameters
                        WHERE duration = ?
                        AND profile_id = ?))
               AS score_last_period
             #{cases.join(' ')}
           FROM user_event_scores_by_day
-          WHERE days_since_epoch < #{days_since_epoch}
+          WHERE days_since_epoch < #{today}
             AND profile_id = ?
           GROUP BY user_id
         ) AS scores USING (user_id)
@@ -468,8 +468,8 @@ module ReportingDB
         INNER JOIN (
           SELECT user_id
           FROM user_event_scores_by_day
-          WHERE days_since_epoch >= #{days_since_epoch} - ?
-            AND days_since_epoch < #{days_since_epoch}
+          WHERE days_since_epoch >= #{today} - ?
+            AND days_since_epoch < #{today}
             AND profile_id = ?
           GROUP BY user_id
           HAVING SUM(score) > 0
@@ -536,10 +536,10 @@ module ReportingDB
 
     def group_last_seen(group_id, profile_id)
       query(%[
-        SELECT #{days_since_epoch} - MAX(days_since_epoch) - 1 AS last_seen
+        SELECT #{today} - MAX(days_since_epoch) - 1 AS last_seen
         FROM user_groups
         INNER JOIN user_event_scores_by_day USING (user_id)
-        WHERE group_id = ? AND profile_id = ? AND days_since_epoch < #{days_since_epoch}
+        WHERE group_id = ? AND profile_id = ? AND days_since_epoch < #{today}
       ].squish, group_id, profile_id).first.values.first
     end
 
@@ -564,8 +564,8 @@ module ReportingDB
                          AND profile_id = ?))
                 AS score
             FROM user_event_scores_by_day
-            WHERE days_since_epoch >= #{days_since_epoch} - ?
-              AND days_since_epoch < #{days_since_epoch}
+            WHERE days_since_epoch >= #{today} - ?
+              AND days_since_epoch < #{today}
               AND profile_id = ?
             GROUP BY user_id
           ) user_scores USING (user_id)

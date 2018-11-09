@@ -26,9 +26,9 @@ module ReportingDB
 
     def user_last_seen(user_id, profile_id)
       query(%[
-        SELECT #{days_since_epoch} - MAX(days_since_epoch) - 1 AS last_seen
+        SELECT #{today} - MAX(days_since_epoch) - 1 AS last_seen
         FROM user_event_scores_by_day
-        WHERE user_id = ? AND profile_id = ? AND days_since_epoch < #{days_since_epoch}
+        WHERE user_id = ? AND profile_id = ? AND days_since_epoch < #{today}
       ].squish, user_id, profile_id).to_a.first.try(:[], 'last_seen')
     end
 
