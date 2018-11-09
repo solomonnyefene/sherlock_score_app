@@ -54,7 +54,8 @@ export default ({ traits, firstSeen, lastSeen, account, scoreId }) => {
     const filteredAccountTraits = filter(
       accountTraits, trait => {
         return !startsWith(trait.name, 'sherlock_')
-          && trait.name.toLowerCase().indexOf('email') === -1;
+          && trait.name.toLowerCase().indexOf('email') === -1
+          && trait.name !== 'created_at';
       }
     );
     mappedTraits = mappedTraits.concat(filteredAccountTraits);

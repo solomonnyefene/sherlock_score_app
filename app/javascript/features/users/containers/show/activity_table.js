@@ -20,7 +20,7 @@ const COLUMNS =[
     name: 'Times',
     type: 'number',
     width: 90,
-    render: ({ counts }) => counts
+    render: ({ counts }) => numeric(round(counts, 1))
   },
   {
     id: 'weight',
