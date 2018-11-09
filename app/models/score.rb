@@ -43,7 +43,7 @@ class Score < ApplicationRecord
   private
 
   def config_conforms_to_spec
-    db = ReportingDB::Connection.new(product.reporting_database)
+    db = ReportingDB::Connection.new(product.reporting_database, product.timezone)
     begin
       filter_tree = FilterTree::ScoreConfig.new(
         db: db,
