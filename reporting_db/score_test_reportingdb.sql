@@ -1002318,7 +1002318,8 @@ CREATE TABLE `user_traits_with_values` (
 DROP TABLE IF EXISTS `users`;
 
 CREATE TABLE `users` (
-  `id` int(11) NOT NULL,
+  `id` int(11) NOT NULL PRIMARY KEY,
+  `tracking_id` VARCHAR(250) NOT NULL DEFAULT 'abcdefg',
   `created_at` bigint(20) unsigned NOT NULL,
   PRIMARY KEY (`id`),
   KEY `created_at` (`created_at`)
