@@ -245,14 +245,16 @@ module ReportingDB
       query(%[
         SELECT
           profile_users.user_id AS id,
-          last_value AS email,
+          tv.value AS email,
           score,
           score_yesterday,
           score_last_period,
           (score - score_yesterday) as score_change
         FROM profile_users
-        INNER JOIN user_traits_with_values utrv
-          ON profile_users.user_id = utrv.user_id AND utrv.trait_name = "email"
+        INNER JOIN user_trait_values utv
+           ON utv.user_id = profile_users.user_id
+          AND utv.trait_id = (SELECT id FROM user_traits WHERE name = 'email')
+        INNER JOIN trait_values tv ON tv.id = last_value_id
         LEFT JOIN (
           SELECT
             user_id,
@@ -281,7 +283,7 @@ module ReportingDB
           HAVING raw_score_today > 0
         ) user_scores ON user_scores.user_id = profile_users.user_id
         WHERE profile_id = ?
-          AND last_value LIKE CONCAT('%', ?, '%')
+          AND tv.value LIKE CONCAT('%', ?, '%')
         ORDER BY score DESC
         LIMIT ?
         OFFSET ?
