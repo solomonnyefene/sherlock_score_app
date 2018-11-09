@@ -94,7 +94,7 @@ export default class ActivityTableContainer extends React.Component {
         id: 'times',
         name: 'Times',
         width: 110,
-        render: ({ totalEvents }) => numeric(totalEvents)
+        render: ({ totalEvents }) => numeric(round(totalEvents, 1))
       },
       {
         id: 'weight',

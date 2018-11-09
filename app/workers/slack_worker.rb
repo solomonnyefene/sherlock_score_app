@@ -16,7 +16,6 @@ class SlackWorker
         log_success(channel)
       else
         log_failure(channel)
-        SlackWorker.perform_at(3.minutes.from_now.to_f, result)
       end
     end
   end

@@ -48,7 +48,10 @@ export default ({ totaPeopleCount, totalActivePeopleCount, firstSeen, lastSeen, 
     }
 
     const filteredAccountTraits = filter(
-      accountTraits, trait => !startsWith(trait.name, 'sherlock_')
+      accountTraits, trait => {
+        return !startsWith(trait.name, 'sherlock_')
+          && trait.name !== 'created_at';
+      }
     );
     mappedTraits = mappedTraits.concat(filteredAccountTraits);
   }
