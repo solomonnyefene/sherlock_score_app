@@ -114,7 +114,7 @@ class IntegrationRunnerWorker
     def already_scheduled?(integration)
       Sidekiq::ScheduledSet.new.find do |worker|
         worker.klass == WORKER[integration] &&
-          worker.args.first['score_id'] == score_id
+          worker.args.first['score_id'].to_i == @score_id.to_i
       end.present?
     end
 
