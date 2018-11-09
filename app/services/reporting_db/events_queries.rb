@@ -38,11 +38,12 @@ module ReportingDB
       query(%[
         SELECT
           CAST(SUM(count) AS UNSIGNED) AS count,
-          FLOOR(days_ago / 7) AS weeks_ago
+          FLOOR((#{days_since_epoch} - days_since_epoch - 1) / 7) AS weeks_ago
         FROM profile_users
-        INNER JOIN user_event_counts USING (user_id)
+        INNER JOIN user_event_counts_by_day USING (user_id)
         WHERE profile_id = ?
           AND event_id = ?
+          AND days_since_epoch < #{days_since_epoch}
           AND profile_users.user_id NOT IN (#{BLACKLISTED_USERS})
           AND profile_users.user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
         GROUP BY weeks_ago
@@ -54,11 +55,12 @@ module ReportingDB
       query(%[
         SELECT
           CAST(COUNT(DISTINCT(user_id)) AS UNSIGNED) AS count,
-          FLOOR(days_ago / 7) AS weeks_ago
+          FLOOR((#{days_since_epoch} - days_since_epoch - 1) / 7) AS weeks_ago
         FROM profile_users
-        INNER JOIN user_event_counts USING (user_id)
+        INNER JOIN user_event_counts_by_day USING (user_id)
         WHERE profile_id = ?
           AND event_id = ?
+          AND days_since_epoch < #{days_since_epoch}
           AND profile_users.user_id NOT IN (#{BLACKLISTED_USERS})
           AND profile_users.user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
         GROUP BY weeks_ago
