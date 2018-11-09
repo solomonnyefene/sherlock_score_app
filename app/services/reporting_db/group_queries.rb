@@ -396,7 +396,7 @@ module ReportingDB
 
     def user_event_breakdown_for_group(group_id, profile_id, lookback: 7, by: 'score', order:'DESC', limit: 50, offset: 0)
       cases = weighted_event_map(profile_id).map do |id, name|
-        ", SUM(IF(event_id = #{escape(id)} AND days_ago < #{escape(lookback)}, count, 0)) AS `#{escape(name)}`"
+        ", SUM(IF(event_id = #{escape(id)} AND days_since_epoch >= #{days_since_epoch} - #{escape(lookback)}, count, 0)) AS `#{escape(name)}`"
       end
 
       query(%[
@@ -411,25 +411,28 @@ module ReportingDB
         LEFT JOIN (
           SELECT
             user_id,
-            MIN(days_ago) AS last_seen,
-            1 - EXP(SUM(IF(days_ago < ?, score, 0))
+            #{days_since_epoch} - MAX(days_since_epoch) - 1 AS last_seen,
+            1 - EXP(SUM(IF(days_since_epoch >= #{days_since_epoch} - ?, score, 0))
                     * (SELECT -lambda FROM score_parameters
                        WHERE duration = ?
                        AND profile_id = ?))
               AS score,
-            1 - EXP(SUM(IF(days_ago BETWEEN 1 AND ?, score, 0))
+            1 - EXP(SUM(IF(days_since_epoch >= #{days_since_epoch - 1} - ? AND
+                           days_since_epoch < #{days_since_epoch - 1}, score, 0))
                     * (SELECT -lambda FROM score_parameters
                        WHERE duration = ?
                        AND profile_id = ?))
               AS score_yesterday,
-            1 - EXP(SUM(IF(days_ago >= ? AND days_ago < ? * 2, score, 0))
+            1 - EXP(SUM(IF(days_since_epoch >= #{days_since_epoch} - ? * 2 AND
+                           days_since_epoch < #{days_since_epoch} - ?, score, 0))
                     * (SELECT -lambda FROM score_parameters
                        WHERE duration = ?
                        AND profile_id = ?))
               AS score_last_period
             #{cases.join(' ')}
-          FROM user_event_profile_scores
-          WHERE profile_id = ?
+          FROM user_event_scores_by_day
+          WHERE days_since_epoch < #{days_since_epoch}
+            AND profile_id = ?
           GROUP BY user_id
         ) AS scores USING (user_id)
         INNER JOIN user_trait_values email_utv

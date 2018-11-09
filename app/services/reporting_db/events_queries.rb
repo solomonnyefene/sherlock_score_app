@@ -103,8 +103,9 @@ module ReportingDB
                 %[
                   (
                     SELECT user_id, event_id, SUM(count) AS count
-                    FROM user_event_counts
-                    WHERE days_ago < #{escape(event_lookback)}
+                    FROM user_event_counts_by_day
+                    WHERE days_since_epoch >= #{days_since_epoch} - #{escape(event_lookback)}
+                      AND days_since_epoch < #{days_since_epoch}
                     GROUP BY event_id, user_id
                   )
                 ].squish
@@ -164,8 +165,10 @@ module ReportingDB
                          WHERE duration = ?
                          AND profile_id = ?))
                 AS score
-            FROM user_event_profile_scores
-            WHERE days_ago < ? AND profile_id = ?
+            FROM user_event_scores_by_day
+            WHERE days_since_epoch >= #{days_since_epoch} - ?
+              AND days_since_epoch < #{days_since_epoch}
+              AND profile_id = ?
             GROUP BY user_id
             HAVING SUM(score) > 0
           ) scores ON scores.user_id = profile_users.user_id
