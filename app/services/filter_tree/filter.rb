@@ -18,7 +18,8 @@ module FilterTree
       property: 'FilterTree::PropertyFilter',
       signed_up_at: 'FilterTree::SignedUpAtFilter',
       last_active: 'FilterTree::LastActiveFilter',
-      group_trait: 'FilterTree::GroupTraitFilter'
+      group_trait: 'FilterTree::GroupTraitFilter',
+      count: 'FilterTree::CountFilter',
     }.freeze
 
     FILTER_TYPES = FILTERS.keys.map(&:to_s).freeze

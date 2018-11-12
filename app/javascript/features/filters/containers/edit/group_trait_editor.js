@@ -5,7 +5,6 @@ import { injectStores } from 'lib/stores';
 import { noop, curry, } from 'lodash';
 import GroupTraitEditor from 'features/filters/components/edit/group_trait_editor';
 import ComparisonEditor from 'features/filters/containers/edit/comparison_editor';
-import { ALL_COMPARISON_MODES, DEFAULT_SCOPE, SCOPES, } from 'features/filters/constants/index';
 
 const stores = {
   traitsStore: 'traitsStore',
@@ -42,10 +41,7 @@ class GroupTraitEditorContainer extends Component {
         onChangeTrait={curriedUpdate('property')}
         onChangeNegate={curriedUpdate('negate')}
       >
-        <ComparisonEditor
-          filter={filter}
-          options={ALL_COMPARISON_MODES}
-        />
+        <ComparisonEditor filter={filter} />
       </GroupTraitEditor>
     );
   }

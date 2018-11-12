@@ -17,6 +17,7 @@ const ATTRIBUTES = {
   score: ({ scoresStore }) => ({ scoreId: scoresStore.currentScoreId }),
   score_trend: ({ scoresStore }) => ({ scoreId: scoresStore.currentScoreId }),
   signed_up_at: ({}) => ({}),
+  count: ({ scoresStore }) => ({ scoreId: scoresStore.currentScoreId }),
   last_active: ({ scoresStore }) => ({ scoreId: scoresStore.currentScoreId }),
   property: ({ traitsStore, scope }) => {
     const traits = traitsStore.traits.alphabetize.filter(trait => trait.scope === scope);
@@ -79,6 +80,10 @@ class NodeTypeSelector extends Component {
 
     if (scope === 'user' && !traitsStore.traits.hasCreatedAtTrait) {
       nodeTypes = nodeTypes.filter(({ key }) => key !== 'signed_up_at');
+    }
+
+    if (scope === 'user') {
+      nodeTypes = nodeTypes.filter(({ key }) => key !== 'count');
     }
 
     return nodeTypes;

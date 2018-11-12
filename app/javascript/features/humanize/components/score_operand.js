@@ -7,6 +7,7 @@ import styles from 'features/humanize/components/humanize.scss';
 const HumanizeScoreOperand = ({ children }) => (
   <span className={styles.summary}>
     <span className={styles.type}>Score</span>
+    {' '}
     {children}
   </span>
 );

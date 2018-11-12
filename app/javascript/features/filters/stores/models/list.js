@@ -12,6 +12,7 @@ const FILTER_TYPES = {
   signed_up_at: Node,
   last_active: Node,
   group_trait: Node,
+  count: Node,
 };
 
 class List extends Node {

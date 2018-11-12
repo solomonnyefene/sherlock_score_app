@@ -27,4 +27,8 @@ export const NODE_TYPES = [
     key: 'last_active',
     label: 'Last active',
   },
+  {
+    key: 'count',
+    label: 'Users',
+  },
 ];
