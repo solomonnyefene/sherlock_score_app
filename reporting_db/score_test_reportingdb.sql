@@ -19,8 +19,8 @@
 -- Add ETL user and privs
 --
 
-CREATE USER `etl`@`%`;
-CREATE USER `etl`@`%`;
+CREATE USER 'etl'@'%';
+CREATE USER 'etl'@'%';
 
 --
 -- Table structure for table `event_weights`
