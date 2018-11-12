@@ -61,6 +61,14 @@ RSpec.describe 'GET /app/scores/:score_id/active_users/:id' do
         it 'returns a 200 OK' do
           get "/app/scores/#{score.id}/active_users/#{user_id}"
 
+          p '***' * 30
+          p 'Failing test JSON:'
+          p json
+          p db
+          p db.query('SELECT * FROM events;').to_a
+          p db.query('SELECT * FROM users;').to_a
+          p db.query('SELECT * FROM profile_users;').to_a
+
           expect(response.status).to eq 200
           expect(json.keys).to include(*%i[
             id email last_seen first_seen account score score_change excluded score_over_time segments traits
