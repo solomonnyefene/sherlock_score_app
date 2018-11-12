@@ -61,7 +61,7 @@ module FilterTree
 
     def active_users_sql
       %[
-        SELECT group_id, COUNT(user_id) AS count
+        SELECT group_id, COUNT(DISTINCT(user_id)) AS count
         FROM user_groups
         INNER JOIN user_event_profile_scores USING(user_id)
         WHERE profile_id = #{db.escape(score_id)}
