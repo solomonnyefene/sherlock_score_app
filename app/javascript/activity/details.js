@@ -3,7 +3,7 @@ import React, { Component } from 'react';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import { Link } from 'react-router-dom';
 import classNames from 'classnames';
-import { filter } from 'lodash';
+import filter from 'lodash/filter';
 import Heading from 'components/layout/heading';
 import TopUsers from './components/top_users';
 import TopAccounts from './components/top_accounts';
