@@ -110,14 +110,14 @@ module FilterTree
       if ever?
         "user_event_counts_all_time"
       else
-        "user_event_counts"
+        "user_event_counts_by_day"
       end
     end
 
     def date_range_sql
       return if ever?
 
-      "AND days_ago #{date_range.to_sql}"
+      "AND (#{today} - days_since_epoch - 1) #{date_range.to_sql}"
     end
 
     def ever?

@@ -275,13 +275,16 @@ RSpec.describe FilterTree::EventFilter do
         }
       end
 
+      before { Timecop.freeze('2018-11-12') } # 17847 days since epoch
+      after { Timecop.return }
+
       it 'translates to the proper SQL' do
         expect(subject.to_sql).to eq(%[
           SELECT id AS user_id FROM users LEFT JOIN (
             SELECT user_id, SUM(count) AS event_count
-            FROM user_event_counts
+            FROM user_event_counts_by_day
             WHERE event_id = 21
-              AND days_ago BETWEEN 0 AND 7
+              AND (17847 - days_since_epoch - 1) BETWEEN 0 AND 7
             GROUP BY user_id
           ) matching_users ON users.id = matching_users.user_id
           WHERE (
