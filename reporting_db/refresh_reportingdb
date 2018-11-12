@@ -1,0 +1,10 @@
+#!/bin/bash
+
+# It's hacky, but it works for now.  If event_weights changes, we'll need to update the script
+
+REPLACE='-- Table structure for table `event_weights`'
+INSERT='-- Add ETL user and privs\n--\n\nCREATE USER `etl`@`%`;\nGRANT ALL PRIVILEGES ON *.* TO `etl`@`%` WITH GRANT OPTION;;\n\n--\n-- Table structure for table `event_weights`'
+
+mysqldump -u etl -p -h score-etl-db.spacepencil.net --no-data  score_data_9814 > score_test_reportingdb.sql
+
+perl -pi -e "s/$REPLACE/$INSERT/g" score_test_reportingdb.sql
