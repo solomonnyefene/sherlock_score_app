@@ -9,13 +9,7 @@ module App
 
       with_reporting_db do |db|
         user_id = params.require(:id)
-        active_user = db.active_user(@score.id, user_id, lookback: @score.lookback)
-
-        if (active_user.nil? || active_user['id'].nil?)
-          render_error status: 404 and return
-        end
-
-        @active_user = active_user
+        @active_user = db.active_user(@score.id, user_id, lookback: @score.lookback)
         @blacklisted = db.user_blacklisted?(user_id, @score.id)
         @score_over_time = db.score_over_time_for_user(@score.id, user_id, lookback: @score.lookback)
         @segments = @score.segments.where(id: db.segments_by_user(user_id, @score.id))
@@ -30,7 +24,7 @@ module App
         )
       end
 
-      unless @active_user['score']
+      unless @active_user.try(:[], 'score')
         render_error(status: 404, messages: ['Active user not found.'])
       end
     end
