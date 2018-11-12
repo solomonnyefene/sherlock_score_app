@@ -24,6 +24,7 @@ const TYPES = {
   signed_up_at: Node,
   last_active: Node,
   group_trait: Node,
+  count: Node,
 };
 
 @injectStores(stores)

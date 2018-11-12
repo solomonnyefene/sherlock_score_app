@@ -47,10 +47,7 @@ class TraitEditorContainer extends Component {
         onChangeTrait={curriedUpdate('property')}
         onChangeNegate={curriedUpdate('negate')}
       >
-        <ComparisonEditor
-          filter={filter}
-          options={ALL_COMPARISON_MODES}
-        />
+        <ComparisonEditor filter={filter} />
       </TraitEditor>
     );
   }

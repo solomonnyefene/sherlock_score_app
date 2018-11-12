@@ -1,8 +1,22 @@
 module ReportingDBMacros
-  def seed_user(id: 1, email: nil, trait_id: 1)
-    seed_trait(id: trait_id, name: 'email')
-    seed_trait_value(trait_id: trait_id, value: email)
-    seed_user_trait_values(user_id: id, trait_id: trait_id)
+  def seed_active_user(id: 1, email_id: 1, email: 'alice@example.com', profile_id:, event_id:)
+    seed_user(id: id)
+    seed_user_trait(
+      user_id: id,
+      trait_id: email_id,
+      trait_value: email,
+      trait_name: 'email'
+    )
+    seed(
+      table: 'profile_users',
+      columns: %w[user_id profile_id],
+      values: [id, profile_id]
+    )
+    seed(
+      table: 'user_event_counts',
+      columns: %w[user_id event_id days_ago count],
+      values: [id, event_id, 1, 1]
+    )
   end
 
   def seed_event(id: 1, name: nil)
@@ -13,15 +27,32 @@ module ReportingDBMacros
   end
 
   def seed_trait(id: 1, name: nil, scope: 'user')
-    seed(table: 'traits', columns: %w[id name scope], values: [id, name, scope])
+    if scope == 'user'
+      seed(
+        table: 'user_traits',
+        columns: %w[id name],
+        values: [id, name]
+      )
+    else
+      seed(
+        table: 'group_traits',
+        columns: %w[id name],
+        values: [id, name]
+      )
+    end
   end
 
-  def seed_score(event_id: 1, name: 'visited site', weight: 1)
+  def seed_score(event_id: 1, name: 'visited site', weight: 1, profile_id: 1)
     seed_event(id: event_id, name: name)
     seed(
       table: 'event_weights',
-      columns: %w[event_id weight],
-      values: [event_id, weight]
+      columns: %w[event_id weight profile_id],
+      values: [event_id, weight, profile_id]
+    )
+    seed(
+      table: 'score_parameters',
+      columns: %w[profile_id duration lambda],
+      values: [profile_id, 1, 0.1]
     )
   end
 
@@ -47,6 +78,20 @@ module ReportingDBMacros
 
   private
 
+  def seed_user(id: 1, tracking_id: '1541000000')
+    seed(
+      table: 'users',
+      columns: %w[id tracking_id],
+      values: [id, tracking_id]
+    )
+  end
+
+  def seed_user_trait(trait_id: 1, trait_value: nil, trait_name: nil, user_id: 1)
+    seed_trait(id: trait_id, name: trait_name, scope: 'user')
+    seed_trait_value(trait_id: trait_id, value: trait_value)
+    seed_user_trait_values(user_id: user_id, trait_id: trait_id, last_value_id: trait_id)
+  end
+
   def seed(table: nil, columns: [], values: [])
     db.query(%[
       INSERT INTO #{table}
@@ -55,19 +100,19 @@ module ReportingDBMacros
     ].squish, *values)
   end
 
-  def seed_trait_value(id: 1, trait_id: 1, value: nil)
+  def seed_trait_value(trait_id: 1, value: nil)
     seed(
       table: 'trait_values',
-      columns: %w[id trait_id value],
-      values: [id, trait_id, value]
+      columns: %w[id value],
+      values: [trait_id, value]
     )
   end
 
-  def seed_user_trait_values(user_id: 1, trait_id: 1, first_value_id: 1, last_value_id: 1)
+  def seed_user_trait_values(user_id: 1, trait_id: 1, last_value_id: 1)
     seed(
       table: 'user_trait_values',
-      columns: %w[user_id trait_id first_value_id last_value_id],
-      values: [user_id, trait_id, first_value_id, last_value_id]
+      columns: %w[user_id trait_id last_value_id],
+      values: [user_id, trait_id, last_value_id]
     )
   end
 end

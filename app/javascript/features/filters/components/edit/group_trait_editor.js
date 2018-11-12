@@ -1,9 +1,8 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import { observer, PropTypes as MobxTypes, } from 'mobx-react';
+import { observer } from 'mobx-react';
 import { noop, find } from 'lodash';
 import Select from 'react-select';
-import DatePicker from 'features/date_picker/containers/date_picker';
 
 import styles from 'features/filters/components/edit/trait_editor.scss';
 
