@@ -142,9 +142,10 @@ RSpec.describe FilterTree::CountFilter do
           expect(subject.to_sql).to eq(%[
             SELECT group_id, COUNT(user_id) AS count
             FROM user_groups
-            INNER JOIN current_user_scores_7d USING(user_id)
+            INNER JOIN user_event_profile_scores USING(user_id)
             WHERE profile_id = #{score.id}
               AND score > 0
+              AND days_ago < #{score.lookback}
             GROUP BY group_id
             HAVING count > 10
           ].squish)

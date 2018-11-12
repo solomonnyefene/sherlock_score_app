@@ -63,9 +63,10 @@ module FilterTree
       %[
         SELECT group_id, COUNT(user_id) AS count
         FROM user_groups
-        INNER JOIN current_user_scores_#{lookback}d USING(user_id)
+        INNER JOIN user_event_profile_scores USING(user_id)
         WHERE profile_id = #{db.escape(score_id)}
           AND score > 0
+          AND days_ago < #{db.escape(score&.lookback || 7)}
         GROUP BY group_id
         HAVING count #{comparison_sql}
       ].squish
