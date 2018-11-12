@@ -140,7 +140,7 @@ RSpec.describe FilterTree::CountFilter do
 
         it 'returns an appropriate SQL query' do
           expect(subject.to_sql).to eq(%[
-            SELECT group_id, COUNT(user_id) AS count
+            SELECT group_id, COUNT(DISTINCT(user_id)) AS count
             FROM user_groups
             INNER JOIN user_event_profile_scores USING(user_id)
             WHERE profile_id = #{score.id}
