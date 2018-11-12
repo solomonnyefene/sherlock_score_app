@@ -1,0 +1,19 @@
+import React from 'react';
+import styles from './percent.scss';
+import { round } from 'util/format';
+
+const Percent = ({ cellData }) => {
+  return (
+    <div className={ styles.container }>
+    <div className={ styles.number }>{ round(cellData, 0) }%</div>
+    <div className={ styles.bar }>
+      <div
+        className={ styles.fill }
+        style={{ width: cellData + '%' }}
+      />
+    </div>
+  </div>
+  )
+}
+
+export default Percent;
