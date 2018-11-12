@@ -20,7 +20,7 @@
 --
 
 CREATE USER 'etl'@'%';
-CREATE USER 'etl'@'%';
+GRANT ALL PRIVILEGES ON *.* TO 'etl'@'%' WITH GRANT OPTION;
 
 --
 -- Table structure for table `event_weights`
