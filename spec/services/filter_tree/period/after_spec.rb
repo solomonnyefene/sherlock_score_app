@@ -173,7 +173,7 @@ RSpec.describe FilterTree::Period::After do
 
       it 'returns a predicate' do
         expect(subject.to_sql).to eq(%[
-          days_ago BETWEEN 0 AND 13
+          BETWEEN 0 AND 13
         ].squish)
       end
     end
@@ -186,7 +186,7 @@ RSpec.describe FilterTree::Period::After do
 
       it 'returns a predicate' do
         expect(subject.to_sql).to eq(%[
-          days_ago BETWEEN 0 AND 0
+          BETWEEN 0 AND 0
         ].squish)
       end
     end

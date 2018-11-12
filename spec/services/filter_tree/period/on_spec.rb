@@ -173,7 +173,7 @@ RSpec.describe FilterTree::Period::On do
 
       it 'returns nothing' do
         expect(subject.to_sql).to eq(%[
-          days_ago BETWEEN 15 AND 15
+          BETWEEN 15 AND 15
         ].squish)
       end
     end

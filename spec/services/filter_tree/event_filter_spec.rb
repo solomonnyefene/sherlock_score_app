@@ -152,7 +152,6 @@ RSpec.describe FilterTree::EventFilter do
           WHERE (
             IFNULL(event_count, 0) >= 1
           )
-
         ].squish)
       end
     end

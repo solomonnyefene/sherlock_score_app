@@ -117,7 +117,7 @@ module FilterTree
     def date_range_sql
       return if ever?
 
-      "AND #{date_range.to_sql}"
+      "AND days_ago #{date_range.to_sql}"
     end
 
     def ever?

@@ -32,7 +32,7 @@ module FilterTree
           INNER JOIN user_groups USING (user_id)
           GROUP BY group_id
         ) AS t2
-        WHERE #{date_range.to_sql}
+        WHERE days_ago #{date_range.to_sql}
       ].squish
     end
 
@@ -45,7 +45,7 @@ module FilterTree
           WHERE profile_id = #{db.escape(profile_id)}
           GROUP BY user_id
         ) AS t
-        WHERE #{date_range.to_sql}
+        WHERE days_ago #{date_range.to_sql}
       ].squish
     end
   end

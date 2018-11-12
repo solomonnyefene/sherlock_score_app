@@ -304,7 +304,7 @@ RSpec.describe FilterTree::Period::Between do
 
       it 'returns nothing' do
         expect(subject.to_sql).to eq(%[
-          days_ago BETWEEN 0 AND 15
+          BETWEEN 0 AND 15
         ].squish)
       end
     end
@@ -317,7 +317,7 @@ RSpec.describe FilterTree::Period::Between do
 
       it 'returns nothing' do
         expect(subject.to_sql).to eq(%[
-          days_ago BETWEEN 0 AND 1
+          BETWEEN 0 AND 1
         ].squish)
       end
     end
