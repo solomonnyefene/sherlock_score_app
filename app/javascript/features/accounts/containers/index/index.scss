@@ -104,11 +104,11 @@
   justify-content: center;
   width: 100%;
 
-  .leftSide {
-    flex: 0.25;
+  .left {
+    flex: 1;
   }
   
-  .rightSide{
-    flex: 0.75;
+  .right {
+    flex: 3;
   }
 }

@@ -61,7 +61,6 @@ module App
 
       with_reporting_db do |db|
         @stats = db.group_stats(@score.id, @score.lookback, segment_id)
-        @total_accounts = segment_id == 0 ? db.total_accounts() : @stats['total_groups']
       end
     end
 

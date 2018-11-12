@@ -128,7 +128,7 @@ class Accounts extends React.Component {
       <div>
         {heading}
         <div className={styles.container}>
-          <div className={styles.leftSide}>
+          <div className={styles.left}>
             <SegmentsMenu
               scope="accounts"
               segments={segments}
@@ -138,7 +138,7 @@ class Accounts extends React.Component {
               onAdd={() => this.setState({ redirectToCreateSegment: true })}
             />
           </div>
-          <div className={styles.rightSide}>
+          <div className={styles.right}>
             <SegmentTitle title={this.getSelectedSegmentName()} />
             <Stats segment={selectedSegmentId} />
             <Card className={styles.tableCard}>
