@@ -1,7 +1,5 @@
 module FilterTree
   class SignedUpAtFilter < FilterTree::Filter
-    include ReportingDB::Snippets
-
     attr_reader :db, :type
 
     validates :type, format: { with: /\Asigned_up_at\z/ }

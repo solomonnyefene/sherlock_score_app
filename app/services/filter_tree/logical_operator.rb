@@ -1,7 +1,5 @@
 module FilterTree
   class LogicalOperator < FilterTree::Filter
-    include ReportingDB::Snippets
-
     LOGICAL_OPERATORS = %w(and or xor).freeze
 
     attr_reader :operands, :type

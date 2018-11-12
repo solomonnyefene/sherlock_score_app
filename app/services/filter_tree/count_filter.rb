@@ -1,7 +1,5 @@
 module FilterTree
   class CountFilter < FilterTree::ParticleFilter
-    include ReportingDB::Snippets
-
     VALID_AMBITS = %w[total active].freeze
 
     attr_reader :db, :type, :score_id, :ambit

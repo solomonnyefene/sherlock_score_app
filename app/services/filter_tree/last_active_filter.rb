@@ -1,7 +1,5 @@
 module FilterTree
   class LastActiveFilter < FilterTree::Filter
-    include ReportingDB::Snippets
-
     attr_reader :db, :type, :score_id
 
     validates :type, format: { with: /\Alast_active\z/ }
