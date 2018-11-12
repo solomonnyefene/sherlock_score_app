@@ -6,7 +6,7 @@ module App
       authorize! :read, @score
 
       with_reporting_db do |db|
-        @filter_tree = FilterTree::Filter.from_type(db: db, **filter_tree_params)
+        @filter_tree = FilterTree::Filter.from_type(db: db, timezone: product.timezone, **filter_tree_params)
 
         if @filter_tree.valid?
           @preview = @filter_tree.user_segment? ?

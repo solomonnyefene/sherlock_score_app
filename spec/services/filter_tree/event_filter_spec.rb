@@ -112,7 +112,7 @@ RSpec.describe FilterTree::EventFilter do
       }
     end
 
-    subject { FilterTree::EventFilter.new(db: db, **attrs).to_h }
+    subject { FilterTree::EventFilter.new(db: db, timezone: 'UTC', **attrs).to_h }
 
     it 'returns a hash of attributes' do
       expect(subject).to eq attrs.with_indifferent_access
@@ -130,7 +130,7 @@ RSpec.describe FilterTree::EventFilter do
   describe '#to_sql' do
     before(:each) { seed_event(id: 21, name: 'foo') }
 
-    subject { FilterTree::EventFilter.new(db: db, **attrs) }
+    subject { FilterTree::EventFilter.new(db: db, timezone: 'UTC', **attrs) }
 
     context 'when not negating' do
       let(:attrs) do
