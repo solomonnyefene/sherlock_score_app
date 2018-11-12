@@ -128,11 +128,11 @@ class Accounts extends React.Component {
           </div>
           <div className={styles.rightSide}>
             <SegmentTitle title={this.getSelectedSegmentName()} />
-            <Stats />
+            <Stats segment={selectedSegmentId} />
             <Card className={styles.tableCard}>
               <TabbedView>
                 <TabbedView.View tab="accounts" label="Accounts">
-                  <AccountsTable />
+                  <AccountsTable segment={selectedSegmentId} />
                 </TabbedView.View>
                 <TabbedView.View
                   tab="activity"

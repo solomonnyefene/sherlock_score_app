@@ -10,14 +10,15 @@ import theme from 'lib/ui_common/score_theme.scss';
 import PercentageColors, { colors } from 'util/percentage_colors';
 import isNil from 'lodash/isNil';
 
-const path = ({ scoresStore }) => {
+const path = ({ scoresStore, segment }) => {
   const scoreId = scoresStore.currentScoreId;
 
-  return `/app/scores/${scoreId}/accounts-stats`;
+  return `/app/scores/${scoreId}/accounts-stats?segment=${segment}`;
 };
 
 const shouldUpdate = (prevProps, props) => (
-  prevProps.currentScore.id !== props.currentScore.id
+  (prevProps.currentScore.id !== props.currentScore.id) ||
+  (prevProps.segment !== props.segment)
 );
 
 @lookup({ path, shouldUpdate })

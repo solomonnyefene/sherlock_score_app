@@ -10,14 +10,17 @@ module App
     def index
       authorize! :read, @score
 
+      segment_id = params[:segment].to_i
+
       with_reporting_db do |db|
-        @total = db.count_groups(@score.id)
+        @total = db.total_accounts(segment_id: segment_id)
         @sort_params = sort_params
         @account_list = db.groups(
           profile_id: @score.id,
           display_trait: @score.product.display_trait,
           trait_scope: @score.product.display_trait_scope,
           lookback: @score.lookback,
+          segment_id: segment_id,
           **@sort_params
         )
       end
@@ -54,9 +57,11 @@ module App
     def stats
       authorize! :read, @score
 
+      segment_id = params[:segment].to_i
+
       with_reporting_db do |db|
-        @total_accounts = db.total_accounts()
-        @stats = db.group_stats(@score.id, @score.lookback)
+        @stats = db.group_stats(@score.id, @score.lookback, segment_id)
+        @total_accounts = segment_id == 0 ? db.total_accounts() : @stats['total_groups']
       end
     end
 

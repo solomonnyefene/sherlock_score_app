@@ -174,7 +174,7 @@ module ReportingDB
       query(%[
         SELECT
           segment_id,
-          COUNT(*) as count
+          COUNT(DISTINCT group_id) as count
         FROM segment_current_groups
         WHERE segment_current_groups.group_id NOT IN (#{BLACKLISTED_GROUPS})
           AND profile_id = ?
