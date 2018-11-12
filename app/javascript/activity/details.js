@@ -3,6 +3,7 @@ import React, { Component } from 'react';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import { Link } from 'react-router-dom';
 import classNames from 'classnames';
+import filter from 'lodash/filter';
 import Heading from 'components/layout/heading';
 import TopUsers from './components/top_users';
 import TopAccounts from './components/top_accounts';
@@ -130,6 +131,8 @@ class ActivityDetail extends Component {
       { name: 'Avg score', value: round(event.avgScorePerUser * 100, 0) }
     ]
 
+    const topGroups = filter(event.topGroups, topGroup => topGroup.count > 0)
+
     return (
       <div>
         <Heading>
@@ -154,7 +157,7 @@ class ActivityDetail extends Component {
             <TopUsers topUsers={event.topUsers} />
           </div>
           <div className={styles.accounts}>
-            <TopAccounts topAccounts={event.topGroups} />
+            <TopAccounts topAccounts={topGroups} />
           </div>
         </div>
       </div>
