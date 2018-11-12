@@ -5,7 +5,7 @@ import FilterSection from 'components/filter_section';
 import styles from './segments_menu.scss';
 
 export default ({
-  onSelectSegment, selectedSegmentId, scope, segments, totalCount
+  onSelectSegment, selectedSegmentId, scope, segments, totalCount, onAdd = () => {}
 }) => (
   <div className={styles.container}>
     <FilterButton
@@ -27,7 +27,7 @@ export default ({
       sectionTitle={'Custom segments'}
       onClick={id => onSelectSegment(id)}
       selectedFilter={selectedSegmentId}
-      onAdd={() => { console.log('ADD'); }}
+      onAdd={onAdd}
     />
   </div>
 );

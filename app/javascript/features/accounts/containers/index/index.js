@@ -1,6 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { observer } from 'mobx-react';
+import { Redirect } from 'react-router'
 
 import Stats from 'features/accounts/containers/index/stats';
 import Heading from 'components/layout/heading';
@@ -39,7 +40,8 @@ class Accounts extends React.Component {
 
   state = {
     showSettings: false,
-    selectedSegmentId: 0
+    selectedSegmentId: 0,
+    redirectToCreateSegment: false
   };
 
   componentDidMount () {
@@ -71,6 +73,15 @@ class Accounts extends React.Component {
   };
 
   render() {
+    if (this.state.redirectToCreateSegment) {
+      return (
+        <Redirect to={{
+          pathname: `/scores/${this.props.scoresStore.currentScoreId}/segments/new`,
+          state: { scope: 'account' }
+        }} />
+      );
+    }
+
     const plan = this.context.subscription.stripe_plan_id;
 
     // Trial users will get hit with the pay wall so we don't worry about them.
@@ -124,6 +135,7 @@ class Accounts extends React.Component {
               selectedSegmentId={selectedSegmentId}
               onSelectSegment={this.onSelectSegment}
               totalCount={total}
+              onAdd={() => this.setState({ redirectToCreateSegment: true })}
             />
           </div>
           <div className={styles.rightSide}>
