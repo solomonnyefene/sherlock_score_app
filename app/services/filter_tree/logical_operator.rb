@@ -8,7 +8,7 @@ module FilterTree
 
     validates :type, inclusion: {
       in: LOGICAL_OPERATORS,
-      message: "must be #{LOGICAL_OPERATORS.map(&:inspect).join(', ')}"
+      message: "must be one of #{LOGICAL_OPERATORS.map(&:inspect).join(', ')}"
     }
     validates :operands, presence: true
     validate :children

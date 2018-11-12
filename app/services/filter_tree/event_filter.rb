@@ -83,7 +83,7 @@ module FilterTree
           SUM(count) AS event_count
         FROM #{event_counts_table}
         WHERE event_id = #{db.escape(event)}
-          AND #{date_range_sql}
+          #{date_range_sql}
         GROUP BY user_id
       ].squish
     end
@@ -115,13 +115,13 @@ module FilterTree
     end
 
     def date_range_sql
-      return '1=1' if ever?
+      return if ever?
 
-      date_range.to_sql
+      "AND #{date_range.to_sql}"
     end
 
     def ever?
-      date_range_input.present? && date_range_input[:preset] == 'ever'
+      !date_range_input.present? || date_range_input[:preset] == 'ever'
     end
   end
 end

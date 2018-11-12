@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.xdescribe FilterTree::Period::On do
+RSpec.describe FilterTree::Period::On do
   describe 'validations' do
     let(:attrs) { { type: 'on', date: date } }
 
@@ -173,7 +173,7 @@ RSpec.xdescribe FilterTree::Period::On do
 
       it 'returns nothing' do
         expect(subject.to_sql).to eq(%[
-          AND days_ago >= 15 AND days_ago <= 15
+          days_ago BETWEEN 15 AND 15
         ].squish)
       end
     end

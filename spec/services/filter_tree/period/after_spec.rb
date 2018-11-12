@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.xdescribe FilterTree::Period::After do
+RSpec.describe FilterTree::Period::After do
   describe 'validations' do
     let(:attrs) { { type: 'after', date: date } }
 
@@ -171,9 +171,9 @@ RSpec.xdescribe FilterTree::Period::After do
       before { Timecop.freeze('2017-01-30') }
       after { Timecop.return }
 
-      it 'returns nothing' do
+      it 'returns a predicate' do
         expect(subject.to_sql).to eq(%[
-          AND days_ago >= 0 AND days_ago <= 13
+          days_ago BETWEEN 0 AND 13
         ].squish)
       end
     end
@@ -184,9 +184,9 @@ RSpec.xdescribe FilterTree::Period::After do
       before { Timecop.freeze('2017-01-30') }
       after { Timecop.return }
 
-      it 'returns nothing' do
+      it 'returns a predicate' do
         expect(subject.to_sql).to eq(%[
-          AND days_ago >= 0 AND days_ago <= 0
+          days_ago BETWEEN 0 AND 0
         ].squish)
       end
     end

@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.xdescribe FilterTree::EventFilter do
+RSpec.describe FilterTree::EventFilter do
   let(:type) { 'event' }
 
   it_behaves_like :particle_filters
@@ -143,10 +143,16 @@ RSpec.xdescribe FilterTree::EventFilter do
 
       it 'translates to the proper SQL' do
         expect(subject.to_sql).to eq(%[
-          SELECT DISTINCT(user_id)
-          FROM user_event_counts
-          WHERE event_id = 21
-          AND count >= 1
+          SELECT id AS user_id FROM users LEFT JOIN (
+            SELECT user_id, SUM(count) AS event_count
+            FROM user_event_counts_all_time
+            WHERE event_id = 21
+            GROUP BY user_id
+          ) matching_users ON users.id = matching_users.user_id
+          WHERE (
+            IFNULL(event_count, 0) >= 1
+          )
+
         ].squish)
       end
     end
@@ -156,19 +162,24 @@ RSpec.xdescribe FilterTree::EventFilter do
         {
           type: 'event',
           event: 'foo',
-          negate: true
+          negate: true,
+          dateRange: {
+            type: 'preset',
+            preset: 'ever'
+          }
         }
       end
 
       it 'translates to the proper SQL' do
         expect(subject.to_sql).to eq(%[
-          SELECT id as user_id
-          FROM users
-          WHERE id NOT IN (
-            SELECT DISTINCT(user_id)
-            FROM user_event_counts
+          SELECT id AS user_id FROM users LEFT JOIN (
+            SELECT user_id, SUM(count) AS event_count
+            FROM user_event_counts_all_time
             WHERE event_id = 21
-            AND count >= 1
+            GROUP BY user_id
+          ) matching_users ON users.id = matching_users.user_id
+          WHERE NOT (
+            IFNULL(event_count, 0) >= 1
           )
         ].squish)
       end
@@ -187,10 +198,15 @@ RSpec.xdescribe FilterTree::EventFilter do
 
       it 'translates to the proper SQL' do
         expect(subject.to_sql).to eq(%[
-          SELECT DISTINCT(user_id)
-          FROM user_event_counts
-          WHERE event_id = 21
-          AND count >= 7
+          SELECT id AS user_id FROM users LEFT JOIN (
+            SELECT user_id, SUM(count) AS event_count
+            FROM user_event_counts_all_time
+            WHERE event_id = 21
+            GROUP BY user_id
+          ) matching_users ON users.id = matching_users.user_id
+          WHERE (
+            IFNULL(event_count, 0) >= 7
+          )
         ].squish)
       end
     end
@@ -208,10 +224,15 @@ RSpec.xdescribe FilterTree::EventFilter do
 
       it 'translates to the proper SQL' do
         expect(subject.to_sql).to eq(%[
-          SELECT DISTINCT(user_id)
-          FROM user_event_counts
-          WHERE event_id = 21
-          AND count <= 7
+          SELECT id AS user_id FROM users LEFT JOIN (
+            SELECT user_id, SUM(count) AS event_count
+            FROM user_event_counts_all_time
+            WHERE event_id = 21
+            GROUP BY user_id
+          ) matching_users ON users.id = matching_users.user_id
+          WHERE (
+            IFNULL(event_count, 0) <= 7
+          )
         ].squish)
       end
     end
@@ -229,10 +250,15 @@ RSpec.xdescribe FilterTree::EventFilter do
 
       it 'translates to the proper SQL' do
         expect(subject.to_sql).to eq(%[
-          SELECT DISTINCT(user_id)
-          FROM user_event_counts
-          WHERE event_id = 21
-          AND count = 7
+          SELECT id AS user_id FROM users LEFT JOIN (
+            SELECT user_id, SUM(count) AS event_count
+            FROM user_event_counts_all_time
+            WHERE event_id = 21
+            GROUP BY user_id
+          ) matching_users ON users.id = matching_users.user_id
+          WHERE (
+            IFNULL(event_count, 0) = 7
+          )
         ].squish)
       end
     end
@@ -252,12 +278,16 @@ RSpec.xdescribe FilterTree::EventFilter do
 
       it 'translates to the proper SQL' do
         expect(subject.to_sql).to eq(%[
-          SELECT DISTINCT(user_id)
-          FROM user_event_counts
-          WHERE event_id = 21
-          AND days_ago >= 0
-          AND days_ago <= 7
-          AND count >= 1
+          SELECT id AS user_id FROM users LEFT JOIN (
+            SELECT user_id, SUM(count) AS event_count
+            FROM user_event_counts
+            WHERE event_id = 21
+              AND days_ago BETWEEN 0 AND 7
+            GROUP BY user_id
+          ) matching_users ON users.id = matching_users.user_id
+          WHERE (
+            IFNULL(event_count, 0) >= 1
+          )
         ].squish)
       end
     end

@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.xdescribe FilterTree::LogicalOperator do
+RSpec.describe FilterTree::LogicalOperator do
   it_behaves_like :filters
 
   context 'validations' do
@@ -31,9 +31,7 @@ RSpec.xdescribe FilterTree::LogicalOperator do
       it 'includes a descriptive error message' do
         subject.valid?
 
-        expect(subject.errors.full_messages).to include(
-          'Type must be "and"'
-        )
+        expect(subject.errors.full_messages).to include 'Type must be one of "and", "or", "xor"'
       end
     end
 
@@ -149,7 +147,7 @@ RSpec.xdescribe FilterTree::LogicalOperator do
       [
         { type: 'event', event: 'foo' },
         { type: 'property', property: 'foofoo' },
-        { type: 'event', event: 'foofoofoo' }
+        { type: 'event', event: 'foofoofoo', dateRange: { type: 'preset', preset: 'last_7_days' } }
       ]
     end
 
@@ -165,28 +163,40 @@ RSpec.xdescribe FilterTree::LogicalOperator do
 
     it 'unions the sql of its operands' do
       expect(subject.to_sql).to eq(%[
-        SELECT DISTINCT user_id
-        FROM (
+        SELECT user_id FROM (
           (
-            SELECT DISTINCT(user_id)
-            FROM user_event_counts
-            WHERE event_id = 37
-            AND count >= 1
+            SELECT id AS user_id
+            FROM users LEFT JOIN (
+              SELECT user_id, SUM(count) AS event_count
+              FROM user_event_counts_all_time
+              WHERE event_id = 37
+              GROUP BY user_id
+            ) matching_users ON users.id = matching_users.user_id
+            WHERE (
+              IFNULL(event_count, 0) >= 1
+            )
           ) UNION ALL (
-            SELECT user_id
+            SELECT DISTINCT user_id
             FROM user_traits_with_values
-            WHERE trait_id = 97
-            AND last_value IS NOT NULL
+            WHERE trait_id = 97 AND (last_value IS NOT NULL)
           ) UNION ALL (
-            SELECT DISTINCT(user_id)
-            FROM user_event_counts
-            WHERE event_id = 42
-            AND count >= 1
+            SELECT id AS user_id
+            FROM users LEFT JOIN (
+              SELECT user_id, SUM(count) AS event_count
+              FROM user_event_counts
+              WHERE event_id = 42
+                AND days_ago BETWEEN 0 AND 7
+              GROUP BY user_id
+            ) matching_users ON users.id = matching_users.user_id
+            WHERE (
+              IFNULL(event_count, 0) >= 1
+            )
           )
-        ) user_ids
+        ) candidates
         WHERE user_id NOT IN (SELECT user_id FROM user_blacklist)
+          AND user_id NOT IN (SELECT user_id FROM user_groups INNER JOIN group_blacklist USING (group_id))
         GROUP BY user_id
-        HAVING COUNT(*) = 3;
+        HAVING COUNT(*) = 3
       ].squish)
     end
   end
