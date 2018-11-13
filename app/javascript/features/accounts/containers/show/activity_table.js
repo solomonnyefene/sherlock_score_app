@@ -9,6 +9,7 @@ import filter from 'lodash/filter';
 
 import Select from 'components/km_select';
 import Table from 'components/new_table/table.js';
+import { NumberCell } from 'components/new_table/cells';
 import { round, numeric } from 'util/format';
 import { injectStores } from 'lib/stores';
 import { titleize } from 'util/format';
@@ -96,30 +97,27 @@ export default class ActivityTableContainer extends React.Component {
         id: 'times',
         name: 'Times',
         width: 110,
-        render: ({ value }) => numeric(round(value, 1)),
+        render: ({ value }) => <NumberCell value={ numeric(round(value, 1)) } />,
         accessor: row => row.totalEvents,
       },
       {
         id: 'weight',
         name: 'Weight',
         width: 110,
-        render: ({ value }) => numeric(value),
+        render: ({ value }) => <NumberCell value={ value ? numeric(value) : null } />,
         accessor: row => row.weight,
       },
       {
-        id: 'totalWeight',
+        id: 'totalScore',
         name: 'Total Score',
         width: 110,
-        render: ({ value }) => numeric(value),
+        render: ({ value }) => <NumberCell value={ value ? numeric(value) : null } />,
         accessor: row => row.totalScore,
       },
       {
         id: 'percent',
         name: '% Of Total Score',
-        render: ({ value }) => {
-          const cellData = round(value / overallScore * 100, 0);
-          return Percent({ cellData })
-        },
+        render: ({ value }) => <Percent value={ round(value / overallScore * 100, 0) } />,
         accessor: row => row.totalScore,
       }
     ];
