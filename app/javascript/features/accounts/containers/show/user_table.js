@@ -169,6 +169,7 @@ export default class UserTableContainer extends React.Component {
             data={account.activePeople.results}
             pageSize={pageSize}
             defaultPageSize={account.activePeople.first}
+            pageSizeOptions={[account.totalPeopleCount]}
             columns={COLUMNS}
           />
         </div>
