@@ -14,7 +14,8 @@ export default class Table extends React.Component {
   static propTypes = {
     columns: PropTypes.array,
     data: PropTypes.array,
-    fixedFirstCol: PropTypes.bool
+    fixedFirstCol: PropTypes.bool,
+    defaultSortMethod: PropTypes.func,
   };
 
   mapColumns(columns) {
@@ -24,9 +25,37 @@ export default class Table extends React.Component {
       accessor: column.render
     }));
   }
+
+  handleTableSort = (aElement, bElement) => {
+    let a = aElement.props.value;
+    let b = bElement.props.value;
+
+    a = a === null || a === undefined ? -Infinity : a;
+    b = b === null || b === undefined ? -Infinity : b;
+
+    a = typeof a === "string" ? a.toLowerCase() : a;
+    b = typeof b === "string" ? b.toLowerCase() : b;
+
+    console.log('vaaa', a, b)
+
+    if (a > b) {
+      return 1;
+    }
+
+    if (a < b) {
+      return -1;
+    }
+
+    return 0;
+  }
   
   render() {
-    const { data, columns, fixedFirstCol } = this.props;
+    const {
+      data,
+      columns,
+      fixedFirstCol,
+      defaultSortMethod,
+    } = this.props;
 
     const classes = classNames({
       fixed: fixedFirstCol
@@ -45,7 +74,7 @@ export default class Table extends React.Component {
           className={classes}
           data={data}
           columns={this.mapColumns(columns)}
-          showPagination={false}
+          defaultSortMethod={defaultSortMethod || this.handleTableSort}
         />
       </div>
     )
