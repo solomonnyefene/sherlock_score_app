@@ -5,12 +5,12 @@ import Dash from './dash';
 import Donut from './donut';
 import Identity from './identity';
 import Normal from './normal';
-import Number from './number';
+import NumberCell from './number';
 import Percent from './percent';
 import PercentChange from './percent_change';
 import ScoreChange from './score_change';
 
-export const CELLS = {
+export {
   Blank,
   Bold,
   Company,
@@ -18,7 +18,7 @@ export const CELLS = {
   Donut,
   Identity,
   Normal,
-  Number,
+  NumberCell,
   Percent,
   PercentChange,
   ScoreChange,
