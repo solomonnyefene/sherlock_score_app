@@ -180,4 +180,36 @@ RSpec.describe FilterTree::Period::Before do
       end
     end
   end
+
+  describe '#to_timestamp_sql' do
+    let(:filter) { described_class.new(type: 'before', date: date, db: db) }
+
+    subject { filter.to_timestamp_sql('created_at') }
+
+    context 'when static' do
+      let(:date) { '2017-01-15' }
+
+      before { Timecop.freeze('2017-01-30') }
+      after { Timecop.return }
+
+      it 'returns nothing' do
+        expect(subject).to eq(%[
+          (created_at) BETWEEN 1477922400000 AND 1484402400000
+        ].squish)
+      end
+    end
+
+    context 'when rolling' do
+      let(:date) { '-P2D' }
+
+      before { Timecop.freeze('2017-01-30') }
+      after { Timecop.return }
+
+      it 'returns nothing' do
+        expect(subject).to eq(%[
+          (created_at) BETWEEN 1477922400000 AND 1485525600000
+        ].squish)
+      end
+    end
+  end
 end
