@@ -1,0 +1,10 @@
+@import '../lib/ui_common/score_theme.scss';
+
+.titleBar {
+  flex: 1;
+  align-items: center;
+  margin: 45px 0px 0px 30px;
+  font-size: 18px;
+  color: $darkTextColor;
+  font-weight: bold;
+}

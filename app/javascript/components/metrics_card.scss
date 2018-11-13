@@ -9,7 +9,6 @@ $metricFontSize: 38;
 
 .cardContainer {
   background: $white;
-  margin: 30px;
   padding: 25px 25px 32px;
   margin-bottom: 0;
   border: 1px solid $borderColor;
@@ -38,13 +37,12 @@ $metricFontSize: 38;
 
     .deltaContainer {
       margin-left: 12px;
-      font-size: 16px;
-    }
-
-    .delta {
-      margin-left: 5px;
       font-size: 12px;
-      color: $grayMidnight;
+
+      .delta {
+        margin-left: 5px;
+        font-size: 16px;
+      }
     }
 
     .metric {

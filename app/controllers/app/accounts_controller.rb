@@ -11,13 +11,14 @@ module App
       authorize! :read, @score
 
       with_reporting_db do |db|
-        @total = db.count_groups(@score.id)
+        @total = db.count_groups(segment_id: params[:segment])
         @sort_params = sort_params
         @account_list = db.groups(
           profile_id: @score.id,
           display_trait: @score.product.display_trait,
           trait_scope: @score.product.display_trait_scope,
           lookback: @score.lookback,
+          segment_id: params[:segment],
           **@sort_params
         )
       end
@@ -55,7 +56,33 @@ module App
       authorize! :read, @score
 
       with_reporting_db do |db|
-        @stats = db.group_stats(@score.id, @score.lookback)
+        @total_accounts = db.count_groups(segment_id: params[:segment])
+        @stats = db.group_stats(@score.id, @score.lookback, segment_id: params[:segment])
+      end
+    end
+
+    def segments
+      authorize! :read, @score
+
+      with_reporting_db do |db|
+        segments = db.segment_account_info(@score.id)
+        segment_ids = segments.map { |segment| segment['segment_id'] }
+        app_segments = @score.segments.where(id: segment_ids)
+
+        @segments = segments.map { |segment|
+          id = segment['segment_id']
+          app_segment = app_segments.find_by(id: id)
+
+          {
+            id: id,
+            name: app_segment.name,
+            default: app_segment.default?,
+            count: segment['count'].to_i,
+            filter: app_segment.filter_definition
+          }
+        }
+
+        @total_groups = db.count_groups
       end
     end
 

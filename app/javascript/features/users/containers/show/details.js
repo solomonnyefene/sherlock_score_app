@@ -2,7 +2,6 @@ import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import find from 'lodash/find';
-import isNil from 'lodash/isNil';
 
 import styles from './details.scss';
 import Select from 'components/km_select';

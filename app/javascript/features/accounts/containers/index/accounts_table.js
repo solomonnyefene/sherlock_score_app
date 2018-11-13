@@ -2,23 +2,26 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import { withRouter } from 'react-router-dom';
-import orderBy from 'lodash/orderBy';
+import isNil from 'lodash/isNil';
 
 import lookup from 'decorators/simple_lookup_with_pagination';
 import { injectStores } from 'lib/stores';
 import AccountsTable from 'features/accounts/components/index/accounts_table';
 
-const path = ({ scoresStore, order, by, limit, offset }) => {
+const path = ({ scoresStore, order, by, limit, offset, segment }) => {
   const scoreId = scoresStore.currentScoreId;
-
-  return `/app/scores/${scoreId}/accounts?order=${order}&by=${by}&limit=${limit}&offset=${offset}`;
+  let url = `/app/scores/${scoreId}/accounts?order=${order}&by=${by}&limit=${limit}&offset=${offset}`;
+  if (!isNil(segment)) {
+    url += `&segment=${segment}`;
+  }
+  
+  return url;
 };
 
-const shouldUpdate = (prevProps, props) => {
-  return (
-    prevProps.currentScore.id !== props.currentScore.id
-  );
-};
+const shouldUpdate = (prevProps, props) => (
+  (prevProps.currentScore.id !== props.currentScore.id) ||
+  (prevProps.segment !== props.segment)
+);
 
 const defaults = () => ({
   order: 'DESC',
