@@ -30,12 +30,14 @@ module ReportingDB
       end
     end
 
-    def groups_with_user_scoped_name(profile_id:, display_trait:, lookback: 7, by: 'score', order:'DESC', limit: 50, offset: 0, segment_id: 0)
-      segment_select = if segment_id != 0
-        "AND user_groups.group_id IN (SELECT group_id FROM segment_current_groups WHERE segment_id = #{escape(segment_id)} AND profile_id = #{escape(profile_id)})"
-      else
-        ''
-      end
+    def groups_with_user_scoped_name(profile_id:, display_trait:, lookback: 7, by: 'score', order:'DESC', limit: 50, offset: 0, segment_id: nil)
+      segment_select = segment_id.nil? ? '' : %[
+        AND user_groups.group_id IN (
+          SELECT group_id
+          FROM segment_current_groups
+          WHERE segment_id = #{escape(segment_id)}
+        )
+      ].squish
 
       query(%[
         SELECT
@@ -98,12 +100,14 @@ module ReportingDB
         lookback, lookback, lookback, profile_id, lookback, profile_id, display_trait, profile_id, profile_id, limit, offset).to_a
     end
 
-    def groups_with_group_scoped_name(profile_id:, display_trait:, lookback: 7, by: 'score', order:'DESC', limit: 50, offset: 0, segment_id: 0)
-      segment_select = if segment_id != 0
-        "AND user_groups.group_id IN (SELECT group_id FROM segment_current_groups WHERE segment_id = #{escape(segment_id)} AND profile_id = #{escape(profile_id)})"
-      else
-        ''
-      end
+    def groups_with_group_scoped_name(profile_id:, display_trait:, lookback: 7, by: 'score', order:'DESC', limit: 50, offset: 0, segment_id: nil)
+      segment_select = segment_id.nil? ? '' : %[
+        AND user_groups.group_id IN (
+          SELECT group_id
+          FROM segment_current_groups
+          WHERE segment_id = #{escape(segment_id)}
+        )
+      ].squish
 
       query(%[
         SELECT
@@ -171,28 +175,14 @@ module ReportingDB
         display_trait, profile_id, limit, offset).to_a
     end
 
-    def total_accounts(segment_id: 0)
-      segment_select = if segment_id != 0
-        "AND group_id IN (SELECT group_id FROM segment_current_groups WHERE segment_id = #{escape(segment_id)})"
-      else
-        ''
-      end
-
-      query(%[
-        SELECT COUNT(DISTINCT group_id) as count
-        FROM user_groups
-        WHERE group_id not in (#{BLACKLISTED_GROUPS})
-        AND user_id NOT IN (#{BLACKLISTED_USERS})
-        #{segment_select}
-      ].squish).to_a.first['count'].to_i
-    end
-
-    def group_stats(profile_id, lookback, segment_id)
-      segment_select = if segment_id != 0
-        "AND user_groups.group_id IN (SELECT group_id FROM segment_current_groups WHERE segment_id = #{escape(segment_id)} AND profile_id = #{escape(profile_id)})"
-      else
-        ''
-      end
+    def group_stats(profile_id, lookback, segment_id: nil)
+      segment_select = segment_id.nil? ? '' : %[
+        AND user_groups.group_id IN (
+          SELECT group_id
+          FROM segment_current_groups
+          WHERE segment_id = #{escape(segment_id)}
+        )
+      ].squish
 
       query(%[
         SELECT
@@ -290,15 +280,22 @@ module ReportingDB
       ].squish, display_trait, group_id).to_a.first.try(:[], 'name')
     end
 
-    def count_groups(profile_id)
+    def count_groups(segment_id: nil)
+      segment_select = segment_id.nil? ? '' : %[
+        AND group_id IN (
+          SELECT group_id
+          FROM segment_current_groups
+          WHERE segment_id = #{escape(segment_id)}
+        )
+      ].squish
+
       query(%[
         SELECT COUNT(DISTINCT group_id)
         FROM user_groups
-        INNER JOIN profile_users USING (user_id)
-        WHERE profile_id = ?
-          AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
-          AND user_groups.group_id NOT IN (#{BLACKLISTED_GROUPS})
-      ].squish, profile_id).first.values.first
+        WHERE user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
+        AND user_groups.group_id NOT IN (#{BLACKLISTED_GROUPS})
+        #{segment_select}
+      ].squish).first.values.first
     end
 
     def top_groups_by_event(trait_scope:, **options)

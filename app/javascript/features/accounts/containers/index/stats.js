@@ -12,8 +12,12 @@ import isNil from 'lodash/isNil';
 
 const path = ({ scoresStore, segment }) => {
   const scoreId = scoresStore.currentScoreId;
+  let url = `/app/scores/${scoreId}/accounts-stats`;
+  if (!isNil(segment)) {
+    url += `?segment=${segment}`
+  }
 
-  return `/app/scores/${scoreId}/accounts-stats?segment=${segment}`;
+  return url;
 };
 
 const shouldUpdate = (prevProps, props) => (

@@ -37,7 +37,7 @@ Queries::Account = GraphQL::ObjectType.define do
       db, score = ctx[:db], ctx[:score]
 
       {
-        total: db.count_groups(score.id),
+        total: db.count_groups,
         first: args.first,
         after: args.after,
         order: args.order,

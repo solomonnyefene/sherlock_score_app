@@ -40,7 +40,7 @@ class Accounts extends React.Component {
 
   state = {
     showSettings: false,
-    selectedSegmentId: 0,
+    selectedSegmentId: null,
     redirectToCreateSegment: false
   };
 

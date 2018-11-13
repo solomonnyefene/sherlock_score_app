@@ -9,12 +9,12 @@ export default ({
 }) => (
   <div className={styles.container}>
     <FilterButton
-      id={0}
+      id={null}
       label={`All ${scope}`}
       count={totalCount || 0}
-      active={selectedSegmentId === 0}
+      active={selectedSegmentId === null}
       standalone
-      onClick={id => onSelectSegment(id)}
+      onClick={() => onSelectSegment(null)}
     />
     <FilterSection
       filterOptions={segments ? segments.filter(segment => segment.default) : []}

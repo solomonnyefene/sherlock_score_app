@@ -1,4 +1,4 @@
 {
   segments: @segments,
-  total: @total_accounts,
+  total: @total_groups,
 }
