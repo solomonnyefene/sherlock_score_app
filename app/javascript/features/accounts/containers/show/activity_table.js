@@ -177,7 +177,6 @@ export default class ActivityTableContainer extends React.Component {
         </div>
         <div className={styles.tableBody}>
           <Table
-            loading={false}
             data={filteredData}
             columns={this.getColumns()}
             pageSize={filteredData.length}
