@@ -36,8 +36,6 @@ export default class Table extends React.Component {
     a = typeof a === "string" ? a.toLowerCase() : a;
     b = typeof b === "string" ? b.toLowerCase() : b;
 
-    console.log('vaaa', a, b)
-
     if (a > b) {
       return 1;
     }
