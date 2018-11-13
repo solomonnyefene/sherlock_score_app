@@ -14,6 +14,7 @@ export default class Table extends React.Component {
 
   static propTypes = {
     data: PropTypes.array,
+    total : PropTypes.number,
     columns: PropTypes.array,
     fixedFirstCol: PropTypes.bool,
   };
@@ -30,6 +31,7 @@ export default class Table extends React.Component {
   render() {
     const {
       data,
+      total,
       columns,
       fixedFirstCol,
     } = this.props;
@@ -46,6 +48,7 @@ export default class Table extends React.Component {
           data={data}
           columns={this.mapColumns(columns)}
           showPageSizeOptions={false}
+          pageSizeOptions={total ? [total] : null}
           PaginationComponent={Paginator}
         />
       </div>
