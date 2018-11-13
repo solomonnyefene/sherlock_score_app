@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.xdescribe FilterTree::Period::Before do
+RSpec.describe FilterTree::Period::Before do
   describe 'validations' do
     let(:attrs) { { type: 'before', date: date } }
 
@@ -162,7 +162,7 @@ RSpec.xdescribe FilterTree::Period::Before do
 
       it 'returns nothing' do
         expect(subject.to_sql).to eq(%[
-          AND days_ago >= 15 AND days_ago <= 90
+          days_ago BETWEEN 15 AND 90
         ].squish)
       end
     end
@@ -175,7 +175,38 @@ RSpec.xdescribe FilterTree::Period::Before do
 
       it 'returns nothing' do
         expect(subject.to_sql).to eq(%[
-          AND days_ago >= 2 AND days_ago <= 90
+          days_ago BETWEEN 2 AND 90
+        ].squish)
+      end
+    end
+  end
+
+  describe '#to_timestamp_sql' do
+    let(:filter) { described_class.new(type: 'before', date: date, db: db, timezone: 'UTC') }
+
+    subject { filter.to_timestamp_sql('created_at') }
+
+    context 'when static' do
+      let(:date) { '2017-01-15' }
+
+      it 'is a date expression' do
+        # 1484524799000 => 2017-01-15T23:59:59.999Z
+        expect(subject).to eq(%[
+          (created_at) BETWEEN 86400000 AND 1484524799000
+        ].squish)
+      end
+    end
+
+    context 'when rolling' do
+      let(:date) { '-P2D' }
+
+      before { Timecop.freeze('2017-01-30T00:00:00Z') }
+      after { Timecop.return }
+
+      it 'is a date expression' do
+        # 1485647999000 => 2017-01-28T23:59:59.000Z
+        expect(subject).to eq(%[
+          (created_at) BETWEEN 86400000 AND 1485647999000
         ].squish)
       end
     end
