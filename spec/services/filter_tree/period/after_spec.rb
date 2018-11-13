@@ -171,7 +171,7 @@ RSpec.describe FilterTree::Period::After do
       before { Timecop.freeze('2017-01-30') }
       after { Timecop.return }
 
-      it 'returns a predicate' do
+      it 'returns nothing' do
         expect(subject.to_sql).to eq(%[
           BETWEEN 0 AND 13
         ].squish)
@@ -184,7 +184,7 @@ RSpec.describe FilterTree::Period::After do
       before { Timecop.freeze('2017-01-30') }
       after { Timecop.return }
 
-      it 'returns a predicate' do
+      it 'returns nothing' do
         expect(subject.to_sql).to eq(%[
           BETWEEN 0 AND 0
         ].squish)
