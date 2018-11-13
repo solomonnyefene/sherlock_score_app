@@ -5,6 +5,7 @@ import PropTypes from 'prop-types';
 import classNames from 'classnames';
 import 'react-table/react-table.css';
 import styles from './table.scss';
+import Paginator from './components/paginator';
 
 export default class Table extends React.Component {
   constructor(props) {
@@ -12,17 +13,17 @@ export default class Table extends React.Component {
   }
 
   static propTypes = {
-    columns: PropTypes.array,
     data: PropTypes.array,
+    columns: PropTypes.array,
     fixedFirstCol: PropTypes.bool,
   };
 
   mapColumns(columns) {
     return columns.map(column => ({
       ...column,
-      Header: <span>{column.name}</span>,
       Cell: column.render,
       accessor: column.accessor,
+      Header: <span>{column.name}</span>,
     }));
   }
   
@@ -45,6 +46,7 @@ export default class Table extends React.Component {
           data={data}
           columns={this.mapColumns(columns)}
           showPageSizeOptions={false}
+          PaginationComponent={Paginator}
         />
       </div>
     )
