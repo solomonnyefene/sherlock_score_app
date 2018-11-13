@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.xdescribe FilterTree::Period::Before do
+RSpec.describe FilterTree::Period::Before do
   describe 'validations' do
     let(:attrs) { { type: 'before', date: date } }
 
@@ -162,7 +162,7 @@ RSpec.xdescribe FilterTree::Period::Before do
 
       it 'returns nothing' do
         expect(subject.to_sql).to eq(%[
-          AND days_ago >= 15 AND days_ago <= 90
+          days_ago BETWEEN 15 AND 90
         ].squish)
       end
     end
@@ -175,7 +175,7 @@ RSpec.xdescribe FilterTree::Period::Before do
 
       it 'returns nothing' do
         expect(subject.to_sql).to eq(%[
-          AND days_ago >= 2 AND days_ago <= 90
+          days_ago BETWEEN 2 AND 90
         ].squish)
       end
     end
