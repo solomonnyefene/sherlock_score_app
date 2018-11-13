@@ -19,7 +19,7 @@ const emoji = change => {
 
 const ScoreChange = ({ value }) => {
   if (!isNumber(value)) {
-    return null;
+    return '-';
   }
 
   return (
