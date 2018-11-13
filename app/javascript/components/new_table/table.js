@@ -22,29 +22,9 @@ export default class Table extends React.Component {
     return columns.map(column => ({
       ...column,
       Header: <span>{column.name}</span>,
-      accessor: column.render
+      Cell: column.render,
+      accessor: column.accessor,
     }));
-  }
-
-  handleTableSort = (aElement, bElement) => {
-    let a = aElement.props.value;
-    let b = bElement.props.value;
-
-    a = a === null || a === undefined ? -Infinity : a;
-    b = b === null || b === undefined ? -Infinity : b;
-
-    a = typeof a === "string" ? a.toLowerCase() : a;
-    b = typeof b === "string" ? b.toLowerCase() : b;
-
-    if (a > b) {
-      return 1;
-    }
-
-    if (a < b) {
-      return -1;
-    }
-
-    return 0;
   }
   
   render() {
@@ -61,18 +41,11 @@ export default class Table extends React.Component {
 
     return (
       <div>
-        {/* <div className={styles.tableHeader}>
-          <h5>
-            Header
-          </h5>
-        </div>
-        <div className={styles.shadow} /> */}
         <ReactTable
           {...this.props}
           className={classes}
           data={data}
           columns={this.mapColumns(columns)}
-          defaultSortMethod={defaultSortMethod || this.handleTableSort}
         />
       </div>
     )
