@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 
 import styles from './activity_table.scss';
-import Table from 'components/new_table/table';
+import Table from 'components/new_table';
 import { NumberCell, Percent } from 'components/new_table/cells';
 import { toCapitalizedWords } from 'util/casing';
 import { numeric, round } from 'util/format';

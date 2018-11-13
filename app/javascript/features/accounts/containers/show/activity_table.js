@@ -8,7 +8,7 @@ import orderBy from 'lodash/orderBy';
 import filter from 'lodash/filter';
 
 import Select from 'components/km_select';
-import Table from 'components/new_table/table.js';
+import Table from 'components/new_table';
 import { NumberCell, Percent } from 'components/new_table/cells';
 import { round, numeric } from 'util/format';
 import { injectStores } from 'lib/stores';
