@@ -30,7 +30,15 @@ module ReportingDB
       end
     end
 
-    def groups_with_user_scoped_name(profile_id:, display_trait:, lookback: 7, by: 'score', order:'DESC', limit: 50, offset: 0)
+    def groups_with_user_scoped_name(profile_id:, display_trait:, lookback: 7, by: 'score', order:'DESC', limit: 50, offset: 0, segment_id: nil)
+      segment_select = segment_id.nil? ? '' : %[
+        AND user_groups.group_id IN (
+          SELECT group_id
+          FROM segment_current_groups
+          WHERE segment_id = #{escape(segment_id)}
+        )
+      ].squish
+
       query(%[
         SELECT
           user_groups.group_id AS id,
@@ -83,6 +91,7 @@ module ReportingDB
         WHERE profile_id = ?
           AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
           AND user_groups.group_id NOT IN (#{BLACKLISTED_GROUPS})
+          #{segment_select} 
         GROUP BY user_groups.group_id
         ORDER BY `#{escape(by)}` #{escape(order)}
         LIMIT ?
@@ -91,7 +100,15 @@ module ReportingDB
         lookback, lookback, lookback, profile_id, lookback, profile_id, display_trait, profile_id, profile_id, limit, offset).to_a
     end
 
-    def groups_with_group_scoped_name(profile_id:, display_trait:, lookback: 7, by: 'score', order:'DESC', limit: 50, offset: 0)
+    def groups_with_group_scoped_name(profile_id:, display_trait:, lookback: 7, by: 'score', order:'DESC', limit: 50, offset: 0, segment_id: nil)
+      segment_select = segment_id.nil? ? '' : %[
+        AND user_groups.group_id IN (
+          SELECT group_id
+          FROM segment_current_groups
+          WHERE segment_id = #{escape(segment_id)}
+        )
+      ].squish
+
       query(%[
         SELECT
           tv.value AS name,
@@ -135,6 +152,7 @@ module ReportingDB
           ) user_scores USING (user_id)
           WHERE profile_id = ?
             AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
+            #{segment_select}
           GROUP BY user_groups.group_id
         ) group_scores
         INNER JOIN groups USING (id)
@@ -157,7 +175,15 @@ module ReportingDB
         display_trait, profile_id, limit, offset).to_a
     end
 
-    def group_stats(profile_id, lookback)
+    def group_stats(profile_id, lookback, segment_id: nil)
+      segment_select = segment_id.nil? ? '' : %[
+        AND user_groups.group_id IN (
+          SELECT group_id
+          FROM segment_current_groups
+          WHERE segment_id = #{escape(segment_id)}
+        )
+      ].squish
+
       query(%[
         SELECT
           SUM(IF(groups.active_users > 0, 1, 0)) AS active_groups,
@@ -208,10 +234,11 @@ module ReportingDB
             GROUP BY user_id
           ) user_scores USING (user_id)
           WHERE profile_id = ?
-            AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
+          AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
+          AND user_groups.group_id NOT IN (#{BLACKLISTED_GROUPS})
+          #{segment_select}
           GROUP BY user_groups.group_id
         ) groups
-        WHERE groups.id NOT IN (#{BLACKLISTED_GROUPS})
       ].squish, lookback, lookback, profile_id, lookback, lookback,
         profile_id, lookback, profile_id, profile_id).to_a.first
     end
@@ -253,15 +280,22 @@ module ReportingDB
       ].squish, display_trait, group_id).to_a.first.try(:[], 'name')
     end
 
-    def count_groups(profile_id)
+    def count_groups(segment_id: nil)
+      segment_select = segment_id.nil? ? '' : %[
+        AND group_id IN (
+          SELECT group_id
+          FROM segment_current_groups
+          WHERE segment_id = #{escape(segment_id)}
+        )
+      ].squish
+
       query(%[
         SELECT COUNT(DISTINCT group_id)
         FROM user_groups
-        INNER JOIN profile_users USING (user_id)
-        WHERE profile_id = ?
-          AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
-          AND user_groups.group_id NOT IN (#{BLACKLISTED_GROUPS})
-      ].squish, profile_id).first.values.first
+        WHERE user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
+        AND user_groups.group_id NOT IN (#{BLACKLISTED_GROUPS})
+        #{segment_select}
+      ].squish).first.values.first
     end
 
     def top_groups_by_event(trait_scope:, **options)

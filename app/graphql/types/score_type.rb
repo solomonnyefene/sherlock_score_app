@@ -76,7 +76,7 @@ Types::ScoreType = GraphQL::ObjectType.define do
   field :total_groups do
     type !types.Int
     resolve -> (score, args, ctx) {
-      ctx[:db].count_groups(score.id)
+      ctx[:db].count_groups
     }
   end
 end

@@ -1,5 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
+import { observer } from 'mobx-react';
+import { Redirect } from 'react-router'
 
 import Stats from 'features/accounts/containers/index/stats';
 import Heading from 'components/layout/heading';
@@ -10,7 +12,23 @@ import Card from 'components/card';
 import styles from './index.scss';
 import TabbedView from 'components/tabbed_view';
 import AccountsTable from 'features/accounts/containers/index/accounts_table';
+import SegmentsMenu from 'components/segments_menu';
+import lookup from 'decorators/simple_lookup';
+import SegmentTitle from 'components/segment_title';
+import find from 'lodash/find';
 
+const path = ({ scoresStore }) => {
+  const scoreId = scoresStore.currentScoreId;
+
+  return `/app/scores/${scoreId}/accounts-segments`;
+};
+
+const shouldUpdate = (prevProps, props) => (
+  prevProps.currentScore.id !== props.currentScore.id
+);
+
+@lookup({ path, shouldUpdate })
+@observer
 class Accounts extends React.Component {
   static contextTypes = {
     subscription: PropTypes.shape({
@@ -21,31 +39,61 @@ class Accounts extends React.Component {
   };
 
   state = {
-    showSettings: false
+    showSettings: false,
+    selectedSegmentId: null,
+    redirectToCreateSegment: false
   };
 
   componentDidMount () {
-    console.log('mount')
     analytics.track('Account overview viewed');
   }
 
-  onSettingsClick = () => this.setState(prevState => ({ showSettings: !prevState.showSettings }))
+  onSettingsClick = () => {
+    this.setState(prevState => ({ showSettings: !prevState.showSettings }))
+  };
+
+  onSelectSegment = (id) => {
+    this.setState({ selectedSegmentId: id })
+  };
 
   onSave = () => {
     this.setState({ showSettings: false })
-  }
+  };
+
+  getSelectedSegmentName = () => {
+    const { selectedSegmentId } = this.state;
+    const { segments } = this.props.lookup || {};
+
+    if (selectedSegmentId === 0) {
+      return 'All accounts';
+    } else {
+      const segment = find(segments, segment => segment.id === selectedSegmentId);
+      return segment ? segment.name : 'Error loading name';
+    }
+  };
 
   render() {
-    const { stripe_plan_id } = this.context.subscription;
-
-    // Trial users will get hit with the pay wall so we don't worry about them.
-    if (stripe_plan_id === 'watson_monthly' || stripe_plan_id === 'watson_annual') {
-      return <Upgrade />
+    if (this.state.redirectToCreateSegment) {
+      return (
+        <Redirect to={{
+          pathname: `/scores/${this.props.scoresStore.currentScoreId}/segments/new`,
+          state: { scope: 'account' }
+        }} />
+      );
     }
 
-    const { showSettings } = this.state;
+    const plan = this.context.subscription.stripe_plan_id;
+
+    // Trial users will get hit with the pay wall so we don't worry about them.
+    if (plan === 'watson_monthly' || plan === 'watson_annual') {
+      return <Upgrade />;
+    }
+
+    const { showSettings, selectedSegmentId } = this.state;
     const { product } = this.props;
     const needsMapping = !product.get('account_id_mapping') || !product.get('account_display_name_mapping');
+    
+    const { segments, total } = this.props.lookup || {};
 
     const heading = (
       <Heading>
@@ -79,19 +127,34 @@ class Accounts extends React.Component {
     return (
       <div>
         {heading}
-        <div>
-          <Stats />
+        <div className={styles.container}>
+          <div className={styles.left}>
+            <SegmentsMenu
+              scope="accounts"
+              segments={segments}
+              selectedSegmentId={selectedSegmentId}
+              onSelectSegment={this.onSelectSegment}
+              totalCount={total}
+              onAdd={() => this.setState({ redirectToCreateSegment: true })}
+            />
+          </div>
+          <div className={styles.right}>
+            <SegmentTitle title={this.getSelectedSegmentName()} />
+            <Stats segment={selectedSegmentId} />
+            <Card className={styles.tableCard}>
+              <TabbedView>
+                <TabbedView.View tab="accounts" label="Accounts">
+                  <AccountsTable segment={selectedSegmentId} />
+                </TabbedView.View>
+                <TabbedView.View
+                  tab="activity"
+                  label="Activity Breakdown"
+                  hidden
+                />
+              </TabbedView>
+            </Card>
+          </div>
         </div>
-
-        <Card className={styles.tableCard}>
-          <TabbedView>
-            <TabbedView.View tab="accounts" label="Accounts">
-              <AccountsTable />
-            </TabbedView.View>
-            <TabbedView.View tab="activity" label="Activity Breakdown" hidden />
-          </TabbedView>
-        </Card>
-
       </div>
     )
   }

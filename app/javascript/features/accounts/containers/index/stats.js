@@ -4,21 +4,25 @@ import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 
 import last from 'lodash/last';
 import { numeric, percentage, round } from 'util/format';
-import MetricsCard from 'components/metrics_card';
+import StatsBar from 'components/stats_bar';
 import lookup from 'decorators/simple_lookup';
 import theme from 'lib/ui_common/score_theme.scss';
 import PercentageColors, { colors } from 'util/percentage_colors';
 import isNil from 'lodash/isNil';
-import styles from './stats.scss';
 
-const path = ({ scoresStore }) => {
+const path = ({ scoresStore, segment }) => {
   const scoreId = scoresStore.currentScoreId;
+  let url = `/app/scores/${scoreId}/accounts-stats`;
+  if (!isNil(segment)) {
+    url += `?segment=${segment}`
+  }
 
-  return `/app/scores/${scoreId}/accounts-stats`;
+  return url;
 };
 
 const shouldUpdate = (prevProps, props) => (
-  prevProps.currentScore.id !== props.currentScore.id
+  (prevProps.currentScore.id !== props.currentScore.id) ||
+  (prevProps.segment !== props.segment)
 );
 
 @lookup({ path, shouldUpdate })
@@ -44,15 +48,6 @@ export default class StatsContainer extends React.Component {
       avg_active_users_percentage_yesterday
     } = (this.props.lookup || {});
 
-    let activeAccountsDelta, avgScoreDelta, totalScoreDelta, activeUsersPercentDelta, activeUsersDelta;
-    if (this.props.lookup) {
-      activeAccountsDelta = (active_accounts - active_accounts_yesterday) / active_accounts_yesterday;
-      avgScoreDelta = (avg_score - avg_score_yesterday) / avg_score_yesterday;
-      totalScoreDelta = (avg_total_score - avg_total_score_yesterday) / avg_total_score_yesterday;
-      activeUsersPercentDelta = (avg_active_users_percentage - avg_active_users_percentage_yesterday) / avg_active_users_percentage_yesterday;
-      activeUsersDelta = (avg_active_users - avg_active_users_yesterday) / avg_active_users_yesterday;
-    }
-
     const accountCountMetrics = [
       {
         name: 'Active accounts',
@@ -60,7 +55,8 @@ export default class StatsContainer extends React.Component {
         metric: !isNil(active_accounts)
           ? numeric(active_accounts)
           : '-',
-        delta: activeAccountsDelta,
+        current: active_accounts,
+        previous: active_accounts_yesterday,
         color: theme.darkTextColor
       },
       {
@@ -81,7 +77,8 @@ export default class StatsContainer extends React.Component {
           ? round(avg_score * 100, 1)
           : '-',
         percentage: avg_score,
-        delta: avgScoreDelta,
+        current: avg_score,
+        previous: avg_score_yesterday,
         color: avg_score
           ? PercentageColors(avg_score * 100)
           : last(colors)
@@ -92,7 +89,8 @@ export default class StatsContainer extends React.Component {
         metric: !isNil(avg_total_score)
           ? numeric(avg_total_score)
           : '-',
-        delta: totalScoreDelta,
+        current: avg_total_score,
+        previous: avg_total_score_yesterday,
         color: theme.yellowSea
       }
     ];
@@ -104,7 +102,8 @@ export default class StatsContainer extends React.Component {
         metric: !isNil(avg_active_users_percentage)
           ? percentage(avg_active_users_percentage, { maxDigits: 1 })
           : '-',
-        delta: activeUsersPercentDelta,
+        current: avg_active_users_percentage,
+        previous: avg_active_users_percentage_yesterday,
         color: theme.deepLilac
       },
       {
@@ -113,17 +112,14 @@ export default class StatsContainer extends React.Component {
         metric: !isNil(avg_active_users)
           ? numeric(round(avg_active_users || 0, 1))
           : '-',
-        delta: activeUsersDelta,
+        current: avg_active_users,
+        previous: avg_active_users_yesterday,
         color: theme.deepLilac
       }
     ];
 
     return (
-      <div className={styles.metricCardsContainer}>
-        <MetricsCard metrics={accountCountMetrics} />
-        <MetricsCard metrics={scoreMetrics} />
-        <MetricsCard metrics={userMetrics} />
-      </div>
+      <StatsBar metrics={[accountCountMetrics, scoreMetrics, userMetrics]} />
     );
   }
 }

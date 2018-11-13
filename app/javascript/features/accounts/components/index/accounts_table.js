@@ -21,7 +21,7 @@ const COLUMNS = [
     id: 'score',
     name: 'Avg Score',
     type: 'donut',
-    width: 100,
+    width: 120,
     render: ({ score }) => round(score * 100, 1)
   },
   {
@@ -35,18 +35,21 @@ const COLUMNS = [
     id: 'total_score',
     name: 'Total Score',
     type: 'number',
+    width: 120,
     render: ({ total_score }) => numeric(round((total_score || 0) * 100, 0))
   },
   {
     id: 'active_users',
     name: 'Active Users',
     type: 'number',
+    width: 120,
     render: ({ active_users }) => numeric(round(active_users || 0, 0))
   },
   {
     id: 'total_users',
     name: 'Total Users',
     type: 'number',
+    width: 120,
     render: ({ total_users }) => numeric(total_users)
   },
   {
@@ -108,6 +111,7 @@ class AccountsTable extends React.Component {
           onSort={this.handleSort}
           initialSortBy="score"
           initialSortDirection="DESC"
+          fixedColumn
         />
         <div className={styles.footer}>
           <Paginator

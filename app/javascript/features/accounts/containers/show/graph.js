@@ -1,7 +1,7 @@
 import React from 'react';
 import moment from 'moment';
 import createRange from 'lodash/range';
-import first from 'lodash/first';
+import find from 'lodash/find';
 import Select from 'components/km_select';
 import MetricSelect from 'components/select';
 
@@ -12,6 +12,7 @@ import Delta from 'components/delta';
 import styles from './graph.scss';
 import { round } from 'util/format';
 import { track } from 'util/track';
+import PercentageColors from 'util/percentage_colors';
 
 const DATE_FORMAT = 'll';
 
@@ -33,15 +34,6 @@ const getGraphData = (scoreKey, scoreOverTime, range, lastExport) => {
   })
 };
 
-const COLORS = [
-  theme.percent0,
-  theme.percent20,
-  theme.percent40,
-  theme.percent60,
-  theme.percent80,
-  theme.percent100
-];
-
 const METRICS = {
   avgScore: {
     name: 'avgScore',
@@ -49,12 +41,13 @@ const METRICS = {
     graphTitle: 'Average score over time',
     graphData: getGraphData.bind(null, 'avg_score'),
     color: theme.carribbeanGreen,
-    getMetricColor: (scoreOverTime) => scoreOverTime.length
-      ? COLORS[Math.ceil(first(scoreOverTime).avg_score * 100 / 20)]
-      : 0,
-    getMetric: (scoreOverTime) => scoreOverTime.length
-      ? round(first(scoreOverTime).avg_score * 100, 1)
-      : 0,
+    getMetricColor: (score) => PercentageColors(score),
+    getMetric: (scoreOverTime) => {
+      const scoreToday = find(scoreOverTime, { days_ago: 0 }) || {};
+      const score = scoreToday.avg_score || 0;
+
+      return round(score * 100, 1);
+    },
     getMaxRange: () => 100
   },
   totalScore: {
@@ -63,9 +56,12 @@ const METRICS = {
     graphTitle: 'Total score over time',
     graphData: getGraphData.bind(null, 'total_score'),
     color: theme.blueDeFrance,
-    getMetric: (scoreOverTime) => scoreOverTime.length
-      ? round(first(scoreOverTime).total_score * 100, 0)
-      : 0,
+    getMetric: (scoreOverTime) => {
+      const scoreToday = find(scoreOverTime, { days_ago: 0 }) || {};
+      const score = scoreToday.total_score || 0;
+
+      return round(score * 100, 1);
+    },
     getPercentage: () => 0,
     getMaxRange: (dataMax) => Math.ceil(dataMax * 1.1)
   }
@@ -119,7 +115,7 @@ export default class GraphContainer extends React.Component {
       yesterday = graphData[graphData.length - 2].score;
 
       if (metric.getMetricColor) {
-        donutColor = metric.getMetricColor(scoreOverTime);
+        donutColor = metric.getMetricColor(score);
       }
     }
 
@@ -180,6 +176,6 @@ export default class GraphContainer extends React.Component {
           </div>
         </div>
       </React.Fragment>
-    )
+    );
   }
 }

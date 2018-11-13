@@ -1,5 +1,5 @@
 {
-  total_accounts:                        @stats['total_groups'].to_i,
+  total_accounts:                        @total_accounts.to_i,
   active_accounts:                       @stats['active_groups'].to_i,
   active_accounts_yesterday:             @stats['active_groups_yesterday'].to_i,
   avg_active_users:                      @stats['avg_active_users'].to_f,
