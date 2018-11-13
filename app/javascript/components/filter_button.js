@@ -36,7 +36,7 @@ const FilterButton = ({
 };
 
 FilterButton.propTypes = {
-  id: PropTypes.number.isRequired,
+  id: PropTypes.number,
   label: PropTypes.string.isRequired,
   count: PropTypes.number.isRequired,
   active: PropTypes.bool,

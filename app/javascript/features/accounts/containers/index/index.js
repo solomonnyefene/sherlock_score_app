@@ -64,7 +64,7 @@ class Accounts extends React.Component {
     const { selectedSegmentId } = this.state;
     const { segments } = this.props.lookup || {};
 
-    if (selectedSegmentId === 0) {
+    if (selectedSegmentId === null) {
       return 'All accounts';
     } else {
       const segment = find(segments, segment => segment.id === selectedSegmentId);
