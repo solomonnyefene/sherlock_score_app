@@ -3,10 +3,10 @@ import styles from './donut.scss';
 
 import Donut from 'components/donut';
 
-const Percent = ({ cellData }) => (
+const Percent = ({ value }) => (
   <div className={ styles.container }>
-    <div className={ styles.number }>{ cellData }</div>
-    <Donut className={styles.donut} percent={cellData} radius={12} strokeWidth={6} showNum={false} />
+    <div className={ styles.number }>{ value }</div>
+    <Donut className={styles.donut} percent={value} radius={12} strokeWidth={6} showNum={false} />
   </div>
 )
 

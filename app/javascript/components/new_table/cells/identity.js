@@ -15,7 +15,7 @@ const stores = {
 @observer
 class Identity extends Component {
   render () {
-    const { cellData, rowData, scoresStore } = this.props;
+    const { cellData, scoresStore } = this.props;
     let id
     let email = cellData
 
