@@ -8,7 +8,7 @@ import orderBy from 'lodash/orderBy';
 import filter from 'lodash/filter';
 
 import Select from 'components/km_select';
-import Table from 'components/table.js';
+import Table from 'components/new_table/table.js';
 import { round, numeric } from 'util/format';
 import { injectStores } from 'lib/stores';
 import { titleize } from 'util/format';
@@ -85,78 +85,46 @@ export default class ActivityTableContainer extends React.Component {
       {
         id: 'name',
         name: 'Event',
-        render: ({ id, name }) => (
+        render: ({ row: { id, name } }) => (
           <Link value={name} to={`/scores/${scoreId}/activity/${id}`}>
             {titleize(name)}
           </Link>
-        )
+        ),
+        accessor: row => row.name,
       },
       {
         id: 'times',
         name: 'Times',
         width: 110,
-        render: ({ totalEvents }) => numeric(round(totalEvents, 1))
+        render: ({ value }) => numeric(round(value, 1)),
+        accessor: row => row.totalEvents,
       },
       {
         id: 'weight',
         name: 'Weight',
-        type: 'number',
         width: 110,
-        render: ({ weight }) => (
-          <span value={weight}>
-            {numeric(weight)}
-          </span>
-        )
+        render: ({ value }) => numeric(value),
+        accessor: row => row.weight,
       },
       {
         id: 'totalWeight',
         name: 'Total Score',
-        type: 'number',
         width: 110,
-        render: ({ totalScore }) => (
-          <span value={totalScore}>
-            {numeric(totalScore)}
-          </span>
-        )
+        render: ({ value }) => numeric(value),
+        accessor: row => row.totalScore,
       },
       {
         id: 'percent',
         name: '% Of Total Score',
-        type: 'percent',
-        render: ({ totalScore }) => {
-          const cellData = round(totalScore / overallScore * 100, 0);
-
-          return (
-            <span value={totalScore}>
-              {Percent({ cellData })}
-            </span>
-          )
-        }
+        render: ({ value }) => {
+          const cellData = round(value / overallScore * 100, 0);
+          return Percent({ cellData })
+        },
+        accessor: row => row.totalScore,
       }
     ];
 
   }
-
-  handleTableSort = (aElement, bElement) => {
-    let a = aElement.props.value;
-    let b = bElement.props.value;
-
-    a = a === null || a === undefined ? -Infinity : a;
-    b = b === null || b === undefined ? -Infinity : b;
-
-    a = typeof a === "string" ? a.toLowerCase() : a;
-    b = typeof b === "string" ? b.toLowerCase() : b;
-
-    if (a > b) {
-      return 1;
-    }
-
-    if (a < b) {
-      return -1;
-    }
-
-    return 0;
-  };
 
   toggleShowUnscored = () => {
     this.setState({ showUnscored: !this.state.showUnscored });
@@ -213,7 +181,7 @@ export default class ActivityTableContainer extends React.Component {
             data={filteredData}
             columns={this.getColumns()}
             pageSize={filteredData.length}
-            defaultSortMethod={this.handleTableSort}
+            showPagination={false}
           />
           <div className={styles.unscoredToggle}>
             <a onClick={this.toggleShowUnscored}>
