@@ -194,7 +194,7 @@ RSpec.describe FilterTree::Period::Before do
 
       it 'returns nothing' do
         expect(subject).to eq(%[
-          (created_at) BETWEEN 1477922400000 AND 1484402400000
+          (created_at) BETWEEN 50400000 AND 1484402400000
         ].squish)
       end
     end
@@ -207,7 +207,7 @@ RSpec.describe FilterTree::Period::Before do
 
       it 'returns nothing' do
         expect(subject).to eq(%[
-          (created_at) BETWEEN 1477922400000 AND 1485525600000
+          (created_at) BETWEEN 50400000 AND 1485525600000
         ].squish)
       end
     end
