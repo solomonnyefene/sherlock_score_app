@@ -14,34 +14,36 @@ const COLUMNS =[
   {
     id: 'name',
     name: 'Event',
-    render: ({ value }) => toCapitalizedWords(value)
+    render: ({ value }) => toCapitalizedWords(value),
+    accessor: row => row.name,
   },
   {
     id: 'counts',
     name: 'Times',
-    width: 90,
-    render: ({ value }) => <Number value = { numeric(round(value, 1)) } />
+    width: 180,
+    render: ({ value }) => <NumberCell value={ numeric(round(value, 1)) } />,
+    accessor: row => row.counts,
   },
   {
     id: 'weight',
     name: 'Weight',
-    width: 70,
-    render: ({ value }) => <NumberCell value={ value ? numeric(value) : null } />
+    width: 140,
+    render: ({ value }) => <NumberCell value={ value ? numeric(value) : null } />,
+    accessor: row => row.weight,
   },
   {
     id: 'totalWeight',
     name: 'Total Weight',
-    width: 110,
-    render: ({ value }) => <NumberCell value = { value ? numeric(round(value, 1)) : null } />
+    width: 210,
+    render: ({ value }) => <NumberCell value = { value ? numeric(round(value, 1)) : null } />,
+    accessor: row => row.event_score,
   },
   {
     id: 'percent',
     name: '% of Total Score',
-    type: 'percent',
-    width: 140,
-    render: ({ value }) => {
-      return round(value, 1);
-    }
+    width: 240,
+    render: ({ value }) => <Percent value={ round(value, 1) } />,
+    accessor: row => row.percentage_of_total_score,
   }
 ];
 
