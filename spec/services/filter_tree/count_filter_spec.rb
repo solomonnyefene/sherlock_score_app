@@ -132,6 +132,9 @@ RSpec.describe FilterTree::CountFilter do
         end
       end
 
+      before { Timecop.freeze('2018-11-12') } # 17847 days since epoch
+      after { Timecop.return }
+
       context 'when ambit is active' do
         let!(:event) { seed_event(name: 'visited site') }
         let(:score) { create(:score, lookback: 7) }
@@ -142,10 +145,11 @@ RSpec.describe FilterTree::CountFilter do
           expect(subject.to_sql).to eq(%[
             SELECT group_id, COUNT(DISTINCT(user_id)) AS count
             FROM user_groups
-            INNER JOIN user_event_profile_scores USING(user_id)
+            INNER JOIN user_event_scores_by_day USING(user_id)
             WHERE profile_id = #{score.id}
               AND score > 0
-              AND days_ago < #{score.lookback}
+              AND days_since_epoch >= 17847 - #{score.lookback}
+              AND days_since_epoch < 17847
             GROUP BY group_id
             HAVING count > 10
           ].squish)
