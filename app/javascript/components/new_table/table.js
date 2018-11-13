@@ -15,7 +15,6 @@ export default class Table extends React.Component {
     columns: PropTypes.array,
     data: PropTypes.array,
     fixedFirstCol: PropTypes.bool,
-    defaultSortMethod: PropTypes.func,
   };
 
   mapColumns(columns) {
@@ -32,7 +31,6 @@ export default class Table extends React.Component {
       data,
       columns,
       fixedFirstCol,
-      defaultSortMethod,
     } = this.props;
 
     const classes = classNames({
