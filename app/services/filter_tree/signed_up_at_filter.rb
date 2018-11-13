@@ -49,10 +49,10 @@ module FilterTree
 
     private
 
-    def where_sql(tenure)
+    def where_sql
       return 'IS NOT NULL' if date_range.nil?
 
-      date_range.to_timestamp_sql(tenure)
+      date_range.to_timestamp_sql
     end
 
     def score
