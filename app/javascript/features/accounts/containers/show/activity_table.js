@@ -9,20 +9,11 @@ import filter from 'lodash/filter';
 
 import Select from 'components/km_select';
 import Table from 'components/new_table/table.js';
-import { NumberCell } from 'components/new_table/cells';
+import { NumberCell, Percent } from 'components/new_table/cells';
 import { round, numeric } from 'util/format';
 import { injectStores } from 'lib/stores';
 import { titleize } from 'util/format';
 import styles from './table.scss';
-import Percent from 'components/table/cells/percent';
-
-const COLS = {
-  name: 'name',
-  times: 'totalEvents',
-  weight: 'weight',
-  totalWeight: 'totalScore',
-  percent: 'totalScore'
-};
 
 const LOOKBACK_OPTIONS = [
   { name: 'Yesterday', key: 1 },
@@ -182,11 +173,7 @@ export default class ActivityTableContainer extends React.Component {
           />
           <div className={styles.unscoredToggle}>
             <a onClick={this.toggleShowUnscored}>
-              {
-                this.state.showUnscored
-                  ? 'Hide unscored events'
-                  : 'Show unscored events'
-              }
+              {`${this.state.showUnscored ? 'Hide' : 'Show'} unscored events`}
             </a>
           </div>
         </div>
