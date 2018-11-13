@@ -275,6 +275,7 @@ class Segment < ApplicationRecord
         db: db,
         timezone: product.timezone,
         profile_id: score_id,
+        scope: scope,
         **config
       )
 
