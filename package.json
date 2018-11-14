@@ -37,6 +37,7 @@
     "react-router-dom": "^4.2.2",
     "react-select": "^2.0.0",
     "react-stripe-elements": "^1.4.1",
+    "react-table": "^6.8.6",
     "react-toggle": "^4.0.2",
     "react-trend": "^1.2.4",
     "react-virtualized": "^9.12.0",

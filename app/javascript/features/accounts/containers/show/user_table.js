@@ -4,9 +4,10 @@ import { graphql } from 'react-apollo';
 import gql from 'graphql-tag';
 import moment from 'moment';
 import isNil from 'lodash/isNil';
+import isArray from 'lodash/isArray';
 
-import Table from 'components/table/simple';
-import Paginator from 'components/paginator';
+import Table from 'components/new_table';
+import { Donut, Identity, ScoreChange } from 'components/new_table/cells';
 import { round } from 'util/format';
 import { injectStores } from 'lib/stores';
 import styles from './table.scss';
@@ -15,51 +16,50 @@ const COLUMNS = [
   {
     id: 'email',
     name: 'Identity',
-    type: 'identity',
     width: 280,
-    render: ({ id, email }) => ({ id, email })
+    render: ({ row: { id, email } }) => <Identity cellData={{ id, email }} />,
+    accessor: row => row.email,
   },
   {
     id: 'score',
     name: 'Score',
-    type: 'donut',
     width: 110,
-    render: ({ score }) => round(score * 100, 1)
+    render: ({ value }) => <Donut value={ round(value * 100, 1) } />,
+    accessor: row => row.score,
   },
   {
     id: 'score_change',
     name: 'Change',
-    type: 'scoreChange',
     width: 110,
-    render: ({ score_change, score_last_period, score }) => ({ score_change, score_last_period, score })
+    render: ({ value }) => <ScoreChange value={value} />,
+    accessor: row => row.score_change,
   },
   {
     id: 'last_seen',
     name: 'Last Active',
     width: 110,
-    render: ({ last_seen }) => {
-      
-      if (isNil(last_seen)) {
-        return null;
+    render: ({ value }) => {
+      if (isNil(value)) {
+        return '-';
       }
 
-      if (!last_seen) {
+      if (!value) {
         return 'Yesterday';
       }
 
-      const daysAgo = last_seen + 1;
+      const daysAgo = value + 1;
 
       return moment().subtract(daysAgo, 'days').fromNow();
-    }
+    },
+    accessor: row => row.last_seen
   },
   {
     id: 'first_seen',
     name: 'Tenure',
     width: 110,
-    render: ({ first_seen }) => (
-      first_seen ? moment.unix(first_seen / 1000).fromNow(true) : 'N/A'
-    )
-  }
+    render: ({ value }) => value ? moment.unix(value / 1000).fromNow(true) : 'N/A',
+    accessor: row => row.first_seen
+  },
 ];
 
 const QUERY = gql`
@@ -107,31 +107,16 @@ const options = ({ scoresStore, id }) => ({
 @observer
 @graphql(QUERY, { options })
 export default class UserTableContainer extends React.Component {
-  onSort = ({ sortBy, sortDirection }) => this.props.data.fetchMore({
-    variables: { by: sortBy, order: sortDirection },
-    updateQuery: (prev, { fetchMoreResult }) => {
-      if (!fetchMoreResult) {
-        return prev
-      }
+  fetchData = state => {
+    const { page, sorted } = state
+    const { account: { activePeople } } = this.props.data
 
-      return {
-        ...prev,
-        account: {
-          ...prev.account,
-          activePeople: fetchMoreResult.account.activePeople
-        }
-      }
-    }
-  })
-
-  onPageChange = page => {
-    const { account } = this.props.data
     this.props.data.fetchMore({
       variables: {
-        after: (page * account.first) - account.first,
-        first: account.first,
-        by: account.by,
-        order: account.order
+        after: ((page + 1) * activePeople.first) - activePeople.first,
+        first: activePeople.first,
+        by: isArray(sorted) ? sorted[0].id : activePeople.by,
+        order: isArray(sorted) ? sorted[0].desc ? 'DESC' : 'ASC' : activePeople.order
       },
       updateQuery: (prev, { fetchMoreResult }) => {
         if (!fetchMoreResult) {
@@ -155,6 +140,11 @@ export default class UserTableContainer extends React.Component {
       return <h6>Loading...</h6>;
     }
 
+    const pages = Math.ceil(account.totalPeopleCount / account.activePeople.first)
+    const pageSize = account.activePeople.results.length < account.activePeople.first
+      ? account.activePeople.results.length
+      : account.activePeople.first
+
     return (
       <div className={styles.tableContainer}>
         <div className={styles.tableTitle}>
@@ -165,23 +155,23 @@ export default class UserTableContainer extends React.Component {
         </div>
         <div className={styles.tableBody}>
           <Table
-            loading={false}
-            loaderColumns={COLUMNS}
-            onSort={this.onSort}
-            initialSortBy={account.activePeople.by}
-            initialSortDirection={account.activePeople.order}
+            manual
+            fixedFirstCol
+            pages={pages}
+            loading={!account}
+            onFetchData={this.fetchData}
+            defaultSorted={[
+              {
+                id: account.activePeople.by,
+                desc: account.activePeople.order.toLowerCase() === 'desc'
+              },
+            ]}
             data={account.activePeople.results}
+            total={account.totalPeopleCount}
+            pageSize={pageSize}
+            defaultPageSize={account.activePeople.first}
             columns={COLUMNS}
-            fixedColumn
           />
-          <div>
-            <Paginator
-              onPageChange={this.onPageChange}
-              total={account.activePeople.total}
-              perPage={account.activePeople.first}
-              totalPages={Math.ceil(account.activePeople.total / account.activePeople.first)}
-              currentPage={(account.activePeople.after + account.activePeople.first) / account.activePeople.first} />
-          </div>
         </div>
       </div>
     )

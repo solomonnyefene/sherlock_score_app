@@ -3,7 +3,8 @@ import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 
 import styles from './activity_table.scss';
-import Table from 'components/table/simple';
+import Table from 'components/new_table';
+import { NumberCell, Percent } from 'components/new_table/cells';
 import { toCapitalizedWords } from 'util/casing';
 import { numeric, round } from 'util/format';
 import lookup from 'decorators/simple_lookup';
@@ -13,37 +14,36 @@ const COLUMNS =[
   {
     id: 'name',
     name: 'Event',
-    render: ({ name }) => toCapitalizedWords(name)
+    render: ({ value }) => toCapitalizedWords(value),
+    accessor: row => row.name,
   },
   {
     id: 'counts',
     name: 'Times',
-    type: 'number',
-    width: 90,
-    render: ({ counts }) => numeric(round(counts, 1))
+    width: 180,
+    render: ({ value }) => <NumberCell value={ numeric(round(value, 1)) } />,
+    accessor: row => row.counts,
   },
   {
     id: 'weight',
     name: 'Weight',
-    type: 'number',
-    width: 70,
-    render: ({ weight }) => weight ? numeric(weight) : null
-  },
-  {
-    id: 'event_score',
-    name: 'Total Weight',
-    type: 'number',
-    width: 110,
-    render: ({ event_score }) => event_score ? numeric(round(event_score, 1)) : null
-  },
-  {
-    id: 'event_score',
-    name: '% of Total Score',
-    type: 'percent',
     width: 140,
-    render: ({ percentage_of_total_score }) => {
-      return round(percentage_of_total_score, 1);
-    }
+    render: ({ value }) => <NumberCell value={ value ? numeric(value) : null } />,
+    accessor: row => row.weight,
+  },
+  {
+    id: 'totalWeight',
+    name: 'Total Weight',
+    width: 210,
+    render: ({ value }) => <NumberCell value = { value ? numeric(round(value, 1)) : null } />,
+    accessor: row => row.event_score,
+  },
+  {
+    id: 'percent',
+    name: '% of Total Score',
+    width: 240,
+    render: ({ value }) => <Percent value={ round(value, 1) } />,
+    accessor: row => row.percentage_of_total_score,
   }
 ];
 
@@ -88,14 +88,12 @@ export default class ActivityTableContainer extends React.Component {
           sortable={false}
           columns={COLUMNS}
           data={filteredData}
+          pageSize={filteredData.length}
+          showPagination={false}
         />
         <div className={styles.unscoredToggle}>
           <a onClick={this.toggleShowUnscored}>
-            {
-              this.state.showUnscored
-                ? 'Hide unscored events'
-                : 'Show unscored events'
-            }
+            {`${this.state.showUnscored ? 'Hide' : 'Show'} unscored events`}
           </a>
         </div>
       </React.Fragment>

@@ -37,3 +37,4 @@ const Row = ({ columns, rowData, rowIndex, onRowClick=noop }) => (
 );
 
 export default Row;
+export { Cell };
