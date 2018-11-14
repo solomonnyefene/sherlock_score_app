@@ -50,7 +50,7 @@ module ReportingDB
 
       begin
         execute('START TRANSACTION')
-        yield
+        yield self
         execute('COMMIT')
         true
       rescue Mysql2::Error

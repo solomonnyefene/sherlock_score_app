@@ -11,18 +11,44 @@ class GroupAssociationWorker
       grouped_users = db.group_users(query_params).map { |result| to_insert_value(result) }
 
       if grouped_users.any?
-        logfmt(msg: "Creating #{TABLE_NAME} table", users: grouped_users.count)
+        logfmt(msg: "Populating #{TABLE_NAME} table")
 
-        db.transaction do |txn|
-          txn.query("CREATE TABLE IF NOT EXISTS #{TABLE_NAME}")
-          txn.query("TRUNCATE TABLE #{TABLE_NAME}")
+        txn_successful = db.transaction do |txn|
           txn.query(%[
-            INSERT INTO #{TABLE_NAME} (user_id, group_id)
+            CREATE TABLE IF NOT EXISTS #{TABLE_NAME}_tmp (
+              user_id INT NOT NULL,
+              group_id INT NOT NULL
+            ) ENGINE=MyISAM
+          ].squish)
+
+          logfmt(msg: "Created #{TABLE_NAME}_tmp table")
+
+          txn.query(%[
+            INSERT INTO #{TABLE_NAME}_tmp (user_id, group_id)
             VALUES #{grouped_users.join(',')};
           ].squish)
+
+          logfmt(msg: "Inserted #{grouped_users.count} records into #{TABLE_NAME}_tmp table")
+
+          txn.query(%[
+            RENAME TABLE
+              #{TABLE_NAME} TO #{TABLE_NAME}_old,
+              #{TABLE_NAME}_tmp TO #{TABLE_NAME}
+          ].squish)
+
+          logfmt(msg: "Renamed #{TABLE_NAME} tables")
+
+          txn.query("DROP TABLE #{TABLE_NAME}_old")
+          txn.query("DROP TABLE #{TABLE_NAME}_tmp")
+
+          logfmt(msg: "Dropped temp #{TABLE_NAME} tables")
         end
 
-        logfmt(msg: "Created #{TABLE_NAME} table", users: grouped_users.count)
+        if txn_successful
+          logfmt(msg: "Created #{TABLE_NAME} table", users: grouped_users.count)
+        else
+          logfmt(msg: "Rolled back #{TABLE_NAME} table creation", users: grouped_users.count)
+        end
       else
         logfmt(msg: "No users to group. Skipping #{TABLE_NAME} table creation.")
       end
