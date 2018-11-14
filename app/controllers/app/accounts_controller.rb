@@ -73,14 +73,16 @@ module App
           id = segment['segment_id']
           app_segment = app_segments.find_by(id: id)
 
-          {
-            id: id,
-            name: app_segment.name,
-            default: app_segment.default?,
-            count: segment['count'].to_i,
-            filter: app_segment.filter_definition
-          }
-        }
+          if !app_segment.nil?
+            {
+              id: id,
+              name: app_segment.name,
+              default: app_segment.default?,
+              count: segment['count'].to_i,
+              filter: app_segment.filter_definition
+            }
+          end
+        }.compact
 
         @total_groups = db.count_groups
       end

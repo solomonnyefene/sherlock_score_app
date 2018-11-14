@@ -55,14 +55,7 @@ module FilterTree
       end
 
       def to_timestamp_sql
-        zero = (rolling? ? Time.current : db.updated_at || Time.current).to_date
-        days_ago_min = [(zero - end_date.to_date).to_i, MIN_SCORE_DAYS_AGO].max
-        days_ago_max = [(zero - start_date.to_date).to_i, MAX_SCORE_DAYS_AGO].min
-
-        min_timestamp = (Date.today - days_ago_min).to_time.strftime('%s%3N')
-        max_timestamp = (Date.today - days_ago_max).to_time.strftime('%s%3N')
-
-        "BETWEEN #{db.escape(max_timestamp)} AND #{db.escape(min_timestamp)}"
+        "BETWEEN #{start_date.to_i * 1000} AND #{end_date.to_i * 1000}"
       end
 
       private
