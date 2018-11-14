@@ -11,6 +11,7 @@ module ReportingDB
     include SegmentsQueries
     include Writes
     include GroupQueries
+    include GroupAssociationQueries
     include IntegrationWorkerQueries
 
     def initialize(database, opts = {})
