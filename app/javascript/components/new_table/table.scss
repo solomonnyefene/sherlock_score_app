@@ -1,0 +1,135 @@
+@import '../../lib/ui_common/score_theme.scss';
+
+$fixedFirstColumnWidth: 270px;
+
+%affix {
+  position: absolute;
+  top: auto;
+  left: 0;
+  width: $fixedFirstColumnWidth;
+  transform: translateZ(0);
+  border-bottom: 1px solid $borderColor;
+}
+
+@mixin ellipsis(
+  $width: 100%,
+  $display: inline-block
+) {
+  display: $display;
+  max-width: $width;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  word-wrap: normal;
+}
+
+:global .tableTitle {
+  padding: 22px 0 22px 34px;
+
+  & > h5 {
+    font-weight: bold;
+    color: $darkTextColor;
+    font-size: 18px;
+    vertical-align: inherit;
+    margin-left: 10px;
+  }
+}
+
+:global .ReactTable {
+  & > .rt-table {
+    text-align: left;
+    overflow-x: scroll;
+
+    & > .rt-thead {
+      border-top: 1px solid $borderColor;
+      border-bottom: 1px solid $borderColor;
+      background: $contrastBackground;
+
+      &.-header {
+        box-shadow: none;
+      }
+
+      & > .rt-tr {
+        text-align: left;
+      }
+
+      & > .rt-tr > .rt-th {
+        text-transform: uppercase;
+        color: $lightTextColor;
+        font-size: 12px;
+        border-bottom: 0;
+        border-right: 0;
+        padding: 12px 0 10px 13px;
+
+        &:first-child {
+          padding-left: 30px;
+        }
+
+        &.-sort-desc, &.-sort-asc {
+          box-shadow: none;
+
+          & div span::after {
+            font-size: 8px;
+            content: '▼';
+            position: relative;
+            top: -1px;
+            left: 4px;
+          }
+        }
+
+        &.-sort-asc div span::after {
+          content: '▲';
+        }
+      }
+    }
+
+    & > .rt-tbody {
+      & .rt-tr-group {
+        border-bottom: 1px solid $borderColor;
+      }
+
+      & .rt-tr > .rt-td {
+        color: $darkTextColor;
+        font-size: 14px;
+        border-right: 0;
+        height: 62px;
+        line-height: 45px;
+        padding-left: 13px;
+
+        &:first-child {
+          padding-left: 30px;
+        }
+      }
+    }
+  }
+
+  &.fixed {
+    overflow-x: hidden;
+
+    & > .rt-table {
+      margin-left: $fixedFirstColumnWidth + 10px;
+  
+      & > .rt-thead > .rt-tr > .rt-th:first-child {
+        @extend %affix;
+        margin-top: -1px;
+        border-top: 1px solid $borderColor;
+        background: $contrastBackground;
+        box-shadow: 4px 0 4px -2px rgba(0,0,0,0.1);
+      }
+
+      & > .rt-thead > .rt-tr > .rt-th:nth-child(2) {
+        margin-left: 30px;
+      }
+  
+      & > .rt-tbody .rt-tr > .rt-td:first-child {
+        @extend %affix;
+        height: 64px;
+        box-shadow: 4px 0 4px -2px rgba(0,0,0,0.1);
+      }
+
+      & > .rt-tbody .rt-tr > .rt-td:nth-child(2) {
+        margin-left: 30px;
+      }
+    }
+  }
+}
