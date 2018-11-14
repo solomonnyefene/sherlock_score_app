@@ -50,59 +50,52 @@ class Pagination extends Component {
   }
 
   _renderPageNumbers () {
-    let isCurrent,
-        pageNumberHandler,
-        showPageFirstNum,
-        showPageLastNum,
-        className,
-        showPageNumsValue = this.props.showPageNumsValue,
-        showPageNumsMiddleDiff = this.props.showPageNumsMiddleDiff,
-        totalPages = this.props.totalPages,
-        currentPage = this.props.currentPage,
-        pageNumberElements = [];
+    const {
+      page,
+      pages,
+      showPageNumsValue,
+      showPageNumsMiddleDiff,
+    } = this.props
 
-    if (totalPages === 0) {
+    let isCurrent
+    const pageNumberElements = []
+
+    if (pages === 0) {
       return null;
     }
 
-    // Set the values for first and last page numbers to show
-    showPageFirstNum = Math.max(currentPage - showPageNumsMiddleDiff, 1);
-    showPageLastNum = Math.min(showPageFirstNum + (showPageNumsValue - 1), totalPages);
+    const showPageFirst = Math.max(page - showPageNumsMiddleDiff, 1);
+    const showPageLastNum = Math.min(showPageFirst + (showPageNumsValue - 1), pages);
 
-    // Set showPagesNumFirst to handle end set of page numbers i.e. show 2-6 if totalPages is 6
-    if (totalPages > showPageNumsValue && showPageLastNum === totalPages) {
-      showPageFirstNum = (showPageLastNum - showPageNumsValue) + 1;
-    }
+    const showPageFirstNum = (pages > showPageNumsValue && showPageLastNum === pages)
+      ? (showPageLastNum - showPageNumsValue) + 1
+      : showPageFirst
 
-    // Iterate through series of numbers to show in order to render page number elements
     for (var pageIndex = showPageFirstNum; pageIndex <= showPageLastNum; pageIndex++) {
-      isCurrent = currentPage === pageIndex;
-      className = 'buttongroup--button small pagination--item';
+      isCurrent = page === pageIndex;
 
-      // Disable pageNumberHandler if number is current page
-      if (isCurrent) {
-        pageNumberHandler = preventDefault;
-        className += ' active buttongroup--button-selected';
-      } else {
-        pageNumberHandler = this._onPageChange.bind(this, pageIndex);
-      }
-
-      const numberClasses = classNames(styles.pageNumber, {
-        [styles.active]: isCurrent
-      });
+      const numberClasses = classNames(
+        styles.pageNumber,
+        {
+          [styles.active]: isCurrent
+        }
+      );
 
       pageNumberElements.push(
         <li key={pageIndex} className={numberClasses}>
-          <a role='button'
-             href='javascript://'
-             className='pagination--link'
-             onClick={pageNumberHandler}
-             tabIndex='0'>
+          <a
+            role='button'
+            href='javascript://'
+            className='pagination--link'
+            onClick={isCurrent ? preventDefault : this._onPageChange.bind(this, pageIndex)}
+            tabIndex='0'
+          >
             <span>{pageIndex}</span>
           </a>
         </li>
       );
     }
+
     return pageNumberElements;
   }
 
