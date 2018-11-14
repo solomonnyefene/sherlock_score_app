@@ -24,11 +24,10 @@ class Paginator extends Component {
   _renderResultsRange = () => {
     const {
       page,
+      total,
       defaultPageSize,
-      pageSizeOptions,
     } = this.props;
 
-    const total = last(pageSizeOptions);
     const maxEnd = defaultPageSize * (page + 1);
     const start = maxEnd - defaultPageSize + 1;
     const end = Math.min(total, maxEnd);

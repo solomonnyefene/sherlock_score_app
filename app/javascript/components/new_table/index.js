@@ -46,9 +46,9 @@ export default class Table extends React.Component {
           {...this.props}
           className={classes}
           data={data}
+          total={total}
           columns={this.mapColumns(columns)}
           showPageSizeOptions={false}
-          pageSizeOptions={total ? [total] : null}
           PaginationComponent={Paginator}
         />
       </div>
