@@ -303,24 +303,6 @@ CREATE TABLE `user_blacklist` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `user_event_counts`
---
-
-DROP TABLE IF EXISTS `user_event_counts`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `user_event_counts` (
-  `user_id` int(11) NOT NULL,
-  `event_id` int(11) NOT NULL,
-  `days_ago` int(11) NOT NULL,
-  `count` int(11) NOT NULL,
-  PRIMARY KEY (`user_id`,`event_id`,`days_ago`),
-  KEY `event_id` (`event_id`,`days_ago`),
-  KEY `days_ago` (`days_ago`,`user_id`)
-) ENGINE=MyISAM DEFAULT CHARSET=latin1;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
 -- Table structure for table `user_event_counts_all_time`
 --
 
@@ -353,23 +335,6 @@ CREATE TABLE `user_event_counts_by_day` (
   KEY `days_since_epoch` (`days_since_epoch`,`user_id`)
 ) ENGINE=MyISAM DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Temporary table structure for view `user_event_profile_scores`
---
-
-DROP TABLE IF EXISTS `user_event_profile_scores`;
-/*!50001 DROP VIEW IF EXISTS `user_event_profile_scores`*/;
-SET @saved_cs_client     = @@character_set_client;
-SET character_set_client = utf8;
-/*!50001 CREATE VIEW `user_event_profile_scores` AS SELECT 
- 1 AS `user_id`,
- 1 AS `profile_id`,
- 1 AS `event_id`,
- 1 AS `days_ago`,
- 1 AS `count`,
- 1 AS `score`*/;
-SET character_set_client = @saved_cs_client;
 
 --
 -- Temporary table structure for view `user_event_scores_by_day`
@@ -558,23 +523,6 @@ SET character_set_client = @saved_cs_client;
 /*!50001 SET collation_connection      = utf8_general_ci */;
 /*!50001 CREATE ALGORITHM=UNDEFINED */
 /*!50001 VIEW `segment_users_joined` AS select `segment_current_users`.`segment_id` AS `segment_id`,`segment_current_users`.`user_id` AS `user_id`,`segment_current_users`.`profile_id` AS `profile_id` from (`segment_current_users` left join `segment_previous_users` on(((`segment_current_users`.`segment_id` = `segment_previous_users`.`segment_id`) and (`segment_current_users`.`user_id` = `segment_previous_users`.`user_id`) and (`segment_current_users`.`profile_id` = `segment_previous_users`.`profile_id`)))) where (isnull(`segment_previous_users`.`segment_id`) and isnull(`segment_previous_users`.`user_id`) and isnull(`segment_previous_users`.`profile_id`)) */;
-/*!50001 SET character_set_client      = @saved_cs_client */;
-/*!50001 SET character_set_results     = @saved_cs_results */;
-/*!50001 SET collation_connection      = @saved_col_connection */;
-
---
--- Final view structure for view `user_event_profile_scores`
---
-
-/*!50001 DROP VIEW IF EXISTS `user_event_profile_scores`*/;
-/*!50001 SET @saved_cs_client          = @@character_set_client */;
-/*!50001 SET @saved_cs_results         = @@character_set_results */;
-/*!50001 SET @saved_col_connection     = @@collation_connection */;
-/*!50001 SET character_set_client      = utf8 */;
-/*!50001 SET character_set_results     = utf8 */;
-/*!50001 SET collation_connection      = utf8_general_ci */;
-/*!50001 CREATE ALGORITHM=UNDEFINED */
-/*!50001 VIEW `user_event_profile_scores` AS select `profile_users`.`user_id` AS `user_id`,`profile_users`.`profile_id` AS `profile_id`,`user_event_counts`.`event_id` AS `event_id`,`user_event_counts`.`days_ago` AS `days_ago`,`user_event_counts`.`count` AS `count`,(`user_event_counts`.`count` * `event_weights`.`weight`) AS `score` from ((`profile_users` join `user_event_counts` on((`profile_users`.`user_id` = `user_event_counts`.`user_id`))) join `event_weights` on(((`profile_users`.`profile_id` = `event_weights`.`profile_id`) and (`user_event_counts`.`event_id` = `event_weights`.`event_id`)))) */;
 /*!50001 SET character_set_client      = @saved_cs_client */;
 /*!50001 SET character_set_results     = @saved_cs_results */;
 /*!50001 SET collation_connection      = @saved_col_connection */;
