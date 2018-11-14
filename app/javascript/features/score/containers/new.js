@@ -49,7 +49,7 @@ class NewContainer extends Component {
         scoresStore.currentScoreId = score.id;
 
         history.push(`/scores/${score.id}/dashboard`);
-      }).catch(() => (
+      }).catch(errorMessage => (
         this.setState({
           loading: false,
           error: errorMessage || GENERAL_ERROR,
@@ -68,7 +68,7 @@ class NewContainer extends Component {
       return scoresStore.scores.createScore({
         name: score.name,
         config: score.config,
-        filter: score.filter
+        filter: score.globalFilter ? score.globalFilter.toObject : score.filter
       });
     } else {
       return Promise.reject(score.errorMessage);
