@@ -40,7 +40,7 @@ class EventEditorContainer extends Component {
     const { filter, eventsStore } = this.props;
     const curriedUpdate = curry(this._handleUpdate);
     const events = eventsStore.events.alphabetize.map(event => ({
-      value: event.id, label: event.name,
+      value: event.name, label: event.name,
     }));
 
     return (

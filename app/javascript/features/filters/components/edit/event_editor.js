@@ -55,10 +55,10 @@ const EventEditor = (props) => {
 
 EventEditor.propTypes = {
   events: PropTypes.arrayOf(PropTypes.shape({
-    value: PropTypes.number.isRequired,
+    value: PropTypes.string.isRequired,
     label: PropTypes.string.isRequired,
   })),
-  event: PropTypes.number.isRequired,
+  event: PropTypes.string.isRequired,
   negate: PropTypes.bool,
   onChangeNegate: PropTypes.func,
   onChangeEvent: PropTypes.func,

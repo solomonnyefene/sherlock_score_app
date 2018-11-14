@@ -30,7 +30,7 @@ class GroupTraitEditorContainer extends Component {
     const traits = traitsStore.traits.alphabetize;
     const scopedTraits = traits.filter(item => item.scope === 'group');
     const traitOptions = scopedTraits.map(trait => ({
-      value: trait.id, label: trait.name,
+      value: trait.name, label: trait.name,
     }));
 
     return (

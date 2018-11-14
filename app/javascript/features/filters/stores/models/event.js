@@ -1,5 +1,5 @@
 import { observable, computed, action, set } from 'mobx';
-import { find, omitBy, isNil, isInteger, isBoolean, } from 'lodash';
+import { find, omitBy, isNil, isString, isInteger, isBoolean, } from 'lodash';
 import Property from './property';
 import Period from 'features/date_picker/stores/models/period';
 import { FREQUENCIES, DEFAULT_DATE_RANGE } from '../../constants';
@@ -31,7 +31,7 @@ class Event extends Property {
   }
 
   @computed get hasValidEvent() {
-    return isInteger(this.event) && !!eventsStore.events.get(this.event);
+    return isString(this.event) && !!eventsStore.events.findByName(this.event);
   }
 
   @computed get hasValidFrequencyOccurrence() {

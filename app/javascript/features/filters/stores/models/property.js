@@ -38,7 +38,7 @@ class Property extends Model {
   }
 
   @computed get hasValidProperty() {
-    return isInteger(this.property) && !!traitsStore.traits.get(this.property);
+    return isString(this.property) && !!traitsStore.traits.findByName(this.property);
   }
 
   @computed get hasValidNegate() {

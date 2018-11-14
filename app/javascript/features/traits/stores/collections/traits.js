@@ -29,6 +29,10 @@ class Traits extends Collection {
     return this.items.filter(item => item.scope === GROUP_SCOPE);
   }
 
+  findByName (name) {
+    return this.items.find(item => item.name === name);
+  }
+
   getTrait (id) {
     return this.get(id);
   }

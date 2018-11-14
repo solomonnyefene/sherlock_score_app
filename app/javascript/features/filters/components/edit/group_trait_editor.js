@@ -31,10 +31,10 @@ const GroupTraitEditor = ({ traits, trait, negate, onChangeTrait, onChangeNegate
 GroupTraitEditor.propTypes = {
   negate: PropTypes.bool,
   traits: PropTypes.arrayOf(PropTypes.shape({
-    value: PropTypes.number.isRequired,
+    value: PropTypes.string.isRequired,
     label: PropTypes.string.isRequired,
   })),
-  trait: PropTypes.number.isRequired,
+  trait: PropTypes.string.isRequired,
   onChangeNegate: PropTypes.func,
   onChangeTrait: PropTypes.func,
 };
