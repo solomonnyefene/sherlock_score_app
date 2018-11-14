@@ -13,7 +13,7 @@ const stores = {
 };
 
 const ATTRIBUTES = {
-  event: ({ eventsStore }) => ({ event: eventsStore.events.alphabetize[0].id }),
+  event: ({ eventsStore }) => ({ event: eventsStore.events.alphabetize[0].name }),
   score: ({ scoresStore }) => ({ scoreId: scoresStore.currentScoreId }),
   score_trend: ({ scoresStore }) => ({ scoreId: scoresStore.currentScoreId }),
   signed_up_at: ({}) => ({}),
@@ -21,13 +21,13 @@ const ATTRIBUTES = {
   last_active: ({ scoresStore }) => ({ scoreId: scoresStore.currentScoreId }),
   property: ({ traitsStore, scope }) => {
     const traits = traitsStore.traits.alphabetize.filter(trait => trait.scope === scope);
-    const property = traits.length ? traits[0].id : null;
+    const property = traits.length ? traits[0].name : null;
 
     return { property };
   },
   group_trait: ({ traitsStore }) => {
     const traits = traitsStore.traits.alphabetize.filter(trait => trait.scope === 'group');
-    const property = traits.length ? traits[0].id : null;
+    const property = traits.length ? traits[0].name : null;
 
     return { property };
   },

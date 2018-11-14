@@ -49,7 +49,7 @@ class AddConditionContainer extends Component {
 
   onClick = () => {
     const { list, onAdd, eventsStore, } = this.props;
-    const event = eventsStore.events.alphabetize[0].id;
+    const event = eventsStore.events.alphabetize[0].name;
     const node = new Node({
       type: 'event',
       negate: false,

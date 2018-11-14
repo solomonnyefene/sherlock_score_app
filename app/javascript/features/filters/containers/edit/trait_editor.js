@@ -33,10 +33,10 @@ class TraitEditorContainer extends Component {
   render () {
     const { filter, traitsStore, scope } = this.props;
     const curriedUpdate = curry(this._handleUpdate);
-    const traits = traitsStore.traits.alphabetize
-    const scopedTraits = traits.filter(item => item.scope === scope)
+    const traits = traitsStore.traits.alphabetize;
+    const scopedTraits = traits.filter(item => item.scope === scope);
     const traitOptions = scopedTraits.map(trait => ({
-      value: trait.id, label: trait.name,
+      value: trait.name, label: trait.name,
     }));
 
     return (

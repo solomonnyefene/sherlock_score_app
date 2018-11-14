@@ -17,6 +17,10 @@ class Events extends Collection {
     return this.load();
   }
 
+  findByName (name) {
+    return this.items.find(event => event.name === name);
+  }
+
   getEvent (id) {
     return this.get(id);
   }
