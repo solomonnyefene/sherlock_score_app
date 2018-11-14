@@ -8,16 +8,18 @@ class GroupAssociationWorker
     @product = Product.find(product_id)
 
     with_reporting_db do |db|
-      grouped_users = db.group_users(query_params).map { |result| to_insert_value(result) }
+      if !db.has_group_traits?
+        escaped_trait = db.escape(@product.display_trait)
 
-      if grouped_users.any?
         logfmt(msg: "Populating #{TABLE_NAME} table")
 
         txn_successful = db.transaction do |txn|
           txn.query(%[
             CREATE TABLE IF NOT EXISTS #{TABLE_NAME}_tmp (
               user_id INT NOT NULL,
-              group_id INT NOT NULL
+              group_id INT NOT NULL,
+              PRIMARY KEY (user_id, group_id),
+              INDEX (group_id, user_id)
             ) ENGINE=MyISAM
           ].squish)
 
@@ -25,10 +27,18 @@ class GroupAssociationWorker
 
           txn.query(%[
             INSERT INTO #{TABLE_NAME}_tmp (user_id, group_id)
-            VALUES #{grouped_users.join(',')};
+            SELECT user_id, groups.id AS group_id
+            FROM user_trait_values
+            INNER JOIN trait_values ON trait_values.id = user_trait_values.last_value_id
+            INNER JOIN groups ON groups.tracking_id = trait_values.value
+            WHERE user_trait_values.trait_id = (
+              SELECT id
+              FROM user_traits
+              WHERE name = "#{escaped_trait}"
+            )
           ].squish)
 
-          logfmt(msg: "Inserted #{grouped_users.count} records into #{TABLE_NAME}_tmp table")
+          logfmt(msg: "Inserted new records into #{TABLE_NAME}_tmp table")
 
           txn.query(%[
             RENAME TABLE
@@ -45,9 +55,9 @@ class GroupAssociationWorker
         end
 
         if txn_successful
-          logfmt(msg: "Created #{TABLE_NAME} table", users: grouped_users.count)
+          logfmt(msg: "Created #{TABLE_NAME} table")
         else
-          logfmt(msg: "Rolled back #{TABLE_NAME} table creation", users: grouped_users.count)
+          logfmt(msg: "Rolled back #{TABLE_NAME} table creation")
         end
       else
         logfmt(msg: "No users to group. Skipping #{TABLE_NAME} table creation.")

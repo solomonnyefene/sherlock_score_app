@@ -10,7 +10,8 @@ RSpec.describe GroupAssociationWorker do
       let(:id_trait_id) { rand(3_000..4_000) }
       let(:name_trait_id) { rand(5_000..6_000) }
       let(:last_value_id) { rand(7_000..7_000) }
-      let(:new_group_id) { rand(8_000..9_000).to_s }
+      let(:new_group_id) { rand(8_000..9_000) }
+      let(:new_group_tracking_id) { SecureRandom.uuid }
       let(:mapping_id_trait) { 'user-mapped trait with group id values' }
       let(:mapping_name_trait) { 'user-mapped trait with group names' }
       let(:product) do
@@ -34,7 +35,12 @@ RSpec.describe GroupAssociationWorker do
         seed(
           table: 'trait_values',
           columns: %w[id value],
-          values: [last_value_id, new_group_id]
+          values: [last_value_id, new_group_tracking_id]
+        )
+        seed(
+          table: 'groups',
+          columns: %w[id tracking_id],
+          values: [new_group_id, new_group_tracking_id]
         )
         seed(
           table: 'user_traits',
@@ -46,9 +52,6 @@ RSpec.describe GroupAssociationWorker do
           columns: %w[id name],
           values: [name_trait_id, mapping_name_trait]
         )
-
-        allow(product).to receive(:display_trait_scope).and_return('user')
-        allow(product).to receive(:display_trait).and_return(mapping_name_trait)
       end
 
       it 'populates the user_groups table with the correct users' do
@@ -61,7 +64,7 @@ RSpec.describe GroupAssociationWorker do
 
       context 'when the user_groups table contains records already' do
         let(:old_user_id) { 99 }
-        let(:old_group_id) { rand(100_000..110_000).to_s }
+        let(:old_group_id) { rand(100_000..110_000) }
 
         before do
           seed(
@@ -75,20 +78,8 @@ RSpec.describe GroupAssociationWorker do
           subject.perform(product.id)
 
           expect(db.query('SELECT * FROM user_groups').to_a).to_not include(
-            { 'user_id' => old_user_id, 'group_id' => old_group_id.to_i }
+            { 'user_id' => old_user_id, 'group_id' => old_group_id }
           )
-        end
-
-        context 'when a call fails' do
-          let(:new_group_id) { SecureRandom.uuid.delete('-') }
-
-          it 'rolls back properly' do
-            subject.perform(product.id)
-
-            expect(db.query('SELECT * FROM user_groups').to_a).to eq([
-              { 'user_id' => old_user_id, 'group_id' => old_group_id.to_i }
-            ])
-          end
         end
       end
     end
@@ -99,7 +90,11 @@ RSpec.describe GroupAssociationWorker do
       end
 
       before do
-        allow(product).to receive(:display_trait_scope).and_return('group')
+        seed(
+          table: 'group_traits',
+          columns: %w[id name],
+          values: [1, 'some group trait']
+        )
       end
 
       it 'skips populating the user groups table' do
