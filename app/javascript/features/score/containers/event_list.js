@@ -30,11 +30,11 @@ class EventListContainer extends Component {
 
     if (score.events.includes(id)) {
       score.removeWeightedEvent(id);
-    } else {
+    } else if (score.hasCapacity) {
       analytics.track('Event added to Score', {
         eventName: event.name
       });
-      
+
       score.addWeightedEvent({ event: id, weight: 1 });
     }
   }
@@ -55,6 +55,7 @@ class EventListContainer extends Component {
     return (
       <EventList
         events={events}
+        atCapacity={!score.hasCapacity}
         onClick={event => this._toggleEvent(event)}
       />
     );

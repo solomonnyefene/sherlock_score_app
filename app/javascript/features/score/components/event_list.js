@@ -12,6 +12,11 @@ class EventList extends Component {
   static propTypes = {
     events: PropTypes.array.isRequired,
     onClick: PropTypes.func.isRequired,
+    atCapacity: PropTypes.bool,
+  };
+
+  static defaultProps = {
+    atCapacity: false,
   };
 
   state = {
@@ -38,7 +43,7 @@ class EventList extends Component {
   }
 
   render () {
-    const { events, onClick, onSearch } = this.props;
+    const { events, onClick, onSearch, atCapacity } = this.props;
     const { query } = this.state;
     const displayedEvents = this.searchController.getArrangedItems();
 
@@ -65,6 +70,7 @@ class EventList extends Component {
               name={event.name}
               onClick={() => onClick(event)}
               weighted={event.isWeighted}
+              disabled={atCapacity}
             />
           ))}
         </ul>

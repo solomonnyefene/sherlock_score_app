@@ -12,6 +12,7 @@ const VALID_LOOKBACKS = [
 
 const MIN_WEIGHT = 1;
 const MAX_WEIGHT = 10;
+const MAX_EVENTS = 30;
 
 class Score extends PersistedModel {
   constructor (collection, props) {
@@ -39,6 +40,7 @@ class Score extends PersistedModel {
       VALID_LOOKBACKS.includes(this.config.lookback) &&
       isArray(this.config.event_weights) &&
       this.config.event_weights.length > 0 &&
+      this.config.event_weights.length <= MAX_EVENTS &&
       every(this.config.event_weights, eventWeight => (
         isInteger(eventWeight.weight) &&
         eventWeight.weight >= MIN_WEIGHT &&
@@ -58,8 +60,18 @@ class Score extends PersistedModel {
   }
 
   @computed get errorMessage () {
+    const { event_weights = [] } = this.config || {};
+
     if (!this.hasValidName) {
       return 'Name cannot be blank';
+    }
+
+    if (event_weights.length === 0) {
+      return 'Please select an event and assign a weight.';
+    }
+
+    if (event_weights.length > MAX_EVENTS) {
+      return `Currently, we only allow ${MAX_EVENTS} events to be assigned weights.`;
     }
 
     if (!this.hasValidConfig) {
@@ -73,6 +85,12 @@ class Score extends PersistedModel {
 
   @computed get hasCrashed () {
     return this.status === 'cancelled' || this.status === 'errored';
+  }
+
+  @computed get hasCapacity () {
+    const { event_weights = [] } = this.config || {};
+
+    return event_weights.length < MAX_EVENTS;
   }
 
   @computed get events () {
