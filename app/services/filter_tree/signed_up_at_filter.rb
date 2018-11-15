@@ -43,7 +43,7 @@ module FilterTree
            ON utv.user_id = users.id
           AND utv.trait_id = (SELECT id FROM user_traits WHERE name = '#{CREATED_AT_TRAIT}')
         INNER JOIN trait_values tv ON tv.id = last_value_id
-        WHERE #{tenure_expr('tv.value'))} #{where_sql}
+        WHERE #{tenure_expr('tv.value')} #{where_sql}
       ].squish
     end
 
