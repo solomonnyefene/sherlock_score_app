@@ -101,10 +101,10 @@ module ReportingDB
         ) AS scores
         INNER JOIN users ON users.id = scores.user_id
         INNER JOIN user_groups ON user_groups.user_id = users.id
-        INNER JOIN user_trait_values utv
+        LEFT JOIN user_trait_values utv
            ON utv.user_id = users.id
           AND utv.trait_id = (SELECT id FROM user_traits WHERE name = 'email')
-        INNER JOIN trait_values tv ON tv.id = utv.last_value_id
+        LEFT JOIN trait_values tv ON tv.id = utv.last_value_id
         LEFT JOIN (
           SELECT user_id, GROUP_CONCAT(segment_id) as segments
           FROM segment_current_users

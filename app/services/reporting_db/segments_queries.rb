@@ -122,10 +122,10 @@ module ReportingDB
             AND profile_id = ?
           GROUP BY user_id
         ) scores ON scores.user_id = segment_current_users.user_id
-        INNER JOIN user_trait_values utv
+        LEFT JOIN user_trait_values utv
            ON utv.user_id = segment_current_users.user_id
           AND utv.trait_id = (SELECT id FROM user_traits WHERE name = 'email')
-        INNER JOIN trait_values tv ON tv.id = last_value_id
+        LEFT JOIN trait_values tv ON tv.id = last_value_id
         WHERE segment_id = ?
           AND profile_id = ?
           AND segment_current_users.user_id NOT IN (#{BLACKLISTED_USERS})
@@ -398,10 +398,10 @@ module ReportingDB
             AND profile_id = ?
           GROUP BY user_id
         ) AS scores ON scores.user_id = users.id
-        INNER JOIN user_trait_values utv
+        LEFT JOIN user_trait_values utv
            ON utv.user_id = users.id
           AND utv.trait_id = (SELECT id FROM user_traits WHERE name = 'email')
-        INNER JOIN trait_values tv ON tv.id = last_value_id
+        LEFT JOIN trait_values tv ON tv.id = last_value_id
         WHERE users.id IN (#{subquery})
         ORDER BY score #{escape(order)}
         LIMIT ?
