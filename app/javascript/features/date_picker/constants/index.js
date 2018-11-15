@@ -127,17 +127,17 @@ export const RANGE = {
 //   units: '',
 //   suffix: '',
 // };
-// export const EVER = {
-//   key: 'ever',
-//   value: 'ever',
-//   type: 'preset',
-//   preset: 'ever',
-//   label: 'ever',
-//   rolling: false,
-//   unit: '',
-//   units: '',
-//   suffix: '',
-// };
+export const EVER = {
+  key: 'ever',
+  value: 'ever',
+  type: 'preset',
+  preset: 'ever',
+  label: 'ever',
+  rolling: false,
+  unit: '',
+  units: '',
+  suffix: '',
+};
 
 // Definitions for use as options in Period Pickers throughout the app.
 export const DYNAMIC = [
@@ -145,7 +145,8 @@ export const DYNAMIC = [
   LAST, YESTERDAY, THIS_MONTH_TO_DATE, MORE_THAN, LESS_THAN, RANGE
 ];
 export const FIXED = [
-  // AFTER, ON, BETWEEN, EVER,
+  // AFTER, ON, BETWEEN,
+  EVER,
 ];
 export const ALL = [
   ...DYNAMIC, ...FIXED,

@@ -13,20 +13,22 @@ class Event extends Component {
     name: PropTypes.string.isRequired,
     weighted: PropTypes.bool,
     onClick: PropTypes.func,
+    disabled: PropTypes.bool,
   };
 
   static defaultProps = {
     onClick: noop,
     weighted: false,
+    disabled: false,
   };
 
   render () {
-    const { name, weighted, onClick } = this.props;
+    const { name, weighted, onClick, disabled } = this.props;
 
     return (
       <li
-        className={cx(styles.item, { [styles.weighted]: weighted })}
-        onClick={onClick}
+        className={cx(styles.item, { [styles.weighted]: weighted, [styles.disabled]: !weighted && disabled })}
+        onClick={!weighted && disabled ? noop : onClick}
       >
         <MaterialIcon
           size={14}
