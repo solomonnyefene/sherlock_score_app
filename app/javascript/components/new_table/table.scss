@@ -55,11 +55,11 @@ $fixedFirstColumnWidth: 270px;
 
       & > .rt-tr > .rt-th {
         text-transform: uppercase;
-        color: $lightTextColor;
+        color: $darkTextColor;
         font-size: 12px;
         border-bottom: 0;
         border-right: 0;
-        padding: 12px 0 10px 13px;
+        padding: 12px 0 12px 13px;
 
         &:first-child {
           padding-left: 30px;
