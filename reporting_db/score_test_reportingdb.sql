@@ -16,13 +16,6 @@
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
 
 --
--- Add ETL user and privs
---
-
-CREATE USER `etl`@`%`;
-GRANT ALL PRIVILEGES ON *.* TO `etl`@`%` WITH GRANT OPTION;
-
---
 -- Table structure for table `event_weights`
 --
 
@@ -310,24 +303,6 @@ CREATE TABLE `user_blacklist` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `user_event_counts`
---
-
-DROP TABLE IF EXISTS `user_event_counts`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `user_event_counts` (
-  `user_id` int(11) NOT NULL,
-  `event_id` int(11) NOT NULL,
-  `days_ago` int(11) NOT NULL,
-  `count` int(11) NOT NULL,
-  PRIMARY KEY (`user_id`,`event_id`,`days_ago`),
-  KEY `event_id` (`event_id`,`days_ago`),
-  KEY `days_ago` (`days_ago`,`user_id`)
-) ENGINE=MyISAM DEFAULT CHARSET=latin1;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
 -- Table structure for table `user_event_counts_all_time`
 --
 
@@ -360,23 +335,6 @@ CREATE TABLE `user_event_counts_by_day` (
   KEY `days_since_epoch` (`days_since_epoch`,`user_id`)
 ) ENGINE=MyISAM DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Temporary table structure for view `user_event_profile_scores`
---
-
-DROP TABLE IF EXISTS `user_event_profile_scores`;
-/*!50001 DROP VIEW IF EXISTS `user_event_profile_scores`*/;
-SET @saved_cs_client     = @@character_set_client;
-SET character_set_client = utf8;
-/*!50001 CREATE VIEW `user_event_profile_scores` AS SELECT 
- 1 AS `user_id`,
- 1 AS `profile_id`,
- 1 AS `event_id`,
- 1 AS `days_ago`,
- 1 AS `count`,
- 1 AS `score`*/;
-SET character_set_client = @saved_cs_client;
 
 --
 -- Temporary table structure for view `user_event_scores_by_day`
@@ -496,7 +454,6 @@ SET character_set_client = @saved_cs_client;
 /*!50001 SET character_set_results     = utf8 */;
 /*!50001 SET collation_connection      = utf8_general_ci */;
 /*!50001 CREATE ALGORITHM=UNDEFINED */
-/*!50013 DEFINER=`etl`@`%` SQL SECURITY DEFINER */
 /*!50001 VIEW `group_traits_with_values` AS select `gtv`.`group_id` AS `group_id`,`t`.`id` AS `trait_id`,`t`.`name` AS `trait_name`,`gtv`.`last_value_id` AS `last_value_id`,`tv`.`value` AS `last_value` from ((`group_trait_values` `gtv` join `group_traits` `t` on((`t`.`id` = `gtv`.`trait_id`))) join `trait_values` `tv` on((`tv`.`id` = `gtv`.`last_value_id`))) */;
 /*!50001 SET character_set_client      = @saved_cs_client */;
 /*!50001 SET character_set_results     = @saved_cs_results */;
@@ -514,7 +471,6 @@ SET character_set_client = @saved_cs_client;
 /*!50001 SET character_set_results     = utf8 */;
 /*!50001 SET collation_connection      = utf8_general_ci */;
 /*!50001 CREATE ALGORITHM=UNDEFINED */
-/*!50013 DEFINER=`etl`@`%` SQL SECURITY DEFINER */
 /*!50001 VIEW `groups_segments` AS select `segment_current_groups`.`group_id` AS `group_id`,`segment_current_groups`.`profile_id` AS `profile_id`,group_concat(`segment_current_groups`.`segment_id` separator ',') AS `segments` from `segment_current_groups` group by `segment_current_groups`.`group_id`,`segment_current_groups`.`profile_id` */;
 /*!50001 SET character_set_client      = @saved_cs_client */;
 /*!50001 SET character_set_results     = @saved_cs_results */;
@@ -532,7 +488,6 @@ SET character_set_client = @saved_cs_client;
 /*!50001 SET character_set_results     = utf8 */;
 /*!50001 SET collation_connection      = utf8_general_ci */;
 /*!50001 CREATE ALGORITHM=UNDEFINED */
-/*!50013 DEFINER=`etl`@`%` SQL SECURITY DEFINER */
 /*!50001 VIEW `over_time_reporting_days` AS select 0 AS `days_ago` union select 1 AS `1` union select 2 AS `2` union select 3 AS `3` union select 4 AS `4` union select 5 AS `5` union select 6 AS `6` union select 7 AS `7` union select 8 AS `8` union select 9 AS `9` union select 10 AS `10` union select 11 AS `11` union select 12 AS `12` union select 13 AS `13` union select 14 AS `14` union select 15 AS `15` union select 16 AS `16` union select 17 AS `17` union select 18 AS `18` union select 19 AS `19` union select 20 AS `20` union select 21 AS `21` union select 22 AS `22` union select 23 AS `23` union select 24 AS `24` union select 25 AS `25` union select 26 AS `26` union select 27 AS `27` union select 28 AS `28` union select 29 AS `29` union select 30 AS `30` union select 31 AS `31` union select 32 AS `32` union select 33 AS `33` union select 34 AS `34` union select 35 AS `35` union select 36 AS `36` union select 37 AS `37` union select 38 AS `38` union select 39 AS `39` union select 40 AS `40` union select 41 AS `41` union select 42 AS `42` union select 43 AS `43` union select 44 AS `44` union select 45 AS `45` union select 46 AS `46` union select 47 AS `47` union select 48 AS `48` union select 49 AS `49` union select 50 AS `50` union select 51 AS `51` union select 52 AS `52` union select 53 AS `53` union select 54 AS `54` union select 55 AS `55` union select 56 AS `56` union select 57 AS `57` union select 58 AS `58` union select 59 AS `59` union select 60 AS `60` union select 61 AS `61` union select 62 AS `62` union select 63 AS `63` union select 64 AS `64` union select 65 AS `65` union select 66 AS `66` union select 67 AS `67` union select 68 AS `68` union select 69 AS `69` union select 70 AS `70` union select 71 AS `71` union select 72 AS `72` union select 73 AS `73` union select 74 AS `74` union select 75 AS `75` union select 76 AS `76` union select 77 AS `77` union select 78 AS `78` union select 79 AS `79` union select 80 AS `80` union select 81 AS `81` union select 82 AS `82` union select 83 AS `83` union select 84 AS `84` union select 85 AS `85` union select 86 AS `86` union select 87 AS `87` union select 88 AS `88` union select 89 AS `89` */;
 /*!50001 SET character_set_client      = @saved_cs_client */;
 /*!50001 SET character_set_results     = @saved_cs_results */;
@@ -550,7 +505,6 @@ SET character_set_client = @saved_cs_client;
 /*!50001 SET character_set_results     = utf8 */;
 /*!50001 SET collation_connection      = utf8_general_ci */;
 /*!50001 CREATE ALGORITHM=UNDEFINED */
-/*!50013 DEFINER=`etl`@`%` SQL SECURITY DEFINER */
 /*!50001 VIEW `segment_users_dropped` AS select `segment_previous_users`.`segment_id` AS `segment_id`,`segment_previous_users`.`user_id` AS `user_id`,`segment_previous_users`.`profile_id` AS `profile_id` from (`segment_previous_users` left join `segment_current_users` on(((`segment_previous_users`.`segment_id` = `segment_current_users`.`segment_id`) and (`segment_previous_users`.`user_id` = `segment_current_users`.`user_id`) and (`segment_previous_users`.`profile_id` = `segment_current_users`.`profile_id`)))) where (isnull(`segment_current_users`.`segment_id`) and isnull(`segment_current_users`.`user_id`) and isnull(`segment_current_users`.`profile_id`)) */;
 /*!50001 SET character_set_client      = @saved_cs_client */;
 /*!50001 SET character_set_results     = @saved_cs_results */;
@@ -568,26 +522,7 @@ SET character_set_client = @saved_cs_client;
 /*!50001 SET character_set_results     = utf8 */;
 /*!50001 SET collation_connection      = utf8_general_ci */;
 /*!50001 CREATE ALGORITHM=UNDEFINED */
-/*!50013 DEFINER=`etl`@`%` SQL SECURITY DEFINER */
 /*!50001 VIEW `segment_users_joined` AS select `segment_current_users`.`segment_id` AS `segment_id`,`segment_current_users`.`user_id` AS `user_id`,`segment_current_users`.`profile_id` AS `profile_id` from (`segment_current_users` left join `segment_previous_users` on(((`segment_current_users`.`segment_id` = `segment_previous_users`.`segment_id`) and (`segment_current_users`.`user_id` = `segment_previous_users`.`user_id`) and (`segment_current_users`.`profile_id` = `segment_previous_users`.`profile_id`)))) where (isnull(`segment_previous_users`.`segment_id`) and isnull(`segment_previous_users`.`user_id`) and isnull(`segment_previous_users`.`profile_id`)) */;
-/*!50001 SET character_set_client      = @saved_cs_client */;
-/*!50001 SET character_set_results     = @saved_cs_results */;
-/*!50001 SET collation_connection      = @saved_col_connection */;
-
---
--- Final view structure for view `user_event_profile_scores`
---
-
-/*!50001 DROP VIEW IF EXISTS `user_event_profile_scores`*/;
-/*!50001 SET @saved_cs_client          = @@character_set_client */;
-/*!50001 SET @saved_cs_results         = @@character_set_results */;
-/*!50001 SET @saved_col_connection     = @@collation_connection */;
-/*!50001 SET character_set_client      = utf8 */;
-/*!50001 SET character_set_results     = utf8 */;
-/*!50001 SET collation_connection      = utf8_general_ci */;
-/*!50001 CREATE ALGORITHM=UNDEFINED */
-/*!50013 DEFINER=`etl`@`%` SQL SECURITY DEFINER */
-/*!50001 VIEW `user_event_profile_scores` AS select `profile_users`.`user_id` AS `user_id`,`profile_users`.`profile_id` AS `profile_id`,`user_event_counts`.`event_id` AS `event_id`,`user_event_counts`.`days_ago` AS `days_ago`,`user_event_counts`.`count` AS `count`,(`user_event_counts`.`count` * `event_weights`.`weight`) AS `score` from ((`profile_users` join `user_event_counts` on((`profile_users`.`user_id` = `user_event_counts`.`user_id`))) join `event_weights` on(((`profile_users`.`profile_id` = `event_weights`.`profile_id`) and (`user_event_counts`.`event_id` = `event_weights`.`event_id`)))) */;
 /*!50001 SET character_set_client      = @saved_cs_client */;
 /*!50001 SET character_set_results     = @saved_cs_results */;
 /*!50001 SET collation_connection      = @saved_col_connection */;
@@ -604,7 +539,6 @@ SET character_set_client = @saved_cs_client;
 /*!50001 SET character_set_results     = utf8 */;
 /*!50001 SET collation_connection      = utf8_general_ci */;
 /*!50001 CREATE ALGORITHM=UNDEFINED */
-/*!50013 DEFINER=`etl`@`%` SQL SECURITY DEFINER */
 /*!50001 VIEW `user_event_scores_by_day` AS select `profile_users`.`user_id` AS `user_id`,`profile_users`.`profile_id` AS `profile_id`,`user_event_counts_by_day`.`event_id` AS `event_id`,`user_event_counts_by_day`.`days_since_epoch` AS `days_since_epoch`,`user_event_counts_by_day`.`count` AS `count`,(`user_event_counts_by_day`.`count` * `event_weights`.`weight`) AS `score` from ((`profile_users` join `user_event_counts_by_day` on((`profile_users`.`user_id` = `user_event_counts_by_day`.`user_id`))) join `event_weights` on(((`profile_users`.`profile_id` = `event_weights`.`profile_id`) and (`user_event_counts_by_day`.`event_id` = `event_weights`.`event_id`)))) */;
 /*!50001 SET character_set_client      = @saved_cs_client */;
 /*!50001 SET character_set_results     = @saved_cs_results */;
@@ -622,7 +556,6 @@ SET character_set_client = @saved_cs_client;
 /*!50001 SET character_set_results     = utf8 */;
 /*!50001 SET collation_connection      = utf8_general_ci */;
 /*!50001 CREATE ALGORITHM=UNDEFINED */
-/*!50013 DEFINER=`etl`@`%` SQL SECURITY DEFINER */
 /*!50001 VIEW `user_traits_with_values` AS select `utv`.`user_id` AS `user_id`,`t`.`id` AS `trait_id`,`t`.`name` AS `trait_name`,`utv`.`last_value_id` AS `last_value_id`,`tv`.`value` AS `last_value` from ((`user_trait_values` `utv` join `user_traits` `t` on((`t`.`id` = `utv`.`trait_id`))) join `trait_values` `tv` on((`tv`.`id` = `utv`.`last_value_id`))) */;
 /*!50001 SET character_set_client      = @saved_cs_client */;
 /*!50001 SET character_set_results     = @saved_cs_results */;
@@ -640,7 +573,6 @@ SET character_set_client = @saved_cs_client;
 /*!50001 SET character_set_results     = utf8 */;
 /*!50001 SET collation_connection      = utf8_general_ci */;
 /*!50001 CREATE ALGORITHM=UNDEFINED */
-/*!50013 DEFINER=`etl`@`%` SQL SECURITY DEFINER */
 /*!50001 VIEW `users_segments` AS select `segment_current_users`.`user_id` AS `user_id`,`segment_current_users`.`profile_id` AS `profile_id`,group_concat(`segment_current_users`.`segment_id` separator ',') AS `segments` from `segment_current_users` group by `segment_current_users`.`user_id`,`segment_current_users`.`profile_id` */;
 /*!50001 SET character_set_client      = @saved_cs_client */;
 /*!50001 SET character_set_results     = @saved_cs_results */;

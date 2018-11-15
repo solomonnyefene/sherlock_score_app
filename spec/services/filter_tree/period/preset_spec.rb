@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.xdescribe FilterTree::Period::Preset do
+RSpec.describe FilterTree::Period::Preset do
   describe 'validations' do
     subject { described_class.new(type: 'preset', preset: preset) }
 
@@ -166,7 +166,7 @@ RSpec.xdescribe FilterTree::Period::Preset do
 
       it 'returns the proper SQL' do
         expect(subject.to_sql).to eq(%[
-          AND days_ago >= 0 AND days_ago <= 0
+          BETWEEN 0 AND 0
         ].squish)
       end
     end
@@ -176,7 +176,7 @@ RSpec.xdescribe FilterTree::Period::Preset do
 
       it 'returns the proper SQL' do
         expect(subject.to_sql).to eq(%[
-          AND days_ago >= 0 AND days_ago <= 1
+          BETWEEN 0 AND 1
         ].squish)
       end
     end
@@ -186,7 +186,7 @@ RSpec.xdescribe FilterTree::Period::Preset do
 
       it 'returns the proper SQL' do
         expect(subject.to_sql).to eq(%[
-          AND days_ago >= 0 AND days_ago <= 90
+          BETWEEN 0 AND 90
         ].squish)
       end
     end
@@ -196,7 +196,7 @@ RSpec.xdescribe FilterTree::Period::Preset do
 
       it 'returns the proper SQL' do
         expect(subject.to_sql).to eq(%[
-          AND days_ago >= 0 AND days_ago <= 7
+          BETWEEN 0 AND 7
         ].squish)
       end
     end

@@ -1,7 +1,5 @@
 module FilterTree
   class ScoreTrendFilter < FilterTree::Filter
-    include ReportingDB::Snippets
-
     attr_reader :db, :type, :comparison_mode, :comparison_string, :min, :max, :score_id, :negate
 
     COMPARISON_MODES = %w(
@@ -49,23 +47,7 @@ module FilterTree
             group_id,
             AVG(IF(score_today > 0, score_today, NULL)) - AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_change
           FROM user_groups
-          INNER JOIN (
-            SELECT
-              user_id,
-              1 - EXP(SUM(IF(days_ago < #{score.lookback}, score, 0))
-                      * (SELECT -lambda FROM score_parameters
-                         WHERE duration = #{score.lookback}
-                         AND profile_id = #{db.escape(profile_id)}))
-                AS score_today,
-              1 - EXP(SUM(IF(days_ago BETWEEN 1 AND #{score.lookback}, score, 0))
-                      * (SELECT -lambda FROM score_parameters
-                         WHERE duration = #{score.lookback}
-                         AND profile_id = #{db.escape(profile_id)}))
-                AS score_yesterday
-            FROM user_event_profile_scores
-            WHERE days_ago <= #{score.lookback} AND profile_id = #{db.escape(profile_id)}
-            GROUP BY user_id
-          ) AS user_scores USING (user_id)
+          INNER JOIN (#{user_scores}) AS user_scores USING (user_id)
           WHERE user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
           GROUP BY group_id
         ) group_scores
@@ -80,29 +62,35 @@ module FilterTree
           SELECT
             user_id,
             score_today - score_yesterday AS score_change
-          FROM (
-            SELECT
-              user_id,
-              1 - EXP(SUM(IF(days_ago < #{score.lookback}, score, 0))
-                      * (SELECT -lambda FROM score_parameters
-                         WHERE duration = #{score.lookback}
-                         AND profile_id = #{db.escape(profile_id)}))
-                AS score_today,
-              1 - EXP(SUM(IF(days_ago BETWEEN 1 AND #{score.lookback}, score, 0))
-                      * (SELECT -lambda FROM score_parameters
-                         WHERE duration = #{score.lookback}
-                         AND profile_id = #{db.escape(profile_id)}))
-                AS score_yesterday
-            FROM user_event_profile_scores
-            WHERE days_ago <= #{score.lookback} AND profile_id = #{db.escape(profile_id)}
-            GROUP BY user_id
-          ) user_scores
+          FROM (#{user_scores}) user_scores
         ) user_scores_2
         WHERE #{direction} AND #{where_sql}
       ].squish
     end
 
     private
+
+    def user_scores
+      %[
+        SELECT
+          user_id,
+          1 - EXP(SUM(IF(days_since_epoch >= #{today} - #{score.lookback}, score, 0))
+                  * (SELECT -lambda FROM score_parameters
+                     WHERE duration = #{score.lookback}
+                     AND profile_id = #{db.escape(profile_id)}))
+            AS score_today,
+          1 - EXP(SUM(IF(days_since_epoch < #{today} - 1, score, 0))
+                  * (SELECT -lambda FROM score_parameters
+                     WHERE duration = #{score.lookback}
+                     AND profile_id = #{db.escape(profile_id)}))
+            AS score_yesterday
+        FROM user_event_scores_by_day
+        WHERE days_since_epoch >= #{today} - #{score.lookback} - 1
+          AND days_since_epoch < #{today}
+          AND profile_id = #{db.escape(profile_id)}
+        GROUP BY user_id
+      ].squish
+    end
 
     def direction
       "score_change #{negate ? '<=' : '>='} 0"

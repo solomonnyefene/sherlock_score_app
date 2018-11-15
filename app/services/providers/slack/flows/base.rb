@@ -53,7 +53,7 @@ module Providers
         end
 
         def db
-          @db ||= ReportingDB::Connection.new(db_name)
+          @db ||= ReportingDB::Connection.new(db_name, product.timezone)
         end
 
         def db_name

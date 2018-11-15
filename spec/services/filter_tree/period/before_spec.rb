@@ -162,7 +162,7 @@ RSpec.describe FilterTree::Period::Before do
 
       it 'returns nothing' do
         expect(subject.to_sql).to eq(%[
-          days_ago BETWEEN 15 AND 90
+          BETWEEN 15 AND 90
         ].squish)
       end
     end
@@ -175,7 +175,7 @@ RSpec.describe FilterTree::Period::Before do
 
       it 'returns nothing' do
         expect(subject.to_sql).to eq(%[
-          days_ago BETWEEN 2 AND 90
+          BETWEEN 2 AND 90
         ].squish)
       end
     end
@@ -184,7 +184,7 @@ RSpec.describe FilterTree::Period::Before do
   describe '#to_timestamp_sql' do
     let(:filter) { described_class.new(type: 'before', date: date, db: db, timezone: 'UTC') }
 
-    subject { filter.to_timestamp_sql('created_at') }
+    subject { filter.to_timestamp_sql }
 
     context 'when static' do
       let(:date) { '2017-01-15' }
@@ -192,7 +192,7 @@ RSpec.describe FilterTree::Period::Before do
       it 'is a date expression' do
         # 1484524799000 => 2017-01-15T23:59:59.999Z
         expect(subject).to eq(%[
-          (created_at) BETWEEN 86400000 AND 1484524799000
+          BETWEEN 86400000 AND 1484524799000
         ].squish)
       end
     end
@@ -206,7 +206,7 @@ RSpec.describe FilterTree::Period::Before do
       it 'is a date expression' do
         # 1485647999000 => 2017-01-28T23:59:59.000Z
         expect(subject).to eq(%[
-          (created_at) BETWEEN 86400000 AND 1485647999000
+          BETWEEN 86400000 AND 1485647999000
         ].squish)
       end
     end

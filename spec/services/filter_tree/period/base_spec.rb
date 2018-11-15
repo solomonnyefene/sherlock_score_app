@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.xdescribe FilterTree::Period::Base do
+RSpec.describe FilterTree::Period::Base do
   describe 'validations' do
     let(:attrs) { {} }
 

@@ -28,7 +28,7 @@ module ReportingDB
     # ```
     def active_users(profile_id, lookback: 7, by: 'score', order: 'DESC', limit: 50, offset: 0)
       cases = weighted_event_map(profile_id).map do |id, name|
-        ", SUM(IF(event_id = #{escape(id)} AND days_ago < #{escape(lookback)}, count, 0)) AS `#{escape(name)}`"
+        ", SUM(IF(event_id = #{escape(id)} AND days_since_epoch >= #{today} - #{escape(lookback)}, count, 0)) AS `#{escape(name)}`"
       end
 
       query(%[
@@ -40,24 +40,27 @@ module ReportingDB
         FROM (
           SELECT
             user_id,
-            1 - EXP(SUM(IF(days_ago < ?, score, 0))
+            1 - EXP(SUM(IF(days_since_epoch >= #{today} - ?, score, 0))
                     * (SELECT -lambda FROM score_parameters
                        WHERE duration = ?
                        AND profile_id = ?))
               AS score,
-            1 - EXP(SUM(IF(days_ago BETWEEN 1 AND ?, score, 0))
+            1 - EXP(SUM(IF(days_since_epoch >= #{today - 1} - ? AND
+                           days_since_epoch < #{today - 1}, score, 0))
                     * (SELECT -lambda FROM score_parameters
                        WHERE duration = ?
                        AND profile_id = ?))
               AS score_yesterday,
-            1 - EXP(SUM(IF(days_ago >= ? AND days_ago < ? * 2, score, 0))
+            1 - EXP(SUM(IF(days_since_epoch < #{today} - ?, score, 0))
                     * (SELECT -lambda FROM score_parameters
                        WHERE duration = ?
                        AND profile_id = ?))
               AS score_last_period
             #{cases.join(' ')}
-          FROM user_event_profile_scores
-          WHERE days_ago < ? * 2 AND profile_id = ?
+          FROM user_event_scores_by_day
+          WHERE days_since_epoch >= #{today} - ? * 2
+            AND days_since_epoch < #{today}
+            AND profile_id = ?
           GROUP BY user_id
         ) AS scores
         INNER JOIN user_trait_values utv
@@ -69,7 +72,7 @@ module ReportingDB
         ORDER BY `#{escape(by)}` #{escape(order)}, email DESC
         LIMIT ?
         OFFSET ?
-      ].squish, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, lookback, lookback,
+      ].squish, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, lookback,
         profile_id, lookback, profile_id, limit, offset).to_a
     end
 
@@ -86,10 +89,11 @@ module ReportingDB
         FROM profile_users
         INNER JOIN (
           SELECT DISTINCT user_id
-          FROM user_event_counts
-          INNER JOIN event_weights
-            ON user_event_counts.event_id = event_weights.event_id AND profile_id = ?
-          WHERE days_ago < ?
+          FROM user_event_counts_by_day
+          INNER JOIN event_weights USING (event_id)
+          WHERE profile_id = ?
+            AND days_since_epoch >= #{today} - ?
+            AND days_since_epoch < #{today}
         ) active_users USING (user_id)
         WHERE profile_id = ?
           AND profile_users.user_id NOT IN (#{BLACKLISTED_USERS})
@@ -119,24 +123,27 @@ module ReportingDB
         FROM (
           SELECT
             user_id,
-            SUM(IF(days_ago < ?, score, 0)) AS raw_score_today,
-            1 - EXP(SUM(IF(days_ago < ?, score, 0))
+            SUM(IF(days_since_epoch >= #{today} - ?, score, 0)) AS raw_score_today,
+            1 - EXP(SUM(IF(days_since_epoch >= #{today} - ?, score, 0))
                     * (SELECT -lambda FROM score_parameters
                        WHERE duration = ?
                        AND profile_id = ?))
               AS score,
-            1 - EXP(SUM(IF(days_ago BETWEEN 1 AND ?, score, 0))
+            1 - EXP(SUM(IF(days_since_epoch >= #{today - 1} - ? AND
+                           days_since_epoch < #{today - 1}, score, 0))
                     * (SELECT -lambda FROM score_parameters
                        WHERE duration = ?
                        AND profile_id = ?))
               AS score_yesterday,
-            1 - EXP(SUM(IF(days_ago BETWEEN ? AND (? * 2 - 1), score, 0))
+            1 - EXP(SUM(IF(days_since_epoch < #{today} - ?, score, 0))
                     * (SELECT -lambda FROM score_parameters
                        WHERE duration = ?
                        AND profile_id = ?))
               AS score_last_period
-          FROM user_event_profile_scores
-          WHERE days_ago < ? * 2 AND profile_id = ?
+          FROM user_event_scores_by_day
+          WHERE days_since_epoch >= #{today} - ? * 2
+            AND days_since_epoch < #{today}
+            AND profile_id = ?
           GROUP BY user_id
           HAVING raw_score_today > 0
         ) AS score_table
@@ -150,7 +157,7 @@ module ReportingDB
         LIMIT ?
         OFFSET ?
       ].squish, lookback, lookback, lookback, profile_id, lookback, lookback,
-        profile_id, lookback, lookback, lookback, profile_id, lookback, profile_id, limit, offset).to_a
+        profile_id, lookback, lookback, profile_id, lookback, profile_id, limit, offset).to_a
     end
 
     # Returns the user id, email, score and event count for
@@ -182,28 +189,32 @@ module ReportingDB
         FROM (
           SELECT
             profile_users.user_id,
-            SUM(IF(user_event_counts.event_id = ? AND days_ago < ?, count, 0)) AS event_count,
-            1 - EXP(SUM(IF(days_ago < ?, count * weight, 0))
+            SUM(IF(user_event_counts_by_day.event_id = ? AND
+                   days_since_epoch >= #{today} - ?, count, 0)) AS event_count,
+            1 - EXP(SUM(IF(days_since_epoch >= #{today} - ?, count * weight, 0))
                     * (SELECT -lambda FROM score_parameters
                        WHERE duration = ?
                        AND profile_id = ?))
               AS score,
-            1 - EXP(SUM(IF(days_ago BETWEEN 1 AND ?, count * weight, 0))
+            1 - EXP(SUM(IF(days_since_epoch >= #{today - 1} - ? AND
+                           days_since_epoch < #{today - 1}, count * weight, 0))
                     * (SELECT -lambda FROM score_parameters
                        WHERE duration = ?
                        AND profile_id = ?))
               AS score_yesterday,
-            1 - EXP(SUM(IF(days_ago BETWEEN ? AND (? * 2 - 1), count * weight, 0))
+            1 - EXP(SUM(IF(days_since_epoch < #{today} - ?, count * weight, 0))
                     * (SELECT -lambda FROM score_parameters
                        WHERE duration = ?
                        AND profile_id = ?))
               AS score_last_period
           FROM profile_users
-            INNER JOIN user_event_counts USING (user_id)
-            LEFT JOIN event_weights
-              ON profile_users.profile_id = event_weights.profile_id
-              AND user_event_counts.event_id = event_weights.event_id
-          WHERE days_ago < ? * 2 AND profile_users.profile_id = ?
+          INNER JOIN user_event_counts_by_day USING (user_id)
+          LEFT JOIN event_weights
+            ON profile_users.profile_id = event_weights.profile_id
+            AND user_event_counts_by_day.event_id = event_weights.event_id
+          WHERE days_since_epoch >= #{today} - ? * 2
+            AND days_since_epoch < #{today}
+            AND profile_users.profile_id = ?
           GROUP BY profile_users.user_id
           HAVING event_count > 0
         ) AS score_table
@@ -216,7 +227,7 @@ module ReportingDB
         ORDER BY count DESC
         LIMIT ?
       ].squish, event_id, lookback, lookback, lookback, profile_id, lookback, lookback,
-        profile_id, lookback, lookback, lookback, profile_id, lookback, profile_id, limit).to_a
+        profile_id, lookback, lookback, profile_id, lookback, profile_id, limit).to_a
     end
 
     # Returns a list of user IDs and emails for users with emails approximating
@@ -234,45 +245,50 @@ module ReportingDB
       query(%[
         SELECT
           profile_users.user_id AS id,
-          last_value AS email,
+          tv.value AS email,
           score,
           score_yesterday,
           score_last_period,
           (score - score_yesterday) as score_change
         FROM profile_users
-        INNER JOIN user_traits_with_values utrv
-          ON profile_users.user_id = utrv.user_id AND utrv.trait_name = "email"
+        INNER JOIN user_trait_values utv
+           ON utv.user_id = profile_users.user_id
+          AND utv.trait_id = (SELECT id FROM user_traits WHERE name = 'email')
+        INNER JOIN trait_values tv ON tv.id = last_value_id
         LEFT JOIN (
           SELECT
             user_id,
-            SUM(IF(days_ago < ?, score, 0)) AS raw_score_today,
-            1 - EXP(SUM(IF(days_ago < ?, score, 0))
+            SUM(IF(days_since_epoch >= #{today} - ?, score, 0)) AS raw_score_today,
+            1 - EXP(SUM(IF(days_since_epoch >= #{today} - ?, score, 0))
                     * (SELECT -lambda FROM score_parameters
                        WHERE duration = ?
                        AND profile_id = ?))
               AS score,
-            1 - EXP(SUM(IF(days_ago BETWEEN 1 AND ?, score, 0))
+            1 - EXP(SUM(IF(days_since_epoch >= #{today - 1} - ? AND
+                           days_since_epoch < #{today - 1}, score, 0))
                     * (SELECT -lambda FROM score_parameters
                        WHERE duration = ?
                        AND profile_id = ?))
               AS score_yesterday,
-            1 - EXP(SUM(IF(days_ago BETWEEN ? AND (? * 2 - 1), score, 0))
+            1 - EXP(SUM(IF(days_since_epoch < #{today} - ?, score, 0))
                     * (SELECT -lambda FROM score_parameters
                        WHERE duration = ?
                        AND profile_id = ?))
               AS score_last_period
-          FROM user_event_profile_scores
-          WHERE days_ago < ? * 2 AND profile_id = ?
+          FROM user_event_scores_by_day
+          WHERE days_since_epoch >= #{today} - ? * 2
+            AND days_since_epoch < #{today}
+            AND profile_id = ?
           GROUP BY user_id
           HAVING raw_score_today > 0
         ) user_scores ON user_scores.user_id = profile_users.user_id
         WHERE profile_id = ?
-          AND last_value LIKE CONCAT('%', ?, '%')
+          AND tv.value LIKE CONCAT('%', ?, '%')
         ORDER BY score DESC
         LIMIT ?
         OFFSET ?
       ].squish, lookback, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback,
-        lookback, lookback, profile_id, lookback, profile_id, profile_id, email, limit, offset).to_a
+        lookback, profile_id, lookback, profile_id, profile_id, email, limit, offset).to_a
     end
 
     # Returns a mapping of event id to event name for weighted events

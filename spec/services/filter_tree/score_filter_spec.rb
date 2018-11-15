@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.xdescribe FilterTree::ScoreFilter do
+RSpec.describe FilterTree::ScoreFilter do
   let(:user) { create(:user, :registered) }
   let(:product) { user.products.first }
   let(:score) { create(:score, product: product) }
@@ -13,7 +13,7 @@ RSpec.xdescribe FilterTree::ScoreFilter do
     let(:type) { 'score' }
     let(:score_id) { score.id }
 
-    subject { described_class.new(type: type, scoreId: score_id, comparisonMode: comparison_mode, db: db, timezone: 'UTC') }
+    subject { described_class.new(type: type, scoreId: score_id, comparisonMode: comparison_mode, negate: false, profile_id: score_id, db: db, timezone: 'UTC') }
 
     context 'when type is score' do
       it 'is valid' do

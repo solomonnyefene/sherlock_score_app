@@ -4,7 +4,7 @@ namespace :scores do
     Product.find_in_batches.each do |batch|
       batch.each do |product|
         begin
-          connection = ReportingDB::Connection.new(product.reporting_database)
+          connection = ReportingDB::Connection.new(product.reporting_database, product.timezone)
 
           scores = connection.query(%[
             SELECT DISTINCT(profile_id) FROM profile_users;

@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.xdescribe FilterTree::Period do
+RSpec.describe FilterTree::Period do
   describe '.from_type' do
     let(:attrs) { { type: type, date: value, timezone: 'UTC' } }
     subject { FilterTree::Period.from_type(attrs) }

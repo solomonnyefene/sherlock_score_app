@@ -1,14 +1,12 @@
 module FilterTree
   class LogicalOperator < FilterTree::Filter
-    include ReportingDB::Snippets
-
     LOGICAL_OPERATORS = %w(and or xor).freeze
 
     attr_reader :operands, :type
 
     validates :type, inclusion: {
       in: LOGICAL_OPERATORS,
-      message: "must be #{LOGICAL_OPERATORS.map(&:inspect).join(', ')}"
+      message: "must be one of #{LOGICAL_OPERATORS.map(&:inspect).join(', ')}"
     }
     validates :operands, presence: true
     validate :children

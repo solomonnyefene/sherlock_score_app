@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.xdescribe FilterTree::PropertyFilter do
+RSpec.describe FilterTree::PropertyFilter do
   let(:type) { 'property' }
 
   it_behaves_like :particle_filters

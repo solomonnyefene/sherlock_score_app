@@ -91,11 +91,14 @@ module App
     private
 
     def with_reporting_db(&_block)
-      db = ReportingDB::Connection.new(@score.product.reporting_database)
+      product = @score.product
+      db = ReportingDB::Connection.new(product.reporting_database, product.timezone)
 
-      yield db
-
-      db.close
+      begin
+        yield db
+      ensure
+        db.close
+      end
     end
 
     def query_params

@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.xdescribe FilterTree::ScoreConfig do
+RSpec.describe FilterTree::ScoreConfig do
   let(:query_params) { {} }
   let(:lookback) { 30 * 24 * 60 * 60 * 1000 }
 

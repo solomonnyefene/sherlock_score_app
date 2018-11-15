@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.xdescribe FilterTree::Period::Between do
+RSpec.describe FilterTree::Period::Between do
   describe 'validations' do
     let(:attrs) { { type: 'between', date: date } }
 
@@ -304,7 +304,7 @@ RSpec.xdescribe FilterTree::Period::Between do
 
       it 'returns nothing' do
         expect(subject.to_sql).to eq(%[
-          AND days_ago >= 0 AND days_ago <= 15
+          BETWEEN 0 AND 15
         ].squish)
       end
     end
@@ -317,7 +317,7 @@ RSpec.xdescribe FilterTree::Period::Between do
 
       it 'returns nothing' do
         expect(subject.to_sql).to eq(%[
-          AND days_ago >= 0 AND days_ago <= 1
+          BETWEEN 0 AND 1
         ].squish)
       end
     end

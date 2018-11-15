@@ -20,7 +20,7 @@ RSpec.shared_examples_for :particle_filters do
       it 'includes a descriptive error message' do
         subject.valid?
 
-        expect(subject.errors.full_messages).to include 'Type must be one of "event", "property", "group_trait", "score", "score_trend"'
+        expect(subject.errors.full_messages).to include 'Type must be one of "event", "property", "group_trait", "score", "score_trend", "count"'
       end
     end
 

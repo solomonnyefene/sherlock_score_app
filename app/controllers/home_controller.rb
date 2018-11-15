@@ -21,7 +21,7 @@ class HomeController < KmAuthenticatedController
 
   def db
     begin
-      @db ||= ReportingDB::Connection.new(@product.reporting_database)
+      @db ||= ReportingDB::Connection.new(@product.reporting_database, @product.timezone)
     rescue Mysql2::Error => e
       raise unless e.message.starts_with? 'Unknown database'
     end

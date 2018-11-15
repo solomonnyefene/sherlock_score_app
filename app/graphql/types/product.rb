@@ -14,7 +14,7 @@ Types::Product = GraphQL::ObjectType.define do
   field :scores do
     type !types[!Types::ScoreType]
     resolve -> (product, args, ctx) {
-      db = ReportingDB::Connection.new(product.reporting_database)
+      db = ReportingDB::Connection.new(product.reporting_database, product.timezone)
       ctx[:db] = db
 
       product.scores

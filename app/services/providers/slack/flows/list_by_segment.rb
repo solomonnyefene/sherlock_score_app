@@ -157,18 +157,20 @@ module Providers
             LEFT JOIN (
               SELECT
                 user_id,
-                1 - EXP(SUM(IF(days_ago < ?, score, 0))
+                1 - EXP(SUM(IF(days_since_epoch >= #{today} - ?, score, 0))
                         * (SELECT -lambda FROM score_parameters
                            WHERE duration = ?
                            AND profile_id = ?))
                   AS score,
-                1 - EXP(SUM(IF(days_ago BETWEEN 1 AND ?, score, 0))
+                1 - EXP(SUM(IF(days_since_epoch < #{today - 1}, score, 0))
                         * (SELECT -lambda FROM score_parameters
                            WHERE duration = ?
                            AND profile_id = ?))
                   AS score_yesterday
-              FROM user_event_profile_scores
-              WHERE days_ago <= ? AND profile_id = ?
+              FROM user_event_scores_by_day
+              WHERE days_since_epoch >= #{today} - ? - 1
+                AND days_since_epoch < #{today}
+                AND profile_id = ?
               GROUP BY user_id
             ) user_scores USING (user_id)
             LEFT JOIN user_traits_with_values e
@@ -178,7 +180,7 @@ module Providers
             ORDER BY score DESC
             LIMIT #{ LIMIT }
             OFFSET #{ offset }
-          ].squish, score.lookback, score.lookback, score.id, score.lookback, score.lookback, score.id,
+          ].squish, score.lookback, score.lookback, score.id, score.lookback, score.id,
             score.lookback, score.id, segment_id, score.id).to_a
         end
 

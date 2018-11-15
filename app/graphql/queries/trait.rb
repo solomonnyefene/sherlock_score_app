@@ -18,7 +18,7 @@ Queries::Trait = GraphQL::ObjectType.define do
       product = Product.find(args[:product_id]) rescue nil
       raise GraphQL::ExecutionError, "Can't find Product." unless product
 
-      db = ReportingDB::Connection.new(product.reporting_database)
+      db = ReportingDB::Connection.new(product.reporting_database, product.timezone)
       events = db.traits()
       db.close
 

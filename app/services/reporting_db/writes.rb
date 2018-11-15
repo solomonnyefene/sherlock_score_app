@@ -37,8 +37,9 @@ module ReportingDB
       LOOKBACKS.each do |lookback|
         quantile_count = query(%[
           SELECT FLOOR(? * COUNT(DISTINCT user_id)) quantile_count
-          FROM user_event_profile_scores
-          WHERE days_ago < ?
+          FROM user_event_scores_by_day
+          WHERE days_since_epoch >= #{today} - ?
+            AND days_since_epoch < #{today}
             AND user_id NOT IN (#{BLACKLISTED_USERS})
             AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
             AND profile_id = ?
@@ -46,8 +47,9 @@ module ReportingDB
 
         threshold = query(%[
           SELECT SUM(score) threshold
-          FROM user_event_profile_scores
-          WHERE days_ago < ?
+          FROM user_event_scores_by_day
+          WHERE days_since_epoch >= #{today} - ?
+            AND days_since_epoch < #{today}
             AND user_id NOT IN (#{BLACKLISTED_USERS})
             AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
             AND profile_id = ?

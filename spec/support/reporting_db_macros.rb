@@ -12,10 +12,12 @@ module ReportingDBMacros
       columns: %w[user_id profile_id],
       values: [id, profile_id]
     )
+
+    today = Time.now.to_i / 86_400
     seed(
-      table: 'user_event_counts',
-      columns: %w[user_id event_id days_ago count],
-      values: [id, event_id, 1, 1]
+      table: 'user_event_counts_by_day',
+      columns: %w[user_id event_id days_since_epoch count],
+      values: [id, event_id, today - 1, 1]
     )
   end
 
@@ -57,7 +59,7 @@ module ReportingDBMacros
   end
 
   def db
-    @db ||= ReportingDB::Connection.new(ENV['MOCK_PRODUCT_DATABASE'])
+    @db ||= ReportingDB::Connection.new(ENV['MOCK_PRODUCT_DATABASE'], 'UTC')
   end
 
   def close!

@@ -55,11 +55,12 @@ class Product < ApplicationRecord
   private
 
   def with_reporting_db(&_block)
-    db = ReportingDB::Connection.new(reporting_database)
+    db = ReportingDB::Connection.new(reporting_database, timezone)
 
-    value = yield db
-
-    db.close
-    value
+    begin
+      yield db
+    ensure
+      db.close
+    end
   end
 end

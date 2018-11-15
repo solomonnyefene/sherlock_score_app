@@ -1,7 +1,5 @@
 module FilterTree
   class ScoreFilter < FilterTree::Filter
-    include ReportingDB::Snippets
-
     attr_reader :db, :type, :comparison_mode, :comparison_string, :min, :max, :score_id, :negate
 
     COMPARISON_MODES = %w(
@@ -50,16 +48,7 @@ module FilterTree
             AVG(score_today) AS score_today
           FROM user_groups
           INNER JOIN (
-            SELECT
-              user_id,
-              1 - EXP(SUM(score)
-                      * (SELECT -lambda FROM score_parameters
-                         WHERE duration = #{score.lookback}
-                         AND profile_id = #{db.escape(profile_id)}))
-                AS score_today
-            FROM user_event_profile_scores
-            WHERE days_ago < #{score.lookback} AND profile_id = #{db.escape(profile_id)}
-            GROUP BY user_id
+            #{user_scores}
             HAVING score_today > 0
           ) AS user_scores USING (user_id)
           WHERE user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
@@ -72,19 +61,27 @@ module FilterTree
     def user_sql
       %[
         SELECT user_id
-        FROM (
-          SELECT
-            user_id,
-            1 - EXP(SUM(score)
-                    * (SELECT -lambda FROM score_parameters
-                       WHERE duration = #{score.lookback}
-                       AND profile_id = #{db.escape(profile_id)}))
-              AS score_today
-          FROM user_event_profile_scores
-          WHERE days_ago < #{score.lookback} AND profile_id = #{db.escape(profile_id)}
-          GROUP BY user_id
-        ) user_scores
+        FROM (#{user_scores}) user_scores
         WHERE #{negate ? 'NOT' : ''} (#{where_sql})
+      ].squish
+    end
+
+    private
+
+    def user_scores
+      %[
+        SELECT
+          user_id,
+          1 - EXP(SUM(score)
+                  * (SELECT -lambda FROM score_parameters
+                     WHERE duration = #{score.lookback}
+                     AND profile_id = #{db.escape(profile_id)}))
+            AS score_today
+        FROM user_event_scores_by_day
+        WHERE days_since_epoch >= #{today} - #{score.lookback}
+          AND days_since_epoch < #{today}
+          AND profile_id = #{db.escape(profile_id)}
+        GROUP BY user_id
       ].squish
     end
 
@@ -101,8 +98,6 @@ module FilterTree
         "score_today > 0"
       end
     end
-
-    private
 
     def score
       @score ||= Score.find(score_id)

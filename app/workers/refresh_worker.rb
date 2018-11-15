@@ -38,8 +38,10 @@ class RefreshWorker
   end
 
   def db
+    product = score.product
     @db ||= ReportingDB::Connection.new(
-      score.product.reporting_database,
+      product.reporting_database,
+      product.timezone,
       read_timeout: 720,
       write_timeout: 720
     )
