@@ -10,7 +10,7 @@ module FilterTree
         WHERE group_id IN (
           SELECT group_id
           FROM group_traits_with_values
-          WHERE trait_id = #{escaped_property}
+          WHERE trait_id = #{db.id_for_group_trait(escaped_property)}
             AND #{negate ? 'NOT' : ''} (#{comparison_sql})
         )
       ].squish
