@@ -16,6 +16,7 @@ import SegmentsMenu from 'components/segments_menu';
 import lookup from 'decorators/simple_lookup';
 import SegmentTitle from 'components/segment_title';
 import find from 'lodash/find';
+import ActivityTable from 'features/accounts/containers/index/activity_table';
 
 const path = ({ scoresStore }) => {
   const scoreId = scoresStore.currentScoreId;
@@ -146,11 +147,9 @@ class Accounts extends React.Component {
                 <TabbedView.View tab="accounts" label="Accounts">
                   <AccountsTable segment={selectedSegmentId} />
                 </TabbedView.View>
-                <TabbedView.View
-                  tab="activity"
-                  label="Activity Breakdown"
-                  hidden
-                />
+                <TabbedView.View tab="activity" label="Activity Breakdown">
+                  <ActivityTable segment={selectedSegmentId} />
+                </TabbedView.View>
               </TabbedView>
             </Card>
           </div>

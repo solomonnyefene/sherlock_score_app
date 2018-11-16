@@ -60,7 +60,6 @@ const COLUMNS = [
   }
 ];
 
-
 @observer
 class AccountsTable extends React.Component {
   static propTypes = {
