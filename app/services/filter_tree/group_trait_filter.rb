@@ -10,7 +10,7 @@ module FilterTree
         WHERE group_id IN (
           SELECT group_id
           FROM group_traits_with_values
-          WHERE trait_id = #{db.escape(property)}
+          WHERE trait_id = #{escaped_property}
             AND #{negate ? 'NOT' : ''} (#{comparison_sql})
         )
       ].squish
@@ -25,15 +25,15 @@ module FilterTree
     def comparison_sql
       case comparison_mode
       when 'empty' then 'last_value IS NULL'
-      when 'contains' then "last_value LIKE '%#{db.escape(comparison_string)}%'"
-      when 'starts_with' then "last_value LIKE '#{db.escape(comparison_string)}%'"
-      when 'begins_with' then "last_value LIKE '#{db.escape(comparison_string)}%'"
-      when 'ends_with' then "last_value LIKE '%#{db.escape(comparison_string)}'"
-      when 'equals' then "last_value = '#{db.escape(comparison_string)}'"
-      when 'greater_than' then "last_value > #{db.escape(comparison_string)}"
-      when 'less_than' then "last_value < #{db.escape(comparison_string)}"
-      when 'greater_than_or_equal_to' then "last_value >= #{db.escape(comparison_string)}"
-      when 'less_than_or_equal_to' then "last_value <= #{db.escape(comparison_string)}"
+      when 'contains' then "last_value LIKE '%#{escaped_comparison_string}%'"
+      when 'starts_with' then "last_value LIKE '#{escaped_comparison_string}%'"
+      when 'begins_with' then "last_value LIKE '#{escaped_comparison_string}%'"
+      when 'ends_with' then "last_value LIKE '%#{escaped_comparison_string}'"
+      when 'equals' then "last_value = '#{escaped_comparison_string}'"
+      when 'greater_than' then "last_value > #{escaped_comparison_string}"
+      when 'less_than' then "last_value < #{escaped_comparison_string}"
+      when 'greater_than_or_equal_to' then "last_value >= #{escaped_comparison_string}"
+      when 'less_than_or_equal_to' then "last_value <= #{escaped_comparison_string}"
       when 'in_range' then "last_value BETWEEN #{db.escape(min)} AND #{db.escape(max)}"
       when 'in' then "last_value IN (#{db.escape(comparison_items)})"
       else

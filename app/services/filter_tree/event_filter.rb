@@ -33,8 +33,7 @@ module FilterTree
     end
 
     def to_sql
-      meth = "#{scope}_sql"
-      send(meth)
+      user_segment? ? user_sql : account_sql
     end
 
     def event
