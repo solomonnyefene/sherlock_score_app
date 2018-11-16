@@ -87,7 +87,7 @@ class GroupAssociationWorker
   end
 
   def with_reporting_db(&_block)
-    db = ReportingDB::Connection.new(@product.reporting_database)
+    db = ReportingDB::Connection.new(@product.reporting_database, @product.timezone)
 
     yield db
 
@@ -95,7 +95,7 @@ class GroupAssociationWorker
   rescue Mysql2::Error => e
     logfmt(level: :error, msg: e.message)
   ensure
-    db.close
+    db&.close
   end
 
   def to_insert_value(result)
