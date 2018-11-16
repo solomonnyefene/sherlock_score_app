@@ -87,7 +87,7 @@ class GroupAssociationWorker
   end
 
   def with_reporting_db(&_block)
-    db = ReportingDB::Connection.new(@product.reporting_database)
+    db = ReportingDB::Connection.new(@product.reporting_database, @product.timezone)
 
     yield db
 
