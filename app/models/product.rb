@@ -28,7 +28,7 @@ class Product < ApplicationRecord
     set_trait = with_reporting_db do |db|
       if db.has_group_traits?
         account_display_name_mapping || DISPLAY_TRAIT_FALLBACKS.find do |trait|
-          group_trait_exists?(trait)
+          db.group_trait_exists?(trait)
         end
       else
         account_display_name_mapping
