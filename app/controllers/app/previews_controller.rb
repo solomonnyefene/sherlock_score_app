@@ -9,6 +9,7 @@ module App
         @filter_tree = FilterTree::Filter.from_type(db: db, timezone: product.timezone, **filter_tree_params)
 
         if @filter_tree.valid?
+          binding.pry
           @preview = @filter_tree.user_segment? ?
             db.preview_user_segment(**preview_params) :
             db.preview_account_segment(**preview_params)

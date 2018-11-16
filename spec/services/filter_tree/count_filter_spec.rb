@@ -124,10 +124,13 @@ RSpec.describe FilterTree::CountFilter do
 
         it 'returns an appropriate SQL query' do
           expect(subject.to_sql).to eq(%[
-            SELECT group_id, COUNT(user_id) AS count
-            FROM user_groups
-            GROUP BY group_id
-            HAVING count > 10
+            SELECT group_id
+            FROM (
+              SELECT group_id, COUNT(user_id) AS count
+              FROM user_groups
+              GROUP BY group_id
+              HAVING count > 10
+            ) AS total_users_query
           ].squish)
         end
       end
@@ -143,15 +146,18 @@ RSpec.describe FilterTree::CountFilter do
 
         it 'returns an appropriate SQL query' do
           expect(subject.to_sql).to eq(%[
-            SELECT group_id, COUNT(DISTINCT(user_id)) AS count
-            FROM user_groups
-            INNER JOIN user_event_scores_by_day USING(user_id)
-            WHERE profile_id = #{score.id}
-              AND score > 0
-              AND days_since_epoch >= 17847 - #{score.lookback}
-              AND days_since_epoch < 17847
-            GROUP BY group_id
-            HAVING count > 10
+            SELECT group_id
+            FROM (
+              SELECT group_id, COUNT(DISTINCT(user_id)) AS count
+              FROM user_groups
+              INNER JOIN user_event_scores_by_day USING(user_id)
+              WHERE profile_id = #{score.id}
+                AND score > 0
+                AND days_since_epoch >= 17847 - #{score.lookback}
+                AND days_since_epoch < 17847
+              GROUP BY group_id
+              HAVING count > 10
+            ) AS active_users_query
           ].squish)
         end
       end
