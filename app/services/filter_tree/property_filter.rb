@@ -11,7 +11,7 @@ module FilterTree
       %[
         SELECT DISTINCT group_id
         FROM group_traits_with_values
-        WHERE trait_id = #{db.id_for_group_trait(escaped_property)}
+        WHERE trait_id = #{property}
           AND #{negate ? 'NOT' : ''} (#{comparison_sql})
       ].squish
     end
@@ -20,7 +20,7 @@ module FilterTree
       %[
         SELECT DISTINCT user_id
         FROM user_traits_with_values
-        WHERE trait_id = #{db.id_for_user_trait(escaped_property)}
+        WHERE trait_id = #{property}
           AND #{negate ? 'NOT' : ''} (#{comparison_sql})
       ].squish
     end
