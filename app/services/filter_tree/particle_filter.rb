@@ -88,12 +88,12 @@ module FilterTree
       comparison_mode == 'in'
     end
 
-    def escaped_property
-      @escaped_property ||= db.escape(property.to_s.downcase)
-    end
-
     def escaped_comparison_string
       @escaped_comparison_string ||= db.escape(comparison_string.to_s.downcase)
+    end
+
+    def escaped_comparison_items
+      @escaped_comparison_items ||= db.escape(comparison_items.map { |i| i.to_s.downcase })
     end
   end
 end
