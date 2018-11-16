@@ -17,27 +17,30 @@ const COLUMNS = [
     id: 'email',
     name: 'Identity',
     width: 280,
-    render: ({ row: { id, email } }) => <Identity cellData={{ id, email }} />,
+    render: ({ row: { id, email, _original } }) => (
+      <Identity cellData={{ id: id || _original.id, email }} />
+    ),
     accessor: row => row.email,
   },
   {
     id: 'score',
     name: 'Score',
-    width: 110,
+    width: 140,
     render: ({ value }) => <Donut value={ round(value * 100, 1) } />,
     accessor: row => row.score,
   },
   {
     id: 'score_change',
     name: 'Change',
-    width: 110,
+    width: 140,
     render: ({ value }) => <ScoreChange value={value} />,
     accessor: row => row.score_change,
   },
   {
     id: 'last_seen',
     name: 'Last Active',
-    width: 110,
+    width: 140,
+    defaultSortDesc: false,
     render: ({ value }) => {
       if (isNil(value)) {
         return '-';
@@ -56,7 +59,7 @@ const COLUMNS = [
   {
     id: 'first_seen',
     name: 'Tenure',
-    width: 110,
+    width: 140,
     render: ({ value }) => value ? moment.unix(value / 1000).fromNow(true) : 'N/A',
     accessor: row => row.first_seen
   },
@@ -157,6 +160,7 @@ export default class UserTableContainer extends React.Component {
           <Table
             manual
             fixedFirstCol
+            defaultSortDesc
             pages={pages}
             loading={!account}
             onFetchData={this.fetchData}

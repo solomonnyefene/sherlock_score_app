@@ -85,7 +85,6 @@ export default class ActivityTableContainer extends React.Component {
     return (
       <React.Fragment>
         <Table
-          sortable={false}
           columns={COLUMNS}
           data={filteredData}
           pageSize={filteredData.length}
