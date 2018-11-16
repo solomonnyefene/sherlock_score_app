@@ -81,15 +81,15 @@ export default class ActivityTable extends React.Component {
     this.props.handleLookback(key);
   };
 
-  handleSort = ({ sortBy, sortDirection }) => {
-    const { handleSort } = this.props;
+  // handleSort = ({ sortBy, sortDirection }) => {
+  //   const { handleSort } = this.props;
 
-    handleSort({ by: sortBy, order: sortDirection });
-  };
+  //   handleSort({ by: sortBy, order: sortDirection });
+  // };
 
-  onPageChange = (page) => {
-    this.props.handleOffset((page - 1) * this.props.perPage);
-  };
+  // onPageChange = (page) => {
+  //   this.props.handleOffset((page - 1) * this.props.perPage);
+  // };
 
   render() {
     const { events, isLoading } = this.props;
