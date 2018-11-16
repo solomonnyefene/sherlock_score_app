@@ -40,6 +40,7 @@ const COLUMNS = [
     id: 'last_seen',
     name: 'Last Active',
     width: 140,
+    defaultSortDesc: false,
     render: ({ value }) => {
       if (isNil(value)) {
         return '-';
@@ -159,6 +160,7 @@ export default class UserTableContainer extends React.Component {
           <Table
             manual
             fixedFirstCol
+            defaultSortDesc
             pages={pages}
             loading={!account}
             onFetchData={this.fetchData}
