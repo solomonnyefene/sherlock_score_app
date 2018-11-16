@@ -1,0 +1,71 @@
+<% if ENV['RAILS_ENV'] != "production" %>
+  <script type="text/javascript">
+    const handler = {
+      get(target, name) {
+        return () => {
+          console.info(`Ignoring ${ name } analytics call because not prod. 👻`);
+        };
+      },
+      set(target, name) {
+        return () => {
+          console.info(`Ignoring ${ name } analytics call because not prod. 👻`);
+        };
+      }
+    };
+
+    window.analytics = new Proxy({}, handler);
+  </script>
+<% else %>
+  <%= render "shared/tracking" %>
+<% end %>
+
+<script type="text/javascript">
+  <% if !(defined? current_user) || !current_user %>
+    console.log('No current_user defined.');
+  <% else %>
+    const userEmail = '<%= current_user&.email %>';
+    const userTraits = {
+      name: '<%= current_user&.name %>',
+      email: '<%= current_user&.email %>',
+      createdAt: '<%= current_user&.created_at&.iso8601 %>',
+      'User role': '<%= current_user&.role %>'
+    };
+
+    // TODO Remove console log after initial validation on production
+    console.info('Identifying user', userEmail, userTraits);
+    analytics.identify(userEmail, userTraits);
+    analytics.page();
+
+    <% if !(defined? current_product) || !current_product&.id %>
+      console.log('No current_product defined.');
+    <% else %>
+      const groupId = '<%= current_product&.id %>';
+      const groupTraits = {
+        'Account Name': '<%= User.owner_of_account(current_account&.id)&.company %>',
+        'Account Status': '<%= current_account&.tracking_status %>'
+      };
+
+      // TODO Remove console log after initial validation on production
+      console.info('Identifying group', groupId, groupTraits);
+      analytics.group(groupId, groupTraits);
+    <% end %>
+  <% end %>
+</script>
+
+<script>
+  window.intercomSettings = {
+    app_id: 'svl3ww4u',
+    name: '<%= current_user&.name %>',
+    email: '<%= current_user&.email %>',
+    created_at: '<%= current_user&.created_at&.iso8601 %>'
+  };
+
+  // TODO Remove console log after initial validation on production
+  console.log('Intercom settings', window.intercomSettings);
+</script>
+
+<script>(function(){var w=window;var ic=w.Intercom;if(typeof ic==="function"){ic('reattach_activator');ic('update',intercomSettings);}else{var d=document;var i=function(){i.c(arguments)};i.q=[];i.c=function(args){i.q.push(args)};w.Intercom=i;function l(){var s=d.createElement('script');s.type='text/javascript';s.async=true;s.src='https://widget.intercom.io/widget/svl3ww4u';var x=d.getElementsByTagName('script')[0];x.parentNode.insertBefore(s,x);}if(w.attachEvent){w.attachEvent('onload',l);}else{w.addEventListener('load',l,false);}}})()</script>
+
+<script> window['_fs_debug'] = false; window['_fs_host'] = 'fullstory.com'; window['_fs_org'] = 'BDP89'; window['_fs_namespace'] = 'FS'; (function(m,n,e,t,l,o,g,y){ if (e in m) {if(m.console && m.console.log) { m.console.log('FullStory namespace conflict. Please set window["_fs_namespace"].');} return;} g=m[e]=function(a,b){g.q?g.q.push([a,b]):g._api(a,b);};g.q=[]; o=n.createElement(t);o.async=1;o.src='https://'+_fs_host+'/s/fs.js'; y=n.getElementsByTagName(t)[0];y.parentNode.insertBefore(o,y); g.identify=function(i,v){g(l,{uid:i});if(v)g(l,v)};g.setUserVars=function(v){g(l,v)}; y="rec";g.shutdown=function(i,v){g(y,!1)};g.restart=function(i,v){g(y,!0)}; g.identifyAccount=function(i,v){o='account';v=v||{};v.acctId=i;g(o,v)}; g.clearUserCookie=function(){}; })(window,document,window['_fs_namespace'],'script','user');
+  FS.identify('<%= current_user.email %>');
+</script>
