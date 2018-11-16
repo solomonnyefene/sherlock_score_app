@@ -41,7 +41,7 @@ module FilterTree
       when 'greater_than_or_equal_to' then "#{lowercase_value} >= #{escaped_comparison_string}"
       when 'less_than_or_equal_to' then "#{lowercase_value} <= #{escaped_comparison_string}"
       when 'in_range' then "#{lowercase_value} BETWEEN #{db.escape(min)} AND #{db.escape(max)}"
-      when 'in' then "#{lowercase_value} IN (#{db.escape(comparison_items)})"
+      when 'in' then "#{lowercase_value} IN (#{escaped_comparison_items})"
       else
         'last_value IS NOT NULL'
       end
