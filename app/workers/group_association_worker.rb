@@ -95,7 +95,7 @@ class GroupAssociationWorker
   rescue Mysql2::Error => e
     logfmt(level: :error, msg: e.message)
   ensure
-    db.close
+    db&.close
   end
 
   def to_insert_value(result)
