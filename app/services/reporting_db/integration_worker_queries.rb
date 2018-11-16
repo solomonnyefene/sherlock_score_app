@@ -50,6 +50,7 @@ module ReportingDB
           FROM user_event_scores_by_day
           WHERE days_since_epoch >= #{today} - ?
             AND days_since_epoch < #{today}
+            AND profile_id = ?
           GROUP BY user_id
         ) user_scores USING (user_id)
         LEFT JOIN user_traits_with_values e
