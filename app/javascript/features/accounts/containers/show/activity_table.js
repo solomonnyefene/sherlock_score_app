@@ -112,7 +112,6 @@ export default class ActivityTableContainer extends React.Component {
         accessor: row => row.totalScore,
       }
     ];
-
   }
 
   toggleShowUnscored = () => {

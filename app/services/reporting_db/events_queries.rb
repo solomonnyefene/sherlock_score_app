@@ -98,7 +98,7 @@ module ReportingDB
 
     private
 
-    def pull_events(profile_id:, score_lookback:, event_lookback:, events:, by: 'active_users', order: 'DESC', limit: 50, offset: 0, group_id: nil)
+    def pull_events(profile_id:, score_lookback:, event_lookback:, events:, by: 'active_users', order: 'DESC', limit: 50, offset: 0, group_id: nil, segment_id: nil, count: false)
       table = if event_lookback == 0
                 'user_event_counts_all_time'
               else
@@ -113,16 +113,35 @@ module ReportingDB
                 ].squish
               end
 
-      args = [score_lookback, profile_id, score_lookback, profile_id, profile_id]
+      args = [score_lookback, profile_id, score_lookback, profile_id, profile_id, profile_id]
 
-      group = if group_id.nil?
-                '1=1'
+      group = if group_id
+                %[
+                  profile_users.user_id IN (
+                    SELECT user_id
+                    FROM user_groups
+                    WHERE group_id = #{escape(group_id)}
+                  )
+                ].squish
               else 
-                args.push(group_id)
-                'profile_users.user_id IN (SELECT user_id FROM user_groups WHERE group_id = ?)'
+                '1=1'
               end
-
-      args.push(profile_id)
+      
+      segment = if segment_id
+                  %[
+                    profile_users.user_id IN (
+                      SELECT user_id
+                      FROM user_groups
+                      WHERE group_id IN (
+                        SELECT group_id
+                        FROM segment_current_groups
+                        WHERE segment_id = #{escape(segment_id)}
+                      )
+                    )
+                  ].squish
+                else
+                  '1=1'
+                end
 
       where = if events.is_a?(Integer)
                 args.push(events)
@@ -136,19 +155,26 @@ module ReportingDB
               else
                 '1=1'
               end
+      
+      sort = count ? '' : %[
+        ORDER BY `#{escape(by)}` #{escape(order)}
+        LIMIT #{escape(limit)}
+        OFFSET #{escape(offset)}
+      ].squish
 
-      args.push(limit, offset)
+      select = count ? 'COUNT(events.id)' : %[
+        events.id,
+        name,
+        IFNULL(active_users, 0) AS active_users,
+        IFNULL(total_events, 0) AS total_events,
+        IFNULL(avg_times_per_user, 0) AS avg_times_per_user,
+        IFNULL(avg_score, 0) AS avg_score,
+        event_weights.weight AS weight,
+        IFNULL(event_weights.weight, 0) * IFNULL(total_events, 0) AS total_score
+      ].squish
 
       query(%[
-        SELECT
-          events.id,
-          name,
-          IFNULL(active_users, 0) AS active_users,
-          IFNULL(total_events, 0) AS total_events,
-          IFNULL(avg_times_per_user, 0) AS avg_times_per_user,
-          IFNULL(avg_score, 0) AS avg_score,
-          event_weights.weight AS weight,
-          IFNULL(event_weights.weight, 0) * IFNULL(total_events, 0) AS total_score
+        SELECT #{select}
         FROM events
         LEFT JOIN (
           SELECT
@@ -178,15 +204,14 @@ module ReportingDB
             AND profile_users.user_id NOT IN (#{BLACKLISTED_USERS})
             AND profile_users.user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
             AND #{group}
+            AND #{segment}
           GROUP BY event_id
         ) event_scores USING (id)
         LEFT JOIN event_weights
         ON events.id = event_weights.event_id
         AND event_weights.profile_id = ?
         WHERE #{where}
-        ORDER BY `#{escape(by)}` #{escape(order)}
-        LIMIT ?
-        OFFSET ?
+        #{sort}
       ].squish, *args).to_a
     end
   end

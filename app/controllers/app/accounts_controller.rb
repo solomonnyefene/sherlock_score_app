@@ -4,6 +4,7 @@ module App
     DEFAULT_ORDER = 'DESC'.freeze
     DEFAULT_LIMIT = 50
     DEFAULT_OFFSET = 0
+    DEFAULT_LOOKBACK = 7
 
     load_resource :score, parent: true
 
@@ -39,11 +40,17 @@ module App
         )
         @excluded = db.group_blacklisted?(group_id, @score.id).present?
         @total_people_count = db.count_total_users_for_group(group_id, @score.id)
-        @total_active_people_count = db.count_active_users_for_group(group_id, @score.id, lookback: @score.lookback)
+        @total_active_people_count = db.count_active_users_for_group(
+          group_id,
+          @score.id,
+          lookback: @score.lookback
+        )
         @first_seen_date = db.group_first_seen_date(group_id)
         @last_seen = db.group_last_seen(group_id, @score.id)
         @traits = db.traits_for_group(group_id)
-        @segments = @score.segments.where(id: db.segment_ids_by_group(group_id, @score.id))
+        @segments = @score.segments.where(
+          id: db.segment_ids_by_group(group_id, @score.id)
+        )
         @score_over_time = db.score_over_time_for_account(
           @score.id,
           group_id,
@@ -88,6 +95,29 @@ module App
       end
     end
 
+    def breakdown
+      authorize! :read, @score
+
+      @sort_params = sort_params(default_by: 'total_score')
+      @lookback = params[:lookback] || DEFAULT_LOOKBACK
+      breakdown_params = {
+        profile_id: @score.id,
+        score_lookback: @score.lookback,
+        event_lookback: @lookback,
+        segment_id: params[:segment],
+        **@sort_params
+      }
+
+      with_reporting_db do |db|
+        @total = db.events_by_type(
+          'all',
+          count: true,
+          **breakdown_params
+        ).first.values.first.to_i
+        @events = db.events_by_type('all', **breakdown_params)
+      end
+    end
+
     private
 
     def with_reporting_db(&_block)
@@ -105,9 +135,9 @@ module App
       params.permit(:limit, :offset, :order, :by).to_h.symbolize_keys
     end
 
-    def sort_params
+    def sort_params(default_by: DEFAULT_BY)
       {
-        by: params[:by] || DEFAULT_BY,
+        by: params[:by] || default_by,
         order: params[:order] || DEFAULT_ORDER,
         limit: params[:limit] || DEFAULT_LIMIT,
         offset: params[:offset] || DEFAULT_OFFSET

@@ -78,6 +78,7 @@ Rails.application.routes.draw do
 
       get '/accounts-stats', to: 'accounts#stats'
       get '/accounts-segments', to: 'accounts#segments'
+      get '/accounts-breakdown', to: 'accounts#breakdown'
       get '/dashboard/summary', to: 'dashboards#summary'
       get '/dashboard/charts', to: 'dashboards#charts'
       get '/dashboard/top_users', to: 'dashboards#top_users'

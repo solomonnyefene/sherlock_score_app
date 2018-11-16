@@ -52,7 +52,7 @@ class AccountsTableContainer extends React.Component {
   };
 
   render () {
-    const { lookup, handleSort, handleOffset, by, order, offset } = this.props;
+    const { lookup, handleSort, handleOffset, offset } = this.props;
 
     let data = [];
     let currentPage = 1;
