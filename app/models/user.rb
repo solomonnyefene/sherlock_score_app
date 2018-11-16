@@ -16,4 +16,8 @@ class User < ApplicationRecord
   def last_name
     self.name.blank? ? "" : self.name.split(" ")[1] || ""
   end
+
+  def self.owner_of_account(account_id)
+    joins(:accounts_user).find_by(accounts_users: { account_id: account_id, role: :owner })
+  end
 end

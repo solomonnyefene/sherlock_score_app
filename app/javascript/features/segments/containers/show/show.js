@@ -46,7 +46,7 @@ class ShowContainer extends Component {
         const segment = segmentsStore.segments.get(id);
 
         if (segment) {
-          track('Account detail viewed', {
+          track('Segment viewed', {
             'Segment name': segment.name,
           });
           resolve();

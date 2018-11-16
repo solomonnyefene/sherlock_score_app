@@ -1,3 +1,20 @@
+<%= render "shared/identify" %>
+<script type="text/javascript">
+  const groupId = '<%= @product&.id %>';
+  const groupTraits = {
+    'Account Name': '<%= User.owner_of_account(@account&.id)&.company %>',
+    'Account Status': '<%= @account&.tracking_status %>'
+  };
+
+  // TODO Remove console log after initial validation on production
+  console.info('Identifying group', groupId, groupTraits);
+  if(groupId) {
+    analytics.group(groupId, groupTraits);
+  } else {
+    console.log('Unable to get group id.');
+  }
+</script>
+
 <script src="//static.segment.com/enable-button/v1/index.js" async></script>
 
 <div class="devise" style="height:250px;padding-top:70px;min-height:auto;">

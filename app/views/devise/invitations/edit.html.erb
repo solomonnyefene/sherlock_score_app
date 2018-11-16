@@ -48,38 +48,46 @@
 <%= render "shared/tracking" %>
 <script type="application/javascript">
   try {
-    var token = "invitation_token=";
-    var query = window.location.search;
-    var inviteCode = query.substring(query.indexOf(token) + token.length).split('&')[0];
+    const token = "invitation_token=";
+    const query = window.location.search;
+    const inviteCode = query.substring(query.indexOf(token) + token.length).split('&')[0];
     if (inviteCode) {
-      var email = document.getElementById("user_email").value;
+      const email = document.getElementById('user_email').value;
 
       <% user = User.find_by_invitation_token(params[:invitation_token], true) %>
-      <% product = user.products.first %>
-      <% accountId = user.accounts.first.id %>
-      <% companyName = AccountsUser.where(account_id: accountId, role: 0).first.user.company %>
+      <% product = user&.products&.first %>
+      <% account_id = user&.accounts&.first&.id %>
+      <% company_name = User.owner_of_account(account_id)&.company %>
 
-      var companyId = '<%= product.id %>';
-      var companyName = '<%= companyName %>';
+      const groupId = '<%= product.id %>';
+      const companyName = '<%= company_name %>';
 
-      if(companyId && email) {
-        analytics.identify(email, {
+      if(email) {
+        const userTraits = {
           email: email,
-          createdAt: "<%= user&.created_at&.iso8601 %>",
-        });
+          createdAt: '<%= user&.created_at&.iso8601 %>',
+        };
 
-        // TODO Should group by current product, not first
-        analytics.group(companyId, { 'Account Name': companyName });
+        // TODO Remove console log after initial validation on production
+        console.log('Identifying user', email, userTraits);
+        analytics.identify(email, userTraits);
 
-        analytics.track("Team member signup",
-          {
-            email: email
-          }
-        );
+        if(groupId) {
+          const groupTraits = { 'Account Name': companyName };
+          // TODO Remove console log after initial validation on production
+          console.log('Identifying group', companyId, groupTraits);
+          analytics.group(companyId, groupTraits);
+        } else {
+          console.log('Unable to get group id.');
+        }
+
+        analytics.track('Team member signup', { email: email });
+      } else {
+        console.log('Unable to get user email.');
       }
     }
-  } catch(e) {
-    console.error(e);
+  } catch(error) {
+    console.error('Unexpected error in tracking script.', error);
   }
 
   var eye = document.querySelector(".showpass");
