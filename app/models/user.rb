@@ -18,6 +18,6 @@ class User < ApplicationRecord
   end
 
   def self.owner_of_account(account_id)
-    joins(:accounts_user).find_by(accounts_users: { account_id: account_id, role: :owner })
+    AccountsUser.find_by(accounts_users: { account_id: account_id, role: :owner })&.user
   end
 end
