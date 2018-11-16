@@ -60,7 +60,7 @@ export default class StatsContainer extends React.Component {
         color: theme.darkTextColor
       },
       {
-        name: 'Number of accounts',
+        name: 'Total accounts',
         key: 'numAccounts',
         metric: !isNil(total_accounts)
           ? numeric(total_accounts)
@@ -107,7 +107,7 @@ export default class StatsContainer extends React.Component {
         color: theme.deepLilac
       },
       {
-        name: 'Average active users',
+        name: 'Average number of active users',
         key: 'avgActiveUsers',
         metric: !isNil(avg_active_users)
           ? numeric(round(avg_active_users || 0, 1))
