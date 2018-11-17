@@ -170,7 +170,9 @@ module ReportingDB
         IFNULL(avg_times_per_user, 0) AS avg_times_per_user,
         IFNULL(avg_score, 0) AS avg_score,
         event_weights.weight AS weight,
-        IFNULL(event_weights.weight, 0) * IFNULL(total_events, 0) AS total_score
+        IFNULL(event_weights.weight, 0) * IFNULL(total_events, 0) AS total_score,
+        IFNULL(active_groups, 0) AS active_groups,
+        IFNULL(avg_times_per_group, 0) AS avg_times_per_group
       ].squish
 
       query(%[
@@ -179,9 +181,11 @@ module ReportingDB
         LEFT JOIN (
           SELECT
             event_id AS id,
+            COUNT(DISTINCT groups.group_id) AS active_groups,
             COUNT(eut.user_id) AS active_users,
             CAST(SUM(count) AS UNSIGNED) AS total_events,
             SUM(count) / COUNT(eut.user_id) as avg_times_per_user,
+            SUM(count) / COUNT(DISTINCT groups.group_id) AS avg_times_per_group,
             AVG(score) AS avg_score
           FROM profile_users
           INNER JOIN #{table} eut USING (user_id)
@@ -200,6 +204,10 @@ module ReportingDB
             GROUP BY user_id
             HAVING SUM(score) > 0
           ) scores ON scores.user_id = profile_users.user_id
+          LEFT JOIN (
+            SELECT user_id, group_id
+            FROM user_groups
+          ) groups ON groups.user_id = profile_users.user_id
           WHERE profile_users.profile_id = ?
             AND profile_users.user_id NOT IN (#{BLACKLISTED_USERS})
             AND profile_users.user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
