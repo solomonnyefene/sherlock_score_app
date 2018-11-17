@@ -14,6 +14,8 @@
       total_events: event['total_events'].to_i,
       total_score: event['total_score'].to_i,
       weight: event['weight'].to_i,
+      active_groups: event['active_groups'].to_i,
+      avg_times_per_group: event['avg_times_per_group'].to_f,
     }
   end,
 }
