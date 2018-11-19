@@ -31,7 +31,16 @@ export default class StatsContainer extends React.Component {
   static propTypes = {
     lookup: PropTypes.object,
     scoresStore: MobxTypes.observableObject.isRequired,
+    segment: PropTypes.number,
   };
+
+  toNumeric(value) {
+    return !isNil(value) ? numeric(value) : '-';
+  }
+
+  toPercentage(value) {
+    return !isNil(value) ? percentage(value, { maxDigits: 1 }) : '-';
+  }
 
   render () {
     const {
@@ -45,27 +54,35 @@ export default class StatsContainer extends React.Component {
       avg_active_users,
       avg_active_users_yesterday,
       avg_active_users_percentage,
-      avg_active_users_percentage_yesterday
+      avg_active_users_percentage_yesterday,
+      default_total_accounts,
+      default_active_accounts,
+      default_avg_score,
+      default_avg_total_score,
+      default_avg_active_users,
+      default_avg_active_users_percentage,
     } = (this.props.lookup || {});
+
+    const { segment } = this.props;
 
     const accountCountMetrics = [
       {
         name: 'Active accounts',
         key: 'activeAccounts',
-        metric: !isNil(active_accounts)
-          ? numeric(active_accounts)
-          : '-',
+        metric: this.toNumeric(active_accounts),
         current: active_accounts,
         previous: active_accounts_yesterday,
-        color: theme.darkTextColor
+        color: theme.darkTextColor,
+        default_delta: this.toPercentage(active_accounts / default_active_accounts),
+        default_delta_label: `of ${this.toNumeric(default_active_accounts)} active accounts`
       },
       {
         name: 'Total accounts',
         key: 'numAccounts',
-        metric: !isNil(total_accounts)
-          ? numeric(total_accounts)
-          : '-',
-        color: theme.darkTextColor
+        metric: this.toNumeric(total_accounts),
+        color: theme.darkTextColor,
+        default_delta: this.toPercentage(total_accounts / default_total_accounts),
+        default_delta_label: `of ${this.toNumeric(default_total_accounts)} total accounts`
       }
     ];
 
@@ -81,7 +98,11 @@ export default class StatsContainer extends React.Component {
         previous: avg_score_yesterday,
         color: avg_score
           ? PercentageColors(avg_score * 100)
-          : last(colors)
+          : last(colors),
+        default_delta: !isNil(default_avg_score)
+          ? round(default_avg_score * 100, 1)
+          : '-',
+        default_delta_label: "all accounts average"
       },
       {
         name: 'Average total score',
@@ -91,7 +112,11 @@ export default class StatsContainer extends React.Component {
           : '-',
         current: avg_total_score,
         previous: avg_total_score_yesterday,
-        color: theme.yellowSea
+        color: theme.yellowSea,
+        default_delta: !isNil(default_avg_total_score)
+          ? numeric(default_avg_total_score)
+          : '-',
+        default_delta_label: "all accounts average"
       }
     ];
 
@@ -104,7 +129,11 @@ export default class StatsContainer extends React.Component {
           : '-',
         current: avg_active_users_percentage,
         previous: avg_active_users_percentage_yesterday,
-        color: theme.deepLilac
+        color: theme.deepLilac,
+        default_delta: !isNil(default_avg_active_users_percentage)
+          ? percentage(default_avg_active_users_percentage, { maxDigits: 1 })
+          : '-',
+        default_delta_label: "all accounts average"
       },
       {
         name: 'Average number of active users',
@@ -114,13 +143,16 @@ export default class StatsContainer extends React.Component {
           : '-',
         current: avg_active_users,
         previous: avg_active_users_yesterday,
-        color: theme.deepLilac
+        color: theme.deepLilac,
+        default_delta: !isNil(default_avg_active_users)
+          ? numeric(round(default_avg_active_users || 0, 1))
+          : '-',
+        default_delta_label: "all accounts average"
       }
     ];
 
     return (
-      <StatsBar metrics={[accountCountMetrics, scoreMetrics, userMetrics]} />
+      <StatsBar metrics={[accountCountMetrics, scoreMetrics, userMetrics]} segment={segment}/>
     );
   }
 }
-
