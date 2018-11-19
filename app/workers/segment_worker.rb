@@ -24,6 +24,9 @@ class SegmentWorker
 
   def send_user_traits
     requests = users.map do |user|
+
+      # FIXME: what if email is null here?
+
       user_traits(
         user_id: user['tracking_id'],
         email: user['email'],

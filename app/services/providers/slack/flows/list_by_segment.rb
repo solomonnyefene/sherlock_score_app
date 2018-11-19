@@ -121,6 +121,9 @@ module Providers
 
         def user_list_fields_by_segment
           user_list.map do |user|
+
+            # FIXME: what if email is null here?
+
             display_name = user['email']
             old_score = user['score_yesterday'].to_f
             new_score = user['score'].to_f
