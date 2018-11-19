@@ -291,12 +291,15 @@ module ReportingDB
           HAVING raw_score_today > 0
         ) user_scores ON user_scores.user_id = profile_users.user_id
         WHERE profile_id = ?
-          AND tv.value LIKE CONCAT('%', ?, '%')
+          AND (
+            tv.value LIKE CONCAT('%', ?, '%') OR
+            tracking_id LIKE CONCAT('%', ?, '%')
+          )
         ORDER BY score DESC
         LIMIT ?
         OFFSET ?
       ].squish, lookback, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback,
-        lookback, profile_id, lookback, profile_id, profile_id, email, limit, offset).to_a
+        lookback, profile_id, lookback, profile_id, profile_id, email, email, limit, offset).to_a
     end
 
     # Returns a mapping of event id to event name for weighted events
