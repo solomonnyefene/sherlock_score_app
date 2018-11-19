@@ -8,14 +8,6 @@
   user-select: none;
   width: 50px;
 
-  &.button {
-    width: auto;
-    padding: 8px;
-    border-radius: 2px;
-    border: 1px solid $black15;
-    background-color: $white;
-  }
-
   .value {
     display: flex;
     align-items: center;
@@ -54,7 +46,7 @@
       z-index: $activeSelectDropdown;
 
       &.openleft {
-        left: -207px;
+        left: -200px;
       }
     }
 

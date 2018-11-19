@@ -10,7 +10,6 @@ export default class MenuDropdown extends React.Component {
 
   static defaultProps = {
     openLeft: false,
-    buttonStyle: false,
     buttonComponent: <i className="fa fa-ellipsis-h" />,
   };
 
@@ -32,14 +31,7 @@ export default class MenuDropdown extends React.Component {
 
   render() {
     const { expanded } = this.state;
-    const { openLeft, buttonStyle, buttonComponent } = this.props
-
-    const containerClasses = classnames(
-      styles.container,
-      {
-        [styles.button]: buttonStyle,
-      }
-    )
+    const { openLeft, buttonComponent } = this.props
 
     const dropdownClasses = classnames(
       styles.dropdown,
@@ -57,7 +49,7 @@ export default class MenuDropdown extends React.Component {
     );
 
     return (
-      <div className={containerClasses} ref={ref => { this.ref = ref; }}>
+      <div className={styles.container} ref={ref => { this.ref = ref; }}>
         <div
           className={valueClasses}
           onClick={() => this.setState({ expanded: !expanded })}
