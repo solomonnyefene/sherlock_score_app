@@ -1,0 +1,17 @@
+@import '../lib/ui_common/score_theme.scss';
+
+.buttonContainer {
+  cursor: pointer;
+  font-size: 12px;
+  width: auto;
+  padding: 11px;
+  border-radius: 2px;
+  border: 1px solid $black15;
+  background-color: $white;
+
+  &.active {
+    color: $white;
+    background-color: $blueDeFrance;
+    border: 1px solid $blueDeFrance;
+  }
+}

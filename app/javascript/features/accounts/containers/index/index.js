@@ -1,7 +1,8 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { observer } from 'mobx-react';
-import { Redirect } from 'react-router'
+import { Redirect } from 'react-router';
+import find from 'lodash/find';
 
 import Stats from 'features/accounts/containers/index/stats';
 import Heading from 'components/layout/heading';
@@ -15,9 +16,9 @@ import AccountsTable from 'features/accounts/containers/index/accounts_table';
 import SegmentsMenu from 'components/segments_menu';
 import lookup from 'decorators/simple_lookup';
 import SegmentTitle from 'components/segment_title';
-import Dropdown from 'components/menu_dropdown'
-import find from 'lodash/find';
+import Dropdown from 'components/menu_dropdown';
 import ActivityTable from 'features/accounts/containers/index/activity_table';
+import ShowFiltersButton from 'components/show_filters_button';
 
 const path = ({ scoresStore }) => {
   const scoreId = scoresStore.currentScoreId;
@@ -41,6 +42,7 @@ class Accounts extends React.Component {
   };
 
   state = {
+    showFilters: false,
     showSettings: false,
     selectedSegmentId: null,
     redirectToCreateSegment: false
@@ -52,6 +54,10 @@ class Accounts extends React.Component {
 
   onSettingsClick = () => {
     this.setState(prevState => ({ showSettings: !prevState.showSettings }));
+  };
+
+  onShowFiltersClick = () => {
+    this.setState(prevState => ({ showFilters: !prevState.showFilters }))
   };
 
   onSelectSegment = (id) => {
@@ -93,7 +99,7 @@ class Accounts extends React.Component {
       return <Upgrade />;
     }
 
-    const { showSettings, selectedSegmentId } = this.state;
+    const { showFilters, showSettings, selectedSegmentId } = this.state;
     const { product } = this.props;
     const needsMapping = !product.get('account_id_mapping')
       || !product.get('account_display_name_mapping');
@@ -150,6 +156,12 @@ class Accounts extends React.Component {
             <SegmentTitle
               title={this.getSelectedSegmentName()}
               actions={[
+                <ShowFiltersButton
+                  standalone
+                  label='Show Filters'
+                  active={showFilters}
+                  onClick={this.onShowFiltersClick}
+                />,
                 <Dropdown
                   openLeft
                   buttonStyle

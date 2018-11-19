@@ -9,7 +9,7 @@ export default ({ title, actions }) => (
     <div>{title}</div>
     {actions && isArray(actions)
       ? (
-        <div>
+        <div className={styles.actionContainer}>
           {map(actions, action => action)}
         </div>
       ) : null

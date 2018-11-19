@@ -10,3 +10,11 @@
   color: $darkTextColor;
   font-weight: bold;
 }
+
+.actionContainer {
+  display: flex;
+
+  & > * {
+    margin-left: 10px;
+  }
+}
