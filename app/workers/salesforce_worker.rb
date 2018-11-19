@@ -18,9 +18,10 @@ class SalesforceWorker
 
   def push_contacts
     users.each do |user|
-      log "Updating contact, user_id: #{ user['id'] }"
+      # skip users without an email address
+      next if user['email'].nil?
 
-      # FIXME: what if email is null here?
+      log "Updating contact, user_id: #{ user['id'] }"
 
       response = api.update_contact(
         email: user['email'],

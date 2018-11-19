@@ -9,7 +9,8 @@ class IntercomFanoutWorker
       log_user(user)
       companies = companies_for_user(user)
 
-      # FIXME: what if email is null here?
+      # skip users without an email address
+      next if user['email'].nil?
 
       IntercomUserUpdateWorker.perform_async(connection_authorization_id, {
         email: user['email'],
