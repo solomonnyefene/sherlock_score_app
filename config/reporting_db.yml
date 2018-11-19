@@ -1,0 +1,17 @@
+default: &default
+  encoding: utf8mb4
+  adapter: mysql2
+  pool: <%= ENV['RAILS_MAX_THREADS'] %>
+  username: <%= ENV['REPORTING_DB_SCHEMA_LOADER_USER'] %>
+  password: <%= ENV['REPORTING_DB_SCHEMA_LOADER_PASS'] %>
+  host: <%= ENV['REPORTING_DB_SCHEMA_LOADER_HOST'] %>
+  port: <%= ENV['REPORTING_DB_SCHEMA_LOADER_PORT'] %>
+
+reporting_db_development:
+  <<: *default
+
+reporting_db_test:
+  <<: *default
+
+reporting_db_production:
+  <<: *default

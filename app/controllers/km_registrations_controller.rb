@@ -15,7 +15,11 @@ class KmRegistrationsController < AuthenticatedController
     account.products.create(product_params)
     Subscription.create(account: account, **subscription_params)
 
-    redirect_to '/connect-segment'
+    if ReportingDB.load_schema_for(product_params[:km_key]) && insert_timezone!
+      redirect_to '/connect-segment'
+    else
+      redirect_to :new, flash: { error: 'Could not create account at this time' }
+    end
   end
 
   private
@@ -42,7 +46,7 @@ class KmRegistrationsController < AuthenticatedController
     {
       km_product_id: payload[:product_id],
       km_auth_token: payload[:token],
-      reporting_database: "score_data_#{payload[:product_id].to_i}",
+      reporting_database: reporting_database,
       km_key: payload[:km_key],
       timezone: timezone,
       account_id_mapping: 'group id',
@@ -52,5 +56,37 @@ class KmRegistrationsController < AuthenticatedController
 
   def subscription_params
     { status: 'trialing', trial_end: 17.days.from_now }
+  end
+
+  def config
+    @config ||= $reporting_db_config.merge('database' => reporting_database)
+  end
+
+  def reporting_database
+    @reporting_database ||= "sherlock_data_#{payload[:km_key]}"
+  end
+
+  def insert_timezone!
+    with_reporting_db do |db|
+      db.query(%[
+        INSERT INTO config (timezone, lowercase_identifiers)
+        VALUES (?, 1)
+      ].squish, timezone)
+    end
+
+    true
+  rescue Mysql2::Error => e
+    logger.error("Error injecting reporting db timezone on account creation: #{e.message}")
+    false
+  end
+
+  def with_reporting_db(&_block)
+    db = ReportingDB::Connection.new(reporting_database, timezone)
+
+    yield db
+
+    db.close
+  ensure
+    db&.close
   end
 end
