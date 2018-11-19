@@ -115,6 +115,7 @@ module ReportingDB
       query(%[
         SELECT
           score_table.user_id AS id,
+          tracking_id,
           tv.value as email,
           score,
           score_yesterday,
@@ -147,6 +148,7 @@ module ReportingDB
           GROUP BY user_id
           HAVING raw_score_today > 0
         ) AS score_table
+        INNER JOIN users ON users.id = score_table.user_id
         LEFT JOIN user_trait_values utv
            ON utv.user_id = score_table.user_id
           AND utv.trait_id = (SELECT id FROM user_traits WHERE name = 'email')
@@ -180,6 +182,7 @@ module ReportingDB
       query(%[
         SELECT
           score_table.user_id AS id,
+          tracking_id,
           tv.value as email,
           event_count AS count,
           score,
@@ -218,6 +221,7 @@ module ReportingDB
           GROUP BY profile_users.user_id
           HAVING event_count > 0
         ) AS score_table
+        INNER JOIN users ON users.id = score_table.user_id
         LEFT JOIN user_trait_values utv
            ON utv.user_id = score_table.user_id
           AND utv.trait_id = (SELECT id FROM user_traits WHERE name = 'email')
@@ -245,12 +249,14 @@ module ReportingDB
       query(%[
         SELECT
           profile_users.user_id AS id,
+          tracking_id,
           tv.value AS email,
           score,
           score_yesterday,
           score_last_period,
           (score - score_yesterday) as score_change
         FROM profile_users
+        INNER JOIN users ON users.id = profile_users.user_id
         LEFT JOIN user_trait_values utv
            ON utv.user_id = profile_users.user_id
           AND utv.trait_id = (SELECT id FROM user_traits WHERE name = 'email')

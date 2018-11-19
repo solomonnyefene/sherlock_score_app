@@ -92,10 +92,12 @@ module ReportingDB
       query(%[
         SELECT
           segment_current_users.user_id AS id,
+          tracking_id,
           tv.value AS email,
           score - score_yesterday AS score_change,
           scores.*
         FROM segment_current_users
+        INNER JOIN users ON users.id = segment_current_users.user_id
         LEFT JOIN (
           SELECT
             user_id,
@@ -367,6 +369,7 @@ module ReportingDB
       query(%[
         SELECT
           users.id,
+          tracking_id,
           tv.value AS email,
           IFNULL(score, 0) AS score,
           IFNULL(score_yesterday, 0) AS score_yesterday,

@@ -36,6 +36,7 @@ module ReportingDB
       query(%[
         SELECT
           user_id AS id,
+          tracking_id,
           score,
           score_yesterday,
           score_last_period,
@@ -71,6 +72,7 @@ module ReportingDB
             AND user_id = ?
           GROUP BY user_id
         ) user_scores
+        INNER JOIN users ON users.id = user_scores.user_id
       ].squish, user_id, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, lookback,
         profile_id, lookback, profile_id, user_id).to_a.first
     end

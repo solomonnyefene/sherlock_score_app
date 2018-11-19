@@ -4,6 +4,7 @@ Types::AppUser = GraphQL::ObjectType.define do
 
   field :id, !types.Int
   field :email, types.String
+  field :tracking_id, !types.String
 
   field :accounts do
     type !types[Types::AppAccount]

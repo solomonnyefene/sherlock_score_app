@@ -444,12 +444,14 @@ module ReportingDB
       query(%[
         SELECT
           user_groups.user_id AS id,
+          tracking_id,
           #{tenure_expr('created_at_tv.value')} AS first_seen,
           email_tv.value AS email,
           scores.*,
           score - score_yesterday AS score_change
         FROM user_groups
         INNER JOIN profile_users USING (user_id)
+        INNER JOIN users ON users.id = user_groups.user_id
         LEFT JOIN (
           SELECT
             user_id,
