@@ -152,6 +152,7 @@ class Accounts extends React.Component {
               actions={[
                 <Dropdown
                   openLeft
+                  buttonStyle
                   key='dropdown'
                   options={[
                     {
