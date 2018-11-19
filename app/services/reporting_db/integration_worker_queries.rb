@@ -4,6 +4,7 @@ module ReportingDB
       query(%[
         SELECT
           users.id,
+          tracking_id,
           users.tracking_id customer_id,
           e.last_value email,
           ROUND(score * 100, 1) AS score
@@ -34,6 +35,7 @@ module ReportingDB
       query(%[
         SELECT
           users.id,
+          tracking_id,
           users.tracking_id customer_id,
           e.last_value email,
           ROUND(score * 100, 1) AS score
@@ -67,6 +69,7 @@ module ReportingDB
       query(%[
         SELECT
           users.id,
+          tracking_id,
           segments,
           groups,
           tv.value email,

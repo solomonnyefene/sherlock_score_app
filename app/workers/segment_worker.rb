@@ -25,7 +25,7 @@ class SegmentWorker
   def send_user_traits
     requests = users.map do |user|
       user_traits(
-        user_id: user['customer_id'],
+        user_id: user['tracking_id'],
         email: user['email'],
         segments: user['segments'].join(', '),
         score: (user['score'].to_f * 100).round(1)

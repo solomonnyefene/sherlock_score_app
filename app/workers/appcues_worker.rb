@@ -24,7 +24,7 @@ class AppcuesWorker
         "SherlockScore_#{result['score_name'].titleize.gsub(/[[:space:]]/, '')}" => (user['score'].to_f * 100).round(1)
       ]
 
-      api.update_profile(user['customer_id'], traits)
+      api.update_profile(user['tracking_id'], traits)
     end
   end
 
