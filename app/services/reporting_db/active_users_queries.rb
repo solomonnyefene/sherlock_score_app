@@ -34,6 +34,7 @@ module ReportingDB
       query(%[
         SELECT
           scores.user_id AS id,
+          tracking_id,
           tv.value AS email,
           scores.*,
           score - score_yesterday AS score_change
@@ -63,6 +64,7 @@ module ReportingDB
             AND profile_id = ?
           GROUP BY user_id
         ) AS scores
+        INNER JOIN users ON users.id = scores.user_id
         LEFT JOIN user_trait_values utv
            ON utv.user_id = scores.user_id
           AND utv.trait_id = (SELECT id FROM user_traits WHERE name = 'email')
