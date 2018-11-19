@@ -1,14 +1,14 @@
-<% if ENV['RAILS_ENV'] != "production" %>
+<% if ENV['RAILS_ENV'] != "production" || @admin_authenticated %>
   <script type="text/javascript">
     const handler = {
       get(target, name) {
         return () => {
-          console.info(`Ignoring ${ name } analytics call because not prod. 👻`);
+          console.info(`Ignoring ${ name } analytics call because admin / local. 👻`);
         };
       },
       set(target, name) {
         return () => {
-          console.info(`Ignoring ${ name } analytics call because not prod. 👻`);
+          console.info(`Ignoring ${ name } analytics call because admin / local. 👻`);
         };
       }
     };
