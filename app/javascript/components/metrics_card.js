@@ -54,8 +54,6 @@ export default class MetricsCard extends React.Component {
       preffix= 'vs ';
     }
 
-    console.log(`segment ${segment}`)
-
     return (
       <div className={styles.cardContainer}>
         { metrics.length > 1 ? (

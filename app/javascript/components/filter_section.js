@@ -32,7 +32,12 @@ class FilterSection extends React.Component {
     });
 
     const iconClass = classnames(styles.iconContainer, {
-      [styles.hidden]: expanded
+      [styles.hidden]: expanded,
+      [styles.disabled]: filterOptions.length === 0
+    });
+
+    const sectionTitleClass = classnames(styles.sectionTitle, {
+      [styles.disabled]: filterOptions.length === 0
     });
 
     return (
@@ -40,7 +45,7 @@ class FilterSection extends React.Component {
         <div className={styles.sectionTitleContainer}>
           <div
             onClick={() => this.setState({ expanded: !expanded })}
-            className={styles.sectionTitle}
+            className={sectionTitleClass}
           >
             <div className={iconClass}>
               <MaterialIcon icon="arrow_drop_down" size={22} />

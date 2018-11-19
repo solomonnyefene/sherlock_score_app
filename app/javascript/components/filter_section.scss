@@ -23,6 +23,10 @@
       justify-content: flex-start;
       align-items: center;
       cursor: pointer;
+
+      &.disabled {
+        cursor: auto;
+      }
     }
 
     .iconContainer {
@@ -31,6 +35,12 @@
         vertical-align: middle;
         transition: all 200ms ease-in-out;
         transform: rotate(270deg);
+      }
+
+      &.disabled {
+        i {
+          visibility: hidden;
+        }
       }
 
       &.hidden {
