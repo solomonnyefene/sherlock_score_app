@@ -34,6 +34,7 @@ module ReportingDB
       query(%[
         SELECT
           scores.user_id AS id,
+          tracking_id,
           tv.value AS email,
           scores.*,
           score - score_yesterday AS score_change
@@ -63,10 +64,11 @@ module ReportingDB
             AND profile_id = ?
           GROUP BY user_id
         ) AS scores
-        INNER JOIN user_trait_values utv
+        INNER JOIN users ON users.id = scores.user_id
+        LEFT JOIN user_trait_values utv
            ON utv.user_id = scores.user_id
           AND utv.trait_id = (SELECT id FROM user_traits WHERE name = 'email')
-        INNER JOIN trait_values tv ON tv.id = last_value_id
+        LEFT JOIN trait_values tv ON tv.id = last_value_id
         WHERE scores.user_id NOT IN (#{BLACKLISTED_USERS})
           AND scores.user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
         ORDER BY `#{escape(by)}` #{escape(order)}, email DESC
@@ -115,6 +117,7 @@ module ReportingDB
       query(%[
         SELECT
           score_table.user_id AS id,
+          tracking_id,
           tv.value as email,
           score,
           score_yesterday,
@@ -147,10 +150,11 @@ module ReportingDB
           GROUP BY user_id
           HAVING raw_score_today > 0
         ) AS score_table
-        INNER JOIN user_trait_values utv
+        INNER JOIN users ON users.id = score_table.user_id
+        LEFT JOIN user_trait_values utv
            ON utv.user_id = score_table.user_id
           AND utv.trait_id = (SELECT id FROM user_traits WHERE name = 'email')
-        INNER JOIN trait_values tv ON tv.id = last_value_id
+        LEFT JOIN trait_values tv ON tv.id = last_value_id
         WHERE score_table.user_id NOT IN (#{BLACKLISTED_USERS})
           AND score_table.user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
         ORDER BY score #{escape(order)}
@@ -180,6 +184,7 @@ module ReportingDB
       query(%[
         SELECT
           score_table.user_id AS id,
+          tracking_id,
           tv.value as email,
           event_count AS count,
           score,
@@ -218,10 +223,11 @@ module ReportingDB
           GROUP BY profile_users.user_id
           HAVING event_count > 0
         ) AS score_table
-        INNER JOIN user_trait_values utv
+        INNER JOIN users ON users.id = score_table.user_id
+        LEFT JOIN user_trait_values utv
            ON utv.user_id = score_table.user_id
           AND utv.trait_id = (SELECT id FROM user_traits WHERE name = 'email')
-        INNER JOIN trait_values tv ON tv.id = last_value_id
+        LEFT JOIN trait_values tv ON tv.id = last_value_id
         WHERE score_table.user_id NOT IN (#{BLACKLISTED_USERS})
           AND score_table.user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
         ORDER BY count DESC
@@ -245,16 +251,18 @@ module ReportingDB
       query(%[
         SELECT
           profile_users.user_id AS id,
+          tracking_id,
           tv.value AS email,
           score,
           score_yesterday,
           score_last_period,
           (score - score_yesterday) as score_change
         FROM profile_users
-        INNER JOIN user_trait_values utv
+        INNER JOIN users ON users.id = profile_users.user_id
+        LEFT JOIN user_trait_values utv
            ON utv.user_id = profile_users.user_id
           AND utv.trait_id = (SELECT id FROM user_traits WHERE name = 'email')
-        INNER JOIN trait_values tv ON tv.id = last_value_id
+        LEFT JOIN trait_values tv ON tv.id = last_value_id
         LEFT JOIN (
           SELECT
             user_id,
@@ -283,12 +291,15 @@ module ReportingDB
           HAVING raw_score_today > 0
         ) user_scores ON user_scores.user_id = profile_users.user_id
         WHERE profile_id = ?
-          AND tv.value LIKE CONCAT('%', ?, '%')
+          AND (
+            tv.value LIKE CONCAT('%', ?, '%') OR
+            tracking_id LIKE CONCAT('%', ?, '%')
+          )
         ORDER BY score DESC
         LIMIT ?
         OFFSET ?
       ].squish, lookback, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback,
-        lookback, profile_id, lookback, profile_id, profile_id, email, limit, offset).to_a
+        lookback, profile_id, lookback, profile_id, profile_id, email, email, limit, offset).to_a
     end
 
     # Returns a mapping of event id to event name for weighted events

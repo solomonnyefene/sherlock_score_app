@@ -9,6 +9,9 @@ class IntercomFanoutWorker
       log_user(user)
       companies = companies_for_user(user)
 
+      # skip users without an email address
+      next if user['email'].nil?
+
       IntercomUserUpdateWorker.perform_async(connection_authorization_id, {
         email: user['email'],
         custom_attributes: custom_attributes_for(user),

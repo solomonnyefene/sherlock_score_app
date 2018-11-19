@@ -444,12 +444,14 @@ module ReportingDB
       query(%[
         SELECT
           user_groups.user_id AS id,
+          tracking_id,
           #{tenure_expr('created_at_tv.value')} AS first_seen,
           email_tv.value AS email,
           scores.*,
           score - score_yesterday AS score_change
         FROM user_groups
         INNER JOIN profile_users USING (user_id)
+        INNER JOIN users ON users.id = user_groups.user_id
         LEFT JOIN (
           SELECT
             user_id,
@@ -477,10 +479,10 @@ module ReportingDB
             AND profile_id = ?
           GROUP BY user_id
         ) AS scores USING (user_id)
-        INNER JOIN user_trait_values email_utv
+        LEFT JOIN user_trait_values email_utv
            ON email_utv.user_id = user_groups.user_id
           AND email_utv.trait_id = (SELECT id FROM user_traits WHERE name = 'email')
-        INNER JOIN trait_values email_tv ON email_tv.id = email_utv.last_value_id
+        LEFT JOIN trait_values email_tv ON email_tv.id = email_utv.last_value_id
         LEFT JOIN user_trait_values created_at_utv
            ON created_at_utv.user_id = user_groups.user_id
           AND created_at_utv.trait_id = (SELECT id FROM user_traits WHERE name = '#{CREATED_AT_TRAIT}')

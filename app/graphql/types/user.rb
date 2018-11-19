@@ -7,7 +7,8 @@ Types::User = GraphQL::ObjectType.define do
 
   field :id, !types.Int, hash_key: "id"
   field :user_id, !types.Int, hash_key: "id"
-  field :email, !types.String, hash_key: "email"
+  field :email, types.String, hash_key: "email"
+  field :tracking_id, !types.String, hash_key: "tracking_id"
   field :count, !types.Int, hash_key: "count"
   field :score, types.Float, hash_key: "score"
   field :score_yesterday, types.Float, hash_key: "score_yesterday"

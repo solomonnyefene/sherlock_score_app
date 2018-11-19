@@ -121,7 +121,7 @@ module Providers
 
         def user_list_fields_by_segment
           user_list.map do |user|
-            display_name = user['email']
+            display_name = user['email'] ? user['email'] : user['tracking_id']
             old_score = user['score_yesterday'].to_f
             new_score = user['score'].to_f
 
@@ -148,7 +148,7 @@ module Providers
           db.query(%[
             SELECT
               users.id,
-              users.tracking_id customer_id,
+              tracking_id,
               e.last_value email,
               ROUND(score * 100, 1) AS score,
               ROUND(score_yesterday * 100, 1) AS score_yesterday
