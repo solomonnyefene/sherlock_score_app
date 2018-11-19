@@ -15,6 +15,7 @@ import AccountsTable from 'features/accounts/containers/index/accounts_table';
 import SegmentsMenu from 'components/segments_menu';
 import lookup from 'decorators/simple_lookup';
 import SegmentTitle from 'components/segment_title';
+import Dropdown from 'components/menu_dropdown'
 import find from 'lodash/find';
 import ActivityTable from 'features/accounts/containers/index/activity_table';
 
@@ -102,13 +103,16 @@ class Accounts extends React.Component {
     const heading = (
       <Heading>
         Accounts
-        <div className={styles.settingsContainer}>
-          <a
-            className={styles.settingsBtn}
-            onClick={this.onSettingsClick}>
-            Settings
-          </a>
-        </div>
+        {(showSettings || needsMapping) &&
+          <div className={styles.settingsContainer}>
+            <a
+              className={styles.settingsBtn}
+              onClick={this.onSettingsClick}
+            >
+              Close
+            </a>
+          </div>
+        }
       </Heading>
     );
 
@@ -143,7 +147,22 @@ class Accounts extends React.Component {
             />
           </div>
           <div className={styles.right}>
-            <SegmentTitle title={this.getSelectedSegmentName()} />
+            <SegmentTitle
+              title={this.getSelectedSegmentName()}
+              actions={[
+                <Dropdown
+                  openLeft
+                  key='dropdown'
+                  options={[
+                    {
+                      key: 'settings',
+                      label: 'Settings',
+                      onPress: this.onSettingsClick,
+                    }
+                  ]}
+                />
+              ]}
+            />
             <Stats segment={selectedSegmentId} />
             <Card className={styles.tableCard}>
               <TabbedView>

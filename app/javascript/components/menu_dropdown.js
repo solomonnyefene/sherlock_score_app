@@ -8,6 +8,11 @@ export default class MenuDropdown extends React.Component {
     expanded: false
   };
 
+  static defaultProps = {
+    openLeft: false,
+    button: <i className="fa fa-ellipsis-h" />,
+  };
+
   componentWillMount () {
     document.addEventListener('mousedown', this.handleClick, false);
   }
@@ -17,11 +22,7 @@ export default class MenuDropdown extends React.Component {
   }
 
   handleClick = event => {
-    if (!this.ref) {
-      return;
-    }
-
-    if (this.ref.contains(event.target)) {
+    if (!this.ref || this.ref.contains(event.target)) {
       return;
     }
 
@@ -30,10 +31,15 @@ export default class MenuDropdown extends React.Component {
 
   render() {
     const { expanded } = this.state;
+    const { button, openLeft } = this.props
 
-    const dropdownClasses = classnames(styles.dropdown, {
-      [styles.active]: expanded
-    });
+    const dropdownClasses = classnames(
+      styles.dropdown,
+      {
+        [styles.active]: expanded,
+        [styles.openleft]: openLeft,
+      }
+    );
 
     const valueClasses = classnames(styles.value, {
       [styles.active]: expanded
@@ -45,7 +51,7 @@ export default class MenuDropdown extends React.Component {
           className={valueClasses}
           onClick={() => this.setState({ expanded: !expanded })}
         >
-          <i className="fa fa-ellipsis-h" />
+          { button }
         </div>
         <div className={dropdownClasses}>
           <ul>

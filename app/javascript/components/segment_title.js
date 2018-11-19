@@ -1,9 +1,18 @@
 import React from 'react';
+import map from 'lodash/map';
+import isArray from 'lodash/isArray';
 
 import styles from './segment_title.scss';
 
-export default ({ title }) => (
+export default ({ title, actions }) => (
   <div className={styles.titleBar}>
-    {title}
+    <div>{title}</div>
+    {actions && isArray(actions)
+      ? (
+        <div>
+          {map(actions, action => action)}
+        </div>
+      ) : null
+    }
   </div>
 );
