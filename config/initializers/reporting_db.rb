@@ -6,4 +6,4 @@ $reporting_db_config = YAML.load(
       File.join(Rails.root, 'config', 'reporting_db.yml')
     )
   ).result
-)["reporting_db_#{Rails.env.to_s}"]
+)[Rails.env.to_s]

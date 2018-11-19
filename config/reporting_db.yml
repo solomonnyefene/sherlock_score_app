@@ -7,11 +7,11 @@ default: &default
   host: <%= ENV['REPORTING_DB_SCHEMA_LOADER_HOST'] %>
   port: <%= ENV['REPORTING_DB_SCHEMA_LOADER_PORT'] %>
 
-reporting_db_development:
+development:
   <<: *default
 
-reporting_db_test:
+test:
   <<: *default
 
-reporting_db_production:
+production:
   <<: *default

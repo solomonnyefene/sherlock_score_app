@@ -18,7 +18,7 @@ class KmRegistrationsController < AuthenticatedController
     if ReportingDB.load_schema_for(product_params[:km_key]) && insert_timezone!
       redirect_to '/connect-segment'
     else
-      redirect_to :new, flash: { error: 'Could not create account at this time' }
+      unable_to_register
     end
   end
 
@@ -56,10 +56,6 @@ class KmRegistrationsController < AuthenticatedController
 
   def subscription_params
     { status: 'trialing', trial_end: 17.days.from_now }
-  end
-
-  def config
-    @config ||= $reporting_db_config.merge('database' => reporting_database)
   end
 
   def reporting_database
