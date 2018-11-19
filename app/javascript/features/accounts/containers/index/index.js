@@ -167,10 +167,20 @@ class Accounts extends React.Component {
                   key='dropdown'
                   options={[
                     {
+                      key: 'edit',
+                      label: 'Edit',
+                      onPress: () => {},
+                    },
+                    {
+                      key: 'exclude',
+                      label: 'Exclude',
+                      onPress: () => {},
+                    },
+                    {
                       key: 'settings',
                       label: 'Settings',
                       onPress: this.onSettingsClick,
-                    }
+                    },
                   ]}
                 />
               ]}
