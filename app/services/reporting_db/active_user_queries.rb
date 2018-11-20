@@ -35,7 +35,7 @@ module ReportingDB
     def active_user(profile_id, user_id, lookback: 7)
       query(%[
         SELECT
-          user_id AS id,
+          users.id,
           tracking_id,
           score,
           score_yesterday,
@@ -46,7 +46,8 @@ module ReportingDB
             FROM user_traits_with_values
             WHERE trait_name = 'email' AND user_id = ?
           ) AS email
-        FROM (
+        FROM users
+        LEFT JOIN (
           SELECT
             user_id,
             1 - EXP(SUM(IF(days_since_epoch >= #{today} - ?, score, 0))
@@ -69,10 +70,9 @@ module ReportingDB
           WHERE days_since_epoch >= #{today} - ? * 2
             AND days_since_epoch < #{today}
             AND profile_id = ?
-            AND user_id = ?
           GROUP BY user_id
-        ) user_scores
-        INNER JOIN users ON users.id = user_scores.user_id
+        ) user_scores ON users.id = user_scores.user_id
+        WHERE id = ?
       ].squish, user_id, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, lookback,
         profile_id, lookback, profile_id, user_id).to_a.first
     end
