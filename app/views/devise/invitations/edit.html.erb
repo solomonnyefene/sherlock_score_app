@@ -46,26 +46,27 @@
 </div>
 
 <%= render "shared/tracking" %>
-<script type="application/javascript">
+
+<% user = User.find_by_invitation_token(params[:invitation_token], true) %>
+<% product = user&.products&.first %>
+<% account_id = user&.accounts&.first&.id %>
+<% company_name = User.owner_of_account(account_id)&.company %>
+
+<script type="text/javascript">
   try {
-    const token = "invitation_token=";
-    const query = window.location.search;
-    const inviteCode = query.substring(query.indexOf(token) + token.length).split('&')[0];
+    var token = 'invitation_token=';
+    var query = window.location.search;
+    var inviteCode = query.substring(query.indexOf(token) + token.length).split('&')[0];
     if (inviteCode) {
-      const email = document.getElementById('user_email').value;
+      var email = document.getElementById('user_email').value;
 
-      <% user = User.find_by_invitation_token(params[:invitation_token], true) %>
-      <% product = user&.products&.first %>
-      <% account_id = user&.accounts&.first&.id %>
-      <% company_name = User.owner_of_account(account_id)&.company %>
-
-      const groupId = '<%= product.id %>';
-      const companyName = '<%= company_name %>';
+      var groupId = '<%= product.id %>';
+      var companyName = '<%= company_name %>';
 
       if(email) {
-        const userTraits = {
+        var userTraits = {
           email: email,
-          createdAt: '<%= user&.created_at&.iso8601 %>',
+          createdAt: '<%= user&.created_at&.iso8601 %>'
         };
 
         // TODO Remove console log after initial validation on production
@@ -73,7 +74,7 @@
         analytics.identify(email, userTraits);
 
         if(groupId) {
-          const groupTraits = { 'Account Name': companyName };
+          var groupTraits = { 'Account Name': companyName };
           // TODO Remove console log after initial validation on production
           console.log('Identifying group', companyId, groupTraits);
           analytics.group(companyId, groupTraits);
@@ -89,7 +90,9 @@
   } catch(error) {
     console.error('Unexpected error in tracking script.', error);
   }
+</script>
 
+<script type="text/javascript">
   var eye = document.querySelector(".showpass");
   eye.addEventListener("click", function(){
     var pass = document.getElementById("user_password");

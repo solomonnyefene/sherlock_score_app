@@ -303,7 +303,7 @@ module ReportingDB
         WHERE user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
         AND user_groups.group_id NOT IN (#{BLACKLISTED_GROUPS})
         #{segment_select}
-      ].squish).first.values.first
+      ].squish).first.values.first.to_i
     end
 
     def top_groups_by_event(trait_scope:, **options)

@@ -1,13 +1,13 @@
 <%= render "shared/identify" %>
 <script type="text/javascript">
-  const groupId = '<%= @product&.id %>';
-  const groupTraits = {
+  var groupId = '<%= @product&.id %>';
+  var groupTraits = {
     'Account Name': '<%= User.owner_of_account(@account&.id)&.company %>',
     'Account Status': '<%= @account&.tracking_status %>'
   };
 
   // TODO Remove console log after initial validation on production
-  console.info('Identifying group', groupId, groupTraits);
+  console.info('Identifying group (connect page)', groupId, groupTraits);
   if(groupId) {
     analytics.group(groupId, groupTraits);
   } else {

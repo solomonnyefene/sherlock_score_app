@@ -65,6 +65,12 @@ module App
       with_reporting_db do |db|
         @total_accounts = db.count_groups(segment_id: params[:segment])
         @stats = db.group_stats(@score.id, @score.lookback, segment_id: params[:segment])
+
+        @default_stats = {}
+        if params[:segment]
+          @default_total_accounts = db.count_groups
+          @default_stats = db.group_stats(@score.id, @score.lookback)
+        end
       end
     end
 
@@ -104,7 +110,7 @@ module App
         profile_id: @score.id,
         score_lookback: @score.lookback,
         event_lookback: @lookback,
-        segment_id: params[:segment],
+        group_segment: params[:segment],
         **@sort_params
       }
 

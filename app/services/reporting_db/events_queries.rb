@@ -98,7 +98,7 @@ module ReportingDB
 
     private
 
-    def pull_events(profile_id:, score_lookback:, event_lookback:, events:, by: 'active_users', order: 'DESC', limit: 50, offset: 0, group_id: nil, segment_id: nil, count: false)
+    def pull_events(profile_id:, score_lookback:, event_lookback:, events:, by: 'active_users', order: 'DESC', limit: 50, offset: 0, group_id: nil, group_segment: nil, user_segment: nil, count: false)
       table = if event_lookback == 0
                 'user_event_counts_all_time'
               else
@@ -127,7 +127,7 @@ module ReportingDB
                 '1=1'
               end
       
-      segment = if segment_id
+      segment = if group_segment
                   %[
                     profile_users.user_id IN (
                       SELECT user_id
@@ -135,13 +135,22 @@ module ReportingDB
                       WHERE group_id IN (
                         SELECT group_id
                         FROM segment_current_groups
-                        WHERE segment_id = #{escape(segment_id)}
+                        WHERE segment_id = #{escape(group_segment)}
                       )
+                    )
+                  ].squish
+                elsif user_segment
+                  %[
+                    profile_users.user_id IN (
+                      SELECT user_id
+                      FROM segment_current_users
+                      WHERE segment_id = #{escape(user_segment)}
                     )
                   ].squish
                 else
                   '1=1'
                 end
+      
 
       where = if events.is_a?(Integer)
                 args.push(events)
