@@ -66,13 +66,15 @@ module ReportingDB
                        AND profile_id = ?))
               AS score_last_period
           FROM user_event_scores_by_day
-          WHERE profile_id = ?
+          WHERE days_since_epoch >= #{today} - ? * 2
+            AND days_since_epoch < #{today}
+            AND profile_id = ?
             AND user_id = ?
           GROUP BY user_id
         ) user_scores
         INNER JOIN users ON users.id = user_scores.user_id
       ].squish, user_id, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, lookback,
-        profile_id, profile_id, user_id).to_a.first
+        profile_id, lookback, profile_id, user_id).to_a.first
     end
     # Returns first and last values for a user's traits:
     #   campaign_name, campaign_medium, site_referrer, url, device_type, channel,
