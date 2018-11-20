@@ -6,7 +6,7 @@ import styles from './stats_bar.scss';
 export default ({ metrics }) => (
   <div className={styles.statsBarContainer}>
     {metrics.map(metricArray => (
-      <MetricsCard key={metricArray[0].key} metrics={metricArray}/>
+      <MetricsCard key={metricArray[0].key} metrics={metricArray} />
     ))}
   </div>
 );
