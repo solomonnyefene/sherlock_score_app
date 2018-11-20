@@ -26,7 +26,7 @@ module App
         end
       end
 
-      unless @active_user.try(:[], 'score')
+      unless @active_user.try(:[], 'id')
         render_error(status: 404, messages: ['Active user not found.'])
       end
     end

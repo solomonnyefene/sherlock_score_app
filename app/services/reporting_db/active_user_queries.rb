@@ -35,7 +35,7 @@ module ReportingDB
     def active_user(profile_id, user_id, lookback: 7)
       query(%[
         SELECT
-          user_id AS id,
+          users.id,
           tracking_id,
           score,
           score_yesterday,
@@ -46,7 +46,8 @@ module ReportingDB
             FROM user_traits_with_values
             WHERE trait_name = 'email' AND user_id = ?
           ) AS email
-        FROM (
+        FROM users
+        LEFT JOIN (
           SELECT
             user_id,
             1 - EXP(SUM(IF(days_since_epoch >= #{today} - ?, score, 0))
@@ -66,13 +67,14 @@ module ReportingDB
                        AND profile_id = ?))
               AS score_last_period
           FROM user_event_scores_by_day
-          WHERE profile_id = ?
-            AND user_id = ?
+          WHERE days_since_epoch >= #{today} - ? * 2
+            AND days_since_epoch < #{today}
+            AND profile_id = ?
           GROUP BY user_id
-        ) user_scores
-        INNER JOIN users ON users.id = user_scores.user_id
+        ) user_scores ON users.id = user_scores.user_id
+        WHERE id = ?
       ].squish, user_id, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, lookback,
-        profile_id, profile_id, user_id).to_a.first
+        profile_id, lookback, profile_id, user_id).to_a.first
     end
     # Returns first and last values for a user's traits:
     #   campaign_name, campaign_medium, site_referrer, url, device_type, channel,
