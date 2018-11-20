@@ -1,0 +1,12 @@
+@import '../lib/ui_common/score_theme.scss';
+
+.button {
+  font-size: 12px;
+  border-radius: 4px;
+
+  &.active {
+    color: $white;
+    background-color: $carribbeanGreen;
+    border: 1px solid $carribbeanGreen;
+  }
+}

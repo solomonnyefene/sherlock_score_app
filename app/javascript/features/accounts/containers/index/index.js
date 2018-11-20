@@ -1,7 +1,6 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { observer } from 'mobx-react';
-import { Redirect } from 'react-router';
 import find from 'lodash/find';
 
 import Stats from 'features/accounts/containers/index/stats';
@@ -19,6 +18,7 @@ import SegmentTitle from 'components/segment_title';
 import Dropdown from 'components/menu_dropdown';
 import ActivityTable from 'features/accounts/containers/index/activity_table';
 import ShowFiltersButton from 'components/show_filters_button';
+import NewSegment from 'components/new_segment'
 
 const path = ({ scoresStore }) => {
   const scoreId = scoresStore.currentScoreId;
@@ -44,6 +44,7 @@ class Accounts extends React.Component {
   state = {
     showFilters: false,
     showSettings: false,
+    showCreateSegment: false,
     selectedSegmentId: null,
     redirectToCreateSegment: false
   };
@@ -80,6 +81,7 @@ class Accounts extends React.Component {
     }
   };
 
+<<<<<<< HEAD
   render() {
     if (this.state.redirectToCreateSegment) {
       const { currentScoreId } = this.props.scoresStore;
@@ -89,8 +91,74 @@ class Accounts extends React.Component {
           state: { scope: 'account' }
         }} />
       );
+=======
+  renderContent() {
+    const {
+      showFilters,
+      showCreateSegment,
+      selectedSegmentId,
+    } = this.state;
+
+    if (showCreateSegment) {
+      return <NewSegment
+        scope='account'
+      />;
+>>>>>>> Adding partial for new segment
     }
 
+    return (
+      <React.Fragment>
+        <SegmentTitle
+          title={this.getSelectedSegmentName()}
+          actions={[
+            <ShowFiltersButton
+              standalone
+              key='show-filters'
+              label='Show Filters'
+              active={showFilters}
+              onClick={this.onShowFiltersClick}
+            />,
+            <Dropdown
+              openLeft
+              key='dropdown'
+              options={[
+                {
+                  key: 'edit',
+                  label: 'Edit',
+                  onPress: () => {},
+                },
+                {
+                  key: 'exclude',
+                  label: 'Exclude',
+                  onPress: () => {},
+                },
+                {
+                  key: 'settings',
+                  label: 'Settings',
+                  onPress: this.onSettingsClick,
+                },
+              ]}
+            />
+          ]}
+        />
+        <Stats segment={selectedSegmentId} />
+        <Card className={styles.tableCard}>
+          <TabbedView>
+            <TabbedView.View tab="accounts" label="Accounts">
+              <AccountsTable segment={selectedSegmentId} />
+            </TabbedView.View>
+            <TabbedView.View
+              tab="activity"
+              label="Activity Breakdown"
+              hidden
+            />
+          </TabbedView>
+        </Card>
+      </React.Fragment>
+    );
+  }
+
+  render() {
     const plan = this.context.subscription.stripe_plan_id;
 
     // Trial users will get hit with the pay wall
@@ -99,13 +167,20 @@ class Accounts extends React.Component {
       return <Upgrade />;
     }
 
-    const { showFilters, showSettings, selectedSegmentId } = this.state;
     const { product } = this.props;
+<<<<<<< HEAD
     const needsMapping = !product.get('account_id_mapping')
       || !product.get('account_display_name_mapping');
     
+=======
+>>>>>>> Adding partial for new segment
     const { segments, total } = this.props.lookup || {};
+    const {
+      showSettings,
+      selectedSegmentId,
+    } = this.state;
 
+    const needsMapping = !product.get('account_id_mapping') || !product.get('account_display_name_mapping');
     const heading = (
       <Heading>
         Accounts
@@ -149,10 +224,11 @@ class Accounts extends React.Component {
               selectedSegmentId={selectedSegmentId}
               onSelectSegment={this.onSelectSegment}
               totalCount={total}
-              onAdd={() => this.setState({ redirectToCreateSegment: true })}
+              onAdd={() => this.setState({ showCreateSegment: true })}
             />
           </div>
           <div className={styles.right}>
+<<<<<<< HEAD
             <SegmentTitle
               title={this.getSelectedSegmentName()}
               actions={[
@@ -196,6 +272,9 @@ class Accounts extends React.Component {
                 </TabbedView.View>
               </TabbedView>
             </Card>
+=======
+            {this.renderContent()}
+>>>>>>> Adding partial for new segment
           </div>
         </div>
       </div>
