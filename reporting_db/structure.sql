@@ -83,10 +83,6 @@ CREATE TABLE user_event_counts_by_year (
   PRIMARY KEY (user_id, event_id, year)
 );
 
-CREATE TABLE last_export (
-  ends_at DATETIME NOT NULL
-) ENGINE=MyISAM;
-
 CREATE TABLE profile_users (
   user_id INT NOT NULL,
   profile_id INT NOT NULL,
