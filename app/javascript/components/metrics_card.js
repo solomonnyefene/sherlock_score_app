@@ -32,7 +32,7 @@ export default class MetricsCard extends React.Component {
 
   render() {
     const { selectedMetric } = this.state;
-    const { metrics, segment } = this.props;
+    const { metrics } = this.props;
     const metricObj = metrics.find(metric => metric.key === selectedMetric);
     const {
       name,
@@ -43,20 +43,12 @@ export default class MetricsCard extends React.Component {
       deltaLabel,
       current,
       previous,
-      default_delta,
-      default_delta_label,
+      subtitle
     } = metricObj;
-
-    let preffix;
-    if (key === 'activeAccounts' || key === 'numAccounts') {
-      preffix = '';
-    } else {
-      preffix= 'vs ';
-    }
 
     return (
       <div className={styles.cardContainer}>
-        { metrics.length > 1 ? (
+        { metrics.length ? (
           <MetricSelector
             key={metric}
             containerClass={styles.metricSelectContainer}
@@ -92,9 +84,11 @@ export default class MetricsCard extends React.Component {
             />
           </div>
         </div>
-        {segment && (<div className={styles.defaultDelta}>
-          {`${preffix}${default_delta} ${default_delta_label}`}
-        </div>)}
+        {subtitle && (
+          <div className={styles.defaultDelta}>
+            {subtitle}
+          </div>
+        )}
       </div>
     )
   }

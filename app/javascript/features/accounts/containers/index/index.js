@@ -50,7 +50,7 @@ class Accounts extends React.Component {
   }
 
   onSettingsClick = () => {
-    this.setState(prevState => ({ showSettings: !prevState.showSettings }))
+    this.setState(prevState => ({ showSettings: !prevState.showSettings }));
   };
 
   onSelectSegment = (id) => {
@@ -68,16 +68,17 @@ class Accounts extends React.Component {
     if (selectedSegmentId === null) {
       return 'All accounts';
     } else {
-      const segment = find(segments, segment => segment.id === selectedSegmentId);
-      return segment ? segment.name : 'Error loading name';
+      const segment = find(segments, seg => seg.id === selectedSegmentId);
+      return segment ? segment.name : '-';
     }
   };
 
   render() {
     if (this.state.redirectToCreateSegment) {
+      const { currentScoreId } = this.props.scoresStore;
       return (
         <Redirect to={{
-          pathname: `/scores/${this.props.scoresStore.currentScoreId}/segments/new`,
+          pathname: `/scores/${currentScoreId}/segments/new`,
           state: { scope: 'account' }
         }} />
       );
@@ -85,14 +86,16 @@ class Accounts extends React.Component {
 
     const plan = this.context.subscription.stripe_plan_id;
 
-    // Trial users will get hit with the pay wall so we don't worry about them.
+    // Trial users will get hit with the pay wall
+    // so we don't worry about them.
     if (plan === 'watson_monthly' || plan === 'watson_annual') {
       return <Upgrade />;
     }
 
     const { showSettings, selectedSegmentId } = this.state;
     const { product } = this.props;
-    const needsMapping = !product.get('account_id_mapping') || !product.get('account_display_name_mapping');
+    const needsMapping = !product.get('account_id_mapping')
+      || !product.get('account_display_name_mapping');
     
     const { segments, total } = this.props.lookup || {};
 

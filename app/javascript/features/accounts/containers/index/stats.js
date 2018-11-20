@@ -31,7 +31,7 @@ export default class StatsContainer extends React.Component {
   static propTypes = {
     lookup: PropTypes.object,
     scoresStore: MobxTypes.observableObject.isRequired,
-    segment: PropTypes.number,
+    segment: PropTypes.number
   };
 
   toNumeric(value) {
@@ -40,6 +40,14 @@ export default class StatsContainer extends React.Component {
 
   toPercentage(value) {
     return !isNil(value) ? percentage(value, { maxDigits: 1 }) : '-';
+  }
+
+  toRound(value) {
+    return !isNil(value) ? round(value * 100, 1) : '-';
+  }
+
+  toRoundNum(value) {
+    return !isNil(value) ? numeric(round(value || 0, 1)) : '-';
   }
 
   render () {
@@ -53,14 +61,14 @@ export default class StatsContainer extends React.Component {
       avg_total_score_yesterday,
       avg_active_users,
       avg_active_users_yesterday,
-      avg_active_users_percentage,
-      avg_active_users_percentage_yesterday,
-      default_total_accounts,
-      default_active_accounts,
-      default_avg_score,
-      default_avg_total_score,
-      default_avg_active_users,
-      default_avg_active_users_percentage,
+      avg_active_users_percent,
+      avg_active_users_percent_yesterday,
+      all_total_accounts,
+      all_active_accounts,
+      all_avg_score,
+      all_avg_total_score,
+      all_avg_active_users,
+      all_avg_active_users_percent
     } = (this.props.lookup || {});
 
     const { segment } = this.props;
@@ -73,16 +81,16 @@ export default class StatsContainer extends React.Component {
         current: active_accounts,
         previous: active_accounts_yesterday,
         color: theme.darkTextColor,
-        default_delta: this.toPercentage(active_accounts / default_active_accounts),
-        default_delta_label: `of ${this.toNumeric(default_active_accounts)} active accounts`
+        subtitle: segment && !isNil(all_active_accounts) &&
+          `of ${this.toNumeric(all_active_accounts)} active accounts`
       },
       {
         name: 'Total accounts',
         key: 'numAccounts',
         metric: this.toNumeric(total_accounts),
         color: theme.darkTextColor,
-        default_delta: this.toPercentage(total_accounts / default_total_accounts),
-        default_delta_label: `of ${this.toNumeric(default_total_accounts)} total accounts`
+        subtitle: segment && !isNil(all_total_accounts) &&
+          `of ${this.toNumeric(all_total_accounts)} total accounts`
       }
     ];
 
@@ -90,33 +98,25 @@ export default class StatsContainer extends React.Component {
       {
         name: 'Average score',
         key: 'avgScore',
-        metric: !isNil(avg_score)
-          ? round(avg_score * 100, 1)
-          : '-',
+        metric: this.toRound(avg_score),
         percentage: avg_score,
         current: avg_score,
         previous: avg_score_yesterday,
         color: avg_score
           ? PercentageColors(avg_score * 100)
           : last(colors),
-        default_delta: !isNil(default_avg_score)
-          ? round(default_avg_score * 100, 1)
-          : '-',
-        default_delta_label: "all accounts average"
+        subtitle: segment && !isNil(all_avg_score) &&
+          `vs ${this.toRound(all_avg_score)} all accounts average`
       },
       {
         name: 'Average total score',
         key: 'totalScore',
-        metric: !isNil(avg_total_score)
-          ? numeric(avg_total_score)
-          : '-',
+        metric: this.toNumeric(avg_total_score),
         current: avg_total_score,
         previous: avg_total_score_yesterday,
         color: theme.yellowSea,
-        default_delta: !isNil(default_avg_total_score)
-          ? numeric(default_avg_total_score)
-          : '-',
-        default_delta_label: "all accounts average"
+        subtitle: segment && !isNil(all_avg_total_score) &&
+          `vs ${this.toNumeric(all_avg_total_score)} all accounts average`
       }
     ];
 
@@ -124,35 +124,29 @@ export default class StatsContainer extends React.Component {
       {
         name: 'Average % of users active',
         key: 'avgUsersActivePercentage',
-        metric: !isNil(avg_active_users_percentage)
-          ? percentage(avg_active_users_percentage, { maxDigits: 1 })
-          : '-',
-        current: avg_active_users_percentage,
-        previous: avg_active_users_percentage_yesterday,
+        metric: this.toPercentage(avg_active_users_percent),
+        current: avg_active_users_percent,
+        previous: avg_active_users_percent_yesterday,
         color: theme.deepLilac,
-        default_delta: !isNil(default_avg_active_users_percentage)
-          ? percentage(default_avg_active_users_percentage, { maxDigits: 1 })
-          : '-',
-        default_delta_label: "all accounts average"
+        subtitle: segment && !isNil(all_avg_active_users_percent) &&
+          `vs ${
+            this.toPercentage(all_avg_active_users_percent)
+          } all accounts average`
       },
       {
         name: 'Average number of active users',
         key: 'avgActiveUsers',
-        metric: !isNil(avg_active_users)
-          ? numeric(round(avg_active_users || 0, 1))
-          : '-',
+        metric: this.toRoundNum(avg_active_users),
         current: avg_active_users,
         previous: avg_active_users_yesterday,
         color: theme.deepLilac,
-        default_delta: !isNil(default_avg_active_users)
-          ? numeric(round(default_avg_active_users || 0, 1))
-          : '-',
-        default_delta_label: "all accounts average"
+        subtitle: segment && !isNil(all_avg_active_users) &&
+          `vs ${this.toRoundNum(all_avg_active_users)} all accounts average`
       }
     ];
 
     return (
-      <StatsBar metrics={[accountCountMetrics, scoreMetrics, userMetrics]} segment={segment}/>
+      <StatsBar metrics={[accountCountMetrics, scoreMetrics, userMetrics]} />
     );
   }
 }
