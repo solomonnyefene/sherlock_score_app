@@ -75,6 +75,12 @@ module ReportingDB
         ORDER BY ends_at DESC
         LIMIT 1
       ].squish).to_a.first.try(:[], 'ends_at')
+    rescue Mysql2::Error => e
+      if e.error_number == 1146 # Table doesn't exist
+        Time.now
+      else
+        raise
+      end
     end
 
     def has_data?
