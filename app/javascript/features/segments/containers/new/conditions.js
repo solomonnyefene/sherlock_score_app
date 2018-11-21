@@ -1,7 +1,8 @@
 import React, { Component } from 'react';
-import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes } from 'mobx-react';
+
 import ExpressionTree from 'features/filters/containers/expression_tree';
+import ListHeader from 'features/segments/components/shared/list_header';
 import Notice from 'components/core/notice';
 import { track } from 'util/track';
 
@@ -36,6 +37,10 @@ class ConditionsContainer extends Component {
           scope={scope}
           editable
           onUpdate={this._handleUpdate}
+          options={{
+            scope: segment.scope,
+            listHeader: ListHeader,
+          }}
         />
       </div>
     );

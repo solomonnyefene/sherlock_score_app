@@ -60,7 +60,7 @@ class List extends Component {
     const Header = options.listHeader || DEFAULT_OPTIONS.listHeader;
 
     return (
-      <Header editable={editable}>
+      <Header scope={options.scope} editable={editable}>
         {this._renderOperatorSelect()}
       </Header>
     );
