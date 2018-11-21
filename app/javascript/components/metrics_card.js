@@ -85,7 +85,7 @@ export default class MetricsCard extends React.Component {
           </div>
         </div>
         {subtitle && (
-          <div className={styles.defaultDelta}>
+          <div className={styles.subtitle}>
             {subtitle}
           </div>
         )}
