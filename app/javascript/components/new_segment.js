@@ -1,59 +1,19 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 
-import styles from './new_segment.scss';
-import SegmentTitle from 'components/segment_title';
+import NewContainer from 'features/segments/containers/new/new'
 
 class NewSegment extends Component {
   static propTypes = {
     scope: PropTypes.string.isRequired,
+    product: PropTypes.object.isRequired,
   };
 
-  handleCancel() {
-    return;
-  }
-
-  handleCreate() {
-    return;
-  }
-
-  renderCancel() {
-    return (
-      <div
-        key='cancel'
-        onClick={this.handleCancel}
-        className={styles.button}
-      >
-        Cancel
-      </div>
-    );
-  }
-
-  renderCreate() {
-    return (
-      <div
-        key='create'
-        onClick={this.handleCreate}
-        className={`${styles.button} ${styles.active}`}
-      >
-        Create Segment
-      </div>
-    );
-  }
-
   render() {
-    const { scope } = this.props
+    const { scope, product } = this.props
 
     return (
-      <React.Fragment>
-        <SegmentTitle
-          title={`New ${scope} segment`}
-          actions={[
-            this.renderCancel(),
-            this.renderCreate(),
-          ]}
-        />
-      </React.Fragment>
+      <NewContainer scope={scope} product={product} />
     )
   }
 };

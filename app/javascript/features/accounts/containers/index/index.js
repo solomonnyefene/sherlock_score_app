@@ -18,7 +18,7 @@ import SegmentTitle from 'components/segment_title';
 import Dropdown from 'components/menu_dropdown';
 import ActivityTable from 'features/accounts/containers/index/activity_table';
 import ShowFiltersButton from 'components/show_filters_button';
-import NewSegment from 'components/new_segment'
+import NewSegment from 'components/new_segment';
 
 const path = ({ scoresStore }) => {
   const scoreId = scoresStore.currentScoreId;
@@ -102,6 +102,7 @@ class Accounts extends React.Component {
     if (showCreateSegment) {
       return <NewSegment
         scope='account'
+        product={this.props.product}
       />;
 >>>>>>> Adding partial for new segment
     }
