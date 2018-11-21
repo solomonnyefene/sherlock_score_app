@@ -1,5 +1,7 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
+
+import Icon from 'components/core/icon';
 import s from './editable_text.scss';
 
 class EditableText extends Component {
@@ -56,10 +58,14 @@ class EditableText extends Component {
           onChange={e => this._updateValue(e.target.value)}
           style={{ width }}
         />
-        { !disabled
-          && <span
-              onClick={() => this.input.focus()}
-              className={s.edit}>✎</span> }
+        { !disabled && (
+          <span
+            className={s.edit}
+            onClick={() => this.input.focus()}  
+          >
+            <Icon icon={Icon.EDIT} />
+          </span>
+        )}
         <pre ref={pre => {this._pre = pre}}>{text}</pre>
       </div>
     );
