@@ -8,6 +8,7 @@ import Button from 'components/core/new_button';
 import ScopeToggle from 'features/segments/containers/new/scope_toggle';
 import Conditions from 'features/segments/containers/new/conditions';
 import Notice from 'components/core/notice';
+import SegmentTitle from 'components/segment_title';
 import Preview from 'features/segments/containers/shared/preview';
 
 import styles from 'features/segments/components/shared/edit.scss';
@@ -38,17 +39,49 @@ class Edit extends Component {
     onSave: noop,
   };
 
+  handleSave () {
+    analytics.track('Segment saved');
+    this.props.onSave();
+  }
+
+  _renderCancel () {
+    return (
+      <Button
+        key='cancel'
+        onClick={this.props.onCancel}
+        theme="secondary"
+      >
+        Cancel
+      </Button>
+    );
+  }
+
+  _renderSave () {
+    return (
+      <Button
+        key='save'
+        disabled={!this.props.isValid}
+        onClick={this.handleSave}
+      >
+        Save Segment
+      </Button>
+    );
+  }
+
+  _renderError () {
+    const { error, isValid } = this.props;
+
+    return isValid ? null : <Notice type="error" message={error} />;
+  }
+
   render () {
     const {
-      atLimit, isValid, onChangeName, name, segment, scope,
-      onChangeScope, error, onCancel
+      name,
+      segment,
+      atLimit,
+      onChangeName,
+      scope,
     } = this.props;
-
-    const onSave = () => {
-      analytics.track('Segment saved');
-
-      this.props.onSave();
-    }
 
     if (atLimit) {
       return (
@@ -60,22 +93,17 @@ class Edit extends Component {
     }
 
     return (
-      <div className={styles.container}>
-        <div className={styles.header}>
-          <EditableText onChange={onChangeName} text={name} />
-          <div className={styles.actions}>
-            <div className={styles.scoping}>
-              <ScopeToggle value={scope} onChange={onChangeScope} />
-            </div>
-            {onCancel && (
-              <Button onClick={onCancel} theme="secondary">Cancel</Button>
-            )}
-            <Button disabled={!isValid} onClick={onSave}>
-              Save Segment
-            </Button>
-          </div>
-        </div>
-        {!isValid && <Notice type="error" message={error} />}
+      <React.Fragment>
+        <SegmentTitle
+          title={
+            <EditableText onChange={onChangeName} text={name} />
+          }
+          actions={[
+            this._renderCancel(),
+            this._renderSave(),
+          ]}
+        />
+        { this._renderError() }
         <div className={styles.conditions}>
           <Conditions segment={segment} />
         </div>
@@ -87,8 +115,8 @@ class Edit extends Component {
             filter={segment.filter}
           />
         </div>
-      </div>
-    );
+      </React.Fragment>
+    )
   }
 }
 
