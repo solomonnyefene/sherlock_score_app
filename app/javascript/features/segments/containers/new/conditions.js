@@ -38,6 +38,7 @@ class ConditionsContainer extends Component {
           editable
           onUpdate={this._handleUpdate}
           options={{
+            allowDelete: true,
             scope: segment.scope,
             listHeader: ListHeader,
           }}
