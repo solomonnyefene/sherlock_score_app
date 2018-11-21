@@ -1,0 +1,16 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 50px 0;
+
+  span {
+    margin-top: 20px;
+
+    &.strong {
+      font-size: 18px;
+      font-weight: bold;
+    }
+  }
+}
