@@ -69,6 +69,10 @@ class Accounts extends React.Component {
     this.setState({ showSettings: false })
   };
 
+  onCancelCreateSegment = () => {
+    this.setState({ showCreateSegment: false })
+  };
+
   getSelectedSegmentName = () => {
     const { selectedSegmentId } = this.state;
     const { segments } = this.props.lookup || {};
@@ -103,6 +107,7 @@ class Accounts extends React.Component {
       return <NewSegment
         scope='account'
         product={this.props.product}
+        onCancel={this.onCancelCreateSegment}
       />;
 >>>>>>> Adding partial for new segment
     }

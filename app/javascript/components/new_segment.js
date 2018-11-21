@@ -7,13 +7,22 @@ class NewSegment extends Component {
   static propTypes = {
     scope: PropTypes.string.isRequired,
     product: PropTypes.object.isRequired,
+    onCancel: PropTypes.func,
   };
 
   render() {
-    const { scope, product } = this.props
+    const {
+      scope,
+      product,
+      onCancel,
+    } = this.props
 
     return (
-      <NewContainer scope={scope} product={product} />
+      <NewContainer
+        scope={scope}
+        product={product}
+        onCancel={onCancel}
+      />
     )
   }
 };

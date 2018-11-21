@@ -5,7 +5,6 @@ import { withRouter } from 'react-router-dom';
 import { injectStores } from 'lib/stores';
 import get from 'lodash/get';
 import noop from 'lodash/noop';
-import extend from 'lodash/extend';
 import getEvents from 'components/decorators/get_events';
 import getTraits from 'components/decorators/get_traits';
 import Loading from 'components/loading';
@@ -31,6 +30,7 @@ class NewContainer extends Component {
   static propTypes = {
     scope: PropTypes.string.isRequired,
     history: PropTypes.object.isRequired,
+    onCancel: PropTypes.func,
     segmentsStore: MobxTypes.observableObject.isRequired,
     scoresStore: MobxTypes.observableObject.isRequired,
   };
@@ -115,7 +115,7 @@ class NewContainer extends Component {
   };
 
   _renderNew () {
-    const { segmentsStore } = this.props;
+    const { segmentsStore, onCancel } = this.props;
     const { account: { custom_segments_allowed } } = this.context;
     const atLimit = segmentsStore.segments.custom.length >= custom_segments_allowed;
     const segment = this._segment;
@@ -130,6 +130,7 @@ class NewContainer extends Component {
         onChangeName={this._onChangeName}
         onChangeScope={this._onChangeScope}
         onSave={this._onSave}
+        onCancel={onCancel}
         segment={segment}
       />
     );
