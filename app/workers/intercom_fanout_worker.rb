@@ -28,7 +28,7 @@ class IntercomFanoutWorker
 
       if group
         {
-          company_id: group['name'],
+          company_id: group['id_trait_value'],
           name: group['name'],
           custom_attributes: custom_attributes_for(group)
         }

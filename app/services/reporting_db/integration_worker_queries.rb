@@ -131,11 +131,12 @@ module ReportingDB
       end
     end
 
-    def all_groups_with_user_scoped_name(profile_id:, display_trait:, lookback: 7)
+    def all_groups_with_user_scoped_name(profile_id:, display_trait:, id_trait:, lookback: 7)
       query(%[
         SELECT
           user_groups.group_id AS id,
           MIN(tv.value) AS name,
+          MIN(tvid.value) AS id_trait_value,
           IFNULL(AVG(IF(score > 0, score, NULL)), 0) AS score,
           AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_yesterday,
           AVG(IF(score_last_period > 0, score_last_period, NULL)) AS score_last_period,
@@ -177,7 +178,11 @@ module ReportingDB
         LEFT JOIN user_trait_values utv
           ON utv.user_id = user_scores.user_id
          AND utv.trait_id = (SELECT id FROM user_traits WHERE name = ?)
-        LEFT JOIN trait_values tv ON tv.id = last_value_id
+        LEFT JOIN trait_values tv ON tv.id = utv.last_value_id
+        LEFT JOIN user_trait_values utvid
+          ON utvid.user_id = user_scores.user_id
+         AND utvid.trait_id = (SELECT id FROM user_traits WHERE name = ?)
+        LEFT JOIN trait_values tvid ON tvid.id = utvid.last_value_id
         LEFT JOIN (
           SELECT group_id, GROUP_CONCAT(segment_id) as segments
           FROM segment_current_groups
@@ -187,13 +192,14 @@ module ReportingDB
         WHERE profile_id = ?
         GROUP BY user_groups.group_id
       ].squish, lookback, lookback, profile_id, lookback, lookback, profile_id,
-        lookback, lookback, profile_id, lookback, profile_id, display_trait, profile_id, profile_id).to_a
+        lookback, lookback, profile_id, lookback, profile_id, display_trait, id_trait, profile_id, profile_id).to_a
     end
 
-    def all_groups_with_group_scoped_name(profile_id:, display_trait:, lookback: 7)
+    def all_groups_with_group_scoped_name(profile_id:, display_trait:, id_trait:, lookback: 7)
       query(%[
         SELECT
           tv.value AS name,
+          tvid.value AS id_trait_value,
           group_scores.*,
           tracking_id,
           segments
@@ -242,7 +248,11 @@ module ReportingDB
         LEFT JOIN group_trait_values gtv
           ON gtv.group_id = group_scores.id
          AND gtv.trait_id = (SELECT id FROM group_traits WHERE name = ?)
-        LEFT JOIN trait_values tv ON tv.id = last_value_id
+        LEFT JOIN trait_values tv ON tv.id = gtv.last_value_id
+        LEFT JOIN group_trait_values gtvid
+          ON gtvid.group_id = group_scores.id
+         AND gtvid.trait_id = (SELECT id FROM group_traits WHERE name = ?)
+        LEFT JOIN trait_values tvid ON tvid.id = gtvid.last_value_id
         LEFT JOIN (
           SELECT group_id, GROUP_CONCAT(segment_id) as segments
           FROM segment_current_groups
@@ -251,7 +261,7 @@ module ReportingDB
         ) group_segments ON group_segments.group_id = groups.id
       ].squish, lookback, lookback, profile_id, lookback, lookback, profile_id,
         lookback, lookback, profile_id, lookback, profile_id, profile_id,
-        display_trait, profile_id).to_a
+        display_trait, id_trait, profile_id).to_a
     end
   end
 end
