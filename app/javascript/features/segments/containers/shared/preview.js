@@ -62,12 +62,8 @@ class PreviewContainer extends Component {
     const { score, filter, segment } = this.props;
     const { preview = [], loading = false } = this.state;
 
-    if (!preview.length) {
-      return <EmptyPreview />;
-    }
-
     if (!filter.isValid) {
-      return null;
+      return <EmptyPreview />;
     }
 
     return (
