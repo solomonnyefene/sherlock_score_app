@@ -5,6 +5,7 @@ import { withRouter } from 'react-router-dom';
 import { injectStores } from 'lib/stores';
 import get from 'lodash/get';
 import noop from 'lodash/noop';
+import extend from 'lodash/extend';
 import getEvents from 'components/decorators/get_events';
 import getTraits from 'components/decorators/get_traits';
 import Loading from 'components/loading';
@@ -28,6 +29,7 @@ const stores = {
 @observer
 class NewContainer extends Component {
   static propTypes = {
+    scope: PropTypes.string.isRequired,
     history: PropTypes.object.isRequired,
     segmentsStore: MobxTypes.observableObject.isRequired,
     scoresStore: MobxTypes.observableObject.isRequired,
@@ -50,8 +52,10 @@ class NewContainer extends Component {
     analytics.track('Segment creation page');
     this._segment = new Segment(null, DEFAULT_SEGMENT);
 
-    const scope = get(props, 'location.state.scope', 'user');
+    const scope = get(props, 'scope', 'user');
     this._segment.set(({ scope }));
+
+    this._segment.set(({ name: `New ${scope} segment` }));
   }
 
   componentDidMount () {
