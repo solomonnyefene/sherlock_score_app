@@ -4,8 +4,6 @@ import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import { noop } from 'lodash';
 import EmptyState from 'components/empty_state';
 import EditableText from 'components/editable_text';
-import Button from 'components/core/new_button';
-import ScopeToggle from 'features/segments/containers/new/scope_toggle';
 import Conditions from 'features/segments/containers/new/conditions';
 import Notice from 'components/core/notice';
 import SegmentTitle from 'components/segment_title';
@@ -46,25 +44,26 @@ class Edit extends Component {
 
   _renderCancel () {
     return (
-      <Button
+      <div
         key='cancel'
         onClick={this.props.onCancel}
-        theme="secondary"
+        className={`${styles.button}`}
       >
         Cancel
-      </Button>
+      </div>
     );
   }
 
   _renderSave () {
     return (
-      <Button
+      <div
         key='save'
         disabled={!this.props.isValid}
         onClick={this.handleSave}
+        className={`${styles.button} ${styles.action}`}
       >
-        Save Segment
-      </Button>
+        Create Segment
+      </div>
     );
   }
 

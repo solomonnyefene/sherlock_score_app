@@ -12,6 +12,20 @@
   border-bottom: 1px solid $borderColor;
 }
 
+.button {
+  cursor: pointer;
+  font-size: 12px;
+  line-height: 18px;
+  background-color: $black15;
+
+  &.action {
+    color: $white;
+    background-color: $blueDeFrance;
+    border: 1px solid $blueDeFrance;
+  }
+}
+
+
 .actions {
   float: right;
 
