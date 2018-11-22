@@ -2,6 +2,7 @@ module Providers
   module Slack
     module Flows
       class ListBySegment < Base
+        include ReportingDB::Snippets
 
         LIMIT = 10
         CEILINGS_BY_SEGMENT = {
