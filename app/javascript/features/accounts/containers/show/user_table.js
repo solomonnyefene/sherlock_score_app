@@ -8,7 +8,7 @@ import isArray from 'lodash/isArray';
 
 import Table from 'components/new_table';
 import { Donut, Identity, ScoreChange } from 'components/new_table/cells';
-import { round } from 'util/format';
+import { round, lastActiveFormat } from 'util/format';
 import { injectStores } from 'lib/stores';
 import styles from './table.scss';
 
@@ -41,19 +41,7 @@ const COLUMNS = [
     name: 'Last Active',
     width: 140,
     defaultSortDesc: false,
-    render: ({ value }) => {
-      if (isNil(value)) {
-        return '-';
-      }
-
-      if (!value) {
-        return 'Yesterday';
-      }
-
-      const daysAgo = value + 1;
-
-      return moment().subtract(daysAgo, 'days').fromNow();
-    },
+    render: ({ value }) => lastActiveFormat(value),
     accessor: row => row.last_seen
   },
   {

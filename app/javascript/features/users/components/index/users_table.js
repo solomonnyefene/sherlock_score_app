@@ -5,7 +5,7 @@ import { noop } from 'lodash';
 
 import Paginator from 'components/paginator';
 import Table from 'components/table/simple';
-import { round, numeric } from 'util/format';
+import { round, numeric, lastActiveFormat } from 'util/format';
 import LoadingTable from 'components/loading/table';
 import styles from './activity_table.scss';
 
@@ -36,7 +36,7 @@ const COLUMNS = [
     name: 'Last Seen',
     type: 'number',
     width: 120,
-    render: ({ last_seen }) => numeric(last_seen, { nanString: 'N/A' })
+    render: ({ last_seen }) => lastActiveFormat(last_seen)
   },
   {
     id: 'first_seen',

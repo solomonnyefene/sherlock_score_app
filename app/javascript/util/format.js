@@ -2,6 +2,7 @@ import moment from 'moment';
 import isFinite from 'lodash/isFinite';
 import isNaN from 'lodash/isNaN';
 import isNull from 'lodash/isNull';
+import isNil from 'lodash/isNil';
 import isNumber from 'lodash/isNumber';
 
 const DEFAULT_DATE_FORMAT = 'll';
@@ -144,4 +145,18 @@ export const formattedImprovement = function (current, previous, maxDigits = 1) 
   }
 
   return `${percentage > 0 ? '+' : ''}${round(percentage, maxDigits)}%`;
+};
+
+export const lastActiveFormat = function (value) {
+  if (isNil(value)) {
+    return '-';
+  }
+
+  if (!value) {
+    return 'Yesterday';
+  }
+
+  const daysAgo = value + 1;
+
+  return moment().subtract(daysAgo, 'days').fromNow();
 };
