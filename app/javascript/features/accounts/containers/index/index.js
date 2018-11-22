@@ -197,8 +197,6 @@ class Accounts extends React.Component {
       selectedSegmentId,
     } = this.state;
 
-    console.log('aaa', segments)
-
     const needsMapping = !product.get('account_id_mapping') || !product.get('account_display_name_mapping');
     const heading = (
       <Heading>
