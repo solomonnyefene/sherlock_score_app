@@ -1,0 +1,114 @@
+@import '../../../../lib/ui_common/z_indices.scss';
+@import '../../../../lib/ui_common/score_theme.scss';
+
+.settingsContainer {
+  position: relative;
+  float: right;
+  margin-right: 28px;
+  z-index: $scoreEditContainer;
+
+  a.settingsBtn {
+    padding: 8px 15px;
+    border: 1px solid $blueSherlock;
+    border-radius: 4px;
+    font-size: 16px;
+    color: $blueSherlock;
+    cursor: pointer;
+  }
+}
+
+.metricCardsContainer{
+  display: flex;
+  flex-direction: row;
+  flex: 1;
+  width: 100%;
+}
+
+.content {
+  padding: 32px;
+
+  h1.count {
+    font-size: 18px;
+    color: $blueMidnight;
+    margin: 30px;
+  }
+
+  .segments {
+    width: 100%;
+    background-color: $white;
+    border: 1px solid $black15;
+
+    // General cell header and body
+    // styling.
+    .tableHeader {
+      cursor: pointer;
+      text-align: left;
+      background-color: $black05;
+      color: $blueMidnight;
+      font-weight: bold;
+      padding-left: 30px;
+      border-bottom: 1px solid $black15;
+      font-size: 14px;
+      text-transform: uppercase;
+      line-height: 38px;
+      user-select: none;
+
+      .label {
+        display: inline-block;
+        vertical-align: middle;
+      }
+
+      i {
+        vertical-align: middle;
+      }
+    }
+
+    .tableCell {
+      padding-left: 30px;
+      border-bottom: 1px solid $black15;
+      text-align: left;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+
+      &:nth-child(5n+1) {
+        font-weight: bold;
+
+        a {
+          color: $blueMidnight;
+        }
+      }
+    }
+
+    .donut {
+      margin-left: 8px;
+
+      text {
+        display: none;
+      }
+    }
+  }
+}
+
+.tableCard {
+  margin-bottom: 50px;
+
+  h6 {
+    margin: 60px;
+  }
+}
+
+.container {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  width: 100%;
+
+  .left {
+    flex: 1;
+  }
+  
+  .right {
+    flex: 3;
+  }
+}

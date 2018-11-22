@@ -86,7 +86,7 @@ module App
           id = segment['segment_id']
           app_segment = app_segments.find_by(id: id)
 
-          if !app_segment.nil?
+          if app_segment
             {
               id: id,
               name: app_segment.name,

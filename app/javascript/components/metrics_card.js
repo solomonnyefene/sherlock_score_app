@@ -48,7 +48,7 @@ export default class MetricsCard extends React.Component {
 
     return (
       <div className={styles.cardContainer}>
-        { metrics.length ? (
+        { metrics.length > 1 ? (
           <MetricSelector
             key={metric}
             containerClass={styles.metricSelectContainer}

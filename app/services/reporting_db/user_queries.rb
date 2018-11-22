@@ -1,0 +1,168 @@
+module ReportingDB
+  module UserQueries
+    include Snippets
+
+    def users(profile_id:, lookback: 7, by: 'score', order: 'DESC', limit: 50, offset: 0, segment_id: nil)
+      segment = if segment_id
+                  %[
+                    AND users.id IN (
+                      SELECT user_id
+                      FROM segment_current_users
+                      WHERE segment_id = #{escape(segment_id)}
+                    )
+                  ].squish
+                end
+
+      query(%[
+        SELECT
+          users.id AS id,
+          tracking_id,
+          email.last_value AS email,
+          scores.*,
+          scores.score - scores.score_yesterday AS score_change,
+          first_seen.last_value as first_seen,
+          last_seen.last_seen AS last_seen
+        FROM users
+        LEFT JOIN (
+          SELECT
+            user_id,
+            1 - EXP(SUM(IF(days_since_epoch >= #{today} - ?, score, 0))
+                    * (SELECT -lambda FROM score_parameters
+                       WHERE duration = ?
+                       AND profile_id = ?))
+              AS score,
+            1 - EXP(SUM(IF(days_since_epoch >= #{today - 1} - ? AND
+                           days_since_epoch < #{today - 1}, score, 0))
+                    * (SELECT -lambda FROM score_parameters
+                       WHERE duration = ?
+                       AND profile_id = ?))
+              AS score_yesterday
+          FROM user_event_scores_by_day
+          WHERE days_since_epoch >= #{today} - ? * 2
+            AND days_since_epoch < #{today}
+            AND profile_id = ?
+          GROUP BY user_id
+        ) scores ON users.id = scores.user_id
+        LEFT JOIN (
+          SELECT user_id, #{today} - MAX(days_since_epoch) - 1 AS last_seen
+          FROM user_event_counts_by_day
+          GROUP BY user_id
+        ) last_seen ON users.id = last_seen.user_id
+        LEFT JOIN user_traits_with_values email
+          ON users.id = email.user_id
+          AND email.trait_name = 'email'
+        LEFT JOIN user_traits_with_values first_seen
+          ON users.id = first_seen.user_id
+          AND first_seen.trait_name = '#{CREATED_AT_TRAIT}'
+        WHERE users.id NOT IN (#{BLACKLISTED_USERS})
+          AND users.id NOT IN (#{BLACKLISTED_GROUP_USERS})
+          #{segment}
+        ORDER BY `#{escape(by)}` #{escape(order)}, email DESC
+        LIMIT ?
+        OFFSET ?
+      ].squish, lookback, lookback, profile_id, lookback,
+        lookback, profile_id, lookback, profile_id, limit, offset).to_a
+    end
+
+    def user_stats(profile_id, lookback, segment_id: nil)
+      segment = if segment_id
+                  %[
+                    AND users.id IN (
+                      SELECT user_id
+                      FROM segment_current_users
+                      WHERE segment_id = #{escape(segment_id)}
+                    )
+                  ].squish
+                end
+
+      query(%[
+        SELECT
+          avg(score) AS avg_score,
+          avg(score_yesterday) AS avg_score_yesterday
+        FROM users
+        INNER JOIN profile_users
+          ON profile_users.user_id = users.id
+          AND profile_users.profile_id = ?
+        LEFT JOIN (
+          SELECT
+            user_id,
+            1 - EXP(SUM(IF(days_since_epoch >= #{today} - ?, score, 0))
+                    * (SELECT -lambda FROM score_parameters
+                        WHERE duration = ?
+                        AND profile_id = ?))
+              AS score,
+            1 - EXP(SUM(IF(days_since_epoch >= #{today - 1} - ? AND
+                            days_since_epoch < #{today - 1}, score, 0))
+                    * (SELECT -lambda FROM score_parameters
+                        WHERE duration = ?
+                        AND profile_id = ?))
+              AS score_yesterday
+          FROM user_event_scores_by_day
+          WHERE days_since_epoch >= #{today} - ? * 2
+            AND days_since_epoch < #{today}
+            AND profile_id = ?
+          GROUP BY user_id
+        ) scores ON users.id = scores.user_id
+        WHERE users.id NOT IN (#{BLACKLISTED_USERS})
+          AND users.id NOT IN (#{BLACKLISTED_GROUP_USERS})
+          #{segment}
+      ].squish, profile_id, lookback, lookback, profile_id,
+        lookback, lookback, profile_id, lookback, profile_id).to_a.first
+    end
+
+    def count_users(segment_id: nil)
+      segment = if segment_id
+                  %[
+                    AND id IN (
+                      SELECT user_id
+                      FROM segment_current_users
+                      WHERE segment_id = #{escape(segment_id)}
+                    )
+                  ].squish
+                end
+
+      query(%[
+        SELECT count(*)
+        FROM users
+        WHERE id NOT IN (#{BLACKLISTED_USERS})
+          AND id NOT IN (#{BLACKLISTED_GROUP_USERS})
+          #{segment}
+      ].squish).first.values.first.to_i
+    end
+
+    def count_new_users(segment_id: nil)
+      segment = if segment_id
+                  %[
+                    AND id IN (
+                      SELECT user_id
+                      FROM segment_current_users
+                      WHERE segment_id = #{escape(segment_id)}
+                    )
+                  ].squish
+                end
+
+      query(%[
+        SELECT COUNT(*)
+        FROM users
+        WHERE id IN (
+          SELECT user_id
+          FROM (
+            SELECT user_id, SUM(COUNT) event_count
+            FROM user_event_counts_by_day
+            WHERE days_since_epoch = #{today} - 1
+            GROUP BY 1
+          ) total_events_today
+          INNER JOIN (
+            SELECT user_id, SUM(COUNT) event_count
+            FROM user_event_counts_all_time
+            GROUP BY 1
+          ) total_events_ever USING (user_id)
+          WHERE total_events_today.event_count = total_events_ever.event_count
+        )
+        AND id NOT IN (#{BLACKLISTED_USERS})
+        AND id NOT IN (#{BLACKLISTED_GROUP_USERS})
+        #{segment}
+      ].squish).first.values.first.to_i
+    end
+  end
+end

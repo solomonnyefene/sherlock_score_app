@@ -1,0 +1,8 @@
+{
+  total_users:             @total_users,
+  total_users_yesterday:   @total_users_yesterday,
+  avg_score:               @stats['avg_score']&.to_f,
+  avg_score_yesterday:     @stats['avg_score_yesterday']&.to_f,
+  all_avg_score:           @default_stats['avg_score']&.to_f,
+  all_total_users:         @default_total_users,
+}

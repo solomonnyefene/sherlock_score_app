@@ -1,0 +1,4 @@
+{
+  segments: @segments,
+  total: @total_users,
+}

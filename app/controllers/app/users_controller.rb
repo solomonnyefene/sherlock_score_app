@@ -1,0 +1,123 @@
+module App
+  class UsersController < KmAuthenticatedController
+    DEFAULT_BY = 'score'.freeze
+    DEFAULT_ORDER = 'DESC'.freeze
+    DEFAULT_LIMIT = 50
+    DEFAULT_OFFSET = 0
+    DEFAULT_LOOKBACK = 7
+
+    load_resource :score, parent: true
+
+    def index
+      authorize! :read, @score
+
+      with_reporting_db do |db|
+        @total = db.count_users(segment_id: params[:segment])
+        @sort_params = sort_params
+        @user_list = db.users(
+          profile_id: @score.id,
+          lookback: @score.lookback,
+          segment_id: params[:segment],
+          **@sort_params
+        )
+      end
+    end
+
+    def stats
+      authorize! :read, @score
+
+      with_reporting_db do |db|
+        @total_users = db.count_users(segment_id: params[:segment])
+        new_users_yesterday = db.count_new_users(segment_id: params[:segment])
+        @total_users_yesterday = @total_users - new_users_yesterday
+        @stats = db.user_stats(
+          @score.id,
+          @score.lookback,
+          segment_id: params[:segment]
+        )
+
+        @default_stats = {}
+        if params[:segment]
+          @default_total_users = db.count_users
+          @default_stats = db.user_stats(@score.id, @score.lookback)
+        end
+      end
+    end
+
+    def segments
+      authorize! :read, @score
+
+      with_reporting_db do |db|
+        segments = db.segment_user_info(@score.id)
+        segment_ids = segments.map { |segment| segment['segment_id'] }
+        app_segments = @score.segments.where(id: segment_ids)
+
+        @segments = segments.map { |segment|
+          id = segment['segment_id']
+          app_segment = app_segments.find_by(id: id)
+
+          if app_segment
+            {
+              id: id,
+              name: app_segment.name,
+              default: app_segment.default?,
+              count: segment['count'].to_i,
+              filter: app_segment.filter_definition
+            }
+          end
+        }.compact
+
+        @total_users = db.count_users
+      end
+    end
+
+    def breakdown
+      authorize! :read, @score
+
+      @sort_params = sort_params(default_by: 'total_score')
+      @lookback = params[:lookback] || DEFAULT_LOOKBACK
+      breakdown_params = {
+        profile_id: @score.id,
+        score_lookback: @score.lookback,
+        event_lookback: @lookback,
+        user_segment: params[:segment],
+        **@sort_params
+      }
+
+      with_reporting_db do |db|
+        @total = db.events_by_type(
+          'all',
+          count: true,
+          **breakdown_params
+        ).first.values.first.to_i
+        @events = db.events_by_type('all', **breakdown_params)
+      end
+    end
+
+    private
+
+    def with_reporting_db(&_block)
+      product = @score.product
+      db = ReportingDB::Connection.new(product.reporting_database, product.timezone)
+
+      begin
+        yield db
+      ensure
+        db.close
+      end
+    end
+
+    def query_params
+      params.permit(:limit, :offset, :order, :by).to_h.symbolize_keys
+    end
+
+    def sort_params(default_by: DEFAULT_BY)
+      {
+        by: params[:by] || default_by,
+        order: params[:order] || DEFAULT_ORDER,
+        limit: params[:limit] || DEFAULT_LIMIT,
+        offset: params[:offset] || DEFAULT_OFFSET
+      }
+    end
+  end
+end

@@ -7,7 +7,7 @@ import Paginator from 'components/paginator';
 import Table from 'components/table/simple';
 import { round, numeric } from 'util/format';
 import LoadingTable from 'components/loading/table';
-import styles from 'features/segments/components/index/segments_table.scss';
+import styles from './accounts_table.scss';
 
 const COLUMNS = [
   {
@@ -103,6 +103,9 @@ class AccountsTable extends React.Component {
 
     return (
       <div>
+        <div className={styles.tableTitle}>
+          <h5>{numeric(total)} accounts</h5>
+        </div>
         <Table
           columns={COLUMNS}
           data={accounts}
@@ -112,7 +115,7 @@ class AccountsTable extends React.Component {
           initialSortDirection="DESC"
           fixedColumn
         />
-        <div className={styles.footer}>
+        <div>
           <Paginator
             onPageChange={this.onPageChange}
             total={total}
