@@ -5,11 +5,11 @@ import { withRouter } from 'react-router-dom';
 import { injectStores } from 'lib/stores';
 import get from 'lodash/get';
 import noop from 'lodash/noop';
+import isFunction from 'lodash/isFunction';
 import getEvents from 'components/decorators/get_events';
 import getTraits from 'components/decorators/get_traits';
 import Loading from 'components/loading';
 import Edit from 'features/segments/components/shared/edit';
-import { segmentPath } from 'features/segments/routes/helpers';
 import Segment from 'features/segments/stores/models/segment';
 import { DEFAULT_SEGMENT } from 'features/segments/constants/defaults';
 import { track } from 'util/track';
@@ -30,6 +30,7 @@ class NewContainer extends Component {
   static propTypes = {
     scope: PropTypes.string.isRequired,
     history: PropTypes.object.isRequired,
+    onSave: PropTypes.func,
     onCancel: PropTypes.func,
     segmentsStore: MobxTypes.observableObject.isRequired,
     scoresStore: MobxTypes.observableObject.isRequired,
@@ -97,8 +98,11 @@ class NewContainer extends Component {
   };
 
   _onSave = () => {
-    const { segmentsStore, history } = this.props;
     const segment = this._segment;
+    const {
+      onSave,
+      segmentsStore,
+    } = this.props;
 
     if (segment.isValid) {
       this._load(() => (
@@ -109,7 +113,21 @@ class NewContainer extends Component {
         })
       ), ({ id }) => {
         track('Segment created');
-        history.push(segmentPath({ id }));
+        this.setState({ loading: true });
+        
+        const checkIfUpdating = window.setInterval(() => {
+          segmentsStore.segments.loadSegments();
+          const segment = segmentsStore.segments.get(id);
+
+          if (segment && !segment.isUpdating) {
+            this.setState({ loading: false });
+            window.clearInterval(checkIfUpdating);
+            
+            if (onSave && isFunction(onSave)) {
+              onSave(id);
+            }
+          }
+        }, 3000);
       });
     }
   };

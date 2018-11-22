@@ -38,8 +38,12 @@ class Edit extends Component {
   };
 
   handleSave () {
-    analytics.track('Segment saved');
+    if (!this.props.isValid) {
+      return;
+    }
+
     this.props.onSave();
+    analytics.track('Segment saved');
   }
 
   _renderCancel () {
@@ -58,8 +62,7 @@ class Edit extends Component {
     return (
       <div
         key='save'
-        disabled={!this.props.isValid}
-        onClick={this.handleSave}
+        onClick={this.handleSave.bind(this)}
         className={`${styles.button} ${styles.action}`}
       >
         Create Segment

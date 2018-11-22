@@ -90,6 +90,7 @@ module App
             {
               id: id,
               name: app_segment.name,
+              status: app_segment.status,
               default: app_segment.default?,
               count: segment['count'].to_i,
               filter: app_segment.filter_definition

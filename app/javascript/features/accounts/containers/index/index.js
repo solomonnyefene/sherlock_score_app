@@ -46,7 +46,6 @@ class Accounts extends React.Component {
     showSettings: false,
     showCreateSegment: false,
     selectedSegmentId: null,
-    redirectToCreateSegment: false
   };
 
   componentDidMount () {
@@ -62,11 +61,23 @@ class Accounts extends React.Component {
   };
 
   onSelectSegment = (id) => {
-    this.setState({ selectedSegmentId: id })
+    if (this.resetPagination) {
+      this.resetPagination();
+    }
+
+    this.setState({
+      selectedSegmentId: id,
+      showCreateSegment: false,
+    })
   };
 
   onSave = () => {
     this.setState({ showSettings: false })
+  };
+
+  onCreateSegment = id => {
+    this.onSelectSegment(id);
+    this.props.reload();
   };
 
   onCancelCreateSegment = () => {
@@ -85,17 +96,10 @@ class Accounts extends React.Component {
     }
   };
 
-<<<<<<< HEAD
-  render() {
-    if (this.state.redirectToCreateSegment) {
-      const { currentScoreId } = this.props.scoresStore;
-      return (
-        <Redirect to={{
-          pathname: `/scores/${currentScoreId}/segments/new`,
-          state: { scope: 'account' }
-        }} />
-      );
-=======
+  registerResetFn = fn => {
+    this.resetPagination = fn;
+  };
+
   renderContent() {
     const {
       showFilters,
@@ -107,9 +111,9 @@ class Accounts extends React.Component {
       return <NewSegment
         scope='account'
         product={this.props.product}
+        onSave={this.onCreateSegment}
         onCancel={this.onCancelCreateSegment}
       />;
->>>>>>> Adding partial for new segment
     }
 
     return (
@@ -151,7 +155,10 @@ class Accounts extends React.Component {
         <Card className={styles.tableCard}>
           <TabbedView>
             <TabbedView.View tab="accounts" label="Accounts">
-              <AccountsTable segment={selectedSegmentId} />
+              <AccountsTable
+                segment={selectedSegmentId}
+                registerResetPaginationFn={this.registerResetFn}
+              />
             </TabbedView.View>
             <TabbedView.View
               tab="activity"
@@ -174,12 +181,6 @@ class Accounts extends React.Component {
     }
 
     const { product } = this.props;
-<<<<<<< HEAD
-    const needsMapping = !product.get('account_id_mapping')
-      || !product.get('account_display_name_mapping');
-    
-=======
->>>>>>> Adding partial for new segment
     const { segments, total } = this.props.lookup || {};
     const {
       showSettings,
@@ -230,57 +231,14 @@ class Accounts extends React.Component {
               selectedSegmentId={selectedSegmentId}
               onSelectSegment={this.onSelectSegment}
               totalCount={total}
-              onAdd={() => this.setState({ showCreateSegment: true })}
+              onAdd={() => this.setState({
+                showCreateSegment: true,
+                selectedSegmentId: null,
+              })}
             />
           </div>
           <div className={styles.right}>
-<<<<<<< HEAD
-            <SegmentTitle
-              title={this.getSelectedSegmentName()}
-              actions={[
-                <ShowFiltersButton
-                  standalone
-                  label='Show Filters'
-                  active={showFilters}
-                  onClick={this.onShowFiltersClick}
-                />,
-                <Dropdown
-                  openLeft
-                  key='dropdown'
-                  options={[
-                    {
-                      key: 'edit',
-                      label: 'Edit',
-                      onPress: () => {},
-                    },
-                    {
-                      key: 'exclude',
-                      label: 'Exclude',
-                      onPress: () => {},
-                    },
-                    {
-                      key: 'settings',
-                      label: 'Settings',
-                      onPress: this.onSettingsClick,
-                    },
-                  ]}
-                />
-              ]}
-            />
-            <Stats segment={selectedSegmentId} />
-            <Card className={styles.tableCard}>
-              <TabbedView>
-                <TabbedView.View tab="accounts" label="Accounts">
-                  <AccountsTable segment={selectedSegmentId} />
-                </TabbedView.View>
-                <TabbedView.View tab="activity" label="Activity Breakdown">
-                  <ActivityTable segment={selectedSegmentId} />
-                </TabbedView.View>
-              </TabbedView>
-            </Card>
-=======
             {this.renderContent()}
->>>>>>> Adding partial for new segment
           </div>
         </div>
       </div>

@@ -7,6 +7,7 @@ class NewSegment extends Component {
   static propTypes = {
     scope: PropTypes.string.isRequired,
     product: PropTypes.object.isRequired,
+    onSave: PropTypes.func,
     onCancel: PropTypes.func,
   };
 
@@ -14,6 +15,7 @@ class NewSegment extends Component {
     const {
       scope,
       product,
+      onSave,
       onCancel,
     } = this.props
 
@@ -21,6 +23,7 @@ class NewSegment extends Component {
       <NewContainer
         scope={scope}
         product={product}
+        onSave={onSave}
         onCancel={onCancel}
       />
     )
