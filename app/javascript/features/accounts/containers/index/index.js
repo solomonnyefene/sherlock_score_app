@@ -116,6 +116,32 @@ class Accounts extends React.Component {
       />;
     }
 
+    const { segments } = this.props.lookup || {};
+    let isDefaultSegment = true;
+
+    if (segments) {
+      const segment = find(segments, segment => segment.id === selectedSegmentId);
+      isDefaultSegment = selectedSegmentId === null || segment && segment.default;
+    }
+
+    const options = [
+      {
+        key: 'settings',
+        label: 'Settings',
+        onPress: this.onSettingsClick,
+      },
+    ];
+
+    if (!isDefaultSegment) {
+      options.unshift(
+        {
+          key: 'exclude',
+          label: 'Exclude',
+          onPress: () => {},
+        }
+      );
+    }
+
     return (
       <React.Fragment>
         <SegmentTitle
@@ -131,23 +157,7 @@ class Accounts extends React.Component {
             <Dropdown
               openLeft
               key='dropdown'
-              options={[
-                {
-                  key: 'edit',
-                  label: 'Edit',
-                  onPress: () => {},
-                },
-                {
-                  key: 'exclude',
-                  label: 'Exclude',
-                  onPress: () => {},
-                },
-                {
-                  key: 'settings',
-                  label: 'Settings',
-                  onPress: this.onSettingsClick,
-                },
-              ]}
+              options={options}
             />
           ]}
         />
@@ -186,6 +196,8 @@ class Accounts extends React.Component {
       showSettings,
       selectedSegmentId,
     } = this.state;
+
+    console.log('aaa', segments)
 
     const needsMapping = !product.get('account_id_mapping') || !product.get('account_display_name_mapping');
     const heading = (
