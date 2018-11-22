@@ -34,14 +34,14 @@ const COLUMNS = [
   {
     id: 'last_seen',
     name: 'Last Seen',
-    type: 'number',
+    type: 'normal',
     width: 120,
     render: ({ last_seen }) => lastActiveFormat(last_seen)
   },
   {
     id: 'first_seen',
     name: 'Tenure',
-    type: 'number',
+    type: 'normal',
     width: 120,
     render: ({ first_seen }) => numeric(first_seen, { nanString: 'N/A' })
   }
