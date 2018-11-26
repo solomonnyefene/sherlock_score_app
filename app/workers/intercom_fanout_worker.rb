@@ -23,7 +23,7 @@ class IntercomFanoutWorker
   private
 
   def companies_for_user(user)
-    user['groups'].to_s.split(',').each_with_object([]) do |memo, group_id|
+    user['groups'].to_s.split(',').each_with_object([]) do |group_id, memo|
       group = groups.find { |g| g['id'].to_i == group_id.to_i }
 
       if group
