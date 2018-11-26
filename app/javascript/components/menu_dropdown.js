@@ -49,11 +49,12 @@ export default class MenuDropdown extends React.Component {
     );
 
     return (
-      <div className={styles.container} ref={ref => { this.ref = ref; }}>
-        <div
-          className={valueClasses}
-          onClick={() => this.setState({ expanded: !expanded })}
-        >
+      <div
+        className={styles.container}
+        ref={ref => { this.ref = ref; }}
+        onClick={() => this.setState({ expanded: !expanded })}
+      >
+        <div className={valueClasses}>
           { buttonComponent }
         </div>
         <div className={dropdownClasses}>
