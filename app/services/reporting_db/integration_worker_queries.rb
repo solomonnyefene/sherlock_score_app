@@ -216,7 +216,8 @@ module ReportingDB
             SUM(IF(score > 0, 1, 0)) AS active_users,
             (SUM(IF(score > 0, 1, 0)) / COUNT(*)) AS active_user_percentage
           FROM user_groups
-          INNER JOIN profile_users USING (user_id)
+          INNER JOIN profile_users
+            ON user_groups.user_id = profile_users.user_id
           LEFT JOIN user_trait_values utvid
             ON utvid.user_id = profile_users.user_id
            AND utvid.trait_id = (SELECT id FROM user_traits WHERE name = ?)
@@ -245,7 +246,8 @@ module ReportingDB
               AND days_since_epoch < #{today}
               AND profile_id = ?
             GROUP BY user_id
-          ) user_scores USING (user_id)
+          ) user_scores
+            ON user_scores.user_id = user_groups.user_id
           WHERE profile_id = ?
           GROUP BY user_groups.group_id
         ) group_scores
