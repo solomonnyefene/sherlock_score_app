@@ -132,6 +132,14 @@ class Accounts extends React.Component {
       },
     ];
 
+    const actions = [
+      <Dropdown
+        openLeft
+        key='dropdown'
+        options={options}
+      />,
+    ];
+
     if (!isDefaultSegment) {
       options.unshift(
         {
@@ -140,26 +148,23 @@ class Accounts extends React.Component {
           onPress: () => {},
         }
       );
+
+      actions.unshift(
+        <ShowFiltersButton
+          standalone
+          key='show-filters'
+          label='Show Filters'
+          active={showFilters}
+          onClick={this.onShowFiltersClick}
+        />
+      );
     }
 
     return (
       <React.Fragment>
         <SegmentTitle
           title={this.getSelectedSegmentName()}
-          actions={[
-            <ShowFiltersButton
-              standalone
-              key='show-filters'
-              label='Show Filters'
-              active={showFilters}
-              onClick={this.onShowFiltersClick}
-            />,
-            <Dropdown
-              openLeft
-              key='dropdown'
-              options={options}
-            />
-          ]}
+          actions={actions}
         />
         <Stats segment={selectedSegmentId} />
         <Card className={styles.tableCard}>
