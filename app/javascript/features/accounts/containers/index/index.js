@@ -2,6 +2,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { observer } from 'mobx-react';
 import find from 'lodash/find';
+import { injectStores } from 'lib/stores';
 
 import Stats from 'features/accounts/containers/index/stats';
 import Heading from 'components/layout/heading';
@@ -30,6 +31,11 @@ const shouldUpdate = (prevProps, props) => (
   prevProps.currentScore.id !== props.currentScore.id
 );
 
+const stores = {
+  segmentsStore: 'segmentsStore',
+};
+
+@injectStores(stores)
 @lookup({ path, shouldUpdate })
 @observer
 class Accounts extends React.Component {
@@ -82,6 +88,16 @@ class Accounts extends React.Component {
 
   onCancelCreateSegment = () => {
     this.setState({ showCreateSegment: false })
+  };
+
+  onDeleteSegment = () => {
+    const { selectedSegmentId } = this.state;
+    const { segmentsStore } = this.props;
+
+    segmentsStore.segments.deleteSegment(selectedSegmentId).then(() => {
+      this.onSelectSegment(null);
+      this.props.reload();
+    });
   };
 
   getSelectedSegmentName = () => {
@@ -145,7 +161,7 @@ class Accounts extends React.Component {
         {
           key: 'exclude',
           label: 'Exclude',
-          onPress: () => {},
+          onPress: this.onDeleteSegment,
         }
       );
 
@@ -187,6 +203,7 @@ class Accounts extends React.Component {
   }
 
   render() {
+    console.log(this.props);
     const plan = this.context.subscription.stripe_plan_id;
 
     // Trial users will get hit with the pay wall
