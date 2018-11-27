@@ -48,7 +48,9 @@ const COLUMNS = [
     id: 'first_seen',
     name: 'Tenure',
     width: 140,
-    render: ({ value }) => value ? moment.unix(value / 1000).fromNow(true) : 'N/A',
+    render: ({ value }) => value
+      ? moment.unix(value / 1000).fromNow(true)
+      : 'N/A',
     accessor: row => row.first_seen
   },
 ];
