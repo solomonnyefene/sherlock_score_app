@@ -110,6 +110,25 @@ class Edit extends Component {
     );
   }
 
+  _renderPersist () {
+    const {
+      simplified,
+    } = this.props;
+
+    return simplified
+    ? (
+      <div className={styles.persistContainer}>
+        <div
+          onClick={() => {console.log('aaaaa')}}
+          className={styles.persistButton}
+        >
+          Save Segment
+        </div>
+      </div>
+    )
+    : null;
+  }
+
   _renderPreview () {
     const {
       filterUpdated,
@@ -159,6 +178,7 @@ class Edit extends Component {
             onUpdate={this.handleUpdate.bind(this)}
           />
         </div>
+        { this._renderPersist() }
         { this._renderPreview() }
       </React.Fragment>
     )
