@@ -1,6 +1,8 @@
 import React from 'react';
 import classnames from 'classnames';
 import PropTypes from 'prop-types';
+import isNil from 'lodash/isNil';
+import { numeric } from 'util/format';
 
 import styles from './filter_button.scss';
 
@@ -28,7 +30,7 @@ const FilterButton = ({
           {label}
         </div>
         <div>
-          {count}
+          {isNil(count) ? '-' : numeric(count)}
         </div>
       </div>
     </div>
