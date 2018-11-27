@@ -4,7 +4,7 @@ import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import { Route, Switch, Redirect, withRouter } from 'react-router-dom';
 import Dashboard from 'features/dashboard/containers/dashboard';
 import Preview from 'preview';
-import Users from 'users';
+import Users from 'features/users/containers/index';
 import UserDetails from 'features/users/containers/show/details';
 import Accounts from 'features/accounts/containers/index';
 import AccountDetails from 'features/accounts/containers/show/details';

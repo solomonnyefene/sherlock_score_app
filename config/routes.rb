@@ -75,10 +75,14 @@ Rails.application.routes.draw do
       resources :previews, only: :index
       resources :segments, only: [:index, :create, :update, :destroy]
       resources :segment_queries, only: [:index, :show]
+      resources :users, only: [:index]
 
       get '/accounts-stats', to: 'accounts#stats'
       get '/accounts-segments', to: 'accounts#segments'
       get '/accounts-breakdown', to: 'accounts#breakdown'
+      get '/users-stats', to: 'users#stats'
+      get '/users-segments', to: 'users#segments'
+      get '/users-breakdown', to: 'users#breakdown'
       get '/dashboard/summary', to: 'dashboards#summary'
       get '/dashboard/charts', to: 'dashboards#charts'
       get '/dashboard/top_users', to: 'dashboards#top_users'

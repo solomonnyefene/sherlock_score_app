@@ -12,6 +12,7 @@ module ReportingDB
     include Writes
     include GroupQueries
     include IntegrationWorkerQueries
+    include UserQueries
 
     def initialize(database, timezone, opts = {})
       @connection = Mysql2::Client.new(

@@ -1,0 +1,91 @@
+import React from 'react';
+import PropTypes from 'prop-types';
+import { observer, PropTypes as MobxTypes, } from 'mobx-react';
+
+import last from 'lodash/last';
+import { numeric, percentage, round } from 'util/format';
+import StatsBar from 'components/stats_bar';
+import lookup from 'decorators/simple_lookup';
+import theme from 'lib/ui_common/score_theme.scss';
+import PercentageColors, { colors } from 'util/percentage_colors';
+import isNil from 'lodash/isNil';
+
+const path = ({ scoresStore, segment }) => {
+  const scoreId = scoresStore.currentScoreId;
+  let url = `/app/scores/${scoreId}/users-stats`;
+  if (!isNil(segment)) {
+    url += `?segment=${segment}`
+  }
+
+  return url;
+};
+
+const shouldUpdate = (prevProps, props) => (
+  (prevProps.currentScore.id !== props.currentScore.id) ||
+  (prevProps.segment !== props.segment)
+);
+
+@lookup({ path, shouldUpdate })
+@observer
+export default class StatsContainer extends React.Component {
+  static propTypes = {
+    lookup: PropTypes.object,
+    scoresStore: MobxTypes.observableObject.isRequired,
+    segment: PropTypes.number
+  };
+
+  toNumeric(value) {
+    return !isNil(value) ? numeric(value) : '-';
+  }
+
+  toRound(value) {
+    return !isNil(value) ? round(value * 100, 1) : '-';
+  }
+
+  render () {
+  
+    const {
+      total_users,
+      total_users_yesterday,
+      avg_score,
+      avg_score_yesterday,
+      all_total_users,
+      all_avg_score
+    } = (this.props.lookup || {});
+
+    const { segment } = this.props;
+
+    const userMetrics = [
+      {
+        name: 'Number of users',
+        key: 'numUsers',
+        metric: this.toNumeric(total_users),
+        current: total_users,
+        previous: total_users_yesterday,
+        color: theme.darkTextColor,
+        subtitle: segment && !isNil(all_total_users) &&
+          `vs ${this.toNumeric(all_total_users)} all users`
+      }
+    ];
+
+    const scoreMetrics = [
+      {
+        name: 'Average score',
+        key: 'avgUserScore',
+        metric: this.toRound(avg_score),
+        percentage: avg_score,
+        current: avg_score,
+        previous: avg_score_yesterday,
+        color: avg_score
+          ? PercentageColors(avg_score * 100)
+          : last(colors),
+        subtitle: segment && !isNil(all_avg_score) &&
+          `vs ${this.toRound(all_avg_score)} all users average`
+      }
+    ];
+
+    return (
+      <StatsBar metrics={[userMetrics, scoreMetrics]} />
+    );
+  }
+}
