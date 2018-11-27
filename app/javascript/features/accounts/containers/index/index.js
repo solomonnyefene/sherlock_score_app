@@ -67,7 +67,7 @@ class Accounts extends React.Component {
     this.setState(prevState => ({ showFilters: !prevState.showFilters }))
   };
 
-  onSelectSegment = (id) => {
+  onSelectSegment = id => {
     if (this.resetPagination) {
       this.resetPagination();
     }
@@ -183,13 +183,24 @@ class Accounts extends React.Component {
       selectedSegmentId,
     } = this.state;
 
+    if (showFilters) {
+      return (
+        <Edit
+          id={`${selectedSegmentId}`}
+          product={this.props.product}
+        />
+      );
+    }
+
     if (showCreateSegment) {
-      return <NewSegment
-        scope='account'
-        product={this.props.product}
-        onSave={this.onCreateSegment}
-        onCancel={this.onCancelCreateSegment}
-      />;
+      return (
+        <NewSegment
+          scope='account'
+          product={this.props.product}
+          onSave={this.onCreateSegment}
+          onCancel={this.onCancelCreateSegment}
+        />
+      );
     }
 
     return (
@@ -198,12 +209,6 @@ class Accounts extends React.Component {
           title={this.getSelectedSegmentName()}
           actions={this.getActions()}
         />
-        {showFilters &&
-          <Edit
-            id={selectedSegmentId}
-            product={this.props.product}
-          />
-        }
         <Stats segment={selectedSegmentId} />
         <Card className={styles.tableCard}>
           <TabbedView>
