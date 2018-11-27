@@ -47,15 +47,28 @@ export default class StatsContainer extends React.Component {
     const {
       total_users,
       total_users_yesterday,
+      active_users,
+      active_users_yesterday,
       avg_score,
       avg_score_yesterday,
       all_total_users,
+      all_active_users,
       all_avg_score
     } = (this.props.lookup || {});
 
     const { segment } = this.props;
 
     const userMetrics = [
+      {
+        name: 'Active users',
+        key: 'activeUsers',
+        metric: this.toNumeric(active_users),
+        current: active_users,
+        previous: active_users_yesterday,
+        color: theme.darkTextColor,
+        subtitle: segment && !isNil(all_active_users) &&
+          `vs ${this.toNumeric(all_active_users)} all active users`
+      },
       {
         name: 'Number of users',
         key: 'numUsers',

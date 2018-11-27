@@ -77,6 +77,8 @@ module ReportingDB
 
       query(%[
         SELECT
+          SUM(IF(score, 1, 0)) AS active_users,
+          SUM(IF(score_yesterday, 1, 0)) AS active_users_yesterday,
           AVG(IF(score, score, NULL)) AS avg_score,
           AVG(IF(score_yesterday, score_yesterday, NULL)) AS avg_score_yesterday
         FROM users
