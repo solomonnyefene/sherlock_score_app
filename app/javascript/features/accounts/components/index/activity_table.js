@@ -69,9 +69,9 @@ export default class ActivityTable extends React.Component {
         render: ({ value }) => (
           <Percent
             value={
-              overallScore && value
+              (overallScore && value)
               ? round(value / overallScore * 100, 0)
-              : '0%'
+              : 0
             }
           />
         ),

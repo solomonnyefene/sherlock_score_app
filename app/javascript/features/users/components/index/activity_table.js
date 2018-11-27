@@ -6,8 +6,7 @@ import filter from 'lodash/filter';
 import Select from 'components/km_select';
 import Table from 'components/new_table';
 import { NumberCell, Percent } from 'components/new_table/cells';
-import { round, numeric } from 'util/format';
-import { titleize } from 'util/format';
+import { round, numeric, titleize } from 'util/format';
 import styles from './activity_table.scss';
 
 const LOOKBACK_OPTIONS = [
@@ -69,9 +68,9 @@ export default class ActivityTable extends React.Component {
         render: ({ value }) => (
           <Percent
             value={
-              overallScore && value
+              (overallScore && value)
               ? round(value / overallScore * 100, 0)
-              : '0%'
+              : 0
             }
           />
         ),
