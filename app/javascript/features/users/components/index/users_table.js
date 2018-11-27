@@ -46,7 +46,7 @@ const COLUMNS = [
     type: 'normal',
     width: 120,
     render: ({ first_seen }) => first_seen
-      ? moment.unix(first_seen / 1000).fromNow(true)
+      ? moment.unix(first_seen).fromNow(true)
       : 'N/A'
   }
 ];
