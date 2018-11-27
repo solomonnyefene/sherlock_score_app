@@ -113,6 +113,65 @@ class Accounts extends React.Component {
     }
   };
 
+  getOptions = (isDefaultSegment) => {
+    const options = [
+      {
+        key: 'settings',
+        label: 'Settings',
+        onPress: this.onSettingsClick,
+      },
+    ];
+
+    if (!isDefaultSegment) {
+      options.unshift(
+        {
+          key: 'delete',
+          label: 'Delete',
+          onPress: this.onDeleteSegment,
+        }
+      );
+    }
+
+    return options;
+  };
+
+  getActions = () => {
+    const {
+      showFilters,
+      selectedSegmentId,
+    } = this.state;
+
+    const { segments } = this.props.lookup || {};
+    let isDefaultSegment = true;
+
+    if (segments) {
+      const segment = find(segments, segment => segment.id === selectedSegmentId);
+      isDefaultSegment = selectedSegmentId === null || segment && segment.default;
+    }
+
+    const actions = [
+      <Dropdown
+        openLeft
+        key='dropdown'
+        options={this.getOptions(isDefaultSegment)}
+      />,
+    ];
+
+    if (!isDefaultSegment) {
+      actions.unshift(
+        <ShowFiltersButton
+          standalone
+          key='show-filters'
+          label='Show Filters'
+          active={showFilters}
+          onClick={this.onShowFiltersClick}
+        />
+      );
+    }
+
+    return actions;
+  };
+
   registerResetFn = fn => {
     this.resetPagination = fn;
   };
@@ -133,55 +192,11 @@ class Accounts extends React.Component {
       />;
     }
 
-    const { segments } = this.props.lookup || {};
-    let isDefaultSegment = true;
-
-    if (segments) {
-      const segment = find(segments, segment => segment.id === selectedSegmentId);
-      isDefaultSegment = selectedSegmentId === null || segment && segment.default;
-    }
-
-    const options = [
-      {
-        key: 'settings',
-        label: 'Settings',
-        onPress: this.onSettingsClick,
-      },
-    ];
-
-    const actions = [
-      <Dropdown
-        openLeft
-        key='dropdown'
-        options={options}
-      />,
-    ];
-
-    if (!isDefaultSegment) {
-      options.unshift(
-        {
-          key: 'delete',
-          label: 'Delete',
-          onPress: this.onDeleteSegment,
-        }
-      );
-
-      actions.unshift(
-        <ShowFiltersButton
-          standalone
-          key='show-filters'
-          label='Show Filters'
-          active={showFilters}
-          onClick={this.onShowFiltersClick}
-        />
-      );
-    }
-
     return (
       <React.Fragment>
         <SegmentTitle
           title={this.getSelectedSegmentName()}
-          actions={actions}
+          actions={this.getActions()}
         />
         {showFilters &&
           <Edit
