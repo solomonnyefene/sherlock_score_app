@@ -29,7 +29,9 @@ const COLUMNS = [
     name: 'Change',
     type: 'scoreChange',
     width: 120,
-    render: ({ score_change, score_yesterday, score }) => ({ score_change, score_yesterday, score })
+    render: ({ score_change, score_yesterday, score }) => (
+      { score_change, score_yesterday, score }
+    )
   },
   {
     id: 'last_seen',
@@ -43,7 +45,9 @@ const COLUMNS = [
     name: 'Tenure',
     type: 'normal',
     width: 120,
-    render: ({ first_seen }) => first_seen ? moment.unix(first_seen / 1000).fromNow(true) : 'N/A'
+    render: ({ first_seen }) => first_seen
+      ? moment.unix(first_seen / 1000).fromNow(true)
+      : 'N/A'
   }
 ];
 

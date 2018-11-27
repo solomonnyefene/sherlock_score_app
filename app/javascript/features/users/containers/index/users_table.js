@@ -66,9 +66,6 @@ class UsersTableContainer extends React.Component {
       perPage = lookup.limit;
       currentPage = Math.floor(offset / perPage) + 1;
       totalPages = Math.ceil(total / perPage);
-
-      console.log('table data');
-      console.log(lookup);
     }
 
     return (
