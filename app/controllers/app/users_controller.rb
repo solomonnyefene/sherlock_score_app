@@ -52,20 +52,20 @@ module App
         segment_ids = segments.map { |segment| segment['segment_id'] }
         app_segments = @score.segments.where(id: segment_ids)
 
-        @segments = segments.map { |segment|
+        @segments = segments.each_with_object([]) do |segment, memo|
           id = segment['segment_id']
           app_segment = app_segments.find_by(id: id)
 
           if app_segment
-            {
+            memo.push({
               id: id,
               name: app_segment.name,
               default: app_segment.default?,
               count: segment['count'].to_i,
               filter: app_segment.filter_definition
-            }
+            })
           end
-        }.compact
+        end
 
         @total_users = db.count_users
       end
@@ -86,11 +86,11 @@ module App
 
       with_reporting_db do |db|
         @total = db.events_by_type(
-          'all',
+          :all,
           count: true,
           **breakdown_params
         ).first.values.first.to_i
-        @events = db.events_by_type('all', **breakdown_params)
+        @events = db.events_by_type(:all, **breakdown_params)
       end
     end
 

@@ -116,11 +116,11 @@ module App
 
       with_reporting_db do |db|
         @total = db.events_by_type(
-          'all',
+          :all,
           count: true,
           **breakdown_params
         ).first.values.first.to_i
-        @events = db.events_by_type('all', **breakdown_params)
+        @events = db.events_by_type(:all, **breakdown_params)
       end
     end
 
