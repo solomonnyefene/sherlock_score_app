@@ -43,7 +43,7 @@ const COLUMNS = [
     name: 'Tenure',
     type: 'normal',
     width: 120,
-    render: ({ first_seen }) => numeric(first_seen, { nanString: 'N/A' })
+    render: ({ first_seen }) => first_seen ? moment.unix(first_seen / 1000).fromNow(true) : 'N/A'
   }
 ];
 
