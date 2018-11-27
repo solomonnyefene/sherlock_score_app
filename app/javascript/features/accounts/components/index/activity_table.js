@@ -40,34 +40,42 @@ export default class ActivityTable extends React.Component {
             {titleize(name)}
           </Link>
         ),
-        accessor: row => row.name,
+        accessor: row => row.name
       },
       {
         id: 'accounts',
         name: 'Total accounts',
         width: 130,
         render: ({ value }) => <NumberCell value={ numeric(value) } />,
-        accessor: row => row.active_groups,
+        accessor: row => row.active_groups
       },
       {
         id: 'times',
         name: 'Total events',
         width: 120,
         render: ({ value }) => <NumberCell value={ numeric(value) } />,
-        accessor: row => row.total_events,
+        accessor: row => row.total_events
       },
       {
         id: 'perAccount',
         name: 'Per account',
         width: 150,
         render: ({ value }) => <NumberCell value={ value ? numeric(round(value, 2)) : null } />,
-        accessor: row => row.avg_times_per_group,
+        accessor: row => row.avg_times_per_group
       },
       {
         id: 'percent',
         name: '% Of Total Score',
-        render: ({ value }) => <Percent value={ round(value / overallScore * 100, 0) } />,
-        accessor: row => row.total_score,
+        render: ({ value }) => (
+          <Percent
+            value={
+              overallScore && value
+              ? round(value / overallScore * 100, 0)
+              : '0%'
+            }
+          />
+        ),
+        accessor: row => row.total_score
       }
     ];
   }
