@@ -20,6 +20,7 @@ import Dropdown from 'components/menu_dropdown';
 import ActivityTable from 'features/accounts/containers/index/activity_table';
 import ShowFiltersButton from 'components/show_filters_button';
 import NewSegment from 'components/new_segment';
+import Edit from 'features/segments/containers/edit/edit';
 
 const path = ({ scoresStore }) => {
   const scoreId = scoresStore.currentScoreId;
@@ -159,8 +160,8 @@ class Accounts extends React.Component {
     if (!isDefaultSegment) {
       options.unshift(
         {
-          key: 'exclude',
-          label: 'Exclude',
+          key: 'delete',
+          label: 'Delete',
           onPress: this.onDeleteSegment,
         }
       );
@@ -182,6 +183,12 @@ class Accounts extends React.Component {
           title={this.getSelectedSegmentName()}
           actions={actions}
         />
+        {showFilters &&
+          <Edit
+            id={selectedSegmentId}
+            product={this.props.product}
+          />
+        }
         <Stats segment={selectedSegmentId} />
         <Card className={styles.tableCard}>
           <TabbedView>
@@ -203,7 +210,6 @@ class Accounts extends React.Component {
   }
 
   render() {
-    console.log(this.props);
     const plan = this.context.subscription.stripe_plan_id;
 
     // Trial users will get hit with the pay wall
