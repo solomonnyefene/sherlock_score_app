@@ -77,8 +77,8 @@ module ReportingDB
 
       query(%[
         SELECT
-          avg(score) AS avg_score,
-          avg(score_yesterday) AS avg_score_yesterday
+          avg(IF(score, score, NULL)) AS avg_score,
+          avg(IF(score_yesterday, score_yesterday, NULL)) AS avg_score_yesterday
         FROM users
         INNER JOIN profile_users
           ON profile_users.user_id = users.id
