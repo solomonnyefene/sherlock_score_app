@@ -20,6 +20,7 @@ class Edit extends Component {
     name: PropTypes.string.isRequired,
     atLimit: PropTypes.bool,
     isValid: PropTypes.bool,
+    simplified: PropTypes.bool,
     onChangeName: PropTypes.func,
     onChangeScope: PropTypes.func,
     onSave: PropTypes.func,
@@ -32,9 +33,14 @@ class Edit extends Component {
   static defaultProps = {
     atLimit: false,
     isValid: false,
+    simplified: false,
     onChangeName: noop,
     onChangeScope: noop,
     onSave: noop,
+  };
+
+  state = {
+    filterUpdated: false,
   };
 
   handleSave () {
@@ -44,6 +50,12 @@ class Edit extends Component {
 
     this.props.onSave();
     analytics.track('Segment saved');
+  }
+
+  handleUpdate () {
+    this.setState({
+      filterUpdated: true,
+    });
   }
 
   _renderCancel () {
@@ -76,13 +88,56 @@ class Edit extends Component {
     return isValid ? null : <Notice type="error" message={error} />;
   }
 
-  render () {
+  _renderTitle () {
     const {
       name,
+      simplified,
+      onChangeName,
+    } = this.props;
+
+    return simplified
+    ? null
+    : (
+      <SegmentTitle
+        title={
+          <EditableText onChange={onChangeName} text={name} />
+        }
+        actions={[
+          this._renderCancel(),
+          this._renderSave(),
+        ]}
+      />
+    );
+  }
+
+  _renderPreview () {
+    const {
+      filterUpdated,
+    } = this.state;
+
+    const {
+      segment,
+      simplified,
+    } = this.props;
+
+    return simplified && !filterUpdated
+    ? null
+    : (
+      <div className={styles.preview}>
+        <h1 className={styles.tableHeader}>Preview</h1>
+        <Preview
+          key={JSON.stringify(segment.filter.toObject)}
+          segment={segment}
+          filter={segment.filter}
+        />
+      </div>
+    );
+  }
+
+  render () {
+    const {
       segment,
       atLimit,
-      onChangeName,
-      scope,
     } = this.props;
 
     if (atLimit) {
@@ -96,27 +151,15 @@ class Edit extends Component {
 
     return (
       <React.Fragment>
-        <SegmentTitle
-          title={
-            <EditableText onChange={onChangeName} text={name} />
-          }
-          actions={[
-            this._renderCancel(),
-            this._renderSave(),
-          ]}
-        />
+        { this._renderTitle() }
         { this._renderError() }
         <div className={styles.conditions}>
-          <Conditions segment={segment} />
-        </div>
-        <div className={styles.preview}>
-          <h1 className={styles.tableHeader}>Preview</h1>
-          <Preview
-            key={JSON.stringify(segment.filter.toObject)}
+          <Conditions
             segment={segment}
-            filter={segment.filter}
+            onUpdate={this.handleUpdate.bind(this)}
           />
         </div>
+        { this._renderPreview() }
       </React.Fragment>
     )
   }

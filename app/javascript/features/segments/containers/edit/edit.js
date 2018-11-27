@@ -26,11 +26,16 @@ const stores = {
 @observer
 class EditContainer extends Component {
   static propTypes = {
+    simplified: PropTypes.bool,
     history: PropTypes.object.isRequired,
     product: PropTypes.object.isRequired, // required for get{Even,Trai}ts :/
     id: PropTypes.string.isRequired,
     segmentsStore: MobxTypes.observableObject.isRequired,
     scoresStore: MobxTypes.observableObject.isRequired,
+  };
+
+  static defaultProps = {
+    simplified: false,
   };
 
   state = {
@@ -111,7 +116,13 @@ class EditContainer extends Component {
   };
 
   _renderEdit () {
-    const { segmentsStore, id, history } = this.props;
+    const {
+      id,
+      history,
+      simplified,
+      segmentsStore,
+    } = this.props;
+
     const segment = segmentsStore.segments.get(id);
 
     if (!segment) {
@@ -140,6 +151,7 @@ class EditContainer extends Component {
         onSave={this._onSave}
         onCancel={this._onCancel}
         segment={segment}
+        simplified={simplified}
       />
     );
   }
