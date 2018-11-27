@@ -1,7 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { observer } from 'mobx-react';
-import { noop } from 'lodash';
+import moment from 'moment';
 
 import Paginator from 'components/paginator';
 import Table from 'components/table/simple';
@@ -65,7 +65,7 @@ class UsersTable extends React.Component {
   };
 
   static defaultProps = {
-    handleSort: noop,
+    handleSort: () => {},
     isLoading: false
   };
 
