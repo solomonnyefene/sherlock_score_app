@@ -146,6 +146,8 @@ module Providers
         end
 
         def user_list
+          @timezone = product.timezone
+
           db.query(%[
             SELECT
               users.id,
