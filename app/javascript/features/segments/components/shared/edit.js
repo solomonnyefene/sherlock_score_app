@@ -53,6 +53,14 @@ class Edit extends Component {
   }
 
   handleUpdate () {
+    if (!this.state.filterUpdated) {
+      return;
+    }
+
+    this.handleSave();
+  }
+
+  handleFilterChange () {
     this.setState({
       filterUpdated: true,
     });
@@ -112,6 +120,10 @@ class Edit extends Component {
 
   _renderPersist () {
     const {
+      filterUpdated,
+    } = this.state;
+
+    const {
       simplified,
     } = this.props;
 
@@ -119,8 +131,8 @@ class Edit extends Component {
     ? (
       <div className={styles.persistContainer}>
         <div
-          onClick={() => {console.log('aaaaa')}}
-          className={styles.persistButton}
+          onClick={this.handleUpdate.bind(this)}
+          className={`${styles.persistButton} ${filterUpdated && styles.active}`}
         >
           Save Segment
         </div>
@@ -175,7 +187,7 @@ class Edit extends Component {
         <div className={styles.conditions}>
           <Conditions
             segment={segment}
-            onUpdate={this.handleUpdate.bind(this)}
+            onUpdate={this.handleFilterChange.bind(this)}
           />
         </div>
         { this._renderPersist() }

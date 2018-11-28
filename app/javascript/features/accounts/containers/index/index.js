@@ -83,6 +83,10 @@ class Accounts extends React.Component {
   };
 
   onCreateSegment = id => {
+    this.setState({
+      showFilters: false,
+    });
+
     this.onSelectSegment(id);
     this.props.reload();
   };
@@ -194,6 +198,7 @@ class Accounts extends React.Component {
             simplified
             id={`${selectedSegmentId}`}
             product={this.props.product}
+            onSave={this.onCreateSegment}
           />
         </React.Fragment>
       );

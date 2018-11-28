@@ -68,11 +68,19 @@
   border-radius: 0 0 4px 4px;
 
   .persistButton {
+    cursor: pointer;
     padding: 11px;
     margin-left: 10px;
     border-radius: 4px;
+    color: $silverChalice;
     border: 1px solid $black15;
-    background-color: $white;
+    background-color: $black05;
+
+    &.active {
+      color: $white;
+      background-color: $carribbeanGreen;
+      border: 1px solid $carribbeanGreen;
+    }
   }
 }
 

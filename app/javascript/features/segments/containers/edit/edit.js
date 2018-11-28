@@ -3,7 +3,8 @@ import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import { withRouter } from 'react-router-dom';
 import { injectStores } from 'lib/stores';
-import { noop } from 'lodash';
+import { noop, isFunction } from 'lodash';
+
 import getEvents from 'components/decorators/get_events';
 import getTraits from 'components/decorators/get_traits';
 import Loading from 'components/loading';
@@ -88,7 +89,13 @@ class EditContainer extends Component {
   };
 
   _onSave = () => {
-    const { scoresStore, segmentsStore, history, id } = this.props;
+    const {
+      id,
+      onSave,
+      scoresStore,
+      segmentsStore,
+    } = this.props;
+
     const segment = segmentsStore.segments.get(id);
 
     if (segment.isValid) {
@@ -100,7 +107,21 @@ class EditContainer extends Component {
         }, { scoreId: scoresStore.currentScoreId })
       ), ({ id }) => {
         track('Segment saved');
-        history.push(segmentPath({ id }));
+        this.setState({ loading: true });
+        
+        const checkIfUpdating = window.setInterval(() => {
+          segmentsStore.segments.loadSegments();
+          const segment = segmentsStore.segments.get(id);
+
+          if (segment && !segment.isUpdating) {
+            this.setState({ loading: false });
+            window.clearInterval(checkIfUpdating);
+            
+            if (onSave && isFunction(onSave)) {
+              onSave(id);
+            }
+          }
+        }, 3000);
       });
     }
   };
