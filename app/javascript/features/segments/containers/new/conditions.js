@@ -23,9 +23,11 @@ class ConditionsContainer extends Component {
   _handleUpdate (node) {
     const { onUpdate } = this.props;
 
-    track('Segment filter updated', {
-      'Filter type': node.type,
-    });
+    if (node && node.type) {
+      track('Segment filter updated', {
+        'Filter type': node.type,
+      });
+    }
 
     if (onUpdate && isFunction(onUpdate)) {
       onUpdate(node);

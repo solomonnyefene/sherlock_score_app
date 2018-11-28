@@ -1,10 +1,9 @@
 import React, { Component, } from 'react';
 import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
-import { noop } from 'lodash';
+import { noop, isFunction } from 'lodash';
 import Humanize from 'features/humanize/containers/humanize';
 import Node from 'features/filters/components/show/node';
-import List from 'features/filters/stores/models/list';
 import { deepCamelizeKeys, } from 'util/object';
 import { DEFAULT_SCOPE, SCOPES, } from 'features/filters/constants';
 import Filter from 'features/filters/stores/models/filter';
@@ -34,11 +33,15 @@ class NodeContainer extends Component {
   };
 
   _onRemove = () => {
-    const { node, } = this.props;
+    const { node, onUpdate } = this.props;
     const list = node.parentNode;
 
     if (confirm(CONFIRMATION)) {
       list.removeOperand(node);
+    }
+
+    if (onUpdate && isFunction(onUpdate)) {
+      onUpdate();
     }
   };
 
