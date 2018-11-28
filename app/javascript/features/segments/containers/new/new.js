@@ -115,19 +115,20 @@ class NewContainer extends Component {
         track('Segment created');
         this.setState({ loading: true });
         
-        const checkIfUpdating = window.setInterval(() => {
-          segmentsStore.segments.loadSegments();
-          const segment = segmentsStore.segments.get(id);
-
-          if (segment && !segment.isUpdating) {
-            this.setState({ loading: false });
-            window.clearInterval(checkIfUpdating);
-            
-            if (isFunction(onSave)) {
-              onSave(id);
+        const checkSegmentCreation = () => {
+          segmentsStore.segments.loadSegments().then(() => {
+            const segment = segmentsStore.segments.get(id);
+            if (segment && !segment.isUpdating) {
+              this.setState({ loading: false });
+              
+              if (onSave && isFunction(onSave)) {
+                onSave(id);
+              }
+            } else {
+              setTimeout(checkSegmentCreation, 1000);
             }
-          }
-        }, 3000);
+          });
+        };
       });
     }
   };
