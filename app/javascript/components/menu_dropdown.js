@@ -31,7 +31,14 @@ export default class MenuDropdown extends React.Component {
 
   render() {
     const { expanded } = this.state;
-    const { openLeft, buttonComponent } = this.props
+    const { openLeft, buttonComponent } = this.props;
+
+    const containerClasses = classnames(
+      styles.container,
+      {
+        [styles.openleft]: openLeft,
+      }
+    );
 
     const dropdownClasses = classnames(
       styles.dropdown,
@@ -50,7 +57,7 @@ export default class MenuDropdown extends React.Component {
 
     return (
       <div
-        className={styles.container}
+        className={containerClasses}
         ref={ref => { this.ref = ref; }}
         onClick={() => this.setState({ expanded: !expanded })}
       >
