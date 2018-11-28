@@ -59,7 +59,7 @@ export default class AccountDetails extends Component {
       name,
       total_people_count,
       total_active_people_count,
-      first_seen_date,
+      first_seen,
       last_seen,
       traits,
       segments,
@@ -98,7 +98,7 @@ export default class AccountDetails extends Component {
             />
             <Traits
               id={scoreId}
-              firstSeen={first_seen_date}
+              firstSeen={first_seen}
               lastSeen={last_seen}
               traits={traits}
               totaPeopleCount={total_people_count}

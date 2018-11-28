@@ -5,7 +5,7 @@ import moment from 'moment';
 
 import Paginator from 'components/paginator';
 import Table from 'components/table/simple';
-import { round, numeric, lastActiveFormat } from 'util/format';
+import { round, numeric, lastActive, tenure } from 'util/format';
 import LoadingTable from 'components/loading/table';
 import styles from './activity_table.scss';
 
@@ -38,16 +38,14 @@ const COLUMNS = [
     name: 'Last Seen',
     type: 'normal',
     width: 120,
-    render: ({ last_seen }) => lastActiveFormat(last_seen)
+    render: ({ last_seen }) => lastActive(last_seen)
   },
   {
     id: 'first_seen',
     name: 'Tenure',
     type: 'normal',
     width: 120,
-    render: ({ first_seen }) => first_seen
-      ? moment.unix(first_seen).fromNow(true)
-      : 'N/A'
+    render: ({ first_seen }) => tenure(first_seen)
   }
 ];
 

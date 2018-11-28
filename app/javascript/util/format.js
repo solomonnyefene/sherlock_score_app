@@ -147,16 +147,19 @@ export const formattedImprovement = function (current, previous, maxDigits = 1) 
   return `${percentage > 0 ? '+' : ''}${round(percentage, maxDigits)}%`;
 };
 
-export const lastActiveFormat = function (value) {
-  if (isNil(value)) {
-    return '-';
+export const lastActive = value => tenure(value, '-', true);
+
+export const tenure = function (value, nilString = 'N/A', ago = false) {
+  if (!value) {
+    return nilString;
   }
 
-  if (!value) {
+  const date = moment(value);
+  const daysAgo = moment().diff(date, 'days', true);
+
+  if (daysAgo < 1.5) {
     return 'Yesterday';
   }
 
-  const daysAgo = value + 1;
-
-  return moment().subtract(daysAgo, 'days').fromNow();
+  return date.fromNow(!ago);
 };

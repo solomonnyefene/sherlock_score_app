@@ -8,7 +8,7 @@ import isArray from 'lodash/isArray';
 
 import Table from 'components/new_table';
 import { Donut, Identity, ScoreChange } from 'components/new_table/cells';
-import { round, lastActiveFormat } from 'util/format';
+import { round, lastActive, tenure } from 'util/format';
 import { injectStores } from 'lib/stores';
 import styles from './table.scss';
 
@@ -41,16 +41,14 @@ const COLUMNS = [
     name: 'Last Active',
     width: 140,
     defaultSortDesc: false,
-    render: ({ value }) => lastActiveFormat(value),
+    render: ({ value }) => lastActive(value),
     accessor: row => row.last_seen
   },
   {
     id: 'first_seen',
     name: 'Tenure',
     width: 140,
-    render: ({ value }) => value
-      ? moment.unix(value / 1000).fromNow(true)
-      : 'N/A',
+    render: ({ value }) => tenure(value),
     accessor: row => row.first_seen
   },
 ];
