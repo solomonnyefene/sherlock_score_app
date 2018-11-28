@@ -455,7 +455,7 @@ module ReportingDB
         LEFT JOIN (
           SELECT
             user_id,
-            MAX(days_since_epoch) * 86400000 AS last_seen,
+            #{last_active_expr} AS last_seen,
             1 - EXP(SUM(IF(days_since_epoch >= #{today} - ?, score, 0))
                     * (SELECT -lambda FROM score_parameters
                        WHERE duration = ?
@@ -572,7 +572,7 @@ module ReportingDB
 
     def group_last_seen(group_id, profile_id)
       query(%[
-        SELECT MAX(days_since_epoch) * 86400000 AS last_seen
+        SELECT #{last_active_expr} AS last_seen
         FROM user_groups
         INNER JOIN user_event_scores_by_day USING (user_id)
         WHERE group_id = ? AND profile_id = ?

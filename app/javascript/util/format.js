@@ -2,7 +2,6 @@ import moment from 'moment';
 import isFinite from 'lodash/isFinite';
 import isNaN from 'lodash/isNaN';
 import isNull from 'lodash/isNull';
-import isNil from 'lodash/isNil';
 import isNumber from 'lodash/isNumber';
 
 const DEFAULT_DATE_FORMAT = 'll';
@@ -158,7 +157,7 @@ export const tenure = function (value, nilString = 'N/A', ago = false) {
   const daysAgo = moment().diff(date, 'days', true);
 
   if (daysAgo < 1.5) {
-    return 'Yesterday';
+    return 'yesterday';
   }
 
   return date.fromNow(!ago);
