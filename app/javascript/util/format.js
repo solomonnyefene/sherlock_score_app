@@ -2,7 +2,6 @@ import moment from 'moment';
 import isFinite from 'lodash/isFinite';
 import isNaN from 'lodash/isNaN';
 import isNull from 'lodash/isNull';
-import isNil from 'lodash/isNil';
 import isNumber from 'lodash/isNumber';
 
 const DEFAULT_DATE_FORMAT = 'll';
@@ -147,16 +146,19 @@ export const formattedImprovement = function (current, previous, maxDigits = 1) 
   return `${percentage > 0 ? '+' : ''}${round(percentage, maxDigits)}%`;
 };
 
-export const lastActiveFormat = function (value) {
-  if (isNil(value)) {
-    return '-';
-  }
+export const lastActive = value => tenure(value, '-', true);
 
+export const tenure = function (value, nilString = 'N/A', ago = false) {
   if (!value) {
-    return 'Yesterday';
+    return nilString;
   }
 
-  const daysAgo = value + 1;
+  const date = moment(value);
+  const daysAgo = moment().diff(date, 'days', true);
 
-  return moment().subtract(daysAgo, 'days').fromNow();
+  if (daysAgo < 1.5) {
+    return 'yesterday';
+  }
+
+  return date.fromNow(!ago);
 };

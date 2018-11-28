@@ -45,7 +45,7 @@ module App
           @score.id,
           lookback: @score.lookback
         )
-        @first_seen_date = db.group_first_seen_date(group_id)
+        @first_seen = db.group_first_seen(group_id)
         @last_seen = db.group_last_seen(group_id, @score.id)
         @traits = db.traits_for_group(group_id)
         @segments = @score.segments.where(

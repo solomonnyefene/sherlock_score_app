@@ -20,7 +20,7 @@ module ReportingDB
           email.last_value AS email,
           scores.*,
           scores.score - scores.score_yesterday AS score_change,
-          first_seen.last_value as first_seen,
+          #{tenure_expr('first_seen.last_value')} AS first_seen,
           last_seen.last_seen AS last_seen
         FROM users
         LEFT JOIN (
@@ -44,7 +44,7 @@ module ReportingDB
           GROUP BY user_id
         ) scores ON users.id = scores.user_id
         LEFT JOIN (
-          SELECT user_id, #{today} - MAX(days_since_epoch) - 1 AS last_seen
+          SELECT user_id, #{last_active_expr} AS last_seen
           FROM user_event_counts_by_day
           GROUP BY user_id
         ) last_seen ON users.id = last_seen.user_id

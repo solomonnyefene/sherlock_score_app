@@ -39,6 +39,10 @@ module ReportingDB
       ].squish
     end
 
+    def last_active_expr
+      "MAX(days_since_epoch) * 86400000"
+    end
+
     def today
       raise 'a timezone is required' unless @timezone
 

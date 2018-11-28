@@ -94,12 +94,12 @@ Types::Account = GraphQL::ObjectType.define do
     }
   end
 
-  field :first_seen_date do
+  field :first_seen do
     type types.Int
     resolve -> (group, args, ctx) {
       db = ctx[:db]
 
-      db.group_first_seen_date(group["id"])
+      db.group_first_seen(group["id"])
     }
   end
 

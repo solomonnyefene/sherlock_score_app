@@ -455,7 +455,7 @@ module ReportingDB
         LEFT JOIN (
           SELECT
             user_id,
-            #{today} - MAX(days_since_epoch) - 1 AS last_seen,
+            #{last_active_expr} AS last_seen,
             1 - EXP(SUM(IF(days_since_epoch >= #{today} - ?, score, 0))
                     * (SELECT -lambda FROM score_parameters
                        WHERE duration = ?
@@ -546,7 +546,7 @@ module ReportingDB
       ].squish, trait_name).to_a
     end
 
-    def group_first_seen_date(group_id)
+    def group_first_seen(group_id)
       query(%[
         SELECT
           IFNULL(
@@ -572,10 +572,10 @@ module ReportingDB
 
     def group_last_seen(group_id, profile_id)
       query(%[
-        SELECT #{today} - MAX(days_since_epoch) - 1 AS last_seen
+        SELECT #{last_active_expr} AS last_seen
         FROM user_groups
         INNER JOIN user_event_scores_by_day USING (user_id)
-        WHERE group_id = ? AND profile_id = ? AND days_since_epoch < #{today}
+        WHERE group_id = ? AND profile_id = ?
       ].squish, group_id, profile_id).first.values.first
     end
 

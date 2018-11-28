@@ -2,7 +2,7 @@
   name: @name,
   total_people_count: @total_people_count,
   total_active_people_count: @total_active_people_count,
-  first_seen_date: @first_seen_date,
+  first_seen: @first_seen,
   last_seen: @last_seen,
   traits: @traits,
   segments: @segments.map do |segment|

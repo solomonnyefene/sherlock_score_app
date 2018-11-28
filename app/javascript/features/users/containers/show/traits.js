@@ -1,6 +1,5 @@
 import React from 'react';
 import uuid from 'uuid/v4';
-import moment from 'moment';
 import findIndex from 'lodash/findIndex';
 import cloneDeep from 'lodash/cloneDeep';
 import filter from 'lodash/filter';
@@ -10,6 +9,7 @@ import isNil from 'lodash/isNil';
 import NoTenure from 'components/no_tenure';
 import TraitList from 'components/trait_list';
 import { Link } from 'react-router-dom';
+import { lastActive, tenure } from 'util/format';
 import styles from 'components/trait_list.scss';
 
 
@@ -29,13 +29,10 @@ export default ({ traits, firstSeen, lastSeen, account, scoreId }) => {
       )
     }
     
-    if (!isNil(lastSeen)) {
-      mappedTraits[1].value = lastSeen ? `${lastSeen + 1} days ago` : 'Yesterday';
-    }
-
+    mappedTraits[1].value = lastActive(lastSeen);
     mappedTraits[2].value = isNil(firstSeen)
       ? <NoTenure />
-      : `${moment.unix(parseInt(firstSeen) / 1000).fromNow(true)}`;
+      : tenure(firstSeen);
     
     const accountTraits = cloneDeep(traits);
     const mrrIndex = findIndex(
