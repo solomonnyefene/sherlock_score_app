@@ -13,12 +13,12 @@ module ReportingDB
     include GroupQueries
     include IntegrationWorkerQueries
 
-    def initialize(database, timezone, opts = {})
+    def initialize(database, timezone)
       @connection = Mysql2::Client.new(
         host: ENV['CLEARDB_HOST'],
         username: ENV['CLEARDB_USERNAME'],
         password: ENV['CLEARDB_PASSWORD'],
-        database: database || ENV['MOCK_PRODUCT_DATABASE'],
+        database: database,
         reconnect: true,
         write_timeout: ENV['CLEARDB_WRITE_TIMEOUT'] || 30,
         read_timeout: ENV['CLEARDB_READ_TIMEOUT'] || 30,

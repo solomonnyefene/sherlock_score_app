@@ -1,10 +1,18 @@
 module ReportingDB
   def self.load_schema_for(km_key)
-    # config = $reporting_db_config.merge('database' => "sherlock_data_#{km_key}")
+    database = "sherlock_data_#{km_key}"
+    connection = ReportingDB::Connection.new(nil, nil)
+    connection.query("CREATE DATABASE #{database}")
+    connection.close
 
-    # ActiveRecord::Tasks::DatabaseTasks.create(config)
-    # ActiveRecord::Tasks::DatabaseTasks.load_schema(config, :sql, $reporting_db_schema)
+    connection = ReportingDB::Connection.new(database, nil)
+    txn_successful = connection.transaction do |db|
+      schema.split("\n\n").each do |command|
+        db.execute(command.squish)
+      end
+    end
 
+    raise "Schema loading failed" unless txn_successful
     true
   rescue Exception => e
     Rails.logger.error([
@@ -14,5 +22,15 @@ module ReportingDB
     ].join(' '))
 
     false
+  ensure
+    connection&.close
+  end
+
+  def self.path_to_schema
+    File.join(Rails.root, 'reporting_db', 'structure.sql')
+  end
+
+  def self.schema
+    File.open(path_to_schema, 'r', &:read)
   end
 end

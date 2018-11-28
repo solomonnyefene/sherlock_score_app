@@ -95,11 +95,7 @@ RSpec.describe 'POST /registrations' do
 
           after(:each) do
             Timecop.return
-            ActiveRecord::Tasks::DatabaseTasks.drop(
-              $reporting_db_config.merge(
-                'database' => 'sherlock_data_schema_loading_test'
-              )
-            )
+            db.execute('DROP DATABASE sherlock_data_schema_loading_test')
           end
 
           it 'redirects to the segment.io setup page', drop: :reporting_db do
