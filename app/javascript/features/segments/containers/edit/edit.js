@@ -10,7 +10,7 @@ import getTraits from 'components/decorators/get_traits';
 import Loading from 'components/loading';
 import Edit from 'features/segments/components/shared/edit';
 import EmptyState from 'components/empty_state';
-import { segmentPath, segmentsPath } from 'features/segments/routes/helpers';
+import { segmentsPath } from 'features/segments/routes/helpers';
 import { track } from 'util/track';
 
 import styles from 'features/segments/components/shared/edit.scss';
@@ -139,7 +139,6 @@ class EditContainer extends Component {
   _renderEdit () {
     const {
       id,
-      history,
       simplified,
       segmentsStore,
     } = this.props;
@@ -153,12 +152,6 @@ class EditContainer extends Component {
           description="We couldn't find a segment with the ID you've provided"
         />
       );
-    }
-
-    if (segment.default) {
-      history.push(segmentPath({ id }));
-
-      return null;
     }
 
     return (

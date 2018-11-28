@@ -74,6 +74,7 @@ class Accounts extends React.Component {
 
     this.setState({
       selectedSegmentId: id,
+      showFilters: false,
       showCreateSegment: false,
     })
   };
