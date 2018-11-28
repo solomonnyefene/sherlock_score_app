@@ -17,9 +17,8 @@ import SegmentsMenu from 'components/segments_menu';
 import lookup from 'decorators/simple_lookup';
 import SegmentTitle from 'components/segment_title';
 import Dropdown from 'components/menu_dropdown';
-import ActivityTable from 'features/accounts/containers/index/activity_table';
 import ShowFiltersButton from 'components/show_filters_button';
-import NewSegment from 'components/new_segment';
+import NewContainer from 'features/segments/containers/new/new'
 import Edit from 'features/segments/containers/edit/edit';
 
 const path = ({ scoresStore }) => {
@@ -207,7 +206,7 @@ class Accounts extends React.Component {
 
     if (showCreateSegment) {
       return (
-        <NewSegment
+        <NewContainer
           scope='account'
           product={this.props.product}
           onSave={this.onCreateSegment}
