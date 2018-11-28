@@ -46,6 +46,7 @@
       z-index: $activeSelectDropdown;
 
       &.openleft {
+        width: auto;
         left: -200px;
       }
     }
