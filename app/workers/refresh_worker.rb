@@ -41,9 +41,7 @@ class RefreshWorker
     product = score.product
     @db ||= ReportingDB::Connection.new(
       product.reporting_database,
-      product.timezone,
-      read_timeout: 720,
-      write_timeout: 720
+      product.timezone
     )
   end
 
