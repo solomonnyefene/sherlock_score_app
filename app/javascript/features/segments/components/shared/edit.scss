@@ -20,8 +20,8 @@
 
   &.action {
     color: $white;
-    background-color: $carribbeanGreen;
-    border: 1px solid $carribbeanGreen;
+    background-color: $primaryButton;
+    border: 1px solid $primaryButton;
   }
 }
 
@@ -78,8 +78,8 @@
 
     &.active {
       color: $white;
-      background-color: $carribbeanGreen;
-      border: 1px solid $carribbeanGreen;
+      background-color: $primaryButton;
+      border: 1px solid $primaryButton;
     }
   }
 }
