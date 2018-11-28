@@ -118,7 +118,7 @@ class EditContainer extends Component {
             this.setState({ loading: false });
             window.clearInterval(checkIfUpdating);
             
-            if (onSave && isFunction(onSave)) {
+            if (isFunction(onSave)) {
               onSave(id);
             }
           }

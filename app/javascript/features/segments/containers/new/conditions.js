@@ -29,7 +29,7 @@ class ConditionsContainer extends Component {
       });
     }
 
-    if (onUpdate && isFunction(onUpdate)) {
+    if (isFunction(onUpdate)) {
       onUpdate(node);
     }
   }

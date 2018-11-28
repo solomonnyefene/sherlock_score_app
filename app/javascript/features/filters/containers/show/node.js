@@ -40,7 +40,7 @@ class NodeContainer extends Component {
       list.removeOperand(node);
     }
 
-    if (onUpdate && isFunction(onUpdate)) {
+    if (isFunction(onUpdate)) {
       onUpdate();
     }
   };
