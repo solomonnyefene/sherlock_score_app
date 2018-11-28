@@ -190,18 +190,18 @@ class Accounts extends React.Component {
 
     if (showFilters) {
       return (
-        <React.Fragment>
-          <SegmentTitle
-            title={this.getSelectedSegmentName()}
-            actions={this.getActions()}
-          />
-          <Edit
-            simplified
-            id={`${selectedSegmentId}`}
-            product={this.props.product}
-            onSave={this.onCreateSegment}
-          />
-        </React.Fragment>
+        <Edit
+          simplified
+          id={`${selectedSegmentId}`}
+          product={this.props.product}
+          onSave={this.onCreateSegment}
+          titleComponent={
+            <SegmentTitle
+              title={this.getSelectedSegmentName()}
+              actions={this.getActions()}
+            />
+          }
+        />
       );
     }
 

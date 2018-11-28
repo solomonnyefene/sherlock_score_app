@@ -26,6 +26,7 @@ class Edit extends Component {
     onSave: PropTypes.func,
     onCancel: PropTypes.func,
     scope: PropTypes.string.isRequired,
+    titleComponent: PropTypes.element,
     segment: MobxTypes.observableObject.isRequired,
     error: PropTypes.string,
   };
@@ -99,13 +100,11 @@ class Edit extends Component {
   _renderTitle () {
     const {
       name,
-      simplified,
       onChangeName,
+      titleComponent,
     } = this.props;
 
-    return simplified
-    ? null
-    : (
+    const defaultTitleComponent =
       <SegmentTitle
         title={
           <EditableText onChange={onChangeName} text={name} />
@@ -115,7 +114,9 @@ class Edit extends Component {
           this._renderSave(),
         ]}
       />
-    );
+    ;
+
+    return titleComponent || defaultTitleComponent;
   }
 
   _renderPersist () {

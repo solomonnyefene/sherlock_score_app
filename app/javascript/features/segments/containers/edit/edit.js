@@ -28,6 +28,7 @@ const stores = {
 class EditContainer extends Component {
   static propTypes = {
     simplified: PropTypes.bool,
+    titleComponent: PropTypes.element,
     history: PropTypes.object.isRequired,
     product: PropTypes.object.isRequired, // required for get{Even,Trai}ts :/
     id: PropTypes.string.isRequired,
@@ -141,6 +142,7 @@ class EditContainer extends Component {
       id,
       simplified,
       segmentsStore,
+      titleComponent,
     } = this.props;
 
     const segment = segmentsStore.segments.get(id);
@@ -166,6 +168,7 @@ class EditContainer extends Component {
         onCancel={this._onCancel}
         segment={segment}
         simplified={simplified}
+        titleComponent={titleComponent}
       />
     );
   }
