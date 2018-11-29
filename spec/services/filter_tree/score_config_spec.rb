@@ -429,7 +429,7 @@ RSpec.describe FilterTree::ScoreConfig do
       it 'translates them to names' do
         expect(subject.to_h.deep_symbolize_keys).to eq(
           lookback: 7,
-          eventWeights: [
+          event_weights: [
             {
               weight: 10,
               filter: {
@@ -449,7 +449,7 @@ RSpec.describe FilterTree::ScoreConfig do
       it 'preserves the particle name' do
         expect(subject.to_h.deep_symbolize_keys).to eq(
           lookback: 7,
-          eventWeights: [
+          event_weights: [
             {
               weight: 10,
               filter: {

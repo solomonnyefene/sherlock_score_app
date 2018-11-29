@@ -517,18 +517,18 @@ RSpec.describe FilterTree::ScoreTrendFilter do
                   SELECT -lambda
                   FROM score_parameters
                   WHERE duration = 7
-                  AND profile_id = 2
+                  AND profile_id = #{score.id}
                 )) AS score_today,
                 1 - EXP(SUM(IF(days_since_epoch < 17864 - 1, score, 0)) * (
                   SELECT -lambda
                   FROM score_parameters
                   WHERE duration = 7
-                  AND profile_id = 2
+                  AND profile_id = #{score.id}
                 )) AS score_yesterday
               FROM user_event_scores_by_day
               WHERE days_since_epoch >= 17864 - 7 - 1
               AND days_since_epoch < 17864
-              AND profile_id = 2
+              AND profile_id = #{score.id}
               GROUP BY user_id
             ) user_scores
           ) user_scores_2
@@ -560,18 +560,18 @@ RSpec.describe FilterTree::ScoreTrendFilter do
                   SELECT -lambda
                   FROM score_parameters
                   WHERE duration = 7
-                  AND profile_id = 1
+                  AND profile_id = #{score.id}
                 )) AS score_today,
                 1 - EXP(SUM(IF(days_since_epoch < 17864 - 1, score, 0)) * (
                   SELECT -lambda
                   FROM score_parameters
                   WHERE duration = 7
-                  AND profile_id = 1
+                  AND profile_id = #{score.id}
                 )) AS score_yesterday
               FROM user_event_scores_by_day
               WHERE days_since_epoch >= 17864 - 7 - 1
               AND days_since_epoch < 17864
-              AND profile_id = 1
+              AND profile_id = #{score.id}
               GROUP BY user_id
             ) AS user_scores USING (user_id)
             WHERE user_groups.user_id NOT IN (

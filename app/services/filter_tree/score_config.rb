@@ -67,7 +67,10 @@ module FilterTree
         }
       end
 
-      config.merge(overrides).merge(event_weights: translated_filters).compact
+      config.merge(overrides).merge(
+        event_weights: translated_filters,
+        eventWeights: nil,
+      ).compact
     end
 
     private
