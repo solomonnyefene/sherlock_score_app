@@ -18,18 +18,11 @@ const shouldUpdate = (prevProps, props) => (
 @observer
 class Users extends React.Component {
   state = {
-    showFilters: false,
-    showSettings: false,
-    showCreateSegment: false,
     selectedSegmentId: null,
   };
 
   componentDidMount () {
     analytics.track('User overview viewed');
-  }
-
-  onSettingsClick = () => {
-    this.setState(prevState => ({ showSettings: !prevState.showSettings }));
   };
 
   onSelectSegment = id => {
@@ -39,26 +32,12 @@ class Users extends React.Component {
 
     this.setState({
       selectedSegmentId: id,
-      showFilters: false,
-      showCreateSegment: false,
-    })
-  };
-
-  onSaveSettings = () => {
-    this.setState({ showSettings: false })
+    });
   };
 
   onCreateSegment = id => {
-    this.setState({
-      showFilters: false,
-    });
-
     this.onSelectSegment(id);
     this.props.reload();
-  };
-
-  onCancelCreateSegment = () => {
-    this.setState({ showCreateSegment: false })
   };
 
   onDeleteSegment = () => {
@@ -86,6 +65,8 @@ class Users extends React.Component {
         segments={segments}
         selectedSegmentId={selectedSegmentId}
         onSelectSegment={this.onSelectSegment}
+        onCreateSegment={this.onCreateSegment}
+        onDeleteSegment={this.onDeleteSegment}
       />
     );
   }

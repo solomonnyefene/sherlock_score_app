@@ -19,7 +19,7 @@ import lookup from 'decorators/simple_lookup';
 import SegmentTitle from 'components/segment_title';
 import Dropdown from 'components/menu_dropdown';
 import ShowFiltersButton from 'components/show_filters_button';
-import NewContainer from 'features/segments/containers/new/new'
+import NewContainer from 'features/segments/containers/new/new';
 import Edit from 'features/segments/containers/edit/edit';
 
 const path = ({ scoresStore }) => {
