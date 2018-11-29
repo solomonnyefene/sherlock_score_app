@@ -121,6 +121,18 @@ class Index extends React.Component {
     }
   };
 
+  onAddSegment = () => {
+    const { onSelectSegment } = this.props;
+
+    this.setState({
+      showCreateSegment: true,
+    });
+
+    if (isFunction(onSelectSegment)) {
+      onSelectSegment(null);
+    }
+  };
+
   onCreateSegment = id => {
     const { onCreateSegment } = this.props;
 
@@ -228,7 +240,7 @@ class Index extends React.Component {
               segments={segments}
               selectedSegmentId={selectedSegmentId}
               onSelectSegment={onSelectSegment}
-              // onAdd={() => this.setState({ redirectToCreateSegment: true })}
+              onAdd={this.onAddSegment}
             />
           </div>
           <div className={styles.right}>
