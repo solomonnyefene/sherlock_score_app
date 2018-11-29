@@ -35,7 +35,7 @@ namespace :scores do
   end
 
   desc 'Maps particle IDs to names'
-  task map_names: :environment do
+  task map_config_names: :environment do
     Product.find_in_batches.each do |batch|
       batch.each do |product|
         begin
@@ -66,6 +66,58 @@ namespace :scores do
                 "score_id=#{score.id}",
                 "errors=#{validation_tree.errors.full_messages.to_s}",
                 "original_config=#{score.config.to_json}",
+                "translated_config=#{translated_config.to_json}",
+              ].join(' ')
+
+              p logfmt
+              Rails.logger.error(logfmt)
+            end
+          end
+        rescue Exception => e
+          p e.message
+          Rails.logger.warn(e.message)
+          next
+        ensure
+          db&.close
+        end
+      end
+    end
+  end
+
+  desc 'Maps particle IDs to names'
+  task map_filter_names: :environment do
+    Product.find_in_batches.each do |batch|
+      batch.each do |product|
+        begin
+          db = ReportingDB::Connection.new(product.reporting_database, product.timezone)
+
+          product.scores.each do |score|
+            tree_params = {
+              db: db,
+              timezone: product.timezone,
+              profile_id: score.id,
+              scope: 'user',
+            }
+            translation_tree = FilterTree::Filter.from_type(
+              **score.filter.deep_symbolize_keys,
+              **tree_params
+            )
+            translated_config = translation_tree.to_h
+
+            validation_tree = FilterTree::Filter.from_type(
+              **translated_config.deep_symbolize_keys,
+              **tree_params
+            )
+
+            if validation_tree.valid?
+              score.update(filter: translated_config)
+            else
+              logfmt = [
+                'msg="Error mapping particle IDs to names"',
+                "product_id=#{product.id}",
+                "score_id=#{score.id}",
+                "errors=#{validation_tree.errors.full_messages.to_s}",
+                "original_config=#{score.filter.to_json}",
                 "translated_config=#{translated_config.to_json}",
               ].join(' ')
 

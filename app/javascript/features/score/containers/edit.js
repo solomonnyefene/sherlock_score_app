@@ -53,7 +53,7 @@ class EditContainer extends Component {
   _handleSave = () => {
     this._handleChange(score => {
       score.cullUnweighted();
-      debugger;
+
       if (score.isValid) {
         return score.update({
           name: score.name,
