@@ -47,7 +47,7 @@ class Index extends React.Component {
       {
         key: 'delete',
         label: 'Delete',
-        onPress: this.onDeleteSegment,
+        onPress: this.props.onDeleteSegment,
       },
     ];
   };
@@ -175,7 +175,7 @@ class Index extends React.Component {
   renderCreateSegment() {
     return (
       <NewContainer
-        scope='account'
+        scope='user'
         product={this.props.product}
         onSave={this.onCreateSegment}
         onCancel={this.onCancelCreateSegment}
@@ -224,7 +224,6 @@ class Index extends React.Component {
       total,
       segments,
       selectedSegmentId,
-      onSelectSegment,
     } = this.props;    
 
     return (
@@ -239,7 +238,7 @@ class Index extends React.Component {
               totalCount={total}
               segments={segments}
               selectedSegmentId={selectedSegmentId}
-              onSelectSegment={onSelectSegment}
+              onSelectSegment={this.onSelectSegment}
               onAdd={this.onAddSegment}
             />
           </div>

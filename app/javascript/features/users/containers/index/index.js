@@ -1,5 +1,6 @@
 import React from 'react';
 import { observer } from 'mobx-react';
+import { injectStores } from 'lib/stores';
 
 import Index from 'features/users/components/index';
 import lookup from 'decorators/simple_lookup';
@@ -14,6 +15,11 @@ const shouldUpdate = (prevProps, props) => (
   prevProps.currentScore.id !== props.currentScore.id
 );
 
+const stores = {
+  segmentsStore: 'segmentsStore',
+};
+
+@injectStores(stores)
 @lookup({ path, shouldUpdate })
 @observer
 class Users extends React.Component {
