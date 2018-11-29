@@ -15,21 +15,73 @@ import styles from './index.scss';
 
 class Index extends React.Component {
   static propTypes = {
-    scope: PropTypes.oneOf(['users', 'accounts']).isRequired,
     segments: PropTypes.array,
     selectedSegmentId: PropTypes.number,
     total: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
   };
 
+  getOptions = (isDefaultSegment) => {
+    return isDefaultSegment
+    ? [
+        {
+          key: 'delete',
+          label: 'Delete',
+          onPress: this.onDeleteSegment,
+        },
+      ]
+     : null;
+  };
+
+  getActions = () => {
+    const {
+      showFilters,
+      selectedSegmentId,
+    } = this.state;
+
+    const { segments } = this.props.lookup || {};
+    let isDefaultSegment = true;
+
+    if (segments) {
+      const segment = find(segments, { id: selectedSegmentId });
+      isDefaultSegment = selectedSegmentId === null || segment && segment.default;
+    }
+    
+    const options = this.getOptions(isDefaultSegment);
+    const actions = [];
+
+    if (!isDefaultSegment) {
+      actions.push(
+        <ShowFiltersButton
+          standalone
+          key='show-filters'
+          label='Show Filters'
+          active={showFilters}
+          onClick={this.onShowFiltersClick}
+        />,
+      );
+    }
+
+    if (options) {
+      actions.push(
+        <Dropdown
+          openLeft
+          key='dropdown'
+          options={options}
+        />,
+      );
+    }
+
+    return actions;
+  };
+
   getSelectedSegmentName = () => {
     const {
-      scope,
       segments,
       selectedSegmentId,
     } = this.props;
 
     if (selectedSegmentId === null) {
-      return `All ${scope}`;
+      return 'All users';
     } else {
       const segment = find(segments, { id: selectedSegmentId });
       return segment ? segment.name : '-';
@@ -38,7 +90,6 @@ class Index extends React.Component {
 
   render() {
     const {
-      scope,
       total,
       segments,
       selectedSegmentId,
@@ -53,7 +104,7 @@ class Index extends React.Component {
         <div className={styles.container}>
           <div className={styles.left}>
             <SegmentsMenu
-              scope={scope}
+              scope="users"
               totalCount={total}
               segments={segments}
               selectedSegmentId={selectedSegmentId}
