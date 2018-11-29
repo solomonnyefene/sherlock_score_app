@@ -39,9 +39,9 @@ module FilterTree
 
     validate :date_range_or_lookback, if: :config?
 
-    def initialize(db:, **subject)
+    def initialize(db:, timezone: nil, **subject)
       convert_kwargs_to_camel_case!(subject)
-      super(db: db, **subject)
+      super(db: db, timezone: timezone, **subject)
     end
 
     def to_h
