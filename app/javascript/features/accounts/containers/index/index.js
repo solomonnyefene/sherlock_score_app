@@ -19,7 +19,7 @@ import lookup from 'decorators/simple_lookup';
 import SegmentTitle from 'components/segment_title';
 import Dropdown from 'components/menu_dropdown';
 import ShowFiltersButton from 'components/show_filters_button';
-import NewContainer from 'features/segments/containers/new/new'
+import NewContainer from 'features/segments/containers/new/new';
 import Edit from 'features/segments/containers/edit/edit';
 
 const path = ({ scoresStore }) => {
@@ -79,7 +79,7 @@ class Accounts extends React.Component {
     })
   };
 
-  onSave = () => {
+  onSaveSettings = () => {
     this.setState({ showSettings: false })
   };
 
@@ -281,7 +281,7 @@ class Accounts extends React.Component {
             <Notice ref={notice => this._notice = notice} />
             <AccountSettings
               notice={this._notice}
-              onSave={this.onSave}
+              onSave={this.onSaveSettings}
               {...this.props}
             />
           </div>

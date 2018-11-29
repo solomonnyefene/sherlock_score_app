@@ -118,36 +118,6 @@ class Router extends Component {
         />
         <Route
           exact
-          path="/scores/:id/segments/new"
-          render={() => <SegmentsNew product={product} />}
-        />
-        <Route
-          exact
-          path="/scores/:id/user_segments"
-          render={() => <SegmentsIndex scope="user" />}
-        />
-        <Route
-          exact
-          path="/scores/:id/account_segments"
-          render={() => <SegmentsIndex scope="account" />}
-        />
-        <Route
-          exact
-          path="/scores/:scoreId/segments/:id/edit"
-          render={props => (
-            <SegmentsEdit
-              id={props.match.params.id}
-              {...routeProps}
-            />
-          )}
-        />
-        <Route
-          exact
-          path="/scores/:scoreId/segments/:id"
-          render={props => <SegmentsShow id={props.match.params.id} />}
-        />
-        <Route
-          exact
           path="/scores/:id/destinations"
           render={props => <Destinations {...props} {...routeProps} />}
         />

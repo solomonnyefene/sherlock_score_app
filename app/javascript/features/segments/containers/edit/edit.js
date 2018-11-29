@@ -116,7 +116,7 @@ class EditContainer extends Component {
             if (segment && !segment.isUpdating) {
               this.setState({ loading: false });
               
-              if (onSave && isFunction(onSave)) {
+              if (isFunction(onSave)) {
                 onSave(id);
               }
             } else {
