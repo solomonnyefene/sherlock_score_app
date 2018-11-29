@@ -1,7 +1,8 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { observer } from 'mobx-react';
-import { Redirect } from 'react-router'
+import find from 'lodash/find';
+import { injectStores } from 'lib/stores';
 
 import Stats from 'features/accounts/containers/index/stats';
 import Heading from 'components/layout/heading';
@@ -15,8 +16,10 @@ import AccountsTable from 'features/accounts/containers/index/accounts_table';
 import SegmentsMenu from 'components/segments_menu';
 import lookup from 'decorators/simple_lookup';
 import SegmentTitle from 'components/segment_title';
-import find from 'lodash/find';
-import ActivityTable from 'features/accounts/containers/index/activity_table';
+import Dropdown from 'components/menu_dropdown';
+import ShowFiltersButton from 'components/show_filters_button';
+import NewContainer from 'features/segments/containers/new/new'
+import Edit from 'features/segments/containers/edit/edit';
 
 const path = ({ scoresStore }) => {
   const scoreId = scoresStore.currentScoreId;
@@ -28,6 +31,11 @@ const shouldUpdate = (prevProps, props) => (
   prevProps.currentScore.id !== props.currentScore.id
 );
 
+const stores = {
+  segmentsStore: 'segmentsStore',
+};
+
+@injectStores(stores)
 @lookup({ path, shouldUpdate })
 @observer
 class Accounts extends React.Component {
@@ -40,9 +48,10 @@ class Accounts extends React.Component {
   };
 
   state = {
+    showFilters: false,
     showSettings: false,
+    showCreateSegment: false,
     selectedSegmentId: null,
-    redirectToCreateSegment: false
   };
 
   componentDidMount () {
@@ -53,12 +62,47 @@ class Accounts extends React.Component {
     this.setState(prevState => ({ showSettings: !prevState.showSettings }));
   };
 
-  onSelectSegment = (id) => {
-    this.setState({ selectedSegmentId: id })
+  onShowFiltersClick = () => {
+    this.setState(prevState => ({ showFilters: !prevState.showFilters }))
+  };
+
+  onSelectSegment = id => {
+    if (this.resetPagination) {
+      this.resetPagination();
+    }
+
+    this.setState({
+      selectedSegmentId: id,
+      showFilters: false,
+      showCreateSegment: false,
+    })
   };
 
   onSave = () => {
     this.setState({ showSettings: false })
+  };
+
+  onCreateSegment = id => {
+    this.setState({
+      showFilters: false,
+    });
+
+    this.onSelectSegment(id);
+    this.props.reload();
+  };
+
+  onCancelCreateSegment = () => {
+    this.setState({ showCreateSegment: false })
+  };
+
+  onDeleteSegment = () => {
+    const { selectedSegmentId } = this.state;
+    const { segmentsStore } = this.props;
+
+    segmentsStore.segments.deleteSegment(selectedSegmentId).then(() => {
+      this.onSelectSegment(null);
+      this.props.reload();
+    });
   };
 
   getSelectedSegmentName = () => {
@@ -73,17 +117,131 @@ class Accounts extends React.Component {
     }
   };
 
-  render() {
-    if (this.state.redirectToCreateSegment) {
-      const { currentScoreId } = this.props.scoresStore;
-      return (
-        <Redirect to={{
-          pathname: `/scores/${currentScoreId}/segments/new`,
-          state: { scope: 'account' }
-        }} />
+  getOptions = (isDefaultSegment) => {
+    const options = [
+      {
+        key: 'settings',
+        label: 'Settings',
+        onPress: this.onSettingsClick,
+      },
+    ];
+
+    if (!isDefaultSegment) {
+      options.unshift(
+        {
+          key: 'delete',
+          label: 'Delete',
+          onPress: this.onDeleteSegment,
+        }
       );
     }
 
+    return options;
+  };
+
+  getActions = () => {
+    const {
+      showFilters,
+      selectedSegmentId,
+    } = this.state;
+
+    const { segments } = this.props.lookup || {};
+    let isDefaultSegment = true;
+
+    if (segments) {
+      const segment = find(segments, { id: selectedSegmentId });
+      isDefaultSegment = selectedSegmentId === null || segment && segment.default;
+    }
+
+    const actions = [
+      <Dropdown
+        openLeft
+        key='dropdown'
+        options={this.getOptions(isDefaultSegment)}
+      />,
+    ];
+
+    if (!isDefaultSegment) {
+      actions.unshift(
+        <ShowFiltersButton
+          standalone
+          key='show-filters'
+          label='Show Filters'
+          active={showFilters}
+          onClick={this.onShowFiltersClick}
+        />
+      );
+    }
+
+    return actions;
+  };
+
+  registerResetFn = fn => {
+    this.resetPagination = fn;
+  };
+
+  renderContent() {
+    const {
+      showFilters,
+      showCreateSegment,
+      selectedSegmentId,
+    } = this.state;
+
+    if (showFilters) {
+      return (
+        <Edit
+          simplified
+          id={`${selectedSegmentId}`}
+          product={this.props.product}
+          onSave={this.onCreateSegment}
+          titleComponent={
+            <SegmentTitle
+              title={this.getSelectedSegmentName()}
+              actions={this.getActions()}
+            />
+          }
+        />
+      );
+    }
+
+    if (showCreateSegment) {
+      return (
+        <NewContainer
+          scope='account'
+          product={this.props.product}
+          onSave={this.onCreateSegment}
+          onCancel={this.onCancelCreateSegment}
+        />
+      );
+    }
+
+    return (
+      <React.Fragment>
+        <SegmentTitle
+          title={this.getSelectedSegmentName()}
+          actions={this.getActions()}
+        />
+        <Stats segment={selectedSegmentId} />
+        <Card className={styles.tableCard}>
+          <TabbedView>
+            <TabbedView.View tab="accounts" label="Accounts">
+              <AccountsTable
+                segment={selectedSegmentId}
+                registerResetPaginationFn={this.registerResetFn}
+              />
+            </TabbedView.View>
+            <TabbedView.View
+              tab="activity"
+              label="Activity Breakdown"
+              hidden
+            />
+          </TabbedView>
+        </Card>
+      </React.Fragment>
+    );
+  }
+
+  render() {
     const plan = this.context.subscription.stripe_plan_id;
 
     // Trial users will get hit with the pay wall
@@ -92,23 +250,27 @@ class Accounts extends React.Component {
       return <Upgrade />;
     }
 
-    const { showSettings, selectedSegmentId } = this.state;
     const { product } = this.props;
-    const needsMapping = !product.get('account_id_mapping')
-      || !product.get('account_display_name_mapping');
-    
     const { segments, total } = this.props.lookup || {};
+    const {
+      showSettings,
+      selectedSegmentId,
+    } = this.state;
 
+    const needsMapping = !product.get('account_id_mapping') || !product.get('account_display_name_mapping');
     const heading = (
       <Heading>
         Accounts
-        <div className={styles.settingsContainer}>
-          <a
-            className={styles.settingsBtn}
-            onClick={this.onSettingsClick}>
-            Settings
-          </a>
-        </div>
+        {(showSettings || needsMapping) &&
+          <div className={styles.settingsContainer}>
+            <a
+              className={styles.settingsBtn}
+              onClick={this.onSettingsClick}
+            >
+              Close
+            </a>
+          </div>
+        }
       </Heading>
     );
 
@@ -139,22 +301,14 @@ class Accounts extends React.Component {
               selectedSegmentId={selectedSegmentId}
               onSelectSegment={this.onSelectSegment}
               totalCount={total}
-              onAdd={() => this.setState({ redirectToCreateSegment: true })}
+              onAdd={() => this.setState({
+                showCreateSegment: true,
+                selectedSegmentId: null,
+              })}
             />
           </div>
           <div className={styles.right}>
-            <SegmentTitle title={this.getSelectedSegmentName()} />
-            <Stats segment={selectedSegmentId} />
-            <Card className={styles.tableCard}>
-              <TabbedView>
-                <TabbedView.View tab="accounts" label="Accounts">
-                  <AccountsTable segment={selectedSegmentId} />
-                </TabbedView.View>
-                <TabbedView.View tab="activity" label="Activity Breakdown">
-                  <ActivityTable segment={selectedSegmentId} />
-                </TabbedView.View>
-              </TabbedView>
-            </Card>
+            {this.renderContent()}
           </div>
         </div>
       </div>

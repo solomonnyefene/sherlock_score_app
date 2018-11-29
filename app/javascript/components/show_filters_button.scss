@@ -1,0 +1,13 @@
+@import '../lib/ui_common/score_theme.scss';
+
+.buttonContainer {
+  cursor: pointer;
+  font-size: 12px;
+  line-height: 18px;
+
+  &.active {
+    color: $white;
+    background-color: $linkColor;
+    border: 1px solid $linkColor;
+  }
+}

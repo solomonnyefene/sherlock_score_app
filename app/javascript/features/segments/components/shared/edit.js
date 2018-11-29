@@ -4,10 +4,9 @@ import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import { noop } from 'lodash';
 import EmptyState from 'components/empty_state';
 import EditableText from 'components/editable_text';
-import Button from 'components/core/new_button';
-import ScopeToggle from 'features/segments/containers/new/scope_toggle';
 import Conditions from 'features/segments/containers/new/conditions';
 import Notice from 'components/core/notice';
+import SegmentTitle from 'components/segment_title';
 import Preview from 'features/segments/containers/shared/preview';
 
 import styles from 'features/segments/components/shared/edit.scss';
@@ -21,11 +20,13 @@ class Edit extends Component {
     name: PropTypes.string.isRequired,
     atLimit: PropTypes.bool,
     isValid: PropTypes.bool,
+    simplified: PropTypes.bool,
     onChangeName: PropTypes.func,
     onChangeScope: PropTypes.func,
     onSave: PropTypes.func,
     onCancel: PropTypes.func,
     scope: PropTypes.string.isRequired,
+    titleComponent: PropTypes.element,
     segment: MobxTypes.observableObject.isRequired,
     error: PropTypes.string,
   };
@@ -33,22 +34,143 @@ class Edit extends Component {
   static defaultProps = {
     atLimit: false,
     isValid: false,
+    simplified: false,
     onChangeName: noop,
     onChangeScope: noop,
     onSave: noop,
   };
 
-  render () {
+  state = {
+    filterUpdated: false,
+  };
+
+  handleSave () {
+    if (!this.props.isValid) {
+      return;
+    }
+
+    this.props.onSave();
+    analytics.track('Segment saved');
+  }
+
+  handleUpdate () {
+    if (!this.state.filterUpdated) {
+      return;
+    }
+
+    this.handleSave();
+  }
+
+  handleFilterChange () {
+    this.setState({
+      filterUpdated: true,
+    });
+  }
+
+  _renderCancel () {
+    return (
+      <div
+        key='cancel'
+        onClick={this.props.onCancel}
+        className={`${styles.button}`}
+      >
+        Cancel
+      </div>
+    );
+  }
+
+  _renderSave () {
+    return (
+      <div
+        key='save'
+        onClick={this.handleSave.bind(this)}
+        className={`${styles.button} ${styles.action}`}
+      >
+        Create Segment
+      </div>
+    );
+  }
+
+  _renderError () {
+    const { error, isValid } = this.props;
+
+    return isValid ? null : <Notice type="error" message={error} />;
+  }
+
+  _renderTitle () {
     const {
-      atLimit, isValid, onChangeName, name, segment, scope,
-      onChangeScope, error, onCancel
+      name,
+      onChangeName,
+      titleComponent,
     } = this.props;
 
-    const onSave = () => {
-      analytics.track('Segment saved');
+    const defaultTitleComponent =
+      <SegmentTitle
+        title={
+          <EditableText onChange={onChangeName} text={name} />
+        }
+        actions={[
+          this._renderCancel(),
+          this._renderSave(),
+        ]}
+      />
+    ;
 
-      this.props.onSave();
-    }
+    return titleComponent || defaultTitleComponent;
+  }
+
+  _renderPersist () {
+    const {
+      filterUpdated,
+    } = this.state;
+
+    const {
+      simplified,
+    } = this.props;
+
+    return simplified
+    ? (
+      <div className={styles.persistContainer}>
+        <div
+          onClick={this.handleUpdate.bind(this)}
+          className={`${styles.persistButton} ${filterUpdated && styles.active}`}
+        >
+          Save Segment
+        </div>
+      </div>
+    )
+    : null;
+  }
+
+  _renderPreview () {
+    const {
+      filterUpdated,
+    } = this.state;
+
+    const {
+      segment,
+      simplified,
+    } = this.props;
+
+    return simplified && !filterUpdated
+    ? null
+    : (
+      <div className={styles.preview}>
+        <h1 className={styles.tableHeader}>Preview</h1>
+        <Preview
+          key={JSON.stringify(segment.filter.toObject)}
+          segment={segment}
+          filter={segment.filter}
+        />
+      </div>
+    );
+  }
+
+  render () {
+    const {
+      segment,
+      atLimit,
+    } = this.props;
 
     if (atLimit) {
       return (
@@ -60,35 +182,19 @@ class Edit extends Component {
     }
 
     return (
-      <div className={styles.container}>
-        <div className={styles.header}>
-          <EditableText onChange={onChangeName} text={name} />
-          <div className={styles.actions}>
-            <div className={styles.scoping}>
-              <ScopeToggle value={scope} onChange={onChangeScope} />
-            </div>
-            {onCancel && (
-              <Button onClick={onCancel} theme="secondary">Cancel</Button>
-            )}
-            <Button disabled={!isValid} onClick={onSave}>
-              Save Segment
-            </Button>
-          </div>
-        </div>
-        {!isValid && <Notice type="error" message={error} />}
+      <React.Fragment>
+        { this._renderTitle() }
+        { this._renderError() }
         <div className={styles.conditions}>
-          <Conditions segment={segment} />
-        </div>
-        <div className={styles.preview}>
-          <h1 className={styles.tableHeader}>Preview</h1>
-          <Preview
-            key={JSON.stringify(segment.filter.toObject)}
+          <Conditions
             segment={segment}
-            filter={segment.filter}
+            onUpdate={this.handleFilterChange.bind(this)}
           />
         </div>
-      </div>
-    );
+        { this._renderPersist() }
+        { this._renderPreview() }
+      </React.Fragment>
+    )
   }
 }
 

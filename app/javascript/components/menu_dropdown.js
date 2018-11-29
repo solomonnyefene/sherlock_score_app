@@ -8,6 +8,11 @@ export default class MenuDropdown extends React.Component {
     expanded: false
   };
 
+  static defaultProps = {
+    openLeft: false,
+    buttonComponent: <i className="fa fa-ellipsis-h" />,
+  };
+
   componentWillMount () {
     document.addEventListener('mousedown', this.handleClick, false);
   }
@@ -17,11 +22,7 @@ export default class MenuDropdown extends React.Component {
   }
 
   handleClick = event => {
-    if (!this.ref) {
-      return;
-    }
-
-    if (this.ref.contains(event.target)) {
+    if (!this.ref || this.ref.contains(event.target)) {
       return;
     }
 
@@ -30,22 +31,38 @@ export default class MenuDropdown extends React.Component {
 
   render() {
     const { expanded } = this.state;
+    const { openLeft, buttonComponent } = this.props;
 
-    const dropdownClasses = classnames(styles.dropdown, {
-      [styles.active]: expanded
-    });
+    const containerClasses = classnames(
+      styles.container,
+      {
+        [styles.openleft]: openLeft,
+      }
+    );
 
-    const valueClasses = classnames(styles.value, {
-      [styles.active]: expanded
-    });
+    const dropdownClasses = classnames(
+      styles.dropdown,
+      {
+        [styles.active]: expanded,
+        [styles.openleft]: openLeft,
+      }
+    );
+
+    const valueClasses = classnames(
+      styles.value,
+      {
+        [styles.active]: expanded,
+      }
+    );
 
     return (
-      <div className={styles.container} ref={ref => { this.ref = ref; }}>
-        <div
-          className={valueClasses}
-          onClick={() => this.setState({ expanded: !expanded })}
-        >
-          <i className="fa fa-ellipsis-h" />
+      <div
+        className={containerClasses}
+        ref={ref => { this.ref = ref; }}
+        onClick={() => this.setState({ expanded: !expanded })}
+      >
+        <div className={valueClasses}>
+          { buttonComponent }
         </div>
         <div className={dropdownClasses}>
           <ul>

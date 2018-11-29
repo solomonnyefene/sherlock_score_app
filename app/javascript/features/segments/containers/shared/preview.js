@@ -5,6 +5,7 @@ import { injectStores } from 'lib/stores';
 import { debounce } from 'underscore';
 import { get } from 'util/request_helpers';
 import Preview from 'features/segments/components/shared/preview';
+import EmptyPreview from 'features/segments/components/shared/empty_preview';
 
 const DEBOUNCE = 500;
 
@@ -62,7 +63,7 @@ class PreviewContainer extends Component {
     const { preview = [], loading = false } = this.state;
 
     if (!filter.isValid) {
-      return null;
+      return <EmptyPreview />;
     }
 
     return (

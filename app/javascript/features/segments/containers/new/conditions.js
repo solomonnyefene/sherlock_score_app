@@ -1,7 +1,10 @@
 import React, { Component } from 'react';
-import PropTypes from 'prop-types';
+import { PropTypes } from 'prop-types';
 import { observer, PropTypes as MobxTypes } from 'mobx-react';
+import isFunction from 'lodash/isFunction';
+
 import ExpressionTree from 'features/filters/containers/expression_tree';
+import ListHeader from 'features/segments/components/shared/list_header';
 import Notice from 'components/core/notice';
 import { track } from 'util/track';
 
@@ -13,13 +16,22 @@ const SCOPES = {
 @observer
 class ConditionsContainer extends Component {
   static propTypes = {
+    onUpdate: PropTypes.func,
     segment: MobxTypes.observableObject.isRequired,
   };
 
   _handleUpdate (node) {
-    track('Segment filter updated', {
-      'Filter type': node.type,
-    });
+    const { onUpdate } = this.props;
+
+    if (node && node.type) {
+      track('Segment filter updated', {
+        'Filter type': node.type,
+      });
+    }
+
+    if (isFunction(onUpdate)) {
+      onUpdate(node);
+    }
   }
 
   render () {
@@ -35,7 +47,12 @@ class ConditionsContainer extends Component {
           expressionTree={segment.filter}
           scope={scope}
           editable
-          onUpdate={this._handleUpdate}
+          onUpdate={this._handleUpdate.bind(this)}
+          options={{
+            allowDelete: true,
+            scope: segment.scope,
+            listHeader: ListHeader,
+          }}
         />
       </div>
     );

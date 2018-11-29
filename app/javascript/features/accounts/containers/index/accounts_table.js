@@ -51,6 +51,12 @@ class AccountsTableContainer extends React.Component {
     handleOffset: PropTypes.func.isRequired
   };
 
+  constructor (props) {
+    super(props);
+
+    props.registerResetPaginationFn(() => props.handleOffset(0));
+  }
+
   render () {
     const { lookup, handleSort, handleOffset, offset } = this.props;
 

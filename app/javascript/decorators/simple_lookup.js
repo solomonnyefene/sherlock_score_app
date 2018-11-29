@@ -39,7 +39,13 @@ const lookup = options => (
       render () {
         const { lookup } = this.state;
 
-        return <ComposedComponent {...this.props} lookup={lookup} />;
+        return (
+          <ComposedComponent
+            {...this.props}
+            lookup={lookup}
+            reload={() => this._performLookup()}
+          />
+        );
       }
     }
   )

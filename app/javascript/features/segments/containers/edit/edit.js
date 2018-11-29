@@ -3,13 +3,14 @@ import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import { withRouter } from 'react-router-dom';
 import { injectStores } from 'lib/stores';
-import { noop } from 'lodash';
+import { noop, isFunction } from 'lodash';
+
 import getEvents from 'components/decorators/get_events';
 import getTraits from 'components/decorators/get_traits';
 import Loading from 'components/loading';
 import Edit from 'features/segments/components/shared/edit';
 import EmptyState from 'components/empty_state';
-import { segmentPath, segmentsPath } from 'features/segments/routes/helpers';
+import { segmentsPath } from 'features/segments/routes/helpers';
 import { track } from 'util/track';
 
 import styles from 'features/segments/components/shared/edit.scss';
@@ -26,11 +27,17 @@ const stores = {
 @observer
 class EditContainer extends Component {
   static propTypes = {
+    simplified: PropTypes.bool,
+    titleComponent: PropTypes.element,
     history: PropTypes.object.isRequired,
     product: PropTypes.object.isRequired, // required for get{Even,Trai}ts :/
     id: PropTypes.string.isRequired,
     segmentsStore: MobxTypes.observableObject.isRequired,
     scoresStore: MobxTypes.observableObject.isRequired,
+  };
+
+  static defaultProps = {
+    simplified: false,
   };
 
   state = {
@@ -83,7 +90,13 @@ class EditContainer extends Component {
   };
 
   _onSave = () => {
-    const { scoresStore, segmentsStore, history, id } = this.props;
+    const {
+      id,
+      onSave,
+      scoresStore,
+      segmentsStore,
+    } = this.props;
+
     const segment = segmentsStore.segments.get(id);
 
     if (segment.isValid) {
@@ -95,7 +108,22 @@ class EditContainer extends Component {
         }, { scoreId: scoresStore.currentScoreId })
       ), ({ id }) => {
         track('Segment saved');
-        history.push(segmentPath({ id }));
+        this.setState({ loading: true });
+        
+        const checkSegmentCreation = () => {
+          segmentsStore.segments.loadSegments().then(() => {
+            const segment = segmentsStore.segments.get(id);
+            if (segment && !segment.isUpdating) {
+              this.setState({ loading: false });
+              
+              if (onSave && isFunction(onSave)) {
+                onSave(id);
+              }
+            } else {
+              setTimeout(checkSegmentCreation, 1000);
+            }
+          });
+        };
       });
     }
   };
@@ -111,7 +139,13 @@ class EditContainer extends Component {
   };
 
   _renderEdit () {
-    const { segmentsStore, id, history } = this.props;
+    const {
+      id,
+      simplified,
+      segmentsStore,
+      titleComponent,
+    } = this.props;
+
     const segment = segmentsStore.segments.get(id);
 
     if (!segment) {
@@ -121,12 +155,6 @@ class EditContainer extends Component {
           description="We couldn't find a segment with the ID you've provided"
         />
       );
-    }
-
-    if (segment.default) {
-      history.push(segmentPath({ id }));
-
-      return null;
     }
 
     return (
@@ -140,6 +168,8 @@ class EditContainer extends Component {
         onSave={this._onSave}
         onCancel={this._onCancel}
         segment={segment}
+        simplified={simplified}
+        titleComponent={titleComponent}
       />
     );
   }

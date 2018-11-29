@@ -5,11 +5,11 @@ import { withRouter } from 'react-router-dom';
 import { injectStores } from 'lib/stores';
 import get from 'lodash/get';
 import noop from 'lodash/noop';
+import isFunction from 'lodash/isFunction';
 import getEvents from 'components/decorators/get_events';
 import getTraits from 'components/decorators/get_traits';
 import Loading from 'components/loading';
 import Edit from 'features/segments/components/shared/edit';
-import { segmentPath } from 'features/segments/routes/helpers';
 import Segment from 'features/segments/stores/models/segment';
 import { DEFAULT_SEGMENT } from 'features/segments/constants/defaults';
 import { track } from 'util/track';
@@ -28,7 +28,10 @@ const stores = {
 @observer
 class NewContainer extends Component {
   static propTypes = {
+    scope: PropTypes.string.isRequired,
     history: PropTypes.object.isRequired,
+    onSave: PropTypes.func,
+    onCancel: PropTypes.func,
     segmentsStore: MobxTypes.observableObject.isRequired,
     scoresStore: MobxTypes.observableObject.isRequired,
   };
@@ -50,8 +53,10 @@ class NewContainer extends Component {
     analytics.track('Segment creation page');
     this._segment = new Segment(null, DEFAULT_SEGMENT);
 
-    const scope = get(props, 'location.state.scope', 'user');
+    const scope = get(props, 'scope', 'user');
     this._segment.set(({ scope }));
+
+    this._segment.set(({ name: `New ${scope} segment` }));
   }
 
   componentDidMount () {
@@ -93,8 +98,11 @@ class NewContainer extends Component {
   };
 
   _onSave = () => {
-    const { segmentsStore, history } = this.props;
     const segment = this._segment;
+    const {
+      onSave,
+      segmentsStore,
+    } = this.props;
 
     if (segment.isValid) {
       this._load(() => (
@@ -105,13 +113,28 @@ class NewContainer extends Component {
         })
       ), ({ id }) => {
         track('Segment created');
-        history.push(segmentPath({ id }));
+        this.setState({ loading: true });
+        
+        const checkSegmentCreation = () => {
+          segmentsStore.segments.loadSegments().then(() => {
+            const segment = segmentsStore.segments.get(id);
+            if (segment && !segment.isUpdating) {
+              this.setState({ loading: false });
+              
+              if (onSave && isFunction(onSave)) {
+                onSave(id);
+              }
+            } else {
+              setTimeout(checkSegmentCreation, 1000);
+            }
+          });
+        };
       });
     }
   };
 
   _renderNew () {
-    const { segmentsStore } = this.props;
+    const { segmentsStore, onCancel } = this.props;
     const { account: { custom_segments_allowed } } = this.context;
     const atLimit = segmentsStore.segments.custom.length >= custom_segments_allowed;
     const segment = this._segment;
@@ -126,6 +149,7 @@ class NewContainer extends Component {
         onChangeName={this._onChangeName}
         onChangeScope={this._onChangeScope}
         onSave={this._onSave}
+        onCancel={onCancel}
         segment={segment}
       />
     );
