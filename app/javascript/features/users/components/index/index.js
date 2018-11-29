@@ -187,8 +187,11 @@ class Index extends React.Component {
     const {
       showFilters,
       showCreateSegment,
-      selectedSegmentId,
     } = this.state;
+
+    const {
+      selectedSegmentId,
+    } = this.props;
 
     if (showFilters) {
       return this.renderEdit();
