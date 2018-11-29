@@ -18,8 +18,10 @@ const shouldUpdate = (prevProps, props) => (
 @observer
 class Users extends React.Component {
   state = {
+    showFilters: false,
+    showSettings: false,
+    showCreateSegment: false,
     selectedSegmentId: null,
-    redirectToCreateSegment: false
   };
 
   componentDidMount () {
@@ -30,8 +32,47 @@ class Users extends React.Component {
     this.setState(prevState => ({ showSettings: !prevState.showSettings }));
   };
 
-  onSelectSegment = (id) => {
-    this.setState({ selectedSegmentId: id })
+  onSelectSegment = id => {
+    if (this.resetPagination) {
+      this.resetPagination();
+    }
+
+    this.setState({
+      selectedSegmentId: id,
+      showFilters: false,
+      showCreateSegment: false,
+    })
+  };
+
+  onSaveSettings = () => {
+    this.setState({ showSettings: false })
+  };
+
+  onCreateSegment = id => {
+    this.setState({
+      showFilters: false,
+    });
+
+    this.onSelectSegment(id);
+    this.props.reload();
+  };
+
+  onCancelCreateSegment = () => {
+    this.setState({ showCreateSegment: false })
+  };
+
+  onDeleteSegment = () => {
+    const { selectedSegmentId } = this.state;
+    const { segmentsStore } = this.props;
+
+    segmentsStore.segments.deleteSegment(selectedSegmentId).then(() => {
+      this.onSelectSegment(null);
+      this.props.reload();
+    });
+  };
+
+  registerResetFn = fn => {
+    this.resetPagination = fn;
   };
 
   render() {
