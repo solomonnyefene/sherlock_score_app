@@ -79,7 +79,7 @@ class Accounts extends React.Component {
     })
   };
 
-  onSave = () => {
+  onSaveSettings = () => {
     this.setState({ showSettings: false })
   };
 
@@ -281,7 +281,7 @@ class Accounts extends React.Component {
             <Notice ref={notice => this._notice = notice} />
             <AccountSettings
               notice={this._notice}
-              onSave={this.onSave}
+              onSave={this.onSaveSettings}
               {...this.props}
             />
           </div>
