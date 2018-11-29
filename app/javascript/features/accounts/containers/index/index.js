@@ -13,6 +13,7 @@ import Card from 'components/card';
 import styles from './index.scss';
 import TabbedView from 'components/tabbed_view';
 import AccountsTable from 'features/accounts/containers/index/accounts_table';
+import ActivityTable from 'features/accounts/containers/index/activity_table';
 import SegmentsMenu from 'components/segments_menu';
 import lookup from 'decorators/simple_lookup';
 import SegmentTitle from 'components/segment_title';
@@ -230,11 +231,9 @@ class Accounts extends React.Component {
                 registerResetPaginationFn={this.registerResetFn}
               />
             </TabbedView.View>
-            <TabbedView.View
-              tab="activity"
-              label="Activity Breakdown"
-              hidden
-            />
+            <TabbedView.View tab="activity" label="Activity Breakdown">
+              <ActivityTable segment={selectedSegmentId} />
+            </TabbedView.View>
           </TabbedView>
         </Card>
       </React.Fragment>
