@@ -398,4 +398,69 @@ RSpec.describe FilterTree::ScoreConfig do
       end
     end
   end
+
+  describe '#to_h' do
+    let(:event_id) { 42 }
+    let(:event_name) { 'foo' }
+
+    subject do
+      described_class.new(
+        db: db,
+        timezone: 'UTC',
+        lookback: 7,
+        eventWeights: [
+          {
+            weight: 10,
+            filter: {
+              type: 'event',
+              negate: false,
+              event: event
+            }
+          }
+        ]
+      )
+    end
+
+    before { seed_event(id: event_id, name: event_name) }
+
+    context 'when event filters reference particles by ID' do
+      let(:event) { event_id }
+
+      it 'translates them to names' do
+        expect(subject.to_h.deep_symbolize_keys).to eq(
+          lookback: 7,
+          event_weights: [
+            {
+              weight: 10,
+              filter: {
+                type: 'event',
+                negate: false,
+                event: event_name
+              }
+            }
+          ]
+        )
+      end
+    end
+
+    context 'when event filters reference particles by name' do
+      let(:event) { event_name }
+
+      it 'preserves the particle name' do
+        expect(subject.to_h.deep_symbolize_keys).to eq(
+          lookback: 7,
+          event_weights: [
+            {
+              weight: 10,
+              filter: {
+                type: 'event',
+                negate: false,
+                event: event_name
+              }
+            }
+          ]
+        )
+      end
+    end
+  end
 end

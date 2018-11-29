@@ -39,9 +39,9 @@ module FilterTree
 
     validate :date_range_or_lookback, if: :config?
 
-    def initialize(db:, **subject)
+    def initialize(db:, timezone: nil, **subject)
       convert_kwargs_to_camel_case!(subject)
-      super(db: db, **subject)
+      super(db: db, timezone: timezone, **subject)
     end
 
     def to_h
@@ -60,7 +60,17 @@ module FilterTree
                     }
                   end
 
-      config.merge(overrides).compact
+      translated_filters = event_weights.map do |pair|
+        {
+          filter: to_filter(pair[:filter].to_h).to_h,
+          weight: pair[:weight].to_i
+        }
+      end
+
+      config.merge(overrides).merge(
+        event_weights: translated_filters,
+        eventWeights: nil,
+      ).compact
     end
 
     private
@@ -78,7 +88,7 @@ module FilterTree
         db: db,
         timezone: timezone,
         **params.deep_symbolize_keys,
-        scope: "user"
+        scope: 'user'
       )
     end
 

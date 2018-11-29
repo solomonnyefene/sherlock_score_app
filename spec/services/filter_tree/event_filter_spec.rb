@@ -115,14 +115,28 @@ RSpec.describe FilterTree::EventFilter do
     subject { FilterTree::EventFilter.new(db: db, timezone: 'UTC', **attrs).to_h }
 
     it 'returns a hash of attributes' do
-      expect(subject).to eq attrs.with_indifferent_access
+      expect(subject.symbolize_keys).to eq(
+        type: 'event',
+        negate: false,
+        event: 'foo',
+        frequencyOccurrence: 'at_least',
+        frequencyValue: 1
+      )
+    end
+
+    context 'when given an event id' do
+      let(:attrs) { { event: 21 } }
+
+      it 'translates the event id to a name' do
+        expect(subject[:event]).to eq 'foo'
+      end
     end
 
     context 'when given an event name' do
       let(:attrs) { { event: 'foo' } }
 
-      it 'translates the event name to an index' do
-        expect(subject[:event]).to eq 21
+      it 'preserves the name' do
+        expect(subject[:event]).to eq 'foo'
       end
     end
   end

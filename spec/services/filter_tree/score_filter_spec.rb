@@ -9,6 +9,8 @@ RSpec.describe FilterTree::ScoreFilter do
 
   before { seed_event(id: 1, name: 'visited site') }
 
+  it_behaves_like :filters
+
   describe 'validations' do
     let(:type) { 'score' }
     let(:score_id) { score.id }
@@ -47,6 +49,42 @@ RSpec.describe FilterTree::ScoreFilter do
 
         expect(subject.errors.full_messages).to include "Score can't be blank"
       end
+    end
+  end
+
+  describe '#to_h' do
+    subject do
+      described_class.new(
+        db: db,
+        timezone: 'UTC',
+        type: 'score',
+        negate: false,
+        score_id: 1,
+        comparison_mode: 'greater_than',
+        comparison_string: '10',
+        comparison_range_min: 1,
+        comparison_range_max: 10,
+        date_range: {
+          type: 'preset',
+          preset: 'ever'
+        }
+      )
+    end
+
+    it 'returns a hash with all the appropriate properties' do
+      expect(subject.to_h.deep_symbolize_keys).to eq(
+        type: 'score',
+        negate: false,
+        scoreId: 1,
+        comparisonMode: 'greater_than',
+        comparisonString: '10',
+        comparisonRangeMin: 1,
+        comparisonRangeMax: 10,
+        dateRange: {
+          type: 'preset',
+          preset: 'ever'
+        }
+      )
     end
   end
 end

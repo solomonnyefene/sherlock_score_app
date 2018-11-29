@@ -11,7 +11,6 @@ const GENERAL_ERROR = 'There was a problem creating your score.';
 
 const stores = {
   scoresStore: 'scoresStore',
-  eventsStore: 'eventsStore',
 };
 
 @withRouter
@@ -21,7 +20,6 @@ class NewContainer extends Component {
   static propTypes = {
     product: PropTypes.object.isRequired,
     scoresStore: MobxTypes.observableObject.isRequired,
-    eventsStore: MobxTypes.observableObject.isRequired,
     history: PropTypes.object.isRequired,
   };
 

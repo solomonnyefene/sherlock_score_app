@@ -12,7 +12,7 @@ const TRACK_LABELS = [
 
 class WeightItem extends Component {
   static propTypes = {
-    eventId: PropTypes.number.isRequired,
+    eventId: PropTypes.string.isRequired,
     eventName: PropTypes.string.isRequired,
     weight: PropTypes.number.isRequired,
     onChange: PropTypes.func.isRequired,

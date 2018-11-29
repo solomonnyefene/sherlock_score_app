@@ -114,7 +114,7 @@ RSpec.describe FilterTree::LogicalOperator do
     it 'includes the operands' do
       expect(subject[:operands]).to include({
         type: 'event',
-        event: 37,
+        event: 'foo',
         negate: false
       })
     end
