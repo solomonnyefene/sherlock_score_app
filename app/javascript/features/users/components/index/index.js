@@ -135,10 +135,14 @@ class Index extends React.Component {
     this.resetState();
   };
 
+  onShowFiltersClick = () => {
+    this.setState(prevState => ({ showFilters: !prevState.showFilters }))
+  };
+
   renderEdit() {
     const {
       selectedSegmentId,
-    } = this.state;
+    } = this.props;
 
     return (
       <Edit
