@@ -26,16 +26,15 @@ class EventListContainer extends Component {
 
   _toggleEvent (event) {
     const { score } = this.props;
-    const id = parseInt(event.id, 10);
 
-    if (score.events.includes(id)) {
-      score.removeWeightedEvent(id);
+    if (score.events.includes(event.name)) {
+      score.removeWeightedEvent(event.name);
     } else if (score.hasCapacity) {
       analytics.track('Event added to Score', {
         eventName: event.name
       });
 
-      score.addWeightedEvent({ event: id, weight: 1 });
+      score.addWeightedEvent({ event: event.name, weight: 1 });
     }
   }
 
@@ -43,9 +42,9 @@ class EventListContainer extends Component {
     const { eventsStore, score } = this.props;
     const weighted = score.events;
     const events = eventsStore.events.items.map(event => ({
-      id: event.id,
+      id: event.name,
       name: event.name,
-      isWeighted: weighted.includes(event.id),
+      isWeighted: weighted.includes(event.name),
     }));
 
     if (eventsStore.events.syncing) {

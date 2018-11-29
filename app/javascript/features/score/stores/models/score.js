@@ -46,7 +46,7 @@ class Score extends PersistedModel {
         eventWeight.weight >= MIN_WEIGHT &&
         eventWeight.weight <= MAX_WEIGHT &&
         isObject(eventWeight.filter) &&
-        isInteger(eventWeight.filter.event) &&
+        isString(eventWeight.filter.event) &&
         eventWeight.filter.type === 'event'
       ))
     );

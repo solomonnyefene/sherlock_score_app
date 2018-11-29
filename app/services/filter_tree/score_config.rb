@@ -67,7 +67,7 @@ module FilterTree
         }
       end
 
-      config.merge(overrides).merge(eventWeights: translated_filters).compact
+      config.merge(overrides).merge(event_weights: translated_filters).compact
     end
 
     private
@@ -85,7 +85,7 @@ module FilterTree
         db: db,
         timezone: timezone,
         **params.deep_symbolize_keys,
-        scope: "user"
+        scope: 'user'
       )
     end
 
