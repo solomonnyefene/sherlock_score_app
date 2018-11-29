@@ -112,6 +112,21 @@ RSpec.describe FilterTree::CountFilter do
     end
   end
 
+  describe '#to_h' do
+    it 'properly serializes the filter' do
+      expect(subject.to_h.symbolize_keys).to eq(
+        type: 'count',
+        negate: false,
+        scoreId: 1,
+        ambit: 'total',
+        comparisonMode: 'greater_than',
+        comparisonString: '10',
+        comparisonRangeMin: 1,
+        comparisonRangeMax: 10,
+      )
+    end
+  end
+
   describe '#to_sql' do
     let(:comparison_mode) { 'greater_than' }
     let(:comparison_string) { '10' }

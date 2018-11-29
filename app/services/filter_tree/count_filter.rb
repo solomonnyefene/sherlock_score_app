@@ -32,6 +32,13 @@ module FilterTree
       ''
     end
 
+    def to_h
+      super.merge(
+        scoreId: score_id,
+        ambit: ambit,
+      ).compact.with_indifferent_access
+    end
+
     private
 
     def score

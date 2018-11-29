@@ -60,7 +60,14 @@ module FilterTree
                     }
                   end
 
-      config.merge(overrides).compact
+      translated_filters = event_weights.map do |pair|
+        {
+          filter: to_filter(pair[:filter].to_h).to_h,
+          weight: pair[:weight].to_i
+        }
+      end
+
+      config.merge(overrides).merge(eventWeights: translated_filters).compact
     end
 
     private

@@ -4,12 +4,17 @@ module FilterTree
 
     validates :type, format: { with: /\Alast_active\z/ }
     validates :score_id, presence: true, numericality: { only_integer: true }
+    # TODO: add validation that date range must be present
 
     def initialize(**attrs)
       convert_kwargs_to_camel_case!(attrs)
       super(attrs)
 
       @score_id = attrs[:scoreId]
+    end
+
+    def to_h
+      super.merge(scoreId: score_id).compact.with_indifferent_access
     end
 
     def to_sql
@@ -21,7 +26,9 @@ module FilterTree
         SELECT group_id
         FROM (
           SELECT group_id, MIN(days_ago) AS days_ago
-          FROM (#{users_last_active}) AS t
+          FROM (
+            #{users_last_active}
+          ) AS t
           INNER JOIN user_groups USING (user_id)
           GROUP BY group_id
         ) AS t2
@@ -32,7 +39,9 @@ module FilterTree
     def user_sql
       %[
         SELECT user_id
-        FROM (#{users_last_active}) AS t
+        FROM (
+          #{users_last_active}
+        ) AS t
         WHERE days_ago #{date_range.to_sql}
       ].squish
     end
@@ -43,7 +52,7 @@ module FilterTree
       %[
         SELECT user_id, #{today} - MAX(days_since_epoch) - 1 AS days_ago
           FROM user_event_scores_by_day
-        WHERE profile_id = #{db.escape(profile_id)}
+        WHERE profile_id = #{db.escape(score_id)}
           AND days_since_epoch < #{today}
           GROUP BY user_id
       ].squish

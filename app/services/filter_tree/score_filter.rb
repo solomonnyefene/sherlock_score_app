@@ -31,12 +31,20 @@ module FilterTree
       @min = attrs[:comparisonRangeMin].to_f / 100
       @max = attrs[:comparisonRangeMax].to_f / 100
       @score_id = attrs[:scoreId]
-      @negate = attrs[:negate]
+    end
+
+    def to_h
+      super.merge(
+        scoreId: score_id,
+        comparisonMode: comparison_mode,
+        comparisonString: (comparison_string * 100).to_i.to_s,
+        comparisonRangeMin: (min * 100).to_i,
+        comparisonRangeMax: (max * 100).to_i,
+      ).compact.with_indifferent_access
     end
 
     def to_sql
-      meth = "#{scope}_sql"
-      send(meth)
+      user_segment? ? user_sql : account_sql
     end
 
     def account_sql

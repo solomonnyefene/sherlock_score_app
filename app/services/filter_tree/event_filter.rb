@@ -26,7 +26,7 @@ module FilterTree
 
     def to_h
       super.merge(
-        event: event,
+        event: db.name_for_event(event_input),
         frequencyOccurrence: frequency_occurrence,
         frequencyValue: frequency_value
       ).compact.with_indifferent_access

@@ -1,4 +1,25 @@
 namespace :segments do
+  desc 'Maps particle IDs to names'
+  task map_names: :environment do
+    Product.find_in_batches.each do |batch|
+      batch.each do |product|
+        db = ReportingDB::Connection.new(product.reporting_database, product.timezone)
+
+        begin
+          product.segments.each do |segment|
+            segment.filter_definition
+          end
+        rescue Exception => e
+          Rails.logger.warn(e.message)
+          next
+        ensure
+          db.close
+        end
+      end
+    end
+  end
+
+
   desc 'Removes orphaned segments'
   task cull_orphaned: :environment do
     segment_tables = %w[

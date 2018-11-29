@@ -49,7 +49,7 @@ module FilterTree
 
     def to_h
       super.merge(
-        property: property,
+        property: property_name,
         comparisonMode: comparison_mode,
         comparisonString: comparison_string,
         comparisonItems: comparison_items,
@@ -58,8 +58,14 @@ module FilterTree
       ).compact.with_indifferent_access
     end
 
+    def property_name
+      @property_name ||= user_segment? ?
+        db.name_for_user_trait(property_input) :
+        db.name_for_group_trait(property_input)
+    end
+
     def property
-      @property ||= if scope == 'account'
+      @property ||= if account_segment?
                       @db.id_for_group_trait(@property_input)
                     else
                       @db.id_for_user_trait(@property_input)

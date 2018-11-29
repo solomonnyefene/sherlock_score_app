@@ -485,18 +485,18 @@ RSpec.shared_examples_for :particle_filters do
       expect(subject.to_h[:negate]).to eq false
     end
 
-    context 'when a property value is provided' do
+    context 'when a property is an ID' do
       subject { described_class.new(property: property_index, db: db) }
 
-      it 'includes the property value' do
-        expect(subject.to_h[:property]).to eq property_index
+      it 'translates to the property name' do
+        expect(subject.to_h[:property]).to eq 'foofoo'
       end
 
       context 'when a property is a name' do
         subject { described_class.new(property: 'foofoo', db: db) }
 
-        it 'returns the property index' do
-          expect(subject.to_h[:property]).to eq property_index
+        it 'returns the property name' do
+          expect(subject.to_h[:property]).to eq 'foofoo'
         end
       end
     end
