@@ -129,6 +129,8 @@ class NewContainer extends Component {
             }
           });
         };
+
+        checkSegmentCreation();
       });
     }
   };

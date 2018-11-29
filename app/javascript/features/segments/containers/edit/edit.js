@@ -124,6 +124,8 @@ class EditContainer extends Component {
             }
           });
         };
+
+        checkSegmentCreation();
       });
     }
   };
