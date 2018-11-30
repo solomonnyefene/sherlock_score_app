@@ -7,10 +7,7 @@ module App
     DEFAULT_LOOKBACK = 7
 
     load_resource :score, parent: true
-    before_action(only: [:index, :stats, :breakdown]) do
-      @segment_id = params[:segment] === '-1' ? nil : params[:segment]
-      @active_users = params[:segment] === '-1'
-    end
+    before_action :map_active_users_segment, only: [:index, :stats, :breakdown]
 
     def index
       authorize! :read, @score
@@ -117,6 +114,11 @@ module App
     end
 
     private
+
+    def map_active_users_segment
+      @segment_id = params[:segment] === '-1' ? nil : params[:segment]
+      @active_users = params[:segment] === '-1'
+    end
 
     def with_reporting_db(&_block)
       product = @score.product
