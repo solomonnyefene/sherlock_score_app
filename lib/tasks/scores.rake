@@ -92,6 +92,8 @@ namespace :scores do
           db = ReportingDB::Connection.new(product.reporting_database, product.timezone)
 
           product.scores.each do |score|
+            next unless score.filter.present?
+
             tree_params = {
               db: db,
               timezone: product.timezone,
