@@ -94,7 +94,7 @@ class UsersTable extends React.Component {
     return (
       <div>
         <div className={styles.tableTitle}>
-          <h5>{numeric(total)} users</h5>
+          <h5>{numeric(total)} total users</h5>
         </div>
         <Table
           columns={COLUMNS}

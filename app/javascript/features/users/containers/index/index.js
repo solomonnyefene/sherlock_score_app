@@ -63,12 +63,13 @@ class Users extends React.Component {
   render() {
     const { selectedSegmentId } = this.state;
     const { product } = this.props;
-    const { total, segments } = this.props.lookup || {};
+    const { total_users, total_active_users, segments } = this.props.lookup || {};
 
     return (
       <Index
         scope="users"
-        total={total}
+        totalCount={total_users}
+        totalActiveCount={total_active_users}
         product={product}
         segments={segments}
         selectedSegmentId={selectedSegmentId}

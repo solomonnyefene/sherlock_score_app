@@ -5,17 +5,31 @@ import FilterSection from 'components/filter_section';
 import styles from './segments_menu.scss';
 
 export default ({
-  onSelectSegment, selectedSegmentId, scope, segments, totalCount, onAdd = () => {}
+  onSelectSegment,
+  selectedSegmentId,
+  scope,
+  segments,
+  totalCount,
+  totalActiveCount,
+  onAdd = () => {}
 }) => (
   <div className={styles.container}>
-    <FilterButton
-      id={null}
-      label={`All ${scope}`}
-      count={totalCount}
-      active={selectedSegmentId === null}
-      standalone
-      onClick={() => onSelectSegment(null)}
-    />
+    <div className={styles.mainButtons}>
+      <FilterButton
+        id={null}
+        label={`All ${scope}`}
+        count={totalCount}
+        active={selectedSegmentId === null}
+        onClick={() => onSelectSegment(null)}
+      />
+      <FilterButton
+        id={null}
+        label={`All active ${scope}`}
+        count={totalActiveCount}
+        active={selectedSegmentId === -1}
+        onClick={() => onSelectSegment(-1)}
+      />
+    </div>
     <FilterSection
       filterOptions={segments ? segments.filter(segment => segment.default) : []}
       sectionTitle={'Priority segments'}

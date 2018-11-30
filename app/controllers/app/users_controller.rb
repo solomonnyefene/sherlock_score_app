@@ -7,17 +7,27 @@ module App
     DEFAULT_LOOKBACK = 7
 
     load_resource :score, parent: true
+    before_action(only: [:index, :stats, :breakdown]) do
+      @segment_id = params[:segment] === '-1' ? nil : params[:segment]
+      @active_users = params[:segment] === '-1'
+    end
 
     def index
       authorize! :read, @score
 
       with_reporting_db do |db|
-        @total = db.count_users(segment_id: params[:segment])
+        @total = db.count_users(
+          segment_id: @segment_id,
+          active_users: @active_users,
+          profile_id: @score.id,
+          lookback: @score.lookback
+        )
         @sort_params = sort_params
         @user_list = db.users(
           profile_id: @score.id,
           lookback: @score.lookback,
-          segment_id: params[:segment],
+          segment_id: @segment_id,
+          active_users: @active_users,
           **@sort_params
         )
       end
@@ -27,17 +37,23 @@ module App
       authorize! :read, @score
 
       with_reporting_db do |db|
-        @total_users = db.count_users(segment_id: params[:segment])
-        new_users_yesterday = db.count_new_users(segment_id: params[:segment])
+        @total_users = db.count_users(
+          segment_id: @segment_id,
+          active_users: @active_users,
+          profile_id: @score.id,
+          lookback: @score.lookback
+        )
+        new_users_yesterday = db.count_new_users(segment_id: @segment_id)
         @total_users_yesterday = @total_users - new_users_yesterday
         @stats = db.user_stats(
           @score.id,
           @score.lookback,
-          segment_id: params[:segment]
+          segment_id: @segment_id,
+          active_users: @active_users
         )
 
         @default_stats = {}
-        if params[:segment]
+        if @segment_id
           @default_total_users = db.count_users
           @default_stats = db.user_stats(@score.id, @score.lookback)
         end
@@ -68,6 +84,11 @@ module App
         end
 
         @total_users = db.count_users
+        @total_active_users = db.count_users(
+          active_users: true,
+          profile_id: @score.id,
+          lookback: @score.lookback
+        )
       end
     end
 
@@ -80,7 +101,8 @@ module App
         profile_id: @score.id,
         score_lookback: @score.lookback,
         event_lookback: @lookback,
-        user_segment: params[:segment],
+        user_segment: @segment_id,
+        active_users: @active_users,
         **@sort_params
       }
 

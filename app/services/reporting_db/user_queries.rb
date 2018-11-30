@@ -2,16 +2,17 @@ module ReportingDB
   module UserQueries
     include Snippets
 
-    def users(profile_id:, lookback: 7, by: 'score', order: 'DESC', limit: 50, offset: 0, segment_id: nil)
+    def users(profile_id:, lookback: 7, by: 'score', order: 'DESC', limit: 50, offset: 0, segment_id: nil, active_users: false)
       segment = if segment_id
-                  %[
-                    AND users.id IN (
-                      SELECT user_id
-                      FROM segment_current_users
-                      WHERE segment_id = #{escape(segment_id)}
-                    )
-                  ].squish
-                end
+        %[
+          AND users.id IN (
+            SELECT user_id
+            FROM segment_current_users
+            WHERE segment_id = #{escape(segment_id)}
+          )
+        ].squish
+      end
+      active = active_users ? ' AND scores.score > 0 ' : ''
 
       query(%[
         SELECT
@@ -57,6 +58,7 @@ module ReportingDB
         WHERE users.id NOT IN (#{BLACKLISTED_USERS})
           AND users.id NOT IN (#{BLACKLISTED_GROUP_USERS})
           #{segment}
+          #{active}
         ORDER BY `#{escape(by)}` #{escape(order)}, email DESC
         LIMIT ?
         OFFSET ?
@@ -64,16 +66,18 @@ module ReportingDB
         lookback, profile_id, lookback, profile_id, limit, offset).to_a
     end
 
-    def user_stats(profile_id, lookback, segment_id: nil)
+    def user_stats(profile_id, lookback, segment_id: nil, active_users: false)
       segment = if segment_id
-                  %[
-                    AND users.id IN (
-                      SELECT user_id
-                      FROM segment_current_users
-                      WHERE segment_id = #{escape(segment_id)}
-                    )
-                  ].squish
-                end
+        %[
+          AND users.id IN (
+            SELECT user_id
+            FROM segment_current_users
+            WHERE segment_id = #{escape(segment_id)}
+          )
+        ].squish
+      end
+      
+      active = active_users ? ' AND score > 0 ' : ''
 
       query(%[
         SELECT
@@ -108,20 +112,47 @@ module ReportingDB
         WHERE users.id NOT IN (#{BLACKLISTED_USERS})
           AND users.id NOT IN (#{BLACKLISTED_GROUP_USERS})
           #{segment}
+          #{active}
       ].squish, profile_id, lookback, lookback, profile_id,
         lookback, lookback, profile_id, lookback, profile_id).to_a.first
     end
 
-    def count_users(segment_id: nil)
+    def count_users(segment_id: nil, active_users: false, profile_id: nil, lookback: nil)
       segment = if segment_id
-                  %[
-                    AND id IN (
-                      SELECT user_id
-                      FROM segment_current_users
-                      WHERE segment_id = #{escape(segment_id)}
-                    )
-                  ].squish
-                end
+        %[
+          AND id IN (
+            SELECT user_id
+            FROM segment_current_users
+            WHERE segment_id = #{escape(segment_id)}
+          )
+        ].squish
+      end
+      
+      if active_users
+        return query(%[
+          SELECT count(*)
+          FROM profile_users
+          INNER JOIN (
+            SELECT
+              user_id,
+              1 - EXP(SUM(IF(days_since_epoch >= #{today} - ?, score, 0))
+                * (SELECT -lambda FROM score_parameters
+                    WHERE duration = ?
+                    AND profile_id = ?))
+              AS score
+            FROM user_event_scores_by_day
+            WHERE days_since_epoch >= #{today} - ? * 2
+              AND days_since_epoch < #{today}
+              AND profile_id = ?
+            GROUP BY user_id
+          ) scores USING (user_id)
+          WHERE profile_id = ?
+            AND score > 0
+            AND user_id NOT IN (#{BLACKLISTED_USERS})
+            AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
+        ].squish, lookback, lookback, profile_id,
+          lookback, profile_id, profile_id).first.values.first.to_i
+      end
 
       query(%[
         SELECT count(*)
@@ -134,14 +165,14 @@ module ReportingDB
 
     def count_new_users(segment_id: nil)
       segment = if segment_id
-                  %[
-                    AND id IN (
-                      SELECT user_id
-                      FROM segment_current_users
-                      WHERE segment_id = #{escape(segment_id)}
-                    )
-                  ].squish
-                end
+        %[
+          AND id IN (
+            SELECT user_id
+            FROM segment_current_users
+            WHERE segment_id = #{escape(segment_id)}
+          )
+        ].squish
+      end
 
       query(%[
         SELECT COUNT(*)
