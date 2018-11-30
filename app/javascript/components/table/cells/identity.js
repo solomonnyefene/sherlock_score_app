@@ -1,5 +1,4 @@
 import React, { Component } from 'react';
-import { Link } from 'react-router-dom';
 import { isObject } from 'lodash';
 import Avatar from 'components/avatar';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
@@ -25,10 +24,10 @@ class Identity extends Component {
     }
 
     return (
-      <Link to={`/scores/${scoresStore.currentScoreId}/users/${id}`}>
+      <a href={`/scores/${scoresStore.currentScoreId}/users/${id}`}>
         <Avatar className={styles.avatar} email={email} />
         <div className={styles.email}>{email || <i>No email trait</i>}</div>
-      </Link>
+      </a>
     )
   }
 }
