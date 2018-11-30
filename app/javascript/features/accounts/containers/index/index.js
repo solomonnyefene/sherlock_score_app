@@ -153,7 +153,10 @@ class Accounts extends React.Component {
 
     if (segments) {
       const segment = find(segments, { id: selectedSegmentId });
-      isDefaultSegment = selectedSegmentId === null || segment && segment.default;
+      isDefaultSegment =
+        selectedSegmentId === -1 ||
+        selectedSegmentId === null ||
+        (segment && segment.default);
     }
 
     const actions = [
