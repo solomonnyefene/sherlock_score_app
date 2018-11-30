@@ -66,7 +66,10 @@ class Index extends React.Component {
 
     if (segments) {
       const segment = find(segments, { id: selectedSegmentId });
-      isDefaultSegment = selectedSegmentId === null || segment && segment.default;
+      isDefaultSegment =
+        selectedSegmentId === -1 ||
+        selectedSegmentId === null ||
+        (segment && segment.default);
     }
     
     const options = this.getOptions(isDefaultSegment);
@@ -105,6 +108,8 @@ class Index extends React.Component {
 
     if (selectedSegmentId === null) {
       return 'All users';
+    } else if (selectedSegmentId === -1) {
+      return 'All active users';
     } else {
       const segment = find(segments, { id: selectedSegmentId });
       return segment ? segment.name : '-';
@@ -224,7 +229,8 @@ class Index extends React.Component {
 
   render() {
     const {
-      total,
+      totalCount,
+      totalActiveCount,
       segments,
       selectedSegmentId,
     } = this.props;    
@@ -238,7 +244,8 @@ class Index extends React.Component {
           <div className={styles.left}>
             <SegmentsMenu
               scope="users"
-              totalCount={total}
+              totalCount={totalCount}
+              totalActiveCount={totalActiveCount}
               segments={segments}
               selectedSegmentId={selectedSegmentId}
               onSelectSegment={this.onSelectSegment}

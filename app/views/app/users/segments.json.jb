@@ -1,4 +1,5 @@
 {
   segments: @segments,
-  total: @total_users,
+  total_users: @total_users,
+  total_active_users: @total_active_users,
 }

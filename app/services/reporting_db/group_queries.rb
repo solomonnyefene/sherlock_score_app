@@ -30,14 +30,18 @@ module ReportingDB
       end
     end
 
-    def groups_with_user_scoped_name(profile_id:, display_trait:, lookback: 7, by: 'score', order:'DESC', limit: 50, offset: 0, segment_id: nil)
-      segment_select = segment_id.nil? ? '' : %[
-        AND user_groups.group_id IN (
-          SELECT group_id
-          FROM segment_current_groups
-          WHERE segment_id = #{escape(segment_id)}
-        )
-      ].squish
+    def groups_with_user_scoped_name(profile_id:, display_trait:, lookback: 7, by: 'score', order:'DESC', limit: 50, offset: 0, segment_id: nil, active_groups: false)
+      segment = if segment_id
+        %[
+          AND user_groups.group_id IN (
+            SELECT group_id
+            FROM segment_current_groups
+            WHERE segment_id = #{escape(segment_id)}
+          )
+        ].squish
+      end
+
+      active = active_groups ? ' AND user_scores.score > 0 ' : ''
 
       query(%[
         SELECT
@@ -94,7 +98,8 @@ module ReportingDB
         WHERE profile_id = ?
           AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
           AND user_groups.group_id NOT IN (#{BLACKLISTED_GROUPS})
-          #{segment_select} 
+          #{segment}
+          #{active}
         GROUP BY user_groups.group_id
         ORDER BY `#{escape(by)}` #{escape(order)}
         LIMIT ?
@@ -103,14 +108,18 @@ module ReportingDB
         lookback, lookback, profile_id, lookback, profile_id, display_trait, profile_id, profile_id, limit, offset).to_a
     end
 
-    def groups_with_group_scoped_name(profile_id:, display_trait:, lookback: 7, by: 'score', order:'DESC', limit: 50, offset: 0, segment_id: nil)
-      segment_select = segment_id.nil? ? '' : %[
-        AND user_groups.group_id IN (
-          SELECT group_id
-          FROM segment_current_groups
-          WHERE segment_id = #{escape(segment_id)}
-        )
-      ].squish
+    def groups_with_group_scoped_name(profile_id:, display_trait:, lookback: 7, by: 'score', order:'DESC', limit: 50, offset: 0, segment_id: nil, active_groups: false)
+      segment = if segment_id
+        %[
+          AND user_groups.group_id IN (
+            SELECT group_id
+            FROM segment_current_groups
+            WHERE segment_id = #{escape(segment_id)}
+          )
+        ].squish
+      end
+
+      active = active_groups ? ' AND user_scores.score > 0 ' : ''
 
       query(%[
         SELECT
@@ -158,7 +167,8 @@ module ReportingDB
           ) user_scores USING (user_id)
           WHERE profile_id = ?
             AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
-            #{segment_select}
+            #{segment}
+            #{active}
           GROUP BY user_groups.group_id
         ) group_scores
         INNER JOIN groups USING (id)
@@ -181,14 +191,18 @@ module ReportingDB
         display_trait, profile_id, limit, offset).to_a
     end
 
-    def group_stats(profile_id, lookback, segment_id: nil)
-      segment_select = segment_id.nil? ? '' : %[
-        AND user_groups.group_id IN (
-          SELECT group_id
-          FROM segment_current_groups
-          WHERE segment_id = #{escape(segment_id)}
-        )
-      ].squish
+    def group_stats(profile_id, lookback, segment_id: nil, active_groups: false)
+      segment = if segment_id
+        %[
+          AND user_groups.group_id IN (
+            SELECT group_id
+            FROM segment_current_groups
+            WHERE segment_id = #{escape(segment_id)}
+          )
+        ].squish
+      end
+
+      active = active_groups ? ' WHERE groups.average_user_score > 0 ' : ''
 
       query(%[
         SELECT
@@ -244,9 +258,10 @@ module ReportingDB
           WHERE profile_id = ?
           AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
           AND user_groups.group_id NOT IN (#{BLACKLISTED_GROUPS})
-          #{segment_select}
+          #{segment}
           GROUP BY user_groups.group_id
         ) groups
+        #{active}
       ].squish, lookback, lookback, profile_id, lookback,
         profile_id, lookback, profile_id, profile_id).to_a.first
     end
@@ -288,7 +303,32 @@ module ReportingDB
       ].squish, display_trait, group_id).to_a.first.try(:[], 'name')
     end
 
-    def count_groups(segment_id: nil)
+    def count_groups(segment_id: nil, active_groups: false, lookback: nil, profile_id: nil)
+      if active_groups
+        return query(%[
+          SELECT COUNT(DISTINCT group_id)
+          FROM user_groups
+          INNER JOIN (
+            SELECT
+              user_id,
+              1 - EXP(SUM(IF(days_since_epoch >= #{today} - ?, score, 0))
+                * (SELECT -lambda FROM score_parameters
+                    WHERE duration = ?
+                    AND profile_id = ?))
+              AS score
+            FROM user_event_scores_by_day
+            WHERE days_since_epoch >= #{today} - ? * 2
+              AND days_since_epoch < #{today}
+              AND profile_id = ?
+            GROUP BY user_id
+          ) scores USING (user_id)
+          WHERE score > 0
+            AND user_id NOT IN (#{BLACKLISTED_USERS})
+            AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
+        ].squish, lookback, lookback, profile_id,
+          lookback, profile_id).first.values.first.to_i
+      end
+
       segment_select = segment_id.nil? ? '' : %[
         AND group_id IN (
           SELECT group_id

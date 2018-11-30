@@ -7,19 +7,26 @@ module App
     DEFAULT_LOOKBACK = 7
 
     load_resource :score, parent: true
+    before_action :map_active_groups_segment, only: [:index, :stats, :breakdown]
 
     def index
       authorize! :read, @score
 
       with_reporting_db do |db|
-        @total = db.count_groups(segment_id: params[:segment])
+        @total = db.count_groups(
+          segment_id: @segment_id,
+          active_groups: @active_groups,
+          profile_id: @score.id,
+          lookback: @score.lookback
+        )
         @sort_params = sort_params
         @account_list = db.groups(
           profile_id: @score.id,
           display_trait: @score.product.display_trait,
           trait_scope: @score.product.display_trait_scope,
           lookback: @score.lookback,
-          segment_id: params[:segment],
+          segment_id: @segment_id,
+          active_groups: @active_groups,
           **@sort_params
         )
       end
@@ -63,11 +70,21 @@ module App
       authorize! :read, @score
 
       with_reporting_db do |db|
-        @total_accounts = db.count_groups(segment_id: params[:segment])
-        @stats = db.group_stats(@score.id, @score.lookback, segment_id: params[:segment])
+        @total_accounts = db.count_groups(
+          segment_id: @segment_id,
+          active_groups: @active_groups,
+          profile_id: @score.id,
+          lookback: @score.lookback
+        )
+        @stats = db.group_stats(
+          @score.id,
+          @score.lookback,
+          segment_id: @segment_id,
+          active_groups: @active_groups
+        )
 
         @default_stats = {}
-        if params[:segment]
+        if @segment_id
           @default_total_accounts = db.count_groups
           @default_stats = db.group_stats(@score.id, @score.lookback)
         end
@@ -99,6 +116,11 @@ module App
         }.compact
 
         @total_groups = db.count_groups
+        @total_active_groups = db.count_groups(
+          active_groups: true,
+          profile_id: @score.id,
+          lookback: @score.lookback
+        )
       end
     end
 
@@ -111,7 +133,7 @@ module App
         profile_id: @score.id,
         score_lookback: @score.lookback,
         event_lookback: @lookback,
-        group_segment: params[:segment],
+        group_segment: @segment_id,
         **@sort_params
       }
 
@@ -126,6 +148,11 @@ module App
     end
 
     private
+
+    def map_active_groups_segment
+      @segment_id = params[:segment] === '-1' ? nil : params[:segment]
+      @active_groups = params[:segment] === '-1'
+    end
 
     def with_reporting_db(&_block)
       product = @score.product

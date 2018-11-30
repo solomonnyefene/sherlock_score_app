@@ -92,6 +92,11 @@ export default class ActivityTableContainer extends React.Component {
 
   render () {
     const data = this.props.lookup ? this.props.lookup.breakdown : [];
+
+    if (!data.length && this.props.lookup) {
+      return <h6>No results for the selected period.</h6>;
+    }
+
     const filteredData = this.state.showUnscored ? data : data.filter(
       event => event.weight
     );
@@ -103,6 +108,7 @@ export default class ActivityTableContainer extends React.Component {
           data={filteredData}
           pageSize={filteredData.length}
           showPagination={false}
+          loading={!this.props.lookup}
         />
         <div className={styles.unscoredToggle}>
           <a onClick={this.toggleShowUnscored}>

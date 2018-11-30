@@ -1,4 +1,5 @@
 {
   segments: @segments,
-  total: @total_groups,
+  total_groups: @total_groups,
+  total_active_groups: @total_active_groups,
 }

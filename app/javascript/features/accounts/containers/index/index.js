@@ -112,6 +112,8 @@ class Accounts extends React.Component {
 
     if (selectedSegmentId === null) {
       return 'All accounts';
+    } else if (selectedSegmentId === -1) {
+      return 'All active accounts'
     } else {
       const segment = find(segments, seg => seg.id === selectedSegmentId);
       return segment ? segment.name : '-';
@@ -151,7 +153,10 @@ class Accounts extends React.Component {
 
     if (segments) {
       const segment = find(segments, { id: selectedSegmentId });
-      isDefaultSegment = selectedSegmentId === null || segment && segment.default;
+      isDefaultSegment =
+        selectedSegmentId === -1 ||
+        selectedSegmentId === null ||
+        (segment && segment.default);
     }
 
     const actions = [
@@ -250,7 +255,7 @@ class Accounts extends React.Component {
     }
 
     const { product } = this.props;
-    const { segments, total } = this.props.lookup || {};
+    const { segments, total_groups, total_active_groups } = this.props.lookup || {};
     const {
       showSettings,
       selectedSegmentId,
@@ -299,7 +304,8 @@ class Accounts extends React.Component {
               segments={segments}
               selectedSegmentId={selectedSegmentId}
               onSelectSegment={this.onSelectSegment}
-              totalCount={total}
+              totalCount={total_groups}
+              totalActiveCount={total_active_groups}
               onAdd={() => this.setState({
                 showCreateSegment: true,
                 selectedSegmentId: null,

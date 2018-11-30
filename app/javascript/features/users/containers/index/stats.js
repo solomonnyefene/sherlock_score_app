@@ -70,7 +70,7 @@ export default class StatsContainer extends React.Component {
           `vs ${this.toNumeric(all_active_users)} all active users`
       },
       {
-        name: 'Number of users',
+        name: 'Total users',
         key: 'numUsers',
         metric: this.toNumeric(total_users),
         current: total_users,
