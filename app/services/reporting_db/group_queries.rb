@@ -327,7 +327,6 @@ module ReportingDB
             AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
         ].squish, lookback, lookback, profile_id,
           lookback, profile_id).first.values.first.to_i
-
       end
 
       segment_select = segment_id.nil? ? '' : %[
