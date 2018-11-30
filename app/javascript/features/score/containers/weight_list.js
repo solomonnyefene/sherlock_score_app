@@ -1,21 +1,13 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
-import { injectStores } from 'lib/stores';
-import { get } from 'lodash';
 import WeightList from 'features/score/components/weight_list';
 import { track } from 'util/track';
 
-const stores = {
-  eventsStore: 'eventsStore',
-};
-
-@injectStores(stores)
 @observer
 class WeightListContainer extends Component {
   static propTypes = {
     score: MobxTypes.observableObject.isRequired,
-    eventsStore: MobxTypes.observableObject.isRequired,
   }
 
   handleChange ({ eventId, eventName, weight }) {
@@ -30,17 +22,12 @@ class WeightListContainer extends Component {
   }
 
   render () {
-    const { score, eventsStore } = this.props;
-    const eventWeights = score.eventWeights.map(pair => {
-      const event = eventsStore.events.get(pair.event);
-      const name = get(event, 'name', '');
-
-      return {
-        weight: pair.weight,
-        eventId: pair.event,
-        eventName: name,
-      };
-    });
+    const { score } = this.props;
+    const eventWeights = score.eventWeights.map(pair => ({
+      weight: pair.weight,
+      eventId: pair.event,
+      eventName: pair.event,
+    }));
 
     return (
       <WeightList
