@@ -1,6 +1,7 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import Slider from 'components/slider';
+import { titleize } from 'util/format';
 
 const MIN_WEIGHT = 0;
 const MAX_WEIGHT = 10;
@@ -34,7 +35,7 @@ class WeightItem extends Component {
         max={MAX_WEIGHT}
         step={SLIDER_STEP}
         value={weight}
-        name={eventName}
+        name={titleize(eventName)}
         onChange={this._handleChange}
         trackLabels={TRACK_LABELS}
       />
