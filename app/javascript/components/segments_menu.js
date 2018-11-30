@@ -18,7 +18,7 @@ export default ({
     />
     <FilterSection
       filterOptions={segments ? segments.filter(segment => segment.default) : []}
-      sectionTitle={'Default segments'}
+      sectionTitle={'Priority segments'}
       onClick={id => onSelectSegment(id)}
       selectedFilter={selectedSegmentId}
     />
