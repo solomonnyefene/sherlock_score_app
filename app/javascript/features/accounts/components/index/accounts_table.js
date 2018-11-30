@@ -104,7 +104,7 @@ class AccountsTable extends React.Component {
     return (
       <div>
         <div className={styles.tableTitle}>
-          <h5>{numeric(total)} accounts</h5>
+          <h5>{numeric(total)} total accounts</h5>
         </div>
         <Table
           columns={COLUMNS}
