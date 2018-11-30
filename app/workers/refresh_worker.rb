@@ -8,10 +8,17 @@ class RefreshWorker
 
     score.start
 
+    event_ids_with_weights = score.event_weights.map do |pair|
+      {
+        id: db.id_for_event(pair[:filter][:event]),
+        weight: pair[:weight]
+      }
+    end
+
     db.execute('START TRANSACTION')
     perform_filter_work
 
-    db.refresh!(score.id, event_weights: score.event_weights_for_reporting_db)
+    db.refresh!(score.id, event_weights: event_ids_with_weights)
 
     perform_segment_runner
     db.execute('COMMIT')
