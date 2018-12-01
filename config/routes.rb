@@ -60,6 +60,7 @@ Rails.application.routes.draw do
 
   namespace :internal do
     get '/refresh-scores', to: 'tasks#refresh_scores'
+    get '/refresh-groups', to: 'tasks#refresh_groups'
   end
 
   namespace :app, defaults: { format: :json } do

@@ -4,6 +4,10 @@ module Internal
       run_task 'scores:refresh'
     end
 
+    def refresh_groups
+      run_task 'user_groups:refresh'
+    end
+
     private
 
     def run_task(name)
