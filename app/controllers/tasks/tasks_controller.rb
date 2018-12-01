@@ -1,6 +1,6 @@
-module Internal
+module Tasks
   class TasksController < ApplicationController
-    http_basic_authenticate_with :name => ENV['INTERNAL_AUTH_KEY'], :password => ''
+    http_basic_authenticate_with :name => ENV['TASKS_AUTH_KEY'], :password => ''
 
     def refresh_scores
       run_task 'scores:refresh'
