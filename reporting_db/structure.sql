@@ -49,6 +49,14 @@ CREATE TABLE group_trait_values (
   PRIMARY KEY (group_id, trait_id)
 ) ENGINE=MyISAM;
 
+CREATE TABLE user_event_counts_all_time (
+  user_id  INT NOT NULL,
+  event_id INT NOT NULL,
+  count    INT NOT NULL,
+  PRIMARY KEY (user_id, event_id),
+  INDEX (event_id)
+) ENGINE=MyISAM;
+
 CREATE TABLE user_event_counts_by_day (
   user_id INT NOT NULL,
   event_id INT NOT NULL,
