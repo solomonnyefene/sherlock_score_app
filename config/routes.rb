@@ -58,6 +58,10 @@ Rails.application.routes.draw do
     resource :usage, only: :show, defaults: { format: :json }
   end
 
+  namespace :internal do
+    get '/refresh-scores', to: 'tasks#refresh_scores'
+  end
+
   namespace :app, defaults: { format: :json } do
     resources :products, only: [] do
       member do
