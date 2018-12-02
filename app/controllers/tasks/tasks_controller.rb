@@ -1,6 +1,6 @@
 module Tasks
   class TasksController < ApplicationController
-    http_basic_authenticate_with :name => ENV['TASKS_AUTH_KEY'], :password => ''
+    http_basic_authenticate_with :name => ENV.fetch('TASKS_AUTH_KEY', SecureRandom.hex), :password => ''
 
     def refresh_scores
       RefreshAllScoresWorker.perform_async
