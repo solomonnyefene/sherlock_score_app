@@ -6,7 +6,7 @@ module Tasks
       run_task 'scores:refresh'
     end
 
-    def refresh_groups
+    def refresh_user_groups
       run_task 'user_groups:refresh'
     end
 
