@@ -39,7 +39,7 @@ CREATE TABLE user_trait_values (
   last_value_id INT NOT NULL,
   timestamp BIGINT NOT NULL,
   PRIMARY KEY (user_id, trait_id)
-);
+) ENGINE=MyISAM;
 
 CREATE TABLE group_trait_values (
   group_id INT NOT NULL,
@@ -47,7 +47,15 @@ CREATE TABLE group_trait_values (
   last_value_id INT NOT NULL,
   timestamp BIGINT NOT NULL,
   PRIMARY KEY (group_id, trait_id)
-);
+) ENGINE=MyISAM;
+
+CREATE TABLE user_event_counts_all_time (
+  user_id  INT NOT NULL,
+  event_id INT NOT NULL,
+  count    INT NOT NULL,
+  PRIMARY KEY (user_id, event_id),
+  INDEX (event_id)
+) ENGINE=MyISAM;
 
 CREATE TABLE user_event_counts_by_day (
   user_id INT NOT NULL,
@@ -57,7 +65,7 @@ CREATE TABLE user_event_counts_by_day (
   PRIMARY KEY (user_id, event_id, days_since_epoch),
   INDEX (event_id, days_since_epoch),
   INDEX (days_since_epoch, user_id)
-);
+) ENGINE=MyISAM;
 
 CREATE TABLE user_event_counts_by_week (
   user_id INT NOT NULL,
@@ -65,7 +73,7 @@ CREATE TABLE user_event_counts_by_week (
   weeks_since_epoch INT NOT NULL,
   count INT NOT NULL,
   PRIMARY KEY (user_id, event_id, weeks_since_epoch)
-);
+) ENGINE=MyISAM;
 
 CREATE TABLE user_event_counts_by_month (
   user_id INT NOT NULL,
@@ -73,7 +81,7 @@ CREATE TABLE user_event_counts_by_month (
   months_since_epoch INT NOT NULL,
   count INT NOT NULL,
   PRIMARY KEY (user_id, event_id, months_since_epoch)
-);
+) ENGINE=MyISAM;
 
 CREATE TABLE user_event_counts_by_year (
   user_id INT NOT NULL,
@@ -81,7 +89,7 @@ CREATE TABLE user_event_counts_by_year (
   year INT NOT NULL,
   count INT NOT NULL,
   PRIMARY KEY (user_id, event_id, year)
-);
+) ENGINE=MyISAM;
 
 CREATE TABLE profile_users (
   user_id INT NOT NULL,
