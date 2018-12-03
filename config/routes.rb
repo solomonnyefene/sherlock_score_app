@@ -58,6 +58,11 @@ Rails.application.routes.draw do
     resource :usage, only: :show, defaults: { format: :json }
   end
 
+  namespace :tasks do
+    get '/refresh-scores', to: 'tasks#refresh_scores'
+    get '/refresh-user-groups', to: 'tasks#refresh_user_groups'
+  end
+
   namespace :app, defaults: { format: :json } do
     resources :products, only: [] do
       member do

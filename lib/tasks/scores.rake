@@ -26,12 +26,7 @@ namespace :scores do
 
   desc 'Refresh all scores'
   task refresh: :environment do |_task|
-    Score.find_in_batches.each do |batch|
-      batch.each do |score|
-        Rails.logger.info("Submitting async refresh job for score profile #{score.id}")
-        RefreshWorker.perform_async(score.id)
-      end
-    end
+    RefreshAllScoresWorker.perform_async
   end
 
   desc 'Maps particle IDs to names'
