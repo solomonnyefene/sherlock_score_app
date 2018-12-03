@@ -104,7 +104,7 @@ module ReportingDB
 
     private
 
-    def pull_events(profile_id:, score_lookback:, event_lookback:, events:, by: 'active_users', order: 'DESC', limit: 50, offset: 0, group_id: nil, group_segment: nil, user_segment: nil, count: false)
+    def pull_events(profile_id:, score_lookback:, event_lookback:, events:, by: 'active_users', order: 'DESC', limit: 50, offset: 0, group_id: nil, group_segment: nil, user_segment: nil, count: false, active_users: false)
       table = if event_lookback == 0
                 'user_event_counts_all_time'
               else
@@ -119,11 +119,11 @@ module ReportingDB
                 ].squish
               end
 
-      args = [score_lookback, profile_id, score_lookback, profile_id, profile_id, profile_id]
+      args = [score_lookback, profile_id, score_lookback, profile_id, profile_id]
 
       group = if group_id
                 %[
-                  profile_users.user_id IN (
+                  users.id IN (
                     SELECT user_id
                     FROM user_groups
                     WHERE group_id = #{escape(group_id)}
@@ -135,7 +135,7 @@ module ReportingDB
       
       segment = if group_segment
                   %[
-                    profile_users.user_id IN (
+                    users.id IN (
                       SELECT user_id
                       FROM user_groups
                       WHERE group_id IN (
@@ -147,7 +147,7 @@ module ReportingDB
                   ].squish
                 elsif user_segment
                   %[
-                    profile_users.user_id IN (
+                    users.id IN (
                       SELECT user_id
                       FROM segment_current_users
                       WHERE segment_id = #{escape(user_segment)}
@@ -190,6 +190,8 @@ module ReportingDB
         IFNULL(avg_times_per_group, 0) AS avg_times_per_group
       ].squish
 
+      join = active_users ? 'INNER JOIN' : 'LEFT JOIN'
+
       query(%[
         SELECT #{select}
         FROM events
@@ -202,9 +204,9 @@ module ReportingDB
             SUM(count) / COUNT(eut.user_id) as avg_times_per_user,
             SUM(count) / COUNT(DISTINCT groups.group_id) AS avg_times_per_group,
             AVG(score) AS avg_score
-          FROM profile_users
-          INNER JOIN #{table} eut USING (user_id)
-          LEFT JOIN (
+          FROM users
+          INNER JOIN #{table} eut ON eut.user_id = users.id
+          #{join} (
             SELECT
               user_id,
               1 - EXP(SUM(score)
@@ -218,14 +220,13 @@ module ReportingDB
               AND profile_id = ?
             GROUP BY user_id
             HAVING SUM(score) > 0
-          ) scores ON scores.user_id = profile_users.user_id
+          ) scores ON scores.user_id = users.id
           LEFT JOIN (
             SELECT user_id, group_id
             FROM user_groups
-          ) groups ON groups.user_id = profile_users.user_id
-          WHERE profile_users.profile_id = ?
-            AND profile_users.user_id NOT IN (#{BLACKLISTED_USERS})
-            AND profile_users.user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
+          ) groups ON groups.user_id = users.id
+          WHERE users.id NOT IN (#{BLACKLISTED_USERS})
+            AND users.id NOT IN (#{BLACKLISTED_GROUP_USERS})
             AND #{group}
             AND #{segment}
           GROUP BY event_id
