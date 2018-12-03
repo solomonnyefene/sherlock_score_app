@@ -182,6 +182,12 @@ class Accounts extends React.Component {
       selectedSegmentId,
     } = this.state;
 
+    const {
+      segments,
+      total_groups,
+      total_active_groups,
+    } = this.props.lookup || {};
+
     if (showFilters) {
       return (
         <Edit
@@ -210,6 +216,8 @@ class Accounts extends React.Component {
       );
     }
 
+    const segment = find(segments, { id: selectedSegmentId });
+
     return (
       <React.Fragment>
         <SegmentTitle
@@ -226,7 +234,12 @@ class Accounts extends React.Component {
               />
             </TabbedView.View>
             <TabbedView.View tab="activity" label="Activity Breakdown">
-              <ActivityTable segment={selectedSegmentId} />
+              <ActivityTable
+                segment={segment}
+                segmentId={selectedSegmentId}
+                totalGroups={total_groups}
+                totalActiveGroups={total_active_groups}
+              />
             </TabbedView.View>
           </TabbedView>
         </Card>

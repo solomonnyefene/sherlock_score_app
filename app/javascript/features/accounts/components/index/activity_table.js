@@ -23,10 +23,34 @@ export default class ActivityTable extends React.Component {
     lookback: 7
   };
 
+  getAdoptionTotal() {
+    const {
+      segment,
+      segmentId,
+      totalGroups,
+      totalActiveGroups,
+    } = this.props;
+
+    if (!segmentId) {
+      return totalGroups;
+    }
+
+    if (segmentId === -1) {
+      return totalActiveGroups;
+    }
+
+    return segment.count;
+  }
+
+  getAdoption(value) {
+    const adoption = (numeric(value) / this.getAdoptionTotal()) * 100;
+    return round(adoption, 0);
+  }
+
   getColumns() {
     const activityBreakdown = this.props.events;
     const scoreId = this.props.scoreId;
-    
+
     // TODO this is an incorrect number when we add pagination controls
     // because totalScore won't neessarily have every scored events like it does currently 
     const overallScore = sumBy(activityBreakdown, 'total_score');
@@ -40,28 +64,22 @@ export default class ActivityTable extends React.Component {
             {titleize(name)}
           </Link>
         ),
-        accessor: row => row.name
+        accessor: row => row.name,
       },
       {
-        id: 'accounts',
-        name: 'Total accounts',
-        width: 130,
-        render: ({ value }) => <NumberCell value={ numeric(value) } />,
-        accessor: row => row.active_groups
-      },
-      {
-        id: 'times',
-        name: 'Total events',
-        width: 120,
-        render: ({ value }) => <NumberCell value={ numeric(value) } />,
-        accessor: row => row.total_events
-      },
-      {
-        id: 'perAccount',
-        name: 'Per account',
+        id: 'adoption',
+        name: 'Adoption',
         width: 150,
-        render: ({ value }) => <NumberCell value={ value ? numeric(round(value, 2)) : null } />,
-        accessor: row => row.avg_times_per_group
+        render: ({ value }) => (
+          <NumberCell
+            value={
+              value
+              ? `${this.getAdoption(value)} %`
+              : null
+            }
+          />
+        ),
+        accessor: row => row.active_groups,
       },
       {
         id: 'percent',
@@ -128,6 +146,12 @@ export default class ActivityTable extends React.Component {
             columns={this.getColumns()}
             pageSize={filteredData.length}
             showPagination={false}
+            defaultSorted={[
+              {
+                id: 'adoption',
+                desc: true,
+              },
+            ]}
           />
           <div className={styles.unscoredToggle}>
             <a onClick={this.toggleShowUnscored}>
