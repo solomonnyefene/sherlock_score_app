@@ -28,6 +28,7 @@ const QUERY = gql`
       by
       results {
         id
+        tracking_id
         email
         score
         score_change

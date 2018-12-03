@@ -61,6 +61,7 @@ export default class UserDetails extends Component {
 
     const {
       email,
+      tracking_id,
       segments,
       traits,
       first_seen,
@@ -75,7 +76,7 @@ export default class UserDetails extends Component {
     if (status && status === 404) {
       return `Could not find user with ID ${id}`
     }
-  
+
     const nameTrait = find(traits, { name: 'name' }) || {};
 
     const scoreId = this.props.scoresStore.currentScoreId;
@@ -93,7 +94,7 @@ export default class UserDetails extends Component {
               email={email}
               size={75}
               className={styles.center}
-              title={nameTrait.value || email}
+              title={nameTrait.value || email || tracking_id}
               subtitle={nameTrait.value ? email : ''}
             />
             <Traits
@@ -109,7 +110,7 @@ export default class UserDetails extends Component {
         <div className={styles.right}>
           <Card className={styles.chartCard}>
             <Graph scoreOverTime={scoreOverTime} score={score} />
-          </Card> 
+          </Card>
           <Card className={styles.tableCard}>
             <div className={styles.tableContainer}>
               <div className={styles.tableTitle}>

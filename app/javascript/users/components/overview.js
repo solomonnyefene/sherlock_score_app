@@ -12,7 +12,7 @@ const COLUMNS = [
     name: 'Identity',
     type: 'identity',
     width: 280,
-    render: ({ id, email }) => ({ id, email })
+    render: ({ id, email, tracking_id }) => ({ id, email, tracking_id })
   },
   {
     id: 'score',

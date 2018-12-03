@@ -34,6 +34,7 @@ const QUERY = gql`
           }
           topUsers: top_users(lookback: $lookback) {
             id
+            tracking_id
             email
             score
             count

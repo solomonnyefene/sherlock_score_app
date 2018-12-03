@@ -19,7 +19,7 @@ export default class DetailAvatarBox extends React.Component {
   static propTypes = {
     scoreId: PropTypes.number.isRequired,
     scope: PropTypes.string.isRequired,
-    id: PropTypes.string.isRequired
+    id: PropTypes.string.isRequired,
   };
 
   state = {};
@@ -46,7 +46,7 @@ export default class DetailAvatarBox extends React.Component {
 
     const actions = [];
 
-    if (!isNil(excluded)) {  
+    if (!isNil(excluded)) {
       actions.push(excluded ? {
         key: 'enable',
         primary: true,
