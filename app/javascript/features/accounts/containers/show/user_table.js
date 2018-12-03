@@ -17,8 +17,8 @@ const COLUMNS = [
     id: 'email',
     name: 'Identity',
     width: 280,
-    render: ({ row: { id, email, _original } }) => (
-      <Identity cellData={{ id: id || _original.id, email }} />
+    render: ({ row: { id, email, tracking_id, _original } }) => (
+      <Identity cellData={{ id: id || _original.id, email, tracking_id }} />
     ),
     accessor: row => row.email,
   },
