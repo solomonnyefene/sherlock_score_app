@@ -20,13 +20,11 @@ export default class Table extends React.Component {
   };
 
   mapColumns(columns) {
-    const defaultHeader = <span>{column.name}</span>;
-
     return columns.map(column => ({
       ...column,
       Cell: column.render,
       accessor: column.accessor,
-      Header: column.header || defaultHeader,
+      Header: column.header || <span>{column.name}</span>,
     }));
   }
   
