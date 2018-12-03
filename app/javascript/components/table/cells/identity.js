@@ -17,16 +17,18 @@ class Identity extends Component {
     const { cellData, rowData, scoresStore } = this.props;
     let id
     let email = cellData
+    let trackingId
 
     if (typeof cellData === 'object') {
       id = cellData.id
       email = cellData.email
+      trackingId = cellData.tracking_id
     }
 
     return (
       <a href={`/scores/${scoresStore.currentScoreId}/users/${id}`}>
         <Avatar className={styles.avatar} email={email} />
-        <div className={styles.email}>{email || <i>No email trait</i>}</div>
+        <div className={styles.email}>{email || trackingId || <i>No email trait</i>}</div>
       </a>
     )
   }
