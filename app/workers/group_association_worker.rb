@@ -9,7 +9,7 @@ class GroupAssociationWorker
 
     with_reporting_db do |db|
       if !db.has_group_traits?
-        escaped_trait = db.escape(@product.display_trait)
+        escaped_trait = db.escape(@product.id_trait)
 
         logfmt(msg: "Populating #{TABLE_NAME} table")
 
