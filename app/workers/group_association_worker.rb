@@ -49,7 +49,6 @@ class GroupAssociationWorker
           logfmt(msg: "Renamed #{TABLE_NAME} tables")
 
           txn.query("DROP TABLE #{TABLE_NAME}_old")
-          txn.query("DROP TABLE #{TABLE_NAME}_tmp")
 
           logfmt(msg: "Dropped temp #{TABLE_NAME} tables")
         end
