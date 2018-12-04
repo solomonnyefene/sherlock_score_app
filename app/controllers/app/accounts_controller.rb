@@ -95,25 +95,26 @@ module App
       authorize! :read, @score
 
       with_reporting_db do |db|
-        segments = db.segment_account_info(@score.id)
-        segment_ids = segments.map { |segment| segment['segment_id'] }
-        app_segments = @score.segments.where(id: segment_ids)
+        segments = db.segment_info(@score.id, 'account')
+        segments_by_id = segments.map { |segment| [segment['segment_id'], segment] }.to_h
 
-        @segments = segments.map { |segment|
-          id = segment['segment_id']
-          app_segment = app_segments.find_by(id: id)
+        @segments = @score.segments.where(scope: :account).each_with_object([]) do |app_segment, memo|
+          id = app_segment.id
+          segment = segments_by_id[id]
 
-          if app_segment
-            {
-              id: id,
-              name: app_segment.name,
-              status: app_segment.status,
-              default: app_segment.default?,
-              count: segment['count'].to_i,
-              filter: app_segment.filter_definition
-            }
+          if app_segment.default? && app_segment.name.start_with?('✨ New')
+            operands = app_segment.filter_definition['operands']
+            next if !operands&.first&.[]('date_range')&.[]('preset')&.include? @score.lookback.to_s
           end
-        }.compact
+
+          memo.push({
+            id: id,
+            name: app_segment.name,
+            default: app_segment.default?,
+            count: segment ? segment['count'].to_i : 0,
+            filter: app_segment.filter_definition
+          })
+        end.sort_by {|segment| segment[:id]}
 
         @total_groups = db.count_groups
         @total_active_groups = db.count_groups(

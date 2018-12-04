@@ -61,7 +61,7 @@ module App
       authorize! :read, @score
 
       with_reporting_db do |db|
-        segments = db.segment_user_info(@score.id)
+        segments = db.segment_info(@score.id, 'user')
         segments_by_id = segments.map { |segment| [segment['segment_id'], segment] }.to_h
 
         @segments = @score.segments.where(scope: :user).each_with_object([]) do |app_segment, memo|
