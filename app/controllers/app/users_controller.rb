@@ -62,23 +62,25 @@ module App
 
       with_reporting_db do |db|
         segments = db.segment_user_info(@score.id)
-        segment_ids = segments.map { |segment| segment['segment_id'] }
-        app_segments = @score.segments.where(id: segment_ids)
+        segments_by_id = segments.map { |segment| [segment['segment_id'], segment] }.to_h
 
-        @segments = segments.each_with_object([]) do |segment, memo|
-          id = segment['segment_id']
-          app_segment = app_segments.find_by(id: id)
-
-          if app_segment
-            memo.push({
-              id: id,
-              name: app_segment.name,
-              default: app_segment.default?,
-              count: segment['count'].to_i,
-              filter: app_segment.filter_definition
-            })
+        @segments = @score.segments.where(scope: :user).each_with_object([]) do |app_segment, memo|
+          id = app_segment.id
+          segment = segments_by_id[id]
+          
+          if app_segment.default? && app_segment.name.start_with?('✨ New')
+            operands = app_segment.filter_definition['operands']
+            next if !operands&.first&.[]('date_range')&.[]('preset')&.include? @score.lookback.to_s
           end
-        end
+
+          memo.push({
+            id: id,
+            name: app_segment.name,
+            default: app_segment.default?,
+            count: segment ? segment['count'].to_i : 0,
+            filter: app_segment.filter_definition
+          })
+        end.sort_by {|segment| segment[:id]}
 
         @total_users = db.count_users
         @total_active_users = db.count_users(
