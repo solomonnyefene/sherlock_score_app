@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import sumBy from 'lodash/sumBy';
 import filter from 'lodash/filter';
 
+import ComparisonBase from 'features/accounts/containers/index/comparison_base';
 import Select from 'components/km_select';
 import Table from 'components/new_table';
 import { NumberCell, Percent } from 'components/new_table/cells';
@@ -49,7 +50,11 @@ export default class ActivityTable extends React.Component {
 
   getColumns() {
     const activityBreakdown = this.props.events;
-    const scoreId = this.props.scoreId;
+    const {
+      scoreId,
+      segments,
+      segmentId,
+    } = this.props;
 
     // TODO this is an incorrect number when we add pagination controls
     // because totalScore won't neessarily have every scored events like it does currently 
@@ -82,8 +87,15 @@ export default class ActivityTable extends React.Component {
         accessor: row => row.active_groups,
       },
       {
-        id: 'percent',
-        name: '% Of Total Score',
+        id: 'comparison',
+        name: 'Compared to',
+        sortable: false,
+        header: (
+          <ComparisonBase
+            segments={segments}
+            segmentId={segmentId}
+          />
+        ),
         render: ({ value }) => (
           <Percent
             value={

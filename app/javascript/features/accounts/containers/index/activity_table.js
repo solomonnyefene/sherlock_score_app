@@ -56,6 +56,7 @@ class ActivityTableContainer extends React.Component {
     const {
       lookup,
       segment,
+      segments,
       segmentId,
       totalGroups,
       totalActiveGroups,
@@ -82,6 +83,7 @@ class ActivityTableContainer extends React.Component {
       <ActivityTable
         events={data}
         segment={segment}
+        segments={segments}
         segmentId={segmentId}
         totalGroups={totalGroups}
         totalActiveGroups={totalActiveGroups}

@@ -236,6 +236,7 @@ class Accounts extends React.Component {
             <TabbedView.View tab="activity" label="Activity Breakdown">
               <ActivityTable
                 segment={segment}
+                segments={segments}
                 segmentId={selectedSegmentId}
                 totalGroups={total_groups}
                 totalActiveGroups={total_active_groups}
