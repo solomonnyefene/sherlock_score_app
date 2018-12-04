@@ -67,7 +67,7 @@ module App
         @segments = @score.segments.where(scope: :user).each_with_object([]) do |app_segment, memo|
           id = app_segment.id
           segment = segments_by_id[id]
-          
+
           if app_segment.default? && app_segment.name.start_with?('✨ New')
             operands = app_segment.filter_definition['operands']
             next if !operands&.first&.[]('date_range')&.[]('preset')&.include? @score.lookback.to_s
