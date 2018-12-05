@@ -213,6 +213,48 @@ RSpec.describe 'POST /webhooks/slack/action' do
     end
   end
 
+  context 'when an empty `/sherlock user` command is sent' do
+    let(:params) do
+      {
+        team_id: team_id,
+        response_url: response_url,
+        command: command,
+        text: 'user   '
+      }
+    end
+
+    it 'responds with the user help topic template' do
+      Sidekiq::Testing.inline! do
+        subject
+
+        expect(slack).to have_received(:respond_with_url).with(response_url, {
+          text: 'See your top users by running `/sherlock top users`, or search for an individual user using part of their name or email by running `/sherlock user alice`.'
+        })
+      end
+    end
+  end
+
+  context 'when an empty `/sherlock account` command is sent' do
+    let(:params) do
+      {
+        team_id: team_id,
+        response_url: response_url,
+        command: command,
+        text: 'account   '
+      }
+    end
+
+    it 'responds with the account help topic template' do
+      Sidekiq::Testing.inline! do
+        subject
+
+        expect(slack).to have_received(:respond_with_url).with(response_url, {
+          text: 'See your top accounts by running `/sherlock top accounts`, or search for an individual account using part of their account name by running `/sherlock account watson media ltd`.'
+        })
+      end
+    end
+  end
+
   context 'when an empty request is sent' do
     let(:params) do
       {

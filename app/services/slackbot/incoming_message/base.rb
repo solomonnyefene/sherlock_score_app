@@ -13,6 +13,14 @@ module Slackbot
         @url = raw_message[:response_url]
       end
 
+      def command?
+        false
+      end
+
+      def webhook?
+        false
+      end
+
       def self.from_message(raw_message)
         params = raw_message.deep_symbolize_keys
 
