@@ -1,0 +1,78 @@
+module Slackbot
+  module Controllers
+    class UsersController < Slackbot::Controllers::Base
+      LIST_LIMIT = 10
+
+      def show
+        if product && score
+          with_reporting_db do |db|
+            results = db.search_globally_for(query, score.id, query_params)
+
+            if results.empty?
+              render no_results
+            elsif results.length == 1
+              render single_user(results[0].symbolize_keys)
+            else
+              render multiple_users(results)
+            end
+          end
+        else
+          render_error
+        end
+      end
+
+      private
+
+      def query_params
+        { lookback: score.lookback, limit: LIST_LIMIT, offset: 0 }
+      end
+
+      def message
+        @message ||= Slackbot::IncomingMessage::Base.from_message(request)
+      end
+
+      def query
+        @query ||= message.args[1..-1].join(' ')
+      end
+
+      # TODO: Need to pull score from context
+      def score
+        @score = product&.scores&.first
+      end
+
+      def with_reporting_db(&_block)
+        @db = ReportingDB::Connection.new(product.reporting_database, product.timezone)
+
+        yield @db
+
+        @db.close
+      ensure
+        @db&.close
+      end
+
+      def single_user(info)
+        activity = @db.event_breakdown_for_user(score.id, info[:id], {
+          lookback: score.lookback
+        }).each_with_object({}) do |record, memo|
+          event_name = record['name']
+
+          memo[event_name] = record['counts']
+        end
+
+        user_card(info, activity)
+      end
+
+      def multiple_users(users)
+        {
+          text: users.map do |user_info|
+            [
+              user_link(user_info[:id]),
+              bold(user_info[:score]),
+              change(info[:score_change]),
+            ].join(' ')
+          end.join("\n")
+        }
+      end
+    end
+  end
+end

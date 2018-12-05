@@ -24,6 +24,8 @@ module Slackbot
       # /sherlock user
       if command.args == %w[user]
         { controller: 'Slackbot::Controllers::HelpController', action: 'users_topic' }
+      elsif command.args.first == 'user'
+        { controller: 'Slackbot::Controllers::UsersController', action: 'show' }
       # /sherlock account
       elsif command.args == %w[account]
         { controller: 'Slackbot::Controllers::HelpController', action: 'accounts_topic' }

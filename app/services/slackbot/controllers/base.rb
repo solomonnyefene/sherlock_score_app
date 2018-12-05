@@ -3,6 +3,8 @@ module Slackbot
     class Base
       include Slackbot::Helpers::TagHelpers
 
+      DEFAULT_ERROR = 'There was an error processing this request.'.freeze
+
       attr_reader :request
 
       def initialize(request)
@@ -17,10 +19,22 @@ module Slackbot
         slack.respond_with_url(request[:response_url], response)
       end
 
-      def credentials
-        @credentials ||= ConnectionAuthorization.where(
+      def render_error(message)
+        render(text: message || DEFAULT_ERROR)
+      end
+
+      def connection_authorization
+        @connection_authorization ||= ConnectionAuthorization.where(
           "metadata ->> 'team_id' = '#{request[:team_id]}'"
-        ).first&.credentials
+        ).first
+      end
+
+      def credentials
+        @credentials ||= connection_authorization&.credentials
+      end
+
+      def product
+        @product ||= connection_authorization&.product
       end
 
       def slack
