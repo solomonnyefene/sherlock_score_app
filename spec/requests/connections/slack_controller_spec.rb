@@ -113,6 +113,20 @@ RSpec.describe 'POST /webhooks/slack/action' do
       end
     end
 
+    context 'when the "segments" button is clicked' do
+      let(:value) { 'segments' }
+
+      it 'responds with the segment slash commands' do
+        Sidekiq::Testing.inline! do
+          subject
+
+          expect(slack).to have_received(:respond_with_url).with(response_url, {
+            text: ''
+          })
+        end
+      end
+    end
+
     context 'when no action is provided' do
       let(:params) do
         {
@@ -250,6 +264,27 @@ RSpec.describe 'POST /webhooks/slack/action' do
 
         expect(slack).to have_received(:respond_with_url).with(response_url, {
           text: 'See your top accounts by running `/sherlock top accounts`, or search for an individual account using part of their account name by running `/sherlock account watson media ltd`.'
+        })
+      end
+    end
+  end
+
+  context 'when an empty `/sherlock segment` command is sent' do
+    let(:params) do
+      {
+        team_id: team_id,
+        response_url: response_url,
+        command: command,
+        text: 'segment   '
+      }
+    end
+
+    it 'responds with the segment help topic template' do
+      Sidekiq::Testing.inline! do
+        subject
+
+        expect(slack).to have_received(:respond_with_url).with(response_url, {
+          text: ''
         })
       end
     end
