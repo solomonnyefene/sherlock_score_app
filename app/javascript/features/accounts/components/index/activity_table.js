@@ -20,6 +20,12 @@ const LOOKBACK_OPTIONS = [
   { name: 'Ever', key: 0 }
 ];
 
+
+const DEFAULT_OPTIONS = [
+  { id: 0, key: 0, name: 'All accounts' },
+  { id: -1, key: -1, name: 'All active accounts' },
+];
+
 export default class ActivityTable extends React.Component {
   state = {
     showUnscored: false,
@@ -68,21 +74,8 @@ export default class ActivityTable extends React.Component {
       segmentId,
     } = this.props;
 
-    const defaultOptions = [
-      {
-        id: 0,
-        key: 0,
-        name: 'All accounts',
-      },
-      {
-        id: -1,
-        key: -1,
-        name: 'All active accounts',
-      },
-    ];
-
     const options = [
-      ...defaultOptions,
+      ...DEFAULT_OPTIONS,
       ...this.mapSegmentOptions(),
     ];
 
@@ -92,11 +85,11 @@ export default class ActivityTable extends React.Component {
   }
 
   getColumns() {
-    const activityBreakdown = this.props.events;
     const {
       scoreId,
       segmentId,
     } = this.props;
+    const activityBreakdown = this.props.events;
     const comparisonOptions = this.getAdoptionComparisonOptions();
 
     // TODO this is an incorrect number when we add pagination controls

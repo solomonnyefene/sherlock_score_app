@@ -60,9 +60,11 @@ class ComparisonBaseContainer extends React.Component {
     const events = lookup ? lookup.results : [];
 
     const mappedEvents = map(events, event => {
+      const avgTimes = event[`avg_times_per_${scope}`];
+
       return {
         id: event.id,
-        adoption: getAdoption(event[`avg_times_per_${scope}`], segmentId),
+        adoption: getAdoption(avgTimes, segmentId),
       };
     });
   }
