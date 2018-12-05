@@ -40,10 +40,9 @@ export default class ActivityTable extends React.Component {
     });
   };
 
-  getAdoptionTotal() {
+  getAdoptionTotal(segmentId) {
     const {
       segment,
-      segmentId,
       totalGroups,
       totalActiveGroups,
     } = this.props;
@@ -59,9 +58,9 @@ export default class ActivityTable extends React.Component {
     return segment.count;
   }
 
-  getAdoption(value) {
-    const adoption = (numeric(value) / this.getAdoptionTotal()) * 100;
-    return round(adoption, 0);
+  getAdoption(value, segmentId) {
+    const total = this.getAdoptionTotal(segmentId);
+    return round((round(value, 0) / total) * 100, 0);
   }
 
   getAdoptionComparisonOptions() {
@@ -96,8 +95,8 @@ export default class ActivityTable extends React.Component {
     const activityBreakdown = this.props.events;
     const {
       scoreId,
+      segmentId,
     } = this.props;
-
     const comparisonOptions = this.getAdoptionComparisonOptions();
 
     // TODO this is an incorrect number when we add pagination controls
@@ -123,7 +122,7 @@ export default class ActivityTable extends React.Component {
           <NumberCell
             value={
               value
-              ? `${this.getAdoption(value)} %`
+              ? `${this.getAdoption(value, segmentId)} %`
               : null
             }
           />
@@ -136,9 +135,11 @@ export default class ActivityTable extends React.Component {
         sortable: false,
         header: (
           <ComparisonBase
+            scope="group"
             options={comparisonOptions}
             lookback={this.state.lookback}
             segmentId={comparisonOptions[0].id}
+            getAdoption={this.getAdoption.bind(this)}
           />
         ),
         render: ({ value }) => (

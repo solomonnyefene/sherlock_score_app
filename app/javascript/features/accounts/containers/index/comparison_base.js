@@ -1,6 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
+import map from 'lodash/map';
 
 import lookup from 'decorators/simple_lookup';
 import { injectStores } from 'lib/stores';
@@ -29,17 +30,52 @@ const stores = {
 class ComparisonBaseContainer extends React.Component {
   static propTypes = {
     scoresStore: MobxTypes.observableObject.isRequired,
+    getAdoption: PropTypes.func.isRequired,
     options: PropTypes.array.isRequired,
+    scope: PropTypes.string.isRequired,
     segmentId: PropTypes.number,
     lookback: PropTypes.number,
     lookup: PropTypes.object,
   };
+
+  constructor(props) {
+    super(props);
+
+    this.state = {
+      segmentId: props.segmentId,
+    };
+  }
+
+  handleComparisonBaseUpdate () {
+    const {
+      segmentId,
+    } = this.state;
+
+    const {
+      scope,
+      lookup,
+      getAdoption,
+    } = this.props;
+
+    const events = lookup ? lookup.results : [];
+
+    const mappedEvents = map(events, event => {
+      return {
+        id: event.id,
+        adoption: getAdoption(event[`avg_times_per_${scope}`], segmentId),
+      };
+    });
+  }
 
   onBaseChange (key) {
     const {
       lookback,
       scoresStore,
     } = this.props;
+
+    this.setState({
+      segmentId: key,
+    });
 
     const reloadProps = {
       lookback,
@@ -52,12 +88,11 @@ class ComparisonBaseContainer extends React.Component {
 
   render () {
     const {
-      lookup,
       options,
       segmentId,
     } = this.props;
 
-    const data = lookup ? lookup.results : [];
+    this.handleComparisonBaseUpdate();
 
     return (
       <ComparisonBase
