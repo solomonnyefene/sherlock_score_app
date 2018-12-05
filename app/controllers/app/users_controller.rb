@@ -65,7 +65,7 @@ module App
           .user
           .for_lookback(@score.lookback)
           .order(:id)
-          .enrich_with_reporting_db_segments(db.segment_info(@score.id, :user))
+          .enrich_with_reporting_db_segments(db.segment_user_info(@score.id))
 
         @total_users = db.count_users
         @total_active_users = db.count_users(

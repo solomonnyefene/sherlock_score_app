@@ -179,14 +179,6 @@ module ReportingDB
       ].squish, lookback, profile_id, lookback, profile_id, profile_id, limit, offset).to_a
     end
 
-    def segment_info(profile_id, scope)
-      if scope == 'account'
-        segment_account_info(profile_id)
-      else
-        segment_user_info(profile_id)
-      end
-    end
-
     def segment_account_info(profile_id)
       query(%[
         SELECT
