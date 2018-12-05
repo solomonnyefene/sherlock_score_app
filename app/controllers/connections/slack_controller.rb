@@ -3,14 +3,9 @@ module Connections
     skip_before_action :verify_authenticity_token # per https://github.com/GeekPark/gpk_account/issues/183
 
     def action
-      if params['challenge']
-        render plain: params['challenge'] and return
-      end
+      render plain: params[:challenge] if params[:challenge]
 
-      SlackResponseWorker.perform_async(
-        params.to_unsafe_h,
-        params['team_id']
-      )
+      SlackbotWorker.perform_async(slackbot_params)
 
       head :ok
     end
@@ -29,8 +24,10 @@ module Connections
 
     private
 
-    def event
-      params['event'].to_unsafe_h
+    def slackbot_params
+      params.permit(:team_id, :response_url, :payload, :command, :text, :callback_id).merge(
+        event: params[:event]&.permit! || {}
+      ).to_h
     end
 
     def payload

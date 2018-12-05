@@ -12,6 +12,10 @@ module Slackbot
         @command = raw_message[:command]
         @text = raw_message[:text]
       end
+
+      def args
+        command.to_s.gsub(/[^a-zA-Z]/, '').gsub(/\s+/, ' ').split(' ')
+      end
     end
   end
 end
