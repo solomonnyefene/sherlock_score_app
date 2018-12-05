@@ -61,24 +61,11 @@ module App
       authorize! :read, @score
 
       with_reporting_db do |db|
-        segments = db.segment_user_info(@score.id)
-        segment_ids = segments.map { |segment| segment['segment_id'] }
-        app_segments = @score.segments.where(id: segment_ids)
-
-        @segments = segments.each_with_object([]) do |segment, memo|
-          id = segment['segment_id']
-          app_segment = app_segments.find_by(id: id)
-
-          if app_segment
-            memo.push({
-              id: id,
-              name: app_segment.name,
-              default: app_segment.default?,
-              count: segment['count'].to_i,
-              filter: app_segment.filter_definition
-            })
-          end
-        end
+        @segments = @score.segments
+          .user
+          .for_lookback(@score.lookback)
+          .order(:id)
+          .enrich_with_reporting_db_segments(db.segment_user_info(@score.id))
 
         @total_users = db.count_users
         @total_active_users = db.count_users(

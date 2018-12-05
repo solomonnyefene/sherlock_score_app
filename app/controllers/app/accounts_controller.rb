@@ -95,25 +95,11 @@ module App
       authorize! :read, @score
 
       with_reporting_db do |db|
-        segments = db.segment_account_info(@score.id)
-        segment_ids = segments.map { |segment| segment['segment_id'] }
-        app_segments = @score.segments.where(id: segment_ids)
-
-        @segments = segments.map { |segment|
-          id = segment['segment_id']
-          app_segment = app_segments.find_by(id: id)
-
-          if app_segment
-            {
-              id: id,
-              name: app_segment.name,
-              status: app_segment.status,
-              default: app_segment.default?,
-              count: segment['count'].to_i,
-              filter: app_segment.filter_definition
-            }
-          end
-        }.compact
+        @segments = @score.segments
+          .account
+          .for_lookback(@score.lookback)
+          .order(:id)
+          .enrich_with_reporting_db_segments(db.segment_account_info(@score.id))
 
         @total_groups = db.count_groups
         @total_active_groups = db.count_groups(

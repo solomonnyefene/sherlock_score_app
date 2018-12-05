@@ -27,5 +27,28 @@ namespace :scores do
   desc 'Refresh all scores'
   task refresh: :environment do |_task|
     RefreshAllScoresWorker.perform_async
+  end    
+
+  desc 'Replace default segments for all scores'
+  task replace_default_segments: :environment do
+    Score.find_in_batches.each do |batch|
+      batch.each do |score|
+        Rails.logger.info("Replacing default segments for score profile #{score.id}")
+
+        transaction = ActiveRecord::Base.transaction do
+          score.segments.where(default: true).destroy_all
+          Segment.create_defaults_for(score)
+        end
+
+        if transaction
+          Rails.logger.info("Success. Submitting async refresh job for score profile #{score.id}")
+          RefreshWorker.perform_async(score.id)
+        else
+          Rails.logger.warn("Error replacing default segments for score profile #{score.id}")
+          puts transaction
+        end
+      end
+    end
   end
+
 end

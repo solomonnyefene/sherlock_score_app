@@ -182,25 +182,25 @@ module ReportingDB
     def segment_account_info(profile_id)
       query(%[
         SELECT
-          segment_id,
-          COUNT(DISTINCT group_id) as count
+          segment_id AS id,
+          COUNT(DISTINCT group_id) AS count
         FROM segment_current_groups
         WHERE segment_current_groups.group_id NOT IN (#{BLACKLISTED_GROUPS})
           AND profile_id = ?
         GROUP BY segment_id
-      ].squish, profile_id).to_a
+      ].squish, profile_id).to_a.map { |segment| [segment['id'], segment] }.to_h
     end
 
     def segment_user_info(profile_id)
       query(%[
         SELECT
-          segment_id,
-          COUNT(*) as count
+          segment_id AS id,
+          COUNT(*) AS count
         FROM segment_current_users
         WHERE segment_current_users.user_id NOT IN (#{BLACKLISTED_USERS})
           AND profile_id = ?
         GROUP BY segment_id
-      ].squish, profile_id).to_a
+      ].squish, profile_id).to_a.map { |segment| [segment['id'], segment] }.to_h
     end
 
     def segment_accounts(trait_scope:, **options)
