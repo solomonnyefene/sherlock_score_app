@@ -25,7 +25,7 @@ class GroupAssociationWorker
         logfmt(msg: "Created #{TABLE_NAME}_tmp table")
 
         txn.query(%[
-          INSERT INTO #{TABLE_NAME}_tmp (user_id, group_id)
+          INSERT IGNORE INTO #{TABLE_NAME}_tmp (user_id, group_id)
           SELECT user_id, groups.id AS group_id
           FROM user_trait_values
           INNER JOIN trait_values ON trait_values.id = user_trait_values.last_value_id
