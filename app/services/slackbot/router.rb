@@ -22,13 +22,13 @@ module Slackbot
 
     def self.match_commands(command)
       # /sherlock user
-      if command.args.join('') == 'user'
+      if command.args == %w[user]
         { controller: 'Slackbot::Controllers::HelpController', action: 'users_topic' }
       # /sherlock account
-      elsif command.args.join('') == 'account'
+      elsif command.args == %w[account]
         { controller: 'Slackbot::Controllers::HelpController', action: 'accounts_topic' }
       # /sherlock segment
-      elsif command.args.join('') == 'segment'
+      elsif command.args == %w[segment]
         { controller: 'Slackbot::Controllers::HelpController', action: 'segments_topic' }
       else
         default
