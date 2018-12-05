@@ -6,10 +6,10 @@ import LoadingBarChart from 'features/dashboard/components/loading/bar_chart';
 import styles from 'features/dashboard/components/loading/chart_with_tabs.scss';
 
 const LABELS = [
-  'Most Engaged',
-  'Engaged',
+  'Most engaged',
+  'Slightly engaged',
   'Passive',
-  'Least Engaged',
+  'Least engaged',
 ];
 
 const TABS = [

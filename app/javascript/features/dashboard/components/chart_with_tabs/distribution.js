@@ -10,7 +10,7 @@ import styles from 'features/dashboard/components/chart_with_tabs/distribution.s
 const BUCKETS = {
   1: {
     fill: '#f4aa33', // orange
-    label: 'Least Engaged',
+    label: 'Least engaged',
   },
   2: {
     fill: '#f2e335', // yellow
@@ -18,7 +18,7 @@ const BUCKETS = {
   },
   3: {
     fill: '#4a90e1', // blue
-    label: 'Engaged',
+    label: 'Slightly engaged',
   },
   4: {
     fill: '#5ec29f', // green
