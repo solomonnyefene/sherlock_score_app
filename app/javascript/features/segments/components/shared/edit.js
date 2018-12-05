@@ -29,6 +29,7 @@ class Edit extends Component {
     titleComponent: PropTypes.element,
     segment: MobxTypes.observableObject.isRequired,
     error: PropTypes.string,
+    editable: PropTypes.bool,
   };
 
   static defaultProps = {
@@ -38,6 +39,7 @@ class Edit extends Component {
     onChangeName: noop,
     onChangeScope: noop,
     onSave: noop,
+    editable: true,
   };
 
   state = {
@@ -102,12 +104,17 @@ class Edit extends Component {
       name,
       onChangeName,
       titleComponent,
+      editable,
     } = this.props;
 
     const defaultTitleComponent =
       <SegmentTitle
         title={
-          <EditableText onChange={onChangeName} text={name} />
+          <EditableText
+            onChange={onChangeName}
+            text={name}
+            disabled={!editable}
+          />
         }
         actions={[
           this._renderCancel(),
@@ -126,9 +133,10 @@ class Edit extends Component {
 
     const {
       simplified,
+      editable,
     } = this.props;
 
-    return simplified
+    return editable && simplified
     ? (
       <div className={styles.persistContainer}>
         <div
@@ -150,9 +158,10 @@ class Edit extends Component {
     const {
       segment,
       simplified,
+      editable,
     } = this.props;
 
-    return simplified && !filterUpdated
+    return (!editable || (simplified && !filterUpdated))
     ? null
     : (
       <div className={styles.preview}>
@@ -170,6 +179,7 @@ class Edit extends Component {
     const {
       segment,
       atLimit,
+      editable,
     } = this.props;
 
     if (atLimit) {
@@ -189,6 +199,7 @@ class Edit extends Component {
           <Conditions
             segment={segment}
             onUpdate={this.handleFilterChange.bind(this)}
+            editable={editable}
           />
         </div>
         { this._renderPersist() }

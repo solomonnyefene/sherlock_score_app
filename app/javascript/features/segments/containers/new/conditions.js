@@ -35,7 +35,7 @@ class ConditionsContainer extends Component {
   }
 
   render () {
-    const { segment } = this.props;
+    const { segment, editable } = this.props;
     const scope = SCOPES[segment.scope];
 
     return (
@@ -46,7 +46,7 @@ class ConditionsContainer extends Component {
         <ExpressionTree
           expressionTree={segment.filter}
           scope={scope}
-          editable
+          editable={editable}
           onUpdate={this._handleUpdate.bind(this)}
           options={{
             allowDelete: true,

@@ -10,9 +10,9 @@ const ListHeader = ({ scope, children, editable }) => {
 
   return (
     <div className={styles.container}>
-      <span>{`${capitalize(scope)} segment will include ${scope}s that match`}</span>
+      <span>{`${capitalize(scope)} segment will include ${scope}s that match `}</span>
       <span className={childClasses}>{children}</span>
-      <span>filters.</span>
+      <span> filters.</span>
     </div>
   );
 };
