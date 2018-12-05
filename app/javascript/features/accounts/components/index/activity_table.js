@@ -1,6 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import map from 'lodash/map';
 import sumBy from 'lodash/sumBy';
+import remove from 'lodash/remove';
 import filter from 'lodash/filter';
 
 import ComparisonBase from 'features/accounts/containers/index/comparison_base';
@@ -22,6 +24,20 @@ export default class ActivityTable extends React.Component {
   state = {
     showUnscored: false,
     lookback: 7
+  };
+
+  mapSegmentOptions () {
+    const {
+      segments,
+    } = this.props;
+
+    return map(segments, ({ id, name }) => {
+      return {
+        id,
+        name,
+        key: id,
+      };
+    });
   };
 
   getAdoptionTotal() {
@@ -48,13 +64,41 @@ export default class ActivityTable extends React.Component {
     return round(adoption, 0);
   }
 
+  getAdoptionComparisonOptions() {
+    const {
+      segmentId,
+    } = this.props;
+
+    const defaultOptions = [
+      {
+        id: 0,
+        key: 0,
+        name: 'All accounts',
+      },
+      {
+        id: -1,
+        key: -1,
+        name: 'All active accounts',
+      },
+    ];
+
+    const options = [
+      ...defaultOptions,
+      ...this.mapSegmentOptions(),
+    ];
+
+    remove(options, { id: segmentId || 0 });
+
+    return options;
+  }
+
   getColumns() {
     const activityBreakdown = this.props.events;
     const {
       scoreId,
-      segments,
-      segmentId,
     } = this.props;
+
+    const comparisonOptions = this.getAdoptionComparisonOptions();
 
     // TODO this is an incorrect number when we add pagination controls
     // because totalScore won't neessarily have every scored events like it does currently 
@@ -92,8 +136,9 @@ export default class ActivityTable extends React.Component {
         sortable: false,
         header: (
           <ComparisonBase
-            segments={segments}
-            segmentId={segmentId}
+            options={comparisonOptions}
+            lookback={this.state.lookback}
+            segmentId={comparisonOptions[0].id}
           />
         ),
         render: ({ value }) => (
