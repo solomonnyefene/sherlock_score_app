@@ -27,18 +27,19 @@ namespace :segments do
                 !existing_segments.include?(id)
               end
 
-              db.query(%[
-                DELETE FROM #{table}
-                WHERE segment_id IN (#{orphan_ids.join(', ')});
-              ].squish)
+              if orphan_ids && !orphan_ids.empty?
+                db.query(%[
+                  DELETE FROM #{table}
+                  WHERE segment_id IN (#{orphan_ids.join(', ')});
+                ].squish)
+              end
             end
           end
 
+          db.close
         rescue Mysql2::Error => e
           Rails.logger.warn(e.message)
-          next
-        ensure
-          db.close
+          next          
         end
       end
     end
