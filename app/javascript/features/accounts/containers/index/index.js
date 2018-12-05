@@ -159,27 +159,20 @@ class Accounts extends React.Component {
         (segment && segment.default);
     }
 
-    const actions = [
+    return [
+      <ShowFiltersButton
+        standalone
+        key='show-filters'
+        label='Show Filters'
+        active={showFilters}
+        onClick={this.onShowFiltersClick}
+      />,
       <Dropdown
         openLeft
         key='dropdown'
         options={this.getOptions(isDefaultSegment)}
       />,
-    ];
-
-    if (!isDefaultSegment) {
-      actions.unshift(
-        <ShowFiltersButton
-          standalone
-          key='show-filters'
-          label='Show Filters'
-          active={showFilters}
-          onClick={this.onShowFiltersClick}
-        />
-      );
-    }
-
-    return actions;
+    ];        
   };
 
   registerResetFn = fn => {

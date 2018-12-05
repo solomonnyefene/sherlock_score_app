@@ -172,6 +172,7 @@ class EditContainer extends Component {
         segment={segment}
         simplified={simplified}
         titleComponent={titleComponent}
+        editable={!segment.default}
       />
     );
   }

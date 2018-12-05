@@ -73,19 +73,15 @@ class Index extends React.Component {
     }
     
     const options = this.getOptions(isDefaultSegment);
-    const actions = [];
-
-    if (!isDefaultSegment) {
-      actions.push(
-        <ShowFiltersButton
-          standalone
-          key='show-filters'
-          label='Show Filters'
-          active={showFilters}
-          onClick={this.onShowFiltersClick}
-        />,
-      );
-    }
+    const actions = [
+      <ShowFiltersButton
+        standalone
+        key='show-filters'
+        label='Show Filters'
+        active={showFilters}
+        onClick={this.onShowFiltersClick}
+      />,
+    ];
 
     if (options) {
       actions.push(
