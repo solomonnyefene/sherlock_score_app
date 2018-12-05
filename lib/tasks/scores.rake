@@ -31,24 +31,41 @@ namespace :scores do
 
   desc 'Replace default segments for all scores'
   task replace_default_segments: :environment do
-    Score.find_in_batches.each do |batch|
-      batch.each do |score|
-        Rails.logger.info("Replacing default segments for score profile #{score.id}")
+    Product.find_in_batches.each do |batch|
+      batch.each do |product|
+        begin
+          connection = ReportingDB::Connection.new(product.reporting_database, product.timezone)
 
-        transaction = ActiveRecord::Base.transaction do
-          score.segments.where(default: true).destroy_all
-          Segment.create_defaults_for(score)
-        end
+          scores = connection.query(%[
+            SELECT DISTINCT(profile_id) FROM profile_users;
+          ].squish)
 
-        if transaction
-          Rails.logger.info("Success. Submitting async refresh job for score profile #{score.id}")
-          RefreshWorker.perform_async(score.id)
-        else
-          Rails.logger.warn("Error replacing default segments for score profile #{score.id}")
-          puts transaction
+          scores.each do |score|
+            score = Score.find_by(id: score['profile_id'])
+            next if !score
+            
+            Rails.logger.info("Replacing default segments for score profile #{score.id}")
+
+            transaction = ActiveRecord::Base.transaction do
+              score.segments.where(default: true).destroy_all
+              Segment.create_defaults_for(score)
+            end
+    
+            if transaction
+              Rails.logger.info("Success. Submitting async refresh job for score profile #{score.id}")
+              RefreshWorker.perform_async(score.id)
+            else
+              Rails.logger.warn("Error replacing default segments for score profile #{score.id}")
+              puts transaction
+            end
+          end
+
+          connection.close
+        rescue Mysql2::Error => e
+          Rails.logger.warn(e.message)
+          next
         end
       end
     end
   end
-
 end
