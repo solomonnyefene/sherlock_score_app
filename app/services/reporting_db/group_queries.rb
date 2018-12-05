@@ -58,7 +58,7 @@ module ReportingDB
           tracking_id,
           group_segments.segments
         FROM user_groups
-        INNER JOIN profile_users USING (user_id)
+        INNER JOIN users ON user_groups.user_id = users.id
         INNER JOIN groups ON user_groups.group_id = groups.id
         LEFT JOIN (
           SELECT
@@ -95,8 +95,7 @@ module ReportingDB
           WHERE profile_id = ?
           GROUP BY group_id
         ) group_segments ON group_segments.group_id = user_groups.group_id
-        WHERE profile_id = ?
-          AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
+        WHERE user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
           AND user_groups.group_id NOT IN (#{BLACKLISTED_GROUPS})
           #{segment}
           #{active}
@@ -139,7 +138,7 @@ module ReportingDB
             SUM(IF(score > 0, 1, 0)) AS active_users,
             (SUM(IF(score > 0, 1, 0)) / COUNT(*)) AS active_user_percentage
           FROM user_groups
-          INNER JOIN profile_users USING (user_id)
+          INNER JOIN users ON user_groups.user_id = users.id
           LEFT JOIN (
             SELECT
               user_id,
