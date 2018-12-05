@@ -55,7 +55,7 @@ module ReportingDB
           COUNT(*) AS total_users,
           SUM(IF(score > 0, 1, 0)) AS active_users,
           (SUM(IF(score > 0, 1, 0)) / COUNT(*)) AS active_user_percentage,
-          tracking_id,
+          groups.tracking_id AS tracking_id,
           group_segments.segments
         FROM user_groups
         INNER JOIN users ON user_groups.user_id = users.id
