@@ -40,18 +40,6 @@ class Index extends React.Component {
     });
   };
 
-  getOptions = (isDefaultSegment) => {
-    return isDefaultSegment
-    ? null
-    : [
-      {
-        key: 'delete',
-        label: 'Delete',
-        onPress: this.props.onDeleteSegment,
-      },
-    ];
-  };
-
   getActions = () => {
     const {
       showFilters,
@@ -62,34 +50,38 @@ class Index extends React.Component {
     } = this.props;
 
     const { segments } = this.props;
-    let isDefaultSegment = true;
+    const segment = find(segments, { id: selectedSegmentId });
+    const isRegularSegment = segment && !segment.default;
 
-    if (segments) {
-      const segment = find(segments, { id: selectedSegmentId });
-      isDefaultSegment =
-        selectedSegmentId === -1 ||
-        selectedSegmentId === null ||
-        (segment && segment.default);
+    const actions = [];
+
+    if (segment) {
+      actions.push(
+        <ShowFiltersButton
+          standalone
+          key='show-filters'
+          label={showFilters ? 'Close filters' : 'Show filters'}
+          active={showFilters}
+          onClick={this.onShowFiltersClick}
+        />
+      );
     }
-    
-    const options = this.getOptions(isDefaultSegment);
-    const actions = [
-      <ShowFiltersButton
-        standalone
-        key='show-filters'
-        label='Show Filters'
-        active={showFilters}
-        onClick={this.onShowFiltersClick}
-      />,
-    ];
 
-    if (options) {
+    if (isRegularSegment) {
+      const options = [
+        {
+          key: 'delete',
+          label: 'Delete',
+          onPress: this.props.onDeleteSegment,
+        },
+      ];
+
       actions.push(
         <Dropdown
           openLeft
           key='dropdown'
           options={options}
-        />,
+        />
       );
     }
 

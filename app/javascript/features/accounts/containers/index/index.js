@@ -120,7 +120,16 @@ class Accounts extends React.Component {
     }
   };
 
-  getOptions = (isDefaultSegment) => {
+  getActions = () => {
+    const {
+      showFilters,
+      selectedSegmentId,
+    } = this.state;
+
+    const { segments } = this.props.lookup || {};
+    const segment = find(segments, { id: selectedSegmentId });
+    const isRegularSegment = segment && !segment.default;
+    
     const options = [
       {
         key: 'settings',
@@ -129,7 +138,7 @@ class Accounts extends React.Component {
       },
     ];
 
-    if (!isDefaultSegment) {
+    if (isRegularSegment) {
       options.unshift(
         {
           key: 'delete',
@@ -139,40 +148,27 @@ class Accounts extends React.Component {
       );
     }
 
-    return options;
-  };
-
-  getActions = () => {
-    const {
-      showFilters,
-      selectedSegmentId,
-    } = this.state;
-
-    const { segments } = this.props.lookup || {};
-    let isDefaultSegment = true;
-
-    if (segments) {
-      const segment = find(segments, { id: selectedSegmentId });
-      isDefaultSegment =
-        selectedSegmentId === -1 ||
-        selectedSegmentId === null ||
-        (segment && segment.default);
-    }
-
-    return [
-      <ShowFiltersButton
-        standalone
-        key='show-filters'
-        label='Show Filters'
-        active={showFilters}
-        onClick={this.onShowFiltersClick}
-      />,
+    const actions = [
       <Dropdown
         openLeft
         key='dropdown'
-        options={this.getOptions(isDefaultSegment)}
+        options={options}
       />,
-    ];        
+    ];
+
+    if (segment) {
+      actions.unshift(
+        <ShowFiltersButton
+          standalone
+          key='show-filters'
+          label={showFilters ? 'Close filters' : 'Show filters'}
+          active={showFilters}
+          onClick={this.onShowFiltersClick}
+        />
+      );
+    }
+
+    return actions;
   };
 
   registerResetFn = fn => {
