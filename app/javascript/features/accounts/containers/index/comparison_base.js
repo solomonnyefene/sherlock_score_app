@@ -2,6 +2,8 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import map from 'lodash/map';
+import keyBy from 'lodash/keyBy';
+import isFunction from 'lodash/isFunction';
 
 import lookup from 'decorators/simple_lookup';
 import { injectStores } from 'lib/stores';
@@ -9,7 +11,7 @@ import ComparisonBase from 'features/accounts/components/index/comparison_base';
 
 const path = ({ scoresStore, segmentId, lookback }) => {
   const scoreId = scoresStore.currentScoreId;
-  const url = `/app/scores/${scoreId}/accounts-breakdown?lookback=${lookback}`;
+  const url = `/app/scores/${scoreId}/accounts-breakdown?order=DESC&by=total_score&limit=100&offset=0&lookback=${lookback}`;
   
   return `${url}${segmentId === 0 ? '' : `&segment=${segmentId}`}`;
 };
@@ -33,18 +35,29 @@ class ComparisonBaseContainer extends React.Component {
     getAdoption: PropTypes.func.isRequired,
     options: PropTypes.array.isRequired,
     scope: PropTypes.string.isRequired,
+    onComparisonBaseChange: PropTypes.func,
     segmentId: PropTypes.number,
     lookback: PropTypes.number,
     lookup: PropTypes.object,
   };
 
-  constructor(props) {
+  constructor (props) {
     super(props);
 
     this.state = {
       segmentId: props.segmentId,
     };
-  }
+  };
+
+  shouldComponentUpdate(nextProps) {
+    return (this.props.lookup !== nextProps.lookup) 
+      || (this.props.lookback !== nextProps.lookback)
+      || (this.props.segmentId !== nextProps.segmentId);
+  };
+
+  componentDidUpdate() {
+    this.handleComparisonBaseUpdate();
+  };
 
   handleComparisonBaseUpdate () {
     const {
@@ -55,6 +68,7 @@ class ComparisonBaseContainer extends React.Component {
       scope,
       lookup,
       getAdoption,
+      onComparisonBaseChange,
     } = this.props;
 
     const events = lookup ? lookup.results : [];
@@ -64,13 +78,18 @@ class ComparisonBaseContainer extends React.Component {
 
       return {
         id: event.id,
-        adoption: getAdoption(avgTimes, segmentId),
+        baseAdoption: getAdoption(avgTimes, segmentId),
       };
     });
-  }
+
+    if (isFunction(onComparisonBaseChange)) {
+      onComparisonBaseChange(keyBy(mappedEvents, 'id'));
+    }
+  };
 
   onBaseChange (key) {
     const {
+      reload,
       lookback,
       scoresStore,
     } = this.props;
@@ -79,13 +98,17 @@ class ComparisonBaseContainer extends React.Component {
       segmentId: key,
     });
 
-    const reloadProps = {
-      lookback,
-      scoresStore,
-      segmentId: key,
-    };
-    
-    this.props.reload(reloadProps);
+    if (reload) {
+      const reloadProps = {
+        lookback,
+        scoresStore,
+        segmentId: key,
+      };
+
+      reload(reloadProps).then(
+        this.handleComparisonBaseUpdate.bind(this)
+      );
+    }
   };
 
   render () {
@@ -93,8 +116,6 @@ class ComparisonBaseContainer extends React.Component {
       options,
       segmentId,
     } = this.props;
-
-    this.handleComparisonBaseUpdate();
 
     return (
       <ComparisonBase
