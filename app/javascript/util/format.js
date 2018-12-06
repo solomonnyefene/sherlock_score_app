@@ -146,19 +146,43 @@ export const formattedImprovement = function (current, previous, maxDigits = 1) 
   return `${percentage > 0 ? '+' : ''}${round(percentage, maxDigits)}%`;
 };
 
-export const lastActive = value => tenure(value, '-', true);
+export const lastActive = function (value, nilString = '-', ago = true) {
+  if (!value) {
+    return nilString;
+  }
+
+  const date = moment(value, 'YYYY-MM-DD');
+
+  const today = moment().startOf('day');
+  if(!today.diff(date)) {
+    return 'today';
+  }
+
+  const daysAgo = today.diff(date, 'days', true);
+  if (daysAgo < 1.5) {
+    return 'a day ago';
+  }
+  
+  return date.fromNow(!ago);
+};
 
 export const tenure = function (value, nilString = 'N/A', ago = false) {
   if (!value) {
     return nilString;
   }
 
-  const date = moment(value);
-  const daysAgo = moment().diff(date, 'days', true);
+  const preciseDate = moment(value);
+  const date = moment(preciseDate).startOf('day');
 
-  if (daysAgo < 1.5) {
-    return 'yesterday';
+  const today = moment().startOf('day');
+  if(!today.diff(date)) {
+    return 'today';
   }
 
-  return date.fromNow(!ago);
+  const daysAgo = moment().diff(preciseDate, 'days', true);
+  if (daysAgo < 1.5) {
+    return 'a day ago';
+  }
+
+  return preciseDate.fromNow(!ago);
 };
