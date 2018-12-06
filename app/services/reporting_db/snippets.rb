@@ -40,7 +40,7 @@ module ReportingDB
     end
 
     def last_active_expr
-      "MAX(days_since_epoch) * 86400000"
+      "DATE(FROM_UNIXTIME(MAX(days_since_epoch) * 86400))"
     end
 
     def today
