@@ -3,7 +3,6 @@ import React, { Component } from 'react';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import { Route, Switch, Redirect, withRouter } from 'react-router-dom';
 import Dashboard from 'features/dashboard/containers/dashboard';
-import Preview from 'preview';
 import Users from 'features/users/containers/index';
 import UserDetails from 'features/users/containers/show/details';
 import Accounts from 'features/accounts/containers/index';
@@ -130,12 +129,6 @@ class Router extends Component {
           exact
           path="/scores/:id/destinations/:provider/configure"
           render={props => <ConfigureDestination {...props} {...routeProps} />}
-        />
-        <Route
-          path="/preview"
-          component={({ location: { state: { filter = {} } } }) =>
-            <Preview product={product} filter={Filters.parse(filter, product)} />
-          }
         />
         <Route
           path="/settings"
