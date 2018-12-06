@@ -24,7 +24,7 @@ const stores = {
 @observer
 class Users extends React.Component {
   state = {
-    selectedSegmentId: null,
+    selectedSegmentId: -1,
   };
 
   componentDidMount () {

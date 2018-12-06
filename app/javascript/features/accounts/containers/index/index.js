@@ -52,7 +52,7 @@ class Accounts extends React.Component {
     showFilters: false,
     showSettings: false,
     showCreateSegment: false,
-    selectedSegmentId: null,
+    selectedSegmentId: -1,
   };
 
   componentDidMount () {
