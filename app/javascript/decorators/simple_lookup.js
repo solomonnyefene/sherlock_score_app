@@ -31,7 +31,7 @@ const lookup = options => (
       }
 
       _performLookup (state) {
-        get(options.path(state || this.props), response => {
+        return get(options.path(state || this.props), response => {
           this.setState({ lookup: response });
         });
       }
