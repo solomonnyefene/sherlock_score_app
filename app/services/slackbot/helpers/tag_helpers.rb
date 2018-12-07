@@ -53,7 +53,7 @@ module Slackbot
         "*#{text}*"
       end
 
-      def italic(text)
+      def italics(text)
         "_#{text}_"
       end
 
@@ -88,8 +88,8 @@ module Slackbot
       def event_activity_text(info)
         return '' unless info.present?
 
-        info.reduce(bold("ACTIVITY \n")) do |memo, (event, count)|
-          memo += " - #{event}: #{count}\n"
+        info.reduce(bold('ACTIVITY') + "\n") do |memo, (event, count)|
+          memo += "#{italics(event)}: #{count} #{'time'.pluralize(count)}\n"
         end
       end
 
