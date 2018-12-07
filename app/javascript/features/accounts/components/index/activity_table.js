@@ -8,7 +8,7 @@ import filter from 'lodash/filter';
 import ComparisonBase from 'features/accounts/containers/index/comparison_base';
 import Select from 'components/km_select';
 import Table from 'components/new_table';
-import { NumberCell } from 'components/new_table/cells';
+import { NumberCell, RateCompare } from 'components/new_table/cells';
 import { round } from 'util/format';
 import { titleize } from 'util/format';
 import styles from './activity_table.scss';
@@ -148,7 +148,10 @@ export default class ActivityTable extends React.Component {
           const baseAdoption = baseAdoptionData ? baseAdoptionData.baseAdoption : 0;
 
           return (
-            <span>{`${adoption} - ${baseAdoption}`}</span>
+            <RateCompare
+              value={adoption}
+              baseComparison={baseAdoption}
+            />
           );
         },
         accessor: row => row.id,
