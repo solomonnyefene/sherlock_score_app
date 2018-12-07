@@ -1,6 +1,8 @@
 import React from 'react';
 import { observer } from 'mobx-react';
 import { injectStores } from 'lib/stores';
+import { withRouter } from 'react-router-dom';
+import get from 'lodash/get';
 
 import Index from 'features/users/components/index';
 import lookup from 'decorators/simple_lookup';
@@ -19,12 +21,23 @@ const stores = {
   segmentsStore: 'segmentsStore',
 };
 
+@withRouter
 @injectStores(stores)
 @lookup({ path, shouldUpdate })
 @observer
 class Users extends React.Component {
   state = {
     selectedSegmentId: -1,
+  };
+
+  constructor (props) {
+    super(props);
+
+    const selectedSegmentId = get(props, 'location.state.selectedSegmentId', -1);
+
+    this.state = {
+      selectedSegmentId,
+    };
   };
 
   componentDidMount () {

@@ -1,6 +1,7 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes } from 'mobx-react';
+import { Redirect } from 'react-router';
 import { withRouter } from 'react-router-dom';
 import { injectStores } from 'lib/stores';
 import Distribution from 'features/dashboard/components/chart_with_tabs/distribution';
@@ -24,14 +25,38 @@ class DistributionContainer extends Component {
     total: 1,
   };
 
-  _handleClick = ({ activePayload: [{ payload: { segmentId } }] }) => {
-    const { history, scoresStore } = this.props;
+  state = {
+    accountSegment: null,
+    redirectToAccountSegment: false,
+  };
 
-    history.push(`/scores/${scoresStore.currentScoreId}/segments/${segmentId}`);
+  _handleClick = ({ activePayload: [{ payload: { segmentId } }] }) => {
+    this.setState({
+      accountSegment: segmentId,
+      redirectToAccountSegment: true,
+    });
   };
 
   render () {
-    const { quantiles, total } = this.props;
+    const {
+      accountSegment,
+      redirectToAccountSegment,
+    } = this.state;
+
+    const {
+      total,
+      quantiles,
+      scoresStore,
+    } = this.props;
+
+    if (redirectToAccountSegment) {
+      return (
+        <Redirect to={{
+          pathname: `/scores/${scoresStore.currentScoreId}/users`,
+          state: { selectedSegmentId: accountSegment },
+        }} />
+      );
+    }
 
     return (
       <Distribution
