@@ -31,7 +31,7 @@ module Slackbot
 
       def score
         @score ||= (
-          connection_authorization&.connections&.first&.score || product&.scores&.first
+          connection_authorization&.connections&.active&.first&.score || product&.scores&.first
         )
       end
 
@@ -45,6 +45,10 @@ module Slackbot
 
       def slack
         @slack ||= ::Providers::Slack::API.new(credentials)
+      end
+
+      def segmentio
+        @segmentio ||= Providers::Segment.new(ENV['SEGMENT_WRITE_KEY'])
       end
     end
   end

@@ -24,26 +24,6 @@ module Connections
       render json: { options: options }
     end
 
-    private
-
-    def track_slash_commands
-      message = Slackbot::IncomingMessage::Base.from_message(slackbot_params)
-
-      if message.valid? && message.command?
-        batched_events = product&.account&.users.to_a.map do |user|
-          {
-            type: 'track',
-            userId: user.email,
-            event: 'Ran Slack Command'
-          }
-        end
-      end
-    end
-
-    def segmentio
-      @segmentio ||= Providers::Segment.new(ENV['SEGMENT_WRITE_KEY'])
-    end
-
     def slackbot_params
       @slackbot_params ||= params.permit(
         :team_id, :response_url, :payload, :command, :text, :callback_id

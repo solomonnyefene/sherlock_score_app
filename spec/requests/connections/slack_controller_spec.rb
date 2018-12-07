@@ -5,11 +5,12 @@ RSpec.describe 'POST /webhooks/slack/action' do
   let(:slack) { Providers::Slack::API.new(payload: event, credentials: credentials) }
   let(:event) { { foo: 'bar' } }
   let(:team_id) { '123abc' }
-  let(:credentials) { 'abc123' }
+  let(:credentials) { { access_token: 'abc123' } }
   let(:response_url) { 'https://www.example.com' }
   let(:command) { '/sherlock' }
   let!(:auth) do
     create(:connection_authorization, {
+      integration: 'slack',
       credentials: credentials,
       metadata: {
         team_id: team_id
@@ -20,7 +21,7 @@ RSpec.describe 'POST /webhooks/slack/action' do
   subject { post '/connections/webhooks/slack/action', params: params, as: :json }
 
   before do
-    allow(Providers::Slack::API).to receive(:new).with(credentials).and_return(slack)
+    allow(Providers::Slack::API).to receive(:new).with(credentials.stringify_keys).and_return(slack)
     allow(slack).to receive(:respond_with_url).and_return(true)
   end
 
@@ -248,6 +249,85 @@ RSpec.describe 'POST /webhooks/slack/action' do
     end
   end
 
+  context 'when a `/sherlock user query` command is sent' do
+    let(:email) { 'alice@example.com' }
+    let(:event) { seed_event(id: 1, name: 'visited site') }
+    let(:product) { create(:product) }
+    let(:score) { create(:score, product: product) }
+    let!(:auth) do
+      create(:connection_authorization, {
+        integration: 'slack',
+        product: product,
+        credentials: credentials,
+        metadata: {
+          team_id: team_id
+        }
+      })
+    end
+    let(:params) do
+      {
+        team_id: team_id,
+        response_url: response_url,
+        command: command,
+        text: "user #{email}    "
+      }
+    end
+
+    before do
+      Timecop.freeze('2018-12-07T00:00:00Z')
+      create(:connection, {
+        connection_authorization: auth,
+        score: score,
+        product: product,
+        active: true,
+        integration: 'slack'
+      })
+
+      seed_active_user(
+        id: 1,
+        email_id: 1,
+        email: 'alice@example.com',
+        profile_id: score.id,
+        event_id: 1
+      )
+      # profile_users user_id
+      # users id trakcing_id alice@example.com
+      # user_trait_values user_id, trait_id
+      # user_traits id, name=email
+      # last_value_id ?
+      # trait_values id=last_value_id
+      # trait_value value => email
+      # user_event_scores_by_day days_since_epoch profile_id user_id
+      # score_parameters lambda, duration, profile_id
+    end
+
+    after { Timecop.return }
+
+    context 'when a single user exists' do
+      it 'responds with the user card' do
+        Sidekiq::Testing.inline! do
+          subject
+
+          expect(slack).to have_received(:respond_with_url).with(response_url, {
+            text: ''
+          })
+        end
+      end
+    end
+
+    context 'when multiple users exists' do
+      it 'responds with the list view' do
+        Sidekiq::Testing.inline! do
+          subject
+
+          expect(slack).to have_received(:respond_with_url).with(response_url, {
+            text: ''
+          })
+        end
+      end
+    end
+  end
+
   context 'when an empty `/sherlock account` command is sent' do
     let(:params) do
       {
@@ -265,6 +345,33 @@ RSpec.describe 'POST /webhooks/slack/action' do
         expect(slack).to have_received(:respond_with_url).with(response_url, {
           text: 'See your top accounts by running `/sherlock top accounts`, or search for an individual account using part of their account name by running `/sherlock account watson media ltd`.'
         })
+      end
+    end
+  end
+
+  context 'when a `/sherlock account query` command is sent' do
+    let(:params) do
+      {
+        team_id: team_id,
+        response_url: response_url,
+        command: command,
+        text: 'user watson media ltd    '
+      }
+    end
+
+    before do
+
+    end
+
+    context 'when multiple accounts exists' do
+      it 'responds with the list view' do
+        Sidekiq::Testing.inline! do
+          subject
+
+          expect(slack).to have_received(:respond_with_url).with(response_url, {
+            text: ''
+          })
+        end
       end
     end
   end
