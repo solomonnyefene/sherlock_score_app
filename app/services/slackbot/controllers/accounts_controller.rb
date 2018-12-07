@@ -29,7 +29,7 @@ module Slackbot
           profile_id: score.id,
           lookback: score.lookback,
           trait_scope: product.display_trait_scope,
-          display_trait: product.displat_trait,
+          display_trait: product.display_trait,
           limit: LIST_LIMIT,
           offset: 0
         }
@@ -67,7 +67,7 @@ module Slackbot
 
       def multiple_accounts(accounts)
         {
-          text: accounts.map do |account_info|
+          text: "Here are the top #{accounts.count} results:\n" + accounts.map do |account_info|
             info = account_info.deep_symbolize_keys
 
             [

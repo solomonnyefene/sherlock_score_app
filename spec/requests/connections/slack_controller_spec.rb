@@ -322,7 +322,7 @@ RSpec.describe 'POST /webhooks/slack/action' do
           subject
 
           expect(slack).to have_received(:respond_with_url).with(response_url, {
-            text: '',
+            text: "I've found one user matching that query:",
             attachments: [
               {
 
@@ -363,7 +363,7 @@ RSpec.describe 'POST /webhooks/slack/action' do
           subject
 
           expect(slack).to have_received(:respond_with_url).with(response_url, {
-            text: "<http://localhost:3000/scores/#{score.id}/users/2|alice2@example.com> *0.0* (0.0)\n<http://localhost:3000/scores/#{score.id}/users/3|alice3@example.com> *0.0* (0.0)"
+            text: "Here are the top 2 results:\n\n*user|score|change*\n<http://localhost:3000/scores/#{score.id}/users/2|alice2@example.com> *0.0* (0.0)\n<http://localhost:3000/scores/#{score.id}/users/3|alice3@example.com> *0.0* (0.0)"
           })
         end
       end
