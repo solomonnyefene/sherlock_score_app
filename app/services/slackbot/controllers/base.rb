@@ -16,7 +16,7 @@ module Slackbot
       end
 
       def render(response)
-        slack.respond_with_url(request[:response_url], response)
+        slack.respond_with_url(message.url, response)
       end
 
       def render_error(message = DEFAULT_ERROR)
@@ -25,7 +25,7 @@ module Slackbot
 
       def connection_authorization
         @connection_authorization ||= ConnectionAuthorization.where(
-          "metadata ->> 'team_id' = '#{request[:team_id]}'"
+          "metadata ->> 'team_id' = '#{message.team_id}'"
         ).first
       end
 
@@ -33,6 +33,10 @@ module Slackbot
         @score ||= (
           connection_authorization&.connections&.active&.first&.score || product&.scores&.first
         )
+      end
+
+      def message
+        @message ||= Slackbot::IncomingMessage::Base.from_message(request)
       end
 
       def credentials

@@ -75,7 +75,7 @@ module Slackbot
                 url: account_link(score.id, info[:id]),
                 text: info[:name]
               ),
-              bold(info[:score].to_f),
+              bold(to_score(info[:score])),
               change(info[:score_change]),
             ].join(' ')
           end.join("\n")

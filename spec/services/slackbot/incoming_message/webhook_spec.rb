@@ -1,27 +1,43 @@
 require 'rails_helper'
 
 RSpec.describe Slackbot::IncomingMessage::Webhook do
-  let(:payload) { 'foo' }
-  let(:event) { 'bar' }
+  let(:team_id) { 'foo' }
+  let(:event) { { foo: 'bar' } }
+  let(:url) { 'https://www.example.com' }
   let(:callback_id) { 'abc123' }
-
-  subject do
-    described_class.new(payload: payload, event: event, callback_id: callback_id)
+  let(:payload) do
+    {
+      callback_id: callback_id,
+      response_url: url,
+      team: {
+        id: team_id
+      }
+    }.to_json
   end
 
-  it_behaves_like :incoming_messages
+  subject do
+    described_class.new(payload: payload, event: event)
+  end
 
   describe 'validations' do
     it 'can be valid' do
-      instance = described_class.new(
-        payload: { foo: 'bar' }.to_json,
-        event: 'foobar',
-        team_id: '123abc',
-        callback_id: callback_id,
-        response_url: 'https://www.example.com',
-      )
+      instance = described_class.new(payload: payload, event: event)
 
       expect(instance.valid?).to eq true
+    end
+
+    it 'expects team_id to be defined' do
+      instance = described_class.new(payload: {}.to_json)
+
+      expect(instance.valid?).to eq false
+      expect(instance.errors.full_messages).to include "Team can't be blank"
+    end
+
+    it 'expects response_url to be defined' do
+      instance = described_class.new(payload: {}.to_json)
+
+      expect(instance.valid?).to eq false
+      expect(instance.errors.full_messages).to include "Url can't be blank"
     end
 
     it 'expects payload to be defined' do
@@ -39,7 +55,7 @@ RSpec.describe Slackbot::IncomingMessage::Webhook do
     # end
 
     it 'expects callback ID to be defined' do
-      instance = described_class.new(callback_id: nil)
+      instance = described_class.new(payload: {}.to_json)
 
       expect(instance.valid?).to eq false
       expect(instance.errors.full_messages).to include "Callback can't be blank"
@@ -48,7 +64,19 @@ RSpec.describe Slackbot::IncomingMessage::Webhook do
 
   describe '#payload' do
     it 'returns the provided payload' do
-      expect(subject.payload).to eq payload
+      expect(subject.payload).to eq Oj.load(payload, symbol_keys: true)
+    end
+  end
+
+  describe '#team_id' do
+    it 'returns the provided team ID' do
+      expect(subject.team_id).to eq team_id
+    end
+  end
+
+  describe '#url' do
+    it 'returns the provided response URL' do
+      expect(subject.url).to eq url
     end
   end
 

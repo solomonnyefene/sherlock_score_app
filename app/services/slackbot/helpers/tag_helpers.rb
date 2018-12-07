@@ -34,26 +34,30 @@ module Slackbot
 
       def user_card(user_info, activity_info)
         username = user_info[:email] || user_info[:tracking_id]
-
         {
-          fallback: FALLBACK,
-          color: GREY,
-          title: username,
-          thumb_url: gravatar_for(username),
-          text: [
-            user_score_text(user_info),
-            event_activity_text(activity_info)
-          ].join("\n\n"),
-          mrkdwn: true,
-          mrkdwn_in: ['text'],
-        }.compact
+          text: '',
+          attachments: [
+            {
+              fallback: FALLBACK,
+              color: GREY,
+              thumb_url: gravatar_for(username),
+              title: username,
+              text: [
+                user_score_text(user_info),
+                event_activity_text(activity_info)
+              ].join("\n\n"),
+              mrkdwn: true,
+              mrkdwn_in: ['text'],
+            }.compact
+          ]
+        }
       end
 
       def bold(text)
         "*#{text}*"
       end
 
-      def italic(text)
+      def italics(text)
         "_#{text}_"
       end
 
@@ -72,20 +76,24 @@ module Slackbot
       def change(value)
         prefix = value.to_f > 0 ? '+' : ''
 
-        "(#{prefix}#{value.to_f})"
+        "(#{prefix}#{to_score(value)})"
+      end
+
+      def to_score(value)
+        (value.to_f * 100).round(1)
       end
 
       def user_score_text(info)
         return '' unless info
 
-        "Score: #{bold(info[:score].to_f)} #{bold(change(info[:score_change]))}"
+        "Score: #{bold(to_score(info[:score]))} #{bold(change(info[:score_change]))}"
       end
 
       def event_activity_text(info)
         return '' unless info.present?
 
-        info.reduce(bold("ACTIVITY \n")) do |memo, (event, count)|
-          memo += " - #{event}: #{count}\n"
+        info.reduce(bold('ACTIVITY') + "\n") do |memo, (event, count)|
+          memo += "#{italics(event)}: #{count} #{'time'.pluralize(count)}\n"
         end
       end
 
