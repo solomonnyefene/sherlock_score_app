@@ -2,7 +2,7 @@ class RefreshAllUserGroupsWorker
   include Sidekiq::Worker
 
   def perform
-    Product.active.find_in_batches.each do |batch|
+    Product.find_in_batches.each do |batch|
       batch.each do |product|
         GroupAssociationWorker.perform_async(product.id)
       end
