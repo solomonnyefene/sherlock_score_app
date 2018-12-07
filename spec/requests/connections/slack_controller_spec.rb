@@ -73,10 +73,12 @@ RSpec.describe 'POST /webhooks/slack/action' do
   context 'after receiving the "help topics" message' do
     let(:params) do
       {
-        team_id: team_id,
-        response_url: response_url,
-        callback_id: 'help_topic',
         payload: {
+          response_url: response_url,
+          callback_id: 'help_topic',
+          team: {
+            id: team_id
+          },
           actions: [
             {
               type: 'button',
@@ -133,10 +135,12 @@ RSpec.describe 'POST /webhooks/slack/action' do
     context 'when no action is provided' do
       let(:params) do
         {
-          team_id: team_id,
-          response_url: response_url,
-          callback_id: 'help_topic',
           payload: {
+            response_url: response_url,
+            callback_id: 'help_topic',
+            team: {
+              id: team_id
+            },
             actions: []
           }.to_json
         }
@@ -179,10 +183,12 @@ RSpec.describe 'POST /webhooks/slack/action' do
     context 'when an unknown action is provided' do
       let(:params) do
         {
-          team_id: team_id,
-          response_url: response_url,
-          callback_id: 'help_topic',
           payload: {
+            response_url: response_url,
+            callback_id: 'help_topic',
+            team: {
+              id: team_id
+            },
             actions: [
               {
                 type: 'button',
@@ -316,13 +322,19 @@ RSpec.describe 'POST /webhooks/slack/action' do
           subject
 
           expect(slack).to have_received(:respond_with_url).with(response_url, {
-            fallback: 'Upgrade your Slack client to use messages like these.',
-            color: '#E3E4E6',
-            mrkdwn: true,
-            mrkdwn_in: ['text'],
-            title: email,
-            thumb_url: 'https://www.gravatar.com/avatar/c160f8cc69a4f0bf2b0362752353d060',
-            text: "Score: *0.0* *(0.0)*\n\n*ACTIVITY \n* - visited site: 1\n"
+            text: '',
+            attachments: [
+              {
+
+                fallback: 'Upgrade your Slack client to use messages like these.',
+                color: '#E3E4E6',
+                mrkdwn: true,
+                mrkdwn_in: ['text'],
+                title: email,
+                thumb_url: 'https://www.gravatar.com/avatar/c160f8cc69a4f0bf2b0362752353d060',
+                text: "Score: *0.0* *(0.0)*\n\n*ACTIVITY*\n_visited site_: 1 time\n"
+              }
+            ]
           })
         end
       end

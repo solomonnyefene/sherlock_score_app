@@ -10,7 +10,7 @@ module Slackbot
       def initialize(raw_message)
         super(raw_message)
 
-        @payload_json = raw_message[:payload]
+        @payload_json = raw_message[:payload] || {}.to_json
         @event = raw_message[:event]
       end
 
@@ -19,7 +19,11 @@ module Slackbot
       end
 
       def team_id
-        super || payload[:team][:id]
+        payload[:team].to_h[:id]
+      end
+
+      def url
+        payload[:response_url]
       end
 
       def callback_id

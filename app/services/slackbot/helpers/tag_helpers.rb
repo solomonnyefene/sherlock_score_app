@@ -76,17 +76,17 @@ module Slackbot
       def change(value)
         prefix = value.to_f > 0 ? '+' : ''
 
-        "(#{prefix}#{score(value)})"
+        "(#{prefix}#{to_score(value)})"
       end
 
-      def score(value)
+      def to_score(value)
         (value.to_f * 100).round(1)
       end
 
       def user_score_text(info)
         return '' unless info
 
-        "Score: #{bold(score(info[:score]))} #{bold(change(info[:score_change]))}"
+        "Score: #{bold(to_score(info[:score]))} #{bold(change(info[:score_change]))}"
       end
 
       def event_activity_text(info)
