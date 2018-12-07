@@ -24,16 +24,23 @@ module Slackbot
       # /sherlock user
       if command.args == %w[user]
         { controller: 'Slackbot::Controllers::HelpController', action: 'users_topic' }
+
+      # /sherlock user alice@example.com
       elsif command.args.first == 'user'
         { controller: 'Slackbot::Controllers::UsersController', action: 'show' }
+
       # /sherlock account
       elsif command.args == %w[account]
         { controller: 'Slackbot::Controllers::HelpController', action: 'accounts_topic' }
+
+      # /sherlock account watson media ltd.
       elsif command.args.first == 'account'
         { controller: 'Slackbot::Controllers::AccountsController', action: 'show' }
+
       # /sherlock segment
       elsif command.args == %w[segment]
         { controller: 'Slackbot::Controllers::HelpController', action: 'segments_topic' }
+
       else
         default
       end

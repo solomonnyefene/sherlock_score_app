@@ -60,10 +60,15 @@ module Slackbot
       def multiple_users(users)
         {
           text: users.map do |user_info|
+            info = user_info.deep_symbolize_keys
+
             [
-              user_link(score.id, user_info[:id]),
-              bold(user_info[:score]),
-              change(user_info[:score_change]),
+              link_tag(
+                url: user_link(score.id, info[:id]),
+                text: info[:email] || info[:tracking_id]
+              ),
+              bold(info[:score].to_f),
+              change(info[:score_change]),
             ].join(' ')
           end.join("\n")
         }

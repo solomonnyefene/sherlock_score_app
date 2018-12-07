@@ -23,6 +23,8 @@ RSpec.describe 'POST /webhooks/slack/action' do
   before do
     allow(Providers::Slack::API).to receive(:new).with(credentials.stringify_keys).and_return(slack)
     allow(slack).to receive(:respond_with_url).and_return(true)
+
+    stub_request(:post, 'https://api.segment.io/v1/batch')
   end
 
   context 'when a `/sherlock` command is sent' do
@@ -269,7 +271,7 @@ RSpec.describe 'POST /webhooks/slack/action' do
         team_id: team_id,
         response_url: response_url,
         command: command,
-        text: "user #{email}    "
+        text: "user alice    "
       }
     end
 
@@ -282,46 +284,74 @@ RSpec.describe 'POST /webhooks/slack/action' do
         active: true,
         integration: 'slack'
       })
-
-      seed_active_user(
-        id: 1,
-        email_id: 1,
-        email: 'alice@example.com',
-        profile_id: score.id,
-        event_id: 1
-      )
-      # profile_users user_id
-      # users id trakcing_id alice@example.com
-      # user_trait_values user_id, trait_id
-      # user_traits id, name=email
-      # last_value_id ?
-      # trait_values id=last_value_id
-      # trait_value value => email
-      # user_event_scores_by_day days_since_epoch profile_id user_id
-      # score_parameters lambda, duration, profile_id
     end
 
     after { Timecop.return }
 
-    context 'when a single user exists' do
+    context 'when no users exist' do
       it 'responds with the user card' do
         Sidekiq::Testing.inline! do
           subject
 
           expect(slack).to have_received(:respond_with_url).with(response_url, {
-            text: ''
+            text: 'No results.'
+          })
+        end
+      end
+    end
+
+    context 'when a single user exists' do
+      before do
+        seed_active_user(
+          id: 1,
+          email_id: 1,
+          email: email,
+          profile_id: score.id,
+          event_id: 1
+        )
+      end
+
+      it 'responds with the user card' do
+        Sidekiq::Testing.inline! do
+          subject
+
+          expect(slack).to have_received(:respond_with_url).with(response_url, {
+            fallback: 'Upgrade your Slack client to use messages like these.',
+            color: '#E3E4E6',
+            mrkdwn: true,
+            mrkdwn_in: ['text'],
+            title: email,
+            thumb_url: 'https://www.gravatar.com/avatar/c160f8cc69a4f0bf2b0362752353d060',
+            text: "Score: *0.0* *(0.0)*\n\n*ACTIVITY \n* - visited site: 1\n"
           })
         end
       end
     end
 
     context 'when multiple users exists' do
+      before do
+        seed_active_user(
+          id: 2,
+          email_id: 1,
+          email: 'alice2@example.com',
+          profile_id: score.id,
+          event_id: 1
+        )
+        seed_active_user(
+          id: 3,
+          email_id: 1,
+          email: 'alice3@example.com',
+          profile_id: score.id,
+          event_id: 1
+        )
+      end
+
       it 'responds with the list view' do
         Sidekiq::Testing.inline! do
           subject
 
           expect(slack).to have_received(:respond_with_url).with(response_url, {
-            text: ''
+            text: "<http://localhost:3000/scores/#{score.id}/users/2|alice2@example.com> *0.0* (0.0)\n<http://localhost:3000/scores/#{score.id}/users/3|alice3@example.com> *0.0* (0.0)"
           })
         end
       end
@@ -349,7 +379,7 @@ RSpec.describe 'POST /webhooks/slack/action' do
     end
   end
 
-  context 'when a `/sherlock account query` command is sent' do
+  xcontext 'when a `/sherlock account query` command is sent' do
     let(:params) do
       {
         team_id: team_id,

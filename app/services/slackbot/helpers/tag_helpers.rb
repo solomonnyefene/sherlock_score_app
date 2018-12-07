@@ -70,23 +70,27 @@ module Slackbot
       end
 
       def change(value)
-        prefix = value > 0 ? '+' : ''
+        prefix = value.to_f > 0 ? '+' : ''
 
-        "(#{prefix}#{value})"
+        "(#{prefix}#{value.to_f})"
       end
 
       def user_score_text(info)
         return '' unless info
 
-        "Score: #{bold(info[:score])} #{bold(change(info[:score_change]))}"
+        "Score: #{bold(info[:score].to_f)} #{bold(change(info[:score_change]))}"
       end
 
       def event_activity_text(info)
-        return '' unless info
+        return '' unless info.present?
 
-        activity.each_with_object(bold("ACTIVITY \n")) do |(event, count), memo|
+        info.reduce(bold("ACTIVITY \n")) do |memo, (event, count)|
           memo += " - #{event}: #{count}\n"
         end
+      end
+
+      def link_tag(text: '', url: '')
+        "<#{url}|#{text}>"
       end
 
       def gravatar_for(email)
@@ -98,11 +102,11 @@ module Slackbot
       end
 
       def user_link(score_id, user_id)
-        "https://app.sherlockscore.com/scores/#{score_id}/users/#{user_id}"
+        "#{ENV['APP_ROOT']}/scores/#{score_id}/users/#{user_id}"
       end
 
       def account_link(score_id, account_id)
-        "https://app.sherlockscore.com/scores/#{score_id}/accounts/#{account_id}"
+        "#{ENV['APP_ROOT']}/scores/#{score_id}/accounts/#{account_id}"
       end
     end
   end

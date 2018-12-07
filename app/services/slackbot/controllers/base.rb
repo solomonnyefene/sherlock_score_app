@@ -19,7 +19,7 @@ module Slackbot
         slack.respond_with_url(request[:response_url], response)
       end
 
-      def render_error(message)
+      def render_error(message = DEFAULT_ERROR)
         render(text: message || DEFAULT_ERROR)
       end
 

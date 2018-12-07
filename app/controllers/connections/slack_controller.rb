@@ -2,8 +2,6 @@ module Connections
   class SlackController < ApplicationController
     skip_before_action :verify_authenticity_token # per https://github.com/GeekPark/gpk_account/issues/183
 
-    after_action :track_slash_commands, only: :action
-
     def action
       render plain: params[:challenge] if params[:challenge]
 
