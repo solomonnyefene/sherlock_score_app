@@ -67,7 +67,7 @@ module Slackbot
 
       def multiple_accounts(accounts)
         {
-          text: accounts.map do |account_info|
+          text: "Here are the top #{accounts.count} results:\n" + accounts.map do |account_info|
             info = account_info.deep_symbolize_keys
 
             [

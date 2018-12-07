@@ -35,7 +35,7 @@ module Slackbot
       def user_card(user_info, activity_info)
         username = user_info[:email] || user_info[:tracking_id]
         {
-          text: '',
+          text: "I've found one user matching that query:",
           attachments: [
             {
               fallback: FALLBACK,
