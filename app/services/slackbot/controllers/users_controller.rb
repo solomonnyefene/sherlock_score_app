@@ -61,9 +61,9 @@ module Slackbot
         {
           text: users.map do |user_info|
             [
-              user_link(user_info[:id]),
+              user_link(score.id, user_info[:id]),
               bold(user_info[:score]),
-              change(info[:score_change]),
+              change(user_info[:score_change]),
             ].join(' ')
           end.join("\n")
         }

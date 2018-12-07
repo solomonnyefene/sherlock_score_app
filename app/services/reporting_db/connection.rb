@@ -9,6 +9,7 @@ module ReportingDB
     include ParticleQueries
     include ScoresQueries
     include SegmentsQueries
+    include SlackbotQueries
     include Writes
     include GroupQueries
     include IntegrationWorkerQueries

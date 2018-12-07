@@ -29,6 +29,8 @@ module Slackbot
       # /sherlock account
       elsif command.args == %w[account]
         { controller: 'Slackbot::Controllers::HelpController', action: 'accounts_topic' }
+      elsif command.args.first == 'account'
+        { controller: 'Slackbot::Controllers::AccountsController', action: 'show' }
       # /sherlock segment
       elsif command.args == %w[segment]
         { controller: 'Slackbot::Controllers::HelpController', action: 'segments_topic' }
@@ -40,6 +42,8 @@ module Slackbot
     def self.match_webhooks(message)
       if message.callback_id == 'help_topic'
         { controller: 'Slackbot::Controllers::HelpController', action: 'topic' }
+      elsif message.callback_id.to_s.split(':').first == 'daily'
+        { controller: 'Slackbot::Controllers::ScheduledController', action: 'daily' }
       else
         default
       end

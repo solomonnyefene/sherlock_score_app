@@ -97,8 +97,12 @@ module Slackbot
         end
       end
 
-      def user_link(id)
-        "https://app.sherlockscore.com/user/#{id}"
+      def user_link(score_id, user_id)
+        "https://app.sherlockscore.com/scores/#{score_id}/users/#{user_id}"
+      end
+
+      def account_link(score_id, account_id)
+        "https://app.sherlockscore.com/scores/#{score_id}/accounts/#{account_id}"
       end
     end
   end

@@ -1,0 +1,81 @@
+module Slackbot
+  module Controllers
+    class AccountsController < Slackbot::Controllers::Base
+      LIST_LIMIT = 10
+
+      def show
+        if product && score
+          with_reporting_db do |db|
+            results = db.search_globally_for_account(query_params)
+
+            if results.empty?
+              render no_results
+            # elsif results.length == 1
+              # render single_account(results[0].symbolize_keys)
+            else
+              render multiple_accounts(results)
+            end
+          end
+        else
+          render_error
+        end
+      end
+
+      private
+
+      def query_params
+        {
+          user_query: query,
+          profile_id: score.id,
+          lookback: score.lookback,
+          trait_scope: product.display_trait_scope,
+          display_trait: product.displat_trait,
+          limit: LIST_LIMIT,
+          offset: 0
+        }
+      end
+
+      def message
+        @message ||= Slackbot::IncomingMessage::Base.from_message(request)
+      end
+
+      def query
+        @query ||= message.args[1..-1].join(' ')
+      end
+
+      def with_reporting_db(&_block)
+        @db = ReportingDB::Connection.new(product.reporting_database, product.timezone)
+
+        yield @db
+
+        @db.close
+      ensure
+        @db&.close
+      end
+
+      def single_account(info)
+        activity = @db.event_breakdown_for_user(score.id, info[:id], {
+          lookback: score.lookback
+        }).each_with_object({}) do |record, memo|
+          event_name = record['name']
+
+          memo[event_name] = record['counts']
+        end
+
+        user_card(info, activity)
+      end
+
+      def multiple_accounts(accounts)
+        {
+          text: accounts.map do |account_info|
+            [
+              account_link(score.id, account_info[:id]),
+              bold(account_info[:score]),
+              change(account_info[:score_change]),
+            ].join(' ')
+          end.join("\n")
+        }
+      end
+    end
+  end
+end

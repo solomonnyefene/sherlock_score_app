@@ -2,6 +2,8 @@ module Connections
   class SlackController < ApplicationController
     skip_before_action :verify_authenticity_token # per https://github.com/GeekPark/gpk_account/issues/183
 
+    after_action :track_slash_commands, only: :action
+
     def action
       render plain: params[:challenge] if params[:challenge]
 
@@ -24,8 +26,28 @@ module Connections
 
     private
 
+    def track_slash_commands
+      message = Slackbot::IncomingMessage::Base.from_message(slackbot_params)
+
+      if message.valid? && message.command?
+        batched_events = product&.account&.users.to_a.map do |user|
+          {
+            type: 'track',
+            userId: user.email,
+            event: 'Ran Slack Command'
+          }
+        end
+      end
+    end
+
+    def segmentio
+      @segmentio ||= Providers::Segment.new(ENV['SEGMENT_WRITE_KEY'])
+    end
+
     def slackbot_params
-      params.permit(:team_id, :response_url, :payload, :command, :text, :callback_id).merge(
+      @slackbot_params ||= params.permit(
+        :team_id, :response_url, :payload, :command, :text, :callback_id
+      ).merge(
         event: params[:event]&.permit! || {}
       ).to_h
     end
