@@ -57,11 +57,11 @@ module ReportingDB
             AND user_groups.group_id NOT IN (#{BLACKLISTED_GROUPS})
           GROUP BY user_groups.group_id
         )
-        WHERE name LIKE CONCAT('%', ?, '%')
+        WHERE LOWER(name) LIKE CONCAT('%', ?, '%')
         LIMIT ?
         OFFSET ?
       ].squish, lookback, lookback, lookback, profile_id, lookback, lookback, profile_id,
-        lookback, lookback, profile_id, lookback, profile_id, display_trait, user_query, limit, offset).to_a
+        lookback, lookback, profile_id, lookback, profile_id, display_trait, user_query.downcase, limit, offset).to_a
     end
 
     def search_globally_for_accounts_with_group_scoped_name(user_query: '', profile_id:, lookback: 7, display_trait:, limit: 10, offset: 0)
@@ -115,11 +115,11 @@ module ReportingDB
           ON trv.group_id = group_scores.group_id
           AND trv.trait_name = ?
         WHERE group_scores.group_id NOT IN (#{BLACKLISTED_GROUPS})
-          AND trv.last_value LIKE CONCAT('%', ?, '%')
+          AND LOWER(trv.last_value) LIKE CONCAT('%', ?, '%')
         LIMIT ?
         OFFSET ?
       ].squish, lookback, lookback, lookback, profile_id, lookback, lookback, profile_id,
-        lookback, lookback, profile_id, lookback, profile_id, display_trait, user_query, limit, offset).to_a
+        lookback, lookback, profile_id, lookback, profile_id, display_trait, user_query.downcase, limit, offset).to_a
     end
   end
 end
