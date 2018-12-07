@@ -29,6 +29,12 @@ module Slackbot
         ).first
       end
 
+      def score
+        @score ||= (
+          connection_authorization&.connections&.first&.score || product&.scores&.first
+        )
+      end
+
       def credentials
         @credentials ||= connection_authorization&.credentials
       end

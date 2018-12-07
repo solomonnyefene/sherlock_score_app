@@ -35,11 +35,6 @@ module Slackbot
         @query ||= message.args[1..-1].join(' ')
       end
 
-      # TODO: Need to pull score from context
-      def score
-        @score = product&.scores&.first
-      end
-
       def with_reporting_db(&_block)
         @db = ReportingDB::Connection.new(product.reporting_database, product.timezone)
 
