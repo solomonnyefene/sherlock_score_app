@@ -36,14 +36,7 @@ namespace :scores do
         begin
           connection = ReportingDB::Connection.new(product.reporting_database, product.timezone)
 
-          scores = connection.query(%[
-            SELECT DISTINCT(profile_id) FROM profile_users;
-          ].squish)
-
-          scores.each do |score|
-            score = Score.find_by(id: score['profile_id'])
-            next if !score
-            
+          Score.where(product_id: product.id).each do |score|            
             Rails.logger.info("Replacing default segments for score profile #{score.id}")
 
             transaction = ActiveRecord::Base.transaction do
