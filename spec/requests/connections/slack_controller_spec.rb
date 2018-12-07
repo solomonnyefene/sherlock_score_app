@@ -289,7 +289,7 @@ RSpec.describe 'POST /webhooks/slack/action' do
     after { Timecop.return }
 
     context 'when no users exist' do
-      it 'responds with the user card' do
+      it 'responds with no results' do
         Sidekiq::Testing.inline! do
           subject
 
@@ -379,7 +379,21 @@ RSpec.describe 'POST /webhooks/slack/action' do
     end
   end
 
-  xcontext 'when a `/sherlock account query` command is sent' do
+  context 'when a `/sherlock account query` command is sent' do
+    let(:name) { 'watson media ltd' }
+    let(:event) { seed_event(id: 1, name: 'visited site') }
+    let(:product) { create(:product) }
+    let(:score) { create(:score, product: product) }
+    let!(:auth) do
+      create(:connection_authorization, {
+        integration: 'slack',
+        product: product,
+        credentials: credentials,
+        metadata: {
+          team_id: team_id
+        }
+      })
+    end
     let(:params) do
       {
         team_id: team_id,
@@ -390,10 +404,31 @@ RSpec.describe 'POST /webhooks/slack/action' do
     end
 
     before do
-
+      Timecop.freeze('2018-12-07T00:00:00Z')
+      create(:connection, {
+        connection_authorization: auth,
+        score: score,
+        product: product,
+        active: true,
+        integration: 'slack'
+      })
     end
 
-    context 'when multiple accounts exists' do
+    after { Timecop.return }
+
+    context 'when no accounts exists' do
+      it 'responds with no results' do
+        Sidekiq::Testing.inline! do
+          subject
+
+          expect(slack).to have_received(:respond_with_url).with(response_url, {
+            text: 'No results.'
+          })
+        end
+      end
+    end
+
+    xcontext 'when multiple accounts exists' do
       it 'responds with the list view' do
         Sidekiq::Testing.inline! do
           subject
