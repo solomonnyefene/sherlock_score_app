@@ -41,6 +41,14 @@ module Slackbot
       elsif command.args == %w[segment]
         { controller: 'Slackbot::Controllers::HelpController', action: 'segments_topic' }
 
+      # /sherlock top users
+      elsif command.args == %w[top users]
+        { controller: 'Slackbot::Controllers::UsersController', action: 'top' }
+
+      # /sherlock top accounts
+      elsif command.args == %w[top accounts]
+        { controller: 'Slackbot::Controllers::AccountsController', action: 'top' }
+
       else
         default
       end

@@ -3,6 +3,22 @@ module Slackbot
     class UsersController < Slackbot::Controllers::Base
       LIST_LIMIT = 10
 
+      def top
+        if product && score
+          with_reporting_db do |db|
+            results = db.top_active_users(score.id, lookback: score.lookback)
+
+            if results.empty?
+              render no_results
+            else
+              render multiple_users(results)
+            end
+          end
+        else
+          render_error
+        end
+      end
+
       def show
         if product && score
           with_reporting_db do |db|
