@@ -120,7 +120,7 @@ RSpec.describe 'POST /registrations' do
 
             expect(product).to be
             expect(product.km_auth_token).to eq payload[:token]
-            expect(product.reporting_database).to eq "score_data_#{payload[:product_id]}"
+            expect(product.reporting_database).to eq "sherlock_data_#{payload[:km_key]}"
             expect(product.km_key).to eq payload[:km_key]
             expect(product.timezone).to eq timezone
             expect(product.account_id_mapping).to eq 'group id'
