@@ -25,34 +25,48 @@ class Product < ApplicationRecord
   }
 
   def display_trait
-    set_trait = with_reporting_db do |db|
-      if db.has_group_traits?
-        account_display_name_mapping || DISPLAY_TRAIT_FALLBACKS.find do |trait|
-          db.group_trait_exists?(trait)
-        end
-      else
-        account_display_name_mapping
-      end
-    end
-
-    set_trait || NO_TRAIT
+    reporting_db_state[:display_trait]
   end
 
   def id_trait
-    with_reporting_db do |db|
-      db.has_group_traits? ? GROUP_SCOPE_TRAIT : (account_id_mapping || NO_TRAIT)
-    end
+    reporting_db_state[:id_trait]
   end
 
   def display_trait_scope
-    return GROUP_SCOPE if account_id_mapping == GROUP_SCOPE_TRAIT
-
-    with_reporting_db do |db|
-      db.has_group_traits? ? GROUP_SCOPE : USER_SCOPE
-    end
+    reporting_db_state[:display_trait_scope]
   end
 
   private
+
+  def reporting_db_state
+    @reporting_db_state ||= with_reporting_db do |db|
+      has_group_traits = db.has_group_traits?
+
+      id_trait = has_group_traits ? GROUP_SCOPE_TRAIT : account_id_mapping
+
+      display_trait = if has_group_traits
+                        account_display_name_mapping || DISPLAY_TRAIT_FALLBACKS.find do |trait|
+                          db.group_trait_exists?(trait)
+                        end
+                      else
+                        account_display_name_mapping
+                      end
+
+      display_trait_scope = if account_id_mapping == GROUP_SCOPE_TRAIT
+                              GROUP_SCOPE
+                            elsif has_group_traits
+                              GROUP_SCOPE
+                            else
+                              USER_SCOPE
+                            end
+
+      {
+        id_trait: id_trait || NO_TRAIT,
+        display_trait: display_trait || NO_TRAIT,
+        display_trait_scope: display_trait_scope
+      }
+    end
+  end
 
   def with_reporting_db(&_block)
     db = ReportingDB::Connection.new(reporting_database, timezone)
