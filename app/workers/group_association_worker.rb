@@ -8,8 +8,6 @@ class GroupAssociationWorker
     @product = Product.find(product_id)
 
     with_reporting_db do |db|
-      escaped_trait = db.escape(@product.id_trait)
-
       logfmt(msg: "Populating #{TABLE_NAME} table")
 
       txn_successful = db.transaction do |txn|
@@ -33,9 +31,9 @@ class GroupAssociationWorker
           WHERE user_trait_values.trait_id = (
             SELECT id
             FROM user_traits
-            WHERE name = "#{escaped_trait}"
+            WHERE name = ?
           )
-        ].squish)
+        ].squish, @product.id_trait)
 
         logfmt(msg: "Inserted new records into #{TABLE_NAME}_tmp table")
 
