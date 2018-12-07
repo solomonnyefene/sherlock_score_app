@@ -54,7 +54,6 @@ namespace :reporting_databases do
 
         rescue Mysql2::Error => e
           Rails.logger.warn(e.message)
-          next
         ensure
           db&.close
         end
