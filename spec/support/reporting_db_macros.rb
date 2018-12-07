@@ -1,12 +1,16 @@
 module ReportingDBMacros
   def seed_active_user(id: 1, email_id: 1, email: 'alice@example.com', profile_id:, event_id:)
-    seed_user(id: id)
-    seed_user_trait(
-      user_id: id,
-      trait_id: email_id,
-      trait_value: email,
-      trait_name: 'email'
-    )
+    seed_user(id: id, tracking_id: email)
+    begin
+      seed_user_trait(
+        user_id: id,
+        trait_id: email_id,
+        trait_value: email,
+        trait_name: 'email'
+      )
+    rescue Exception => e
+      p e.message
+    end
     seed(
       table: 'profile_users',
       columns: %w[user_id profile_id],
