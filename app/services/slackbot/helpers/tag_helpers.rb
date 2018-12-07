@@ -34,19 +34,23 @@ module Slackbot
 
       def user_card(user_info, activity_info)
         username = user_info[:email] || user_info[:tracking_id]
-
         {
-          fallback: FALLBACK,
-          color: GREY,
-          title: username,
-          thumb_url: gravatar_for(username),
-          text: [
-            user_score_text(user_info),
-            event_activity_text(activity_info)
-          ].join("\n\n"),
-          mrkdwn: true,
-          mrkdwn_in: ['text'],
-        }.compact
+          text: '',
+          attachments: [
+            {
+              fallback: FALLBACK,
+              color: GREY,
+              thumb_url: gravatar_for(username),
+              title: username,
+              text: [
+                user_score_text(user_info),
+                event_activity_text(activity_info)
+              ].join("\n\n"),
+              mrkdwn: true,
+              mrkdwn_in: ['text'],
+            }.compact
+          ]
+        }
       end
 
       def bold(text)
