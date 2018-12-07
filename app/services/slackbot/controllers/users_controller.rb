@@ -75,18 +75,27 @@ module Slackbot
 
       def multiple_users(users)
         {
-          text: "Here are the top #{users.count} results:\n\n#{bold('User | Score | Change')}\n" + users.map do |user_info|
-            info = user_info.deep_symbolize_keys
+          text: "Here are the top #{users.count} results:",
+          attachments: [
+            {
+              fallback: FALLBACK,
+              color: GREY,
+              text: "#{bold('User | Score | Change')}\n" + users.map do |user_info|
+                info = user_info.deep_symbolize_keys
 
-            [
-              link_tag(
-                url: user_link(score.id, info[:id]),
-                text: info[:email] || info[:tracking_id]
-              ),
-              bold(to_score(info[:score])),
-              change(info[:score_change]),
-            ].join(' ')
-          end.join("\n")
+                [
+                  link_tag(
+                    url: user_link(score.id, info[:id]),
+                    text: info[:email] || info[:tracking_id]
+                  ),
+                  bold(to_score(info[:score])),
+                  change(info[:score_change]),
+                ].join(' ')
+              end.join("\n"),
+              mrkdwn: true,
+              mrkdwn_in: ['text'],
+            }.compact
+          ]
         }
       end
     end

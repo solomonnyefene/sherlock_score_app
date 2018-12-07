@@ -363,7 +363,16 @@ RSpec.describe 'POST /webhooks/slack/action' do
           subject
 
           expect(slack).to have_received(:respond_with_url).with(response_url, {
-            text: "Here are the top 2 results:\n\n*User | Score | Change*\n<http://localhost:3000/scores/#{score.id}/users/2|alice2@example.com> *0.0* (0.0)\n<http://localhost:3000/scores/#{score.id}/users/3|alice3@example.com> *0.0* (0.0)"
+            text: 'Here are the top 2 results:',
+            attachments: [
+              {
+                fallback: 'Upgrade your Slack client to use messages like these.',
+                color: '#E3E4E6',
+                text: "*User | Score | Change*\n<http://localhost:3000/scores/#{score.id}/users/2|alice2@example.com> *0.0* (0.0)\n<http://localhost:3000/scores/#{score.id}/users/3|alice3@example.com> *0.0* (0.0)",
+                mrkdwn: true,
+                mrkdwn_in: ['text'],
+              }
+            ]
           })
         end
       end

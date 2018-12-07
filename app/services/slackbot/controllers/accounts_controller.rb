@@ -87,18 +87,27 @@ module Slackbot
 
       def multiple_accounts(accounts)
         {
-          text: "Here are the top #{accounts.count} results:\n\n#{bold('Account | Score | Change')}\n" + accounts.map do |account_info|
-            info = account_info.deep_symbolize_keys
+          text: "Here are the top #{accounts.count} results:",
+          attachments: [
+            {
+              fallback: FALLBACK,
+              color: GREY,
+              text: "#{bold('Account | Score | Change')}\n" + accounts.map do |account_info|
+                info = account_info.deep_symbolize_keys
 
-            [
-              link_tag(
-                url: account_link(score.id, info[:id]),
-                text: info[:name]
-              ),
-              bold(to_score(info[:score])),
-              change(info[:score_change]),
-            ].join(' ')
-          end.join("\n")
+                [
+                  link_tag(
+                    url: account_link(score.id, info[:id]),
+                    text: info[:name]
+                  ),
+                  bold(to_score(info[:score])),
+                  change(info[:score_change]),
+                ].join(' ')
+              end.join("\n"),
+              mrkdwn: true,
+              mrkdwn_in: ['text'],
+            }.compact
+          ]
         }
       end
     end
