@@ -59,7 +59,7 @@ module Slackbot
 
       def multiple_users(users)
         {
-          text: "Here are the top #{users.count} results:\n\n#{bold('user|score|change')}\n" + users.map do |user_info|
+          text: "Here are the top #{users.count} results:\n\n#{bold('User | Score | Change')}\n" + users.map do |user_info|
             info = user_info.deep_symbolize_keys
 
             [

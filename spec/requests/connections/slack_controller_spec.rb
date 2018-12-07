@@ -332,7 +332,7 @@ RSpec.describe 'POST /webhooks/slack/action' do
                 mrkdwn_in: ['text'],
                 title: email,
                 thumb_url: 'https://www.gravatar.com/avatar/c160f8cc69a4f0bf2b0362752353d060',
-                text: "Score: *0.0* *(0.0)*\n\n*ACTIVITY*\n_visited site_: 1 time\n"
+                text: "Score: *0.0* *(0.0)*\n\n*Activity* _(last 7 days)_\nvisited site: 1 time\n"
               }
             ]
           })
@@ -363,7 +363,7 @@ RSpec.describe 'POST /webhooks/slack/action' do
           subject
 
           expect(slack).to have_received(:respond_with_url).with(response_url, {
-            text: "Here are the top 2 results:\n\n*user|score|change*\n<http://localhost:3000/scores/#{score.id}/users/2|alice2@example.com> *0.0* (0.0)\n<http://localhost:3000/scores/#{score.id}/users/3|alice3@example.com> *0.0* (0.0)"
+            text: "Here are the top 2 results:\n\n*User | Score | Change*\n<http://localhost:3000/scores/#{score.id}/users/2|alice2@example.com> *0.0* (0.0)\n<http://localhost:3000/scores/#{score.id}/users/3|alice3@example.com> *0.0* (0.0)"
           })
         end
       end
