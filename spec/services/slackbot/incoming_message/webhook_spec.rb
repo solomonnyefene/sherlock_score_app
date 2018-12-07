@@ -1,12 +1,12 @@
 require 'rails_helper'
 
 RSpec.describe Slackbot::IncomingMessage::Webhook do
-  let(:payload) { 'foo' }
+  let(:payload) { { callback_id: callback_id }.to_json }
   let(:event) { 'bar' }
   let(:callback_id) { 'abc123' }
 
   subject do
-    described_class.new(payload: payload, event: event, callback_id: callback_id)
+    described_class.new(payload: payload, event: event)
   end
 
   it_behaves_like :incoming_messages
@@ -14,10 +14,9 @@ RSpec.describe Slackbot::IncomingMessage::Webhook do
   describe 'validations' do
     it 'can be valid' do
       instance = described_class.new(
-        payload: { foo: 'bar' }.to_json,
+        payload: { callback_id: callback_id }.to_json,
         event: 'foobar',
         team_id: '123abc',
-        callback_id: callback_id,
         response_url: 'https://www.example.com',
       )
 
@@ -39,7 +38,7 @@ RSpec.describe Slackbot::IncomingMessage::Webhook do
     # end
 
     it 'expects callback ID to be defined' do
-      instance = described_class.new(callback_id: nil)
+      instance = described_class.new(payload: {}.to_json)
 
       expect(instance.valid?).to eq false
       expect(instance.errors.full_messages).to include "Callback can't be blank"

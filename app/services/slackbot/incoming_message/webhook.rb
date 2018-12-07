@@ -1,7 +1,7 @@
 module Slackbot
   module IncomingMessage
     class Webhook < Slackbot::IncomingMessage::Base
-      attr_reader :payload, :callback_id, :event
+      attr_reader :event
 
       validates :payload, presence: true
       validates :callback_id, presence: true
@@ -10,9 +10,20 @@ module Slackbot
       def initialize(raw_message)
         super(raw_message)
 
-        @payload = raw_message[:payload]
-        @callback_id = raw_message[:callback_id]
+        @payload_json = raw_message[:payload]
         @event = raw_message[:event]
+      end
+
+      def payload
+        @payload ||= Oj.load(@payload_json, symbol_keys: true)
+      end
+
+      def team_id
+        super || payload[:team][:id]
+      end
+
+      def callback_id
+        payload[:callback_id]
       end
 
       def webhook?
