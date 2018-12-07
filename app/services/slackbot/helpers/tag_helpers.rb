@@ -92,8 +92,12 @@ module Slackbot
       def event_activity_text(info)
         return '' unless info.present?
 
-        info.reduce(bold('ACTIVITY') + "\n") do |memo, (event, count)|
-          memo += "#{italics(event)}: #{count} #{'time'.pluralize(count)}\n"
+        lookback = score&.lookback || 7
+        lookback_days = italics("(last #{lookback} days)")
+        header = "#{bold('Activity')} #{lookback_days}\n"
+
+        info.reduce(header) do |memo, (event, count)|
+          memo += "#{event}: #{count} #{'time'.pluralize(count)}\n"
         end
       end
 

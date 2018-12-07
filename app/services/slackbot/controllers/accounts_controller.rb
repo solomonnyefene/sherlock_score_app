@@ -3,6 +3,26 @@ module Slackbot
     class AccountsController < Slackbot::Controllers::Base
       LIST_LIMIT = 10
 
+      def top
+        if product && score
+          with_reporting_db do |db|
+            results = db.top_accounts(score.id, {
+              lookback: score.lookback,
+              display_trait: product.display_trait,
+              trait_scope: product.display_trait_scope
+            })
+
+            if results.empty?
+              render no_results
+            else
+              render multiple_accounts(results)
+            end
+          end
+        else
+          render_error
+        end
+      end
+
       def show
         if product && score
           with_reporting_db do |db|
@@ -67,7 +87,7 @@ module Slackbot
 
       def multiple_accounts(accounts)
         {
-          text: "Here are the top #{accounts.count} results:\n" + accounts.map do |account_info|
+          text: "Here are the top #{accounts.count} results:\n\n#{bold('Account | Score | Change')}\n" + accounts.map do |account_info|
             info = account_info.deep_symbolize_keys
 
             [
