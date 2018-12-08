@@ -24,7 +24,6 @@ const RateCompare = ({ value, baseComparison }) => {
 
   return (
     <div className={ styles.container }>
-      <div className={ styles.number }>{ round(widthOffset, 0) }%</div>
       <div className={ styles.bar }>
         <div
           className={ styles.fill }
@@ -32,6 +31,11 @@ const RateCompare = ({ value, baseComparison }) => {
         >
           <div className={ styles.fillInside } />
         </div>
+      </div>
+      <div className={ styles.label }>
+        <span>Worse</span>
+        <span>Even</span>
+        <span>Better</span>
       </div>
     </div>
   )
