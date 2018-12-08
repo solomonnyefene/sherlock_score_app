@@ -1,23 +1,18 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
-import { observer, PropTypes as MobxTypes } from 'mobx-react';
+import { observer } from 'mobx-react';
 import { Redirect } from 'react-router';
 import { withRouter } from 'react-router-dom';
-import { injectStores } from 'lib/stores';
+
+import { usersSegmentPath } from 'features/segments/routes/helpers';
 import Distribution from 'features/dashboard/components/chart_with_tabs/distribution';
 
-const stores = {
-  scoresStore: 'scoresStore'
-};
-
 @withRouter
-@injectStores(stores)
 @observer
 class DistributionContainer extends Component {
   static propTypes = {
     quantiles: PropTypes.array.isRequired,
     total: PropTypes.number,
-    scoresStore: MobxTypes.observableObject.isRequired,
     history: PropTypes.object.isRequired,
   };
 
@@ -26,34 +21,33 @@ class DistributionContainer extends Component {
   };
 
   state = {
-    accountSegment: null,
-    redirectToAccountSegment: false,
+    userSegment: null,
+    redirectToUserSegment: false,
   };
 
   _handleClick = ({ activePayload: [{ payload: { segmentId } }] }) => {
     this.setState({
-      accountSegment: segmentId,
-      redirectToAccountSegment: true,
+      userSegment: segmentId,
+      redirectToUserSegment: true,
     });
   };
 
   render () {
     const {
-      accountSegment,
-      redirectToAccountSegment,
+      userSegment,
+      redirectToUserSegment,
     } = this.state;
 
     const {
       total,
       quantiles,
-      scoresStore,
     } = this.props;
 
-    if (redirectToAccountSegment) {
+    if (redirectToUserSegment) {
       return (
         <Redirect to={{
-          pathname: `/scores/${scoresStore.currentScoreId}/users`,
-          state: { selectedSegmentId: accountSegment },
+          pathname: usersSegmentPath(),
+          state: { selectedSegmentId: userSegment },
         }} />
       );
     }
