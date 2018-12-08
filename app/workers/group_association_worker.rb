@@ -96,6 +96,8 @@ class GroupAssociationWorker
       trait_scope: @product.display_trait_scope,
       display_trait: @product.display_trait
     }
+  rescue
+    {}
   end
 
   def default_log_params
