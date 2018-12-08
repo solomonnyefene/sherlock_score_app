@@ -4,19 +4,22 @@ import { round } from 'util/format';
 
 const RateCompare = ({ value, baseComparison }) => {
   let widthOffset = value - baseComparison;
+  let marginLeft = 0;
 
-  if (widthOffset > 50) {
+  if (widthOffset >= 40) {
     widthOffset = 50;
+    marginLeft = '-40px';
   } else if (widthOffset < -50) {
     widthOffset = -50;
   } else if ((widthOffset >= 0 && widthOffset <= 2)
     || (widthOffset <= 0 && widthOffset >= -2)) {
     widthOffset = 0;
+    marginLeft = '-20px';
   }
 
   const fillStyle = {
+    marginLeft,
     left: 50 + widthOffset + '%',
-    marginLeft: widthOffset === 0 ? '-20px' : 0,
   };
 
   return (
