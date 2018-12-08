@@ -35,7 +35,7 @@ class RefreshWorker
     log(message, :error)
 
   ensure
-    db.close
+    db&.close
   end
 
   private
