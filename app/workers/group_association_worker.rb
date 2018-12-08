@@ -44,7 +44,7 @@ class GroupAssociationWorker
 
         logfmt(msg: "Rebuilding #{TABLE_NAME} table")
 
-        txn.execute("TRUNCATE #{TABLE_NAME}")
+        txn.execute("DELETE FROM #{TABLE_NAME}")
 
         txn.query(%[
           INSERT IGNORE INTO #{TABLE_NAME} (user_id, group_id)
