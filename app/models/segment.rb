@@ -233,8 +233,8 @@ class Segment < ApplicationRecord
           type: 'and',
           operands: [
             {
-              negate: false,
-              comparison_mode: 'less_than',
+              negate: true,
+              comparison_mode: 'greater_than',
               score_id: score.id,
               comparison_string: 10,
               type: 'score_trend'
@@ -496,8 +496,8 @@ class Segment < ApplicationRecord
           type: 'and',
           operands: [
             {
-              negate: false,
-              comparison_mode: 'less_than',
+              negate: true,
+              comparison_mode: 'greater_than',
               score_id: score.id,
               comparison_string: 10,
               type: 'score_trend'

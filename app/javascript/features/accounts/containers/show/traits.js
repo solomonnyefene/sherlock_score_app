@@ -47,7 +47,9 @@ export default ({ totaPeopleCount, totalActivePeopleCount, firstSeen, lastSeen, 
           && trait.name !== 'created_at';
       }
     );
-    mappedTraits = mappedTraits.concat(filteredAccountTraits);
+    mappedTraits = mappedTraits
+      .concat(filteredAccountTraits)
+      .filter(trait => trait.value || trait.lastValue);
   }
 
   return <TraitList traits={mappedTraits} />;

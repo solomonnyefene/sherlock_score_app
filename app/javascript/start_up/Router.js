@@ -3,17 +3,12 @@ import React, { Component } from 'react';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import { Route, Switch, Redirect, withRouter } from 'react-router-dom';
 import Dashboard from 'features/dashboard/containers/dashboard';
-import Preview from 'preview';
 import Users from 'features/users/containers/index';
 import UserDetails from 'features/users/containers/show/details';
 import Accounts from 'features/accounts/containers/index';
 import AccountDetails from 'features/accounts/containers/show/details';
 import Activity from 'activity';
 import ActivityDetails from 'activity/details';
-import SegmentsIndex from 'features/segments/containers/index/index';
-import SegmentsShow from 'features/segments/containers/show/show';
-import SegmentsNew from 'features/segments/containers/new/new';
-import SegmentsEdit from 'features/segments/containers/edit/edit';
 import NewScore from 'features/score/containers/new';
 import EditScore from 'features/score/containers/edit';
 import Settings from 'settings';
@@ -130,12 +125,6 @@ class Router extends Component {
           exact
           path="/scores/:id/destinations/:provider/configure"
           render={props => <ConfigureDestination {...props} {...routeProps} />}
-        />
-        <Route
-          path="/preview"
-          component={({ location: { state: { filter = {} } } }) =>
-            <Preview product={product} filter={Filters.parse(filter, product)} />
-          }
         />
         <Route
           path="/settings"

@@ -1,30 +1,79 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React, { Component } from 'react';
+import { Redirect } from 'react-router';
+import PropTypes from 'prop-types';
 
 import Badge from 'components/badge';
 import styles from './segments.scss';
+import {
+  usersSegmentPath,
+  accountsSegmentPath,
+} from 'features/segments/routes/helpers';
 
-export default ({ scoreId, segments, label = 'account' }) => {
-  let content = <p>-</p>;
+class Segments extends Component {
+  static propTypes = {
+    label: PropTypes.string,
+    segments: PropTypes.array,
+  };
 
-  if (segments) {
-    content = !segments.length
+  static defaultProps = {
+    label: 'account',
+  };
+
+  state = {
+    clickedSegment: null,
+    redirectToSegment: false,
+  };
+
+  _handleClick = segmentId => {
+    this.setState({
+      clickedSegment: segmentId,
+      redirectToSegment: true,
+    });
+  };
+  
+  render () {
+    const {
+      clickedSegment,
+      redirectToSegment,
+    } = this.state;
+
+    const {
+      label,
+      segments,
+    } = this.props;
+
+    if (redirectToSegment) {
+      return (
+        <Redirect to={{
+          state: { selectedSegmentId: clickedSegment },
+          pathname: label === 'user' ? usersSegmentPath() : accountsSegmentPath(),
+        }} />
+      );
+    }
+
+    let content = <p>-</p>;
+
+    content = !segments || !segments.length
       ? <p>No segments yet for this {label}.</p>
       : segments.map(segment => (
-        <div key={segment.id} className={styles.segment}>
-          <Link to={`/scores/${scoreId}/segments/${segment.id}`}>
-            <Badge>{segment.name}</Badge>
-          </Link>
+        <div
+          key={segment.id}
+          className={styles.segment}
+          onClick={() => this._handleClick(segment.id)}
+        >
+          <Badge>{segment.name}</Badge>
         </div>
       ));
-  }
-
-  return (
-    <div className={styles.segmentsContainer}>
-      <h5>Segments</h5>
-      <div className={styles.segments}>
-        {content}
+  
+    return (
+      <div className={styles.segmentsContainer}>
+        <h5>Segments</h5>
+        <div className={styles.segments}>
+          {content}
+        </div>
       </div>
-    </div>
-  );
+    );
+  }
 };
+
+export default Segments;

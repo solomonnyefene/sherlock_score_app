@@ -7,6 +7,7 @@ import isNil from 'lodash/isNil';
 import lookup from 'decorators/simple_lookup_with_pagination';
 import { injectStores } from 'lib/stores';
 import ActivityTable from 'features/users/components/index/activity_table';
+import { track } from 'util/track';
 
 const path = ({ scoresStore, order, by, limit, offset, segment, lookback }) => {
   const scoreId = scoresStore.currentScoreId;
@@ -51,6 +52,10 @@ class ActivityTableContainer extends React.Component {
     handleSort: PropTypes.func.isRequired,
     handleOffset: PropTypes.func.isRequired
   };
+
+  componentDidMount() {
+    track('User activity breakdown viewed');
+  }
 
   render () {
     const { lookup, handleSort, handleOffset, offset } = this.props;

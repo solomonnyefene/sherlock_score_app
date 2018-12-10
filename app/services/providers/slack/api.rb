@@ -29,6 +29,8 @@ module Providers
         # TODO: Be responsible for stripping `http:` or `https:`
         # instead of the caller.
         post(url, message.merge(post_params), { content_type: 'application/json' })
+      rescue Faraday::ParsingError => e
+        raise unless e.message.include?("unexpected token at 'ok'")
       end
 
       def fetch_channels

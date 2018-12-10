@@ -2,6 +2,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import find from 'lodash/find';
 import isFunction from 'lodash/isFunction';
+import { observer } from 'mobx-react';
 
 import Heading from 'components/layout/heading';
 import SegmentsMenu from 'components/segments_menu';
@@ -15,9 +16,11 @@ import UsersTable from 'features/users/containers/index/users_table';
 import ActivityTable from 'features/users/containers/index/activity_table';
 import NewContainer from 'features/segments/containers/new/new';
 import Edit from 'features/segments/containers/edit/edit';
+import { track } from 'util/track';
 
 import styles from './index.scss';
 
+@observer
 class Index extends React.Component {
   static propTypes = {
     segments: PropTypes.array,
@@ -126,8 +129,13 @@ class Index extends React.Component {
     }
   };
 
-  onCreateSegment = id => {
+  onCreateSegment = (id, { name }) => {
     const { onCreateSegment } = this.props;
+    const { showCreateSegment } = this.state;
+
+    track(`User segment ${showCreateSegment ? 'created' : 'saved'}`, {
+      'Segment name': name
+    });
 
     this.resetState();
 

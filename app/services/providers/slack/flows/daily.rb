@@ -2,8 +2,6 @@ module Providers
   module Slack
     module Flows
       class Daily < Base
-
-
         DEFAULT_QUANTILE_COLORS = [
           '#62C19F',
           '#4D92DE',

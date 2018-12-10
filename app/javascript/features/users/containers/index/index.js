@@ -1,9 +1,12 @@
 import React from 'react';
 import { observer } from 'mobx-react';
 import { injectStores } from 'lib/stores';
+import { withRouter } from 'react-router-dom';
+import get from 'lodash/get';
 
 import Index from 'features/users/components/index';
 import lookup from 'decorators/simple_lookup';
+import { track } from 'util/track';
 
 const path = ({ scoresStore }) => {
   const scoreId = scoresStore.currentScoreId;
@@ -19,12 +22,23 @@ const stores = {
   segmentsStore: 'segmentsStore',
 };
 
+@withRouter
 @injectStores(stores)
 @lookup({ path, shouldUpdate })
 @observer
 class Users extends React.Component {
   state = {
     selectedSegmentId: -1,
+  };
+
+  constructor (props) {
+    super(props);
+
+    const selectedSegmentId = get(props, 'location.state.selectedSegmentId', -1);
+
+    this.state = {
+      selectedSegmentId,
+    };
   };
 
   componentDidMount () {
@@ -51,6 +65,7 @@ class Users extends React.Component {
     const { segmentsStore } = this.props;
 
     segmentsStore.segments.deleteSegment(selectedSegmentId).then(() => {
+      track('User segment deleted');
       this.onSelectSegment(null);
       this.props.reload();
     });
