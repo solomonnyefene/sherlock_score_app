@@ -2,7 +2,6 @@ import { contains, keys } from 'underscore';
 import Backbone from 'backbone';
 import ParticleBase from 'models/particle_base';
 import ValidationContext from 'util/validation_context';
-import { QUERY_API_V3_ROOT } from 'config';
 
 const VISITED_SITE_INDEX = 1;
 const PAGE_VIEW_INDEX = 3;

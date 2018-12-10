@@ -1,7 +1,6 @@
 import React, { Component } from 'react'
 import Heading from 'components/layout/heading'
 import Button from 'components/button'
-import getScore from 'components/decorators/get_score'
 import Destination from './destination'
 import allProviders from '../providers'
 import styles from './index.scss'

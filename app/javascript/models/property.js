@@ -1,7 +1,6 @@
 import Backbone from 'backbone';
 import ParticleBase from 'models/particle_base';
 import ValidationContext from 'util/validation_context';
-import { QUERY_API_V3_ROOT } from 'config';
 
 var DEFAULT_TYPE = 'automatic';
 
