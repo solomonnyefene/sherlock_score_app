@@ -1,6 +1,5 @@
 import React from 'react';
 import styles from './rate_compare.scss';
-import { round } from 'util/format';
 
 const RateCompare = ({ value, baseComparison }) => {
   let widthOffset = value - baseComparison;
@@ -11,12 +10,14 @@ const RateCompare = ({ value, baseComparison }) => {
     marginLeft = '-40px';
   } else if (widthOffset < -50) {
     widthOffset = -50;
-  } else if ((widthOffset >= 0 && widthOffset <= 2)
-    || (widthOffset <= 0 && widthOffset >= -2)) {
+  } else if ((widthOffset >= 0 && widthOffset <= 4)
+    || (widthOffset <= 0 && widthOffset >= -4)) {
     widthOffset = 0;
     marginLeft = '-20px';
   }
 
+  const isWorse = widthOffset < 0;
+  const isBetter = widthOffset > 0;
   const fillStyle = {
     marginLeft,
     left: 50 + widthOffset + '%',
@@ -24,7 +25,13 @@ const RateCompare = ({ value, baseComparison }) => {
 
   return (
     <div className={ styles.container }>
-      <div className={ styles.bar }>
+      <div
+        className={`
+          ${styles.bar}
+          ${isWorse ? styles.worse : null}
+          ${isBetter ? styles.better : null}
+        `}
+      >
         <div
           className={ styles.fill }
           style={ fillStyle }
