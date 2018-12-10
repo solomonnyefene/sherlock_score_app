@@ -4,6 +4,7 @@ import { injectStores } from 'lib/stores';
 
 import Index from 'features/users/components/index';
 import lookup from 'decorators/simple_lookup';
+import { track } from 'util/track';
 
 const path = ({ scoresStore }) => {
   const scoreId = scoresStore.currentScoreId;
@@ -51,6 +52,7 @@ class Users extends React.Component {
     const { segmentsStore } = this.props;
 
     segmentsStore.segments.deleteSegment(selectedSegmentId).then(() => {
+      track('User segment deleted');
       this.onSelectSegment(null);
       this.props.reload();
     });

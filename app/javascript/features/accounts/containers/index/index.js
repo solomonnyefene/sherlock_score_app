@@ -21,6 +21,7 @@ import Dropdown from 'components/menu_dropdown';
 import ShowFiltersButton from 'components/show_filters_button';
 import NewContainer from 'features/segments/containers/new/new';
 import Edit from 'features/segments/containers/edit/edit';
+import { track } from 'util/track';
 
 const path = ({ scoresStore }) => {
   const scoreId = scoresStore.currentScoreId;
@@ -84,6 +85,12 @@ class Accounts extends React.Component {
   };
 
   onCreateSegment = id => {
+    const { showCreateSegment } = this.state;
+
+    track(`Account segment ${showCreateSegment ? 'created' : 'saved'}`, {
+      'Segment name': name
+    });
+
     this.setState({
       showFilters: false,
     });
@@ -101,6 +108,7 @@ class Accounts extends React.Component {
     const { segmentsStore } = this.props;
 
     segmentsStore.segments.deleteSegment(selectedSegmentId).then(() => {
+      track('Account segment deleted');
       this.onSelectSegment(null);
       this.props.reload();
     });
