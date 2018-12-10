@@ -9,5 +9,8 @@ export const segmentPath = ({ id }) => (
 export const usersSegmentPath = () => (
   `/scores/${scoresStore.currentScoreId}/users`
 );
+export const accountsSegmentPath = () => (
+  `/scores/${scoresStore.currentScoreId}/accounts`
+);
 export const segmentsNewPath = () => segmentPath({ id: 'new' });
 export const segmentsEditPath = ({ id }) => `${segmentPath({ id })}/edit`;
