@@ -120,6 +120,7 @@ module App
         score_lookback: @score.lookback,
         event_lookback: @lookback,
         group_segment: @segment_id,
+        active_users: true,
         **@sort_params
       }
 
