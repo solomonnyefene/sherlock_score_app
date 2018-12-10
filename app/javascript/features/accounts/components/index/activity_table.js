@@ -113,7 +113,7 @@ export default class ActivityTable extends React.Component {
       {
         id: 'adoption',
         name: 'Adoption',
-        width: 150,
+        width: 250,
         render: ({ value }) => (
           <NumberCell
             value={
