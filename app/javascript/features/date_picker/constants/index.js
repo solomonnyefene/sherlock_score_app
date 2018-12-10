@@ -15,17 +15,17 @@ export const LAST = {
   units: 'days',
   suffix: '',
 };
-// export const TODAY = {
-//   key: 'today',
-//   value: 'today',
-//   type: 'preset',
-//   preset: 'today',
-//   label: 'today',
-//   rolling: true,
-//   unit: '',
-//   units: '',
-//   suffix: '',
-// };
+export const TODAY = {
+  key: 'today',
+  value: 'today',
+  type: 'preset',
+  preset: 'today',
+  label: 'today',
+  rolling: true,
+  unit: '',
+  units: '',
+  suffix: '',
+};
 export const YESTERDAY = {
   key: 'yesterday',
   value: 'yesterday',
@@ -141,8 +141,8 @@ export const EVER = {
 
 // Definitions for use as options in Period Pickers throughout the app.
 export const DYNAMIC = [
-  // TODAY, EXACTLY,
-  LAST, YESTERDAY, THIS_MONTH_TO_DATE, MORE_THAN, LESS_THAN, RANGE
+  // EXACTLY,
+  LAST, TODAY, YESTERDAY, THIS_MONTH_TO_DATE, MORE_THAN, LESS_THAN, RANGE
 ];
 export const FIXED = [
   // AFTER, ON, BETWEEN,
