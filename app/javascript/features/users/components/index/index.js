@@ -2,6 +2,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import find from 'lodash/find';
 import isFunction from 'lodash/isFunction';
+import { observer } from 'mobx-react';
 
 import Heading from 'components/layout/heading';
 import SegmentsMenu from 'components/segments_menu';
@@ -18,6 +19,7 @@ import Edit from 'features/segments/containers/edit/edit';
 
 import styles from './index.scss';
 
+@observer
 class Index extends React.Component {
   static propTypes = {
     segments: PropTypes.array,
