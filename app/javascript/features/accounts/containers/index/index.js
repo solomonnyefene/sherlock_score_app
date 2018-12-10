@@ -1,6 +1,8 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { observer } from 'mobx-react';
+import { withRouter } from 'react-router-dom';
+import get from 'lodash/get';
 import find from 'lodash/find';
 import { injectStores } from 'lib/stores';
 
@@ -37,6 +39,7 @@ const stores = {
   segmentsStore: 'segmentsStore',
 };
 
+@withRouter
 @injectStores(stores)
 @lookup({ path, shouldUpdate })
 @observer
@@ -50,10 +53,20 @@ class Accounts extends React.Component {
   };
 
   state = {
-    showFilters: false,
-    showSettings: false,
-    showCreateSegment: false,
-    selectedSegmentId: -1,
+    
+  };
+
+  constructor (props) {
+    super(props);
+
+    const selectedSegmentId = get(props, 'location.state.selectedSegmentId', -1);
+
+    this.state = {
+      selectedSegmentId,
+      showFilters: false,
+      showSettings: false,
+      showCreateSegment: false,
+    };
   };
 
   componentDidMount () {

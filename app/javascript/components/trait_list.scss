@@ -3,7 +3,7 @@
 .traitsContainer {
   padding: 14px 24px;
   font-size: 14px;
-  line-height: 35px;
+  line-height: 20px;
   font-weight: thin;
 }
 
@@ -19,6 +19,7 @@
   .trait {
     display: flex;
     flex-direction: row;
+    margin: 20px 0;
 
     & > div:first-child {
       flex: 1;
