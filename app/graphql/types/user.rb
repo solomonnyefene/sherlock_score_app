@@ -14,11 +14,11 @@ Types::User = GraphQL::ObjectType.define do
   field :score_yesterday, types.Float, hash_key: "score_yesterday"
   field :score_last_period, types.Float, hash_key: "score_last_period"
   field :score_change, types.Float, hash_key: "score_change"
-  field :last_seen, types.Int, hash_key: "last_seen"
+  field :last_seen, types.String, hash_key: "last_seen"
   field :first_seen, types.Int, hash_key: "first_seen"
 
   field :last_seen do
-    type types.Int
+    type types.String
     resolve -> (person, args, ctx) {
       db, score = ctx[:db], ctx[:score]
       db.user_last_seen(person["id"], score.id)

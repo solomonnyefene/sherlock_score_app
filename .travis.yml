@@ -9,12 +9,15 @@ services:
   - docker
 
 addons:
+  postgresql: "9.6"
   apt:
     sources:
       - mysql-5.7-trusty
     packages:
       - mysql-server
       - mysql-client
+      - postgresql-9.6
+      - postgresql-client-9.6
 
 before_install:
   - sudo mysql_upgrade
@@ -41,3 +44,7 @@ script:
 
 notifications:
   slack: km:nhbSDlrPk0kARC9Ekc0ewSe7
+
+env:
+  global:
+  - PGPORT=5433

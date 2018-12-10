@@ -1,6 +1,8 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { observer } from 'mobx-react';
+import { withRouter } from 'react-router-dom';
+import get from 'lodash/get';
 import find from 'lodash/find';
 import { injectStores } from 'lib/stores';
 
@@ -21,6 +23,7 @@ import Dropdown from 'components/menu_dropdown';
 import ShowFiltersButton from 'components/show_filters_button';
 import NewContainer from 'features/segments/containers/new/new';
 import Edit from 'features/segments/containers/edit/edit';
+import { track } from 'util/track';
 
 const path = ({ scoresStore }) => {
   const scoreId = scoresStore.currentScoreId;
@@ -36,6 +39,7 @@ const stores = {
   segmentsStore: 'segmentsStore',
 };
 
+@withRouter
 @injectStores(stores)
 @lookup({ path, shouldUpdate })
 @observer
@@ -49,10 +53,20 @@ class Accounts extends React.Component {
   };
 
   state = {
-    showFilters: false,
-    showSettings: false,
-    showCreateSegment: false,
-    selectedSegmentId: null,
+    
+  };
+
+  constructor (props) {
+    super(props);
+
+    const selectedSegmentId = get(props, 'location.state.selectedSegmentId', -1);
+
+    this.state = {
+      selectedSegmentId,
+      showFilters: false,
+      showSettings: false,
+      showCreateSegment: false,
+    };
   };
 
   componentDidMount () {
@@ -84,6 +98,12 @@ class Accounts extends React.Component {
   };
 
   onCreateSegment = id => {
+    const { showCreateSegment } = this.state;
+
+    track(`Account segment ${showCreateSegment ? 'created' : 'saved'}`, {
+      'Segment name': name
+    });
+
     this.setState({
       showFilters: false,
     });
@@ -101,6 +121,7 @@ class Accounts extends React.Component {
     const { segmentsStore } = this.props;
 
     segmentsStore.segments.deleteSegment(selectedSegmentId).then(() => {
+      track('Account segment deleted');
       this.onSelectSegment(null);
       this.props.reload();
     });
@@ -120,7 +141,16 @@ class Accounts extends React.Component {
     }
   };
 
-  getOptions = (isDefaultSegment) => {
+  getActions = () => {
+    const {
+      showFilters,
+      selectedSegmentId,
+    } = this.state;
+
+    const { segments } = this.props.lookup || {};
+    const segment = find(segments, { id: selectedSegmentId });
+    const isRegularSegment = segment && !segment.default;
+    
     const options = [
       {
         key: 'settings',
@@ -129,7 +159,7 @@ class Accounts extends React.Component {
       },
     ];
 
-    if (!isDefaultSegment) {
+    if (isRegularSegment) {
       options.unshift(
         {
           key: 'delete',
@@ -139,40 +169,27 @@ class Accounts extends React.Component {
       );
     }
 
-    return options;
-  };
-
-  getActions = () => {
-    const {
-      showFilters,
-      selectedSegmentId,
-    } = this.state;
-
-    const { segments } = this.props.lookup || {};
-    let isDefaultSegment = true;
-
-    if (segments) {
-      const segment = find(segments, { id: selectedSegmentId });
-      isDefaultSegment =
-        selectedSegmentId === -1 ||
-        selectedSegmentId === null ||
-        (segment && segment.default);
-    }
-
-    return [
-      <ShowFiltersButton
-        standalone
-        key='show-filters'
-        label='Show Filters'
-        active={showFilters}
-        onClick={this.onShowFiltersClick}
-      />,
+    const actions = [
       <Dropdown
         openLeft
         key='dropdown'
-        options={this.getOptions(isDefaultSegment)}
+        options={options}
       />,
-    ];        
+    ];
+
+    if (segment) {
+      actions.unshift(
+        <ShowFiltersButton
+          standalone
+          key='show-filters'
+          label={showFilters ? 'Close filters' : 'Show filters'}
+          active={showFilters}
+          onClick={this.onShowFiltersClick}
+        />
+      );
+    }
+
+    return actions;
   };
 
   registerResetFn = fn => {

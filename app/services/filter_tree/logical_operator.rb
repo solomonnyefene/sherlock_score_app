@@ -76,6 +76,7 @@ module FilterTree
               SELECT group_id
               FROM user_groups
               INNER JOIN profile_users USING (user_id)
+              WHERE profile_id = #{db.escape(profile_id)}
             )
           ].squish
         end
