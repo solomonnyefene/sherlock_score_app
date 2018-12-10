@@ -17,8 +17,9 @@ class Collection {
     return Array.from(this.registry.values());
   }
 
-  constructor({ api, endpoints, } = {}) {
+  constructor({ api, endpoints, idPropMapping } = {}) {
     this.transportLayer = new CRUDTransport({ api, endpoints, });
+    this.idPropMapping = idPropMapping;
   }
 
   initialize(/* props */) {
@@ -50,7 +51,8 @@ class Collection {
     const registry = {};
 
     data.forEach((model) => {
-      registry[String(model.id)] = this.initModel(model);
+      const id = this.idPropMapping ? this.idPropMapping(model) : model.id;
+      registry[String(id)] = this.initModel(model);
     });
 
     this.registry.replace(registry);
