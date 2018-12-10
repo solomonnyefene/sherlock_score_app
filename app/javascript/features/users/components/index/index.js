@@ -16,6 +16,7 @@ import UsersTable from 'features/users/containers/index/users_table';
 import ActivityTable from 'features/users/containers/index/activity_table';
 import NewContainer from 'features/segments/containers/new/new';
 import Edit from 'features/segments/containers/edit/edit';
+import { track } from 'util/track';
 
 import styles from './index.scss';
 
@@ -128,8 +129,13 @@ class Index extends React.Component {
     }
   };
 
-  onCreateSegment = id => {
+  onCreateSegment = (id, { name }) => {
     const { onCreateSegment } = this.props;
+    const { showCreateSegment } = this.state;
+
+    track(`User segment ${showCreateSegment ? 'created' : 'saved'}`, {
+      'Segment name': name
+    });
 
     this.resetState();
 

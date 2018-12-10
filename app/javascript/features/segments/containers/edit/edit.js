@@ -117,7 +117,7 @@ class EditContainer extends Component {
               this.setState({ loading: false });
               
               if (isFunction(onSave)) {
-                onSave(id);
+                onSave(id, segment);
               }
             } else {
               setTimeout(checkSegmentCreation, 1000);
