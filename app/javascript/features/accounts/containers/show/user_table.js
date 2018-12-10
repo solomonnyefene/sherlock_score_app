@@ -20,7 +20,7 @@ const COLUMNS = [
     render: ({ row: { id, email, tracking_id, _original } }) => (
       <Identity cellData={{ id: id || _original.id, email, tracking_id }} />
     ),
-    accessor: row => row.email,
+    accessor: row => row.email || row.tracking_id,
   },
   {
     id: 'score',
