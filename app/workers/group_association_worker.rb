@@ -11,7 +11,7 @@ class GroupAssociationWorker
   def perform(product_id)
     @product = Product.find(product_id)
 
-    ReportingDB::Connection.new(@product) do |db|
+    ReportingDB::Connection.for_product(@product) do |db|
       logfmt(msg: "Populating #{TABLE_NAME} table")
 
       db.transaction do |txn|
