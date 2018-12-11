@@ -25,7 +25,7 @@ module Slackbot
         }
       end
 
-      def account_score_text(account_info)
+      def account_score_text(info)
         "Score: #{bold(to_score(info[:score]))} #{change(info[:score_change])}"
       end
 
