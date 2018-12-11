@@ -19,10 +19,6 @@ const Product = BaseModel.extend({
     this._collectionDeferreds = {};
   },
 
-  getQueryAuth: function () {
-    return `Basic ${this.get('query_api_auth')}`;
-  },
-
   getVisitedSiteEvent: function () {
     return this.findEventNamed('visited site');
   },
