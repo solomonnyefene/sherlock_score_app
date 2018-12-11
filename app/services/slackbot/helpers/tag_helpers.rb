@@ -112,7 +112,7 @@ module Slackbot
         last_seen = time_ago_in_words(Time.at(info[:last_seen] || 1000 / 1000))
 
         [
-          "Segments: #{info[:segments] || 'N/A'}",
+          "Segments: #{info[:segments].present? ? info[:segments] : 'N/A'}",
           "Tenure: #{info[:tenure] ? tenure: 'N/A'}",
           "Last seen: #{info[:last_seen] ? last_seen : 'N/A'}"
         ].join("\n")

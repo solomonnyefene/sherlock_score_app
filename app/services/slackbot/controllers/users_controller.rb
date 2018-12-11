@@ -70,7 +70,7 @@ module Slackbot
           memo[event_name] = record['counts']
         end
 
-        segments = score.segments.where(id: db.segments_by_user(info[:id], score.id)).for_lookback(score.lookback)
+        segments = score.segments.where(id: @db.segments_by_user(info[:id], score.id)).for_lookback(score.lookback)
 
         trait_info = {
           last_seen: @db.user_last_seen(info[:id], score.id),
