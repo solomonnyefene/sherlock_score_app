@@ -37,15 +37,21 @@ RSpec.describe 'POST /registrations' do
     end
 
     context 'when a valid timezone is provided' do
-      context 'when KM fails to register the account' do
-        let(:empty_response) { double(:response, payload: '') }
-        let(:timezone) { 'UTC' }
-        let(:params) { { timezone: timezone } }
+      let(:timezone) { 'UTC' }
+      let(:params) { { timezone: timezone } }
 
+      let(:key) { 'schema_loading_test' }
+
+      before do
+        allow_any_instance_of(KmRegistrationsController).to receive(:key)
+          .and_return(key)
+      end
+
+      context 'when schema creation fails' do
         before do
-          allow(Kissmetrics::CAR::Registration).to receive(:create!)
-            .with(params)
-            .and_return(empty_response)
+          allow(ReportingDB).to receive(:load_schema_for)
+            .with(key)
+            .and_return(false)
         end
 
         it 'redirects to the new registrations page' do
@@ -56,85 +62,50 @@ RSpec.describe 'POST /registrations' do
         end
       end
 
-      context 'when KM registration succeeds' do
-        let(:response_with_payload) { double(:response, payload: payload) }
-        let(:timezone) { 'UTC' }
-        let(:params) { { timezone: timezone } }
-        let(:payload) do
-          {
-            account_id: 1,
-            product_id: 2,
-            token: '123abc',
-            km_key: 'schema_loading_test'
-          }
+      context 'when schema creation succeeds' do
+        before(:each) { Timecop.freeze }
+
+        after(:each) do
+          Timecop.return
+          db.execute('DROP DATABASE sherlock_data_schema_loading_test')
         end
 
-        before do
-          allow(Kissmetrics::CAR::Registration).to receive(:create!)
-            .with(params)
-            .and_return(response_with_payload)
+        it 'redirects to the segment.io setup page', drop: :reporting_db do
+          subject
+
+          expect(response.status).to eq 302
+          expect(response.location).to include '/connect-segment'
         end
 
-        context 'when schema creation fails' do
-          before do
-            allow(ReportingDB).to receive(:load_schema_for)
-              .with(payload[:km_key])
-              .and_return(false)
-          end
+        it 'creates an account in the app db', drop: :reporting_db do
+          subject
 
-          it 'redirects to the new registrations page' do
-            subject
+          account = Account.last
 
-            expect(response.status).to eq 302
-            expect(response.location).to include '/registrations/new'
-          end
+          expect(account).to be
         end
 
-        context 'when schema creation succeeds' do
-          before(:each) { Timecop.freeze }
+        it 'creates a product in the app db', drop: :reporting_db do
+          subject
 
-          after(:each) do
-            Timecop.return
-            db.execute('DROP DATABASE sherlock_data_schema_loading_test')
-          end
+          account = Account.last
+          product = account.products.last
 
-          it 'redirects to the segment.io setup page', drop: :reporting_db do
-            subject
+          expect(product).to be
+          expect(product.reporting_database).to eq "sherlock_data_#{key}"
+          expect(product.km_key).to eq key
+          expect(product.timezone).to eq timezone
+          expect(product.account_id_mapping).to eq 'group id'
+          expect(product.account_display_name_mapping).to eq 'name'
+        end
 
-            expect(response.status).to eq 302
-            expect(response.location).to include '/connect-segment'
-          end
+        it 'creates a subscription in the app db', drop: :reporting_db do
+          subject
 
-          it 'creates an account in the app db', drop: :reporting_db do
-            subject
+          account = Account.last
 
-            account = Account.find_by(km_account_id: payload[:account_id])
-
-            expect(account).to be
-          end
-
-          it 'creates a product in the app db', drop: :reporting_db do
-            subject
-
-            product = Product.find_by(km_product_id: payload[:product_id])
-
-            expect(product).to be
-            expect(product.km_auth_token).to eq payload[:token]
-            expect(product.reporting_database).to eq "sherlock_data_#{payload[:km_key]}"
-            expect(product.km_key).to eq payload[:km_key]
-            expect(product.timezone).to eq timezone
-            expect(product.account_id_mapping).to eq 'group id'
-            expect(product.account_display_name_mapping).to eq 'name'
-          end
-
-          it 'creates a subscription in the app db', drop: :reporting_db do
-            subject
-
-            account = Account.find_by(km_account_id: payload[:account_id])
-
-            expect(account.subscription.status).to eq 'trialing'
-            expect(account.subscription.trial_end.to_date).to eq 17.days.from_now.to_date
-          end
+          expect(account.subscription.status).to eq 'trialing'
+          expect(account.subscription.trial_end.to_date).to eq 17.days.from_now.to_date
         end
       end
     end

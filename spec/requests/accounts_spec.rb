@@ -14,7 +14,7 @@ RSpec.describe AccountsController do
 
       it_behaves_like :registered_endpoints
 
-      context 'when registered with Kissmetrics' do
+      context 'when registered' do
         let(:user) { create(:user, :registered) }
 
         context 'when accounts exist' do

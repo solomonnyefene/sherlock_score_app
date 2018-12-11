@@ -20,7 +20,7 @@ RSpec.describe ScoresController do
 
       it_behaves_like :registered_endpoints
 
-      context 'when registered with Kissmetrics' do
+      context 'when registered' do
         let(:user) { create(:user, :registered) }
 
         context "when the user's account has been cancelled" do
@@ -91,7 +91,7 @@ RSpec.describe ScoresController do
 
       it_behaves_like :registered_endpoints
 
-      context 'when registered with Kissmetrics' do
+      context 'when registered' do
         let(:user) { create(:user, :registered) }
         let(:product) { user.products.first }
 
@@ -188,7 +188,7 @@ RSpec.describe ScoresController do
 
       it_behaves_like :registered_endpoints
 
-      context 'when registered with Kissmetrics' do
+      context 'when registered' do
         let(:user) { create(:user, :registered) }
 
         context "when the user's account has been cancelled" do
@@ -269,7 +269,7 @@ RSpec.describe ScoresController do
 
       it_behaves_like :registered_endpoints
 
-      context 'when registered with Kissmetrics' do
+      context 'when registered' do
         let(:user) { create(:user, :registered) }
 
         context "when the user's account has been cancelled" do
