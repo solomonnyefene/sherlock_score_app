@@ -13,6 +13,9 @@ module ReportingDB
     include IntegrationWorkerQueries
     include UserQueries
 
+    # FIXME: uncomment this once all code uses the following high-level static helpers
+    # private_class_method :new
+
     def self.for_product(product, &_block)
       for_config(product.reporting_database, product.timezone, &_block)
     end
