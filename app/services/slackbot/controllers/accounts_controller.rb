@@ -97,7 +97,7 @@ module Slackbot
           text: "Alas! Our search has proven fruitful. I have discovered #{accounts.count} results:",
           attachments: [
             {
-              fallback: FALLBACK,
+              fallback: 'Upgrade your Slack client to use messages like these.',
               color: GREY,
               text: "#{bold('Account | Score | Change')}\n" + accounts.map do |account_info|
                 info = account_info.deep_symbolize_keys
@@ -110,7 +110,7 @@ module Slackbot
                   bold(to_score(info[:score])),
                   change(info[:score_change]),
                 ].join(' ')
-              end.join("\n") + "\n#{italics('To see more about an individual account, simply use `sherlock account account-name`.')}",
+              end.join("\n") + "\n#{italics('To see more about an individual account, simply use `/sherlock account account-name`.')}",
               mrkdwn: true,
               mrkdwn_in: ['text'],
             }.compact

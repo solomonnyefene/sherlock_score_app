@@ -6,7 +6,6 @@ module Slackbot
       BLUE = '#3AA3E3'.freeze
       GREEN = '#2EB886'.freeze
       GREY = '#E3E4E6'.freeze
-      FALLBACK = 'Upgrade your Slack client to use messages like these.'.freeze
 
       def no_results
         { text: 'No results.' }
@@ -24,7 +23,7 @@ module Slackbot
       def button_list(id:, name:, text: '', color: BLUE, options: [])
         {
           text: text,
-          fallback: FALLBACK,
+          fallback: 'Upgrade your Slack client to use messages like these.',
           callback_id: id,
           color: color,
           attachment_type: 'default',

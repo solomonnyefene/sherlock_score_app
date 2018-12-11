@@ -11,8 +11,8 @@ module Slackbot
           text: "Ultimately the truth will reveal itself. I believe this is the result for which you search:",
           attachments: [
             {
-              fallback: FALLBACK,
-              color: GREY,
+              fallback: 'Upgrade your Slack client to use messages like these.',
+              color: '#E3E4E6',
               thumb_url: gravatar_for(username),
               title: username,
               text: [
@@ -54,15 +54,15 @@ module Slackbot
           if info[:tenure]
             messages << "Tenure: #{time_ago_in_words(Time.at(info[:tenure] / 1000))}"
           else
-            messages << "Tenure: Unknown ¯\_(ツ)_/¯"
+            messages << "Tenure: Unknown ¯\\_(ツ)_/¯"
           end
 
           if info[:last_seen] == 0
             messages << "Last active: today"
           elsif info[:last_seen]
-            messages << "Last active: #{time_ago_in_words(info[:last_seen]} ago"
+            messages << "Last active: #{time_ago_in_words(info[:last_seen])} ago"
           else
-            messages << "Last active: Unknown ¯\_(ツ)_/¯"
+            messages << "Last active: Unknown ¯\\_(ツ)_/¯"
           end
 
           messages.join("\n")

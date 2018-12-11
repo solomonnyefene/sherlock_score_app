@@ -10,8 +10,8 @@ module Slackbot
           text: "Ultimately the truth will reveal itself. I believe this is the result for which you search:",
           attachments: [
             {
-              fallback: FALLBACK,
-              color: GREY,
+              fallback: 'Upgrade your Slack client to use messages like these.',
+              color: '#E3E4E6',
               title: account_info[:name],
               text: [
                 account_score_text(account_info),

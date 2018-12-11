@@ -86,7 +86,7 @@ module Slackbot
           text: "Alas! Our search has proven fruitful. I have discovered #{users.count} results:",
           attachments: [
             {
-              fallback: FALLBACK,
+              fallback: 'Upgrade your Slack client to use messages like these.',
               color: GREY,
               text: "#{bold('User | Score | Change')}\n" + users.map do |user_info|
                 info = user_info.deep_symbolize_keys
@@ -99,7 +99,7 @@ module Slackbot
                   bold(to_score(info[:score])),
                   change(info[:score_change]),
                 ].join(' ')
-              end.join("\n") + "\n#{italics('To see more about an individual user, simply use `sherlock user email`.')}",
+              end.join("\n") + "\n#{italics('To see more about an individual user, simply use `/sherlock user email`.')}",
               mrkdwn: true,
               mrkdwn_in: ['text'],
             }.compact
