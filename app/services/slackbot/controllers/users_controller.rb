@@ -1,12 +1,12 @@
 module Slackbot
   module Controllers
     class UsersController < Slackbot::Controllers::Base
-      LIST_LIMIT = 10
+      LIST_LIMIT = 20
 
       def top
         if product && score
           with_reporting_db do |db|
-            results = db.top_active_users(score.id, lookback: score.lookback)
+            results = db.top_active_users(score.id, query_params)
 
             if results.empty?
               render no_results
@@ -70,12 +70,20 @@ module Slackbot
           memo[event_name] = record['counts']
         end
 
-        user_card(info, activity)
+        segments = score.segments.where(id: @db.segments_by_user(info[:id], score.id)).for_lookback(score.lookback)
+
+        trait_info = {
+          last_seen: @db.user_last_seen(info[:id], score.id),
+          tenure: @db.user_first_seen(info[:id]),
+          segments: segments.pluck(:name).join(', ')
+        }
+
+        user_card(info, activity, trait_info)
       end
 
       def multiple_users(users)
         {
-          text: "Here are the top #{users.count} results:",
+          text: "Alas! Our search has proven fruitful. I have discovered #{users.count} results:",
           attachments: [
             {
               fallback: FALLBACK,
@@ -91,7 +99,7 @@ module Slackbot
                   bold(to_score(info[:score])),
                   change(info[:score_change]),
                 ].join(' ')
-              end.join("\n"),
+              end.join("\n") + "\n#{italics('To see more about an individual user, simply use `sherlock user email`.')}",
               mrkdwn: true,
               mrkdwn_in: ['text'],
             }.compact

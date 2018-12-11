@@ -1,8 +1,11 @@
 require 'digest/md5'
+require 'active_support'
 
 module Slackbot
   module Helpers
     module TagHelpers
+      include ActionView::Helpers::DateHelper
+
       BLUE = '#3AA3E3'.freeze
       GREEN = '#2EB886'.freeze
       GREY = '#E3E4E6'.freeze
@@ -32,10 +35,10 @@ module Slackbot
         }
       end
 
-      def user_card(user_info, activity_info)
+      def user_card(user_info, activity_info, trait_info)
         username = user_info[:email] || user_info[:tracking_id]
         {
-          text: "I've found one user matching that query:",
+          text: "Ultimately the truth will reveal itself. I believe this is the result for which you search:",
           attachments: [
             {
               fallback: FALLBACK,
@@ -44,6 +47,7 @@ module Slackbot
               title: username,
               text: [
                 user_score_text(user_info),
+                user_trait_text(trait_info),
                 event_activity_text(activity_info)
               ].join("\n\n"),
               mrkdwn: true,
@@ -99,6 +103,19 @@ module Slackbot
         info.reduce(header) do |memo, (event, count)|
           memo += "#{event}: #{count} #{'time'.pluralize(count)}\n"
         end
+      end
+
+      def user_trait_text(info)
+        return '' unless info.present?
+
+        tenure = time_ago_in_words(Time.at(info[:tenure] || 1000 / 1000))
+        last_seen = time_ago_in_words(Time.at(info[:last_seen] || 1000 / 1000))
+
+        [
+          "Segments: #{info[:segments].present? ? info[:segments] : 'N/A'}",
+          "Tenure: #{info[:tenure] ? tenure: 'N/A'}",
+          "Last seen: #{info[:last_seen] ? last_seen : 'N/A'}"
+        ].join("\n")
       end
 
       def link_tag(text: '', url: '')
