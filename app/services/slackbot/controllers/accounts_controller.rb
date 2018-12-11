@@ -1,16 +1,12 @@
 module Slackbot
   module Controllers
     class AccountsController < Slackbot::Controllers::Base
-      LIST_LIMIT = 10
+      LIST_LIMIT = 20
 
       def top
         if product && score
           with_reporting_db do |db|
-            results = db.top_accounts(score.id, {
-              lookback: score.lookback,
-              display_trait: product.display_trait,
-              trait_scope: product.display_trait_scope
-            })
+            results = db.top_accounts(score.id, shared_query_params)
 
             if results.empty?
               render no_results
@@ -43,16 +39,21 @@ module Slackbot
 
       private
 
-      def query_params
-        {
-          user_query: query,
-          profile_id: score.id,
+      def shared_query_params
+        @shared_query_params ||= {
           lookback: score.lookback,
           trait_scope: product.display_trait_scope,
           display_trait: product.display_trait,
           limit: LIST_LIMIT,
           offset: 0
         }
+      end
+
+      def query_params
+        @query_params ||= shared_query_params.merge(
+          user_query: query,
+          profile_id: score.id,
+        )
       end
 
       def message
