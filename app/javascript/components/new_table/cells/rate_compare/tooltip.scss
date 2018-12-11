@@ -1,0 +1,62 @@
+@import '../../../../lib/ui_common/score_theme.scss';
+
+.container {
+  margin: -8px -21px;
+  max-width: 280px;
+
+  .section {
+    padding: 10px 20px;
+
+    &.border {
+      border-bottom: 2px solid $darkTextColor;
+    }
+
+    &.content {
+      display: flex;
+      justify-content: space-between;
+      padding-bottom: 15px;
+
+      .partial {
+        display: flex;
+        flex-direction: column;
+        line-height: 23px;
+
+        &:last-child {
+          margin-right: 10px;
+        }
+
+        .partialTitle {
+          font-size: 10px;
+          text-transform: uppercase; 
+          color: $lightTextColor;
+        }
+
+        .partialValue {
+          font-size: 16px;
+
+          &.better {
+            color: $mostEngaged;
+          }
+
+          &.worse {
+            color: $apprentice;
+          }
+        }
+      }
+    }
+
+    .title {
+      font-weight: bold;
+    }
+
+    .description {
+      .better {
+        color: $mostEngaged;
+      }
+
+      .worse {
+        color: $apprentice;
+      }
+    }
+  }
+}
