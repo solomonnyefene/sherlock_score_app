@@ -88,7 +88,8 @@ RSpec.describe 'POST /registrations' do
         it 'creates a product in the app db', drop: :reporting_db do
           subject
 
-          product = Product.last
+          account = Account.last
+          product = account.products.last
 
           expect(product).to be
           expect(product.reporting_database).to eq "sherlock_data_#{key}"
