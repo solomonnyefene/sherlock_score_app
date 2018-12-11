@@ -12,7 +12,6 @@ module ReportingDB
       end
     end
 
-    raise "Schema loading failed" unless txn_successful
     true
   rescue Exception => e
     Rails.logger.error([
