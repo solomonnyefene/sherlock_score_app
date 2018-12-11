@@ -26,8 +26,8 @@ module Slackbot
 
             if results.empty?
               render no_results
-            # elsif results.length == 1
-              # render single_account(results[0].symbolize_keys)
+            elsif results.length == 1
+              render single_account(results[0].symbolize_keys)
             else
               render multiple_accounts(results)
             end
@@ -75,15 +75,21 @@ module Slackbot
       end
 
       def single_account(info)
-        activity = @db.event_breakdown_for_user(score.id, info[:id], {
-          lookback: score.lookback
-        }).each_with_object({}) do |record, memo|
-          event_name = record['name']
+        user_list = @db.user_event_breakdown_for_group(info[:id], score.id, {
+          lookback: score.lookback,
+          limit: 10
+        })
+        activity = @db.events_by_type(:all, {
+          group_id: info[:id],
+          profile_id: score.id,
+          score_lookback: score.lookback,
+          event_lookback: 7,
+          limit: 10,
+          by: 'total_events',
+          order: 'DESC'
+        })
 
-          memo[event_name] = record['counts']
-        end
-
-        user_card(info, activity)
+        account_card(info, activity, user_list)
       end
 
       def multiple_accounts(accounts)

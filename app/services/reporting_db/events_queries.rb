@@ -129,10 +129,10 @@ module ReportingDB
                     WHERE group_id = #{escape(group_id)}
                   )
                 ].squish
-              else 
+              else
                 '1=1'
               end
-      
+
       segment = if group_segment
                   %[
                     users.id IN (
@@ -156,7 +156,7 @@ module ReportingDB
                 else
                   '1=1'
                 end
-      
+
 
       where = if events.is_a?(Integer)
                 args.push(events)
@@ -170,7 +170,7 @@ module ReportingDB
               else
                 '1=1'
               end
-      
+
       sort = count ? '' : %[
         ORDER BY `#{escape(by)}` #{escape(order)}
         LIMIT #{escape(limit)}
