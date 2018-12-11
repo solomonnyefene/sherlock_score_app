@@ -9,14 +9,14 @@ class SingleSegmentWorker
 
     @segment.start
 
-    db.execute('START TRANSACTION')
+    db.query('START TRANSACTION')
     perform_segment_runner
-    db.execute('COMMIT')
+    db.query('COMMIT')
 
     @segment.complete
   rescue Mysql2::Error => e
     begin
-      db.execute('ROLLBACK')
+      db.query('ROLLBACK')
     rescue Mysql2::Error => e
       log("failed to rollback transaction: #{e.message}", :error)
     end

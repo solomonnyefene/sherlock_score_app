@@ -67,7 +67,7 @@ RSpec.describe 'POST /registrations' do
 
         after(:each) do
           Timecop.return
-          db.execute('DROP DATABASE sherlock_data_schema_loading_test')
+          db.query('DROP DATABASE sherlock_data_schema_loading_test')
         end
 
         it 'redirects to the segment.io setup page', drop: :reporting_db do

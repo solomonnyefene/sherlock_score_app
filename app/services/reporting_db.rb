@@ -8,7 +8,7 @@ module ReportingDB
     connection = ReportingDB::Connection.new(database, nil)
     txn_successful = connection.transaction do |db|
       schema.split("\n\n").each do |command|
-        db.execute(command.squish)
+        db.query(command.squish)
       end
     end
 

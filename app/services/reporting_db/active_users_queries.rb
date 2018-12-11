@@ -314,7 +314,7 @@ module ReportingDB
     #    }
     # ```
     def weighted_event_map(profile_id)
-      execute(%[
+      query(%[
         SELECT id, name
         FROM events
         WHERE id IN (SELECT event_id FROM event_weights WHERE profile_id = #{escape(profile_id)})

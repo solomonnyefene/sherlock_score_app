@@ -33,9 +33,13 @@ module ReportingDB
 
     def query(sql, *conditions)
       connection.abandon_results!
-      start = Time.now
       Rails.logger.debug("Preparing query #{sql} #{conditions}") if Rails.env.development?
-      results = connection.prepare(sql).execute(*conditions)
+      start = Time.now
+      results = if conditions.empty?
+                  connection.query(sql)
+                else
+                  connection.prepare(sql).execute(*conditions)
+                end
       elapsed = Time.now - start
       Rails.logger.debug("Finished query #{sql} #{conditions} in #{elapsed} seconds") if Rails.env.development?
       results
@@ -53,23 +57,14 @@ module ReportingDB
       raise ArgumentError, 'No block was given' unless block_given?
 
       begin
-        execute('START TRANSACTION')
+        query('START TRANSACTION')
         yield self
-        execute('COMMIT')
+        query('COMMIT')
         true
       rescue Mysql2::Error
-        execute('ROLLBACK')
+        query('ROLLBACK')
         false
       end
-    end
-
-    # Use only for queries that cannot be run as a prepared statement via `.query`
-    # e.g.
-    # > ReportingDB::Connection.new(db).query('START TRANSACTION')
-    #   Mysql2::Error:
-    #     This command is not supported in the prepared statement protocol yet
-    def execute(unprepared_statement, options = {})
-      connection.query(unprepared_statement, options)
     end
   end
 end
