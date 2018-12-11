@@ -5,9 +5,7 @@ class DeleteScoreWorker
     product = Product.find(product_id)
 
     ReportingDB::Connection.for_product(product) do |db|
-      db.transaction do
-        db.delete_score(score_id)
-      end
+      db.delete_score(score_id)
     end
   rescue Mysql2::Error => e
     log(e.message, :error)
