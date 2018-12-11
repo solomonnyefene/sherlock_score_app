@@ -1,6 +1,8 @@
 class RefreshWorker
   include Sidekiq::Worker
 
+  attr_reader :db
+
   SCOPES = %w(user group).freeze
 
   def perform(score_id)
@@ -8,19 +10,23 @@ class RefreshWorker
 
     score.start
 
-    event_ids_with_weights = score.event_weights.map do |pair|
-      {
-        id: db.id_for_event(pair[:filter][:event]),
-        weight: pair[:weight]
-      }
-    end
+    ReportingDB::Connection.for_product(product) do |db|
+      @db = db # FIXME
 
-    db.transaction do
-      perform_filter_work
+      event_ids_with_weights = score.event_weights.map do |pair|
+        {
+          id: db.id_for_event(pair[:filter][:event]),
+          weight: pair[:weight]
+        }
+      end
 
-      db.refresh!(score.id, event_weights: event_ids_with_weights)
+      db.transaction do
+        perform_filter_work
 
-      perform_segment_runner
+        db.refresh!(score.id, event_weights: event_ids_with_weights)
+
+        perform_segment_runner
+      end
     end
 
     IntegrationRunnerWorker.perform_async(score.id)
@@ -33,22 +39,12 @@ class RefreshWorker
     score.error(message: message)
     log(message, :error)
 
-  ensure
-    db.close
   end
 
   private
 
   def log(message, level = :info)
     logger.send(level, "#{self.class.name}: #{message}")
-  end
-
-  def db
-    product = score.product
-    @db ||= ReportingDB::Connection.new(
-      product.reporting_database,
-      product.timezone
-    )
   end
 
   def score
