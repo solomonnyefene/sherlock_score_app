@@ -35,7 +35,7 @@ class KmRegistrationsController < AuthenticatedController
   def product_params
     {
       km_product_id: 0,
-      km_auth_token: '',
+      km_auth_token: 'x',
       reporting_database: reporting_database,
       km_key: key,
       timezone: timezone,
