@@ -14,7 +14,7 @@ class GroupAssociationWorker
     with_reporting_db do |db|
       logfmt(msg: "Populating #{TABLE_NAME} table")
 
-      txn_successful = db.transaction do |txn|
+      db.transaction do |txn|
         implicit_groups = txn.query(%[
           SELECT DISTINCT trait_values.value
           FROM user_trait_values
@@ -60,11 +60,7 @@ class GroupAssociationWorker
         ].squish, @product.id_trait)
       end
 
-      if txn_successful
-        logfmt(msg: "Rebuilt #{TABLE_NAME} table")
-      else
-        logfmt(msg: "Failed to rebuild #{TABLE_NAME} table")
-      end
+      logfmt(msg: "Rebuilt #{TABLE_NAME} table")
     end
   end
 

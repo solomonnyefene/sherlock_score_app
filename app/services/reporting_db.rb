@@ -6,7 +6,7 @@ module ReportingDB
     connection.close
 
     connection = ReportingDB::Connection.new(database, nil)
-    txn_successful = connection.transaction do |db|
+    connection.transaction do |db|
       schema.split("\n\n").each do |command|
         db.query(command.squish)
       end
