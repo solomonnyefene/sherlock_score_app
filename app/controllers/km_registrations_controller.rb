@@ -53,7 +53,7 @@ class KmRegistrationsController < AuthenticatedController
   end
 
   def key
-    SecureRandom.hex(20)
+    @key ||= SecureRandom.hex(20)
   end
 
   def insert_timezone!
