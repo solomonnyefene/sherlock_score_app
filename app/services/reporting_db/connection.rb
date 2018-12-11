@@ -58,11 +58,18 @@ module ReportingDB
         query('START TRANSACTION')
         yield self
         query('COMMIT')
-        true
       rescue Mysql2::Error
-        query('ROLLBACK')
-        false
+        try_rollback
+        raise
       end
+    end
+
+    private
+
+    def try_rollback
+      query('ROLLBACK')
+    rescue Mysql2::Error => e
+      Rails.logger.debug("Failed ROLLBACK: #{e.message}")
     end
   end
 end
