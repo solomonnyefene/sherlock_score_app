@@ -18,12 +18,12 @@ import styles from 'features/segments/components/shared/edit.scss';
 const stores = {
   segmentsStore: 'segmentsStore',
   scoresStore: 'scoresStore',
+  eventsStore: 'eventsStore',
+  traitsStore: 'traitsStore',
 };
 
 @withRouter
 @injectStores(stores)
-@getEvents({})
-@getTraits({})
 @observer
 class EditContainer extends Component {
   static propTypes = {
@@ -34,6 +34,8 @@ class EditContainer extends Component {
     id: PropTypes.string.isRequired,
     segmentsStore: MobxTypes.observableObject.isRequired,
     scoresStore: MobxTypes.observableObject.isRequired,
+    eventsStore: MobxTypes.observableObject.isRequired,
+    traitsStore: MobxTypes.observableObject.isRequired,
   };
 
   static defaultProps = {
@@ -46,9 +48,15 @@ class EditContainer extends Component {
   };
 
   componentDidMount () {
-    const { segmentsStore } = this.props;
+    const { segmentsStore, eventsStore, traitsStore } = this.props;
 
-    this._load(() => segmentsStore.segments.loadSegments());
+    this._load(() => (
+      eventsStore.events.loadEvents().then(() => (
+        traitsStore.traits.loadTraits().then(() => (
+          segmentsStore.segments.loadSegments()
+        ))
+      ))
+    ));
   }
 
   _load (fn, onSuccess = noop) {
@@ -109,13 +117,13 @@ class EditContainer extends Component {
       ), ({ id }) => {
         track('Segment saved');
         this.setState({ loading: true });
-        
+
         const checkSegmentCreation = () => {
           segmentsStore.segments.loadSegments().then(() => {
             const segment = segmentsStore.segments.get(id);
             if (segment && !segment.isUpdating) {
               this.setState({ loading: false });
-              
+
               if (isFunction(onSave)) {
                 onSave(id, segment);
               }

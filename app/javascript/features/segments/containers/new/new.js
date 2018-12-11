@@ -6,8 +6,6 @@ import { injectStores } from 'lib/stores';
 import get from 'lodash/get';
 import noop from 'lodash/noop';
 import isFunction from 'lodash/isFunction';
-import getEvents from 'components/decorators/get_events';
-import getTraits from 'components/decorators/get_traits';
 import Loading from 'components/loading';
 import Edit from 'features/segments/components/shared/edit';
 import Segment from 'features/segments/stores/models/segment';
@@ -19,12 +17,12 @@ import styles from 'features/segments/components/shared/edit.scss';
 const stores = {
   segmentsStore: 'segmentsStore',
   scoresStore: 'scoresStore',
+  eventsStore: 'eventsStore',
+  traitsStore: 'traitsStore',
 };
 
 @withRouter
 @injectStores(stores)
-@getEvents({})
-@getTraits({})
 @observer
 class NewContainer extends Component {
   static propTypes = {
@@ -34,6 +32,8 @@ class NewContainer extends Component {
     onCancel: PropTypes.func,
     segmentsStore: MobxTypes.observableObject.isRequired,
     scoresStore: MobxTypes.observableObject.isRequired,
+    eventsStore: MobxTypes.observableObject.isRequired,
+    traitsStore: MobxTypes.observableObject.isRequired,
   };
 
   static contextTypes = {
@@ -60,9 +60,15 @@ class NewContainer extends Component {
   }
 
   componentDidMount () {
-    const { segmentsStore } = this.props;
+    const { segmentsStore, eventsStore, traitsStore } = this.props;
 
-    this._load(() => segmentsStore.segments.loadSegments());
+    this._load(() => (
+      eventsStore.events.loadEvents().then(() => (
+        traitsStore.traits.loadTraits().then(() => (
+          segmentsStore.segments.loadSegments()
+        ))
+      ))
+    ));
   }
 
   _load (fn, onSuccess = noop) {
@@ -114,13 +120,13 @@ class NewContainer extends Component {
       ), ({ id }) => {
         track('Segment created');
         this.setState({ loading: true });
-        
+
         const checkSegmentCreation = () => {
           segmentsStore.segments.loadSegments().then(() => {
             const segment = segmentsStore.segments.get(id);
             if (segment && !segment.isUpdating) {
               this.setState({ loading: false });
-              
+
               if (isFunction(onSave)) {
                 onSave(id);
               }
