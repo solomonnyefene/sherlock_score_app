@@ -75,7 +75,7 @@ module Slackbot
 
       def multiple_users(users)
         {
-          text: "Here are the top #{users.count} results:",
+          text: "Alas! Our search has proven fruitful. I have discovered #{users.count} results:",
           attachments: [
             {
               fallback: FALLBACK,
@@ -91,7 +91,7 @@ module Slackbot
                   bold(to_score(info[:score])),
                   change(info[:score_change]),
                 ].join(' ')
-              end.join("\n"),
+              end.join("\n") + "\n#{italics('To see more about an individual user, simply use `sherlock user email`.')}",
               mrkdwn: true,
               mrkdwn_in: ['text'],
             }.compact

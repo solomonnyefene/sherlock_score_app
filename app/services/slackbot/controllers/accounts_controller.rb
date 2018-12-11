@@ -88,7 +88,7 @@ module Slackbot
 
       def multiple_accounts(accounts)
         {
-          text: "Here are the top #{accounts.count} results:",
+          text: "Alas! Our search has proven fruitful. I have discovered #{accounts.count} results:",
           attachments: [
             {
               fallback: FALLBACK,
@@ -104,7 +104,7 @@ module Slackbot
                   bold(to_score(info[:score])),
                   change(info[:score_change]),
                 ].join(' ')
-              end.join("\n"),
+              end.join("\n") + "\n#{italics('To see more about an individual account, simply use `sherlock account account-name`.')}",
               mrkdwn: true,
               mrkdwn_in: ['text'],
             }.compact
