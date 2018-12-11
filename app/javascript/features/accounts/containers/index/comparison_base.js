@@ -36,6 +36,7 @@ class ComparisonBaseContainer extends React.Component {
     options: PropTypes.array.isRequired,
     scope: PropTypes.string.isRequired,
     onComparisonBaseChange: PropTypes.func,
+    segmentName: PropTypes.string,
     segmentId: PropTypes.number,
     lookback: PropTypes.number,
     lookup: PropTypes.object,
@@ -46,6 +47,7 @@ class ComparisonBaseContainer extends React.Component {
 
     this.state = {
       segmentId: props.segmentId,
+      segmentName: props.segmentName,
     };
   };
 
@@ -62,6 +64,7 @@ class ComparisonBaseContainer extends React.Component {
   handleComparisonBaseUpdate () {
     const {
       segmentId,
+      segmentName,
     } = this.state;
 
     const {
@@ -83,11 +86,11 @@ class ComparisonBaseContainer extends React.Component {
     });
 
     if (isFunction(onComparisonBaseChange)) {
-      onComparisonBaseChange(keyBy(mappedEvents, 'id'));
+      onComparisonBaseChange(segmentName, keyBy(mappedEvents, 'id'));
     }
   };
 
-  onBaseChange (key) {
+  onBaseChange (key, name) {
     const {
       reload,
       lookback,
@@ -96,6 +99,7 @@ class ComparisonBaseContainer extends React.Component {
 
     this.setState({
       segmentId: key,
+      segmentName: name,
     });
 
     if (reload) {

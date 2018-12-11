@@ -28,6 +28,7 @@ const DEFAULT_OPTIONS = [
 
 export default class ActivityTable extends React.Component {
   state = {
+    comparisonBaseName: null,
     comparisonBase: null,
     showUnscored: false,
     lookback: 7,
@@ -90,6 +91,7 @@ export default class ActivityTable extends React.Component {
   getColumns() {
     const {
       comparisonBase,
+      comparisonBaseName,
     } = this.state;
 
     const {
@@ -135,12 +137,14 @@ export default class ActivityTable extends React.Component {
             options={comparisonOptions}
             lookback={this.state.lookback}
             segmentId={comparisonOptions[0].id}
+            segmentName={comparisonOptions[0].name}
             getAdoption={this.getAdoption.bind(this)}
             onComparisonBaseChange={this.handleComparisonBaseChange}
           />
         ),
-        render: ({ row: { id, active_groups, _original } }) => {
+        render: ({ row: { id, name, active_groups, _original } }) => {
           const baseSegment = id || _original.id;
+          const segmentName = name || _original.name;
           const activeGroups = active_groups || _original.active_groups;
 
           const adoption = this.getAdoption(activeGroups, segmentId);
@@ -149,8 +153,11 @@ export default class ActivityTable extends React.Component {
 
           return (
             <RateCompare
+              id={baseSegment}
               value={adoption}
+              name={titleize(segmentName)}
               baseComparison={baseAdoption}
+              baseComparisonName={comparisonBaseName}
             />
           );
         },
@@ -168,9 +175,10 @@ export default class ActivityTable extends React.Component {
     this.props.handleLookback(key);
   };
 
-  handleComparisonBaseChange = comparisonBase => {
+  handleComparisonBaseChange = (comparisonBaseName, comparisonBase) => {
     this.setState({
       comparisonBase,
+      comparisonBaseName,
     });
   };
 

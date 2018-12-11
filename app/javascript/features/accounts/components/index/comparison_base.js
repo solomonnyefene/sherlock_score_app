@@ -22,7 +22,7 @@ class ComparisonBase extends React.Component {
     };
   };
 
-  handleSegmentChange ({ key }) {
+  handleSegmentChange ({ key, name }) {
     const {
       onBaseChange,
     } = this.props;
@@ -32,7 +32,7 @@ class ComparisonBase extends React.Component {
     });
 
     if (isFunction(onBaseChange)) {
-      onBaseChange(key);
+      onBaseChange(key, name);
     }
   }
 
