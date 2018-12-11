@@ -13,6 +13,21 @@ module ReportingDB
     include IntegrationWorkerQueries
     include UserQueries
 
+    def self.for_product(product, &_block)
+      for_config(product.reporting_database, product.timezone, &_block)
+    end
+
+    def self.for_config(reporting_database, timezone, &_block)
+      raise ArgumentError, 'No block was given' unless block_given?
+
+      db = new(reporting_database, timezone)
+      begin
+        yield db
+      ensure
+        db.close
+      end
+    end
+
     def initialize(database, timezone)
       @connection = Mysql2::Client.new(
         host: ENV['CLEARDB_HOST'],
