@@ -11,7 +11,7 @@ class GroupAssociationWorker
   def perform(product_id)
     @product = Product.find(product_id)
 
-    with_reporting_db do |db|
+    ReportingDB::Connection.new(@product) do |db|
       logfmt(msg: "Populating #{TABLE_NAME} table")
 
       db.transaction do |txn|
@@ -85,18 +85,6 @@ class GroupAssociationWorker
     end
 
     logger.send(level, messages.join(' '))
-  end
-
-  def with_reporting_db(&_block)
-    db = ReportingDB::Connection.new(@product.reporting_database, @product.timezone)
-
-    yield db
-
-    db.close
-  rescue Mysql2::Error => e
-    logfmt(level: :error, msg: e.message)
-  ensure
-    db&.close
   end
 
   def to_insert_value(result)
