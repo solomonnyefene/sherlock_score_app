@@ -4,14 +4,10 @@ class DeleteScoreWorker
   def perform(score_id, product_id)
     @product_id = product_id
 
-    db.delete_score(score_id)
-  rescue Mysql2::Error => e
-    begin
-      db.query('ROLLBACK')
-    rescue Mysql2::Error => e
-      log("failed to rollback transaction: #{e.message}", :error)
+    db.transaction do
+      db.delete_score(score_id)
     end
-
+  rescue Mysql2::Error => e
     log(e.message, :error)
   ensure
     db.close

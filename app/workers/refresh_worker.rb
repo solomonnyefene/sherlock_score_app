@@ -15,20 +15,15 @@ class RefreshWorker
       }
     end
 
-    db.query('START TRANSACTION')
-    perform_filter_work
+    db.transaction do
+      perform_filter_work
 
-    db.refresh!(score.id, event_weights: event_ids_with_weights)
+      db.refresh!(score.id, event_weights: event_ids_with_weights)
 
-    perform_segment_runner
-    db.query('COMMIT')
-  rescue Mysql2::Error => e
-    begin
-      db.query('ROLLBACK')
-    rescue Mysql2::Error => e
-      log("failed to rollback transaction: #{e.message}", :error)
+      perform_segment_runner
     end
 
+  rescue Mysql2::Error => e
     message = "#{self.class.name}: #{e.message}"
 
     score.error(message: message)
