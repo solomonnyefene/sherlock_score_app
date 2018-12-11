@@ -73,9 +73,9 @@ module ReportingDB
       raise ArgumentError, 'No block was given' unless block_given?
 
       begin
-        query('START TRANSACTION')
+        @connection.query('START TRANSACTION')
         yield self
-        query('COMMIT')
+        @connection.query('COMMIT')
       rescue Mysql2::Error
         try_rollback
         raise
@@ -85,7 +85,7 @@ module ReportingDB
     private
 
     def try_rollback
-      query('ROLLBACK')
+      @connection.query('ROLLBACK')
     rescue Mysql2::Error => e
       Rails.logger.debug("Failed ROLLBACK: #{e.message}")
     end
