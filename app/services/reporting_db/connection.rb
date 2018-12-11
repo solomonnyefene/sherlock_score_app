@@ -1,7 +1,5 @@
 module ReportingDB
   class Connection
-    attr_reader :db, :connection
-
     include AccountQueries
     include ActiveUserQueries
     include ActiveUsersQueries
@@ -32,13 +30,13 @@ module ReportingDB
     end
 
     def query(sql, *conditions)
-      connection.abandon_results!
+      @connection.abandon_results!
       Rails.logger.debug("Preparing query #{sql} #{conditions}") if Rails.env.development?
       start = Time.now
       results = if conditions.empty?
-                  connection.query(sql)
+                  @connection.query(sql)
                 else
-                  connection.prepare(sql).execute(*conditions)
+                  @connection.prepare(sql).execute(*conditions)
                 end
       elapsed = Time.now - start
       Rails.logger.debug("Finished query #{sql} #{conditions} in #{elapsed} seconds") if Rails.env.development?
@@ -46,11 +44,11 @@ module ReportingDB
     end
 
     def escape(val)
-      connection.escape(val.to_s)
+      @connection.escape(val.to_s)
     end
 
     def close
-      connection.close
+      @connection.close
     end
 
     def transaction(&_block)
