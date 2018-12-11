@@ -28,18 +28,18 @@ export default ({ traits, firstSeen, lastSeen, account, scoreId }) => {
         </Link>
       )
     }
-    
+
     mappedTraits[1].value = lastActive(lastSeen);
     mappedTraits[2].value = isNil(firstSeen)
       ? <NoTenure />
       : tenure(firstSeen);
-    
+
     const accountTraits = cloneDeep(traits);
     const mrrIndex = findIndex(
       accountTraits,
       trait => (trait.name || '').toLowerCase().indexOf('mrr') !== -1
     );
-    
+
     if (mrrIndex !== -1) {
       mappedTraits.push({
         ...accountTraits[mrrIndex],

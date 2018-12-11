@@ -70,7 +70,15 @@ module Slackbot
           memo[event_name] = record['counts']
         end
 
-        user_card(info, activity)
+        segments = score.segments.where(id: db.segments_by_user(info[:id], score.id)).for_lookback(score.lookback)
+
+        trait_info = {
+          last_seen: @db.user_last_seen(info[:id], score.id),
+          tenure: @db.user_first_seen(info[:id]),
+          segments: segments.pluck(:name).join(', ')
+        }
+
+        user_card(info, activity, trait_info)
       end
 
       def multiple_users(users)
