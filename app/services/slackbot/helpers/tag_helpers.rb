@@ -108,14 +108,16 @@ module Slackbot
       def user_trait_text(info)
         return '' unless info.present?
 
-        tenure = time_ago_in_words(Time.at(info[:tenure] || 1000 / 1000))
-        last_seen = time_ago_in_words(Time.at(info[:last_seen] || 1000 / 1000))
+        Time.use_zone(product.timezone) do
+          tenure = time_ago_in_words(Time.at((info[:tenure] || 1000) / 1000))
+          last_seen = time_ago_in_words(Time.at((info[:last_seen] || 1000) / 1000))
 
-        [
-          "Segments: #{info[:segments].present? ? info[:segments] : 'N/A'}",
-          "Tenure: #{info[:tenure] ? tenure: 'N/A'}",
-          "Last seen: #{info[:last_seen] ? last_seen : 'N/A'}"
-        ].join("\n")
+          [
+            "Segments: #{info[:segments].present? ? info[:segments] : 'N/A'}",
+            "Tenure: #{info[:tenure] ? tenure: 'N/A'}",
+            "Last seen: #{info[:last_seen] ? last_seen : 'N/A'}"
+          ].join("\n")
+        end
       end
 
       def link_tag(text: '', url: '')
