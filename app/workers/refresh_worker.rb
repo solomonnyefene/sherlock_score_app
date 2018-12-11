@@ -39,6 +39,7 @@ class RefreshWorker
     score.error(message: message)
     log(message, :error)
 
+    raise
   end
 
   private
