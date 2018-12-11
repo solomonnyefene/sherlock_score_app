@@ -51,7 +51,7 @@ module Slackbot
 
         header = "#{bold('Top activity')} #{italics("(last 7 days)")}\n"
 
-        info.reduce(header) do |memo, record|
+        activity_info.reduce(header) do |memo, record|
           event_info = record.symbolize_keys
           count = event_info[:total_events].to_i
 
