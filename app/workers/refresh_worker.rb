@@ -23,6 +23,10 @@ class RefreshWorker
       perform_segment_runner
     end
 
+    IntegrationRunnerWorker.perform_async(score.id)
+
+    score.complete
+
   rescue Mysql2::Error => e
     message = "#{self.class.name}: #{e.message}"
 
@@ -145,9 +149,5 @@ class RefreshWorker
 
       segment.complete
     end
-
-    IntegrationRunnerWorker.perform_async(score.id)
-
-    score.complete
   end
 end
