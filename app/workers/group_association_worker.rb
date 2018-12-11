@@ -86,8 +86,4 @@ class GroupAssociationWorker
 
     logger.send(level, messages.join(' '))
   end
-
-  def to_insert_value(result)
-    "(#{result['user_id']},#{result['group_id']})"
-  end
 end
