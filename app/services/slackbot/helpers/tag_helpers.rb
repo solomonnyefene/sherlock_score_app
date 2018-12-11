@@ -110,7 +110,7 @@ module Slackbot
 
         Time.use_zone(product.timezone) do
           tenure = time_ago_in_words(Time.at((info[:tenure] || 1000) / 1000))
-          last_seen = time_ago_in_words(Time.at((info[:last_seen] || 1000) / 1000))
+          last_seen = time_ago_in_words(info[:last_seen] || Time.current)
 
           [
             "Segments: #{info[:segments].present? ? info[:segments] : 'N/A'}",
