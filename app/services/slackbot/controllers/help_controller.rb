@@ -33,7 +33,7 @@ module Slackbot
 
       def users_topic
         render(
-          text: 'See your top users by running `/sherlock top users`, or search for an individual user using part of their name or email by running `/sherlock user alice`.'
+          text: 'See your top users by running `/sherlock top users`, or search for an individual user using part of their name or email by running `/sherlock user irene`.'
         )
       end
 
