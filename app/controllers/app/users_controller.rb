@@ -17,7 +17,8 @@ module App
           segment_id: @segment_id,
           active_users: @active_users,
           profile_id: @score.id,
-          lookback: @score.lookback
+          lookback: @score.lookback,
+          group_id: params[:account_id]
         )
         @sort_params = sort_params
         @user_list = db.users(
@@ -25,6 +26,7 @@ module App
           lookback: @score.lookback,
           segment_id: @segment_id,
           active_users: @active_users,
+          group_id: params[:account_id],
           **@sort_params
         )
       end

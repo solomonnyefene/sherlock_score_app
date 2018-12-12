@@ -2,7 +2,7 @@ module ReportingDB
   module UserQueries
     include Snippets
 
-    def users(profile_id:, lookback: 7, by: 'score', order: 'DESC', limit: 50, offset: 0, segment_id: nil, active_users: false)
+    def users(profile_id:, lookback: 7, by: 'score', order: 'DESC', limit: 50, offset: 0, segment_id: nil, active_users: false, group_id: nil)
       segment = if segment_id
         %[
           AND users.id IN (
@@ -12,7 +12,16 @@ module ReportingDB
           )
         ].squish
       end
+
       active = active_users ? ' AND scores.score > 0 ' : ''
+
+      group = if group_id
+        %[
+          INNER JOIN user_groups
+          ON user_groups.user_id = users.id
+          AND user_groups.group_id = #{escape(group_id)}
+        ].squish
+      end
 
       query(%[
         SELECT
@@ -24,6 +33,7 @@ module ReportingDB
           #{tenure_expr('first_seen.last_value')} AS first_seen,
           last_seen.last_seen AS last_seen
         FROM users
+        #{group}
         LEFT JOIN (
           SELECT
             user_id,
@@ -117,7 +127,7 @@ module ReportingDB
         lookback, lookback, profile_id, lookback, profile_id).to_a.first
     end
 
-    def count_users(segment_id: nil, active_users: false, profile_id: nil, lookback: nil)
+    def count_users(segment_id: nil, active_users: false, profile_id: nil, lookback: nil, group_id: nil)
       segment = if segment_id
         %[
           AND id IN (
@@ -127,11 +137,21 @@ module ReportingDB
           )
         ].squish
       end
+
+      group = if group_id
+        %[
+          INNER JOIN user_groups
+          ON user_groups.user_id = users.id
+          AND user_groups.group_id = #{escape(group_id)}
+        ].squish
+      end
       
       if active_users
         return query(%[
           SELECT count(*)
-          FROM profile_users
+          FROM users
+          INNER JOIN profile_users ON users.id = profile_users.user_id
+          #{group}
           INNER JOIN (
             SELECT
               user_id,
@@ -157,6 +177,7 @@ module ReportingDB
       query(%[
         SELECT count(*)
         FROM users
+        #{group}
         WHERE id NOT IN (#{BLACKLISTED_USERS})
           AND id NOT IN (#{BLACKLISTED_GROUP_USERS})
           #{segment}

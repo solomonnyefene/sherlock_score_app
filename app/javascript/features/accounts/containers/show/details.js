@@ -10,7 +10,7 @@ import TabbedView from 'components/tabbed_view';
 
 import Graph from './graph';
 import Segments from 'components/segments';
-import UserTable from './user_table';
+import UsersTable from 'features/users/containers/index/users_table';
 import Traits from './traits';
 import ActivityTable from './activity_table';
 import lookup from 'decorators/simple_lookup';
@@ -120,7 +120,7 @@ export default class AccountDetails extends Component {
           <Card className={styles.tableCard}>
             <TabbedView>
               <TabbedView.View tab="users" label="Users">
-                <UserTable id={id} />
+                <UsersTable account={id} />
               </TabbedView.View>
               <TabbedView.View tab="activity" label="Activity breakdown">
                 <ActivityTable id={id} />
