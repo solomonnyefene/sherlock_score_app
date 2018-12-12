@@ -2,19 +2,17 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import { withRouter } from 'react-router-dom';
-import isNil from 'lodash/isNil';
 
 import lookup from 'decorators/simple_lookup_with_pagination';
 import { injectStores } from 'lib/stores';
 import UsersTable from 'features/users/components/index/users_table';
 
-const path = ({ scoresStore, order, by, limit, offset, segment }) => {
-  const scoreId = scoresStore.currentScoreId;
-  let url = `/app/scores/${scoreId}/users?order=${order}&by=${by}&limit=${limit}&offset=${offset}`;
-  if (!isNil(segment)) {
-    url += `&segment=${segment}`;
-  }
-  
+const path = ({ scoresStore, order, by, limit, offset, segment, account }) => {
+  let url = `/app/scores/${scoresStore.currentScoreId}/`;
+  url += account ? `accounts/${account}/users` : 'users';
+  url += segment ? `?segment=${segment}&` : '?';
+  url += `order=${order}&by=${by}&limit=${limit}&offset=${offset}`;
+
   return url;
 };
 

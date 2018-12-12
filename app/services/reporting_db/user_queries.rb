@@ -2,7 +2,7 @@ module ReportingDB
   module UserQueries
     include Snippets
 
-    def users(profile_id:, lookback: 7, by: 'score', order: 'DESC', limit: 50, offset: 0, segment_id: nil, active_users: false)
+    def users(profile_id:, lookback: 7, by: 'score', order: 'DESC', limit: 50, offset: 0, segment_id: nil, active_users: false, group_id: nil)
       segment = if segment_id
         %[
           AND users.id IN (
@@ -12,7 +12,16 @@ module ReportingDB
           )
         ].squish
       end
+
       active = active_users ? ' AND scores.score > 0 ' : ''
+
+      group = if group_id
+        %[
+          INNER JOIN user_groups
+          ON user_groups.user_id = users.id
+          AND user_groups.group_id = #{escape(group_id)}
+        ].squish
+      end
 
       query(%[
         SELECT
@@ -24,6 +33,8 @@ module ReportingDB
           #{tenure_expr('first_seen.last_value')} AS first_seen,
           last_seen.last_seen AS last_seen
         FROM users
+        INNER JOIN profile_users ON users.id = profile_users.user_id
+        #{group}
         LEFT JOIN (
           SELECT
             user_id,
@@ -55,7 +66,8 @@ module ReportingDB
         LEFT JOIN user_traits_with_values first_seen
           ON users.id = first_seen.user_id
           AND first_seen.trait_name = '#{CREATED_AT_TRAIT}'
-        WHERE users.id NOT IN (#{BLACKLISTED_USERS})
+        WHERE profile_id = ?
+          AND users.id NOT IN (#{BLACKLISTED_USERS})
           AND users.id NOT IN (#{BLACKLISTED_GROUP_USERS})
           #{segment}
           #{active}
@@ -63,7 +75,7 @@ module ReportingDB
         LIMIT ?
         OFFSET ?
       ].squish, lookback, lookback, profile_id, lookback,
-        lookback, profile_id, lookback, profile_id, limit, offset).to_a
+        lookback, profile_id, lookback, profile_id, profile_id, limit, offset).to_a
     end
 
     def user_stats(profile_id, lookback, segment_id: nil, active_users: false)
@@ -86,9 +98,7 @@ module ReportingDB
           AVG(IF(score, score, NULL)) AS avg_score,
           AVG(IF(score_yesterday, score_yesterday, NULL)) AS avg_score_yesterday
         FROM users
-        INNER JOIN profile_users
-          ON profile_users.user_id = users.id
-          AND profile_users.profile_id = ?
+        INNER JOIN profile_users ON profile_users.user_id = users.id
         LEFT JOIN (
           SELECT
             user_id,
@@ -109,15 +119,16 @@ module ReportingDB
             AND profile_id = ?
           GROUP BY user_id
         ) scores ON users.id = scores.user_id
-        WHERE users.id NOT IN (#{BLACKLISTED_USERS})
+        WHERE profile_id = ?
+          AND users.id NOT IN (#{BLACKLISTED_USERS})
           AND users.id NOT IN (#{BLACKLISTED_GROUP_USERS})
           #{segment}
           #{active}
-      ].squish, profile_id, lookback, lookback, profile_id,
-        lookback, lookback, profile_id, lookback, profile_id).to_a.first
+      ].squish, lookback, lookback, profile_id, lookback,
+        lookback, profile_id, lookback, profile_id, profile_id).to_a.first
     end
 
-    def count_users(segment_id: nil, active_users: false, profile_id: nil, lookback: nil)
+    def count_users(profile_id:, segment_id: nil, active_users: false, lookback: nil, group_id: nil)
       segment = if segment_id
         %[
           AND id IN (
@@ -127,11 +138,21 @@ module ReportingDB
           )
         ].squish
       end
+
+      group = if group_id
+        %[
+          INNER JOIN user_groups
+          ON user_groups.user_id = users.id
+          AND user_groups.group_id = #{escape(group_id)}
+        ].squish
+      end
       
       if active_users
         return query(%[
           SELECT count(*)
-          FROM profile_users
+          FROM users
+          INNER JOIN profile_users ON users.id = profile_users.user_id
+          #{group}
           INNER JOIN (
             SELECT
               user_id,
@@ -157,16 +178,19 @@ module ReportingDB
       query(%[
         SELECT count(*)
         FROM users
-        WHERE id NOT IN (#{BLACKLISTED_USERS})
+        INNER JOIN profile_users ON profile_users.user_id = users.id
+        #{group}
+        WHERE profile_id = ?
+          AND id NOT IN (#{BLACKLISTED_USERS})
           AND id NOT IN (#{BLACKLISTED_GROUP_USERS})
           #{segment}
-      ].squish).first.values.first.to_i
+      ].squish, profile_id).first.values.first.to_i
     end
 
-    def count_new_users(segment_id: nil)
+    def count_new_users(profile_id:, segment_id: nil)
       segment = if segment_id
         %[
-          AND id IN (
+          AND user_id IN (
             SELECT user_id
             FROM segment_current_users
             WHERE segment_id = #{escape(segment_id)}
@@ -176,8 +200,9 @@ module ReportingDB
 
       query(%[
         SELECT COUNT(*)
-        FROM users
-        WHERE id IN (
+        FROM profile_users
+        WHERE profile_id = ?
+        AND user_id IN (
           SELECT user_id
           FROM (
             SELECT user_id, SUM(COUNT) event_count
@@ -192,10 +217,10 @@ module ReportingDB
           ) total_events_ever USING (user_id)
           WHERE total_events_today.event_count = total_events_ever.event_count
         )
-        AND id NOT IN (#{BLACKLISTED_USERS})
-        AND id NOT IN (#{BLACKLISTED_GROUP_USERS})
+        AND user_id NOT IN (#{BLACKLISTED_USERS})
+        AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
         #{segment}
-      ].squish).first.values.first.to_i
+      ].squish, profile_id).first.values.first.to_i
     end
   end
 end

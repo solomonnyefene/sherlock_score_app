@@ -73,14 +73,17 @@ Rails.application.routes.draw do
     end
 
     resources :scores, only: [:show, :create, :update, :destroy] do
+      resources :accounts, only: [:index, :show] do
+        resources :users, only: :index
+      end
+
       resources :active_users, only: :show
       resources :active_user_breakdowns, only: [:show]
-      resources :accounts, only: [:index, :show]
       resources :globosearches, only: :show
       resources :previews, only: :index
       resources :segments, only: [:index, :create, :update, :destroy]
       resources :segment_queries, only: [:index, :show]
-      resources :users, only: [:index]
+      resources :users, only: :index
 
       get '/accounts-stats', to: 'accounts#stats'
       get '/accounts-segments', to: 'accounts#segments'

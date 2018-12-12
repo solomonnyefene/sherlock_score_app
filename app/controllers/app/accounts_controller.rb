@@ -85,7 +85,7 @@ module App
 
         @default_stats = {}
         if @segment_id
-          @default_total_accounts = db.count_groups
+          @default_total_accounts = db.count_groups(profile_id: @score.id)
           @default_stats = db.group_stats(@score.id, @score.lookback)
         end
       end
@@ -101,7 +101,7 @@ module App
           .order(:id)
           .enrich_with_reporting_db_segments(db.segment_account_info(@score.id))
 
-        @total_groups = db.count_groups
+        @total_groups = db.count_groups(profile_id: @score.id)
         @total_active_groups = db.count_groups(
           active_groups: true,
           profile_id: @score.id,
