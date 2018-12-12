@@ -40,7 +40,15 @@ module ReportingDB
     end
 
     def last_active_expr
-      "DATE(FROM_UNIXTIME(MAX(days_since_epoch) * 86400))"
+      %[
+        DATE(
+          CONVERT_TZ(
+            FROM_UNIXTIME(MAX(days_since_epoch) * 86400),
+            @@global.time_zone,
+            '+00:00'
+          )
+        )
+      ].squish
     end
 
     def today
