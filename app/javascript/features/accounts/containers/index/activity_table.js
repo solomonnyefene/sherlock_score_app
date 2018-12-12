@@ -9,11 +9,11 @@ import { injectStores } from 'lib/stores';
 import ActivityTable from 'features/accounts/components/index/activity_table';
 import { track } from 'util/track';
 
-const path = ({ scoresStore, order, by, limit, offset, segment, lookback }) => {
+const path = ({ scoresStore, order, by, limit, offset, segmentId, lookback }) => {
   const scoreId = scoresStore.currentScoreId;
   let url = `/app/scores/${scoreId}/accounts-breakdown?order=${order}&by=${by}&limit=${limit}&offset=${offset}&lookback=${lookback}`;
-  if (!isNil(segment)) {
-    url += `&segment=${segment}`;
+  if (!isNil(segmentId)) {
+    url += `&segment=${segmentId}`;
   }
   
   return url;
@@ -21,7 +21,7 @@ const path = ({ scoresStore, order, by, limit, offset, segment, lookback }) => {
 
 const shouldUpdate = (prevProps, props) => (
   (prevProps.currentScore.id !== props.currentScore.id) ||
-  (prevProps.segment !== props.segment)
+  (prevProps.segmentId !== props.segmentId)
 );
 
 const defaults = () => ({
@@ -58,7 +58,17 @@ class ActivityTableContainer extends React.Component {
   }
 
   render () {
-    const { lookup, handleSort, handleOffset, offset } = this.props;
+    const {
+      lookup,
+      segment,
+      segments,
+      segmentId,
+      totalGroups,
+      totalActiveGroups,
+      offset,
+      handleSort,
+      handleOffset,
+    } = this.props;
 
     let data = [];
     let currentPage = 1;
@@ -77,6 +87,11 @@ class ActivityTableContainer extends React.Component {
     return (
       <ActivityTable
         events={data}
+        segment={segment}
+        segments={segments}
+        segmentId={segmentId}
+        totalGroups={totalGroups}
+        totalActiveGroups={totalActiveGroups}
         isLoading={!lookup}
         total={total}
         currentPage={currentPage}

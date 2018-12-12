@@ -1,12 +1,15 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import sumBy from 'lodash/sumBy';
+import map from 'lodash/map';
+import find from 'lodash/find';
+import remove from 'lodash/remove';
 import filter from 'lodash/filter';
 
+import ComparisonBase from 'features/accounts/containers/index/comparison_base';
 import Select from 'components/km_select';
 import Table from 'components/new_table';
-import { NumberCell, Percent } from 'components/new_table/cells';
-import { round, numeric } from 'util/format';
+import { NumberCell, RateCompare } from 'components/new_table/cells';
+import { round } from 'util/format';
 import { titleize } from 'util/format';
 import styles from './activity_table.scss';
 
@@ -17,19 +20,86 @@ const LOOKBACK_OPTIONS = [
   { name: 'Ever', key: 0 }
 ];
 
+
+const DEFAULT_OPTIONS = [
+  { id: 0, key: 0, name: 'All accounts' },
+  { id: -1, key: -1, name: 'All active accounts' },
+];
+
 export default class ActivityTable extends React.Component {
   state = {
+    comparisonBaseName: null,
+    comparisonBase: null,
     showUnscored: false,
-    lookback: 7
+    lookback: 7,
   };
 
+  mapSegmentOptions () {
+    const {
+      segments,
+    } = this.props;
+
+    return map(segments, ({ id, name }) => {
+      return {
+        id,
+        name,
+        key: id,
+      };
+    });
+  };
+
+  getAdoptionTotal(segmentId) {
+    const {
+      segments,
+      totalGroups,
+      totalActiveGroups,
+    } = this.props;
+
+    const segment = find(segments, { id: segmentId });
+
+    if (!segmentId) {
+      return totalGroups;
+    }
+
+    if (segmentId === -1) {
+      return totalActiveGroups;
+    }
+
+    return segment.count;
+  }
+
+  getAdoption(value, segmentId) {
+    const total = this.getAdoptionTotal(segmentId);
+    return total === 0 ? 0 : round((round(value, 0) / total) * 100, 0);
+  }
+
+  getAdoptionComparisonOptions() {
+    const {
+      segmentId,
+    } = this.props;
+
+    const options = [
+      ...DEFAULT_OPTIONS,
+      ...this.mapSegmentOptions(),
+    ];
+
+    remove(options, { id: segmentId || 0 });
+
+    return options;
+  }
+
   getColumns() {
-    const activityBreakdown = this.props.events;
-    const scoreId = this.props.scoreId;
-    
-    // TODO this is an incorrect number when we add pagination controls
-    // because totalScore won't neessarily have every scored events like it does currently 
-    const overallScore = sumBy(activityBreakdown, 'total_score');
+    const {
+      comparisonBase,
+      comparisonBaseName,
+    } = this.state;
+
+    const {
+      scoreId,
+      segmentId,
+    } = this.props;
+
+    const comparisonOptions = this.getAdoptionComparisonOptions();
 
     return [
       {
@@ -40,42 +110,58 @@ export default class ActivityTable extends React.Component {
             {titleize(name)}
           </Link>
         ),
-        accessor: row => row.name
+        accessor: row => row.name,
       },
       {
-        id: 'accounts',
-        name: 'Total accounts',
-        width: 130,
-        render: ({ value }) => <NumberCell value={ numeric(value) } />,
-        accessor: row => row.active_groups
-      },
-      {
-        id: 'times',
-        name: 'Total events',
-        width: 120,
-        render: ({ value }) => <NumberCell value={ numeric(value) } />,
-        accessor: row => row.total_events
-      },
-      {
-        id: 'perAccount',
-        name: 'Per account',
-        width: 150,
-        render: ({ value }) => <NumberCell value={ value ? numeric(round(value, 2)) : null } />,
-        accessor: row => row.avg_times_per_group
-      },
-      {
-        id: 'percent',
-        name: '% Of Total Score',
+        id: 'adoption',
+        name: 'Account Adoption',
+        width: 250,
         render: ({ value }) => (
-          <Percent
+          <NumberCell
             value={
-              (overallScore && value)
-              ? round(value / overallScore * 100, 0)
-              : 0
+              value
+              ? `${this.getAdoption(value, segmentId)} %`
+              : null
             }
           />
         ),
-        accessor: row => row.total_score
+        accessor: row => row.active_groups,
+      },
+      {
+        id: 'comparison',
+        name: 'Compared to',
+        sortable: false,
+        header: (
+          <ComparisonBase
+            scope="group"
+            options={comparisonOptions}
+            lookback={this.state.lookback}
+            segmentId={comparisonOptions[0].id}
+            segmentName={comparisonOptions[0].name}
+            getAdoption={this.getAdoption.bind(this)}
+            onComparisonBaseChange={this.handleComparisonBaseChange}
+          />
+        ),
+        render: ({ row: { id, name, active_groups, _original } }) => {
+          const baseSegment = id || _original.id;
+          const segmentName = name || _original.name;
+          const activeGroups = active_groups || _original.active_groups;
+
+          const adoption = this.getAdoption(activeGroups, segmentId);
+          const baseAdoptionData = comparisonBase ? comparisonBase[baseSegment] : null;
+          const baseAdoption = baseAdoptionData ? baseAdoptionData.baseAdoption : 0;
+
+          return (
+            <RateCompare
+              id={baseSegment}
+              value={adoption}
+              name={titleize(segmentName)}
+              baseComparison={baseAdoption}
+              baseComparisonName={comparisonBaseName}
+            />
+          );
+        },
+        accessor: row => row.id,
       }
     ];
   }
@@ -87,6 +173,13 @@ export default class ActivityTable extends React.Component {
   onLookbackChange = ({ key }) => {
     this.setState({ lookback: key });
     this.props.handleLookback(key);
+  };
+
+  handleComparisonBaseChange = (comparisonBaseName, comparisonBase) => {
+    this.setState({
+      comparisonBase,
+      comparisonBaseName,
+    });
   };
 
   // handleSort = ({ sortBy, sortDirection }) => {
@@ -128,6 +221,12 @@ export default class ActivityTable extends React.Component {
             columns={this.getColumns()}
             pageSize={filteredData.length}
             showPagination={false}
+            defaultSorted={[
+              {
+                id: 'adoption',
+                desc: true,
+              },
+            ]}
           />
           <div className={styles.unscoredToggle}>
             <a onClick={this.toggleShowUnscored}>

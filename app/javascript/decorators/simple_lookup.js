@@ -30,8 +30,8 @@ const lookup = options => (
         }
       }
 
-      _performLookup () {
-        get(options.path(this.props), response => {
+      _performLookup (state) {
+        return get(options.path(state || this.props), response => {
           this.setState({ lookup: response });
         });
       }
@@ -43,7 +43,7 @@ const lookup = options => (
           <ComposedComponent
             {...this.props}
             lookup={lookup}
-            reload={() => this._performLookup()}
+            reload={state => this._performLookup(state)}
           />
         );
       }

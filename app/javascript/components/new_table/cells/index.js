@@ -8,6 +8,7 @@ import Normal from './normal';
 import NumberCell from './number';
 import Percent from './percent';
 import PercentChange from './percent_change';
+import RateCompare from './rate_compare/rate_compare';
 import ScoreChange from './score_change';
 
 export {
@@ -21,5 +22,6 @@ export {
   NumberCell,
   Percent,
   PercentChange,
+  RateCompare,
   ScoreChange,
 };

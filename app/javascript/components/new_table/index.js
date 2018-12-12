@@ -1,10 +1,10 @@
 import React from 'react';
 import ReactTable from 'react-table';
 import PropTypes from 'prop-types';
-
 import classNames from 'classnames';
+
+import './table.scss';
 import 'react-table/react-table.css';
-import styles from './table.scss';
 import Paginator from './components/paginator';
 
 export default class Table extends React.Component {
@@ -24,7 +24,7 @@ export default class Table extends React.Component {
       ...column,
       Cell: column.render,
       accessor: column.accessor,
-      Header: <span>{column.name}</span>,
+      Header: column.header || <span>{column.name}</span>,
     }));
   }
   
