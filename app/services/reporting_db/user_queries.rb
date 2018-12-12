@@ -190,7 +190,7 @@ module ReportingDB
     def count_new_users(profile_id:, segment_id: nil)
       segment = if segment_id
         %[
-          AND id IN (
+          AND user_id IN (
             SELECT user_id
             FROM segment_current_users
             WHERE segment_id = #{escape(segment_id)}
