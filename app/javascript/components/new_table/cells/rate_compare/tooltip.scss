@@ -11,6 +11,10 @@
       border-bottom: 2px solid $darkTextColor;
     }
 
+    &.normalLineHeight {
+      line-height: 23px;
+    }
+
     &.content {
       display: flex;
       justify-content: space-between;
@@ -19,7 +23,6 @@
       .partial {
         display: flex;
         flex-direction: column;
-        line-height: 23px;
 
         &:last-child {
           margin-right: 10px;
@@ -50,6 +53,10 @@
     }
 
     .description {
+      font-size: 12px;
+      white-space: pre-wrap;
+      overflow-wrap: break-word;
+
       .better {
         color: $mostEngaged;
       }

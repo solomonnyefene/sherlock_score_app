@@ -103,7 +103,14 @@ class RateCompareTooltip extends Component {
               {name}
             </span>
           </div>
-          <div className={`${styles.section} ${styles.border} ${styles.content}`}>
+          <div 
+            className={`
+              ${styles.section}
+              ${styles.border}
+              ${styles.content}
+              ${styles.normalLineHeight}
+            `}
+          >
             <ContentPartial
               isWorse={isWorse}
               isBetter={isBetter}
@@ -115,7 +122,7 @@ class RateCompareTooltip extends Component {
               value={baseComparison}
             />
           </div>
-          <div className={styles.section}>
+          <div className={`${styles.section} ${styles.normalLineHeight}`}>
             <span className={styles.description}>
               {this.getDescriptionText(isWorse, isBetter)}
             </span>
