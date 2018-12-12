@@ -60,6 +60,7 @@ module ReportingDB
         FROM user_groups
         INNER JOIN users ON user_groups.user_id = users.id
         INNER JOIN groups ON user_groups.group_id = groups.id
+        INNER JOIN profile_users USING (user_id)
         LEFT JOIN (
           SELECT
             user_id,
@@ -139,6 +140,7 @@ module ReportingDB
             (SUM(IF(score > 0, 1, 0)) / COUNT(*)) AS active_user_percentage
           FROM user_groups
           INNER JOIN users ON user_groups.user_id = users.id
+          INNER JOIN profile_users USING (user_id)
           LEFT JOIN (
             SELECT
               user_id,
@@ -301,7 +303,7 @@ module ReportingDB
       ].squish, display_trait, group_id).to_a.first.try(:[], 'name')
     end
 
-    def count_groups(segment_id: nil, active_groups: false, lookback: nil, profile_id: nil)
+    def count_groups(profile_id:, segment_id: nil, active_groups: false, lookback: nil)
       if active_groups
         return query(%[
           SELECT COUNT(DISTINCT group_id)
@@ -338,10 +340,12 @@ module ReportingDB
       query(%[
         SELECT COUNT(DISTINCT group_id)
         FROM user_groups
-        WHERE user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
-        AND user_groups.group_id NOT IN (#{BLACKLISTED_GROUPS})
-        #{segment_select}
-      ].squish).first.values.first.to_i
+        INNER JOIN profile_users USING (user_id)
+        WHERE profile_id = ?
+          AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
+          AND user_groups.group_id NOT IN (#{BLACKLISTED_GROUPS})
+          #{segment_select}
+      ].squish, profile_id).first.values.first.to_i
     end
 
     def top_groups_by_event(trait_scope:, **options)

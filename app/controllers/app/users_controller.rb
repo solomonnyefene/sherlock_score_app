@@ -42,7 +42,10 @@ module App
           profile_id: @score.id,
           lookback: @score.lookback
         )
-        new_users_yesterday = db.count_new_users(segment_id: @segment_id)
+        new_users_yesterday = db.count_new_users(
+          profile_id: @score.id,
+          segment_id: @segment_id
+        )
         @total_users_yesterday = @total_users - new_users_yesterday
         @stats = db.user_stats(
           @score.id,
@@ -53,7 +56,7 @@ module App
 
         @default_stats = {}
         if @segment_id
-          @default_total_users = db.count_users
+          @default_total_users = db.count_users(profile_id: @score.id)
           @default_stats = db.user_stats(@score.id, @score.lookback)
         end
       end
@@ -69,7 +72,7 @@ module App
           .order(:id)
           .enrich_with_reporting_db_segments(db.segment_user_info(@score.id))
 
-        @total_users = db.count_users
+        @total_users = db.count_users(profile_id: @score.id)
         @total_active_users = db.count_users(
           active_users: true,
           profile_id: @score.id,
