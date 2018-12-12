@@ -1,6 +1,8 @@
 class RefreshWorker
   include Sidekiq::Worker
 
+  attr_reader :db
+
   SCOPES = %w(user group).freeze
 
   def perform(score_id)
@@ -8,48 +10,42 @@ class RefreshWorker
 
     score.start
 
-    event_ids_with_weights = score.event_weights.map do |pair|
-      {
-        id: db.id_for_event(pair[:filter][:event]),
-        weight: pair[:weight]
-      }
+    ReportingDB::Connection.for_product(product) do |db|
+      @db = db # FIXME
+
+      event_ids_with_weights = score.event_weights.map do |pair|
+        {
+          id: db.id_for_event(pair[:filter][:event]),
+          weight: pair[:weight]
+        }
+      end
+
+      db.transaction do
+        perform_filter_work
+
+        db.refresh!(score.id, event_weights: event_ids_with_weights)
+
+        perform_segment_runner
+      end
     end
 
-    db.execute('START TRANSACTION')
-    perform_filter_work
+    IntegrationRunnerWorker.perform_async(score.id)
 
-    db.refresh!(score.id, event_weights: event_ids_with_weights)
+    score.complete
 
-    perform_segment_runner
-    db.execute('COMMIT')
   rescue Mysql2::Error => e
-    begin
-      db.execute('ROLLBACK')
-    rescue Mysql2::Error => e
-      log("failed to rollback transaction: #{e.message}", :error)
-    end
-
     message = "#{self.class.name}: #{e.message}"
 
     score.error(message: message)
     log(message, :error)
 
-  ensure
-    db.close
+    raise
   end
 
   private
 
   def log(message, level = :info)
     logger.send(level, "#{self.class.name}: #{message}")
-  end
-
-  def db
-    product = score.product
-    @db ||= ReportingDB::Connection.new(
-      product.reporting_database,
-      product.timezone
-    )
   end
 
   def score
@@ -150,9 +146,5 @@ class RefreshWorker
 
       segment.complete
     end
-
-    IntegrationRunnerWorker.perform_async(score.id)
-
-    score.complete
   end
 end

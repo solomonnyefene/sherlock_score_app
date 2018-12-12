@@ -1,7 +1,5 @@
 module ReportingDB
   class Connection
-    attr_reader :db, :connection
-
     include AccountQueries
     include ActiveUserQueries
     include ActiveUsersQueries
@@ -14,6 +12,24 @@ module ReportingDB
     include GroupQueries
     include IntegrationWorkerQueries
     include UserQueries
+
+    # FIXME: uncomment this once all code uses the following high-level static helpers
+    # private_class_method :new
+
+    def self.for_product(product, &_block)
+      for_config(product.reporting_database, product.timezone, &_block)
+    end
+
+    def self.for_config(reporting_database, timezone, &_block)
+      raise ArgumentError, 'No block was given' unless block_given?
+
+      db = new(reporting_database, timezone)
+      begin
+        yield db
+      ensure
+        db.close
+      end
+    end
 
     def initialize(database, timezone)
       @connection = Mysql2::Client.new(
@@ -32,44 +48,46 @@ module ReportingDB
     end
 
     def query(sql, *conditions)
-      connection.abandon_results!
-      start = Time.now
+      @connection.abandon_results!
       Rails.logger.debug("Preparing query #{sql} #{conditions}") if Rails.env.development?
-      results = connection.prepare(sql).execute(*conditions)
+      start = Time.now
+      results = if conditions.empty?
+                  @connection.query(sql)
+                else
+                  @connection.prepare(sql).execute(*conditions)
+                end
       elapsed = Time.now - start
       Rails.logger.debug("Finished query #{sql} #{conditions} in #{elapsed} seconds") if Rails.env.development?
       results
     end
 
     def escape(val)
-      connection.escape(val.to_s)
+      @connection.escape(val.to_s)
     end
 
     def close
-      connection.close
+      @connection.close
     end
 
     def transaction(&_block)
       raise ArgumentError, 'No block was given' unless block_given?
 
       begin
-        execute('START TRANSACTION')
+        @connection.query('START TRANSACTION')
         yield self
-        execute('COMMIT')
-        true
+        @connection.query('COMMIT')
       rescue Mysql2::Error
-        execute('ROLLBACK')
-        false
+        try_rollback
+        raise
       end
     end
 
-    # Use only for queries that cannot be run as a prepared statement via `.query`
-    # e.g.
-    # > ReportingDB::Connection.new(db).query('START TRANSACTION')
-    #   Mysql2::Error:
-    #     This command is not supported in the prepared statement protocol yet
-    def execute(unprepared_statement, options = {})
-      connection.query(unprepared_statement, options)
+    private
+
+    def try_rollback
+      @connection.query('ROLLBACK')
+    rescue Mysql2::Error => e
+      Rails.logger.debug("Failed ROLLBACK: #{e.message}")
     end
   end
 end

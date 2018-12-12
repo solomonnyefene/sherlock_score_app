@@ -11,10 +11,10 @@ class GroupAssociationWorker
   def perform(product_id)
     @product = Product.find(product_id)
 
-    with_reporting_db do |db|
+    ReportingDB::Connection.for_product(@product) do |db|
       logfmt(msg: "Populating #{TABLE_NAME} table")
 
-      txn_successful = db.transaction do |txn|
+      db.transaction do |txn|
         implicit_groups = txn.query(%[
           SELECT DISTINCT trait_values.value
           FROM user_trait_values
@@ -44,7 +44,7 @@ class GroupAssociationWorker
 
         logfmt(msg: "Rebuilding #{TABLE_NAME} table")
 
-        txn.execute("DELETE FROM #{TABLE_NAME}")
+        txn.query("DELETE FROM #{TABLE_NAME}")
 
         txn.query(%[
           INSERT IGNORE INTO #{TABLE_NAME} (user_id, group_id)
@@ -60,11 +60,7 @@ class GroupAssociationWorker
         ].squish, @product.id_trait)
       end
 
-      if txn_successful
-        logfmt(msg: "Rebuilt #{TABLE_NAME} table")
-      else
-        logfmt(msg: "Failed to rebuild #{TABLE_NAME} table")
-      end
+      logfmt(msg: "Rebuilt #{TABLE_NAME} table")
     end
   end
 
@@ -89,21 +85,5 @@ class GroupAssociationWorker
     end
 
     logger.send(level, messages.join(' '))
-  end
-
-  def with_reporting_db(&_block)
-    db = ReportingDB::Connection.new(@product.reporting_database, @product.timezone)
-
-    yield db
-
-    db.close
-  rescue Mysql2::Error => e
-    logfmt(level: :error, msg: e.message)
-  ensure
-    db&.close
-  end
-
-  def to_insert_value(result)
-    "(#{result['user_id']},#{result['group_id']})"
   end
 end
