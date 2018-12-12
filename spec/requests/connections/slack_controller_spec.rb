@@ -332,7 +332,7 @@ RSpec.describe 'POST /webhooks/slack/action' do
                 mrkdwn_in: ['text'],
                 title: email,
                 thumb_url: 'https://www.gravatar.com/avatar/c160f8cc69a4f0bf2b0362752353d060',
-                text: "Score: *0.0* *(0.0)*\n\nSegments: No segments.\nTenure: Unknown ¯\\_(ツ)_/¯\nLast active: Unknown ¯\\_(ツ)_/¯\n\n*Activity* _(last 7 days)_\nvisited site: 1 time\n"
+                text: "Score: *0.0* *(0.0)*\n\nSegments: No segments.\nTenure: Unknown ¯\\_(ツ)_/¯\nLast active: Unknown ¯\\_(ツ)_/¯\n\n*Activity* _(last 7 days)_\n - visited site: 1 time\n"
               }
             ]
           })

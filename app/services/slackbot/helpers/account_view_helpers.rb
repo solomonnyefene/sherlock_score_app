@@ -55,7 +55,7 @@ module Slackbot
           event_info = record.symbolize_keys
           count = event_info[:total_events].to_i
 
-          memo += "#{event_info[:name]}: #{count} #{'time'.pluralize(count)}\n"
+          memo += " - #{event_info[:name]}: #{count} #{'time'.pluralize(count)}\n"
         end
       end
     end

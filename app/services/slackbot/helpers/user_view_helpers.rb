@@ -35,7 +35,7 @@ module Slackbot
         header = "#{bold('Activity')} #{lookback_days}\n"
 
         info.reduce(header) do |memo, (event, count)|
-          memo += "#{event}: #{count} #{'time'.pluralize(count)}\n"
+          memo += " - #{event}: #{count} #{'time'.pluralize(count)}\n"
         end
       end
 
