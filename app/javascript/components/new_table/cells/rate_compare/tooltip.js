@@ -1,22 +1,25 @@
 import React, { Component, Fragment } from 'react';
 import PropTypes from 'prop-types';
 import ReactTooltip from 'react-tooltip';
+import cx from 'classnames';
 
 import styles from './tooltip.scss';
 
 const ContentPartial = ({ title, value, isWorse, isBetter }) => {
+  const partialValueClasses = cx(
+    styles.partialValue,
+    {
+      [styles.worse]: isWorse,
+      [styles.better]: isBetter,
+    },
+  );
+
   return (
-    <div className={styles.partial}>
-      <span className={styles.partialTitle}>
+    <div className={ styles.partial }>
+      <span className={ styles.partialTitle }>
         {title}
       </span>
-      <span 
-        className={`
-          ${styles.partialValue}
-          ${isWorse ? styles.worse : ''}
-          ${isBetter ? styles.better : ''}
-        `}
-      >
+      <span className={ partialValueClasses }>
         {`${value}%`}
       </span>
     </div>
@@ -46,14 +49,14 @@ class RateCompareTooltip extends Component {
       return ' EVEN with ';
     }
 
+    const textClasses = cx({
+      [styles.worse]: isWorse,
+      [styles.better]: isBetter,
+    });
+
     return (
       <Fragment>
-        <span
-          className={`
-            ${isWorse ? styles.worse : ''}
-            ${isBetter ? styles.better : ''}
-          `}
-        >
+        <span className={textClasses}>
           {`${rateDiff > 0 ? ' BETTER ' : ' WORSE '}`}
         </span>
         than{' '}
@@ -72,9 +75,9 @@ class RateCompareTooltip extends Component {
 
     return (
       <Fragment>
-        {baseText}
-        {this.getComparisonText(isWorse, isBetter)}
-        {baseName}
+        { baseText }
+        { this.getComparisonText(isWorse, isBetter) }
+        { baseName }
       </Fragment>
     );
   };

@@ -1,4 +1,5 @@
 import React, { Fragment } from 'react';
+import cx from 'classnames';
 
 import styles from './rate_compare.scss';
 import RateCompareTooltip from './tooltip'
@@ -25,6 +26,14 @@ const RateCompare = ({ id, name, value, baseComparison, baseComparisonName }) =>
     left: 50 + widthOffset + '%',
   };
 
+  const barClasses = cx(
+    styles.bar,
+    {
+      [styles.worse]: isWorse,
+      [styles.better]: isBetter,
+    }
+  );
+
   return (
     <Fragment>
       <RateCompareTooltip
@@ -40,13 +49,7 @@ const RateCompare = ({ id, name, value, baseComparison, baseComparisonName }) =>
         data-for={`details-${id}`}
         className={ styles.container }
       >
-        <div
-          className={`
-            ${styles.bar}
-            ${isWorse ? styles.worse : ''}
-            ${isBetter ? styles.better : ''}
-          `}
-        >
+        <div className={ barClasses }>
           <div
             className={ styles.fill }
             style={ fillStyle }
