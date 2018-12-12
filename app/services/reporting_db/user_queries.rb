@@ -180,10 +180,11 @@ module ReportingDB
         FROM users
         INNER JOIN profile_users ON profile_users.user_id = users.id
         #{group}
-        WHERE id NOT IN (#{BLACKLISTED_USERS})
+        WHERE profile_id = ?
+          AND id NOT IN (#{BLACKLISTED_USERS})
           AND id NOT IN (#{BLACKLISTED_GROUP_USERS})
           #{segment}
-      ].squish).first.values.first.to_i
+      ].squish, profile_id).first.values.first.to_i
     end
 
     def count_new_users(profile_id:, segment_id: nil)
