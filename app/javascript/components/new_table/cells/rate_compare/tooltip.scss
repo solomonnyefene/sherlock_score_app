@@ -6,6 +6,9 @@
 
   .section {
     padding: 10px 20px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
 
     &.border {
       border-bottom: 2px solid $darkTextColor;
@@ -21,17 +24,18 @@
       padding-bottom: 15px;
 
       .partial {
+        flex: 1;
         display: flex;
         flex-direction: column;
-
-        &:last-child {
-          margin-right: 10px;
-        }
+        max-width: 120px;
 
         .partialTitle {
           font-size: 10px;
           text-transform: uppercase; 
           color: $lightTextColor;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+          overflow: hidden;
         }
 
         .partialValue {
@@ -50,6 +54,9 @@
 
     .title {
       font-weight: bold;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      overflow: hidden;
     }
 
     .description {
