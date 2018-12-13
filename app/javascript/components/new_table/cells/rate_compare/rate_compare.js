@@ -15,7 +15,6 @@ const RateCompare = ({ id, name, value, baseComparison, baseComparisonName }) =>
     widthOffset = -50;
   } else if ((widthOffset >= 0 && widthOffset <= 4)
     || (widthOffset <= 0 && widthOffset >= -4)) {
-    widthOffset = 0;
     marginLeft = '-20px';
   }
 
