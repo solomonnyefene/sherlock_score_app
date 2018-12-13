@@ -49,14 +49,29 @@ export default class ActivityTable extends React.Component {
     });
   };
 
+  getSegmentName() {
+    const {
+      segments,
+      segmentId,
+    } = this.props;
+
+    if (!segmentId) {
+      return 'All accounts';
+    }
+
+    if (segmentId === -1) {
+      return 'All active accounts';
+    }
+
+    return find(segments, { id: segmentId }).name;
+  };
+
   getAdoptionTotal(segmentId) {
     const {
       segments,
       totalGroups,
       totalActiveGroups,
     } = this.props;
-
-    const segment = find(segments, { id: segmentId });
 
     if (!segmentId) {
       return totalGroups;
@@ -66,7 +81,7 @@ export default class ActivityTable extends React.Component {
       return totalActiveGroups;
     }
 
-    return segment.count;
+    return find(segments, { id: segmentId }).count;
   }
 
   getAdoption(value, segmentId) {
@@ -144,21 +159,22 @@ export default class ActivityTable extends React.Component {
           />
         ),
         render: ({ row: { id, name, active_groups, _original } }) => {
-          const baseSegment = id || _original.id;
-          const segmentName = name || _original.name;
+          const eventId = id || _original.id;
+          const eventName = name || _original.name;
           const activeGroups = active_groups || _original.active_groups;
 
           const adoption = this.getAdoption(activeGroups, segmentId);
-          const baseAdoptionData = comparisonBase ? comparisonBase[baseSegment] : null;
+          const baseAdoptionData = comparisonBase ? comparisonBase[eventId] : null;
           const baseAdoption = baseAdoptionData ? baseAdoptionData.baseAdoption : 0;
 
           return (
             <RateCompare
-              id={baseSegment}
+              id={eventId}
               value={adoption}
-              name={titleize(segmentName)}
+              name={titleize(eventName)}
               baseComparison={baseAdoption}
               baseComparisonName={comparisonBaseName}
+              segmentName={this.getSegmentName()}
             />
           );
         },

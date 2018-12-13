@@ -32,6 +32,7 @@ class RateCompareTooltip extends Component {
     name: PropTypes.string.isRequired,
     value: PropTypes.number.isRequired,
     rateDiff: PropTypes.number.isRequired,
+    segmentName: PropTypes.string.isRequired,
     baseComparison: PropTypes.number.isRequired,
     baseComparisonName: PropTypes.string,
   };
@@ -88,6 +89,7 @@ class RateCompareTooltip extends Component {
       name,
       value,
       rateDiff,
+      segmentName,
       baseComparison,
       baseComparisonName,
     } = this.props;
@@ -117,7 +119,7 @@ class RateCompareTooltip extends Component {
             <ContentPartial
               isWorse={isWorse}
               isBetter={isBetter}
-              title="This segment"
+              title={segmentName}
               value={value}
             />
             <ContentPartial
