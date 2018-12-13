@@ -6,30 +6,18 @@ import RateCompareTooltip from './tooltip'
 
 const RateCompare = ({ id, name, value, baseComparison, baseComparisonName }) => {
   let widthOffset = value - baseComparison;
-  let marginLeft = 0;
+  widthOffset = Math.max(widthOffset, -50);
+  widthOffset = Math.min(widthOffset, 50);
 
-  if (widthOffset >= 40) {
-    widthOffset = 50;
-    marginLeft = '-40px';
-  } else if (widthOffset < -50) {
-    widthOffset = -50;
-  } else if ((widthOffset >= 0 && widthOffset <= 4)
-    || (widthOffset <= 0 && widthOffset >= -4)) {
-    marginLeft = '-20px';
-  }
-
-  const isWorse = widthOffset < 0;
-  const isBetter = widthOffset > 0;
   const fillStyle = {
-    marginLeft,
     left: 50 + widthOffset + '%',
   };
 
   const barClasses = cx(
     styles.bar,
     {
-      [styles.worse]: isWorse,
-      [styles.better]: isBetter,
+      [styles.worse]: widthOffset < 0,
+      [styles.better]: widthOffset > 0,
     }
   );
 
@@ -49,11 +37,13 @@ const RateCompare = ({ id, name, value, baseComparison, baseComparisonName }) =>
         className={ styles.container }
       >
         <div className={ barClasses }>
-          <div
-            className={ styles.fill }
-            style={ fillStyle }
-          >
-            <div className={ styles.fillInside } />
+          <div className={ styles.fillContainer }>
+            <div
+              className={ styles.fill }
+              style={ fillStyle }
+            >
+              <div className={ styles.fillInside } />
+            </div>
           </div>
         </div>
         <div className={ styles.label }>
