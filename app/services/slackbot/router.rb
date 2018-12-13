@@ -49,6 +49,10 @@ module Slackbot
       elsif command.args == %w[top accounts]
         { controller: 'Slackbot::Controllers::AccountsController', action: 'top' }
 
+      # /sherlock segments new
+      elsif command.args == %w[segments new]
+        { controller: 'Slackbot::Controllers::SegmentEntrantsController', action: 'index' }
+
       else
         default
       end
@@ -60,6 +64,7 @@ module Slackbot
       elsif message.callback_id == 'segment_entrants_index'
         { controller: 'Slackbot::Controllers::SegmentEntrantsController', action: 'index' }
       elsif message.callback_id == 'segment_entrants_show'
+        { controller: 'Slackbot::Controllers::SegmentEntrantsController', action: 'show' }
       else
         default
       end

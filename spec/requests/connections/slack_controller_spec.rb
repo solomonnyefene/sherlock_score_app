@@ -483,6 +483,166 @@ RSpec.describe 'POST /webhooks/slack/action' do
     end
   end
 
+  context 'when a `/sherlock segments new` command is sent' do
+    let!(:event) { seed_event(id: 1, name: 'visited site') }
+    let!(:segment) { create(:segment, score: score, product: product) }
+    let(:product) { create(:product) }
+    let(:score) { create(:score, product: product) }
+    let(:auth) do
+      create(:connection_authorization, {
+        integration: 'slack',
+        product: product,
+        credentials: credentials,
+        metadata: {
+          team_id: team_id
+        }
+      })
+    end
+    let(:params) do
+      {
+        team_id: team_id,
+        response_url: response_url,
+        command: command,
+        text: "segments new    "
+      }
+    end
+
+    before do
+      create(:connection, {
+        connection_authorization: auth,
+        score: score,
+        product: product,
+        active: true,
+        integration: 'slack'
+      })
+    end
+
+    it 'responds with results' do
+      Sidekiq::Testing.inline! do
+        subject
+
+        expect(slack).to have_received(:respond_with_url).with(response_url, {
+          text: 'Select a segment to see new entrants:',
+          attachments: [
+            {
+              fallback: 'Upgrade your Slack client to use messages like these.',
+              color: '#E3E4E6',
+              attachment_type: 'default',
+              callback_id: 'segment_entrants_show',
+              actions: [
+                {
+                  name: 'segment_list',
+                  text: 'Select a segment',
+                  type: 'select',
+                  options: [
+                    {
+                      text: segment.name,
+                      value: segment.id,
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        })
+      end
+    end
+  end
+
+  context 'when a user selects a segment from a `/sherlock segments new` command' do
+    let!(:event) { seed_event(id: 1, name: 'visited site') }
+    let(:segment) { create(:segment, score: score, product: product) }
+    let(:product) { create(:product) }
+    let(:score) { create(:score, product: product) }
+    let(:auth) do
+      create(:connection_authorization, {
+        integration: 'slack',
+        product: product,
+        credentials: credentials,
+        metadata: {
+          team_id: team_id
+        }
+      })
+    end
+    let(:params) do
+      {
+        payload: {
+          response_url: response_url,
+          callback_id: 'segment_entrants_show',
+          team: {
+            id: team_id
+          },
+          actions: [
+            {
+              type: 'select',
+              selected_options: [
+                { value: segment.id.to_s }
+              ]
+            }
+          ]
+        }.to_json
+      }
+    end
+
+    before do
+      create(:connection, {
+        connection_authorization: auth,
+        score: score,
+        product: product,
+        active: true,
+        integration: 'slack'
+      })
+    end
+
+    context 'when no users exist' do
+      it 'responds with no results' do
+        Sidekiq::Testing.inline! do
+          subject
+
+          expect(slack).to have_received(:respond_with_url).with(response_url, {
+            text: 'No results.'
+          })
+        end
+      end
+    end
+
+    context 'when users exist' do
+      before do
+        seed_active_user(
+          id: 1,
+          email_id: 1,
+          email: 'foo@example.com',
+          profile_id: score.id,
+          event_id: 1
+        )
+        seed(
+          table: 'segment_current_users',
+          columns: %w[segment_id user_id profile_id],
+          values: [segment.id, 1, score.id]
+        )
+      end
+
+      it 'responds with results' do
+        Sidekiq::Testing.inline! do
+          subject
+
+          expect(slack).to have_received(:respond_with_url).with(response_url, {
+            text: 'There is 1 new user in My Custom Segment today',
+            attachments: [
+              {
+                fallback: 'Upgrade your Slack client to use messages like these.',
+                color: '#E3E4E6',
+                mrkdwn: true,
+                mrkdwn_in: ['text'],
+                text: "*User | Score | Change*\n<http://localhost:3000/scores/#{score.id}/users/1|foo@example.com> *0.0* (0.0)"
+              }
+            ]
+          })
+        end
+      end
+    end
+  end
+
   context 'when an empty request is sent' do
     let(:params) do
       {

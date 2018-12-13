@@ -5,7 +5,7 @@ module Slackbot
         # Adds a check that the score belongs to the product since the score ID
         # here is provided over the wire
         if product && score && score.product_id == product.id
-          render {
+          render(
             text: 'Select a segment to see new entrants:',
             attachments: [
               {
@@ -28,7 +28,7 @@ module Slackbot
                 ]
               }
             ]
-          }
+          )
         else
           render_error
         end
@@ -42,8 +42,8 @@ module Slackbot
             subjects = db.joined_subjects(show_params)
 
             if subjects.any?
-              render {
-                text: "There are #{subjects.count} new #{segment.scope.pluralize(subjects.count)} in #{segment.name} today",
+              render(
+                text: "There #{subjects.count === 1 ? 'is' : 'are'} #{subjects.count} new #{segment.scope.pluralize(subjects.count)} in #{segment.name} today",
                 attachments: [
                   {
                     fallback: 'Upgrade your Slack client to use messages like these.',
@@ -55,7 +55,7 @@ module Slackbot
                     end
                   }
                 ]
-              }
+              )
             else
               render no_results
             end
@@ -72,7 +72,13 @@ module Slackbot
       end
 
       def score
-        @score ||= (Score.find_by(id: message.action) || super)
+        @score ||= begin
+          if message.webhook?
+            Score.find_by(id: message.action) || super
+          else
+            super
+          end
+        end
       end
 
       def segment
