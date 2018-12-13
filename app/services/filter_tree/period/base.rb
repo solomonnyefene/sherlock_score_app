@@ -51,7 +51,7 @@ module FilterTree
         days_ago_min = [(zero - end_date.to_date).to_i, MIN_SCORE_DAYS_AGO].max
         days_ago_max = [(zero - start_date.to_date).to_i, MAX_SCORE_DAYS_AGO].min
 
-        "BETWEEN #{db.escape(days_ago_min)} AND #{db.escape(days_ago_max)}"
+        "BETWEEN #{days_ago_min} AND #{days_ago_max}"
       end
 
       def to_timestamp_sql
