@@ -160,7 +160,7 @@ RSpec.describe FilterTree::Period::Between do
     context 'when rolling' do
       let(:date) { '-P2D/-P0D' }
 
-      before { Timecop.freeze('2017-01-17T00:00:00-08:00') }
+      before { Timecop.freeze('2017-01-17T12:00:00-08:00') }
       after  { Timecop.return }
 
       it 'includes the type' do
@@ -176,18 +176,18 @@ RSpec.describe FilterTree::Period::Between do
       end
 
       it 'includes a legacy format start date' do
-        expect(subject.to_h[:startDate]).to eq '2017-01-16T00:00:00-08:00'
+        expect(subject.to_h[:startDate]).to eq '2017-01-15T12:00:00-08:00'
       end
 
       it 'includes a legacy format end date' do
-        expect(subject.to_h[:endDate]).to eq '2017-01-18T00:00:00-08:00'
+        expect(subject.to_h[:endDate]).to eq '2017-01-17T12:00:00-08:00'
       end
     end
 
     context 'when start date is static and end is dynamic' do
       let(:date) { '2017-01-15/-P0D' }
 
-      before { Timecop.freeze('2017-01-17T00:00:00-08:00') }
+      before { Timecop.freeze('2017-01-17T12:00:00-08:00') }
       after  { Timecop.return }
 
       it 'includes the type' do
@@ -207,14 +207,14 @@ RSpec.describe FilterTree::Period::Between do
       end
 
       it 'includes a legacy format end date' do
-        expect(subject.to_h[:endDate]).to eq '2017-01-18T00:00:00-08:00'
+        expect(subject.to_h[:endDate]).to eq '2017-01-17T12:00:00-08:00'
       end
     end
 
     context 'when start date is dynamic and end date is static' do
       let(:date) { '-P2D/2017-01-17' }
 
-      before { Timecop.freeze('2017-01-17T00:00:00-08:00') }
+      before { Timecop.freeze('2017-01-17T12:00:00-08:00') }
       after  { Timecop.return }
 
       it 'includes the type' do
@@ -230,7 +230,7 @@ RSpec.describe FilterTree::Period::Between do
       end
 
       it 'includes a legacy format start date' do
-        expect(subject.to_h[:startDate]).to eq '2017-01-16T00:00:00-08:00'
+        expect(subject.to_h[:startDate]).to eq '2017-01-15T12:00:00-08:00'
       end
 
       it 'includes a legacy format end date' do
@@ -250,14 +250,22 @@ RSpec.describe FilterTree::Period::Between do
       end
     end
 
+    context 'when static with time' do
+      let(:date) { '2017-01-15T10:30:00/2017-01-17' }
+
+      it 'returns the correct date' do
+        expect(subject.start_date.iso8601).to eq '2017-01-15T10:30:00-08:00'
+      end
+    end
+
     context 'when dynamic' do
       let(:date) { '-P2D/2017-01-17' }
 
-      before { Timecop.freeze('2017-01-17T00:00:00-08:00') }
+      before { Timecop.freeze('2017-01-17T12:00:00-08:00') }
       after  { Timecop.return }
 
       it 'returns the correct date' do
-        expect(subject.start_date.iso8601).to eq '2017-01-16T00:00:00-08:00'
+        expect(subject.start_date.iso8601).to eq '2017-01-15T12:00:00-08:00'
       end
     end
   end
@@ -284,11 +292,11 @@ RSpec.describe FilterTree::Period::Between do
     context 'when dynamic' do
       let(:date) { '2017-01-15/-P0D' }
 
-      before { Timecop.freeze('2017-01-17T00:00:00-08:00') }
+      before { Timecop.freeze('2017-01-17T12:00:00-08:00') }
       after  { Timecop.return }
 
       it 'returns the correct date' do
-        expect(subject.end_date.iso8601).to eq '2017-01-18T00:00:00-08:00'
+        expect(subject.end_date.iso8601).to eq '2017-01-17T12:00:00-08:00'
       end
     end
   end
@@ -317,7 +325,7 @@ RSpec.describe FilterTree::Period::Between do
 
       it 'returns nothing' do
         expect(subject.to_sql).to eq(%[
-          BETWEEN 0 AND 1
+          BETWEEN 0 AND 2
         ].squish)
       end
     end
