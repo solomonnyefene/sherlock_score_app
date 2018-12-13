@@ -103,7 +103,7 @@ class RateCompareTooltip extends Component {
         <div className={styles.container}>
           <div className={`${styles.section} ${styles.border}`}>
             <span className={styles.title}>
-              {name}
+              EVENT: {name}
             </span>
           </div>
           <div 
