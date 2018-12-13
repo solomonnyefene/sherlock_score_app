@@ -1,6 +1,4 @@
 module DateRangeHelpers
-  ANY_TIME_MIN = '1970-01-02'.freeze
-  ANY_TIME_MAX = '2050-01-01'.freeze
   VALID_RANGE_IDS = %w(
     any_time
     today
@@ -27,9 +25,11 @@ module DateRangeHelpers
   end
 
   def any_time(timezone = 'UTC')
-    min = DateTime.iso8601(ANY_TIME_MIN).in_time_zone(timezone)
-    max = DateTime.iso8601(ANY_TIME_MAX).in_time_zone(timezone)
-    min..max
+    Time.use_zone(timezone) do
+      min = Time.zone.at(0)
+      max = Time.current
+      min..max
+    end
   end
 
   def today(timezone = 'UTC')
@@ -108,7 +108,7 @@ module DateRangeHelpers
     start_of_quarter(timezone).yesterday.beginning_of_quarter
   end
 
-  def interval_from(start_at, end_at = 0.day.ago.end_of_day)
+  def interval_from(start_at, end_at = 1.day.ago.end_of_day)
     start_at..end_at
   end
 

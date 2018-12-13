@@ -30,7 +30,7 @@ module ReportingDB
             IF(#{trait_value} RLIKE '^[0-9]{9,10}$',
               FROM_UNIXTIME(#{trait_value}),
               CONVERT_TZ(
-                STR_TO_DATE(LEFT(#{trait_value}, 19),
+                STR_TO_DATE(REPLACE(LEFT(#{trait_value}, 19), ' ', 'T'),
                 '%Y-%m-%dT%H:%i:%S'),
                 RIGHT(REPLACE(#{trait_value}, 'Z', '+00:00'), 6),
                 @@global.time_zone))

@@ -116,7 +116,7 @@ module FilterTree
     def date_range_sql
       return if ever?
 
-      "AND (#{today} - days_since_epoch - 1) #{date_range.to_sql}"
+      "AND (#{today} - days_since_epoch) #{date_range.to_sql}"
     end
 
     def ever?

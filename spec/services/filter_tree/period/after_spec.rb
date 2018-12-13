@@ -44,7 +44,7 @@ RSpec.describe FilterTree::Period::After do
   describe '#to_h' do
     subject { described_class.new(type: 'after', date: date, timezone: 'US/Pacific') }
 
-    before { Timecop.freeze('2017-01-17T00:00:00-08:00') }
+    before { Timecop.freeze('2017-01-17T12:00:00-08:00') }
     after  { Timecop.return }
 
     context 'when rolling' do
@@ -63,11 +63,11 @@ RSpec.describe FilterTree::Period::After do
       end
 
       it 'includes a legacy format start date' do
-        expect(subject.to_h[:startDate]).to eq '2017-01-17T00:00:00-08:00'
+        expect(subject.to_h[:startDate]).to eq '2017-01-15T12:00:00-08:00'
       end
 
       it 'includes a legacy format end date' do
-        expect(subject.to_h[:endDate]).to eq '2017-01-17T00:00:00-08:00'
+        expect(subject.to_h[:endDate]).to eq '2017-01-17T12:00:00-08:00'
       end
     end
 
@@ -87,11 +87,11 @@ RSpec.describe FilterTree::Period::After do
       end
 
       it 'includes a legacy format start date' do
-        expect(subject.to_h[:startDate]).to eq '2017-01-17T00:00:00-08:00'
+        expect(subject.to_h[:startDate]).to eq '2017-01-15T00:00:00-08:00'
       end
 
       it 'includes a legacy format end date' do
-        expect(subject.to_h[:endDate]).to eq '2017-01-17T00:00:00-08:00'
+        expect(subject.to_h[:endDate]).to eq '2017-01-17T12:00:00-08:00'
       end
     end
   end
@@ -102,11 +102,11 @@ RSpec.describe FilterTree::Period::After do
     context 'when rolling' do
       let(:date) { '-P2D' }
 
-      before { Timecop.freeze('2017-01-17T00:00:00-08:00') }
+      before { Timecop.freeze('2017-01-17T12:00:00-08:00') }
       after  { Timecop.return }
 
       it 'returns the correct date' do
-        expect(subject.start_date.iso8601).to eq '2017-01-17T00:00:00-08:00'
+        expect(subject.start_date.iso8601).to eq '2017-01-15T12:00:00-08:00'
       end
     end
 
@@ -114,7 +114,7 @@ RSpec.describe FilterTree::Period::After do
       let(:date) { '2017-01-15' }
 
       it 'returns the correct date' do
-        expect(subject.start_date.iso8601).to eq '2017-01-17T00:00:00-08:00'
+        expect(subject.start_date.iso8601).to eq '2017-01-15T00:00:00-08:00'
       end
     end
 
@@ -130,14 +130,14 @@ RSpec.describe FilterTree::Period::After do
   describe '#end_date' do
     subject { described_class.new(type: 'after', date: date, timezone: 'US/Pacific') }
 
-    before { Timecop.freeze('2017-01-17T00:00:00-08:00') }
+    before { Timecop.freeze('2017-01-17T12:00:00-08:00') }
     after  { Timecop.return }
 
     context 'when rolling' do
       let(:date) { '-P2D' }
 
       it 'returns the correct date' do
-        expect(subject.end_date.iso8601).to eq '2017-01-17T00:00:00-08:00'
+        expect(subject.end_date.iso8601).to eq '2017-01-17T12:00:00-08:00'
       end
     end
 
@@ -145,7 +145,7 @@ RSpec.describe FilterTree::Period::After do
       let(:date) { '2017-01-15' }
 
       it 'returns the correct date' do
-        expect(subject.end_date.iso8601).to eq '2017-01-17T00:00:00-08:00'
+        expect(subject.end_date.iso8601).to eq '2017-01-17T12:00:00-08:00'
       end
     end
   end
@@ -163,31 +163,60 @@ RSpec.describe FilterTree::Period::After do
   end
 
   describe '#to_sql' do
-    subject { described_class.new(type: 'after', date: date, db: db) }
+    subject { described_class.new(type: 'after', date: date) }
 
     context 'when static' do
       let(:date) { '2017-01-15' }
 
-      before { Timecop.freeze('2017-01-30') }
+      before { Timecop.freeze('2017-01-30T12:00:00Z') }
       after { Timecop.return }
 
-      it 'returns nothing' do
-        expect(subject.to_sql).to eq(%[
-          BETWEEN 0 AND 13
-        ].squish)
+      it 'is a SQL fragment' do
+        expect(subject.to_sql).to eq '<= 15'
       end
     end
 
     context 'when rolling' do
       let(:date) { '-P2D' }
 
-      before { Timecop.freeze('2017-01-30') }
+      before { Timecop.freeze('2017-01-30T12:00:00Z') }
       after { Timecop.return }
 
-      it 'returns nothing' do
-        expect(subject.to_sql).to eq(%[
-          BETWEEN 0 AND 0
-        ].squish)
+      it 'is a SQL fragment' do
+        expect(subject.to_sql).to eq '<= 2'
+      end
+    end
+  end
+
+  describe '#to_timestamp_sql' do
+    let(:filter) { described_class.new(type: 'after', date: date, timezone: 'US/Pacific') }
+
+    subject { filter.to_timestamp_sql }
+
+    context 'when static' do
+      let(:date) { '2017-01-15' }
+
+      it 'is a date expression' do
+        expect(subject).to eq '>= 1484467200000' # 2017-01-15T00:00:00-08:00
+      end
+    end
+
+    context 'when static with time' do
+      let(:date) { '2017-01-15T10:30:00' }
+
+      it 'is a date expression' do
+        expect(subject).to eq '>= 1484505000000' # 2017-01-15T10:30:00-08:00
+      end
+    end
+
+    context 'when rolling' do
+      let(:date) { '-P2D' }
+
+      before { Timecop.freeze('2017-01-30T12:00:00-08:00') }
+      after { Timecop.return }
+
+      it 'is a date expression' do
+        expect(subject).to eq '>= 1485633600000' # 2017-01-28T12:00:00-08:00
       end
     end
   end

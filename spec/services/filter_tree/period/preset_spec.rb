@@ -93,7 +93,7 @@ RSpec.describe FilterTree::Period::Preset do
       let(:preset) { 'ever' }
 
       it 'is the proper date' do
-        expect(subject.start_date.iso8601).to eq '1970-01-01T16:00:00-08:00'
+        expect(subject.start_date.iso8601).to eq '1969-12-31T16:00:00-08:00'
       end
     end
 
@@ -126,7 +126,7 @@ RSpec.describe FilterTree::Period::Preset do
       let(:preset) { 'yesterday' }
 
       it 'is the proper date' do
-        expect(subject.end_date.iso8601).to eq '2017-01-15T23:59:59-08:00'
+        expect(subject.end_date.iso8601).to eq '2017-01-14T23:59:59-08:00'
       end
     end
 
@@ -142,7 +142,7 @@ RSpec.describe FilterTree::Period::Preset do
       let(:preset) { 'ever' }
 
       it 'is the proper date' do
-        expect(subject.end_date.iso8601).to eq '2049-12-31T16:00:00-08:00'
+        expect(subject.end_date.iso8601).to eq '2017-01-15T10:30:00-08:00'
       end
     end
 
@@ -150,24 +150,19 @@ RSpec.describe FilterTree::Period::Preset do
       let(:preset) { 'last_14_days' }
 
       it 'is the proper date' do
-        expect(subject.end_date.iso8601).to eq '2017-01-15T23:59:59-08:00'
+        expect(subject.end_date.iso8601).to eq '2017-01-14T23:59:59-08:00'
       end
     end
   end
 
   describe '#to_sql' do
-    subject { described_class.new(type: 'preset', preset: preset, db: db) }
-
-    before { Timecop.freeze('2017-01-30') }
-    after { Timecop.return }
+    subject { described_class.new(type: 'preset', preset: preset) }
 
     context 'when preset is today' do
       let(:preset) { 'today' }
 
       it 'returns the proper SQL' do
-        expect(subject.to_sql).to eq(%[
-          BETWEEN 0 AND 0
-        ].squish)
+        expect(subject.to_sql).to eq '= 0'
       end
     end
 
@@ -175,9 +170,7 @@ RSpec.describe FilterTree::Period::Preset do
       let(:preset) { 'yesterday' }
 
       it 'returns the proper SQL' do
-        expect(subject.to_sql).to eq(%[
-          BETWEEN 0 AND 1
-        ].squish)
+        expect(subject.to_sql).to eq '= 1'
       end
     end
 
@@ -185,9 +178,7 @@ RSpec.describe FilterTree::Period::Preset do
       let(:preset) { 'ever' }
 
       it 'returns the proper SQL' do
-        expect(subject.to_sql).to eq(%[
-          BETWEEN 0 AND 90
-        ].squish)
+        expect(subject.to_sql).to eq 'IS NOT NULL'
       end
     end
 
@@ -196,7 +187,7 @@ RSpec.describe FilterTree::Period::Preset do
 
       it 'returns the proper SQL' do
         expect(subject.to_sql).to eq(%[
-          BETWEEN 0 AND 7
+          BETWEEN 1 AND 7
         ].squish)
       end
     end
