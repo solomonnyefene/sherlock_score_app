@@ -51,9 +51,13 @@ export default class StatsContainer extends React.Component {
       active_users_yesterday,
       avg_score,
       avg_score_yesterday,
+      avg_adoption_rate,
+      avg_overall_adoption_rate,
       all_total_users,
       all_active_users,
-      all_avg_score
+      all_avg_score,
+      all_avg_adoption_rate,
+      all_avg_overall_adoption_rate,
     } = (this.props.lookup || {});
 
     const { segment } = this.props;
@@ -78,6 +82,22 @@ export default class StatsContainer extends React.Component {
         color: theme.darkTextColor,
         subtitle: segment && !isNil(all_total_users) &&
           `vs ${this.toNumeric(all_total_users)} all users`
+      },
+      {
+        name: 'Adoption rate',
+        key: 'adoption',
+        metric: percentage(avg_adoption_rate),
+        percentage: avg_adoption_rate,
+        subtitle: segment && !isNil(all_avg_adoption_rate) &&
+          `vs ${percentage(all_avg_adoption_rate)} all users average`
+      },
+      {
+        name: 'Overall adoption',
+        key: 'overallAdoption',
+        metric: percentage(avg_overall_adoption_rate),
+        percentage: avg_overall_adoption_rate,
+        subtitle: segment && !isNil(all_avg_overall_adoption_rate) &&
+          `vs ${percentage(all_avg_overall_adoption_rate)} all users average`
       }
     ];
 

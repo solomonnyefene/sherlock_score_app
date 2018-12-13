@@ -172,7 +172,7 @@ module ReportingDB
           AND users.id NOT IN (#{BLACKLISTED_GROUP_USERS})
           #{segment}
           #{active}
-      ].squish, profile_id, lookback, lookback, profile_id, lookback, lookback,
+      ].squish, profile_id, profile_id, lookback, lookback, profile_id, lookback, lookback,
         profile_id, lookback, profile_id, profile_id, profile_id).to_a.first
     end
 

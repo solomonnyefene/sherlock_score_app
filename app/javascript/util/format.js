@@ -10,7 +10,7 @@ export const pluralize = function (num, singular, plural = `${singular}s`) {
   return num === 1 ? singular : plural;
 };
 
-export const percentage = function (num, { maxDigits = 2, nanString = '-', zeroString, ignoreMinNonZero = false } = {}) {
+export const percentage = function (num, { maxDigits = 1, nanString = '-', zeroString, ignoreMinNonZero = false } = {}) {
   const { pow, round } = Math;
 
   if (isNaN(num)) {
