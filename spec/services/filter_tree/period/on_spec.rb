@@ -178,4 +178,29 @@ RSpec.describe FilterTree::Period::On do
       end
     end
   end
+
+  describe '#to_timestamp_sql' do
+    let(:filter) { described_class.new(type: 'on', date: date, timezone: 'US/Pacific') }
+
+    subject { filter.to_timestamp_sql }
+
+    context 'when static' do
+      let(:date) { '2017-01-15' }
+
+      it 'is a date expression' do
+        expect(subject).to eq 'BETWEEN 1484467200000 AND 1484553599000' # 2017-01-15T00:00:00-08:00 => 2017-01-15T23:59:59-08:00
+      end
+    end
+
+    context 'when rolling' do
+      let(:date) { '-P2D' }
+
+      before { Timecop.freeze('2017-01-30T12:00:00-08:00') }
+      after { Timecop.return }
+
+      it 'is a date expression' do
+        expect(subject).to eq 'BETWEEN 1485590400000 AND 1485676799000' # 2017-01-28T00:00:00-08:00 => 2017-01-28T23:59:59-08:00I
+      end
+    end
+  end
 end

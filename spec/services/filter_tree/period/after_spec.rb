@@ -216,11 +216,11 @@ RSpec.describe FilterTree::Period::After do
     context 'when rolling' do
       let(:date) { '-P2D' }
 
-      before { Timecop.freeze('2017-01-30T12:00:00Z') }
+      before { Timecop.freeze('2017-01-30T12:00:00-08:00') }
       after { Timecop.return }
 
       it 'is a date expression' do
-        expect(subject).to eq '>= 1485604800000' # 2017-01-28T12:00:00-08:00
+        expect(subject).to eq '>= 1485633600000' # 2017-01-28T12:00:00-08:00
       end
     end
   end
