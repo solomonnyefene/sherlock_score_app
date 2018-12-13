@@ -93,7 +93,7 @@ RSpec.describe FilterTree::Period::Preset do
       let(:preset) { 'ever' }
 
       it 'is the proper date' do
-        expect(subject.start_date.iso8601).to eq '1970-01-01T16:00:00-08:00'
+        expect(subject.start_date.iso8601).to eq '1969-12-31T16:00:00-08:00'
       end
     end
 
@@ -142,7 +142,7 @@ RSpec.describe FilterTree::Period::Preset do
       let(:preset) { 'ever' }
 
       it 'is the proper date' do
-        expect(subject.end_date.iso8601).to eq '2049-12-31T16:00:00-08:00'
+        expect(subject.end_date.iso8601).to eq '2017-01-15T10:30:00-08:00'
       end
     end
 

@@ -92,8 +92,7 @@ RSpec.describe FilterTree::SignedUpAtFilter do
               )
             ) * 1000 AS UNSIGNED
           )
-          BETWEEN 86400000
-          AND 2524608000000
+          BETWEEN 0 AND 1543449600000
         ].squish.gsub('( ', '(').gsub(' )', ')'))
       end
     end
@@ -161,8 +160,7 @@ RSpec.describe FilterTree::SignedUpAtFilter do
             ),
             min_created_at
           )
-          BETWEEN 86400000
-          AND 2524608000000
+          BETWEEN 0 AND 1543449600000
         ].squish.gsub('( ', '(').gsub(' )', ')'))
       end
     end

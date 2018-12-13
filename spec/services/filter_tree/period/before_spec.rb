@@ -63,7 +63,7 @@ RSpec.describe FilterTree::Period::Before do
       end
 
       it 'includes a legacy format start date' do
-        expect(subject.to_h[:startDate]).to eq '1970-01-01T16:00:00-08:00'
+        expect(subject.to_h[:startDate]).to eq '1969-12-31T16:00:00-08:00'
       end
 
       it 'includes a legacy format end date' do
@@ -87,7 +87,7 @@ RSpec.describe FilterTree::Period::Before do
       end
 
       it 'includes a legacy format start date' do
-        expect(subject.to_h[:startDate]).to eq '1970-01-01T16:00:00-08:00'
+        expect(subject.to_h[:startDate]).to eq '1969-12-31T16:00:00-08:00'
       end
 
       it 'includes a legacy format end date' do
@@ -103,7 +103,7 @@ RSpec.describe FilterTree::Period::Before do
       let(:date) { '-P2D' }
 
       it 'returns the correct date' do
-        expect(subject.start_date.iso8601).to eq '1970-01-01T16:00:00-08:00'
+        expect(subject.start_date.iso8601).to eq '1969-12-31T16:00:00-08:00'
       end
     end
 
@@ -111,7 +111,7 @@ RSpec.describe FilterTree::Period::Before do
       let(:date) { '2017-01-15' }
 
       it 'returns the correct date' do
-        expect(subject.start_date.iso8601).to eq '1970-01-01T16:00:00-08:00'
+        expect(subject.start_date.iso8601).to eq '1969-12-31T16:00:00-08:00'
       end
     end
   end

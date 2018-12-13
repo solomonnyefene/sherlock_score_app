@@ -1,6 +1,5 @@
 module FilterTree
   module Period
-    BEGINNING_OF_TIME = '1970-01-02T00:00:00Z'.freeze
     TYPES = {
       between: FilterTree::Period::Between,
       before: FilterTree::Period::Before,

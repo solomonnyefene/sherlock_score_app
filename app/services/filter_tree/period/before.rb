@@ -5,7 +5,7 @@ module FilterTree
       validates :date, duration: true, if: :rolling?
 
       def start_date
-        Time.use_zone(timezone) { Time.zone.parse(FilterTree::Period::BEGINNING_OF_TIME) }
+        Time.use_zone(timezone) { Time.zone.at(0) }
       end
 
       def end_date
