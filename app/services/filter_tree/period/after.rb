@@ -6,14 +6,22 @@ module FilterTree
 
       def start_date
         Time.use_zone(timezone) do
-          return relative_date + 2.days if rolling?
-
-          no_timestamp?(date) ? Time.zone.parse(date) + 2.day : Time.zone.parse(date)
+          rolling? ? relative_date : Time.zone.parse(date)
         end
       end
 
       def end_date
-        Time.use_zone(timezone) { Time.current }
+        now
+      end
+
+      def to_sql
+        days_ago = (end_date.to_date - start_date.to_date).to_i
+
+        "<= #{days_ago}"
+      end
+
+      def to_timestamp_sql
+        ">= #{start_date.to_i * 1000}"
       end
     end
   end

@@ -3,9 +3,6 @@ module FilterTree
     class Base
       include ActiveModel::Validations
 
-      MAX_SCORE_DAYS_AGO = 90
-      MIN_SCORE_DAYS_AGO = 0
-
       TYPES = %w(before after between on preset).freeze
       PRESETS = %w(today yesterday this_month_to_date ever).freeze
       LAST_X_DAYS = /\Alast_(\d+)_days\z/i
@@ -47,11 +44,11 @@ module FilterTree
       end
 
       def to_sql
-        zero = (rolling? ? Time.current : db.updated_at || Time.current).to_date
-        days_ago_min = [(zero - end_date.to_date).to_i, MIN_SCORE_DAYS_AGO].max
-        days_ago_max = [(zero - start_date.to_date).to_i, MAX_SCORE_DAYS_AGO].min
+        zero = now.to_date
+        days_ago_min = (zero - end_date.to_date).to_i
+        days_ago_max = (zero - start_date.to_date).to_i
 
-        "BETWEEN #{db.escape(days_ago_min)} AND #{db.escape(days_ago_max)}"
+        "BETWEEN #{days_ago_min} AND #{days_ago_max}"
       end
 
       def to_timestamp_sql
@@ -59,6 +56,10 @@ module FilterTree
       end
 
       private
+
+      def now
+        Time.use_zone(timezone) { Time.current }
+      end
 
       def no_timestamp?(given_date)
         given_date.to_s.match(DATE_WITHOUT_TIME).present?
@@ -95,9 +96,7 @@ module FilterTree
       end
 
       def relative_date
-        Time.use_zone(timezone) do
-          Time.current.advance(ISO8601::Duration.new(date).atoms)
-        end
+        now.advance(ISO8601::Duration.new(date).atoms)
       end
 
       def duration?

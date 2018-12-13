@@ -22,6 +22,25 @@ module FilterTree
         preset.to_s.match(LAST_X_DAYS)[1].to_i
       end
 
+      def to_sql
+        case preset_id
+        when 'any_time'
+          'IS NOT NULL'
+        when 'today'
+          '= 0'
+        when 'yesterday'
+          '= 1'
+        else
+          super
+        end
+      end
+
+      def to_timestamp_sql
+        return 'IS NOT NULL' if preset_id == 'any_time'
+
+        super
+      end
+
       private
 
       def last_x_days

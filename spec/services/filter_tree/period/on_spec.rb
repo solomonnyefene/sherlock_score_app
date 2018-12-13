@@ -71,11 +71,11 @@ RSpec.describe FilterTree::Period::On do
       end
 
       it 'includes a legacy format start date' do
-        expect(subject.to_h[:startDate]).to eq '2017-01-16T10:30:00-08:00'
+        expect(subject.to_h[:startDate]).to eq '2017-01-15T00:00:00-08:00'
       end
 
       it 'includes a legacy format end date' do
-        expect(subject.to_h[:endDate]).to eq '2017-01-16T10:30:00-08:00'
+        expect(subject.to_h[:endDate]).to eq '2017-01-15T23:59:59-08:00'
       end
     end
 
@@ -99,7 +99,7 @@ RSpec.describe FilterTree::Period::On do
       end
 
       it 'includes a legacy format end date' do
-        expect(subject.to_h[:endDate]).to eq '2017-01-15T00:00:00-08:00'
+        expect(subject.to_h[:endDate]).to eq '2017-01-15T23:59:59-08:00'
       end
     end
   end
@@ -114,7 +114,7 @@ RSpec.describe FilterTree::Period::On do
       let(:date) { '-P2D' }
 
       it 'returns the correct date' do
-        expect(subject.start_date.iso8601).to eq '2017-01-16T10:30:00-08:00'
+        expect(subject.start_date.iso8601).to eq '2017-01-15T00:00:00-08:00'
       end
     end
 
@@ -137,7 +137,7 @@ RSpec.describe FilterTree::Period::On do
       let(:date) { '-P2D' }
 
       it 'returns the correct date' do
-        expect(subject.end_date.iso8601).to eq '2017-01-16T10:30:00-08:00'
+        expect(subject.end_date.iso8601).to eq '2017-01-15T23:59:59-08:00'
       end
     end
 
@@ -145,7 +145,7 @@ RSpec.describe FilterTree::Period::On do
       let(:date) { '2017-01-15' }
 
       it 'returns the correct date' do
-        expect(subject.end_date.iso8601).to eq '2017-01-15T00:00:00-08:00'
+        expect(subject.end_date.iso8601).to eq '2017-01-15T23:59:59-08:00'
       end
     end
   end
@@ -163,7 +163,7 @@ RSpec.describe FilterTree::Period::On do
   end
 
   describe '#to_sql' do
-    subject { described_class.new(type: 'on', date: date, db: db) }
+    subject { described_class.new(type: 'on', date: date) }
 
     context 'when static' do
       let(:date) { '2017-01-15' }
@@ -171,10 +171,33 @@ RSpec.describe FilterTree::Period::On do
       before { Timecop.freeze('2017-01-30') }
       after { Timecop.return }
 
-      it 'returns nothing' do
-        expect(subject.to_sql).to eq(%[
-          BETWEEN 15 AND 15
-        ].squish)
+      it 'is a SQL fragment' do
+        expect(subject.to_sql).to eq '= 15'
+      end
+    end
+  end
+
+  describe '#to_timestamp_sql' do
+    let(:filter) { described_class.new(type: 'on', date: date, timezone: 'US/Pacific') }
+
+    subject { filter.to_timestamp_sql }
+
+    context 'when static' do
+      let(:date) { '2017-01-15' }
+
+      it 'is a date expression' do
+        expect(subject).to eq 'BETWEEN 1484467200000 AND 1484553599000' # 2017-01-15T00:00:00-08:00 => 2017-01-15T23:59:59-08:00
+      end
+    end
+
+    context 'when rolling' do
+      let(:date) { '-P2D' }
+
+      before { Timecop.freeze('2017-01-30T12:00:00-08:00') }
+      after { Timecop.return }
+
+      it 'is a date expression' do
+        expect(subject).to eq 'BETWEEN 1485590400000 AND 1485676799000' # 2017-01-28T00:00:00-08:00 => 2017-01-28T23:59:59-08:00I
       end
     end
   end

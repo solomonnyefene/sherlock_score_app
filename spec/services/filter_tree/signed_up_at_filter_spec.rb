@@ -85,15 +85,15 @@ RSpec.describe FilterTree::SignedUpAtFilter do
                 tv.value RLIKE '^[0-9]{9,10}$',
                 FROM_UNIXTIME(tv.value),
                 CONVERT_TZ(
-                  STR_TO_DATE(LEFT(tv.value, 19), '%Y-%m-%dT%H:%i:%S'),
+                  STR_TO_DATE(
+                    REPLACE(LEFT(tv.value, 19), ' ', 'T'),
+                    '%Y-%m-%dT%H:%i:%S'),
                   RIGHT(REPLACE(tv.value, 'Z', '+00:00'), 6),
                   @@global.time_zone
                 )
               )
             ) * 1000 AS UNSIGNED
-          )
-          BETWEEN 86400000
-          AND 2524608000000
+          ) IS NOT NULL
         ].squish.gsub('( ', '(').gsub(' )', ')'))
       end
     end
@@ -124,7 +124,9 @@ RSpec.describe FilterTree::SignedUpAtFilter do
                       tv.value RLIKE '^[0-9]{9,10}$',
                       FROM_UNIXTIME(tv.value),
                       CONVERT_TZ(
-                        STR_TO_DATE(LEFT(tv.value, 19), '%Y-%m-%dT%H:%i:%S'),
+                        STR_TO_DATE(
+                          REPLACE(LEFT(tv.value, 19), ' ', 'T'),
+                          '%Y-%m-%dT%H:%i:%S'),
                         RIGHT(REPLACE(tv.value, 'Z', '+00:00'), 6),
                         @@global.time_zone
                       )
@@ -152,7 +154,9 @@ RSpec.describe FilterTree::SignedUpAtFilter do
                   tv.value RLIKE '^[0-9]{9,10}$',
                   FROM_UNIXTIME(tv.value),
                   CONVERT_TZ(
-                    STR_TO_DATE(LEFT(tv.value, 19), '%Y-%m-%dT%H:%i:%S'),
+                    STR_TO_DATE(
+                      REPLACE(LEFT(tv.value, 19), ' ', 'T'),
+                      '%Y-%m-%dT%H:%i:%S'),
                     RIGHT(REPLACE(tv.value, 'Z', '+00:00'), 6),
                     @@global.time_zone
                   )
@@ -160,9 +164,7 @@ RSpec.describe FilterTree::SignedUpAtFilter do
               ) * 1000 AS UNSIGNED
             ),
             min_created_at
-          )
-          BETWEEN 86400000
-          AND 2524608000000
+          ) IS NOT NULL
         ].squish.gsub('( ', '(').gsub(' )', ')'))
       end
     end

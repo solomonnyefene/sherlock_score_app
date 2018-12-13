@@ -298,7 +298,7 @@ RSpec.describe FilterTree::EventFilter do
             SELECT user_id, SUM(count) AS event_count
             FROM user_event_counts_by_day
             WHERE event_id = 21
-              AND (17847 - days_since_epoch - 1) BETWEEN 0 AND 7
+              AND (17847 - days_since_epoch) BETWEEN 1 AND 7
             GROUP BY user_id
           ) matching_users ON users.id = matching_users.user_id
           WHERE (
