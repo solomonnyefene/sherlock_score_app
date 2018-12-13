@@ -163,7 +163,7 @@ RSpec.describe FilterTree::Period::After do
   end
 
   describe '#to_sql' do
-    subject { described_class.new(type: 'after', date: date, db: db) }
+    subject { described_class.new(type: 'after', date: date) }
 
     context 'when static' do
       let(:date) { '2017-01-15' }

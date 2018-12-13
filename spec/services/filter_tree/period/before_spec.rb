@@ -160,7 +160,7 @@ RSpec.describe FilterTree::Period::Before do
   end
 
   describe '#to_sql' do
-    subject { described_class.new(type: 'before', date: date, db: db) }
+    subject { described_class.new(type: 'before', date: date) }
 
     context 'when static' do
       let(:date) { '2017-01-15' }
@@ -190,7 +190,7 @@ RSpec.describe FilterTree::Period::Before do
   end
 
   describe '#to_timestamp_sql' do
-    let(:filter) { described_class.new(type: 'before', date: date, db: db, timezone: 'UTC') }
+    let(:filter) { described_class.new(type: 'before', date: date, timezone: 'UTC') }
 
     subject { filter.to_timestamp_sql }
 

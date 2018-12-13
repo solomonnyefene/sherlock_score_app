@@ -156,7 +156,7 @@ RSpec.describe FilterTree::Period::Preset do
   end
 
   describe '#to_sql' do
-    subject { described_class.new(type: 'preset', preset: preset, db: db) }
+    subject { described_class.new(type: 'preset', preset: preset) }
 
     before { Timecop.freeze('2017-01-30') }
     after { Timecop.return }

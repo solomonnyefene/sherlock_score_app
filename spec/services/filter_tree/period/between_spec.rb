@@ -294,7 +294,7 @@ RSpec.describe FilterTree::Period::Between do
   end
 
   describe '#to_sql' do
-    subject { described_class.new(type: 'between', date: date, db: db) }
+    subject { described_class.new(type: 'between', date: date) }
 
     context 'when static' do
       let(:date) { '2017-01-15/2017-01-30' }
