@@ -194,6 +194,44 @@ module ReportingDB
         display_trait, profile_id, limit, offset).to_a
     end
 
+    def group_overall_adoption_rate(profile_id, group_id)
+      query(%[
+        SELECT (
+          COUNT(event_counts.event_id) / COUNT(event_weights.event_id)
+        ) AS adoption_rate
+        FROM event_weights
+        LEFT JOIN user_event_counts_all_time event_counts
+          ON event_weights.event_id = event_counts.event_id
+          AND event_counts.user_id IN (
+            SELECT user_id
+            FROM user_groups
+            WHERE group_id = ?
+          )
+        WHERE profile_id = ?
+      ].squish, group_id, profile_id).first.values.first.to_f
+    end
+
+    def group_adoption_rate(profile_id, group_id, lookback)
+      query(%[
+        SELECT (
+          COUNT(DISTINCT event_counts.event_id) /
+          COUNT(DISTINCT event_weights.event_id)
+        ) AS adoption_rate
+        FROM event_weights
+        LEFT JOIN user_event_counts_by_day event_counts
+          ON event_weights.event_id = event_counts.event_id
+          AND days_since_epoch >= #{today} - ?
+          AND event_counts.user_id IN (
+            SELECT user_id
+            FROM user_groups
+            WHERE group_id = ?
+              AND user_id NOT IN (#{BLACKLISTED_USERS})
+              AND group_id NOT IN (#{BLACKLISTED_GROUPS})
+          )
+        WHERE profile_id = ?
+      ].squish, lookback, group_id, profile_id).first.values.first.to_f
+    end
+
     def group_stats(profile_id, lookback, segment_id: nil, active_groups: false)
       segment = if segment_id
         %[
@@ -225,7 +263,15 @@ module ReportingDB
           )) AS avg_active_users_percentage,
           AVG(IF(
             groups.total_score_yesterday > 0, groups.active_users_percentage_yesterday, NULL
-          )) AS avg_active_users_percentage_yesterday
+          )) AS avg_active_users_percentage_yesterday,
+          (
+            AVG(IF(groups.total_score > 0, groups.avg_overall_event_counts, NULL)) /
+            (SELECT count(*) FROM event_weights WHERE profile_id = ?)
+          ) AS avg_overall_adoption_rate,
+          (
+            AVG(IF(groups.total_score > 0, groups.avg_event_counts, NULL)) /
+            (SELECT count(*) FROM event_weights WHERE profile_id = ?)
+          ) AS avg_adoption_rate
         FROM (
           SELECT
             user_groups.group_id AS id,
@@ -236,12 +282,15 @@ module ReportingDB
             SUM(IF(score > 0, 1, 0)) AS active_users,
             SUM(IF(score_yesterday > 0, 1, 0)) AS active_users_yesterday,
             AVG(IF(score > 0, 1, 0)) AS active_users_percentage,
-            AVG(IF(score_yesterday > 0, 1, 0)) AS active_users_percentage_yesterday
+            AVG(IF(score_yesterday > 0, 1, 0)) AS active_users_percentage_yesterday,
+            AVG(IF(score > 0, user_events.count, NULL)) AS avg_overall_event_counts,
+            AVG(IF(score > 0, user_scores.event_count, NULL)) AS avg_event_counts
           FROM user_groups
           INNER JOIN profile_users USING (user_id)
           LEFT JOIN (
             SELECT
               user_id,
+              COUNT(event_id) AS event_count,
               1 - EXP(SUM(IF(days_since_epoch >= #{today} - ?, score, 0))
                       * (SELECT -lambda FROM score_parameters
                          WHERE duration = ?
@@ -258,6 +307,16 @@ module ReportingDB
               AND profile_id = ?
             GROUP BY user_id
           ) user_scores USING (user_id)
+          LEFT JOIN (
+            SELECT
+              user_id,
+              COUNT(event_counts.event_id) AS count
+            FROM user_event_counts_all_time event_counts
+            INNER JOIN event_weights
+              ON event_counts.event_id = event_weights.event_id
+            WHERE event_weights.profile_id = ?
+            GROUP BY user_id
+          ) user_events USING (user_id)
           WHERE profile_id = ?
           AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
           AND user_groups.group_id NOT IN (#{BLACKLISTED_GROUPS})
@@ -265,8 +324,8 @@ module ReportingDB
           GROUP BY user_groups.group_id
         ) groups
         #{active}
-      ].squish, lookback, lookback, profile_id, lookback,
-        profile_id, lookback, profile_id, profile_id).to_a.first
+      ].squish, profile_id, profile_id, lookback, lookback, profile_id, lookback,
+        profile_id, lookback, profile_id, profile_id, profile_id).to_a.first
     end
 
     def group_name(trait_scope:, **options)
