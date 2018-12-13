@@ -18,6 +18,12 @@ module FilterTree
         end
       end
 
+      def to_sql
+        days_ago = Time.use_zone(timezone) { (Time.current.to_date - end_date.to_date).to_i }
+
+        ">= #{days_ago}"
+      end
+
       def to_timestamp_sql
         "< #{(end_date + 1.second).to_i * 1000}"
       end

@@ -173,7 +173,7 @@ RSpec.describe FilterTree::Period::After do
 
       it 'is a SQL expression fragment' do
         expect(subject.to_sql).to eq(%[
-          BETWEEN 0 AND 15
+          <= 15
         ].squish)
       end
     end
@@ -186,7 +186,7 @@ RSpec.describe FilterTree::Period::After do
 
       it 'is a SQL expression fragment' do
         expect(subject.to_sql).to eq(%[
-          BETWEEN 0 AND 2
+          <= 2
         ].squish)
       end
     end

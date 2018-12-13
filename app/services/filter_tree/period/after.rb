@@ -14,6 +14,12 @@ module FilterTree
         Time.use_zone(timezone) { Time.current }
       end
 
+      def to_sql
+        days_ago = (end_date.to_date - start_date.to_date).to_i
+
+        "<= #{days_ago}"
+      end
+
       def to_timestamp_sql
         ">= #{start_date.to_i * 1000}"
       end

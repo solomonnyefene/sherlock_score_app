@@ -170,7 +170,7 @@ RSpec.describe FilterTree::Period::Before do
 
       it 'returns nothing' do
         expect(subject.to_sql).to eq(%[
-          BETWEEN 15 AND 90
+          >= 15
         ].squish)
       end
     end
@@ -183,7 +183,7 @@ RSpec.describe FilterTree::Period::Before do
 
       it 'returns nothing' do
         expect(subject.to_sql).to eq(%[
-          BETWEEN 2 AND 90
+          >= 2
         ].squish)
       end
     end
