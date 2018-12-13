@@ -67,7 +67,7 @@ RSpec.describe FilterTree::Period::Before do
       end
 
       it 'includes a legacy format end date' do
-        expect(subject.to_h[:endDate]).to eq '2017-01-15T23:59:59-08:00'
+        expect(subject.to_h[:endDate]).to eq '2017-01-15T00:00:00-08:00'
       end
     end
 
@@ -91,7 +91,7 @@ RSpec.describe FilterTree::Period::Before do
       end
 
       it 'includes a legacy format end date' do
-        expect(subject.to_h[:endDate]).to eq '2017-01-15T23:59:59-08:00'
+        expect(subject.to_h[:endDate]).to eq '2017-01-15T00:00:00-08:00'
       end
     end
   end
@@ -126,7 +126,7 @@ RSpec.describe FilterTree::Period::Before do
       let(:date) { '-P2D' }
 
       it 'returns the correct date' do
-        expect(subject.end_date.iso8601).to eq '2017-01-15T23:59:59-08:00'
+        expect(subject.end_date.iso8601).to eq '2017-01-15T00:00:00-08:00'
       end
     end
 
@@ -134,7 +134,15 @@ RSpec.describe FilterTree::Period::Before do
       let(:date) { '2017-01-15' }
 
       it 'returns the correct date' do
-        expect(subject.end_date.iso8601).to eq '2017-01-15T23:59:59-08:00'
+        expect(subject.end_date.iso8601).to eq '2017-01-15T00:00:00-08:00'
+      end
+    end
+
+    context 'when static with time' do
+      let(:date) { '2017-01-15T10:30:00' }
+
+      it 'returns the correct date' do
+        expect(subject.end_date.iso8601).to eq '2017-01-15T10:30:00-08:00'
       end
     end
   end
@@ -190,9 +198,9 @@ RSpec.describe FilterTree::Period::Before do
       let(:date) { '2017-01-15' }
 
       it 'is a date expression' do
-        # 1484524799000 => 2017-01-15T23:59:59.999Z
+        # 1484438400000 => 2017-01-15T00:00:00Z
         expect(subject).to eq(%[
-          BETWEEN 86400000 AND 1484524799000
+          BETWEEN 86400000 AND 1484438400000
         ].squish)
       end
     end
@@ -204,9 +212,9 @@ RSpec.describe FilterTree::Period::Before do
       after { Timecop.return }
 
       it 'is a date expression' do
-        # 1485647999000 => 2017-01-28T23:59:59.000Z
+        # 1485561600000 => 2017-01-28T00:00:00Z
         expect(subject).to eq(%[
-          BETWEEN 86400000 AND 1485647999000
+          BETWEEN 86400000 AND 1485561600000
         ].squish)
       end
     end

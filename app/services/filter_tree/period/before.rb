@@ -10,7 +10,7 @@ module FilterTree
 
       def end_date
         Time.use_zone(timezone) do
-          rolling? ? relative_date + 1.day - 1.second : Time.zone.parse(date) + 1.day - 1.second
+          rolling? ? relative_date : Time.zone.parse(date)
         end
       end
     end
