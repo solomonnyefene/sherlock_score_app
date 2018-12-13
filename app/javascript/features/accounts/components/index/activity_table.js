@@ -49,10 +49,9 @@ export default class ActivityTable extends React.Component {
     });
   };
 
-  getSegmentName() {
+  getSegmentName(segmentId) {
     const {
       segments,
-      segmentId,
     } = this.props;
 
     if (!segmentId) {
@@ -101,7 +100,10 @@ export default class ActivityTable extends React.Component {
 
     remove(options, { id: segmentId || 0 });
 
-    return options;
+    return {
+      options,
+      defaultSegment: segmentId === -1 ? null : -1,
+    };
   }
 
   getColumns() {
@@ -115,7 +117,10 @@ export default class ActivityTable extends React.Component {
       segmentId,
     } = this.props;
 
-    const comparisonOptions = this.getAdoptionComparisonOptions();
+    const {
+      options,
+      defaultSegment,
+    } = this.getAdoptionComparisonOptions();
 
     return [
       {
@@ -150,10 +155,10 @@ export default class ActivityTable extends React.Component {
         header: (
           <ComparisonBase
             scope="group"
-            options={comparisonOptions}
+            options={options}
             lookback={this.state.lookback}
-            segmentId={comparisonOptions[0].id}
-            segmentName={comparisonOptions[0].name}
+            segmentId={defaultSegment}
+            segmentName={this.getSegmentName(defaultSegment)}
             getAdoption={this.getAdoption.bind(this)}
             onComparisonBaseChange={this.handleComparisonBaseChange}
           />
@@ -174,7 +179,7 @@ export default class ActivityTable extends React.Component {
               name={titleize(eventName)}
               baseComparison={baseAdoption}
               baseComparisonName={comparisonBaseName}
-              segmentName={this.getSegmentName()}
+              segmentName={this.getSegmentName(segmentId)}
             />
           );
         },
