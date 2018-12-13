@@ -13,6 +13,10 @@ module FilterTree
       def end_date
         Time.use_zone(timezone) { Time.current }
       end
+
+      def to_timestamp_sql
+        ">= #{start_date.to_i * 1000}"
+      end
     end
   end
 end

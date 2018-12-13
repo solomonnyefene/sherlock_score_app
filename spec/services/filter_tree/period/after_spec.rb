@@ -191,4 +191,37 @@ RSpec.describe FilterTree::Period::After do
       end
     end
   end
+
+  describe '#to_timestamp_sql' do
+    let(:filter) { described_class.new(type: 'after', date: date, timezone: 'US/Pacific') }
+
+    subject { filter.to_timestamp_sql }
+
+    context 'when static' do
+      let(:date) { '2017-01-15' }
+
+      it 'is a date expression' do
+        expect(subject).to eq '>= 1484467200000' # 2017-01-15T00:00:00-08:00
+      end
+    end
+
+    context 'when static with time' do
+      let(:date) { '2017-01-15T10:30:00' }
+
+      it 'is a date expression' do
+        expect(subject).to eq '>= 1484505000000' # 2017-01-15T10:30:00-08:00
+      end
+    end
+
+    context 'when rolling' do
+      let(:date) { '-P2D' }
+
+      before { Timecop.freeze('2017-01-30T12:00:00Z') }
+      after { Timecop.return }
+
+      it 'is a date expression' do
+        expect(subject).to eq '>= 1485604800000' # 2017-01-28T12:00:00-08:00
+      end
+    end
+  end
 end

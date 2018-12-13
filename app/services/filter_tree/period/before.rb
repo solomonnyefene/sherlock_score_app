@@ -13,6 +13,10 @@ module FilterTree
           rolling? ? relative_date : Time.zone.parse(date)
         end
       end
+
+      def to_timestamp_sql
+        "<= #{end_date.to_i * 1000}"
+      end
     end
   end
 end

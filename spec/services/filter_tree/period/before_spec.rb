@@ -198,24 +198,26 @@ RSpec.describe FilterTree::Period::Before do
       let(:date) { '2017-01-15' }
 
       it 'is a date expression' do
-        # 1484438400000 => 2017-01-15T00:00:00Z
-        expect(subject).to eq(%[
-          BETWEEN 86400000 AND 1484438400000
-        ].squish)
+        expect(subject).to eq '<= 1484438400000' # 2017-01-15T00:00:00Z
+      end
+    end
+
+    context 'when static with timestamp' do
+      let(:date) { '2017-01-15T10:30:00' }
+
+      it 'is a date expression' do
+        expect(subject).to eq '<= 1484476200000' # 2017-01-15T10:30:00Z
       end
     end
 
     context 'when rolling' do
       let(:date) { '-P2D' }
 
-      before { Timecop.freeze('2017-01-30T00:00:00Z') }
+      before { Timecop.freeze('2017-01-30T12:00:00Z') }
       after { Timecop.return }
 
       it 'is a date expression' do
-        # 1485561600000 => 2017-01-28T00:00:00Z
-        expect(subject).to eq(%[
-          BETWEEN 86400000 AND 1485561600000
-        ].squish)
+        expect(subject).to eq '<= 1485604800000' # 2017-01-28T12:00:00Z
       end
     end
   end
