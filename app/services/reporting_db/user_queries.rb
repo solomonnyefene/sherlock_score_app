@@ -74,8 +74,36 @@ module ReportingDB
         ORDER BY `#{escape(by)}` #{escape(order)}, email DESC
         LIMIT ?
         OFFSET ?
-      ].squish, lookback, lookback, profile_id, lookback,
-        lookback, profile_id, lookback, profile_id, profile_id, limit, offset).to_a
+      ].squish, lookback, lookback, profile_id, lookback, lookback,
+        profile_id, lookback, profile_id, profile_id, limit, offset).to_a
+    end
+
+    def user_overall_adoption_rate(profile_id, user_id)
+      query(%[
+        SELECT (
+          COUNT(event_counts.event_id) / COUNT(event_weights.event_id)
+        ) AS adoption_rate
+        FROM event_weights
+        LEFT JOIN user_event_counts_all_time event_counts
+          ON event_weights.event_id = event_counts.event_id
+          AND event_counts.user_id = ?
+        WHERE profile_id = ?
+      ].squish, user_id, profile_id).first.values.first.to_f
+    end
+
+    def user_adoption_rate(profile_id, user_id, lookback)
+      query(%[
+        SELECT (
+          COUNT(DISTINCT event_counts.event_id) /
+          COUNT(DISTINCT event_weights.event_id)
+        ) AS adoption_rate
+        FROM event_weights
+        LEFT JOIN user_event_counts_by_day event_counts
+          ON event_weights.event_id = event_counts.event_id
+          AND event_counts.user_id = ?
+          AND days_since_epoch >= #{today} - ? - 1
+        WHERE profile_id = ?
+      ].squish, user_id, lookback, profile_id).first.values.first.to_f
     end
 
     def user_stats(profile_id, lookback, segment_id: nil, active_users: false)
@@ -96,12 +124,22 @@ module ReportingDB
           SUM(IF(score, 1, 0)) AS active_users,
           SUM(IF(score_yesterday, 1, 0)) AS active_users_yesterday,
           AVG(IF(score, score, NULL)) AS avg_score,
-          AVG(IF(score_yesterday, score_yesterday, NULL)) AS avg_score_yesterday
+          AVG(IF(score_yesterday, score_yesterday, NULL)) AS avg_score_yesterday,
+          AVG(IF(score, events.count, NULL)) AS avg_unique_events,
+          (
+            AVG(IF(score, events.count, NULL)) /
+            (SELECT count(*) FROM event_weights WHERE profile_id = ?)
+          ) AS avg_overall_adoption_rate,
+          (
+            AVG(IF(score, scores.event_count, NULL)) /
+            (SELECT count(*) FROM event_weights WHERE profile_id = ?)
+          ) AS avg_adoption_rate
         FROM users
         INNER JOIN profile_users ON profile_users.user_id = users.id
         LEFT JOIN (
           SELECT
             user_id,
+            COUNT(event_id) AS event_count,
             1 - EXP(SUM(IF(days_since_epoch >= #{today} - ?, score, 0))
                     * (SELECT -lambda FROM score_parameters
                         WHERE duration = ?
@@ -114,18 +152,28 @@ module ReportingDB
                         AND profile_id = ?))
               AS score_yesterday
           FROM user_event_scores_by_day
-          WHERE days_since_epoch >= #{today} - ? * 2
+          WHERE days_since_epoch >= #{today} - ? - 1
             AND days_since_epoch < #{today}
             AND profile_id = ?
           GROUP BY user_id
         ) scores ON users.id = scores.user_id
+        LEFT JOIN (
+          SELECT
+            user_id,
+            COUNT(event_counts.event_id) AS count
+          FROM user_event_counts_all_time event_counts
+          INNER JOIN event_weights
+            ON event_counts.event_id = event_weights.event_id
+          WHERE event_weights.profile_id = ?
+          GROUP BY user_id
+        ) events ON users.id = events.user_id
         WHERE profile_id = ?
           AND users.id NOT IN (#{BLACKLISTED_USERS})
           AND users.id NOT IN (#{BLACKLISTED_GROUP_USERS})
           #{segment}
           #{active}
-      ].squish, lookback, lookback, profile_id, lookback,
-        lookback, profile_id, lookback, profile_id, profile_id).to_a.first
+      ].squish, profile_id, lookback, lookback, profile_id, lookback, lookback,
+        profile_id, lookback, profile_id, profile_id, profile_id).to_a.first
     end
 
     def count_users(profile_id:, segment_id: nil, active_users: false, lookback: nil, group_id: nil)
