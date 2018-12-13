@@ -19,7 +19,7 @@ module FilterTree
       end
 
       def to_sql
-        days_ago = Time.use_zone(timezone) { (Time.current.to_date - end_date.to_date).to_i }
+        days_ago = (now.to_date - end_date.to_date).to_i
 
         ">= #{days_ago}"
       end

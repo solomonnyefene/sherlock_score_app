@@ -47,7 +47,7 @@ module FilterTree
       end
 
       def to_sql
-        zero = (rolling? ? Time.current : db.updated_at || Time.current).to_date
+        zero = now.to_date
         days_ago_min = [(zero - end_date.to_date).to_i, MIN_SCORE_DAYS_AGO].max
         days_ago_max = [(zero - start_date.to_date).to_i, MAX_SCORE_DAYS_AGO].min
 
@@ -59,6 +59,10 @@ module FilterTree
       end
 
       private
+
+      def now
+        Time.use_zone(timezone) { Time.current }
+      end
 
       def no_timestamp?(given_date)
         given_date.to_s.match(DATE_WITHOUT_TIME).present?
@@ -95,9 +99,7 @@ module FilterTree
       end
 
       def relative_date
-        Time.use_zone(timezone) do
-          Time.current.advance(ISO8601::Duration.new(date).atoms)
-        end
+        now.advance(ISO8601::Duration.new(date).atoms)
       end
 
       def duration?

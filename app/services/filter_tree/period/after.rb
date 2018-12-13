@@ -11,7 +11,7 @@ module FilterTree
       end
 
       def end_date
-        Time.use_zone(timezone) { Time.current }
+        now
       end
 
       def to_sql
