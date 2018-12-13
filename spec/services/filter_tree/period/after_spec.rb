@@ -63,7 +63,7 @@ RSpec.describe FilterTree::Period::After do
       end
 
       it 'includes a legacy format start date' do
-        expect(subject.to_h[:startDate]).to eq '2017-01-17T00:00:00-08:00'
+        expect(subject.to_h[:startDate]).to eq '2017-01-15T00:00:00-08:00'
       end
 
       it 'includes a legacy format end date' do
@@ -87,7 +87,7 @@ RSpec.describe FilterTree::Period::After do
       end
 
       it 'includes a legacy format start date' do
-        expect(subject.to_h[:startDate]).to eq '2017-01-17T00:00:00-08:00'
+        expect(subject.to_h[:startDate]).to eq '2017-01-15T00:00:00-08:00'
       end
 
       it 'includes a legacy format end date' do
@@ -106,7 +106,7 @@ RSpec.describe FilterTree::Period::After do
       after  { Timecop.return }
 
       it 'returns the correct date' do
-        expect(subject.start_date.iso8601).to eq '2017-01-17T00:00:00-08:00'
+        expect(subject.start_date.iso8601).to eq '2017-01-15T00:00:00-08:00'
       end
     end
 
@@ -114,7 +114,7 @@ RSpec.describe FilterTree::Period::After do
       let(:date) { '2017-01-15' }
 
       it 'returns the correct date' do
-        expect(subject.start_date.iso8601).to eq '2017-01-17T00:00:00-08:00'
+        expect(subject.start_date.iso8601).to eq '2017-01-15T00:00:00-08:00'
       end
     end
 
@@ -171,9 +171,9 @@ RSpec.describe FilterTree::Period::After do
       before { Timecop.freeze('2017-01-30') }
       after { Timecop.return }
 
-      it 'returns nothing' do
+      it 'is a SQL expression fragment' do
         expect(subject.to_sql).to eq(%[
-          BETWEEN 0 AND 13
+          BETWEEN 0 AND 15
         ].squish)
       end
     end
@@ -184,9 +184,9 @@ RSpec.describe FilterTree::Period::After do
       before { Timecop.freeze('2017-01-30') }
       after { Timecop.return }
 
-      it 'returns nothing' do
+      it 'is a SQL expression fragment' do
         expect(subject.to_sql).to eq(%[
-          BETWEEN 0 AND 0
+          BETWEEN 0 AND 2
         ].squish)
       end
     end
