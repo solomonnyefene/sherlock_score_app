@@ -91,7 +91,7 @@ RSpec.describe FilterTree::Period::Before do
       end
 
       it 'includes a legacy format end date' do
-        expect(subject.to_h[:endDate]).to eq '2017-01-15T00:00:00-08:00'
+        expect(subject.to_h[:endDate]).to eq '2017-01-15T23:59:59-08:00'
       end
     end
   end
@@ -134,7 +134,7 @@ RSpec.describe FilterTree::Period::Before do
       let(:date) { '2017-01-15' }
 
       it 'returns the correct date' do
-        expect(subject.end_date.iso8601).to eq '2017-01-15T00:00:00-08:00'
+        expect(subject.end_date.iso8601).to eq '2017-01-15T23:59:59-08:00'
       end
     end
 
@@ -198,7 +198,7 @@ RSpec.describe FilterTree::Period::Before do
       let(:date) { '2017-01-15' }
 
       it 'is a date expression' do
-        expect(subject).to eq '<= 1484438400000' # 2017-01-15T00:00:00Z
+        expect(subject).to eq '< 1484524800000' # 2017-01-16T00:00:00Z
       end
     end
 
@@ -206,7 +206,7 @@ RSpec.describe FilterTree::Period::Before do
       let(:date) { '2017-01-15T10:30:00' }
 
       it 'is a date expression' do
-        expect(subject).to eq '<= 1484476200000' # 2017-01-15T10:30:00Z
+        expect(subject).to eq '< 1484476201000' # 2017-01-15T10:30:01Z
       end
     end
 
@@ -217,7 +217,7 @@ RSpec.describe FilterTree::Period::Before do
       after { Timecop.return }
 
       it 'is a date expression' do
-        expect(subject).to eq '<= 1485604800000' # 2017-01-28T12:00:00Z
+        expect(subject).to eq '< 1485604801000' # 2017-01-28T12:00:01Z
       end
     end
   end

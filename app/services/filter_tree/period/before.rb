@@ -10,12 +10,16 @@ module FilterTree
 
       def end_date
         Time.use_zone(timezone) do
-          rolling? ? relative_date : Time.zone.parse(date)
+          return relative_date if rolling?
+
+          timestamp = Time.zone.parse(date)
+
+          no_timestamp?(date) ? timestamp.end_of_day : timestamp
         end
       end
 
       def to_timestamp_sql
-        "<= #{end_date.to_i * 1000}"
+        "< #{(end_date + 1.second).to_i * 1000}"
       end
     end
   end
