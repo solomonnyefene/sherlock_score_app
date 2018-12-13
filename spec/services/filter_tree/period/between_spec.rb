@@ -310,10 +310,8 @@ RSpec.describe FilterTree::Period::Between do
       before { Timecop.freeze('2017-01-30') }
       after { Timecop.return }
 
-      it 'returns nothing' do
-        expect(subject.to_sql).to eq(%[
-          BETWEEN 0 AND 15
-        ].squish)
+      it 'is a SQL fragment' do
+        expect(subject.to_sql).to eq 'BETWEEN 0 AND 15'
       end
     end
 
@@ -323,10 +321,41 @@ RSpec.describe FilterTree::Period::Between do
       before { Timecop.freeze('2017-01-30') }
       after { Timecop.return }
 
-      it 'returns nothing' do
-        expect(subject.to_sql).to eq(%[
-          BETWEEN 0 AND 2
-        ].squish)
+      it 'is a SQL fragment' do
+        expect(subject.to_sql).to eq 'BETWEEN 0 AND 2'
+      end
+    end
+  end
+
+  describe '#to_timestamp_sql' do
+    let(:filter) { described_class.new(type: 'between', date: date, timezone: 'US/Pacific') }
+
+    subject { filter.to_timestamp_sql }
+
+    context 'when static' do
+      let(:date) { '2017-01-15/2017-01-17' }
+
+      it 'is a SQL fragment' do
+        expect(subject).to eq 'BETWEEN 1484467200000 AND 1484726399000' # 2017-01-15T00:00:00-08:00 => 2017-01-17T23:59:59-08:00
+      end
+    end
+
+    context 'when static with timestamp' do
+      let(:date) { '2017-01-15T10:30:00/2017-01-17T10:30:00' }
+
+      it 'is a SQL fragment' do
+        expect(subject).to eq 'BETWEEN 1484505000000 AND 1484677800000' # 2017-01-15T10:30:00-08:00 => 2017-01-17T10:30:00-08:00
+      end
+    end
+
+    context 'when rolling' do
+      let(:date) { '-P2D/-P0D' }
+
+      before { Timecop.freeze('2017-01-30T12:00:00-08:00') }
+      after { Timecop.return }
+
+      it 'is a SQL fragment' do
+        expect(subject).to eq 'BETWEEN 1485633600000 AND 1485806400000' # 2017-01-28T12:00:00-08:00 => 2017-01-30T12:00:00-08:00
       end
     end
   end
