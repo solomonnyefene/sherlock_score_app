@@ -9,7 +9,7 @@ class IntegrationRunnerWorker
     intercom: IntercomFanoutWorker,
     salesforce: SalesforceWorker,
     segment: SegmentWorker,
-    slack: SlackWorker,
+    slack: SlackDailySummaryWorker,
   }.freeze
 
   RECEIVE_SLACK_AT = 9 # a.m.

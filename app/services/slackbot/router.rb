@@ -57,8 +57,9 @@ module Slackbot
     def self.match_webhooks(message)
       if message.callback_id == 'help_topic'
         { controller: 'Slackbot::Controllers::HelpController', action: 'topic' }
-      elsif message.callback_id.to_s.split(':').first == 'daily'
-        { controller: 'Slackbot::Controllers::ScheduledController', action: 'daily' }
+      elsif message.callback_id == 'segment_entrants_index'
+        { controller: 'Slackbot::Controllers::SegmentEntrantsController', action: 'index' }
+      elsif message.callback_id == 'segment_entrants_show'
       else
         default
       end
