@@ -50,11 +50,10 @@ module FilterTree
 
     def users_last_active
       %[
-        SELECT user_id, #{today} - MAX(days_since_epoch) - 1 AS days_ago
-          FROM user_event_scores_by_day
+        SELECT user_id, #{today} - MAX(days_since_epoch) AS days_ago
+        FROM user_event_scores_by_day
         WHERE profile_id = #{db.escape(score_id)}
-          AND days_since_epoch < #{today}
-          GROUP BY user_id
+        GROUP BY user_id
       ].squish
     end
   end

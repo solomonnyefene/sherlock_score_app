@@ -129,10 +129,9 @@ RSpec.describe FilterTree::LastActiveFilter do
         expect(subject.to_sql).to eq(%[
           SELECT user_id
           FROM (
-            SELECT user_id, 17864 - MAX(days_since_epoch) - 1 AS days_ago
+            SELECT user_id, 17864 - MAX(days_since_epoch) AS days_ago
             FROM user_event_scores_by_day
             WHERE profile_id = 1
-            AND days_since_epoch < 17864
             GROUP BY user_id
           ) AS t
           WHERE days_ago IS NOT NULL
@@ -149,10 +148,9 @@ RSpec.describe FilterTree::LastActiveFilter do
           FROM (
             SELECT group_id, MIN(days_ago) AS days_ago
             FROM (
-              SELECT user_id, 17864 - MAX(days_since_epoch) - 1 AS days_ago
+              SELECT user_id, 17864 - MAX(days_since_epoch) AS days_ago
               FROM user_event_scores_by_day
               WHERE profile_id = 1
-              AND days_since_epoch < 17864
               GROUP BY user_id
             ) AS t
             INNER JOIN user_groups USING (user_id)
