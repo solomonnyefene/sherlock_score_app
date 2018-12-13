@@ -9,15 +9,20 @@ import isNil from 'lodash/isNil';
 import NoTenure from 'components/no_tenure';
 import TraitList from 'components/trait_list';
 import { Link } from 'react-router-dom';
-import { lastActive, tenure } from 'util/format';
+import { lastActive, tenure, percentage } from 'util/format';
 import styles from 'components/trait_list.scss';
 
 
-export default ({ traits, firstSeen, lastSeen, account, scoreId }) => {
+export default ({
+  traits, firstSeen, lastSeen, account, scoreId, adoption, overallAdoption
+}) => {
+  const className = styles.overflow;
   let mappedTraits = [
-    { id: uuid(), value: '-', visible: true, name: 'Account'      },
-    { id: uuid(), value: '-', visible: true, name: 'Last active'  },
-    { id: uuid(), value: '-', visible: true, name: 'Tenure', className: styles.overflow }
+    { id: uuid(), value: '-', visible: true, name: 'Account'               },
+    { id: uuid(), value: '-', visible: true, name: 'Last active'           },
+    { id: uuid(), value: '-', visible: true, name: 'Tenure', className     },
+    { id: uuid(), value: '-', visible: true, name: 'Adoption rate'         },
+    { id: uuid(), value: '-', visible: true, name: 'Overall adoption'      },
   ];
 
   if(traits) {
@@ -33,6 +38,8 @@ export default ({ traits, firstSeen, lastSeen, account, scoreId }) => {
     mappedTraits[2].value = isNil(firstSeen)
       ? <NoTenure />
       : tenure(firstSeen);
+    mappedTraits[3].value = percentage(adoption);
+    mappedTraits[4].value = percentage(overallAdoption);
 
     const accountTraits = cloneDeep(traits);
     const mrrIndex = findIndex(
