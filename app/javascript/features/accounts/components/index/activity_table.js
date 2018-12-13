@@ -70,7 +70,7 @@ export default class ActivityTable extends React.Component {
 
   getAdoption(value, segmentId) {
     const total = this.getAdoptionTotal(segmentId);
-    return total === 0 ? 0 : round((round(value, 0) / total) * 100, 0);
+    return total === 0 ? 0 : round((value / total) * 100, 0);
   }
 
   getAdoptionComparisonOptions() {
