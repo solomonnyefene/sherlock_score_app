@@ -18,11 +18,11 @@ export default ({
 }) => {
   const className = styles.overflow;
   let mappedTraits = [
-    { id: uuid(), value: '-', visible: true, name: 'Account'               },
-    { id: uuid(), value: '-', visible: true, name: 'Last active'           },
-    { id: uuid(), value: '-', visible: true, name: 'Tenure', className     },
-    { id: uuid(), value: '-', visible: true, name: 'Adoption rate'         },
-    { id: uuid(), value: '-', visible: true, name: 'Overall adoption'      },
+    { id: uuid(), value: '-', visible: true, name: 'Account'           },
+    { id: uuid(), value: '-', visible: true, name: 'Last active'       },
+    { id: uuid(), value: '-', visible: true, name: 'Tenure', className },
+    { id: uuid(), value: '-', visible: true, name: 'Adoption rate'     },
+    { id: uuid(), value: '-', visible: true, name: 'Overall adoption'  },
   ];
 
   if(traits) {
