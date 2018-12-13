@@ -3,9 +3,6 @@ module FilterTree
     class Base
       include ActiveModel::Validations
 
-      MAX_SCORE_DAYS_AGO = 90
-      MIN_SCORE_DAYS_AGO = 0
-
       TYPES = %w(before after between on preset).freeze
       PRESETS = %w(today yesterday this_month_to_date ever).freeze
       LAST_X_DAYS = /\Alast_(\d+)_days\z/i
@@ -48,8 +45,8 @@ module FilterTree
 
       def to_sql
         zero = now.to_date
-        days_ago_min = [(zero - end_date.to_date).to_i, MIN_SCORE_DAYS_AGO].max
-        days_ago_max = [(zero - start_date.to_date).to_i, MAX_SCORE_DAYS_AGO].min
+        days_ago_min = (zero - end_date.to_date).to_i
+        days_ago_max = (zero - start_date.to_date).to_i
 
         "BETWEEN #{days_ago_min} AND #{days_ago_max}"
       end
