@@ -7,12 +7,13 @@ module FilterTree
 
       def start_date
         Time.use_zone(timezone) do
-          rolling? ? relative_date + 1.day : Time.zone.parse(date)
+          timestamp = rolling? ? relative_date : Time.zone.parse(date)
+          timestamp.beginning_of_day
         end
       end
 
       def end_date
-        start_date
+        start_date.end_of_day
       end
 
       private
