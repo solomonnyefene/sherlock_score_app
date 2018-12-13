@@ -82,24 +82,28 @@ module Slackbot
       end
 
       def multiple_users(users)
+        column_header = column_headers(%w[User Score Change])
+        help_info = "#{italics('To see more about an individual user, simply use `/sherlock user email`.')}"
+        list_items = users.map do |user_info|
+          info = user_info.deep_symbolize_keys
+
+          list_item(
+            value: link_tag(
+              url: user_link(score.id, info[:id]),
+              text: info[:email] || info[:tracking_id]
+            ),
+            score: info[:score],
+            score_change: info[:score_change]
+          )
+        end
+
         {
           text: "Alas! Our search has proven fruitful. I have discovered #{users.count} results:",
           attachments: [
             {
               fallback: 'Upgrade your Slack client to use messages like these.',
               color: GREY,
-              text: "#{bold('User | Score | Change')}\n" + users.map do |user_info|
-                info = user_info.deep_symbolize_keys
-
-                [
-                  link_tag(
-                    url: user_link(score.id, info[:id]),
-                    text: info[:email] || info[:tracking_id]
-                  ),
-                  bold(to_score(info[:score])),
-                  change(info[:score_change]),
-                ].join(' ')
-              end.join("\n") + "\n#{italics('To see more about an individual user, simply use `/sherlock user email`.')}",
+              text: [column_header, *list_items, help_info].join("\n"),
               mrkdwn: true,
               mrkdwn_in: ['text'],
             }.compact

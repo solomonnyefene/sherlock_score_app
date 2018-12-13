@@ -61,10 +61,16 @@ module Slackbot
         (value.to_f * 100).round(1)
       end
 
-      def user_score_text(info)
-        return '' unless info
+      def column_headers(columns = [])
+        bold(columns.join(' | '))
+      end
 
-        "Score: #{bold(to_score(info[:score]))} #{bold(change(info[:score_change]))}"
+      def list_item(value: '', score: 0, score_change: 0)
+        [value, score_text(score: score, score_change: score_change)].join(' ')
+      end
+
+      def score_text(score: 0, score_change: 0)
+        "#{bold(to_score(score))} #{change(score_change)}"
       end
 
       def link_tag(text: '', url: '')
