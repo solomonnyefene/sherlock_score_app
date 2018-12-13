@@ -9,9 +9,8 @@ class SlackDailySummaryWorker
     channels.each do |channel|
       log_channel(channel)
 
-      response = slack.send_message({
+      response = slack.send_message(
         channel: channel['id'],
-        mrkdwn: true,
         text: "Good morning, friend! We have some updates on your Sherlock segments. #{user_segment_entrants} NEW users and #{account_segment_entrants} NEW accounts have entered a segment as of today.",
         attachments: [
           {
@@ -20,13 +19,13 @@ class SlackDailySummaryWorker
             text: [
               user_segments_list,
               account_segments_list
-            ].join("\n"),
+            ].join("\n\n"),
             mrkdwn: true,
             mrkdwn_in: ['text'],
           },
           list_by_segment_button
         ]
-      })
+      )
 
       if response.success?
         log_success(channel)
