@@ -121,7 +121,8 @@ module ReportingDB
     #    ]
     # ```
     def event_breakdown_for_user(profile_id, user_id, lookback: 7, order: 'DESC', by: 'event_score', limit: 1000, offset: 0)
-      breakdown = if lookback.to_i == 0
+      lookback = lookback.to_i
+      breakdown = if lookback == -1
         query(%[
           SELECT
             events.id,
@@ -143,6 +144,8 @@ module ReportingDB
           OFFSET ?
         ].squish, user_id, profile_id, limit, offset).to_a
       else
+        today_filter = "AND days_since_epoch < #{today}" if lookback > 0
+
         query(%[
           SELECT
             events.id,
@@ -156,7 +159,7 @@ module ReportingDB
               SUM(count) AS counts
             FROM user_event_counts_by_day
             WHERE days_since_epoch >= #{today} - ?
-              AND days_since_epoch < #{today}
+              #{today_filter}
               AND user_id = ?
             GROUP BY event_id
           ) AS uec
