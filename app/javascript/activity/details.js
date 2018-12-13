@@ -51,6 +51,7 @@ const QUERY = gql`
 
 const urlParams = new URLSearchParams(window.location.search)
 const LOOKBACK_OPTIONS = [
+  { name: 'Today', key: 0 },
   { name: 'Yesterday', key: 1 },
   { name: 'Last 7 days', key: 7 },
   { name: 'Last 30 days', key: 30 },
