@@ -135,7 +135,7 @@ RSpec.describe FilterTree::LastActiveFilter do
             AND days_since_epoch < 17864
             GROUP BY user_id
           ) AS t
-          WHERE days_ago BETWEEN 0 AND 90
+          WHERE days_ago IS NOT NULL
         ].squish)
       end
     end
@@ -157,7 +157,7 @@ RSpec.describe FilterTree::LastActiveFilter do
             ) AS t
             INNER JOIN user_groups USING (user_id)
             GROUP BY group_id ) AS t2
-            WHERE days_ago BETWEEN 0 AND 90
+            WHERE days_ago IS NOT NULL
         ].squish)
       end
     end

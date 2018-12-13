@@ -158,16 +158,11 @@ RSpec.describe FilterTree::Period::Preset do
   describe '#to_sql' do
     subject { described_class.new(type: 'preset', preset: preset) }
 
-    before { Timecop.freeze('2017-01-30') }
-    after { Timecop.return }
-
     context 'when preset is today' do
       let(:preset) { 'today' }
 
       it 'returns the proper SQL' do
-        expect(subject.to_sql).to eq(%[
-          BETWEEN 0 AND 0
-        ].squish)
+        expect(subject.to_sql).to eq '= 0'
       end
     end
 
@@ -175,9 +170,7 @@ RSpec.describe FilterTree::Period::Preset do
       let(:preset) { 'yesterday' }
 
       it 'returns the proper SQL' do
-        expect(subject.to_sql).to eq(%[
-          BETWEEN 0 AND 1
-        ].squish)
+        expect(subject.to_sql).to eq '= 1'
       end
     end
 
@@ -185,9 +178,7 @@ RSpec.describe FilterTree::Period::Preset do
       let(:preset) { 'ever' }
 
       it 'returns the proper SQL' do
-        expect(subject.to_sql).to eq(%[
-          BETWEEN 0 AND 90
-        ].squish)
+        expect(subject.to_sql).to eq 'IS NOT NULL'
       end
     end
 
