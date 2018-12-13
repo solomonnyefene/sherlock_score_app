@@ -16,6 +16,10 @@ class EditableText extends Component {
     width: 225
   }
 
+  componentDidMount() {
+    this._updateWidth();
+  }
+
   componentDidUpdate(prevProps) {
     if (prevProps.text !== this.props.text) {
       setTimeout(() => {
