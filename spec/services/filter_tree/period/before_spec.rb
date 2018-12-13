@@ -168,10 +168,8 @@ RSpec.describe FilterTree::Period::Before do
       before { Timecop.freeze('2017-01-30T12:00:00Z') }
       after { Timecop.return }
 
-      it 'returns nothing' do
-        expect(subject.to_sql).to eq(%[
-          >= 15
-        ].squish)
+      it 'is a SQL fragment' do
+        expect(subject.to_sql).to eq '>= 15'
       end
     end
 
@@ -181,10 +179,8 @@ RSpec.describe FilterTree::Period::Before do
       before { Timecop.freeze('2017-01-30T12:00:00Z') }
       after { Timecop.return }
 
-      it 'returns nothing' do
-        expect(subject.to_sql).to eq(%[
-          >= 2
-        ].squish)
+      it 'is a SQL fragment' do
+        expect(subject.to_sql).to eq '>= 2'
       end
     end
   end

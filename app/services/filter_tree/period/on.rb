@@ -16,6 +16,12 @@ module FilterTree
         start_date.end_of_day
       end
 
+      def to_sql
+        days_ago = (now.to_date - end_date.to_date).to_i
+
+        "= #{days_ago}"
+      end
+
       private
 
       def timestamp_omitted

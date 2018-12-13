@@ -171,10 +171,8 @@ RSpec.describe FilterTree::Period::On do
       before { Timecop.freeze('2017-01-30') }
       after { Timecop.return }
 
-      it 'returns nothing' do
-        expect(subject.to_sql).to eq(%[
-          BETWEEN 15 AND 15
-        ].squish)
+      it 'is a SQL fragment' do
+        expect(subject.to_sql).to eq '= 15'
       end
     end
   end
