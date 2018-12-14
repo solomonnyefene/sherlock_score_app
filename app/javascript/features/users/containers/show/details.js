@@ -72,8 +72,9 @@ export default class UserDetails extends Component {
       score,
       excluded,
       status,
-      adoption_rate,
-      overall_adoption_rate
+      scoring_profile_events,
+      overall_scored_events,
+      recently_scored_events
     } = this.props.lookup;
 
     if (status && status === 404) {
@@ -106,8 +107,10 @@ export default class UserDetails extends Component {
               account={account}
               traits={traits}
               scoreId={scoreId}
-              adoption={adoption_rate}
-              overallAdoption={overall_adoption_rate}
+              scoringProfileEvents={scoring_profile_events}
+              overallScoredEvents={overall_scored_events}
+              recentlyScoredEvents={recently_scored_events}
+              lookback={this.props.scoresStore.currentScore.lookback}
             />
             <Segments scoreId={scoreId} segments={segments} label="user" />
           </Card>

@@ -19,6 +19,7 @@
     id: @user_group_id,
     name: @user_group_name,
   },
-  adoption_rate: @adoption_rate,
-  overall_adoption_rate: @overall_adoption_rate,
+  overall_scored_events: @adoption_rate['overall_scored_events'].to_i,
+  recently_scored_events: @adoption_rate['recently_scored_events'].to_i,
+  scoring_profile_events: @adoption_rate['scoring_profile_events'].to_i,
 }

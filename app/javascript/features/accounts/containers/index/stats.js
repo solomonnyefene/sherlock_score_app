@@ -96,22 +96,6 @@ export default class StatsContainer extends React.Component {
         subtitle: segment && !isNil(all_total_accounts) &&
           `of ${this.toNumeric(all_total_accounts)} total accounts`
       },
-      {
-        name: 'Adoption rate',
-        key: 'adoption',
-        metric: percentage(avg_adoption_rate),
-        percentage: avg_adoption_rate,
-        subtitle: segment && !isNil(all_avg_adoption_rate) &&
-          `vs ${percentage(all_avg_adoption_rate)} all accounts average`
-      },
-      {
-        name: 'Overall adoption',
-        key: 'overallAdoption',
-        metric: percentage(avg_overall_adoption_rate),
-        percentage: avg_overall_adoption_rate,
-        subtitle: segment && !isNil(all_avg_overall_adoption_rate) &&
-          `vs ${percentage(all_avg_overall_adoption_rate)} all accounts average`
-      }
     ];
 
     const scoreMetrics = [
@@ -137,7 +121,7 @@ export default class StatsContainer extends React.Component {
         color: theme.yellowSea,
         subtitle: segment && !isNil(all_avg_total_score) &&
           `vs ${this.toNumeric(all_avg_total_score)} all accounts average`
-      }
+      },
     ];
 
     const userMetrics = [
@@ -162,7 +146,23 @@ export default class StatsContainer extends React.Component {
         color: theme.deepLilac,
         subtitle: segment && !isNil(all_avg_active_users) &&
           `vs ${this.toRoundNum(all_avg_active_users)} all accounts average`
-      }
+      },
+      {
+        name: 'Average adoption rate',
+        key: 'adoption',
+        metric: percentage(avg_adoption_rate),
+        percentage: avg_adoption_rate,
+        subtitle: segment && !isNil(all_avg_adoption_rate) &&
+          `vs ${percentage(all_avg_adoption_rate)} all accounts average`
+      },
+      {
+        name: 'Average overall adoption',
+        key: 'overallAdoption',
+        metric: percentage(avg_overall_adoption_rate),
+        percentage: avg_overall_adoption_rate,
+        subtitle: segment && !isNil(all_avg_overall_adoption_rate) &&
+          `vs ${percentage(all_avg_overall_adoption_rate)} all accounts average`
+      },
     ];
 
     return (

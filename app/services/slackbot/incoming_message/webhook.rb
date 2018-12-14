@@ -30,6 +30,22 @@ module Slackbot
         payload[:callback_id]
       end
 
+      def actions
+        payload[:actions].to_a
+      end
+
+      def action
+        actions.first.try(:[], :value)
+      end
+
+      def selected_options
+        actions.first.try(:[], :selected_options).to_a
+      end
+
+      def selected_option
+        selected_options.first.try(:[], :value)
+      end
+
       def webhook?
         true
       end
