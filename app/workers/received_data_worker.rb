@@ -14,17 +14,12 @@ class ReceivedDataWorker
 
   def perform
     Accounts.where(received_data: false).each do |account|
-      next unless account.products.to_a.any? { |p| has_data(p) }
+      next unless account.products.to_a.any?(&:has_data?)
 
-      SegmentTracker.received_data(account.users.select(:email).map(&:email))
+      user_emails = account.users.select(:email).map(&:email)
+      SegmentTracker.received_data(user_emails)
 
       account.update(received_data: true, integrated_segment: true)
     end
-  end
-
-  private
-
-  def has_data(product)
-    ReportingDB::Connection.for_product(product) { |db| db.has_data? }
   end
 end
