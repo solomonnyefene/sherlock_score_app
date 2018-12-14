@@ -78,32 +78,22 @@ module ReportingDB
         profile_id, lookback, profile_id, profile_id, limit, offset).to_a
     end
 
-    def user_overall_adoption_rate(profile_id, user_id)
+    def user_adoption_rate(profile_id, user_id, lookback)
       query(%[
-        SELECT (
-          COUNT(event_counts.event_id) / COUNT(event_weights.event_id)
-        ) AS adoption_rate
+        SELECT
+          COUNT(DISTINCT event_weights.event_id) AS scoring_profile_events,
+          COUNT(DISTINCT event_counts.event_id) AS overall_scored_events,
+          COUNT(DISTINCT recent_event_counts.event_id) AS recently_scored_events
         FROM event_weights
+        LEFT JOIN user_event_counts_by_day recent_event_counts
+          ON event_weights.event_id = recent_event_counts.event_id
+          AND recent_event_counts.user_id = ?
+          AND days_since_epoch >= #{today} - ? - 1
         LEFT JOIN user_event_counts_all_time event_counts
           ON event_weights.event_id = event_counts.event_id
           AND event_counts.user_id = ?
         WHERE profile_id = ?
-      ].squish, user_id, profile_id).first.values.first.to_f
-    end
-
-    def user_adoption_rate(profile_id, user_id, lookback)
-      query(%[
-        SELECT (
-          COUNT(DISTINCT event_counts.event_id) /
-          COUNT(DISTINCT event_weights.event_id)
-        ) AS adoption_rate
-        FROM event_weights
-        LEFT JOIN user_event_counts_by_day event_counts
-          ON event_weights.event_id = event_counts.event_id
-          AND event_counts.user_id = ?
-          AND days_since_epoch >= #{today} - ? - 1
-        WHERE profile_id = ?
-      ].squish, user_id, lookback, profile_id).first.values.first.to_f
+      ].squish, user_id, lookback, user_id, profile_id).first
     end
 
     def user_stats(profile_id, lookback, segment_id: nil, active_users: false)
