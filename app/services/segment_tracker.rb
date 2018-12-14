@@ -44,10 +44,6 @@ module SegmentTracker
     end
 
     response.body
-  rescue Faraday::ParsingError => e
-    log("Failed request: #{method.to_s.upcase} #{path}: #{e}", :error)
-
-    raise
   end
 
   def self.connection
