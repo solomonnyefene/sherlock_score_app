@@ -36,6 +36,14 @@ $fixedFirstColumnWidth: 270px;
 }
 
 :global .ReactTable {
+  .tooltip-container {
+    max-width: 200px;
+    line-height: 23px;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    text-transform: none;
+  }
+
   & > .rt-table {
     text-align: left;
     overflow-x: scroll;

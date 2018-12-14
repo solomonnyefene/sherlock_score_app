@@ -49,14 +49,28 @@ export default class ActivityTable extends React.Component {
     });
   };
 
+  getSegmentName(segmentId) {
+    const {
+      segments,
+    } = this.props;
+
+    if (!segmentId) {
+      return 'All accounts';
+    }
+
+    if (segmentId === -1) {
+      return 'All active accounts';
+    }
+
+    return find(segments, { id: segmentId }).name;
+  };
+
   getAdoptionTotal(segmentId) {
     const {
       segments,
       totalGroups,
       totalActiveGroups,
     } = this.props;
-
-    const segment = find(segments, { id: segmentId });
 
     if (!segmentId) {
       return totalGroups;
@@ -66,7 +80,7 @@ export default class ActivityTable extends React.Component {
       return totalActiveGroups;
     }
 
-    return segment.count;
+    return find(segments, { id: segmentId }).count;
   }
 
   getAdoption(value, segmentId) {
@@ -86,7 +100,10 @@ export default class ActivityTable extends React.Component {
 
     remove(options, { id: segmentId || 0 });
 
-    return options;
+    return {
+      options,
+      defaultSegment: segmentId === -1 ? null : -1,
+    };
   }
 
   getColumns() {
@@ -100,7 +117,10 @@ export default class ActivityTable extends React.Component {
       segmentId,
     } = this.props;
 
-    const comparisonOptions = this.getAdoptionComparisonOptions();
+    const {
+      options,
+      defaultSegment,
+    } = this.getAdoptionComparisonOptions();
 
     return [
       {
@@ -117,6 +137,7 @@ export default class ActivityTable extends React.Component {
         id: 'adoption',
         name: 'Account Adoption',
         width: 250,
+        tooltip: 'Percentage of Accounts in this segment that performed this event.',
         render: ({ value }) => (
           <NumberCell
             value={
@@ -135,30 +156,31 @@ export default class ActivityTable extends React.Component {
         header: (
           <ComparisonBase
             scope="group"
-            options={comparisonOptions}
+            options={options}
             lookback={this.state.lookback}
-            segmentId={comparisonOptions[0].id}
-            segmentName={comparisonOptions[0].name}
+            segmentId={defaultSegment}
+            segmentName={this.getSegmentName(defaultSegment)}
             getAdoption={this.getAdoption.bind(this)}
             onComparisonBaseChange={this.handleComparisonBaseChange}
           />
         ),
         render: ({ row: { id, name, active_groups, _original } }) => {
-          const baseSegment = id || _original.id;
-          const segmentName = name || _original.name;
+          const eventId = id || _original.id;
+          const eventName = name || _original.name;
           const activeGroups = active_groups || _original.active_groups;
 
           const adoption = this.getAdoption(activeGroups, segmentId);
-          const baseAdoptionData = comparisonBase ? comparisonBase[baseSegment] : null;
+          const baseAdoptionData = comparisonBase ? comparisonBase[eventId] : null;
           const baseAdoption = baseAdoptionData ? baseAdoptionData.baseAdoption : 0;
 
           return (
             <RateCompare
-              id={baseSegment}
+              id={eventId}
               value={adoption}
-              name={titleize(segmentName)}
+              name={titleize(eventName)}
               baseComparison={baseAdoption}
               baseComparisonName={comparisonBaseName}
+              segmentName={this.getSegmentName(segmentId)}
             />
           );
         },

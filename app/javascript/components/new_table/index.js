@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { Fragment } from 'react';
 import ReactTable from 'react-table';
+import ReactTooltip from 'react-tooltip';
 import PropTypes from 'prop-types';
 import classNames from 'classnames';
 
@@ -24,8 +25,42 @@ export default class Table extends React.Component {
       ...column,
       Cell: column.render,
       accessor: column.accessor,
-      Header: column.header || <span>{column.name}</span>,
+      Header: this.renderHeader(column),
     }));
+  }
+
+  renderHeader(column) {
+    const { id, header, tooltip } = column;
+    const defaultHeader = <span>{column.name}</span>;
+    let component = header || defaultHeader;
+    
+    if (tooltip) {
+      component = React.cloneElement(
+        component,
+        { 
+          'data-tip': true,
+          'data-for': `tooltip-${id}`,
+        }
+      );
+    }
+
+    return (
+      <Fragment>
+        {
+          tooltip && (
+            <ReactTooltip
+              id={`tooltip-${id}`}
+              effect="solid"
+            >
+              <div className="tooltip-container">
+                { tooltip }
+              </div>
+            </ReactTooltip>
+          )
+        }
+        { component }
+      </Fragment>
+    );
   }
   
   render() {

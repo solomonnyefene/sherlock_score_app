@@ -52,7 +52,7 @@ class ComparisonBase extends React.Component {
         </span>
         <Select
           options={options}
-          value={selectedSegmentId}
+          value={selectedSegmentId || ''}
           onChange={this.handleSegmentChange.bind(this)}
         />
       </React.Fragment>

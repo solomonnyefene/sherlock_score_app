@@ -4,7 +4,7 @@ import cx from 'classnames';
 import styles from './rate_compare.scss';
 import RateCompareTooltip from './tooltip'
 
-const RateCompare = ({ id, name, value, baseComparison, baseComparisonName }) => {
+const RateCompare = ({ id, name, value, baseComparison, baseComparisonName, segmentName }) => {
   let widthOffset = value - baseComparison;
   widthOffset = Math.max(widthOffset, -50);
   widthOffset = Math.min(widthOffset, 50);
@@ -30,6 +30,7 @@ const RateCompare = ({ id, name, value, baseComparison, baseComparisonName }) =>
         rateDiff={widthOffset}
         baseComparison={baseComparison}
         baseComparisonName={baseComparisonName}
+        segmentName={segmentName}
       />
       <div
         data-tip
