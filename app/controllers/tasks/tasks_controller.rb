@@ -15,7 +15,7 @@ module Tasks
     end
 
     def received_data
-      ReceivedData.perform_async
+      ReceivedDataWorker.perform_async
 
       head :accepted
     end
