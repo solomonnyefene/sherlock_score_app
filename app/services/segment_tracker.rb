@@ -2,9 +2,14 @@ module SegmentTracker
   API_URL = 'https://api.segment.io'.freeze
 
   CONNECTED_TO_SEGMENT_EVENT = 'Connected to Segment'.freeze
+  RECEIVED_DATA_EVENT = 'Received Data'.freeze
 
   def self.connected_to_segment(user_ids)
     batch(track_event_requests(CONNECTED_TO_SEGMENT_EVENT, user_ids))
+  end
+
+  def self.received_data(user_ids)
+    batch(track_event_requests(RECEIVED_DATA_EVENT, user_ids))
   end
 
   private
