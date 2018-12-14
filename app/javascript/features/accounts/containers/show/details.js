@@ -65,8 +65,9 @@ export default class AccountDetails extends Component {
       segments,
       score_over_time,
       excluded,
-      adoption_rate,
-      overall_adoption_rate,
+      scoring_profile_events,
+      overall_scored_events,
+      recently_scored_events,
     } = this.props.lookup;
 
     const scoreId = this.props.scoresStore.currentScoreId;
@@ -105,8 +106,10 @@ export default class AccountDetails extends Component {
               traits={traits}
               totaPeopleCount={total_people_count}
               totalActivePeopleCount={total_active_people_count}
-              adoption={adoption_rate}
-              overallAdoption={overall_adoption_rate}
+              scoringProfileEvents={scoring_profile_events}
+              overallScoredEvents={overall_scored_events}
+              recentlyScoredEvents={recently_scored_events}
+              lookback={this.props.scoresStore.currentScore.lookback}
             />
             <Segments
               id={scoreId}

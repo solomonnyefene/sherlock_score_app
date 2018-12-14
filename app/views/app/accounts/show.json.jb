@@ -14,6 +14,7 @@
   end,
   score_over_time: @score_over_time,
   excluded: @excluded,
-  adoption_rate: @adoption_rate,
-  overall_adoption_rate: @overall_adoption_rate,
+  overall_scored_events: @adoption_rate['overall_scored_events'].to_i,
+  recently_scored_events: @adoption_rate['recently_scored_events'].to_i,
+  scoring_profile_events: @adoption_rate['scoring_profile_events'].to_i,
 }

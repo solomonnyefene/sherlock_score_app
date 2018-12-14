@@ -83,22 +83,6 @@ export default class StatsContainer extends React.Component {
         subtitle: segment && !isNil(all_total_users) &&
           `vs ${this.toNumeric(all_total_users)} all users`
       },
-      {
-        name: 'Adoption rate',
-        key: 'adoption',
-        metric: percentage(avg_adoption_rate),
-        percentage: avg_adoption_rate,
-        subtitle: segment && !isNil(all_avg_adoption_rate) &&
-          `vs ${percentage(all_avg_adoption_rate)} all users average`
-      },
-      {
-        name: 'Overall adoption',
-        key: 'overallAdoption',
-        metric: percentage(avg_overall_adoption_rate),
-        percentage: avg_overall_adoption_rate,
-        subtitle: segment && !isNil(all_avg_overall_adoption_rate) &&
-          `vs ${percentage(all_avg_overall_adoption_rate)} all users average`
-      }
     ];
 
     const scoreMetrics = [
@@ -114,11 +98,30 @@ export default class StatsContainer extends React.Component {
           : last(colors),
         subtitle: segment && !isNil(all_avg_score) &&
           `vs ${this.toRound(all_avg_score)} all users average`
-      }
+      },
     ];
 
+    const adoptionMetrics = [
+      {
+        name: 'Average adoption rate',
+        key: 'adoption',
+        metric: percentage(avg_adoption_rate),
+        percentage: avg_adoption_rate,
+        subtitle: segment && !isNil(all_avg_adoption_rate) &&
+          `vs ${percentage(all_avg_adoption_rate)} all users average`
+      },
+      {
+        name: 'Average overall adoption',
+        key: 'overallAdoption',
+        metric: percentage(avg_overall_adoption_rate),
+        percentage: avg_overall_adoption_rate,
+        subtitle: segment && !isNil(all_avg_overall_adoption_rate) &&
+          `vs ${percentage(all_avg_overall_adoption_rate)} all users average`
+      },
+    ]
+
     return (
-      <StatsBar metrics={[userMetrics, scoreMetrics]} />
+      <StatsBar metrics={[userMetrics, scoreMetrics, adoptionMetrics]} />
     );
   }
 }

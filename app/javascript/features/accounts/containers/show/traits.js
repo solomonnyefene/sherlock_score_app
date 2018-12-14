@@ -12,17 +12,33 @@ import { lastActive, tenure, percentage } from 'util/format';
 import styles from 'components/trait_list.scss';
 
 export default ({
-  totaPeopleCount, totalActivePeopleCount,
-  firstSeen, lastSeen, traits, adoption, overallAdoption
+  totaPeopleCount, totalActivePeopleCount, firstSeen, lastSeen,
+  traits, scoringProfileEvents, recentlyScoredEvents, overallScoredEvents
 }) => {
+  let adoptionRateLabel, adoptionRateSuffix;
+  switch(lookback) {
+    case 1:
+      adoptionRateLabel = 'Adoption - yesterday';
+      adoptionRateSuffix = 'yesterday';
+      break;
+    case 7:
+      adoptionRateLabel = 'Adoption - last 7 days';
+      adoptionRateSuffix = 'in the last 7 days';
+      break;
+    case 30:
+      adoptionRateLabel = 'Adoption - last 30 days';
+      adoptionRateSuffix = 'in the last 30 days';
+      break;
+  }
+
   const className = styles.overflow;
   let mappedTraits = [
-    { id: uuid(), value: '-', visible: true, name: 'Active users'      },
-    { id: uuid(), value: '-', visible: true, name: 'Total users'       },
-    { id: uuid(), value: '-', visible: true, name: 'Last active'       },
-    { id: uuid(), value: '-', visible: true, name: 'Tenure', className },
-    { id: uuid(), value: '-', visible: true, name: 'Adoption rate'     },
-    { id: uuid(), value: '-', visible: true, name: 'Overall adoption'  },
+    { id: uuid(), value: '-', visible: true, name: 'Active users'        },
+    { id: uuid(), value: '-', visible: true, name: 'Total users'         },
+    { id: uuid(), value: '-', visible: true, name: 'Last active'         },
+    { id: uuid(), value: '-', visible: true, name: 'Tenure', className   },
+    { id: uuid(), value: '-', visible: true, name: adoptionRateLabel     },
+    { id: uuid(), value: '-', visible: true, name: 'Adoption - all time' },
   ];
 
   if(traits) {
@@ -32,8 +48,22 @@ export default ({
     mappedTraits[3].value = isNil(firstSeen)
       ? <NoTenure />
       : tenure(firstSeen);
-    mappedTraits[4].value = percentage(adoption);
-    mappedTraits[5].value = percentage(overallAdoption);
+      mappedTraits[4].value = (
+        <AdoptionRate
+          scope="account"
+          scoringProfileEvents={scoringProfileEvents}
+          scoredEvents={recentlyScoredEvents}
+          suffix={adoptionRateSuffix}
+        />
+      );
+      mappedTraits[5].value = (
+        <AdoptionRate
+          scope="account"
+          scoringProfileEvents={scoringProfileEvents}
+          scoredEvents={overallScoredEvents}
+          suffix="ever"
+        />
+      );
     
     const accountTraits = cloneDeep(traits);
     const mrrIndex = findIndex(

@@ -113,7 +113,7 @@ module ReportingDB
     def groups_with_group_scoped_name(profile_id:, display_trait:, lookback: 7, by: 'score', order:'DESC', limit: 50, offset: 0, segment_id: nil, active_groups: false)
       segment = if segment_id
         %[
-          AND user_groups.group_id IN (
+          AND group_scores.id IN (
             SELECT group_id
             FROM segment_current_groups
             WHERE segment_id = #{escape(segment_id)}
@@ -121,7 +121,7 @@ module ReportingDB
         ].squish
       end
 
-      active = active_groups ? ' AND user_scores.score > 0 ' : ''
+      active = active_groups ? ' AND group_scores.score > 0 ' : ''
 
       query(%[
         SELECT
@@ -170,8 +170,6 @@ module ReportingDB
           ) user_scores USING (user_id)
           WHERE profile_id = ?
             AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
-            #{segment}
-            #{active}
           GROUP BY user_groups.group_id
         ) group_scores
         INNER JOIN groups USING (id)
@@ -186,6 +184,8 @@ module ReportingDB
           GROUP BY group_id
         ) group_segments ON group_segments.group_id = groups.id
         WHERE groups.id NOT IN (#{BLACKLISTED_GROUPS})
+        #{segment}
+        #{active}
         ORDER BY `#{escape(by)}` #{escape(order)}
         LIMIT ?
         OFFSET ?
@@ -194,33 +194,25 @@ module ReportingDB
         display_trait, profile_id, limit, offset).to_a
     end
 
-    def group_overall_adoption_rate(profile_id, group_id)
+    def group_adoption_rate(profile_id, group_id, lookback)
       query(%[
-        SELECT (
-          COUNT(event_counts.event_id) / COUNT(event_weights.event_id)
-        ) AS adoption_rate
+        SELECT
+          COUNT(DISTINCT event_weights.event_id) AS scoring_profile_events,
+          COUNT(DISTINCT event_counts.event_id) AS overall_scored_events,
+          COUNT(DISTINCT recent_event_counts.event_id) AS recently_scored_events
         FROM event_weights
-        LEFT JOIN user_event_counts_all_time event_counts
-          ON event_weights.event_id = event_counts.event_id
-          AND event_counts.user_id IN (
+        LEFT JOIN user_event_counts_by_day recent_event_counts
+          ON event_weights.event_id = recent_event_counts.event_id
+          AND days_since_epoch >= #{today} - ? - 1
+          AND recent_event_counts.user_id IN (
             SELECT user_id
             FROM user_groups
             WHERE group_id = ?
+              AND user_id NOT IN (#{BLACKLISTED_USERS})
+              AND group_id NOT IN (#{BLACKLISTED_GROUPS})
           )
-        WHERE profile_id = ?
-      ].squish, group_id, profile_id).first.values.first.to_f
-    end
-
-    def group_adoption_rate(profile_id, group_id, lookback)
-      query(%[
-        SELECT (
-          COUNT(DISTINCT event_counts.event_id) /
-          COUNT(DISTINCT event_weights.event_id)
-        ) AS adoption_rate
-        FROM event_weights
-        LEFT JOIN user_event_counts_by_day event_counts
+        LEFT JOIN user_event_counts_all_time event_counts
           ON event_weights.event_id = event_counts.event_id
-          AND days_since_epoch >= #{today} - ?
           AND event_counts.user_id IN (
             SELECT user_id
             FROM user_groups
@@ -229,7 +221,7 @@ module ReportingDB
               AND group_id NOT IN (#{BLACKLISTED_GROUPS})
           )
         WHERE profile_id = ?
-      ].squish, lookback, group_id, profile_id).first.values.first.to_f
+      ].squish, lookback, group_id, group_id, profile_id).first.values.first.to_f
     end
 
     def group_stats(profile_id, lookback, segment_id: nil, active_groups: false)
