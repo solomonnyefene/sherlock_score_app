@@ -27,19 +27,12 @@ module SegmentTracker
   def self.batch(requests)
     return if requests.empty?
 
-    post('v1/batch', {
-      batch: requests
-    })
+    request(:post, 'v1/batch', batch: requests)
   end
 
-  def self.post(path, params = {}, headers = {})
-    req(:post, path, params, headers)
-  end
-
-  def self.req(method, path, params = {}, headers = {})
+  def self.request(method, path, params = {})
     response = connection.send(method) do |request|
       request.path = path
-      request.headers.merge(headers)
       request.body = params
     end
 
