@@ -16,7 +16,7 @@ class ReceivedDataWorker
     Accounts.where(received_data: false).each do |account|
       next unless account.products.to_a.any? { |p| has_data(p) }
 
-      # FIXME: track events
+      SegmentTracker.received_data(account.users.select(:email).map(&:email))
 
       account.update(received_data: true, integrated_segment: true)
     end
