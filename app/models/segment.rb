@@ -32,6 +32,14 @@ class Segment < ApplicationRecord
     config.present?
   end
 
+  def account_scoped?
+    scope == 'account'
+  end
+
+  def user_scoped?
+    scope == 'user'
+  end
+
   def self.for_lookback(lookback)
     where(%[
       segments.default = false OR

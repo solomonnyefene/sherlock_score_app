@@ -16,7 +16,7 @@ module Slackbot
               thumb_url: gravatar_for(username),
               title: username,
               text: [
-                user_score_text(user_info),
+                "Score: #{score_text(score: user_info[:score], score_change: user_info[:score_change])}",
                 user_trait_text(trait_info),
                 event_activity_text(activity_info)
               ].join("\n\n"),
