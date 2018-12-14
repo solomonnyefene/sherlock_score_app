@@ -71,6 +71,7 @@ export default ({
         scope="user"
         scoringProfileEvents={scoringProfileEvents}
         scoredEvents={overallScoredEvents}
+        suffix="ever"
       />
     );
 

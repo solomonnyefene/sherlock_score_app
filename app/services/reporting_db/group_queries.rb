@@ -194,33 +194,25 @@ module ReportingDB
         display_trait, profile_id, limit, offset).to_a
     end
 
-    def group_overall_adoption_rate(profile_id, group_id)
+    def group_adoption_rate(profile_id, group_id, lookback)
       query(%[
-        SELECT (
-          COUNT(event_counts.event_id) / COUNT(event_weights.event_id)
-        ) AS adoption_rate
+        SELECT
+          COUNT(DISTINCT event_weights.event_id) AS scoring_profile_events,
+          COUNT(DISTINCT event_counts.event_id) AS overall_scored_events,
+          COUNT(DISTINCT recent_event_counts.event_id) AS recently_scored_events
         FROM event_weights
-        LEFT JOIN user_event_counts_all_time event_counts
-          ON event_weights.event_id = event_counts.event_id
-          AND event_counts.user_id IN (
+        LEFT JOIN user_event_counts_by_day recent_event_counts
+          ON event_weights.event_id = recent_event_counts.event_id
+          AND days_since_epoch >= #{today} - ? - 1
+          AND recent_event_counts.user_id IN (
             SELECT user_id
             FROM user_groups
             WHERE group_id = ?
+              AND user_id NOT IN (#{BLACKLISTED_USERS})
+              AND group_id NOT IN (#{BLACKLISTED_GROUPS})
           )
-        WHERE profile_id = ?
-      ].squish, group_id, profile_id).first.values.first.to_f
-    end
-
-    def group_adoption_rate(profile_id, group_id, lookback)
-      query(%[
-        SELECT (
-          COUNT(DISTINCT event_counts.event_id) /
-          COUNT(DISTINCT event_weights.event_id)
-        ) AS adoption_rate
-        FROM event_weights
-        LEFT JOIN user_event_counts_by_day event_counts
+        LEFT JOIN user_event_counts_all_time event_counts
           ON event_weights.event_id = event_counts.event_id
-          AND days_since_epoch >= #{today} - ?
           AND event_counts.user_id IN (
             SELECT user_id
             FROM user_groups
@@ -229,7 +221,7 @@ module ReportingDB
               AND group_id NOT IN (#{BLACKLISTED_GROUPS})
           )
         WHERE profile_id = ?
-      ].squish, lookback, group_id, profile_id).first.values.first.to_f
+      ].squish, lookback, group_id, group_id, profile_id).first.values.first.to_f
     end
 
     def group_stats(profile_id, lookback, segment_id: nil, active_groups: false)

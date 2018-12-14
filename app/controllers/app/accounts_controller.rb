@@ -66,9 +66,6 @@ module App
         @adoption_rate = db.group_adoption_rate(
           @score.id, group_id, @score.lookback
         )
-        @overall_adoption_rate = db.group_overall_adoption_rate(
-          @score.id, group_id
-        )
       end
     end
 
