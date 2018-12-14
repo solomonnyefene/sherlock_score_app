@@ -1,0 +1,51 @@
+module SegmentTracker
+  API_URL = 'https://api.segment.io'.freeze
+
+  CONNECTED_TO_SEGMENT_EVENT = 'Connected to Segment'.freeze
+  RECEIVED_DATA_EVENT = 'Received Data'.freeze
+
+  def self.connected_to_segment(user_ids)
+    batch(track_event_requests(CONNECTED_TO_SEGMENT_EVENT, user_ids))
+  end
+
+  def self.received_data(user_ids)
+    batch(track_event_requests(RECEIVED_DATA_EVENT, user_ids))
+  end
+
+  private
+
+  def self.track_event_requests(event, user_ids)
+    user_ids.map do |user_id|
+      {
+        type: 'track',
+        userId: user_id,
+        event: event
+      }
+    end
+  end
+
+  def self.batch(requests)
+    return if requests.empty?
+
+    request(:post, 'v1/batch', batch: requests)
+  end
+
+  def self.request(method, path, params = {})
+    response = connection.send(method) do |request|
+      request.path = path
+      request.body = params
+    end
+
+    response.body
+  end
+
+  def self.connection
+    @connection ||= Faraday.new(url: API_URL) do |conn|
+      conn.request :json
+      conn.basic_auth(ENV['SEGMENT_WRITE_KEY'], '')
+      conn.use FaradayMiddleware::Mashify
+      conn.use Faraday::Response::ParseJson
+      conn.adapter Faraday.default_adapter
+    end
+  end
+end

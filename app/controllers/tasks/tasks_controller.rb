@@ -13,5 +13,11 @@ module Tasks
 
       head :accepted
     end
+
+    def received_data
+      ReceivedDataWorker.perform_async
+
+      head :accepted
+    end
   end
 end

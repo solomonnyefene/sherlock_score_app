@@ -36,6 +36,10 @@ class Product < ApplicationRecord
     reporting_db_state[:display_trait_scope]
   end
 
+  def has_data?
+    reporting_db_state[:has_data]
+  end
+
   private
 
   def reporting_db_state
@@ -63,7 +67,8 @@ class Product < ApplicationRecord
       {
         id_trait: id_trait || NO_TRAIT,
         display_trait: display_trait || NO_TRAIT,
-        display_trait_scope: display_trait_scope
+        display_trait_scope: display_trait_scope,
+        has_data: db.has_data?
       }
     end
   end
