@@ -69,18 +69,7 @@ module ReportingDB
     end
 
     def updated_at
-      query(%[
-        SELECT ends_at
-        FROM last_export
-        ORDER BY ends_at DESC
-        LIMIT 1
-      ].squish).to_a.first.try(:[], 'ends_at')
-    rescue Mysql2::Error => e
-      if e.error_number == 1146 # Table doesn't exist
-        Time.now
-      else
-        raise
-      end
+      Time.now
     end
 
     def has_data?
@@ -90,12 +79,6 @@ module ReportingDB
         WHERE count > 0
         LIMIT 1
       ].squish).to_a.any?
-    rescue Mysql2::Error => e
-      if e.error_number == 1146 # Table doesn't exist
-        false
-      else
-        raise
-      end
     end
 
     def select_all_events
