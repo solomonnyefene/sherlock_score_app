@@ -8,11 +8,12 @@ import isNil from 'lodash/isNil';
 
 import NoTenure from 'components/no_tenure';
 import TraitList from 'components/trait_list';
-import { lastActive, tenure, percentage } from 'util/format';
+import AdoptionRate from 'components/adoption_rate';
+import { lastActive, tenure } from 'util/format';
 import styles from 'components/trait_list.scss';
 
 export default ({
-  totaPeopleCount, totalActivePeopleCount, firstSeen, lastSeen,
+  totaPeopleCount, totalActivePeopleCount, firstSeen, lastSeen, lookback,
   traits, scoringProfileEvents, recentlyScoredEvents, overallScoredEvents
 }) => {
   let adoptionRateLabel, adoptionRateSuffix;

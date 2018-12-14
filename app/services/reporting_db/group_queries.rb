@@ -221,7 +221,7 @@ module ReportingDB
               AND group_id NOT IN (#{BLACKLISTED_GROUPS})
           )
         WHERE profile_id = ?
-      ].squish, lookback, group_id, group_id, profile_id).first.values.first.to_f
+      ].squish, lookback, group_id, group_id, profile_id).first
     end
 
     def group_stats(profile_id, lookback, segment_id: nil, active_groups: false)
