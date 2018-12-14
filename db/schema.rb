@@ -24,7 +24,7 @@ ActiveRecord::Schema.define(version: 20181214131357) do
     t.integer "seats_allowed", default: 20, null: false
     t.integer "custom_segments_allowed", default: 10, null: false
     t.boolean "integrated_segment"
-    t.boolean "received_data", default: true, null: false
+    t.boolean "received_data", default: false, null: false
     t.index ["km_account_id"], name: "index_accounts_on_km_account_id"
   end
 
