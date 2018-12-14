@@ -113,7 +113,7 @@ module ReportingDB
     def groups_with_group_scoped_name(profile_id:, display_trait:, lookback: 7, by: 'score', order:'DESC', limit: 50, offset: 0, segment_id: nil, active_groups: false)
       segment = if segment_id
         %[
-          AND user_groups.group_id IN (
+          AND group_scores.id IN (
             SELECT group_id
             FROM segment_current_groups
             WHERE segment_id = #{escape(segment_id)}
@@ -121,7 +121,7 @@ module ReportingDB
         ].squish
       end
 
-      active = active_groups ? ' AND user_scores.score > 0 ' : ''
+      active = active_groups ? ' AND group_scores.score > 0 ' : ''
 
       query(%[
         SELECT
@@ -170,8 +170,6 @@ module ReportingDB
           ) user_scores USING (user_id)
           WHERE profile_id = ?
             AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
-            #{segment}
-            #{active}
           GROUP BY user_groups.group_id
         ) group_scores
         INNER JOIN groups USING (id)
@@ -186,6 +184,8 @@ module ReportingDB
           GROUP BY group_id
         ) group_segments ON group_segments.group_id = groups.id
         WHERE groups.id NOT IN (#{BLACKLISTED_GROUPS})
+        #{segment}
+        #{active}
         ORDER BY `#{escape(by)}` #{escape(order)}
         LIMIT ?
         OFFSET ?
