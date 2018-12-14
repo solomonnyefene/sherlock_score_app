@@ -318,7 +318,9 @@ module ReportingDB
         SELECT id, name
         FROM events
         WHERE id IN (SELECT event_id FROM event_weights WHERE profile_id = #{escape(profile_id)})
-      ].squish, as: :array).to_h
+      ].squish).to_a.each_with_object({}) do |row, acc|
+        acc[row['id']] = row['name']
+      end
     end
 
     def user_blacklist
