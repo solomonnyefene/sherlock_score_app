@@ -9,10 +9,14 @@ module App
 
       with_reporting_db do |db|
         user_id = params.require(:id)
-        @active_user = db.active_user(@score.id, user_id, lookback: @score.lookback)
+        @active_user = db.active_user(
+          @score.id, user_id, lookback: @score.lookback
+        )
         if @active_user
           @blacklisted = db.user_blacklisted?(user_id, @score.id)
-          @score_over_time = db.score_over_time_for_user(@score.id, user_id, lookback: @score.lookback)
+          @score_over_time = db.score_over_time_for_user(
+            @score.id, user_id, lookback: @score.lookback
+          )
           @segments = @score.segments
             .where(id: db.segments_by_user(user_id, @score.id))
             .for_lookback(@score.lookback)
@@ -24,6 +28,12 @@ module App
             group_id: @user_group_id,
             display_trait: product.display_trait,
             trait_scope: product.display_trait_scope
+          )
+          @adoption_rate = db.user_adoption_rate(
+            @score.id, user_id, @score.lookback
+          )
+          @overall_adoption_rate = db.user_overall_adoption_rate(
+            @score.id, user_id
           )
         end
       end
