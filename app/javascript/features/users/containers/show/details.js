@@ -86,8 +86,6 @@ export default class UserDetails extends Component {
     const scoreId = this.props.scoresStore.currentScoreId;
     const scoreOverTime = excluded ? [] : score_over_time;
 
-    console.log(this.props.scoresStore)
-
     return (
       <div className={styles.wrapper}>
         <div className={styles.left}>
