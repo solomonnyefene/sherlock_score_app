@@ -1,0 +1,58 @@
+require 'rails_helper'
+
+RSpec.describe ReceivedDataWorker do
+  let(:account) { create(:account, integrated_segment: false) }
+  let(:product_a) { create(:product, account: account) }
+  let(:product_b) { create(:product, account: account) }
+  let(:user_a) { create(:user, email: 'abc@bar.com') }
+  let(:user_b) { create(:user, email: 'xyz@bar.com') }
+
+  before do
+    product_a
+    product_b
+    create(:accounts_user, account: account, user: user_a)
+    create(:accounts_user, account: account, user: user_b)
+  end
+
+  describe '#perform' do
+    before do
+      allow_any_instance_of(Product).to receive(:has_data?).and_return(has_data)
+
+      allow(SegmentTracker).to receive(:received_data)
+    end
+
+    before { described_class.new.perform }
+
+    context 'when none of the products have data' do
+      let(:has_data) { false }
+
+      it 'does not send events to Segment' do
+        expect(SegmentTracker).to_not have_received(:received_data)
+      end
+
+      it 'does not update the received_data flag' do
+        expect(Account.find_by(id: account.id).received_data).to be false
+      end
+
+      it 'does not update the integrated_segment flag' do
+        expect(Account.find_by(id: account.id).integrated_segment).to be false
+      end
+    end
+
+    context 'when all of the products have data' do
+      let(:has_data) { true }
+
+      it 'does not send events to Segment' do
+        expect(SegmentTracker).to have_received(:received_data).with(['abc@bar.com', 'xyz@bar.com'])
+      end
+
+      it 'sets the received_data flag' do
+        expect(Account.find_by(id: account.id).received_data).to be true
+      end
+
+      it 'sets the integrated_segment flag' do
+        expect(Account.find_by(id: account.id).integrated_segment).to be true
+      end
+    end
+  end
+end

@@ -13,7 +13,7 @@ class ReceivedDataWorker
   include Sidekiq::Worker
 
   def perform
-    Accounts.where(received_data: false).each do |account|
+    Account.where(received_data: false).each do |account|
       next unless account.products.to_a.any?(&:has_data?)
 
       user_emails = account.users.select(:email).map(&:email)
