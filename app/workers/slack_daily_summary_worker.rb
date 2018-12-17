@@ -119,7 +119,7 @@ class SlackDailySummaryWorker
   end
 
   def account_segment_entrants
-    @account_segment_entrants ||= account_segments.reduce do |memo, diff|
+    @account_segment_entrants ||= account_segments.reduce(0) do |memo, diff|
       memo + diff[:joined].to_a.count
     end
   end
@@ -135,7 +135,7 @@ class SlackDailySummaryWorker
   end
 
   def user_segment_entrants
-    @user_segment_entrants ||= user_segments.reduce do |memo, diff|
+    @user_segment_entrants ||= user_segments.reduce(0) do |memo, diff|
       memo + diff[:joined].to_a.count
     end
   end
