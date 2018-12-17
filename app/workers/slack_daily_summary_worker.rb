@@ -109,34 +109,34 @@ class SlackDailySummaryWorker
   #   }
   # ]
   def account_segments
-    @new_account_segments ||= @result['diffs'].select do |diff|
+    @new_account_segments ||= @result['diffs'].map do |diff|
       segment = Segment.find_by(id: diff['segment_id'])
 
       if segment&.account_scoped?
         diff.symbolize_keys.merge(name: segment.name)
       end
-    end
+    end.compact
   end
 
   def account_segment_entrants
     @account_segment_entrants ||= account_segments.reduce do |memo, diff|
-      memo + diff[:joined].count
+      memo + diff[:joined].to_a.count
     end
   end
 
   def user_segments
-    @new_user_segments ||= @result['diffs'].select do |diff|
+    @new_user_segments ||= @result['diffs'].map do |diff|
       segment = Segment.find_by(id: diff['segment_id'])
 
       if segment&.user_scoped?
         diff.symbolize_keys.merge(name: segment.name)
       end
-    end
+    end.compact
   end
 
   def user_segment_entrants
     @user_segment_entrants ||= user_segments.reduce do |memo, diff|
-      memo + diff[:joined].count
+      memo + diff[:joined].to_a.count
     end
   end
 
@@ -144,7 +144,7 @@ class SlackDailySummaryWorker
     return '' unless user_segments.any?
 
     user_segments.reduce("*User segments*\n") do |memo, diff|
-      memo + "_#{diff[:name]}_ #{diff[:joined].count} new users"
+      memo + "_#{diff[:name]}_ #{diff[:joined].to_a.count} new users"
     end
   end
 
@@ -152,7 +152,7 @@ class SlackDailySummaryWorker
     return '' unless account_segments.any?
 
     account_segments.reduce("*Account segments*\n") do |memo, diff|
-      memo + "_#{diff[:name]}_ #{diff[:joined].count} new accounts"
+      memo + "_#{diff[:name]}_ #{diff[:joined].to_a.count} new accounts"
     end
   end
 
