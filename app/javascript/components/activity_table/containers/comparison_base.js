@@ -13,8 +13,9 @@ const path = ({ scope, scoresStore, segmentId, lookback }) => {
   const scoreId = scoresStore.currentScoreId;
   const scopeName = scope === 'group' ? 'account' : scope;
   const url = `/app/scores/${scoreId}/${scopeName}s-breakdown?order=DESC&by=total_score&limit=100&offset=0&lookback=${lookback}`;
+  const nullSegment = !segmentId || segmentId === 0;
   
-  return `${url}${segmentId === 0 ? '' : `&segment=${segmentId}`}`;
+  return `${url}${nullSegment ? '' : `&segment=${segmentId}`}`;
 };
 
 const shouldUpdate = (prevProps, props) => (
