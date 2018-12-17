@@ -7,15 +7,19 @@ import isFunction from 'lodash/isFunction';
 
 import lookup from 'decorators/simple_lookup';
 import { injectStores } from 'lib/stores';
+import { breakdownPath } from 'components/activity_table/routes/helpers';
 import ComparisonBase from 'components/activity_table/components/comparison_base';
 
-const path = ({ scope, scoresStore, segmentId, lookback }) => {
-  const scoreId = scoresStore.currentScoreId;
-  const scopeName = scope === 'group' ? 'account' : scope;
-  const url = `/app/scores/${scoreId}/${scopeName}s-breakdown?order=DESC&by=total_score&limit=100&offset=0&lookback=${lookback}`;
-  const nullSegment = !segmentId || segmentId === 0;
-  
-  return `${url}${nullSegment ? '' : `&segment=${segmentId}`}`;
+const path = ({ scope, segmentId, lookback }) => {
+  return breakdownPath({
+    scope,
+    lookback,
+    segmentId,
+    order: 'DESC',
+    by: 'total_score',
+    limit: '100',
+    offset: '0',
+  });
 };
 
 const shouldUpdate = (prevProps, props) => (
