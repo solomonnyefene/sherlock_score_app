@@ -2,24 +2,24 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import { withRouter } from 'react-router-dom';
-import isNil from 'lodash/isNil';
 
 import lookup from 'decorators/simple_lookup_with_pagination';
 import { injectStores } from 'lib/stores';
 import ActivityTable from 'components/activity_table/components/activity_table';
+import { breakdownPath } from 'components/activity_table/routes/helpers';
 import { track } from 'util/track';
 import { titleize } from 'util/format';
 
-const path = ({ scope, scoresStore, order, by, limit, offset, segmentId, lookback }) => {
-  const scoreId = scoresStore.currentScoreId;
-  const scopeName = scope === 'group' ? 'account' : scope;
-
-  let url = `/app/scores/${scoreId}/${scopeName}s-breakdown?order=${order}&by=${by}&limit=${limit}&offset=${offset}&lookback=${lookback}`;
-  if (!isNil(segmentId)) {
-    url += `&segment=${segmentId}`;
-  }
-  
-  return url;
+const path = ({ scope, order, by, limit, offset, lookback, segmentId }) => {
+  return breakdownPath({
+    scope,
+    order,
+    by,
+    limit,
+    offset,
+    lookback,
+    segmentId,
+  });
 };
 
 const shouldUpdate = (prevProps, props) => (
