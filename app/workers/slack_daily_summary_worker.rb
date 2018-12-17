@@ -168,7 +168,7 @@ class SlackDailySummaryWorker
           name: 'list',
           text: 'List by segment',
           type: 'button',
-          value: "#{result['score_id']}"
+          value: "#{@result['score_id']}"
         }
       ]
     }
