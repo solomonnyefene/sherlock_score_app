@@ -109,7 +109,7 @@ class SlackDailySummaryWorker
   #   }
   # ]
   def account_segments
-    @new_account_segments ||= @result['diffs'].filter do |diff|
+    @new_account_segments ||= @result['diffs'].select do |diff|
       segment = Segment.find_by(id: diff['segment_id'])
 
       if segment&.account_scoped?
@@ -125,7 +125,7 @@ class SlackDailySummaryWorker
   end
 
   def user_segments
-    @new_user_segments ||= @result['diffs'].filter do |diff|
+    @new_user_segments ||= @result['diffs'].select do |diff|
       segment = Segment.find_by(id: diff['segment_id'])
 
       if segment&.user_scoped?
