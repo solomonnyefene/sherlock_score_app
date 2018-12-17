@@ -6,7 +6,7 @@ import Paginator from 'components/paginator';
 import Table from 'components/table/simple';
 import { round, numeric, lastActive, tenure } from 'util/format';
 import LoadingTable from 'components/loading/table';
-import styles from './activity_table.scss';
+import styles from './users_table.scss';
 
 const COLUMNS = [
   {
