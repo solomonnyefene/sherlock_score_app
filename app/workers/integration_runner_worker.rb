@@ -1,6 +1,9 @@
 # Schedules downstream, integration-specific workers and enriches their parameters
 # with all required information. Querying for all data now prevents the underlying
 # data from changing between now and when the downstream worker runs.
+#
+# TODO: with the new realtime pipeline, we should push all queries into their
+# respective downstream workers to avoid embedding large JSON blobs in redis
 class IntegrationRunnerWorker
   include Sidekiq::Worker
 
