@@ -5,30 +5,54 @@ module Slackbot
         # Adds a check that the score belongs to the product since the score ID
         # here is provided over the wire
         if product && score && score.product_id == product.id
-          render(
-            text: 'Select a segment to see new entrants:',
-            attachments: [
-              {
-                fallback: 'Upgrade your Slack client to use messages like these.',
-                color: GREY,
-                attachment_type: 'default',
-                callback_id: 'segment_entrants_show',
-                actions: [
+          ReportingDB::Connection.for_product(product) do |db|
+            segments = score.segments.select do |segment|
+              db.joined_subjects(
+                segment_id: segment.id,
+                profile_id: score.id,
+                lookback: score.lookback
+              ).any?
+            end
+
+            if segments.any?
+              user_segments, account_segments = segments.partition(&:user_scoped?)
+
+              render(
+                text: 'Select a segment to see new entrants:',
+                attachments: [
                   {
-                    name: 'segment_list',
-                    text: 'Select a segment',
-                    type: 'select',
-                    options: score.segments.map do |segment|
+                    fallback: 'Upgrade your Slack client to use messages like these.',
+                    color: GREY,
+                    attachment_type: 'default',
+                    callback_id: 'segment_entrants_show',
+                    actions: [
                       {
-                        text: segment.name,
-                        value: segment.id,
+                        name: 'segment_list',
+                        text: 'Select a segment',
+                        type: 'select',
+                        option_groups: [
+                          {
+                            text: 'User segments',
+                            options: user_segments.map do |segment|
+                              { text: segment.name, value: segment.id }
+                            end
+                          },
+                          {
+                            text: 'Account segments',
+                            options: account_segments.map do |segment|
+                              { text: segment.name, value: segment.id }
+                            end
+                          }
+                        ]
                       }
-                    end
+                    ]
                   }
                 ]
-              }
-            ]
-          )
+              )
+            else
+              render(text: 'No new entrants today.')
+            end
+          end
         else
           render_error
         end

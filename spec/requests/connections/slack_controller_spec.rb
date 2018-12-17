@@ -517,34 +517,72 @@ RSpec.describe 'POST /webhooks/slack/action' do
       })
     end
 
-    it 'responds with results' do
-      Sidekiq::Testing.inline! do
-        subject
+    context 'when there are new entrants' do
+      before do
+        seed_active_user(
+          id: 1,
+          email_id: 1,
+          email: 'alice@example.com',
+          profile_id: score.id,
+          event_id: 1
+        )
+        seed(
+          table: 'segment_current_users',
+          columns: %w[segment_id user_id profile_id],
+          values: [segment.id, 1, score.id]
+        )
+      end
 
-        expect(slack).to have_received(:respond_with_url).with(response_url, {
-          text: 'Select a segment to see new entrants:',
-          attachments: [
-            {
-              fallback: 'Upgrade your Slack client to use messages like these.',
-              color: '#E3E4E6',
-              attachment_type: 'default',
-              callback_id: 'segment_entrants_show',
-              actions: [
-                {
-                  name: 'segment_list',
-                  text: 'Select a segment',
-                  type: 'select',
-                  options: [
-                    {
-                      text: segment.name,
-                      value: segment.id,
-                    }
-                  ]
-                }
-              ]
-            }
-          ]
-        })
+      it 'responds with results' do
+        Sidekiq::Testing.inline! do
+          subject
+
+          expect(slack).to have_received(:respond_with_url).with(response_url, {
+            text: 'Select a segment to see new entrants:',
+            attachments: [
+              {
+                fallback: 'Upgrade your Slack client to use messages like these.',
+                color: '#E3E4E6',
+                attachment_type: 'default',
+                callback_id: 'segment_entrants_show',
+                actions: [
+                  {
+                    name: 'segment_list',
+                    text: 'Select a segment',
+                    type: 'select',
+                    option_groups: [
+                      {
+                        text: 'User segments',
+                        options: [
+                          {
+                            text: segment.name,
+                            value: segment.id,
+                          }
+                        ]
+                      },
+                      {
+                        text: 'Account segments',
+                        options: []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          })
+        end
+      end
+    end
+
+    context 'when there are no new entrants' do
+      it 'responds with "No new entrants today."' do
+        Sidekiq::Testing.inline! do
+          subject
+
+          expect(slack).to have_received(:respond_with_url).with(response_url, {
+            text: 'No new entrants today.',
+          })
+        end
       end
     end
   end
