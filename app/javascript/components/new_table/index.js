@@ -32,33 +32,32 @@ export default class Table extends React.Component {
   renderHeader(column) {
     const { id, header, tooltip } = column;
     const defaultHeader = <span>{column.name}</span>;
-    let component = header || defaultHeader;
-    
-    if (tooltip) {
-      component = React.cloneElement(
-        component,
-        { 
-          'data-tip': true,
-          'data-for': `tooltip-${id}`,
-        }
-      );
-    }
+    const component = header || defaultHeader;
 
     return (
       <Fragment>
+        { component }
         {
           tooltip && (
-            <ReactTooltip
-              id={`tooltip-${id}`}
-              effect="solid"
-            >
-              <div className="tooltip-container">
-                { tooltip }
+            <Fragment>
+              <ReactTooltip
+                id={`tooltip-${id}`}
+                effect="solid"
+              >
+                <div className="tooltip-container">
+                  { tooltip }
+                </div>
+              </ReactTooltip>
+              <div
+                data-tip
+                data-for={`tooltip-${id}`}
+                className="tooltip-icon"
+              >
+                <i className="fa fa-info-circle" />
               </div>
-            </ReactTooltip>
+            </Fragment>
           )
         }
-        { component }
       </Fragment>
     );
   }

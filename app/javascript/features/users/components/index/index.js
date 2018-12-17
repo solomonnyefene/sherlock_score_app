@@ -13,7 +13,7 @@ import Dropdown from 'components/menu_dropdown';
 import ShowFiltersButton from 'components/show_filters_button';
 import Stats from 'features/users/containers/index/stats';
 import UsersTable from 'features/users/containers/index/users_table';
-import ActivityTable from 'features/users/containers/index/activity_table';
+import ActivityTable from 'components/activity_table/containers/activity_table';
 import NewContainer from 'features/segments/containers/new/new';
 import Edit from 'features/segments/containers/edit/edit';
 import { track } from 'util/track';
@@ -191,6 +191,9 @@ class Index extends React.Component {
     } = this.state;
 
     const {
+      segments,
+      totalCount,
+      totalActiveCount,
       selectedSegmentId,
     } = this.props;
 
@@ -215,7 +218,13 @@ class Index extends React.Component {
               <UsersTable segment={selectedSegmentId} />
             </TabbedView.View>
             <TabbedView.View tab="activity" label="Activity Breakdown">
-              <ActivityTable segment={selectedSegmentId} />
+              <ActivityTable
+                scope="user"
+                segments={segments}
+                segmentId={selectedSegmentId}
+                totalCount={totalCount}
+                totalActiveCount={totalActiveCount}
+              />
             </TabbedView.View>
           </TabbedView>
         </Card>
