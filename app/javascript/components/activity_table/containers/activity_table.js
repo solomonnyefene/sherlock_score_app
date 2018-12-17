@@ -6,14 +6,17 @@ import isNil from 'lodash/isNil';
 
 import lookup from 'decorators/simple_lookup_with_pagination';
 import { injectStores } from 'lib/stores';
-import ActivityTable from 'features/users/components/index/activity_table';
+import ActivityTable from 'components/activity_table/components/activity_table';
 import { track } from 'util/track';
+import { titleize } from 'util/format';
 
-const path = ({ scoresStore, order, by, limit, offset, segment, lookback }) => {
+const path = ({ scope, scoresStore, order, by, limit, offset, segmentId, lookback }) => {
   const scoreId = scoresStore.currentScoreId;
-  let url = `/app/scores/${scoreId}/users-breakdown?order=${order}&by=${by}&limit=${limit}&offset=${offset}&lookback=${lookback}`;
-  if (!isNil(segment)) {
-    url += `&segment=${segment}`;
+  const scopeName = scope === 'group' ? 'account' : scope;
+
+  let url = `/app/scores/${scoreId}/${scopeName}s-breakdown?order=${order}&by=${by}&limit=${limit}&offset=${offset}&lookback=${lookback}`;
+  if (!isNil(segmentId)) {
+    url += `&segment=${segmentId}`;
   }
   
   return url;
@@ -21,7 +24,7 @@ const path = ({ scoresStore, order, by, limit, offset, segment, lookback }) => {
 
 const shouldUpdate = (prevProps, props) => (
   (prevProps.currentScore.id !== props.currentScore.id) ||
-  (prevProps.segment !== props.segment)
+  (prevProps.segmentId !== props.segmentId)
 );
 
 const defaults = () => ({
@@ -54,11 +57,26 @@ class ActivityTableContainer extends React.Component {
   };
 
   componentDidMount() {
-    track('User activity breakdown viewed');
+    const {
+      scope,
+    } = this.props;
+    const scopeName = scope === 'group' ? 'account' : scope;
+
+    track(`${titleize(scopeName)} activity breakdown viewed`);
   }
 
   render () {
-    const { lookup, handleSort, handleOffset, offset } = this.props;
+    const {
+      scope,
+      lookup,
+      segments,
+      segmentId,
+      totalCount,
+      totalActiveCount,
+      offset,
+      handleSort,
+      handleOffset,
+    } = this.props;
 
     let data = [];
     let currentPage = 1;
@@ -76,7 +94,12 @@ class ActivityTableContainer extends React.Component {
 
     return (
       <ActivityTable
+        scope={scope}
         events={data}
+        segments={segments}
+        segmentId={segmentId}
+        totalCount={totalCount}
+        totalActiveCount={totalActiveCount}
         isLoading={!lookup}
         total={total}
         currentPage={currentPage}

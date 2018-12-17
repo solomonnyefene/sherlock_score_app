@@ -7,11 +7,12 @@ import isFunction from 'lodash/isFunction';
 
 import lookup from 'decorators/simple_lookup';
 import { injectStores } from 'lib/stores';
-import ComparisonBase from 'features/accounts/components/index/comparison_base';
+import ComparisonBase from 'components/activity_table/components/comparison_base';
 
-const path = ({ scoresStore, segmentId, lookback }) => {
+const path = ({ scope, scoresStore, segmentId, lookback }) => {
   const scoreId = scoresStore.currentScoreId;
-  const url = `/app/scores/${scoreId}/accounts-breakdown?order=DESC&by=total_score&limit=100&offset=0&lookback=${lookback}`;
+  const scopeName = scope === 'group' ? 'account' : scope;
+  const url = `/app/scores/${scoreId}/${scopeName}s-breakdown?order=DESC&by=total_score&limit=100&offset=0&lookback=${lookback}`;
   
   return `${url}${segmentId === 0 ? '' : `&segment=${segmentId}`}`;
 };
@@ -92,6 +93,7 @@ class ComparisonBaseContainer extends React.Component {
 
   onBaseChange (key, name) {
     const {
+      scope,
       reload,
       lookback,
       scoresStore,
@@ -104,6 +106,7 @@ class ComparisonBaseContainer extends React.Component {
 
     if (reload) {
       const reloadProps = {
+        scope,
         lookback,
         scoresStore,
         segmentId: key,
