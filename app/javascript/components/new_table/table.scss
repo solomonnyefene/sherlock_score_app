@@ -44,6 +44,11 @@ $fixedFirstColumnWidth: 270px;
     text-transform: none;
   }
 
+  .tooltip-icon {
+    display: inline;
+    margin-left: 10px;
+  }
+
   & > .rt-table {
     text-align: left;
     overflow-x: scroll;
