@@ -6,10 +6,14 @@ if [ $# != 1 ]; then
 fi
 
 HOST=score-reporting-db.infra.sherlockscore.com
-USER=read_only
 DATABASE="$1"
 
+printf "Enter username: "
+read USER
+
 LOCAL_USER=root
+
+set -ex
 
 mysql -u "$LOCAL_USER" -e "DROP DATABASE IF EXISTS $DATABASE"
 mysql -u "$LOCAL_USER" -e "CREATE DATABASE $DATABASE"

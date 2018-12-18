@@ -1,11 +1,15 @@
 #!/bin/bash
 
 HOST=score-pgdb.spacepencil.net
-USER=read_only
 DATABASE=scoreapp
+
+printf "Enter username: "
+read USER
 
 LOCAL_USER="$(whoami)"
 LOCAL_DATABASE=score-app-rails_development
+
+set -ex
 
 psql -U "$LOCAL_USER" -c "DROP DATABASE IF EXISTS \"$LOCAL_DATABASE\""
 psql -U "$LOCAL_USER" -c "CREATE DATABASE \"$LOCAL_DATABASE\""

@@ -14,7 +14,7 @@ Host hello.sherlockscore.com
 
 ### Credentials
 
-A password for the database's `read_only` user is required on each import. Ask @ops for access.
+A username and password is required for production databases. Ask @ops for access.
 
 ### App database
 
@@ -23,6 +23,8 @@ To import the production app database:
 ```console
 $ ./database/import-app-database.sh
 ```
+
+Enter the username and password when prompted.
 
 This will drop and recreate the local `score-app-rails_development` PostgreSQL database. **Local state will be lost.**
 
@@ -42,6 +44,8 @@ To import a production reporting database:
 ```console
 $ ./database/import-reporting-database.sh <NAME>
 ```
+
+Enter the username and password when prompted.
 
 For example, to import `sherlock_data_67bb42ddb8fcbbeb403db4a2f0fd1cb2d3e7e637` ([product #19](https://app.sherlockscore.com/admin/products/19)):
 
