@@ -31,7 +31,7 @@ module ReportingDB
   end
 
   def self.path_to_schema
-    File.join(Rails.root, 'reporting_db', 'structure.sql')
+    File.join(Rails.root, 'database', 'structure.sql')
   end
 
   def self.schema
