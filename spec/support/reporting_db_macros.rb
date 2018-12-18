@@ -36,14 +36,14 @@ module ReportingDBMacros
     if scope == 'user'
       seed(
         table: 'user_traits',
-        columns: %w[id name],
-        values: [id, name]
+        columns: %w[id name timestamp],
+        values: [id, name, Time.now.to_i * 1000]
       )
     else
       seed(
         table: 'group_traits',
-        columns: %w[id name],
-        values: [id, name]
+        columns: %w[id name timestamp],
+        values: [id, name, Time.now.to_i * 1000]
       )
     end
   end
