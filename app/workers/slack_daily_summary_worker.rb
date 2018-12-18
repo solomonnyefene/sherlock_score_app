@@ -30,7 +30,7 @@ class SlackDailySummaryWorker
       if response.success?
         log_success(channel)
       else
-        log_failure(channel)
+        log_failure(channel, response)
       end
     end
   end
@@ -92,11 +92,13 @@ class SlackDailySummaryWorker
     ].join(' '), :info)
   end
 
-  def log_failure(channel)
+  def log_failure(channel, response)
     log([
       'msg="Slack message unsuccessful. Rescheduling."',
       "channel=#{channel.to_json}",
       "connection_authorization_id=#{connection_authorization_id}",
+      "status=#{response.status}",
+      "body=#{response.body}",
     ].join(' '), :error)
   end
 

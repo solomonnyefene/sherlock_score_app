@@ -16,7 +16,7 @@ class SlackbotWorker
 
     route = Slackbot::Router.match(request_params)
     controller_class = route[:controller].safe_constantize
-    controller = controller_class.new(request_params)
+    controller = controller_class.new(request_params, logger)
 
     controller.send(route[:action])
     track if message.command?
