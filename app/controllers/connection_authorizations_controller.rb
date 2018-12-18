@@ -24,7 +24,7 @@ class ConnectionAuthorizationsController < AuthenticatedController
     render json: {
       success: true,
       data: {
-        slackChannels: response['channels']
+        slackChannels: response.body['channels']
       }
     }
   end
