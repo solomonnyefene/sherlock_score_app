@@ -22,16 +22,8 @@ RSpec.describe GroupAssociationWorker do
       end
 
       before do
-        seed(
-          table: 'user_trait_values',
-          columns: %w[user_id trait_id last_value_id],
-          values: [new_user_id, id_trait_id, last_value_id]
-        )
-        seed(
-          table: 'user_trait_values',
-          columns: %w[user_id trait_id last_value_id],
-          values: [new_user_id, name_trait_id, last_value_id]
-        )
+        seed_user_trait_values(new_user_id, id_trait_id, last_value_id)
+        seed_user_trait_values(new_user_id, name_trait_id, last_value_id)
         seed(
           table: 'trait_values',
           columns: %w[id value],
