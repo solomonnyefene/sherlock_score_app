@@ -26,6 +26,17 @@ $ ./database/import-app-database.sh
 
 This will drop and recreate the local `score-app-rails_development` PostgreSQL database. **Local state will be lost.**
 
+Imported password hashes won't be valid in your local environment. To update a password, in order to impersonate a user:
+
+```console
+$ ./bin/rails c
+>> u = User.find_by(email: 'cohara@spacepencil.com')
+>> u.password = 'foobarbaz'
+>> u.save
+```
+
+Make sure the password meets the app requirements (for example, a minimum of 8 chars).
+
 ### Reporting database
 
 To import a production reporting database:
@@ -34,7 +45,7 @@ To import a production reporting database:
 $ ./database/import-reporting-database.sh <NAME>
 ```
 
-For example, to import `sherlock_data_67bb42ddb8fcbbeb403db4a2f0fd1cb2d3e7e637` ([product #19][(https://app.sherlockscore.com/admin/products/19)):
+For example, to import `sherlock_data_67bb42ddb8fcbbeb403db4a2f0fd1cb2d3e7e637` ([product #19](https://app.sherlockscore.com/admin/products/19)):
 
 ```console
 $ ./database/import-reporting-database.sh sherlock_data_67bb42ddb8fcbbeb403db4a2f0fd1cb2d3e7e637
