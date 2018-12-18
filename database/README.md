@@ -26,13 +26,11 @@ $ ./database/import-app-database.sh
 
 This will drop and recreate the local `score-app-rails_development` PostgreSQL database. **Local state will be lost.**
 
-Imported password hashes won't be valid in your local environment. To update a password, in order to impersonate a user:
+Imported password hashes won't be valid in your local environment. To update a password (in order to impersonate a user):
 
 ```console
 $ ./bin/rails c
->> u = User.find_by(email: 'cohara@spacepencil.com')
->> u.password = 'foobarbaz'
->> u.save
+>> User.find_by(email: 'cohara@spacepencil.com').update(password: 'foobarbaz')
 ```
 
 Make sure the password meets the app requirements (for example, a minimum of 8 chars).
