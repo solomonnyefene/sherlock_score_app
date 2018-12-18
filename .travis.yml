@@ -30,7 +30,7 @@ before_install:
 language: ruby
 cache: bundler
 rvm:
-  - 2.4.2
+  - 2.4.5
 before_script:
   - cp .env.test .env
   - export PATH=$PATH:/usr/lib/chromium-browser/
