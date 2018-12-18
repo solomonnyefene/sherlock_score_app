@@ -8,6 +8,7 @@ RSpec.describe 'POST /webhooks/slack/action' do
   let(:credentials) { { access_token: 'abc123' } }
   let(:response_url) { 'https://www.example.com' }
   let(:command) { '/sherlock' }
+  let(:success) { double(:response, success?: true) }
   let!(:auth) do
     create(:connection_authorization, {
       integration: 'slack',
@@ -22,7 +23,7 @@ RSpec.describe 'POST /webhooks/slack/action' do
 
   before do
     allow(Providers::Slack::API).to receive(:new).with(credentials.stringify_keys).and_return(slack)
-    allow(slack).to receive(:respond_with_url).and_return(true)
+    allow(slack).to receive(:respond_with_url).and_return(success)
 
     stub_request(:post, 'https://api.segment.io/v1/batch')
   end

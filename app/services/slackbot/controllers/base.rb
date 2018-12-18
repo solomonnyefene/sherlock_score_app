@@ -6,10 +6,11 @@ module Slackbot
 
       DEFAULT_ERROR = 'There was an error processing this request.'.freeze
 
-      attr_reader :request
+      attr_reader :request, :logger
 
-      def initialize(request)
+      def initialize(request, logger)
         @request = request || {}
+        @logger = logger
       end
 
       def params
@@ -17,7 +18,13 @@ module Slackbot
       end
 
       def render(response)
-        slack.respond_with_url(message.url, response)
+        response = slack.respond_with_url(message.url, response)
+
+        if response.success?
+          logger.info("msg='Successful message to slack' response=#{response} request=#{request.to_json}")
+        else
+          logger.error("msg='Unsuccessful message to slack' response=#{response} request=#{request.to_json}")
+        end
       end
 
       def render_error(message = DEFAULT_ERROR)
