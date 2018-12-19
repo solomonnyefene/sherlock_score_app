@@ -27,7 +27,7 @@ module ReportingDB
               raise 'invalid event occurrence: expected relative days (int <= 0)', ArgumentError
             end
 
-            "(#{@id}, #{event_id}, #{today - days_ago}, 1)"
+            "(#{@id}, #{event_id}, #{today + days_ago}, 1)"
           end
         end
 
