@@ -6,21 +6,15 @@ module ReportingDB
       end
 
       def user(user)
-        return user if user.is_a?(Fixtures::User)
-
-        Fixtures::User.new(self, user.to_s)
+        entity(Fixtures::User, user)
       end
 
       def group(group)
-        return group if group.is_a?(Fixtures::Group)
-
-        Fixtures::Group.new(self, group.to_s)
+        entity(Fixtures::Group, group)
       end
 
       def event(event)
-        return event if event.is_a?(Fixtures::Event)
-
-        Fixtures::Event.new(self, event.to_s)
+        entity(Fixtures::Event, event)
       end
 
       def trait(scope, trait)
@@ -28,21 +22,15 @@ module ReportingDB
       end
 
       def user_trait(user_trait)
-        return user_trait if user_trait.is_a?(Fixtures::UserTrait)
-
-        Fixtures::UserTrait.new(self, user_trait.to_s)
+        entity(Fixtures::UserTrait, user_trait)
       end
 
       def group_trait(group_trait)
-        return group_trait if group_trait.is_a?(Fixtures::GroupTrait)
-
-        Fixtures::GroupTrait.new(self, group_trait.to_s)
+        entity(Fixtures::GroupTrait, group_trait)
       end
 
       def trait_value(trait_value)
-        return trait_value if trait_value.is_a?(Fixtures::TraitValue)
-
-        Fixtures::TraitValue.new(self, trait_value.to_s)
+        entity(Fixtures::TraitValue, trait_value)
       end
 
       def intern(table, field, value)
@@ -85,6 +73,12 @@ module ReportingDB
       end
 
       private
+
+      def entity(klass, entity)
+        return entity if entity.is_a?(klass)
+
+        klass.new(self, entity.to_s)
+      end
 
       def repeat(str, count)
         Array.new(count, str).join(', ')
