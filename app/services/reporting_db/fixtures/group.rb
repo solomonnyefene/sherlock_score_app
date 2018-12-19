@@ -18,6 +18,19 @@ module ReportingDB
         @factory.insert(:group_blacklist, {group_id: id})
         self
       end
+
+      def users(*users)
+        rows = users.map do |user|
+          user_id = if user.is_a?(Fixtures::User)
+                      user.id
+                    else
+                      @factory.intern(:users, :tracking_id, user)
+                    end
+          {group_id: @id, user_id: user_id}
+        end
+
+        @factory.insert(:user_groups, *rows)
+      end
     end
   end
 end

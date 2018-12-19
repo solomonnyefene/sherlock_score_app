@@ -26,6 +26,19 @@ module ReportingDB
 
         @factory.insert(:profile_users, *rows)
       end
+
+      def groups(*groups)
+        rows = groups.map do |group|
+          group_id = if group.is_a?(Fixtures::Group)
+                       group.id
+                     else
+                       @factory.intern(:groups, :tracking_id, group)
+                     end
+          {user_id: @id, group_id: group_id}
+        end
+
+        @factory.insert(:user_groups, *rows)
+      end
     end
   end
 end
