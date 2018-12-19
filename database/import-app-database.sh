@@ -1,10 +1,8 @@
 #!/bin/bash
 
 HOST=score-pgdb.spacepencil.net
+USER=dev_ro
 DATABASE=scoreapp
-
-printf "Enter username: "
-read USER
 
 LOCAL_USER="$(whoami)"
 LOCAL_DATABASE=score-app-rails_development

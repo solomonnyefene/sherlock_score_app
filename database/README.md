@@ -12,9 +12,7 @@ Host hello.sherlockscore.com
     IdentityFile ~/.ssh/sherlock.key
 ```
 
-### Credentials
-
-A username and password is required for production databases. Ask @ops for access.
+The scripts connect to the databases as the `dev_ro` user and will prompt for a password. Ask @ops for the password.
 
 ### App database
 
