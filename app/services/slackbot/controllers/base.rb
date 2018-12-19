@@ -18,12 +18,12 @@ module Slackbot
       end
 
       def render(response)
-        response = slack.respond_with_url(message.url, response)
+        api_response = slack.respond_with_url(message.url, response)
 
-        if response.success?
-          logger.info("msg='Successful message to slack' response=#{response} request=#{request.to_json}")
+        if api_response && api_response.success?
+          logger.info("msg='Successful message to slack' response=#{api_response} request=#{request.to_json}")
         else
-          logger.error("msg='Unsuccessful message to slack' response=#{response} request=#{request.to_json}")
+          logger.error("msg='Unsuccessful message to slack' response=#{api_response} request=#{request.to_json}")
         end
       end
 
