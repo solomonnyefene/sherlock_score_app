@@ -1,6 +1,8 @@
 module ReportingDB
   module Fixtures
     class Factory
+      attr_reader :db
+
       def initialize(db)
         @db = db
       end
