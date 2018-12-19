@@ -36,10 +36,9 @@ module ReportingDB
       end
 
       def intern(table, field, value)
-        @db.query(%[
-          INSERT IGNORE INTO #{table} (id, #{field})
-          SELECT IFNULL(MAX(id), 0) + 1, ? FROM #{table}
-        ], value)
+        random_id = Random.rand(1_000_000_000)
+
+        @db.query("INSERT IGNORE INTO #{table} (id, #{field}) VALUES (?, ?)", random_id, value)
 
         @db.query("SELECT id FROM #{table} WHERE #{field} = ?", value).first['id']
       end
