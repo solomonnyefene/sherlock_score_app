@@ -20,15 +20,7 @@ module ReportingDB
       end
 
       def users(*users)
-        rows = users.map do |user|
-          user_id = if user.is_a?(Fixtures::User)
-                      user.id
-                    else
-                      @factory.intern(:users, :tracking_id, user)
-                    end
-          {group_id: @id, user_id: user_id}
-        end
-
+        rows = users.map { |user| {group_id: @id, user_id: @factory.user(user).id} }
         @factory.insert(:user_groups, *rows)
       end
     end

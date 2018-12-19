@@ -1,18 +1,20 @@
 module ReportingDB
   module Fixtures
     class Factory
-      attr_reader :db
-
       def initialize(db)
         @db = db
       end
 
-      def user(tracking_id)
-        Fixtures::User.new(self, tracking_id)
+      def user(user)
+        return user if user.is_a?(Fixtures::User)
+
+        Fixtures::User.new(self, user)
       end
 
-      def group(tracking_id)
-        Fixtures::Group.new(self, tracking_id)
+      def group(group)
+        return group if group.is_a?(Fixtures::Group)
+
+        Fixtures::Group.new(self, group)
       end
 
       def intern(table, field, value)
@@ -48,7 +50,7 @@ module ReportingDB
         placeholders = repeat("(#{repeat('?', fields.length)})", rows.length)
         args = rows.flat_map { |row| row.values_at(*fields) }
 
-        db.query(%[
+        @db.query(%[
           INSERT IGNORE INTO #{table} (#{fields.map(&:to_s).join(', ')})
           VALUES #{placeholders}
         ], *args)
