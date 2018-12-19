@@ -17,6 +17,12 @@ module ReportingDB
         Fixtures::Group.new(self, group)
       end
 
+      def event(event)
+        return event if event.is_a?(Fixtures::Event)
+
+        Fixtures::Event.new(self, event)
+      end
+
       def intern(table, field, value)
         @db.query(%[
           INSERT IGNORE INTO #{table} (id, #{field})
