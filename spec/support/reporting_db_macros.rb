@@ -126,8 +126,8 @@ module ReportingDBMacros
   def seed_user_trait_values(user_id: 1, trait_id: 1, last_value_id: 1)
     seed(
       table: 'user_trait_values',
-      columns: %w[user_id trait_id last_value_id],
-      values: [user_id, trait_id, last_value_id]
+      columns: %w[user_id trait_id last_value_id  timestamp],
+      values: [user_id, trait_id, last_value_id, Time.now.to_i * 1000]
     )
   end
 end
