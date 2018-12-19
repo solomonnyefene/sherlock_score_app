@@ -41,8 +41,23 @@ module ReportingDB
         ])
       end
 
-      def blacklist(scope, id)
-        @db.query("INSERT IGNORE INTO #{scope}_blacklist (#{scope}_id) VALUES (#{id})")
+      def insert(table, *rows)
+        return if rows.empty?
+
+        fields = rows.first.keys
+        placeholders = repeat("(#{repeat('?', fields.length)})", rows.length)
+        args = rows.flat_map { |row| row.values_at(*fields) }
+
+        db.query(%[
+          INSERT IGNORE INTO #{table} (#{fields.map(&:to_s).join(', ')})
+          VALUES #{placeholders}
+        ], *args)
+      end
+
+      private
+
+      def repeat(str, count)
+        Array.new(count, str).join(', ')
       end
     end
   end

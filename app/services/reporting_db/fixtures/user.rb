@@ -15,16 +15,16 @@ module ReportingDB
       end
 
       def blacklist
-        @factory.blacklist(:user, @id)
+        @factory.insert(:user_blacklist, {user_id: id})
         self
       end
 
-      def profiles(*profile_ids)
-        return if profile_ids.empty?
+      def profiles(*profiles)
+        rows = profiles.map do |profile_id|
+          {user_id: @id, profile_id: profile_id}
+        end
 
-        rows = profile_ids.map { |profile_id| "(#{@id}, #{profile_id})" }.join(', ')
-
-        @factory.db.query("INSERT IGNORE INTO profile_users (user_id, profile_id) VALUES #{rows}")
+        @factory.insert(:profile_users, *rows)
       end
     end
   end

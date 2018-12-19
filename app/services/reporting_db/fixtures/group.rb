@@ -15,7 +15,7 @@ module ReportingDB
       end
 
       def blacklist
-        @factory.blacklist(:group, @id)
+        @factory.insert(:group_blacklist, {group_id: id})
         self
       end
     end
