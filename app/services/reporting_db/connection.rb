@@ -49,6 +49,7 @@ module ReportingDB
 
     def query(sql, *conditions)
       @connection.abandon_results!
+      sql.squish!
       Rails.logger.debug("Preparing query #{sql} #{conditions}") if Rails.env.development?
       start = Time.now
       results = if conditions.empty?
