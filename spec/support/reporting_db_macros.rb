@@ -1,4 +1,6 @@
 module ReportingDBMacros
+  TEST_DATABASE = ENV['MOCK_PRODUCT_DATABASE']
+
   def seed_active_user(id: 1, email_id: 1, email: 'alice@example.com', profile_id:, event_id:)
     seed_user(id: id, tracking_id: email)
     begin
@@ -63,7 +65,12 @@ module ReportingDBMacros
   end
 
   def db
-    @db ||= ReportingDB::Connection.new(ENV['MOCK_PRODUCT_DATABASE'], 'UTC')
+    @db ||= begin
+              ReportingDB::Connection.new(TEST_DATABASE, 'UTC')
+            rescue
+              ReportingDB.load_schema_for(TEST_DATABASE)
+              ReportingDB::Connection.new(TEST_DATABASE, 'UTC')
+            end
   end
 
   def close!
@@ -73,7 +80,7 @@ module ReportingDBMacros
   def truncate!
     db.query('SHOW TABLES').each do |result|
       begin
-        table_name = result["Tables_in_#{ENV['MOCK_PRODUCT_DATABASE']}"]
+        table_name = result["Tables_in_#{TEST_DATABASE}"]
         db.query("TRUNCATE TABLE #{table_name}")
       rescue Mysql2::Error => e
         next if e.message.include?("doesn't exist")

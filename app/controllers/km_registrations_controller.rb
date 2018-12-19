@@ -11,7 +11,7 @@ class KmRegistrationsController < AuthenticatedController
     account.products.create(product_params)
     Subscription.create(account: account, **subscription_params)
 
-    if ReportingDB.load_schema_for(product_params[:km_key]) && insert_timezone!
+    if ReportingDB.load_schema_for(reporting_database) && insert_timezone!
       redirect_to '/connect-segment'
     else
       unable_to_register
