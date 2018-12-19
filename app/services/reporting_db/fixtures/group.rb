@@ -13,6 +13,11 @@ module ReportingDB
         @factory.traits(:group, @id, traits)
         self
       end
+
+      def blacklist
+        @factory.blacklist(:group, @id)
+        self
+      end
     end
   end
 end

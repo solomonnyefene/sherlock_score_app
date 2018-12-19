@@ -36,6 +36,10 @@ module ReportingDB
           ])
         end
       end
+
+      def blacklist(scope, id)
+        @db.query("INSERT IGNORE INTO #{scope}_blacklist (#{scope}_id) VALUES (#{id})")
+      end
     end
   end
 end

@@ -13,6 +13,11 @@ module ReportingDB
         @factory.traits(:user, @id, traits)
         self
       end
+
+      def blacklist
+        @factory.blacklist(:user, @id)
+        self
+      end
     end
   end
 end
