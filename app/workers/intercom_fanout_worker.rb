@@ -28,13 +28,6 @@ class IntercomFanoutWorker
 
       if group
         memo.push({
-          company_id: group['name'],
-          name: group['name'],
-          custom_attributes: custom_attributes_for(group),
-          remove: true,
-        })
-
-        memo.push({
           company_id: group['id_trait_value'],
           name: group['name'],
           custom_attributes: custom_attributes_for(group)
