@@ -1,11 +1,9 @@
 RSpec.shared_examples_for :particle_filters do
-  before :each do
-    seed_event(name: 'foo', id: event_index)
-    seed_trait(name: 'foofoo', id: property_index)
-  end
+  let!(:event) { fixtures.event('foo') }
+  let!(:property) { fixtures.user_trait('foofoo') }
 
-  let(:event_index) { 21 }
-  let(:property_index) { 73 }
+  let(:event_index) { event.id }
+  let(:property_index) { property.id }
 
   it_behaves_like :filters
 

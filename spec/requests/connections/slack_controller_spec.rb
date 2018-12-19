@@ -589,7 +589,7 @@ RSpec.describe 'POST /webhooks/slack/action' do
   end
 
   context 'when a user selects a segment from a `/sherlock segments new` command' do
-    let!(:event) { seed_event(id: 1, name: 'visited site') }
+    let!(:event) { fixtures.event('visited site') }
     let(:segment) { create(:segment, score: score, product: product) }
     let(:product) { create(:product) }
     let(:score) { create(:score, product: product) }
