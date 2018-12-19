@@ -70,11 +70,9 @@ module ReportingDBMacros
 
   def db
     @@db ||= begin
-               ReportingDB::Connection.new(TEST_DATABASE, 'UTC')
-             rescue
-               ReportingDB.load_schema_for(TEST_DATABASE)
-               ReportingDB::Connection.new(TEST_DATABASE, 'UTC')
-             end
+      ReportingDB.load_schema_for(TEST_DATABASE, recreate: true)
+      ReportingDB::Connection.new(TEST_DATABASE, 'UTC')
+    end
   end
 
   def close!
