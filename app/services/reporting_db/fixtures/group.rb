@@ -22,6 +22,7 @@ module ReportingDB
       def users(*users)
         rows = users.map { |user| {group_id: @id, user_id: @factory.user(user).id} }
         @factory.insert(:user_groups, *rows)
+        self
       end
     end
   end

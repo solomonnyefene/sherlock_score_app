@@ -15,7 +15,7 @@ module ReportingDB
       end
 
       def events_by_day(events)
-        return if events.empty?
+        return self if events.empty?
 
         today = @factory.db.today
 
@@ -36,10 +36,12 @@ module ReportingDB
           VALUES #{rows.join(', ')}
           ON DUPLICATE KEY UPDATE count = count + VALUES(count)
         ])
+
+        self
       end
 
       def events_all_time(events)
-        return if events.empty?
+        return self if events.empty?
 
         rows = events.each.map do |name, count|
           event_id = @factory.event(name).id
@@ -52,6 +54,8 @@ module ReportingDB
           VALUES #{rows.join(', ')}
           ON DUPLICATE KEY UPDATE count = count + VALUES(count)
         ])
+
+        self
       end
 
       def blacklist
@@ -62,11 +66,13 @@ module ReportingDB
       def profiles(*profiles)
         rows = profiles.map { |profile| {user_id: @id, profile_id: profile} }
         @factory.insert(:profile_users, *rows)
+        self
       end
 
       def groups(*groups)
         rows = groups.map { |group| {user_id: @id, group_id: @factory.group(group).id} }
         @factory.insert(:user_groups, *rows)
+        self
       end
     end
   end
