@@ -15,15 +15,15 @@ const stores = {
 @observer
 class Identity extends Component {
   render () {
-    const { cellData, scoresStore } = this.props;
+    const { value, scoresStore } = this.props;
     let id
-    let email = cellData
+    let email = value
     let trackingId
 
-    if (typeof cellData === 'object') {
-      id = cellData.id
-      email = cellData.email
-      trackingId = cellData.tracking_id
+    if (typeof value === 'object') {
+      id = value.id
+      email = value.email
+      trackingId = value.tracking_id
     }
 
     return (

@@ -118,15 +118,17 @@ class PopupInput extends Component {
   }
 
   render () {
-    const { placeholder, className, disabled, children, pattern, validityMessage, inline, defaultValue } = this.props;
+    const { placeholder, className, disabled, children, pattern, validityMessage, loading, defaultValue } = this.props;
     const { open } = this.state;
     const { value } = defaultValue ? this.state : this.props;
+
+    const textInputClassNames = classNames(styles.input, className);
 
     return (
       <div>
         <form onSubmit={event => this._onSubmit(event)} className="kms-inline">
           <TextInput
-            className={className}
+            className={textInputClassNames}
             placeholder={placeholder}
             disabled={disabled}
             onChange={value => this._onChange(value)}
@@ -136,6 +138,11 @@ class PopupInput extends Component {
             ref={component => this._input = component}
             value={defaultValue && value}
           />
+          {!loading && (
+            <span className={styles.spinner}>
+              <span className="fa fa-circle-notch fa-spin"/>
+            </span>
+          )}
         </form>
         <div className={styles.popupContainer}>
           <Popup

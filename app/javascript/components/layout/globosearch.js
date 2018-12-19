@@ -84,6 +84,8 @@ class Globosearch extends Component {
           inline
         >
           <div className={styles.results}>{this._renderResults()}</div>
+          <div className={styles.results}>{this._renderResults()}</div>
+          <div className={styles.results}>{this._renderResults()}</div>
         </PopupInput>
       </div>
     );

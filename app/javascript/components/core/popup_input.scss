@@ -4,3 +4,20 @@
   position: relative;
   z-index: $popupInput;
 }
+
+.input {
+  padding: 0 10px;
+  border: 2px solid #f4f4f4;
+  background: #fff;
+  font-size: 14px;
+  line-height: 36px;
+  border-radius: 5px;
+  width: 300px;
+}
+
+.spinner {
+  position: relative;
+  color: #aaa;
+  right: 30px;
+  top: 1px;
+}

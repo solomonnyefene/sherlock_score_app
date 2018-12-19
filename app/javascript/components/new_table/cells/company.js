@@ -14,13 +14,13 @@ const stores = {
 @observer
 class Company extends Component {
   render () {
-    const { cellData, rowData, scoresStore } = this.props;
+    const { value, scoresStore } = this.props;
     let id
-    let name = cellData
+    let name = value
 
-    if (typeof cellData === 'object') {
-      id = cellData.id
-      name = cellData.name
+    if (typeof value === 'object') {
+      id = value.id
+      name = value.name
     }
 
     return (
