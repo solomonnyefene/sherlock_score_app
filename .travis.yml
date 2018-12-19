@@ -22,8 +22,6 @@ addons:
 before_install:
   - sudo mysql_upgrade
   - sudo service mysql restart
-  - mysql -e 'CREATE DATABASE score_data_9814;'
-  - mysql -u root score_data_9814 < ./reporting_db/score_test_reportingdb.sql
   - sudo apt-get update
   - sudo apt-get install chromium-chromedriver
 

@@ -1,7 +1,0 @@
-#!/bin/bash
-
-# It's hacky, but it works for now.  If event_weights changes, we'll need to update the script
-
-mysqldump -u etl -p -h score-etl-db.spacepencil.net --no-data score_data_9814 \
-  | grep -v DEFINER= \
-  > score_test_reportingdb.sql
