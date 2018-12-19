@@ -25,16 +25,20 @@ module ReportingDB
       end
 
       def traits(scope, id, traits)
-        traits.each do |key, value|
+        return if traits.empty?
+
+        rows = traits.each.map do |key, value|
           trait_id = intern("#{scope}_traits", :name, key.to_s)
           value_id = intern(:trait_values, :value, value)
 
-          @db.query(%[
-            INSERT INTO #{scope}_trait_values (#{scope}_id, trait_id, last_value_id, timestamp)
-            VALUES (#{id}, #{trait_id}, #{value_id}, 0)
-            ON DUPLICATE KEY UPDATE last_value_id = VALUES(last_value_id)
-          ])
+          "(#{id}, #{trait_id}, #{value_id}, 0)"
         end
+
+        @db.query(%[
+          INSERT INTO #{scope}_trait_values (#{scope}_id, trait_id, last_value_id, timestamp)
+          VALUES #{rows.join(', ')}
+          ON DUPLICATE KEY UPDATE last_value_id = VALUES(last_value_id)
+        ])
       end
 
       def blacklist(scope, id)
