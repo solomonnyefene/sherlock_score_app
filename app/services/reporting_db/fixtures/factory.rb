@@ -8,11 +8,11 @@ module ReportingDB
       end
 
       def user(tracking_id)
-        User.new(self, tracking_id)
+        Fixtures::User.new(self, tracking_id)
       end
 
       def group(tracking_id)
-        Group.new(self, tracking_id)
+        Fixtures::Group.new(self, tracking_id)
       end
 
       def intern(table, field, value)
@@ -22,6 +22,19 @@ module ReportingDB
         ], value)
 
         @db.query("SELECT id FROM #{table} WHERE #{field} = ?", value).first['id']
+      end
+
+      def traits(scope, id, traits)
+        traits.each do |key, value|
+          trait_id = intern("#{scope}_traits", :name, key.to_s)
+          value_id = intern(:trait_values, :value, value)
+
+          @db.query(%[
+            INSERT INTO #{scope}_trait_values (#{scope}_id, trait_id, last_value_id, timestamp)
+            VALUES (#{id}, #{trait_id}, #{value_id}, 0)
+            ON DUPLICATE KEY UPDATE last_value_id = VALUES(last_value_id)
+          ])
+        end
       end
     end
   end

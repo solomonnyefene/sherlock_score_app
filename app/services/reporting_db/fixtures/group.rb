@@ -8,6 +8,11 @@ module ReportingDB
         @tracking_id = tracking_id
         @id = @factory.intern(:groups, :tracking_id, tracking_id)
       end
+
+      def traits(traits)
+        @factory.traits(:group, @id, traits)
+        self
+      end
     end
   end
 end
