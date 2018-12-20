@@ -17,7 +17,7 @@ class SalesforceAccountUpdateWorker
     logfmt(msg: 'Fetching accounts by group ID from Salesforce…')
     response = salesforce.accounts_by_group_id(id_trait_value)
 
-    if !response.successful?
+    if !response.success?
       return logfmt(
         level: :error,
         msg: 'Error fetching accounts by group ID',

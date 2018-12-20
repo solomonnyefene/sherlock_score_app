@@ -17,7 +17,7 @@ class SalesforceUserUpdateWorker
     logfmt(msg: 'Fetching users with given email…')
     response = salesforce.contacts_by_email(email)
 
-    if !response.successful?
+    if !response.success?
       return logfmt(
         level: :error,
         msg: 'Error fetching users by email',
