@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import { Link, NavLink, withRouter } from 'react-router-dom';
-import Globosearch from './globosearch';
+import GlobalSearch from 'features/global_search/containers/index';
 import SettingsDropdown from 'views/settings_dropdown';
 import ScoreSelector from 'features/score/containers/score_selector';
 import style from './header.scss';
@@ -62,7 +62,7 @@ class Header extends Component {
               </li>
             ))}
             <li className={style.search}>
-              <Globosearch product={product} />
+              <GlobalSearch product={product} />
             </li>
           </ul>
         </nav>

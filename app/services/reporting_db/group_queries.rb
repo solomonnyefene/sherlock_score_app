@@ -194,6 +194,49 @@ module ReportingDB
         display_trait, profile_id, limit, offset).to_a
     end
 
+    def group_search(query, trait_scope, display_trait, profile_id, lookback, limit: 4, offset: 0)
+      query(%[
+        SELECT
+          user_groups.group_id AS id,
+          groups.tracking_id AS tracking_id,
+          MIN(#{trait_scope}_scoped.last_value) AS name,
+          SUM(IF(score > 0, 1, 0)) AS active_users,
+          IFNULL(AVG(IF(score > 0, score, NULL)), 0) AS score
+        FROM user_groups
+        INNER JOIN users ON user_groups.user_id = users.id
+        INNER JOIN groups ON user_groups.group_id = groups.id
+        LEFT JOIN (
+          SELECT
+            user_id,
+            1 - EXP(SUM(IF(days_since_epoch >= #{today} - ?, score, 0))
+                    * (SELECT -lambda FROM score_parameters
+                       WHERE duration = ?
+                       AND profile_id = ?))
+              AS score
+          FROM user_event_scores_by_day
+          WHERE days_since_epoch >= #{today} - ?
+            AND profile_id = ?
+            AND user_id NOT IN (#{BLACKLISTED_USERS})
+            AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
+          GROUP BY user_id
+        ) user_scores USING (user_id)
+        LEFT JOIN user_traits_with_values user_scoped 
+          ON user_scoped.user_id = user_scores.user_id
+         AND user_scoped.trait_name = ?
+        LEFT JOIN group_traits_with_values group_scoped
+          ON group_scoped.group_id = user_groups.group_id
+          AND group_scoped.trait_name = ?
+        WHERE
+          LOWER(#{trait_scope}_scoped.last_value)
+          LIKE LOWER(CONCAT('%', ?, '%'))
+        GROUP BY user_groups.group_id
+        ORDER BY score DESC
+        LIMIT ?
+        OFFSET ?
+      ].squish, lookback, lookback, profile_id, lookback, profile_id,
+        display_trait, display_trait, query, limit, offset).to_a
+    end
+
     def group_adoption_rate(profile_id, group_id, lookback)
       query(%[
         SELECT

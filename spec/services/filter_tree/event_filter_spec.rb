@@ -99,9 +99,9 @@ RSpec.describe FilterTree::EventFilter do
     end
   end
 
-  describe '#to_h' do
-    before(:each) { seed_event(id: 21, name: 'foo') }
+  before(:each) { fixtures.event('foo', id = 21) }
 
+  describe '#to_h' do
     let(:attrs) do
       {
         type: 'event',
@@ -142,8 +142,6 @@ RSpec.describe FilterTree::EventFilter do
   end
 
   describe '#to_sql' do
-    before(:each) { seed_event(id: 21, name: 'foo') }
-
     subject { FilterTree::EventFilter.new(db: db, timezone: 'UTC', **attrs) }
 
     context 'when not negating' do

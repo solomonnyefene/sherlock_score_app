@@ -1,8 +1,8 @@
 module ReportingDB
-  def self.load_schema_for(km_key)
-    database = "sherlock_data_#{km_key}"
+  def self.load_schema_for(database, recreate: false)
     connection = ReportingDB::Connection.new(nil, nil)
     begin
+      connection.query("DROP DATABASE IF EXISTS #{database}") if recreate
       connection.query("CREATE DATABASE #{database}")
     ensure
       connection.close
