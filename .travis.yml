@@ -14,10 +14,7 @@ addons:
   postgresql: "9.6"
 
 language: ruby
-cache:
-  directories:
-    - /home/travis/.rvm/
-    - vendor
+cache: bundler
 rvm:
   - 2.4.2
 before_script:
