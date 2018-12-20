@@ -90,7 +90,7 @@ module ReportingDB
         SELECT
           id,
           MIN(name) AS name,
-          SUM(all_time.count) AS total_events,
+          by_day.total_events AS total_events,
           by_day.users AS users
         FROM events
         LEFT JOIN user_event_counts_all_time all_time
@@ -98,7 +98,8 @@ module ReportingDB
         LEFT JOIN (	
           SELECT	
             event_id,	
-            COUNT(DISTINCT user_id) AS users	
+            COUNT(DISTINCT user_id) AS users,
+            SUM(count) as total_events
           FROM user_event_counts_by_day	
           WHERE days_since_epoch >= #{today} - ?
           AND days_since_epoch < #{today}
