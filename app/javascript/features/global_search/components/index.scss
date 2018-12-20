@@ -1,9 +1,24 @@
+@import '../../../lib/ui_common/score_theme.scss';
+@import '../../../lib/ui_common/z_indices.scss';
+
 .results {
-  width: 500px;
   position: absolute;
-  right: 13px;
-  background: white;
-  top: -10px;
+  z-index: $globosearchResults;
+  right: 40px;
+  top: 110px;
+  background: $white;
+  width: 500px;
   border-radius: 5px;
   overflow: hidden;
+}
+
+.input {
+  padding: 0 10px;
+  border: 2px solid $borderColor;
+  background: $white;
+  font-size: 14px;
+  line-height: 36px;
+  border-radius: 5px;
+  width: 300px;
+  margin-right: 15px;
 }

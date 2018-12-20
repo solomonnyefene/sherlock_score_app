@@ -14,6 +14,10 @@ const stores = {
 @injectStores(stores)
 @observer
 class Identity extends Component {
+  static defaultProps = {
+    onClick: () => {},
+  };
+
   render () {
     const { value, scoresStore, onClick } = this.props;
     let id
@@ -27,7 +31,7 @@ class Identity extends Component {
     }
 
     return (
-      <Link to={`/scores/${scoresStore.currentScoreId}/users/${id}`}>
+      <Link to={`/scores/${scoresStore.currentScoreId}/users/${id}`} onClick={onClick}>
         <Avatar className={styles.avatar} email={email} />
         <div className={styles.email}>{email || trackingId || <i>No email trait</i>}</div>
       </Link>
