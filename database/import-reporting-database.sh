@@ -6,8 +6,10 @@ if [ $# != 1 ]; then
 fi
 
 HOST=score-reporting-db.infra.sherlockscore.com
-USER=dev_ro
 DATABASE="$1"
+
+printf "Enter username: "
+read USER
 
 LOCAL_USER=root
 
