@@ -60,14 +60,12 @@ module Providers
       end
 
       def request(method, path, params = {}, headers = {})
-        response = faraday.send(method) do |request|
+        faraday.send(method) do |request|
           request.path = path
           request.headers['Content-Type'] = headers[:content_type]
           request.headers.merge(headers)
           request.body = params
         end
-
-        response.body
       rescue Faraday::ParsingError => e
         log("#{method.to_s.upcase} #{path}: #{e}", :error)
 
