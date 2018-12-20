@@ -3,10 +3,10 @@ module ReportingDB
     class Group
       attr_reader :tracking_id, :id
 
-      def initialize(factory, tracking_id)
+      def initialize(factory, tracking_id, id = nil)
         @factory = factory
         @tracking_id = tracking_id
-        @id = @factory.intern(:groups, :tracking_id, tracking_id)
+        @id = @factory.intern(:groups, :tracking_id, tracking_id, id)
       end
 
       def traits(traits)

@@ -7,40 +7,44 @@ module ReportingDB
         @db = db
       end
 
-      def user(user)
-        entity(Fixtures::User, user)
+      def user(user, id = nil)
+        entity(Fixtures::User, user, id)
       end
 
-      def group(group)
-        entity(Fixtures::Group, group)
+      def group(group, id = nil)
+        entity(Fixtures::Group, group, id)
       end
 
-      def event(event)
-        entity(Fixtures::Event, event)
+      def event(event, id = nil)
+        entity(Fixtures::Event, event, id)
       end
 
-      def trait(scope, trait)
-        scope.to_s == 'group' ? group_trait(trait) : user_trait(trait)
+      def trait(scope, trait, id = nil)
+        scope.to_s == 'group' ? group_trait(trait, id) : user_trait(trait, id)
       end
 
-      def user_trait(user_trait)
-        entity(Fixtures::UserTrait, user_trait)
+      def user_trait(user_trait, id = nil)
+        entity(Fixtures::UserTrait, user_trait, id)
       end
 
-      def group_trait(group_trait)
-        entity(Fixtures::GroupTrait, group_trait)
+      def group_trait(group_trait, id = nil)
+        entity(Fixtures::GroupTrait, group_trait, id)
       end
 
-      def trait_value(trait_value)
-        entity(Fixtures::TraitValue, trait_value)
+      def trait_value(trait_value, id = nil)
+        entity(Fixtures::TraitValue, trait_value, id = nil)
       end
 
-      def intern(table, field, value)
-        random_id = Random.rand(1_000_000_000)
+      def intern(table, field, value, id = nil)
+        id = id.nil? ? Random.rand(100_000_000) : id
 
-        @db.query("INSERT IGNORE INTO #{table} (id, #{field}) VALUES (?, ?)", random_id, value)
+        @db.query("INSERT IGNORE INTO #{table} (id, #{field}) VALUES (?, ?)", id, value)
 
-        @db.query("SELECT id FROM #{table} WHERE #{field} = ?", value).first['id']
+        result = @db.query("SELECT id FROM #{table} WHERE #{field} = ?", value).first
+
+        raise "ID #{id} is taken for #{value}" if result.nil?
+
+        result['id']
       end
 
       def traits(scope, owner_id, traits)
@@ -75,10 +79,10 @@ module ReportingDB
 
       private
 
-      def entity(klass, entity)
+      def entity(klass, entity, id)
         return entity if entity.is_a?(klass)
 
-        klass.new(self, entity.to_s)
+        klass.new(self, entity.to_s, id)
       end
 
       def repeat(str, count)
