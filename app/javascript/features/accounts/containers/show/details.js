@@ -22,7 +22,8 @@ const path = ({ id, scoresStore }) => {
 };
 
 const shouldUpdate = (prevProps, props) => (
-  prevProps.currentScore.id !== props.currentScore.id
+  (prevProps.currentScore.id !== props.currentScore.id)
+  || (prevProps.id !== props.id)
 );
 
 @lookup({ path, shouldUpdate })

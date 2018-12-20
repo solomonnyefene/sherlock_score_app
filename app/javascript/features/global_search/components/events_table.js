@@ -13,11 +13,11 @@ const COLS = [
     accessor: row => row.name,
   },
   {
-    id: 'activeUsers',
-    name: 'Active users',
+    id: 'users',
+    name: 'Users',
     width: 125,
     render: ({ value }) => <NumberCell value={numeric(round(value, 0))} />,
-    accessor: row => row.active_users,
+    accessor: row => row.users,
   },
   {
     id: 'totalEvents',

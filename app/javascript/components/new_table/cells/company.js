@@ -14,7 +14,7 @@ const stores = {
 @observer
 class Company extends Component {
   render () {
-    const { value, scoresStore } = this.props;
+    const { value, scoresStore, onClick } = this.props;
     let id
     let name = value
 

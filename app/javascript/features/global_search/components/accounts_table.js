@@ -9,7 +9,7 @@ const COLS = [
     id: 'name',
     name: '🏢 Accounts',
     width: 240,
-    render: ({ value }) => <Company value={value} />,
+    render: ({ row: { _original } }) => <Company value={_original} />,
     accessor: row => row.company,
   },
   {
@@ -23,7 +23,7 @@ const COLS = [
     id: 'score',
     name: 'Avg score',
     width: 125,
-    render: ({ value }) => <Donut value={value} />,
+    render: ({ value }) => <Donut value={round(value * 100, 1)} />,
     accessor: row => row.score,
   },
 ];
