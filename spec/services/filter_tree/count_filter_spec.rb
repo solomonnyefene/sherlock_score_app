@@ -154,7 +154,7 @@ RSpec.describe FilterTree::CountFilter do
       after { Timecop.return }
 
       context 'when ambit is active' do
-        let!(:event) { seed_event(name: 'visited site') }
+        let!(:event) { fixtures.event('visited site') }
         let(:score) { create(:score, lookback: 7) }
         let(:score_id) { score.id }
         let(:ambit) { 'active' }

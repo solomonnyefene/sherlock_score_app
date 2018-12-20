@@ -5,7 +5,7 @@ RSpec.describe FilterTree::ScoreConfig do
   let(:lookback) { 30 * 24 * 60 * 60 * 1000 }
 
   before(:each) do
-    seed_event(id: 23, name: 'My Event')
+    fixtures.event('My Event', id = 23)
   end
 
   subject { described_class.new(db: db, timezone: 'UTC', **query_params.to_h) }
@@ -421,7 +421,7 @@ RSpec.describe FilterTree::ScoreConfig do
       )
     end
 
-    before { seed_event(id: event_id, name: event_name) }
+    before { fixtures.event(event_name, id = event_id) }
 
     context 'when event filters reference particles by ID' do
       let(:event) { event_id }

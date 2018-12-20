@@ -7,11 +7,8 @@ RSpec.describe FilterTree::PropertyFilter do
 
   describe 'validations' do
     let(:type) { 'property' }
-    let(:property_index) { 37 }
-
-    before(:each) do
-      seed_trait(id: 37, name: 'foo')
-    end
+    let!(:trait) { fixtures.user_trait('foo') }
+    let(:property_index) { trait.id }
 
     subject { described_class.new(type: type, property: property_index, db: db, timezone: 'UTC') }
 
