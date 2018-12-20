@@ -7,7 +7,7 @@ import UsersTable from 'features/global_search/components/users_table';
 
 export default class ResultsComponent extends React.Component {
   render() {
-    const { results, closeResults } = this.props;
+    const { results, closeResults, lookback } = this.props;
 
     if (!results || !some(results, 'length')) {
       return null;
@@ -15,9 +15,19 @@ export default class ResultsComponent extends React.Component {
 
     return (
       <div>
-        <AccountsTable results={results.accounts} closeResults={closeResults} />
-        <UsersTable results={results.users} closeResults={closeResults} />
-        <EventsTable results={results.events} closeResults={closeResults} />
+        <AccountsTable
+          results={results.accounts}
+          closeResults={closeResults}
+        />
+        <UsersTable
+          results={results.users}
+          closeResults={closeResults}
+        />
+        <EventsTable
+          results={results.events}
+          closeResults={closeResults}
+          lookback={lookback}
+        />
       </div>
     );
   }

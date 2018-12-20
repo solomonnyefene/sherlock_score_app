@@ -4,11 +4,13 @@ import Table from 'components/new_table';
 import { Event, NumberCell } from 'components/new_table/cells';
 import { numeric, round } from 'util/format';
 
-export default ({ results, closeResults }) => {
+export default ({ results, closeResults, lookback }) => {
+  const lookbackLabel = lookback === 1 ? 'Yesterday' : `Last ${lookback} days`;
+
   const columns = [
     {
       id: 'name',
-      name: '⚡ Events',
+      name: `⚡ Events – ${lookbackLabel}`,
       width: 240,
       render: ({ row: { _original } }) => (
         <Event value={_original} onClick={closeResults} />

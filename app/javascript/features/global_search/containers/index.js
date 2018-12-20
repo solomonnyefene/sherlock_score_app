@@ -49,7 +49,7 @@ export default class GlobalSearchContainer extends React.Component {
     this.setState({ open: false });
   };
 
-  render() {
+  render () {
     const { loading, results, open } = this.state;
     
     return (
@@ -64,7 +64,11 @@ export default class GlobalSearchContainer extends React.Component {
         />
         <Popup open={open} onOutsideClick={this.closeResults}>
           <div className={styles.results}>
-            <Results results={results} closeResults={this.closeResults} />
+            <Results
+              results={results}
+              closeResults={this.closeResults}
+              lookback={this.props.scoresStore.currentScore.lookback}
+            />
           </div>
         </Popup>
       </div>
