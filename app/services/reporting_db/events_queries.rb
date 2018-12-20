@@ -85,22 +85,31 @@ module ReportingDB
       query('SELECT id, name FROM events;').to_a
     end
 
-    def events_search(query, limit: 5, offset: 0)
+    def events_search(query, lookback, limit: 5, offset: 0)
       query(%[
         SELECT
           id,
           MIN(name) AS name,
           SUM(all_time.count) AS total_events,
-          COUNT(DISTINCT all_time.user_id) AS users
+          by_day.users AS users
         FROM events
         LEFT JOIN user_event_counts_all_time all_time
           ON all_time.event_id = id
+        LEFT JOIN (	
+          SELECT	
+            event_id,	
+            COUNT(DISTINCT user_id) AS users	
+          FROM user_event_counts_by_day	
+          WHERE days_since_epoch >= #{today} - ?
+          AND days_since_epoch < #{today}
+          GROUP BY event_id	
+        ) by_day ON by_day.event_id = id
         WHERE LOWER(name) LIKE LOWER(CONCAT('%', ?, '%'))
         GROUP BY id
         ORDER BY users DESC
         LIMIT ?
         OFFSET ?
-      ].squish, query, limit, offset)
+      ].squish, lookback, query, limit, offset)
     end
 
     private

@@ -106,6 +106,7 @@ module ReportingDB
               AS score_last_period
           FROM user_event_scores_by_day
           WHERE days_since_epoch >= #{today} - ? * 2
+            AND days_since_epoch < #{today}
             AND profile_id = ?
             AND user_id NOT IN (#{BLACKLISTED_USERS})
             AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
