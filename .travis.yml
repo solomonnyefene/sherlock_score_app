@@ -14,9 +14,12 @@ addons:
   postgresql: "9.6"
 
 language: ruby
-cache: bundler
 rvm:
   - 2.4.2
+cache:
+  directories:
+    - /home/travis/.rvm/
+    - vendor
 before_script:
   - cp .env.test .env
   - bundle install
