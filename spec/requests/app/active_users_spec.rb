@@ -17,16 +17,10 @@ RSpec.describe 'GET /app/scores/:score_id/active_users/:id' do
   end
 
   before do
-    seed(
-      table: 'event_weights',
-      columns: %w[event_id weight profile_id],
-      values: [event.id, 1, score.id]
-    )
-    seed(
-      table: 'score_parameters',
-      columns: %w[profile_id duration lambda],
-      values: [score.id, 1, 0.1]
-    )
+    fixtures
+      .profile(score.id)
+      .weights({ event => 1 })
+      .parameters({ '1' => 0.1 })
   end
 
   context 'when not authenticated' do

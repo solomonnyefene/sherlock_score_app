@@ -515,13 +515,8 @@ RSpec.describe 'POST /webhooks/slack/action' do
           .user('alice@example.com', id = 1)
           .traits(email: 'alice@example.com')
           .profiles(score.id)
+          .segment(score.id, segment.id)
           .events_by_day({ event => -1 })
-
-        seed(
-          table: 'segment_current_users',
-          columns: %w[segment_id user_id profile_id],
-          values: [segment.id, 1, score.id]
-        )
       end
 
       it 'responds with results' do
@@ -640,13 +635,8 @@ RSpec.describe 'POST /webhooks/slack/action' do
           .user('foo@example.com', id = 1)
           .traits(email: 'foo@example.com')
           .profiles(score.id)
+          .segment(score.id, segment.id)
           .events_by_day({ event => -1 })
-
-        seed(
-          table: 'segment_current_users',
-          columns: %w[segment_id user_id profile_id],
-          values: [segment.id, 1, score.id]
-        )
       end
 
       it 'responds with results' do

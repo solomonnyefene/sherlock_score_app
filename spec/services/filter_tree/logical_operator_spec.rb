@@ -3,11 +3,11 @@ require 'rails_helper'
 RSpec.describe FilterTree::LogicalOperator do
   it_behaves_like :filters
 
+  before(:each) { fixtures.event('foo', id = 37) }
+
   context 'validations' do
     let(:type) { 'and' }
     let(:operands) { [{ type: 'event', event: 37 }] }
-
-    before(:each) { seed_event(id: 37, name: 'foo') }
 
     subject do
       described_class.new(type: type, operands: operands, db: db, timezone: 'UTC')
@@ -106,8 +106,6 @@ RSpec.describe FilterTree::LogicalOperator do
     end
     let(:operands) { [{ type: 'event', event: 37 }] }
     let(:operator) { described_class.new(db: db, timezone: 'UTC', **params) }
-
-    before(:each) { seed_event(id: 37, name: 'foo') }
 
     subject { operator.to_h }
 

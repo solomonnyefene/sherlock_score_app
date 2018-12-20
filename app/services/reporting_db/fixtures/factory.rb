@@ -35,6 +35,10 @@ module ReportingDB
         entity(Fixtures::TraitValue, trait_value, id = nil)
       end
 
+      def profile(profile, id = nil)
+        entity(Fixtures::Profile, profile, id)
+      end
+
       def intern(table, field, value, id = nil)
         id = id.nil? ? Random.rand(100_000_000) : id
 
