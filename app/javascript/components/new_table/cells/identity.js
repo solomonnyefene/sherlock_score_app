@@ -20,20 +20,20 @@ class Identity extends Component {
 
   render () {
     const { value, scoresStore, onClick } = this.props;
-    let id
+    let id, trackingId, name
     let email = value
-    let trackingId
 
     if (typeof value === 'object') {
       id = value.id
       email = value.email
+      name = value.name
       trackingId = value.tracking_id
     }
 
     return (
       <Link to={`/scores/${scoresStore.currentScoreId}/users/${id}`} onClick={onClick}>
         <Avatar className={styles.avatar} email={email} />
-        <div className={styles.email}>{email || trackingId || <i>No email trait</i>}</div>
+        <div className={styles.email}>{name || email || trackingId || <i>No email trait</i>}</div>
       </Link>
     )
   }

@@ -83,14 +83,17 @@ module ReportingDB
         SELECT
           users.id AS id,
           tracking_id,
-          tv.value AS email,
+          user_email.last_value AS email,
+          user_name.last_value AS name,
           score,
           (score - score_last_period) as score_change
         FROM users
-        LEFT JOIN user_trait_values utv
-           ON utv.user_id = users.id
-          AND utv.trait_id = (SELECT id FROM user_traits WHERE name = 'email')
-        LEFT JOIN trait_values tv ON tv.id = last_value_id
+        LEFT JOIN user_traits_with_values user_email
+           ON user_email.user_id = users.id
+          AND user_email.trait_name = 'email'
+        LEFT JOIN user_traits_with_values user_name
+          ON user_name.user_id = users.id
+         AND user_name.trait_name = 'name' 
         LEFT JOIN (
           SELECT
             user_id,
@@ -112,13 +115,14 @@ module ReportingDB
             AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
           GROUP BY user_id
         ) user_scores ON user_scores.user_id = users.id
-        WHERE LOWER(tv.value) LIKE LOWER(CONCAT('%', ?, '%'))
+        WHERE LOWER(user_email.last_value) LIKE LOWER(CONCAT('%', ?, '%'))
           OR LOWER(tracking_id) LIKE LOWER(CONCAT('%', ?, '%'))
+          OR LOWER(user_name.last_value) LIKE LOWER(CONCAT('%', ?, '%'))
         ORDER BY score DESC
         LIMIT ?
         OFFSET ?
-      ].squish, lookback, lookback, profile_id, lookback, lookback,
-        profile_id, lookback, profile_id, query, query, limit, offset).to_a
+      ].squish, lookback, lookback, profile_id, lookback, lookback, profile_id,
+        lookback, profile_id, query, query, query, limit, offset).to_a
     end
 
     def user_adoption_rate(profile_id, user_id, lookback)
