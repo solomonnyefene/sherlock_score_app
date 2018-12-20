@@ -49,7 +49,7 @@ export default class GlobalSearchContainer extends React.Component {
     this.setState({ open: false });
   };
 
-  render() {
+  render () {
     const { loading, results, open } = this.state;
     
     return (

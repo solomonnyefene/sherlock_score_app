@@ -17,7 +17,7 @@ export default class Popup extends React.Component {
     onOutsideClick: () => {},
   };
 
-  render() {
+  render () {
     const { open, children, onOutsideClick } = this.props;
 
     return open && children && (

@@ -19,19 +19,19 @@ export default class TruncatedText extends React.Component {
     overflow: false
   };
 
-  componentDidMount() {
+  componentDidMount () {
     this.checkOverflow();
   }
 
-  componentWillReceiveProps() {
+  componentWillReceiveProps () {
     this.setState({ overflow: false });
   }
 
-  componentDidUpdate() {
+  componentDidUpdate () {
     this.checkOverflow();
   }
 
-  checkOverflow() {
+  checkOverflow () {
     const element = this.textContainer;
 
     if(!element) {
@@ -48,7 +48,7 @@ export default class TruncatedText extends React.Component {
     this.textContainer = textContainer;
   }
 
-  render() {
+  render () {
     const { value, href, aProps } = this.props;
     const { overflow } = this.state;
 
