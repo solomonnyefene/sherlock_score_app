@@ -17,14 +17,14 @@ class SalesforceRestApi
   end
 
   def update_contact(id:, segments:, score:)
-    patch("sobjects/Contact/#{id}" {
+    patch("sobjects/Contact/#{id}", {
       sherlock_segments__c: segments.join('\r\n'),
       sherlock_score__c: score,
     }.to_json, default_headers)
   end
 
   def update_account(id:, segments:, score:)
-    patch("sobjects/Account/#{id}" {
+    patch("sobjects/Account/#{id}", {
       sherlock_segments__c: segments.join('\r\n'),
       sherlock_score__c: score,
     }.to_json, default_headers)
