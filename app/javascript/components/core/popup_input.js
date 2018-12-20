@@ -17,7 +17,7 @@ class PopupInput extends Component {
     onClick: PropTypes.func,
     validityMessage: PropTypes.string,
     pattern: PropTypes.string,
-    inline: PropTypes.bool,
+    loading: PropTypes.bool,
     defaultValue: PropTypes.string,
     open: PropTypes.bool,
     closeOnChange: PropTypes.bool
@@ -29,7 +29,7 @@ class PopupInput extends Component {
     onSubmit: noop,
     onChange: noop,
     disabled: false,
-    inline: false,
+    loading: false,
     open: false,
     openOnClick: false,
     closeOnChange: true
@@ -50,23 +50,6 @@ class PopupInput extends Component {
 
     this.state = state;
   }
-
-  componentWillMount () {
-    document.addEventListener('mousedown', this.handleClick, false);
-  }
-
-  componentWillUnmount () {
-    document.removeEventListener('mousedown', this.handleClick, false);
-  }
-
-  handleClick = event => {
-    if (!this._popup || this._popup.contains(event.target)) {
-      return;
-    }
-    
-    this.setState({ outsideClick: true }, () => this.close());
-  };
-
 
   _onSubmit (event) {
     const { disabled, onSubmit } = this.props;
@@ -125,8 +108,6 @@ class PopupInput extends Component {
 
   _onChange (value) {
     const { onChange, defaultValue, closeOnChange } = this.props;
-
-    this.setState({ outsideClick: false });
     
     if (!this.state.open) {
       this.open();
@@ -139,16 +120,6 @@ class PopupInput extends Component {
       this.setState({ value });
     }
   }
-
-  componentDidUpdate() {
-    if (this.props.open && !this.state.open && !this.state.outsideClick) {
-      this.open();
-    }
-
-    if (!this.props.open && this.state.open) {
-      this.close();
-    }
-  } 
 
   render () {
     const { placeholder, className, disabled, children, pattern, validityMessage, loading, defaultValue } = this.props;
@@ -170,12 +141,8 @@ class PopupInput extends Component {
             title={validityMessage}
             ref={component => this._input = component}
             value={defaultValue && value}
+            loading={loading}
           />
-          {loading && (
-            <span className={styles.spinner}>
-              <span className="fa fa-circle-notch fa-spin"/>
-            </span>
-          )}
         </form>
         <div className={styles.popupContainer}>
           <Popup

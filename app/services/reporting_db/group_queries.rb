@@ -194,7 +194,7 @@ module ReportingDB
         display_trait, profile_id, limit, offset).to_a
     end
 
-    def group_search(query, trait_scope, display_trait, profile_id, lookback, limit: 4, offset: 0)
+    def group_search(query, trait_scope, display_trait, profile_id, lookback, limit: 5, offset: 0)
       query(%[
         SELECT
           user_groups.group_id AS id,

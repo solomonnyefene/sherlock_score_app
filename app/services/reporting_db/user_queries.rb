@@ -78,7 +78,7 @@ module ReportingDB
         profile_id, lookback, profile_id, profile_id, limit, offset).to_a
     end
 
-    def user_search(query, profile_id, lookback, limit: 4, offset: 0)
+    def user_search(query, profile_id, lookback, limit: 5, offset: 0)
       query(%[
         SELECT
           users.id AS id,

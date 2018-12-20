@@ -12,12 +12,16 @@ const stores = {
 @injectStores(stores)
 @observer
 class Event extends Component {
+  static defaultProps = {
+    onClick: () => {},
+  };
+
   render () {
-    const { value, scoresStore } = this.props;
+    const { value, scoresStore, onClick } = this.props;
     const { id, name } = value;
 
     return (
-      <Link to={`/scores/${scoresStore.currentScoreId}/activity/${id}`}>
+      <Link to={`/scores/${scoresStore.currentScoreId}/activity/${id}`} onClick={onClick}>
         {titleize(name)}
       </Link>
     )
