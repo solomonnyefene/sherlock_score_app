@@ -3,11 +3,11 @@ require 'rails_helper'
 RSpec.describe FilterTree::LogicalOperator do
   it_behaves_like :filters
 
+  before(:each) { fixtures.event('foo', id = 37) }
+
   context 'validations' do
     let(:type) { 'and' }
     let(:operands) { [{ type: 'event', event: 37 }] }
-
-    before(:each) { seed_event(id: 37, name: 'foo') }
 
     subject do
       described_class.new(type: type, operands: operands, db: db, timezone: 'UTC')
@@ -107,8 +107,6 @@ RSpec.describe FilterTree::LogicalOperator do
     let(:operands) { [{ type: 'event', event: 37 }] }
     let(:operator) { described_class.new(db: db, timezone: 'UTC', **params) }
 
-    before(:each) { seed_event(id: 37, name: 'foo') }
-
     subject { operator.to_h }
 
     it 'includes the operands' do
@@ -143,18 +141,16 @@ RSpec.describe FilterTree::LogicalOperator do
   end
 
   describe '#to_sql' do
+    let!(:event1) { fixtures.event('foo') }
+    let!(:event2) { fixtures.event('foofoo') }
+    let!(:trait) { fixtures.user_trait('foofoofoo') }
+
     let(:operands) do
       [
-        { type: 'event', event: 'foo' },
-        { type: 'property', property: 'foofoo' },
-        { type: 'event', event: 'foofoofoo', dateRange: { type: 'preset', preset: 'last_7_days' } }
+        { type: 'event', event: event1.name },
+        { type: 'property', property: trait.name },
+        { type: 'event', event: event2.name, dateRange: { type: 'preset', preset: 'last_7_days' } }
       ]
-    end
-
-    before(:each) do
-      seed_event(id: 37, name: 'foo')
-      seed_trait(id: 97, name: 'foofoo')
-      seed_event(id: 42, name: 'foofoofoo')
     end
 
     subject do
@@ -172,7 +168,7 @@ RSpec.describe FilterTree::LogicalOperator do
             FROM users LEFT JOIN (
               SELECT user_id, SUM(count) AS event_count
               FROM user_event_counts_all_time
-              WHERE event_id = 37
+              WHERE event_id = #{event1.id}
               GROUP BY user_id
             ) matching_users ON users.id = matching_users.user_id
             WHERE (
@@ -181,13 +177,13 @@ RSpec.describe FilterTree::LogicalOperator do
           ) UNION ALL (
             SELECT DISTINCT user_id
             FROM user_traits_with_values
-            WHERE trait_id = 97 AND (last_value IS NOT NULL)
+            WHERE trait_id = #{trait.id} AND (last_value IS NOT NULL)
           ) UNION ALL (
             SELECT id AS user_id
             FROM users LEFT JOIN (
               SELECT user_id, SUM(count) AS event_count
               FROM user_event_counts_by_day
-              WHERE event_id = 42
+              WHERE event_id = #{event2.id}
                 AND (17847 - days_since_epoch) BETWEEN 1 AND 7
               GROUP BY user_id
             ) matching_users ON users.id = matching_users.user_id

@@ -1,0 +1,84 @@
+module ReportingDB
+  module Fixtures
+    class User
+      attr_reader :tracking_id, :id
+
+      def initialize(factory, tracking_id, id = nil)
+        @factory = factory
+        @tracking_id = tracking_id
+        @id = @factory.intern(:users, :tracking_id, tracking_id, id)
+      end
+
+      def traits(traits)
+        @factory.traits(:user, @id, traits)
+        self
+      end
+
+      def events_by_day(events)
+        return self if events.empty?
+
+        today = @factory.db.today
+
+        rows = events.each.map do |name, occurrences|
+          event_id = @factory.event(name).id
+
+          Array.wrap(occurrences).flat_map do |days_ago|
+            unless days_ago.is_a?(Integer) && days_ago <= 0
+              raise 'invalid event occurrence: expected relative days (int <= 0)', ArgumentError
+            end
+
+            "(#{@id}, #{event_id}, #{today + days_ago}, 1)"
+          end
+        end
+
+        @factory.db.query(%[
+          INSERT INTO user_event_counts_by_day (user_id, event_id, days_since_epoch, count)
+          VALUES #{rows.join(', ')}
+          ON DUPLICATE KEY UPDATE count = count + VALUES(count)
+        ])
+
+        self
+      end
+
+      def events_all_time(events)
+        return self if events.empty?
+
+        rows = events.each.map do |name, count|
+          event_id = @factory.event(name).id
+
+          "(#{@id}, #{event_id}, #{count})"
+        end
+
+        @factory.db.query(%[
+          INSERT INTO user_event_counts_all_time (user_id, event_id, count)
+          VALUES #{rows.join(', ')}
+          ON DUPLICATE KEY UPDATE count = count + VALUES(count)
+        ])
+
+        self
+      end
+
+      def blacklist
+        @factory.insert(:user_blacklist, {user_id: id})
+        self
+      end
+
+      def profiles(*profiles)
+        rows = profiles.map { |profile| {user_id: @id, profile_id: profile} }
+        @factory.insert(:profile_users, *rows)
+        self
+      end
+
+      def segment(profile_id, segment_id)
+        @factory.insert(:segment_current_users, {user_id: @id, segment_id: segment_id, profile_id: profile_id})
+        self
+      end
+
+      def groups(*groups)
+        rows = groups.map { |group| {user_id: @id, group_id: @factory.group(group).id} }
+        @factory.insert(:user_groups, *rows)
+        self
+      end
+    end
+  end
+end

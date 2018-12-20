@@ -5,7 +5,7 @@ RSpec.describe '/app/scores/:score_id/segments/' do
   let(:user) { create(:user, :registered) }
   let(:product) { user.products.first }
   let(:score) do
-    seed_event(id: 1, name: 'visited site')
+    fixtures.event('visited site', id = 1)
     create(:score, product: product)
   end
   let!(:segment) do

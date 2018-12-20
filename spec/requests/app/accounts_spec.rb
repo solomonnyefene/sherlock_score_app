@@ -5,7 +5,7 @@ RSpec.describe 'GET /app/scores/:score_id/accounts-stats' do
   let(:user) { create(:user, :registered) }
   let(:product) { user.products.first }
   let(:score) do
-    seed_event(id: 1, name: 'visited site')
+    fixtures.event('visited site')
     create(:score, product: product)
   end
 

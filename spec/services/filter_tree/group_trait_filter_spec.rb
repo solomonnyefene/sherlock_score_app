@@ -4,12 +4,8 @@ RSpec.describe FilterTree::GroupTraitFilter do
   context 'it behaves similar to a particle filter' do
     let(:type) { 'group_trait' }
 
-    before :each do
-      seed_trait(name: 'bar', id: property_index, scope: 'group')
-    end
-
-    let(:event_index) { 21 }
-    let(:property_index) { 73 }
+    let!(:trait) { fixtures.group_trait('bar') }
+    let(:property_index) { trait.id }
 
     it_behaves_like :filters
 
@@ -53,7 +49,6 @@ RSpec.describe FilterTree::GroupTraitFilter do
           described_class.new(
             db: db,
             type: type,
-            event: event_index,
             property: property_index,
             comparison_mode: mode,
             comparison_items: items,
@@ -580,8 +575,9 @@ RSpec.describe FilterTree::GroupTraitFilter do
   end
 
   describe '#to_sql' do
-    let(:property_index) { 73 }
     let(:property_name) { 'foo' }
+    let!(:trait) { fixtures.group_trait(property_name) }
+    let(:property_index) { trait.id }
 
     subject do
       described_class.new(
@@ -593,8 +589,6 @@ RSpec.describe FilterTree::GroupTraitFilter do
       )
     end
 
-    before { seed_trait(name: property_name, id: property_index, scope: 'group') }
-
     context 'when given a trait ID' do
       let(:property) { property_index }
 
@@ -605,7 +599,7 @@ RSpec.describe FilterTree::GroupTraitFilter do
           WHERE group_id IN (
             SELECT group_id
             FROM group_traits_with_values
-            WHERE trait_id = 73
+            WHERE trait_id = #{trait.id}
               AND (last_value IS NOT NULL)
           )
         ].squish)
@@ -622,7 +616,7 @@ RSpec.describe FilterTree::GroupTraitFilter do
           WHERE group_id IN (
             SELECT group_id
             FROM group_traits_with_values
-            WHERE trait_id = 73
+            WHERE trait_id = #{trait.id}
               AND (last_value IS NOT NULL)
           )
         ].squish)
