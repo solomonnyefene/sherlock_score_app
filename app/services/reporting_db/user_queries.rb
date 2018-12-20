@@ -176,7 +176,7 @@ module ReportingDB
         LEFT JOIN (
           SELECT
             user_id,
-            COUNT(event_id) AS event_count,
+            COUNT(DISTINCT event_id) AS event_count,
             1 - EXP(SUM(IF(days_since_epoch >= #{today} - ?, score, 0))
                     * (SELECT -lambda FROM score_parameters
                         WHERE duration = ?
