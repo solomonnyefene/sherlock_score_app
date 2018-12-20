@@ -247,7 +247,7 @@ module ReportingDB
     #      ...
     #    ]
     # ```
-    def search_globally_for(email, profile_id, lookback: 7, limit: 10, offset: 0)
+    def search_globally_for(email, profile_id, lookback, limit: 5, offset: 0)
       query(%[
         SELECT
           profile_users.user_id AS id,

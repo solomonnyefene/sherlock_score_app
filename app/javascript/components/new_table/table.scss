@@ -117,6 +117,12 @@ $fixedFirstColumnWidth: 270px;
     }
   }
 
+  &.thin {
+    & > .rt-table > .rt-thead > .rt-tr > .rt-th {
+      padding: 0 0 0 13px;
+    }
+  }
+
   &.fixed {
     overflow-x: hidden;
 

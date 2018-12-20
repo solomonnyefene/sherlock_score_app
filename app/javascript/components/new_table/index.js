@@ -18,6 +18,7 @@ export default class Table extends React.Component {
     total : PropTypes.number,
     columns: PropTypes.array,
     fixedFirstCol: PropTypes.bool,
+    thin: PropTypes.bool,
   };
 
   mapColumns(columns) {
@@ -68,10 +69,12 @@ export default class Table extends React.Component {
       total,
       columns,
       fixedFirstCol,
+      thin,
     } = this.props;
 
     const classes = classNames({
-      fixed: fixedFirstCol
+      fixed: fixedFirstCol,
+      thin
     });
 
     return (

@@ -85,6 +85,31 @@ module ReportingDB
       query('SELECT id, name FROM events;').to_a
     end
 
+    def events_search(query, lookback, limit: 4, offset: 0)
+      query(%[
+        SELECT
+          id,
+          MIN(name) AS name,
+          SUM(all_time.count) AS total_events,
+          by_day.users AS users
+        FROM events
+        LEFT JOIN user_event_counts_all_time all_time
+          ON all_time.event_id = id
+        LEFT JOIN (
+          SELECT
+            event_id,
+            COUNT(DISTINCT user_id) AS users
+          FROM user_event_counts_by_day
+          WHERE days_since_epoch >= #{today} - ?
+          GROUP BY event_id
+        ) by_day ON by_day.event_id = id
+        WHERE LOWER(name) LIKE LOWER(CONCAT('%', ?, '%'))
+        GROUP BY id
+        LIMIT ?
+        OFFSET ?
+      ].squish, lookback, query, limit, offset)
+    end
+
     private
 
     def pull_events(profile_id:, score_lookback:, event_lookback:, events:, by: 'active_users', order: 'DESC', limit: 50, offset: 0, group_id: nil, group_segment: nil, user_segment: nil, count: false, active_users: false)

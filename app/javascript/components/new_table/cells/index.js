@@ -3,6 +3,7 @@ import Bold from './bold';
 import Company from './company';
 import Dash from './dash';
 import Donut from './donut';
+import Event from './event';
 import Identity from './identity';
 import Normal from './normal';
 import NumberCell from './number';
@@ -17,6 +18,7 @@ export {
   Company,
   Dash,
   Donut,
+  Event,
   Identity,
   Normal,
   NumberCell,
