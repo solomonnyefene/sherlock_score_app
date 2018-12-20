@@ -284,7 +284,6 @@ RSpec.describe 'POST /webhooks/slack/action' do
     end
 
     before do
-      Timecop.freeze('2018-12-07T00:00:00Z')
       create(:connection, {
         connection_authorization: auth,
         score: score,
@@ -293,8 +292,6 @@ RSpec.describe 'POST /webhooks/slack/action' do
         integration: 'slack'
       })
     end
-
-    after { Timecop.return }
 
     context 'when no users exist' do
       it 'responds with no results' do
