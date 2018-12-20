@@ -2,8 +2,8 @@ require 'rails_helper'
 
 RSpec.describe 'POST /webhooks/slack/action' do
   let(:json) { Oj.load(response.body, symbol_keys: true) }
-  let(:slack) { Providers::Slack::API.new(payload: event, credentials: credentials) }
-  let(:event) { { foo: 'bar' } }
+  let(:slack) { Providers::Slack::API.new(payload: slack_event, credentials: credentials) }
+  let(:slack_event) { { foo: 'bar' } }
   let(:team_id) { '123abc' }
   let(:credentials) { { access_token: 'abc123' } }
   let(:response_url) { 'https://www.example.com' }
@@ -18,6 +18,8 @@ RSpec.describe 'POST /webhooks/slack/action' do
       }
     })
   end
+
+  let!(:event) { fixtures.event('visited site', id = 1) }
 
   subject { post '/connections/webhooks/slack/action', params: params, as: :json }
 
@@ -260,7 +262,6 @@ RSpec.describe 'POST /webhooks/slack/action' do
 
   context 'when a `/sherlock user query` command is sent' do
     let(:email) { 'alice@example.com' }
-    let(:event) { seed_event(id: 1, name: 'visited site') }
     let(:product) { create(:product) }
     let(:score) { create(:score, product: product) }
     let!(:auth) do
@@ -309,13 +310,11 @@ RSpec.describe 'POST /webhooks/slack/action' do
 
     context 'when a single user exists' do
       before do
-        seed_active_user(
-          id: 1,
-          email_id: 1,
-          email: email,
-          profile_id: score.id,
-          event_id: 1
-        )
+        fixtures
+          .user(email, id = 1)
+          .traits(email: email)
+          .profiles(score.id)
+          .events_by_day({ event => -1 })
       end
 
       it 'responds with the user card' do
@@ -343,20 +342,17 @@ RSpec.describe 'POST /webhooks/slack/action' do
 
     context 'when multiple users exists' do
       before do
-        seed_active_user(
-          id: 2,
-          email_id: 1,
-          email: 'alice2@example.com',
-          profile_id: score.id,
-          event_id: 1
-        )
-        seed_active_user(
-          id: 3,
-          email_id: 1,
-          email: 'alice3@example.com',
-          profile_id: score.id,
-          event_id: 1
-        )
+        fixtures
+          .user('alice2@example.com', id = 2)
+          .traits(email: 'alice2@example.com')
+          .profiles(score.id)
+          .events_by_day({ event => -1 })
+
+        fixtures
+          .user('alice3@example.com', id = 3)
+          .traits(email: 'alice3@example.com')
+          .profiles(score.id)
+          .events_by_day({ event => -1 })
       end
 
       it 'responds with the list view' do
@@ -403,7 +399,6 @@ RSpec.describe 'POST /webhooks/slack/action' do
 
   context 'when a `/sherlock account query` command is sent' do
     let(:name) { 'watson media ltd' }
-    let(:event) { seed_event(id: 1, name: 'visited site') }
     let(:product) { create(:product) }
     let(:score) { create(:score, product: product) }
     let!(:auth) do
@@ -485,7 +480,6 @@ RSpec.describe 'POST /webhooks/slack/action' do
   end
 
   context 'when a `/sherlock segments new` command is sent' do
-    let!(:event) { seed_event(id: 1, name: 'visited site') }
     let!(:segment) { create(:segment, score: score, product: product) }
     let(:product) { create(:product) }
     let(:score) { create(:score, product: product) }
@@ -520,13 +514,12 @@ RSpec.describe 'POST /webhooks/slack/action' do
 
     context 'when there are new entrants' do
       before do
-        seed_active_user(
-          id: 1,
-          email_id: 1,
-          email: 'alice@example.com',
-          profile_id: score.id,
-          event_id: 1
-        )
+        fixtures
+          .user('alice@example.com', id = 1)
+          .traits(email: 'alice@example.com')
+          .profiles(score.id)
+          .events_by_day({ event => -1 })
+
         seed(
           table: 'segment_current_users',
           columns: %w[segment_id user_id profile_id],
@@ -589,7 +582,6 @@ RSpec.describe 'POST /webhooks/slack/action' do
   end
 
   context 'when a user selects a segment from a `/sherlock segments new` command' do
-    let!(:event) { fixtures.event('visited site') }
     let(:segment) { create(:segment, score: score, product: product) }
     let(:product) { create(:product) }
     let(:score) { create(:score, product: product) }
@@ -647,13 +639,12 @@ RSpec.describe 'POST /webhooks/slack/action' do
 
     context 'when users exist' do
       before do
-        seed_active_user(
-          id: 1,
-          email_id: 1,
-          email: 'foo@example.com',
-          profile_id: score.id,
-          event_id: 1
-        )
+        fixtures
+          .user('foo@example.com', id = 1)
+          .traits(email: 'foo@example.com')
+          .profiles(score.id)
+          .events_by_day({ event => -1 })
+
         seed(
           table: 'segment_current_users',
           columns: %w[segment_id user_id profile_id],

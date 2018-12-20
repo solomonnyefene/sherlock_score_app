@@ -2,19 +2,36 @@ require 'rails_helper'
 
 RSpec.describe 'GET /app/scores/:score_id/active_users/:id' do
   let(:json) { Oj.load(response.body, symbol_keys: true) }
-  let(:user) { create(:user, :registered) }
-  let(:product) { user.products.first }
-  let(:event_id) { 1 }
-  let(:profile_id) { 1 }
-  let(:user_id) { 1 }
-  let(:score) do
-    seed_score(event_id: event_id, name: 'visited site', weight: 1, profile_id: profile_id)
-    create(:score, id: profile_id, product: product, lookback: 1)
+  let(:app_user) { create(:user, :registered) }
+  let(:product) { app_user.products.first }
+
+  let!(:event) { fixtures.event('visited site') }
+
+  let!(:score) { create(:score, product: product, lookback: 1) }
+
+  let!(:user) do
+    fixtures
+      .user('foo@bar.com', id = 1)
+      .profiles(score.id)
+      .events_by_day({ event => -1 })
+  end
+
+  before do
+    seed(
+      table: 'event_weights',
+      columns: %w[event_id weight profile_id],
+      values: [event.id, 1, score.id]
+    )
+    seed(
+      table: 'score_parameters',
+      columns: %w[profile_id duration lambda],
+      values: [score.id, 1, 0.1]
+    )
   end
 
   context 'when not authenticated' do
     it 'returns a 401 Unauthenticated' do
-      get "/app/scores/#{score.id}/active_users/1"
+      get "/app/scores/#{score.id}/active_users/#{user.id}"
 
       expect(response.status).to eq(401)
       expect(json).to eq(error: 'You need to sign in or sign up before continuing.')
@@ -22,13 +39,13 @@ RSpec.describe 'GET /app/scores/:score_id/active_users/:id' do
   end
 
   context 'when authenticated' do
-    before { sign_in(user) }
+    before { sign_in(app_user) }
 
     context 'when unauthorized' do
-      before { user.accounts.first.subscription.update(status: :canceled) }
+      before { app_user.accounts.first.subscription.update(status: :canceled) }
 
       it 'returns a 403 Forbidden' do
-        get "/app/scores/#{score.id}/active_users/1"
+        get "/app/scores/#{score.id}/active_users/#{user.id}"
 
         expect(response.status).to eq(403)
         expect(json).to eq(
@@ -40,10 +57,8 @@ RSpec.describe 'GET /app/scores/:score_id/active_users/:id' do
 
     context 'when authorized' do
       context 'when the user does not exist in the reporting DB' do
-        let(:user_id) { 10 }
-
         it 'returns a 404 Not Found' do
-          get "/app/scores/#{score.id}/active_users/#{user_id}"
+          get "/app/scores/#{score.id}/active_users/2000000000"
 
           expect(response.status).to eq 404
           expect(json).to eq(
@@ -54,12 +69,8 @@ RSpec.describe 'GET /app/scores/:score_id/active_users/:id' do
       end
 
       context 'when the user exists in the reporting DB' do
-        before do
-          seed_active_user(id: user_id, profile_id: profile_id, event_id: event_id)
-        end
-
         it 'returns a 200 OK' do
-          get "/app/scores/#{score.id}/active_users/#{user_id}"
+          get "/app/scores/#{score.id}/active_users/#{user.id}"
 
           expect(response.status).to eq 200
           expect(json.keys).to include(*%i[
