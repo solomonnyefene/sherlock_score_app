@@ -44,6 +44,11 @@ $fixedFirstColumnWidth: 270px;
     text-transform: none;
   }
 
+  .tooltip-icon {
+    display: inline;
+    margin-left: 10px;
+  }
+
   & > .rt-table {
     text-align: left;
     overflow-x: scroll;
@@ -68,7 +73,7 @@ $fixedFirstColumnWidth: 270px;
         border-bottom: 0;
         border-right: 0;
         padding: 12px 0 12px 13px;
-        line-height: 27px;
+        line-height: 35px;
 
         &:first-child {
           padding-left: 30px;
@@ -109,6 +114,12 @@ $fixedFirstColumnWidth: 270px;
           padding-left: 30px;
         }
       }
+    }
+  }
+
+  &.thin {
+    & > .rt-table > .rt-thead > .rt-tr > .rt-th {
+      padding: 0 0 0 13px;
     }
   }
 

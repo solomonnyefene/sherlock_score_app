@@ -7,7 +7,7 @@ RSpec.describe FilterTree::ScoreFilter do
   let(:type) { 'score' }
   let(:comparison_mode) { 'greater_than' }
 
-  before { seed_event(id: 1, name: 'visited site') }
+  before { fixtures.event('visited site') }
 
   it_behaves_like :filters
 

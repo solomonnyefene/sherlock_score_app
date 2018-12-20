@@ -477,7 +477,7 @@ RSpec.describe FilterTree::ScoreTrendFilter do
 
   describe '#to_sql' do
     before do
-      seed_event(name: 'visited site')
+      fixtures.event('visited site')
       Timecop.freeze('2018-11-29T00:00:00Z')
     end
 

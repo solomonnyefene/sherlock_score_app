@@ -1,15 +1,9 @@
-require_relative 'reporting_db_macros'
-
 module FeatureMacros
   include Warden::Test::Helpers
-  include ReportingDBMacros
 
   def self.included(base)
     base.before(:each) { Warden.test_mode! }
-    base.after(:each) do
-      Warden.test_reset!
-      truncate!
-    end
+    base.after(:each) { Warden.test_reset! }
   end
 
   def sign_in(user)

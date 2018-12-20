@@ -1,3 +1,5 @@
 {
-  results: @results
+  accounts: @accounts,
+  users: @users,
+  events: @events,
 }

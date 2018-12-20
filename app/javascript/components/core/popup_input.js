@@ -51,6 +51,23 @@ class PopupInput extends Component {
     this.state = state;
   }
 
+  componentWillMount () {
+    document.addEventListener('mousedown', this.handleClick, false);
+  }
+
+  componentWillUnmount () {
+    document.removeEventListener('mousedown', this.handleClick, false);
+  }
+
+  handleClick = event => {
+    if (!this._popup || this._popup.contains(event.target)) {
+      return;
+    }
+    
+    this.setState({ outsideClick: true }, () => this.close());
+  };
+
+
   _onSubmit (event) {
     const { disabled, onSubmit } = this.props;
     const { value = '' } = this._input.getInput();
@@ -109,6 +126,12 @@ class PopupInput extends Component {
   _onChange (value) {
     const { onChange, defaultValue, closeOnChange } = this.props;
 
+    this.setState({ outsideClick: false });
+    
+    if (!this.state.open) {
+      this.open();
+    }
+
     closeOnChange && this.close();
     onChange(value);
 
@@ -117,16 +140,28 @@ class PopupInput extends Component {
     }
   }
 
+  componentDidUpdate() {
+    if (this.props.open && !this.state.open && !this.state.outsideClick) {
+      this.open();
+    }
+
+    if (!this.props.open && this.state.open) {
+      this.close();
+    }
+  } 
+
   render () {
-    const { placeholder, className, disabled, children, pattern, validityMessage, inline, defaultValue } = this.props;
+    const { placeholder, className, disabled, children, pattern, validityMessage, loading, defaultValue } = this.props;
     const { open } = this.state;
     const { value } = defaultValue ? this.state : this.props;
+
+    const textInputClassNames = classNames(styles.input, className);
 
     return (
       <div>
         <form onSubmit={event => this._onSubmit(event)} className="kms-inline">
           <TextInput
-            className={className}
+            className={textInputClassNames}
             placeholder={placeholder}
             disabled={disabled}
             onChange={value => this._onChange(value)}
@@ -136,6 +171,11 @@ class PopupInput extends Component {
             ref={component => this._input = component}
             value={defaultValue && value}
           />
+          {loading && (
+            <span className={styles.spinner}>
+              <span className="fa fa-circle-notch fa-spin"/>
+            </span>
+          )}
         </form>
         <div className={styles.popupContainer}>
           <Popup

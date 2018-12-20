@@ -15,7 +15,7 @@ import Card from 'components/card';
 import styles from './index.scss';
 import TabbedView from 'components/tabbed_view';
 import AccountsTable from 'features/accounts/containers/index/accounts_table';
-import ActivityTable from 'features/accounts/containers/index/activity_table';
+import ActivityTable from 'components/activity_table/containers/activity_table';
 import SegmentsMenu from 'components/segments_menu';
 import lookup from 'decorators/simple_lookup';
 import SegmentTitle from 'components/segment_title';
@@ -237,8 +237,6 @@ class Accounts extends React.Component {
       );
     }
 
-    const segment = find(segments, { id: selectedSegmentId });
-
     return (
       <React.Fragment>
         <SegmentTitle
@@ -256,11 +254,11 @@ class Accounts extends React.Component {
             </TabbedView.View>
             <TabbedView.View tab="activity" label="Activity Breakdown">
               <ActivityTable
-                segment={segment}
+                scope="group"
                 segments={segments}
                 segmentId={selectedSegmentId}
-                totalGroups={total_groups}
-                totalActiveGroups={total_active_groups}
+                totalCount={total_groups}
+                totalActiveCount={total_active_groups}
               />
             </TabbedView.View>
           </TabbedView>

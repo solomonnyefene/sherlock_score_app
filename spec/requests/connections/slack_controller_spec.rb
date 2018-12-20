@@ -2,12 +2,13 @@ require 'rails_helper'
 
 RSpec.describe 'POST /webhooks/slack/action' do
   let(:json) { Oj.load(response.body, symbol_keys: true) }
-  let(:slack) { Providers::Slack::API.new(payload: event, credentials: credentials) }
-  let(:event) { { foo: 'bar' } }
+  let(:slack) { Providers::Slack::API.new(payload: slack_event, credentials: credentials) }
+  let(:slack_event) { { foo: 'bar' } }
   let(:team_id) { '123abc' }
   let(:credentials) { { access_token: 'abc123' } }
   let(:response_url) { 'https://www.example.com' }
   let(:command) { '/sherlock' }
+  let(:success) { double(:response, success?: true) }
   let!(:auth) do
     create(:connection_authorization, {
       integration: 'slack',
@@ -18,11 +19,13 @@ RSpec.describe 'POST /webhooks/slack/action' do
     })
   end
 
+  let!(:event) { fixtures.event('visited site', id = 1) }
+
   subject { post '/connections/webhooks/slack/action', params: params, as: :json }
 
   before do
     allow(Providers::Slack::API).to receive(:new).with(credentials.stringify_keys).and_return(slack)
-    allow(slack).to receive(:respond_with_url).and_return(true)
+    allow(slack).to receive(:respond_with_url).and_return(success)
 
     stub_request(:post, 'https://api.segment.io/v1/batch')
   end
@@ -259,7 +262,6 @@ RSpec.describe 'POST /webhooks/slack/action' do
 
   context 'when a `/sherlock user query` command is sent' do
     let(:email) { 'alice@example.com' }
-    let(:event) { seed_event(id: 1, name: 'visited site') }
     let(:product) { create(:product) }
     let(:score) { create(:score, product: product) }
     let!(:auth) do
@@ -282,7 +284,6 @@ RSpec.describe 'POST /webhooks/slack/action' do
     end
 
     before do
-      Timecop.freeze('2018-12-07T00:00:00Z')
       create(:connection, {
         connection_authorization: auth,
         score: score,
@@ -291,8 +292,6 @@ RSpec.describe 'POST /webhooks/slack/action' do
         integration: 'slack'
       })
     end
-
-    after { Timecop.return }
 
     context 'when no users exist' do
       it 'responds with no results' do
@@ -308,13 +307,11 @@ RSpec.describe 'POST /webhooks/slack/action' do
 
     context 'when a single user exists' do
       before do
-        seed_active_user(
-          id: 1,
-          email_id: 1,
-          email: email,
-          profile_id: score.id,
-          event_id: 1
-        )
+        fixtures
+          .user(email, id = 1)
+          .traits(email: email)
+          .profiles(score.id)
+          .events_by_day({ event => -1 })
       end
 
       it 'responds with the user card' do
@@ -342,20 +339,17 @@ RSpec.describe 'POST /webhooks/slack/action' do
 
     context 'when multiple users exists' do
       before do
-        seed_active_user(
-          id: 2,
-          email_id: 1,
-          email: 'alice2@example.com',
-          profile_id: score.id,
-          event_id: 1
-        )
-        seed_active_user(
-          id: 3,
-          email_id: 1,
-          email: 'alice3@example.com',
-          profile_id: score.id,
-          event_id: 1
-        )
+        fixtures
+          .user('alice2@example.com', id = 2)
+          .traits(email: 'alice2@example.com')
+          .profiles(score.id)
+          .events_by_day({ event => -1 })
+
+        fixtures
+          .user('alice3@example.com', id = 3)
+          .traits(email: 'alice3@example.com')
+          .profiles(score.id)
+          .events_by_day({ event => -1 })
       end
 
       it 'responds with the list view' do
@@ -402,7 +396,6 @@ RSpec.describe 'POST /webhooks/slack/action' do
 
   context 'when a `/sherlock account query` command is sent' do
     let(:name) { 'watson media ltd' }
-    let(:event) { seed_event(id: 1, name: 'visited site') }
     let(:product) { create(:product) }
     let(:score) { create(:score, product: product) }
     let!(:auth) do
@@ -484,7 +477,6 @@ RSpec.describe 'POST /webhooks/slack/action' do
   end
 
   context 'when a `/sherlock segments new` command is sent' do
-    let!(:event) { seed_event(id: 1, name: 'visited site') }
     let!(:segment) { create(:segment, score: score, product: product) }
     let(:product) { create(:product) }
     let(:score) { create(:score, product: product) }
@@ -517,40 +509,71 @@ RSpec.describe 'POST /webhooks/slack/action' do
       })
     end
 
-    it 'responds with results' do
-      Sidekiq::Testing.inline! do
-        subject
+    context 'when there are new entrants' do
+      before do
+        fixtures
+          .user('alice@example.com', id = 1)
+          .traits(email: 'alice@example.com')
+          .profiles(score.id)
+          .segment(score.id, segment.id)
+          .events_by_day({ event => -1 })
+      end
 
-        expect(slack).to have_received(:respond_with_url).with(response_url, {
-          text: 'Select a segment to see new entrants:',
-          attachments: [
-            {
-              fallback: 'Upgrade your Slack client to use messages like these.',
-              color: '#E3E4E6',
-              attachment_type: 'default',
-              callback_id: 'segment_entrants_show',
-              actions: [
-                {
-                  name: 'segment_list',
-                  text: 'Select a segment',
-                  type: 'select',
-                  options: [
-                    {
-                      text: segment.name,
-                      value: segment.id,
-                    }
-                  ]
-                }
-              ]
-            }
-          ]
-        })
+      it 'responds with results' do
+        Sidekiq::Testing.inline! do
+          subject
+
+          expect(slack).to have_received(:respond_with_url).with(response_url, {
+            text: 'Select a segment to see new entrants:',
+            attachments: [
+              {
+                fallback: 'Upgrade your Slack client to use messages like these.',
+                color: '#E3E4E6',
+                attachment_type: 'default',
+                callback_id: 'segment_entrants_show',
+                actions: [
+                  {
+                    name: 'segment_list',
+                    text: 'Select a segment',
+                    type: 'select',
+                    option_groups: [
+                      {
+                        text: 'User segments',
+                        options: [
+                          {
+                            text: segment.name,
+                            value: segment.id,
+                          }
+                        ]
+                      },
+                      {
+                        text: 'Account segments',
+                        options: []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          })
+        end
+      end
+    end
+
+    context 'when there are no new entrants' do
+      it 'responds with "No new entrants today."' do
+        Sidekiq::Testing.inline! do
+          subject
+
+          expect(slack).to have_received(:respond_with_url).with(response_url, {
+            text: 'No new entrants today.',
+          })
+        end
       end
     end
   end
 
   context 'when a user selects a segment from a `/sherlock segments new` command' do
-    let!(:event) { seed_event(id: 1, name: 'visited site') }
     let(:segment) { create(:segment, score: score, product: product) }
     let(:product) { create(:product) }
     let(:score) { create(:score, product: product) }
@@ -608,18 +631,12 @@ RSpec.describe 'POST /webhooks/slack/action' do
 
     context 'when users exist' do
       before do
-        seed_active_user(
-          id: 1,
-          email_id: 1,
-          email: 'foo@example.com',
-          profile_id: score.id,
-          event_id: 1
-        )
-        seed(
-          table: 'segment_current_users',
-          columns: %w[segment_id user_id profile_id],
-          values: [segment.id, 1, score.id]
-        )
+        fixtures
+          .user('foo@example.com', id = 1)
+          .traits(email: 'foo@example.com')
+          .profiles(score.id)
+          .segment(score.id, segment.id)
+          .events_by_day({ event => -1 })
       end
 
       it 'responds with results' do

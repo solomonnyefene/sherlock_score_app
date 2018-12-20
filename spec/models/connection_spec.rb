@@ -16,7 +16,7 @@ RSpec.describe Connection, type: :model do
 
   context 'scopes' do
     describe '.active' do
-      before { seed_event(name: 'visited site') }
+      before { fixtures.event('visited site') }
 
       let(:score) do
         create(:score, config: {
@@ -45,7 +45,7 @@ RSpec.describe Connection, type: :model do
     end
 
     describe '.connectable' do
-      before { seed_event(name: 'visited site') }
+      before { fixtures.event('visited site') }
 
       let(:score) do
         create(:score, config: {

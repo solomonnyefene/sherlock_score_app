@@ -8,7 +8,7 @@ RSpec.describe SegmentsController do
 
   before(:each) do
     create(:subscription, status: 'active', account: product.account)
-    seed_event(id: 1, name: 'visited site')
+    fixtures.event('visited site', id = 1)
   end
 
   context '#index' do

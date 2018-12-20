@@ -247,7 +247,7 @@ module ReportingDB
     #      ...
     #    ]
     # ```
-    def search_globally_for(email, profile_id, lookback: 7, limit: 10, offset: 0)
+    def search_globally_for(email, profile_id, lookback, limit: 5, offset: 0)
       query(%[
         SELECT
           profile_users.user_id AS id,
@@ -318,7 +318,9 @@ module ReportingDB
         SELECT id, name
         FROM events
         WHERE id IN (SELECT event_id FROM event_weights WHERE profile_id = #{escape(profile_id)})
-      ].squish, as: :array).to_h
+      ].squish).to_a.each_with_object({}) do |row, acc|
+        acc[row['id']] = row['name']
+      end
     end
 
     def user_blacklist
