@@ -52,7 +52,7 @@ class SalesforceRestApi
   end
 
   def request(verb, path, params = {}, headers = {})
-    connection.send(method) do |request|
+    connection.send(verb) do |request|
       request.path = path
       request.headers['Content-Type'] = headers[:content_type]
       request.headers['SOAPAction'] = headers[:soap_action]
