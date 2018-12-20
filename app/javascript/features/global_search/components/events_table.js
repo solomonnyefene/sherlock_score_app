@@ -27,7 +27,7 @@ export default ({ results, closeResults }) => {
       name: 'Total events',
       width: 125,
       render: ({ value }) => <NumberCell value={numeric(round(value, 0))} />,
-      accessor: row => row.events,
+      accessor: row => row.total_events,
     },
   ];
 
