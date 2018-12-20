@@ -60,7 +60,12 @@ export default class StatsContainer extends React.Component {
       all_avg_overall_adoption_rate,
     } = (this.props.lookup || {});
 
-    const { segment } = this.props;
+    const {
+      segment,
+      scoresStore: {
+        currentScore: { lookback }
+      }
+    } = this.props;
 
     const userMetrics = [
       {
@@ -103,7 +108,7 @@ export default class StatsContainer extends React.Component {
 
     const adoptionMetrics = [
       {
-        name: 'Average adoption rate',
+        name: `Average ${lookback}-day adoption`,
         key: 'adoption',
         metric: percentage(avg_adoption_rate),
         percentage: avg_adoption_rate,
@@ -111,7 +116,7 @@ export default class StatsContainer extends React.Component {
           `vs ${percentage(all_avg_adoption_rate)} all users average`
       },
       {
-        name: 'Average overall adoption',
+        name: 'Average all-time adoption',
         key: 'overallAdoption',
         metric: percentage(avg_overall_adoption_rate),
         percentage: avg_overall_adoption_rate,
