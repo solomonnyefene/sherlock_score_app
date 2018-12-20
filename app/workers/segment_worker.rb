@@ -44,7 +44,10 @@ class SegmentWorker
         "email" => email,
         "SherlockSegments_#{result['score_name'].titleize.gsub(/[[:space:]]/, '')}" => segments,
         "SherlockScore_#{result['score_name'].titleize.gsub(/[[:space:]]/, '')}" => score
-      ].compact
+      ].compact,
+      context: {
+        active: false,
+      }
     }
   end
 

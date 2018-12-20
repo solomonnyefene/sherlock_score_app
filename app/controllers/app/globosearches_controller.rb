@@ -5,10 +5,19 @@ module App
     def show
       authorize! :read, @score
 
+      query = params.require(:id)
+      product = @score.product
+
       with_reporting_db do |db|
-        @results = db.search_globally_for(params.require(:id), @score.id, {
-          lookback: @score.lookback
-        })
+        @users = db.user_search(query, @score.id, @score.lookback)
+        @accounts = db.group_search(
+          query,
+          product.display_trait_scope,
+          product.display_trait,
+          @score.id,
+          @score.lookback
+        )
+        @events = db.events_search(query, @score.lookback)
       end
     end
 

@@ -39,7 +39,9 @@ RSpec.describe 'GET /app/scores/:score_id/globosearches/:id' do
         get "/app/scores/#{score.id}/globosearches/bob@example.com"
 
         expect(response.status).to eq 200
-        expect(json.keys).to eq(%i[results])
+        expect(json.keys).to include(*%i[
+          users events accounts
+        ])
       end
     end
   end
