@@ -1,24 +1,17 @@
-dist: trusty
-sudo: required
+dist: xenial
+sudo: false
+
 # Only build one master branch merges.
 branches:
   only:
   - master
 
+services:
+  - mysql
+  - postgresql
+
 addons:
   postgresql: "9.6"
-  apt:
-    sources:
-      - mysql-5.7-trusty
-    packages:
-      - mysql-server
-      - mysql-client
-      - postgresql-9.6
-      - postgresql-client-9.6
-
-before_install:
-  - sudo mysql_upgrade
-  - sudo service mysql restart
 
 language: ruby
 cache: bundler
