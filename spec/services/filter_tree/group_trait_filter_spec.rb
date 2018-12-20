@@ -4,8 +4,8 @@ RSpec.describe FilterTree::GroupTraitFilter do
   context 'it behaves similar to a particle filter' do
     let(:type) { 'group_trait' }
 
-    let!(:property) { fixtures.group_trait('bar') }
-    let(:property_index) { property.id }
+    let!(:trait) { fixtures.group_trait('bar') }
+    let(:property_index) { trait.id }
 
     it_behaves_like :filters
 
@@ -576,7 +576,7 @@ RSpec.describe FilterTree::GroupTraitFilter do
 
   describe '#to_sql' do
     let(:property_name) { 'foo' }
-    let!(:trait) { fixtures.user_trait(property_name) }
+    let!(:trait) { fixtures.group_trait(property_name) }
     let(:property_index) { trait.id }
 
     subject do

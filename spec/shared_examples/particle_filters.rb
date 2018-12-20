@@ -1,9 +1,9 @@
 RSpec.shared_examples_for :particle_filters do
   let!(:event) { fixtures.event('foo') }
-  let!(:property) { fixtures.user_trait('foofoo') }
+  let!(:trait) { fixtures.user_trait('foofoo') }
 
   let(:event_index) { event.id }
-  let(:property_index) { property.id }
+  let(:property_index) { trait.id }
 
   it_behaves_like :filters
 
