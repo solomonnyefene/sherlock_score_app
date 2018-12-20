@@ -33,7 +33,7 @@ class SalesforceRestApi
   private
 
   def query(soql)
-    get('query', { q: query }, default_headers)
+    get('query', { q: soql }, default_headers)
   end
 
   def get(path, params = {}, headers = {})
