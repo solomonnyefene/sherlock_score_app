@@ -33,7 +33,7 @@ module FilterTree
           GROUP BY group_id
         ) AS t2
         WHERE days_ago #{date_range.to_sql}
-      ].squish
+      ]
     end
 
     def user_sql
@@ -43,7 +43,7 @@ module FilterTree
           #{users_last_active}
         ) AS t
         WHERE days_ago #{date_range.to_sql}
-      ].squish
+      ]
     end
 
     private
@@ -54,7 +54,7 @@ module FilterTree
         FROM user_event_scores_by_day
         WHERE profile_id = #{db.escape(score_id)}
         GROUP BY user_id
-      ].squish
+      ]
     end
   end
 end

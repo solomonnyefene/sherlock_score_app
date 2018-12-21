@@ -135,7 +135,7 @@ RSpec.describe FilterTree::LastActiveFilter do
             GROUP BY user_id
           ) AS t
           WHERE days_ago IS NOT NULL
-        ].squish)
+        ])
       end
     end
 
@@ -156,7 +156,7 @@ RSpec.describe FilterTree::LastActiveFilter do
             INNER JOIN user_groups USING (user_id)
             GROUP BY group_id ) AS t2
             WHERE days_ago IS NOT NULL
-        ].squish)
+        ])
       end
     end
   end

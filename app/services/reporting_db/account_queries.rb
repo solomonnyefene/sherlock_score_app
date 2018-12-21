@@ -51,7 +51,7 @@ module ReportingDB
         ORDER BY score #{escape(order)}
         LIMIT ?
         OFFSET ?
-      ].squish, lookback, lookback, lookback, profile_id, lookback, lookback, profile_id,
+      ], lookback, lookback, lookback, profile_id, lookback, lookback, profile_id,
         lookback, lookback, profile_id, lookback, profile_id, display_trait, display_trait, limit, offset).to_a
     end
 
@@ -91,7 +91,7 @@ module ReportingDB
           AND group_id = ?
         GROUP BY days_ago
         ORDER BY days_ago
-      ].squish, lookback, profile_id, profile_id, profile_id, lookback, lookback, group_id).to_a
+      ], lookback, profile_id, profile_id, profile_id, lookback, lookback, group_id).to_a
     end
   end
 end

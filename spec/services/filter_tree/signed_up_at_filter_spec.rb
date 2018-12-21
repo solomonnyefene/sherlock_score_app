@@ -94,7 +94,7 @@ RSpec.describe FilterTree::SignedUpAtFilter do
               )
             ) * 1000 AS UNSIGNED
           ) IS NOT NULL
-        ].squish.gsub('( ', '(').gsub(' )', ')'))
+        ].gsub('( ', '(').gsub(' )', ')'))
       end
     end
 
@@ -165,7 +165,7 @@ RSpec.describe FilterTree::SignedUpAtFilter do
             ),
             min_created_at
           ) IS NOT NULL
-        ].squish.gsub('( ', '(').gsub(' )', ')'))
+        ].gsub('( ', '(').gsub(' )', ')'))
       end
     end
   end

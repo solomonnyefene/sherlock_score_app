@@ -59,7 +59,7 @@ module FilterTree
         WHERE #{negate ? 'NOT' : ''} (
           IFNULL(event_count, 0) #{frequency_sql}
         )
-      ].squish
+      ]
     end
 
     def user_sql
@@ -72,7 +72,7 @@ module FilterTree
         WHERE #{negate ? 'NOT' : ''} (
           IFNULL(event_count, 0) #{frequency_sql}
         )
-      ].squish
+      ]
     end
 
     def event_counts_by_user
@@ -84,7 +84,7 @@ module FilterTree
         WHERE event_id = #{db.escape(event)}
           #{date_range_sql}
         GROUP BY user_id
-      ].squish
+      ]
     end
 
     def frequency_sql

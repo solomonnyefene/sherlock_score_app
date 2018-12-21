@@ -67,7 +67,7 @@ module FilterTree
           GROUP BY group_id
         ) group_scores
         WHERE #{direction} AND #{where_sql}
-      ].squish
+      ]
     end
 
     def user_sql
@@ -80,7 +80,7 @@ module FilterTree
           FROM (#{user_scores}) user_scores
         ) user_scores_2
         WHERE #{direction} AND #{where_sql}
-      ].squish
+      ]
     end
 
     private
@@ -104,7 +104,7 @@ module FilterTree
           AND days_since_epoch < #{today}
           AND profile_id = #{db.escape(score.id)}
         GROUP BY user_id
-      ].squish
+      ]
     end
 
     def direction

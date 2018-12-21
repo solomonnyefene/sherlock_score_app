@@ -196,7 +196,7 @@ RSpec.describe FilterTree::LogicalOperator do
           AND user_id NOT IN (SELECT user_id FROM user_groups INNER JOIN group_blacklist USING (group_id))
         GROUP BY user_id
         HAVING COUNT(*) = 3
-      ].squish)
+      ])
     end
   end
 end

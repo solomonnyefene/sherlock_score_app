@@ -188,7 +188,7 @@ RSpec.describe FilterTree::Period::Preset do
       it 'returns the proper SQL' do
         expect(subject.to_sql).to eq(%[
           BETWEEN 1 AND 7
-        ].squish)
+        ])
       end
     end
   end

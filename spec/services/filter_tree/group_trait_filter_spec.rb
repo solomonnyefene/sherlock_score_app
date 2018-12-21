@@ -602,7 +602,7 @@ RSpec.describe FilterTree::GroupTraitFilter do
             WHERE trait_id = #{trait.id}
               AND (last_value IS NOT NULL)
           )
-        ].squish)
+        ])
       end
     end
 
@@ -619,7 +619,7 @@ RSpec.describe FilterTree::GroupTraitFilter do
             WHERE trait_id = #{trait.id}
               AND (last_value IS NOT NULL)
           )
-        ].squish)
+        ])
       end
     end
   end

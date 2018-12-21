@@ -61,7 +61,7 @@ class KmRegistrationsController < AuthenticatedController
       db.query(%[
         INSERT INTO config (timezone, lowercase_identifiers)
         VALUES (?, 1)
-      ].squish, timezone)
+      ], timezone)
     end
 
     true

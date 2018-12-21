@@ -534,7 +534,7 @@ RSpec.describe FilterTree::ScoreTrendFilter do
           ) user_scores_2
           WHERE score_change >= 0
           AND ABS(score_change) > 0.1
-        ].squish.gsub('( ', '(').gsub(' )', ')'))
+        ].gsub('( ', '(').gsub(' )', ')'))
       end
     end
 
@@ -582,7 +582,7 @@ RSpec.describe FilterTree::ScoreTrendFilter do
           ) group_scores
           WHERE score_change >= 0
           AND ABS(score_change) > 0.1
-        ].squish.gsub('( ', '(').gsub(' )', ')'))
+        ].gsub('( ', '(').gsub(' )', ')'))
       end
     end
   end

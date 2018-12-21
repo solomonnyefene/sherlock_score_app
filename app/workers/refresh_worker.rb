@@ -86,22 +86,22 @@ class RefreshWorker
       # Delete relevant `profile_users`
       db.query(%[
         DELETE FROM profile_users WHERE profile_id = ?
-      ].squish, score.id)
+      ], score.id)
 
       db.query(%[
         INSERT IGNORE INTO profile_users (user_id, profile_id)
         SELECT user_id, #{score.id} FROM (#{filter_tree.to_sql}) subjects
-      ].squish)
+      ])
     else
       # Delete relevant `profile_users`
       db.query(%[
         DELETE FROM profile_users WHERE profile_id = ?
-      ].squish, score.id)
+      ], score.id)
 
       db.query(%[
         INSERT INTO profile_users(user_id, profile_id)
         SELECT id as user_id, #{score.id} FROM users
-      ].squish)
+      ])
     end
   end
 
@@ -113,7 +113,7 @@ class RefreshWorker
       db.query(%[
         DELETE FROM segment_previous_#{subject}s
         WHERE profile_id = ?
-      ].squish, score.id)
+      ], score.id)
 
       # swap current users to previous users
       db.query(%[
@@ -122,13 +122,13 @@ class RefreshWorker
           SELECT segment_id, #{subject}_id, profile_id
           FROM segment_current_#{subject}s
           WHERE profile_id = ?
-      ].squish, score.id)
+      ], score.id)
 
       # delete current users
       db.query(%[
         DELETE FROM segment_current_#{subject}s
         WHERE profile_id = ?
-      ].squish, score.id)
+      ], score.id)
     end
 
     segments.each do |segment|
@@ -140,7 +140,7 @@ class RefreshWorker
         (segment_id, #{subject}_id, profile_id)
           SELECT #{segment.id}, #{subject}_id, #{score.id}
           FROM (#{segment_filter_tree(segment).to_sql}) subjects
-      ].squish)
+      ])
 
       # TODO: anyway to handle segment error?
 

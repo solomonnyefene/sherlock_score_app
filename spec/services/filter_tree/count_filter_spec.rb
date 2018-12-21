@@ -146,7 +146,7 @@ RSpec.describe FilterTree::CountFilter do
               GROUP BY group_id
               HAVING count > 10
             ) AS total_users_query
-          ].squish)
+          ])
         end
       end
 
@@ -173,7 +173,7 @@ RSpec.describe FilterTree::CountFilter do
               GROUP BY group_id
               HAVING count > 10
             ) AS active_users_query
-          ].squish)
+          ])
         end
       end
     end
