@@ -13,7 +13,7 @@ module ReportingDB
         ].squish
       end
 
-      active = active_users ? ' AND scores.score > 0 ' : ''
+      active = active_users ? ' AND score > 0 ' : ''
 
       group = if group_id
         %[
@@ -28,33 +28,14 @@ module ReportingDB
           users.id AS id,
           tracking_id,
           email.last_value AS email,
-          scores.*,
-          scores.score - scores.score_yesterday AS score_change,
+          user_calculations.*,
+          score - score_yesterday AS score_change,
           #{tenure_expr('first_seen.last_value')} AS first_seen,
           last_seen.last_seen AS last_seen
         FROM users
         INNER JOIN profile_users ON users.id = profile_users.user_id
+        LEFT JOIN user_calculations USING (user_id, profile_id)
         #{group}
-        LEFT JOIN (
-          SELECT
-            user_id,
-            1 - EXP(SUM(IF(days_since_epoch >= #{today} - ?, score, 0))
-                    * (SELECT -lambda FROM score_parameters
-                       WHERE duration = ?
-                       AND profile_id = ?))
-              AS score,
-            1 - EXP(SUM(IF(days_since_epoch >= #{today - 1} - ? AND
-                           days_since_epoch < #{today - 1}, score, 0))
-                    * (SELECT -lambda FROM score_parameters
-                       WHERE duration = ?
-                       AND profile_id = ?))
-              AS score_yesterday
-          FROM user_event_scores_by_day
-          WHERE days_since_epoch >= #{today} - ? * 2
-            AND days_since_epoch < #{today}
-            AND profile_id = ?
-          GROUP BY user_id
-        ) scores ON users.id = scores.user_id
         LEFT JOIN (
           SELECT user_id, #{last_active_expr} AS last_seen
           FROM user_event_counts_by_day
@@ -74,8 +55,7 @@ module ReportingDB
         ORDER BY `#{escape(by)}` #{escape(order)}, email DESC
         LIMIT ?
         OFFSET ?
-      ].squish, lookback, lookback, profile_id, lookback, lookback,
-        profile_id, lookback, profile_id, profile_id, limit, offset).to_a
+      ].squish, profile_id, limit, offset).to_a
     end
 
     def user_search(query, profile_id, lookback, limit: 4, offset: 0)
@@ -85,39 +65,19 @@ module ReportingDB
           tracking_id,
           tv.value AS email,
           score,
-          (score - score_last_period) as score_change
+          (score - score_yesterday) as score_change
         FROM users
         LEFT JOIN user_trait_values utv
            ON utv.user_id = users.id
           AND utv.trait_id = (SELECT id FROM user_traits WHERE name = 'email')
         LEFT JOIN trait_values tv ON tv.id = last_value_id
-        LEFT JOIN (
-          SELECT
-            user_id,
-            1 - EXP(SUM(IF(days_since_epoch >= #{today} - ?, score, 0))
-                    * (SELECT -lambda FROM score_parameters
-                       WHERE duration = ?
-                       AND profile_id = ?))
-              AS score,
-            1 - EXP(SUM(IF(days_since_epoch < #{today} - ?, score, 0))
-                    * (SELECT -lambda FROM score_parameters
-                        WHERE duration = ?
-                        AND profile_id = ?))
-              AS score_last_period
-          FROM user_event_scores_by_day
-          WHERE days_since_epoch >= #{today} - ? * 2
-            AND profile_id = ?
-            AND user_id NOT IN (#{BLACKLISTED_USERS})
-            AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
-          GROUP BY user_id
-        ) user_scores ON user_scores.user_id = users.id
+        LEFT JOIN user_calculations ON users.id = user_calculations.user_id AND profile_id = ?
         WHERE LOWER(tv.value) LIKE LOWER(CONCAT('%', ?, '%'))
           OR LOWER(tracking_id) LIKE LOWER(CONCAT('%', ?, '%'))
         ORDER BY score DESC
         LIMIT ?
         OFFSET ?
-      ].squish, lookback, lookback, profile_id, lookback, lookback,
-        profile_id, lookback, profile_id, query, query, limit, offset).to_a
+      ].squish, profile_id, query, query, limit, offset).to_a
     end
 
     def user_adoption_rate(profile_id, user_id, lookback)
