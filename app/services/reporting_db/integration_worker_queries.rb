@@ -123,19 +123,11 @@ module ReportingDB
       ].squish, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, profile_id, profile_id).to_a
     end
 
-    def all_groups(trait_scope:, **options)
-      if trait_scope == 'group'
-        all_groups_with_group_scoped_name(**options)
-      else
-        all_groups_with_user_scoped_name(**options)
-      end
-    end
-
-    def all_groups_with_user_scoped_name(profile_id:, display_trait:, id_trait:, lookback: 7)
+    def all_groups(profile_id:, display_trait:, trait_scope:, id_trait:, lookback: 7)
       query(%[
         SELECT
           user_groups.group_id AS id,
-          MIN(tv.value) AS name,
+          MIN(#{trait_scope}_name.last_value) AS name,
           MIN(tvid.value) AS id_trait_value,
           IFNULL(AVG(IF(score > 0, score, NULL)), 0) AS score,
           AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_yesterday,
@@ -175,10 +167,12 @@ module ReportingDB
             AND profile_id = ?
           GROUP BY user_id
         ) user_scores USING (user_id)
-        LEFT JOIN user_trait_values utv
-          ON utv.user_id = user_scores.user_id
-         AND utv.trait_id = (SELECT id FROM user_traits WHERE name = ?)
-        LEFT JOIN trait_values tv ON tv.id = utv.last_value_id
+        LEFT JOIN user_traits_with_values user_name
+          ON user_name.user_id = user_groups.user_id
+         AND user_name.trait_name = ?
+        LEFT JOIN group_traits_with_values group_name
+          ON group_name.group_id = user_groups.group_id
+          AND group_name.trait_name = ?
         LEFT JOIN user_trait_values utvid
           ON utvid.user_id = user_scores.user_id
          AND utvid.trait_id = (SELECT id FROM user_traits WHERE name = ?)
@@ -192,79 +186,7 @@ module ReportingDB
         WHERE profile_id = ?
         GROUP BY user_groups.group_id
       ].squish, lookback, lookback, profile_id, lookback, lookback, profile_id,
-        lookback, lookback, profile_id, lookback, profile_id, display_trait, id_trait, profile_id, profile_id).to_a
-    end
-
-    def all_groups_with_group_scoped_name(profile_id:, display_trait:, id_trait:, lookback: 7)
-      query(%[
-        SELECT
-          tv.value AS name,
-          id_trait_value,
-          group_scores.*,
-          tracking_id,
-          segments
-        FROM (
-          SELECT
-            user_groups.group_id AS id,
-            MIN(tvid.value) AS id_trait_value,
-            IFNULL(AVG(IF(score > 0, score, NULL)), 0) AS score,
-            AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_yesterday,
-            AVG(IF(score_last_period > 0, score_last_period, NULL)) AS score_last_period,
-            AVG(IF(score > 0, score, NULL)) - AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_change,
-            IFNULL(SUM(score), 0) AS total_score,
-            COUNT(*) AS total_users,
-            SUM(IF(score > 0, 1, 0)) AS active_users,
-            (SUM(IF(score > 0, 1, 0)) / COUNT(*)) AS active_user_percentage
-          FROM user_groups
-          INNER JOIN profile_users
-            ON user_groups.user_id = profile_users.user_id
-          LEFT JOIN user_trait_values utvid
-            ON utvid.user_id = profile_users.user_id
-           AND utvid.trait_id = (SELECT id FROM user_traits WHERE name = ?)
-          LEFT JOIN trait_values tvid ON tvid.id = utvid.last_value_id
-          LEFT JOIN (
-            SELECT
-              user_id,
-              1 - EXP(SUM(IF(days_since_epoch >= #{today} - ?, score, 0))
-                      * (SELECT -lambda FROM score_parameters
-                         WHERE duration = ?
-                         AND profile_id = ?))
-                AS score,
-              1 - EXP(SUM(IF(days_since_epoch >= #{today - 1} - ? AND
-                             days_since_epoch < #{today - 1}, score, 0))
-                      * (SELECT -lambda FROM score_parameters
-                         WHERE duration = ?
-                         AND profile_id = ?))
-                AS score_yesterday,
-              1 - EXP(SUM(IF(days_since_epoch < #{today} - ?, score, 0))
-                      * (SELECT -lambda FROM score_parameters
-                         WHERE duration = ?
-                         AND profile_id = ?))
-                AS score_last_period
-            FROM user_event_scores_by_day
-            WHERE days_since_epoch >= #{today} - ? * 2
-              AND days_since_epoch < #{today}
-              AND profile_id = ?
-            GROUP BY user_id
-          ) user_scores
-            ON user_scores.user_id = user_groups.user_id
-          WHERE profile_id = ?
-          GROUP BY user_groups.group_id
-        ) group_scores
-        INNER JOIN groups USING (id)
-        LEFT JOIN group_trait_values gtv
-          ON gtv.group_id = group_scores.id
-         AND gtv.trait_id = (SELECT id FROM group_traits WHERE name = ?)
-        LEFT JOIN trait_values tv ON tv.id = gtv.last_value_id
-        LEFT JOIN (
-          SELECT group_id, GROUP_CONCAT(segment_id) as segments
-          FROM segment_current_groups
-          WHERE profile_id = ?
-          GROUP BY group_id
-        ) group_segments ON group_segments.group_id = groups.id
-      ].squish, id_trait, lookback, lookback, profile_id, lookback, lookback, profile_id,
-        lookback, lookback, profile_id, lookback, profile_id, profile_id,
-        display_trait, profile_id).to_a
+        lookback, lookback, profile_id, lookback, profile_id, display_trait, display_trait, id_trait, profile_id, profile_id).to_a
     end
   end
 end
