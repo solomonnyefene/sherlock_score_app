@@ -41,40 +41,12 @@ module ReportingDB
           score_yesterday,
           score_last_period,
           score - score_yesterday AS score_change,
-          (
-            SELECT last_value
-            FROM user_traits_with_values
-            WHERE trait_name = 'email' AND user_id = ?
-          ) AS email
+          utv.last_value AS email
         FROM users
-        LEFT JOIN (
-          SELECT
-            user_id,
-            1 - EXP(SUM(IF(days_since_epoch >= #{today} - ?, score, 0))
-                    * (SELECT -lambda FROM score_parameters
-                       WHERE duration = ?
-                       AND profile_id = ?))
-              AS score,
-            1 - EXP(SUM(IF(days_since_epoch >= #{today - 1} - ? AND
-                           days_since_epoch < #{today - 1}, score, 0))
-                    * (SELECT -lambda FROM score_parameters
-                       WHERE duration = ?
-                       AND profile_id = ?))
-              AS score_yesterday,
-            1 - EXP(SUM(IF(days_since_epoch < #{today} - ?, score, 0))
-                    * (SELECT -lambda FROM score_parameters
-                       WHERE duration = ?
-                       AND profile_id = ?))
-              AS score_last_period
-          FROM user_event_scores_by_day
-          WHERE days_since_epoch >= #{today} - ? * 2
-            AND days_since_epoch < #{today}
-            AND profile_id = ?
-          GROUP BY user_id
-        ) user_scores ON users.id = user_scores.user_id
+        LEFT JOIN user_calculations ON user_id = id AND profile_id = ?
+        INNER JOIN user_traits_with_values utv ON id = utv.user_id AND trait_name = 'email'
         WHERE id = ?
-      ].squish, user_id, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, lookback,
-        profile_id, lookback, profile_id, user_id).to_a.first
+      ].squish, profile_id, user_id).to_a.first
     end
     # Returns first and last values for a user's traits:
     #   campaign_name, campaign_medium, site_referrer, url, device_type, channel,
@@ -100,7 +72,7 @@ module ReportingDB
           trait_name name,
           last_value value
         FROM user_traits_with_values
-        WHERE user_id = ?;
+        WHERE user_id = ?
       ].squish, user_id)
     end
 
