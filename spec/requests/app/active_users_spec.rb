@@ -12,7 +12,6 @@ RSpec.describe 'GET /app/scores/:score_id/active_users/:id' do
   let!(:user) do
     fixtures
       .user('foo@bar.com', id = 1)
-      .traits(email: 'foo@bar.com')
       .profiles(score.id)
       .events_by_day({ event => -1 })
   end
