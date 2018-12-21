@@ -6,9 +6,7 @@ namespace :scores do
         begin
           connection = ReportingDB::Connection.new(product.reporting_database, product.timezone)
 
-          scores = connection.query(%[
-            SELECT DISTINCT(profile_id) FROM profile_users;
-          ].squish)
+          scores = connection.query('SELECT DISTINCT(profile_id) FROM profile_users')
 
           scores.each do |score|
             next if Score.find_by(id: score['profile_id'])

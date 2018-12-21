@@ -21,7 +21,7 @@ namespace :segments do
                 SELECT DISTINCT(segment_id)
                 FROM #{table}
                 WHERE profile_id = ?;
-              ].squish, score.id).map { |result| result['segment_id'] }
+              ], score.id).map { |result| result['segment_id'] }
 
               orphan_ids = segment_ids.select do |id|
                 !existing_segments.include?(id)
@@ -31,7 +31,7 @@ namespace :segments do
                 db.query(%[
                   DELETE FROM #{table}
                   WHERE segment_id IN (#{orphan_ids.join(', ')});
-                ].squish)
+                ])
               end
             end
           end
