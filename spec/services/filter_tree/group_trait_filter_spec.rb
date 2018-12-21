@@ -579,7 +579,7 @@ RSpec.describe FilterTree::GroupTraitFilter do
     let!(:trait) { fixtures.group_trait(property_name) }
     let(:property_index) { trait.id }
 
-    subject do
+    let(:filter) do
       described_class.new(
         type: 'group_trait',
         db: db,
@@ -589,11 +589,13 @@ RSpec.describe FilterTree::GroupTraitFilter do
       )
     end
 
+    subject { normalize_sql(filter.to_sql) }
+
     context 'when given a trait ID' do
       let(:property) { property_index }
 
       it 'returns the appropriate sql' do
-        expect(subject.to_sql).to eq(%[
+        expect(subject).to eq(normalize_sql(%[
           SELECT DISTINCT user_id
           FROM user_groups
           WHERE group_id IN (
@@ -602,7 +604,7 @@ RSpec.describe FilterTree::GroupTraitFilter do
             WHERE trait_id = #{trait.id}
               AND (last_value IS NOT NULL)
           )
-        ])
+        ]))
       end
     end
 
@@ -610,7 +612,7 @@ RSpec.describe FilterTree::GroupTraitFilter do
       let(:property) { property_name }
 
       it 'returns the appropriate sql' do
-        expect(subject.to_sql).to eq(%[
+        expect(subject).to eq(normalize_sql(%[
           SELECT DISTINCT user_id
           FROM user_groups
           WHERE group_id IN (
@@ -619,7 +621,7 @@ RSpec.describe FilterTree::GroupTraitFilter do
             WHERE trait_id = #{trait.id}
               AND (last_value IS NOT NULL)
           )
-        ])
+        ]))
       end
     end
   end

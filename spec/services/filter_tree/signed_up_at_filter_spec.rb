@@ -50,7 +50,7 @@ RSpec.describe FilterTree::SignedUpAtFilter do
     before { Timecop.freeze('2018-11-29T00:00:00Z') }
     after  { Timecop.return }
 
-    subject do
+    let(:filter) do
       described_class.new(
         type: 'signed_up_at',
         date_range: {
@@ -63,11 +63,13 @@ RSpec.describe FilterTree::SignedUpAtFilter do
       )
     end
 
+    subject { normalize_sql(filter.to_sql) }
+
     context 'when user-scoped' do
       let(:scope) { 'user' }
 
       it 'returns the correct SQL' do
-        expect(subject.to_sql.gsub('( ', '(').gsub(' )', ')')).to eq(%[
+        expect(subject).to eq(normalize_sql(%[
           SELECT users.id AS user_id
           FROM users
           INNER JOIN user_trait_values utv
@@ -94,7 +96,7 @@ RSpec.describe FilterTree::SignedUpAtFilter do
               )
             ) * 1000 AS UNSIGNED
           ) IS NOT NULL
-        ].gsub('( ', '(').gsub(' )', ')'))
+        ]))
       end
     end
 
@@ -102,7 +104,7 @@ RSpec.describe FilterTree::SignedUpAtFilter do
       let(:scope) { 'account' }
 
       it 'returns the correct SQL' do
-        expect(subject.to_sql.gsub('( ', '(').gsub(' )', ')')).to eq(%[
+        expect(subject).to eq(normalize_sql(%[
           SELECT groups.id AS group_id
           FROM groups
           LEFT JOIN group_trait_values gtv
@@ -165,7 +167,7 @@ RSpec.describe FilterTree::SignedUpAtFilter do
             ),
             min_created_at
           ) IS NOT NULL
-        ].gsub('( ', '(').gsub(' )', ')'))
+        ]))
       end
     end
   end

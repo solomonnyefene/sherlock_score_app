@@ -153,15 +153,17 @@ RSpec.describe FilterTree::LogicalOperator do
       ]
     end
 
-    subject do
+    let(:filter) do
       described_class.new(type: 'and', operands: operands, db: db, timezone: 'UTC')
     end
+
+    subject { normalize_sql(filter.to_sql) }
 
     before { Timecop.freeze('2018-11-12') } # 17847 days since epoch
     after { Timecop.return }
 
     it 'unions the sql of its operands' do
-      expect(subject.to_sql).to eq(%[
+      expect(subject).to eq(normalize_sql(%[
         SELECT user_id FROM (
           (
             SELECT id AS user_id
@@ -196,7 +198,7 @@ RSpec.describe FilterTree::LogicalOperator do
           AND user_id NOT IN (SELECT user_id FROM user_groups INNER JOIN group_blacklist USING (group_id))
         GROUP BY user_id
         HAVING COUNT(*) = 3
-      ])
+      ]))
     end
   end
 end
