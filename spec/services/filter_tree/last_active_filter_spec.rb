@@ -108,7 +108,7 @@ RSpec.describe FilterTree::LastActiveFilter do
     before { Timecop.freeze('2018-11-29T00:00:00Z') }
     after  { Timecop.return }
 
-    subject do
+    let(:filter) do
       described_class.new(
         type: 'last_active',
         score_id: 1,
@@ -122,11 +122,13 @@ RSpec.describe FilterTree::LastActiveFilter do
       )
     end
 
+    subject { normalize_sql(filter.to_sql) }
+
     context 'when user-scoped' do
       let(:scope) { 'user' }
 
       it 'returns the correct SQL' do
-        expect(subject.to_sql).to eq(%[
+        expect(subject).to eq(normalize_sql(%[
           SELECT user_id
           FROM (
             SELECT user_id, 17864 - MAX(days_since_epoch) AS days_ago
@@ -135,7 +137,7 @@ RSpec.describe FilterTree::LastActiveFilter do
             GROUP BY user_id
           ) AS t
           WHERE days_ago IS NOT NULL
-        ].squish)
+        ]))
       end
     end
 
@@ -143,7 +145,7 @@ RSpec.describe FilterTree::LastActiveFilter do
       let(:scope) { 'account' }
 
       it 'returns the correct SQL' do
-        expect(subject.to_sql).to eq(%[
+        expect(subject).to eq(normalize_sql(%[
           SELECT group_id
           FROM (
             SELECT group_id, MIN(days_ago) AS days_ago
@@ -156,7 +158,7 @@ RSpec.describe FilterTree::LastActiveFilter do
             INNER JOIN user_groups USING (user_id)
             GROUP BY group_id ) AS t2
             WHERE days_ago IS NOT NULL
-        ].squish)
+        ]))
       end
     end
   end

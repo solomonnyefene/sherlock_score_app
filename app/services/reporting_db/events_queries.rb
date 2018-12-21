@@ -48,7 +48,7 @@ module ReportingDB
           AND profile_users.user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
         GROUP BY weeks_ago
         ORDER BY weeks_ago DESC;
-      ].squish, profile_id, event_id).to_a
+      ], profile_id, event_id).to_a
     end
 
     def people_over_time_for_event(event_id:, profile_id:)
@@ -65,7 +65,7 @@ module ReportingDB
           AND profile_users.user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
         GROUP BY weeks_ago
         ORDER BY weeks_ago DESC
-      ].squish, profile_id, event_id).to_a
+      ], profile_id, event_id).to_a
     end
 
     def updated_at
@@ -78,7 +78,7 @@ module ReportingDB
         FROM user_event_counts_all_time
         WHERE count > 0
         LIMIT 1
-      ].squish).to_a.any?
+      ]).to_a.any?
     end
 
     def select_all_events
@@ -110,7 +110,7 @@ module ReportingDB
         ORDER BY users DESC
         LIMIT ?
         OFFSET ?
-      ].squish, lookback, query, limit, offset)
+      ], lookback, query, limit, offset)
     end
 
     private
@@ -128,7 +128,7 @@ module ReportingDB
                     WHERE days_since_epoch = #{today}
                     GROUP BY event_id, user_id
                   )
-                ].squish
+                ]
               else
                 %[
                   (
@@ -138,7 +138,7 @@ module ReportingDB
                       AND days_since_epoch < #{today}
                     GROUP BY event_id, user_id
                   )
-                ].squish
+                ]
               end
 
       args = [score_lookback, profile_id, score_lookback, profile_id, profile_id]
@@ -150,7 +150,7 @@ module ReportingDB
                     FROM user_groups
                     WHERE group_id = #{escape(group_id)}
                   )
-                ].squish
+                ]
               else
                 '1=1'
               end
@@ -166,7 +166,7 @@ module ReportingDB
                         WHERE segment_id = #{escape(group_segment)}
                       )
                     )
-                  ].squish
+                  ]
                 elsif user_segment
                   %[
                     users.id IN (
@@ -174,7 +174,7 @@ module ReportingDB
                       FROM segment_current_users
                       WHERE segment_id = #{escape(user_segment)}
                     )
-                  ].squish
+                  ]
                 else
                   '1=1'
                 end
@@ -197,7 +197,7 @@ module ReportingDB
         ORDER BY `#{escape(by)}` #{escape(order)}
         LIMIT #{escape(limit)}
         OFFSET #{escape(offset)}
-      ].squish
+      ]
 
       select = count ? 'COUNT(events.id)' : %[
         events.id,
@@ -210,7 +210,7 @@ module ReportingDB
         IFNULL(event_weights.weight, 0) * IFNULL(total_events, 0) AS total_score,
         IFNULL(active_groups, 0) AS active_groups,
         IFNULL(avg_times_per_group, 0) AS avg_times_per_group
-      ].squish
+      ]
 
       join = active_users ? 'INNER JOIN' : 'LEFT JOIN'
 
@@ -258,7 +258,7 @@ module ReportingDB
         AND event_weights.profile_id = ?
         WHERE #{where}
         #{sort}
-      ].squish, *args).to_a
+      ], *args).to_a
     end
   end
 end

@@ -10,7 +10,7 @@ module ReportingDB
             FROM segment_current_users
             WHERE segment_id = #{escape(segment_id)}
           )
-        ].squish
+        ]
       end
 
       active = active_users ? ' AND score > 0 ' : ''
@@ -20,7 +20,7 @@ module ReportingDB
           INNER JOIN user_groups
           ON user_groups.user_id = users.id
           AND user_groups.group_id = #{escape(group_id)}
-        ].squish
+        ]
       end
 
       query(%[
@@ -55,7 +55,7 @@ module ReportingDB
         ORDER BY `#{escape(by)}` #{escape(order)}, email DESC
         LIMIT ?
         OFFSET ?
-      ].squish, profile_id, limit, offset).to_a
+      ], profile_id, limit, offset).to_a
     end
 
     def user_search(query, profile_id, lookback, limit: 5, offset: 0)
@@ -81,7 +81,7 @@ module ReportingDB
         ORDER BY score DESC
         LIMIT ?
         OFFSET ?
-      ].squish, profile_id, query, query, query, limit, offset).to_a
+      ], profile_id, query, query, query, limit, offset).to_a
     end
 
     def user_adoption_rate(profile_id, user_id, lookback)
@@ -99,7 +99,7 @@ module ReportingDB
           ON event_weights.event_id = event_counts.event_id
           AND event_counts.user_id = ?
         WHERE profile_id = ?
-      ].squish, user_id, lookback, user_id, profile_id).first
+      ], user_id, lookback, user_id, profile_id).first
     end
 
     def user_stats(profile_id, lookback, segment_id: nil, active_users: false)
@@ -110,7 +110,7 @@ module ReportingDB
             FROM segment_current_users
             WHERE segment_id = #{escape(segment_id)}
           )
-        ].squish
+        ]
       end
       
       active = active_users ? ' AND score > 0 ' : ''
@@ -168,7 +168,7 @@ module ReportingDB
           AND users.id NOT IN (#{BLACKLISTED_GROUP_USERS})
           #{segment}
           #{active}
-      ].squish, profile_id, profile_id, lookback, lookback, profile_id, lookback, lookback,
+      ], profile_id, profile_id, lookback, lookback, profile_id, lookback, lookback,
         profile_id, lookback, profile_id, profile_id, profile_id).to_a.first
     end
 
@@ -180,7 +180,7 @@ module ReportingDB
             FROM segment_current_users
             WHERE segment_id = #{escape(segment_id)}
           )
-        ].squish
+        ]
       end
 
       group = if group_id
@@ -188,7 +188,7 @@ module ReportingDB
           INNER JOIN user_groups
           ON user_groups.user_id = users.id
           AND user_groups.group_id = #{escape(group_id)}
-        ].squish
+        ]
       end
       
       if active_users
@@ -215,7 +215,7 @@ module ReportingDB
             AND score > 0
             AND user_id NOT IN (#{BLACKLISTED_USERS})
             AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
-        ].squish, lookback, lookback, profile_id,
+        ], lookback, lookback, profile_id,
           lookback, profile_id, profile_id).first.values.first.to_i
       end
 
@@ -228,7 +228,7 @@ module ReportingDB
           AND id NOT IN (#{BLACKLISTED_USERS})
           AND id NOT IN (#{BLACKLISTED_GROUP_USERS})
           #{segment}
-      ].squish, profile_id).first.values.first.to_i
+      ], profile_id).first.values.first.to_i
     end
 
     def count_new_users(profile_id:, segment_id: nil)
@@ -239,7 +239,7 @@ module ReportingDB
             FROM segment_current_users
             WHERE segment_id = #{escape(segment_id)}
           )
-        ].squish
+        ]
       end
 
       query(%[
@@ -264,7 +264,7 @@ module ReportingDB
         AND user_id NOT IN (#{BLACKLISTED_USERS})
         AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
         #{segment}
-      ].squish, profile_id).first.values.first.to_i
+      ], profile_id).first.values.first.to_i
     end
   end
 end

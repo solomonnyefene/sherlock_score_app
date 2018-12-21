@@ -25,7 +25,7 @@ module ReportingDB
         ORDER BY score #{escape(order)}
         LIMIT ?
         OFFSET ?
-      ].squish, profile_id, display_trait, display_trait, limit, offset).to_a
+      ], profile_id, display_trait, display_trait, limit, offset).to_a
     end
 
     def score_over_time_for_account(profile_id, group_id, lookback: 7)
@@ -64,7 +64,7 @@ module ReportingDB
           AND group_id = ?
         GROUP BY days_ago
         ORDER BY days_ago
-      ].squish, lookback, profile_id, profile_id, profile_id, lookback, lookback, group_id).to_a
+      ], lookback, profile_id, profile_id, profile_id, lookback, lookback, group_id).to_a
     end
   end
 end

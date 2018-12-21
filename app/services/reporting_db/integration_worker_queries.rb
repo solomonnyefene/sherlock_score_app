@@ -28,7 +28,7 @@ module ReportingDB
           ON e.user_id = users.id
           AND e.trait_name = 'email'
         WHERE segment_id = ? AND profile_id = ?
-      ].squish, lookback, profile_id, lookback, profile_id, segment_id, profile_id).to_a
+      ], lookback, profile_id, lookback, profile_id, segment_id, profile_id).to_a
     end
 
     def dropped_subjects(segment_id:, profile_id:, lookback: 7)
@@ -59,7 +59,7 @@ module ReportingDB
           ON e.user_id = users.id
           AND e.trait_name = 'email'
         WHERE segment_id = ? AND profile_id = ?
-      ].squish, lookback, profile_id, lookback, profile_id, segment_id, profile_id).to_a
+      ], lookback, profile_id, lookback, profile_id, segment_id, profile_id).to_a
     end
 
     def all_users(profile_id:, lookback: 7)
@@ -120,7 +120,7 @@ module ReportingDB
           FROM user_groups
           GROUP BY user_id
         ) group_membership ON group_membership.user_id = users.id
-      ].squish, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, profile_id, profile_id).to_a
+      ], lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, profile_id, profile_id).to_a
     end
 
     def all_groups(profile_id:, display_trait:, trait_scope:, id_trait:, lookback: 7)
@@ -185,7 +185,7 @@ module ReportingDB
         ) group_segments ON group_segments.group_id = user_groups.group_id
         WHERE profile_id = ?
         GROUP BY user_groups.group_id
-      ].squish, lookback, lookback, profile_id, lookback, lookback, profile_id,
+      ], lookback, lookback, profile_id, lookback, lookback, profile_id,
         lookback, lookback, profile_id, lookback, profile_id, display_trait, display_trait, id_trait, profile_id, profile_id).to_a
     end
   end

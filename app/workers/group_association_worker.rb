@@ -22,7 +22,7 @@ class GroupAssociationWorker
           LEFT JOIN groups ON groups.tracking_id = trait_values.value
           WHERE user_trait_values.trait_id = (SELECT id FROM user_traits WHERE name = ?)
             AND (groups.id IS NULL OR groups.id >= ?)
-        ].squish, @product.id_trait, MIN_IMPLICIT_GROUP_ID)
+        ], @product.id_trait, MIN_IMPLICIT_GROUP_ID)
 
         next_implicit_id = MIN_IMPLICIT_GROUP_ID
         implicit_groups_with_ids = implicit_groups.map do |row|
@@ -57,7 +57,7 @@ class GroupAssociationWorker
             FROM user_traits
             WHERE name = ?
           )
-        ].squish, @product.id_trait)
+        ], @product.id_trait)
       end
 
       logfmt(msg: "Rebuilt #{TABLE_NAME} table")

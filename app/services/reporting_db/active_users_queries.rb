@@ -74,7 +74,7 @@ module ReportingDB
         ORDER BY `#{escape(by)}` #{escape(order)}, email DESC
         LIMIT ?
         OFFSET ?
-      ].squish, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, lookback,
+      ], lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, lookback,
         profile_id, lookback, profile_id, limit, offset).to_a
     end
 
@@ -100,7 +100,7 @@ module ReportingDB
         WHERE profile_id = ?
           AND profile_users.user_id NOT IN (#{BLACKLISTED_USERS})
           AND profile_users.user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
-      ].squish, profile_id, lookback, profile_id).first.values.first
+      ], profile_id, lookback, profile_id).first.values.first
     end
 
     # Returns the email and score for the top active users by score
@@ -160,7 +160,7 @@ module ReportingDB
         ORDER BY score #{escape(order)}
         LIMIT ?
         OFFSET ?
-      ].squish, lookback, lookback, lookback, profile_id, lookback, lookback,
+      ], lookback, lookback, lookback, profile_id, lookback, lookback,
         profile_id, lookback, lookback, profile_id, lookback, profile_id, limit, offset).to_a
     end
 
@@ -232,7 +232,7 @@ module ReportingDB
           AND score_table.user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
         ORDER BY count DESC
         LIMIT ?
-      ].squish, event_id, lookback, lookback, lookback, profile_id, lookback, lookback,
+      ], event_id, lookback, lookback, lookback, profile_id, lookback, lookback,
         profile_id, lookback, lookback, profile_id, lookback, profile_id, limit).to_a
     end
 
@@ -298,7 +298,7 @@ module ReportingDB
         ORDER BY score DESC
         LIMIT ?
         OFFSET ?
-      ].squish, lookback, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback,
+      ], lookback, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback,
         lookback, profile_id, lookback, profile_id, profile_id, email, email, limit, offset).to_a
     end
 
@@ -318,7 +318,7 @@ module ReportingDB
         SELECT id, name
         FROM events
         WHERE id IN (SELECT event_id FROM event_weights WHERE profile_id = #{escape(profile_id)})
-      ].squish).to_a.each_with_object({}) do |row, acc|
+      ]).to_a.each_with_object({}) do |row, acc|
         acc[row['id']] = row['name']
       end
     end
@@ -327,21 +327,21 @@ module ReportingDB
       query(%[
         SELECT user_id
         FROM user_blacklist
-      ].squish).to_a
+      ]).to_a
     end
 
     def blacklist_user(user_id, profile_id)
       query(%[
         INSERT IGNORE INTO user_blacklist(user_id)
         VALUES (?)
-      ].squish, user_id).to_a.first
+      ], user_id).to_a.first
     end
 
     def whitelist_user(user_id, profile_id)
       query(%[
         DELETE FROM user_blacklist
         WHERE user_id = ?
-      ].squish, user_id).to_a.first
+      ], user_id).to_a.first
     end
 
     def user_blacklisted?(user_id, profile_id)
@@ -349,7 +349,7 @@ module ReportingDB
         SELECT user_id
         FROM user_blacklist
         WHERE user_id = ?
-      ].squish, user_id).to_a.first.present?
+      ], user_id).to_a.first.present?
     end
   end
 end

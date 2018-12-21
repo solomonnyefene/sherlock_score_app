@@ -30,7 +30,7 @@ module ReportingDB
         WHERE profile_id = ?
           AND segment_id = ?
           AND group_id NOT IN (#{BLACKLISTED_GROUPS})
-      ].squish, profile_id, segment_id).to_a.first['count'].to_i
+      ], profile_id, segment_id).to_a.first['count'].to_i
     end
 
     def count_user_segment_subjects(profile_id:, segment_id:, **options)
@@ -41,7 +41,7 @@ module ReportingDB
           AND segment_id = ?
           AND user_id NOT IN (#{BLACKLISTED_USERS})
           AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
-      ].squish, profile_id, segment_id).to_a.first['count'].to_i
+      ], profile_id, segment_id).to_a.first['count'].to_i
     end
 
     def segment_subject_summary(scope:, **args)
@@ -81,7 +81,7 @@ module ReportingDB
         ORDER BY `#{escape(by)}` #{escape(order)}
         LIMIT ?
         OFFSET ?
-      ].squish, lookback, profile_id, lookback, profile_id, profile_id, limit, offset).to_a
+      ], lookback, profile_id, lookback, profile_id, profile_id, limit, offset).to_a
     end
 
     def segment_users(profile_id:, segment_id:, lookback:, limit: 50, offset: 0, order: 'DESC', by: 'score', **options)
@@ -135,7 +135,7 @@ module ReportingDB
         ORDER BY `#{escape(by)}` #{escape(order)}, email DESC
         LIMIT ?
         OFFSET ?
-      ].squish, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, lookback,
+      ], lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, lookback,
         profile_id, lookback, profile_id, segment_id, profile_id, limit, offset).to_a
     end
 
@@ -176,7 +176,7 @@ module ReportingDB
         ORDER BY `#{escape(by)}` #{escape(order)}
         LIMIT ?
         OFFSET ?
-      ].squish, lookback, profile_id, lookback, profile_id, profile_id, limit, offset).to_a
+      ], lookback, profile_id, lookback, profile_id, profile_id, limit, offset).to_a
     end
 
     def segment_account_info(profile_id)
@@ -188,7 +188,7 @@ module ReportingDB
         WHERE segment_current_groups.group_id NOT IN (#{BLACKLISTED_GROUPS})
           AND profile_id = ?
         GROUP BY segment_id
-      ].squish, profile_id).to_a.map { |segment| [segment['id'], segment] }.to_h
+      ], profile_id).to_a.map { |segment| [segment['id'], segment] }.to_h
     end
 
     def segment_user_info(profile_id)
@@ -200,7 +200,7 @@ module ReportingDB
         WHERE segment_current_users.user_id NOT IN (#{BLACKLISTED_USERS})
           AND profile_id = ?
         GROUP BY segment_id
-      ].squish, profile_id).to_a.map { |segment| [segment['id'], segment] }.to_h
+      ], profile_id).to_a.map { |segment| [segment['id'], segment] }.to_h
     end
 
     def segment_accounts(profile_id:, display_trait:, trait_scope:, segment_id:, lookback:, limit: 50, offset: 0, order: 'DESC', by: 'score', **options)
@@ -270,7 +270,7 @@ module ReportingDB
         ORDER BY `#{escape(by)}` #{escape(order)}, name DESC
         LIMIT ?
         OFFSET ?
-      ].squish, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, lookback,
+      ], lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, lookback,
         profile_id, lookback, profile_id, display_trait, display_trait, profile_id, segment_id, limit, offset).to_a
     end
 
@@ -279,7 +279,7 @@ module ReportingDB
         SELECT GROUP_CONCAT(segment_id) as segments
         FROM segment_current_users
         WHERE user_id = ? AND profile_id = ?
-      ].squish, user_id, profile_id).to_a.first&.send(:[], 'segments')&.split(',').to_a
+      ], user_id, profile_id).to_a.first&.send(:[], 'segments')&.split(',').to_a
     end
 
     def segment_ids_by_group(group_id, profile_id)
@@ -287,7 +287,7 @@ module ReportingDB
         SELECT segment_id as segment
         FROM segment_current_groups
         WHERE group_id = ? AND profile_id = ?
-      ].squish, group_id, profile_id).to_a.map { |record| record['segment'] }
+      ], group_id, profile_id).to_a.map { |record| record['segment'] }
     end
 
     def preview_user_segment(profile_id:, subquery:, order: 'DESC', limit: 50, offset: 0, lookback: 7, **options)
@@ -334,7 +334,7 @@ module ReportingDB
         ORDER BY score #{escape(order)}
         LIMIT ?
         OFFSET ?
-      ].squish, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, lookback,
+      ], lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, lookback,
         profile_id, lookback, profile_id, limit, offset).to_a
     end
 
@@ -384,7 +384,7 @@ module ReportingDB
         ORDER BY score #{escape(order)}
         LIMIT ?
         OFFSET ?
-      ].squish, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, lookback,
+      ], lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, lookback,
         profile_id, lookback, profile_id, display_trait, display_trait, limit, offset).to_a
     end
   end

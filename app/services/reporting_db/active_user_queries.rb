@@ -13,7 +13,7 @@ module ReportingDB
         FROM user_groups
         WHERE user_id = ?
         LIMIT 1
-      ].squish, user_id).to_a.first.try(:[], 'group_id')
+      ], user_id).to_a.first.try(:[], 'group_id')
     end
 
     def user_first_seen(user_id)
@@ -21,7 +21,7 @@ module ReportingDB
         SELECT #{tenure_expr('last_value')} as first_seen
         FROM user_traits_with_values
         WHERE user_id = ? AND trait_name = '#{CREATED_AT_TRAIT}'
-      ].squish, user_id).to_a.first.try(:[], 'first_seen')
+      ], user_id).to_a.first.try(:[], 'first_seen')
     end
 
     def user_last_seen(user_id, profile_id)
@@ -29,7 +29,7 @@ module ReportingDB
         SELECT #{last_active_expr} AS last_seen
         FROM user_event_scores_by_day
         WHERE user_id = ? AND profile_id = ?
-      ].squish, user_id, profile_id).to_a.first.try(:[], 'last_seen')
+      ], user_id, profile_id).to_a.first.try(:[], 'last_seen')
     end
 
     def active_user(profile_id, user_id, lookback: 7)
@@ -46,7 +46,7 @@ module ReportingDB
         LEFT JOIN user_calculations ON user_id = id AND profile_id = ?
         INNER JOIN user_traits_with_values utv ON id = utv.user_id AND trait_name = 'email'
         WHERE id = ?
-      ].squish, profile_id, user_id).to_a.first
+      ], profile_id, user_id).to_a.first
     end
     # Returns first and last values for a user's traits:
     #   campaign_name, campaign_medium, site_referrer, url, device_type, channel,
@@ -73,7 +73,7 @@ module ReportingDB
           last_value value
         FROM user_traits_with_values
         WHERE user_id = ?
-      ].squish, user_id)
+      ], user_id)
     end
 
     # Returns the event ID, event weight, occurrence count, and total raw score
@@ -114,7 +114,7 @@ module ReportingDB
           ORDER BY `#{escape(by)}` #{escape(order)}
           LIMIT ?
           OFFSET ?
-        ].squish, user_id, profile_id, limit, offset).to_a
+        ], user_id, profile_id, limit, offset).to_a
       else
         today_filter = "AND days_since_epoch < #{today}" if lookback > 0
 
@@ -140,7 +140,7 @@ module ReportingDB
           ORDER BY `#{escape(by)}` #{escape(order)}
           LIMIT ?
           OFFSET ?
-        ].squish, lookback, user_id, profile_id, limit, offset).to_a
+        ], lookback, user_id, profile_id, limit, offset).to_a
       end
       total_score = breakdown.map { |event| event['event_score'] }.sum
       breakdown.each do |event|
@@ -181,7 +181,7 @@ module ReportingDB
         WHERE days.days_ago <= (SELECT MAX(days_ago) FROM over_time_reporting_days) - ?
         GROUP BY 1
         ORDER BY 1
-      ].squish, lookback, profile_id, user_id, profile_id, lookback, lookback).to_a
+      ], lookback, profile_id, user_id, profile_id, lookback, lookback).to_a
     end
   end
 end

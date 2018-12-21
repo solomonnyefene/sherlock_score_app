@@ -30,7 +30,7 @@ module ReportingDB
             FROM segment_current_groups
             WHERE segment_id = #{escape(segment_id)}
           )
-        ].squish
+        ]
       end
 
       active = active_groups ? ' AND user_scores.score > 0 ' : ''
@@ -99,7 +99,7 @@ module ReportingDB
         ORDER BY `#{escape(by)}` #{escape(order)}
         LIMIT ?
         OFFSET ?
-      ].squish, lookback, lookback, profile_id, lookback, lookback,
+      ], lookback, lookback, profile_id, lookback, lookback,
         profile_id, lookback, lookback, profile_id, lookback, profile_id,
         display_trait, display_trait, profile_id, profile_id, limit, offset).to_a
     end
@@ -144,7 +144,7 @@ module ReportingDB
         ORDER BY score DESC
         LIMIT ?
         OFFSET ?
-      ].squish, lookback, lookback, profile_id, lookback, profile_id,
+      ], lookback, lookback, profile_id, lookback, profile_id,
         display_trait, display_trait, query, limit, offset).to_a
     end
 
@@ -175,7 +175,7 @@ module ReportingDB
               AND group_id NOT IN (#{BLACKLISTED_GROUPS})
           )
         WHERE profile_id = ?
-      ].squish, lookback, group_id, group_id, profile_id).first
+      ], lookback, group_id, group_id, profile_id).first
     end
 
     def group_stats(profile_id, lookback, segment_id: nil, active_groups: false)
@@ -186,7 +186,7 @@ module ReportingDB
             FROM segment_current_groups
             WHERE segment_id = #{escape(segment_id)}
           )
-        ].squish
+        ]
       end
 
       active = active_groups ? ' WHERE groups.average_user_score > 0 ' : ''
@@ -270,7 +270,7 @@ module ReportingDB
           GROUP BY user_groups.group_id
         ) groups
         #{active}
-      ].squish, profile_id, profile_id, lookback, lookback, profile_id, lookback,
+      ], profile_id, profile_id, lookback, lookback, profile_id, lookback,
         profile_id, lookback, profile_id, profile_id, profile_id).to_a.first
     end
 
@@ -289,7 +289,7 @@ module ReportingDB
           AND group_name.trait_name = ?
         WHERE groups.id = ?
           AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
-      ].squish, display_trait, display_trait, group_id).to_a.first.try(:[], 'name')
+      ], display_trait, display_trait, group_id).to_a.first.try(:[], 'name')
     end
 
     def count_groups(profile_id:, segment_id: nil, active_groups: false, lookback: nil)
@@ -314,7 +314,7 @@ module ReportingDB
           WHERE score > 0
             AND user_id NOT IN (#{BLACKLISTED_USERS})
             AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
-        ].squish, lookback, lookback, profile_id,
+        ], lookback, lookback, profile_id,
           lookback, profile_id).first.values.first.to_i
       end
 
@@ -324,7 +324,7 @@ module ReportingDB
           FROM segment_current_groups
           WHERE segment_id = #{escape(segment_id)}
         )
-      ].squish
+      ]
 
       query(%[
         SELECT COUNT(DISTINCT group_id)
@@ -334,7 +334,7 @@ module ReportingDB
           AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
           AND user_groups.group_id NOT IN (#{BLACKLISTED_GROUPS})
           #{segment_select}
-      ].squish, profile_id).first.values.first.to_i
+      ], profile_id).first.values.first.to_i
     end
 
     def top_groups_by_event(event_id:, profile_id:, display_trait:, trait_scope:, lookback: 7, limit: 20)
@@ -392,7 +392,7 @@ module ReportingDB
         GROUP BY user_groups.group_id
         ORDER BY count DESC
         LIMIT ?
-      ].squish, event_id, lookback, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback,
+      ], event_id, lookback, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback,
         lookback, profile_id, lookback, profile_id, display_trait, display_trait, profile_id, limit).to_a
     end
 
@@ -453,7 +453,7 @@ module ReportingDB
         ORDER BY `#{escape(by)}` #{escape(order)}, email DESC
         LIMIT ?
         OFFSET ?
-      ].squish, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, lookback, lookback,
+      ], lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, lookback, lookback,
         profile_id, profile_id, profile_id, group_id, limit, offset).to_a
     end
 
@@ -472,7 +472,7 @@ module ReportingDB
         ) user_scores USING (user_id)
         WHERE group_id = ?
           AND user_id NOT IN (#{BLACKLISTED_USERS})
-      ].squish, lookback, profile_id, group_id).first.values.first
+      ], lookback, profile_id, group_id).first.values.first
     end
 
     def count_total_users_for_group(group_id, profile_id)
@@ -483,7 +483,7 @@ module ReportingDB
         WHERE profile_id = ?
           AND group_id = ?
           AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
-      ].squish, profile_id, group_id).first.values.first
+      ], profile_id, group_id).first.values.first
     end
 
     def traits_for_group(group_id)
@@ -493,7 +493,7 @@ module ReportingDB
           last_value as lastValue
         FROM group_traits_with_values
         WHERE group_id = ?
-      ].squish, group_id).to_a
+      ], group_id).to_a
     end
 
     def trait_for_all_groups(trait_name)
@@ -503,7 +503,7 @@ module ReportingDB
           last_value as value
         FROM group_traits_with_values
         WHERE trait_name = ?
-      ].squish, trait_name).to_a
+      ], trait_name).to_a
     end
 
     def group_first_seen(group_id)
@@ -527,7 +527,7 @@ module ReportingDB
           AND gtv.trait_id = (SELECT id FROM group_traits WHERE name = '#{CREATED_AT_TRAIT}')
         LEFT JOIN trait_values tv ON tv.id = last_value_id
         WHERE groups.id = ?
-      ].squish, group_id, group_id).first.values.first
+      ], group_id, group_id).first.values.first
     end
 
     def group_last_seen(group_id, profile_id)
@@ -536,7 +536,7 @@ module ReportingDB
         FROM user_groups
         INNER JOIN user_event_scores_by_day USING (user_id)
         WHERE group_id = ? AND profile_id = ?
-      ].squish, group_id, profile_id).first.values.first
+      ], group_id, profile_id).first.values.first
     end
 
     def score_trend_for_group(group_id, profile_id, lookback: 7)
@@ -571,28 +571,28 @@ module ReportingDB
           GROUP BY group_id
         ) group_scores USING (id)
         WHERE groups.id = ?
-      ].squish, lookback, profile_id, lookback, profile_id, profile_id, group_id, group_id).to_a.first
+      ], lookback, profile_id, lookback, profile_id, profile_id, group_id, group_id).to_a.first
     end
 
     def group_blacklist
       query(%[
         SELECT group_id
         FROM group_blacklist
-      ].squish).to_a
+      ]).to_a
     end
 
     def blacklist_group(group_id, profile_id)
       query(%[
         INSERT IGNORE INTO group_blacklist (group_id)
         VALUES (?)
-      ].squish, group_id).to_a.first
+      ], group_id).to_a.first
     end
 
     def whitelist_group(group_id, profile_id)
       query(%[
         DELETE FROM group_blacklist
         WHERE group_id = ?
-      ].squish, group_id).to_a.first
+      ], group_id).to_a.first
     end
 
     def group_blacklisted?(group_id, profile_id)
@@ -600,7 +600,7 @@ module ReportingDB
         SELECT group_id
         FROM group_blacklist
         WHERE group_id = ?
-      ].squish, group_id).to_a.first
+      ], group_id).to_a.first
     end
   end
 end
