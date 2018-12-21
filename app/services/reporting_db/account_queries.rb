@@ -12,33 +12,7 @@ module ReportingDB
           AVG(IF(score_last_period > 0, score_last_period, NULL)) AS score_last_period,
           AVG(IF(score > 0, score, NULL)) - AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_change
         FROM user_groups
-        INNER JOIN (
-          SELECT
-            user_id,
-            SUM(IF(days_since_epoch >= #{today} - ?, score, 0)) AS raw_score_today,
-            1 - EXP(SUM(IF(days_since_epoch >= #{today} - ?, score, 0))
-                    * (SELECT -lambda FROM score_parameters
-                       WHERE duration = ?
-                       AND profile_id = ?))
-              AS score,
-            1 - EXP(SUM(IF(days_since_epoch >= #{today - 1} - ? AND
-                           days_since_epoch < #{today - 1}, score, 0))
-                    * (SELECT -lambda FROM score_parameters
-                       WHERE duration = ?
-                       AND profile_id = ?))
-              AS score_yesterday,
-            1 - EXP(SUM(IF(days_since_epoch < #{today} - ?, score, 0))
-                    * (SELECT -lambda FROM score_parameters
-                       WHERE duration = ?
-                       AND profile_id = ?))
-              AS score_last_period
-          FROM user_event_scores_by_day
-          WHERE days_since_epoch >= #{today} - ? * 2
-            AND days_since_epoch < #{today}
-            AND profile_id = ?
-          GROUP BY user_id
-          HAVING raw_score_today > 0
-        ) user_scores USING (user_id)
+        INNER JOIN user_calculations ON user_groups.user_id = user_calculations.user_id AND profile_id = ?
         LEFT JOIN user_traits_with_values user_name
           ON user_name.user_id = user_groups.user_id
           AND user_name.trait_name = ?
@@ -51,8 +25,7 @@ module ReportingDB
         ORDER BY score #{escape(order)}
         LIMIT ?
         OFFSET ?
-      ].squish, lookback, lookback, lookback, profile_id, lookback, lookback, profile_id,
-        lookback, lookback, profile_id, lookback, profile_id, display_trait, display_trait, limit, offset).to_a
+      ].squish, profile_id, display_trait, display_trait, limit, offset).to_a
     end
 
     def score_over_time_for_account(profile_id, group_id, lookback: 7)
