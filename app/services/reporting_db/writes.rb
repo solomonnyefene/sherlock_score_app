@@ -49,6 +49,35 @@ module ReportingDB
         INSERT INTO score_parameters(profile_id, duration, lambda)
         VALUES (?, ?, IFNULL(1 / ?, 0))
       ].squish, profile_id, lookback, threshold)
+
+      query(%[
+        INSERT INTO user_calculations (profile_id, user_id, score, score_yesterday, score_last_period)
+        SELECT
+          profile_id,
+          user_id,
+          1 - EXP(SUM(IF(days_since_epoch >= #{today} - ?, score, 0))
+                  * (SELECT -lambda FROM score_parameters
+                     WHERE duration = ?
+                     AND profile_id = ?))
+            AS score,
+          1 - EXP(SUM(IF(days_since_epoch >= #{today - 1} - ? AND
+                         days_since_epoch < #{today - 1}, score, 0))
+                  * (SELECT -lambda FROM score_parameters
+                     WHERE duration = ?
+                     AND profile_id = ?))
+            AS score_yesterday,
+          1 - EXP(SUM(IF(days_since_epoch < #{today} - ?, score, 0))
+                  * (SELECT -lambda FROM score_parameters
+                     WHERE duration = ?
+                     AND profile_id = ?))
+            AS score_last_period
+        FROM user_event_scores_by_day
+        WHERE days_since_epoch >= #{today} - ? * 2
+          AND days_since_epoch < #{today}
+          AND profile_id = ?
+        GROUP BY 1, 2
+      ], lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, lookback,
+        profile_id, lookback, profile_id)
     end
 
     def delete_score(score_id)
