@@ -5,7 +5,7 @@ module ReportingDB
     def top_accounts(profile_id, display_trait:, trait_scope:, limit: 10, offset: 0, order: 'DESC', lookback: 7)
       query(%[
         SELECT
-          user_groups.group_id,
+          user_groups.group_id AS id,
           MIN(#{trait_scope}_name.last_value) AS name,
           AVG(IF(score > 0, score, NULL)) AS score,
           AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_yesterday,
