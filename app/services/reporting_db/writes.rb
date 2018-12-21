@@ -43,7 +43,7 @@ module ReportingDB
             AND user_id NOT IN (#{BLACKLISTED_USERS})
             AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
             AND profile_id = ?
-        ].squish, quantile, lookback, profile_id).first['quantile_count'].to_i
+        ], quantile, lookback, profile_id).first['quantile_count'].to_i
 
         threshold = query(%[
           SELECT SUM(score) threshold
@@ -57,12 +57,12 @@ module ReportingDB
           ORDER BY 1
           LIMIT 1
           OFFSET ?
-        ].squish, lookback, profile_id, quantile_count).first.try(:[], 'threshold')
+        ], lookback, profile_id, quantile_count).first.try(:[], 'threshold')
 
         query(%[
           INSERT INTO score_parameters(profile_id, duration, lambda)
           VALUES (?, ?, IFNULL(1 / ?, 0))
-        ].squish, profile_id, lookback, threshold)
+        ], profile_id, lookback, threshold)
       end
     end
 
@@ -71,7 +71,7 @@ module ReportingDB
         PROFILE_TABLES.each do |table|
           query(%[
             DELETE FROM #{table} WHERE profile_id = ?
-          ].squish, score_id)
+          ], score_id)
         end
       end
     end

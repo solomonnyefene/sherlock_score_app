@@ -50,7 +50,7 @@ module ReportingDB
         SELECT id, name
         FROM events
         WHERE name IS NOT NULL;
-      ].squish).to_a
+      ]).to_a
     end
 
     private
@@ -60,7 +60,7 @@ module ReportingDB
         SELECT name
         FROM #{table}
         WHERE id = ? OR name = ?
-      ].squish, id_or_name, id_or_name).first.try(:[], 'name')
+      ], id_or_name, id_or_name).first.try(:[], 'name')
     end
 
     def id_for_particle(table, id_or_name)
@@ -68,7 +68,7 @@ module ReportingDB
         SELECT id
         FROM #{table}
         WHERE id = ? OR name = ?
-      ].squish, id_or_name, id_or_name).first.try(:[], 'id')
+      ], id_or_name, id_or_name).first.try(:[], 'id')
     end
   end
 end

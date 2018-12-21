@@ -54,7 +54,7 @@ module ReportingDB
         WHERE LOWER(name) LIKE CONCAT('%', ?, '%')
         LIMIT ?
         OFFSET ?
-      ].squish, lookback, lookback, lookback, profile_id, lookback, lookback, profile_id,
+      ], lookback, lookback, lookback, profile_id, lookback, lookback, profile_id,
         lookback, lookback, profile_id, lookback, profile_id, display_trait, display_trait, user_query.downcase, limit, offset).to_a
     end
   end

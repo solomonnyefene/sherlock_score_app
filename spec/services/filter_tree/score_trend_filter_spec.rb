@@ -485,7 +485,7 @@ RSpec.describe FilterTree::ScoreTrendFilter do
 
     let(:score) { create(:score) }
 
-    subject do
+    let(:filter) do
       described_class.new(
         type: 'score_trend',
         negate: false,
@@ -500,11 +500,13 @@ RSpec.describe FilterTree::ScoreTrendFilter do
       )
     end
 
+    subject { normalize_sql(filter.to_sql) }
+
     context 'when user-scoped' do
       let(:scope) { 'user' }
 
       it 'returns the correct SQL' do
-        expect(subject.to_sql.gsub('( ', '(').gsub(' )', ')')).to eq(%[
+        expect(subject).to eq(normalize_sql(%[
           SELECT user_id
           FROM (
             SELECT
@@ -534,7 +536,7 @@ RSpec.describe FilterTree::ScoreTrendFilter do
           ) user_scores_2
           WHERE score_change >= 0
           AND ABS(score_change) > 0.1
-        ].squish.gsub('( ', '(').gsub(' )', ')'))
+        ]))
       end
     end
 
@@ -542,7 +544,7 @@ RSpec.describe FilterTree::ScoreTrendFilter do
       let(:scope) { 'account' }
 
       it 'returns the correct SQL' do
-        expect(subject.to_sql.gsub('( ', '(').gsub(' )', ')')).to eq(%[
+        expect(subject).to eq(normalize_sql(%[
           SELECT group_id
           FROM (
             SELECT
@@ -582,7 +584,7 @@ RSpec.describe FilterTree::ScoreTrendFilter do
           ) group_scores
           WHERE score_change >= 0
           AND ABS(score_change) > 0.1
-        ].squish.gsub('( ', '(').gsub(' )', ')'))
+        ]))
       end
     end
   end

@@ -38,7 +38,7 @@ module ReportingDB
             AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
           GROUP BY 1
           ORDER BY bucket DESC
-        ].squish, lookback, profile_id, lookback, profile_id
+        ], lookback, profile_id, lookback, profile_id
       ).to_a
     end
 
@@ -92,7 +92,7 @@ module ReportingDB
           ) stats USING (id)
           WHERE profile_id = ?
           ORDER BY `#{escape(by)}` #{escape(order)}
-        ].squish, lookback, profile_id, lookback, profile_id, profile_id
+        ], lookback, profile_id, lookback, profile_id, profile_id
       ).to_a
     end
 
@@ -153,7 +153,7 @@ module ReportingDB
           AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
         GROUP BY days_ago
         ORDER BY days_ago
-      ].squish, profile_id, lookback, profile_id, profile_id, profile_id, lookback, lookback).to_a
+      ], profile_id, lookback, profile_id, profile_id, profile_id, lookback, lookback).to_a
     end
 
     def event_weights(profile_id)
@@ -162,7 +162,7 @@ module ReportingDB
         FROM event_weights
         JOIN events ON event_weights.event_id = events.id
         WHERE profile_id = ?
-      ].squish, profile_id).to_a
+      ], profile_id).to_a
     end
   end
 end
