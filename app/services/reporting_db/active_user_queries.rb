@@ -44,7 +44,7 @@ module ReportingDB
           utv.last_value AS email
         FROM users
         LEFT JOIN user_calculations ON user_id = id AND profile_id = ?
-        INNER JOIN user_traits_with_values utv ON id = utv.user_id AND trait_name = 'email'
+        LEFT JOIN user_traits_with_values utv ON id = utv.user_id AND trait_name = 'email'
         WHERE id = ?
       ], profile_id, user_id).to_a.first
     end
