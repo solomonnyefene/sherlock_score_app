@@ -127,32 +127,22 @@ module ReportingDB
             (SELECT count(*) FROM event_weights WHERE profile_id = ?)
           ) AS avg_overall_adoption_rate,
           (
-            AVG(IF(score, scores.event_count, NULL)) /
+            AVG(IF(score, events_by_day.count, NULL)) /
             (SELECT count(*) FROM event_weights WHERE profile_id = ?)
           ) AS avg_adoption_rate
         FROM users
         INNER JOIN profile_users ON profile_users.user_id = users.id
+        LEFT JOIN user_calculations USING (user_id, profile_id)
         LEFT JOIN (
           SELECT
             user_id,
-            COUNT(DISTINCT event_id) AS event_count,
-            1 - EXP(SUM(IF(days_since_epoch >= #{today} - ?, score, 0))
-                    * (SELECT -lambda FROM score_parameters
-                        WHERE duration = ?
-                        AND profile_id = ?))
-              AS score,
-            1 - EXP(SUM(IF(days_since_epoch >= #{today - 1} - ? AND
-                            days_since_epoch < #{today - 1}, score, 0))
-                    * (SELECT -lambda FROM score_parameters
-                        WHERE duration = ?
-                        AND profile_id = ?))
-              AS score_yesterday
+            COUNT(DISTINCT event_id) AS count
           FROM user_event_scores_by_day
           WHERE days_since_epoch >= #{today} - ? - 1
             AND days_since_epoch < #{today}
             AND profile_id = ?
           GROUP BY user_id
-        ) scores ON users.id = scores.user_id
+        ) events_by_day ON users.id = events_by_day.user_id
         LEFT JOIN (
           SELECT
             user_id,
@@ -168,8 +158,7 @@ module ReportingDB
           AND users.id NOT IN (#{BLACKLISTED_GROUP_USERS})
           #{segment}
           #{active}
-      ], profile_id, profile_id, lookback, lookback, profile_id, lookback, lookback,
-        profile_id, lookback, profile_id, profile_id, profile_id).to_a.first
+      ], profile_id, profile_id, lookback, profile_id, profile_id, profile_id).to_a.first
     end
 
     def count_users(profile_id:, segment_id: nil, active_users: false, lookback: nil, group_id: nil)
@@ -190,33 +179,19 @@ module ReportingDB
           AND user_groups.group_id = #{escape(group_id)}
         ]
       end
-      
+
       if active_users
         return query(%[
           SELECT count(*)
           FROM users
           INNER JOIN profile_users ON users.id = profile_users.user_id
+          INNER JOIN user_calculations USING (user_id, profile_id)
           #{group}
-          INNER JOIN (
-            SELECT
-              user_id,
-              1 - EXP(SUM(IF(days_since_epoch >= #{today} - ?, score, 0))
-                * (SELECT -lambda FROM score_parameters
-                    WHERE duration = ?
-                    AND profile_id = ?))
-              AS score
-            FROM user_event_scores_by_day
-            WHERE days_since_epoch >= #{today} - ? * 2
-              AND days_since_epoch < #{today}
-              AND profile_id = ?
-            GROUP BY user_id
-          ) scores USING (user_id)
           WHERE profile_id = ?
             AND score > 0
             AND user_id NOT IN (#{BLACKLISTED_USERS})
             AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
-        ], lookback, lookback, profile_id,
-          lookback, profile_id, profile_id).first.values.first.to_i
+        ], profile_id).first.values.first.to_i
       end
 
       query(%[
