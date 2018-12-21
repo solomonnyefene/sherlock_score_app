@@ -50,6 +50,7 @@ module ReportingDB
         VALUES (?, ?, IFNULL(1 / ?, 0))
       ].squish, profile_id, lookback, threshold)
 
+      query('DELETE FROM user_calculations WHERE profile_id = ?', profile_id)
       query(%[
         INSERT INTO user_calculations (profile_id, user_id, score, score_yesterday, score_last_period)
         SELECT
