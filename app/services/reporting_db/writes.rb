@@ -9,7 +9,7 @@ module ReportingDB
 
     PROFILE_TABLES = %w[event_weights profile_users score_parameters segment_current_groups segment_previous_groups segment_previous_users].freeze
 
-    def refresh!(profile_id, event_weights: [], lookback: lookback, quantile: 0.90)
+    def refresh!(profile_id, event_weights:, lookback:, quantile: 0.90)
       return false unless event_weights.present?
 
       placeholders = ('(?, ?, ?), ' * event_weights.length).chomp(', ')
