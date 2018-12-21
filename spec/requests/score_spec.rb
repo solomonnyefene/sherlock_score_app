@@ -7,7 +7,7 @@ RSpec.describe ScoresController do
 
   before do
     create(:subscription, account: product.account, status: 'active')
-    fixtures.event('visited site')
+    fixtures.event('visited site', id = 1)
   end
 
   context '#index' do
