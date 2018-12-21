@@ -22,7 +22,7 @@ RSpec.describe ReportingDB::Writes do
     end
   end
 
-  before { db.refresh!(profile_id, event_weights: weights) }
+  before { db.refresh!(profile_id, event_weights: weights, lookback: lookback) }
 
   def runtime_scores
     db.query(%[

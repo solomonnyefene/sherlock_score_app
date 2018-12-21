@@ -22,7 +22,7 @@ Types::MutationType = GraphQL::ObjectType.define do
         product = score.product
         db = ReportingDB::Connection.new(product.reporting_database, product.timezone)
         ctx[:db] = db
-        db.refresh!(score.id, event_weights: updates.event_weights.map { |ew| ew.to_h.deep_symbolize_keys })
+        db.refresh!(score.id, event_weights: updates.event_weights.map { |ew| ew.to_h.deep_symbolize_keys }, lookback: score.lookback)
       rescue => e
         raise GraphQL::ExecutionError, e.message
       end
@@ -55,7 +55,7 @@ Types::MutationType = GraphQL::ObjectType.define do
         product = score.product
         db = ReportingDB::Connection.new(product.reporting_database, product.timezone)
         ctx[:db] = db
-        db.refresh!(score.id, event_weights: updates.event_weights.map { |ew| ew.to_h.deep_symbolize_keys })
+        db.refresh!(score.id, event_weights: updates.event_weights.map { |ew| ew.to_h.deep_symbolize_keys }, lookback: score.lookback)
       end
 
       RefreshWorker.perform_async(score.id)
