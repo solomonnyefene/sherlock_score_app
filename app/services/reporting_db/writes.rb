@@ -44,6 +44,12 @@ module ReportingDB
         OFFSET ?
       ], lookback, profile_id, quantile_count).first.try(:[], 'threshold')
 
+      lambda = if threshold.nil? || threshold.zero?
+                 0
+               else
+                 -1 / threshold.to_f
+               end
+
       query('DELETE FROM score_parameters WHERE profile_id = ?', profile_id)
       query(%[
         INSERT INTO score_parameters(profile_id, duration, lambda)
@@ -62,37 +68,24 @@ module ReportingDB
           score_change
         )
         SELECT
+          #{profile_id},
           calculations.*,
           score - score_yesterday AS score_change
         FROM (
           SELECT
-            profile_id,
             user_id,
-            SUM(IF(days_since_epoch >= #{today} - ?, score, 0)) AS raw_score,
-            1 - EXP(SUM(IF(days_since_epoch >= #{today} - ?, score, 0))
-                    * (SELECT -lambda FROM score_parameters
-                       WHERE duration = ?
-                       AND profile_id = ?))
-              AS score,
-            1 - EXP(SUM(IF(days_since_epoch >= #{today - 1} - ? AND
-                           days_since_epoch < #{today - 1}, score, 0))
-                    * (SELECT -lambda FROM score_parameters
-                       WHERE duration = ?
-                       AND profile_id = ?))
-              AS score_yesterday,
-            1 - EXP(SUM(IF(days_since_epoch < #{today} - ?, score, 0))
-                    * (SELECT -lambda FROM score_parameters
-                       WHERE duration = ?
-                       AND profile_id = ?))
-              AS score_last_period
+            SUM(IF(days_since_epoch >= #{today - lookback}, score, 0)) AS raw_score,
+            1 - EXP(SUM(IF(days_since_epoch >= #{today - lookback}, score, 0)) * ?) AS score,
+            1 - EXP(SUM(IF(days_since_epoch >= #{today - lookback - 1} AND
+                           days_since_epoch < #{today - 1}, score, 0)) * ?) AS score_yesterday,
+            1 - EXP(SUM(IF(days_since_epoch < #{today - lookback}, score, 0)) * ?) AS score_last_period
           FROM user_event_scores_by_day
-          WHERE days_since_epoch >= #{today} - ? * 2
+          WHERE days_since_epoch >= #{today - lookback * 2}
             AND days_since_epoch < #{today}
             AND profile_id = ?
-          GROUP BY 1, 2
+          GROUP BY 1
         ) calculations
-      ], lookback, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, lookback,
-        profile_id, lookback, profile_id)
+      ], lambda, lambda, lambda, profile_id)
     end
 
     def delete_score(score_id)
