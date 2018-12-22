@@ -29,7 +29,6 @@ module ReportingDB
           tracking_id,
           email.last_value AS email,
           user_calculations.*,
-          score - score_yesterday AS score_change,
           #{tenure_expr('first_seen.last_value')} AS first_seen,
           last_seen.last_seen AS last_seen
         FROM users
@@ -66,7 +65,7 @@ module ReportingDB
           user_email.last_value AS email,
           user_name.last_value AS name,
           score,
-          (score - score_yesterday) as score_change
+          score_change
         FROM users
         LEFT JOIN user_traits_with_values user_email
            ON user_email.user_id = users.id

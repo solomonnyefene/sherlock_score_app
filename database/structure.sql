@@ -227,8 +227,10 @@ CREATE VIEW over_time_reporting_days AS
 CREATE TABLE user_calculations (
   profile_id INT NOT NULL,
   user_id INT NOT NULL,
+  raw_score INT NOT NULL,
   score FLOAT NOT NULL,
   score_yesterday FLOAT NOT NULL,
   score_last_period FLOAT NOT NULL,
+  score_change FLOAT NOT NULL,
   PRIMARY KEY (profile_id, user_id)
 ) ENGINE=MyISAM;

@@ -37,8 +37,7 @@ module ReportingDB
           tracking_id,
           utv.last_value AS email,
           user_calculations.*,
-          event_counts.*,
-          score - score_yesterday AS score_change
+          event_counts.*
         FROM user_calculations
         INNER JOIN (
           SELECT
@@ -105,7 +104,7 @@ module ReportingDB
           score,
           score_yesterday,
           score_last_period,
-          score - score_yesterday AS score_change
+          score_change
         FROM user_calculations
         INNER JOIN users ON users.id = user_calculations.user_id
         LEFT JOIN user_traits_with_values utv ON users.id = utv.user_id AND trait_name = 'email'
@@ -144,7 +143,7 @@ module ReportingDB
           score,
           score_yesterday,
           score_last_period,
-          score - score_yesterday AS score_change
+          score_change
         FROM user_calculations
         INNER JOIN (
           SELECT
@@ -187,7 +186,7 @@ module ReportingDB
           score,
           score_yesterday,
           score_last_period,
-          (score - score_yesterday) as score_change
+          score_change
         FROM profile_users
         INNER JOIN users ON users.id = profile_users.user_id
         LEFT JOIN user_calculations USING (user_id, profile_id)

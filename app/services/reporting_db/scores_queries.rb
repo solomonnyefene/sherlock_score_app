@@ -60,11 +60,9 @@ module ReportingDB
             CAST(IFNULL(counts, 0) AS UNSIGNED) counts,
             CAST(IFNULL(counts * weight, 0) AS UNSIGNED) event_score,
             IFNULL(counts * weight * 100 / (
-              SELECT SUM(score)
-              FROM user_event_scores_by_day
-              WHERE days_since_epoch >= #{today} - ?
-                AND days_since_epoch < #{today}
-                AND profile_id = ?
+              SELECT SUM(raw_score)
+              FROM user_calculations
+              WHERE profile_id = ?
                 AND user_id NOT IN (#{BLACKLISTED_USERS})
                 AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
             ), 0) AS percentage_of_total_score
@@ -84,7 +82,7 @@ module ReportingDB
           ) stats USING (id)
           WHERE profile_id = ?
           ORDER BY `#{escape(by)}` #{escape(order)}
-        ], lookback, profile_id, lookback, profile_id, profile_id
+        ], profile_id, lookback, profile_id, profile_id
       ).to_a
     end
 

@@ -40,7 +40,7 @@ module ReportingDB
           score,
           score_yesterday,
           score_last_period,
-          score - score_yesterday AS score_change,
+          score_change,
           utv.last_value AS email
         FROM users
         LEFT JOIN user_calculations ON user_id = id AND profile_id = ?
