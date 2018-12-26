@@ -116,7 +116,7 @@ module ReportingDB
               AND days_since_epoch < #{today}
             GROUP BY 1, 2
           ) scores ON #{today} - days_since_epoch >= days.days_ago AND #{today} - days_since_epoch - days.days_ago < ?
-          WHERE #{today} - days_since_epoch <= (SELECT MAX(days_ago) FROM over_time_reporting_days) - ?
+          WHERE days.days_ago <= (SELECT MAX(days_ago) FROM over_time_reporting_days) - ?
           GROUP BY 1, 2
         ) calculations
       ], lambda, profile_id, lookback, lookback)
