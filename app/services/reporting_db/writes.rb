@@ -86,6 +86,40 @@ module ReportingDB
           GROUP BY 1
         ) calculations
       ], lambda, lambda, lambda, profile_id)
+
+      query('DELETE FROM user_calculations_over_time WHERE profile_id = ?', profile_id)
+      query(%[
+        INSERT INTO user_calculations_over_time (
+          profile_id,
+          user_id,
+          days_since_epoch,
+          raw_score,
+          score
+        )
+        SELECT
+          #{profile_id},
+          calculations.*
+        FROM (
+          SELECT
+            user_id,
+            #{today} - days.days_ago AS days_since_epoch,
+            SUM(score) AS raw_score,
+            1 - EXP(SUM(score) * ?) AS score
+          FROM over_time_reporting_days days
+          INNER JOIN (
+            SELECT
+              user_id,
+              days_since_epoch,
+              SUM(score) AS score
+            FROM user_event_scores_by_day
+            WHERE profile_id = ?
+              AND days_since_epoch < #{today}
+            GROUP BY 1, 2
+          ) scores ON #{today} - days_since_epoch >= days.days_ago AND #{today} - days_since_epoch - days.days_ago < ?
+          WHERE #{today} - days_since_epoch <= (SELECT MAX(days_ago) FROM over_time_reporting_days) - ?
+          GROUP BY 1, 2
+        ) calculations
+      ], lambda, profile_id, lookback, lookback)
     end
 
     def delete_score(score_id)

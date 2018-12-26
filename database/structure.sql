@@ -234,3 +234,12 @@ CREATE TABLE user_calculations (
   score_change FLOAT NOT NULL,
   PRIMARY KEY (profile_id, user_id)
 ) ENGINE=MyISAM;
+
+CREATE TABLE user_calculations_over_time (
+  profile_id INT NOT NULL,
+  user_id INT NOT NULL,
+  days_since_epoch INT NOT NULL,
+  raw_score INT NOT NULL,
+  score FLOAT NOT NULL,
+  PRIMARY KEY (profile_id, user_id, days_since_epoch)
+) ENGINE=MyISAM;
