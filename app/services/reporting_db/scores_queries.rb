@@ -107,14 +107,14 @@ module ReportingDB
       query(%[
         SELECT
           ? profile_id,
-          days_ago - 1 AS days_ago,
+          #{today} - days_since_epoch - 1 AS days_ago,
           AVG(score) AS avg_score,
           SUM(score) AS total_score,
           CAST(SUM(IF(event_count > 0, 1, 0)) AS UNSIGNED) AS active_users
         FROM (
           SELECT
             user_id,
-            days.days_ago,
+            #{today} - days.days_ago AS days_since_epoch,
             1 - EXP(SUM(score) * (SELECT -lambda FROM score_parameters
                                   WHERE duration = ?
                                   AND profile_id = ?)) AS score,
@@ -123,21 +123,20 @@ module ReportingDB
           INNER JOIN (
             SELECT
               user_id,
-              #{today} - days_since_epoch AS days_ago,
+              days_since_epoch,
               SUM(count) AS event_count,
               SUM(score) AS score
             FROM user_event_scores_by_day
             WHERE profile_id = ?
               AND days_since_epoch < #{today}
             GROUP BY 1, 2
-            HAVING score > 0
-          ) scores ON scores.days_ago >= days.days_ago AND scores.days_ago - days.days_ago < ?
-          WHERE days.days_ago <= (SELECT MAX(days_ago) FROM over_time_reporting_days) - ?
-          GROUP BY user_id, days.days_ago
+          ) scores ON #{today} - days_since_epoch >= days.days_ago AND #{today} - days_since_epoch - days.days_ago < ?
+          WHERE #{today} - days_since_epoch <= (SELECT MAX(days_ago) FROM over_time_reporting_days) - ?
+          GROUP BY 1, 2
         ) scores
         WHERE user_id NOT IN (#{BLACKLISTED_USERS})
           AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
-          AND days_ago >= 1
+          AND days_since_epoch < #{today}
         GROUP BY days_ago
         ORDER BY days_ago
       ], profile_id, lookback, profile_id, profile_id, lookback, lookback).to_a
