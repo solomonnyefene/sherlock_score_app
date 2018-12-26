@@ -31,40 +31,17 @@ module ReportingDB
     def score_over_time_for_account(profile_id, group_id, lookback: 7)
       query(%[
         SELECT
-          days_ago,
+          #{today} - days_since_epoch - 1 AS days_ago,
           AVG(score) AS avg_score,
           SUM(score) AS total_score
         FROM user_groups
-        INNER JOIN (
-          SELECT
-            user_id,
-            days.days_ago,
-            1 - EXP(SUM(score) * (SELECT -lambda FROM score_parameters
-                                  WHERE duration = ?
-                                  AND profile_id = ?)) AS score
-          FROM over_time_reporting_days days
-          INNER JOIN (
-            SELECT
-              user_id,
-              #{today} - days_since_epoch - 1 AS days_ago,
-              SUM(count * weight) AS score
-            FROM profile_users
-            INNER JOIN user_event_counts_by_day USING (user_id)
-            INNER JOIN event_weights
-               ON event_weights.profile_id = ?
-              AND user_event_counts_by_day.event_id = event_weights.event_id
-            WHERE profile_users.profile_id = ?
-            GROUP BY 1, 2
-            HAVING score > 0
-          ) scores ON scores.days_ago >= days.days_ago AND scores.days_ago - days.days_ago < ?
-          WHERE days.days_ago <= (SELECT MAX(days_ago) FROM over_time_reporting_days) - ?
-          GROUP BY user_id, days.days_ago
-        ) scores USING (user_id)
-        WHERE user_id NOT IN (#{BLACKLISTED_USERS})
+        INNER JOIN user_calculations_over_time USING (user_id)
+        WHERE profile_id = ?
           AND group_id = ?
+          AND user_id NOT IN (#{BLACKLISTED_USERS})
         GROUP BY days_ago
         ORDER BY days_ago
-      ], lookback, profile_id, profile_id, profile_id, lookback, lookback, group_id).to_a
+      ], profile_id, group_id).to_a
     end
   end
 end
