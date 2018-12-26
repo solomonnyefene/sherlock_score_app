@@ -107,7 +107,7 @@ module ReportingDB
       query(%[
         SELECT
           ? profile_id,
-          days_ago,
+          days_ago - 1 AS days_ago,
           AVG(score) AS avg_score,
           SUM(score) AS total_score,
           CAST(SUM(IF(event_count > 0, 1, 0)) AS UNSIGNED) AS active_users
@@ -123,15 +123,11 @@ module ReportingDB
           INNER JOIN (
             SELECT
               user_id,
-              #{today} - days_since_epoch - 1 AS days_ago,
+              #{today} - days_since_epoch AS days_ago,
               SUM(count) AS event_count,
-              SUM(count * weight) AS score
-            FROM profile_users
-            INNER JOIN user_event_counts_by_day USING (user_id)
-            INNER JOIN event_weights
-               ON event_weights.profile_id = ?
-              AND user_event_counts_by_day.event_id = event_weights.event_id
-            WHERE profile_users.profile_id = ?
+              SUM(score) AS score
+            FROM user_event_scores_by_day
+            WHERE profile_id = ?
               AND days_since_epoch < #{today}
             GROUP BY 1, 2
             HAVING score > 0
@@ -141,9 +137,10 @@ module ReportingDB
         ) scores
         WHERE user_id NOT IN (#{BLACKLISTED_USERS})
           AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
+          AND days_ago >= 1
         GROUP BY days_ago
         ORDER BY days_ago
-      ], profile_id, lookback, profile_id, profile_id, profile_id, lookback, lookback).to_a
+      ], profile_id, lookback, profile_id, profile_id, lookback, lookback).to_a
     end
 
     def event_weights(profile_id)
