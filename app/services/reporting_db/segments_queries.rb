@@ -58,31 +58,7 @@ module ReportingDB
           IFNULL(score_last_period, 0) AS score_last_period,
           IFNULL(score - score_yesterday, 0) AS score_change
         FROM users
-        LEFT JOIN (
-          SELECT
-            user_id,
-            1 - EXP(SUM(IF(days_since_epoch >= #{today} - ?, score, 0))
-                    * (SELECT -lambda FROM score_parameters
-                       WHERE duration = ?
-                       AND profile_id = ?))
-              AS score,
-            1 - EXP(SUM(IF(days_since_epoch >= #{today - 1} - ? AND
-                           days_since_epoch < #{today - 1}, score, 0))
-                    * (SELECT -lambda FROM score_parameters
-                       WHERE duration = ?
-                       AND profile_id = ?))
-              AS score_yesterday,
-            1 - EXP(SUM(IF(days_since_epoch < #{today} - ?, score, 0))
-                    * (SELECT -lambda FROM score_parameters
-                       WHERE duration = ?
-                       AND profile_id = ?))
-              AS score_last_period
-          FROM user_event_scores_by_day
-          WHERE days_since_epoch >= #{today} - ? * 2
-            AND days_since_epoch < #{today}
-            AND profile_id = ?
-          GROUP BY user_id
-        ) AS scores ON scores.user_id = users.id
+        LEFT JOIN user_calculations c ON users.id = c.user_id AND c.profile_id = ?
         LEFT JOIN user_trait_values utv
            ON utv.user_id = users.id
           AND utv.trait_id = (SELECT id FROM user_traits WHERE name = 'email')
@@ -91,8 +67,7 @@ module ReportingDB
         ORDER BY score #{escape(order)}
         LIMIT ?
         OFFSET ?
-      ], lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, lookback,
-        profile_id, lookback, profile_id, limit, offset).to_a
+      ], profile_id, limit, offset).to_a
     end
 
     def preview_account_segment(profile_id:, display_trait:, trait_scope:, subquery:, order: 'DESC', limit: 50, offset: 0, lookback: 7)
@@ -105,31 +80,7 @@ module ReportingDB
           AVG(IF(score_last_period > 0, score_last_period, NULL)) AS score_last_period,
           AVG(IF(score > 0, score, NULL)) - AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_change
         FROM user_groups
-        LEFT JOIN (
-          SELECT
-            user_id,
-            1 - EXP(SUM(IF(days_since_epoch >= #{today} - ?, score, 0))
-                    * (SELECT -lambda FROM score_parameters
-                       WHERE duration = ?
-                       AND profile_id = ?))
-              AS score,
-            1 - EXP(SUM(IF(days_since_epoch >= #{today - 1} - ? AND
-                           days_since_epoch < #{today - 1}, score, 0))
-                    * (SELECT -lambda FROM score_parameters
-                       WHERE duration = ?
-                       AND profile_id = ?))
-              AS score_yesterday,
-            1 - EXP(SUM(IF(days_since_epoch < #{today} - ?, score, 0))
-                    * (SELECT -lambda FROM score_parameters
-                       WHERE duration = ?
-                       AND profile_id = ?))
-              AS score_last_period
-          FROM user_event_scores_by_day
-          WHERE days_since_epoch >= #{today} - ? * 2
-            AND days_since_epoch < #{today}
-            AND profile_id = ?
-          GROUP BY user_id
-        ) user_scores USING (user_id)
+        LEFT JOIN user_calculations c ON c.user_id = user_groups.user_id AND c.profile_id = ?
         LEFT JOIN user_traits_with_values user_name
           ON user_name.user_id = user_groups.user_id
          AND user_name.trait_name = ?
@@ -141,8 +92,7 @@ module ReportingDB
         ORDER BY score #{escape(order)}
         LIMIT ?
         OFFSET ?
-      ], lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, lookback,
-        profile_id, lookback, profile_id, display_trait, display_trait, limit, offset).to_a
+      ], profile_id, display_trait, display_trait, limit, offset).to_a
     end
   end
 end
