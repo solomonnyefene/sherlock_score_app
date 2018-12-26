@@ -141,7 +141,7 @@ module ReportingDB
                 ]
               end
 
-      args = [score_lookback, profile_id, score_lookback, profile_id, profile_id]
+      args = [profile_id, profile_id]
 
       group = if group_id
                 %[
@@ -220,33 +220,16 @@ module ReportingDB
         LEFT JOIN (
           SELECT
             event_id AS id,
-            COUNT(DISTINCT groups.group_id) AS active_groups,
+            COUNT(DISTINCT group_id) AS active_groups,
             COUNT(eut.user_id) AS active_users,
             CAST(SUM(count) AS UNSIGNED) AS total_events,
             SUM(count) / COUNT(eut.user_id) as avg_times_per_user,
-            SUM(count) / COUNT(DISTINCT groups.group_id) AS avg_times_per_group,
+            SUM(count) / COUNT(DISTINCT group_id) AS avg_times_per_group,
             AVG(score) AS avg_score
           FROM users
           INNER JOIN #{table} eut ON eut.user_id = users.id
-          #{join} (
-            SELECT
-              user_id,
-              1 - EXP(SUM(score)
-                      * (SELECT -lambda FROM score_parameters
-                         WHERE duration = ?
-                         AND profile_id = ?))
-                AS score
-            FROM user_event_scores_by_day
-            WHERE days_since_epoch >= #{today} - ?
-              AND days_since_epoch < #{today}
-              AND profile_id = ?
-            GROUP BY user_id
-            HAVING SUM(score) > 0
-          ) scores ON scores.user_id = users.id
-          LEFT JOIN (
-            SELECT user_id, group_id
-            FROM user_groups
-          ) groups ON groups.user_id = users.id
+          #{join} user_calculations c ON users.id = c.user_id AND c.profile_id = ? AND raw_score > 0
+          LEFT JOIN user_groups ON users.id = user_groups.user_id
           WHERE users.id NOT IN (#{BLACKLISTED_USERS})
             AND users.id NOT IN (#{BLACKLISTED_GROUP_USERS})
             AND #{group}
