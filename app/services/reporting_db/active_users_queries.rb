@@ -115,7 +115,7 @@ module ReportingDB
         LEFT JOIN user_traits_with_values utv ON users.id = utv.user_id AND trait_name = 'email'
         WHERE profile_id = ?
           AND (
-            tv.value LIKE CONCAT('%', ?, '%') OR
+            utv.last_value LIKE CONCAT('%', ?, '%') OR
             tracking_id LIKE CONCAT('%', ?, '%')
           )
         ORDER BY score DESC
