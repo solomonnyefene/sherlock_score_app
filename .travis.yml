@@ -16,7 +16,7 @@ addons:
 language: ruby
 cache: bundler
 rvm:
-  - 2.4.5
+  - 2.4.2
 before_script:
   - cp .env.test .env
   - bin/rake db:create
