@@ -87,9 +87,8 @@ module ReportingDB
       ], lambda, lambda, lambda, profile_id)
 
       lookback_days = MAX_LOOKBACK.times.map { |i| "SELECT #{i}" }.join(' UNION ALL ')
-      query('DROP TABLE IF EXISTS lookback_days')
-      query('CREATE TEMPORARY TABLE lookback_days (days_ago INT NOT NULL PRIMARY KEY)')
-      query("INSERT INTO lookback_days #{lookback_days}")
+      query('CREATE TEMPORARY TABLE IF NOT EXISTS lookback_days (days_ago INT NOT NULL PRIMARY KEY)')
+      query("INSERT IGNORE INTO lookback_days #{lookback_days}")
 
       query('DELETE FROM user_calculations_over_time WHERE profile_id = ?', profile_id)
       query(%[
