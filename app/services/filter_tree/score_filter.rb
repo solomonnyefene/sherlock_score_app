@@ -83,6 +83,7 @@ module FilterTree
           score AS score_today
         FROM user_calculations
         WHERE profile_id = #{db.escape(profile_id)}
+          AND raw_score > 0
       ]
     end
 

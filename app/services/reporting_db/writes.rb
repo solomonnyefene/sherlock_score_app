@@ -117,7 +117,7 @@ module ReportingDB
               AND days_since_epoch < #{today}
             GROUP BY 1, 2
           ) scores ON #{today} - days_since_epoch >= days_ago AND #{today} - days_since_epoch - days_ago < ?
-          WHERE days_ago < ?
+          WHERE days_ago <= ?
           GROUP BY 1, 2
         ) calculations
       ], lambda, profile_id, lookback, OVER_TIME_LOOKBACK - lookback)
