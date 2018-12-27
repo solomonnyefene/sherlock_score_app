@@ -291,7 +291,6 @@ module ReportingDB
           WHERE profile_id = ?
             AND event_id = ?
             AND days_since_epoch >= #{today} - ?
-            AND days_since_epoch < #{today}
           GROUP BY 1
         ) event_counts USING (user_id)
         LEFT JOIN user_traits_with_values user_name
