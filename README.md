@@ -18,7 +18,7 @@ $ export PATH="/usr/local/opt/ruby@2.4/bin:/usr/local/lib/ruby/gems/2.4.0/bin:$P
 Install Ruby dependencies:
 
 ```console
-$ gem install bundler -v 1.17.2
+$ gem install bundler -v 1.16.1
 $ bundle install
 ```
 
