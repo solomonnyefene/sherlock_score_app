@@ -9,7 +9,8 @@ module ReportingDB
 
     PROFILE_TABLES = %w[event_weights profile_users segment_current_groups segment_previous_groups segment_previous_users].freeze
 
-    OVER_TIME_LOOKBACK = 90
+    # Maximum lookback in days. Ntote that this value cannot be increased without changes to the pipeline
+    MAX_LOOKBACK = 90
 
     def refresh!(profile_id, event_weights:, lookback:, quantile: 0.90)
       return false unless event_weights.present?
@@ -52,6 +53,8 @@ module ReportingDB
                  -1 / threshold.to_f
                end
 
+      query("DELETE FROM user_event_counts_by_day WHERE days_since_epoch < #{today} - ?", MAX_LOOKBACK)
+
       query('DELETE FROM user_calculations WHERE profile_id = ?', profile_id)
       query(%[
         INSERT INTO user_calculations (
@@ -83,7 +86,7 @@ module ReportingDB
         ) calculations
       ], lambda, lambda, lambda, profile_id)
 
-      lookback_days = OVER_TIME_LOOKBACK.times.map { |i| "SELECT #{i}" }.join(' UNION ALL ')
+      lookback_days = MAX_LOOKBACK.times.map { |i| "SELECT #{i}" }.join(' UNION ALL ')
       query('DROP TABLE IF EXISTS lookback_days')
       query('CREATE TEMPORARY TABLE lookback_days (days_ago INT NOT NULL PRIMARY KEY)')
       query("INSERT INTO lookback_days #{lookback_days}")
@@ -120,7 +123,7 @@ module ReportingDB
           WHERE days_ago <= ?
           GROUP BY 1, 2
         ) calculations
-      ], lambda, profile_id, lookback, OVER_TIME_LOOKBACK - lookback)
+      ], lambda, profile_id, lookback, MAX_LOOKBACK - lookback)
     end
 
     def delete_score(score_id)
