@@ -1,22 +1,21 @@
 module ReportingDB
-  def self.load_schema_for(database, recreate: false)
-    connection = ReportingDB::Connection.new(nil, nil)
-    begin
+  def self.load_schema_for(database, timezone, recreate: false)
+    ReportingDB::Connection.for_config(nil, nil) do |connection|
       connection.query("DROP DATABASE IF EXISTS #{database}") if recreate
       connection.query("CREATE DATABASE #{database}")
-    ensure
-      connection.close
     end
 
-    connection = ReportingDB::Connection.new(database, nil)
-    begin
+    ReportingDB::Connection.for_config(database, timezone) do |connection|
       connection.transaction do |db|
         schema.split("\n\n").each do |command|
           db.query(command)
         end
       end
-    ensure
-      connection.close
+
+      connection.query(%[
+        INSERT INTO config (timezone, lowercase_identifiers)
+        VALUES (?, 1)
+      ], timezone)
     end
   rescue Mysql2::Error => e
     Rails.logger.error([

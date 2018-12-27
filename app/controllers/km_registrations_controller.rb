@@ -11,8 +11,8 @@ class KmRegistrationsController < AuthenticatedController
     account.products.create(product_params)
     Subscription.create(account: account, **subscription_params)
 
-    ReportingDB.load_schema_for(reporting_database)
-    insert_timezone!
+    ReportingDB.load_schema_for(reporting_database, timezone)
+
     redirect_to '/connect-segment'
   end
 
@@ -52,15 +52,6 @@ class KmRegistrationsController < AuthenticatedController
 
   def key
     @key ||= SecureRandom.hex(20)
-  end
-
-  def insert_timezone!
-    with_reporting_db do |db|
-      db.query(%[
-        INSERT INTO config (timezone, lowercase_identifiers)
-        VALUES (?, 1)
-      ], timezone)
-    end
   end
 
   def with_reporting_db(&_block)
