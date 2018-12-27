@@ -23,7 +23,7 @@ class RefreshWorker
       db.transaction do
         perform_filter_work
 
-        db.refresh!(score.id, event_weights: event_ids_with_weights)
+        db.refresh!(score.id, event_weights: event_ids_with_weights, lookback: score.lookback)
 
         perform_segment_runner
       end

@@ -89,21 +89,10 @@ module FilterTree
       %[
         SELECT
           user_id,
-          1 - EXP(SUM(IF(days_since_epoch >= #{today} - #{score.lookback}, score, 0))
-                  * (SELECT -lambda FROM score_parameters
-                     WHERE duration = #{score.lookback}
-                     AND profile_id = #{db.escape(score.id)}))
-            AS score_today,
-          1 - EXP(SUM(IF(days_since_epoch < #{today} - 1, score, 0))
-                  * (SELECT -lambda FROM score_parameters
-                     WHERE duration = #{score.lookback}
-                     AND profile_id = #{db.escape(score.id)}))
-            AS score_yesterday
-        FROM user_event_scores_by_day
-        WHERE days_since_epoch >= #{today} - #{score.lookback} - 1
-          AND days_since_epoch < #{today}
-          AND profile_id = #{db.escape(score.id)}
-        GROUP BY user_id
+          score AS score_today,
+          score_yesterday
+        FROM user_calculations
+        WHERE profile_id = #{db.escape(score.id)}
       ]
     end
 

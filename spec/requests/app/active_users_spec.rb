@@ -20,7 +20,6 @@ RSpec.describe 'GET /app/scores/:score_id/active_users/:id' do
     fixtures
       .profile(score.id)
       .weights({ event => 1 })
-      .parameters({ '1' => 0.1 })
   end
 
   context 'when not authenticated' do
