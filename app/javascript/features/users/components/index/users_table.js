@@ -34,7 +34,7 @@ const COLUMNS = [
   },
   {
     id: 'last_seen',
-    name: 'Last Seen',
+    name: 'Last Active',
     type: 'normal',
     width: 120,
     render: ({ last_seen }) => lastActive(last_seen)
