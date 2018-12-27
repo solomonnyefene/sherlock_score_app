@@ -1,5 +1,10 @@
 # Sherlock Score
 
+Sherlock Score is the rails app behind [sherlockscore.com](https://app.sherlockscore.com).
+
+The app uses data from the [pipeline](https://github.com/kissmetrics/score-pipeline) to calculate
+user engagement.
+
 ## Setup
 
 Install homebrew dependencies:
@@ -45,7 +50,15 @@ $ ./bin/rake db:migrate
 
 To load production data, see [database/README.md](https://github.com/kissmetrics/score-app/tree/master/database)
 
-## App Tier
+## Running
+
+Start the required services:
+
+```console
+$ brew services start --all
+```
+
+### App Tier
 
 Start the webpack server:
 
@@ -65,17 +78,24 @@ Open the app, which listens on port 3000 by default:
 $ open http://localhost:3000
 ```
 
-## Worker Tier
+### Worker Tier
 
-Run workers using sidekiq:
+Run workers with sidekiq:
 
 ```console
 $ ./bin/sidekiq
 ```
 
+You can run a worker one time using the rails console, for example:
+
+```console
+$ ./bin/rails c
+>> RefreshWorker.new.perform(107)
+```
+
 ## Tests
 
-Run unit tests using rspec:
+Run unit tests with rspec:
 
 ```console
 $ ./bin/rspec
