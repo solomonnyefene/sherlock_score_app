@@ -66,7 +66,7 @@ class AccountSettings extends Component {
     const options = this._getTraitOptions();
     const customMapping = product.get(ACCOUNT_DISPLAY_NAME_MAPPING);
 
-    if (this._hasGroupTraits()) {
+    if (this._usingGroupTraits()) {
       return (
         options.find(option => option.value === customMapping) ||
         options.find(option => option.value === 'name') ||
@@ -82,28 +82,25 @@ class AccountSettings extends Component {
 
   _getTraitOptions () {
     const { traitsStore } = this.props;
-    const traits = this._hasGroupTraits() ?
+    const traits = this._usingGroupTraits() ?
       traitsStore.traits.group :
       traitsStore.traits.user;
 
     return traits.map(trait => ({ label: trait.name, value: trait.name }));
   }
 
-  // NOTE: True when the user has implemented segment.io group calls
-  _hasGroupTraits () {
-    const { traitsStore } = this.props;
+  // TODO: Push this logic into the product model when we have one
+  // Would prefer to not add to the existing backbone model
+  _usingGroupTraits () {
+    const { product } = this.props;
 
-    return traitsStore.traits.group.length > 0;
+    return product.get(ACCOUNT_ID_MAPPING) === 'group id';
   }
 
   _isValid () {
     const { product } = this.props;
     const idMappingOption = this._getAccountIdOption();
     const nameMappingOption = this._getAccountDisplayNameOption();
-
-    if (this._hasGroupTraits()) {
-      return !!nameMappingOption;
-    }
 
     return !!idMappingOption && !!nameMappingOption;
   }
