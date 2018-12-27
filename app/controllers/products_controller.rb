@@ -8,6 +8,8 @@ class ProductsController < KmAuthenticatedController
   def update
     if @product.update(update_params)
       if @product.changed_mapping?
+        @product.scores.each(&:enqueue)
+
         GroupAssociationWorker.perform_async(@product.id, { refresh: true })
       end
     else
