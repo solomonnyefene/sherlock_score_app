@@ -57,7 +57,7 @@ module ReportingDB
         FROM user_calculations
         LEFT JOIN (
           SELECT
-            user_id,
+            user_id
             #{cases.join(' ')}
           FROM user_event_scores_by_day
           WHERE days_since_epoch >= #{today} - ? * 2
