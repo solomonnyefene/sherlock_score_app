@@ -5,5 +5,7 @@
   km_key: product.km_key,
   created_at: product.created_at.iso8601,
   name: product.name,
-  owners: product.account.users.pluck(:email)
+  owners: product.account.users.pluck(:email),
+  account_id_mapping: product.account_id_mapping,
+  account_display_name_mapping: product.account_display_name_mapping
 }

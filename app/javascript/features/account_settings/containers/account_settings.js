@@ -14,7 +14,6 @@ import styles from 'features/account_settings/components/mapping.scss';
 
 const ACCOUNT_ID_MAPPING = 'account_id_mapping';
 const ACCOUNT_DISPLAY_NAME_MAPPING = 'account_display_name_mapping';
-const SUCCESS_MESSAGE = "Your account mapping has been updated! We'll be updating your data shortly.";
 const SUCCESS_EVENT = 'Account traits configured';
 
 const stores = {
@@ -158,12 +157,12 @@ class AccountSettings extends Component {
   };
 
   _handleSaveSuccess = ({ account_id_mapping, account_display_name_mapping }) => {
-    const { product } = this.props;
+    const { product, onSave } = this.props;
 
     product.set(ACCOUNT_ID_MAPPING, account_id_mapping);
     product.set(ACCOUNT_DISPLAY_NAME_MAPPING, account_display_name_mapping);
-    this._notice.show(SUCCESS_MESSAGE, 'success');
     track(SUCCESS_EVENT);
+    onSave();
   };
 
   _loading () {

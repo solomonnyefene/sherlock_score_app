@@ -63,7 +63,7 @@ const COLUMNS = [
 @observer
 class AccountsTable extends React.Component {
   static propTypes = {
-    accounts: PropTypes.array.isRequired,
+    accounts: PropTypes.array,
     total: PropTypes.number,
     perPage: PropTypes.number,
     currentPage: PropTypes.number,
