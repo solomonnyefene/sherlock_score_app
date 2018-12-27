@@ -18,8 +18,6 @@ module ReportingDB
     ensure
       connection.close
     end
-
-    true
   rescue Mysql2::Error => e
     Rails.logger.error([
       'msg="Could not load schema for reporting database."',
@@ -27,7 +25,7 @@ module ReportingDB
       "error='#{e.message}'",
     ].join(' '))
 
-    false
+    raise
   end
 
   def self.path_to_schema

@@ -9,6 +9,7 @@ class DeleteScoreWorker
     end
   rescue Mysql2::Error => e
     log(e.message, :error)
+    raise
   end
 
   private

@@ -11,11 +11,9 @@ class KmRegistrationsController < AuthenticatedController
     account.products.create(product_params)
     Subscription.create(account: account, **subscription_params)
 
-    if ReportingDB.load_schema_for(reporting_database) && insert_timezone!
-      redirect_to '/connect-segment'
-    else
-      unable_to_register
-    end
+    ReportingDB.load_schema_for(reporting_database)
+    insert_timezone!
+    redirect_to '/connect-segment'
   end
 
   private
@@ -63,11 +61,6 @@ class KmRegistrationsController < AuthenticatedController
         VALUES (?, 1)
       ], timezone)
     end
-
-    true
-  rescue Mysql2::Error => e
-    logger.error("Error injecting reporting db timezone on account creation: #{e.message}")
-    false
   end
 
   def with_reporting_db(&_block)
