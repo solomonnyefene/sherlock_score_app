@@ -13,23 +13,29 @@ module ReportingDB
     include IntegrationWorkerQueries
     include UserQueries
 
-    # FIXME: uncomment this once all code uses the following high-level static helpers
-    # private_class_method :new
-
     def self.for_product(product, &_block)
-      for_config(product.reporting_database, product.timezone, &_block)
+      for_config(database: product.reporting_database, timezone: product.timezone, &_block)
     end
 
-    def self.for_config(reporting_database, timezone, &_block)
+    def self.raw(&_block)
+      for_config(database: nil, timezone: nil, &_block)
+    end
+
+    def self.for_config(database:, timezone:, &_block)
       raise ArgumentError, 'No block was given' unless block_given?
 
-      db = new(reporting_database, timezone)
+      db = new(database, timezone)
       begin
         yield db
       ensure
         db.close
       end
     end
+
+    private_class_method :for_config
+
+    # FIXME: uncomment this once all code uses the following high-level static helpers
+    # private_class_method :new
 
     def initialize(database, timezone)
       @connection = Mysql2::Client.new(

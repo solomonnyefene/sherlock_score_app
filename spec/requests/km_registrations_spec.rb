@@ -47,21 +47,6 @@ RSpec.describe 'POST /registrations' do
           .and_return(key)
       end
 
-      context 'when schema creation fails' do
-        before do
-          allow(ReportingDB).to receive(:load_schema_for)
-            .with("sherlock_data_#{key}")
-            .and_return(false)
-        end
-
-        it 'redirects to the new registrations page' do
-          subject
-
-          expect(response.status).to eq 302
-          expect(response.location).to include '/registrations/new'
-        end
-      end
-
       context 'when schema creation succeeds' do
         before(:each) { Timecop.freeze }
 
