@@ -42,6 +42,8 @@ $ ./bin/rake db:create
 $ ./bin/rake db:migrate
 ```
 
+To load production data, see [database/README.md](https://github.com/kissmetrics/score-app/tree/master/database)
+
 ## App Tier
 
 Start the webpack server:
@@ -101,39 +103,3 @@ $ git push origin production -f
 ```
 
 Production is located at http://app.sherlockscore.com/
-
-## Development Setup
-
-After following the above set up steps (including sidekiq) you'll need to create and load a scoring database. Note that your product ids must match in the following commands
-
-```console
-$ mysql -uroot -e 'CREATE DATABASE score_data_219411'
-$ mysql -uroot score_data_219411 < score_data_219411.sql
-```
-
-Then run a rake task to setup a user, account, and product in sherlock:
-
-```console
-$ bin/rake setup:test_user[219411]
-```
-
-Then visit [http://localhost:3000](http://localhost:3000) and sign in. Next create a Score by selecting some events and assigning weights.
-
-Finally grab the id for the score and run a worker to update it:
-
-```console
-$ bin/rails c
-irb(main):001:0> RefreshWorker.new.perform(Score.last.id)
-```
-
-Once that process finishes (in sidekiq), you can view the dashboard here [http://localhost:3000/dashboard](http://localhost:3000/dashboard)
-
-## Onboarding
-
-A user may now be registered with score-app-rails via the browser.  Note that new users will have to confirm their email before being granted access to the application.  If you do not have the mailers properly configured locally, you can bypass this step via the rails console in score-app-rails:
-
-```console
-$ bin/rails c
-> user = User.find_by(email: 'jorge-luis-borges@example.com')
-> user.confirm
-```
