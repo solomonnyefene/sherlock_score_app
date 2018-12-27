@@ -9,8 +9,6 @@ git_source(:github) do |repo_name|
   "https://github.com/#{repo_name}.git"
 end
 
-ruby '2.4.2', patchlevel: '198'
-
 gem 'rails', '~> 5.1.4'
 gem 'pg', '~> 0.18'
 gem 'mysql2', '~> 0.4.10'
