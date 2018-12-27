@@ -28,11 +28,12 @@ Install JavaScript dependencies:
 $ yarn
 ```
 
-Initialize local environment variables:
+Configure your local environment:
 
 ```console
 $ cp .env{.sample,}
 $ $EDITOR .env
+$ $EDITOR config/database.yml
 ```
 
 Initialize the database:
@@ -92,7 +93,7 @@ $ git tag -f stage
 $ git push origin stage -f
 ```
 
-Staging is located at http://app.stage.sherlockscore.com/
+Staging is located at https://app.stage.sherlockscore.com/
 
 Push to production:
 
@@ -102,4 +103,4 @@ $ git tag -f production
 $ git push origin production -f
 ```
 
-Production is located at http://app.sherlockscore.com/
+Production is located at https://app.sherlockscore.com/
