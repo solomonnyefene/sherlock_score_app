@@ -63,7 +63,7 @@ class GroupAssociationWorker
       logfmt(msg: "Rebuilt #{TABLE_NAME} table")
     end
 
-    if options[:refresh]
+    if options['refresh']
       @product.scores.pluck(:id).each do |score_id|
         RefreshWorker.perform_async(score_id)
       end

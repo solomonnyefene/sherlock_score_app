@@ -1,6 +1,6 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import { observer } from 'mobx-react';
+import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import { withRouter } from 'react-router-dom';
 import get from 'lodash/get';
 import find from 'lodash/find';
@@ -35,6 +35,7 @@ const shouldUpdate = (prevProps, props) => (
 );
 
 const stores = {
+  scoresStore: 'scoresStore',
   segmentsStore: 'segmentsStore',
 };
 
@@ -43,6 +44,11 @@ const stores = {
 @lookup({ path, shouldUpdate })
 @observer
 class Accounts extends React.Component {
+  static propTypes = {
+    segmentsStore: MobxTypes.observableObject.isRequired,
+    scoresStore: MobxTypes.observableObject.isRequired,
+  };
+
   static contextTypes = {
     subscription: PropTypes.shape({
       status: PropTypes.string,
@@ -72,13 +78,21 @@ class Accounts extends React.Component {
     analytics.track('Account overview viewed');
   }
 
-  componentWillUnmount () {
+  closeSettings = () => {
     this.setState({ showSettings: false });
-  }
-
-  onSettingsClick = () => {
-    this.setState(prevState => ({ showSettings: !prevState.showSettings }));
   };
+
+  openSettings = () => {
+    this.setState({ showSettings: true });
+  };
+
+  saveSettings = () => {
+    const { scoresStore } = this.props;
+
+    this.setState({ showSettings: false }, () => {
+      return scoresStore.currentScore.load();
+    });
+  }
 
   onShowFiltersClick = () => {
     this.setState(prevState => ({ showFilters: !prevState.showFilters }))
@@ -94,10 +108,6 @@ class Accounts extends React.Component {
       showFilters: false,
       showCreateSegment: false,
     })
-  };
-
-  onSaveSettings = () => {
-    this.setState({ showSettings: false })
   };
 
   onCreateSegment = id => {
@@ -158,7 +168,7 @@ class Accounts extends React.Component {
       {
         key: 'settings',
         label: 'Settings',
-        onPress: this.onSettingsClick,
+        onPress: this.openSettings,
       },
     ];
 
@@ -286,7 +296,11 @@ class Accounts extends React.Component {
       selectedSegmentId,
     } = this.state;
 
-    const needsMapping = !product.get('account_id_mapping') || !product.get('account_display_name_mapping');
+    const needsMapping = (
+      !product.get('account_id_mapping') ||
+      !product.get('account_display_name_mapping')
+    );
+
     const heading = (
       <Heading>
         Accounts
@@ -294,7 +308,7 @@ class Accounts extends React.Component {
           <div className={styles.settingsContainer}>
             <a
               className={styles.settingsBtn}
-              onClick={this.onSettingsClick}
+              onClick={this.closeSettings}
             >
               Close
             </a>
@@ -308,10 +322,7 @@ class Accounts extends React.Component {
         <div>
           {heading}
           <div className={ styles.content }>
-            <AccountSettings
-              onSave={this.onSaveSettings}
-              {...this.props}
-            />
+            <AccountSettings onSave={this.saveSettings} {...this.props} />
           </div>
         </div>
       );
