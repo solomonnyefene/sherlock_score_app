@@ -11,7 +11,7 @@ class KmRegistrationsController < AuthenticatedController
     account.products.create(product_params)
     Subscription.create(account: account, **subscription_params)
 
-    ReportingDB.load_schema_for(reporting_database, timezone)
+    ReportingDB.create(reporting_database, timezone)
 
     redirect_to '/connect-segment'
   end

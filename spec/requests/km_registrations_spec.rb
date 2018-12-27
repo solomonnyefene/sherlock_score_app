@@ -49,8 +49,8 @@ RSpec.describe 'POST /registrations' do
 
       context 'when schema creation fails' do
         before do
-          allow(ReportingDB).to receive(:load_schema_for)
-            .with("sherlock_data_#{key}")
+          allow(ReportingDB).to receive(:create)
+            .with("sherlock_data_#{key}", timezone)
             .and_return(false)
         end
 

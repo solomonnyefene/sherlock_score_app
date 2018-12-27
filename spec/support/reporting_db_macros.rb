@@ -7,7 +7,7 @@ module ReportingDBMacros
 
   def db
     @@db ||= begin
-      ReportingDB.load_schema_for(TEST_DATABASE, recreate: true)
+      ReportingDB.create(TEST_DATABASE, 'UTC', recreate: true)
       ReportingDB::Connection.new(TEST_DATABASE, 'UTC')
     end
   end

@@ -1,18 +1,17 @@
 module ReportingDB
-  def self.load_schema_for(database, timezone, recreate: false)
-    ReportingDB::Connection.for_config(nil, nil) do |connection|
-      connection.query("DROP DATABASE IF EXISTS #{database}") if recreate
-      connection.query("CREATE DATABASE #{database}")
-    end
+  def self.create(database, timezone, recreate: false)
+    ReportingDB::Connection.raw do |db|
+      db.query("DROP DATABASE IF EXISTS #{database}") if recreate
+      db.query("CREATE DATABASE #{database}")
+      db.query("USE #{database}")
 
-    ReportingDB::Connection.for_config(database, timezone) do |connection|
-      connection.transaction do |db|
+      db.transaction do |db|
         schema.split("\n\n").each do |command|
           db.query(command)
         end
       end
 
-      connection.query(%[
+      db.query(%[
         INSERT INTO config (timezone, lowercase_identifiers)
         VALUES (?, 1)
       ], timezone)
@@ -20,7 +19,7 @@ module ReportingDB
   rescue Mysql2::Error => e
     Rails.logger.error([
       'msg="Could not load schema for reporting database."',
-      "km_key=#{km_key}",
+      "database=#{database}",
       "error='#{e.message}'",
     ].join(' '))
 
