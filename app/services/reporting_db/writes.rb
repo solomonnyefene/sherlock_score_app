@@ -9,6 +9,8 @@ module ReportingDB
 
     PROFILE_TABLES = %w[event_weights profile_users segment_current_groups segment_previous_groups segment_previous_users].freeze
 
+    OVER_TIME_LOOKBACK = 90
+
     def refresh!(profile_id, event_weights:, lookback:, quantile: 0.90)
       return false unless event_weights.present?
 
@@ -81,6 +83,11 @@ module ReportingDB
         ) calculations
       ], lambda, lambda, lambda, profile_id)
 
+      lookback_days = OVER_TIME_LOOKBACK.times.map { |i| "SELECT #{i}" }.join(' UNION ALL ')
+      query('DROP TABLE IF EXISTS lookback_days')
+      query('CREATE TEMPORARY TABLE lookback_days (days_ago INT NOT NULL PRIMARY KEY)')
+      query("INSERT INTO lookback_days #{lookback_days}")
+
       query('DELETE FROM user_calculations_over_time WHERE profile_id = ?', profile_id)
       query(%[
         INSERT INTO user_calculations_over_time (
@@ -96,10 +103,10 @@ module ReportingDB
         FROM (
           SELECT
             user_id,
-            #{today} - days.days_ago AS days_since_epoch,
+            #{today} - days_ago AS days_since_epoch,
             SUM(score) AS raw_score,
             1 - EXP(SUM(score) * ?) AS score
-          FROM over_time_reporting_days days
+          FROM lookback_days
           INNER JOIN (
             SELECT
               user_id,
@@ -109,11 +116,11 @@ module ReportingDB
             WHERE profile_id = ?
               AND days_since_epoch < #{today}
             GROUP BY 1, 2
-          ) scores ON #{today} - days_since_epoch >= days.days_ago AND #{today} - days_since_epoch - days.days_ago < ?
-          WHERE days.days_ago <= (SELECT MAX(days_ago) FROM over_time_reporting_days) - ?
+          ) scores ON #{today} - days_since_epoch >= days_ago AND #{today} - days_since_epoch - days_ago < ?
+          WHERE days_ago < ?
           GROUP BY 1, 2
         ) calculations
-      ], lambda, profile_id, lookback, lookback)
+      ], lambda, profile_id, lookback, OVER_TIME_LOOKBACK - lookback)
     end
 
     def delete_score(score_id)
