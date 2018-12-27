@@ -7,7 +7,7 @@ module ReportingDB
   module Writes
     include Snippets
 
-    PROFILE_TABLES = %w[event_weights profile_users score_parameters segment_current_groups segment_previous_groups segment_previous_users].freeze
+    PROFILE_TABLES = %w[event_weights profile_users segment_current_groups segment_previous_groups segment_previous_users].freeze
 
     def refresh!(profile_id, event_weights:, lookback:, quantile: 0.90)
       return false unless event_weights.present?
@@ -49,12 +49,6 @@ module ReportingDB
                else
                  -1 / threshold.to_f
                end
-
-      query('DELETE FROM score_parameters WHERE profile_id = ?', profile_id)
-      query(%[
-        INSERT INTO score_parameters(profile_id, duration, lambda)
-        VALUES (?, ?, IFNULL(1 / ?, 0))
-      ], profile_id, lookback, threshold)
 
       query('DELETE FROM user_calculations WHERE profile_id = ?', profile_id)
       query(%[

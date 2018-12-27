@@ -148,13 +148,6 @@ CREATE TABLE event_weights (
   INDEX (event_id)
 ) ENGINE=MyISAM;
 
-CREATE TABLE score_parameters (
-  profile_id INT NOT NULL,
-  duration  INT NOT NULL,
-  lambda    FLOAT NOT NULL,
-  PRIMARY KEY (profile_id, duration)
-) ENGINE=MyISAM;
-
 CREATE VIEW segment_users_dropped AS
   SELECT *
   FROM segment_previous_users
