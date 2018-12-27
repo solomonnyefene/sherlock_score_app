@@ -9,7 +9,6 @@ import { injectStores } from 'lib/stores';
 import Stats from 'features/accounts/containers/index/stats';
 import Heading from 'components/layout/heading';
 import AccountSettings from 'features/account_settings/containers/account_settings';
-import Notice from 'components/core/notice';
 import Upgrade from 'features/accounts/containers/index/upgrade';
 import Card from 'components/card';
 import styles from './index.scss';
@@ -53,7 +52,7 @@ class Accounts extends React.Component {
   };
 
   state = {
-    
+
   };
 
   constructor (props) {
@@ -71,6 +70,10 @@ class Accounts extends React.Component {
 
   componentDidMount () {
     analytics.track('Account overview viewed');
+  }
+
+  componentWillUnmount () {
+    this.setState({ showSettings: false });
   }
 
   onSettingsClick = () => {
@@ -150,7 +153,7 @@ class Accounts extends React.Component {
     const { segments } = this.props.lookup || {};
     const segment = find(segments, { id: selectedSegmentId });
     const isRegularSegment = segment && !segment.default;
-    
+
     const options = [
       {
         key: 'settings',
@@ -305,9 +308,7 @@ class Accounts extends React.Component {
         <div>
           {heading}
           <div className={ styles.content }>
-            <Notice ref={notice => this._notice = notice} />
             <AccountSettings
-              notice={this._notice}
               onSave={this.onSaveSettings}
               {...this.props}
             />

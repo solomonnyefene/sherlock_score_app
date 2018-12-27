@@ -9,7 +9,7 @@ import styles from 'features/account_settings/components/mapping.scss';
 
 const Mapping = props => {
   const {
-    accountId, accountDisplayName, traits, onChangeAccountId,
+    accountId, accountDisplayName, idTraits, displayTraits, onChangeAccountId,
     onChangeAccountDisplayName, onSave, isValid,
   } = props;
 
@@ -22,7 +22,7 @@ const Mapping = props => {
           </label>
           <ReactSelect
             value={accountId}
-            options={traits}
+            options={idTraits}
             onChange={onChangeAccountId}
           />
         </div>
@@ -32,7 +32,7 @@ const Mapping = props => {
           </label>
           <ReactSelect
             value={accountDisplayName}
-            options={traits}
+            options={displayTraits}
             onChange={onChangeAccountDisplayName}
           />
         </div>
@@ -59,7 +59,11 @@ Mapping.propTypes = {
     value: PropTypes.string.isRequired,
     label: PropTypes.string.isRequired,
   }),
-  traits: PropTypes.arrayOf(PropTypes.shape({
+  idTraits: PropTypes.arrayOf(PropTypes.shape({
+    value: PropTypes.string.isRequired,
+    label: PropTypes.string.isRequired,
+  })),
+  displayTraits: PropTypes.arrayOf(PropTypes.shape({
     value: PropTypes.string.isRequired,
     label: PropTypes.string.isRequired,
   })),
