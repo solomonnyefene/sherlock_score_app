@@ -48,7 +48,7 @@ module FilterTree
         #{where}
         GROUP BY #{id_field}
         HAVING COUNT(*) = #{count}
-      ].squish
+      ]
     end
 
     def match_any
@@ -60,7 +60,7 @@ module FilterTree
           (#{operands.map(&:to_sql).join(' ) UNION ( ')})
         ) candidates
         #{where}
-      ].squish
+      ]
     end
 
     def id_field
@@ -78,7 +78,7 @@ module FilterTree
               INNER JOIN profile_users USING (user_id)
               WHERE profile_id = #{db.escape(profile_id)}
             )
-          ].squish
+          ]
         end
         clauses << "group_id NOT IN (#{BLACKLISTED_GROUPS})"
       else

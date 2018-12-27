@@ -6,6 +6,9 @@ export const segmentsPath = ({ scope }) => (
 export const segmentPath = ({ id }) => (
   `/scores/${scoresStore.currentScoreId}/segments/${id}`
 );
+export const eventPath = ({ id }) => (
+  `/scores/${scoresStore.currentScoreId}/activity/${id}`
+);
 export const usersSegmentPath = () => (
   `/scores/${scoresStore.currentScoreId}/users`
 );

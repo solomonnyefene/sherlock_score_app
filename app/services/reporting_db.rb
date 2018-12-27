@@ -12,7 +12,7 @@ module ReportingDB
     begin
       connection.transaction do |db|
         schema.split("\n\n").each do |command|
-          db.query(command.squish)
+          db.query(command)
         end
       end
     ensure

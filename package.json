@@ -34,6 +34,7 @@
     "react-apollo": "^2.1.8",
     "react-dom": "^16.4.1",
     "react-gravatar": "2.6.3",
+    "react-outside-click-handler": "^1.2.2",
     "react-router-dom": "^4.2.2",
     "react-select": "^2.0.0",
     "react-stripe-elements": "^1.4.1",

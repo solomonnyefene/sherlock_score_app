@@ -10,7 +10,7 @@ class IntegrationRunnerWorker
   WORKER = {
     appcues: AppcuesWorker,
     intercom: IntercomFanoutWorker,
-    salesforce: SalesforceWorker,
+    salesforce: SalesforceFanoutWorker,
     segment: SegmentWorker,
     slack: SlackDailySummaryWorker,
   }.freeze

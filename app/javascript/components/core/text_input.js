@@ -1,39 +1,51 @@
 import React  from 'react';
-import createReactClass from 'create-react-class'
+import PropTypes from 'prop-types';
 import { clone } from 'underscore';
+
+import styles from './text_input.scss';
 import Keycodes from 'util/keycodes';
 
-const TextInput = createReactClass({
-  getDefaultProps: function () {
-    return {
-      type: 'text'
-    };
-  },
+export default class TextInput extends React.Component {
+  static propTypes = {
+    type: PropTypes.string,
+    loading: PropTypes.bool,
+  };
 
-  focus () {
+  static defaultProps = {
+    type: 'text',
+    loading: false,
+  };
+
+  focus() {
     this._input.focus();
-  },
+  }
 
-  getInput () {
+  getInput() {
     return this._input;
-  },
+  }
 
-  _getValue: function () {
+  _getValue() {
     return this._input.value;
-  },
+  }
 
-  _onChange: function () {
+  _onChange = () => {
     const { onChange } = this.props;
     onChange && onChange(this._getValue());
-  },
+  };
 
-  _onBlur: function () {
+  _onBlur = () => {
     const { onBlur } = this.props;
     const value = this._getValue();
     onBlur && onBlur(value);
-  },
+  };
 
-  _onKeyDown: function (event) {
+  _onFocus = () => {
+    const { onFocus } = this.props;
+    const value = this._getValue();
+    onFocus && onFocus(value);
+  };
+
+  _onKeyDown = (event) => {
     const { onSubmit, onKeyDown } = this.props;
 
     switch (event.keyCode) {
@@ -43,27 +55,35 @@ const TextInput = createReactClass({
     }
 
     onKeyDown && onKeyDown(event);
-  },
+  };
 
-  render: function () {
-    const { multiline, rows } = this.props;
+  render() {
+    const { multiline, rows, loading } = this.props;
     const Input = multiline || rows ? 'textarea' : 'input';
     const props = clone(this.props);
+    delete props.loading;
+    delete props.inline;
 
     if (Input === 'textarea') {
       delete props.type;
     }
 
     return (
-      <Input
-        {...props}
-        ref={component => this._input = component}
-        onChange={this._onChange}
-        onBlur={this._onBlur}
-        onKeyDown={this._onKeyDown}
-      />
+      <React.Fragment>
+        <Input
+          {...props}
+          ref={component => this._input = component}
+          onChange={this._onChange}
+          onBlur={this._onBlur}
+          onFocus={this._onFocus}
+          onKeyDown={this._onKeyDown}
+        />
+        {loading && (
+          <span className={styles.spinner}>
+            <span className="fa fa-circle-notch fa-spin"/>
+          </span>
+        )}
+      </React.Fragment>
     );
   }
-});
-
-export default TextInput;
+}

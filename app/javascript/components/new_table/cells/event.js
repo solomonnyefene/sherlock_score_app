@@ -1,23 +1,20 @@
 import React, { Component } from 'react';
 import { Link } from 'react-router-dom';
-import { observer } from 'mobx-react';
 
-import { injectStores } from 'lib/stores';
 import { titleize } from 'util/format';
+import { eventPath } from 'features/segments/routes/helpers';
 
-const stores = {
-  scoresStore: 'scoresStore',
-};
-
-@injectStores(stores)
-@observer
 class Event extends Component {
+  static defaultProps = {
+    onClick: () => {},
+  };
+
   render () {
-    const { value, scoresStore } = this.props;
+    const { value, onClick } = this.props;
     const { id, name } = value;
 
     return (
-      <Link to={`/scores/${scoresStore.currentScoreId}/activity/${id}`}>
+      <Link to={eventPath({id})} onClick={onClick}>
         {titleize(name)}
       </Link>
     )

@@ -4,7 +4,7 @@ module ReportingDB
 
     BLACKLISTED_GROUP_USERS = %[
       SELECT user_id FROM user_groups INNER JOIN group_blacklist USING (group_id)
-    ].squish.freeze
+    ].freeze
 
     BLACKLISTED_GROUPS = 'SELECT group_id FROM group_blacklist'.freeze
 
@@ -36,7 +36,7 @@ module ReportingDB
                 @@global.time_zone))
           ) * 1000
         AS UNSIGNED)
-      ].squish
+      ]
     end
 
     def last_active_expr
@@ -48,7 +48,7 @@ module ReportingDB
             '+00:00'
           )
         )
-      ].squish
+      ]
     end
 
     def today

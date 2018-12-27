@@ -1,29 +1,17 @@
-dist: trusty
-sudo: required
+dist: xenial
+sudo: false
+
 # Only build one master branch merges.
 branches:
   only:
   - master
 
 services:
-  - docker
+  - mysql
+  - postgresql
 
 addons:
   postgresql: "9.6"
-  apt:
-    sources:
-      - mysql-5.7-trusty
-    packages:
-      - mysql-server
-      - mysql-client
-      - postgresql-9.6
-      - postgresql-client-9.6
-
-before_install:
-  - sudo mysql_upgrade
-  - sudo service mysql restart
-  - sudo apt-get update
-  - sudo apt-get install chromium-chromedriver
 
 language: ruby
 cache: bundler
@@ -31,14 +19,10 @@ rvm:
   - 2.4.5
 before_script:
   - cp .env.test .env
-  - export PATH=$PATH:/usr/lib/chromium-browser/
-  - export DISPLAY=:99.0
-  - sh -e /etc/init.d/xvfb start
-  - bundle install
   - bin/rake db:create
-  - bin/rake db:migrate RAILS_ENV=test
+  - bin/rake db:migrate
 script:
-  - bin/rspec spec
+  - bin/rspec
 
 notifications:
   slack: km:nhbSDlrPk0kARC9Ekc0ewSe7
@@ -46,3 +30,4 @@ notifications:
 env:
   global:
   - PGPORT=5433
+  - RAILS_ENV=test

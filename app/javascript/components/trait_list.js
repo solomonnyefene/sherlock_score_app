@@ -29,16 +29,16 @@ export default class TraitList extends React.Component {
     showMore: false
   };
 
-  toggleShowMore() {
+  toggleShowMore () {
     this.setState({ showMore: !this.state.showMore });
   }
 
-  getHref(value) {
+  getHref (value) {
     return (startsWith(value, 'https://')
       || startsWith(value, 'http://')) ? value : null;
   }
 
-  render() {
+  render () {
     const { traits, className } = this.props;
     const { showMore } = this.state;
     let showMoreText;

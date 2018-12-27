@@ -15,14 +15,6 @@ module ReportingDB
         @factory.insert(:event_weights, *rows)
         self
       end
-
-      def parameters(parameters)
-        rows = parameters.each.map do |duration, lambda|
-          {profile_id: @id, duration: duration.to_i, lambda: lambda.to_f}
-        end
-        @factory.insert(:score_parameters, *rows)
-        self
-      end
     end
   end
 end

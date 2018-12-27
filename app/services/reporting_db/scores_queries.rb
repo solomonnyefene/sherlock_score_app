@@ -23,22 +23,14 @@ module ReportingDB
       query(
         %[
           SELECT CEIL(score * #{escape(bins)}) AS bucket, COUNT(*) AS count
-          FROM (
-            SELECT user_id,
-              1 - EXP(SUM(score) * (SELECT -lambda FROM score_parameters
-                                    WHERE duration = ?
-                                    AND profile_id = ?)) AS score
-            FROM user_event_scores_by_day
-            WHERE days_since_epoch >= #{today} - ?
-              AND days_since_epoch < #{today}
-              AND profile_id = ?
-            GROUP BY user_id
-          ) user_scores
+          FROM user_calculations
           WHERE user_id NOT IN (#{BLACKLISTED_USERS})
             AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
+            AND profile_id = ?
+            AND score > 0
           GROUP BY 1
           ORDER BY bucket DESC
-        ].squish, lookback, profile_id, lookback, profile_id
+        ], profile_id
       ).to_a
     end
 
@@ -68,11 +60,9 @@ module ReportingDB
             CAST(IFNULL(counts, 0) AS UNSIGNED) counts,
             CAST(IFNULL(counts * weight, 0) AS UNSIGNED) event_score,
             IFNULL(counts * weight * 100 / (
-              SELECT SUM(score)
-              FROM user_event_scores_by_day
-              WHERE days_since_epoch >= #{today} - ?
-                AND days_since_epoch < #{today}
-                AND profile_id = ?
+              SELECT SUM(raw_score)
+              FROM user_calculations
+              WHERE profile_id = ?
                 AND user_id NOT IN (#{BLACKLISTED_USERS})
                 AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
             ), 0) AS percentage_of_total_score
@@ -92,7 +82,7 @@ module ReportingDB
           ) stats USING (id)
           WHERE profile_id = ?
           ORDER BY `#{escape(by)}` #{escape(order)}
-        ].squish, lookback, profile_id, lookback, profile_id, profile_id
+        ], profile_id, lookback, profile_id, profile_id
       ).to_a
     end
 
@@ -117,43 +107,18 @@ module ReportingDB
       query(%[
         SELECT
           ? profile_id,
-          days_ago,
+          #{today} - days_since_epoch - 1 AS days_ago,
           AVG(score) AS avg_score,
           SUM(score) AS total_score,
-          CAST(SUM(IF(event_count > 0, 1, 0)) AS UNSIGNED) AS active_users
-        FROM (
-          SELECT
-            user_id,
-            days.days_ago,
-            1 - EXP(SUM(score) * (SELECT -lambda FROM score_parameters
-                                  WHERE duration = ?
-                                  AND profile_id = ?)) AS score,
-            SUM(event_count) AS event_count
-          FROM over_time_reporting_days days
-          INNER JOIN (
-            SELECT
-              user_id,
-              #{today} - days_since_epoch - 1 AS days_ago,
-              SUM(count) AS event_count,
-              SUM(count * weight) AS score
-            FROM profile_users
-            INNER JOIN user_event_counts_by_day USING (user_id)
-            INNER JOIN event_weights
-               ON event_weights.profile_id = ?
-              AND user_event_counts_by_day.event_id = event_weights.event_id
-            WHERE profile_users.profile_id = ?
-              AND days_since_epoch < #{today}
-            GROUP BY 1, 2
-            HAVING score > 0
-          ) scores ON scores.days_ago >= days.days_ago AND scores.days_ago - days.days_ago < ?
-          WHERE days.days_ago <= (SELECT MAX(days_ago) FROM over_time_reporting_days) - ?
-          GROUP BY user_id, days.days_ago
-        ) scores
-        WHERE user_id NOT IN (#{BLACKLISTED_USERS})
+          CAST(SUM(IF(raw_score > 0, 1, 0)) AS UNSIGNED) AS active_users
+        FROM user_calculations_over_time
+        WHERE profile_id = ?
+          AND user_id NOT IN (#{BLACKLISTED_USERS})
           AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
+          AND days_since_epoch < #{today}
         GROUP BY days_ago
         ORDER BY days_ago
-      ].squish, profile_id, lookback, profile_id, profile_id, profile_id, lookback, lookback).to_a
+      ], profile_id, profile_id).to_a
     end
 
     def event_weights(profile_id)
@@ -162,7 +127,7 @@ module ReportingDB
         FROM event_weights
         JOIN events ON event_weights.event_id = events.id
         WHERE profile_id = ?
-      ].squish, profile_id).to_a
+      ], profile_id).to_a
     end
   end
 end

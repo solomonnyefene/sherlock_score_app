@@ -31,7 +31,7 @@ module FilterTree
            GROUP BY group_id
         ) min_created_at ON min_created_at.group_id = groups.id
         WHERE #{"IFNULL(#{tenure_expr('tv.value')}, min_created_at)"} #{where_sql}
-      ].squish
+      ]
     end
 
     def user_sql
@@ -43,7 +43,7 @@ module FilterTree
           AND utv.trait_id = (SELECT id FROM user_traits WHERE name = '#{CREATED_AT_TRAIT}')
         INNER JOIN trait_values tv ON tv.id = last_value_id
         WHERE #{tenure_expr('tv.value')} #{where_sql}
-      ].squish
+      ]
     end
 
     private

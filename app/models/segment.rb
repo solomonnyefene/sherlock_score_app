@@ -47,7 +47,7 @@ class Segment < ApplicationRecord
         segments.name NOT LIKE '✨ New%' OR
         filter_definition::text ~ 'preset":"last_#{lookback}'
       )
-    ].squish)
+    ])
   end
 
   def self.enrich_with_reporting_db_segments(reporting_db_segments)
