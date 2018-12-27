@@ -34,9 +34,11 @@ module App
             name: BUCKET_TO_NAME[quantile['bucket'].to_i]
           )
 
-          quantile[:segment_id] = segment.id
-          quantile
-        end
+          if segment
+            quantile[:segment_id] = segment.id
+            quantile
+          end
+        end.compact
       end
     end
 
