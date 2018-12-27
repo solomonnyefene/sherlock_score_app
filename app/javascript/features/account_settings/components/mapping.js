@@ -9,27 +9,24 @@ import styles from 'features/account_settings/components/mapping.scss';
 
 const Mapping = props => {
   const {
-    accountId, accountDisplayName, traits, disallowAccountIdMapping,
-    onChangeAccountId, onChangeAccountDisplayName, onSave, isValid,
+    accountId, accountDisplayName, traits, onChangeAccountId,
+    onChangeAccountDisplayName, onSave, isValid,
   } = props;
 
   return (
     <div className={styles.container}>
       <div className={styles.grid}>
-        {disallowAccountIdMapping && (
-          <div className={styles.field}>
-            <label className={styles.label}>
-              Account ID
-            </label>
-            <ReactSelect
-              isDisabled={disallowAccountIdMapping}
-              value={accountId}
-              options={traits}
-              onChange={onChangeAccountId}
-            />
-          </div>
-        )}
-        <div className={disallowAccountIdMapping ? styles.field : styles.fullwidth}>
+        <div className={styles.field}>
+          <label className={styles.label}>
+            Account ID
+          </label>
+          <ReactSelect
+            value={accountId}
+            options={traits}
+            onChange={onChangeAccountId}
+          />
+        </div>
+        <div className={styles.field}>
           <label className={styles.label}>
             Account Display Name
           </label>
@@ -67,7 +64,6 @@ Mapping.propTypes = {
     label: PropTypes.string.isRequired,
   })),
   isValid: PropTypes.bool,
-  disallowAccountIdMapping: PropTypes.bool,
   onChangeAccountIdTrait: PropTypes.func,
   onChangeAccountDisplayNameTrait: PropTypes.func,
   onSave: PropTypes.func,
@@ -75,7 +71,6 @@ Mapping.propTypes = {
 
 Mapping.defaultProps = {
   isValid: false,
-  disallowAccountIdMapping: false,
   onChangeAccountIdTrait: noop,
   onChangeAccountDisplayNameTrait: noop,
   onSave: noop,

@@ -54,12 +54,11 @@ class AccountSettings extends Component {
   _getAccountIdOption () {
     const { traitsStore, product } = this.props;
     const customMapping = product.get(ACCOUNT_ID_MAPPING);
+    const options = traitsStore.traits.user.map(trait => ({
+      label: trait.name, value: trait.name
+    }));
 
-    if (!this._hasGroupTraits() && customMapping) {
-      const options = this._getTraitOptions();
-
-      return options.find(option => option.value === customMapping);
-    }
+    return options.find(option => option.value === customMapping);
   }
 
   _getAccountDisplayNameOption () {
@@ -188,7 +187,6 @@ class AccountSettings extends Component {
           accountId={this._getAccountIdOption()}
           accountDisplayName={this._getAccountDisplayNameOption()}
           traits={this._getTraitOptions()}
-          disallowAccountIdMapping={this._hasGroupTraits()}
           onChangeAccountId={this._handleAccountIdChange}
           onChangeAccountDisplayName={this._handleAccountDisplayNameChange}
           onSave={this._handleSave}
