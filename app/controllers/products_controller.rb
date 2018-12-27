@@ -6,7 +6,11 @@ class ProductsController < KmAuthenticatedController
   end
 
   def update
-    unless @product.update(update_params)
+    if @product.update(update_params)
+      if @product.changed_mapping?
+        GroupAssociationWorker.perform_async(@product.id, { refresh: true })
+      end
+    else
       render_error status: 400, messages: @product.errors.full_messages
     end
   end
@@ -14,6 +18,8 @@ class ProductsController < KmAuthenticatedController
   private
 
   def update_params
-    params.permit(:name, :account_id_mapping, :account_display_name_mapping)
+    @update_params ||= params.permit(
+      :name, :account_id_mapping, :account_display_name_mapping
+    )
   end
 end

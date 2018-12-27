@@ -8,7 +8,7 @@ class GroupAssociationWorker
   TABLE_NAME = 'user_groups'.freeze
   DEFAULT_LEVEL = :info
 
-  def perform(product_id)
+  def perform(product_id, options = {})
     @product = Product.find(product_id)
 
     ReportingDB::Connection.for_product(@product) do |db|
@@ -61,6 +61,12 @@ class GroupAssociationWorker
       end
 
       logfmt(msg: "Rebuilt #{TABLE_NAME} table")
+    end
+
+    if options[:refresh]
+      @product.scores.pluck(:id).each do |score_id|
+        RefreshWorker.perform_async(score_id)
+      end
     end
   end
 
