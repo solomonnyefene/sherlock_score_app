@@ -3,6 +3,7 @@ class Product < ApplicationRecord
   GROUP_SCOPE_TRAIT = 'group id'.freeze
   GROUP_SCOPE = 'group'.freeze
   USER_SCOPE = 'user'.freeze
+  MAPPINGS = [:account_id_mapping, :account_display_name_mapping].freeze
 
   # Provides a nonsense value so queries return nothing but do not fail
   NO_TRAIT = 'name'.freeze
@@ -38,6 +39,10 @@ class Product < ApplicationRecord
 
   def has_data?
     reporting_db_state[:has_data]
+  end
+
+  def changed_mapping?
+    changed.any? { |attribute| MAPPINGS.include?(attribute.to_sym) }
   end
 
   private
