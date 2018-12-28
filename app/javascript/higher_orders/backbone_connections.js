@@ -50,11 +50,7 @@ const BackboneConnections = (binds, Component) => class extends React.Component 
         const attribute = model.get(prop);
         const isModel = attribute instanceof Model;
 
-        // higher_orders are loaded prior to application files so a dynamic import is required
-        const { Filter } = require('models/filters').default;
-        const isFilter = attribute instanceof Filter;
-
-        if (isModel || isFilter) {
+        if (isModel) {
           model.listenTo(attribute, 'change', this._backboneStateChanged);
         } else {
           model.listenTo(model, `change:${prop}`, this._backboneStateChanged);
@@ -80,11 +76,7 @@ const BackboneConnections = (binds, Component) => class extends React.Component 
         const attribute = model.get(prop);
         const isModel = attribute instanceof Model;
 
-        // higher_orders are loaded prior to application files so a dynamic import is required
-        const { Filter } = require('models/filters').default;
-        const isFilter = attribute instanceof Filter;
-
-        if (isModel || isFilter) {
+        if (isModel) {
           model.stopListening(attribute, 'change', this._backboneStateChanged);
         } else {
           model.stopListening(model, `change:${prop}`, this._backboneStateChanged);

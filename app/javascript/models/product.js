@@ -3,13 +3,10 @@ import BaseModel from './base_model';
 import Event from 'models/event';
 import Property from 'models/property';
 import DeferredUtil from 'util/deferred';
-import ProductFilter from 'models/product_filter';
-import Score from 'models/score';
 
 const PRODUCT_MODELS = {
   Event,
   Property,
-  ProductFilter
 };
 
 const Product = BaseModel.extend({
@@ -55,10 +52,6 @@ const Product = BaseModel.extend({
     return collection.load().then(function () {
       return collection;
     });
-  },
-
-  getFilters: function () {
-    return ProductFilter.collectionForProduct(this);
   },
 
   getEvents: function () {
