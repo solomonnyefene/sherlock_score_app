@@ -15,6 +15,7 @@ import { numeric, round } from 'util/format';
 import lookup from 'decorators/simple_lookup';
 import { injectStores } from 'lib/stores';
 import styles from './details.scss';
+import { activityPath } from './routes/helpers';
 
 const LOOKBACK_OPTIONS = [
   { name: 'Today', key: 0 },
@@ -127,7 +128,7 @@ class ActivityDetail extends Component {
     return (
       <div>
         <Heading>
-          <Link to={`/scores/${scoresStore.currentScoreId}/activity`}>
+          <Link to={activityPath()}>
             Activity
           </Link>
           {` / ${name}`}
