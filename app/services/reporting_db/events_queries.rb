@@ -1,9 +1,4 @@
 module ReportingDB
-  # Methods in the EventsQueries module pertain to querying information about
-  # events, and so the methods here are grouped by domain primarily for
-  # organizational purposes rather than with an eye toward re-use or toward
-  # defining some interface.  They also rely on the methods defined in
-  # ReportingDB::Connection: #query/2, #execute/2, #escape/1, #transaction/1
   module EventsQueries
     include Snippets
 

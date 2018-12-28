@@ -1,9 +1,4 @@
 module ReportingDB
-  # Methods in the ParticleQueries module pertain to querying information about
-  # particles, and so the methods here are grouped by domain primarily for
-  # organizational purposes rather than with an eye toward re-use or toward
-  # defining some interface.  They also rely on the methods defined in
-  # ReportingDB::Connection: #query/2, #execute/2, #escape/1, #transaction/1
   module ParticleQueries
     def group_trait_exists?(id_or_name)
       !id_for_group_trait(id_or_name).nil?

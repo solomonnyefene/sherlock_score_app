@@ -1,9 +1,4 @@
 module ReportingDB
-  # Methods in the ActiveUsers module pertain to querying information about
-  # active users, and so the methods here are grouped by domain primarily for
-  # organizational purposes rather than with an eye toward re-use or toward
-  # defining some interface.  They also rely on the methods defined in
-  # ReportingDB::Connection: #query/2, #execute/2, #escape/1, #transaction/1
   module ActiveUsersQueries
     include Snippets
 
@@ -16,16 +11,6 @@ module ReportingDB
       ], lookback).first.values.first
     end
 
-    # Returns the email and score for the top active users by score
-    #
-    # ```
-    # > connection = ReportingDB::Connection.new('score_data')
-    # > connection.top_active_users(limit: 20, lookback: 7)
-    # => [
-    #      { "id" => 1, "email" => "sebastien.bellotto@digimind.com", "score" => 1.0 },
-    #      ...
-    #    ]
-    # ```
     def top_active_users(profile_id, limit: 10, offset: 0, order: 'DESC', lookback: 7)
       query(%[
         SELECT
@@ -48,22 +33,6 @@ module ReportingDB
       ], profile_id, limit, offset).to_a
     end
 
-    # Returns the user id, email, score and event count for
-    # the top active users of a specific event.
-    #
-    # ```
-    # > connection = ReportingDB::Connection.new('score_data')
-    # > connection.top_active_users_by_event(3371, lookback: 7)
-    # => [
-    #      {
-    #        'id' => 30600847,
-    #        'email' => 'gsamson@kissmetrics.com',
-    #        'count' => 523,
-    #        'score' => 0.8324734234324
-    #      },
-    #      ...
-    #    ]
-    # ```
     def top_active_users_by_event(event_id, profile_id:, lookback: 7, limit: 50)
       query(%[
         SELECT
@@ -96,17 +65,6 @@ module ReportingDB
       ], event_id, lookback, profile_id, profile_id, limit).to_a
     end
 
-    # Returns a list of user IDs and emails for users with emails approximating
-    # the given email
-    #
-    # ```
-    # > connection = ReportingDB::Connection.new('score_data')
-    # > connection.search_globally_for
-    # => [
-    #      { 'id' => 123, 'email' => 'bob@example.com' },
-    #      ...
-    #    ]
-    # ```
     def search_globally_for(email, profile_id, lookback, limit: 5, offset: 0)
       query(%[
         SELECT
@@ -132,17 +90,6 @@ module ReportingDB
       ], profile_id, email, email, limit, offset).to_a
     end
 
-    # Returns a mapping of event id to event name for weighted events
-    #
-    # ```
-    # > connection = ReportingDB::Connection.new('score_data')
-    # > connection.weighted_event_map
-    # => {
-    #      3371 => 'ran report',
-    #      3592 => 'populations - viewed create',
-    #      ...
-    #    }
-    # ```
     def weighted_event_map(profile_id)
       query(%[
         SELECT id, name

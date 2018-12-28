@@ -1,24 +1,7 @@
 module ReportingDB
-  # Methods in the ScoresQueries module pertain to querying information about
-  # scores, and so the methods here are grouped by domain primarily for
-  # organizational purposes rather than with an eye toward re-use or toward
-  # defining some interface.  They also rely on the methods defined in
-  # ReportingDB::Connection: #query/2, #execute/2, #escape/1, #transaction/1
   module ScoresQueries
     include Snippets
 
-    # Returns the number of active users in each score quantile
-    #
-    # ```
-    # > connection = ReportingDB::Connection.new('score_data')
-    # > connection.score_quantiles(lookback: 7, product: Product.last)
-    # => [
-    #      { 'score_range' => 1.0, 'count' => 489 }, #  0 -  25 score quantile
-    #      { 'score_range' => 2.0, 'count' => 113 }, # 25 -  50 score quantile
-    #      { 'score_range' => 3.0, 'count' => 57 },  # 50 -  75 score quantile
-    #      { 'score_range' => 4.0, 'count' => 108 }  # 75 - 100 score quantile
-    #    ]
-    # ```
     def score_quantiles(profile_id, bins: 4, lookback: 7)
       query(
         %[
@@ -34,22 +17,6 @@ module ReportingDB
       ).to_a
     end
 
-    # Returns the name, occurrence count, weight, and (count * weight) for each
-    # weighted event
-    #
-    # ```
-    # > connection = ReportingDB::Connection.new('score_data')
-    # > connection.score_breakdown(lookback: 7)
-    # => [
-    #      {
-    #        'name' => 'ran report',
-    #        'counts' => 0.696e3,
-    #        'weight' => 1.0,
-    #        'event_score => 696.0
-    #      },
-    #      ...
-    #    ]
-    # ```
     def score_breakdown(profile_id, lookback: 7, by: 'percentage_of_total_score', order: 'DESC')
       query(
         %[
@@ -86,23 +53,6 @@ module ReportingDB
       ).to_a
     end
 
-    # Returns the days ago and average score for the previous 90 days
-    #
-    # ```
-    # > connection = ReportingDB::Connection.new('score_data_9814')
-    # > connection.score_over_time(score.id, lookback: 7)
-    # => [
-    #      {
-    #        'days_ago' => 0,
-    #        'avg_score' => 0.28740920096852346
-    #      },
-    #      {
-    #        'days_ago' => 1,
-    #        'avg_score' => 0.27805027590435344
-    #      },
-    #      ...
-    #    ]
-    # ```
     def score_over_time(profile_id, lookback: 7)
       query(%[
         SELECT
