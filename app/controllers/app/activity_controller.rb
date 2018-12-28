@@ -5,7 +5,6 @@ module App
     def show
       authorize! :read, @score
 
-      product = @score.product
       lookback = params[:lookback] || @score.lookback
 
       ReportingDB::Connection.for_product(product) do |db|
@@ -37,7 +36,13 @@ module App
           lookback: lookback
         )
       end
-
     end
+
+    private
+
+    def product
+      @product ||= @score.product
+    end
+
   end
 end
