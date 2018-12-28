@@ -5,5 +5,5 @@ export const activityPath = () => (
 );
 
 export const activityDetailPath = ({ id, lookback }) => (
-  `/app/scores/${scoresStore.currentScoreId}/activity/${id}?lookback=${lookback}`
+  `/app${activityPath()}${id}?lookback=${lookback}`
 );
