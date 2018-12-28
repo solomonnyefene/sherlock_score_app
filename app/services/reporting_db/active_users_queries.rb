@@ -1,7 +1,5 @@
 module ReportingDB
   module ActiveUsersQueries
-    include Snippets
-
     def count_all_users_within_lookback(lookback: 7)
       query(%[
         SELECT COUNT(DISTINCT user_id)

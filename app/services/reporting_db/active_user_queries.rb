@@ -1,7 +1,5 @@
 module ReportingDB
   module ActiveUserQueries
-    include Snippets
-
     def user_group(user_id)
       query(%[
         SELECT group_id

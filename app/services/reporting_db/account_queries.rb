@@ -1,7 +1,5 @@
 module ReportingDB
   module AccountQueries
-    include Snippets
-
     def top_accounts(profile_id, display_trait:, trait_scope:, limit: 10, offset: 0, order: 'DESC', lookback: 7)
       query(%[
         SELECT

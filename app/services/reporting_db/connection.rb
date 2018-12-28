@@ -1,5 +1,6 @@
 module ReportingDB
   class Connection
+    include Snippets
     include AccountQueries
     include ActiveUserQueries
     include ActiveUsersQueries

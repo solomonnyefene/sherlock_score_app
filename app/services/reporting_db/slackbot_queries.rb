@@ -1,7 +1,5 @@
 module ReportingDB
   module SlackbotQueries
-    include Snippets
-
     def search_globally_for_account(user_query: '', profile_id:, lookback: 7, display_trait:, trait_scope:, limit: 10, offset: 0)
       query(%[
         SELECT id, name, score, score_yesterday, score_last_period, score_change

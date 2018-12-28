@@ -1,7 +1,5 @@
 module ReportingDB
   module GroupQueries
-    include Snippets
-
     def groups(profile_id:, display_trait:, trait_scope:, lookback: 7, by: 'score', order:'DESC', limit: 50, offset: 0, segment_id: nil, active_groups: false)
       segment = if segment_id
         %[
