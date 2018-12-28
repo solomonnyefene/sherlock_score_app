@@ -1,0 +1,12 @@
+{
+  id: @id,
+  name: @event['name'],
+  activeUsers: @event['active_users'],
+  avgEventsPerUser: @event['avg_times_per_user'],
+  avgScorePerUser: @event['avg_score'],
+  totalEvents: @event['total_events'],
+  occurrencesOverTime: @occurrences_over_time,
+  peopleOverTime: @people_over_time,
+  topGroups: @top_accounts,
+  topUsers: @top_users
+}

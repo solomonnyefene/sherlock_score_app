@@ -82,7 +82,6 @@ module ReportingDB
             SUM(IF(event_id = ?, count, 0)) AS count
           FROM user_event_scores_by_day
           WHERE days_since_epoch >= #{today} - ?
-            AND days_since_epoch < #{today}
             AND profile_id = ?
           GROUP BY user_id
           HAVING count > 0
