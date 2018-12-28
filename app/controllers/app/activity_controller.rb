@@ -9,12 +9,11 @@ module App
 
       ReportingDB::Connection.for_product(product) do |db|
         @id = params.require(:id)
-        @event = db.find_event(
-          @id,
-          {profile_id: @score.id,
+        @event = db.find_event(@id, {
+          profile_id: @score.id,
           score_lookback: @score.lookback,
-          event_lookback: lookback}
-        )
+          event_lookback: lookback
+        })
         @occurrences_over_time = db.occurrences_over_time_for_event(
           event_id: @id,
           profile_id: @score.id
