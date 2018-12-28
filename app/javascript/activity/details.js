@@ -130,7 +130,7 @@ class ActivityDetail extends Component {
           <Link to={`/scores/${scoresStore.currentScoreId}/activity`}>
             Activity
           </Link>
-          {' '}/{' '}{ name }
+          {` / ${name}`}
           <div className={styles.lookback}>
             <Select
               options={LOOKBACK_OPTIONS}
