@@ -8,7 +8,7 @@ module App
       product = @score.product
       lookback = params[:lookback] || @score.lookback
 
-      with_reporting_db do |db|
+      ReportingDB::Connection.for_product(product) do |db|
         @id = params.require(:id)
         @event = db.find_event(
           @id,
@@ -39,17 +39,5 @@ module App
       end
 
     end
-
-    def with_reporting_db(&_block)
-      product = @score.product
-      db = ReportingDB::Connection.new(product.reporting_database, product.timezone)
-
-      begin
-        yield db
-      ensure
-        db.close
-      end
-    end
-
   end
 end
