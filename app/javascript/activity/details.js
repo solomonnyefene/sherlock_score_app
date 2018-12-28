@@ -15,7 +15,7 @@ import { numeric, round } from 'util/format';
 import lookup from 'decorators/simple_lookup';
 import { injectStores } from 'lib/stores';
 import styles from './details.scss';
-import { activityPath } from './routes/helpers';
+import { activityPath, activityDetailPath } from './routes/helpers';
 
 const LOOKBACK_OPTIONS = [
   { name: 'Today', key: 0 },
@@ -29,11 +29,13 @@ const stores = {
 };
 
 const path = ({ id, lookback, scoresStore }) => {
-  const scoreId = scoresStore.currentScoreId;
   const defaultLookback = scoresStore.currentScore.lookback;
   const finalLookback = isNil(lookback) ? defaultLookback : lookback;
 
-  return `/app/scores/${scoreId}/activity/${id}?lookback=${finalLookback}`;
+  return activityDetailPath({
+    id,
+    lookback: finalLookback
+  });
 };
 
 const shouldUpdate = (prevProps, props) => (
@@ -65,6 +67,7 @@ class ActivityDetail extends Component {
 
     this.state = {
       lookback: props.currentScore.lookback,
+      activityPath: activityPath(),
     };
   };
 
@@ -99,10 +102,8 @@ class ActivityDetail extends Component {
   };
 
   render() {
-    const {
-      lookup,
-      scoresStore,
-    } = this.props;
+    const { activityPath } = this.state;
+    const { lookup } = this.props;
 
     const {
       name = '',
@@ -128,7 +129,7 @@ class ActivityDetail extends Component {
     return (
       <div>
         <Heading>
-          <Link to={activityPath()}>
+          <Link to={activityPath}>
             Activity
           </Link>
           {` / ${name}`}
