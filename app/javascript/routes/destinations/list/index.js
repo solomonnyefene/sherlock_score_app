@@ -72,9 +72,9 @@ class Destinations extends Component {
     const error = queryParams.error
 
     // Map the providers to destination components.
-    const destinations = allProviders.map(p => {
+    const destinations = allProviders.map((p, i) => {
       const authorization = authorizationsByIntegration[p.name] || {}
-      return <Destination provider={p} authorization={authorization} />
+      return <Destination key={i} provider={p} authorization={authorization} />
     })
 
     return (
