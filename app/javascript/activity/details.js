@@ -67,7 +67,6 @@ class ActivityDetail extends Component {
 
     this.state = {
       lookback: props.currentScore.lookback,
-      activityPath: activityPath(),
     };
   };
 
@@ -102,7 +101,6 @@ class ActivityDetail extends Component {
   };
 
   render() {
-    const { activityPath } = this.state;
     const { lookup } = this.props;
 
     const {
@@ -129,7 +127,7 @@ class ActivityDetail extends Component {
     return (
       <div>
         <Heading>
-          <Link to={activityPath}>
+          <Link to={activityPath()}>
             Activity
           </Link>
           {` / ${name}`}
