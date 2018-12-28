@@ -5,8 +5,6 @@ module App
     def show
       authorize! :read, @score
 
-      lookback = params[:lookback] || @score.lookback
-
       ReportingDB::Connection.for_product(product) do |db|
         @id = params.require(:id)
         @event = db.find_event(@id, {
@@ -41,6 +39,10 @@ module App
 
     def product
       @product ||= @score.product
+    end
+
+    def lookback
+      @lookback ||= (params[:lookback] || @score.lookback)
     end
 
   end
