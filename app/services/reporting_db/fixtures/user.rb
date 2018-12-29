@@ -79,6 +79,19 @@ module ReportingDB
         @factory.insert(:user_groups, *rows)
         self
       end
+
+      def score(profile, raw_score:, score:, score_yesterday:, score_last_period:, score_change:)
+        @factory.insert(:user_calculations, {
+          profile_id: @factory.profile(profile).id,
+          user_id: @id,
+          raw_score: raw_score,
+          score: score,
+          score_yesterday: score_yesterday,
+          score_last_period: score_last_period,
+          score_change: score_change,
+        })
+        self
+      end
     end
   end
 end
