@@ -1,5 +1,7 @@
 module ReportingDB
   module ScoresQueries
+    include Snippets
+
     def score_quantiles(profile_id, bins: 4, lookback: 7)
       query(
         %[

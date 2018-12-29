@@ -1,5 +1,7 @@
 module ReportingDB
   module SegmentsQueries
+    include Snippets
+
     def segment_account_info(profile_id)
       query(%[
         SELECT
