@@ -28,7 +28,8 @@ module ReportingDB
       ], user_id, profile_id).to_a.first.try(:[], 'last_seen')
     end
 
-    def active_user(profile_id, user_id, lookback: 7)
+    def active_user(profile_id, user_id)
+      # FIXMEL: should scores be coerced to zero?
       query(%[
         SELECT
           users.id,
