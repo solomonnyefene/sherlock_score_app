@@ -23,13 +23,14 @@ module ReportingDB
       # FIXME: should this be scoped to a profile? or should it look at any event occurrence?
       query(%[
         SELECT #{last_active_expr} AS last_seen
-        FROM user_event_scores_by_day
+        FROM user_event_counts_by_day
+        INNER JOIN event_weights USING (event_id)
         WHERE user_id = ? AND profile_id = ?
       ], user_id, profile_id).first.try(:[], 'last_seen')
     end
 
     def active_user(profile_id, user_id)
-      # FIXMEL: should scores be coerced to zero?
+      # FIXME: should scores be coerced to zero?
       query(%[
         SELECT
           users.id,
@@ -101,10 +102,12 @@ module ReportingDB
             IFNULL(counts * weight, 0) AS event_score,
             IFNULL(
               100 * counts * weight / (
-                SELECT SUM(score)
-                FROM user_event_scores_by_day
+                SELECT SUM(count * weight)
+                FROM user_event_counts_by_day
+                INNER JOIN event_weights USING (event_id)
                 WHERE days_since_epoch >= #{today} - ?
                   #{today_filter}
+                  AND profile_id = ?
                   AND user_id = ?
               ),
               0.0
@@ -124,7 +127,7 @@ module ReportingDB
           ORDER BY `#{escape(by)}` #{escape(order)}, events.name
           LIMIT ?
           OFFSET ?
-        ], lookback, user_id, lookback, user_id, profile_id, limit, offset).to_a
+        ], lookback, profile_id, user_id, lookback, user_id, profile_id, limit, offset).to_a
       end
     end
 
