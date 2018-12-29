@@ -167,16 +167,13 @@ CREATE VIEW segment_users_joined AS
 CREATE VIEW user_event_scores_by_day AS
   SELECT
     user_id,
-    profile_users.profile_id,
-    user_event_counts_by_day.event_id,
+    profile_id,
+    event_id,
     days_since_epoch,
     count,
     count * weight AS score
-  FROM profile_users
-    JOIN user_event_counts_by_day USING (user_id)
-    JOIN event_weights
-      ON profile_users.profile_id = event_weights.profile_id
-      AND user_event_counts_by_day.event_id = event_weights.event_id;
+  FROM user_event_counts_by_day
+  INNER JOIN event_weights USING (event_id)
 
 CREATE VIEW user_traits_with_values AS
   SELECT user_id, t.id AS trait_id, t.name AS trait_name, last_value_id,
