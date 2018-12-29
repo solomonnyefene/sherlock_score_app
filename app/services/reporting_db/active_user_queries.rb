@@ -75,7 +75,7 @@ module ReportingDB
           ) AS uec
           INNER JOIN events USING (id)
           LEFT JOIN event_weights AS weights ON events.id = weights.event_id AND profile_id = ?
-          ORDER BY `#{escape(by)}` #{escape(order)}
+          ORDER BY `#{escape(by)}` #{escape(order)}, events.name
           LIMIT ?
           OFFSET ?
         ], user_id, profile_id, limit, offset).to_a
@@ -101,7 +101,7 @@ module ReportingDB
           ) AS uec
           INNER JOIN events USING (id)
           LEFT JOIN event_weights AS weights ON events.id = weights.event_id AND profile_id = ?
-          ORDER BY `#{escape(by)}` #{escape(order)}
+          ORDER BY `#{escape(by)}` #{escape(order)}, events.name
           LIMIT ?
           OFFSET ?
         ], lookback, user_id, profile_id, limit, offset).to_a
@@ -109,7 +109,7 @@ module ReportingDB
       total_score = breakdown.map { |event| event['event_score'] }.sum
       breakdown.each do |event|
         result = (event['event_score'] / total_score).to_f * 100
-        event['percentage_of_total_score'] = result.nan? ? 0 : result
+        event['percentage_of_total_score'] = result.nan? ? 0.0 : result
       end
     end
 
