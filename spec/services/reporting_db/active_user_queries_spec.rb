@@ -244,4 +244,37 @@ RSpec.describe ReportingDB::ActiveUserQueries do
       end
     end
   end
+
+  describe '#traits_for_user' do
+    subject { db.traits_for_user(user.id).map(&:symbolize_keys).sort_by { |row| row.first } }
+
+    context 'when the user does not exist' do
+      let(:user) { double(:user, id: 1) }
+
+      it 'is an empty array' do
+        expect(subject).to be_empty
+      end
+    end
+
+    context 'when the user exists' do
+      let(:user) { fixtures.user('12345') }
+
+      context 'when the user has no traits' do
+        it 'is an empty array' do
+          expect(subject).to be_empty
+        end
+      end
+
+      context 'when the user has traits' do
+        before { user.traits(email: 'foo@bar.com', foo: 'bar') }
+
+        it 'is an array of traits' do
+          expect(subject).to eq [
+            {name: 'email', value: 'foo@bar.com'},
+            {name: 'foo', value: 'bar'}
+          ]
+        end
+      end
+    end
+  end
 end
