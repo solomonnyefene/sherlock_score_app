@@ -301,7 +301,7 @@ RSpec.describe ReportingDB::ActiveUserQueries do
       end
 
       context 'when the user exists' do
-        let(:user) { fixtures.user('12345') }
+        let(:user) { fixtures.user('12345').profiles(profile) }
 
         context 'when the user has not done any events' do
           it 'is an empty array' do
@@ -386,8 +386,7 @@ RSpec.describe ReportingDB::ActiveUserQueries do
             context 'when limiting results' do
               let(:options) { {limit: 2} }
 
-              # FIXME: percentage_of_total_score is broken when paginating
-              xit 'is the expected subset of rows' do
+              it 'is the expected subset of rows' do
                 expect(subject).to eq [ran_report_row, signed_up_row]
               end
             end
@@ -395,8 +394,7 @@ RSpec.describe ReportingDB::ActiveUserQueries do
             context 'when paginating results' do
               let(:options) { {limit: 2, offset: 1} }
 
-              # FIXME: percentage_of_total_score is broken when paginating
-              xit 'is the expected subset of rows' do
+              it 'is the expected subset of rows' do
                 expect(subject).to eq [signed_up_row, page_view_row]
               end
             end
@@ -441,7 +439,7 @@ RSpec.describe ReportingDB::ActiveUserQueries do
       end
 
       context 'when the user exists' do
-        let(:user) { fixtures.user('12345') }
+        let(:user) { fixtures.user('12345').profiles(profile) }
 
         context 'when the user has not done any events' do
           it 'is an empty array' do
@@ -526,8 +524,7 @@ RSpec.describe ReportingDB::ActiveUserQueries do
             context 'when limiting results' do
               let(:options) { {limit: 2} }
 
-              # FIXME: percentage_of_total_score is broken when paginating
-              xit 'is the expected subset of rows' do
+              it 'is the expected subset of rows' do
                 expect(subject).to eq [ran_report_row, signed_up_row]
               end
             end
@@ -535,8 +532,7 @@ RSpec.describe ReportingDB::ActiveUserQueries do
             context 'when paginating results' do
               let(:options) { {limit: 2, offset: 1} }
 
-              # FIXME: percentage_of_total_score is broken when paginating
-              xit 'is the expected subset of rows' do
+              it 'is the expected subset of rows' do
                 expect(subject).to eq [signed_up_row, page_view_row]
               end
             end
@@ -581,7 +577,7 @@ RSpec.describe ReportingDB::ActiveUserQueries do
       end
 
       context 'when the user exists' do
-        let(:user) { fixtures.user('12345') }
+        let(:user) { fixtures.user('12345').profiles(profile) }
 
         context 'when the user has not done any events' do
           it 'is an empty array' do
@@ -597,7 +593,7 @@ RSpec.describe ReportingDB::ActiveUserQueries do
                 -1, # included
                 -3, # included
                 -7, # included
-                -30 # events past the lookback are not included
+                -8 # events past the lookback are not included
               ],
               signed_up: [0, -1, -30],
               ran_report: [0, -1, -7, -30]
@@ -678,8 +674,7 @@ RSpec.describe ReportingDB::ActiveUserQueries do
             context 'when limiting results' do
               let(:options) { {limit: 2} }
 
-              # FIXME: percentage_of_total_score is broken when paginating
-              xit 'is the expected subset of rows' do
+              it 'is the expected subset of rows' do
                 expect(subject).to eq [ran_report_row, signed_up_row]
               end
             end
@@ -687,8 +682,7 @@ RSpec.describe ReportingDB::ActiveUserQueries do
             context 'when paginating results' do
               let(:options) { {limit: 2, offset: 1} }
 
-              # FIXME: percentage_of_total_score is broken when paginating
-              xit 'is the expected subset of rows' do
+              it 'is the expected subset of rows' do
                 expect(subject).to eq [signed_up_row, page_view_row]
               end
             end

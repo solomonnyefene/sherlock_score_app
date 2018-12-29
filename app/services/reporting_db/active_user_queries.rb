@@ -65,7 +65,17 @@ module ReportingDB
             events.name,
             IFNULL(weight, 0) AS weight,
             CAST(counts AS UNSIGNED) counts,
-            IFNULL(counts * weight, 0) AS event_score
+            IFNULL(counts * weight, 0) AS event_score,
+            IFNULL(
+              100 * counts * weight / (
+                SELECT SUM(count * weight)
+                FROM user_event_counts_all_time
+                INNER JOIN event_weights USING (event_id)
+                WHERE profile_id = ?
+                  AND user_id = ?
+              ),
+              0.0
+            ) AS percentage_of_total_score
           FROM (
             SELECT
               event_id AS id,
@@ -78,7 +88,7 @@ module ReportingDB
           ORDER BY `#{escape(by)}` #{escape(order)}, events.name
           LIMIT ?
           OFFSET ?
-        ], user_id, profile_id, limit, offset).to_a
+        ], profile_id, user_id, user_id, profile_id, limit, offset).to_a
       else
         today_filter = "AND days_since_epoch < #{today}" if lookback > 0
 
@@ -88,7 +98,17 @@ module ReportingDB
             events.name,
             IFNULL(weight, 0) AS weight,
             CAST(counts AS UNSIGNED) counts,
-            IFNULL(counts * weight, 0) AS event_score
+            IFNULL(counts * weight, 0) AS event_score,
+            IFNULL(
+              100 * counts * weight / (
+                SELECT SUM(score)
+                FROM user_event_scores_by_day
+                WHERE days_since_epoch >= #{today} - ?
+                  #{today_filter}
+                  AND user_id = ?
+              ),
+              0.0
+            ) AS percentage_of_total_score
           FROM (
             SELECT
               event_id AS id,
@@ -104,12 +124,7 @@ module ReportingDB
           ORDER BY `#{escape(by)}` #{escape(order)}, events.name
           LIMIT ?
           OFFSET ?
-        ], lookback, user_id, profile_id, limit, offset).to_a
-      end
-      total_score = breakdown.map { |event| event['event_score'] }.sum
-      breakdown.each do |event|
-        result = (event['event_score'] / total_score).to_f * 100
-        event['percentage_of_total_score'] = result.nan? ? 0.0 : result
+        ], lookback, user_id, lookback, user_id, profile_id, limit, offset).to_a
       end
     end
 
