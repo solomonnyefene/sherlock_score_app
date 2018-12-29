@@ -128,4 +128,47 @@ RSpec.describe ReportingDB::ActiveUserQueries do
       end
     end
   end
+
+  describe '#user_last_seen' do
+    let(:profile) { fixtures.profile(1) }
+
+    subject { db.user_last_seen(user.id, profile.id) }
+
+    context 'when the user does not exist' do
+      let(:user) { double(:user, id: 1) }
+
+      it 'is nil' do
+        expect(subject).to be_nil
+      end
+    end
+
+    context 'when the user exists' do
+      let(:user) { fixtures.user('foo@bar.com').profiles(profile) }
+
+      context 'when the user has not done any events' do
+        it 'is nil' do
+          expect(subject).to be_nil
+        end
+      end
+
+      context 'when the user did an event yesterday' do
+        before { user.events_by_day(pageview: -1) }
+
+        context 'when the event is not part of the scoring profile' do
+          it 'is nil' do
+            # FIXME: pretty sure this is incorrect
+            expect(subject).to be_nil
+          end
+        end
+
+        context 'when the event is part of the scoring profile' do
+          before { profile.weights(pageview: 10).users(user) }
+
+          it "yesterday's date" do
+            expect(subject).to eq (Time.now.utc - 1.day).to_date
+          end
+        end
+      end
+    end
+  end
 end
