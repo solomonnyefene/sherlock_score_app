@@ -54,6 +54,8 @@ module ReportingDB
     end
 
     def score_over_time(profile_id, lookback: 7)
+      # FIXME: check for off-by-one error
+      # FIXME: test me!
       query(%[
         SELECT
           ? profile_id,
