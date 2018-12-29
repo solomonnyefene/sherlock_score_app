@@ -8,7 +8,7 @@ module ReportingDB
         FROM user_groups
         WHERE user_id = ?
         LIMIT 1
-      ], user_id).to_a.first.try(:[], 'group_id')
+      ], user_id).first.try(:[], 'group_id')
     end
 
     def user_first_seen(user_id)
@@ -16,7 +16,7 @@ module ReportingDB
         SELECT #{tenure_expr('last_value')} as first_seen
         FROM user_traits_with_values
         WHERE user_id = ? AND trait_name = '#{CREATED_AT_TRAIT}'
-      ], user_id).to_a.first.try(:[], 'first_seen')
+      ], user_id).first.try(:[], 'first_seen')
     end
 
     def user_last_seen(user_id, profile_id)
@@ -25,7 +25,7 @@ module ReportingDB
         SELECT #{last_active_expr} AS last_seen
         FROM user_event_scores_by_day
         WHERE user_id = ? AND profile_id = ?
-      ], user_id, profile_id).to_a.first.try(:[], 'last_seen')
+      ], user_id, profile_id).first.try(:[], 'last_seen')
     end
 
     def active_user(profile_id, user_id)
@@ -43,7 +43,7 @@ module ReportingDB
         LEFT JOIN user_calculations ON user_id = id AND profile_id = ?
         LEFT JOIN user_traits_with_values utv ON id = utv.user_id AND trait_name = 'email'
         WHERE id = ?
-      ], profile_id, user_id).to_a.first
+      ], profile_id, user_id).first
     end
 
     def traits_for_user(user_id)
@@ -53,7 +53,7 @@ module ReportingDB
           last_value value
         FROM user_traits_with_values
         WHERE user_id = ?
-      ], user_id)
+      ], user_id).to_a
     end
 
     def event_breakdown_for_user(profile_id, user_id, lookback: 7, order: 'DESC', by: 'event_score', limit: 1000, offset: 0)
