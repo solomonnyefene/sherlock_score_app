@@ -12,21 +12,119 @@ RSpec.describe ReportingDB::ActiveUserQueries do
       end
     end
 
-    context 'when the user exists but does not belong to a group' do
+    context 'when the user exists' do
       let(:user) { fixtures.user('foo@bar.com') }
+
+      context 'when the user does not belong to a group' do
+        it 'is nil' do
+          expect(subject).to be_nil
+        end
+      end
+
+      context 'when the user belongs to a group' do
+        let!(:group) { fixtures.group('1234').users(user) }
+
+        it 'is the group ID' do
+          expect(subject).to eq group.id
+        end
+      end
+    end
+  end
+
+  describe '#user_first_seen' do
+    subject { db.user_first_seen(user.id) }
+
+    context 'when the user does not exist' do
+      let(:user) { double(:user, id: 1) }
 
       it 'is nil' do
         expect(subject).to be_nil
       end
     end
 
-    context 'when the user exists and belongs to a group' do
-      let(:group) { fixtures.group('1234') }
+    context 'when the user exists' do
+      let(:user) { fixtures.user('foo@bar.com') }
 
-      let(:user) { fixtures.user('foo@bar.com').groups(group) }
+      context 'when the user does not have the created_at trait' do
+        it 'is nil' do
+          expect(subject).to be_nil
+        end
+      end
 
-      it 'is the group ID' do
-        expect(subject).to eq group.id
+      context 'when the user has the created_at trait' do
+        before { user.traits(created_at: created_at) }
+
+        context 'when the created_at trait is not a timestamp' do
+          let(:created_at) { 'foo' }
+
+          it 'is nil' do
+            expect(subject).to be_nil
+          end
+        end
+
+        context 'when the created_at trait is a timestamp' do
+          let(:created_at) { '2018-12-29T00:12:58Z' }
+
+          it 'is a unix timestamp in milliseconds' do
+            expect(subject).to eq 1546042378000
+          end
+
+          context 'when the timestamp is missing the T separator' do
+            let(:created_at) { '2018-12-29 00:12:58Z' }
+
+            it 'is a unix timestamp in milliseconds' do
+              expect(subject).to eq 1546042378000
+            end
+          end
+
+          context 'when the timestamp is missing a timezone' do
+            let(:created_at) { '2018-12-29 00:12:58' }
+
+            it 'is nil' do
+              expect(subject).to be_nil
+            end
+          end
+
+          context 'when the timestamp has an explicit UTC offset' do
+            let(:created_at) { '2018-12-29T00:12:58+00:00' }
+
+            it 'is a unix timestamp in milliseconds' do
+              expect(subject).to eq 1546042378000
+            end
+          end
+
+          context 'when the timestamp has an explicit AEST offset' do
+            let(:created_at) { '2018-12-29T00:12:58+10:00' }
+
+            it 'is a unix timestamp in milliseconds' do
+              expect(subject).to eq 1546006378000
+            end
+          end
+
+          context 'when the timestamp has a millisecond component' do
+            let(:created_at) { '2018-12-29T00:12:58.123Z' }
+
+            it 'is ignored' do
+              expect(subject).to eq 1546042378000
+            end
+          end
+
+          context 'when the timestamp has a microsecond component' do
+            let(:created_at) { '2018-12-29T00:12:58.123456Z' }
+
+            it 'is ignored' do
+              expect(subject).to eq 1546042378000
+            end
+          end
+
+          context 'when the timestamp has a nanosecond component' do
+            let(:created_at) { '2018-12-29T00:12:58.123456789Z' }
+
+            it 'is ignored' do
+              expect(subject).to eq 1546042378000
+            end
+          end
+        end
       end
     end
   end
