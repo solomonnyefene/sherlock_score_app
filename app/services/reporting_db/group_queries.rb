@@ -342,38 +342,25 @@ module ReportingDB
           tracking_id,
           #{tenure_expr('created_at_tv.value')} AS first_seen,
           email_tv.value AS email,
-          scores.*,
-          score - score_yesterday AS score_change
+          score,
+          score_yesterday,
+          score_last_period,
+          score_change,
+          events.*
         FROM user_groups
         INNER JOIN profile_users USING (user_id)
+        LEFT JOIN user_calculations USING (user_id, profile_id)
         INNER JOIN users ON users.id = user_groups.user_id
         LEFT JOIN (
           SELECT
             user_id,
-            #{last_active_expr} AS last_seen,
-            1 - EXP(SUM(IF(days_since_epoch >= #{today} - ?, score, 0))
-                    * (SELECT -lambda FROM score_parameters
-                       WHERE duration = ?
-                       AND profile_id = ?))
-              AS score,
-            1 - EXP(SUM(IF(days_since_epoch >= #{today - 1} - ? AND
-                           days_since_epoch < #{today - 1}, score, 0))
-                    * (SELECT -lambda FROM score_parameters
-                       WHERE duration = ?
-                       AND profile_id = ?))
-              AS score_yesterday,
-            1 - EXP(SUM(IF(days_since_epoch >= #{today} - ? * 2 AND
-                           days_since_epoch < #{today} - ?, score, 0))
-                    * (SELECT -lambda FROM score_parameters
-                       WHERE duration = ?
-                       AND profile_id = ?))
-              AS score_last_period
+            #{last_active_expr} AS last_seen
             #{cases.join(' ')}
           FROM user_event_scores_by_day
           WHERE days_since_epoch < #{today}
             AND profile_id = ?
           GROUP BY user_id
-        ) AS scores USING (user_id)
+        ) AS events USING (user_id)
         LEFT JOIN user_trait_values email_utv
            ON email_utv.user_id = user_groups.user_id
           AND email_utv.trait_id = (SELECT id FROM user_traits WHERE name = 'email')
@@ -388,7 +375,7 @@ module ReportingDB
         ORDER BY `#{escape(by)}` #{escape(order)}, email DESC
         LIMIT ?
         OFFSET ?
-      ], lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, lookback, lookback, profile_id, profile_id, profile_id, group_id, limit, offset).to_a
+      ], profile_id, profile_id, group_id, limit, offset).to_a
     end
 
     def traits_for_group(group_id)
