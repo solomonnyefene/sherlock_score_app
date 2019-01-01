@@ -74,9 +74,8 @@ module ReportingDB
         self
       end
 
-      def groups(*groups)
-        rows = groups.map { |group| {user_id: @id, group_id: @factory.group(group).id} }
-        @factory.insert(:user_groups, *rows)
+      def group(group)
+        @factory.insert(:user_groups, {user_id: @id, group_id: @factory.group(group).id})
         self
       end
 

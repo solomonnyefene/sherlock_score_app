@@ -19,7 +19,7 @@ RSpec.describe GroupAssociationWorker do
       end
 
       context 'when the user_groups table contains records already' do
-        let!(:old_user) { fixtures.user('bar').groups(group) }
+        let!(:old_user) { fixtures.user('bar').group(group) }
 
         it 'truncates previous records' do
           subject.perform(product.id)
