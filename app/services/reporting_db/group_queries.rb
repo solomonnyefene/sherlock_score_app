@@ -9,6 +9,7 @@ module ReportingDB
             SELECT group_id
             FROM segment_current_groups
             WHERE segment_id = #{escape(segment_id)}
+              AND profile_id = #{escape(profile_id)}
           )
         ]
       end
@@ -123,6 +124,7 @@ module ReportingDB
             SELECT group_id
             FROM segment_current_groups
             WHERE segment_id = #{escape(segment_id)}
+              AND profile_id = #{escape(profile_id)}
           )
         ]
       end
@@ -238,6 +240,7 @@ module ReportingDB
           SELECT group_id
           FROM segment_current_groups
           WHERE segment_id = #{escape(segment_id)}
+            AND profile_id = #{escape(profile_id)}
         )
       ]
 
@@ -309,6 +312,53 @@ module ReportingDB
           AND group_id = ?
           AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
       ], profile_id, group_id).first.values.first
+    end
+
+    def user_event_breakdown_for_group(group_id, profile_id, lookback: 7, by: 'score', order:'DESC', limit: 50, offset: 0)
+      cases = weighted_event_map(profile_id).map do |id, name|
+        ", SUM(IF(event_id = #{escape(id)} AND days_since_epoch >= #{today} - #{escape(lookback)}, count, 0)) AS `#{escape(name)}`"
+      end
+
+      query(%[
+        SELECT
+          user_groups.user_id AS id,
+          tracking_id,
+          #{tenure_expr('created_at_tv.value')} AS first_seen,
+          email_tv.value AS email,
+          score,
+          score_yesterday,
+          score_last_period,
+          score_change,
+          events.*
+        FROM user_groups
+        INNER JOIN profile_users USING (user_id)
+        LEFT JOIN user_calculations USING (user_id, profile_id)
+        INNER JOIN users ON users.id = user_groups.user_id
+        LEFT JOIN (
+          SELECT
+            user_id,
+            #{last_active_expr} AS last_seen
+            #{cases.join(' ')}
+          FROM user_event_scores_by_day
+          WHERE days_since_epoch < #{today}
+            AND profile_id = ?
+          GROUP BY user_id
+        ) AS events USING (user_id)
+        LEFT JOIN user_trait_values email_utv
+           ON email_utv.user_id = user_groups.user_id
+          AND email_utv.trait_id = (SELECT id FROM user_traits WHERE name = 'email')
+        LEFT JOIN trait_values email_tv ON email_tv.id = email_utv.last_value_id
+        LEFT JOIN user_trait_values created_at_utv
+           ON created_at_utv.user_id = user_groups.user_id
+          AND created_at_utv.trait_id = (SELECT id FROM user_traits WHERE name = '#{CREATED_AT_TRAIT}')
+        LEFT JOIN trait_values created_at_tv ON created_at_tv.id = created_at_utv.last_value_id
+        WHERE profile_id = ?
+          AND group_id = ?
+          AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
+        ORDER BY `#{escape(by)}` #{escape(order)}, email DESC
+        LIMIT ?
+        OFFSET ?
+      ], profile_id, profile_id, group_id, limit, offset).to_a
     end
 
     def traits_for_group(group_id)
