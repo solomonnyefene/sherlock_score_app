@@ -29,6 +29,7 @@ module ReportingDB
             SELECT group_id
             FROM segment_current_groups
             WHERE segment_id = #{escape(segment_id)}
+              AND profile_id = #{escape(profile_id)}
           )
         ]
       end
@@ -143,6 +144,7 @@ module ReportingDB
             SELECT group_id
             FROM segment_current_groups
             WHERE segment_id = #{escape(segment_id)}
+              AND profile_id = #{escape(profile_id)}
           )
         ]
       end
@@ -258,6 +260,7 @@ module ReportingDB
           SELECT group_id
           FROM segment_current_groups
           WHERE segment_id = #{escape(segment_id)}
+            AND profile_id = #{escape(profile_id)}
         )
       ]
 
