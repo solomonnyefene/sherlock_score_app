@@ -9,6 +9,7 @@ module ReportingDB
             SELECT user_id
             FROM segment_current_users
             WHERE segment_id = #{escape(segment_id)}
+              AND profile_id = #{escale(profile_id)}
           )
         ]
       end
@@ -108,6 +109,7 @@ module ReportingDB
             SELECT user_id
             FROM segment_current_users
             WHERE segment_id = #{escape(segment_id)}
+              AND profile_id = #{escale(profile_id)}
           )
         ]
       end
