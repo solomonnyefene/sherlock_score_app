@@ -2,7 +2,7 @@ module ReportingDB
   module AccountQueries
     include Snippets
 
-    def top_accounts(profile_id, display_trait:, trait_scope:, limit: 10, offset: 0, order: 'DESC', lookback: 7)
+    def top_accounts(profile_id, display_trait:, trait_scope:, limit: 10, **_options)
       query(%[
         SELECT
           user_groups.group_id AS id,
@@ -22,10 +22,9 @@ module ReportingDB
         WHERE user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
           AND user_groups.group_id NOT IN (#{BLACKLISTED_GROUPS})
         GROUP BY user_groups.group_id
-        ORDER BY score #{escape(order)}
+        ORDER BY score DESC
         LIMIT ?
-        OFFSET ?
-      ], profile_id, display_trait, display_trait, limit, offset).to_a
+      ], profile_id, display_trait, display_trait, limit).to_a
     end
 
     def score_over_time_for_account(profile_id, group_id, lookback: 7)

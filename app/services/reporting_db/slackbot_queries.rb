@@ -2,7 +2,7 @@ module ReportingDB
   module SlackbotQueries
     include Snippets
 
-    def search_globally_for_account(user_query: '', profile_id:, lookback: 7, display_trait:, trait_scope:, limit: 10, offset: 0)
+    def search_globally_for_account(user_query: '', profile_id:, display_trait:, trait_scope:, limit: 10, **_options)
       query(%[
         SELECT id, name, score, score_yesterday, score_last_period, score_change
         FROM (
@@ -29,8 +29,7 @@ module ReportingDB
         ) group_scores
         WHERE LOWER(name) LIKE CONCAT('%', ?, '%')
         LIMIT ?
-        OFFSET ?
-      ], display_trait, display_trait, profile_id, user_query.downcase, limit, offset).to_a
+      ], display_trait, display_trait, profile_id, user_query.downcase, limit).to_a
     end
   end
 end
