@@ -22,7 +22,7 @@ module ReportingDB
         WHERE user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
           AND user_groups.group_id NOT IN (#{BLACKLISTED_GROUPS})
         GROUP BY user_groups.group_id
-        ORDER BY score DESC
+        ORDER BY score DESC, user_groups.group_id
         LIMIT ?
       ], profile_id, display_trait, display_trait, limit).to_a
     end
