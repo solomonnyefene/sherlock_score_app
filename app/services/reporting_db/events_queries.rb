@@ -164,6 +164,7 @@ module ReportingDB
                         SELECT group_id
                         FROM segment_current_groups
                         WHERE segment_id = #{escape(group_segment)}
+                          AND profile_id = #{escape(profile_id)}
                       )
                     )
                   ]
@@ -173,6 +174,7 @@ module ReportingDB
                       SELECT user_id
                       FROM segment_current_users
                       WHERE segment_id = #{escape(user_segment)}
+                        AND profile_id = #{escape(profile_id)}
                     )
                   ]
                 else
