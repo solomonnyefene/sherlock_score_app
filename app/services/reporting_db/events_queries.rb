@@ -139,33 +139,23 @@ module ReportingDB
       args = [profile_id, profile_id]
 
       group = if group_id
-                %[
-                  users.id IN (
-                    SELECT user_id
-                    FROM user_groups
-                    WHERE group_id = #{escape(group_id)}
-                  )
-                ]
+                "group_id = #{escape(group_id)}"
               else
                 '1=1'
               end
 
       segment = if group_segment
                   %[
-                    users.id IN (
-                      SELECT user_id
-                      FROM user_groups
-                      WHERE group_id IN (
-                        SELECT group_id
-                        FROM segment_current_groups
-                        WHERE segment_id = #{escape(group_segment)}
-                          AND profile_id = #{escape(profile_id)}
-                      )
+                    group_id IN (
+                      SELECT group_id
+                      FROM segment_current_groups
+                      WHERE segment_id = #{escape(group_segment)}
+                        AND profile_id = #{escape(profile_id)}
                     )
                   ]
                 elsif user_segment
                   %[
-                    users.id IN (
+                    user_id IN (
                       SELECT user_id
                       FROM segment_current_users
                       WHERE segment_id = #{escape(user_segment)}
