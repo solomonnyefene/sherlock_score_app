@@ -44,25 +44,24 @@ module ReportingDB
           score_yesterday,
           score_last_period,
           score_change
-        FROM user_calculations
+        FROM users
         INNER JOIN (
           SELECT
             user_id,
             SUM(count) AS count
-          FROM user_event_scores_by_day
+          FROM user_event_counts_by_day
           WHERE event_id = ?
             AND days_since_epoch >= #{today} - ?
-            AND profile_id = ?
           GROUP BY user_id
-        ) event_count USING (user_id)
-        INNER JOIN users ON users.id = user_calculations.user_id
+        ) event_counts ON event_counts.user_id = users.id
+        LEFT JOIN user_calculations USING (user_id)
         LEFT JOIN user_traits_with_values utv ON users.id = utv.user_id AND trait_name = 'email'
         WHERE users.id NOT IN (#{BLACKLISTED_USERS})
           AND users.id NOT IN (#{BLACKLISTED_GROUP_USERS})
           AND profile_id = ?
         ORDER BY count DESC
         LIMIT ?
-      ], event_id, lookback, profile_id, profile_id, limit).to_a
+      ], event_id, lookback, profile_id, limit).to_a
     end
 
     def search_globally_for(email, profile_id, lookback, limit: 5, offset: 0)

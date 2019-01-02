@@ -270,9 +270,8 @@ module ReportingDB
         LEFT JOIN user_calculations USING (user_id, profile_id)
         INNER JOIN (
           SELECT user_id, SUM(count) AS count
-          FROM user_event_scores_by_day
-          WHERE profile_id = ?
-            AND event_id = ?
+          FROM user_event_counts_by_day
+          WHERE event_id = ?
             AND days_since_epoch >= #{today} - ?
           GROUP BY 1
         ) event_counts USING (user_id)
@@ -288,7 +287,7 @@ module ReportingDB
         GROUP BY user_groups.group_id
         ORDER BY count DESC
         LIMIT ?
-      ], profile_id, event_id, lookback, display_trait, display_trait, profile_id, limit).to_a
+      ], event_id, lookback, display_trait, display_trait, profile_id, limit).to_a
     end
 
     def count_active_users_for_group(group_id, profile_id, lookback: 7)
