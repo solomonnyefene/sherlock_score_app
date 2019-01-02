@@ -21,7 +21,6 @@ module Slackbot
         api_response = slack.respond_with_url(message.url, response)
 
         if api_response && api_response.success?
-          logger.info("msg='Successful message to slack' response=#{api_response} request=#{request.to_json}")
         else
           logger.error("msg='Unsuccessful message to slack' response=#{api_response} request=#{request.to_json}")
         end
