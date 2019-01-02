@@ -3,6 +3,7 @@ module ReportingDB
     include Snippets
 
     def count_all_users_within_lookback(lookback: 7)
+      # FIXME: should we include users who did events today?
       query(%[
         SELECT COUNT(DISTINCT user_id)
         FROM user_event_counts_by_day
@@ -12,6 +13,8 @@ module ReportingDB
     end
 
     def top_active_users(profile_id, limit: 10, **_options)
+      # FIXME: should we coerce scores to zero?
+      # FIXME: should we exclude users with raw_score = 0?
       query(%[
         SELECT
           id,
@@ -33,6 +36,7 @@ module ReportingDB
     end
 
     def top_active_users_by_event(event_id, profile_id:, lookback: 7, limit: 50)
+      # FIXME: need to join to profile_users
       query(%[
         SELECT
           id,

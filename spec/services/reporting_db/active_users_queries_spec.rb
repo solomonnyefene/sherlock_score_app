@@ -28,7 +28,7 @@ RSpec.describe ReportingDB::ActiveUsersQueries do
         before do
           user1.events_by_day(
             pageview: [
-              0,  # events from today aren't counted
+              0,  # events from today aren't currently counted
               -1,
               -8, # not counted - outside the lookback
             ],
