@@ -70,7 +70,7 @@ module ReportingDB
           id,
           tracking_id,
           utv.last_value AS email,
-          count,
+          CAST(count AS UNSIGNED) AS count,
           score,
           score_yesterday,
           score_last_period,
@@ -79,12 +79,12 @@ module ReportingDB
         INNER JOIN (
           SELECT
             user_id,
-            SUM(IF(event_id = ?, count, 0)) AS count
+            SUM(count) AS count
           FROM user_event_scores_by_day
-          WHERE days_since_epoch >= #{today} - ?
+          WHERE event_id = ?
+            AND days_since_epoch >= #{today} - ?
             AND profile_id = ?
           GROUP BY user_id
-          HAVING count > 0
         ) event_count USING (user_id)
         INNER JOIN users ON users.id = user_calculations.user_id
         LEFT JOIN user_traits_with_values utv ON users.id = utv.user_id AND trait_name = 'email'

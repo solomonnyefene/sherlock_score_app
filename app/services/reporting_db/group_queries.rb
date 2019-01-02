@@ -280,7 +280,7 @@ module ReportingDB
         SELECT
           user_groups.group_id AS id,
           MIN(#{trait_scope}_name.last_value) AS name,
-          SUM(event_counts.count) AS count,
+          CAST(SUM(event_counts.count) AS UNSIGNED) AS count,
           AVG(IF(score > 0, score, NULL)) AS score,
           AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_yesterday,
           AVG(IF(score_last_period > 0, score_last_period, NULL)) AS score_last_period,
@@ -288,7 +288,7 @@ module ReportingDB
         FROM user_groups
         INNER JOIN profile_users USING (user_id)
         LEFT JOIN user_calculations USING (user_id, profile_id)
-        LEFT JOIN (
+        INNER JOIN (
           SELECT user_id, SUM(count) AS count
           FROM user_event_scores_by_day
           WHERE profile_id = ?
