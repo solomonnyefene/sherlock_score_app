@@ -12,14 +12,15 @@ module App
           score_lookback: @score.lookback,
           event_lookback: lookback
         })
-        @occurrences_over_time = db.occurrences_over_time_for_event(
-          event_id: @id,
-          profile_id: @score.id
-        )
-        @people_over_time = db.people_over_time_for_event(
-          event_id: @id,
-          profile_id: @score.id
-        )
+        over_time = db.over_time_for_event(event_id: @id, profile_id: @score.id)
+
+        @occurrences_over_time = over_time.map do |row|
+          { weeks_ago: row['weeks_ago'], count: row['event_count'] }
+        end
+        @people_over_time = over_time.map do |row|
+          { weeks_ago: row['weeks_ago'], count: row['person_count'] }
+        end
+
         @top_users = db.top_active_users_by_event(
           @id,
           profile_id: @score.id,

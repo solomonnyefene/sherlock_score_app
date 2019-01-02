@@ -29,38 +29,29 @@ module ReportingDB
       pull_events(events: id, **options).first
     end
 
-    def occurrences_over_time_for_event(event_id:, profile_id:)
+    def over_time_for_event(event_id:, profile_id:)
       query(%[
         SELECT
-          CAST(SUM(count) AS UNSIGNED) AS count,
-          FLOOR((#{today} - days_since_epoch - 1) / 7) AS weeks_ago
-        FROM profile_users
-        INNER JOIN user_event_counts_by_day USING (user_id)
+          weeks_ago,
+          CAST(COUNT(DISTINCT(user_id)) AS UNSIGNED) AS person_count,
+          CAST(SUM(count) AS UNSIGNED) AS event_count
+        FROM (
+          SELECT
+            user_id,
+            FLOOR((#{today} - days_since_epoch - 1) / 7) AS weeks_ago,
+            SUM(count) AS count
+            FROM user_event_counts_by_day
+            WHERE event_id = ?
+              AND days_since_epoch < #{today}
+            GROUP BY 1, 2
+        ) event_counts
+        INNER JOIN profile_users USING (user_id)
         WHERE profile_id = ?
-          AND event_id = ?
-          AND days_since_epoch < #{today}
-          AND profile_users.user_id NOT IN (#{BLACKLISTED_USERS})
-          AND profile_users.user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
-        GROUP BY weeks_ago
-        ORDER BY weeks_ago DESC;
-      ], profile_id, event_id).to_a
-    end
-
-    def people_over_time_for_event(event_id:, profile_id:)
-      query(%[
-        SELECT
-          CAST(COUNT(DISTINCT(user_id)) AS UNSIGNED) AS count,
-          FLOOR((#{today} - days_since_epoch - 1) / 7) AS weeks_ago
-        FROM profile_users
-        INNER JOIN user_event_counts_by_day USING (user_id)
-        WHERE profile_id = ?
-          AND event_id = ?
-          AND days_since_epoch < #{today}
-          AND profile_users.user_id NOT IN (#{BLACKLISTED_USERS})
-          AND profile_users.user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
+          AND user_id NOT IN (#{BLACKLISTED_USERS})
+          AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
         GROUP BY weeks_ago
         ORDER BY weeks_ago DESC
-      ], profile_id, event_id).to_a
+      ], event_id, profile_id).to_a
     end
 
     def updated_at
@@ -159,6 +150,7 @@ module ReportingDB
                         SELECT group_id
                         FROM segment_current_groups
                         WHERE segment_id = #{escape(group_segment)}
+                          AND profile_id = #{escape(profile_id)}
                       )
                     )
                   ]
@@ -168,6 +160,7 @@ module ReportingDB
                       SELECT user_id
                       FROM segment_current_users
                       WHERE segment_id = #{escape(user_segment)}
+                        AND profile_id = #{escape(profile_id)}
                     )
                   ]
                 else

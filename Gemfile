@@ -50,6 +50,7 @@ gem 'webpacker', '~> 3.0'
 gem 'webpacker-react', '~> 0.3.2'
 
 group :development do
+  gem 'colorize'
   gem 'foreman'
   gem 'listen', '>= 3.0.5', '< 3.2'
   gem 'spring'
