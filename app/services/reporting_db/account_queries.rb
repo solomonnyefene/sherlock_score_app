@@ -3,6 +3,7 @@ module ReportingDB
     include Snippets
 
     def top_accounts(profile_id, display_trait:, trait_scope:, limit: 10, **_options)
+      # FIXME: should scores be coerced to zero?
       query(%[
         SELECT
           user_groups.group_id AS id,
