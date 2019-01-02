@@ -223,12 +223,14 @@ module ReportingDB
             SUM(count) / COUNT(eut.user_id) as avg_times_per_user,
             SUM(count) / COUNT(DISTINCT group_id) AS avg_times_per_group,
             AVG(score) AS avg_score
-          FROM users
-          INNER JOIN #{table} eut ON eut.user_id = users.id
-          #{join} user_calculations c ON users.id = c.user_id AND c.profile_id = ? AND raw_score > 0
-          LEFT JOIN user_groups ON users.id = user_groups.user_id
-          WHERE users.id NOT IN (#{BLACKLISTED_USERS})
-            AND users.id NOT IN (#{BLACKLISTED_GROUP_USERS})
+          FROM profile_users
+          INNER JOIN #{table} eut USING (user_id)
+          #{join} user_calculations USING (user_id, profile_id)
+          LEFT JOIN user_groups USING (user_id)
+          WHERE profile_id = ?
+            AND user_id NOT IN (#{BLACKLISTED_USERS})
+            AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
+            AND raw_score > 0
             AND #{group}
             AND #{segment}
           GROUP BY event_id
