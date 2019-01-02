@@ -100,7 +100,7 @@ RSpec.describe ScoresController do
             product.account.subscription.update(status: 'canceled')
           end
 
-          xit 'returns a 403 Forbidden' do
+          it 'returns a 403 Forbidden' do
             subject
 
             expect(json).to eq(
@@ -118,7 +118,7 @@ RSpec.describe ScoresController do
             )
           end
 
-          xit 'returns a 403 Forbidden' do
+          it 'returns a 403 Forbidden' do
             subject
 
             expect(json).to eq(
