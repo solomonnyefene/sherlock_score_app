@@ -18,7 +18,7 @@ cache: bundler
 rvm:
   - 2.4.2
 before_script:
-  - cp .env.test .env
+  - cp .env.sample .env
   - bin/rake db:create
   - bin/rake db:migrate
 script:
