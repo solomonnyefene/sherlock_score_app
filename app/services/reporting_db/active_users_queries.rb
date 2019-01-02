@@ -11,7 +11,7 @@ module ReportingDB
       ], lookback).first.values.first
     end
 
-    def top_active_users(profile_id, limit: 10, offset: 0, order: 'DESC', lookback: 7)
+    def top_active_users(profile_id, limit: 10, **_options)
       query(%[
         SELECT
           id,
@@ -27,10 +27,9 @@ module ReportingDB
         WHERE users.id NOT IN (#{BLACKLISTED_USERS})
           AND users.id NOT IN (#{BLACKLISTED_GROUP_USERS})
           AND profile_id = ?
-        ORDER BY score #{escape(order)}
+        ORDER BY score DESC
         LIMIT ?
-        OFFSET ?
-      ], profile_id, limit, offset).to_a
+      ], profile_id, limit).to_a
     end
 
     def top_active_users_by_event(event_id, profile_id:, lookback: 7, limit: 50)
@@ -64,7 +63,7 @@ module ReportingDB
       ], event_id, lookback, profile_id, limit).to_a
     end
 
-    def search_globally_for(email, profile_id, lookback, limit: 5, offset: 0)
+    def search_globally_for(email, profile_id, limit: 5, **_options)
       query(%[
         SELECT
           id,
@@ -85,8 +84,7 @@ module ReportingDB
           )
         ORDER BY score DESC
         LIMIT ?
-        OFFSET ?
-      ], profile_id, email, email, limit, offset).to_a
+      ], profile_id, email, email, limit).to_a
     end
 
     def weighted_event_map(profile_id)
