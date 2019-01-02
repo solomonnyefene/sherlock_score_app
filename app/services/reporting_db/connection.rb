@@ -1,3 +1,5 @@
+require 'colorize'
+
 module ReportingDB
   class Connection
     include AccountQueries
@@ -53,18 +55,32 @@ module ReportingDB
       @timezone = timezone
     end
 
-    def query(sql, *conditions)
+    def query(sql, *args)
       @connection.abandon_results!
       sql.squish!
-      Rails.logger.debug("Preparing query #{sql} #{conditions}") if Rails.env.development?
       start = Time.now
-      results = if conditions.empty?
+      results = if args.empty?
                   @connection.query(sql)
                 else
-                  @connection.prepare(sql).execute(*conditions)
+                  @connection.prepare(sql).execute(*args)
                 end
-      elapsed = Time.now - start
-      Rails.logger.debug("Finished query #{sql} #{conditions} in #{elapsed} seconds") if Rails.env.development?
+
+      if Rails.env.development?
+        elapsed = "#{(Time.now - start).round(3)}s"
+
+        while !args.empty?
+          arg = args.shift
+          replacement = if arg.is_a?(Integer) || arg =~ /^[0-9]+(\.[0-9]+)?$/
+                          arg.to_s
+                        else
+                          "\"#{escape(arg)}\""
+                        end
+          sql.sub!('?', replacement)
+        end
+
+        Rails.logger.debug("[#{elapsed.rjust(6).red}] #{sql.yellow}")
+      end
+
       results
     end
 
