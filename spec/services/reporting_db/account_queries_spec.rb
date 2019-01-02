@@ -7,11 +7,11 @@ RSpec.describe ReportingDB::AccountQueries do
   let(:trait_scope) { 'group' }
   let(:limit) { 10 }
 
-  let(:results) do
-    db.top_accounts(profile.id, display_trait: display_trait, trait_scope: trait_scope, limit: limit)
-  end
-
   describe '#top_accounts' do
+    let(:results) do
+      db.top_accounts(profile.id, display_trait: display_trait, trait_scope: trait_scope, limit: limit)
+    end
+
     subject { results.map(&:symbolize_keys) }
 
     context 'when there are no users' do
@@ -114,6 +114,14 @@ RSpec.describe ReportingDB::AccountQueries do
 
               it 'retrieves the correct name' do
                 expect(subject).to eq ['acme inc.', 'XYZ corporation']
+              end
+
+              context 'when limiting results' do
+                let(:limit) { 1 }
+
+                it 'is the expected number of results' do
+                  expect(subject).to eq ['acme inc.']
+                end
               end
             end
           end

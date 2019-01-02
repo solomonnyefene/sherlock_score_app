@@ -3,6 +3,8 @@ module ReportingDB
     include Snippets
 
     def search_globally_for_account(user_query: '', profile_id:, display_trait:, trait_scope:, limit: 10, **_options)
+      # FIXME: should scores be coerced to zero?
+      # FIXME: should change be AVG(score_change)?
       query(%[
         SELECT id, name, score, score_yesterday, score_last_period, score_change
         FROM (
@@ -12,7 +14,7 @@ module ReportingDB
             AVG(IF(score > 0, score, NULL)) AS score,
             AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_yesterday,
             AVG(IF(score_last_period > 0, score_last_period, NULL)) AS score_last_period,
-            AVG(IF(score > 0, score, NULL)) - AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_change
+            IFNULL(AVG(IF(score > 0, score, NULL)), 0) - IFNULL(AVG(IF(score_yesterday > 0, score_yesterday, NULL)), 0) AS score_change
           FROM user_groups
           INNER JOIN user_calculations USING (user_id)
           LEFT JOIN user_traits_with_values user_name

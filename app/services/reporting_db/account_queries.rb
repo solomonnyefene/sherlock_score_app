@@ -4,6 +4,7 @@ module ReportingDB
 
     def top_accounts(profile_id, display_trait:, trait_scope:, limit: 10, **_options)
       # FIXME: should scores be coerced to zero?
+      # FIXME: should change be AVG(score_change)?
       query(%[
         SELECT
           user_groups.group_id AS id,
