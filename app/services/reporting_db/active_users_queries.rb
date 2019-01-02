@@ -27,7 +27,7 @@ module ReportingDB
         WHERE users.id NOT IN (#{BLACKLISTED_USERS})
           AND users.id NOT IN (#{BLACKLISTED_GROUP_USERS})
           AND profile_id = ?
-        ORDER BY score DESC
+        ORDER BY score DESC, id
         LIMIT ?
       ], profile_id, limit).to_a
     end
@@ -58,7 +58,7 @@ module ReportingDB
         WHERE users.id NOT IN (#{BLACKLISTED_USERS})
           AND users.id NOT IN (#{BLACKLISTED_GROUP_USERS})
           AND profile_id = ?
-        ORDER BY count DESC
+        ORDER BY count DESC, id
         LIMIT ?
       ], event_id, lookback, profile_id, limit).to_a
     end
@@ -82,7 +82,7 @@ module ReportingDB
             utv.last_value LIKE CONCAT('%', ?, '%') OR
             tracking_id LIKE CONCAT('%', ?, '%')
           )
-        ORDER BY score DESC
+        ORDER BY score DESC, id
         LIMIT ?
       ], profile_id, email, email, limit).to_a
     end
