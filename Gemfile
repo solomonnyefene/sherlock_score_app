@@ -51,7 +51,6 @@ gem 'webpacker-react', '~> 0.3.2'
 
 group :development do
   gem 'colorize'
-  gem 'foreman'
   gem 'listen', '>= 3.0.5', '< 3.2'
   gem 'spring'
   gem 'spring-watcher-listen', '~> 2.0.0'
@@ -64,8 +63,6 @@ group :development, :test do
 end
 
 group :test do
-  gem 'capybara', '~> 2.18.0'
-  gem 'capybara-selenium'
   gem 'database_cleaner'
   gem 'shoulda-matchers', '~> 3.1.2'
 end

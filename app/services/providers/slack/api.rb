@@ -83,7 +83,7 @@ module Providers
           conn.use Faraday::Response::ParseJson
           conn.adapter Faraday.default_adapter
 
-          conn.response :logger, ::Logger.new(STDOUT), bodies: true
+          #conn.response :logger, ::Logger.new(STDOUT), bodies: true
         end
       end
     end
