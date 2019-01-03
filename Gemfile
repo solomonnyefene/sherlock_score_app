@@ -11,7 +11,7 @@ end
 
 gem 'rails', '~> 5.1.4'
 gem 'pg', '~> 0.18'
-gem 'mysql2', '~> 0.4.10'
+gem 'mysql2', '~> 0.5.2'
 
 gem 'administrate'
 gem 'api-ai-ruby'
