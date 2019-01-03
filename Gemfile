@@ -4,11 +4,6 @@ source 'https://tyEmD1vpMz8BhDsqpPG3@gem.fury.io/me' do
   gem 'oauth2', '~> 1.4.1'
 end
 
-git_source(:github) do |repo_name|
-  repo_name = "#{repo_name}/#{repo_name}" unless repo_name.include?('/')
-  "https://github.com/#{repo_name}.git"
-end
-
 gem 'rails', '~> 5.1.4'
 gem 'pg', '~> 0.18'
 gem 'mysql2', '~> 0.5.2'
