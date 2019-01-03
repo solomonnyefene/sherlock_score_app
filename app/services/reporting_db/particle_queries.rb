@@ -37,20 +37,17 @@ module ReportingDB
     end
 
     def has_group_traits?
-      query('SELECT * FROM group_traits LIMIT 1').to_a.any?
+      query('SELECT * FROM group_traits LIMIT 1').any?
     end
 
     def events
-      query(%[
-        SELECT id, name
-        FROM events
-        WHERE name IS NOT NULL;
-      ]).to_a
+      query('SELECT id, name FROM events').to_a
     end
 
     private
 
     def name_for_particle(table, id_or_name)
+      # FIXME: what if a particle name is an integer that clashes with an existing ID?
       query(%[
         SELECT name
         FROM #{table}
@@ -59,6 +56,7 @@ module ReportingDB
     end
 
     def id_for_particle(table, id_or_name)
+      # FIXME: what if a particle name is an integer that clashes with an existing ID?
       query(%[
         SELECT id
         FROM #{table}
