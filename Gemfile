@@ -15,6 +15,7 @@ gem 'mysql2', '~> 0.4.10'
 
 gem 'administrate'
 gem 'api-ai-ruby'
+gem 'bootsnap', require: false
 gem 'bootstrap', '~> 4.1.1'
 gem 'cancancan', '~> 2.0.0'
 gem 'devise', '~> 4.3.0'
