@@ -1,9 +1,5 @@
 source 'https://rubygems.org'
 
-source 'https://tyEmD1vpMz8BhDsqpPG3@gem.fury.io/me' do
-  gem 'oauth2', '~> 1.4.1'
-end
-
 gem 'rails', '~> 5.1.4'
 gem 'pg', '~> 0.18'
 gem 'mysql2', '~> 0.5.2'
@@ -26,6 +22,7 @@ gem 'hashie', '~> 3.5.6'
 gem 'iso8601', '~> 0.9'
 gem 'jb', '~> 0.4.1'
 gem 'jquery-rails'
+gem 'oauth2', '~> 1.4.1'
 gem 'oj', '~> 3.3.9'
 gem 'omniauth'
 gem 'omniauth-facebook'
