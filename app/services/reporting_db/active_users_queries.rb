@@ -36,7 +36,6 @@ module ReportingDB
     end
 
     def top_active_users_by_event(event_id, profile_id:, lookback: 7, limit: 50)
-      # FIXME: need to join to profile_users
       query(%[
         SELECT
           id,
@@ -47,7 +46,8 @@ module ReportingDB
           score_yesterday,
           score_last_period,
           score_change
-        FROM users
+        FROM profile_users
+        INNER JOIN users ON users.id = profile_users.user_id
         INNER JOIN (
           SELECT
             user_id,
@@ -56,8 +56,8 @@ module ReportingDB
           WHERE event_id = ?
             AND days_since_epoch >= #{today} - ?
           GROUP BY user_id
-        ) event_counts ON event_counts.user_id = users.id
-        LEFT JOIN user_calculations USING (user_id)
+        ) event_counts USING (user_id)
+        LEFT JOIN user_calculations USING (user_id, profile_id)
         LEFT JOIN user_traits_with_values utv ON users.id = utv.user_id AND trait_name = 'email'
         WHERE users.id NOT IN (#{BLACKLISTED_USERS})
           AND users.id NOT IN (#{BLACKLISTED_GROUP_USERS})
