@@ -64,7 +64,7 @@ module ReportingDB
       end
 
       def profiles(*profiles)
-        rows = profiles.map { |profile| {user_id: @id, profile_id: profile} }
+        rows = profiles.map { |profile| {user_id: @id, profile_id: @factory.profile(profile).id} }
         @factory.insert(:profile_users, *rows)
         self
       end
