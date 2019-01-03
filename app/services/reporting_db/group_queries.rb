@@ -2,26 +2,6 @@ module ReportingDB
   module GroupQueries
     include Snippets
 
-    # Returns the name, score, and names for all accounts.
-    #
-    # ```
-    # > connection = ReportingDB::Connection.new('score_data')
-    # > connection.groups(lookback: 7)
-    # => [
-    #      {
-    #        "id" => 41046455,
-    #        "name" => "Space Pencil",
-    #        "created_at" => 1234567,
-    #        "score" => 1.0,
-    #        "score_7d_ago" => .550,
-    #        "active_users" => 4,
-    #        "total_users" => 8,
-    #        "active_user_percentage" => .500
-    #        ...
-    #      },
-    #      ...
-    #    ]
-    # ```
     def groups(profile_id:, display_trait:, trait_scope:, lookback: 7, by: 'score', order:'DESC', limit: 50, offset: 0, segment_id: nil, active_groups: false)
       segment = if segment_id
         %[

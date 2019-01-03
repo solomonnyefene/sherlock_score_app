@@ -1,9 +1,4 @@
 module ReportingDB
-  # Methods in the ParticleQueries module pertain to querying information about
-  # particles, and so the methods here are grouped by domain primarily for
-  # organizational purposes rather than with an eye toward re-use or toward
-  # defining some interface.  They also rely on the methods defined in
-  # ReportingDB::Connection: #query/2, #execute/2, #escape/1, #transaction/1
   module ParticleQueries
     def group_trait_exists?(id_or_name)
       !id_for_group_trait(id_or_name).nil?
@@ -42,20 +37,17 @@ module ReportingDB
     end
 
     def has_group_traits?
-      query('SELECT * FROM group_traits LIMIT 1').to_a.any?
+      query('SELECT * FROM group_traits LIMIT 1').any?
     end
 
     def events
-      query(%[
-        SELECT id, name
-        FROM events
-        WHERE name IS NOT NULL;
-      ]).to_a
+      query('SELECT id, name FROM events').to_a
     end
 
     private
 
     def name_for_particle(table, id_or_name)
+      # FIXME: what if a particle name is an integer that clashes with an existing ID?
       query(%[
         SELECT name
         FROM #{table}
@@ -64,6 +56,7 @@ module ReportingDB
     end
 
     def id_for_particle(table, id_or_name)
+      # FIXME: what if a particle name is an integer that clashes with an existing ID?
       query(%[
         SELECT id
         FROM #{table}

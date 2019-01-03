@@ -41,11 +41,9 @@ module Slackbot
 
       def shared_query_params
         @shared_query_params ||= {
-          lookback: score.lookback,
           trait_scope: product.display_trait_scope,
           display_trait: product.display_trait,
-          limit: LIST_LIMIT,
-          offset: 0
+          limit: LIST_LIMIT
         }
       end
 

@@ -1,9 +1,4 @@
 module ReportingDB
-  # Methods in the ActiveUser module pertain to querying information about a
-  # single active user, and so the methods here are grouped by domain primarily
-  # for organizational purposes rather than with an eye toward re-use or toward
-  # defining some interface.  They also rely on the methods defined in
-  # ReportingDB::Connection: #query/2, #execute/2, #escape/1, #transaction/1
   module ActiveUserQueries
     include Snippets
 
@@ -13,7 +8,7 @@ module ReportingDB
         FROM user_groups
         WHERE user_id = ?
         LIMIT 1
-      ], user_id).to_a.first.try(:[], 'group_id')
+      ], user_id).first.try(:[], 'group_id')
     end
 
     def user_first_seen(user_id)
@@ -21,18 +16,21 @@ module ReportingDB
         SELECT #{tenure_expr('last_value')} as first_seen
         FROM user_traits_with_values
         WHERE user_id = ? AND trait_name = '#{CREATED_AT_TRAIT}'
-      ], user_id).to_a.first.try(:[], 'first_seen')
+      ], user_id).first.try(:[], 'first_seen')
     end
 
     def user_last_seen(user_id, profile_id)
+      # FIXME: should this be scoped to a profile? or should it look at any event occurrence?
       query(%[
         SELECT #{last_active_expr} AS last_seen
-        FROM user_event_scores_by_day
+        FROM user_event_counts_by_day
+        INNER JOIN event_weights USING (event_id)
         WHERE user_id = ? AND profile_id = ?
-      ], user_id, profile_id).to_a.first.try(:[], 'last_seen')
+      ], user_id, profile_id).first.try(:[], 'last_seen')
     end
 
-    def active_user(profile_id, user_id, lookback: 7)
+    def active_user(profile_id, user_id)
+      # FIXME: should scores be coerced to zero?
       query(%[
         SELECT
           users.id,
@@ -46,26 +44,9 @@ module ReportingDB
         LEFT JOIN user_calculations ON user_id = id AND profile_id = ?
         LEFT JOIN user_traits_with_values utv ON id = utv.user_id AND trait_name = 'email'
         WHERE id = ?
-      ], profile_id, user_id).to_a.first
+      ], profile_id, user_id).first
     end
-    # Returns first and last values for a user's traits:
-    #   campaign_name, campaign_medium, site_referrer, url, device_type, channel,
-    #   channel_source, device_category, screen_resolution, operating_system,
-    #   operating_system_version, browser, browser_version, city, region,
-    #   country, continent, email, customer_id
-    #
-    # ```
-    # > connection = ReportingDB::Connection.new('score_data')
-    # > connection.traits_for_user(33199394).to_a
-    # => [
-    #      {
-    #        'name' => 'campaign_medium',
-    #        'firstValue' => 'paid',
-    #        'lastValue' => 'paid'
-    #      },
-    #      ...
-    #    ]
-    # ```
+
     def traits_for_user(user_id)
       query(%[
         SELECT
@@ -73,25 +54,9 @@ module ReportingDB
           last_value value
         FROM user_traits_with_values
         WHERE user_id = ?
-      ], user_id)
+      ], user_id).to_a
     end
 
-    # Returns the event ID, event weight, occurrence count, and total raw score
-    # for each weighted event
-    #
-    # ```
-    # > connection = ReportingDB::Connection.new('score_data')
-    # > connection.event_breakdown_for_user(33199394, lookback: 7).to_a
-    # => [
-    #      {
-    #        'event_id' => 3371,
-    #        'name' => 'ran report',
-    #        'weight' => 1.0,
-    #        'event_count' => 2
-    #      },
-    #      ...
-    #    ]
-    # ```
     def event_breakdown_for_user(profile_id, user_id, lookback: 7, order: 'DESC', by: 'event_score', limit: 1000, offset: 0)
       lookback = lookback.to_i
       breakdown = if lookback == -1
@@ -101,7 +66,17 @@ module ReportingDB
             events.name,
             IFNULL(weight, 0) AS weight,
             CAST(counts AS UNSIGNED) counts,
-            IFNULL(counts * weight, 0) AS event_score
+            IFNULL(counts * weight, 0) AS event_score,
+            IFNULL(
+              100 * counts * weight / (
+                SELECT SUM(count * weight)
+                FROM user_event_counts_all_time
+                INNER JOIN event_weights USING (event_id)
+                WHERE profile_id = ?
+                  AND user_id = ?
+              ),
+              0.0
+            ) AS percentage_of_total_score
           FROM (
             SELECT
               event_id AS id,
@@ -111,10 +86,10 @@ module ReportingDB
           ) AS uec
           INNER JOIN events USING (id)
           LEFT JOIN event_weights AS weights ON events.id = weights.event_id AND profile_id = ?
-          ORDER BY `#{escape(by)}` #{escape(order)}
+          ORDER BY `#{escape(by)}` #{escape(order)}, events.name
           LIMIT ?
           OFFSET ?
-        ], user_id, profile_id, limit, offset).to_a
+        ], profile_id, user_id, user_id, profile_id, limit, offset).to_a
       else
         today_filter = "AND days_since_epoch < #{today}" if lookback > 0
 
@@ -124,7 +99,19 @@ module ReportingDB
             events.name,
             IFNULL(weight, 0) AS weight,
             CAST(counts AS UNSIGNED) counts,
-            IFNULL(counts * weight, 0) AS event_score
+            IFNULL(counts * weight, 0) AS event_score,
+            IFNULL(
+              100 * counts * weight / (
+                SELECT SUM(count * weight)
+                FROM user_event_counts_by_day
+                INNER JOIN event_weights USING (event_id)
+                WHERE days_since_epoch >= #{today} - ?
+                  #{today_filter}
+                  AND profile_id = ?
+                  AND user_id = ?
+              ),
+              0.0
+            ) AS percentage_of_total_score
           FROM (
             SELECT
               event_id AS id,
@@ -137,31 +124,16 @@ module ReportingDB
           ) AS uec
           INNER JOIN events USING (id)
           LEFT JOIN event_weights AS weights ON events.id = weights.event_id AND profile_id = ?
-          ORDER BY `#{escape(by)}` #{escape(order)}
+          ORDER BY `#{escape(by)}` #{escape(order)}, events.name
           LIMIT ?
           OFFSET ?
-        ], lookback, user_id, profile_id, limit, offset).to_a
-      end
-      total_score = breakdown.map { |event| event['event_score'] }.sum
-      breakdown.each do |event|
-        result = (event['event_score'] / total_score).to_f * 100
-        event['percentage_of_total_score'] = result.nan? ? 0 : result
+        ], lookback, profile_id, user_id, lookback, user_id, profile_id, limit, offset).to_a
       end
     end
 
-    # Returns the score and the number of days ago for the given lookback
-    #
-    # ```
-    # > connection = ReportingDB::Connection.new('score_data')
-    # > connection.score_over_time_for_user(33199394, lookback: 7).to_a
-    # => [
-    #      { 'days_ago' => 0, 'score' => 0.11428571428571428 },
-    #      { 'days_ago' => 1, 'score' => 0.11428571428571428 },
-    #      { 'days_ago' => 2, 'score' => 0.11428571428571428 },
-    #      ...
-    #    ]
-    # ```
     def score_over_time_for_user(profile_id, user_id, lookback: 7)
+      # FIXME: check for off-by-one error
+      # FIXME: test me!
       query(%[
         SELECT
           #{today} - days_since_epoch - 1 AS days_ago,

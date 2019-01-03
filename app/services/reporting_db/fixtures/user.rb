@@ -64,7 +64,7 @@ module ReportingDB
       end
 
       def profiles(*profiles)
-        rows = profiles.map { |profile| {user_id: @id, profile_id: profile} }
+        rows = profiles.map { |profile| {user_id: @id, profile_id: @factory.profile(profile).id} }
         @factory.insert(:profile_users, *rows)
         self
       end
@@ -74,9 +74,21 @@ module ReportingDB
         self
       end
 
-      def groups(*groups)
-        rows = groups.map { |group| {user_id: @id, group_id: @factory.group(group).id} }
-        @factory.insert(:user_groups, *rows)
+      def group(group)
+        @factory.insert(:user_groups, {user_id: @id, group_id: @factory.group(group).id})
+        self
+      end
+
+      def score(profile, raw_score:, score:, score_yesterday:, score_last_period:, score_change:)
+        @factory.insert(:user_calculations, {
+          profile_id: @factory.profile(profile).id,
+          user_id: @id,
+          raw_score: raw_score,
+          score: score,
+          score_yesterday: score_yesterday,
+          score_last_period: score_last_period,
+          score_change: score_change,
+        })
         self
       end
     end
