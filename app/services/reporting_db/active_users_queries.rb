@@ -96,7 +96,7 @@ module ReportingDB
         SELECT id, name
         FROM events
         WHERE id IN (SELECT event_id FROM event_weights WHERE profile_id = #{escape(profile_id)})
-      ]).to_a.each_with_object({}) do |row, acc|
+      ]).each_with_object({}) do |row, acc|
         acc[row['id']] = row['name']
       end
     end
@@ -112,14 +112,14 @@ module ReportingDB
       query(%[
         INSERT IGNORE INTO user_blacklist(user_id)
         VALUES (?)
-      ], user_id).to_a.first
+      ], user_id)
     end
 
     def whitelist_user(user_id)
       query(%[
         DELETE FROM user_blacklist
         WHERE user_id = ?
-      ], user_id).to_a.first
+      ], user_id)
     end
 
     def user_blacklisted?(user_id)
@@ -127,7 +127,7 @@ module ReportingDB
         SELECT user_id
         FROM user_blacklist
         WHERE user_id = ?
-      ], user_id).to_a.first.present?
+      ], user_id).first.present?
     end
   end
 end
