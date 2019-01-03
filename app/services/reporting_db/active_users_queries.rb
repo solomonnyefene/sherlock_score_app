@@ -108,21 +108,21 @@ module ReportingDB
       ]).to_a
     end
 
-    def blacklist_user(user_id, profile_id)
+    def blacklist_user(user_id)
       query(%[
         INSERT IGNORE INTO user_blacklist(user_id)
         VALUES (?)
       ], user_id).to_a.first
     end
 
-    def whitelist_user(user_id, profile_id)
+    def whitelist_user(user_id)
       query(%[
         DELETE FROM user_blacklist
         WHERE user_id = ?
       ], user_id).to_a.first
     end
 
-    def user_blacklisted?(user_id, profile_id)
+    def user_blacklisted?(user_id)
       query(%[
         SELECT user_id
         FROM user_blacklist

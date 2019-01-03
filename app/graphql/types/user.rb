@@ -29,7 +29,7 @@ Types::User = GraphQL::ObjectType.define do
     type !types.Boolean
     resolve -> (person, args, ctx) {
       db, score = ctx[:db], ctx[:score]
-      db.user_blacklisted?(person["id"], score.id)
+      db.user_blacklisted?(person["id"])
     }
   end
 

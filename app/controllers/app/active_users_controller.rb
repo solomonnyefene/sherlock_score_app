@@ -11,7 +11,7 @@ module App
         user_id = params.require(:id)
         @active_user = db.active_user(@score.id, user_id)
         if @active_user
-          @blacklisted = db.user_blacklisted?(user_id, @score.id)
+          @blacklisted = db.user_blacklisted?(user_id)
           @score_over_time = db.score_over_time_for_user(
             @score.id, user_id, lookback: @score.lookback
           )
