@@ -449,6 +449,31 @@ RSpec.describe ReportingDB::SegmentsQueries do
               ]
             end
 
+            context 'when a subquery is used to filter groups' do
+              let(:subquery) { 'SELECT 2' }
+
+              it 'is a subset of users' do
+                expect(subject).to eq [
+                  {
+                    id: 2,
+                    name: nil,
+                    score: 0.125,
+                    score_yesterday: nil,
+                    score_last_period: nil,
+                    score_change: 0.125,
+                  }
+                ]
+              end
+
+              context 'when the subquery filters out all groups' do
+                let(:subquery) { 'SELECT 1000' }
+
+                it 'is empty' do
+                  expect(subject).to be_empty
+                end
+              end
+            end
+
             context 'when a user is blacklisted' do
               before { user4.blacklist }
 
