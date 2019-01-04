@@ -2,7 +2,7 @@
 
 Sherlock Score is the rails app behind [sherlockscore.com](https://app.sherlockscore.com).
 
-The app uses data from the [pipeline](https://github.com/kissmetrics/score-pipeline) to calculate
+The app uses data from the [pipeline](https://github.com/sherlockscore/pipeline) to calculate
 user engagement.
 
 ## Setup
