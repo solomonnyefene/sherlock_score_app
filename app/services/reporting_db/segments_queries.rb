@@ -44,7 +44,7 @@ module ReportingDB
       ], group_id, profile_id).to_a.map { |record| record['segment'] }
     end
 
-    def preview_user_segment(profile_id:, subquery:, order: 'DESC', limit: 50, offset: 0, lookback: 7, **options)
+    def preview_user_segment(profile_id:, subquery:, limit: 50, **_options)
       # FIXME: test me!
       query(%[
         SELECT
@@ -62,13 +62,12 @@ module ReportingDB
           AND utv.trait_id = (SELECT id FROM user_traits WHERE name = 'email')
         LEFT JOIN trait_values tv ON tv.id = last_value_id
         WHERE users.id IN (#{subquery})
-        ORDER BY score #{escape(order)}
+        ORDER BY score DESC
         LIMIT ?
-        OFFSET ?
-      ], profile_id, limit, offset).to_a
+      ], profile_id, limit).to_a
     end
 
-    def preview_account_segment(profile_id:, display_trait:, trait_scope:, subquery:, order: 'DESC', limit: 50, offset: 0, lookback: 7)
+    def preview_account_segment(profile_id:, display_trait:, trait_scope:, subquery:, limit: 50, **_options)
       # FIXME: test me!
       query(%[
         SELECT
@@ -88,10 +87,9 @@ module ReportingDB
          AND group_name.trait_name = ?
         WHERE user_groups.group_id IN (#{subquery})
         GROUP BY user_groups.group_id
-        ORDER BY score #{escape(order)}
+        ORDER BY score DESC
         LIMIT ?
-        OFFSET ?
-      ], profile_id, display_trait, display_trait, limit, offset).to_a
+      ], profile_id, display_trait, display_trait).to_a
     end
   end
 end
