@@ -52,7 +52,7 @@ module ReportingDB
           users.id,
           tracking_id,
           segments,
-          groups,
+          CAST(group_id AS CHAR) groups,
           tv.value email,
           users.tracking_id customer_id,
           score,
@@ -82,11 +82,7 @@ module ReportingDB
           WHERE profile_id = ?
           GROUP BY user_id
         ) user_segments ON user_segments.user_id = users.id
-        LEFT JOIN (
-          SELECT user_id, GROUP_CONCAT(group_id) as groups
-          FROM user_groups
-          GROUP BY user_id
-        ) group_membership ON group_membership.user_id = users.id
+        LEFT JOIN user_groups ON user_groups.user_id = users.id
         WHERE profile_id = ?
         ORDER BY 1
       ], lookback, profile_id, profile_id, profile_id).to_a
