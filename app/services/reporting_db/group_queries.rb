@@ -3,6 +3,7 @@ module ReportingDB
     include Snippets
 
     def groups(profile_id:, display_trait:, trait_scope:, lookback: 7, by: 'score', order:'DESC', limit: 50, offset: 0, segment_id: nil, active_groups: false)
+      # FIXME: test me!
       segment = if segment_id
         %[
           AND user_groups.group_id IN (
@@ -60,6 +61,7 @@ module ReportingDB
     end
 
     def group_search(query, trait_scope, display_trait, profile_id, lookback, limit: 5, offset: 0)
+      # FIXME: test me!
       query(%[
         SELECT
           user_groups.group_id AS id,
@@ -88,6 +90,7 @@ module ReportingDB
     end
 
     def group_adoption_rate(profile_id, group_id, lookback)
+      # FIXME: test me!
       query(%[
         SELECT
           COUNT(DISTINCT event_weights.event_id) AS scoring_profile_events,
@@ -118,6 +121,7 @@ module ReportingDB
     end
 
     def group_stats(profile_id, lookback, segment_id: nil, active_groups: false)
+      # FIXME: test me!
       segment = if segment_id
         %[
           AND user_groups.group_id IN (
@@ -205,6 +209,7 @@ module ReportingDB
     end
 
     def group_name(group_id:, display_trait:, trait_scope:)
+      # FIXME: test me!
       query(%[
         SELECT
           MIN(#{trait_scope}_name.last_value) AS name
@@ -223,6 +228,7 @@ module ReportingDB
     end
 
     def count_groups(profile_id:, segment_id: nil, active_groups: false, lookback: nil)
+      # FIXME: test me!
       if active_groups
         return query(%[
           SELECT COUNT(DISTINCT group_id)
@@ -256,6 +262,7 @@ module ReportingDB
     end
 
     def top_groups_by_event(event_id:, profile_id:, display_trait:, trait_scope:, lookback: 7, limit: 20)
+      # FIXME: test me!
       query(%[
         SELECT
           user_groups.group_id AS id,
@@ -291,6 +298,7 @@ module ReportingDB
     end
 
     def count_active_users_for_group(group_id, profile_id, lookback: 7)
+      # FIXME: test me!
       query(%[
         SELECT COUNT(*)
         FROM user_groups
@@ -303,6 +311,7 @@ module ReportingDB
     end
 
     def count_total_users_for_group(group_id, profile_id)
+      # FIXME: test me!
       query(%[
         SELECT COUNT(*)
         FROM user_groups
@@ -314,6 +323,7 @@ module ReportingDB
     end
 
     def user_event_breakdown_for_group(group_id, profile_id, lookback: 7, by: 'score', order:'DESC', limit: 50, offset: 0)
+      # FIXME: test me!
       cases = weighted_event_map(profile_id).map do |id, name|
         ", SUM(IF(event_id = #{escape(id)} AND days_since_epoch >= #{today} - #{escape(lookback)}, count, 0)) AS `#{escape(name)}`"
       end
@@ -361,6 +371,7 @@ module ReportingDB
     end
 
     def traits_for_group(group_id)
+      # FIXME: test me!
       query(%[
         SELECT
           trait_name as name,
@@ -371,6 +382,7 @@ module ReportingDB
     end
 
     def trait_for_all_groups(trait_name)
+      # FIXME: test me!
       query(%[
         SELECT
           group_id,
@@ -381,6 +393,7 @@ module ReportingDB
     end
 
     def group_first_seen(group_id)
+      # FIXME: test me!
       query(%[
         SELECT
           IFNULL(
@@ -405,6 +418,7 @@ module ReportingDB
     end
 
     def group_last_seen(group_id, profile_id)
+      # FIXME: test me!
       query(%[
         SELECT #{last_active_expr} AS last_seen
         FROM user_groups
@@ -414,6 +428,7 @@ module ReportingDB
     end
 
     def score_trend_for_group(group_id, profile_id, lookback: 7)
+      # FIXME: test me!
       query(%[
         SELECT
           groups.id,
@@ -436,32 +451,19 @@ module ReportingDB
     end
 
     def group_blacklist
-      query(%[
-        SELECT group_id
-        FROM group_blacklist
-      ]).to_a
+      query('SELECT group_id FROM group_blacklist').to_a
     end
 
-    def blacklist_group(group_id, profile_id)
-      query(%[
-        INSERT IGNORE INTO group_blacklist (group_id)
-        VALUES (?)
-      ], group_id).to_a.first
+    def blacklist_group(group_id)
+      query('INSERT IGNORE INTO group_blacklist (group_id) VALUES (?)', group_id)
     end
 
-    def whitelist_group(group_id, profile_id)
-      query(%[
-        DELETE FROM group_blacklist
-        WHERE group_id = ?
-      ], group_id).to_a.first
+    def whitelist_group(group_id)
+      query('DELETE FROM group_blacklist WHERE group_id = ?', group_id)
     end
 
-    def group_blacklisted?(group_id, profile_id)
-      query(%[
-        SELECT group_id
-        FROM group_blacklist
-        WHERE group_id = ?
-      ], group_id).to_a.first
+    def group_blacklisted?(group_id)
+      query('SELECT group_id FROM group_blacklist WHERE group_id = ?', group_id).any?
     end
   end
 end

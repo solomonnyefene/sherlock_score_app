@@ -20,7 +20,8 @@ module ReportingDB
     end
 
     def user_last_seen(user_id, profile_id)
-      # FIXME: should this be scoped to a profile? or should it look at any event occurrence?
+      # note: we only consider events from a scoring profile. "Last seen" is a misnomer; we show
+      # "Last active" to the user
       query(%[
         SELECT #{last_active_expr} AS last_seen
         FROM user_event_counts_by_day
@@ -30,7 +31,6 @@ module ReportingDB
     end
 
     def active_user(profile_id, user_id)
-      # FIXME: should scores be coerced to zero?
       query(%[
         SELECT
           users.id,
@@ -131,9 +131,8 @@ module ReportingDB
       end
     end
 
-    def score_over_time_for_user(profile_id, user_id, lookback: 7)
+    def score_over_time_for_user(profile_id, user_id)
       # FIXME: check for off-by-one error
-      # FIXME: test me!
       query(%[
         SELECT
           #{today} - days_since_epoch - 1 AS days_ago,

@@ -45,7 +45,7 @@ module App
           display_trait: product.display_trait,
           trait_scope: product.display_trait_scope,
         )
-        @excluded = db.group_blacklisted?(group_id, @score.id).present?
+        @excluded = db.group_blacklisted?(group_id)
         @total_people_count = db.count_total_users_for_group(group_id, @score.id)
         @total_active_people_count = db.count_active_users_for_group(
           group_id,
@@ -56,12 +56,11 @@ module App
         @last_seen = db.group_last_seen(group_id, @score.id)
         @traits = db.traits_for_group(group_id)
         @segments = @score.segments
-          .where(id: db.segment_ids_by_group(group_id, @score.id))
+          .where(id: db.segments_by_group(group_id, @score.id))
           .for_lookback(@score.lookback)
         @score_over_time = db.score_over_time_for_account(
           @score.id,
-          group_id,
-          lookback: @score.lookback
+          group_id
         )
         @adoption_rate = db.group_adoption_rate(
           @score.id, group_id, @score.lookback

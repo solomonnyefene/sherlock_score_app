@@ -13,7 +13,6 @@ module ReportingDB
     end
 
     def top_active_users(profile_id, limit: 10, **_options)
-      # FIXME: should we coerce scores to zero?
       # FIXME: should we exclude users with raw_score = 0?
       query(%[
         SELECT
@@ -102,32 +101,19 @@ module ReportingDB
     end
 
     def user_blacklist
-      query(%[
-        SELECT user_id
-        FROM user_blacklist
-      ]).to_a
+      query('SELECT user_id FROM user_blacklist').to_a
     end
 
     def blacklist_user(user_id)
-      query(%[
-        INSERT IGNORE INTO user_blacklist(user_id)
-        VALUES (?)
-      ], user_id)
+      query('INSERT IGNORE INTO user_blacklist(user_id) VALUES (?)', user_id)
     end
 
     def whitelist_user(user_id)
-      query(%[
-        DELETE FROM user_blacklist
-        WHERE user_id = ?
-      ], user_id)
+      query('DELETE FROM user_blacklist WHERE user_id = ?', user_id)
     end
 
     def user_blacklisted?(user_id)
-      query(%[
-        SELECT user_id
-        FROM user_blacklist
-        WHERE user_id = ?
-      ], user_id).first.present?
+      query('SELECT user_id FROM user_blacklist WHERE user_id = ?', user_id).any?
     end
   end
 end

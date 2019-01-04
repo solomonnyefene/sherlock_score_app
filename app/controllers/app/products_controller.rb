@@ -13,7 +13,7 @@ module App
     def events
       authorize! :read, @product
 
-      @events = db.select_all_events
+      @events = db.events
     end
 
     def traits

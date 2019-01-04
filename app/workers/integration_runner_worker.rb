@@ -138,8 +138,7 @@ class IntegrationRunnerWorker
         trait_scope: product.display_trait_scope,
         display_trait: product.display_trait,
         id_trait: product.id_trait,
-        profile_id: score.id,
-        lookback: score.lookback
+        profile_id: score.id
       )
     end
 
@@ -169,13 +168,11 @@ class IntegrationRunnerWorker
           segment_kind: segment.default? ? 'default' : 'custom',
           dropped: @db.dropped_subjects(
             segment_id: segment.id,
-            profile_id: score.id,
-            lookback: score.lookback
+            profile_id: score.id
           ),
           joined: @db.joined_subjects(
             segment_id: segment.id,
-            profile_id: score.id,
-            lookback: score.lookback
+            profile_id: score.id
           )
         }
       end

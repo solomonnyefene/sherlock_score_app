@@ -3,33 +3,24 @@ module ReportingDB
     include Snippets
 
     def events_by_type(type, **options)
+      # FIXME: test me!
       case type&.to_sym
       when :scored
-        weighted_events(**options)
+        pull_events(events: :weighted, **options)
       when :nonscored
-        unweighted_events(**options)
+        pull_events(events: :unweighted, **options)
       when :all
-        all_events(**options)
+        pull_events(events: nil, **options)
       end
     end
 
-    def all_events(**options)
-      pull_events(events: nil, **options)
-    end
-
-    def weighted_events(**options)
-      pull_events(events: :weighted, **options)
-    end
-
-    def unweighted_events(**options)
-      pull_events(events: :unweighted, **options)
-    end
-
     def find_event(id, **options)
+      # FIXME: test me!
       pull_events(events: id.to_i, **options).first
     end
 
     def over_time_for_event(event_id:, profile_id:)
+      # FIXME: test me!
       query(%[
         SELECT
           weeks_ago,
@@ -54,49 +45,33 @@ module ReportingDB
       ], event_id, profile_id).to_a
     end
 
-    def updated_at
-      Time.now
-    end
-
-    def has_data?
-      query(%[
-        SELECT count
-        FROM user_event_counts_all_time
-        WHERE count > 0
-        LIMIT 1
-      ]).to_a.any?
-    end
-
-    def select_all_events
-      query('SELECT id, name FROM events;').to_a
-    end
-
-    def events_search(query, lookback, limit: 5, offset: 0)
+    def events_search(query, profile_id, lookback, limit: 5)
+      # FIXME: test me!
       query(%[
         SELECT
           id,
-          MIN(name) AS name,
-          by_day.total_events AS total_events,
-          by_day.users AS users
+          name,
+          total_events,
+          users
         FROM events
-        LEFT JOIN user_event_counts_all_time all_time
-          ON all_time.event_id = id
-        LEFT JOIN (	
+        LEFT JOIN (
           SELECT	
             event_id,	
             COUNT(DISTINCT user_id) AS users,
             SUM(count) as total_events
-          FROM user_event_counts_by_day	
-          WHERE days_since_epoch >= #{today} - ?
-          AND days_since_epoch < #{today}
-          GROUP BY event_id	
+          FROM user_event_scores_by_day
+          WHERE profile_id = ?
+            AND days_since_epoch >= #{today} - ?
+            AND days_since_epoch < #{today}
+            AND user_id NOT IN (#{BLACKLISTED_USERS})
+            AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
+          GROUP BY event_id
         ) by_day ON by_day.event_id = id
         WHERE LOWER(name) LIKE LOWER(CONCAT('%', ?, '%'))
         GROUP BY id
         ORDER BY users DESC
         LIMIT ?
-        OFFSET ?
-      ], lookback, query, limit, offset)
+      ], profile_id, lookback, query, limit)
     end
 
     private
@@ -190,8 +165,7 @@ module ReportingDB
         IFNULL(avg_score, 0) AS avg_score,
         event_weights.weight AS weight,
         IFNULL(event_weights.weight, 0) * IFNULL(total_events, 0) AS total_score,
-        IFNULL(active_groups, 0) AS active_groups,
-        IFNULL(avg_times_per_group, 0) AS avg_times_per_group
+        IFNULL(active_groups, 0) AS active_groups
       ]
 
       join = active_users ? 'INNER JOIN' : 'LEFT JOIN'
@@ -206,7 +180,6 @@ module ReportingDB
             COUNT(eut.user_id) AS active_users,
             CAST(SUM(count) AS UNSIGNED) AS total_events,
             SUM(count) / COUNT(eut.user_id) as avg_times_per_user,
-            SUM(count) / COUNT(DISTINCT group_id) AS avg_times_per_group,
             AVG(score) AS avg_score
           FROM profile_users
           INNER JOIN #{table} eut USING (user_id)

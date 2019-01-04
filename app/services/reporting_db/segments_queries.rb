@@ -3,12 +3,13 @@ module ReportingDB
     include Snippets
 
     def segment_account_info(profile_id)
+      # FIXME: omit groups where all of the users are blacklisted?
       query(%[
         SELECT
           segment_id AS id,
-          COUNT(DISTINCT group_id) AS count
+          COUNT(*) AS count
         FROM segment_current_groups
-        WHERE segment_current_groups.group_id NOT IN (#{BLACKLISTED_GROUPS})
+        WHERE group_id NOT IN (#{BLACKLISTED_GROUPS})
           AND profile_id = ?
         GROUP BY segment_id
       ], profile_id).to_a.map { |segment| [segment['id'], segment] }.to_h
@@ -20,7 +21,8 @@ module ReportingDB
           segment_id AS id,
           COUNT(*) AS count
         FROM segment_current_users
-        WHERE segment_current_users.user_id NOT IN (#{BLACKLISTED_USERS})
+        WHERE user_id NOT IN (#{BLACKLISTED_USERS})
+          AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
           AND profile_id = ?
         GROUP BY segment_id
       ], profile_id).to_a.map { |segment| [segment['id'], segment] }.to_h
@@ -28,13 +30,13 @@ module ReportingDB
 
     def segments_by_user(user_id, profile_id)
       query(%[
-        SELECT GROUP_CONCAT(segment_id) as segments
+        SELECT segment_id as segment
         FROM segment_current_users
         WHERE user_id = ? AND profile_id = ?
-      ], user_id, profile_id).to_a.first&.send(:[], 'segments')&.split(',').to_a
+      ], user_id, profile_id).to_a.map { |record| record['segment'] }
     end
 
-    def segment_ids_by_group(group_id, profile_id)
+    def segments_by_group(group_id, profile_id)
       query(%[
         SELECT segment_id as segment
         FROM segment_current_groups
@@ -42,7 +44,7 @@ module ReportingDB
       ], group_id, profile_id).to_a.map { |record| record['segment'] }
     end
 
-    def preview_user_segment(profile_id:, subquery:, order: 'DESC', limit: 50, offset: 0, lookback: 7, **options)
+    def preview_user_segment(profile_id:, subquery:, limit: 50, **_options)
       query(%[
         SELECT
           users.id,
@@ -59,13 +61,15 @@ module ReportingDB
           AND utv.trait_id = (SELECT id FROM user_traits WHERE name = 'email')
         LEFT JOIN trait_values tv ON tv.id = last_value_id
         WHERE users.id IN (#{subquery})
-        ORDER BY score #{escape(order)}
+          AND users.id NOT IN (#{BLACKLISTED_USERS})
+          AND users.id NOT IN (#{BLACKLISTED_GROUP_USERS})
+        ORDER BY score DESC
         LIMIT ?
-        OFFSET ?
-      ], profile_id, limit, offset).to_a
+      ], profile_id, limit).to_a
     end
 
-    def preview_account_segment(profile_id:, display_trait:, trait_scope:, subquery:, order: 'DESC', limit: 50, offset: 0, lookback: 7)
+    def preview_account_segment(profile_id:, display_trait:, trait_scope:, subquery:, limit: 50, **_options)
+      # FIXME: should a group be included if all its users are blacklisted (and given a score of zero)?
       query(%[
         SELECT
           user_groups.group_id AS id,
@@ -73,7 +77,7 @@ module ReportingDB
           AVG(IF(score > 0, score, NULL)) AS score,
           AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_yesterday,
           AVG(IF(score_last_period > 0, score_last_period, NULL)) AS score_last_period,
-          AVG(IF(score > 0, score, NULL)) - AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_change
+          IFNULL(AVG(IF(score > 0, score, NULL)), 0) - IFNULL(AVG(IF(score_yesterday > 0, score_yesterday, NULL)), 0) AS score_change
         FROM user_groups
         LEFT JOIN user_calculations c ON c.user_id = user_groups.user_id AND c.profile_id = ?
         LEFT JOIN user_traits_with_values user_name
@@ -83,11 +87,12 @@ module ReportingDB
           ON group_name.group_id = user_groups.group_id
          AND group_name.trait_name = ?
         WHERE user_groups.group_id IN (#{subquery})
+          AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
+          AND user_groups.group_id NOT IN (#{BLACKLISTED_GROUPS})
         GROUP BY user_groups.group_id
-        ORDER BY score #{escape(order)}
+        ORDER BY score DESC
         LIMIT ?
-        OFFSET ?
-      ], profile_id, display_trait, display_trait, limit, offset).to_a
+      ], profile_id, display_trait, display_trait, limit).to_a
     end
   end
 end

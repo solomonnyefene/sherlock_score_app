@@ -3,6 +3,7 @@ module ReportingDB
     include Snippets
 
     def users(profile_id:, lookback: 7, by: 'score', order: 'DESC', limit: 50, offset: 0, segment_id: nil, active_users: false, group_id: nil)
+      # FIXME: test me!
       segment = if segment_id
         %[
           AND users.id IN (
@@ -59,6 +60,7 @@ module ReportingDB
     end
 
     def user_search(query, profile_id, lookback, limit: 5, offset: 0)
+      # FIXME: test me!
       query(%[
         SELECT
           users.id AS id,
@@ -85,6 +87,7 @@ module ReportingDB
     end
 
     def user_adoption_rate(profile_id, user_id, lookback)
+      # FIXME: test me!
       query(%[
         SELECT
           COUNT(DISTINCT event_weights.event_id) AS scoring_profile_events,
@@ -103,6 +106,7 @@ module ReportingDB
     end
 
     def user_stats(profile_id, lookback, segment_id: nil, active_users: false)
+      # FIXME: test me!
       segment = if segment_id
         %[
           AND users.id IN (
@@ -163,6 +167,7 @@ module ReportingDB
     end
 
     def count_users(profile_id:, segment_id: nil, active_users: false, lookback: nil, group_id: nil)
+      # FIXME: test me!
       segment = if segment_id
         %[
           AND id IN (
@@ -209,6 +214,7 @@ module ReportingDB
     end
 
     def count_new_users(profile_id:, segment_id: nil)
+      # FIXME: test me!
       segment = if segment_id
         %[
           AND user_id IN (

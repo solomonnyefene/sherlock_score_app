@@ -3,6 +3,7 @@ module ReportingDB
     include Snippets
 
     def score_quantiles(profile_id, bins: 4, lookback: 7)
+      # FIXME: test me!
       query(
         %[
           SELECT CEIL(score * #{escape(bins)}) AS bucket, COUNT(*) AS count
@@ -18,6 +19,7 @@ module ReportingDB
     end
 
     def score_breakdown(profile_id, lookback: 7, by: 'percentage_of_total_score', order: 'DESC')
+      # FIXME: test me!
       query(
         %[
           SELECT
@@ -74,6 +76,7 @@ module ReportingDB
     end
 
     def event_weights(profile_id)
+      # FIXME: test me!
       query(%[
         SELECT id, name, weight
         FROM event_weights
