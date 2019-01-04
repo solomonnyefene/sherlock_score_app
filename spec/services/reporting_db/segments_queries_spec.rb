@@ -210,9 +210,7 @@ RSpec.describe ReportingDB::SegmentsQueries do
   describe '#preview_user_segment' do
     let(:limit) { 10 }
 
-    let(:subquery) do
-      'SELECT 1 UNION ALL SELECT 2'
-    end
+    let(:subquery) { 'SELECT 1 UNION ALL SELECT 2' }
 
     subject { db.preview_user_segment(profile_id: profile.id, subquery: subquery, limit: limit).map(&:symbolize_keys) }
 
@@ -357,6 +355,168 @@ RSpec.describe ReportingDB::SegmentsQueries do
                 score_change: -0.125
               }
             ]
+          end
+        end
+      end
+    end
+  end
+
+  describe '#preview_account_segment' do
+    let(:display_trait) { 'name' }
+    let(:trait_scope) { 'group' }
+    let(:limit) { 10 }
+
+    let(:subquery) { 'SELECT 1 UNION ALL SELECT 2' }
+
+    let(:results) do
+      db.preview_account_segment(profile_id: profile.id, display_trait: display_trait, trait_scope: trait_scope, subquery: subquery, limit: limit)
+    end
+
+    subject { results.map(&:symbolize_keys) }
+
+    context 'when there are no users' do
+      it 'is empty' do
+        expect(subject).to be_empty
+      end
+    end
+
+    context 'when there are users' do
+      let!(:user1) do
+        fixtures
+          .user('foo@acme.com')
+          .score(profile, raw_score: 1400, score: 0.25, score_yesterday: 0.5, score_last_period: 0.0, score_change: -0.25)
+      end
+
+      let!(:user2) do
+        fixtures
+          .user('bar@acme.com')
+          .score(profile, raw_score: 1200, score: 0.75, score_yesterday: 0.25, score_last_period: 0.25, score_change: 0.5)
+      end
+
+      let!(:user3) do
+        fixtures
+          .user('qux@acme.com')
+          .score(profile, raw_score: 0, score: 0.0, score_yesterday: 0.0, score_last_period: 0.25, score_change: 0.0)
+      end
+
+      let!(:user4) do
+        fixtures
+          .user('abc@xyz.com')
+          .score(profile, raw_score: 1400, score: 0.125, score_yesterday: 0.0, score_last_period: 0.0, score_change: -0.125)
+      end
+
+      context 'when there are no groups' do
+        it 'is empty' do
+          expect(subject).to be_empty
+        end
+      end
+
+      context 'when there are groups' do
+        let!(:group1) { fixtures.group('acme', id = 1) }
+        let!(:group2) { fixtures.group('xyz', id = 2) }
+
+        context 'when the groups have no users' do
+          it 'is empty' do
+            expect(subject).to be_empty
+          end
+        end
+
+        context 'when the groups have assigned users' do
+          before do
+            group1.users(user1, user2, user3)
+            group2.users(user4)
+          end
+
+          context 'when the groups have no name' do
+            it 'is a list of accounts where the name is nil' do
+              expect(subject).to eq [
+                {
+                  id: 1,
+                  name: nil,
+                  score: 0.5,              # (0.25 + 0.75) / 2 -- user3 was inactive so isn't included
+                  score_yesterday: 0.375,  # (0.5 + 0.25) / 2 -- user3 was inactive so isn't included
+                  score_last_period: 0.25, # (0.25 + 0.25) / 2 -- user1 was inactive so isn't included
+                  score_change: 0.125,     # score - score_yesterday
+                },
+                {
+                  id: 2,
+                  name: nil,
+                  score: 0.125,
+                  score_yesterday: nil,
+                  score_last_period: nil,
+                  score_change: 0.125,
+                }
+              ]
+            end
+
+            context 'when a user is blacklisted' do
+              before { user4.blacklist }
+
+              it 'is omitted from results' do
+                expect(subject).to eq [
+                  {
+                    id: 1,
+                    name: nil,
+                    score: 0.5,
+                    score_yesterday: 0.375,
+                    score_last_period: 0.25,
+                    score_change: 0.125,
+                  }
+                ]
+              end
+            end
+
+            context 'when a group is blacklisted' do
+              before { group2.blacklist }
+
+              it 'is omitted from results' do
+                expect(subject).to eq [
+                  {
+                    id: 1,
+                    name: nil,
+                    score: 0.5,
+                    score_yesterday: 0.375,
+                    score_last_period: 0.25,
+                    score_change: 0.125,
+                  }
+                ]
+              end
+            end
+          end
+
+          context 'when the groups have a name' do
+            subject { results.map { |row| row['name'] } }
+
+            before do
+              group1.traits(name: 'ACME')
+              group2.traits(name: 'xyz')
+
+              user1.traits(account_name: 'acme inc.')
+              user4.traits(account_name: 'XYZ corporation')
+            end
+
+            context 'when using a group-scoped trait' do
+              it 'retrieves the correct name' do
+                expect(subject).to eq ['ACME', 'xyz']
+              end
+            end
+
+            context 'when using a user-scoped trait' do
+              let(:display_trait) { 'account_name' }
+              let(:trait_scope) { 'user' }
+
+              it 'retrieves the correct name' do
+                expect(subject).to eq ['acme inc.', 'XYZ corporation']
+              end
+
+              context 'when limiting results' do
+                let(:limit) { 1 }
+
+                it 'is the expected number of results' do
+                  expect(subject).to eq ['acme inc.']
+                end
+              end
+            end
           end
         end
       end

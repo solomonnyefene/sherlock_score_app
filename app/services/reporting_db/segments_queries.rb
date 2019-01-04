@@ -69,7 +69,7 @@ module ReportingDB
     end
 
     def preview_account_segment(profile_id:, display_trait:, trait_scope:, subquery:, limit: 50, **_options)
-      # FIXME: test me!
+      # FIXME: should a group be included if all its users are blacklisted (and given a score of zero)?
       query(%[
         SELECT
           user_groups.group_id AS id,
@@ -77,7 +77,7 @@ module ReportingDB
           AVG(IF(score > 0, score, NULL)) AS score,
           AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_yesterday,
           AVG(IF(score_last_period > 0, score_last_period, NULL)) AS score_last_period,
-          AVG(IF(score > 0, score, NULL)) - AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_change
+          IFNULL(AVG(IF(score > 0, score, NULL)), 0) - IFNULL(AVG(IF(score_yesterday > 0, score_yesterday, NULL)), 0) AS score_change
         FROM user_groups
         LEFT JOIN user_calculations c ON c.user_id = user_groups.user_id AND c.profile_id = ?
         LEFT JOIN user_traits_with_values user_name
@@ -87,10 +87,12 @@ module ReportingDB
           ON group_name.group_id = user_groups.group_id
          AND group_name.trait_name = ?
         WHERE user_groups.group_id IN (#{subquery})
+          AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
+          AND user_groups.group_id NOT IN (#{BLACKLISTED_GROUPS})
         GROUP BY user_groups.group_id
         ORDER BY score DESC
         LIMIT ?
-      ], profile_id, display_trait, display_trait).to_a
+      ], profile_id, display_trait, display_trait, limit).to_a
     end
   end
 end
