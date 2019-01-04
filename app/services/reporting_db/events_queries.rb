@@ -67,7 +67,7 @@ module ReportingDB
       ]).to_a.any?
     end
 
-    def events_search(query, profile_id, lookback, limit: 5, offset: 0)
+    def events_search(query, profile_id, lookback, limit: 5)
       query(%[
         SELECT
           id,
@@ -92,7 +92,6 @@ module ReportingDB
         GROUP BY id
         ORDER BY users DESC
         LIMIT ?
-        OFFSET ?
       ], profile_id, lookback, query, limit, offset)
     end
 
