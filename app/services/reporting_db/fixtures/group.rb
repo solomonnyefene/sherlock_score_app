@@ -29,6 +29,11 @@ module ReportingDB
         @factory.insert(:segment_current_groups, {group_id: @id, segment_id: segment_id, profile_id: @factory.profile(profile).id})
         self
       end
+
+      def previous_segment(profile, segment_id)
+        @factory.insert(:segment_previous_groups, {group_id: @id, segment_id: segment_id, profile_id: @factory.profile(profile).id})
+        self
+      end
     end
   end
 end

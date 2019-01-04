@@ -1,7 +1,6 @@
 module ReportingDB
   module IntegrationWorkerQueries
     def joined_subjects(segment_id:, profile_id:)
-      # FIXME: test me!
       query(%[
         SELECT
           users.id,
