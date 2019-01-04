@@ -96,6 +96,28 @@ module ReportingDB
         })
         self
       end
+
+      def score_over_time(profile, *over_time)
+        today = @factory.db.today
+
+        rows = over_time.map do |row|
+          days_ago = row[:days_ago]
+          unless days_ago.is_a?(Integer) && days_ago <= 0
+            raise 'invalid score over time: expected relative days_ago (int <= 0)', ArgumentError
+          end
+
+          {
+            profile_id: @factory.profile(profile).id,
+            user_id: @id,
+            days_since_epoch: today + row[:days_ago],
+            raw_score: row[:raw_score] || 0,
+            score: row[:score] || 0
+          }
+        end
+
+        @factory.insert(:user_calculations_over_time, *rows)
+        self
+      end
     end
   end
 end

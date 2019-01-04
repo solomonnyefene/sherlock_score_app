@@ -30,19 +30,19 @@ module ReportingDB
 
     def score_over_time_for_account(profile_id, group_id)
       # FIXME: check for off-by-one error
-      # FIXME: test me!
       query(%[
         SELECT
           #{today} - days_since_epoch - 1 AS days_ago,
-          AVG(score) AS avg_score,
-          SUM(score) AS total_score
+          AVG(IF(score > 0, score, NULL)) AS avg_score,
+          SUM(IF(score > 0, score, NULL)) AS total_score
         FROM user_groups
         INNER JOIN user_calculations_over_time USING (user_id)
         WHERE profile_id = ?
           AND group_id = ?
           AND user_id NOT IN (#{BLACKLISTED_USERS})
-        GROUP BY days_ago
-        ORDER BY days_ago
+          AND days_since_epoch < #{today}
+        GROUP BY 1
+        ORDER BY 1
       ], profile_id, group_id).to_a
     end
   end
