@@ -1,6 +1,6 @@
 module ReportingDB
   module IntegrationWorkerQueries
-    def joined_subjects(segment_id:, profile_id:, lookback: 7)
+    def joined_subjects(segment_id:, profile_id:)
       # FIXME: test me!
       query(%[
         SELECT
@@ -19,7 +19,7 @@ module ReportingDB
       ], segment_id, profile_id).to_a
     end
 
-    def dropped_subjects(segment_id:, profile_id:, lookback: 7)
+    def dropped_subjects(segment_id:, profile_id:)
       # FIXME: test me!
       query(%[
         SELECT
@@ -89,7 +89,7 @@ module ReportingDB
       ], lookback, profile_id, profile_id, profile_id).to_a
     end
 
-    def all_groups(profile_id:, display_trait:, trait_scope:, id_trait:, lookback: 7)
+    def all_groups(profile_id:, display_trait:, trait_scope:, id_trait:)
       # FIXME: test me!
       query(%[
         SELECT
