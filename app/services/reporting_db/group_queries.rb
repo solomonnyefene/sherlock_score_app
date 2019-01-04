@@ -401,7 +401,7 @@ module ReportingDB
           AND gtv.trait_id = (SELECT id FROM group_traits WHERE name = '#{CREATED_AT_TRAIT}')
         LEFT JOIN trait_values tv ON tv.id = last_value_id
         WHERE groups.id = ?
-      ], group_id, group_id).first.values.first
+      ], group_id, group_id).first&.values&.first
     end
 
     def group_last_seen(group_id, profile_id)
@@ -410,7 +410,7 @@ module ReportingDB
         FROM user_groups
         INNER JOIN user_event_scores_by_day USING (user_id)
         WHERE group_id = ? AND profile_id = ?
-      ], group_id, profile_id).first.values.first
+      ], group_id, profile_id).first&.values&.first
     end
 
     def score_trend_for_group(group_id, profile_id, lookback: 7)
