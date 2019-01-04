@@ -1,6 +1,7 @@
 module ReportingDB
   module IntegrationWorkerQueries
     def joined_subjects(segment_id:, profile_id:, lookback: 7)
+      # FIXME: test me!
       query(%[
         SELECT
           users.id,
@@ -19,6 +20,7 @@ module ReportingDB
     end
 
     def dropped_subjects(segment_id:, profile_id:, lookback: 7)
+      # FIXME: test me!
       query(%[
         SELECT
           users.id,
@@ -37,6 +39,7 @@ module ReportingDB
     end
 
     def all_users(profile_id:, lookback: 7)
+      # FIXME: test me!
       cases = weighted_event_map(profile_id).map do |id, name|
         ", SUM(IF(event_id = #{escape(id)} AND days_since_epoch >= #{today} - #{escape(lookback)}, count, 0)) AS `#{escape(name)}`"
       end
@@ -87,6 +90,7 @@ module ReportingDB
     end
 
     def all_groups(profile_id:, display_trait:, trait_scope:, id_trait:, lookback: 7)
+      # FIXME: test me!
       query(%[
         SELECT
           user_groups.group_id AS id,

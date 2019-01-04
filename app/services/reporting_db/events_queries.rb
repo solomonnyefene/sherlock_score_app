@@ -3,6 +3,7 @@ module ReportingDB
     include Snippets
 
     def events_by_type(type, **options)
+      # FIXME: test me!
       case type&.to_sym
       when :scored
         pull_events(events: :weighted, **options)
@@ -14,10 +15,12 @@ module ReportingDB
     end
 
     def find_event(id, **options)
+      # FIXME: test me!
       pull_events(events: id.to_i, **options).first
     end
 
     def over_time_for_event(event_id:, profile_id:)
+      # FIXME: test me!
       query(%[
         SELECT
           weeks_ago,
@@ -43,6 +46,7 @@ module ReportingDB
     end
 
     def events_search(query, profile_id, lookback, limit: 5)
+      # FIXME: test me!
       query(%[
         SELECT
           id,

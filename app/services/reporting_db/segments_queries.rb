@@ -3,6 +3,7 @@ module ReportingDB
     include Snippets
 
     def segment_account_info(profile_id)
+      # FIXME: test me!
       query(%[
         SELECT
           segment_id AS id,
@@ -15,6 +16,7 @@ module ReportingDB
     end
 
     def segment_user_info(profile_id)
+      # FIXME: test me!
       query(%[
         SELECT
           segment_id AS id,
@@ -27,6 +29,7 @@ module ReportingDB
     end
 
     def segments_by_user(user_id, profile_id)
+      # FIXME: test me!
       query(%[
         SELECT GROUP_CONCAT(segment_id) as segments
         FROM segment_current_users
@@ -35,6 +38,7 @@ module ReportingDB
     end
 
     def segment_ids_by_group(group_id, profile_id)
+      # FIXME: test me!
       query(%[
         SELECT segment_id as segment
         FROM segment_current_groups
@@ -43,6 +47,7 @@ module ReportingDB
     end
 
     def preview_user_segment(profile_id:, subquery:, order: 'DESC', limit: 50, offset: 0, lookback: 7, **options)
+      # FIXME: test me!
       query(%[
         SELECT
           users.id,
@@ -66,6 +71,7 @@ module ReportingDB
     end
 
     def preview_account_segment(profile_id:, display_trait:, trait_scope:, subquery:, order: 'DESC', limit: 50, offset: 0, lookback: 7)
+      # FIXME: test me!
       query(%[
         SELECT
           user_groups.group_id AS id,
