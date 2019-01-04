@@ -41,9 +41,10 @@ module ReportingDB
     end
 
     def all_users(profile_id:, lookback: 7)
-      # FIXME: test me!
+      # FIXME: what if event names clash with a field in the SELECT list?
+      # FIXME: should event counts include today?
       cases = weighted_event_map(profile_id).map do |id, name|
-        ", SUM(IF(event_id = #{escape(id)} AND days_since_epoch >= #{today} - #{escape(lookback)}, count, 0)) AS `#{escape(name)}`"
+        ", CAST(SUM(IF(event_id = #{escape(id)}, count, 0)) AS UNSIGNED) AS `#{escape(name)}`"
       end
 
       query(%[
@@ -65,13 +66,12 @@ module ReportingDB
             user_id
             #{cases.join(' ')}
           FROM user_event_scores_by_day
-          WHERE days_since_epoch >= #{today} - ? * 2
+          WHERE days_since_epoch >= #{today} - ?
             AND days_since_epoch < #{today}
             AND profile_id = ?
           GROUP BY 1
         ) event_cases USING (user_id)
         INNER JOIN users ON users.id = user_calculations.user_id
-        INNER JOIN user_groups ON user_groups.user_id = users.id
         LEFT JOIN user_trait_values utv
            ON utv.user_id = users.id
           AND utv.trait_id = (SELECT id FROM user_traits WHERE name = 'email')
@@ -88,6 +88,7 @@ module ReportingDB
           GROUP BY user_id
         ) group_membership ON group_membership.user_id = users.id
         WHERE profile_id = ?
+        ORDER BY 1
       ], lookback, profile_id, profile_id, profile_id).to_a
     end
 
