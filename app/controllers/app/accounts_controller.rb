@@ -45,7 +45,7 @@ module App
           display_trait: product.display_trait,
           trait_scope: product.display_trait_scope,
         )
-        @excluded = db.group_blacklisted?(group_id, @score.id).present?
+        @excluded = db.group_blacklisted?(group_id)
         @total_people_count = db.count_total_users_for_group(group_id, @score.id)
         @total_active_people_count = db.count_active_users_for_group(
           group_id,

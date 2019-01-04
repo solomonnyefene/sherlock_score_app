@@ -451,36 +451,19 @@ module ReportingDB
     end
 
     def group_blacklist
-      # FIXME: test me!
-      query(%[
-        SELECT group_id
-        FROM group_blacklist
-      ]).to_a
+      query('SELECT group_id FROM group_blacklist').to_a
     end
 
-    def blacklist_group(group_id, profile_id)
-      # FIXME: test me!
-      query(%[
-        INSERT IGNORE INTO group_blacklist (group_id)
-        VALUES (?)
-      ], group_id).to_a.first
+    def blacklist_group(group_id)
+      query('INSERT IGNORE INTO group_blacklist (group_id) VALUES (?)', group_id)
     end
 
-    def whitelist_group(group_id, profile_id)
-      # FIXME: test me!
-      query(%[
-        DELETE FROM group_blacklist
-        WHERE group_id = ?
-      ], group_id).to_a.first
+    def whitelist_group(group_id)
+      query('DELETE FROM group_blacklist WHERE group_id = ?', group_id)
     end
 
-    def group_blacklisted?(group_id, profile_id)
-      # FIXME: test me!
-      query(%[
-        SELECT group_id
-        FROM group_blacklist
-        WHERE group_id = ?
-      ], group_id).to_a.first
+    def group_blacklisted?(group_id)
+      query('SELECT group_id FROM group_blacklist WHERE group_id = ?', group_id).any?
     end
   end
 end

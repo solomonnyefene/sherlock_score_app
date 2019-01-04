@@ -52,7 +52,7 @@ Types::Account = GraphQL::ObjectType.define do
     resolve -> (group, args, ctx) {
       db, score = ctx[:db], ctx[:score]
 
-      db.group_blacklisted?(group["id"], score.id).present?
+      db.group_blacklisted?(group["id"])
     }
   end
 
