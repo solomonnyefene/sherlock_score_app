@@ -131,9 +131,8 @@ module ReportingDB
       end
     end
 
-    def score_over_time_for_user(profile_id, user_id, lookback: 7)
+    def score_over_time_for_user(profile_id, user_id)
       # FIXME: check for off-by-one error
-      # FIXME: test me!
       query(%[
         SELECT
           #{today} - days_since_epoch - 1 AS days_ago,
