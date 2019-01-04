@@ -17,7 +17,7 @@ module App
           @score.id,
           @score.lookback
         )
-        @events = db.events_search(query, @score.lookback)
+        @events = db.events_search(query, @score.id, @score.lookback)
       end
     end
 
