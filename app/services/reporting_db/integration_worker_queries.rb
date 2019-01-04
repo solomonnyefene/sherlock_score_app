@@ -5,35 +5,38 @@ module ReportingDB
         SELECT
           users.id,
           tracking_id,
-          users.tracking_id customer_id,
+          tracking_id customer_id,
           e.last_value email,
           ROUND(score * 100, 1) AS score
-        FROM segment_users_joined
+        FROM segment_current_users c
+        LEFT JOIN segment_previous_users p USING (profile_id, segment_id, user_id)
         LEFT JOIN user_calculations USING (user_id, profile_id)
-        INNER JOIN users ON users.id = segment_users_joined.user_id
+        INNER JOIN users ON users.id = user_id
         LEFT JOIN user_traits_with_values e
           ON e.user_id = users.id
           AND e.trait_name = 'email'
-        WHERE segment_id = ? AND profile_id = ?
+        WHERE c.segment_id = ? AND c.profile_id = ?
+          AND p.profile_id IS NULL AND p.segment_id IS NULL AND p.user_id IS NULL
       ], segment_id, profile_id).to_a
     end
 
     def dropped_subjects(segment_id:, profile_id:)
-      # FIXME: test me!
       query(%[
         SELECT
           users.id,
           tracking_id,
-          users.tracking_id customer_id,
+          tracking_id customer_id,
           e.last_value email,
           ROUND(score * 100, 1) AS score
-        FROM segment_users_dropped
+        FROM segment_previous_users p
+        LEFT JOIN segment_current_users c USING (profile_id, segment_id, user_id)
         LEFT JOIN user_calculations USING (user_id, profile_id)
-        INNER JOIN users ON users.id = segment_users_dropped.user_id
+        INNER JOIN users ON users.id = user_id
         LEFT JOIN user_traits_with_values e
           ON e.user_id = users.id
           AND e.trait_name = 'email'
-        WHERE segment_id = ? AND profile_id = ?
+        WHERE p.segment_id = ? AND p.profile_id = ?
+          AND c.profile_id IS NULL AND c.segment_id IS NULL AND c.user_id IS NULL
       ], segment_id, profile_id).to_a
     end
 

@@ -148,22 +148,6 @@ CREATE TABLE event_weights (
   INDEX (event_id)
 ) ENGINE=MyISAM;
 
-CREATE VIEW segment_users_dropped AS
-  SELECT *
-  FROM segment_previous_users
-  LEFT JOIN segment_current_users USING (segment_id, user_id, profile_id)
-  WHERE segment_current_users.segment_id IS NULL
-    AND segment_current_users.user_id IS NULL
-    AND segment_current_users.profile_id IS NULL;
-
-CREATE VIEW segment_users_joined AS
-  SELECT *
-  FROM segment_current_users
-  LEFT JOIN segment_previous_users USING (segment_id, user_id, profile_id)
-  WHERE segment_previous_users.segment_id IS NULL
-    AND segment_previous_users.user_id IS NULL
-    AND segment_previous_users.profile_id IS NULL;
-
 CREATE VIEW user_event_scores_by_day AS
   SELECT
     user_id,
