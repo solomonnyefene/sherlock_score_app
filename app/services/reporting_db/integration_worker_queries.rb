@@ -91,16 +91,15 @@ module ReportingDB
       ], lookback, profile_id, profile_id, profile_id).to_a
     end
 
-    def all_groups(profile_id:, display_trait:, trait_scope:, id_trait:)
+    def all_groups(profile_id:, display_trait:, trait_scope:)
       # FIXME: should this include groups with no users?
       # FIXME: should total_score be SUM(raw_score)?
-      # FIXME: use groups.tracking_id as id_trait_value
 
       query(%[
         SELECT
           user_groups.group_id AS id,
           MIN(#{trait_scope}_name.last_value) AS name,
-          MIN(tvid.value) AS id_trait_value,
+          tracking_id AS id_trait_value,
           IFNULL(AVG(IF(score > 0, score, NULL)), 0) AS score,
           AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_yesterday,
           AVG(IF(score_last_period > 0, score_last_period, NULL)) AS score_last_period,
@@ -121,10 +120,6 @@ module ReportingDB
         LEFT JOIN group_traits_with_values group_name
           ON group_name.group_id = user_groups.group_id
           AND group_name.trait_name = ?
-        LEFT JOIN user_trait_values utvid
-          ON utvid.user_id = user_groups.user_id
-         AND utvid.trait_id = (SELECT id FROM user_traits WHERE name = ?)
-        LEFT JOIN trait_values tvid ON tvid.id = utvid.last_value_id
         LEFT JOIN (
           SELECT group_id, GROUP_CONCAT(segment_id) as segments
           FROM segment_current_groups
@@ -133,7 +128,7 @@ module ReportingDB
         ) group_segments ON group_segments.group_id = user_groups.group_id
         WHERE profile_id = ?
         GROUP BY user_groups.group_id
-      ], display_trait, display_trait, id_trait, profile_id, profile_id).to_a
+      ], display_trait, display_trait, profile_id, profile_id).to_a
     end
   end
 end

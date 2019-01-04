@@ -303,9 +303,8 @@ RSpec.describe ReportingDB::IntegrationWorkerQueries do
 
     let(:display_trait) { 'name' }
     let(:trait_scope) { 'group' }
-    let(:id_trait) { 'group_id' }
 
-    subject { db.all_groups(profile_id: profile.id, display_trait: display_trait, trait_scope: trait_scope, id_trait: id_trait).map(&:symbolize_keys) }
+    subject { db.all_groups(profile_id: profile.id, display_trait: display_trait, trait_scope: trait_scope).map(&:symbolize_keys) }
 
     context 'when there are no users' do
       it 'is empty' do
@@ -327,12 +326,6 @@ RSpec.describe ReportingDB::IntegrationWorkerQueries do
       context 'when the users are part of groups' do
         let!(:group1) { fixtures.group('11', id = 5).traits(name: 'ACME').users(user1, user2) }
         let!(:group2) { fixtures.group('22', id = 6).traits(name: 'xyz').users(user3).segment(profile, 1).segment(profile, 2) }
-
-        before do
-          user1.traits(group_id: '11')
-          user2.traits(group_id: '11')
-          user3.traits(group_id: '22')
-        end
 
         context 'when the users are inactive' do
           it 'is a list of groups' do
