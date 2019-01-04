@@ -45,7 +45,6 @@ module ReportingDB
     end
 
     def preview_user_segment(profile_id:, subquery:, limit: 50, **_options)
-      # FIXME: test me!
       query(%[
         SELECT
           users.id,
@@ -62,6 +61,8 @@ module ReportingDB
           AND utv.trait_id = (SELECT id FROM user_traits WHERE name = 'email')
         LEFT JOIN trait_values tv ON tv.id = last_value_id
         WHERE users.id IN (#{subquery})
+          AND users.id NOT IN (#{BLACKLISTED_USERS})
+          AND users.id NOT IN (#{BLACKLISTED_GROUP_USERS})
         ORDER BY score DESC
         LIMIT ?
       ], profile_id, limit).to_a

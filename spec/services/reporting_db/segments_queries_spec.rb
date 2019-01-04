@@ -206,4 +206,160 @@ RSpec.describe ReportingDB::SegmentsQueries do
       end
     end
   end
+
+  describe '#preview_user_segment' do
+    let(:limit) { 10 }
+
+    let(:subquery) do
+      'SELECT 1 UNION ALL SELECT 2'
+    end
+
+    subject { db.preview_user_segment(profile_id: profile.id, subquery: subquery, limit: limit).map(&:symbolize_keys) }
+
+    context 'when there are no users' do
+      it 'is empty' do
+        expect(subject).to be_empty
+      end
+    end
+
+    context 'when there are users' do
+      let!(:user1) { fixtures.user('1234', id = 1).traits(email: 'foo@bar.com') }
+      let!(:user2) { fixtures.user('5678', id = 2) }
+
+      context 'when the users are inactive' do
+        it 'is a list of users' do
+          expect(subject).to eq [
+            {
+              id: 1,
+              tracking_id: '1234',
+              email: 'foo@bar.com',
+              score: 0.0,
+              score_yesterday: 0.0,
+              score_last_period: 0.0,
+              score_change: 0.0
+            },
+            {
+              id: 2,
+              tracking_id: '5678',
+              email: nil,
+              score: 0.0,
+              score_yesterday: 0.0,
+              score_last_period: 0.0,
+              score_change: 0.0
+            }
+          ]
+        end
+      end
+
+      context 'when the users are active' do
+        before do
+          user1.score(profile.id, raw_score: 1200, score: 0.5, score_yesterday: 0.25, score_last_period: 0.125, score_change: 0.25)
+          user2.score(profile.id, raw_score: 1000, score: 0.25, score_yesterday: 0.375, score_last_period: 0, score_change: -0.125)
+        end
+
+        it 'is a list of users' do
+          expect(subject).to eq [
+            {
+              id: 1,
+              tracking_id: '1234',
+              email: 'foo@bar.com',
+              score: 0.5,
+              score_yesterday: 0.25,
+              score_last_period: 0.125,
+              score_change: 0.25
+            },
+            {
+              id: 2,
+              tracking_id: '5678',
+              email: nil,
+              score: 0.25,
+              score_yesterday: 0.375,
+              score_last_period: 0,
+              score_change: -0.125
+            }
+          ]
+        end
+
+        context 'when limiting results' do
+          let(:limit) { 1 }
+
+          it 'is the expected number of results' do
+            expect(subject).to eq [
+              {
+                id: 1,
+                tracking_id: '1234',
+                email: 'foo@bar.com',
+                score: 0.5,
+                score_yesterday: 0.25,
+                score_last_period: 0.125,
+                score_change: 0.25
+              }
+            ]
+          end
+        end
+
+        context 'when a subquery is used to filter users' do
+          let(:subquery) { 'SELECT 2' }
+
+          it 'is a subset of users' do
+            expect(subject).to eq [
+              {
+                id: 2,
+                tracking_id: '5678',
+                email: nil,
+                score: 0.25,
+                score_yesterday: 0.375,
+                score_last_period: 0,
+                score_change: -0.125
+              }
+            ]
+          end
+
+          context 'when the subquery filters out all users' do
+            let(:subquery) { 'SELECT 1000' }
+
+            it 'is empty' do
+              expect(subject).to be_empty
+            end
+          end
+        end
+
+        context 'when a user is blacklisted' do
+          before { user1.blacklist }
+
+          it 'is omitted from results' do
+            expect(subject).to eq [
+              {
+                id: 2,
+                tracking_id: '5678',
+                email: nil,
+                score: 0.25,
+                score_yesterday: 0.375,
+                score_last_period: 0,
+                score_change: -0.125
+              }
+            ]
+          end
+        end
+
+        context 'when a user is part of a blacklisted group' do
+          let!(:group) { fixtures.group('23').users(user1).blacklist }
+
+          it 'is omitted from results' do
+            expect(subject).to eq [
+              {
+                id: 2,
+                tracking_id: '5678',
+                email: nil,
+                score: 0.25,
+                score_yesterday: 0.375,
+                score_last_period: 0,
+                score_change: -0.125
+              }
+            ]
+          end
+        end
+      end
+    end
+  end
 end
