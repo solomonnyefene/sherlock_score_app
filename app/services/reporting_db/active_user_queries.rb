@@ -20,6 +20,8 @@ module ReportingDB
     end
 
     def user_last_seen(user_id, profile_id)
+      # note: we only consider events from a scoring profile. "Last seen" is a misnomer; we show
+      # "Last active" to the user
       query(%[
         SELECT #{last_active_expr} AS last_seen
         FROM user_event_counts_by_day
