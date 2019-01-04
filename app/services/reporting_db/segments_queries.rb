@@ -3,11 +3,10 @@ module ReportingDB
     include Snippets
 
     def segment_account_info(profile_id)
-      # FIXME: test me!
       query(%[
         SELECT
           segment_id AS id,
-          COUNT(DISTINCT group_id) AS count
+          COUNT(*) AS count
         FROM segment_current_groups
         WHERE segment_current_groups.group_id NOT IN (#{BLACKLISTED_GROUPS})
           AND profile_id = ?
@@ -16,7 +15,6 @@ module ReportingDB
     end
 
     def segment_user_info(profile_id)
-      # FIXME: test me!
       query(%[
         SELECT
           segment_id AS id,
@@ -29,16 +27,14 @@ module ReportingDB
     end
 
     def segments_by_user(user_id, profile_id)
-      # FIXME: test me!
       query(%[
-        SELECT GROUP_CONCAT(segment_id) as segments
+        SELECT segment_id as segment
         FROM segment_current_users
         WHERE user_id = ? AND profile_id = ?
-      ], user_id, profile_id).to_a.first&.send(:[], 'segments')&.split(',').to_a
+      ], user_id, profile_id).to_a.map { |record| record['segment'] }
     end
 
-    def segment_ids_by_group(group_id, profile_id)
-      # FIXME: test me!
+    def segments_by_group(group_id, profile_id)
       query(%[
         SELECT segment_id as segment
         FROM segment_current_groups

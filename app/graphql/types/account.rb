@@ -67,7 +67,7 @@ Types::Account = GraphQL::ObjectType.define do
     type !types[!Types::Segment]
     resolve -> (group, args, ctx) {
       db, score = ctx[:db], ctx[:score]
-      segment_ids = db.segment_ids_by_group(group["id"], score.id)
+      segment_ids = db.segments_by_group(group["id"], score.id)
       Segment.where(id: segment_ids, score_id: score.id)
     }
   end

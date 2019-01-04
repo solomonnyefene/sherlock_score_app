@@ -56,7 +56,7 @@ module App
         @last_seen = db.group_last_seen(group_id, @score.id)
         @traits = db.traits_for_group(group_id)
         @segments = @score.segments
-          .where(id: db.segment_ids_by_group(group_id, @score.id))
+          .where(id: db.segments_by_group(group_id, @score.id))
           .for_lookback(@score.lookback)
         @score_over_time = db.score_over_time_for_account(
           @score.id,
