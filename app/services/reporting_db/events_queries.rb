@@ -5,11 +5,11 @@ module ReportingDB
     def events_by_type(type, **options)
       case type&.to_sym
       when :scored
-        weighted_events(**options)
+        pull_events(events: :weighted, **options)
       when :nonscored
-        unweighted_events(**options)
+        pull_events(events: :unweighted, **options)
       when :all
-        all_events(**options)
+        pull_events(events: nil, **options)
       end
     end
 
@@ -71,18 +71,6 @@ module ReportingDB
     end
 
     private
-
-    def all_events(**options)
-      pull_events(events: nil, **options)
-    end
-
-    def weighted_events(**options)
-      pull_events(events: :weighted, **options)
-    end
-
-    def unweighted_events(**options)
-      pull_events(events: :unweighted, **options)
-    end
 
     def pull_events(profile_id:, score_lookback:, event_lookback:, events:, by: 'active_users', order: 'DESC', limit: 50, offset: 0, group_id: nil, group_segment: nil, user_segment: nil, count: false, active_users: false)
       event_lookback = event_lookback.to_i
