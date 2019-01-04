@@ -44,6 +44,7 @@ module ReportingDB
       # FIXME: what if event names clash with a field in the SELECT list?
       # FIXME: should event counts include today?
       # FIXME: should this include inactive users from the profile?
+      # FIXME: should this respect the blacklists?
 
       cases = weighted_event_map(profile_id).map do |id, name|
         ", CAST(SUM(IF(event_id = #{escape(id)}, count, 0)) AS UNSIGNED) AS `#{escape(name)}`"
@@ -91,7 +92,10 @@ module ReportingDB
     end
 
     def all_groups(profile_id:, display_trait:, trait_scope:, id_trait:)
-      # FIXME: test me!
+      # FIXME: should this include groups with no users?
+      # FIXME: should total_score be SUM(raw_score)?
+      # FIXME: use groups.tracking_id as id_trait_value
+
       query(%[
         SELECT
           user_groups.group_id AS id,
@@ -100,10 +104,10 @@ module ReportingDB
           IFNULL(AVG(IF(score > 0, score, NULL)), 0) AS score,
           AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_yesterday,
           AVG(IF(score_last_period > 0, score_last_period, NULL)) AS score_last_period,
-          AVG(IF(score > 0, score, NULL)) - AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_change,
+          IFNULL(AVG(IF(score > 0, score, NULL)), 0) - IFNULL(AVG(IF(score_yesterday > 0, score_yesterday, NULL)), 0) AS score_change,
           IFNULL(SUM(score), 0) AS total_score,
           COUNT(*) AS total_users,
-          SUM(IF(score > 0, 1, 0)) AS active_users,
+          CAST(SUM(IF(score > 0, 1, 0)) AS UNSIGNED) AS active_users,
           (SUM(IF(score > 0, 1, 0)) / COUNT(*)) AS active_user_percentage,
           tracking_id,
           group_segments.segments
