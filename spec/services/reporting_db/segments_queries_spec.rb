@@ -104,6 +104,18 @@ RSpec.describe ReportingDB::SegmentsQueries do
           )
         end
       end
+
+      context 'when a user is part of a blacklisted group' do
+        before { fixtures.group('1234').users(user1).blacklist }
+
+        it 'is not included in the counts' do
+          expect(subject).to eq(
+            1 => {'id' => 1, 'count' => 2},
+            2 => {'id' => 2, 'count' => 1},
+            3 => {'id' => 3, 'count' => 1}
+          )
+        end
+      end
     end
   end
 

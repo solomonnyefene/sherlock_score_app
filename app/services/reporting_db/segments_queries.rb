@@ -3,12 +3,13 @@ module ReportingDB
     include Snippets
 
     def segment_account_info(profile_id)
+      # FIXME: omit groups where all of the users are blacklisted?
       query(%[
         SELECT
           segment_id AS id,
           COUNT(*) AS count
         FROM segment_current_groups
-        WHERE segment_current_groups.group_id NOT IN (#{BLACKLISTED_GROUPS})
+        WHERE group_id NOT IN (#{BLACKLISTED_GROUPS})
           AND profile_id = ?
         GROUP BY segment_id
       ], profile_id).to_a.map { |segment| [segment['id'], segment] }.to_h
@@ -20,7 +21,8 @@ module ReportingDB
           segment_id AS id,
           COUNT(*) AS count
         FROM segment_current_users
-        WHERE segment_current_users.user_id NOT IN (#{BLACKLISTED_USERS})
+        WHERE user_id NOT IN (#{BLACKLISTED_USERS})
+          AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
           AND profile_id = ?
         GROUP BY segment_id
       ], profile_id).to_a.map { |segment| [segment['id'], segment] }.to_h
