@@ -190,8 +190,7 @@ module ReportingDB
         IFNULL(avg_score, 0) AS avg_score,
         event_weights.weight AS weight,
         IFNULL(event_weights.weight, 0) * IFNULL(total_events, 0) AS total_score,
-        IFNULL(active_groups, 0) AS active_groups,
-        IFNULL(avg_times_per_group, 0) AS avg_times_per_group
+        IFNULL(active_groups, 0) AS active_groups
       ]
 
       join = active_users ? 'INNER JOIN' : 'LEFT JOIN'
@@ -206,7 +205,6 @@ module ReportingDB
             COUNT(eut.user_id) AS active_users,
             CAST(SUM(count) AS UNSIGNED) AS total_events,
             SUM(count) / COUNT(eut.user_id) as avg_times_per_user,
-            SUM(count) / COUNT(DISTINCT group_id) AS avg_times_per_group,
             AVG(score) AS avg_score
           FROM profile_users
           INNER JOIN #{table} eut USING (user_id)
