@@ -6,12 +6,8 @@ module ReportingDB
     end
 
     def has_data?
-      query(%[
-        SELECT count
-        FROM user_event_counts_all_time
-        WHERE count > 0
-        LIMIT 1
-      ]).to_a.any?
+      # note: there can't be traits/events/counts without there first being users/groups
+      query('SELECT id FROM users LIMIT 1').any? || query('SELECT id FROM groups LIMIT 1').any?
     end
   end
 end
