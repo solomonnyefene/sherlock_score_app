@@ -67,10 +67,6 @@ module ReportingDB
       ]).to_a.any?
     end
 
-    def select_all_events
-      query('SELECT id, name FROM events;').to_a
-    end
-
     def events_search(query, lookback, limit: 5, offset: 0)
       query(%[
         SELECT
