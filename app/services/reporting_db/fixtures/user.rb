@@ -70,7 +70,7 @@ module ReportingDB
       end
 
       def segment(profile_id, segment_id)
-        @factory.insert(:segment_current_users, {user_id: @id, segment_id: segment_id, profile_id: profile_id})
+        @factory.insert(:segment_current_users, {user_id: @id, segment_id: segment_id, profile_id: @factory.profile(profile).id})
         self
       end
 
