@@ -71,7 +71,7 @@ module ReportingDB
         GROUP BY id
         ORDER BY users DESC
         LIMIT ?
-      ], profile_id, lookback, query, limit, offset)
+      ], profile_id, lookback, query, limit)
     end
 
     private
