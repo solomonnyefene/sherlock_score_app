@@ -84,6 +84,8 @@ module ReportingDB
           WHERE profile_id = ?
             AND days_since_epoch >= #{today} - ?
             AND days_since_epoch < #{today}
+            AND user_id NOT IN (#{BLACKLISTED_USERS})
+            AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
           GROUP BY event_id
         ) by_day ON by_day.event_id = id
         WHERE LOWER(name) LIKE LOWER(CONCAT('%', ?, '%'))
