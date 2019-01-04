@@ -41,8 +41,7 @@ Types::Account = GraphQL::ObjectType.define do
 
       db.score_over_time_for_account(
         score.id,
-        account['id'],
-        lookback: score.lookback
+        account['id']
       )
     }
   end

@@ -60,8 +60,7 @@ module App
           .for_lookback(@score.lookback)
         @score_over_time = db.score_over_time_for_account(
           @score.id,
-          group_id,
-          lookback: @score.lookback
+          group_id
         )
         @adoption_rate = db.group_adoption_rate(
           @score.id, group_id, @score.lookback

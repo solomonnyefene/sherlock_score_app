@@ -28,7 +28,7 @@ module ReportingDB
       ], profile_id, display_trait, display_trait, limit).to_a
     end
 
-    def score_over_time_for_account(profile_id, group_id, lookback: 7)
+    def score_over_time_for_account(profile_id, group_id)
       # FIXME: check for off-by-one error
       # FIXME: test me!
       query(%[
