@@ -43,6 +43,8 @@ module ReportingDB
     def all_users(profile_id:, lookback: 7)
       # FIXME: what if event names clash with a field in the SELECT list?
       # FIXME: should event counts include today?
+      # FIXME: should this include inactive users from the profile?
+
       cases = weighted_event_map(profile_id).map do |id, name|
         ", CAST(SUM(IF(event_id = #{escape(id)}, count, 0)) AS UNSIGNED) AS `#{escape(name)}`"
       end
