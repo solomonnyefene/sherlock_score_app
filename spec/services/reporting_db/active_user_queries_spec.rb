@@ -160,7 +160,6 @@ RSpec.describe ReportingDB::ActiveUserQueries do
 
         context 'when the event is not part of the scoring profile' do
           it 'is nil' do
-            # FIXME: pretty sure this is incorrect
             expect(subject).to be_nil
           end
         end

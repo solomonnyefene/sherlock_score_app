@@ -13,7 +13,6 @@ module ReportingDB
     end
 
     def top_active_users(profile_id, limit: 10, **_options)
-      # FIXME: should we coerce scores to zero?
       # FIXME: should we exclude users with raw_score = 0?
       query(%[
         SELECT
