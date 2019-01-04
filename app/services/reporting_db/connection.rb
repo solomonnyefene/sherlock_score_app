@@ -14,6 +14,7 @@ module ReportingDB
     include GroupQueries
     include IntegrationWorkerQueries
     include UserQueries
+    include UtilQueries
 
     def self.for_product(product, &_block)
       for_config(database: product.reporting_database, timezone: product.timezone, &_block)

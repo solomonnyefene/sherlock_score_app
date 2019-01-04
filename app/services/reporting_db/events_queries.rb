@@ -42,19 +42,6 @@ module ReportingDB
       ], event_id, profile_id).to_a
     end
 
-    def updated_at
-      Time.now
-    end
-
-    def has_data?
-      query(%[
-        SELECT count
-        FROM user_event_counts_all_time
-        WHERE count > 0
-        LIMIT 1
-      ]).to_a.any?
-    end
-
     def events_search(query, profile_id, lookback, limit: 5)
       query(%[
         SELECT
