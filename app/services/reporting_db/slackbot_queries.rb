@@ -28,7 +28,7 @@ module ReportingDB
             AND user_groups.group_id NOT IN (#{BLACKLISTED_GROUPS})
           GROUP BY user_groups.group_id
         ) group_scores
-        WHERE LOWER(name) LIKE CONCAT('%', ?, '%')
+        WHERE LOWER(name) LIKE LOWER(CONCAT('%', ?, '%'))
         LIMIT ?
       ], display_trait, display_trait, profile_id, user_query.downcase, limit).to_a
     end

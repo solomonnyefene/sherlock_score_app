@@ -24,73 +24,78 @@ RSpec.describe 'POST /registrations' do
       end
     end
 
-    context 'when an invalid timezone is provided' do
-      xit 'returns a 400 Bad Request' do
-        subject
-
-        expect(response.status).to eq 400
-        expect(json).to eq(
-          status: 400,
-          messages: ['Timezone must be one of...']
-        )
-      end
-    end
-
-    context 'when a valid timezone is provided' do
-      let(:timezone) { 'UTC' }
+    context 'when a timezone is provided' do
       let(:params) { { timezone: timezone } }
 
-      let(:key) { 'schema_loading_test' }
+      context 'when an invalid timezone is provided' do
+        let(:timezone) { 'oops' }
 
-      before do
-        allow_any_instance_of(KmRegistrationsController).to receive(:key)
-          .and_return(key)
+        it 'returns a 400 Bad Request' do
+          subject
+
+          expect(response.status).to eq 400
+          expect(json).to eq(
+            status: 400,
+            messages: ['Timezone must be a valid timezone']
+          )
+        end
       end
 
-      context 'when schema creation succeeds' do
-        before(:each) { Timecop.freeze }
+      context 'when a valid timezone is provided' do
+        let(:timezone) { 'UTC' }
 
-        after(:each) do
-          Timecop.return
-          db.query('DROP DATABASE sherlock_data_schema_loading_test')
+        let(:key) { 'schema_loading_test' }
+
+        before do
+          allow_any_instance_of(KmRegistrationsController).to receive(:key)
+            .and_return(key)
         end
 
-        it 'redirects to the segment.io setup page', drop: :reporting_db do
-          subject
+        context 'when schema creation succeeds' do
+          before(:each) { Timecop.freeze }
 
-          expect(response.status).to eq 302
-          expect(response.location).to include '/connect-segment'
-        end
+          after(:each) do
+            Timecop.return
+            db.query('DROP DATABASE sherlock_data_schema_loading_test')
+          end
 
-        it 'creates an account in the app db', drop: :reporting_db do
-          subject
+          it 'redirects to the segment.io setup page', drop: :reporting_db do
+            subject
 
-          account = Account.last
+            expect(response.status).to eq 302
+            expect(response.location).to include '/connect-segment'
+          end
 
-          expect(account).to be
-        end
+          it 'creates an account in the app db', drop: :reporting_db do
+            subject
 
-        it 'creates a product in the app db', drop: :reporting_db do
-          subject
+            account = Account.last
 
-          account = Account.last
-          product = account.products.last
+            expect(account).to be
+          end
 
-          expect(product).to be
-          expect(product.reporting_database).to eq "sherlock_data_#{key}"
-          expect(product.km_key).to eq key
-          expect(product.timezone).to eq timezone
-          expect(product.account_id_mapping).to eq 'group id'
-          expect(product.account_display_name_mapping).to eq 'name'
-        end
+          it 'creates a product in the app db', drop: :reporting_db do
+            subject
 
-        it 'creates a subscription in the app db', drop: :reporting_db do
-          subject
+            account = Account.last
+            product = account.products.last
 
-          account = Account.last
+            expect(product).to be
+            expect(product.reporting_database).to eq "sherlock_data_#{key}"
+            expect(product.km_key).to eq key
+            expect(product.timezone).to eq timezone
+            expect(product.account_id_mapping).to eq 'group id'
+            expect(product.account_display_name_mapping).to eq 'name'
+          end
 
-          expect(account.subscription.status).to eq 'trialing'
-          expect(account.subscription.trial_end.to_date).to eq 17.days.from_now.to_date
+          it 'creates a subscription in the app db', drop: :reporting_db do
+            subject
+
+            account = Account.last
+
+            expect(account.subscription.status).to eq 'trialing'
+            expect(account.subscription.trial_end.to_date).to eq 17.days.from_now.to_date
+          end
         end
       end
     end

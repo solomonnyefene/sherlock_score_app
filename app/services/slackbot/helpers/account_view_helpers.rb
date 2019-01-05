@@ -2,7 +2,7 @@ require 'active_support'
 
 module Slackbot
   module Helpers
-    module UserViewHelpers
+    module AccountViewHelpers
       include ActionView::Helpers::DateHelper
 
       def account_card(account_info, activity_info, user_list_info)

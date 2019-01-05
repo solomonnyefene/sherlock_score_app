@@ -8,12 +8,15 @@ class KmRegistrationsController < AuthenticatedController
 
   def create
     account = current_user.accounts.create(account_params)
-    account.products.create(product_params)
-    Subscription.create(account: account, **subscription_params)
+    product = account.products.create(product_params)
 
-    ReportingDB.create(reporting_database, timezone)
-
-    redirect_to '/connect-segment'
+    if product.valid?
+      Subscription.create(account: account, **subscription_params)
+      ReportingDB.create(reporting_database, timezone)
+      redirect_to '/connect-segment'
+    else
+      render_error(status: 400, messages: product.errors.full_messages)
+    end
   end
 
   private
