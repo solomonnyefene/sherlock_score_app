@@ -55,12 +55,11 @@ module ReportingDB
       ).to_a
     end
 
-    def score_over_time(profile_id, lookback: 7)
+    def score_over_time(profile_id, **_options)
       # FIXME: check for off-by-one error
       # FIXME: test me!
       query(%[
         SELECT
-          ? profile_id,
           #{today} - days_since_epoch - 1 AS days_ago,
           AVG(score) AS avg_score,
           SUM(score) AS total_score,
@@ -72,7 +71,7 @@ module ReportingDB
           AND days_since_epoch < #{today}
         GROUP BY days_ago
         ORDER BY days_ago
-      ], profile_id, profile_id).to_a
+      ], profile_id).to_a
     end
 
     def event_weights(profile_id)

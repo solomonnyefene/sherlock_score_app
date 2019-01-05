@@ -55,7 +55,7 @@ Types::ScoreType = GraphQL::ObjectType.define do
   field :over_time do
     type !types[Types::OverTimeType]
     resolve -> (score, args, ctx) {
-      ctx[:db].score_over_time(score.id, lookback: score.lookback)
+      ctx[:db].score_over_time(score.id)
     }
   end
 
