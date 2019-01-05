@@ -7,9 +7,7 @@ RSpec.describe ReportingDB::ScoresQueries do
     subject { db.event_weights(profile.id).map(&:symbolize_keys) }
 
     context 'when there are no events' do
-      it 'is empty' do
-        expect(subject).to be_empty
-      end
+      it_behaves_like :no_results
     end
 
     context 'when there are events' do
@@ -20,9 +18,7 @@ RSpec.describe ReportingDB::ScoresQueries do
       end
 
       context 'when the events are not part of the profile' do
-        it 'is empty' do
-          expect(subject).to be_empty
-        end
+        it_behaves_like :no_results
       end
 
       context 'when the events are part of the profile' do

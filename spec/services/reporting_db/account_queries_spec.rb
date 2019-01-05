@@ -15,9 +15,7 @@ RSpec.describe ReportingDB::AccountQueries do
     subject { results.map(&:symbolize_keys) }
 
     context 'when there are no users' do
-      it 'is empty' do
-        expect(subject).to be_empty
-      end
+      it_behaves_like :no_results
     end
 
     context 'when there are users' do
@@ -46,9 +44,7 @@ RSpec.describe ReportingDB::AccountQueries do
       end
 
       context 'when there are no groups' do
-        it 'is empty' do
-          expect(subject).to be_empty
-        end
+        it_behaves_like :no_results
       end
 
       context 'when there are groups' do
@@ -56,10 +52,8 @@ RSpec.describe ReportingDB::AccountQueries do
         let!(:group2) { fixtures.group('xyz', id = 2) }
 
         context 'when the groups have no users' do
-          it 'is empty' do
-            # note: top_accounts() only shows active accounts
-            expect(subject).to be_empty
-          end
+          # note: top_accounts() only shows active accounts
+          it_behaves_like :no_results
         end
 
         context 'when the groups have assigned users' do
@@ -136,18 +130,14 @@ RSpec.describe ReportingDB::AccountQueries do
     context 'when the group does not exist' do
       let(:group) { double(:group, id: 23) }
 
-      it 'is empty' do
-        expect(subject).to be_empty
-      end
+      it_behaves_like :no_results
     end
 
     context 'when the group exists' do
       let!(:group) { fixtures.group('1234') }
 
       context 'when the group has no users' do
-        it 'is empty' do
-          expect(subject).to be_empty
-        end
+        it_behaves_like :no_results
       end
 
       context 'when the group has users' do
@@ -156,9 +146,7 @@ RSpec.describe ReportingDB::AccountQueries do
         let!(:user3) { fixtures.user('baz').group(group) }
 
         context 'when the users are inactive' do
-          it 'is empty' do
-            expect(subject).to be_empty
-          end
+          it_behaves_like :no_results
         end
 
         context 'when the users are active' do

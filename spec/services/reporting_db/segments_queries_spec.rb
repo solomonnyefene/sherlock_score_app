@@ -9,9 +9,7 @@ RSpec.describe ReportingDB::SegmentsQueries do
     subject { db.segment_account_info(profile.id) }
 
     context 'when there are no segments' do
-      it 'is empty' do
-        expect(subject).to be_empty
-      end
+      it_behaves_like :no_results
     end
 
     context 'when there are segments' do
@@ -60,9 +58,7 @@ RSpec.describe ReportingDB::SegmentsQueries do
     subject { db.segment_user_info(profile.id) }
 
     context 'when there are no segments' do
-      it 'is empty' do
-        expect(subject).to be_empty
-      end
+      it_behaves_like :no_results
     end
 
     context 'when there are segments' do
@@ -125,18 +121,14 @@ RSpec.describe ReportingDB::SegmentsQueries do
     context 'when the user does not exist' do
       let(:user) { double(:user, id: 1) }
 
-      it 'is empty' do
-        expect(subject).to be_empty
-      end
+      it_behaves_like :no_results
     end
 
     context 'when the user exists' do
       let!(:user) { fixtures.user('1234') }
 
       context 'when the user is not part of any segments' do
-        it 'is empty' do
-          expect(subject).to be_empty
-        end
+        it_behaves_like :no_results
       end
 
       context 'when the user is part of one segment' do
@@ -169,18 +161,14 @@ RSpec.describe ReportingDB::SegmentsQueries do
     context 'when the group does not exist' do
       let(:group) { double(:group, id: 1) }
 
-      it 'is empty' do
-        expect(subject).to be_empty
-      end
+      it_behaves_like :no_results
     end
 
     context 'when the group exists' do
       let!(:group) { fixtures.group('1234') }
 
       context 'when the group is not part of any segments' do
-        it 'is empty' do
-          expect(subject).to be_empty
-        end
+        it_behaves_like :no_results
       end
 
       context 'when the group is part of one segment' do
@@ -215,9 +203,7 @@ RSpec.describe ReportingDB::SegmentsQueries do
     subject { db.preview_user_segment(profile_id: profile.id, subquery: subquery, limit: limit).map(&:symbolize_keys) }
 
     context 'when there are no users' do
-      it 'is empty' do
-        expect(subject).to be_empty
-      end
+      it_behaves_like :no_results
     end
 
     context 'when there are users' do
@@ -316,9 +302,7 @@ RSpec.describe ReportingDB::SegmentsQueries do
           context 'when the subquery filters out all users' do
             let(:subquery) { 'SELECT 1000' }
 
-            it 'is empty' do
-              expect(subject).to be_empty
-            end
+            it_behaves_like :no_results
           end
         end
 
@@ -375,9 +359,7 @@ RSpec.describe ReportingDB::SegmentsQueries do
     subject { results.map(&:symbolize_keys) }
 
     context 'when there are no users' do
-      it 'is empty' do
-        expect(subject).to be_empty
-      end
+      it_behaves_like :no_results
     end
 
     context 'when there are users' do
@@ -406,9 +388,7 @@ RSpec.describe ReportingDB::SegmentsQueries do
       end
 
       context 'when there are no groups' do
-        it 'is empty' do
-          expect(subject).to be_empty
-        end
+        it_behaves_like :no_results
       end
 
       context 'when there are groups' do
@@ -416,9 +396,7 @@ RSpec.describe ReportingDB::SegmentsQueries do
         let!(:group2) { fixtures.group('xyz', id = 2) }
 
         context 'when the groups have no users' do
-          it 'is empty' do
-            expect(subject).to be_empty
-          end
+          it_behaves_like :no_results
         end
 
         context 'when the groups have assigned users' do
@@ -468,9 +446,7 @@ RSpec.describe ReportingDB::SegmentsQueries do
               context 'when the subquery filters out all groups' do
                 let(:subquery) { 'SELECT 1000' }
 
-                it 'is empty' do
-                  expect(subject).to be_empty
-                end
+                it_behaves_like :no_results
               end
             end
 

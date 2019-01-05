@@ -61,9 +61,7 @@ RSpec.describe ReportingDB::ActiveUsersQueries do
     subject { db.top_active_users(profile.id, limit: limit).map(&:symbolize_keys) }
 
     context 'when there are no users' do
-      it 'is empty' do
-        expect(subject).to be_empty
-      end
+      it_behaves_like :no_results
     end
 
     context 'when there are users' do
@@ -71,9 +69,7 @@ RSpec.describe ReportingDB::ActiveUsersQueries do
       let!(:user2) { fixtures.user('5678', id = 2).profiles(profile) }
 
       context 'when the users are inactive' do
-        it 'is empty' do
-          expect(subject).to be_empty
-        end
+        it_behaves_like :no_results
       end
 
       context 'when the users are active' do
@@ -174,9 +170,7 @@ RSpec.describe ReportingDB::ActiveUsersQueries do
     subject { db.top_active_users_by_event(event_id, profile_id: profile.id, lookback: lookback, limit: limit).map(&:symbolize_keys) }
 
     context 'when there are no users' do
-      it 'is empty' do
-        expect(subject).to be_empty
-      end
+      it_behaves_like :no_results
     end
 
     context 'when there are users' do
@@ -184,9 +178,7 @@ RSpec.describe ReportingDB::ActiveUsersQueries do
       let!(:user2) { fixtures.user('5678', id = 2).profiles(profile) }
 
       context 'when the users are inactive' do
-        it 'is empty' do
-          expect(subject).to be_empty
-        end
+        it_behaves_like :no_results
       end
 
       context 'when the users are active' do
@@ -368,9 +360,7 @@ RSpec.describe ReportingDB::ActiveUsersQueries do
     subject { db.search_globally_for(query, profile.id, limit: limit).map(&:symbolize_keys) }
 
     context 'when there are no users' do
-      it 'is empty' do
-        expect(subject).to be_empty
-      end
+      it_behaves_like :no_results
     end
 
     context 'when there are users' do
@@ -470,9 +460,7 @@ RSpec.describe ReportingDB::ActiveUsersQueries do
         context 'when no users match the query' do
           let(:query) { 'nobody' }
 
-          it 'is empty' do
-            expect(subject).to be_empty
-          end
+          it_behaves_like :no_results
         end
 
         context 'when limiting results' do
@@ -580,9 +568,7 @@ RSpec.describe ReportingDB::ActiveUsersQueries do
     subject { db.user_blacklist.map(&:symbolize_keys) }
 
     context 'when the blacklist is empty' do
-      it 'is empty' do
-        expect(subject).to be_empty
-      end
+      it_behaves_like :no_results
     end
 
     context 'when the blacklist has users' do

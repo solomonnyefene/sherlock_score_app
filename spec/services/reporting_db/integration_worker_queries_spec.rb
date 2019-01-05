@@ -9,9 +9,7 @@ RSpec.describe ReportingDB::IntegrationWorkerQueries do
     subject { db.joined_subjects(segment_id: segment_id, profile_id: profile.id).map(&:symbolize_keys) }
 
     context 'when there are no users' do
-      it 'is empty' do
-        expect(subject).to be_empty
-      end
+      it_behaves_like :no_results
     end
 
     context 'when there are users' do
@@ -33,9 +31,7 @@ RSpec.describe ReportingDB::IntegrationWorkerQueries do
       let!(:user4) { fixtures.user('321', id = 4) }
 
       context 'when there are no segments' do
-        it 'is empty' do
-          expect(subject).to be_empty
-        end
+        it_behaves_like :no_results
       end
 
       context 'when users belong to the segment' do
@@ -100,9 +96,7 @@ RSpec.describe ReportingDB::IntegrationWorkerQueries do
             user4.previous_segment(profile, segment_id)
           end
 
-          it 'is empty' do
-            expect(subject).to be_empty
-          end
+          it_behaves_like :no_results
         end
       end
     end
@@ -112,9 +106,7 @@ RSpec.describe ReportingDB::IntegrationWorkerQueries do
     subject { db.dropped_subjects(segment_id: segment_id, profile_id: profile.id).map(&:symbolize_keys) }
 
     context 'when there are no users' do
-      it 'is empty' do
-        expect(subject).to be_empty
-      end
+      it_behaves_like :no_results
     end
 
     context 'when there are users' do
@@ -136,9 +128,7 @@ RSpec.describe ReportingDB::IntegrationWorkerQueries do
       let!(:user4) { fixtures.user('321', id = 4) }
 
       context 'when there are no segments' do
-        it 'is empty' do
-          expect(subject).to be_empty
-        end
+        it_behaves_like :no_results
       end
 
       context 'when users belonged to the segment previously' do
@@ -203,9 +193,7 @@ RSpec.describe ReportingDB::IntegrationWorkerQueries do
             user4.segment(profile, segment_id)
           end
 
-          it 'is empty' do
-            expect(subject).to be_empty
-          end
+          it_behaves_like :no_results
         end
       end
     end
@@ -217,9 +205,7 @@ RSpec.describe ReportingDB::IntegrationWorkerQueries do
     subject { db.all_users(profile_id: profile.id, lookback: lookback).map(&:symbolize_keys) }
 
     context 'when there are no users' do
-      it 'is empty' do
-        expect(subject).to be_empty
-      end
+      it_behaves_like :no_results
     end
 
     context 'when there are users' do
@@ -228,9 +214,7 @@ RSpec.describe ReportingDB::IntegrationWorkerQueries do
       let!(:user3) { fixtures.user('9999', id = 3).profiles(profile) }
 
       context 'when the users are inactive' do
-        it 'is empty' do
-          expect(subject).to be_empty
-        end
+        it_behaves_like :no_results
       end
 
       context 'when the users are active' do
@@ -307,9 +291,7 @@ RSpec.describe ReportingDB::IntegrationWorkerQueries do
     subject { db.all_groups(profile_id: profile.id, display_trait: display_trait, trait_scope: trait_scope).map(&:symbolize_keys) }
 
     context 'when there are no users' do
-      it 'is empty' do
-        expect(subject).to be_empty
-      end
+      it_behaves_like :no_results
     end
 
     context 'when there are users' do
@@ -318,9 +300,7 @@ RSpec.describe ReportingDB::IntegrationWorkerQueries do
       let!(:user3) { fixtures.user('9999', id = 3).profiles(profile) }
 
       context 'when the users are not part of a group' do
-        it 'is empty' do
-          expect(subject).to be_empty
-        end
+        it_behaves_like :no_results
       end
 
       context 'when the users are part of groups' do

@@ -299,9 +299,7 @@ RSpec.describe ReportingDB::ParticleQueries do
     subject { db.traits.map(&:symbolize_keys) }
 
     context 'when there are no traits' do
-      it 'is empty' do
-        expect(subject).to be_empty
-      end
+      it_behaves_like :no_results
     end
 
     context 'when there are traits' do
@@ -351,9 +349,7 @@ RSpec.describe ReportingDB::ParticleQueries do
     subject { db.events.map(&:symbolize_keys) }
 
     context 'when there are no events' do
-      it 'is empty' do
-        expect(subject).to be_empty
-      end
+      it_behaves_like :no_results
     end
 
     context 'when there are events' do

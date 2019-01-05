@@ -252,18 +252,14 @@ RSpec.describe ReportingDB::ActiveUserQueries do
     context 'when the user does not exist' do
       let(:user) { double(:user, id: 1) }
 
-      it 'is an empty array' do
-        expect(subject).to be_empty
-      end
+      it_behaves_like :no_results
     end
 
     context 'when the user exists' do
       let(:user) { fixtures.user('12345') }
 
       context 'when the user has no traits' do
-        it 'is an empty array' do
-          expect(subject).to be_empty
-        end
+        it_behaves_like :no_results
       end
 
       context 'when the user has traits' do
@@ -290,18 +286,14 @@ RSpec.describe ReportingDB::ActiveUserQueries do
       context 'when the user does not exist' do
         let(:user) { double(:user, id: 1) }
 
-        it 'is an empty array' do
-          expect(subject).to be_empty
-        end
+        it_behaves_like :no_results
       end
 
       context 'when the user exists' do
         let(:user) { fixtures.user('12345').profiles(profile) }
 
         context 'when the user has not done any events' do
-          it 'is an empty array' do
-            expect(subject).to be_empty
-          end
+          it_behaves_like :no_results
         end
 
         context 'when the user has done events' do
@@ -428,18 +420,14 @@ RSpec.describe ReportingDB::ActiveUserQueries do
       context 'when the user does not exist' do
         let(:user) { double(:user, id: 1) }
 
-        it 'is an empty array' do
-          expect(subject).to be_empty
-        end
+        it_behaves_like :no_results
       end
 
       context 'when the user exists' do
         let(:user) { fixtures.user('12345').profiles(profile) }
 
         context 'when the user has not done any events' do
-          it 'is an empty array' do
-            expect(subject).to be_empty
-          end
+          it_behaves_like :no_results
         end
 
         context 'when the user has done events' do
@@ -566,18 +554,14 @@ RSpec.describe ReportingDB::ActiveUserQueries do
       context 'when the user does not exist' do
         let(:user) { double(:user, id: 1) }
 
-        it 'is an empty array' do
-          expect(subject).to be_empty
-        end
+        it_behaves_like :no_results
       end
 
       context 'when the user exists' do
         let(:user) { fixtures.user('12345').profiles(profile) }
 
         context 'when the user has not done any events' do
-          it 'is an empty array' do
-            expect(subject).to be_empty
-          end
+          it_behaves_like :no_results
         end
 
         context 'when the user has done events' do
@@ -717,18 +701,14 @@ RSpec.describe ReportingDB::ActiveUserQueries do
     context 'when the user does not exist' do
       let(:user) { double(:user, id: 23) }
 
-      it 'is empty' do
-        expect(subject).to be_empty
-      end
+      it_behaves_like :no_results
     end
 
     context 'when the user exists' do
       let(:user) { fixtures.user('1234') }
 
       context 'when the users is inactive' do
-        it 'is empty' do
-          expect(subject).to be_empty
-        end
+        it_behaves_like :no_results
       end
 
       context 'when the user is active' do

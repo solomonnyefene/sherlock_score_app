@@ -7,9 +7,7 @@ RSpec.describe ReportingDB::GroupQueries do
     subject { db.group_blacklist.map(&:symbolize_keys) }
 
     context 'when the blacklist is empty' do
-      it 'is empty' do
-        expect(subject).to be_empty
-      end
+      it_behaves_like :no_results
     end
 
     context 'when the blacklist has groups' do
