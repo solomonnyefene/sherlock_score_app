@@ -58,7 +58,7 @@ class Product < ApplicationRecord
 
       display_trait_scope = if account_id_mapping == GROUP_SCOPE_TRAIT
                               GROUP_SCOPE
-                            elsif has_group_traits && db.group_trait_exists?(account_id_mapping)
+                            elsif has_group_traits && db.group_trait_exists?(display_trait)
                               GROUP_SCOPE
                             else
                               USER_SCOPE
