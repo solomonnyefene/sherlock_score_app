@@ -38,10 +38,7 @@ Types::ScoreType = GraphQL::ObjectType.define do
   field :quantiles do
     type !types[!Types::QuantileType]
     resolve -> (score, args, ctx) {
-      ctx[:db].score_quantiles(
-        score.id,
-        lookback: score.lookback
-      )
+      ctx[:db].score_quantiles(score.id)
     }
   end
 

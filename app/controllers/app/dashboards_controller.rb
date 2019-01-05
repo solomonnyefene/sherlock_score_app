@@ -31,7 +31,7 @@ module App
         @quantiles = db.score_quantiles(@score.id, **query_params).map do |quantile|
           segment = @score.segments.find_by(
             default: true,
-            name: BUCKET_TO_NAME[quantile['bucket'].to_i]
+            name: BUCKET_TO_NAME[quantile['bucket']]
           )
 
           if segment
