@@ -58,7 +58,7 @@ module ReportingDB
 
     def score_over_time(profile_id, **_options)
       # FIXME: check for off-by-one error
-      # FIXME: test me!
+      # FIXME: should the average score only consider active users? i.e. AVG(IF(score > 0, score, NULL))
       query(%[
         SELECT
           #{today} - days_since_epoch - 1 AS days_ago,
