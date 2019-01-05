@@ -395,9 +395,9 @@ RSpec.describe 'POST /webhooks/slack/action' do
   end
 
   context 'when a `/sherlock account query` command is sent' do
-    let(:name) { 'watson media ltd' }
+    let(:name) { 'watson' }
     let(:product) { create(:product) }
-    let(:score) { create(:score, product: product) }
+    let(:score) { create(:score, product: product, id: 1) }
     let!(:auth) do
       create(:connection_authorization, {
         integration: 'slack',
@@ -413,12 +413,11 @@ RSpec.describe 'POST /webhooks/slack/action' do
         team_id: team_id,
         response_url: response_url,
         command: command,
-        text: 'user watson media ltd    '
+        text: 'account   watson    '
       }
     end
 
     before do
-      Timecop.freeze('2018-12-07T00:00:00Z')
       create(:connection, {
         connection_authorization: auth,
         score: score,
@@ -428,9 +427,7 @@ RSpec.describe 'POST /webhooks/slack/action' do
       })
     end
 
-    after { Timecop.return }
-
-    context 'when no accounts exists' do
+    context 'when no accounts exist' do
       it 'responds with no results' do
         Sidekiq::Testing.inline! do
           subject
@@ -442,14 +439,103 @@ RSpec.describe 'POST /webhooks/slack/action' do
       end
     end
 
-    xcontext 'when multiple accounts exists' do
-      it 'responds with the list view' do
-        Sidekiq::Testing.inline! do
-          subject
+    context 'when there are active users' do
+      let!(:user1) { fixtures.user('123', id = 1).profiles(score.id) }
+      let!(:user2) { fixtures.user('456', id = 2).profiles(score.id) }
+      let!(:user3) { fixtures.user('789', id = 3).profiles(score.id) }
 
-          expect(slack).to have_received(:respond_with_url).with(response_url, {
-            text: ''
+      let!(:group1) { fixtures.group('11', id = 4).users(user1, user2) }
+      let!(:group2) { fixtures.group('22', id = 5).users(user3) }
+
+      before do
+        fixtures
+          .profile(score.id)
+          .weights({
+            'visited site' => 10
           })
+
+        user1
+          .score(score.id, raw_score: 900, score: 0.125, score_yesterday: 0.0, score_last_period: 0.375, score_change: 0.125)
+          .events_by_day({
+            'visited site' => [0, -1, -2, -3, -90]
+          })
+
+        user2
+          .score(score.id, raw_score: 1200, score: 0.25, score_yesterday: 0.125, score_last_period: 0.25, score_change: -0.125)
+          .events_by_day({
+            'visited site' => -3
+          })
+
+        user3
+          .score(score.id, raw_score: 1200, score: 0.75, score_yesterday: 0.25, score_last_period: 0.0, score_change: 0.5)
+          .events_by_day({
+            'visited site' => -1
+          })
+      end
+
+      context 'when one account matches the input query' do
+        before { group1.traits(name: 'Watson Media LTD') }
+
+        it 'responds with the detail view' do
+          Sidekiq::Testing.inline! do
+            subject
+
+            expect(slack).to have_received(:respond_with_url).with(response_url, {
+              text: 'Ultimately the truth will reveal itself. I believe this is the result for which you search:',
+              attachments: [
+                {
+                  fallback: 'Upgrade your Slack client to use messages like these.',
+                  color: '#E3E4E6',
+                  title: 'Watson Media LTD',
+                  text: [
+                    'Score: *18.8* (+6.3)',
+                    '',
+                    '*Top users*',
+                    '<http://localhost:3000/scores/1/users/2|456> *25.0* (-12.5)',
+                    '<http://localhost:3000/scores/1/users/1|123> *12.5* (+12.5)',
+                    '',
+                    '',
+                    '*Top activity* _(last 7 days)_',
+                    ' - visited site: 4 times',
+                    ''
+                  ].join("\n"),
+                  mrkdwn: true,
+                  mrkdwn_in: ['text']
+                }
+              ]
+            })
+          end
+        end
+
+        context 'when multiple accounts match the input query' do
+          before do
+            group1.traits(name: 'Watson Media LTD')
+            group2.traits(name: 'Watson Inc.')
+          end
+
+          it 'responds with the list view' do
+            Sidekiq::Testing.inline! do
+              subject
+
+              expect(slack).to have_received(:respond_with_url).with(response_url, {
+                text: 'Alas! Our search has proven fruitful. I have discovered 2 results:',
+                attachments: [
+                  {
+                    fallback: 'Upgrade your Slack client to use messages like these.',
+                    color: '#E3E4E6',
+                    text: [
+                      '*Account | Score | Change*',
+                      '<http://localhost:3000/scores/1/accounts/4|Watson Media LTD> *18.8* (+6.3)',
+                      '<http://localhost:3000/scores/1/accounts/5|Watson Inc.> *75.0* (+50.0)',
+                      '_To see more about an individual account, simply use `/sherlock account account-name`._'
+                    ].join("\n"),
+                    mrkdwn: true,
+                    mrkdwn_in: ['text']
+                  }
+                ]
+              })
+            end
+          end
         end
       end
     end
