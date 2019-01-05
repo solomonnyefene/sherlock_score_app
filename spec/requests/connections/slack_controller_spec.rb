@@ -395,7 +395,7 @@ RSpec.describe 'POST /webhooks/slack/action' do
   end
 
   context 'when a `/sherlock account query` command is sent' do
-    let(:name) { 'watson media ltd' }
+    let(:name) { 'watson' }
     let(:product) { create(:product) }
     let(:score) { create(:score, product: product, id: 1) }
     let!(:auth) do
@@ -413,7 +413,7 @@ RSpec.describe 'POST /webhooks/slack/action' do
         team_id: team_id,
         response_url: response_url,
         command: command,
-        text: 'account watson media ltd    '
+        text: 'account   watson    '
       }
     end
 
@@ -444,8 +444,8 @@ RSpec.describe 'POST /webhooks/slack/action' do
       let!(:user2) { fixtures.user('456', id = 2).profiles(score.id) }
       let!(:user3) { fixtures.user('789', id = 3).profiles(score.id) }
 
-      let!(:group1) { fixtures.group('11').users(user1, user2) }
-      let!(:group2) { fixtures.group('22').users(user3) }
+      let!(:group1) { fixtures.group('11', id = 4).users(user1, user2) }
+      let!(:group2) { fixtures.group('22', id = 5).users(user3) }
 
       before do
         fixtures
@@ -476,7 +476,7 @@ RSpec.describe 'POST /webhooks/slack/action' do
       context 'when one account matches the input query' do
         before { group1.traits(name: 'Watson Media LTD') }
 
-        it 'responds with the list view' do
+        it 'responds with the detail view' do
           Sidekiq::Testing.inline! do
             subject
 
@@ -504,6 +504,37 @@ RSpec.describe 'POST /webhooks/slack/action' do
                 }
               ]
             })
+          end
+        end
+
+        context 'when multiple accounts match the input query' do
+          before do
+            group1.traits(name: 'Watson Media LTD')
+            group2.traits(name: 'Watson Inc.')
+          end
+
+          it 'responds with the list view' do
+            Sidekiq::Testing.inline! do
+              subject
+
+              expect(slack).to have_received(:respond_with_url).with(response_url, {
+                text: 'Alas! Our search has proven fruitful. I have discovered 2 results:',
+                attachments: [
+                  {
+                    fallback: 'Upgrade your Slack client to use messages like these.',
+                    color: '#E3E4E6',
+                    text: [
+                      '*Account | Score | Change*',
+                      '<http://localhost:3000/scores/1/accounts/4|Watson Media LTD> *18.8* (+6.3)',
+                      '<http://localhost:3000/scores/1/accounts/5|Watson Inc.> *75.0* (+50.0)',
+                      '_To see more about an individual account, simply use `/sherlock account account-name`._'
+                    ].join("\n"),
+                    mrkdwn: true,
+                    mrkdwn_in: ['text']
+                  }
+                ]
+              })
+            end
           end
         end
       end
