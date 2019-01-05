@@ -76,7 +76,6 @@ module ReportingDB
     end
 
     def event_weights(profile_id)
-      # FIXME: test me!
       query(%[
         SELECT id, name, weight
         FROM event_weights
