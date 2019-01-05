@@ -3,6 +3,7 @@ module Slackbot
     class Base
       include Slackbot::Helpers::TagHelpers
       include Slackbot::Helpers::UserViewHelpers
+      include Slackbot::Helpers::AccountViewHelpers
 
       DEFAULT_ERROR = 'There was an error processing this request.'.freeze
 
