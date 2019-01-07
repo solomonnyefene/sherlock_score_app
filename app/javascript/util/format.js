@@ -176,12 +176,12 @@ export const tenure = function (value, nilString = 'N/A', ago = false) {
 
   const today = moment().startOf('day');
   if(!today.diff(date)) {
-    return 'today';
+    return '1 day';
   }
 
   const daysAgo = moment().diff(preciseDate, 'days', true);
   if (daysAgo < 1.5) {
-    return 'a day ago';
+    return '1 day';
   }
 
   return preciseDate.fromNow(!ago);
