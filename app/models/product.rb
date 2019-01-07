@@ -46,7 +46,13 @@ class Product < ApplicationRecord
     @reporting_db_state ||= with_reporting_db do |db|
       has_group_traits = db.has_group_traits?
 
-      id_trait = has_group_traits ? GROUP_SCOPE_TRAIT : account_id_mapping
+      id_trait = if !account_id_mapping.nil?
+                   account_id_mapping
+                 elsif has_group_traits
+                   GROUP_SCOPE_TRAIT
+                 else
+                   NO_TRAIT
+                 end
 
       display_trait = if has_group_traits
                         account_display_name_mapping || DISPLAY_TRAIT_FALLBACKS.find do |trait|
@@ -65,7 +71,7 @@ class Product < ApplicationRecord
                             end
 
       {
-        id_trait: id_trait || NO_TRAIT,
+        id_trait: id_trait,
         display_trait: display_trait || NO_TRAIT,
         display_trait_scope: display_trait_scope,
         has_data: db.has_data?

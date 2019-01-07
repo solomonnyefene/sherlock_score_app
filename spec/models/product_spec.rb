@@ -45,6 +45,46 @@ RSpec.describe Product do
     end
   end
 
+  describe '#id_trait' do
+    subject { product.id_trait }
+
+    context 'when the product is not configured with an account ID mapping' do
+      let(:product) { create(:product) }
+
+      context 'when there are no group traits' do
+        it 'is the default' do
+          expect(subject).to eq 'name'
+        end
+      end
+
+      context 'when there are group traits' do
+        before { fixtures.group_trait('foo') }
+
+        it 'is the default group ID mapping trait' do
+          expect(subject).to eq 'group id'
+        end
+      end
+    end
+
+    context 'when the product has an account ID mapping' do
+      let(:product) { create(:product, account_id_mapping: 'account_id') }
+
+      context 'when there are no group traits' do
+        it 'is the configured value' do
+          expect(subject).to eq 'account_id'
+        end
+      end
+
+      context 'when there are group traits' do
+        before { fixtures.group_trait('foo') }
+
+        it 'is the configured value' do
+          expect(subject).to eq 'account_id'
+        end
+      end
+    end
+  end
+
   describe '#display_trait' do
     subject { product.display_trait }
 
