@@ -2,8 +2,7 @@ module ReportingDB
   module UserQueries
     include Snippets
 
-    def users(profile_id:, lookback: 7, by: 'score', order: 'DESC', limit: 50, offset: 0, segment_id: nil, active_users: false, group_id: nil)
-      # FIXME: test me!
+    def users(profile_id:, by: 'score', order: 'DESC', limit: 50, offset: 0, segment_id: nil, active_users: false, group_id: nil)
       segment = if segment_id
         %[
           AND users.id IN (
