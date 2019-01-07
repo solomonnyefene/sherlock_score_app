@@ -11,7 +11,7 @@ RSpec.describe FilterTree::CountFilter do
   let(:comparison_range_min) { 1 }
   let(:comparison_range_max) { 10 }
 
-  subject do
+  let(:filter) do
     described_class.new(
       type: type,
       db: db,
@@ -25,6 +25,8 @@ RSpec.describe FilterTree::CountFilter do
       comparison_range_max: comparison_range_max
     )
   end
+
+  subject { filter }
 
   describe 'validations' do
     context 'when type is not "count"' do
@@ -128,6 +130,8 @@ RSpec.describe FilterTree::CountFilter do
   end
 
   describe '#to_sql' do
+    subject { normalize_sql(filter.to_sql) }
+
     let(:comparison_mode) { 'greater_than' }
     let(:comparison_string) { '10' }
 
@@ -138,7 +142,7 @@ RSpec.describe FilterTree::CountFilter do
         let(:ambit) { 'total' }
 
         it 'returns an appropriate SQL query' do
-          expect(subject.to_sql).to eq(%[
+          expect(subject).to eq(normalize_sql(%[
             SELECT group_id
             FROM (
               SELECT group_id, COUNT(user_id) AS count
@@ -146,7 +150,7 @@ RSpec.describe FilterTree::CountFilter do
               GROUP BY group_id
               HAVING count > 10
             ) AS total_users_query
-          ].squish)
+          ]))
         end
       end
 
@@ -160,7 +164,7 @@ RSpec.describe FilterTree::CountFilter do
         let(:ambit) { 'active' }
 
         it 'returns an appropriate SQL query' do
-          expect(subject.to_sql).to eq(%[
+          expect(subject).to eq(normalize_sql(%[
             SELECT group_id
             FROM (
               SELECT group_id, COUNT(DISTINCT(user_id)) AS count
@@ -173,7 +177,7 @@ RSpec.describe FilterTree::CountFilter do
               GROUP BY group_id
               HAVING count > 10
             ) AS active_users_query
-          ].squish)
+          ]))
         end
       end
     end

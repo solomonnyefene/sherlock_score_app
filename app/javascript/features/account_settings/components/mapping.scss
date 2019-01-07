@@ -23,12 +23,7 @@
   padding: 10px 0;
 }
 
-.fullwidth {
-  grid-column-start: 1;
-  grid-column-end: 3;
-}
-
-.field, .fullwidth {
+.field {
   padding-bottom: 20px;
   line-height: 18px;
 

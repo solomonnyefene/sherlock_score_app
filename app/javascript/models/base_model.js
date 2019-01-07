@@ -40,38 +40,6 @@ var BaseModel = Backbone.Model.extend({
 
   collectionOptions: function (/* product */) {
     return {};
-  },
-
-  defineModel: function (id, model) {
-    this._instances = this._instances || {};
-    this._instances[model.id] = model;
-  },
-
-  loadById: function (id, attrs, skipCache) {
-    var model,
-        deferred = new $.Deferred(),
-        self = this;
-
-    this._instances = this._instances || {};
-    attrs = attrs || {};
-    attrs.id = id;
-
-    if (this._instances[id] && !skipCache) {
-      deferred.resolve(this._instances[id]);
-    } else {
-      model = new this(attrs);
-      model.fetch({
-        success: function (model) {
-          self._instances[id] = model;
-          deferred.resolve(model);
-        },
-        error: function () {
-          deferred.reject();
-        }
-      });
-    }
-
-    return deferred;
   }
 });
 

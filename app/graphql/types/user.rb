@@ -29,7 +29,7 @@ Types::User = GraphQL::ObjectType.define do
     type !types.Boolean
     resolve -> (person, args, ctx) {
       db, score = ctx[:db], ctx[:score]
-      db.user_blacklisted?(person["id"], score.id)
+      db.user_blacklisted?(person["id"])
     }
   end
 
@@ -51,7 +51,7 @@ Types::User = GraphQL::ObjectType.define do
     type !types[!Types::OverTimeType]
     resolve -> (person, args, ctx) {
       db, score = ctx[:db], ctx[:score]
-      db.score_over_time_for_user(score.id, person["id"], lookback: score.lookback)
+      db.score_over_time_for_user(score.id, person["id"])
     }
   end
 

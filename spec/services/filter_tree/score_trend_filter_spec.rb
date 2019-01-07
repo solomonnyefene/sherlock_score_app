@@ -485,7 +485,7 @@ RSpec.describe FilterTree::ScoreTrendFilter do
 
     let(:score) { create(:score) }
 
-    subject do
+    let(:filter) do
       described_class.new(
         type: 'score_trend',
         negate: false,
@@ -500,11 +500,13 @@ RSpec.describe FilterTree::ScoreTrendFilter do
       )
     end
 
+    subject { normalize_sql(filter.to_sql) }
+
     context 'when user-scoped' do
       let(:scope) { 'user' }
 
       it 'returns the correct SQL' do
-        expect(subject.to_sql.gsub('( ', '(').gsub(' )', ')')).to eq(%[
+        expect(subject).to eq(normalize_sql(%[
           SELECT user_id
           FROM (
             SELECT
@@ -513,28 +515,15 @@ RSpec.describe FilterTree::ScoreTrendFilter do
             FROM (
               SELECT
                 user_id,
-                1 - EXP(SUM(IF(days_since_epoch >= 17864 - 7, score, 0)) * (
-                  SELECT -lambda
-                  FROM score_parameters
-                  WHERE duration = 7
-                  AND profile_id = #{score.id}
-                )) AS score_today,
-                1 - EXP(SUM(IF(days_since_epoch < 17864 - 1, score, 0)) * (
-                  SELECT -lambda
-                  FROM score_parameters
-                  WHERE duration = 7
-                  AND profile_id = #{score.id}
-                )) AS score_yesterday
-              FROM user_event_scores_by_day
-              WHERE days_since_epoch >= 17864 - 7 - 1
-              AND days_since_epoch < 17864
-              AND profile_id = #{score.id}
-              GROUP BY user_id
+                score AS score_today,
+                score_yesterday
+              FROM user_calculations
+              WHERE profile_id = #{score.id}
             ) user_scores
           ) user_scores_2
           WHERE score_change >= 0
           AND ABS(score_change) > 0.1
-        ].squish.gsub('( ', '(').gsub(' )', ')'))
+        ]))
       end
     end
 
@@ -542,7 +531,7 @@ RSpec.describe FilterTree::ScoreTrendFilter do
       let(:scope) { 'account' }
 
       it 'returns the correct SQL' do
-        expect(subject.to_sql.gsub('( ', '(').gsub(' )', ')')).to eq(%[
+        expect(subject).to eq(normalize_sql(%[
           SELECT group_id
           FROM (
             SELECT
@@ -556,23 +545,10 @@ RSpec.describe FilterTree::ScoreTrendFilter do
             INNER JOIN (
               SELECT
                 user_id,
-                1 - EXP(SUM(IF(days_since_epoch >= 17864 - 7, score, 0)) * (
-                  SELECT -lambda
-                  FROM score_parameters
-                  WHERE duration = 7
-                  AND profile_id = #{score.id}
-                )) AS score_today,
-                1 - EXP(SUM(IF(days_since_epoch < 17864 - 1, score, 0)) * (
-                  SELECT -lambda
-                  FROM score_parameters
-                  WHERE duration = 7
-                  AND profile_id = #{score.id}
-                )) AS score_yesterday
-              FROM user_event_scores_by_day
-              WHERE days_since_epoch >= 17864 - 7 - 1
-              AND days_since_epoch < 17864
-              AND profile_id = #{score.id}
-              GROUP BY user_id
+                score AS score_today,
+                score_yesterday
+              FROM user_calculations
+              WHERE profile_id = #{score.id}
             ) AS user_scores USING (user_id)
             WHERE user_groups.user_id NOT IN (
               SELECT user_id
@@ -582,7 +558,7 @@ RSpec.describe FilterTree::ScoreTrendFilter do
           ) group_scores
           WHERE score_change >= 0
           AND ABS(score_change) > 0.1
-        ].squish.gsub('( ', '(').gsub(' )', ')'))
+        ]))
       end
     end
   end

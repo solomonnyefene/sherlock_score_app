@@ -40,7 +40,9 @@ RSpec.describe ProductsController do
                   km_key: product.km_key,
                   created_at: product.created_at.iso8601,
                   name: product.name,
-                  owners: [user.email]
+                  owners: [user.email],
+                  account_id_mapping: product.account_id_mapping,
+                  account_display_name_mapping: product.account_display_name_mapping,
                 }
               ]
             )

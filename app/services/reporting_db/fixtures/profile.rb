@@ -5,7 +5,7 @@ module ReportingDB
 
       def initialize(factory, id, _ = nil)
         @factory = factory
-        @id = @id
+        @id = id
       end
 
       def weights(weights)
@@ -16,11 +16,9 @@ module ReportingDB
         self
       end
 
-      def parameters(parameters)
-        rows = parameters.each.map do |duration, lambda|
-          {profile_id: @id, duration: duration.to_i, lambda: lambda.to_f}
-        end
-        @factory.insert(:score_parameters, *rows)
+      def users(*users)
+        rows = users.each.map { |user| {profile_id: @id, user_id: @factory.user(user).id} }
+        @factory.insert(:profile_users, *rows)
         self
       end
     end

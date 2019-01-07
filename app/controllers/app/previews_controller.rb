@@ -51,10 +51,9 @@ module App
     end
 
     def preview_params
-      params.permit(:limit, :offset, :order).merge(
+      params.permit(:limit).merge(
         profile_id: score.id,
         subquery: @filter_tree.to_sql,
-        lookback: score.lookback,
         display_trait: product.display_trait,
         trait_scope: product.display_trait_scope
       ).to_h.compact.deep_symbolize_keys

@@ -13,7 +13,7 @@ module FilterTree
           WHERE trait_id = #{property}
             AND #{negate ? 'NOT' : ''} (#{comparison_sql})
         )
-      ].squish
+      ]
     end
 
     def property

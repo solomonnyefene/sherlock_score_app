@@ -142,7 +142,9 @@ RSpec.describe FilterTree::EventFilter do
   end
 
   describe '#to_sql' do
-    subject { FilterTree::EventFilter.new(db: db, timezone: 'UTC', **attrs) }
+    let(:filter) { FilterTree::EventFilter.new(db: db, timezone: 'UTC', **attrs) }
+
+    subject { normalize_sql(filter.to_sql) }
 
     context 'when not negating' do
       let(:attrs) do
@@ -154,7 +156,7 @@ RSpec.describe FilterTree::EventFilter do
       end
 
       it 'translates to the proper SQL' do
-        expect(subject.to_sql).to eq(%[
+        expect(subject).to eq(normalize_sql(%[
           SELECT id AS user_id FROM users LEFT JOIN (
             SELECT user_id, SUM(count) AS event_count
             FROM user_event_counts_all_time
@@ -164,7 +166,7 @@ RSpec.describe FilterTree::EventFilter do
           WHERE (
             IFNULL(event_count, 0) >= 1
           )
-        ].squish)
+        ]))
       end
     end
 
@@ -182,7 +184,7 @@ RSpec.describe FilterTree::EventFilter do
       end
 
       it 'translates to the proper SQL' do
-        expect(subject.to_sql).to eq(%[
+        expect(subject).to eq(normalize_sql(%[
           SELECT id AS user_id FROM users LEFT JOIN (
             SELECT user_id, SUM(count) AS event_count
             FROM user_event_counts_all_time
@@ -192,7 +194,7 @@ RSpec.describe FilterTree::EventFilter do
           WHERE NOT (
             IFNULL(event_count, 0) >= 1
           )
-        ].squish)
+        ]))
       end
     end
 
@@ -208,7 +210,7 @@ RSpec.describe FilterTree::EventFilter do
       end
 
       it 'translates to the proper SQL' do
-        expect(subject.to_sql).to eq(%[
+        expect(subject).to eq(normalize_sql(%[
           SELECT id AS user_id FROM users LEFT JOIN (
             SELECT user_id, SUM(count) AS event_count
             FROM user_event_counts_all_time
@@ -218,7 +220,7 @@ RSpec.describe FilterTree::EventFilter do
           WHERE (
             IFNULL(event_count, 0) >= 7
           )
-        ].squish)
+        ]))
       end
     end
 
@@ -234,7 +236,7 @@ RSpec.describe FilterTree::EventFilter do
       end
 
       it 'translates to the proper SQL' do
-        expect(subject.to_sql).to eq(%[
+        expect(subject).to eq(normalize_sql(%[
           SELECT id AS user_id FROM users LEFT JOIN (
             SELECT user_id, SUM(count) AS event_count
             FROM user_event_counts_all_time
@@ -244,7 +246,7 @@ RSpec.describe FilterTree::EventFilter do
           WHERE (
             IFNULL(event_count, 0) <= 7
           )
-        ].squish)
+        ]))
       end
     end
 
@@ -260,7 +262,7 @@ RSpec.describe FilterTree::EventFilter do
       end
 
       it 'translates to the proper SQL' do
-        expect(subject.to_sql).to eq(%[
+        expect(subject).to eq(normalize_sql(%[
           SELECT id AS user_id FROM users LEFT JOIN (
             SELECT user_id, SUM(count) AS event_count
             FROM user_event_counts_all_time
@@ -270,7 +272,7 @@ RSpec.describe FilterTree::EventFilter do
           WHERE (
             IFNULL(event_count, 0) = 7
           )
-        ].squish)
+        ]))
       end
     end
 
@@ -291,7 +293,7 @@ RSpec.describe FilterTree::EventFilter do
       after { Timecop.return }
 
       it 'translates to the proper SQL' do
-        expect(subject.to_sql).to eq(%[
+        expect(subject).to eq(normalize_sql(%[
           SELECT id AS user_id FROM users LEFT JOIN (
             SELECT user_id, SUM(count) AS event_count
             FROM user_event_counts_by_day
@@ -302,7 +304,7 @@ RSpec.describe FilterTree::EventFilter do
           WHERE (
             IFNULL(event_count, 0) >= 1
           )
-        ].squish)
+        ]))
       end
     end
   end

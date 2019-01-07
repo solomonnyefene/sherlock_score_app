@@ -13,10 +13,10 @@ module Admin
     def reporting_db
       @product = Product.find(params[:id])
       with_reporting_db do |db|
-        @events = db&.select_all_events
-        @traits = db&.traits
-        @has_data = db&.has_data?
-        @updated_at = db&.updated_at&.iso8601
+        @events = db.events
+        @traits = db.traits
+        @has_data = db.has_data?
+        @updated_at = db.updated_at.iso8601
       end
     rescue Mysql2::Error => e
       redirect_to admin_products_path,

@@ -1,22 +1,12 @@
 source 'https://rubygems.org'
 
-source 'https://tyEmD1vpMz8BhDsqpPG3@gem.fury.io/me' do
-  gem 'oauth2', '~> 1.4.1'
-end
-
-git_source(:github) do |repo_name|
-  repo_name = "#{repo_name}/#{repo_name}" unless repo_name.include?('/')
-  "https://github.com/#{repo_name}.git"
-end
-
-ruby '2.4.2', patchlevel: '198'
-
 gem 'rails', '~> 5.1.4'
 gem 'pg', '~> 0.18'
-gem 'mysql2', '~> 0.4.10'
+gem 'mysql2', '~> 0.5.2'
 
 gem 'administrate'
 gem 'api-ai-ruby'
+gem 'bootsnap', require: false
 gem 'bootstrap', '~> 4.1.1'
 gem 'cancancan', '~> 2.0.0'
 gem 'devise', '~> 4.3.0'
@@ -32,7 +22,7 @@ gem 'hashie', '~> 3.5.6'
 gem 'iso8601', '~> 0.9'
 gem 'jb', '~> 0.4.1'
 gem 'jquery-rails'
-gem 'jwt', '~> 2.1.0'
+gem 'oauth2', '~> 1.4.1'
 gem 'oj', '~> 3.3.9'
 gem 'omniauth'
 gem 'omniauth-facebook'
@@ -52,7 +42,7 @@ gem 'webpacker', '~> 3.0'
 gem 'webpacker-react', '~> 0.3.2'
 
 group :development do
-  gem 'foreman'
+  gem 'colorize'
   gem 'listen', '>= 3.0.5', '< 3.2'
   gem 'spring'
   gem 'spring-watcher-listen', '~> 2.0.0'
@@ -65,8 +55,6 @@ group :development, :test do
 end
 
 group :test do
-  gem 'capybara', '~> 2.18.0'
-  gem 'capybara-selenium'
   gem 'database_cleaner'
   gem 'shoulda-matchers', '~> 3.1.2'
 end

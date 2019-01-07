@@ -18,7 +18,7 @@ class Product < ApplicationRecord
   validates :km_auth_token, presence: true
   validates :reporting_database, presence: true
   validates :km_key, presence: true
-  validates :timezone, presence: true
+  validates :timezone, presence: true, timezone: true
 
   scope :active, -> {
     joins(account: :subscription).where(subscriptions: { status: :active })
@@ -58,7 +58,7 @@ class Product < ApplicationRecord
 
       display_trait_scope = if account_id_mapping == GROUP_SCOPE_TRAIT
                               GROUP_SCOPE
-                            elsif has_group_traits && db.group_trait_exists?(account_id_mapping)
+                            elsif has_group_traits && db.group_trait_exists?(display_trait)
                               GROUP_SCOPE
                             else
                               USER_SCOPE

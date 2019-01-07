@@ -64,7 +64,7 @@ Queries::User = GraphQL::ObjectType.define do
 
     resolve -> (query, args, ctx) {
       db, score = ctx[:db], ctx[:score]
-      db.active_user(score.id, args.id, lookback: score.lookback)
+      db.active_user(score.id, args.id)
     }
   end
 end

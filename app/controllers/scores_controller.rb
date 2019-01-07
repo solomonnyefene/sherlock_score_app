@@ -15,7 +15,7 @@ class ScoresController < KmAuthenticatedController
     authorize! :create, @score.product
 
     if @score.save
-      db.refresh!(event_weights: @score.event_weights)
+      RefreshWorker.perform_async(@score.id)
     else
       render_error(status: 400, messages: @score.errors.full_messages)
     end
@@ -25,7 +25,7 @@ class ScoresController < KmAuthenticatedController
     authorize! :create, @score.product
 
     if @score.update(update_params)
-      db.refresh!(event_weights: @score.event_weights)
+      RefreshWorker.perform_async(@score.id)
     else
       render_error(status: 400, messages: @score.errors.full_messages)
     end

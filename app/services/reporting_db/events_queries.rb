@@ -1,122 +1,85 @@
 module ReportingDB
-  # Methods in the EventsQueries module pertain to querying information about
-  # events, and so the methods here are grouped by domain primarily for
-  # organizational purposes rather than with an eye toward re-use or toward
-  # defining some interface.  They also rely on the methods defined in
-  # ReportingDB::Connection: #query/2, #execute/2, #escape/1, #transaction/1
   module EventsQueries
     include Snippets
 
     def events_by_type(type, **options)
+      # FIXME: test me!
       case type&.to_sym
       when :scored
-        weighted_events(**options)
+        pull_events(events: :weighted, **options)
       when :nonscored
-        unweighted_events(**options)
+        pull_events(events: :unweighted, **options)
       when :all
-        all_events(**options)
+        pull_events(events: nil, **options)
       end
     end
 
-    def all_events(**options)
-      pull_events(events: nil, **options)
-    end
-
-    def weighted_events(**options)
-      pull_events(events: :weighted, **options)
-    end
-
-    def unweighted_events(**options)
-      pull_events(events: :unweighted, **options)
-    end
-
     def find_event(id, **options)
-      pull_events(events: id, **options).first
+      # FIXME: test me!
+      pull_events(events: id.to_i, **options).first
     end
 
-    def occurrences_over_time_for_event(event_id:, profile_id:)
+    def over_time_for_event(event_id:, profile_id:)
+      # FIXME: test me!
       query(%[
         SELECT
-          CAST(SUM(count) AS UNSIGNED) AS count,
-          FLOOR((#{today} - days_since_epoch - 1) / 7) AS weeks_ago
-        FROM profile_users
-        INNER JOIN user_event_counts_by_day USING (user_id)
+          weeks_ago,
+          CAST(COUNT(DISTINCT(user_id)) AS UNSIGNED) AS person_count,
+          CAST(SUM(count) AS UNSIGNED) AS event_count
+        FROM (
+          SELECT
+            user_id,
+            FLOOR((#{today} - days_since_epoch - 1) / 7) AS weeks_ago,
+            SUM(count) AS count
+            FROM user_event_counts_by_day
+            WHERE event_id = ?
+              AND days_since_epoch < #{today}
+            GROUP BY 1, 2
+        ) event_counts
+        INNER JOIN profile_users USING (user_id)
         WHERE profile_id = ?
-          AND event_id = ?
-          AND days_since_epoch < #{today}
-          AND profile_users.user_id NOT IN (#{BLACKLISTED_USERS})
-          AND profile_users.user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
-        GROUP BY weeks_ago
-        ORDER BY weeks_ago DESC;
-      ].squish, profile_id, event_id).to_a
-    end
-
-    def people_over_time_for_event(event_id:, profile_id:)
-      query(%[
-        SELECT
-          CAST(COUNT(DISTINCT(user_id)) AS UNSIGNED) AS count,
-          FLOOR((#{today} - days_since_epoch - 1) / 7) AS weeks_ago
-        FROM profile_users
-        INNER JOIN user_event_counts_by_day USING (user_id)
-        WHERE profile_id = ?
-          AND event_id = ?
-          AND days_since_epoch < #{today}
-          AND profile_users.user_id NOT IN (#{BLACKLISTED_USERS})
-          AND profile_users.user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
+          AND user_id NOT IN (#{BLACKLISTED_USERS})
+          AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
         GROUP BY weeks_ago
         ORDER BY weeks_ago DESC
-      ].squish, profile_id, event_id).to_a
+      ], event_id, profile_id).to_a
     end
 
-    def updated_at
-      Time.now
-    end
-
-    def has_data?
-      query(%[
-        SELECT count
-        FROM user_event_counts_all_time
-        WHERE count > 0
-        LIMIT 1
-      ].squish).to_a.any?
-    end
-
-    def select_all_events
-      query('SELECT id, name FROM events;').to_a
-    end
-
-    def events_search(query, lookback, limit: 5, offset: 0)
+    def events_search(query, profile_id, lookback, limit: 5)
+      # FIXME: test me!
       query(%[
         SELECT
           id,
-          MIN(name) AS name,
-          by_day.total_events AS total_events,
-          by_day.users AS users
+          name,
+          total_events,
+          users
         FROM events
-        LEFT JOIN user_event_counts_all_time all_time
-          ON all_time.event_id = id
-        LEFT JOIN (	
+        LEFT JOIN (
           SELECT	
             event_id,	
             COUNT(DISTINCT user_id) AS users,
             SUM(count) as total_events
-          FROM user_event_counts_by_day	
-          WHERE days_since_epoch >= #{today} - ?
-          AND days_since_epoch < #{today}
-          GROUP BY event_id	
+          FROM user_event_scores_by_day
+          WHERE profile_id = ?
+            AND days_since_epoch >= #{today} - ?
+            AND days_since_epoch < #{today}
+            AND user_id NOT IN (#{BLACKLISTED_USERS})
+            AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
+          GROUP BY event_id
         ) by_day ON by_day.event_id = id
         WHERE LOWER(name) LIKE LOWER(CONCAT('%', ?, '%'))
         GROUP BY id
         ORDER BY users DESC
         LIMIT ?
-        OFFSET ?
-      ].squish, lookback, query, limit, offset)
+      ], profile_id, lookback, query, limit)
     end
 
     private
 
     def pull_events(profile_id:, score_lookback:, event_lookback:, events:, by: 'active_users', order: 'DESC', limit: 50, offset: 0, group_id: nil, group_segment: nil, user_segment: nil, count: false, active_users: false)
       event_lookback = event_lookback.to_i
+
+      single_event_filter = "AND event_id = #{escape(events)}" if events.is_a?(Integer)
 
       table = if event_lookback == -1
                 'user_event_counts_all_time'
@@ -126,9 +89,10 @@ module ReportingDB
                     SELECT user_id, event_id, SUM(count) AS count
                     FROM user_event_counts_by_day
                     WHERE days_since_epoch = #{today}
+                    #{single_event_filter}
                     GROUP BY event_id, user_id
                   )
-                ].squish
+                ]
               else
                 %[
                   (
@@ -136,45 +100,38 @@ module ReportingDB
                     FROM user_event_counts_by_day
                     WHERE days_since_epoch >= #{today} - #{escape(event_lookback)}
                       AND days_since_epoch < #{today}
+                    #{single_event_filter}
                     GROUP BY event_id, user_id
                   )
-                ].squish
+                ]
               end
 
-      args = [score_lookback, profile_id, score_lookback, profile_id, profile_id]
+      args = [profile_id, profile_id]
 
       group = if group_id
-                %[
-                  users.id IN (
-                    SELECT user_id
-                    FROM user_groups
-                    WHERE group_id = #{escape(group_id)}
-                  )
-                ].squish
+                "group_id = #{escape(group_id)}"
               else
                 '1=1'
               end
 
       segment = if group_segment
                   %[
-                    users.id IN (
-                      SELECT user_id
-                      FROM user_groups
-                      WHERE group_id IN (
-                        SELECT group_id
-                        FROM segment_current_groups
-                        WHERE segment_id = #{escape(group_segment)}
-                      )
+                    group_id IN (
+                      SELECT group_id
+                      FROM segment_current_groups
+                      WHERE segment_id = #{escape(group_segment)}
+                        AND profile_id = #{escape(profile_id)}
                     )
-                  ].squish
+                  ]
                 elsif user_segment
                   %[
-                    users.id IN (
+                    user_id IN (
                       SELECT user_id
                       FROM segment_current_users
                       WHERE segment_id = #{escape(user_segment)}
+                        AND profile_id = #{escape(profile_id)}
                     )
-                  ].squish
+                  ]
                 else
                   '1=1'
                 end
@@ -197,7 +154,7 @@ module ReportingDB
         ORDER BY `#{escape(by)}` #{escape(order)}
         LIMIT #{escape(limit)}
         OFFSET #{escape(offset)}
-      ].squish
+      ]
 
       select = count ? 'COUNT(events.id)' : %[
         events.id,
@@ -208,9 +165,8 @@ module ReportingDB
         IFNULL(avg_score, 0) AS avg_score,
         event_weights.weight AS weight,
         IFNULL(event_weights.weight, 0) * IFNULL(total_events, 0) AS total_score,
-        IFNULL(active_groups, 0) AS active_groups,
-        IFNULL(avg_times_per_group, 0) AS avg_times_per_group
-      ].squish
+        IFNULL(active_groups, 0) AS active_groups
+      ]
 
       join = active_users ? 'INNER JOIN' : 'LEFT JOIN'
 
@@ -220,35 +176,19 @@ module ReportingDB
         LEFT JOIN (
           SELECT
             event_id AS id,
-            COUNT(DISTINCT groups.group_id) AS active_groups,
+            COUNT(DISTINCT group_id) AS active_groups,
             COUNT(eut.user_id) AS active_users,
             CAST(SUM(count) AS UNSIGNED) AS total_events,
             SUM(count) / COUNT(eut.user_id) as avg_times_per_user,
-            SUM(count) / COUNT(DISTINCT groups.group_id) AS avg_times_per_group,
             AVG(score) AS avg_score
-          FROM users
-          INNER JOIN #{table} eut ON eut.user_id = users.id
-          #{join} (
-            SELECT
-              user_id,
-              1 - EXP(SUM(score)
-                      * (SELECT -lambda FROM score_parameters
-                         WHERE duration = ?
-                         AND profile_id = ?))
-                AS score
-            FROM user_event_scores_by_day
-            WHERE days_since_epoch >= #{today} - ?
-              AND days_since_epoch < #{today}
-              AND profile_id = ?
-            GROUP BY user_id
-            HAVING SUM(score) > 0
-          ) scores ON scores.user_id = users.id
-          LEFT JOIN (
-            SELECT user_id, group_id
-            FROM user_groups
-          ) groups ON groups.user_id = users.id
-          WHERE users.id NOT IN (#{BLACKLISTED_USERS})
-            AND users.id NOT IN (#{BLACKLISTED_GROUP_USERS})
+          FROM profile_users
+          INNER JOIN #{table} eut USING (user_id)
+          #{join} user_calculations USING (user_id, profile_id)
+          LEFT JOIN user_groups USING (user_id)
+          WHERE profile_id = ?
+            AND user_id NOT IN (#{BLACKLISTED_USERS})
+            AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
+            AND raw_score > 0
             AND #{group}
             AND #{segment}
           GROUP BY event_id
@@ -258,7 +198,7 @@ module ReportingDB
         AND event_weights.profile_id = ?
         WHERE #{where}
         #{sort}
-      ].squish, *args).to_a
+      ], *args).to_a
     end
   end
 end

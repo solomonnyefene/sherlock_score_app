@@ -14,7 +14,6 @@ import EditScore from 'features/score/containers/edit';
 import Settings from 'settings';
 import MyAccount from 'my_account';
 import { Destinations, ConnectDestination, ConfigureDestination } from 'routes/destinations';
-import Filters from 'models/filters';
 import { injectStores } from 'lib/stores';
 
 const stores = {

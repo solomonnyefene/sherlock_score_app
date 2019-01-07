@@ -4,8 +4,7 @@ class UsagesController < KmAuthenticatedController
   after_action :close_reporting_db_connection
 
   def show
-    # TODO: will need a query for getting monthly active users
-    @mau = db.count_active_users(lookback: 30)
+    @mau = db.count_all_users_within_lookback(lookback: 30)
     @account = @product.account
   end
 

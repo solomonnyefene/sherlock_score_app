@@ -33,7 +33,7 @@ class SingleSegmentWorker
       DELETE FROM segment_previous_#{subject}s
       WHERE profile_id = ?
       AND segment_id = ?
-    ].squish, @segment.score_id, @segment.id)
+    ], @segment.score_id, @segment.id)
 
     # swap current users to previous users
     db.query(%[
@@ -43,21 +43,21 @@ class SingleSegmentWorker
         FROM segment_current_#{subject}s
         WHERE profile_id = ?
         AND segment_id = ?
-    ].squish, @segment.score_id, @segment.id)
+    ], @segment.score_id, @segment.id)
 
     # delete current users (already swapped to previous)
     db.query(%[
       DELETE FROM segment_current_#{subject}s
       WHERE profile_id = ?
       AND segment_id = ?
-    ].squish, @segment.score_id, @segment.id)
+    ], @segment.score_id, @segment.id)
 
     db.query(%[
       INSERT IGNORE INTO segment_current_#{subject}s
       (segment_id, #{subject}_id, profile_id)
         SELECT #{@segment.id}, #{subject}_id, #{@segment.score_id}
         FROM (#{segment_filter_tree(@segment).to_sql}) subjects
-    ].squish)
+    ])
   end
 
   def segment_filter_tree(segment)

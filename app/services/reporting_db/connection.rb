@@ -1,3 +1,5 @@
+require 'colorize'
+
 module ReportingDB
   class Connection
     include AccountQueries
@@ -12,24 +14,31 @@ module ReportingDB
     include GroupQueries
     include IntegrationWorkerQueries
     include UserQueries
-
-    # FIXME: uncomment this once all code uses the following high-level static helpers
-    # private_class_method :new
+    include UtilQueries
 
     def self.for_product(product, &_block)
-      for_config(product.reporting_database, product.timezone, &_block)
+      for_config(database: product.reporting_database, timezone: product.timezone, &_block)
     end
 
-    def self.for_config(reporting_database, timezone, &_block)
+    def self.raw(&_block)
+      for_config(database: nil, timezone: nil, &_block)
+    end
+
+    def self.for_config(database:, timezone:, &_block)
       raise ArgumentError, 'No block was given' unless block_given?
 
-      db = new(reporting_database, timezone)
+      db = new(database, timezone)
       begin
         yield db
       ensure
         db.close
       end
     end
+
+    private_class_method :for_config
+
+    # FIXME: uncomment this once all code uses the following high-level static helpers
+    # private_class_method :new
 
     def initialize(database, timezone)
       @connection = Mysql2::Client.new(
@@ -47,18 +56,32 @@ module ReportingDB
       @timezone = timezone
     end
 
-    def query(sql, *conditions)
+    def query(sql, *args)
       @connection.abandon_results!
       sql.squish!
-      Rails.logger.debug("Preparing query #{sql} #{conditions}") if Rails.env.development?
       start = Time.now
-      results = if conditions.empty?
+      results = if args.empty?
                   @connection.query(sql)
                 else
-                  @connection.prepare(sql).execute(*conditions)
+                  @connection.prepare(sql).execute(*args)
                 end
-      elapsed = Time.now - start
-      Rails.logger.debug("Finished query #{sql} #{conditions} in #{elapsed} seconds") if Rails.env.development?
+
+      if Rails.env.development?
+        elapsed = "#{(Time.now - start).round(3)}s"
+
+        while !args.empty?
+          arg = args.shift
+          replacement = if arg.is_a?(Integer) || arg =~ /^[0-9]+(\.[0-9]+)?$/
+                          arg.to_s
+                        else
+                          "\"#{escape(arg)}\""
+                        end
+          sql.sub!('?', replacement)
+        end
+
+        Rails.logger.debug("[#{elapsed.rjust(6).red}] #{sql.yellow}")
+      end
+
       results
     end
 

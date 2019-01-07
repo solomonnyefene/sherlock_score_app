@@ -18,7 +18,7 @@ export default class MetricsCard extends React.Component {
       percentage: PropTypes.number,
       delta: PropTypes.number,
       deltaLabel: PropTypes.string,
-      color: PropTypes.string.isRequired,
+      color: PropTypes.string,
     })).isRequired,
   };
 

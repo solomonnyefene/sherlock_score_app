@@ -3,24 +3,26 @@ module ReportingDB
     include Snippets
 
     def users(profile_id:, lookback: 7, by: 'score', order: 'DESC', limit: 50, offset: 0, segment_id: nil, active_users: false, group_id: nil)
+      # FIXME: test me!
       segment = if segment_id
         %[
           AND users.id IN (
             SELECT user_id
             FROM segment_current_users
             WHERE segment_id = #{escape(segment_id)}
+              AND profile_id = #{escape(profile_id)}
           )
-        ].squish
+        ]
       end
 
-      active = active_users ? ' AND scores.score > 0 ' : ''
+      active = active_users ? ' AND score > 0 ' : ''
 
       group = if group_id
         %[
           INNER JOIN user_groups
           ON user_groups.user_id = users.id
           AND user_groups.group_id = #{escape(group_id)}
-        ].squish
+        ]
       end
 
       query(%[
@@ -28,33 +30,13 @@ module ReportingDB
           users.id AS id,
           tracking_id,
           email.last_value AS email,
-          scores.*,
-          scores.score - scores.score_yesterday AS score_change,
+          user_calculations.*,
           #{tenure_expr('first_seen.last_value')} AS first_seen,
           last_seen.last_seen AS last_seen
         FROM users
         INNER JOIN profile_users ON users.id = profile_users.user_id
+        LEFT JOIN user_calculations USING (user_id, profile_id)
         #{group}
-        LEFT JOIN (
-          SELECT
-            user_id,
-            1 - EXP(SUM(IF(days_since_epoch >= #{today} - ?, score, 0))
-                    * (SELECT -lambda FROM score_parameters
-                       WHERE duration = ?
-                       AND profile_id = ?))
-              AS score,
-            1 - EXP(SUM(IF(days_since_epoch >= #{today - 1} - ? AND
-                           days_since_epoch < #{today - 1}, score, 0))
-                    * (SELECT -lambda FROM score_parameters
-                       WHERE duration = ?
-                       AND profile_id = ?))
-              AS score_yesterday
-          FROM user_event_scores_by_day
-          WHERE days_since_epoch >= #{today} - ? * 2
-            AND days_since_epoch < #{today}
-            AND profile_id = ?
-          GROUP BY user_id
-        ) scores ON users.id = scores.user_id
         LEFT JOIN (
           SELECT user_id, #{last_active_expr} AS last_seen
           FROM user_event_counts_by_day
@@ -74,11 +56,11 @@ module ReportingDB
         ORDER BY `#{escape(by)}` #{escape(order)}, email DESC
         LIMIT ?
         OFFSET ?
-      ].squish, lookback, lookback, profile_id, lookback, lookback,
-        profile_id, lookback, profile_id, profile_id, limit, offset).to_a
+      ], profile_id, limit, offset).to_a
     end
 
     def user_search(query, profile_id, lookback, limit: 5, offset: 0)
+      # FIXME: test me!
       query(%[
         SELECT
           users.id AS id,
@@ -86,46 +68,26 @@ module ReportingDB
           user_email.last_value AS email,
           user_name.last_value AS name,
           score,
-          (score - score_last_period) as score_change
+          score_change
         FROM users
         LEFT JOIN user_traits_with_values user_email
            ON user_email.user_id = users.id
           AND user_email.trait_name = 'email'
         LEFT JOIN user_traits_with_values user_name
           ON user_name.user_id = users.id
-         AND user_name.trait_name = 'name' 
-        LEFT JOIN (
-          SELECT
-            user_id,
-            1 - EXP(SUM(IF(days_since_epoch >= #{today} - ?, score, 0))
-                    * (SELECT -lambda FROM score_parameters
-                       WHERE duration = ?
-                       AND profile_id = ?))
-              AS score,
-            1 - EXP(SUM(IF(days_since_epoch < #{today} - ?, score, 0))
-                    * (SELECT -lambda FROM score_parameters
-                        WHERE duration = ?
-                        AND profile_id = ?))
-              AS score_last_period
-          FROM user_event_scores_by_day
-          WHERE days_since_epoch >= #{today} - ? * 2
-            AND days_since_epoch < #{today}
-            AND profile_id = ?
-            AND user_id NOT IN (#{BLACKLISTED_USERS})
-            AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
-          GROUP BY user_id
-        ) user_scores ON user_scores.user_id = users.id
+         AND user_name.trait_name = 'name'
+        LEFT JOIN user_calculations ON users.id = user_calculations.user_id AND profile_id = ?
         WHERE LOWER(user_email.last_value) LIKE LOWER(CONCAT('%', ?, '%'))
           OR LOWER(tracking_id) LIKE LOWER(CONCAT('%', ?, '%'))
           OR LOWER(user_name.last_value) LIKE LOWER(CONCAT('%', ?, '%'))
         ORDER BY score DESC
         LIMIT ?
         OFFSET ?
-      ].squish, lookback, lookback, profile_id, lookback, lookback, profile_id,
-        lookback, profile_id, query, query, query, limit, offset).to_a
+      ], profile_id, query, query, query, limit, offset).to_a
     end
 
     def user_adoption_rate(profile_id, user_id, lookback)
+      # FIXME: test me!
       query(%[
         SELECT
           COUNT(DISTINCT event_weights.event_id) AS scoring_profile_events,
@@ -140,18 +102,20 @@ module ReportingDB
           ON event_weights.event_id = event_counts.event_id
           AND event_counts.user_id = ?
         WHERE profile_id = ?
-      ].squish, user_id, lookback, user_id, profile_id).first
+      ], user_id, lookback, user_id, profile_id).first
     end
 
     def user_stats(profile_id, lookback, segment_id: nil, active_users: false)
+      # FIXME: test me!
       segment = if segment_id
         %[
           AND users.id IN (
             SELECT user_id
             FROM segment_current_users
             WHERE segment_id = #{escape(segment_id)}
+              AND profile_id = #{escape(profile_id)}
           )
-        ].squish
+        ]
       end
       
       active = active_users ? ' AND score > 0 ' : ''
@@ -168,32 +132,22 @@ module ReportingDB
             (SELECT count(*) FROM event_weights WHERE profile_id = ?)
           ) AS avg_overall_adoption_rate,
           (
-            AVG(IF(score, scores.event_count, NULL)) /
+            AVG(IF(score, events_by_day.count, NULL)) /
             (SELECT count(*) FROM event_weights WHERE profile_id = ?)
           ) AS avg_adoption_rate
         FROM users
         INNER JOIN profile_users ON profile_users.user_id = users.id
+        LEFT JOIN user_calculations USING (user_id, profile_id)
         LEFT JOIN (
           SELECT
             user_id,
-            COUNT(DISTINCT event_id) AS event_count,
-            1 - EXP(SUM(IF(days_since_epoch >= #{today} - ?, score, 0))
-                    * (SELECT -lambda FROM score_parameters
-                        WHERE duration = ?
-                        AND profile_id = ?))
-              AS score,
-            1 - EXP(SUM(IF(days_since_epoch >= #{today - 1} - ? AND
-                            days_since_epoch < #{today - 1}, score, 0))
-                    * (SELECT -lambda FROM score_parameters
-                        WHERE duration = ?
-                        AND profile_id = ?))
-              AS score_yesterday
+            COUNT(DISTINCT event_id) AS count
           FROM user_event_scores_by_day
           WHERE days_since_epoch >= #{today} - ? - 1
             AND days_since_epoch < #{today}
             AND profile_id = ?
           GROUP BY user_id
-        ) scores ON users.id = scores.user_id
+        ) events_by_day ON users.id = events_by_day.user_id
         LEFT JOIN (
           SELECT
             user_id,
@@ -209,19 +163,20 @@ module ReportingDB
           AND users.id NOT IN (#{BLACKLISTED_GROUP_USERS})
           #{segment}
           #{active}
-      ].squish, profile_id, profile_id, lookback, lookback, profile_id, lookback, lookback,
-        profile_id, lookback, profile_id, profile_id, profile_id).to_a.first
+      ], profile_id, profile_id, lookback, profile_id, profile_id, profile_id).to_a.first
     end
 
     def count_users(profile_id:, segment_id: nil, active_users: false, lookback: nil, group_id: nil)
+      # FIXME: test me!
       segment = if segment_id
         %[
           AND id IN (
             SELECT user_id
             FROM segment_current_users
             WHERE segment_id = #{escape(segment_id)}
+              AND profile_id = #{escape(profile_id)}
           )
-        ].squish
+        ]
       end
 
       group = if group_id
@@ -229,35 +184,21 @@ module ReportingDB
           INNER JOIN user_groups
           ON user_groups.user_id = users.id
           AND user_groups.group_id = #{escape(group_id)}
-        ].squish
+        ]
       end
-      
+
       if active_users
         return query(%[
           SELECT count(*)
           FROM users
           INNER JOIN profile_users ON users.id = profile_users.user_id
+          INNER JOIN user_calculations USING (user_id, profile_id)
           #{group}
-          INNER JOIN (
-            SELECT
-              user_id,
-              1 - EXP(SUM(IF(days_since_epoch >= #{today} - ?, score, 0))
-                * (SELECT -lambda FROM score_parameters
-                    WHERE duration = ?
-                    AND profile_id = ?))
-              AS score
-            FROM user_event_scores_by_day
-            WHERE days_since_epoch >= #{today} - ? * 2
-              AND days_since_epoch < #{today}
-              AND profile_id = ?
-            GROUP BY user_id
-          ) scores USING (user_id)
           WHERE profile_id = ?
             AND score > 0
             AND user_id NOT IN (#{BLACKLISTED_USERS})
             AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
-        ].squish, lookback, lookback, profile_id,
-          lookback, profile_id, profile_id).first.values.first.to_i
+        ], profile_id).first.values.first.to_i
       end
 
       query(%[
@@ -269,18 +210,20 @@ module ReportingDB
           AND id NOT IN (#{BLACKLISTED_USERS})
           AND id NOT IN (#{BLACKLISTED_GROUP_USERS})
           #{segment}
-      ].squish, profile_id).first.values.first.to_i
+      ], profile_id).first.values.first.to_i
     end
 
     def count_new_users(profile_id:, segment_id: nil)
+      # FIXME: test me!
       segment = if segment_id
         %[
           AND user_id IN (
             SELECT user_id
             FROM segment_current_users
             WHERE segment_id = #{escape(segment_id)}
+              AND profile_id = #{escape(profile_id)}
           )
-        ].squish
+        ]
       end
 
       query(%[
@@ -305,7 +248,7 @@ module ReportingDB
         AND user_id NOT IN (#{BLACKLISTED_USERS})
         AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
         #{segment}
-      ].squish, profile_id).first.values.first.to_i
+      ], profile_id).first.values.first.to_i
     end
   end
 end

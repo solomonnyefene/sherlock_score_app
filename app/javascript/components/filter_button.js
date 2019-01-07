@@ -40,7 +40,7 @@ const FilterButton = ({
 FilterButton.propTypes = {
   id: PropTypes.number,
   label: PropTypes.string.isRequired,
-  count: PropTypes.oneOfType([PropTypes.number, PropTypes.string]).isRequired,
+  count: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
   active: PropTypes.bool,
   standalone: PropTypes.bool,
   onClick: PropTypes.func

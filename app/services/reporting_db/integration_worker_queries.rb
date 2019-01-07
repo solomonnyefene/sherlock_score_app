@@ -1,70 +1,52 @@
 module ReportingDB
   module IntegrationWorkerQueries
-    def joined_subjects(segment_id:, profile_id:, lookback: 7)
+    def joined_subjects(segment_id:, profile_id:)
       query(%[
         SELECT
           users.id,
           tracking_id,
-          users.tracking_id customer_id,
+          tracking_id customer_id,
           e.last_value email,
           ROUND(score * 100, 1) AS score
-        FROM segment_users_joined
-        INNER JOIN users ON users.id = segment_users_joined.user_id
-        LEFT JOIN (
-          SELECT
-            user_id,
-            1 - EXP(SUM(score)
-                    * (SELECT -lambda FROM score_parameters
-                       WHERE duration = ?
-                       AND profile_id = ?))
-              AS score
-          FROM user_event_scores_by_day
-          WHERE days_since_epoch >= #{today} - ?
-            AND days_since_epoch < #{today}
-            AND profile_id = ?
-          GROUP BY user_id
-        ) user_scores USING (user_id)
+        FROM segment_current_users c
+        LEFT JOIN segment_previous_users p USING (profile_id, segment_id, user_id)
+        LEFT JOIN user_calculations USING (user_id, profile_id)
+        INNER JOIN users ON users.id = user_id
         LEFT JOIN user_traits_with_values e
           ON e.user_id = users.id
           AND e.trait_name = 'email'
-        WHERE segment_id = ? AND profile_id = ?
-      ].squish, lookback, profile_id, lookback, profile_id, segment_id, profile_id).to_a
+        WHERE c.segment_id = ? AND c.profile_id = ?
+          AND p.profile_id IS NULL AND p.segment_id IS NULL AND p.user_id IS NULL
+      ], segment_id, profile_id).to_a
     end
 
-    def dropped_subjects(segment_id:, profile_id:, lookback: 7)
+    def dropped_subjects(segment_id:, profile_id:)
       query(%[
         SELECT
           users.id,
           tracking_id,
-          users.tracking_id customer_id,
+          tracking_id customer_id,
           e.last_value email,
           ROUND(score * 100, 1) AS score
-        FROM segment_users_dropped
-        INNER JOIN users ON users.id = segment_users_dropped.user_id
-        LEFT JOIN (
-          SELECT
-            user_id,
-            1 - EXP(SUM(score)
-                    * (SELECT -lambda FROM score_parameters
-                       WHERE duration = ?
-                       AND profile_id = ?))
-              AS score
-          FROM user_event_scores_by_day
-          WHERE days_since_epoch >= #{today} - ?
-            AND days_since_epoch < #{today}
-            AND profile_id = ?
-          GROUP BY user_id
-        ) user_scores USING (user_id)
+        FROM segment_previous_users p
+        LEFT JOIN segment_current_users c USING (profile_id, segment_id, user_id)
+        LEFT JOIN user_calculations USING (user_id, profile_id)
+        INNER JOIN users ON users.id = user_id
         LEFT JOIN user_traits_with_values e
           ON e.user_id = users.id
           AND e.trait_name = 'email'
-        WHERE segment_id = ? AND profile_id = ?
-      ].squish, lookback, profile_id, lookback, profile_id, segment_id, profile_id).to_a
+        WHERE p.segment_id = ? AND p.profile_id = ?
+          AND c.profile_id IS NULL AND c.segment_id IS NULL AND c.user_id IS NULL
+      ], segment_id, profile_id).to_a
     end
 
     def all_users(profile_id:, lookback: 7)
+      # FIXME: what if event names clash with a field in the SELECT list?
+      # FIXME: should event counts include today?
+      # FIXME: should this include inactive users from the profile?
+
       cases = weighted_event_map(profile_id).map do |id, name|
-        ", SUM(IF(event_id = #{escape(id)} AND days_since_epoch >= #{today} - #{escape(lookback)}, count, 0)) AS `#{escape(name)}`"
+        ", CAST(SUM(IF(event_id = #{escape(id)}, count, 0)) AS UNSIGNED) AS `#{escape(name)}`"
       end
 
       query(%[
@@ -72,39 +54,26 @@ module ReportingDB
           users.id,
           tracking_id,
           segments,
-          groups,
+          CAST(group_id AS CHAR) groups,
           tv.value email,
           users.tracking_id customer_id,
-          scores.*,
-          score - score_yesterday AS score_change
-        FROM (
+          score,
+          score_yesterday,
+          score_last_period,
+          event_cases.*,
+          score_change
+        FROM user_calculations
+        LEFT JOIN (
           SELECT
-            user_id,
-            1 - EXP(SUM(IF(days_since_epoch >= #{today} - ?, score, 0))
-                    * (SELECT -lambda FROM score_parameters
-                       WHERE duration = ?
-                       AND profile_id = ?))
-              AS score,
-            1 - EXP(SUM(IF(days_since_epoch >= #{today - 1} - ? AND
-                           days_since_epoch < #{today - 1}, score, 0))
-                    * (SELECT -lambda FROM score_parameters
-                       WHERE duration = ?
-                       AND profile_id = ?))
-              AS score_yesterday,
-            1 - EXP(SUM(IF(days_since_epoch < #{today} - ?, score, 0))
-                    * (SELECT -lambda FROM score_parameters
-                       WHERE duration = ?
-                       AND profile_id = ?))
-              AS score_last_period
+            user_id
             #{cases.join(' ')}
           FROM user_event_scores_by_day
-          WHERE days_since_epoch >= #{today} - ? * 2
+          WHERE days_since_epoch >= #{today} - ?
             AND days_since_epoch < #{today}
             AND profile_id = ?
-          GROUP BY user_id
-        ) AS scores
-        INNER JOIN users ON users.id = scores.user_id
-        INNER JOIN user_groups ON user_groups.user_id = users.id
+          GROUP BY 1
+        ) event_cases USING (user_id)
+        INNER JOIN users ON users.id = user_calculations.user_id
         LEFT JOIN user_trait_values utv
            ON utv.user_id = users.id
           AND utv.trait_id = (SELECT id FROM user_traits WHERE name = 'email')
@@ -115,15 +84,14 @@ module ReportingDB
           WHERE profile_id = ?
           GROUP BY user_id
         ) user_segments ON user_segments.user_id = users.id
-        LEFT JOIN (
-          SELECT user_id, GROUP_CONCAT(group_id) as groups
-          FROM user_groups
-          GROUP BY user_id
-        ) group_membership ON group_membership.user_id = users.id
-      ].squish, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, lookback, profile_id, lookback, profile_id, profile_id).to_a
+        LEFT JOIN user_groups ON user_groups.user_id = users.id
+        WHERE profile_id = ?
+        ORDER BY 1
+      ], lookback, profile_id, profile_id, profile_id).to_a
     end
 
-    def all_groups(profile_id:, display_trait:, trait_scope:, id_trait:, lookback: 7)
+    def all_groups(profile_id:, display_trait:, trait_scope:, id_trait:)
+      # FIXME: test me!
       query(%[
         SELECT
           user_groups.group_id AS id,
@@ -141,32 +109,8 @@ module ReportingDB
           group_segments.segments
         FROM user_groups
         INNER JOIN profile_users USING (user_id)
+        LEFT JOIN user_calculations USING (user_id, profile_id)
         INNER JOIN groups ON user_groups.group_id = groups.id
-        LEFT JOIN (
-          SELECT
-            user_id,
-            1 - EXP(SUM(IF(days_since_epoch >= #{today} - ?, score, 0))
-                    * (SELECT -lambda FROM score_parameters
-                       WHERE duration = ?
-                       AND profile_id = ?))
-              AS score,
-            1 - EXP(SUM(IF(days_since_epoch >= #{today - 1} - ? AND
-                           days_since_epoch < #{today - 1}, score, 0))
-                    * (SELECT -lambda FROM score_parameters
-                       WHERE duration = ?
-                       AND profile_id = ?))
-              AS score_yesterday,
-            1 - EXP(SUM(IF(days_since_epoch < #{today} - ?, score, 0))
-                    * (SELECT -lambda FROM score_parameters
-                       WHERE duration = ?
-                       AND profile_id = ?))
-              AS score_last_period
-          FROM user_event_scores_by_day
-          WHERE days_since_epoch >= #{today} - ? * 2
-            AND days_since_epoch < #{today}
-            AND profile_id = ?
-          GROUP BY user_id
-        ) user_scores USING (user_id)
         LEFT JOIN user_traits_with_values user_name
           ON user_name.user_id = user_groups.user_id
          AND user_name.trait_name = ?
@@ -174,7 +118,7 @@ module ReportingDB
           ON group_name.group_id = user_groups.group_id
           AND group_name.trait_name = ?
         LEFT JOIN user_trait_values utvid
-          ON utvid.user_id = user_scores.user_id
+          ON utvid.user_id = user_groups.user_id
          AND utvid.trait_id = (SELECT id FROM user_traits WHERE name = ?)
         LEFT JOIN trait_values tvid ON tvid.id = utvid.last_value_id
         LEFT JOIN (
@@ -185,8 +129,7 @@ module ReportingDB
         ) group_segments ON group_segments.group_id = user_groups.group_id
         WHERE profile_id = ?
         GROUP BY user_groups.group_id
-      ].squish, lookback, lookback, profile_id, lookback, lookback, profile_id,
-        lookback, lookback, profile_id, lookback, profile_id, display_trait, display_trait, id_trait, profile_id, profile_id).to_a
+      ], display_trait, display_trait, id_trait, profile_id, profile_id).to_a
     end
   end
 end

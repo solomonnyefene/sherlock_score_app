@@ -32,15 +32,6 @@ var BaseCollection = Backbone.Collection.extend({
     }
 
     return resp;
-  },
-
-  toOptions: function () {
-    return _.map(this.toJSON(), function (list) {
-      return {
-        key:  list.id,
-        name: list.name
-      };
-    });
   }
 });
 

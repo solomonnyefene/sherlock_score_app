@@ -9,8 +9,7 @@ module Slackbot
             segments = score.segments.select do |segment|
               db.joined_subjects(
                 segment_id: segment.id,
-                profile_id: score.id,
-                lookback: score.lookback
+                profile_id: score.id
               ).any?
             end
 
@@ -92,7 +91,7 @@ module Slackbot
       private
 
       def show_params
-        { segment_id: segment.id, profile_id: score.id, lookback: score.lookback }
+        { segment_id: segment.id, profile_id: score.id }
       end
 
       def score

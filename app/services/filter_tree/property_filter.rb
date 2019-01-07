@@ -13,7 +13,7 @@ module FilterTree
         FROM group_traits_with_values
         WHERE trait_id = #{property}
           AND #{negate ? 'NOT' : ''} (#{comparison_sql})
-      ].squish
+      ]
     end
 
     def user_sql
@@ -22,7 +22,7 @@ module FilterTree
         FROM user_traits_with_values
         WHERE trait_id = #{property}
           AND #{negate ? 'NOT' : ''} (#{comparison_sql})
-      ].squish
+      ]
     end
 
     private

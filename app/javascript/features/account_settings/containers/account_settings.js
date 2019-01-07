@@ -6,6 +6,7 @@ import { noop, omitBy, isNil, get } from 'lodash';
 import Loading from 'components/loading';
 import Header from 'features/account_settings/components/header';
 import Mapping from 'features/account_settings/components/mapping';
+import Notice from 'components/core/notice';
 import { put } from 'util/request_helpers';
 import { track } from 'util/track';
 
@@ -13,7 +14,6 @@ import styles from 'features/account_settings/components/mapping.scss';
 
 const ACCOUNT_ID_MAPPING = 'account_id_mapping';
 const ACCOUNT_DISPLAY_NAME_MAPPING = 'account_display_name_mapping';
-const SUCCESS_MESSAGE = 'Your account mapping has been updated! This change can take up to four hours to populate. Check back then to view your data.';
 const SUCCESS_EVENT = 'Account traits configured';
 
 const stores = {
@@ -27,7 +27,6 @@ class AccountSettings extends Component {
     traitsStore: MobxTypes.observableObject.isRequired,
     product: PropTypes.object.isRequired,
     onSave: PropTypes.func,
-    notice: PropTypes.object.isRequired,
   };
 
   static defaultProps = {
@@ -54,20 +53,17 @@ class AccountSettings extends Component {
   _getAccountIdOption () {
     const { traitsStore, product } = this.props;
     const customMapping = product.get(ACCOUNT_ID_MAPPING);
+    const options = this._getIdTraitOptions();
 
-    if (!this._hasGroupTraits() && customMapping) {
-      const options = this._getTraitOptions();
-
-      return options.find(option => option.value === customMapping);
-    }
+    return options.find(option => option.value === customMapping);
   }
 
   _getAccountDisplayNameOption () {
     const { traitsStore, product } = this.props;
-    const options = this._getTraitOptions();
+    const options = this._getDisplayTraitOptions();
     const customMapping = product.get(ACCOUNT_DISPLAY_NAME_MAPPING);
 
-    if (this._hasGroupTraits()) {
+    if (this._usingGroupTraits()) {
       return (
         options.find(option => option.value === customMapping) ||
         options.find(option => option.value === 'name') ||
@@ -81,30 +77,34 @@ class AccountSettings extends Component {
     }
   }
 
-  _getTraitOptions () {
+  _getIdTraitOptions () {
     const { traitsStore } = this.props;
-    const traits = this._hasGroupTraits() ?
+    const traits = traitsStore.traits.user;
+
+    return traits.map(trait => ({ label: trait.name, value: trait.name }));
+  }
+
+  _getDisplayTraitOptions () {
+    const { traitsStore } = this.props;
+    const traits = this._usingGroupTraits() ?
       traitsStore.traits.group :
       traitsStore.traits.user;
 
     return traits.map(trait => ({ label: trait.name, value: trait.name }));
   }
 
-  // NOTE: True when the user has implemented segment.io group calls
-  _hasGroupTraits () {
-    const { traitsStore } = this.props;
+  // TODO: Push this logic into the product model when we have one
+  // Would prefer to not add to the existing backbone model
+  _usingGroupTraits () {
+    const { product } = this.props;
 
-    return traitsStore.traits.group.length > 0;
+    return product.get(ACCOUNT_ID_MAPPING) === 'group id';
   }
 
   _isValid () {
     const { product } = this.props;
     const idMappingOption = this._getAccountIdOption();
     const nameMappingOption = this._getAccountDisplayNameOption();
-
-    if (this._hasGroupTraits()) {
-      return !!nameMappingOption;
-    }
 
     return !!idMappingOption && !!nameMappingOption;
   }
@@ -151,20 +151,18 @@ class AccountSettings extends Component {
   };
 
   _handleSaveFailure = ({ messages = [] }) => {
-    const { notice } = this.props;
-
-    notice.show(`
+    this._notice.show(`
       There was an error saving your account mapping: ${messages.join(', ')}
     `, 'error');
   };
 
   _handleSaveSuccess = ({ account_id_mapping, account_display_name_mapping }) => {
-    const { product, notice } = this.props;
+    const { product, onSave } = this.props;
 
     product.set(ACCOUNT_ID_MAPPING, account_id_mapping);
     product.set(ACCOUNT_DISPLAY_NAME_MAPPING, account_display_name_mapping);
-    notice.show(SUCCESS_MESSAGE, 'success');
     track(SUCCESS_EVENT);
+    onSave();
   };
 
   _loading () {
@@ -184,11 +182,12 @@ class AccountSettings extends Component {
 
     return (
       <Header>
+        <Notice ref={notice => this._notice = notice} />
         <Mapping
           accountId={this._getAccountIdOption()}
           accountDisplayName={this._getAccountDisplayNameOption()}
-          traits={this._getTraitOptions()}
-          disallowAccountIdMapping={this._hasGroupTraits()}
+          idTraits={this._getIdTraitOptions()}
+          displayTraits={this._getDisplayTraitOptions()}
           onChangeAccountId={this._handleAccountIdChange}
           onChangeAccountDisplayName={this._handleAccountDisplayNameChange}
           onSave={this._handleSave}

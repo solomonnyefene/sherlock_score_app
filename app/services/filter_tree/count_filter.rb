@@ -64,7 +64,7 @@ module FilterTree
           GROUP BY group_id
           HAVING count #{comparison_sql}
         ) AS total_users_query
-      ].squish
+      ]
     end
 
     def active_users_sql
@@ -81,7 +81,7 @@ module FilterTree
           GROUP BY group_id
           HAVING count #{comparison_sql}
         ) AS active_users_query
-      ].squish
+      ]
     end
 
     def comparison_sql

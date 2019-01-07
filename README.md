@@ -1,113 +1,126 @@
-# Score
+# Sherlock Score
 
-Setup
----
+Sherlock Score is the rails app behind [sherlockscore.com](https://app.sherlockscore.com).
 
-Install application dependencies:
+The app uses data from the [pipeline](https://github.com/sherlockscore/pipeline) to calculate
+user engagement.
 
-```sh
+## Setup
+
+Install homebrew dependencies:
+
+```console
+$ brew install yarn redis postgresql@9.6 mysql@5.7
+```
+
+Install Ruby 2.4.x using either [rvm](https://rvm.io), [rbenv](https://github.com/rbenv/rbenv) or homebrew, e.g.
+
+```console
+$ brew install ruby@2.4
+$ export PATH="/usr/local/opt/ruby@2.4/bin:/usr/local/lib/ruby/gems/2.4.0/bin:$PATH"
+```
+
+Install Ruby dependencies:
+
+```console
+$ gem install bundler -v 1.16.1
 $ bundle install
-$ brew install redis
+```
+
+Install JavaScript dependencies:
+
+```console
+$ yarn
+```
+
+Configure your local environment:
+
+```console
+$ cp .env{.sample,}
+$ $EDITOR .env
+$ $EDITOR config/database.yml
 ```
 
 Initialize the database:
 
-```sh
-$ bin/rake db:create && bin/rake db:migrate
+```console
+$ ./bin/rake db:create
+$ ./bin/rake db:migrate
 ```
 
-Initialize your local environment variables:
+To load production data, see [database/README.md](https://github.com/kissmetrics/score-app/tree/master/database)
 
-```sh
-$ cp .env.sample .env
-$ vim .env
+## Running
+
+Start the required services:
+
+```console
+$ brew services start --all
 ```
 
-Install Yarn & build js dependencies:
+### App Tier
 
-```sh
-$ brew install yarn
-$ yarn
+Start the webpack server:
+
+```console
+$ ./bin/webpack-dev-server
 ```
 
-Server
----
+In a separate tab, start the rails server:
 
-Run the server:
-
-```sh
-$ open http://localhost:3000 && bin/rails s
+```console
+$ ./bin/rails s
 ```
 
-Run webpack server: (separate window)
+Open the app, which listens on port 3000 by default:
 
-```sh
-$ ./bin/webpack-dev-server --host 127.0.0.1
+```console
+$ open http://localhost:3000
 ```
 
-Sidekiq
----
+### Worker Tier
 
-Sidekiq is necessary to refresh the scores.
+Run workers with sidekiq:
 
-```sh
-$ bundle exec sidekiq
+```console
+$ ./bin/sidekiq
 ```
 
-Tests
----
+You can run a worker one time using the rails console, for example:
 
-```sh
-$ bin/rspec
+```console
+$ ./bin/rails c
+>> RefreshWorker.new.perform(107)
 ```
 
-Deployment
----
+## Tests
 
-Checkout the code you want deployed, update the tag, and push the new tags.
+Run unit tests with rspec:
+
+```console
+$ ./bin/rspec
 ```
+
+## Deployment
+
+Staging and production checkout the `stage` and `production` tags every 15 minutes, respectively.
+
+Push to staging:
+
+```console
 $ git checkout master
 $ git tag -f stage
 $ git push origin stage -f
+```
+
+Staging is located at https://app.stage.sherlockscore.com/
+
+Push to production:
+
+```console
+$ git checkout master
 $ git tag -f production
 $ git push origin production -f
 ```
 
-Development Setup
----
-
-After following the above set up steps (including sidekiq) you'll need to create and load a scoring database. Note that your product ids must match in the following commands
-
-```sh
-$ mysql -uroot -e 'CREATE DATABASE score_data_219411'
-$ mysql -uroot score_data_219411 < score_data_219411.sql
-```
-
-Then run a rake task to setup a user, account, and product in sherlock:
-
-```sh
-$ bin/rake setup:test_user[219411]
-```
-
-Then visit [http://localhost:3000](http://localhost:3000) and sign in. Next create a Score by selecting some events and assigning weights.
-
-Finally grab the id for the score and run a worker to update it:
-
-```sh
-$ bin/rails c
-irb(main):001:0> RefreshWorker.new.perform(Score.last.id)
-```
-
-Once that process finishes (in sidekiq), you can view the dashboard here [http://localhost:3000/dashboard](http://localhost:3000/dashboard)
-
-
-Onboarding
----
-
-A user may now be registered with score-app-rails via the browser.  Note that new users will have to confirm their email before being granted access to the application.  If you do not have the mailers properly configured locally, you can bypass this step via the rails console in score-app-rails:
-
-```
-$ bin/rails c
-> user = User.find_by(email: 'jorge-luis-borges@example.com')
-> user.confirm
-```
+Production is located at https://app.sherlockscore.com/

@@ -41,8 +41,7 @@ Types::Account = GraphQL::ObjectType.define do
 
       db.score_over_time_for_account(
         score.id,
-        account['id'],
-        lookback: score.lookback
+        account['id']
       )
     }
   end
@@ -52,7 +51,7 @@ Types::Account = GraphQL::ObjectType.define do
     resolve -> (group, args, ctx) {
       db, score = ctx[:db], ctx[:score]
 
-      db.group_blacklisted?(group["id"], score.id).present?
+      db.group_blacklisted?(group["id"])
     }
   end
 
@@ -67,7 +66,7 @@ Types::Account = GraphQL::ObjectType.define do
     type !types[!Types::Segment]
     resolve -> (group, args, ctx) {
       db, score = ctx[:db], ctx[:score]
-      segment_ids = db.segment_ids_by_group(group["id"], score.id)
+      segment_ids = db.segments_by_group(group["id"], score.id)
       Segment.where(id: segment_ids, score_id: score.id)
     }
   end

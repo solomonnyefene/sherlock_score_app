@@ -3,6 +3,7 @@ module Slackbot
     class Base
       include Slackbot::Helpers::TagHelpers
       include Slackbot::Helpers::UserViewHelpers
+      include Slackbot::Helpers::AccountViewHelpers
 
       DEFAULT_ERROR = 'There was an error processing this request.'.freeze
 
@@ -21,7 +22,6 @@ module Slackbot
         api_response = slack.respond_with_url(message.url, response)
 
         if api_response && api_response.success?
-          logger.info("msg='Successful message to slack' response=#{api_response} request=#{request.to_json}")
         else
           logger.error("msg='Unsuccessful message to slack' response=#{api_response} request=#{request.to_json}")
         end

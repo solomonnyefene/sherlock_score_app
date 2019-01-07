@@ -66,6 +66,8 @@ RSpec.describe Product do
   end
 
   describe '#display_trait_scope' do
+    let(:display_trait) { 'name' }
+
     subject { product.display_trait_scope }
 
     context 'when the product is not configured with an account ID mapping' do
@@ -76,8 +78,8 @@ RSpec.describe Product do
       end
     end
 
-    context 'when the product has an account display name mapping' do
-      let(:product) { create(:product, account_id_mapping: account_id_mapping) }
+    context 'when the product has trait mappings' do
+      let(:product) { create(:product, account_id_mapping: account_id_mapping, account_display_name_mapping: display_trait) }
 
       context 'when the ID mapping uses the "group id" trait' do
         let(:account_id_mapping) { 'group id' }
@@ -90,8 +92,18 @@ RSpec.describe Product do
       context 'when the ID mapping uses some other trait' do
         let(:account_id_mapping) { 'account ID' }
 
-        it 'is the user scope' do
-          expect(subject).to eq 'user'
+        context 'when the display trait is an existing group trait' do
+          before { fixtures.group_trait(display_trait) }
+
+          it 'is the group scope' do
+            expect(subject).to eq 'group'
+          end
+        end
+
+        context 'when the display trait is not an existing group trait' do
+          it 'is the user scope' do
+            expect(subject).to eq 'user'
+          end
         end
       end
     end

@@ -63,7 +63,7 @@ module FilterTree
           GROUP BY group_id
         ) group_scores
         WHERE #{negate ? 'NOT' : ''} (#{where_sql})
-      ].squish
+      ]
     end
 
     def user_sql
@@ -71,7 +71,7 @@ module FilterTree
         SELECT user_id
         FROM (#{user_scores}) user_scores
         WHERE #{negate ? 'NOT' : ''} (#{where_sql})
-      ].squish
+      ]
     end
 
     private
@@ -80,17 +80,11 @@ module FilterTree
       %[
         SELECT
           user_id,
-          1 - EXP(SUM(score)
-                  * (SELECT -lambda FROM score_parameters
-                     WHERE duration = #{score.lookback}
-                     AND profile_id = #{db.escape(profile_id)}))
-            AS score_today
-        FROM user_event_scores_by_day
-        WHERE days_since_epoch >= #{today} - #{score.lookback}
-          AND days_since_epoch < #{today}
-          AND profile_id = #{db.escape(profile_id)}
-        GROUP BY user_id
-      ].squish
+          score AS score_today
+        FROM user_calculations
+        WHERE profile_id = #{db.escape(profile_id)}
+          AND raw_score > 0
+      ]
     end
 
     def where_sql

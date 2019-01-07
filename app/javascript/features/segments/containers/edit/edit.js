@@ -5,8 +5,6 @@ import { withRouter } from 'react-router-dom';
 import { injectStores } from 'lib/stores';
 import { noop, isFunction } from 'lodash';
 
-import getEvents from 'components/decorators/get_events';
-import getTraits from 'components/decorators/get_traits';
 import Loading from 'components/loading';
 import Edit from 'features/segments/components/shared/edit';
 import EmptyState from 'components/empty_state';
@@ -30,7 +28,6 @@ class EditContainer extends Component {
     simplified: PropTypes.bool,
     titleComponent: PropTypes.element,
     history: PropTypes.object.isRequired,
-    product: PropTypes.object.isRequired, // required for get{Even,Trai}ts :/
     id: PropTypes.string.isRequired,
     segmentsStore: MobxTypes.observableObject.isRequired,
     scoresStore: MobxTypes.observableObject.isRequired,

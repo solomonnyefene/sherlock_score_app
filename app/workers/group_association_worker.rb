@@ -8,12 +8,10 @@ class GroupAssociationWorker
   TABLE_NAME = 'user_groups'.freeze
   DEFAULT_LEVEL = :info
 
-  def perform(product_id)
+  def perform(product_id, options = {})
     @product = Product.find(product_id)
 
     ReportingDB::Connection.for_product(@product) do |db|
-      logfmt(msg: "Populating #{TABLE_NAME} table")
-
       db.transaction do |txn|
         implicit_groups = txn.query(%[
           SELECT DISTINCT trait_values.value
@@ -22,7 +20,7 @@ class GroupAssociationWorker
           LEFT JOIN groups ON groups.tracking_id = trait_values.value
           WHERE user_trait_values.trait_id = (SELECT id FROM user_traits WHERE name = ?)
             AND (groups.id IS NULL OR groups.id >= ?)
-        ].squish, @product.id_trait, MIN_IMPLICIT_GROUP_ID)
+        ], @product.id_trait, MIN_IMPLICIT_GROUP_ID)
 
         next_implicit_id = MIN_IMPLICIT_GROUP_ID
         implicit_groups_with_ids = implicit_groups.map do |row|
@@ -42,8 +40,6 @@ class GroupAssociationWorker
           txn.query(insert_query, *slice.flatten)
         end
 
-        logfmt(msg: "Rebuilding #{TABLE_NAME} table")
-
         txn.query("DELETE FROM #{TABLE_NAME}")
 
         txn.query(%[
@@ -57,33 +53,14 @@ class GroupAssociationWorker
             FROM user_traits
             WHERE name = ?
           )
-        ].squish, @product.id_trait)
+        ], @product.id_trait)
       end
-
-      logfmt(msg: "Rebuilt #{TABLE_NAME} table")
-    end
-  end
-
-  private
-
-  def query_params
-    {
-      trait_scope: @product.display_trait_scope,
-      display_trait: @product.display_trait
-    }
-  rescue
-    {}
-  end
-
-  def default_log_params
-    query_params.merge(product_id: @product.id, worker: self.class.name)
-  end
-
-  def logfmt(level: DEFAULT_LEVEL, **pairs)
-    messages = default_log_params.merge(pairs).map do |key, value|
-      "#{key}=#{value.inspect}"
     end
 
-    logger.send(level, messages.join(' '))
+    if options['refresh']
+      @product.scores.pluck(:id).each do |score_id|
+        RefreshWorker.perform_async(score_id)
+      end
+    end
   end
 end
