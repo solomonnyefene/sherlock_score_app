@@ -14,9 +14,64 @@ module ReportingDB
       end
     end
 
-    def find_event(id, **options)
+    def find_event(id, profile_id:, lookback:)
       # FIXME: test me!
-      pull_events(events: id.to_i, **options).first
+      table = case lookback.to_i
+              when -1
+                'user_event_counts_all_time'
+              when 0
+                %[
+                  (
+                    SELECT user_id, event_id, SUM(count) AS count
+                    FROM user_event_counts_by_day
+                    WHERE days_since_epoch = #{today}
+                    GROUP BY event_id, user_id
+                  )
+                ]
+              else
+                %[
+                  (
+                    SELECT user_id, event_id, SUM(count) AS count
+                    FROM user_event_counts_by_day
+                    WHERE days_since_epoch >= #{today} - #{escape(lookback)}
+                      AND days_since_epoch < #{today}
+                    GROUP BY event_id, user_id
+                  )
+                ]
+              end
+
+      query(%[
+        SELECT
+          events.id,
+          name,
+          IFNULL(active_users, 0) AS active_users,
+          IFNULL(total_events, 0) AS total_events,
+          IFNULL(avg_times_per_user, 0.0) AS avg_times_per_user,
+          IFNULL(avg_score, 0.0) AS avg_score,
+          weight,
+          IFNULL(weight * total_events, 0) AS total_score,
+          IFNULL(active_groups, 0) AS active_groups
+        FROM events
+        LEFT JOIN (
+          SELECT
+            event_id AS id,
+            COUNT(DISTINCT group_id) AS active_groups,
+            COUNT(*) AS active_users,
+            CAST(SUM(count) AS UNSIGNED) AS total_events,
+            SUM(count) / COUNT(*) as avg_times_per_user,
+            AVG(score) AS avg_score
+          FROM profile_users
+          INNER JOIN #{table} eut USING (user_id)
+          LEFT JOIN user_calculations USING (user_id, profile_id)
+          LEFT JOIN user_groups USING (user_id)
+          WHERE profile_id = ?
+            AND user_id NOT IN (#{BLACKLISTED_USERS})
+            AND group_id NOT IN (#{BLACKLISTED_GROUPS})
+          GROUP BY event_id
+        ) event_scores USING (id)
+        LEFT JOIN event_weights ON event_id = id AND profile_id = ?
+        WHERE id = ?
+      ], profile_id, profile_id, id).first
     end
 
     def over_time_for_event(event_id:, profile_id:)
