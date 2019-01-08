@@ -317,7 +317,6 @@ module ReportingDB
     end
 
     def count_active_users_for_group(group_id, profile_id)
-      # FIXME: test me!
       query(%[
         SELECT COUNT(*)
         FROM user_groups

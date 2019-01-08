@@ -291,6 +291,73 @@ RSpec.describe ReportingDB::GroupQueries do
     end
   end
 
+  describe '#count_active_users_for_group' do
+    subject { db.count_active_users_for_group(group.id, profile.id) }
+
+    context 'when the group does not exist' do
+      let(:group) { double(:group, id: 1) }
+
+      it 'is zero' do
+        expect(subject).to eq 0
+      end
+    end
+
+    context 'when the group exists' do
+      let!(:group) { fixtures.group('acme') }
+
+      context 'when the group has no users' do
+        it 'is zero' do
+          expect(subject).to eq 0
+        end
+      end
+
+      context 'when the group has users' do
+        let!(:user1) { fixtures.user('123').group(group) }
+        let!(:user2) { fixtures.user('456').group(group) }
+        let!(:user3) { fixtures.user('789').group(group) }
+
+        context 'when the users are not part of the profile' do
+          it 'is zero' do
+            expect(subject).to eq 0
+          end
+        end
+
+        context 'when the users are inactive' do
+          it 'is the number of users' do
+            expect(subject).to eq 0
+          end
+        end
+
+        context'when the users are active' do
+          before do
+            user1.score(profile, raw_score: 1000, score: 1.0)
+            user2.score(profile, raw_score: 500, score: 0.5)
+          end
+
+          it 'is the number of active users' do
+            expect(subject).to eq 2
+          end
+
+          context 'when a user is blacklisted' do
+            before { user1.blacklist }
+
+            it 'is omitted' do
+              expect(subject).to eq 1
+            end
+          end
+
+          context 'when the group is blacklisted' do
+            before { group.blacklist }
+
+            it 'makes no difference' do
+              expect(subject).to eq 2
+            end
+          end
+        end
+      end
+    end
+  end
+
   describe '#count_total_users_for_group' do
     subject { db.count_total_users_for_group(group.id, profile.id) }
 
