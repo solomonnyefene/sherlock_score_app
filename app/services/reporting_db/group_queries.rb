@@ -4,12 +4,11 @@ module ReportingDB
 
     def groups(profile_id:, display_trait:, trait_scope:, by: 'score', order:'DESC', limit: 50, offset: 0, segment_id: nil, active_groups: false)
       # FIXME: should this select groups with no users?
-      # FIXME: total_users count is incorrect when active_groups=true
       # FIXME: should a group be omitted from results if all its users are blacklisted?
 
       segment = if segment_id
         %[
-          AND user_groups.group_id IN (
+          AND groups.id IN (
             SELECT group_id
             FROM segment_current_groups
             WHERE segment_id = #{escape(segment_id)}
@@ -18,46 +17,60 @@ module ReportingDB
         ]
       end
 
-      active = active_groups ? ' AND score > 0 ' : ''
+      active = active_groups ? ' AND active_users > 0 ' : ''
 
       query(%[
         SELECT
-          user_groups.group_id AS id,
-          MIN(#{trait_scope}_name.last_value) AS name,
-          IFNULL(AVG(IF(score > 0, score, NULL)), 0) AS score,
-          AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_yesterday,
-          AVG(IF(score_last_period > 0, score_last_period, NULL)) AS score_last_period,
-          IFNULL(AVG(IF(score > 0, score, NULL)), 0) - IFNULL(AVG(IF(score_yesterday > 0, score_yesterday, NULL)), 0) AS score_change,
-          IFNULL(SUM(score), 0) AS total_score,
-          COUNT(*) AS total_users,
-          CAST(SUM(IF(score > 0, 1, 0)) AS UNSIGNED) AS active_users,
-          (SUM(IF(score > 0, 1, 0)) / COUNT(*)) AS active_user_percentage,
-          groups.tracking_id AS tracking_id,
-          group_segments.segments
-        FROM user_groups
-        INNER JOIN users ON user_groups.user_id = users.id
-        INNER JOIN groups ON user_groups.group_id = groups.id
-        INNER JOIN profile_users p USING (user_id)
-        LEFT JOIN user_calculations USING (user_id, profile_id)
-        LEFT JOIN user_traits_with_values user_name
-          ON user_name.user_id = user_groups.user_id
-         AND user_name.trait_name = ?
-        LEFT JOIN group_traits_with_values group_name
-          ON group_name.group_id = user_groups.group_id
-         AND group_name.trait_name = ?
+          groups.id,
+          name,
+          score,
+          score_yesterday,
+          score_last_period,
+          score_change,
+          total_score,
+          total_users,
+          active_users,
+          active_user_percentage,
+          tracking_id,
+          segments
+        FROM groups
+        INNER JOIN (
+          SELECT
+            user_groups.group_id,
+            MIN(#{trait_scope}_name.last_value) AS name,
+            IFNULL(AVG(IF(score > 0, score, NULL)), 0) AS score,
+            AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_yesterday,
+            AVG(IF(score_last_period > 0, score_last_period, NULL)) AS score_last_period,
+            IFNULL(AVG(IF(score > 0, score, NULL)), 0) - IFNULL(AVG(IF(score_yesterday > 0, score_yesterday, NULL)), 0) AS score_change,
+            IFNULL(SUM(score), 0) AS total_score,
+            COUNT(*) AS total_users,
+            CAST(SUM(IF(score > 0, 1, 0)) AS UNSIGNED) AS active_users,
+            (SUM(IF(score > 0, 1, 0)) / COUNT(*)) AS active_user_percentage
+          FROM user_groups
+          INNER JOIN users ON user_groups.user_id = users.id
+          INNER JOIN groups ON user_groups.group_id = groups.id
+          INNER JOIN profile_users p USING (user_id)
+          LEFT JOIN user_calculations USING (user_id, profile_id)
+          LEFT JOIN user_traits_with_values user_name
+            ON user_name.user_id = user_groups.user_id
+           AND user_name.trait_name = ?
+          LEFT JOIN group_traits_with_values group_name
+            ON group_name.group_id = user_groups.group_id
+           AND group_name.trait_name = ?
+          WHERE profile_id = ?
+            AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
+          GROUP BY 1
+        ) group_calculations ON group_calculations.group_id = groups.id
         LEFT JOIN (
           SELECT group_id, GROUP_CONCAT(segment_id) as segments
           FROM segment_current_groups
           WHERE profile_id = ?
           GROUP BY group_id
-        ) group_segments ON group_segments.group_id = user_groups.group_id
-        WHERE profile_id = ?
-          AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
-          AND user_groups.group_id NOT IN (#{BLACKLISTED_GROUPS})
-          #{segment}
+        ) group_segments ON group_segments.group_id = groups.id
+        WHERE groups.id NOT IN (#{BLACKLISTED_GROUPS})
           #{active}
-        GROUP BY user_groups.group_id
-        ORDER BY `#{escape(by)}` #{escape(order)}, user_groups.group_id
+          #{segment}
+        ORDER BY `#{escape(by)}` #{escape(order)}, groups.id
         LIMIT ?
         OFFSET ?
       ], display_trait, display_trait, profile_id, profile_id, limit, offset).to_a

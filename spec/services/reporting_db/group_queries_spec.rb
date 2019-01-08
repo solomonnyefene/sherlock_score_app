@@ -209,8 +209,7 @@ RSpec.describe ReportingDB::GroupQueries do
                 context 'when including only active groups' do
                   let(:options) { {active_groups: true} }
 
-                  # FIXME: total_users count is incorrect when using this flag
-                  xit 'is a list of active groups' do
+                  it 'is a list of active groups' do
                     expect(subject).to eq [group1_row, group2_row]
                   end
                 end
