@@ -20,16 +20,11 @@ $ brew install ruby@2.4
 $ export PATH="/usr/local/opt/ruby@2.4/bin:/usr/local/lib/ruby/gems/2.4.0/bin:$PATH"
 ```
 
-Install Ruby dependencies:
+Install dependencies:
 
 ```console
 $ gem install bundler -v 1.16.1
 $ bundle install
-```
-
-Install JavaScript dependencies:
-
-```console
 $ yarn
 ```
 
@@ -38,7 +33,6 @@ Configure your local environment:
 ```console
 $ cp .env{.sample,}
 $ $EDITOR .env
-$ $EDITOR config/database.yml
 ```
 
 Initialize the database:
@@ -58,7 +52,7 @@ Start the required services:
 $ brew services start --all
 ```
 
-### App Tier
+### App tier
 
 Start the webpack server:
 
@@ -78,7 +72,7 @@ Open the app, which listens on port 3000 by default:
 $ open http://localhost:3000
 ```
 
-### Worker Tier
+### Worker tier
 
 Run workers with sidekiq:
 
