@@ -45,12 +45,37 @@ main {
     }
 
     .overlay {
+      display: flex;
       position: absolute;
       top: 0;
       left: 0;
       width: $leftPanelWidth;
       height: 100%;
-      background-color: rgba(0, 0, 0, 0.7);
+      background-color: rgba(38, 43, 63, 0.85);
+
+      .content {
+        color: white;
+        padding: 250px 100px 0;
+        text-align: left;
+        
+        p {
+          font-size: 28px;
+          line-height: 42px;
+        }
+
+        .identity {
+          font-size: 22px;
+          line-height: 32px;
+          margin-top: 40px;
+          font-style: italic;
+
+          img {
+            width: 100px;
+            height: 100px;
+            margin-top: 30px;
+          }
+        }
+      }
     }
   }
 
