@@ -17,7 +17,6 @@ module App
           segment_id: @segment_id,
           active_users: @active_users,
           profile_id: @score.id,
-          lookback: @score.lookback,
           group_id: params[:account_id]
         )
         @sort_params = sort_params
@@ -38,8 +37,7 @@ module App
         @total_users = db.count_users(
           segment_id: @segment_id,
           active_users: @active_users,
-          profile_id: @score.id,
-          lookback: @score.lookback
+          profile_id: @score.id
         )
         new_users_yesterday = db.count_new_users(
           profile_id: @score.id,
@@ -74,8 +72,7 @@ module App
         @total_users = db.count_users(profile_id: @score.id)
         @total_active_users = db.count_users(
           active_users: true,
-          profile_id: @score.id,
-          lookback: @score.lookback
+          profile_id: @score.id
         )
       end
     end

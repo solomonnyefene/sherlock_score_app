@@ -390,4 +390,110 @@ RSpec.describe ReportingDB::UserQueries do
       end
     end
   end
+
+  describe '#count_users' do
+    let(:options) { {} }
+
+    subject { db.count_users(profile_id: profile.id, **options) }
+
+    context 'when there are no users' do
+      it 'is zero' do
+        expect(subject).to eq 0
+      end
+    end
+
+    context 'when there are users' do
+      let!(:user1) { fixtures.user('123', id = 1) }
+      let!(:user2) { fixtures.user('456', id = 2) }
+      let!(:user3) { fixtures.user('789', id = 3) }
+
+      context 'when the users are not in the scoring profile' do
+        it 'is zero' do
+          expect(subject).to eq 0
+        end
+      end
+
+      context 'when the users are part of the scoring profile' do
+        before do
+          user1.profiles(profile)
+          user2.profiles(profile)
+          user3.profiles(profile)
+        end
+
+        context 'when the users are inactive' do
+          it 'is the number of users' do
+            expect(subject).to eq 3
+          end
+
+          context 'when including active users only' do
+            let(:options) { {active_users: true} }
+
+            it 'is zero' do
+              expect(subject).to eq 0
+            end
+          end
+        end
+
+        context 'when some users are active' do
+          before do
+            user1.score(profile.id, raw_score: 1200, score: 0.125, score_yesterday: 0.25, score_last_period: 0.125, score_change: -0.125)
+            user2.score(profile.id, raw_score: 1000, score: 0.5, score_yesterday: 0.375, score_last_period: 0, score_change: 0.125)
+          end
+
+          it 'is the number of users' do
+            expect(subject).to eq 3
+          end
+
+          context 'when a user is blacklisted' do
+            before { user2.blacklist }
+
+            it 'is omitted from results' do
+              expect(subject).to eq 2
+            end
+          end
+
+          context 'when a user is part of a blacklisted group' do
+            before { fixtures.group('foobar').users(user2).blacklist }
+
+            it 'is omitted from results' do
+              expect(subject).to eq 2
+            end
+          end
+
+          context 'when including active users only' do
+            let(:options) { {active_users: true} }
+
+            it 'is the number of active users' do
+              expect(subject).to eq 2
+            end
+          end
+
+          context 'when including users from a group' do
+            let(:group) { fixtures.group('foobar').users(user3) }
+
+            let(:options) { {group_id: group.id} }
+
+            it 'is the number of users in the group' do
+              expect(subject).to eq 1
+            end
+          end
+
+          context 'when including users from a segment' do
+            let(:segment_id) { 23 }
+
+            before do
+              user1.segment(profile, segment_id)
+              user3.segment(profile, segment_id)
+            end
+
+            let(:options) { {segment_id: segment_id} }
+
+            it 'is the number of users in the segment' do
+              expect(subject).to eq 2
+            end
+          end
+        end
+      end
+    end
+  end
 end

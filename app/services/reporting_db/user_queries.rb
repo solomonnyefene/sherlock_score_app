@@ -166,8 +166,7 @@ module ReportingDB
       ], profile_id, profile_id, lookback, profile_id, profile_id, profile_id).to_a.first
     end
 
-    def count_users(profile_id:, segment_id: nil, active_users: false, lookback: nil, group_id: nil)
-      # FIXME: test me!
+    def count_users(profile_id:, segment_id: nil, active_users: false, group_id: nil)
       segment = if segment_id
         %[
           AND id IN (
