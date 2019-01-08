@@ -11,11 +11,6 @@ class AddNameToScores < ActiveRecord::Migration[5.1]
       Score.transaction do
         Segment.reset_column_information
         Segment.transaction do
-          product = score.product
-          db = ReportingDB::Connection.new(product.reporting_database, product.timezone)
-          db.refresh!(score.id, event_weights: score.events, lookback: score.lookback)
-          db.close
-
           score.name = "Default Score"
           score.lookback = score.lookback_in_days
           score.save!
