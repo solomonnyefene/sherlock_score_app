@@ -135,6 +135,28 @@ RSpec.describe ReportingDB::UserQueries do
             expect(subject).to eq [user2_row, user1_row, user3_row]
           end
 
+          context 'when limiting results' do
+            let(:limit) { 2 }
+
+            let(:options) { {limit: limit, offset: offset} }
+
+            context 'when starting at zero' do
+              let(:offset) { 0 }
+
+              it 'is a subset of results' do
+                expect(subject).to eq [user2_row, user1_row]
+              end
+            end
+
+            context 'when starting at one' do
+              let(:offset) { 1 }
+
+              it 'is a subset of results' do
+                expect(subject).to eq [user1_row, user3_row]
+              end
+            end
+          end
+
           context 'when a user is blacklisted' do
             before { user2.blacklist }
 
