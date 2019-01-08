@@ -291,6 +291,71 @@ RSpec.describe ReportingDB::GroupQueries do
     end
   end
 
+  describe '#group_name' do
+    let(:display_trait) { 'name' }
+    let(:trait_scope) { 'group' }
+
+    subject { db.group_name(group_id: group.id, display_trait: display_trait, trait_scope: trait_scope) }
+
+    context 'when the group does not exist' do
+      let(:group) { double(:group, id: 1) }
+
+      it 'is nil' do
+        expect(subject).to be_nil
+      end
+    end
+
+    context 'when the group exists' do
+      let(:group) { fixtures.group('111') }
+
+      it 'is nil' do
+        expect(subject).to be_nil
+      end
+
+      context 'when the group has a name trait' do
+        before { group.traits(name: 'ACME') }
+
+        it 'is the value of the trait' do
+          expect(subject).to eq 'ACME'
+        end
+
+        context 'when the group has users' do
+          before do
+            fixtures.user('123').group(group).traits(company_name: 'acme inc.')
+            fixtures.user('456').group(group)
+            fixtures.user('789').group(group)
+          end
+
+          context 'when the trait scope is group' do
+            it 'is the value of the group trait' do
+              expect(subject).to eq 'ACME'
+            end
+          end
+
+          context 'when the trait scope is user' do
+            let(:display_trait) { 'company_name' }
+            let(:trait_scope) { 'user' }
+
+            it 'is the value of the user trait' do
+              expect(subject).to eq 'acme inc.'
+            end
+
+            context 'when a user is blacklisted' do
+              before do
+                fixtures.user('123').blacklist
+                fixtures.user('456').traits(company_name: 'ACME INCORPORATED')
+              end
+
+              it 'is not included when determining name' do
+                expect(subject).to eq 'ACME INCORPORATED'
+              end
+            end
+          end
+        end
+      end
+    end
+  end
+
   describe '#count_active_users_for_group' do
     subject { db.count_active_users_for_group(group.id, profile.id) }
 

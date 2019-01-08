@@ -228,22 +228,21 @@ module ReportingDB
     end
 
     def group_name(group_id:, display_trait:, trait_scope:)
-      # FIXME: test me!
+      # FIXME: should we only consider profile users when determining the user-scoped group name?
       query(%[
         SELECT
           MIN(#{trait_scope}_name.last_value) AS name
         FROM groups
         LEFT JOIN user_groups ON user_groups.group_id = groups.id
-        INNER JOIN profile_users USING (user_id)
         LEFT JOIN user_traits_with_values user_name
           ON user_name.user_id = user_groups.user_id
          AND user_name.trait_name = ?
         LEFT JOIN group_traits_with_values group_name
-          ON group_name.group_id = user_groups.group_id
+          ON group_name.group_id = groups.id
           AND group_name.trait_name = ?
         WHERE groups.id = ?
           AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
-      ], display_trait, display_trait, group_id).to_a.first.try(:[], 'name')
+      ], display_trait, display_trait, group_id).first.try(:[], 'name')
     end
 
     def count_groups(profile_id:, segment_id: nil, active_groups: false, lookback: nil)
