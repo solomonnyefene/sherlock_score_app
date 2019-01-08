@@ -412,7 +412,6 @@ module ReportingDB
     end
 
     def group_first_seen(group_id)
-      # FIXME: test me!
       query(%[
         SELECT
           IFNULL(

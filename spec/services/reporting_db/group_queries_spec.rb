@@ -291,6 +291,68 @@ RSpec.describe ReportingDB::GroupQueries do
     end
   end
 
+  describe '#group_first_seen' do
+    subject { db.group_first_seen(group.id) }
+
+    context 'when the group does not exist' do
+      let(:group) { double(:group, id: 1) }
+
+      it 'is nil' do
+        expect(subject).to be_nil
+      end
+    end
+
+    context 'when the group exists' do
+      let!(:group) { fixtures.group('acme') }
+
+      context 'when the group has no users' do
+        it 'is nil' do
+          expect(subject).to be_nil
+        end
+
+        context 'when the group has the created_at trait' do
+          before { group.traits(created_at: '2018-12-29T00:12:58Z') }
+
+          it 'is the timestamp' do
+            expect(subject).to eq 1546042378000
+          end
+        end
+      end
+
+      context 'when the group has users' do
+        let!(:user1) { fixtures.user('123').group(group) }
+        let!(:user2) { fixtures.user('456').group(group) }
+        let!(:user3) { fixtures.user('789').group(group) }
+
+        context 'when the users do not have the created at trait' do
+          it 'is nil' do
+            expect(subject).to be_nil
+          end
+        end
+
+        context 'when the users have the created at trait' do
+          before do
+            user1.traits(created_at: '2017-01-01T00:00:00Z')
+            user2.traits(created_at: '2019-01-01T00:00:00Z')
+            user3.traits(created_at: '2018-01-01T00:00:00Z')
+          end
+
+          it 'is the time the first user was created at' do
+            expect(subject).to eq 1483228800000
+          end
+
+          context 'when a group created_at trait is available' do
+            before { group.traits(created_at: '2018-12-29T00:12:58Z') }
+
+            it 'takes precedence' do
+              expect(subject).to eq 1546042378000
+            end
+          end
+        end
+      end
+    end
+  end
+
   describe '#group_last_seen' do
     subject { db.group_last_seen(group.id, profile.id) }
 
