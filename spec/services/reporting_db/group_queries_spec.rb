@@ -339,12 +339,20 @@ RSpec.describe ReportingDB::GroupQueries do
               user1.events_by_day(page_view: -5)
               user2.events_by_day(page_view: -2) # not part of the profile!
               user3.events_by_day(page_view: -3)
-
-              profile.weights(page_view: 10)
             end
 
-            it 'is the time the group was last active' do
-              expect(subject).to eq Time.now.utc.to_date - 3.days
+            context 'when the event is not part of the scoring profile' do
+              it 'is nil' do
+                expect(subject).to be_nil
+              end
+            end
+
+            context 'when the event is part of the scoring profile' do
+              before { profile.weights(page_view: 10) }
+
+              it 'is the time the group was last active' do
+                expect(subject).to eq Time.now.utc.to_date - 3.days
+              end
             end
           end
         end
