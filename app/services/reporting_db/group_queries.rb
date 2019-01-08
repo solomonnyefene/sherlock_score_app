@@ -390,13 +390,14 @@ module ReportingDB
     end
 
     def traits_for_group(group_id)
-      # FIXME: test me!
+      # FIXME: don't use camelCase
       query(%[
         SELECT
           trait_name as name,
           last_value as lastValue
         FROM group_traits_with_values
         WHERE group_id = ?
+        ORDER BY 1
       ], group_id).to_a
     end
 
