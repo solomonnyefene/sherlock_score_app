@@ -29,7 +29,10 @@ module ReportingDB
           users.id AS id,
           tracking_id,
           email.last_value AS email,
-          user_calculations.*,
+          score,
+          score_yesterday,
+          score_last_period,
+          score_change,
           #{tenure_expr('first_seen.last_value')} AS first_seen,
           last_seen.last_seen AS last_seen
         FROM users
@@ -52,7 +55,7 @@ module ReportingDB
           AND users.id NOT IN (#{BLACKLISTED_GROUP_USERS})
           #{segment}
           #{active}
-        ORDER BY `#{escape(by)}` #{escape(order)}, email DESC
+        ORDER BY `#{escape(by)}` #{escape(order)}, users.id
         LIMIT ?
         OFFSET ?
       ], profile_id, limit, offset).to_a
