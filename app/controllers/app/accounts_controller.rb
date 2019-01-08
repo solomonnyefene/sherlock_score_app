@@ -24,7 +24,6 @@ module App
           profile_id: @score.id,
           display_trait: @score.product.display_trait,
           trait_scope: @score.product.display_trait_scope,
-          lookback: @score.lookback,
           segment_id: @segment_id,
           active_groups: @active_groups,
           **@sort_params
