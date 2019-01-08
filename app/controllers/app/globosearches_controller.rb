@@ -14,8 +14,7 @@ module App
           query,
           product.display_trait_scope,
           product.display_trait,
-          @score.id,
-          @score.lookback
+          @score.id
         )
         @events = db.events_search(query, @score.id, @score.lookback)
       end

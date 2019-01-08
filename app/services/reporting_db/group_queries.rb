@@ -76,7 +76,11 @@ module ReportingDB
       ], display_trait, display_trait, profile_id, profile_id, limit, offset).to_a
     end
 
-    def group_search(query, trait_scope, display_trait, profile_id, lookback, limit: 5, offset: 0)
+    def group_search(query, trait_scope, display_trait, profile_id, limit: 5)
+      # FIXME: the query should match against the tracking ID as well as the group name
+      # FIXME: blacklisted groups should be returned
+      # FIXME: groups with all of their users blacklisted should be returned
+      # FIXME: groups with on users should be returned
       # FIXME: test me!
       query(%[
         SELECT
@@ -99,10 +103,9 @@ module ReportingDB
           AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
           AND user_groups.group_id NOT IN (#{BLACKLISTED_GROUPS})
         GROUP BY user_groups.group_id
-        ORDER BY score DESC
+        ORDER BY score DESC, user_groups.group_id
         LIMIT ?
-        OFFSET ?
-      ], profile_id, display_trait, display_trait, query, limit, offset).to_a
+      ], profile_id, display_trait, display_trait, query, limit).to_a
     end
 
     def group_adoption_rate(profile_id, group_id, lookback)
