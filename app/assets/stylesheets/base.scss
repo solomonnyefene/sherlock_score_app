@@ -275,6 +275,10 @@ y41IDEzLjUgMTkyIDMxLjMgMTkyeiIgc3R5bGU9ImZpbGw6ICNjY2M7Ii8+PC9zdmc+');
     font-weight: bold;
     color: #4d556a;
     vertical-align: middle;
+
+    &::placeholder {
+      opacity: 0.5;
+    }
   }
 
   input[type=checkbox] {
