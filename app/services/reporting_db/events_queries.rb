@@ -46,20 +46,20 @@ module ReportingDB
     end
 
     def events_search(query, profile_id, lookback, limit: 5)
-      # FIXME: test me!
       query(%[
         SELECT
           id,
           name,
-          total_events,
-          users
+          IFNULL(total_events, 0) total_events,
+          IFNULL(users, 0) users
         FROM events
         LEFT JOIN (
           SELECT	
             event_id,	
             COUNT(DISTINCT user_id) AS users,
-            SUM(count) as total_events
-          FROM user_event_scores_by_day
+            CAST(SUM(count) AS UNSIGNED) as total_events
+          FROM user_event_counts_by_day
+          INNER JOIN profile_users USING (user_id)
           WHERE profile_id = ?
             AND days_since_epoch >= #{today} - ?
             AND days_since_epoch < #{today}
@@ -69,9 +69,9 @@ module ReportingDB
         ) by_day ON by_day.event_id = id
         WHERE LOWER(name) LIKE LOWER(CONCAT('%', ?, '%'))
         GROUP BY id
-        ORDER BY users DESC
+        ORDER BY users DESC, id
         LIMIT ?
-      ], profile_id, lookback, query, limit)
+      ], profile_id, lookback, query, limit).to_a
     end
 
     private
