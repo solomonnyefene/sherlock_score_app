@@ -291,6 +291,37 @@ RSpec.describe ReportingDB::GroupQueries do
     end
   end
 
+  describe '#trait_for_all_groups' do
+    subject { db.trait_for_all_groups('name').map(&:symbolize_keys) }
+
+    context 'when there are no groups' do
+      it_behaves_like :no_results
+    end
+
+    context 'when there are groups' do
+      let!(:group1) { fixtures.group('1234', id = 1) }
+      let!(:group2) { fixtures.group('5678', id = 2) }
+
+      context 'when the groups have no traits' do
+        it_behaves_like :no_results
+      end
+
+      context 'when the groups have traits' do
+        before do
+          group1.traits(name: 'foo', active: 'true')
+          group2.traits(name: 'bar', active: 'false')
+        end
+
+        it 'is a list of trait values by group' do
+          expect(subject).to eq [
+            {group_id: 1, value: 'foo'},
+            {group_id: 2, value: 'bar'}
+          ]
+        end
+      end
+    end
+  end
+
   describe '#group_first_seen' do
     subject { db.group_first_seen(group.id) }
 

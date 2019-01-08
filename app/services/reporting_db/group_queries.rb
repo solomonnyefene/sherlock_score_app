@@ -401,7 +401,6 @@ module ReportingDB
     end
 
     def trait_for_all_groups(trait_name)
-      # FIXME: test me!
       query(%[
         SELECT
           group_id,
