@@ -14,6 +14,11 @@ module ReportingDB
       end
     end
 
+    def count_events
+      # FIXME: test me!
+      query('SELECT COUNT(*) FROM events').first.values.first.to_i
+    end
+
     def find_event(id, profile_id:, lookback:)
       # FIXME: test me!
       table = case lookback.to_i
@@ -131,7 +136,7 @@ module ReportingDB
 
     private
 
-    def pull_events(profile_id:, lookback:, events:, by: 'active_users', order: 'DESC', limit: 50, offset: 0, group_id: nil, group_segment: nil, user_segment: nil, count: false, active_users: false)
+    def pull_events(profile_id:, lookback:, events:, by: 'active_users', order: 'DESC', limit: 50, offset: 0, group_id: nil, group_segment: nil, user_segment: nil, active_users: false)
       table = case lookback.to_i
               when -1
                 'user_event_counts_all_time'
@@ -186,28 +191,19 @@ module ReportingDB
                 '1=1'
               end
 
-      sort = count ? '' : %[
-        ORDER BY `#{escape(by)}` #{escape(order)}
-        LIMIT #{escape(limit)}
-        OFFSET #{escape(offset)}
-      ]
-
-      select = count ? 'COUNT(events.id)' : %[
-        events.id,
-        name,
-        IFNULL(active_users, 0) AS active_users,
-        IFNULL(total_events, 0) AS total_events,
-        IFNULL(avg_times_per_user, 0.0) AS avg_times_per_user,
-        IFNULL(avg_score, 0.0) AS avg_score,
-        weight,
-        IFNULL(weight * total_events, 0) AS total_score,
-        IFNULL(active_groups, 0) AS active_groups
-      ]
-
-      active = active_users ? 'AND score > 0' : ''
+      active = 'AND score > 0' if active_users
 
       query(%[
-        SELECT #{select}
+        SELECT
+          events.id,
+          name,
+          IFNULL(active_users, 0) AS active_users,
+          IFNULL(total_events, 0) AS total_events,
+          IFNULL(avg_times_per_user, 0.0) AS avg_times_per_user,
+          IFNULL(avg_score, 0.0) AS avg_score,
+          weight,
+          IFNULL(weight * total_events, 0) AS total_score,
+          IFNULL(active_groups, 0) AS active_groups
         FROM events
         LEFT JOIN (
           SELECT
@@ -231,8 +227,10 @@ module ReportingDB
         ) event_scores USING (id)
         LEFT JOIN event_weights ON events.id = event_weights.event_id AND event_weights.profile_id = ?
         WHERE #{where}
-        #{sort}
-      ], *args).to_a
+        ORDER BY `#{escape(by)}` #{escape(order)}
+        LIMIT ?
+        OFFSET ?
+      ], profile_id, profile_id, limit, offset).to_a
     end
   end
 end
