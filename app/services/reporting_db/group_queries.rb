@@ -407,6 +407,7 @@ module ReportingDB
           last_value as value
         FROM group_traits_with_values
         WHERE trait_name = ?
+        ORDER BY 1
       ], trait_name).to_a
     end
 
