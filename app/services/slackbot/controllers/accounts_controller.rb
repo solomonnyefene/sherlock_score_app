@@ -81,8 +81,7 @@ module Slackbot
         activity = @db.events_by_type(:all, {
           group_id: info[:id],
           profile_id: score.id,
-          score_lookback: score.lookback,
-          event_lookback: 7,
+          lookback: 7,
           limit: 10,
           by: 'total_events',
           order: 'DESC'

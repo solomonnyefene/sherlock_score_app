@@ -76,14 +76,14 @@ module ReportingDB
 
     private
 
-    def pull_events(profile_id:, score_lookback:, event_lookback:, events:, by: 'active_users', order: 'DESC', limit: 50, offset: 0, group_id: nil, group_segment: nil, user_segment: nil, count: false, active_users: false)
-      event_lookback = event_lookback.to_i
+    def pull_events(profile_id:, lookback:, events:, by: 'active_users', order: 'DESC', limit: 50, offset: 0, group_id: nil, group_segment: nil, user_segment: nil, count: false, active_users: false)
+      lookback = lookback.to_i
 
       single_event_filter = "AND event_id = #{escape(events)}" if events.is_a?(Integer)
 
-      table = if event_lookback == -1
+      table = if lookback == -1
                 'user_event_counts_all_time'
-              elsif event_lookback == 0
+              elsif lookback == 0
                 %[
                   (
                     SELECT user_id, event_id, SUM(count) AS count
@@ -98,7 +98,7 @@ module ReportingDB
                   (
                     SELECT user_id, event_id, SUM(count) AS count
                     FROM user_event_counts_by_day
-                    WHERE days_since_epoch >= #{today} - #{escape(event_lookback)}
+                    WHERE days_since_epoch >= #{today} - #{escape(lookback)}
                       AND days_since_epoch < #{today}
                     #{single_event_filter}
                     GROUP BY event_id, user_id

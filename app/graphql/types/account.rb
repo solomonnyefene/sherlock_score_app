@@ -82,8 +82,7 @@ Types::Account = GraphQL::ObjectType.define do
       db.events_by_type(
         'all',
         profile_id: score.id,
-        score_lookback: score.lookback,
-        event_lookback: args.lookback,
+        lookback: args.lookback,
         limit: 100,
         offset: 0,
         by: "active_users",

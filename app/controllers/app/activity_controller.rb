@@ -9,8 +9,7 @@ module App
         @id = params.require(:id)
         @event = db.find_event(@id, {
           profile_id: @score.id,
-          score_lookback: @score.lookback,
-          event_lookback: lookback
+          lookback: lookback
         })
         over_time = db.over_time_for_event(event_id: @id, profile_id: @score.id)
 

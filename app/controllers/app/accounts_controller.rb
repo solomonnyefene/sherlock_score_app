@@ -117,8 +117,7 @@ module App
       @lookback = params[:lookback] || DEFAULT_LOOKBACK
       breakdown_params = {
         profile_id: @score.id,
-        score_lookback: @score.lookback,
-        event_lookback: @lookback,
+        lookback: @lookback,
         group_segment: @segment_id,
         active_users: true,
         **@sort_params
