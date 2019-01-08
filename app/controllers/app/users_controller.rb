@@ -39,11 +39,11 @@ module App
           active_users: @active_users,
           profile_id: @score.id
         )
-        new_users_yesterday = db.count_new_users(
+        new_users_today = db.count_new_users(
           profile_id: @score.id,
           segment_id: @segment_id
         )
-        @total_users_yesterday = @total_users - new_users_yesterday
+        @total_users_yesterday = @total_users - new_users_today
         @stats = db.user_stats(
           @score.id,
           @score.lookback,

@@ -234,7 +234,7 @@ module ReportingDB
           FROM (
             SELECT user_id, SUM(COUNT) event_count
             FROM user_event_counts_by_day
-            WHERE days_since_epoch = #{today} - 1
+            WHERE days_since_epoch = #{today}
             GROUP BY 1
           ) total_events_today
           INNER JOIN (
