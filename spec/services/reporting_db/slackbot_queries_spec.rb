@@ -16,9 +16,7 @@ RSpec.describe ReportingDB::SlackbotQueries do
     subject { results.map(&:symbolize_keys) }
 
     context 'when there are no users' do
-      it 'is empty' do
-        expect(subject).to be_empty
-      end
+      it_behaves_like :no_results
     end
 
     context 'when there are users' do
@@ -47,9 +45,7 @@ RSpec.describe ReportingDB::SlackbotQueries do
       end
 
       context 'when there are no groups' do
-        it 'is empty' do
-          expect(subject).to be_empty
-        end
+        it_behaves_like :no_results
       end
 
       context 'when there are groups' do
@@ -57,10 +53,8 @@ RSpec.describe ReportingDB::SlackbotQueries do
         let!(:group2) { fixtures.group('xyz', id = 2) }
 
         context 'when the groups have no users' do
-          it 'is empty' do
-            # note: search_globally_for_account() only shows active accounts
-            expect(subject).to be_empty
-          end
+          # note: search_globally_for_account() only shows active accounts
+          it_behaves_like :no_results
         end
 
         context 'when the groups have assigned users' do
@@ -70,11 +64,8 @@ RSpec.describe ReportingDB::SlackbotQueries do
           end
 
           context 'when the groups have no name' do
-            it 'is empty' do
-              # the query can't match by name if the name is missing
-              expect(subject).to be_empty
-            end
-
+            # the query can't match by name if the name is missing
+            it_behaves_like :no_results
           end
 
           context 'when the groups have a name' do

@@ -9,9 +9,7 @@ RSpec.describe ReportingDB::IntegrationWorkerQueries do
     subject { db.joined_subjects(segment_id: segment_id, profile_id: profile.id).map(&:symbolize_keys) }
 
     context 'when there are no users' do
-      it 'is empty' do
-        expect(subject).to be_empty
-      end
+      it_behaves_like :no_results
     end
 
     context 'when there are users' do
@@ -33,9 +31,7 @@ RSpec.describe ReportingDB::IntegrationWorkerQueries do
       let!(:user4) { fixtures.user('321', id = 4) }
 
       context 'when there are no segments' do
-        it 'is empty' do
-          expect(subject).to be_empty
-        end
+        it_behaves_like :no_results
       end
 
       context 'when users belong to the segment' do
@@ -100,9 +96,7 @@ RSpec.describe ReportingDB::IntegrationWorkerQueries do
             user4.previous_segment(profile, segment_id)
           end
 
-          it 'is empty' do
-            expect(subject).to be_empty
-          end
+          it_behaves_like :no_results
         end
       end
     end
@@ -112,9 +106,7 @@ RSpec.describe ReportingDB::IntegrationWorkerQueries do
     subject { db.dropped_subjects(segment_id: segment_id, profile_id: profile.id).map(&:symbolize_keys) }
 
     context 'when there are no users' do
-      it 'is empty' do
-        expect(subject).to be_empty
-      end
+      it_behaves_like :no_results
     end
 
     context 'when there are users' do
@@ -136,9 +128,7 @@ RSpec.describe ReportingDB::IntegrationWorkerQueries do
       let!(:user4) { fixtures.user('321', id = 4) }
 
       context 'when there are no segments' do
-        it 'is empty' do
-          expect(subject).to be_empty
-        end
+        it_behaves_like :no_results
       end
 
       context 'when users belonged to the segment previously' do
@@ -203,9 +193,7 @@ RSpec.describe ReportingDB::IntegrationWorkerQueries do
             user4.segment(profile, segment_id)
           end
 
-          it 'is empty' do
-            expect(subject).to be_empty
-          end
+          it_behaves_like :no_results
         end
       end
     end
@@ -217,9 +205,7 @@ RSpec.describe ReportingDB::IntegrationWorkerQueries do
     subject { db.all_users(profile_id: profile.id, lookback: lookback).map(&:symbolize_keys) }
 
     context 'when there are no users' do
-      it 'is empty' do
-        expect(subject).to be_empty
-      end
+      it_behaves_like :no_results
     end
 
     context 'when there are users' do
@@ -228,9 +214,7 @@ RSpec.describe ReportingDB::IntegrationWorkerQueries do
       let!(:user3) { fixtures.user('9999', id = 3).profiles(profile) }
 
       context 'when the users are inactive' do
-        it 'is empty' do
-          expect(subject).to be_empty
-        end
+        it_behaves_like :no_results
       end
 
       context 'when the users are active' do
@@ -293,6 +277,158 @@ RSpec.describe ReportingDB::IntegrationWorkerQueries do
               score_change: -0.125
             }
           ]
+        end
+      end
+    end
+  end
+
+  describe '#all_groups' do
+    let(:lookback) { 7 }
+
+    let(:display_trait) { 'name' }
+    let(:trait_scope) { 'group' }
+
+    subject { db.all_groups(profile_id: profile.id, display_trait: display_trait, trait_scope: trait_scope).map(&:symbolize_keys) }
+
+    context 'when there are no users' do
+      it_behaves_like :no_results
+    end
+
+    context 'when there are users' do
+      let!(:user1) { fixtures.user('1234', id = 1).profiles(profile).traits(email: 'foo@acme.com') }
+      let!(:user2) { fixtures.user('5678', id = 2).profiles(profile).traits(email: 'bar@acme.com') }
+      let!(:user3) { fixtures.user('9999', id = 3).profiles(profile) }
+
+      context 'when the users are not part of a group' do
+        it_behaves_like :no_results
+      end
+
+      context 'when the users are part of groups' do
+        let!(:group1) { fixtures.group('11', id = 5).traits(name: 'ACME').users(user1, user2) }
+        let!(:group2) { fixtures.group('22', id = 6).traits(name: 'xyz').users(user3).segment(profile, 1).segment(profile, 2) }
+
+        context 'when the users are inactive' do
+          it 'is a list of groups' do
+            expect(subject).to eq [
+              {
+                id: 5,
+                name: 'ACME',
+                id_trait_value: '11',
+                score: 0.0,
+                score_yesterday: nil,
+                score_last_period: nil,
+                score_change: 0.0,
+                total_score: 0.0,
+                total_users: 2,
+                active_users: 0,
+                active_user_percentage: 0.0,
+                tracking_id: '11',
+                segments: nil
+              },
+              {
+                id: 6,
+                name: 'xyz',
+                id_trait_value: '22',
+                score: 0.0,
+                score_yesterday: nil,
+                score_last_period: nil,
+                score_change: 0.0,
+                total_score: 0.0,
+                total_users: 1,
+                active_users: 0,
+                active_user_percentage: 0.0,
+                tracking_id: '22',
+                segments: '1,2'
+              },
+            ]
+          end
+        end
+
+        context 'when the users are active' do
+          before do
+            user1.score(profile.id, raw_score: 1200, score: 0.5, score_yesterday: 0.25, score_last_period: 0.125, score_change: 0.25)
+            user2.score(profile.id, raw_score: 1000, score: 0.25, score_yesterday: 0.375, score_last_period: 0, score_change: -0.125)
+          end
+
+          it 'is a list of groups' do
+            expect(subject).to eq [
+              {
+                id: 5,
+                name: 'ACME',
+                id_trait_value: '11',
+                score: 0.375,
+                score_yesterday: 0.3125,
+                score_last_period: 0.125,
+                score_change: 0.0625,
+                total_score: 0.75,
+                total_users: 2,
+                active_users: 2,
+                active_user_percentage: 1.0, # FIXME: not really a percentage though is it
+                tracking_id: '11',
+                segments: nil
+              },
+              {
+                id: 6,
+                name: 'xyz',
+                id_trait_value: '22',
+                score: 0.0,
+                score_yesterday: nil,
+                score_last_period: nil,
+                score_change: 0.0,
+                total_score: 0.0,
+                total_users: 1,
+                active_users: 0,
+                active_user_percentage: 0.0,
+                tracking_id: '22',
+                segments: '1,2'
+              },
+            ]
+          end
+
+          context 'when using a user-scoped name' do
+            let(:display_trait) { 'account_name' }
+            let(:trait_scope) { 'user' }
+
+            before do
+              user1.traits(account_name: 'acme co')
+              user3.traits(account_name: 'xyz inc.')
+            end
+
+            it 'is a list of groups' do
+              expect(subject).to eq [
+                {
+                  id: 5,
+                  name: 'acme co',
+                  id_trait_value: '11',
+                  score: 0.375,
+                  score_yesterday: 0.3125,
+                  score_last_period: 0.125,
+                  score_change: 0.0625,
+                  total_score: 0.75,
+                  total_users: 2,
+                  active_users: 2,
+                  active_user_percentage: 1.0, # FIXME: not really a percentage though is it
+                  tracking_id: '11',
+                  segments: nil
+                },
+                {
+                  id: 6,
+                  name: 'xyz inc.',
+                  id_trait_value: '22',
+                  score: 0.0,
+                  score_yesterday: nil,
+                  score_last_period: nil,
+                  score_change: 0.0,
+                  total_score: 0.0,
+                  total_users: 1,
+                  active_users: 0,
+                  active_user_percentage: 0.0,
+                  tracking_id: '22',
+                  segments: '1,2'
+                },
+              ]
+            end
+          end
         end
       end
     end

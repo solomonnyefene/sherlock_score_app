@@ -2,8 +2,7 @@ module ReportingDB
   module UserQueries
     include Snippets
 
-    def users(profile_id:, lookback: 7, by: 'score', order: 'DESC', limit: 50, offset: 0, segment_id: nil, active_users: false, group_id: nil)
-      # FIXME: test me!
+    def users(profile_id:, by: 'score', order: 'DESC', limit: 50, offset: 0, segment_id: nil, active_users: false, group_id: nil)
       segment = if segment_id
         %[
           AND users.id IN (
@@ -30,7 +29,10 @@ module ReportingDB
           users.id AS id,
           tracking_id,
           email.last_value AS email,
-          user_calculations.*,
+          score,
+          score_yesterday,
+          score_last_period,
+          score_change,
           #{tenure_expr('first_seen.last_value')} AS first_seen,
           last_seen.last_seen AS last_seen
         FROM users
@@ -53,14 +55,13 @@ module ReportingDB
           AND users.id NOT IN (#{BLACKLISTED_GROUP_USERS})
           #{segment}
           #{active}
-        ORDER BY `#{escape(by)}` #{escape(order)}, email DESC
+        ORDER BY `#{escape(by)}` #{escape(order)}, users.id
         LIMIT ?
         OFFSET ?
       ], profile_id, limit, offset).to_a
     end
 
-    def user_search(query, profile_id, lookback, limit: 5, offset: 0)
-      # FIXME: test me!
+    def user_search(query, profile_id, limit: 5)
       query(%[
         SELECT
           users.id AS id,
@@ -80,10 +81,9 @@ module ReportingDB
         WHERE LOWER(user_email.last_value) LIKE LOWER(CONCAT('%', ?, '%'))
           OR LOWER(tracking_id) LIKE LOWER(CONCAT('%', ?, '%'))
           OR LOWER(user_name.last_value) LIKE LOWER(CONCAT('%', ?, '%'))
-        ORDER BY score DESC
+        ORDER BY score DESC, users.id
         LIMIT ?
-        OFFSET ?
-      ], profile_id, query, query, query, limit, offset).to_a
+      ], profile_id, query, query, query, limit).to_a
     end
 
     def user_adoption_rate(profile_id, user_id, lookback)
@@ -166,8 +166,7 @@ module ReportingDB
       ], profile_id, profile_id, lookback, profile_id, profile_id, profile_id).to_a.first
     end
 
-    def count_users(profile_id:, segment_id: nil, active_users: false, lookback: nil, group_id: nil)
-      # FIXME: test me!
+    def count_users(profile_id:, segment_id: nil, active_users: false, group_id: nil)
       segment = if segment_id
         %[
           AND id IN (
@@ -214,7 +213,6 @@ module ReportingDB
     end
 
     def count_new_users(profile_id:, segment_id: nil)
-      # FIXME: test me!
       segment = if segment_id
         %[
           AND user_id IN (
@@ -235,7 +233,7 @@ module ReportingDB
           FROM (
             SELECT user_id, SUM(COUNT) event_count
             FROM user_event_counts_by_day
-            WHERE days_since_epoch = #{today} - 1
+            WHERE days_since_epoch = #{today}
             GROUP BY 1
           ) total_events_today
           INNER JOIN (

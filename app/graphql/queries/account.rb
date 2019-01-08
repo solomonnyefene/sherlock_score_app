@@ -46,7 +46,6 @@ Queries::Account = GraphQL::ObjectType.define do
           profile_id: score.id,
           display_trait: score.product.display_trait,
           trait_scope: score.product.display_trait_scope,
-          lookback: score.lookback,
           limit: args.first,
           offset: args.after,
           by: args.by,

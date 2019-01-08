@@ -3,7 +3,6 @@ module ReportingDB
     include Snippets
 
     def search_globally_for_account(user_query: '', profile_id:, display_trait:, trait_scope:, limit: 10, **_options)
-      # FIXME: should change be AVG(score_change)?
       query(%[
         SELECT id, name, score, score_yesterday, score_last_period, score_change
         FROM (

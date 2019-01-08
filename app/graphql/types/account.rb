@@ -133,7 +133,7 @@ Types::Account = GraphQL::ObjectType.define do
       db, score = ctx[:db], ctx[:score]
 
       {
-        total: db.count_active_users_for_group(group["id"], score.id, lookback: score.lookback),
+        total: db.count_active_users_for_group(group["id"], score.id),
         first: args.first,
         after: args.after,
         order: args.order,
@@ -165,7 +165,7 @@ Types::Account = GraphQL::ObjectType.define do
     resolve -> (group, args, ctx) {
       db, score = ctx[:db], ctx[:score]
 
-      db.count_active_users_for_group(group["id"], score.id, lookback: score.lookback)
+      db.count_active_users_for_group(group["id"], score.id)
     }
   end
 

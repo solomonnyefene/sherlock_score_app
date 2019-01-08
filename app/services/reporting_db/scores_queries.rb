@@ -2,11 +2,12 @@ module ReportingDB
   module ScoresQueries
     include Snippets
 
-    def score_quantiles(profile_id, bins: 4, lookback: 7)
-      # FIXME: test me!
+    def score_quantiles(profile_id, bins: 4, **_options)
       query(
         %[
-          SELECT CEIL(score * #{escape(bins)}) AS bucket, COUNT(*) AS count
+          SELECT
+            CAST(CEIL(score * #{escape(bins)}) AS UNSIGNED) AS bucket,
+            COUNT(*) AS count
           FROM user_calculations
           WHERE user_id NOT IN (#{BLACKLISTED_USERS})
             AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
@@ -19,7 +20,8 @@ module ReportingDB
     end
 
     def score_breakdown(profile_id, lookback: 7, by: 'percentage_of_total_score', order: 'DESC')
-      # FIXME: test me!
+      # FIXME: raw_score is eventually consistent but counts are not, so percentage_of_total_score might go over 100%
+
       query(
         %[
           SELECT
@@ -50,17 +52,16 @@ module ReportingDB
             GROUP BY event_id
           ) stats USING (id)
           WHERE profile_id = ?
-          ORDER BY `#{escape(by)}` #{escape(order)}
+          ORDER BY `#{escape(by)}` #{escape(order)}, weight DESC
         ], profile_id, lookback, profile_id, profile_id
       ).to_a
     end
 
-    def score_over_time(profile_id, lookback: 7)
+    def score_over_time(profile_id, **_options)
       # FIXME: check for off-by-one error
-      # FIXME: test me!
+      # FIXME: should the average score only consider active users? i.e. AVG(IF(score > 0, score, NULL))
       query(%[
         SELECT
-          ? profile_id,
           #{today} - days_since_epoch - 1 AS days_ago,
           AVG(score) AS avg_score,
           SUM(score) AS total_score,
@@ -72,11 +73,10 @@ module ReportingDB
           AND days_since_epoch < #{today}
         GROUP BY days_ago
         ORDER BY days_ago
-      ], profile_id, profile_id).to_a
+      ], profile_id).to_a
     end
 
     def event_weights(profile_id)
-      # FIXME: test me!
       query(%[
         SELECT id, name, weight
         FROM event_weights

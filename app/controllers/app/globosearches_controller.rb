@@ -9,13 +9,12 @@ module App
       product = @score.product
 
       with_reporting_db do |db|
-        @users = db.user_search(query, @score.id, @score.lookback)
+        @users = db.user_search(query, @score.id)
         @accounts = db.group_search(
           query,
           product.display_trait_scope,
           product.display_trait,
-          @score.id,
-          @score.lookback
+          @score.id
         )
         @events = db.events_search(query, @score.id, @score.lookback)
       end

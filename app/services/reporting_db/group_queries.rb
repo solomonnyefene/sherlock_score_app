@@ -2,11 +2,13 @@ module ReportingDB
   module GroupQueries
     include Snippets
 
-    def groups(profile_id:, display_trait:, trait_scope:, lookback: 7, by: 'score', order:'DESC', limit: 50, offset: 0, segment_id: nil, active_groups: false)
-      # FIXME: test me!
+    def groups(profile_id:, display_trait:, trait_scope:, by: 'score', order:'DESC', limit: 50, offset: 0, segment_id: nil, active_groups: false)
+      # FIXME: should this select groups with no users?
+      # FIXME: should a group be omitted from results if all its users are blacklisted?
+
       segment = if segment_id
         %[
-          AND user_groups.group_id IN (
+          AND groups.id IN (
             SELECT group_id
             FROM segment_current_groups
             WHERE segment_id = #{escape(segment_id)}
@@ -15,52 +17,70 @@ module ReportingDB
         ]
       end
 
-      active = active_groups ? ' AND score > 0 ' : ''
+      active = active_groups ? ' AND active_users > 0 ' : ''
 
       query(%[
         SELECT
-          user_groups.group_id AS id,
-          MIN(#{trait_scope}_name.last_value) AS name,
-          IFNULL(AVG(IF(score > 0, score, NULL)), 0) AS score,
-          AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_yesterday,
-          AVG(IF(score_last_period > 0, score_last_period, NULL)) AS score_last_period,
-          AVG(IF(score > 0, score, NULL)) - AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_change,
-          IFNULL(SUM(score), 0) AS total_score,
-          COUNT(*) AS total_users,
-          SUM(IF(score > 0, 1, 0)) AS active_users,
-          (SUM(IF(score > 0, 1, 0)) / COUNT(*)) AS active_user_percentage,
-          groups.tracking_id AS tracking_id,
-          group_segments.segments
-        FROM user_groups
-        INNER JOIN users ON user_groups.user_id = users.id
-        INNER JOIN groups ON user_groups.group_id = groups.id
-        INNER JOIN profile_users p USING (user_id)
-        LEFT JOIN user_calculations USING (user_id, profile_id)
-        LEFT JOIN user_traits_with_values user_name
-          ON user_name.user_id = user_groups.user_id
-         AND user_name.trait_name = ?
-        LEFT JOIN group_traits_with_values group_name
-          ON group_name.group_id = user_groups.group_id
-         AND group_name.trait_name = ?
+          groups.id,
+          name,
+          score,
+          score_yesterday,
+          score_last_period,
+          score_change,
+          total_score,
+          total_users,
+          active_users,
+          active_user_percentage,
+          tracking_id,
+          segments
+        FROM groups
+        INNER JOIN (
+          SELECT
+            user_groups.group_id,
+            MIN(#{trait_scope}_name.last_value) AS name,
+            IFNULL(AVG(IF(score > 0, score, NULL)), 0) AS score,
+            AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_yesterday,
+            AVG(IF(score_last_period > 0, score_last_period, NULL)) AS score_last_period,
+            IFNULL(AVG(IF(score > 0, score, NULL)), 0) - IFNULL(AVG(IF(score_yesterday > 0, score_yesterday, NULL)), 0) AS score_change,
+            IFNULL(SUM(score), 0) AS total_score,
+            COUNT(*) AS total_users,
+            CAST(SUM(IF(score > 0, 1, 0)) AS UNSIGNED) AS active_users,
+            (SUM(IF(score > 0, 1, 0)) / COUNT(*)) AS active_user_percentage
+          FROM user_groups
+          INNER JOIN users ON user_groups.user_id = users.id
+          INNER JOIN groups ON user_groups.group_id = groups.id
+          INNER JOIN profile_users p USING (user_id)
+          LEFT JOIN user_calculations USING (user_id, profile_id)
+          LEFT JOIN user_traits_with_values user_name
+            ON user_name.user_id = user_groups.user_id
+           AND user_name.trait_name = ?
+          LEFT JOIN group_traits_with_values group_name
+            ON group_name.group_id = user_groups.group_id
+           AND group_name.trait_name = ?
+          WHERE profile_id = ?
+            AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
+          GROUP BY 1
+        ) group_calculations ON group_calculations.group_id = groups.id
         LEFT JOIN (
           SELECT group_id, GROUP_CONCAT(segment_id) as segments
           FROM segment_current_groups
           WHERE profile_id = ?
           GROUP BY group_id
-        ) group_segments ON group_segments.group_id = user_groups.group_id
-        WHERE profile_id = ?
-          AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
-          AND user_groups.group_id NOT IN (#{BLACKLISTED_GROUPS})
-          #{segment}
+        ) group_segments ON group_segments.group_id = groups.id
+        WHERE groups.id NOT IN (#{BLACKLISTED_GROUPS})
           #{active}
-        GROUP BY user_groups.group_id
-        ORDER BY `#{escape(by)}` #{escape(order)}
+          #{segment}
+        ORDER BY `#{escape(by)}` #{escape(order)}, groups.id
         LIMIT ?
         OFFSET ?
       ], display_trait, display_trait, profile_id, profile_id, limit, offset).to_a
     end
 
-    def group_search(query, trait_scope, display_trait, profile_id, lookback, limit: 5, offset: 0)
+    def group_search(query, trait_scope, display_trait, profile_id, limit: 5)
+      # FIXME: the query should match against the tracking ID as well as the group name
+      # FIXME: blacklisted groups should be returned
+      # FIXME: groups with all of their users blacklisted should be returned
+      # FIXME: groups with on users should be returned
       # FIXME: test me!
       query(%[
         SELECT
@@ -83,10 +103,9 @@ module ReportingDB
           AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
           AND user_groups.group_id NOT IN (#{BLACKLISTED_GROUPS})
         GROUP BY user_groups.group_id
-        ORDER BY score DESC
+        ORDER BY score DESC, user_groups.group_id
         LIMIT ?
-        OFFSET ?
-      ], profile_id, display_trait, display_trait, query, limit, offset).to_a
+      ], profile_id, display_trait, display_trait, query, limit).to_a
     end
 
     def group_adoption_rate(profile_id, group_id, lookback)
@@ -209,22 +228,21 @@ module ReportingDB
     end
 
     def group_name(group_id:, display_trait:, trait_scope:)
-      # FIXME: test me!
+      # FIXME: should we only consider profile users when determining the user-scoped group name?
       query(%[
         SELECT
           MIN(#{trait_scope}_name.last_value) AS name
         FROM groups
         LEFT JOIN user_groups ON user_groups.group_id = groups.id
-        INNER JOIN profile_users USING (user_id)
         LEFT JOIN user_traits_with_values user_name
           ON user_name.user_id = user_groups.user_id
          AND user_name.trait_name = ?
         LEFT JOIN group_traits_with_values group_name
-          ON group_name.group_id = user_groups.group_id
+          ON group_name.group_id = groups.id
           AND group_name.trait_name = ?
         WHERE groups.id = ?
           AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
-      ], display_trait, display_trait, group_id).to_a.first.try(:[], 'name')
+      ], display_trait, display_trait, group_id).first.try(:[], 'name')
     end
 
     def count_groups(profile_id:, segment_id: nil, active_groups: false, lookback: nil)
@@ -297,8 +315,7 @@ module ReportingDB
       ], event_id, lookback, display_trait, display_trait, profile_id, limit).to_a
     end
 
-    def count_active_users_for_group(group_id, profile_id, lookback: 7)
-      # FIXME: test me!
+    def count_active_users_for_group(group_id, profile_id)
       query(%[
         SELECT COUNT(*)
         FROM user_groups
@@ -311,7 +328,6 @@ module ReportingDB
     end
 
     def count_total_users_for_group(group_id, profile_id)
-      # FIXME: test me!
       query(%[
         SELECT COUNT(*)
         FROM user_groups
@@ -322,78 +338,32 @@ module ReportingDB
       ], profile_id, group_id).first.values.first
     end
 
-    def user_event_breakdown_for_group(group_id, profile_id, lookback: 7, by: 'score', order:'DESC', limit: 50, offset: 0)
-      # FIXME: test me!
-      cases = weighted_event_map(profile_id).map do |id, name|
-        ", SUM(IF(event_id = #{escape(id)} AND days_since_epoch >= #{today} - #{escape(lookback)}, count, 0)) AS `#{escape(name)}`"
-      end
-
-      query(%[
-        SELECT
-          user_groups.user_id AS id,
-          tracking_id,
-          #{tenure_expr('created_at_tv.value')} AS first_seen,
-          email_tv.value AS email,
-          score,
-          score_yesterday,
-          score_last_period,
-          score_change,
-          events.*
-        FROM user_groups
-        INNER JOIN profile_users USING (user_id)
-        LEFT JOIN user_calculations USING (user_id, profile_id)
-        INNER JOIN users ON users.id = user_groups.user_id
-        LEFT JOIN (
-          SELECT
-            user_id,
-            #{last_active_expr} AS last_seen
-            #{cases.join(' ')}
-          FROM user_event_scores_by_day
-          WHERE days_since_epoch < #{today}
-            AND profile_id = ?
-          GROUP BY user_id
-        ) AS events USING (user_id)
-        LEFT JOIN user_trait_values email_utv
-           ON email_utv.user_id = user_groups.user_id
-          AND email_utv.trait_id = (SELECT id FROM user_traits WHERE name = 'email')
-        LEFT JOIN trait_values email_tv ON email_tv.id = email_utv.last_value_id
-        LEFT JOIN user_trait_values created_at_utv
-           ON created_at_utv.user_id = user_groups.user_id
-          AND created_at_utv.trait_id = (SELECT id FROM user_traits WHERE name = '#{CREATED_AT_TRAIT}')
-        LEFT JOIN trait_values created_at_tv ON created_at_tv.id = created_at_utv.last_value_id
-        WHERE profile_id = ?
-          AND group_id = ?
-          AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
-        ORDER BY `#{escape(by)}` #{escape(order)}, email DESC
-        LIMIT ?
-        OFFSET ?
-      ], profile_id, profile_id, group_id, limit, offset).to_a
-    end
-
     def traits_for_group(group_id)
-      # FIXME: test me!
+      # FIXME: don't use camelCase
       query(%[
         SELECT
           trait_name as name,
           last_value as lastValue
         FROM group_traits_with_values
         WHERE group_id = ?
+        ORDER BY 1
       ], group_id).to_a
     end
 
     def trait_for_all_groups(trait_name)
-      # FIXME: test me!
+      # FIXME: should blacklisted groups be excluded?
       query(%[
         SELECT
           group_id,
           last_value as value
         FROM group_traits_with_values
         WHERE trait_name = ?
+        ORDER BY 1
       ], trait_name).to_a
     end
 
     def group_first_seen(group_id)
-      # FIXME: test me!
+      # FIXME: should blacklisted users be excluded?
       query(%[
         SELECT
           IFNULL(
@@ -418,36 +388,13 @@ module ReportingDB
     end
 
     def group_last_seen(group_id, profile_id)
-      # FIXME: test me!
+      # FIXME: should blacklisted users be excluded?
       query(%[
         SELECT #{last_active_expr} AS last_seen
         FROM user_groups
         INNER JOIN user_event_scores_by_day USING (user_id)
         WHERE group_id = ? AND profile_id = ?
       ], group_id, profile_id).first&.values&.first
-    end
-
-    def score_trend_for_group(group_id, profile_id, lookback: 7)
-      # FIXME: test me!
-      query(%[
-        SELECT
-          groups.id,
-          score
-        FROM groups
-        LEFT JOIN (
-          SELECT
-            group_id AS id,
-            AVG(score) AS score
-          FROM user_groups
-          INNER JOIN profile_users USING (user_id)
-          LEFT JOIN user_calculations USING (user_id, profile_id)
-          WHERE user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
-            AND profile_id = ?
-            AND group_id = ?
-          GROUP BY group_id
-        ) group_scores USING (id)
-        WHERE groups.id = ?
-      ], profile_id, group_id, group_id).to_a.first
     end
 
     def group_blacklist

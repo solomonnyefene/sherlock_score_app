@@ -84,7 +84,7 @@ module ReportingDB
         self
       end
 
-      def score(profile, raw_score:, score:, score_yesterday:, score_last_period:, score_change:)
+      def score(profile, score:, raw_score: 0, score_yesterday: 0.0, score_last_period: 0.0, score_change: 0.0)
         @factory.insert(:user_calculations, {
           profile_id: @factory.profile(profile).id,
           user_id: @id,

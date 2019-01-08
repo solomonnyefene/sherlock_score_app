@@ -3,13 +3,689 @@ require 'rails_helper'
 RSpec.describe ReportingDB::GroupQueries do
   let(:profile) { fixtures.profile(1) }
 
+  describe '#groups' do
+    let(:display_trait) { 'name' }
+    let(:trait_scope) { 'group' }
+    let(:options) { {} }
+
+    let(:results) do
+      db.groups(profile_id: profile.id, display_trait: display_trait, trait_scope: trait_scope, **options)
+    end
+
+    subject { results.map(&:symbolize_keys) }
+
+    context 'when there are no groups' do
+      it_behaves_like :no_results
+    end
+
+    context 'when there are groups' do
+      let!(:group1) { fixtures.group('acme', id = 1) }
+      let!(:group2) { fixtures.group('xyz', id = 2) }
+      let!(:group3) { fixtures.group('abc', id = 3) }
+
+      context 'when there are no users' do
+        it_behaves_like :no_results
+      end
+
+      context 'when there are users' do
+        let!(:user1) { fixtures.user('123', id = 1) }
+        let!(:user2) { fixtures.user('456', id = 2) }
+        let!(:user3) { fixtures.user('789', id = 3) }
+        let!(:user4) { fixtures.user('000', id = 4) }
+        let!(:user5) { fixtures.user('023', id = 5) }
+        let!(:user6) { fixtures.user('045', id = 6) }
+
+        context 'when the users do not belong to groups' do
+          it_behaves_like :no_results
+        end
+
+        context 'when the users belong to groups' do
+          before do
+            group1.users(user1, user2, user3, user5)
+            group2.users(user4)
+            group3.users(user6)
+          end
+
+          context 'when the users are inactive' do
+            context 'when the users do not belong to the profile' do
+              it_behaves_like :no_results
+            end
+
+            context 'when users belong to the profile' do
+              before do
+                user1.profiles(profile)
+                user2.profiles(profile)
+                user3.profiles(profile)
+                user4.profiles(profile)
+                user5.profiles(profile)
+                user6.profiles(profile)
+              end
+
+              context 'when the users are inactive' do
+                it 'is a list of groups' do
+                  expect(subject).to eq [
+                    {
+                      id: 1,
+                      name: nil,
+                      score: 0.0,
+                      score_yesterday: nil,
+                      score_last_period: nil,
+                      score_change: 0.0,
+                      total_score: 0.0,
+                      total_users: 4,
+                      active_users: 0,
+                      active_user_percentage: 0.0,
+                      tracking_id: 'acme',
+                      segments: nil
+                    },
+                    {
+                      id: 2,
+                      name: nil,
+                      score: 0.0,
+                      score_yesterday: nil,
+                      score_last_period: nil,
+                      score_change: 0.0,
+                      total_score: 0.0,
+                      total_users: 1,
+                      active_users: 0,
+                      active_user_percentage: 0.0,
+                      tracking_id: 'xyz',
+                      segments: nil
+                    },
+                    {
+                      id: 3,
+                      name: nil,
+                      score: 0.0,
+                      score_yesterday: nil,
+                      score_last_period: nil,
+                      score_change: 0.0,
+                      total_score: 0.0,
+                      total_users: 1,
+                      active_users: 0,
+                      active_user_percentage: 0.0,
+                      tracking_id: 'abc',
+                      segments: nil
+                    }
+                  ]
+                end
+
+                context 'when the groups have a name' do
+                  subject { results.map { |row| row['name'] } }
+
+                  before do
+                    group1.traits(name: 'ACME')
+                    group2.traits(name: 'xyz')
+
+                    user1.traits(account_name: 'acme inc.')
+                    user4.traits(account_name: 'XYZ corporation')
+                  end
+
+                  context 'when using a group-scoped trait' do
+                    it 'retrieves the correct name' do
+                      expect(subject).to eq ['ACME', 'xyz', nil]
+                    end
+                  end
+
+                  context 'when using a user-scoped trait' do
+                    let(:display_trait) { 'account_name' }
+                    let(:trait_scope) { 'user' }
+
+                    it 'retrieves the correct name' do
+                      expect(subject).to eq ['acme inc.', 'XYZ corporation', nil]
+                    end
+                  end
+                end
+              end
+
+              context 'when the users are active' do
+                before do
+                  user1.score(profile, raw_score: 1400, score: 0.25, score_yesterday: 0.5, score_last_period: 0.0, score_change: -0.25)
+                  user2.score(profile, raw_score: 1200, score: 0.75, score_yesterday: 0.25, score_last_period: 0.25, score_change: 0.5)
+                  user3.score(profile, raw_score: 0, score: 0.0, score_yesterday: 0.0, score_last_period: 0.25, score_change: 0.0)
+                  user4.score(profile, raw_score: 1400, score: 0.125, score_yesterday: 0.0, score_last_period: 0.0, score_change: -0.125)
+
+                  group1
+                    .segment(profile, 23)
+                    .segment(profile, 45)
+
+                  group3.segment(profile, 23)
+                end
+
+                let(:group1_row) do
+                  {
+                    id: 1,
+                    name: nil,
+                    score: 0.5,              # (0.25 + 0.75) / 2 -- user3+5 were inactive so aren't included
+                    score_yesterday: 0.375,  # (0.5 + 0.25) / 2 -- user3+5 were inactive so aren't included
+                    score_last_period: 0.25, # (0.25 + 0.25) / 2 -- user1 was inactive so isn't included
+                    score_change: 0.125,     # score - score_yesterday
+                    total_score: 1.0,
+                    total_users: 4,
+                    active_users: 2,
+                    active_user_percentage: 0.5,
+                    tracking_id: 'acme',
+                    segments: '23,45'
+                  }
+                end
+
+                let(:group2_row) do
+                  {
+                    id: 2,
+                    name: nil,
+                    score: 0.125,
+                    score_yesterday: nil,
+                    score_last_period: nil,
+                    score_change: 0.125,
+                    total_score: 0.125,
+                    total_users: 1,
+                    active_users: 1,
+                    active_user_percentage: 1.0,
+                    tracking_id: 'xyz',
+                    segments: nil
+                  }
+                end
+
+                let(:group3_row) do
+                  {
+                    id: 3,
+                    name: nil,
+                    score: 0.0,
+                    score_yesterday: nil,
+                    score_last_period: nil,
+                    score_change: 0.0,
+                    total_score: 0.0,
+                    total_users: 1,
+                    active_users: 0,
+                    active_user_percentage: 0.0,
+                    tracking_id: 'abc',
+                    segments: '23'
+                  }
+                end
+
+                it 'is a list of groups' do
+                  expect(subject).to eq [group1_row, group2_row, group3_row]
+                end
+
+                context 'when including only active groups' do
+                  let(:options) { {active_groups: true} }
+
+                  it 'is a list of active groups' do
+                    expect(subject).to eq [group1_row, group2_row]
+                  end
+                end
+
+                context 'when only including groups in a segment' do
+                  let(:options) { {segment_id: 23} }
+
+                  it 'is a list of groups in the segment' do
+                    expect(subject).to eq [group1_row, group3_row]
+                  end
+                end
+
+                context 'when paginating results' do
+                  let(:limit) { 2 }
+
+                  let(:options) { {limit: limit, offset: offset} }
+
+                  context 'when starting at zero' do
+                    let(:offset) { 0 }
+
+                    it 'is the correct subset of results' do
+                      expect(subject).to eq [group1_row, group2_row]
+                    end
+                  end
+
+                  context 'when starting at one' do
+                    let(:offset) { 1 }
+
+                    it 'is the correct subset of results' do
+                      expect(subject).to eq [group2_row, group3_row]
+                    end
+                  end
+                end
+
+                context 'when a user is blacklisted' do
+                  before { user4.blacklist }
+
+                  it 'is omitted from results' do
+                    expect(subject).to eq [group1_row, group3_row]
+                  end
+                end
+
+                context 'when a group is blacklisted' do
+                  before { group2.blacklist }
+
+                  it 'is omitted from results' do
+                    expect(subject).to eq [group1_row, group3_row]
+                  end
+                end
+
+                context 'when sorting results by a custom field' do
+                  let(:options) { {by: by, order: order} }
+
+                  context 'when sorting by active users' do
+                    let(:by) { 'active_users' }
+
+                    context 'when sorting in ascending order' do
+                      let(:order) { 'ASC' }
+
+                      it 'is results in the correct sorted order' do
+                        expect(subject).to eq [group3_row, group2_row, group1_row]
+                      end
+                    end
+
+                    context 'when sorting in descending order' do
+                      let(:order) { 'DESC' }
+
+                      it 'is results in the correct sorted order' do
+                        expect(subject).to eq [group1_row, group2_row, group3_row]
+                      end
+                    end
+                  end
+                end
+              end
+            end
+          end
+        end
+      end
+    end
+  end
+
+  describe '#group_name' do
+    let(:display_trait) { 'name' }
+    let(:trait_scope) { 'group' }
+
+    subject { db.group_name(group_id: group.id, display_trait: display_trait, trait_scope: trait_scope) }
+
+    context 'when the group does not exist' do
+      let(:group) { double(:group, id: 1) }
+
+      it 'is nil' do
+        expect(subject).to be_nil
+      end
+    end
+
+    context 'when the group exists' do
+      let(:group) { fixtures.group('111') }
+
+      it 'is nil' do
+        expect(subject).to be_nil
+      end
+
+      context 'when the group has a name trait' do
+        before { group.traits(name: 'ACME') }
+
+        it 'is the value of the trait' do
+          expect(subject).to eq 'ACME'
+        end
+
+        context 'when the group has users' do
+          before do
+            fixtures.user('123').group(group).traits(company_name: 'acme inc.')
+            fixtures.user('456').group(group)
+            fixtures.user('789').group(group)
+          end
+
+          context 'when the trait scope is group' do
+            it 'is the value of the group trait' do
+              expect(subject).to eq 'ACME'
+            end
+          end
+
+          context 'when the trait scope is user' do
+            let(:display_trait) { 'company_name' }
+            let(:trait_scope) { 'user' }
+
+            it 'is the value of the user trait' do
+              expect(subject).to eq 'acme inc.'
+            end
+
+            context 'when a user is blacklisted' do
+              before do
+                fixtures.user('123').blacklist
+                fixtures.user('456').traits(company_name: 'ACME INCORPORATED')
+              end
+
+              it 'is not included when determining name' do
+                expect(subject).to eq 'ACME INCORPORATED'
+              end
+            end
+          end
+        end
+      end
+    end
+  end
+
+  describe '#count_active_users_for_group' do
+    subject { db.count_active_users_for_group(group.id, profile.id) }
+
+    context 'when the group does not exist' do
+      let(:group) { double(:group, id: 1) }
+
+      it 'is zero' do
+        expect(subject).to eq 0
+      end
+    end
+
+    context 'when the group exists' do
+      let!(:group) { fixtures.group('acme') }
+
+      context 'when the group has no users' do
+        it 'is zero' do
+          expect(subject).to eq 0
+        end
+      end
+
+      context 'when the group has users' do
+        let!(:user1) { fixtures.user('123').group(group) }
+        let!(:user2) { fixtures.user('456').group(group) }
+        let!(:user3) { fixtures.user('789').group(group) }
+
+        context 'when the users are not part of the profile' do
+          it 'is zero' do
+            expect(subject).to eq 0
+          end
+        end
+
+        context 'when the users are inactive' do
+          it 'is the number of users' do
+            expect(subject).to eq 0
+          end
+        end
+
+        context'when the users are active' do
+          before do
+            user1.score(profile, raw_score: 1000, score: 1.0)
+            user2.score(profile, raw_score: 500, score: 0.5)
+          end
+
+          it 'is the number of active users' do
+            expect(subject).to eq 2
+          end
+
+          context 'when a user is blacklisted' do
+            before { user1.blacklist }
+
+            it 'is omitted' do
+              expect(subject).to eq 1
+            end
+          end
+
+          context 'when the group is blacklisted' do
+            before { group.blacklist }
+
+            it 'makes no difference' do
+              expect(subject).to eq 2
+            end
+          end
+        end
+      end
+    end
+  end
+
+  describe '#count_total_users_for_group' do
+    subject { db.count_total_users_for_group(group.id, profile.id) }
+
+    context 'when the group does not exist' do
+      let(:group) { double(:group, id: 1) }
+
+      it 'is zero' do
+        expect(subject).to eq 0
+      end
+    end
+
+    context 'when the group exists' do
+      let!(:group) { fixtures.group('acme') }
+
+      context 'when the group has no users' do
+        it 'is zero' do
+          expect(subject).to eq 0
+        end
+      end
+
+      context 'when the group has users' do
+        let!(:user1) { fixtures.user('123').group(group) }
+        let!(:user2) { fixtures.user('456').group(group) }
+        let!(:user3) { fixtures.user('789').group(group) }
+
+        context 'when the users are not part of the profile' do
+          it 'is zero' do
+            expect(subject).to eq 0
+          end
+        end
+
+        context 'when the users are part of the profile' do
+          before do
+            user1.profiles(profile)
+            user3.profiles(profile)
+          end
+
+          context 'when the users are inactive' do
+            it 'is the number of users' do
+              expect(subject).to eq 2
+            end
+
+            context 'when a user is blacklisted' do
+              before { user1.blacklist }
+
+              it 'is omitted' do
+                expect(subject).to eq 1
+              end
+            end
+
+            context 'when the group is blacklisted' do
+              before { group.blacklist }
+
+              it 'makes no difference' do
+                expect(subject).to eq 2
+              end
+            end
+          end
+        end
+      end
+    end
+  end
+
+  describe '#traits_for_group' do
+    subject { db.traits_for_group(group.id).map(&:symbolize_keys) }
+
+    context 'when the group does not exist' do
+      let(:group) { double(:group, id: 1) }
+
+      it_behaves_like :no_results
+    end
+
+    context 'when there are groups' do
+      let!(:group) { fixtures.group('1234', id = 1) }
+      let!(:other_group) { fixtures.group('5678', id = 2) }
+
+      context 'when the groups have no traits' do
+        it_behaves_like :no_results
+      end
+
+      context 'when the groups have traits' do
+        before do
+          group.traits(name: 'foo', active: 'true')
+          other_group.traits(name: 'bar', active: 'false')
+        end
+
+        it 'is a list of trait values by group' do
+          expect(subject).to eq [
+            {name: 'active', lastValue: 'true'},
+            {name: 'name', lastValue: 'foo'}
+          ]
+        end
+      end
+    end
+  end
+
+  describe '#trait_for_all_groups' do
+    subject { db.trait_for_all_groups('name').map(&:symbolize_keys) }
+
+    context 'when there are no groups' do
+      it_behaves_like :no_results
+    end
+
+    context 'when there are groups' do
+      let!(:group1) { fixtures.group('1234', id = 1) }
+      let!(:group2) { fixtures.group('5678', id = 2) }
+
+      context 'when the groups have no traits' do
+        it_behaves_like :no_results
+      end
+
+      context 'when the groups have traits' do
+        before do
+          group1.traits(name: 'foo', active: 'true')
+          group2.traits(name: 'bar', active: 'false')
+        end
+
+        it 'is a list of trait values by group' do
+          expect(subject).to eq [
+            {group_id: 1, value: 'foo'},
+            {group_id: 2, value: 'bar'}
+          ]
+        end
+      end
+    end
+  end
+
+  describe '#group_first_seen' do
+    subject { db.group_first_seen(group.id) }
+
+    context 'when the group does not exist' do
+      let(:group) { double(:group, id: 1) }
+
+      it 'is nil' do
+        expect(subject).to be_nil
+      end
+    end
+
+    context 'when the group exists' do
+      let!(:group) { fixtures.group('acme') }
+
+      context 'when the group has no users' do
+        it 'is nil' do
+          expect(subject).to be_nil
+        end
+
+        context 'when the group has the created_at trait' do
+          before { group.traits(created_at: '2018-12-29T00:12:58Z') }
+
+          it 'is the timestamp' do
+            expect(subject).to eq 1546042378000
+          end
+        end
+      end
+
+      context 'when the group has users' do
+        let!(:user1) { fixtures.user('123').group(group) }
+        let!(:user2) { fixtures.user('456').group(group) }
+        let!(:user3) { fixtures.user('789').group(group) }
+
+        context 'when the users do not have the created at trait' do
+          it 'is nil' do
+            expect(subject).to be_nil
+          end
+        end
+
+        context 'when the users have the created at trait' do
+          before do
+            user1.traits(created_at: '2017-01-01T00:00:00Z')
+            user2.traits(created_at: '2019-01-01T00:00:00Z')
+            user3.traits(created_at: '2018-01-01T00:00:00Z')
+          end
+
+          it 'is the time the first user was created at' do
+            expect(subject).to eq 1483228800000
+          end
+
+          context 'when a group created_at trait is available' do
+            before { group.traits(created_at: '2018-12-29T00:12:58Z') }
+
+            it 'takes precedence' do
+              expect(subject).to eq 1546042378000
+            end
+          end
+        end
+      end
+    end
+  end
+
+  describe '#group_last_seen' do
+    subject { db.group_last_seen(group.id, profile.id) }
+
+    context 'when the group does not exist' do
+      let(:group) { double(:group, id: 1) }
+
+      it 'is nil' do
+        expect(subject).to be_nil
+      end
+    end
+
+    context 'when the group exists' do
+      let!(:group) { fixtures.group('acme') }
+
+      context 'when the group has no users' do
+        it 'is nil' do
+          expect(subject).to be_nil
+        end
+      end
+
+      context 'when the group has users' do
+        let!(:user1) { fixtures.user('123').group(group) }
+        let!(:user2) { fixtures.user('456').group(group) }
+        let!(:user3) { fixtures.user('789').group(group) }
+
+        context 'when the users are not part of the profile' do
+          it 'is nil' do
+            expect(subject).to be_nil
+          end
+        end
+
+        context 'when the users are part of the profile' do
+          before do
+            user1.profiles(profile)
+            user3.profiles(profile)
+          end
+
+          context 'when the users are inactive' do
+            it 'is nil' do
+              expect(subject).to be_nil
+            end
+          end
+
+          context 'when the users are active' do
+            before do
+              user1.events_by_day(page_view: -5)
+              user2.events_by_day(page_view: -2) # not part of the profile!
+              user3.events_by_day(page_view: -3)
+            end
+
+            context 'when the event is not part of the scoring profile' do
+              it 'is nil' do
+                expect(subject).to be_nil
+              end
+            end
+
+            context 'when the event is part of the scoring profile' do
+              before { profile.weights(page_view: 10) }
+
+              it 'is the time the group was last active' do
+                expect(subject).to eq Time.now.utc.to_date - 3.days
+              end
+            end
+          end
+        end
+      end
+    end
+  end
+
   describe '#group_blacklist' do
     subject { db.group_blacklist.map(&:symbolize_keys) }
 
     context 'when the blacklist is empty' do
-      it 'is empty' do
-        expect(subject).to be_empty
-      end
+      it_behaves_like :no_results
     end
 
     context 'when the blacklist has groups' do
