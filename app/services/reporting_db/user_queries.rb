@@ -62,7 +62,6 @@ module ReportingDB
     end
 
     def user_search(query, profile_id, limit: 5)
-      # FIXME: test me!
       query(%[
         SELECT
           users.id AS id,
@@ -82,7 +81,7 @@ module ReportingDB
         WHERE LOWER(user_email.last_value) LIKE LOWER(CONCAT('%', ?, '%'))
           OR LOWER(tracking_id) LIKE LOWER(CONCAT('%', ?, '%'))
           OR LOWER(user_name.last_value) LIKE LOWER(CONCAT('%', ?, '%'))
-        ORDER BY score DESC
+        ORDER BY score DESC, users.id
         LIMIT ?
       ], profile_id, query, query, query, limit).to_a
     end
