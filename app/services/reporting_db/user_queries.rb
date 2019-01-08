@@ -213,7 +213,6 @@ module ReportingDB
     end
 
     def count_new_users(profile_id:, segment_id: nil)
-      # FIXME: test me!
       segment = if segment_id
         %[
           AND user_id IN (

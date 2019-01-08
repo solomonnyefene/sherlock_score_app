@@ -496,4 +496,92 @@ RSpec.describe ReportingDB::UserQueries do
       end
     end
   end
+
+  describe '#count_new_users' do
+    let(:options) { {} }
+
+    subject { db.count_new_users(profile_id: profile.id, **options) }
+
+    context 'when there are no users' do
+      it 'is zero' do
+        expect(subject).to eq 0
+      end
+    end
+
+    context 'when there are users' do
+      let!(:user1) { fixtures.user('123', id = 1) }
+      let!(:user2) { fixtures.user('456', id = 2) }
+      let!(:user3) { fixtures.user('789', id = 3) }
+
+      context 'when the users are not in the scoring profile' do
+        it 'is zero' do
+          expect(subject).to eq 0
+        end
+      end
+
+      context 'when the users are part of the scoring profile' do
+        before do
+          user1.profiles(profile)
+          user2.profiles(profile)
+          user3.profiles(profile)
+        end
+
+        context 'when the users are inactive' do
+          it 'is zero' do
+            expect(subject).to eq 0
+          end
+        end
+
+        context 'when some users are active' do
+          before do
+            user1
+              .events_by_day(page_view: [0, 0, 0], sign_up: [0, 0])
+              .events_all_time(page_view: 3, sign_up: 2)
+
+            user2
+              .events_by_day(page_view: [0, -1, -2])
+              .events_all_time(page_view: 3)
+
+            user3
+              .events_by_day(ran_report: 0)
+              .events_all_time(ran_report: 1)
+          end
+
+          it 'is the number of new users' do
+            expect(subject).to eq 2
+          end
+
+          context 'when a user is blacklisted' do
+            before { user1.blacklist }
+
+            it 'is omitted from results' do
+              expect(subject).to eq 1
+            end
+          end
+
+          context 'when a user is part of a blacklisted group' do
+            before { fixtures.group('foobar').users(user1).blacklist }
+
+            it 'is omitted from results' do
+              expect(subject).to eq 1
+            end
+          end
+
+          context 'when including users from a segment' do
+            let(:segment_id) { 23 }
+
+            before do
+              user1.segment(profile, segment_id)
+            end
+
+            let(:options) { {segment_id: segment_id} }
+
+            it 'is the number of users in the segment' do
+              expect(subject).to eq 1
+            end
+          end
+        end
+      end
+    end
+  end
 end
