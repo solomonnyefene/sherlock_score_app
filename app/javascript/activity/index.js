@@ -155,7 +155,7 @@ export default class Activity extends Component {
       },
       {
         id: 'active_users',
-        name: 'Active Users',
+        name: 'Total Users',
         render: ({ activeUsers }) => numeric(activeUsers)
       },
       {
