@@ -354,6 +354,7 @@ module ReportingDB
     end
 
     def trait_for_all_groups(trait_name)
+      # FIXME: should blacklisted groups be excluded?
       query(%[
         SELECT
           group_id,
@@ -365,6 +366,7 @@ module ReportingDB
     end
 
     def group_first_seen(group_id)
+      # FIXME: should blacklisted users be excluded?
       query(%[
         SELECT
           IFNULL(
@@ -389,6 +391,7 @@ module ReportingDB
     end
 
     def group_last_seen(group_id, profile_id)
+      # FIXME: should blacklisted users be excluded?
       query(%[
         SELECT #{last_active_expr} AS last_seen
         FROM user_groups
