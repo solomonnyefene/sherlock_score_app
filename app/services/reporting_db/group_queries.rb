@@ -3,7 +3,10 @@ module ReportingDB
     include Snippets
 
     def groups(profile_id:, display_trait:, trait_scope:, by: 'score', order:'DESC', limit: 50, offset: 0, segment_id: nil, active_groups: false)
-      # FIXME: test me!
+      # FIXME: should this select groups with no users?
+      # FIXME: total_users count is incorrect when active_groups=true
+      # FIXME: should a group be omitted from results if all its users are blacklisted?
+
       segment = if segment_id
         %[
           AND user_groups.group_id IN (
@@ -24,10 +27,10 @@ module ReportingDB
           IFNULL(AVG(IF(score > 0, score, NULL)), 0) AS score,
           AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_yesterday,
           AVG(IF(score_last_period > 0, score_last_period, NULL)) AS score_last_period,
-          AVG(IF(score > 0, score, NULL)) - AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_change,
+          IFNULL(AVG(IF(score > 0, score, NULL)), 0) - IFNULL(AVG(IF(score_yesterday > 0, score_yesterday, NULL)), 0) AS score_change,
           IFNULL(SUM(score), 0) AS total_score,
           COUNT(*) AS total_users,
-          SUM(IF(score > 0, 1, 0)) AS active_users,
+          CAST(SUM(IF(score > 0, 1, 0)) AS UNSIGNED) AS active_users,
           (SUM(IF(score > 0, 1, 0)) / COUNT(*)) AS active_user_percentage,
           groups.tracking_id AS tracking_id,
           group_segments.segments
@@ -54,7 +57,7 @@ module ReportingDB
           #{segment}
           #{active}
         GROUP BY user_groups.group_id
-        ORDER BY `#{escape(by)}` #{escape(order)}
+        ORDER BY `#{escape(by)}` #{escape(order)}, user_groups.group_id
         LIMIT ?
         OFFSET ?
       ], display_trait, display_trait, profile_id, profile_id, limit, offset).to_a
