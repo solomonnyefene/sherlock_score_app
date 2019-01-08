@@ -73,10 +73,11 @@ module Slackbot
       end
 
       def single_account(info)
-        user_list = @db.user_event_breakdown_for_group(info[:id], score.id, {
-          lookback: score.lookback,
+        user_list = @db.users(
+          profile_id: score.id,
+          group_id: info[:id],
           limit: 10
-        })
+        )
         activity = @db.events_by_type(:all, {
           group_id: info[:id],
           profile_id: score.id,
