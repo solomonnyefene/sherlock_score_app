@@ -61,7 +61,7 @@ module ReportingDB
       ], profile_id, limit, offset).to_a
     end
 
-    def user_search(query, profile_id, lookback, limit: 5, offset: 0)
+    def user_search(query, profile_id, limit: 5)
       # FIXME: test me!
       query(%[
         SELECT
@@ -84,8 +84,7 @@ module ReportingDB
           OR LOWER(user_name.last_value) LIKE LOWER(CONCAT('%', ?, '%'))
         ORDER BY score DESC
         LIMIT ?
-        OFFSET ?
-      ], profile_id, query, query, query, limit, offset).to_a
+      ], profile_id, query, query, query, limit).to_a
     end
 
     def user_adoption_rate(profile_id, user_id, lookback)
