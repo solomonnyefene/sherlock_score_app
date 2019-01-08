@@ -437,7 +437,6 @@ module ReportingDB
     end
 
     def group_last_seen(group_id, profile_id)
-      # FIXME: test me!
       query(%[
         SELECT #{last_active_expr} AS last_seen
         FROM user_groups

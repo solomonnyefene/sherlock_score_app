@@ -291,6 +291,67 @@ RSpec.describe ReportingDB::GroupQueries do
     end
   end
 
+  describe '#group_last_seen' do
+    subject { db.group_last_seen(group.id, profile.id) }
+
+    context 'when the group does not exist' do
+      let(:group) { double(:group, id: 1) }
+
+      it 'is nil' do
+        expect(subject).to be_nil
+      end
+    end
+
+    context 'when the group exists' do
+      let!(:group) { fixtures.group('acme') }
+
+      context 'when the group has no users' do
+        it 'is nil' do
+          expect(subject).to be_nil
+        end
+      end
+
+      context 'when the group has users' do
+        let!(:user1) { fixtures.user('123').group(group) }
+        let!(:user2) { fixtures.user('456').group(group) }
+        let!(:user3) { fixtures.user('789').group(group) }
+
+        context 'when the users are not part of the profile' do
+          it 'is nil' do
+            expect(subject).to be_nil
+          end
+        end
+
+        context 'when the users are part of the profile' do
+          before do
+            user1.profiles(profile)
+            user3.profiles(profile)
+          end
+
+          context 'when the users are inactive' do
+            it 'is nil' do
+              expect(subject).to be_nil
+            end
+          end
+
+          context 'when the users are active' do
+            before do
+              user1.events_by_day(page_view: -5)
+              user2.events_by_day(page_view: -2) # not part of the profile!
+              user3.events_by_day(page_view: -3)
+
+              profile.weights(page_view: 10)
+            end
+
+            it 'is the time the group was last active' do
+              expect(subject).to eq Time.now.utc.to_date - 3.days
+            end
+          end
+        end
+      end
+    end
+  end
+
   describe '#group_blacklist' do
     subject { db.group_blacklist.map(&:symbolize_keys) }
 
