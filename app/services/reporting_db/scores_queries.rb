@@ -20,7 +20,8 @@ module ReportingDB
     end
 
     def score_breakdown(profile_id, lookback: 7, by: 'percentage_of_total_score', order: 'DESC')
-      # FIXME: test me!
+      # FIXME: raw_score is eventually consistent but counts are not, so percentage_of_total_score might go over 100%
+
       query(
         %[
           SELECT
@@ -51,7 +52,7 @@ module ReportingDB
             GROUP BY event_id
           ) stats USING (id)
           WHERE profile_id = ?
-          ORDER BY `#{escape(by)}` #{escape(order)}
+          ORDER BY `#{escape(by)}` #{escape(order)}, weight DESC
         ], profile_id, lookback, profile_id, profile_id
       ).to_a
     end
