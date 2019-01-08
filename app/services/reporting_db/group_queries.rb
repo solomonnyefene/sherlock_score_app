@@ -316,7 +316,7 @@ module ReportingDB
       ], event_id, lookback, display_trait, display_trait, profile_id, limit).to_a
     end
 
-    def count_active_users_for_group(group_id, profile_id, lookback: 7)
+    def count_active_users_for_group(group_id, profile_id)
       # FIXME: test me!
       query(%[
         SELECT COUNT(*)

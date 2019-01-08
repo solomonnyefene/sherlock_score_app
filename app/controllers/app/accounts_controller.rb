@@ -48,8 +48,7 @@ module App
         @total_people_count = db.count_total_users_for_group(group_id, @score.id)
         @total_active_people_count = db.count_active_users_for_group(
           group_id,
-          @score.id,
-          lookback: @score.lookback
+          @score.id
         )
         @first_seen = db.group_first_seen(group_id)
         @last_seen = db.group_last_seen(group_id, @score.id)
