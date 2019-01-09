@@ -119,7 +119,7 @@ module ReportingDB
       ], profile_id, lookback, query, limit).to_a
     end
 
-    def events_by_type(type, profile_id:, lookback:, by: 'active_users', order: 'DESC', limit: 50, offset: 0, group_id: nil, group_segment: nil, user_segment: nil, active_users: false)
+    def events_by_type(type, profile_id:, lookback:, by: 'active_users', order: 'DESC', limit: 50, offset: 0, group_id: nil, group_segment: nil, user_id: nil, user_segment: nil, active_users: false)
       # FIXME: active_users should be renamed to total_users
 
       table = case lookback.to_i
@@ -147,6 +147,15 @@ module ReportingDB
               end
 
       group = "AND group_id = #{escape(group_id)}" if group_id
+
+      user  = if user_id
+                "AND user_id = #{escape(user_id)}"
+              else
+                %[
+                  AND user_id NOT IN (#{BLACKLISTED_USERS})
+                  AND (group_id IS NULL OR group_id NOT IN (#{BLACKLISTED_GROUPS}))    
+                ]
+              end
 
       segment = if group_segment
                   %[
@@ -198,8 +207,7 @@ module ReportingDB
             LEFT JOIN user_calculations USING (user_id, profile_id)
             LEFT JOIN user_groups USING (user_id)
             WHERE profile_id = ?
-              AND user_id NOT IN (#{BLACKLISTED_USERS})
-              AND (group_id IS NULL OR group_id NOT IN (#{BLACKLISTED_GROUPS}))
+              #{user}
               #{active}
               #{group}
               #{segment}
@@ -218,8 +226,7 @@ module ReportingDB
           LEFT JOIN user_calculations USING (user_id, profile_id)
           LEFT JOIN user_groups USING (user_id)
           WHERE profile_id = ?
-            AND user_id NOT IN (#{BLACKLISTED_USERS})
-            AND (group_id IS NULL OR group_id NOT IN (#{BLACKLISTED_GROUPS}))
+            #{user}
             #{active}
             #{group}
             #{segment}
