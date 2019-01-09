@@ -575,6 +575,131 @@ RSpec.describe ReportingDB::GroupQueries do
     end
   end
 
+  describe '#count_groups' do
+    let(:options) { {} }
+
+    subject { db.count_groups(profile_id: profile.id, **options) }
+
+    context 'when there are no groups' do
+      it 'is zero' do
+        expect(subject).to eq 0
+      end
+    end
+
+    context 'when there are groups' do
+      let!(:group1) { fixtures.group('acme') }
+      let!(:group2) { fixtures.group('abc') }
+      let!(:group3) { fixtures.group('xyz') }
+
+      context 'when there are no users' do
+        it 'is zero' do
+          expect(subject).to eq 0
+        end
+      end
+
+      context 'when there are users' do
+        let!(:user1) { fixtures.user('123') }
+        let!(:user2) { fixtures.user('456') }
+        let!(:user3) { fixtures.user('000') }
+        let!(:user4) { fixtures.user('010') }
+
+        context 'when the groups have no users' do
+          it 'is zero' do
+            expect(subject).to eq 0
+          end
+        end
+
+        context 'when the users belong to groups' do
+          before do
+            group1.users(user1, user2)
+            group2.users(user3)
+          end
+
+          context 'when the users do not belong to the profile' do
+            it 'is zero' do
+              expect(subject).to eq 0
+            end
+          end
+
+          context 'when the users belong to the profile' do
+            before do
+              user1.profiles(profile)
+              user2.profiles(profile)
+              user3.profiles(profile)
+              user4.profiles(profile)
+            end
+
+            it 'is the number of groups that have profile users' do
+              expect(subject).to eq 2
+            end
+
+            context 'when only considering active groups' do
+              let(:options) { {active_groups: true} }
+
+              context 'when no groups are active' do
+                it 'is zero' do
+                  expect(subject).to eq 0
+                end
+              end
+
+              context 'when a group is active' do
+                before { user3.score(profile, score: 0.5) } # => only group2 is active
+
+                it 'is the number of active groups' do
+                  expect(subject).to eq 1
+                end
+              end
+            end
+
+            context 'when only considering groups from a segment' do
+              let(:options) { {segment_id: 23} }
+
+              context 'when no groups belong to the segment' do
+                it 'is zero' do
+                  expect(subject).to eq 0
+                end
+              end
+
+              context 'when a group belongs to the segment' do
+                before { group2.segment(profile, 23) }
+
+                it 'is the number of groups in the segment' do
+                  expect(subject).to eq 1
+                end
+              end
+            end
+
+            context 'when a group is blacklisted' do
+              before { group2.blacklist }
+
+              it 'is omitted' do
+                expect(subject).to eq 1
+              end
+            end
+
+            context 'when a user is blacklisted' do
+              context 'when the user belongs to a group that has other non-blacklisted users' do
+                before { user1.blacklist }
+
+                it 'does not affect count' do
+                  expect(subject).to eq 2
+                end
+              end
+
+              context 'when the user is the only member of a group' do
+                before { user3.blacklist }
+
+                it 'is omitted count' do
+                  expect(subject).to eq 1
+                end
+              end
+            end
+          end
+        end
+      end
+    end
+  end
+
   describe '#count_active_users_for_group' do
     subject { db.count_active_users_for_group(group.id, profile.id) }
 

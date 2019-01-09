@@ -246,36 +246,32 @@ module ReportingDB
     end
 
     def count_groups(profile_id:, segment_id: nil, active_groups: false)
-      # FIXME: test me!
-      if active_groups
-        return query(%[
-          SELECT COUNT(DISTINCT group_id)
-          FROM user_groups
-          INNER JOIN user_calculations USING (user_id)
-          WHERE score > 0
-            AND profile_id = ?
-            AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
-            AND user_groups.group_id NOT IN (#{BLACKLISTED_GROUPS})
-        ], profile_id).first.values.first.to_i
-      end
+      # FIXME: should groups with no users be counted?
+      # FIXME: should groups made up of only backlisted users be counted?
 
-      segment_select = segment_id.nil? ? '' : %[
-        AND group_id IN (
-          SELECT group_id
-          FROM segment_current_groups
-          WHERE segment_id = #{escape(segment_id)}
-            AND profile_id = #{escape(profile_id)}
-        )
-      ]
+      active = 'AND score > 0' if active_groups
+
+      segment = if segment_id
+                  %[
+                    AND group_id IN (
+                      SELECT group_id
+                      FROM segment_current_groups
+                      WHERE segment_id = #{escape(segment_id)}
+                        AND profile_id = #{escape(profile_id)}
+                    )
+                  ]
+                end
 
       query(%[
         SELECT COUNT(DISTINCT group_id)
         FROM user_groups
         INNER JOIN profile_users USING (user_id)
+        LEFT JOIN user_calculations USING (user_id, profile_id)
         WHERE profile_id = ?
-          AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
-          AND user_groups.group_id NOT IN (#{BLACKLISTED_GROUPS})
-          #{segment_select}
+          AND user_id NOT IN (#{BLACKLISTED_USERS})
+          AND group_id NOT IN (#{BLACKLISTED_GROUPS})
+          #{active}
+          #{segment}
       ], profile_id).first.values.first.to_i
     end
 
