@@ -19,7 +19,6 @@ module ReportingDB
     end
 
     def find_event(id, profile_id:, lookback:)
-      # FIXME: test me!
       table = case lookback.to_i
               when -1
                 'user_event_counts_all_time'
