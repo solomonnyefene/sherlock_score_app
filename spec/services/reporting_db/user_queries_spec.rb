@@ -415,6 +415,114 @@ RSpec.describe ReportingDB::UserQueries do
     end
   end
 
+  describe '#user_adoption_rate' do
+    let(:lookback) { 7 }
+
+    subject { db.user_adoption_rate(profile.id, user.id, lookback).symbolize_keys }
+
+    context 'when the user does not exist' do
+      let(:user) { double(:user, id: 1) }
+
+      it 'is a set of zero counts' do
+        expect(subject).to eq(
+          scoring_profile_events: 0,
+          overall_scored_events: 0,
+          recently_scored_events: 0
+        )
+      end
+
+      context 'when the user exists and is active' do
+        let(:user) { fixtures.user('123') }
+
+        before do
+          user.events_by_day(
+            page_view: [-1, -3, -8],
+            signed_up: [0],
+            ran_report: [-8],
+          ).events_all_time(
+            page_view: 3,
+            signed_up: 1,
+            ran_report: 1
+          )
+        end
+
+        context 'when the events are not scored events' do
+          it 'is a set of zero counts' do
+            expect(subject).to eq(
+              scoring_profile_events: 0,
+              overall_scored_events: 0,
+              recently_scored_events: 0
+            )
+          end
+        end
+
+        context 'when the events are scored events' do
+          before do
+            profile.weights(page_view: 1, signed_up: 10, ran_report: 100, setup_integration: 1000)
+          end
+
+          context 'when lookback is one week' do
+            it 'is a set of counts' do
+              expect(subject).to eq(
+                scoring_profile_events: 4,
+                overall_scored_events: 3,
+                recently_scored_events: 2 # page_view + signed_up
+              )
+            end
+          end
+
+          context 'when lookback is 30 days' do
+            let(:lookback) { 30 }
+
+            it 'is a set of counts' do
+              expect(subject).to eq(
+                scoring_profile_events: 4,
+                overall_scored_events: 3,
+                recently_scored_events: 3 # page_view + signed_up + ran_report
+              )
+            end
+          end
+
+          context 'when lookback is today only' do
+            let(:lookback) { 0 }
+
+            it 'is a set of counts' do
+              expect(subject).to eq(
+                scoring_profile_events: 4,
+                overall_scored_events: 3,
+                recently_scored_events: 1 # signed_up
+              )
+            end
+
+            context 'when the user is blacklisted' do
+              before { user.blacklist }
+
+              it 'is included in results' do
+                expect(subject).to eq(
+                  scoring_profile_events: 4,
+                  overall_scored_events: 3,
+                  recently_scored_events: 1
+                )
+              end
+            end
+
+            context 'when the user is part of a blacklisted group' do
+              before { fixtures.group('acme').users(user).blacklist }
+
+              it 'is included in results' do
+                expect(subject).to eq(
+                  scoring_profile_events: 4,
+                  overall_scored_events: 3,
+                  recently_scored_events: 1
+                )
+              end
+            end
+          end
+        end
+      end
+    end
+  end
+
   describe '#count_users' do
     let(:options) { {} }
 

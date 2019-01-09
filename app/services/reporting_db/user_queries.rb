@@ -88,7 +88,7 @@ module ReportingDB
     end
 
     def user_adoption_rate(profile_id, user_id, lookback)
-      # FIXME: test me!
+      # FIXME: should this include events from today?
       query(%[
         SELECT
           COUNT(DISTINCT event_weights.event_id) AS scoring_profile_events,
