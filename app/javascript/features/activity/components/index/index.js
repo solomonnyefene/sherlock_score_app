@@ -17,7 +17,7 @@ const path = ({ scoresStore, lookback, scope }) => {
   const scoreId = scoresStore.currentScoreId;
   const url = `/app/scores/${scoreId}/events`;
 
-  return `${url}?lookback=${lookback}&scope=${scope}&by=active_users`;
+  return `${url}?lookback=${lookback}&scope=${scope}&by=total_users`;
 };
 
 const shouldUpdate = (prevProps, props) => (
