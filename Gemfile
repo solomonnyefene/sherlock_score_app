@@ -16,8 +16,6 @@ gem 'devise_invitable', '~> 1.7.0'
 gem 'dotenv-rails', '~> 2.2.1'
 gem 'faraday', '~> 0.13.1'
 gem 'faraday_middleware', '~> 0.12.2'
-gem 'graphql'
-gem 'graphql-guard'
 gem 'hashie', '~> 3.5.6'
 gem 'iso8601', '~> 0.9'
 gem 'jb', '~> 0.4.1'
@@ -58,5 +56,3 @@ group :test do
   gem 'database_cleaner'
   gem 'shoulda-matchers', '~> 3.1.2'
 end
-
-gem 'graphiql-rails', group: :development

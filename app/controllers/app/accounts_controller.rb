@@ -12,7 +12,7 @@ module App
     def index
       authorize! :read, @score
 
-      with_reporting_db do |db|
+      ReportingDB::Connection.for_product(@score.product) do |db|
         @total = db.count_groups(
           segment_id: @segment_id,
           active_groups: @active_groups,
@@ -35,7 +35,7 @@ module App
 
       product = @score.product
 
-      with_reporting_db do |db|
+      ReportingDB::Connection.for_product(@score.product) do |db|
         group_id = params.require(:id)
 
         @name = db.group_name(
@@ -68,7 +68,7 @@ module App
     def stats
       authorize! :read, @score
 
-      with_reporting_db do |db|
+      ReportingDB::Connection.for_product(@score.product) do |db|
         @total_accounts = db.count_groups(
           segment_id: @segment_id,
           active_groups: @active_groups,
@@ -92,7 +92,7 @@ module App
     def segments
       authorize! :read, @score
 
-      with_reporting_db do |db|
+      ReportingDB::Connection.for_product(@score.product) do |db|
         @segments = @score.segments
           .account
           .for_lookback(@score.lookback)
@@ -107,25 +107,6 @@ module App
       end
     end
 
-    def breakdown
-      authorize! :read, @score
-
-      @sort_params = sort_params(default_by: 'total_score')
-      @lookback = params[:lookback] || DEFAULT_LOOKBACK
-      breakdown_params = {
-        profile_id: @score.id,
-        lookback: @lookback,
-        group_segment: @segment_id,
-        active_users: true,
-        **@sort_params
-      }
-
-      with_reporting_db do |db|
-        @total = db.count_events
-        @events = db.events_by_type(:all, **breakdown_params)
-      end
-    end
-
     private
 
     def map_active_groups_segment
@@ -133,24 +114,13 @@ module App
       @active_groups = params[:segment] === '-1'
     end
 
-    def with_reporting_db(&_block)
-      product = @score.product
-      db = ReportingDB::Connection.new(product.reporting_database, product.timezone)
-
-      begin
-        yield db
-      ensure
-        db.close
-      end
-    end
-
     def query_params
       params.permit(:limit, :offset, :order, :by).to_h.symbolize_keys
     end
 
-    def sort_params(default_by: DEFAULT_BY)
+    def sort_params
       {
-        by: params[:by] || default_by,
+        by: params[:by] || DEFAULT_BY,
         order: params[:order] || DEFAULT_ORDER,
         limit: params[:limit] || DEFAULT_LIMIT,
         offset: params[:offset] || DEFAULT_OFFSET
