@@ -117,9 +117,6 @@ GEM
       rake
     globalid (0.4.1)
       activesupport (>= 4.2.0)
-    graphiql-rails (1.4.10)
-      railties
-      sprockets-rails
     hashdiff (0.3.7)
     hashie (3.5.6)
     http (2.2.2)
@@ -350,7 +347,6 @@ DEPENDENCIES
   factory_bot_rails (~> 4.8.2)
   faraday (~> 0.13.1)
   faraday_middleware (~> 0.12.2)
-  graphiql-rails
   hashie (~> 3.5.6)
   iso8601 (~> 0.9)
   jb (~> 0.4.1)
@@ -384,4 +380,4 @@ DEPENDENCIES
   webpacker-react (~> 0.3.2)
 
 BUNDLED WITH
-   1.16.6
+   1.16.1
