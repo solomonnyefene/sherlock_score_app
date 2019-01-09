@@ -184,19 +184,33 @@ module ReportingDB
           events.id,
           name,
           IFNULL(active_users, 0) AS active_users,
-          IFNULL(total_events, 0) AS total_events,
+          IFNULL(CAST(total_events AS UNSIGNED), 0) AS total_events,
           IFNULL(avg_times_per_user, 0.0) AS avg_times_per_user,
           IFNULL(avg_score, 0.0) AS avg_score,
           weight,
           IFNULL(weight * total_events, 0) AS total_score,
-          IFNULL(active_groups, 0) AS active_groups
+          IFNULL(active_groups, 0) AS active_groups,
+          IFNULL(weight * total_events / (
+            SELECT SUM(count * weight)
+            FROM profile_users
+            INNER JOIN #{table} eut USING (user_id)
+            INNER JOIN event_weights USING (event_id, profile_id)
+            LEFT JOIN user_calculations USING (user_id, profile_id)
+            LEFT JOIN user_groups USING (user_id)
+            WHERE profile_id = ?
+              AND user_id NOT IN (#{BLACKLISTED_USERS})
+              AND (group_id IS NULL OR group_id NOT IN (#{BLACKLISTED_GROUPS}))
+              #{active}
+              #{group}
+              #{segment}
+          ), 0.0) AS percentage_of_total_score
         FROM events
         LEFT JOIN (
           SELECT
             event_id AS id,
             COUNT(DISTINCT group_id) AS active_groups,
             COUNT(*) AS active_users,
-            CAST(SUM(count) AS UNSIGNED) AS total_events,
+            SUM(count) AS total_events,
             SUM(count) / COUNT(*) as avg_times_per_user,
             AVG(score) AS avg_score
           FROM profile_users
@@ -216,7 +230,7 @@ module ReportingDB
         ORDER BY `#{escape(by)}` #{escape(order)}, id
         LIMIT ?
         OFFSET ?
-      ], profile_id, profile_id, limit, offset).to_a
+      ], profile_id, profile_id, profile_id, limit, offset).to_a
     end
   end
 end

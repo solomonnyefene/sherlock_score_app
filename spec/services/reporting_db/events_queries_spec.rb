@@ -467,7 +467,8 @@ RSpec.describe ReportingDB::EventsQueries do
               avg_score: 0.0,
               weight: nil,
               total_score: 0,
-              active_groups: 0
+              active_groups: 0,
+              percentage_of_total_score: 0.0
             },
             {
               id: 2,
@@ -478,7 +479,8 @@ RSpec.describe ReportingDB::EventsQueries do
               avg_score: 0.0,
               weight: nil,
               total_score: 0,
-              active_groups: 0
+              active_groups: 0,
+              percentage_of_total_score: 0.0
             },
             {
               id: 3,
@@ -489,7 +491,8 @@ RSpec.describe ReportingDB::EventsQueries do
               avg_score: 0.0,
               weight: nil,
               total_score: 0,
-              active_groups: 0
+              active_groups: 0,
+              percentage_of_total_score: 0.0
             }
           ]
         end
@@ -513,7 +516,8 @@ RSpec.describe ReportingDB::EventsQueries do
                 avg_score: 0.0,
                 weight: nil,
                 total_score: 0,
-                active_groups: 0
+                active_groups: 0,
+                percentage_of_total_score: 0.0
               },
               {
                 id: 2,
@@ -524,7 +528,8 @@ RSpec.describe ReportingDB::EventsQueries do
                 avg_score: 0.0,
                 weight: nil,
                 total_score: 0,
-                active_groups: 0
+                active_groups: 0,
+                percentage_of_total_score: 0.0
               },
               {
                 id: 3,
@@ -535,7 +540,8 @@ RSpec.describe ReportingDB::EventsQueries do
                 avg_score: 0.0,
                 weight: nil,
                 total_score: 0,
-                active_groups: 0
+                active_groups: 0,
+                percentage_of_total_score: 0.0
               }
             ]
           end
@@ -599,7 +605,8 @@ RSpec.describe ReportingDB::EventsQueries do
                   avg_score: 0.0,
                   weight: nil,
                   total_score: 0,
-                  active_groups: 0
+                  active_groups: 0,
+                  percentage_of_total_score: 0.0
                 },
                 {
                   id: 2,
@@ -610,7 +617,8 @@ RSpec.describe ReportingDB::EventsQueries do
                   avg_score: 0.0,
                   weight: 5,
                   total_score: 0,
-                  active_groups: 0
+                  active_groups: 0,
+                  percentage_of_total_score: 0.0
                 },
                 {
                   id: 3,
@@ -621,7 +629,8 @@ RSpec.describe ReportingDB::EventsQueries do
                   avg_score: 0.0,
                   weight: 20,
                   total_score: 0,
-                  active_groups: 0
+                  active_groups: 0,
+                  percentage_of_total_score: 0.0
                 }
               ]
             end
@@ -647,7 +656,8 @@ RSpec.describe ReportingDB::EventsQueries do
                     avg_score: 0.5,
                     weight: 20,
                     total_score: 120,
-                    active_groups: 2
+                    active_groups: 2,
+                    percentage_of_total_score: 1.0
                   },
                   {
                     id: 1,
@@ -658,7 +668,8 @@ RSpec.describe ReportingDB::EventsQueries do
                     avg_score: 1.0,
                     weight: nil,
                     total_score: 0,
-                    active_groups: 1
+                    active_groups: 1,
+                    percentage_of_total_score: 0.0
                   },
                   {
                     id: 2,
@@ -669,7 +680,8 @@ RSpec.describe ReportingDB::EventsQueries do
                     avg_score: 0.0,
                     weight: 5,
                     total_score: 0,
-                    active_groups: 0
+                    active_groups: 0,
+                    percentage_of_total_score: 0.0
                   }
                 ]
               end
@@ -688,7 +700,8 @@ RSpec.describe ReportingDB::EventsQueries do
                       avg_score: 0.75,
                       weight: nil,
                       total_score: 0,
-                      active_groups: 1
+                      active_groups: 1,
+                      percentage_of_total_score: 0.0
                     },
                     {
                       id: 2,
@@ -698,8 +711,9 @@ RSpec.describe ReportingDB::EventsQueries do
                       avg_times_per_user: 4.0,
                       avg_score: 0.0,
                       weight: 5,
-                      total_score: 20.0,
-                      active_groups: 1
+                      total_score: 20,
+                      active_groups: 1,
+                      percentage_of_total_score: 0.5
                     },
                     {
                       id: 3,
@@ -710,7 +724,8 @@ RSpec.describe ReportingDB::EventsQueries do
                       avg_score: 0.5,
                       weight: 20,
                       total_score: 20,
-                      active_groups: 0
+                      active_groups: 0,
+                      percentage_of_total_score: 0.5
                     }
                   ]
                 end
@@ -734,7 +749,8 @@ RSpec.describe ReportingDB::EventsQueries do
                           avg_score: 0.75,
                           weight: nil,
                           total_score: 0,
-                          active_groups: 1
+                          active_groups: 1,
+                          percentage_of_total_score: 0.0
                         },
                         {
                           id: 2,
@@ -744,8 +760,9 @@ RSpec.describe ReportingDB::EventsQueries do
                           avg_times_per_user: 4.0,
                           avg_score: 0.0,
                           weight: 5,
-                          total_score: 20.0,
-                          active_groups: 1
+                          total_score: 20,
+                          active_groups: 1,
+                          percentage_of_total_score: 0.5
                         }
                       ]
                     end
@@ -764,8 +781,9 @@ RSpec.describe ReportingDB::EventsQueries do
                           avg_times_per_user: 4.0,
                           avg_score: 0.0,
                           weight: 5,
-                          total_score: 20.0,
-                          active_groups: 1
+                          total_score: 20,
+                          active_groups: 1,
+                          percentage_of_total_score: 0.5
                         },
                         {
                           id: 3,
@@ -776,7 +794,8 @@ RSpec.describe ReportingDB::EventsQueries do
                           avg_score: 0.5,
                           weight: 20,
                           total_score: 20,
-                          active_groups: 0
+                          active_groups: 0,
+                          percentage_of_total_score: 0.5
                         }
                       ]
                     end
@@ -803,7 +822,8 @@ RSpec.describe ReportingDB::EventsQueries do
                             avg_score: 0.75,
                             weight: nil,
                             total_score: 0,
-                            active_groups: 1
+                            active_groups: 1,
+                            percentage_of_total_score: 0.0
                           },
                           {
                             id: 3,
@@ -814,7 +834,8 @@ RSpec.describe ReportingDB::EventsQueries do
                             avg_score: 0.5,
                             weight: 20,
                             total_score: 20,
-                            active_groups: 0
+                            active_groups: 0,
+                            percentage_of_total_score: 0.5
                           },
                           {
                             id: 2,
@@ -824,8 +845,9 @@ RSpec.describe ReportingDB::EventsQueries do
                             avg_times_per_user: 4.0,
                             avg_score: 0.0,
                             weight: 5,
-                            total_score: 20.0,
-                            active_groups: 1
+                            total_score: 20,
+                            active_groups: 1,
+                            percentage_of_total_score: 0.5
                           }
                         ]
                       end
@@ -844,8 +866,9 @@ RSpec.describe ReportingDB::EventsQueries do
                             avg_times_per_user: 4.0,
                             avg_score: 0.0,
                             weight: 5,
-                            total_score: 20.0,
-                            active_groups: 1
+                            total_score: 20,
+                            active_groups: 1,
+                            percentage_of_total_score: 0.5
                           },
                           {
                             id: 3,
@@ -856,7 +879,8 @@ RSpec.describe ReportingDB::EventsQueries do
                             avg_score: 0.5,
                             weight: 20,
                             total_score: 20,
-                            active_groups: 0
+                            active_groups: 0,
+                            percentage_of_total_score: 0.5
                           },
                           {
                             id: 1,
@@ -867,7 +891,8 @@ RSpec.describe ReportingDB::EventsQueries do
                             avg_score: 0.75,
                             weight: nil,
                             total_score: 0,
-                            active_groups: 1
+                            active_groups: 1,
+                            percentage_of_total_score: 0.0
                           }
                         ]
                       end
@@ -888,8 +913,9 @@ RSpec.describe ReportingDB::EventsQueries do
                         avg_times_per_user: 4.0,
                         avg_score: 0.0,
                         weight: 5,
-                        total_score: 20.0,
-                        active_groups: 1
+                        total_score: 20,
+                        active_groups: 1,
+                        percentage_of_total_score: 0.5
                       },
                       {
                         id: 3,
@@ -900,7 +926,8 @@ RSpec.describe ReportingDB::EventsQueries do
                         avg_score: 0.5,
                         weight: 20,
                         total_score: 20,
-                        active_groups: 0
+                        active_groups: 0,
+                        percentage_of_total_score: 0.5
                       }
                     ]
                   end
@@ -920,7 +947,8 @@ RSpec.describe ReportingDB::EventsQueries do
                         avg_score: 0.75,
                         weight: nil,
                         total_score: 0,
-                        active_groups: 1
+                        active_groups: 1,
+                        percentage_of_total_score: 0.0
                       }
                     ]
                   end
@@ -940,7 +968,8 @@ RSpec.describe ReportingDB::EventsQueries do
                         avg_score: 1.0,
                         weight: nil,
                         total_score: 0,
-                        active_groups: 1
+                        active_groups: 1,
+                        percentage_of_total_score: 0.0
                       },
                       {
                         id: 2,
@@ -951,7 +980,8 @@ RSpec.describe ReportingDB::EventsQueries do
                         avg_score: 0.0,
                         weight: 5,
                         total_score: 20.0,
-                        active_groups: 1
+                        active_groups: 1,
+                        percentage_of_total_score: 1.0
                       },
                       {
                         id: 3,
@@ -962,7 +992,8 @@ RSpec.describe ReportingDB::EventsQueries do
                         avg_score: 0.0,
                         weight: 20,
                         total_score: 0,
-                        active_groups: 0
+                        active_groups: 0,
+                        percentage_of_total_score: 0.0
                       }
                     ]
                   end
@@ -982,7 +1013,8 @@ RSpec.describe ReportingDB::EventsQueries do
                         avg_score: 1.0,
                         weight: nil,
                         total_score: 0,
-                        active_groups: 1
+                        active_groups: 1,
+                        percentage_of_total_score: 0.0
                       },
                       {
                         id: 2,
@@ -993,7 +1025,8 @@ RSpec.describe ReportingDB::EventsQueries do
                         avg_score: 0.0,
                         weight: 5,
                         total_score: 20.0,
-                        active_groups: 1
+                        active_groups: 1,
+                        percentage_of_total_score: 1.0
                       },
                       {
                         id: 3,
@@ -1004,7 +1037,8 @@ RSpec.describe ReportingDB::EventsQueries do
                         avg_score: 0.0,
                         weight: 20,
                         total_score: 0,
-                        active_groups: 0
+                        active_groups: 0,
+                        percentage_of_total_score: 0.0
                       }
                     ]
                   end
@@ -1025,7 +1059,8 @@ RSpec.describe ReportingDB::EventsQueries do
                       avg_score: 0.5,
                       weight: nil,
                       total_score: 0,
-                      active_groups: 2
+                      active_groups: 2,
+                      percentage_of_total_score: 0.0
                     },
                     {
                       id: 3,
@@ -1036,7 +1071,8 @@ RSpec.describe ReportingDB::EventsQueries do
                       avg_score: 0.5,
                       weight: 20,
                       total_score: 120,
-                      active_groups: 2
+                      active_groups: 2,
+                      percentage_of_total_score: 120.0/190.0
                     },
                     {
                       id: 2,
@@ -1046,8 +1082,9 @@ RSpec.describe ReportingDB::EventsQueries do
                       avg_times_per_user: 7.0,
                       avg_score: 0.25,
                       weight: 5,
-                      total_score: 70.0,
-                      active_groups: 1
+                      total_score: 70,
+                      active_groups: 1,
+                      percentage_of_total_score: 70.0/190.0
                     }
                   ]
                 end
@@ -1068,7 +1105,8 @@ RSpec.describe ReportingDB::EventsQueries do
                         avg_score: 0.75,
                         weight: nil,
                         total_score: 0,
-                        active_groups: 1
+                        active_groups: 1,
+                        percentage_of_total_score: 0.0
                       },
                       {
                         id: 3,
@@ -1079,7 +1117,8 @@ RSpec.describe ReportingDB::EventsQueries do
                         avg_score: 0.75,
                         weight: 20,
                         total_score: 60,
-                        active_groups: 1
+                        active_groups: 1,
+                        percentage_of_total_score: 60.0/110.0
                       },
                       {
                         id: 2,
@@ -1089,8 +1128,9 @@ RSpec.describe ReportingDB::EventsQueries do
                         avg_times_per_user: 10.0,
                         avg_score: 0.5,
                         weight: 5,
-                        total_score: 50.0,
-                        active_groups: 0
+                        total_score: 50,
+                        active_groups: 0,
+                        percentage_of_total_score: 50.0/110.0
                       }
                     ]
                   end
@@ -1115,7 +1155,8 @@ RSpec.describe ReportingDB::EventsQueries do
                         avg_score: 0.75,
                         weight: nil,
                         total_score: 0,
-                        active_groups: 1
+                        active_groups: 1,
+                        percentage_of_total_score: 0.0
                       },
                       {
                         id: 3,
@@ -1126,7 +1167,8 @@ RSpec.describe ReportingDB::EventsQueries do
                         avg_score: 0.75,
                         weight: 20,
                         total_score: 60,
-                        active_groups: 1
+                        active_groups: 1,
+                        percentage_of_total_score: 60.0/110.0
                       },
                       {
                         id: 2,
@@ -1136,8 +1178,9 @@ RSpec.describe ReportingDB::EventsQueries do
                         avg_times_per_user: 10.0,
                         avg_score: 0.5,
                         weight: 5,
-                        total_score: 50.0,
-                        active_groups: 0
+                        total_score: 50,
+                        active_groups: 0,
+                        percentage_of_total_score: 50.0/110.0
                       }
                     ]
                   end
@@ -1159,7 +1202,8 @@ RSpec.describe ReportingDB::EventsQueries do
                         avg_score: 1.0,
                         weight: nil,
                         total_score: 0,
-                        active_groups: 1
+                        active_groups: 1,
+                        percentage_of_total_score: 0.0
                       },
                       {
                         id: 3,
@@ -1170,7 +1214,8 @@ RSpec.describe ReportingDB::EventsQueries do
                         avg_score: 1.0,
                         weight: 20,
                         total_score: 20,
-                        active_groups: 1
+                        active_groups: 1,
+                        percentage_of_total_score: 1.0
                       },
                       {
                         id: 2,
@@ -1180,8 +1225,9 @@ RSpec.describe ReportingDB::EventsQueries do
                         avg_times_per_user: 0.0,
                         avg_score: 0.0,
                         weight: 5,
-                        total_score: 0.0,
-                        active_groups: 0
+                        total_score: 0,
+                        active_groups: 0,
+                        percentage_of_total_score: 0.0
                       }
                     ]
                   end
@@ -1203,7 +1249,8 @@ RSpec.describe ReportingDB::EventsQueries do
                         avg_score: 1.0,
                         weight: nil,
                         total_score: 0,
-                        active_groups: 1
+                        active_groups: 1,
+                        percentage_of_total_score: 0.0
                       },
                       {
                         id: 3,
@@ -1214,7 +1261,8 @@ RSpec.describe ReportingDB::EventsQueries do
                         avg_score: 1.0,
                         weight: 20,
                         total_score: 20,
-                        active_groups: 1
+                        active_groups: 1,
+                        percentage_of_total_score: 1.0
                       },
                       {
                         id: 2,
@@ -1225,7 +1273,8 @@ RSpec.describe ReportingDB::EventsQueries do
                         avg_score: 0.0,
                         weight: 5,
                         total_score: 0.0,
-                        active_groups: 0
+                        active_groups: 0,
+                        percentage_of_total_score: 0.0
                       }
                     ]
                   end
