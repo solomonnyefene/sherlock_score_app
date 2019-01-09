@@ -43,8 +43,7 @@ Queries::Event = GraphQL::ObjectType.define do
       db.find_event(
         args.id,
         profile_id: score.id,
-        score_lookback: score.lookback,
-        event_lookback: args.lookback || score.lookback
+        lookback: args.lookback || score.lookback
       )
     }
   end
@@ -69,8 +68,7 @@ Queries::Event = GraphQL::ObjectType.define do
       results = db.events_by_type(
         args.filter.downcase,
         profile_id: score.id,
-        score_lookback: score.lookback,
-        event_lookback: args.lookback || score.lookback,
+        lookback: args.lookback || score.lookback,
         limit: args.first,
         offset: args.after,
         by: args.by,

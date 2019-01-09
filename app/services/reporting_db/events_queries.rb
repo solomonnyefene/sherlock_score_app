@@ -2,25 +2,70 @@ module ReportingDB
   module EventsQueries
     include Snippets
 
-    def events_by_type(type, **options)
-      # FIXME: test me!
-      case type&.to_sym
-      when :scored
-        pull_events(events: :weighted, **options)
-      when :nonscored
-        pull_events(events: :unweighted, **options)
-      when :all
-        pull_events(events: nil, **options)
-      end
+    def count_events
+      query('SELECT COUNT(*) FROM events').first.values.first.to_i
     end
 
-    def find_event(id, **options)
-      # FIXME: test me!
-      pull_events(events: id.to_i, **options).first
+    def find_event(id, profile_id:, lookback:)
+      table = case lookback.to_i
+              when -1
+                'user_event_counts_all_time'
+              when 0
+                %[
+                  (
+                    SELECT user_id, SUM(count) AS count
+                    FROM user_event_counts_by_day
+                    WHERE days_since_epoch = #{today}
+                      AND event_id = #{escape(id)}
+                    GROUP BY 1
+                  )
+                ]
+              else
+                %[
+                  (
+                    SELECT user_id, SUM(count) AS count
+                    FROM user_event_counts_by_day
+                    WHERE days_since_epoch >= #{today} - #{escape(lookback)}
+                      AND days_since_epoch < #{today}
+                      AND event_id = #{escape(id)}
+                    GROUP BY 1
+                  )
+                ]
+              end
+
+      query(%[
+        SELECT
+          id,
+          name,
+          IFNULL(total_users, 0) AS total_users,
+          IFNULL(total_events, 0) AS total_events,
+          IFNULL(avg_times_per_user, 0.0) AS avg_times_per_user,
+          IFNULL(avg_score, 0.0) AS avg_score,
+          IFNULL(weight * total_events, 0) AS total_score
+        FROM events
+        LEFT JOIN (
+          SELECT
+            COUNT(*) AS total_users,
+            CAST(SUM(count) AS UNSIGNED) AS total_events,
+            SUM(count) / COUNT(*) as avg_times_per_user,
+            AVG(score) AS avg_score
+          FROM profile_users
+          INNER JOIN #{table} eut USING (user_id)
+          LEFT JOIN user_calculations USING (user_id, profile_id)
+          LEFT JOIN user_groups USING (user_id)
+          WHERE profile_id = ?
+            AND user_id NOT IN (#{BLACKLISTED_USERS})
+            AND (group_id IS NULL OR group_id NOT IN (#{BLACKLISTED_GROUPS}))
+        ) event_scores ON 1=1
+        LEFT JOIN event_weights ON event_id = ? AND profile_id = ?
+        WHERE id = ?
+      ], profile_id, id, profile_id, id).first
     end
 
     def over_time_for_event(event_id:, profile_id:)
-      # FIXME: test me!
+      # FIXME: check for off-by-one error
+      # FIXME: review whether counts for today should be included
+
       query(%[
         SELECT
           weeks_ago,
@@ -74,22 +119,18 @@ module ReportingDB
       ], profile_id, lookback, query, limit).to_a
     end
 
-    private
+    def events_by_type(type, profile_id:, lookback:, by: 'active_users', order: 'DESC', limit: 50, offset: 0, group_id: nil, group_segment: nil, user_segment: nil, active_users: false)
+      # FIXME: active_users should be renamed to total_users
 
-    def pull_events(profile_id:, score_lookback:, event_lookback:, events:, by: 'active_users', order: 'DESC', limit: 50, offset: 0, group_id: nil, group_segment: nil, user_segment: nil, count: false, active_users: false)
-      event_lookback = event_lookback.to_i
-
-      single_event_filter = "AND event_id = #{escape(events)}" if events.is_a?(Integer)
-
-      table = if event_lookback == -1
+      table = case lookback.to_i
+              when -1
                 'user_event_counts_all_time'
-              elsif event_lookback == 0
+              when 0
                 %[
                   (
                     SELECT user_id, event_id, SUM(count) AS count
                     FROM user_event_counts_by_day
                     WHERE days_since_epoch = #{today}
-                    #{single_event_filter}
                     GROUP BY event_id, user_id
                   )
                 ]
@@ -98,25 +139,18 @@ module ReportingDB
                   (
                     SELECT user_id, event_id, SUM(count) AS count
                     FROM user_event_counts_by_day
-                    WHERE days_since_epoch >= #{today} - #{escape(event_lookback)}
+                    WHERE days_since_epoch >= #{today} - #{escape(lookback)}
                       AND days_since_epoch < #{today}
-                    #{single_event_filter}
                     GROUP BY event_id, user_id
                   )
                 ]
               end
 
-      args = [profile_id, profile_id]
-
-      group = if group_id
-                "group_id = #{escape(group_id)}"
-              else
-                '1=1'
-              end
+      group = "AND group_id = #{escape(group_id)}" if group_id
 
       segment = if group_segment
                   %[
-                    group_id IN (
+                    AND group_id IN (
                       SELECT group_id
                       FROM segment_current_groups
                       WHERE segment_id = #{escape(group_segment)}
@@ -125,80 +159,78 @@ module ReportingDB
                   ]
                 elsif user_segment
                   %[
-                    user_id IN (
+                    AND user_id IN (
                       SELECT user_id
                       FROM segment_current_users
                       WHERE segment_id = #{escape(user_segment)}
                         AND profile_id = #{escape(profile_id)}
                     )
                   ]
-                else
-                  '1=1'
                 end
 
-
-      where = if events.is_a?(Integer)
-                args.push(events)
-                'events.id = ?'
-              elsif events == :weighted
-                args.push(profile_id)
-                'events.id IN (SELECT event_id FROM event_weights WHERE profile_id = ?)'
-              elsif events == :unweighted
-                args.push(profile_id)
-                'events.id NOT IN (SELECT event_id FROM event_weights WHERE profile_id = ?)'
+      where = case type&.to_sym
+              when :scored
+                "events.id IN (SELECT event_id FROM event_weights WHERE profile_id = #{escape(profile_id)})"
+              when :nonscored
+                "events.id NOT IN (SELECT event_id FROM event_weights WHERE profile_id = #{escape(profile_id)})"
               else
                 '1=1'
               end
 
-      sort = count ? '' : %[
-        ORDER BY `#{escape(by)}` #{escape(order)}
-        LIMIT #{escape(limit)}
-        OFFSET #{escape(offset)}
-      ]
-
-      select = count ? 'COUNT(events.id)' : %[
-        events.id,
-        name,
-        IFNULL(active_users, 0) AS active_users,
-        IFNULL(total_events, 0) AS total_events,
-        IFNULL(avg_times_per_user, 0) AS avg_times_per_user,
-        IFNULL(avg_score, 0) AS avg_score,
-        event_weights.weight AS weight,
-        IFNULL(event_weights.weight, 0) * IFNULL(total_events, 0) AS total_score,
-        IFNULL(active_groups, 0) AS active_groups
-      ]
-
-      join = active_users ? 'INNER JOIN' : 'LEFT JOIN'
+      active = 'AND score > 0' if active_users
 
       query(%[
-        SELECT #{select}
+        SELECT
+          events.id,
+          name,
+          IFNULL(active_users, 0) AS active_users,
+          IFNULL(CAST(total_events AS UNSIGNED), 0) AS total_events,
+          IFNULL(avg_times_per_user, 0.0) AS avg_times_per_user,
+          IFNULL(avg_score, 0.0) AS avg_score,
+          weight,
+          IFNULL(weight * total_events, 0) AS total_score,
+          IFNULL(active_groups, 0) AS active_groups,
+          IFNULL(weight * total_events / (
+            SELECT SUM(count * weight)
+            FROM profile_users
+            INNER JOIN #{table} eut USING (user_id)
+            INNER JOIN event_weights USING (event_id, profile_id)
+            LEFT JOIN user_calculations USING (user_id, profile_id)
+            LEFT JOIN user_groups USING (user_id)
+            WHERE profile_id = ?
+              AND user_id NOT IN (#{BLACKLISTED_USERS})
+              AND (group_id IS NULL OR group_id NOT IN (#{BLACKLISTED_GROUPS}))
+              #{active}
+              #{group}
+              #{segment}
+          ), 0.0) AS percentage_of_total_score
         FROM events
         LEFT JOIN (
           SELECT
             event_id AS id,
             COUNT(DISTINCT group_id) AS active_groups,
-            COUNT(eut.user_id) AS active_users,
-            CAST(SUM(count) AS UNSIGNED) AS total_events,
-            SUM(count) / COUNT(eut.user_id) as avg_times_per_user,
+            COUNT(*) AS active_users,
+            SUM(count) AS total_events,
+            SUM(count) / COUNT(*) as avg_times_per_user,
             AVG(score) AS avg_score
           FROM profile_users
           INNER JOIN #{table} eut USING (user_id)
-          #{join} user_calculations USING (user_id, profile_id)
+          LEFT JOIN user_calculations USING (user_id, profile_id)
           LEFT JOIN user_groups USING (user_id)
           WHERE profile_id = ?
             AND user_id NOT IN (#{BLACKLISTED_USERS})
-            AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
-            AND raw_score > 0
-            AND #{group}
-            AND #{segment}
+            AND (group_id IS NULL OR group_id NOT IN (#{BLACKLISTED_GROUPS}))
+            #{active}
+            #{group}
+            #{segment}
           GROUP BY event_id
         ) event_scores USING (id)
-        LEFT JOIN event_weights
-        ON events.id = event_weights.event_id
-        AND event_weights.profile_id = ?
+        LEFT JOIN event_weights ON events.id = event_weights.event_id AND event_weights.profile_id = ?
         WHERE #{where}
-        #{sort}
-      ], *args).to_a
+        ORDER BY `#{escape(by)}` #{escape(order)}, id
+        LIMIT ?
+        OFFSET ?
+      ], profile_id, profile_id, profile_id, limit, offset).to_a
     end
   end
 end

@@ -84,19 +84,14 @@ module App
       @lookback = params[:lookback] || DEFAULT_LOOKBACK
       breakdown_params = {
         profile_id: @score.id,
-        score_lookback: @score.lookback,
-        event_lookback: @lookback,
+        lookback: @lookback,
         user_segment: @segment_id,
         active_users: @active_users,
         **@sort_params
       }
 
       with_reporting_db do |db|
-        @total = db.events_by_type(
-          :all,
-          count: true,
-          **breakdown_params
-        ).first.values.first.to_i
+        @total = db.count_events
         @events = db.events_by_type(:all, **breakdown_params)
       end
     end
