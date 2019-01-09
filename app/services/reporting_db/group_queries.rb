@@ -245,7 +245,7 @@ module ReportingDB
       ], display_trait, display_trait, group_id).first.try(:[], 'name')
     end
 
-    def count_groups(profile_id:, segment_id: nil, active_groups: false, lookback: nil)
+    def count_groups(profile_id:, segment_id: nil, active_groups: false)
       # FIXME: test me!
       if active_groups
         return query(%[
