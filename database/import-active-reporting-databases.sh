@@ -15,5 +15,5 @@ psql score-app-rails_development -c "COPY (\
 ) TO STDOUT WITH CSV" | while IFS= read -r database;
 do
     echo "Importing $database..."
-    sh "$DIR/import-reporting-database.sh" $database < /dev/null
+    "$DIR/import-reporting-database.sh" $database < /dev/null
 done
