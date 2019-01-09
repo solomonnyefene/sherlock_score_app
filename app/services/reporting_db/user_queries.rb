@@ -108,7 +108,9 @@ module ReportingDB
     end
 
     def user_stats(profile_id, lookback, segment_id: nil, active_users: false)
-      # FIXME: test me!
+      # FIXME: should the adoption rate calculations and avg_unique_events include inactive users (score = 0)?
+      # FIXME: should the event counts include today?
+
       segment = if segment_id
         %[
           AND users.id IN (
@@ -124,19 +126,19 @@ module ReportingDB
 
       query(%[
         SELECT
-          SUM(IF(score, 1, 0)) AS active_users,
-          SUM(IF(score_yesterday, 1, 0)) AS active_users_yesterday,
-          AVG(IF(score, score, NULL)) AS avg_score,
-          AVG(IF(score_yesterday, score_yesterday, NULL)) AS avg_score_yesterday,
-          AVG(IF(score, events.count, NULL)) AS avg_unique_events,
-          (
+          IFNULL(CAST(SUM(IF(score, 1, 0)) AS UNSIGNED), 0) AS active_users,
+          IFNULL(CAST(SUM(IF(score_yesterday, 1, 0)) AS UNSIGNED), 0) AS active_users_yesterday,
+          IFNULL(AVG(IF(score, score, NULL)), 0.0) AS avg_score,
+          IFNULL(AVG(IF(score_yesterday, score_yesterday, NULL)), 0.0) AS avg_score_yesterday,
+          IFNULL(AVG(IF(score, events.count, NULL)), 0.0) AS avg_unique_events,
+          IFNULL(
             AVG(IF(score, events.count, NULL)) /
             (SELECT count(*) FROM event_weights WHERE profile_id = ?)
-          ) AS avg_overall_adoption_rate,
-          (
+          , 0.0) AS avg_overall_adoption_rate,
+          IFNULL(
             AVG(IF(score, events_by_day.count, NULL)) /
             (SELECT count(*) FROM event_weights WHERE profile_id = ?)
-          ) AS avg_adoption_rate
+          , 0.0) AS avg_adoption_rate
         FROM users
         INNER JOIN profile_users ON profile_users.user_id = users.id
         LEFT JOIN user_calculations USING (user_id, profile_id)

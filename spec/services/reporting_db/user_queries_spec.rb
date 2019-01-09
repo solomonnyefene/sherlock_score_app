@@ -523,6 +523,183 @@ RSpec.describe ReportingDB::UserQueries do
     end
   end
 
+  describe '#user_stats' do
+    let(:lookback) { 7 }
+    let(:options) { {} }
+
+    subject { db.user_stats(profile.id, lookback, **options).symbolize_keys }
+
+    let(:empty_stats) do
+      {
+        active_users: 0,
+        active_users_yesterday: 0,
+        avg_score: 0.0,
+        avg_score_yesterday: 0.0,
+        avg_unique_events: 0.0,
+        avg_overall_adoption_rate: 0.0,
+        avg_adoption_rate: 0.0
+      }
+    end
+
+    context 'when there are no users' do
+      it 'is an empty set of stats' do
+        expect(subject).to eq empty_stats
+      end
+    end
+
+    context 'when there are users' do
+      let!(:user1) { fixtures.user('123') }
+      let!(:user2) { fixtures.user('456') }
+      let!(:user3) { fixtures.user('789') }
+      let!(:user4) { fixtures.user('000') }
+
+      context 'when the users are inactive' do
+        it 'is an empty set of stats' do
+          expect(subject).to eq empty_stats
+        end
+      end
+
+      context 'when the users are active' do
+        before do
+          user1
+            .events_by_day(page_view: [-1, -3, -8], signed_up: 0)
+            .events_all_time(page_view: 3, signed_up: 1, ran_report: 10)
+            .score(profile, score: 1.0, score_yesterday: 0.0)
+
+          user2
+            .events_by_day(ran_report: -8)
+            .events_all_time(ran_report: 1)
+            .score(profile, score: 0.0, score_yesterday: 0.25)
+
+          user3
+            .events_by_day(page_view: 0)
+            .events_all_time(page_view: 1)
+            .score(profile, score: 0.5, score_yesterday: 0.0)
+
+          user4
+            .events_by_day(page_view: [0, -1, -30])
+            .events_all_time(page_view: 3)
+        end
+
+        context 'when the users are not part of the profile' do
+          it 'is an empty set of stats' do
+            expect(subject).to eq empty_stats
+          end
+        end
+
+        context 'when users are part of the profile' do
+          before do
+            user1.profiles(profile)
+            user2.profiles(profile)
+            user3.profiles(profile)
+            # user4 is not part of the profile
+          end
+
+          context 'when there are no scored events' do
+            it 'is user stats' do
+              expect(subject).to eq(
+                active_users: 2,
+                active_users_yesterday: 1,
+                avg_score: 0.75,
+                avg_score_yesterday: 0.25,
+                avg_unique_events: 0.0,
+                avg_overall_adoption_rate: 0.0,
+                avg_adoption_rate: 0.0
+              )
+            end
+          end
+
+          context 'when there are scored events' do
+            before do
+              profile.weights(page_view: 1, signed_up: 10, ran_report: 100, setup_integration: 1000)
+            end
+
+            it 'is user stats' do
+              expect(subject).to eq(
+                active_users: 2,
+                active_users_yesterday: 1,
+                avg_score: 0.75,
+                avg_score_yesterday: 0.25,
+                avg_unique_events: 2.0,
+                avg_overall_adoption_rate: 0.5,
+                avg_adoption_rate: 0.25
+              )
+            end
+
+            context 'when only considering active users' do
+              let(:options) { {active_users: true} }
+
+              it 'is active user stats' do
+                expect(subject).to eq(
+                  active_users: 2,
+                  active_users_yesterday: 0, # user2 is excluded
+                  avg_score: 0.75,
+                  avg_score_yesterday: 0.0,
+                  avg_unique_events: 2.0,
+                  avg_overall_adoption_rate: 0.5,
+                  avg_adoption_rate: 0.25
+                )
+              end
+            end
+
+            context 'when only considering users from a segment' do
+              let(:options) { {segment_id: 23} }
+
+              before do
+                user1.segment(profile, 23)
+                user3.segment(profile, 23)
+              end
+
+              it 'is is stats for users in the segment' do
+                expect(subject).to eq(
+                  active_users: 2,
+                  active_users_yesterday: 0, # user2 is excluded
+                  avg_score: 0.75,
+                  avg_score_yesterday: 0.0,
+                  avg_unique_events: 2.0,
+                  avg_overall_adoption_rate: 0.5,
+                  avg_adoption_rate: 0.25
+                )
+              end
+            end
+
+            context 'when a user is blacklisted' do
+              before { user2.blacklist }
+
+              it 'is omitted from the stats' do
+                expect(subject).to eq(
+                  active_users: 2,
+                  active_users_yesterday: 0,
+                  avg_score: 0.75,
+                  avg_score_yesterday: 0.0,
+                  avg_unique_events: 2.0,
+                  avg_overall_adoption_rate: 0.5,
+                  avg_adoption_rate: 0.25
+                )
+              end
+            end
+
+            context 'when a user is part of a blacklisted group' do
+              before { fixtures.group('acme').users(user2).blacklist }
+
+              it 'is omitted from the stats' do
+                expect(subject).to eq(
+                  active_users: 2,
+                  active_users_yesterday: 0,
+                  avg_score: 0.75,
+                  avg_score_yesterday: 0.0,
+                  avg_unique_events: 2.0,
+                  avg_overall_adoption_rate: 0.5,
+                  avg_adoption_rate: 0.25
+                )
+              end
+            end
+          end
+        end
+      end
+    end
+  end
+
   describe '#count_users' do
     let(:options) { {} }
 
