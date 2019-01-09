@@ -2,18 +2,6 @@ module ReportingDB
   module EventsQueries
     include Snippets
 
-    def events_by_type(type, **options)
-      # FIXME: inline pull_events
-      case type&.to_sym
-      when :scored
-        pull_events(events: :weighted, **options)
-      when :nonscored
-        pull_events(events: :unweighted, **options)
-      when :all
-        pull_events(events: nil, **options)
-      end
-    end
-
     def count_events
       query('SELECT COUNT(*) FROM events').first.values.first.to_i
     end
@@ -129,9 +117,7 @@ module ReportingDB
       ], profile_id, lookback, query, limit).to_a
     end
 
-    private
-
-    def pull_events(profile_id:, lookback:, events:, by: 'active_users', order: 'DESC', limit: 50, offset: 0, group_id: nil, group_segment: nil, user_segment: nil, active_users: false)
+    def events_by_type(type, profile_id:, lookback:, by: 'active_users', order: 'DESC', limit: 50, offset: 0, group_id: nil, group_segment: nil, user_segment: nil, active_users: false)
       # FIXME: active_users should be renamed to total_users
 
       table = case lookback.to_i
@@ -180,9 +166,10 @@ module ReportingDB
                   ]
                 end
 
-      where = if events == :weighted
+      where = case type&.to_sym
+              when :scored
                 "events.id IN (SELECT event_id FROM event_weights WHERE profile_id = #{escape(profile_id)})"
-              elsif events == :unweighted
+              when :nonscored
                 "events.id NOT IN (SELECT event_id FROM event_weights WHERE profile_id = #{escape(profile_id)})"
               else
                 '1=1'
