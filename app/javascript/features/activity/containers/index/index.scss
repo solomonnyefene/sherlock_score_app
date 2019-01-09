@@ -1,0 +1,32 @@
+@import '../../../../lib/ui_common/score_theme.scss';
+
+.container {
+  padding: 32px;
+
+  a {
+    color: $blueMidnight;
+  }
+
+  .tableContainer {
+    width: 100%;
+    background-color: $white;
+    border: 1px solid $borderColor;
+
+    h1.selectContainer {
+      font-size: 18px;
+      color: $blueMidnight;
+      margin: 25px;
+      position: relative;
+
+      .select {
+        position: absolute;
+        top: 50%;
+        right: 0;
+        transform: translateY(-50%);
+        color: $darkTextColor;
+        font-size: 16px;
+        font-weight: 400;
+      }
+    }
+  }
+}

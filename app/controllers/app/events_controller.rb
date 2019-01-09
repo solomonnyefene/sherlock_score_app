@@ -26,7 +26,7 @@ module App
 
       with_reporting_db do |db|
         @total = 0
-        @events = db.events_by_type(:all, **breakdown_params)
+        @events = db.events_by_type(params[:scope] || :all, **breakdown_params)
       end
     end
 

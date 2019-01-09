@@ -151,7 +151,7 @@ export default class ActivityTable extends React.Component {
         id: 'adoption',
         name: `${scopeName} Adoption`,
         width: 250,
-        tooltip: `Adoption = Percentage of ${scopeName}s in this segment that performed this event.`,
+        tooltip: `Percentage of ${scopeName}s in this segment that performed this event.`,
         render: ({ value }) => (
           <NumberCell
             value={
