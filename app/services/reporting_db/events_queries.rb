@@ -3,6 +3,8 @@ module ReportingDB
     include Snippets
 
     def count_events
+      # FIXME: should take filters into consideration
+      # when we use this for pagination
       query('SELECT COUNT(*) FROM events').first.values.first.to_i
     end
 
@@ -119,9 +121,7 @@ module ReportingDB
       ], profile_id, lookback, query, limit).to_a
     end
 
-    def events_by_type(type, profile_id:, lookback:, by: 'active_users', order: 'DESC', limit: 50, offset: 0, group_id: nil, group_segment: nil, user_segment: nil, active_users: false)
-      # FIXME: active_users should be renamed to total_users
-
+    def events_by_type(type, profile_id:, lookback:, by: 'total_users', order: 'DESC', limit: 50, offset: 0, group_id: nil, group_segment: nil, user_id: nil, user_segment: nil, active_users: false)
       table = case lookback.to_i
               when -1
                 'user_event_counts_all_time'
@@ -146,7 +146,17 @@ module ReportingDB
                 ]
               end
 
-      group = "AND group_id = #{escape(group_id)}" if group_id
+      user  = if user_id
+                "AND user_id = #{escape(user_id)}"
+              else
+                "AND user_id NOT IN (#{BLACKLISTED_USERS})"
+              end
+
+      group = if group_id
+                "AND group_id = #{escape(group_id)}"
+              elsif !user_id
+                "AND (group_id IS NULL OR group_id NOT IN (#{BLACKLISTED_GROUPS}))"
+              end
 
       segment = if group_segment
                   %[
@@ -183,13 +193,13 @@ module ReportingDB
         SELECT
           events.id,
           name,
-          IFNULL(active_users, 0) AS active_users,
+          IFNULL(total_users, 0) AS total_users,
           IFNULL(CAST(total_events AS UNSIGNED), 0) AS total_events,
           IFNULL(avg_times_per_user, 0.0) AS avg_times_per_user,
           IFNULL(avg_score, 0.0) AS avg_score,
           weight,
           IFNULL(weight * total_events, 0) AS total_score,
-          IFNULL(active_groups, 0) AS active_groups,
+          IFNULL(total_groups, 0) AS total_groups,
           IFNULL(weight * total_events / (
             SELECT SUM(count * weight)
             FROM profile_users
@@ -198,18 +208,17 @@ module ReportingDB
             LEFT JOIN user_calculations USING (user_id, profile_id)
             LEFT JOIN user_groups USING (user_id)
             WHERE profile_id = ?
-              AND user_id NOT IN (#{BLACKLISTED_USERS})
-              AND (group_id IS NULL OR group_id NOT IN (#{BLACKLISTED_GROUPS}))
-              #{active}
+              #{user}
               #{group}
+              #{active}
               #{segment}
           ), 0.0) AS percentage_of_total_score
         FROM events
         LEFT JOIN (
           SELECT
             event_id AS id,
-            COUNT(DISTINCT group_id) AS active_groups,
-            COUNT(*) AS active_users,
+            COUNT(DISTINCT group_id) AS total_groups,
+            COUNT(*) AS total_users,
             SUM(count) AS total_events,
             SUM(count) / COUNT(*) as avg_times_per_user,
             AVG(score) AS avg_score
@@ -218,10 +227,9 @@ module ReportingDB
           LEFT JOIN user_calculations USING (user_id, profile_id)
           LEFT JOIN user_groups USING (user_id)
           WHERE profile_id = ?
-            AND user_id NOT IN (#{BLACKLISTED_USERS})
-            AND (group_id IS NULL OR group_id NOT IN (#{BLACKLISTED_GROUPS}))
-            #{active}
+            #{user}
             #{group}
+            #{active}
             #{segment}
           GROUP BY event_id
         ) event_scores USING (id)

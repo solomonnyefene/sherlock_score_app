@@ -1,0 +1,67 @@
+import React from 'react';
+
+import Heading from 'components/layout/heading';
+import Select from 'components/km_select';
+import Index from 'features/activity/components/index/index';
+import styles from './index.scss';
+
+const LOOKBACK_OPTIONS = [
+  { name: 'Today', key: 0 },
+  { name: 'Yesterday', key: 1 },
+  { name: 'Last 7 days', key: 7 },
+  { name: 'Last 30 days', key: 30 },
+  { name: 'Last 90 days', key: 90 },
+  { name: 'Ever', key: -1 }
+];
+
+const SCOPE_OPTIONS = [
+  { name: 'All events', key: 'all' },
+  { name: 'Scored events', key: 'scored' },
+  { name: 'Non-scored events', key: 'nonscored' },
+];
+
+
+export default class ActivityIndexContainer extends React.Component {
+  state = {
+    scope: 'scored',
+    lookback: 7
+  };
+
+  onLookbackChange = ({ key }) => {
+    this.setState({ lookback: key })
+  };
+
+  onScopeChange = ({ key }) => {
+    this.setState({ scope: key })
+  };
+
+  render() {
+    return (
+      <div>
+        <Heading>Activity</Heading>
+        <div className={styles.container}>
+          <div className={styles.tableContainer}>
+            <h1 className={styles.selectContainer}>
+              <div className={styles.select}>
+                <Select
+                  options={LOOKBACK_OPTIONS}
+                  value={this.state.lookback}
+                  onChange={this.onLookbackChange}
+                />
+              </div>
+              <Select
+                options={SCOPE_OPTIONS}
+                value={this.state.scope}
+                onChange={this.onScopeChange}
+              />
+            </h1>
+            <Index
+              scope={this.state.scope}
+              lookback={this.state.lookback}
+            />
+          </div>
+        </div>
+      </div>
+    );
+  }
+}

@@ -83,7 +83,7 @@ class ComparisonBaseContainer extends React.Component {
     const events = lookup ? lookup.results : [];
 
     const mappedEvents = map(events, event => {
-      const avgTimes = event[`active_${scope}s`];
+      const avgTimes = event[`total_${scope}s`];
 
       return {
         id: event.id,

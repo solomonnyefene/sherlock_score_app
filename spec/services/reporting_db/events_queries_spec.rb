@@ -461,37 +461,37 @@ RSpec.describe ReportingDB::EventsQueries do
             {
               id: 1,
               name: 'page_view',
-              active_users: 0,
+              total_users: 0,
               total_events: 0,
               avg_times_per_user: 0.0,
               avg_score: 0.0,
               weight: nil,
               total_score: 0,
-              active_groups: 0,
+              total_groups: 0,
               percentage_of_total_score: 0.0
             },
             {
               id: 2,
               name: 'signed_up',
-              active_users: 0,
+              total_users: 0,
               total_events: 0,
               avg_times_per_user: 0.0,
               avg_score: 0.0,
               weight: nil,
               total_score: 0,
-              active_groups: 0,
+              total_groups: 0,
               percentage_of_total_score: 0.0
             },
             {
               id: 3,
               name: 'ran_report',
-              active_users: 0,
+              total_users: 0,
               total_events: 0,
               avg_times_per_user: 0.0,
               avg_score: 0.0,
               weight: nil,
               total_score: 0,
-              active_groups: 0,
+              total_groups: 0,
               percentage_of_total_score: 0.0
             }
           ]
@@ -510,37 +510,37 @@ RSpec.describe ReportingDB::EventsQueries do
               {
                 id: 1,
                 name: 'page_view',
-                active_users: 0,
+                total_users: 0,
                 total_events: 0,
                 avg_times_per_user: 0.0,
                 avg_score: 0.0,
                 weight: nil,
                 total_score: 0,
-                active_groups: 0,
+                total_groups: 0,
                 percentage_of_total_score: 0.0
               },
               {
                 id: 2,
                 name: 'signed_up',
-                active_users: 0,
+                total_users: 0,
                 total_events: 0,
                 avg_times_per_user: 0.0,
                 avg_score: 0.0,
                 weight: nil,
                 total_score: 0,
-                active_groups: 0,
+                total_groups: 0,
                 percentage_of_total_score: 0.0
               },
               {
                 id: 3,
                 name: 'ran_report',
-                active_users: 0,
+                total_users: 0,
                 total_events: 0,
                 avg_times_per_user: 0.0,
                 avg_score: 0.0,
                 weight: nil,
                 total_score: 0,
-                active_groups: 0,
+                total_groups: 0,
                 percentage_of_total_score: 0.0
               }
             ]
@@ -599,37 +599,37 @@ RSpec.describe ReportingDB::EventsQueries do
                 {
                   id: 1,
                   name: 'page_view',
-                  active_users: 0,
+                  total_users: 0,
                   total_events: 0,
                   avg_times_per_user: 0.0,
                   avg_score: 0.0,
                   weight: nil,
                   total_score: 0,
-                  active_groups: 0,
+                  total_groups: 0,
                   percentage_of_total_score: 0.0
                 },
                 {
                   id: 2,
                   name: 'signed_up',
-                  active_users: 0,
+                  total_users: 0,
                   total_events: 0,
                   avg_times_per_user: 0.0,
                   avg_score: 0.0,
                   weight: 5,
                   total_score: 0,
-                  active_groups: 0,
+                  total_groups: 0,
                   percentage_of_total_score: 0.0
                 },
                 {
                   id: 3,
                   name: 'ran_report',
-                  active_users: 0,
+                  total_users: 0,
                   total_events: 0,
                   avg_times_per_user: 0.0,
                   avg_score: 0.0,
                   weight: 20,
                   total_score: 0,
-                  active_groups: 0,
+                  total_groups: 0,
                   percentage_of_total_score: 0.0
                 }
               ]
@@ -650,37 +650,37 @@ RSpec.describe ReportingDB::EventsQueries do
                   {
                     id: 3,
                     name: 'ran_report',
-                    active_users: 3,
+                    total_users: 3,
                     total_events: 6,
                     avg_times_per_user: 2.0,
                     avg_score: 0.5,
                     weight: 20,
                     total_score: 120,
-                    active_groups: 2,
+                    total_groups: 2,
                     percentage_of_total_score: 1.0
                   },
                   {
                     id: 1,
                     name: 'page_view',
-                    active_users: 1,
+                    total_users: 1,
                     total_events: 4,
                     avg_times_per_user: 4.0,
                     avg_score: 1.0,
                     weight: nil,
                     total_score: 0,
-                    active_groups: 1,
+                    total_groups: 1,
                     percentage_of_total_score: 0.0
                   },
                   {
                     id: 2,
                     name: 'signed_up',
-                    active_users: 0,
+                    total_users: 0,
                     total_events: 0,
                     avg_times_per_user: 0.0,
                     avg_score: 0.0,
                     weight: 5,
                     total_score: 0,
-                    active_groups: 0,
+                    total_groups: 0,
                     percentage_of_total_score: 0.0
                   }
                 ]
@@ -694,37 +694,37 @@ RSpec.describe ReportingDB::EventsQueries do
                     {
                       id: 1,
                       name: 'page_view',
-                      active_users: 2,
+                      total_users: 2,
                       total_events: 2,
                       avg_times_per_user: 1.0,
                       avg_score: 0.75,
                       weight: nil,
                       total_score: 0,
-                      active_groups: 1,
+                      total_groups: 1,
                       percentage_of_total_score: 0.0
                     },
                     {
                       id: 2,
                       name: 'signed_up',
-                      active_users: 1,
+                      total_users: 1,
                       total_events: 4,
                       avg_times_per_user: 4.0,
                       avg_score: 0.0,
                       weight: 5,
                       total_score: 20,
-                      active_groups: 1,
+                      total_groups: 1,
                       percentage_of_total_score: 0.5
                     },
                     {
                       id: 3,
                       name: 'ran_report',
-                      active_users: 1,
+                      total_users: 1,
                       total_events: 1,
                       avg_times_per_user: 1.0,
                       avg_score: 0.5,
                       weight: 20,
                       total_score: 20,
-                      active_groups: 0,
+                      total_groups: 0,
                       percentage_of_total_score: 0.5
                     }
                   ]
@@ -743,25 +743,25 @@ RSpec.describe ReportingDB::EventsQueries do
                         {
                           id: 1,
                           name: 'page_view',
-                          active_users: 2,
+                          total_users: 2,
                           total_events: 2,
                           avg_times_per_user: 1.0,
                           avg_score: 0.75,
                           weight: nil,
                           total_score: 0,
-                          active_groups: 1,
+                          total_groups: 1,
                           percentage_of_total_score: 0.0
                         },
                         {
                           id: 2,
                           name: 'signed_up',
-                          active_users: 1,
+                          total_users: 1,
                           total_events: 4,
                           avg_times_per_user: 4.0,
                           avg_score: 0.0,
                           weight: 5,
                           total_score: 20,
-                          active_groups: 1,
+                          total_groups: 1,
                           percentage_of_total_score: 0.5
                         }
                       ]
@@ -776,25 +776,25 @@ RSpec.describe ReportingDB::EventsQueries do
                         {
                           id: 2,
                           name: 'signed_up',
-                          active_users: 1,
+                          total_users: 1,
                           total_events: 4,
                           avg_times_per_user: 4.0,
                           avg_score: 0.0,
                           weight: 5,
                           total_score: 20,
-                          active_groups: 1,
+                          total_groups: 1,
                           percentage_of_total_score: 0.5
                         },
                         {
                           id: 3,
                           name: 'ran_report',
-                          active_users: 1,
+                          total_users: 1,
                           total_events: 1,
                           avg_times_per_user: 1.0,
                           avg_score: 0.5,
                           weight: 20,
                           total_score: 20,
-                          active_groups: 0,
+                          total_groups: 0,
                           percentage_of_total_score: 0.5
                         }
                       ]
@@ -816,37 +816,37 @@ RSpec.describe ReportingDB::EventsQueries do
                           {
                             id: 1,
                             name: 'page_view',
-                            active_users: 2,
+                            total_users: 2,
                             total_events: 2,
                             avg_times_per_user: 1.0,
                             avg_score: 0.75,
                             weight: nil,
                             total_score: 0,
-                            active_groups: 1,
+                            total_groups: 1,
                             percentage_of_total_score: 0.0
                           },
                           {
                             id: 3,
                             name: 'ran_report',
-                            active_users: 1,
+                            total_users: 1,
                             total_events: 1,
                             avg_times_per_user: 1.0,
                             avg_score: 0.5,
                             weight: 20,
                             total_score: 20,
-                            active_groups: 0,
+                            total_groups: 0,
                             percentage_of_total_score: 0.5
                           },
                           {
                             id: 2,
                             name: 'signed_up',
-                            active_users: 1,
+                            total_users: 1,
                             total_events: 4,
                             avg_times_per_user: 4.0,
                             avg_score: 0.0,
                             weight: 5,
                             total_score: 20,
-                            active_groups: 1,
+                            total_groups: 1,
                             percentage_of_total_score: 0.5
                           }
                         ]
@@ -861,37 +861,37 @@ RSpec.describe ReportingDB::EventsQueries do
                           {
                             id: 2,
                             name: 'signed_up',
-                            active_users: 1,
+                            total_users: 1,
                             total_events: 4,
                             avg_times_per_user: 4.0,
                             avg_score: 0.0,
                             weight: 5,
                             total_score: 20,
-                            active_groups: 1,
+                            total_groups: 1,
                             percentage_of_total_score: 0.5
                           },
                           {
                             id: 3,
                             name: 'ran_report',
-                            active_users: 1,
+                            total_users: 1,
                             total_events: 1,
                             avg_times_per_user: 1.0,
                             avg_score: 0.5,
                             weight: 20,
                             total_score: 20,
-                            active_groups: 0,
+                            total_groups: 0,
                             percentage_of_total_score: 0.5
                           },
                           {
                             id: 1,
                             name: 'page_view',
-                            active_users: 2,
+                            total_users: 2,
                             total_events: 2,
                             avg_times_per_user: 1.0,
                             avg_score: 0.75,
                             weight: nil,
                             total_score: 0,
-                            active_groups: 1,
+                            total_groups: 1,
                             percentage_of_total_score: 0.0
                           }
                         ]
@@ -908,25 +908,25 @@ RSpec.describe ReportingDB::EventsQueries do
                       {
                         id: 2,
                         name: 'signed_up',
-                        active_users: 1,
+                        total_users: 1,
                         total_events: 4,
                         avg_times_per_user: 4.0,
                         avg_score: 0.0,
                         weight: 5,
                         total_score: 20,
-                        active_groups: 1,
+                        total_groups: 1,
                         percentage_of_total_score: 0.5
                       },
                       {
                         id: 3,
                         name: 'ran_report',
-                        active_users: 1,
+                        total_users: 1,
                         total_events: 1,
                         avg_times_per_user: 1.0,
                         avg_score: 0.5,
                         weight: 20,
                         total_score: 20,
-                        active_groups: 0,
+                        total_groups: 0,
                         percentage_of_total_score: 0.5
                       }
                     ]
@@ -941,13 +941,13 @@ RSpec.describe ReportingDB::EventsQueries do
                       {
                         id: 1,
                         name: 'page_view',
-                        active_users: 2,
+                        total_users: 2,
                         total_events: 2,
                         avg_times_per_user: 1.0,
                         avg_score: 0.75,
                         weight: nil,
                         total_score: 0,
-                        active_groups: 1,
+                        total_groups: 1,
                         percentage_of_total_score: 0.0
                       }
                     ]
@@ -962,37 +962,37 @@ RSpec.describe ReportingDB::EventsQueries do
                       {
                         id: 1,
                         name: 'page_view',
-                        active_users: 1,
+                        total_users: 1,
                         total_events: 1,
                         avg_times_per_user: 1.0,
                         avg_score: 1.0,
                         weight: nil,
                         total_score: 0,
-                        active_groups: 1,
+                        total_groups: 1,
                         percentage_of_total_score: 0.0
                       },
                       {
                         id: 2,
                         name: 'signed_up',
-                        active_users: 1,
+                        total_users: 1,
                         total_events: 4,
                         avg_times_per_user: 4.0,
                         avg_score: 0.0,
                         weight: 5,
                         total_score: 20.0,
-                        active_groups: 1,
+                        total_groups: 1,
                         percentage_of_total_score: 1.0
                       },
                       {
                         id: 3,
                         name: 'ran_report',
-                        active_users: 0,
+                        total_users: 0,
                         total_events: 0,
                         avg_times_per_user: 0.0,
                         avg_score: 0.0,
                         weight: 20,
                         total_score: 0,
-                        active_groups: 0,
+                        total_groups: 0,
                         percentage_of_total_score: 0.0
                       }
                     ]
@@ -1007,37 +1007,37 @@ RSpec.describe ReportingDB::EventsQueries do
                       {
                         id: 1,
                         name: 'page_view',
-                        active_users: 1,
+                        total_users: 1,
                         total_events: 1,
                         avg_times_per_user: 1.0,
                         avg_score: 1.0,
                         weight: nil,
                         total_score: 0,
-                        active_groups: 1,
+                        total_groups: 1,
                         percentage_of_total_score: 0.0
                       },
                       {
                         id: 2,
                         name: 'signed_up',
-                        active_users: 1,
+                        total_users: 1,
                         total_events: 4,
                         avg_times_per_user: 4.0,
                         avg_score: 0.0,
                         weight: 5,
                         total_score: 20.0,
-                        active_groups: 1,
+                        total_groups: 1,
                         percentage_of_total_score: 1.0
                       },
                       {
                         id: 3,
                         name: 'ran_report',
-                        active_users: 0,
+                        total_users: 0,
                         total_events: 0,
                         avg_times_per_user: 0.0,
                         avg_score: 0.0,
                         weight: 20,
                         total_score: 0,
-                        active_groups: 0,
+                        total_groups: 0,
                         percentage_of_total_score: 0.0
                       }
                     ]
@@ -1053,37 +1053,37 @@ RSpec.describe ReportingDB::EventsQueries do
                     {
                       id: 1,
                       name: 'page_view',
-                      active_users: 3,
+                      total_users: 3,
                       total_events: 9,
                       avg_times_per_user: 3.0,
                       avg_score: 0.5,
                       weight: nil,
                       total_score: 0,
-                      active_groups: 2,
+                      total_groups: 2,
                       percentage_of_total_score: 0.0
                     },
                     {
                       id: 3,
                       name: 'ran_report',
-                      active_users: 3,
+                      total_users: 3,
                       total_events: 6,
                       avg_times_per_user: 2.0,
                       avg_score: 0.5,
                       weight: 20,
                       total_score: 120,
-                      active_groups: 2,
+                      total_groups: 2,
                       percentage_of_total_score: 120.0/190.0
                     },
                     {
                       id: 2,
                       name: 'signed_up',
-                      active_users: 2,
+                      total_users: 2,
                       total_events: 14,
                       avg_times_per_user: 7.0,
                       avg_score: 0.25,
                       weight: 5,
                       total_score: 70,
-                      active_groups: 1,
+                      total_groups: 1,
                       percentage_of_total_score: 70.0/190.0
                     }
                   ]
@@ -1099,37 +1099,37 @@ RSpec.describe ReportingDB::EventsQueries do
                       {
                         id: 1,
                         name: 'page_view',
-                        active_users: 2,
+                        total_users: 2,
                         total_events: 7,
                         avg_times_per_user: 3.5,
                         avg_score: 0.75,
                         weight: nil,
                         total_score: 0,
-                        active_groups: 1,
+                        total_groups: 1,
                         percentage_of_total_score: 0.0
                       },
                       {
                         id: 3,
                         name: 'ran_report',
-                        active_users: 2,
+                        total_users: 2,
                         total_events: 3,
                         avg_times_per_user: 1.5,
                         avg_score: 0.75,
                         weight: 20,
                         total_score: 60,
-                        active_groups: 1,
+                        total_groups: 1,
                         percentage_of_total_score: 60.0/110.0
                       },
                       {
                         id: 2,
                         name: 'signed_up',
-                        active_users: 1,
+                        total_users: 1,
                         total_events: 10,
                         avg_times_per_user: 10.0,
                         avg_score: 0.5,
                         weight: 5,
                         total_score: 50,
-                        active_groups: 0,
+                        total_groups: 0,
                         percentage_of_total_score: 50.0/110.0
                       }
                     ]
@@ -1149,37 +1149,37 @@ RSpec.describe ReportingDB::EventsQueries do
                       {
                         id: 1,
                         name: 'page_view',
-                        active_users: 2,
+                        total_users: 2,
                         total_events: 7,
                         avg_times_per_user: 3.5,
                         avg_score: 0.75,
                         weight: nil,
                         total_score: 0,
-                        active_groups: 1,
+                        total_groups: 1,
                         percentage_of_total_score: 0.0
                       },
                       {
                         id: 3,
                         name: 'ran_report',
-                        active_users: 2,
+                        total_users: 2,
                         total_events: 3,
                         avg_times_per_user: 1.5,
                         avg_score: 0.75,
                         weight: 20,
                         total_score: 60,
-                        active_groups: 1,
+                        total_groups: 1,
                         percentage_of_total_score: 60.0/110.0
                       },
                       {
                         id: 2,
                         name: 'signed_up',
-                        active_users: 1,
+                        total_users: 1,
                         total_events: 10,
                         avg_times_per_user: 10.0,
                         avg_score: 0.5,
                         weight: 5,
                         total_score: 50,
-                        active_groups: 0,
+                        total_groups: 0,
                         percentage_of_total_score: 50.0/110.0
                       }
                     ]
@@ -1191,45 +1191,122 @@ RSpec.describe ReportingDB::EventsQueries do
 
                   # note: only user1 belongs to the group
 
-                  it 'is a list of events' do
-                    expect(subject).to eq [
+                  let(:expected_results) do
+                    [
                       {
                         id: 1,
                         name: 'page_view',
-                        active_users: 1,
+                        total_users: 1,
                         total_events: 6,
                         avg_times_per_user: 6.0,
                         avg_score: 1.0,
                         weight: nil,
                         total_score: 0,
-                        active_groups: 1,
+                        total_groups: 1,
                         percentage_of_total_score: 0.0
                       },
                       {
                         id: 3,
                         name: 'ran_report',
-                        active_users: 1,
+                        total_users: 1,
                         total_events: 1,
                         avg_times_per_user: 1.0,
                         avg_score: 1.0,
                         weight: 20,
                         total_score: 20,
-                        active_groups: 1,
+                        total_groups: 1,
                         percentage_of_total_score: 1.0
                       },
                       {
                         id: 2,
                         name: 'signed_up',
-                        active_users: 0,
+                        total_users: 0,
                         total_events: 0,
                         avg_times_per_user: 0.0,
                         avg_score: 0.0,
                         weight: 5,
                         total_score: 0,
-                        active_groups: 0,
+                        total_groups: 0,
                         percentage_of_total_score: 0.0
                       }
                     ]
+                  end
+
+                  it 'is a list of events' do
+                    expect(subject).to eq expected_results
+                  end
+
+                  context 'when the group is blacklisted' do
+                    before { fixtures.group('acme').blacklist }
+
+                    it 'is included in the calculations' do
+                      expect(subject).to eq expected_results
+                    end
+                  end
+                end
+
+                context 'when only considering event occurrences from a particular user' do
+                  let(:options) { {user_id: user1.id} }
+
+                  let(:expected_results) do
+                    [
+                      {
+                        id: 1,
+                        name: 'page_view',
+                        total_users: 1,
+                        total_events: 6,
+                        avg_times_per_user: 6.0,
+                        avg_score: 1.0,
+                        weight: nil,
+                        total_score: 0,
+                        total_groups: 1,
+                        percentage_of_total_score: 0.0
+                      },
+                      {
+                        id: 3,
+                        name: 'ran_report',
+                        total_users: 1,
+                        total_events: 1,
+                        avg_times_per_user: 1.0,
+                        avg_score: 1.0,
+                        weight: 20,
+                        total_score: 20,
+                        total_groups: 1,
+                        percentage_of_total_score: 1.0
+                      },
+                      {
+                        id: 2,
+                        name: 'signed_up',
+                        total_users: 0,
+                        total_events: 0,
+                        avg_times_per_user: 0.0,
+                        avg_score: 0.0,
+                        weight: 5,
+                        total_score: 0,
+                        total_groups: 0,
+                        percentage_of_total_score: 0.0
+                      }
+                    ]
+                  end
+
+                  it 'is a list of events' do
+                    expect(subject).to eq expected_results
+                  end
+
+                  context 'when the user is blacklisted' do
+                    before { user1.blacklist }
+
+                    it 'is included in calculations' do
+                      expect(subject).to eq expected_results
+                    end
+                  end
+
+                  context 'when the user is part of a blacklisted group' do
+                    before { fixtures.group('acme').blacklist }
+
+                    it 'is included in calculations' do
+                      expect(subject).to eq expected_results
+                    end
                   end
                 end
 
@@ -1243,37 +1320,37 @@ RSpec.describe ReportingDB::EventsQueries do
                       {
                         id: 1,
                         name: 'page_view',
-                        active_users: 1,
+                        total_users: 1,
                         total_events: 6,
                         avg_times_per_user: 6.0,
                         avg_score: 1.0,
                         weight: nil,
                         total_score: 0,
-                        active_groups: 1,
+                        total_groups: 1,
                         percentage_of_total_score: 0.0
                       },
                       {
                         id: 3,
                         name: 'ran_report',
-                        active_users: 1,
+                        total_users: 1,
                         total_events: 1,
                         avg_times_per_user: 1.0,
                         avg_score: 1.0,
                         weight: 20,
                         total_score: 20,
-                        active_groups: 1,
+                        total_groups: 1,
                         percentage_of_total_score: 1.0
                       },
                       {
                         id: 2,
                         name: 'signed_up',
-                        active_users: 0,
+                        total_users: 0,
                         total_events: 0,
                         avg_times_per_user: 0.0,
                         avg_score: 0.0,
                         weight: 5,
                         total_score: 0.0,
-                        active_groups: 0,
+                        total_groups: 0,
                         percentage_of_total_score: 0.0
                       }
                     ]
