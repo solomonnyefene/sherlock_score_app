@@ -1,5 +1,7 @@
 #!/bin/bash
 
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd)"
+
 psql score-app-rails_development -c "COPY (\
   SELECT reporting_database \
   FROM products \
@@ -13,5 +15,5 @@ psql score-app-rails_development -c "COPY (\
 ) TO STDOUT WITH CSV" | while IFS= read -r database;
 do
     echo "Importing $database..."
-    sh import-reporting-database.sh $database < /dev/null
+    sh "$DIR/import-reporting-database.sh" $database < /dev/null
 done
