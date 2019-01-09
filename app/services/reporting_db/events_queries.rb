@@ -54,14 +54,11 @@ module ReportingDB
           IFNULL(total_events, 0) AS total_events,
           IFNULL(avg_times_per_user, 0.0) AS avg_times_per_user,
           IFNULL(avg_score, 0.0) AS avg_score,
-          weight,
-          IFNULL(weight * total_events, 0) AS total_score,
-          IFNULL(active_groups, 0) AS active_groups
+          IFNULL(weight * total_events, 0) AS total_score
         FROM events
         LEFT JOIN (
           SELECT
             event_id AS id,
-            COUNT(DISTINCT group_id) AS active_groups,
             COUNT(*) AS active_users,
             CAST(SUM(count) AS UNSIGNED) AS total_events,
             SUM(count) / COUNT(*) as avg_times_per_user,
