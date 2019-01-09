@@ -1,7 +1,7 @@
 {
   id: @id,
   name: @event['name'],
-  activeUsers: @event['active_users'],
+  activeUsers: @event['total_users'],
   avgEventsPerUser: @event['avg_times_per_user'],
   avgScorePerUser: @event['avg_score'],
   totalEvents: @event['total_events'],
