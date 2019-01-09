@@ -15,7 +15,6 @@ module ReportingDB
     end
 
     def count_events
-      # FIXME: test me!
       query('SELECT COUNT(*) FROM events').first.values.first.to_i
     end
 
