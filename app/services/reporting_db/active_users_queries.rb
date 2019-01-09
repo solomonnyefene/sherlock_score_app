@@ -35,6 +35,8 @@ module ReportingDB
     end
 
     def top_active_users_by_event(event_id, profile_id:, lookback: 7, limit: 50)
+      # FIXME: today should not be included if lookback > 0
+
       query(%[
         SELECT
           id,

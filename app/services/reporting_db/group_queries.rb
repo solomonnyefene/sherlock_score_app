@@ -276,16 +276,17 @@ module ReportingDB
     end
 
     def top_groups_by_event(event_id:, profile_id:, display_trait:, trait_scope:, lookback: 7, limit: 20)
-      # FIXME: test me!
+      # FIXME: today should not be included if lookback > 0
+
       query(%[
         SELECT
           user_groups.group_id AS id,
           MIN(#{trait_scope}_name.last_value) AS name,
           CAST(SUM(event_counts.count) AS UNSIGNED) AS count,
-          AVG(IF(score > 0, score, NULL)) AS score,
-          AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_yesterday,
-          AVG(IF(score_last_period > 0, score_last_period, NULL)) AS score_last_period,
-          AVG(IF(score > 0, score, NULL)) - AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_change
+          IFNULL(AVG(IF(score > 0, score, NULL)), 0.0) AS score,
+          IFNULL(AVG(IF(score_yesterday > 0, score_yesterday, NULL)), 0.0) AS score_yesterday,
+          IFNULL(AVG(IF(score_last_period > 0, score_last_period, NULL)), 0.0) AS score_last_period,
+          IFNULL(AVG(IF(score > 0, score, NULL)), 0.0) - IFNULL(AVG(IF(score_yesterday > 0, score_yesterday, NULL)), 0.0) AS score_change
         FROM user_groups
         INNER JOIN profile_users USING (user_id)
         LEFT JOIN user_calculations USING (user_id, profile_id)
@@ -306,7 +307,7 @@ module ReportingDB
           AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
           AND user_groups.group_id NOT IN (#{BLACKLISTED_GROUPS})
         GROUP BY user_groups.group_id
-        ORDER BY count DESC
+        ORDER BY count DESC, id
         LIMIT ?
       ], event_id, lookback, display_trait, display_trait, profile_id, limit).to_a
     end
