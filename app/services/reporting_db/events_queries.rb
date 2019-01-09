@@ -3,7 +3,7 @@ module ReportingDB
     include Snippets
 
     def events_by_type(type, **options)
-      # FIXME: test me!
+      # FIXME: inline pull_events
       case type&.to_sym
       when :scored
         pull_events(events: :weighted, **options)
@@ -132,6 +132,8 @@ module ReportingDB
     private
 
     def pull_events(profile_id:, lookback:, events:, by: 'active_users', order: 'DESC', limit: 50, offset: 0, group_id: nil, group_segment: nil, user_segment: nil, active_users: false)
+      # FIXME: active_users should be renamed to total_users
+
       table = case lookback.to_i
               when -1
                 'user_event_counts_all_time'
@@ -222,7 +224,7 @@ module ReportingDB
         ) event_scores USING (id)
         LEFT JOIN event_weights ON events.id = event_weights.event_id AND event_weights.profile_id = ?
         WHERE #{where}
-        ORDER BY `#{escape(by)}` #{escape(order)}
+        ORDER BY `#{escape(by)}` #{escape(order)}, id
         LIMIT ?
         OFFSET ?
       ], profile_id, profile_id, limit, offset).to_a
