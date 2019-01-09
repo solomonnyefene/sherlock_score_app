@@ -63,7 +63,9 @@ module ReportingDB
     end
 
     def over_time_for_event(event_id:, profile_id:)
-      # FIXME: test me!
+      # FIXME: check for off-by-one error
+      # FIXME: review whether counts for today should be included
+
       query(%[
         SELECT
           weeks_ago,
