@@ -25,6 +25,7 @@ module App
       }
 
       with_reporting_db do |db|
+        # FIXME: should call db.count_events when pagination is implemented
         @total = 0
         @events = db.events_by_type(params[:scope] || :all, **breakdown_params)
       end

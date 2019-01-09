@@ -3,6 +3,8 @@ module ReportingDB
     include Snippets
 
     def count_events
+      # FIXME: should take filters into consideration
+      # when we use this for pagination
       query('SELECT COUNT(*) FROM events').first.values.first.to_i
     end
 
