@@ -89,6 +89,7 @@ module ReportingDB
 
     def user_adoption_rate(profile_id, user_id, lookback)
       # FIXME: should this include events from today?
+      # FIXME: should this respect the blacklists?
       query(%[
         SELECT
           COUNT(DISTINCT event_weights.event_id) AS scoring_profile_events,

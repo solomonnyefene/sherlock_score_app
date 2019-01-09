@@ -510,6 +510,149 @@ RSpec.describe ReportingDB::GroupQueries do
     end
   end
 
+  describe '#group_adoption_rate' do
+    let(:lookback) { 7 }
+
+    subject { db.group_adoption_rate(profile.id, group.id, lookback).symbolize_keys }
+
+    context 'when the group does not exist' do
+      let(:group) { double(:group, id: 1) }
+
+      it 'is a set of zero counts' do
+        expect(subject).to eq(
+          scoring_profile_events: 0,
+          overall_scored_events: 0,
+          recently_scored_events: 0
+        )
+      end
+
+      context 'when the group exists and is active' do
+        let(:group) { fixtures.group('acme') }
+
+        let!(:user1) { fixtures.user('123') }
+        let!(:user2) { fixtures.user('456') }
+        let!(:user3) { fixtures.user('789') }
+
+        context 'when the group has no users' do
+          it 'is a set of zero counts' do
+            expect(subject).to eq(
+              scoring_profile_events: 0,
+              overall_scored_events: 0,
+              recently_scored_events: 0
+            )
+          end
+        end
+
+        context 'when the group has users' do
+          before do
+            group.users(user1, user2)
+          end
+
+          context 'when the users are inactive' do
+            it 'is a set of zero counts' do
+              expect(subject).to eq(
+                scoring_profile_events: 0,
+                overall_scored_events: 0,
+                recently_scored_events: 0
+              )
+            end
+          end
+
+          context 'when the users are active' do
+            before do
+              user1.events_by_day(
+                page_view: [-1, -3, -8],
+                signed_up: 0,
+              ).events_all_time(
+                page_view: 3,
+                signed_up: 1
+              )
+
+              user2.events_by_day(ran_report: -8).events_all_time(ran_report: 1)
+
+              # not part of the group:
+              user3.events_by_day(page_view: 0).events_all_time(page_view: 1)
+            end
+
+            context 'when the events are not scored events' do
+              it 'is a set of zero counts' do
+                expect(subject).to eq(
+                  scoring_profile_events: 0,
+                  overall_scored_events: 0,
+                  recently_scored_events: 0
+                )
+              end
+            end
+
+            context 'when the events are scored events' do
+              before do
+                profile.weights(page_view: 1, signed_up: 10, ran_report: 100, setup_integration: 1000)
+              end
+
+              context 'when lookback is one week' do
+                it 'is a set of counts' do
+                  expect(subject).to eq(
+                    scoring_profile_events: 4,
+                    overall_scored_events: 3,
+                    recently_scored_events: 2 # page_view + signed_up
+                  )
+                end
+              end
+
+              context 'when lookback is 30 days' do
+                let(:lookback) { 30 }
+
+                it 'is a set of counts' do
+                  expect(subject).to eq(
+                    scoring_profile_events: 4,
+                    overall_scored_events: 3,
+                    recently_scored_events: 3 # page_view + signed_up + ran_report
+                  )
+                end
+              end
+
+              context 'when lookback is today only' do
+                let(:lookback) { 0 }
+
+                it 'is a set of counts' do
+                  expect(subject).to eq(
+                    scoring_profile_events: 4,
+                    overall_scored_events: 3,
+                    recently_scored_events: 1 # signed_up
+                  )
+                end
+
+                context 'when a user is blacklisted' do
+                  before { user1.blacklist }
+
+                  it 'is omitted from results' do
+                    expect(subject).to eq(
+                      scoring_profile_events: 4,
+                      overall_scored_events: 1,
+                      recently_scored_events: 0
+                    )
+                  end
+                end
+
+                context 'when the group is blacklisted' do
+                  before { group.blacklist }
+
+                  it 'is omitted from results' do
+                    expect(subject).to eq(
+                      scoring_profile_events: 4,
+                      overall_scored_events: 0,
+                      recently_scored_events: 0
+                    )
+                  end
+                end
+              end
+            end
+          end
+        end
+      end
+    end
+  end
+
   describe '#group_name' do
     let(:display_trait) { 'name' }
     let(:trait_scope) { 'group' }
