@@ -54,7 +54,8 @@ module ReportingDB
           IFNULL(avg_times_per_user, 0.0) AS avg_times_per_user,
           IFNULL(avg_score, 0.0) AS avg_score,
           IFNULL(weight * total_events, 0) AS total_score
-        FROM (
+        FROM events
+        LEFT JOIN (
           SELECT
             COUNT(*) AS total_users,
             CAST(SUM(count) AS UNSIGNED) AS total_events,
@@ -67,10 +68,10 @@ module ReportingDB
           WHERE profile_id = ?
             AND user_id NOT IN (#{BLACKLISTED_USERS})
             AND (group_id IS NULL OR group_id NOT IN (#{BLACKLISTED_GROUPS}))
-        ) event_scores
-        LEFT JOIN events ON events.id = ?
+        ) event_scores ON 1=1
         LEFT JOIN event_weights ON event_id = ? AND profile_id = ?
-      ], profile_id, id, id, profile_id).first
+        WHERE id = ?
+      ], profile_id, id, profile_id, id).first
     end
 
     def over_time_for_event(event_id:, profile_id:)
