@@ -1,21 +1,19 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import { StripeProvider } from 'react-stripe-elements';
-import { ApolloProvider } from 'react-apollo';
 import StoreProvider from './providers/store';
 
 class AppProvider extends Component {
   static propTypes = {
     children: PropTypes.node.isRequired,
     stripeApiKey: PropTypes.string.isRequired,
-    apollo: PropTypes.object.isRequired,
   };
 
   static childContextTypes = {
     product: PropTypes.object,
     user: PropTypes.object,
     account: PropTypes.object,
-    subscription: PropTypes.object
+    subscription: PropTypes.object,
   };
 
   state = {
@@ -46,15 +44,13 @@ class AppProvider extends Component {
   }
 
   render () {
-    const { children, apollo } = this.props;
+    const { children } = this.props;
     const { stripe } = this.state;
 
     return (
       <StoreProvider>
         <StripeProvider stripe={stripe}>
-          <ApolloProvider client={apollo}>
-            {children}
-          </ApolloProvider>
+          {children}
         </StripeProvider>
       </StoreProvider>
     );

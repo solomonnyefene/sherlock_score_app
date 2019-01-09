@@ -1,12 +1,6 @@
 require 'sidekiq/web'
 
 Rails.application.routes.draw do
-  if Rails.env.development?
-    mount GraphiQL::Rails::Engine, at: "/graphiql", graphql_path: "/graphql"
-  end
-
-  # TODO: Remove when graphql is gone
-  post "/graphql", to: "graphql#execute"
   # TODO: Remove and move segment callbacks into onboarding namespace
   root to: 'marketing#home'
   devise_for :users, controllers: { registrations: 'registrations' }
