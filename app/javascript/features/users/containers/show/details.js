@@ -4,7 +4,6 @@ import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import find from 'lodash/find';
 
 import styles from './details.scss';
-import Select from 'components/km_select';
 import Card from 'components/card';
 import Graph from './graph';
 import Traits from './traits';
@@ -13,15 +12,6 @@ import Segments from 'components/segments';
 import DetailAvatarBox from 'components/detail_avatar_box';
 import lookup from 'decorators/simple_lookup';
 import { track } from 'util/track';
-
-const LOOKBACK_OPTIONS = [
-  { name: 'Today', key: 0 },
-  { name: 'Yesterday', key: 1 },
-  { name: 'Last 7 days', key: 7 },
-  { name: 'Last 30 days', key: 30 },
-  { name: 'Last 90 days', key: 90 },
-  { name: 'Ever', key: -1 }
-];
 
 const path = ({ id, scoresStore }) => {
   const scoreId = scoresStore.currentScoreId;
@@ -121,24 +111,7 @@ export default class UserDetails extends Component {
             <Graph scoreOverTime={scoreOverTime} score={score} />
           </Card>
           <Card className={styles.tableCard}>
-            <div className={styles.tableContainer}>
-              <div className={styles.tableTitle}>
-                <h5>Activity breakdown</h5>
-                <div className={styles.selectContainer}>
-                  <Select
-                    options={LOOKBACK_OPTIONS}
-                    value={this.state.lookback}
-                    onChange={this.onLookbackChange}
-                  />
-                </div>
-              </div>
-              <div className={styles.tableBody}>
-                <ActivityTable
-                  userId={id}
-                  lookback={this.state.lookback}
-                />
-              </div>
-            </div>
+            <ActivityTable id={id} scope="users" />
           </Card>
         </div>
       </div>
