@@ -31,9 +31,6 @@ Rails.application.routes.draw do
     resources :invoices, only: :index
   end
 
-  # TODO: Remove when on new pipeline
-  resources :km_registrations, only: [:new, :create], path: :registrations
-
   # TODO: Remove or move into app namespace
   resources :products, only: [:index, :update], defaults: { format: :json } do
     get 'slack_channels', to: 'connection_authorizations#slack_channels', member: true
