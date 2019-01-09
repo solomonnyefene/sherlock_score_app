@@ -291,6 +291,225 @@ RSpec.describe ReportingDB::GroupQueries do
     end
   end
 
+  describe '#group_search' do
+    let(:query) { '' }
+    let(:display_trait) { 'name' }
+    let(:trait_scope) { 'group' }
+    let(:limit) { 10 }
+
+    let(:results) do
+      db.group_search(query, trait_scope, display_trait, profile.id, limit: limit)
+    end
+
+    subject { results.map(&:symbolize_keys) }
+
+    context 'when there are no groups' do
+      it_behaves_like :no_results
+    end
+
+    context 'when there are groups' do
+      let!(:group1) { fixtures.group('acme', id = 1) }
+      let!(:group2) { fixtures.group('xyz', id = 2) }
+      let!(:group3) { fixtures.group('abc', id = 3) }
+
+      context 'when there are no users' do
+        # FIXME
+      end
+
+      context 'when there are users' do
+        let!(:user1) { fixtures.user('123', id = 1) }
+        let!(:user2) { fixtures.user('456', id = 2) }
+        let!(:user3) { fixtures.user('789', id = 3) }
+        let!(:user4) { fixtures.user('000', id = 4) }
+        let!(:user5) { fixtures.user('023', id = 5) }
+        let!(:user6) { fixtures.user('045', id = 6) }
+
+        context 'when the users do not belong to groups' do
+          # FIXME
+        end
+
+        context 'when the users belong to groups' do
+          before do
+            group1.users(user1, user2, user3, user5)
+            group2.users(user4)
+            group3.users(user6)
+          end
+
+          context 'when the users are inactive' do
+            context 'when the users do not belong to the profile' do
+              # FIXME
+            end
+
+            context 'when users belong to the profile' do
+              before do
+                user1.profiles(profile)
+                user2.profiles(profile)
+                user3.profiles(profile)
+                user4.profiles(profile)
+                user5.profiles(profile)
+                user6.profiles(profile)
+              end
+
+              context 'when the users are inactive' do
+                it 'is a list of groups' do
+                  expect(subject).to eq [
+                    {
+                      id: 1,
+                      tracking_id: 'acme',
+                      name: nil,
+                      active_users: 0,
+                      score: 0.0
+                    },
+                    {
+                      id: 2,
+                      tracking_id: 'xyz',
+                      name: nil,
+                      active_users: 0,
+                      score: 0.0
+                    },
+                    {
+                      id: 3,
+                      tracking_id: 'abc',
+                      name: nil,
+                      active_users: 0,
+                      score: 0.0
+                    }
+                  ]
+                end
+
+                context 'when the groups have a name' do
+                  subject { results.map { |row| row['name'] } }
+
+                  before do
+                    group1.traits(name: 'ACME')
+                    group2.traits(name: 'xyz')
+
+                    user1.traits(account_name: 'acme inc.')
+                    user4.traits(account_name: 'XYZ corporation')
+                  end
+
+                  context 'when using a group-scoped trait' do
+                    it 'retrieves the correct name' do
+                      expect(subject).to eq ['ACME', 'xyz', nil]
+                    end
+                  end
+
+                  context 'when using a user-scoped trait' do
+                    let(:display_trait) { 'account_name' }
+                    let(:trait_scope) { 'user' }
+
+                    it 'retrieves the correct name' do
+                      expect(subject).to eq ['acme inc.', 'XYZ corporation', nil]
+                    end
+
+                    context 'when searching by name' do
+                      let(:query) { 'acme INC' }
+
+                      it 'is the expected subset of results' do
+                        expect(subject).to eq ['acme inc.']
+                      end
+                    end
+                  end
+                end
+              end
+
+              context 'when the users are active' do
+                before do
+                  user1.score(profile, score: 0.25)
+                  user2.score(profile, score: 0.75)
+                  user3.score(profile, score: 0.0)
+                  user4.score(profile, score: 0.125)
+                end
+
+                let(:group1_row) do
+                  {
+                    id: 1,
+                    tracking_id: 'acme',
+                    name: nil,
+                    active_users: 2,
+                    score: 0.5 # (0.25 + 0.75) / 2 -- user3+5 were inactive so aren't included
+                  }
+                end
+
+                let(:group2_row) do
+                  {
+                    id: 2,
+                    tracking_id: 'xyz',
+                    name: nil,
+                    active_users: 1,
+                    score: 0.125
+                  }
+                end
+
+                let(:group3_row) do
+                  {
+                    id: 3,
+                    tracking_id: 'abc',
+                    name: nil,
+                    active_users: 0,
+                    score: 0.0
+                  }
+                end
+
+                it 'is a list of groups' do
+                  expect(subject).to eq [group1_row, group2_row, group3_row]
+                end
+
+                context 'when searching by tracking ID' do
+                  context 'when one group matches' do
+                    let(:query) { 'ABc' }
+
+                    it 'is the expected subset of results' do
+                      expect(subject).to eq [group3_row]
+                    end
+                  end
+
+                  context 'when multiple groups match' do
+                    let(:query) { 'A' }
+
+                    it 'is the expected subset of results' do
+                      expect(subject).to eq [group1_row, group3_row]
+                    end
+                  end
+
+                  context 'when no groups match' do
+                    let(:query) { 'foobarbaz' }
+
+                    it_behaves_like :no_results
+                  end
+                end
+
+                context 'when limiting results' do
+                  let(:limit) { 2 }
+
+                  it 'is the correct subset of results' do
+                    expect(subject).to eq [group1_row, group2_row]
+                  end
+                end
+
+                context 'when a user is blacklisted' do
+                  before { user4.blacklist }
+
+                  it 'is included in results' do
+                    expect(subject).to eq [group1_row, group2_row, group3_row]
+                  end
+                end
+
+                context 'when a group is blacklisted' do
+                  before { group2.blacklist }
+
+                  it 'is included in results' do
+                    expect(subject).to eq [group1_row, group2_row, group3_row]
+                  end
+                end
+              end
+            end
+          end
+        end
+      end
+    end
+  end
+
   describe '#group_name' do
     let(:display_trait) { 'name' }
     let(:trait_scope) { 'group' }
