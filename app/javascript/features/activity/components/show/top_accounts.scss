@@ -1,7 +1,7 @@
-@import '../../lib/ui_common/score_theme.scss';
+@import '../../../../lib/ui_common/score_theme.scss';
 
 .cell {
-  background: $contentBackground;
+  background: $white;
   border: 1px solid $borderColor;
   border-radius: 5px;
 }

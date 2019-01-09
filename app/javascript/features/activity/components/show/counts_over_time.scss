@@ -1,4 +1,4 @@
-@import '../../lib/ui_common/theme.scss';
+@import '../../../../lib/ui_common/score_theme.scss';
 
 .container {
   padding-bottom: 30px;
@@ -7,5 +7,5 @@
 .chartHeader {
   padding: 15px 30px;
   margin-bottom: 30px;
-  border-bottom: 1px solid $black10;
+  border-bottom: 1px solid $borderColor;
 }

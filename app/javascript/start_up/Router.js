@@ -8,7 +8,7 @@ import UserDetails from 'features/users/containers/show/details';
 import Accounts from 'features/accounts/containers/index';
 import AccountDetails from 'features/accounts/containers/show/details';
 import Activity from 'features/activity/containers/index';
-import ActivityDetails from 'activity/details';
+import ActivityDetails from 'features/activity/containers/show/details';
 import NewScore from 'features/score/containers/new';
 import EditScore from 'features/score/containers/edit';
 import Settings from 'settings';

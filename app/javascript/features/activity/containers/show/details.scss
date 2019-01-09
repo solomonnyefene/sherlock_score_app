@@ -1,4 +1,4 @@
-@import '../lib/ui_common/theme.scss';
+@import '../../../../lib/ui_common/score_theme.scss';
 
 .cell {
   background: $white;
@@ -23,14 +23,14 @@
       width: 25%;
       height: 120px;
       text-align: center;
-      border-right: 1px solid $black10;
+      border-right: 1px solid $borderColor;
       font-weight: bold;
-      border-top: 4px solid $blueMedium;
+      border-top: 4px solid $linkColor;
 
       span {
         display: block;
         padding-top: 30px;
-        color: $graySlate;
+        color: $darkTextColor;
         font-size: 13px;
         text-transform: uppercase;
       }

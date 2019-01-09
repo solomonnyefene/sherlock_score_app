@@ -7,15 +7,15 @@ import filter from 'lodash/filter';
 import isNil from 'lodash/isNil';
 
 import Heading from 'components/layout/heading';
-import TopUsers from './components/top_users';
-import TopAccounts from './components/top_accounts';
-import CountsOverTime from './components/counts_over_time';
+import TopUsers from 'features/activity/components/show/top_users';
+import TopAccounts from 'features/activity/components/show/top_accounts';
+import CountsOverTime from 'features/activity/components/show/counts_over_time';
 import Select from 'components/km_select';
 import { numeric, round } from 'util/format';
 import lookup from 'decorators/simple_lookup';
 import { injectStores } from 'lib/stores';
 import styles from './details.scss';
-import { activityPath, activityDetailPath } from './routes/helpers';
+import { activityPath, activityDetailPath } from 'features/activity/routes/helpers';
 
 const LOOKBACK_OPTIONS = [
   { name: 'Today', key: 0 },
