@@ -7,10 +7,11 @@ import Header from 'components/layout/header';
 import Footer from 'components/layout/footer';
 import Paywall from 'views/paywall';
 import ScoreUpdating from 'features/score/containers/updating';
-import NoDataYet from 'components/blank'
+import NoDataYet from 'components/blank';
 import { injectStores } from 'lib/stores';
 import ScoreStatus from 'components/score_status';
 import NewScore from 'features/score/containers/new';
+import Registration from 'features/registration/containers/index';
 import Router from './Router';
 
 const stores = {
@@ -75,10 +76,16 @@ class App extends Component {
     const {
       hasData, product, subscription: { paywalled }, scoresStore
     } = this.props;
+
+    const { attributes: { timezone } } = product;
     const score = scoresStore.currentScore;
 
     if (paywalled) {
       return <Paywall />;
+    }
+
+    if (!timezone) {
+      return <Registration />;
     }
 
     if (!hasData) {
