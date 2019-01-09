@@ -118,7 +118,7 @@ module ReportingDB
         FROM event_weights
         LEFT JOIN user_event_counts_by_day recent_event_counts
           ON event_weights.event_id = recent_event_counts.event_id
-          AND days_since_epoch >= #{today} - ? - 1
+          AND days_since_epoch >= #{today} - ?
           AND recent_event_counts.user_id IN (
             SELECT user_id
             FROM user_groups
@@ -202,7 +202,7 @@ module ReportingDB
               user_id,
               COUNT(event_id) AS count
             FROM user_event_scores_by_day
-            WHERE days_since_epoch >= #{today} - ? - 1
+            WHERE days_since_epoch >= #{today} - ?
               AND days_since_epoch < #{today}
               AND profile_id = ?
             GROUP BY user_id
