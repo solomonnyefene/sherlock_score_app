@@ -29,6 +29,7 @@ module ReportingDB
                     SELECT user_id, event_id, SUM(count) AS count
                     FROM user_event_counts_by_day
                     WHERE days_since_epoch = #{today}
+                      AND event_id = #{escape(id)}
                     GROUP BY event_id, user_id
                   )
                 ]
@@ -39,6 +40,7 @@ module ReportingDB
                     FROM user_event_counts_by_day
                     WHERE days_since_epoch >= #{today} - #{escape(lookback)}
                       AND days_since_epoch < #{today}
+                      AND event_id = #{escape(id)}
                     GROUP BY event_id, user_id
                   )
                 ]
