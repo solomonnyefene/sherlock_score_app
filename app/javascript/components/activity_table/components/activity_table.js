@@ -151,7 +151,7 @@ export default class ActivityTable extends React.Component {
         id: 'adoption',
         name: `${scopeName} Adoption`,
         width: 250,
-        tooltip: `Adoption = Percentage of ${scopeName}s in this segment that performed this event.`,
+        tooltip: `Percentage of ${scopeName}s in this segment that performed this event.`,
         render: ({ value }) => (
           <NumberCell
             value={
@@ -161,7 +161,7 @@ export default class ActivityTable extends React.Component {
             }
           />
         ),
-        accessor: row => row[`active_${scope}s`],
+        accessor: row => row[`total_${scope}s`],
       },
       {
         id: 'comparison',
@@ -178,12 +178,12 @@ export default class ActivityTable extends React.Component {
             onComparisonBaseChange={this.handleComparisonBaseChange}
           />
         ),
-        render: ({ row: { id, name, active_users, active_groups, _original } }) => {
+        render: ({ row: { id, name, total_users, total_groups, _original } }) => {
           const eventId = id || _original.id;
           const eventName = name || _original.name;
-          const activeUsers = active_users || _original.active_users;
-          const activeGroups = active_groups || _original.active_groups;
-          const value = scope === 'group' ? activeGroups : activeUsers;
+          const totalUsers = total_users || _original.total_users;
+          const totalGroups = total_groups || _original.total_groups;
+          const value = scope === 'group' ? totalGroups : totalUsers;
 
           const adoption = this.getAdoption(value, segmentId);
           const baseAdoptionData = comparisonBase ? comparisonBase[eventId] : null;

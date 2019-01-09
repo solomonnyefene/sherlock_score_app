@@ -11,8 +11,8 @@ import TabbedView from 'components/tabbed_view';
 import Graph from './graph';
 import Segments from 'components/segments';
 import UsersTable from 'features/users/containers/index/users_table';
+import ActivityTable from 'features/users/containers/show/activity_table';
 import Traits from './traits';
-import ActivityTable from './activity_table';
 import lookup from 'decorators/simple_lookup';
 
 const path = ({ id, scoresStore }) => {
@@ -131,7 +131,7 @@ export default class AccountDetails extends Component {
                 <UsersTable account={id} />
               </TabbedView.View>
               <TabbedView.View tab="activity" label="Activity breakdown">
-                <ActivityTable id={id} />
+                <ActivityTable id={id} scope="accounts" />
               </TabbedView.View>
             </TabbedView>
           </Card>
