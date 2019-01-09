@@ -146,15 +146,16 @@ module ReportingDB
                 ]
               end
 
-      group = "AND group_id = #{escape(group_id)}" if group_id
-
       user  = if user_id
                 "AND user_id = #{escape(user_id)}"
               else
-                %[
-                  AND user_id NOT IN (#{BLACKLISTED_USERS})
-                  AND (group_id IS NULL OR group_id NOT IN (#{BLACKLISTED_GROUPS}))    
-                ]
+                "AND user_id NOT IN (#{BLACKLISTED_USERS})"
+              end
+
+      group = if group_id
+                "AND group_id = #{escape(group_id)}"
+              elsif !user_id
+                "AND (group_id IS NULL OR group_id NOT IN (#{BLACKLISTED_GROUPS}))"
               end
 
       segment = if group_segment
@@ -208,8 +209,8 @@ module ReportingDB
             LEFT JOIN user_groups USING (user_id)
             WHERE profile_id = ?
               #{user}
-              #{active}
               #{group}
+              #{active}
               #{segment}
           ), 0.0) AS percentage_of_total_score
         FROM events
@@ -227,8 +228,8 @@ module ReportingDB
           LEFT JOIN user_groups USING (user_id)
           WHERE profile_id = ?
             #{user}
-            #{active}
             #{group}
+            #{active}
             #{segment}
           GROUP BY event_id
         ) event_scores USING (id)
