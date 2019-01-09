@@ -394,29 +394,6 @@ module ReportingDB
       ], group_id, profile_id).first&.values&.first
     end
 
-    def score_trend_for_group(group_id, profile_id, lookback: 7)
-      # FIXME: test me!
-      query(%[
-        SELECT
-          groups.id,
-          score
-        FROM groups
-        LEFT JOIN (
-          SELECT
-            group_id AS id,
-            AVG(score) AS score
-          FROM user_groups
-          INNER JOIN profile_users USING (user_id)
-          LEFT JOIN user_calculations USING (user_id, profile_id)
-          WHERE user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
-            AND profile_id = ?
-            AND group_id = ?
-          GROUP BY group_id
-        ) group_scores USING (id)
-        WHERE groups.id = ?
-      ], profile_id, group_id, group_id).to_a.first
-    end
-
     def group_blacklist
       query('SELECT group_id FROM group_blacklist').to_a
     end
