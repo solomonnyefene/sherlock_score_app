@@ -41,7 +41,8 @@ module ReportingDB
         #{group}
         LEFT JOIN (
           SELECT user_id, #{last_active_expr} AS last_seen
-          FROM user_event_counts_by_day
+          FROM user_event_scores_by_day
+          WHERE profile_id = ?
           GROUP BY user_id
         ) last_seen ON users.id = last_seen.user_id
         LEFT JOIN user_traits_with_values email
@@ -58,7 +59,7 @@ module ReportingDB
         ORDER BY `#{escape(by)}` #{escape(order)}, users.id
         LIMIT ?
         OFFSET ?
-      ], profile_id, limit, offset).to_a
+      ], profile_id, profile_id, limit, offset).to_a
     end
 
     def user_search(query, profile_id, limit: 5)

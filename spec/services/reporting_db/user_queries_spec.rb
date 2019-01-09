@@ -78,15 +78,17 @@ RSpec.describe ReportingDB::UserQueries do
           before do
             user1
               .traits(created_at: '2018-12-29T00:12:58Z', email: 'foo@acme.com')
-              .events_by_day(page_view: -3)
+              .events_by_day(page_view: -3, logged_out: -1)
               .score(profile.id, raw_score: 1200, score: 0.125, score_yesterday: 0.25, score_last_period: 0.125, score_change: -0.125)
 
             user2
               .traits(email: 'bar@acme.com')
-              .events_by_day(page_view: -1)
+              .events_by_day(page_view: -1, logged_out: 0)
               .score(profile.id, raw_score: 1000, score: 0.5, score_yesterday: 0.375, score_last_period: 0, score_change: 0.125)
 
             user3.traits(email: 'abc@xyz.com')
+
+            fixtures.profile(profile).weights(page_view: 10)
           end
 
           let(:user1_row) do
