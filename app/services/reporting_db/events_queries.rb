@@ -25,39 +25,37 @@ module ReportingDB
               when 0
                 %[
                   (
-                    SELECT user_id, event_id, SUM(count) AS count
+                    SELECT user_id, SUM(count) AS count
                     FROM user_event_counts_by_day
                     WHERE days_since_epoch = #{today}
                       AND event_id = #{escape(id)}
-                    GROUP BY event_id, user_id
+                    GROUP BY 1
                   )
                 ]
               else
                 %[
                   (
-                    SELECT user_id, event_id, SUM(count) AS count
+                    SELECT user_id, SUM(count) AS count
                     FROM user_event_counts_by_day
                     WHERE days_since_epoch >= #{today} - #{escape(lookback)}
                       AND days_since_epoch < #{today}
                       AND event_id = #{escape(id)}
-                    GROUP BY event_id, user_id
+                    GROUP BY 1
                   )
                 ]
               end
 
       query(%[
         SELECT
-          events.id,
+          id,
           name,
           IFNULL(total_users, 0) AS total_users,
           IFNULL(total_events, 0) AS total_events,
           IFNULL(avg_times_per_user, 0.0) AS avg_times_per_user,
           IFNULL(avg_score, 0.0) AS avg_score,
           IFNULL(weight * total_events, 0) AS total_score
-        FROM events
-        LEFT JOIN (
+        FROM (
           SELECT
-            event_id AS id,
             COUNT(*) AS total_users,
             CAST(SUM(count) AS UNSIGNED) AS total_events,
             SUM(count) / COUNT(*) as avg_times_per_user,
@@ -69,11 +67,10 @@ module ReportingDB
           WHERE profile_id = ?
             AND user_id NOT IN (#{BLACKLISTED_USERS})
             AND (group_id IS NULL OR group_id NOT IN (#{BLACKLISTED_GROUPS}))
-          GROUP BY event_id
-        ) event_scores USING (id)
-        LEFT JOIN event_weights ON event_id = id AND profile_id = ?
-        WHERE id = ?
-      ], profile_id, profile_id, id).first
+        ) event_scores
+        LEFT JOIN events ON events.id = ?
+        LEFT JOIN event_weights ON event_id = ? AND profile_id = ?
+      ], profile_id, id, id, profile_id).first
     end
 
     def over_time_for_event(event_id:, profile_id:)
