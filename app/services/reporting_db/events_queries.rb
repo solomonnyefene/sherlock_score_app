@@ -68,7 +68,7 @@ module ReportingDB
           LEFT JOIN user_groups USING (user_id)
           WHERE profile_id = ?
             AND user_id NOT IN (#{BLACKLISTED_USERS})
-            AND group_id NOT IN (#{BLACKLISTED_GROUPS})
+            AND (group_id IS NULL OR group_id NOT IN (#{BLACKLISTED_GROUPS}))
           GROUP BY event_id
         ) event_scores USING (id)
         LEFT JOIN event_weights ON event_id = id AND profile_id = ?
@@ -216,7 +216,7 @@ module ReportingDB
           LEFT JOIN user_groups USING (user_id)
           WHERE profile_id = ?
             AND user_id NOT IN (#{BLACKLISTED_USERS})
-            AND group_id NOT IN (#{BLACKLISTED_GROUPS})
+            AND (group_id IS NULL OR group_id NOT IN (#{BLACKLISTED_GROUPS}))
             #{active}
             #{group}
             #{segment}
