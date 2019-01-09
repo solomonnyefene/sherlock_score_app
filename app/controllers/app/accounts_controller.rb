@@ -110,25 +110,6 @@ module App
       end
     end
 
-    def breakdown
-      authorize! :read, @score
-
-      @sort_params = sort_params(default_by: 'total_score')
-      @lookback = params[:lookback] || DEFAULT_LOOKBACK
-      breakdown_params = {
-        profile_id: @score.id,
-        lookback: @lookback,
-        group_segment: @segment_id,
-        active_users: true,
-        **@sort_params
-      }
-
-      with_reporting_db do |db|
-        @total = db.count_events
-        @events = db.events_by_type(:all, **breakdown_params)
-      end
-    end
-
     private
 
     def map_active_groups_segment
