@@ -121,7 +121,7 @@ module ReportingDB
       ], profile_id, lookback, query, limit).to_a
     end
 
-    def events_by_type(type, profile_id:, lookback:, by: 'active_users', order: 'DESC', limit: 50, offset: 0, group_id: nil, group_segment: nil, user_id: nil, user_segment: nil, active_users: false)
+    def events_by_type(type, profile_id:, lookback:, by: 'total_users', order: 'DESC', limit: 50, offset: 0, group_id: nil, group_segment: nil, user_id: nil, user_segment: nil, active_users: false)
       table = case lookback.to_i
               when -1
                 'user_event_counts_all_time'
