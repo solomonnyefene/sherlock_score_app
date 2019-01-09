@@ -24,7 +24,7 @@ module App
         **@sort_params
       }
 
-      with_reporting_db do |db|
+      ReportingDB::Connection.for_product(@score.product) do |db|
         # FIXME: should call db.count_events when pagination is implemented
         @total = 0
         @events = db.events_by_type(params[:scope] || :all, **breakdown_params)
@@ -32,17 +32,6 @@ module App
     end
 
     private
-
-    def with_reporting_db(&_block)
-      product = @score.product
-      db = ReportingDB::Connection.new(product.reporting_database, product.timezone)
-
-      begin
-        yield db
-      ensure
-        db.close
-      end
-    end
 
     def query_params
       params.permit(:limit, :offset, :order, :by).to_h.symbolize_keys

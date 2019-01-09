@@ -52,9 +52,9 @@ export default class ActivityIndexComponent extends React.Component {
       },
       {
         id: 'users',
-        name: 'Active users',
+        name: 'Total users',
         render: ({ value }) => <NumberCell value={ numeric(value) } />,
-        accessor: row => row.active_users,
+        accessor: row => row.total_users,
       },
       {
         id: 'events',

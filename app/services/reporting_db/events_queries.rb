@@ -122,8 +122,6 @@ module ReportingDB
     end
 
     def events_by_type(type, profile_id:, lookback:, by: 'active_users', order: 'DESC', limit: 50, offset: 0, group_id: nil, group_segment: nil, user_id: nil, user_segment: nil, active_users: false)
-      # FIXME: active_users should be renamed to total_users
-
       table = case lookback.to_i
               when -1
                 'user_event_counts_all_time'
@@ -194,13 +192,13 @@ module ReportingDB
         SELECT
           events.id,
           name,
-          IFNULL(active_users, 0) AS active_users,
+          IFNULL(total_users, 0) AS total_users,
           IFNULL(CAST(total_events AS UNSIGNED), 0) AS total_events,
           IFNULL(avg_times_per_user, 0.0) AS avg_times_per_user,
           IFNULL(avg_score, 0.0) AS avg_score,
           weight,
           IFNULL(weight * total_events, 0) AS total_score,
-          IFNULL(active_groups, 0) AS active_groups,
+          IFNULL(total_groups, 0) AS total_groups,
           IFNULL(weight * total_events / (
             SELECT SUM(count * weight)
             FROM profile_users
@@ -218,8 +216,8 @@ module ReportingDB
         LEFT JOIN (
           SELECT
             event_id AS id,
-            COUNT(DISTINCT group_id) AS active_groups,
-            COUNT(*) AS active_users,
+            COUNT(DISTINCT group_id) AS total_groups,
+            COUNT(*) AS total_users,
             SUM(count) AS total_events,
             SUM(count) / COUNT(*) as avg_times_per_user,
             AVG(score) AS avg_score

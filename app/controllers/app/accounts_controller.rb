@@ -12,7 +12,7 @@ module App
     def index
       authorize! :read, @score
 
-      with_reporting_db do |db|
+      ReportingDB::Connection.for_product(@score.product) do |db|
         @total = db.count_groups(
           segment_id: @segment_id,
           active_groups: @active_groups,
@@ -36,7 +36,7 @@ module App
 
       product = @score.product
 
-      with_reporting_db do |db|
+      ReportingDB::Connection.for_product(@score.product) do |db|
         group_id = params.require(:id)
 
         @name = db.group_name(
@@ -69,7 +69,7 @@ module App
     def stats
       authorize! :read, @score
 
-      with_reporting_db do |db|
+      ReportingDB::Connection.for_product(@score.product) do |db|
         @total_accounts = db.count_groups(
           segment_id: @segment_id,
           active_groups: @active_groups,
@@ -94,7 +94,7 @@ module App
     def segments
       authorize! :read, @score
 
-      with_reporting_db do |db|
+      ReportingDB::Connection.for_product(@score.product) do |db|
         @segments = @score.segments
           .account
           .for_lookback(@score.lookback)
@@ -117,24 +117,13 @@ module App
       @active_groups = params[:segment] === '-1'
     end
 
-    def with_reporting_db(&_block)
-      product = @score.product
-      db = ReportingDB::Connection.new(product.reporting_database, product.timezone)
-
-      begin
-        yield db
-      ensure
-        db.close
-      end
-    end
-
     def query_params
       params.permit(:limit, :offset, :order, :by).to_h.symbolize_keys
     end
 
-    def sort_params(default_by: DEFAULT_BY)
+    def sort_params
       {
-        by: params[:by] || default_by,
+        by: params[:by] || DEFAULT_BY,
         order: params[:order] || DEFAULT_ORDER,
         limit: params[:limit] || DEFAULT_LIMIT,
         offset: params[:offset] || DEFAULT_OFFSET
