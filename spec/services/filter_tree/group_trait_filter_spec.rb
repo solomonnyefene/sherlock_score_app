@@ -5,7 +5,7 @@ RSpec.describe FilterTree::GroupTraitFilter do
     let(:type) { 'group_trait' }
 
     let!(:trait) { fixtures.group_trait('bar') }
-    let(:property_index) { trait.id }
+    let(:trait_index) { trait.id }
 
     it_behaves_like :filters
 
@@ -25,7 +25,7 @@ RSpec.describe FilterTree::GroupTraitFilter do
       end
 
       context 'when scope is not "user"' do
-        subject { described_class.new(type: 'group_trait', property: property_index, db: db, timezone: 'UTC', scope: 'account') }
+        subject { described_class.new(type: 'group_trait', property: trait_index, db: db, timezone: 'UTC', scope: 'account') }
 
         it 'is invalid' do
           expect(subject.valid?).to eq false
@@ -49,7 +49,7 @@ RSpec.describe FilterTree::GroupTraitFilter do
           described_class.new(
             db: db,
             type: type,
-            property: property_index,
+            property: trait_index,
             comparison_mode: mode,
             comparison_items: items,
             comparison_string: value,
@@ -359,11 +359,11 @@ RSpec.describe FilterTree::GroupTraitFilter do
       end
     end
 
-    describe '#property' do
-      subject { described_class.new(property: property_index, db: db) }
+    describe '#trait' do
+      subject { described_class.new(property: trait_index, db: db) }
 
-      it 'is the property value' do
-        expect(subject.property).to eq property_index
+      it 'is the trait ID' do
+        expect(subject.trait).to eq trait_index
       end
     end
 
@@ -402,24 +402,24 @@ RSpec.describe FilterTree::GroupTraitFilter do
     describe '#to_h' do
       subject { described_class.new(type: type, db: db) }
 
-      context 'when a property is an ID' do
-        subject { described_class.new(scope: 'account', property: property_index, db: db) }
+      context 'when a trait is an ID' do
+        subject { described_class.new(scope: 'account', property: trait_index, db: db) }
 
-        it 'translates to the property name' do
+        it 'translates to the trait name' do
           expect(subject.to_h[:property]).to eq 'bar'
         end
 
-        context 'when a property is a name' do
+        context 'when a trait is a name' do
           subject { described_class.new(scope: 'account', property: 'bar', db: db) }
 
-          it 'returns the property name' do
+          it 'returns the trait name' do
             expect(subject.to_h[:property]).to eq 'bar'
           end
         end
       end
 
-      context 'when a property value is not provided' do
-        it 'excludes the property value' do
+      context 'when a trait value is not provided' do
+        it 'excludes the trait value' do
           expect(subject.to_h).to_not have_key :property
         end
       end

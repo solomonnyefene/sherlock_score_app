@@ -3,7 +3,7 @@ RSpec.shared_examples_for :particle_filters do
   let!(:trait) { fixtures.user_trait('foofoo') }
 
   let(:event_index) { event.id }
-  let(:property_index) { trait.id }
+  let(:trait_index) { trait.id }
 
   it_behaves_like :filters
 
@@ -34,7 +34,7 @@ RSpec.shared_examples_for :particle_filters do
           db: db,
           type: type,
           event: event_index,
-          property: property_index,
+          property: trait_index,
           comparison_mode: mode,
           comparison_string: value,
           comparison_range_min: min,
@@ -343,11 +343,11 @@ RSpec.shared_examples_for :particle_filters do
     end
   end
 
-  describe '#property' do
-    subject { described_class.new(property: property_index, db: db) }
+  describe '#trait' do
+    subject { described_class.new(property: trait_index, db: db) }
 
-    it 'is the property value' do
-      expect(subject.property).to eq property_index
+    it 'is the trait index' do
+      expect(subject.trait).to eq trait_index
     end
   end
 
@@ -386,24 +386,24 @@ RSpec.shared_examples_for :particle_filters do
   describe '#to_h' do
     subject { described_class.new(db: db) }
 
-    context 'when a property is an ID' do
-      subject { described_class.new(property: property_index, db: db) }
+    context 'when a trait is an ID' do
+      subject { described_class.new(property: trait_index, db: db) }
 
-      it 'translates to the property name' do
+      it 'translates to the trait name' do
         expect(subject.to_h[:property]).to eq 'foofoo'
       end
 
-      context 'when a property is a name' do
+      context 'when a trait is a name' do
         subject { described_class.new(property: 'foofoo', db: db) }
 
-        it 'returns the property name' do
+        it 'returns the trait name' do
           expect(subject.to_h[:property]).to eq 'foofoo'
         end
       end
     end
 
-    context 'when a property value is not provided' do
-      it 'excludes the property value' do
+    context 'when a trait value is not provided' do
+      it 'excludes the trait value' do
         expect(subject.to_h).to_not have_key :property
       end
     end

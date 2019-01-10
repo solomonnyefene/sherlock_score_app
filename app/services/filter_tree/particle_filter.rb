@@ -17,7 +17,7 @@ module FilterTree
       in_range
     ).freeze
 
-    attr_reader :db, :timezone, :property_input, :comparison_mode, :comparison_string, :min, :max
+    attr_reader :db, :timezone, :trait_input, :comparison_mode, :comparison_string, :min, :max
 
     validates :type, inclusion: {
       in: PARTICLE_FILTER_TYPES,
@@ -37,7 +37,8 @@ module FilterTree
 
       @db = attrs[:db]
       @timezone = attrs[:timezone]
-      @property_input = attrs[:property]
+      # FIXME: trait is known as "property" for legacy reasons
+      @trait_input = attrs[:property]
       @comparison_mode = attrs[:comparisonMode]
       @comparison_string = attrs[:comparisonString]
       @min = attrs[:comparisonRangeMin]
@@ -46,7 +47,8 @@ module FilterTree
 
     def to_h
       super.merge(
-        property: property_name,
+        # FIXME: trait is known as "property" for legacy reasons
+        property: trait_name,
         comparisonMode: comparison_mode,
         comparisonString: comparison_string,
         comparisonRangeMin: min,
@@ -54,27 +56,27 @@ module FilterTree
       ).compact.with_indifferent_access
     end
 
-    def property_name
-      @property_name ||= user_segment? ?
-        db.name_for_user_trait(property_input) :
-        db.name_for_group_trait(property_input)
+    def trait_name
+      @trait_name ||= user_segment? ?
+        db.name_for_user_trait(trait_input) :
+        db.name_for_group_trait(trait_input)
     end
 
-    def property
-      @property ||= if account_segment?
-                      @db.id_for_group_trait(@property_input)
-                    else
-                      @db.id_for_user_trait(@property_input)
-                    end
+    def trait
+      @trait ||= if account_segment?
+                   @db.id_for_group_trait(@trait_input)
+                 else
+                   @db.id_for_user_trait(@trait_input)
+                 end
     end
 
     private
 
-    def property_exists
-      if !property_input.present?
+    def trait_exists
+      if !trait_input.present?
         errors.add(:property, 'can\'t be blank')
-      elsif !property.present?
-        errors.add(:property, "not found: #{property_input.inspect}")
+      elsif !trait.present?
+        errors.add(:property, "not found: #{trait_input.inspect}")
       end
     end
 

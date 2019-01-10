@@ -7,9 +7,9 @@ RSpec.describe FilterTree::PropertyFilter do
 
   describe 'validations' do
     let!(:trait) { fixtures.user_trait('foo') }
-    let(:property_index) { trait.id }
+    let(:trait_index) { trait.id }
 
-    subject { described_class.new(type: type, property: property_index, db: db, timezone: 'UTC') }
+    subject { described_class.new(type: type, property: trait_index, db: db, timezone: 'UTC') }
 
     context 'when type is property' do
       it 'is valid' do
@@ -31,8 +31,8 @@ RSpec.describe FilterTree::PropertyFilter do
       end
     end
 
-    context 'when property is absent' do
-      let(:property_index) { nil }
+    context 'when trait is absent' do
+      let(:trait_index) { nil }
 
       it 'is invalid' do
         expect(subject.valid?).to eq false

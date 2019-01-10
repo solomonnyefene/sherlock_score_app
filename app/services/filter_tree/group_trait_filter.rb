@@ -1,7 +1,7 @@
 module FilterTree
   class GroupTraitFilter < FilterTree::ParticleFilter
     validates :type, format: { with: /\Agroup_trait\z/ }
-    validate :property_exists
+    validate :trait_exists
     validates :scope, inclusion: { in: %w(user), message: 'must be "user"' }
 
     def to_sql
@@ -11,14 +11,14 @@ module FilterTree
         WHERE group_id IN (
           SELECT group_id
           FROM group_traits_with_values
-          WHERE trait_id = #{property}
+          WHERE trait_id = #{trait}
             AND #{comparison_sql}
         )
       ]
     end
 
-    def property
-      @property ||= @db.id_for_group_trait(@property_input)
+    def trait
+      @trait ||= @db.id_for_group_trait(@trait_input)
     end
   end
 end
