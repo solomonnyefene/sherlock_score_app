@@ -245,7 +245,7 @@ export default class ActivityTable extends React.Component {
     return (
       <div className={styles.tableContainer}>
         <div className={styles.tableTitle}>
-          <h5>Activity breakdown</h5>
+          <h5>Segment Adoption</h5>
           <div className={styles.selectContainer}>
             <Select
               options={LOOKBACK_OPTIONS}
