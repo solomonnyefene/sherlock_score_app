@@ -426,6 +426,311 @@ RSpec.describe FilterTree::PropertyFilter do
               expect(subject).to eq [1, 2]
             end
           end
+
+          context 'when the comparison mode is "starts_with"' do
+            let(:options) do
+              {
+                comparisonMode: 'starts_with',
+                comparisonString: value
+              }
+            end
+
+            context 'when all group traits start with the value' do
+              let(:value) { 'bA' }
+
+              it 'is a list of all groups' do
+                expect(subject).to eq [1, 2]
+              end
+            end
+
+            context 'when some group traits start with the value' do
+              let(:value) { 'BAR' }
+
+              it 'is a list of groups with a matching trait' do
+                expect(subject).to eq [1]
+              end
+            end
+
+            context 'when no group traits start with the value' do
+              let(:value) { 'bars' }
+
+              it_behaves_like :no_results
+            end
+          end
+
+          context 'when the comparison mode is "begins_with"' do
+            let(:options) do
+              {
+                comparisonMode: 'begins_with',
+                comparisonString: value
+              }
+            end
+
+            context 'when all group traits start with the value' do
+              let(:value) { 'bA' }
+
+              it 'is a list of all groups' do
+                expect(subject).to eq [1, 2]
+              end
+            end
+
+            context 'when some group traits start with the value' do
+              let(:value) { 'BAR' }
+
+              it 'is a list of groups with a matching trait' do
+                expect(subject).to eq [1]
+              end
+            end
+
+            context 'when no group traits start with the value' do
+              let(:value) { 'bars' }
+
+              it_behaves_like :no_results
+            end
+          end
+
+          context 'when the comparison mode is "ends_with"' do
+            let(:options) do
+              {
+                comparisonMode: 'ends_with',
+                comparisonString: value
+              }
+            end
+
+            context 'when some group traits end with the value' do
+              let(:value) { 'Az' }
+
+              it 'is a list of groups with a matching trait' do
+                expect(subject).to eq [2]
+              end
+            end
+
+            context 'when no group traits end with the value' do
+              let(:value) { 'foobaz' }
+
+              it_behaves_like :no_results
+            end
+          end
+
+          context 'when the comparison mode is "contains"' do
+            let(:options) do
+              {
+                comparisonMode: 'contains',
+                comparisonString: value
+              }
+            end
+
+            context 'when all group traits contain the value' do
+              let(:value) { 'A' }
+
+              it 'is a list of all groups' do
+                expect(subject).to eq [1, 2]
+              end
+            end
+
+            context 'when some group traits contain the value' do
+              let(:value) { 'BAR' }
+
+              it 'is a list of groups with a matching trait' do
+                expect(subject).to eq [1]
+              end
+            end
+
+            context 'when no group traits contain the value' do
+              let(:value) { 'bars' }
+
+              it_behaves_like :no_results
+            end
+          end
+
+          context 'when the comparison mode is "equals"' do
+            let(:options) do
+              {
+                comparisonMode: 'equals',
+                comparisonString: value
+              }
+            end
+
+            context 'when some group traits equal with the value' do
+              let(:value) { 'baz' }
+
+              it 'is a list of groups with a matching trait' do
+                expect(subject).to eq [2]
+              end
+            end
+
+            context 'when no group traits equal the value' do
+              let(:value) { 'foobaz' }
+
+              it_behaves_like :no_results
+            end
+          end
+
+          context 'when using numeric traits' do
+            before do
+              group1.traits(foo: '3')
+              group2.traits(foo: '1')
+            end
+
+            context 'when the comparison mode is "in_range"' do
+              let(:options) do
+                {
+                  comparisonMode: 'in_range',
+                  comparisonRangeMin: min,
+                  comparisonRangeMax: max
+                }
+              end
+
+              context 'when all group traits are in the range' do
+                let(:min) { 1 }
+                let(:max) { 3 }
+
+                it 'is a list of all groups' do
+                  expect(subject).to eq [1, 2]
+                end
+              end
+
+              context 'when some group traits are in the range' do
+                let(:min) { 1 }
+                let(:max) { 1 }
+
+                it 'is a list of groups with a matching trait' do
+                  expect(subject).to eq [2]
+                end
+              end
+
+              context 'when no group traits are in the range' do
+                let(:min) { 4 }
+                let(:max) { 10000 }
+
+                it_behaves_like :no_results
+              end
+            end
+
+            context 'when the comparison mode is "greater_than"' do
+              let(:options) do
+                {
+                  comparisonMode: 'greater_than',
+                  comparisonString: value
+                }
+              end
+
+              context 'when all group traits are greater than' do
+                let(:value) { '0' }
+
+                it 'is a list of all groups' do
+                  expect(subject).to eq [1, 2]
+                end
+              end
+
+              context 'when some group traits are greater than' do
+                let(:value) { '1' }
+
+                it 'is a list of groups with a matching trait' do
+                  expect(subject).to eq [1]
+                end
+              end
+
+              context 'when no group traits are greater than' do
+                let(:value) { '3' }
+
+                it_behaves_like :no_results
+              end
+            end
+
+            context 'when the comparison mode is "greater_than_or_equal_to"' do
+              let(:options) do
+                {
+                  comparisonMode: 'greater_than_or_equal_to',
+                  comparisonString: value
+                }
+              end
+
+              context 'when all group traits are greater than or equal to' do
+                let(:value) { '1' }
+
+                it 'is a list of all groups' do
+                  expect(subject).to eq [1, 2]
+                end
+              end
+
+              context 'when some group traits are greater than or equal to' do
+                let(:value) { '3' }
+
+                it 'is a list of groups with a matching trait' do
+                  expect(subject).to eq [1]
+                end
+              end
+
+              context 'when no group traits are greater than or equal to' do
+                let(:value) { '4' }
+
+                it_behaves_like :no_results
+              end
+            end
+
+            context 'when the comparison mode is "less_than"' do
+              let(:options) do
+                {
+                  comparisonMode: 'less_than',
+                  comparisonString: value
+                }
+              end
+
+              context 'when all group traits are less than' do
+                let(:value) { '4' }
+
+                it 'is a list of all groups' do
+                  expect(subject).to eq [1, 2]
+                end
+              end
+
+              context 'when some group traits are less than' do
+                let(:value) { '2' }
+
+                it 'is a list of groups with a matching trait' do
+                  expect(subject).to eq [2]
+                end
+              end
+
+              context 'when no group traits are less' do
+                let(:value) { '1' }
+
+                it_behaves_like :no_results
+              end
+            end
+
+            context 'when the comparison mode is "less_than_or_equal_to"' do
+              let(:options) do
+                {
+                  comparisonMode: 'less_than_or_equal_to',
+                  comparisonString: value
+                }
+              end
+
+              context 'when all group traits are less than or equal to' do
+                let(:value) { '3' }
+
+                it 'is a list of all groups' do
+                  expect(subject).to eq [1, 2]
+                end
+              end
+
+              context 'when some group traits are less than or equal to' do
+                let(:value) { '1' }
+
+                it 'is a list of groups with a matching trait' do
+                  expect(subject).to eq [2]
+                end
+              end
+
+              context 'when no group traits are less than or equal to' do
+                let(:value) { '0' }
+
+                it_behaves_like :no_results
+              end
+            end
+          end
         end
       end
     end
