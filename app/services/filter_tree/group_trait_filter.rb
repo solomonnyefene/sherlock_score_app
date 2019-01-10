@@ -19,26 +19,5 @@ module FilterTree
     def property
       @property ||= @db.id_for_group_trait(@property_input)
     end
-
-    private
-
-    def comparison_sql
-      lowercase_value = "LOWER(last_value)"
-      case comparison_mode
-      when 'empty' then 'last_value IS NULL'
-      when 'contains' then "#{lowercase_value} LIKE '%#{escaped_comparison_string}%'"
-      when 'starts_with' then "#{lowercase_value} LIKE '#{escaped_comparison_string}%'"
-      when 'begins_with' then "#{lowercase_value} LIKE '#{escaped_comparison_string}%'"
-      when 'ends_with' then "#{lowercase_value} LIKE '%#{escaped_comparison_string}'"
-      when 'equals' then "#{lowercase_value} = '#{escaped_comparison_string}'"
-      when 'greater_than' then "#{lowercase_value} > #{escaped_comparison_string}"
-      when 'less_than' then "#{lowercase_value} < #{escaped_comparison_string}"
-      when 'greater_than_or_equal_to' then "#{lowercase_value} >= #{escaped_comparison_string}"
-      when 'less_than_or_equal_to' then "#{lowercase_value} <= #{escaped_comparison_string}"
-      when 'in_range' then "#{lowercase_value} BETWEEN #{db.escape(min)} AND #{db.escape(max)}"
-      else
-        'last_value IS NOT NULL'
-      end
-    end
   end
 end
