@@ -1,7 +1,7 @@
 module FilterTree
   class ParticleFilter < FilterTree::Filter
     PARTICLE_FILTER_TYPES = %w(event property group_trait score score_trend count).freeze
-    MODES_WITHOUT_COMPARISON_STRING = %w(any_value empty in_range in).freeze
+    MODES_WITHOUT_COMPARISON_STRING = %w(any_value empty in_range).freeze
     COMPARISON_MODES = %w(
       any_value
       empty
@@ -28,8 +28,8 @@ module FilterTree
       message: "must be one of #{COMPARISON_MODES.map(&:inspect).join(', ')}"
     }, allow_nil: true
     validates :comparison_string, presence: true, if: :comparison_string_required?
-    validates :min, numericality: { only_integer: true, less_than: :max }, if: :ranged?
-    validates :max, numericality: { only_integer: true, greater_than: :min }, if: :ranged?
+    validates :min, numericality: { only_integer: true, less_than_or_equal_to: :max }, if: :ranged?
+    validates :max, numericality: { only_integer: true, greater_than_or_equal_to: :min }, if: :ranged?
 
     def initialize(**attrs)
       convert_kwargs_to_camel_case!(attrs)
