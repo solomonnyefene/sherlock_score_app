@@ -352,8 +352,8 @@ RSpec.describe FilterTree::GroupTraitFilter do
           it 'includes a descriptive error message' do
             subject.valid?
 
-            expect(subject.errors.full_messages).to include 'Min must be less than 3'
-            expect(subject.errors.full_messages).to include 'Max must be greater than 10'
+            expect(subject.errors.full_messages).to include 'Min must be less than or equal to 3'
+            expect(subject.errors.full_messages).to include 'Max must be greater than or equal to 10'
           end
         end
       end
