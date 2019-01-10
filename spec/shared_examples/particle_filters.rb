@@ -50,7 +50,6 @@ RSpec.shared_examples_for :particle_filters do
           event: event_index,
           property: property_index,
           comparison_mode: mode,
-          comparison_items: items,
           comparison_string: value,
           comparison_range_min: min,
           comparison_range_max: max
@@ -355,60 +354,6 @@ RSpec.shared_examples_for :particle_filters do
           expect(subject.errors.full_messages).to include 'Max must be greater than 10'
         end
       end
-
-      context 'when comparison mode is "in"' do
-        let(:mode) { 'in' }
-
-        context 'when items are missing' do
-          let(:items) { nil }
-
-          it 'is invalid' do
-            expect(subject.valid?).to eq false
-          end
-
-          it 'includes a descriptive error message' do
-            subject.valid?
-
-            expect(subject.errors.full_messages).to include "Comparison items can't be blank"
-          end
-        end
-
-        context 'when items is not an array' do
-          let(:items) { 'foo' }
-
-          it 'is invalid' do
-            expect(subject.valid?).to eq false
-          end
-
-          it 'includes a descriptive error message' do
-            subject.valid?
-
-            expect(subject.errors.full_messages).to include 'Comparison items is not an array of strings'
-          end
-        end
-
-        context 'when items is not an array of strings' do
-          let(:items) { [1, 'foo'] }
-
-          it 'is invalid' do
-            expect(subject.valid?).to eq false
-          end
-
-          it 'includes a descriptive error message' do
-            subject.valid?
-
-            expect(subject.errors.full_messages).to include 'Comparison items is not an array of strings'
-          end
-        end
-
-        context 'when items are present' do
-          let(:items) { %w(foo bar) }
-
-          it 'is valid' do
-            expect(subject.valid?).to eq true
-          end
-        end
-      end
     end
   end
 
@@ -447,16 +392,6 @@ RSpec.shared_examples_for :particle_filters do
 
     it 'is the comparison string value' do
       expect(subject.comparison_string).to eq 'wutang'
-    end
-  end
-
-  describe '#comparison_items' do
-    let(:items) { %w(foo bar) }
-
-    subject { described_class.new(comparison_items: items, db: db) }
-
-    it 'is the comparison string value' do
-      expect(subject.comparison_items).to eq items
     end
   end
 
@@ -524,16 +459,6 @@ RSpec.shared_examples_for :particle_filters do
 
       it 'includes the value' do
         expect(subject.to_h[:comparisonString]).to eq 'wutang'
-      end
-    end
-
-    context 'when a comparison string is provided' do
-      let(:items) { %w(foo bar) }
-
-      subject { described_class.new(comparison_items: items, db: db) }
-
-      it 'includes the value' do
-        expect(subject.to_h[:comparisonItems]).to eq items
       end
     end
 

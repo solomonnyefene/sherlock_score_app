@@ -109,7 +109,7 @@ RSpec.describe FilterTree::CountFilter do
       it 'has a helpful error message' do
         subject.valid?
 
-        expect(subject.errors.full_messages).to include 'Comparison mode must be one of "any_value", "empty", "contains", "starts_with", "begins_with", "ends_with", "equals", "greater_than", "less_than", "greater_than_or_equal_to", "less_than_or_equal_to", "in_range", "in"'
+        expect(subject.errors.full_messages).to include 'Comparison mode must be one of "any_value", "empty", "contains", "starts_with", "begins_with", "ends_with", "equals", "greater_than", "less_than", "greater_than_or_equal_to", "less_than_or_equal_to", "in_range"'
       end
     end
   end

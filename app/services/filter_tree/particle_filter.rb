@@ -15,10 +15,9 @@ module FilterTree
       greater_than_or_equal_to
       less_than_or_equal_to
       in_range
-      in
     ).freeze
 
-    attr_reader :db, :timezone, :property_input, :comparison_mode, :comparison_string, :comparison_items, :min, :max
+    attr_reader :db, :timezone, :property_input, :comparison_mode, :comparison_string, :min, :max
 
     validates :type, inclusion: {
       in: PARTICLE_FILTER_TYPES,
@@ -29,7 +28,6 @@ module FilterTree
       message: "must be one of #{COMPARISON_MODES.map(&:inspect).join(', ')}"
     }, allow_nil: true
     validates :comparison_string, presence: true, if: :comparison_string_required?
-    validates :comparison_items, presence: true, array_of_strings: true, if: :comparison_items_required?
     validates :min, numericality: { only_integer: true, less_than: :max }, if: :ranged?
     validates :max, numericality: { only_integer: true, greater_than: :min }, if: :ranged?
 
@@ -42,7 +40,6 @@ module FilterTree
       @property_input = attrs[:property]
       @comparison_mode = attrs[:comparisonMode]
       @comparison_string = attrs[:comparisonString]
-      @comparison_items = attrs[:comparisonItems]
       @min = attrs[:comparisonRangeMin]
       @max = attrs[:comparisonRangeMax]
     end
@@ -52,7 +49,6 @@ module FilterTree
         property: property_name,
         comparisonMode: comparison_mode,
         comparisonString: comparison_string,
-        comparisonItems: comparison_items,
         comparisonRangeMin: min,
         comparisonRangeMax: max
       ).compact.with_indifferent_access
@@ -90,16 +86,8 @@ module FilterTree
       comparison_mode && !MODES_WITHOUT_COMPARISON_STRING.include?(comparison_mode)
     end
 
-    def comparison_items_required?
-      comparison_mode == 'in'
-    end
-
     def escaped_comparison_string
       @escaped_comparison_string ||= db.escape(comparison_string.to_s.downcase)
-    end
-
-    def escaped_comparison_items
-      @escaped_comparison_items ||= db.escape(comparison_items.map { |i| i.to_s.downcase })
     end
   end
 end
