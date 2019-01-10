@@ -140,7 +140,12 @@ module ReportingDB
     end
 
     def group_stats(profile_id, lookback, segment_id: nil, active_groups: false)
-      # FIXME: test me!
+      # FIXME: should score be *100 when it isn't elsewhere? e.g. user_stats
+      # FIXME: should groups be included in the total_groups count if the have no users?
+      # FIXME: should groups be included in the total_groups count if the have only blacklisted users?
+      # FIXME: should adoption rate calculations consider inactive users and groups?
+      # FIXME: should avg_total_score exclude inactive groups?
+
       segment = if segment_id
         %[
           AND user_groups.group_id IN (
@@ -156,31 +161,31 @@ module ReportingDB
 
       query(%[
         SELECT
-          SUM(IF(groups.active_users > 0, 1, 0)) AS active_groups,
-          SUM(IF(groups.active_users_yesterday > 0, 1, 0)) AS active_groups_yesterday,
+          IFNULL(CAST(SUM(IF(groups.active_users > 0, 1, 0)) AS UNSIGNED), 0) AS active_groups,
+          IFNULL(CAST(SUM(IF(groups.active_users_yesterday > 0, 1, 0)) AS UNSIGNED), 0) AS active_groups_yesterday,
           COUNT(groups.id) AS total_groups,
-          AVG(groups.average_user_score) AS avg_score,
-          AVG(groups.average_user_score_yesterday) AS avg_score_yesterday,
-          AVG(groups.total_score) AS avg_total_score,
-          AVG(groups.total_score_yesterday) AS avg_total_score_yesterday,
-          AVG(IF(groups.total_score > 0, groups.active_users, NULL)) AS avg_active_users,
-          AVG(IF(
+          IFNULL(AVG(groups.average_user_score), 0.0) AS avg_score,
+          IFNULL(AVG(groups.average_user_score_yesterday), 0.0) AS avg_score_yesterday,
+          IFNULL(AVG(groups.total_score), 0.0) AS avg_total_score,
+          IFNULL(AVG(groups.total_score_yesterday), 0.0) AS avg_total_score_yesterday,
+          IFNULL(AVG(IF(groups.total_score > 0, groups.active_users, NULL)), 0.0) AS avg_active_users,
+          IFNULL(AVG(IF(
             groups.total_score_yesterday > 0, groups.active_users_yesterday, NULL
-          )) AS avg_active_users_yesterday,
-          AVG(IF(
+          )), 0.0) AS avg_active_users_yesterday,
+          IFNULL(AVG(IF(
             groups.total_score > 0, groups.active_users_percentage, NULL
-          )) AS avg_active_users_percentage,
-          AVG(IF(
+          )), 0.0) AS avg_active_users_percentage,
+          IFNULL(AVG(IF(
             groups.total_score_yesterday > 0, groups.active_users_percentage_yesterday, NULL
-          )) AS avg_active_users_percentage_yesterday,
-          (
+          )), 0.0) AS avg_active_users_percentage_yesterday,
+          IFNULL(
             AVG(IF(groups.total_score > 0, groups.avg_overall_event_counts, NULL)) /
             (SELECT count(*) FROM event_weights WHERE profile_id = ?)
-          ) AS avg_overall_adoption_rate,
-          (
+          , 0.0) AS avg_overall_adoption_rate,
+          IFNULL(
             AVG(IF(groups.total_score > 0, groups.avg_event_counts, NULL)) /
             (SELECT count(*) FROM event_weights WHERE profile_id = ?)
-          ) AS avg_adoption_rate
+          , 0.0) AS avg_adoption_rate
         FROM (
           SELECT
             user_groups.group_id AS id,
@@ -200,7 +205,7 @@ module ReportingDB
           LEFT JOIN (
             SELECT
               user_id,
-              COUNT(event_id) AS count
+              COUNT(DISTINCT event_id) AS count
             FROM user_event_scores_by_day
             WHERE days_since_epoch >= #{today} - ?
               AND days_since_epoch < #{today}

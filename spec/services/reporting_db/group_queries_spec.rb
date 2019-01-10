@@ -653,6 +653,267 @@ RSpec.describe ReportingDB::GroupQueries do
     end
   end
 
+  describe '#group_stats' do
+    let(:lookback) { 7 }
+    let(:options) { {} }
+
+    def round(f)
+      f.round(4)
+    end
+
+    subject do
+      results = db.group_stats(profile.id, lookback, **options).symbolize_keys
+
+      results.each do |key, value|
+        if value.is_a?(BigDecimal)
+          value = value.to_f
+        end
+        if value.is_a?(Float)
+          value = round(value)
+        end
+        results[key] = value
+      end
+    end
+
+    let(:empty_stats) do
+      {
+        active_groups: 0,
+        active_groups_yesterday: 0,
+        total_groups: 0,
+        avg_score: 0.0,
+        avg_score_yesterday: 0.0,
+        avg_total_score: 0.0,
+        avg_total_score_yesterday: 0.0,
+        avg_active_users: 0.0,
+        avg_active_users_yesterday: 0.0,
+        avg_active_users_percentage: 0.0,
+        avg_active_users_percentage_yesterday: 0.0,
+        avg_overall_adoption_rate: 0.0,
+        avg_adoption_rate: 0.0
+      }
+    end
+
+    context 'when there are no groups' do
+      it 'is empty stats' do
+        expect(subject).to eq empty_stats
+      end
+    end
+
+    context 'when there are groups' do
+      let!(:group1) { fixtures.group('acme') }
+      let!(:group2) { fixtures.group('xyz') }
+      let!(:group3) { fixtures.group('abc') }
+
+      context 'when there are no users' do
+        it 'is empty stats' do
+          expect(subject).to eq empty_stats
+        end
+      end
+
+      context 'when there are users' do
+        let!(:user1) { fixtures.user('123') }
+        let!(:user2) { fixtures.user('456') }
+        let!(:user3) { fixtures.user('789') }
+        let!(:user4) { fixtures.user('000') }
+        let!(:user5) { fixtures.user('012') }
+        let!(:user6) { fixtures.user('023') }
+
+        context 'when the users do not belong to the group' do
+          it 'is empty stats' do
+            expect(subject).to eq empty_stats
+          end
+        end
+
+        context 'when users belong to groups' do
+          before do
+            group1.users(user1, user2)
+            group2.users(user3, user4)
+            group3.users(user5, user6)
+          end
+
+          context 'when the users are inactive' do
+            it 'is empty stats' do
+              expect(subject).to eq empty_stats
+            end
+          end
+
+          context 'when the users are active' do
+            before do
+              # group1:
+              user1
+                .score(profile, score: 0.5, score_yesterday: 0.0)
+                .events_by_day(page_view: [0, -1, -3])
+                .events_all_time(page_view: 10, ran_report: 10, signed_up: 10)
+              user2
+                .score(profile, score: 0.25, score_yesterday: 0.125)
+                .events_by_day(ran_report: -1)
+                .events_all_time(page_view: 10)
+
+              # group2:
+              user3
+                .score(profile, score: 0.0, score_yesterday: 0.0)
+                .events_by_day(page_view: -1, ran_report: -1, signed_up: -1)
+                .events_all_time(page_view: 1, ran_report: 1, signed_up: 1)
+              user4
+                .score(profile, score: 0.0, score_yesterday: 0.125)
+
+              # group3:
+              user5
+                .score(profile, score: 0.125, score_yesterday: 1.0)
+                .events_by_day(page_view: -1, signed_up: -1)
+                .events_all_time(page_view: 1, ran_report: 1, signed_up: 1)
+              user6
+                .score(profile, score: 0.0, score_yesterday: 0.75)
+                .events_by_day(page_view: -1, ran_report: -1, signed_up: [0, -8])
+                .events_all_time(page_view: 10, ran_report: 10, signed_up: 10)
+            end
+
+            context 'when the users are not part of the profile' do
+              it 'is empty stats' do
+                expect(subject).to eq empty_stats
+              end
+            end
+
+            context 'when the users are part of the profile' do
+              before { profile.users(user1, user2, user3, user4, user5, user6) }
+
+              let(:expected_results) do
+                {
+                  active_groups: 2,
+                  active_groups_yesterday: 3,
+                  total_groups: 3,
+                  avg_score: 0.25,                                       # ((0.5+0.25) / 2 + 0.125) / 2 -- group2 isn't included because there were not active users
+                  avg_score_yesterday: 0.375,                            # ((1+0.75)/2 + 0.125 + 0.125) / 3
+                  avg_total_score: round(87.5/3.0),                      # (75+0+12.5)/3 -- group2 is included??
+                  avg_total_score_yesterday: round(200.0/3.0),           # (175+12.5+12.5)/3
+                  avg_active_users: 1.5,                                 # (2+1)/2 -- group2 isn't included
+                  avg_active_users_yesterday: round(4.0/3.0),            # (2+1+1)/3
+                  avg_active_users_percentage: 0.75,                     # (1+0.5)/2 -- group2 isn't included
+                  avg_active_users_percentage_yesterday: round(2.0/3.0), # (0.5+0.5+1)/3
+                  avg_overall_adoption_rate: round((2.0/3.0+1)/2.0),
+                  avg_adoption_rate: 0.5
+                }
+              end
+
+              context 'when the events are not part of the scoring profile' do
+                it 'is group stats' do
+                  expect(subject).to eq expected_results.merge(
+                    avg_overall_adoption_rate: 0.0,
+                    avg_adoption_rate: 0.0
+                  )
+                end
+              end
+
+              context 'when the events are part of the scoring profile' do
+                before { profile.weights(page_view: 1, signed_up: 10, ran_report: 100) }
+
+                it 'is group stats' do
+                  expect(subject).to eq expected_results
+                end
+
+                context 'when limiting results to active groups' do
+                  let(:options) { {active_groups: true} }
+
+                  it 'is active group stats' do
+                    expect(subject).to eq(
+                      active_groups: 2,
+                      active_groups_yesterday: 2,
+                      total_groups: 2,
+                      avg_score: 0.25,
+                      avg_score_yesterday: 0.5,
+                      avg_total_score: 43.75,
+                      avg_total_score_yesterday: 93.75,
+                      avg_active_users: 1.5,
+                      avg_active_users_yesterday: 1.5,
+                      avg_active_users_percentage: 0.75,
+                      avg_active_users_percentage_yesterday: 0.75,
+                      avg_overall_adoption_rate: round((2.0/3.0+1)/2.0),
+                      avg_adoption_rate: 0.5
+                    )
+                  end
+                end
+
+                context 'when a group is blacklisted' do
+                  before { group1.blacklist }
+
+                  it 'is omitted' do
+                    expect(subject).to eq(
+                      active_groups: 1,
+                      active_groups_yesterday: 2,
+                      total_groups: 2,
+                      avg_score: 0.125,
+                      avg_score_yesterday: 0.5,
+                      avg_total_score: 6.25,
+                      avg_total_score_yesterday: 93.75,
+                      avg_active_users: 1.0,
+                      avg_active_users_yesterday: 1.5,
+                      avg_active_users_percentage: 0.5,
+                      avg_active_users_percentage_yesterday: 0.75,
+                      avg_overall_adoption_rate: 1.0,
+                      avg_adoption_rate: round(2.0/3.0)
+                    )
+                  end
+                end
+
+                context 'when users are blacklisted' do
+                  before do
+                    user1.blacklist
+                    user2.blacklist
+                  end
+
+                  it 'they are omitted from results' do
+                    expect(subject).to eq(
+                      active_groups: 1,
+                      active_groups_yesterday: 2,
+                      total_groups: 2,
+                      avg_score: 0.125,
+                      avg_score_yesterday: 0.5,
+                      avg_total_score: 6.25,
+                      avg_total_score_yesterday: 93.75,
+                      avg_active_users: 1.0,
+                      avg_active_users_yesterday: 1.5,
+                      avg_active_users_percentage: 0.5,
+                      avg_active_users_percentage_yesterday: 0.75,
+                      avg_overall_adoption_rate: 1.0,
+                      avg_adoption_rate: round(2.0/3.0)
+                    )
+                  end
+                end
+
+                context 'when limiting results to just a segment' do
+                  let(:options) { {segment_id: 23} }
+
+                  before do
+                    group2.segment(profile, 23)
+                    group3.segment(profile, 23)
+                  end
+
+                  it 'they are omitted from results' do
+                    expect(subject).to eq(
+                      active_groups: 1,
+                      active_groups_yesterday: 2,
+                      total_groups: 2,
+                      avg_score: 0.125,
+                      avg_score_yesterday: 0.5,
+                      avg_total_score: 6.25,
+                      avg_total_score_yesterday: 93.75,
+                      avg_active_users: 1.0,
+                      avg_active_users_yesterday: 1.5,
+                      avg_active_users_percentage: 0.5,
+                      avg_active_users_percentage_yesterday: 0.75,
+                      avg_overall_adoption_rate: 1.0,
+                      avg_adoption_rate: round(2.0/3.0)
+                    )
+                  end
+                end
+              end
+            end
+          end
+        end
+      end
+    end
+  end
+
   describe '#group_name' do
     let(:display_trait) { 'name' }
     let(:trait_scope) { 'group' }
