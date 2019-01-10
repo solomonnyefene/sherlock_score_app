@@ -24,7 +24,7 @@ module ReportingDB
           name.last_value AS name,
           email.last_value AS email,
           users.tracking_id AS tracking_id,
-          COALESCE(name.last_value, email.last_value, users.tracking_id, '') AS display_name
+          COALESCE(name.last_value, email.last_value, users.tracking_id) AS display_name
         FROM user_calculations
         INNER JOIN users ON users.id = user_calculations.user_id
         LEFT JOIN user_traits_with_values name ON users.id = name.user_id AND name.trait_name = 'name'
@@ -51,7 +51,7 @@ module ReportingDB
           name.last_value AS name,
           email.last_value AS email,
           users.tracking_id AS tracking_id,
-          COALESCE(name.last_value, email.last_value, users.tracking_id, '') AS display_name
+          COALESCE(name.last_value, email.last_value, users.tracking_id) AS display_name
         FROM profile_users
         INNER JOIN users ON users.id = profile_users.user_id
         INNER JOIN (
