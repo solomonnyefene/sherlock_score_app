@@ -48,6 +48,7 @@ export default class ActivityTableContainer extends React.Component {
       {
         id: 'name',
         name: 'Event',
+        width: 350,
         render: ({ row: { id, name, _original } }) => (
           <Link value={name} to={`/scores/${scoreId}/activity/${id || _original.id}`}>
             {titleize(name)}
@@ -58,28 +59,27 @@ export default class ActivityTableContainer extends React.Component {
       {
         id: 'counts',
         name: 'Times',
-        width: 180,
+        width: 160,
         render: ({ value }) => <NumberCell value={ numeric(round(value, 1)) } />,
         accessor: row => row.total_events,
       },
       {
         id: 'weight',
         name: 'Weight',
-        width: 140,
+        width: 160,
         render: ({ value }) => <NumberCell value={ value ? numeric(value) : null } />,
         accessor: row => row.weight,
       },
       {
         id: 'totalWeight',
         name: 'Total Weight',
-        width: 210,
+        width: 160,
         render: ({ value }) => <NumberCell value = { value ? numeric(round(value, 1)) : null } />,
         accessor: row => row.total_score,
       },
       {
         id: 'percent',
         name: '% of Total Score',
-        width: 240,
         render: ({ value }) => <Percent value={ round(value * 100, 1) } />,
         accessor: row => row.percentage_of_total_score,
       }
