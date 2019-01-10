@@ -16,8 +16,7 @@ module App
         @total = db.count_groups(
           segment_id: @segment_id,
           active_groups: @active_groups,
-          profile_id: @score.id,
-          lookback: @score.lookback
+          profile_id: @score.id
         )
         @sort_params = sort_params
         @account_list = db.groups(
@@ -73,8 +72,7 @@ module App
         @total_accounts = db.count_groups(
           segment_id: @segment_id,
           active_groups: @active_groups,
-          profile_id: @score.id,
-          lookback: @score.lookback
+          profile_id: @score.id
         )
         @stats = db.group_stats(
           @score.id,
@@ -104,8 +102,7 @@ module App
         @total_groups = db.count_groups(profile_id: @score.id)
         @total_active_groups = db.count_groups(
           active_groups: true,
-          profile_id: @score.id,
-          lookback: @score.lookback
+          profile_id: @score.id
         )
       end
     end

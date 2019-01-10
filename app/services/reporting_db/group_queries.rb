@@ -109,7 +109,7 @@ module ReportingDB
     end
 
     def group_adoption_rate(profile_id, group_id, lookback)
-      # FIXME: test me!
+      # FIXME: should this include events from today?
       query(%[
         SELECT
           COUNT(DISTINCT event_weights.event_id) AS scoring_profile_events,
@@ -118,7 +118,7 @@ module ReportingDB
         FROM event_weights
         LEFT JOIN user_event_counts_by_day recent_event_counts
           ON event_weights.event_id = recent_event_counts.event_id
-          AND days_since_epoch >= #{today} - ? - 1
+          AND days_since_epoch >= #{today} - ?
           AND recent_event_counts.user_id IN (
             SELECT user_id
             FROM user_groups
@@ -140,7 +140,12 @@ module ReportingDB
     end
 
     def group_stats(profile_id, lookback, segment_id: nil, active_groups: false)
-      # FIXME: test me!
+      # FIXME: should score be *100 when it isn't elsewhere? e.g. user_stats
+      # FIXME: should groups be included in the total_groups count if the have no users?
+      # FIXME: should groups be included in the total_groups count if the have only blacklisted users?
+      # FIXME: should adoption rate calculations consider inactive users and groups?
+      # FIXME: should avg_total_score exclude inactive groups?
+
       segment = if segment_id
         %[
           AND user_groups.group_id IN (
@@ -156,31 +161,31 @@ module ReportingDB
 
       query(%[
         SELECT
-          SUM(IF(groups.active_users > 0, 1, 0)) AS active_groups,
-          SUM(IF(groups.active_users_yesterday > 0, 1, 0)) AS active_groups_yesterday,
+          IFNULL(CAST(SUM(IF(groups.active_users > 0, 1, 0)) AS UNSIGNED), 0) AS active_groups,
+          IFNULL(CAST(SUM(IF(groups.active_users_yesterday > 0, 1, 0)) AS UNSIGNED), 0) AS active_groups_yesterday,
           COUNT(groups.id) AS total_groups,
-          AVG(groups.average_user_score) AS avg_score,
-          AVG(groups.average_user_score_yesterday) AS avg_score_yesterday,
-          AVG(groups.total_score) AS avg_total_score,
-          AVG(groups.total_score_yesterday) AS avg_total_score_yesterday,
-          AVG(IF(groups.total_score > 0, groups.active_users, NULL)) AS avg_active_users,
-          AVG(IF(
+          IFNULL(AVG(groups.average_user_score), 0.0) AS avg_score,
+          IFNULL(AVG(groups.average_user_score_yesterday), 0.0) AS avg_score_yesterday,
+          IFNULL(AVG(groups.total_score), 0.0) AS avg_total_score,
+          IFNULL(AVG(groups.total_score_yesterday), 0.0) AS avg_total_score_yesterday,
+          IFNULL(AVG(IF(groups.total_score > 0, groups.active_users, NULL)), 0.0) AS avg_active_users,
+          IFNULL(AVG(IF(
             groups.total_score_yesterday > 0, groups.active_users_yesterday, NULL
-          )) AS avg_active_users_yesterday,
-          AVG(IF(
+          )), 0.0) AS avg_active_users_yesterday,
+          IFNULL(AVG(IF(
             groups.total_score > 0, groups.active_users_percentage, NULL
-          )) AS avg_active_users_percentage,
-          AVG(IF(
+          )), 0.0) AS avg_active_users_percentage,
+          IFNULL(AVG(IF(
             groups.total_score_yesterday > 0, groups.active_users_percentage_yesterday, NULL
-          )) AS avg_active_users_percentage_yesterday,
-          (
+          )), 0.0) AS avg_active_users_percentage_yesterday,
+          IFNULL(
             AVG(IF(groups.total_score > 0, groups.avg_overall_event_counts, NULL)) /
             (SELECT count(*) FROM event_weights WHERE profile_id = ?)
-          ) AS avg_overall_adoption_rate,
-          (
+          , 0.0) AS avg_overall_adoption_rate,
+          IFNULL(
             AVG(IF(groups.total_score > 0, groups.avg_event_counts, NULL)) /
             (SELECT count(*) FROM event_weights WHERE profile_id = ?)
-          ) AS avg_adoption_rate
+          , 0.0) AS avg_adoption_rate
         FROM (
           SELECT
             user_groups.group_id AS id,
@@ -200,9 +205,9 @@ module ReportingDB
           LEFT JOIN (
             SELECT
               user_id,
-              COUNT(event_id) AS count
+              COUNT(DISTINCT event_id) AS count
             FROM user_event_scores_by_day
-            WHERE days_since_epoch >= #{today} - ? - 1
+            WHERE days_since_epoch >= #{today} - ?
               AND days_since_epoch < #{today}
               AND profile_id = ?
             GROUP BY user_id
@@ -245,51 +250,48 @@ module ReportingDB
       ], display_trait, display_trait, group_id).first.try(:[], 'name')
     end
 
-    def count_groups(profile_id:, segment_id: nil, active_groups: false, lookback: nil)
-      # FIXME: test me!
-      if active_groups
-        return query(%[
-          SELECT COUNT(DISTINCT group_id)
-          FROM user_groups
-          INNER JOIN user_calculations USING (user_id)
-          WHERE score > 0
-            AND profile_id = ?
-            AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
-            AND user_groups.group_id NOT IN (#{BLACKLISTED_GROUPS})
-        ], profile_id).first.values.first.to_i
-      end
+    def count_groups(profile_id:, segment_id: nil, active_groups: false)
+      # FIXME: should groups with no users be counted?
+      # FIXME: should groups made up of only backlisted users be counted?
 
-      segment_select = segment_id.nil? ? '' : %[
-        AND group_id IN (
-          SELECT group_id
-          FROM segment_current_groups
-          WHERE segment_id = #{escape(segment_id)}
-            AND profile_id = #{escape(profile_id)}
-        )
-      ]
+      active = 'AND score > 0' if active_groups
+
+      segment = if segment_id
+                  %[
+                    AND group_id IN (
+                      SELECT group_id
+                      FROM segment_current_groups
+                      WHERE segment_id = #{escape(segment_id)}
+                        AND profile_id = #{escape(profile_id)}
+                    )
+                  ]
+                end
 
       query(%[
         SELECT COUNT(DISTINCT group_id)
         FROM user_groups
         INNER JOIN profile_users USING (user_id)
+        LEFT JOIN user_calculations USING (user_id, profile_id)
         WHERE profile_id = ?
-          AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
-          AND user_groups.group_id NOT IN (#{BLACKLISTED_GROUPS})
-          #{segment_select}
+          AND user_id NOT IN (#{BLACKLISTED_USERS})
+          AND group_id NOT IN (#{BLACKLISTED_GROUPS})
+          #{active}
+          #{segment}
       ], profile_id).first.values.first.to_i
     end
 
     def top_groups_by_event(event_id:, profile_id:, display_trait:, trait_scope:, lookback: 7, limit: 20)
-      # FIXME: test me!
+      # FIXME: today should not be included if lookback > 0
+
       query(%[
         SELECT
           user_groups.group_id AS id,
           MIN(#{trait_scope}_name.last_value) AS name,
           CAST(SUM(event_counts.count) AS UNSIGNED) AS count,
-          AVG(IF(score > 0, score, NULL)) AS score,
-          AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_yesterday,
-          AVG(IF(score_last_period > 0, score_last_period, NULL)) AS score_last_period,
-          AVG(IF(score > 0, score, NULL)) - AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_change
+          IFNULL(AVG(IF(score > 0, score, NULL)), 0.0) AS score,
+          IFNULL(AVG(IF(score_yesterday > 0, score_yesterday, NULL)), 0.0) AS score_yesterday,
+          IFNULL(AVG(IF(score_last_period > 0, score_last_period, NULL)), 0.0) AS score_last_period,
+          IFNULL(AVG(IF(score > 0, score, NULL)), 0.0) - IFNULL(AVG(IF(score_yesterday > 0, score_yesterday, NULL)), 0.0) AS score_change
         FROM user_groups
         INNER JOIN profile_users USING (user_id)
         LEFT JOIN user_calculations USING (user_id, profile_id)
@@ -310,7 +312,7 @@ module ReportingDB
           AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
           AND user_groups.group_id NOT IN (#{BLACKLISTED_GROUPS})
         GROUP BY user_groups.group_id
-        ORDER BY count DESC
+        ORDER BY count DESC, id
         LIMIT ?
       ], event_id, lookback, display_trait, display_trait, profile_id, limit).to_a
     end
@@ -395,29 +397,6 @@ module ReportingDB
         INNER JOIN user_event_scores_by_day USING (user_id)
         WHERE group_id = ? AND profile_id = ?
       ], group_id, profile_id).first&.values&.first
-    end
-
-    def score_trend_for_group(group_id, profile_id, lookback: 7)
-      # FIXME: test me!
-      query(%[
-        SELECT
-          groups.id,
-          score
-        FROM groups
-        LEFT JOIN (
-          SELECT
-            group_id AS id,
-            AVG(score) AS score
-          FROM user_groups
-          INNER JOIN profile_users USING (user_id)
-          LEFT JOIN user_calculations USING (user_id, profile_id)
-          WHERE user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
-            AND profile_id = ?
-            AND group_id = ?
-          GROUP BY group_id
-        ) group_scores USING (id)
-        WHERE groups.id = ?
-      ], profile_id, group_id, group_id).to_a.first
     end
 
     def group_blacklist
