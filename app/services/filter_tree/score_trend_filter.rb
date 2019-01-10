@@ -38,10 +38,12 @@ module FilterTree
       @min = attrs[:comparisonRangeMin]
       @max = attrs[:comparisonRangeMax]
       @score_id = attrs[:scoreId]
+      @negate = attrs[:negate] || false
     end
 
     def to_h
       super.merge(
+        negate: negate,
         scoreId: score_id,
         comparisonMode: comparison_mode,
         comparisonString: comparison_string,

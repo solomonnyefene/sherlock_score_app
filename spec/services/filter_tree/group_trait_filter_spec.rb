@@ -24,20 +24,6 @@ RSpec.describe FilterTree::GroupTraitFilter do
         end
       end
 
-      context 'when negate is not a boolean' do
-        subject { described_class.new(negate: 'wutang', db: db) }
-
-        it 'is invalid' do
-          expect(subject.valid?).to eq false
-        end
-
-        it 'includes a descriptive error message' do
-          subject.valid?
-
-          expect(subject.errors.full_messages).to include 'Negate must be a Boolean'
-        end
-      end
-
       context 'when validating comparison modes and values' do
         let(:mode) { 'any_value' }
         let(:value) { nil }
@@ -359,20 +345,6 @@ RSpec.describe FilterTree::GroupTraitFilter do
       end
     end
 
-    describe '#negate' do
-      subject { described_class.new(negate: true, db: db) }
-
-      it 'is the negate value' do
-        expect(subject.negate).to eq true
-      end
-
-      it 'defaults to false' do
-        filter = described_class.new(db: db)
-
-        expect(filter.negate).to eq false
-      end
-    end
-
     describe '#property' do
       subject { described_class.new(property: property_index, db: db) }
 
@@ -415,10 +387,6 @@ RSpec.describe FilterTree::GroupTraitFilter do
 
     describe '#to_h' do
       subject { described_class.new(type: type, db: db) }
-
-      it 'includes the negate value' do
-        expect(subject.to_h[:negate]).to eq false
-      end
 
       context 'when a property is an ID' do
         subject { described_class.new(scope: 'account', property: property_index, db: db) }
@@ -528,7 +496,7 @@ RSpec.describe FilterTree::GroupTraitFilter do
             SELECT group_id
             FROM group_traits_with_values
             WHERE trait_id = #{trait.id}
-              AND (last_value IS NOT NULL)
+              AND last_value IS NOT NULL
           )
         ]))
       end
@@ -545,7 +513,7 @@ RSpec.describe FilterTree::GroupTraitFilter do
             SELECT group_id
             FROM group_traits_with_values
             WHERE trait_id = #{trait.id}
-              AND (last_value IS NOT NULL)
+              AND last_value IS NOT NULL
           )
         ]))
       end

@@ -413,7 +413,6 @@ RSpec.describe FilterTree::ScoreConfig do
             weight: 10,
             filter: {
               type: 'event',
-              negate: false,
               event: event
             }
           }
@@ -434,7 +433,6 @@ RSpec.describe FilterTree::ScoreConfig do
               weight: 10,
               filter: {
                 type: 'event',
-                negate: false,
                 event: event_name
               }
             }
@@ -454,7 +452,6 @@ RSpec.describe FilterTree::ScoreConfig do
               weight: 10,
               filter: {
                 type: 'event',
-                negate: false,
                 event: event_name
               }
             }

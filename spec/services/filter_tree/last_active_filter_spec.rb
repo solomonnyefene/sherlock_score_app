@@ -94,7 +94,6 @@ RSpec.describe FilterTree::LastActiveFilter do
     it 'returns a hash with all the relevant properties' do
       expect(subject.to_h.deep_symbolize_keys).to eq(
         type: 'last_active',
-        negate: false,
         scoreId: 1,
         dateRange: {
           type: 'preset',

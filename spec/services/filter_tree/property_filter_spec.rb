@@ -1,10 +1,11 @@
 require 'rails_helper'
 
 RSpec.describe FilterTree::PropertyFilter do
+  let(:type) { 'property' }
+
   it_behaves_like :particle_filters
 
   describe 'validations' do
-    let(:type) { 'property' }
     let!(:trait) { fixtures.user_trait('foo') }
     let(:property_index) { trait.id }
 
@@ -74,14 +75,6 @@ RSpec.describe FilterTree::PropertyFilter do
 
         context 'when no users have the trait' do
           it_behaves_like :no_results
-
-          context 'when negating the match' do
-            let(:options) { {negate: true} }
-
-            it 'is all users' do
-              expect(subject).to eq [1, 2, 3]
-            end
-          end
         end
 
         context 'when users have the trait' do
@@ -93,14 +86,6 @@ RSpec.describe FilterTree::PropertyFilter do
           context 'when a comparison mode is omitted' do
             it 'is a list of users with the trait' do
               expect(subject).to eq [1, 2]
-            end
-
-            context 'when negating the match' do
-              let(:options) { {negate: true} }
-
-              it 'is all other users' do
-                expect(subject).to eq [3]
-              end
             end
           end
         end
@@ -123,14 +108,6 @@ RSpec.describe FilterTree::PropertyFilter do
 
         context 'when no groups have the trait' do
           it_behaves_like :no_results
-
-          context 'when negating the match' do
-            let(:options) { {negate: true} }
-
-            it 'is all groups' do
-              expect(subject).to eq [1, 2, 3]
-            end
-          end
         end
 
         context 'when groups have the trait' do
@@ -142,14 +119,6 @@ RSpec.describe FilterTree::PropertyFilter do
           context 'when a comparison mode is omitted' do
             it 'is a list of groups with the trait' do
               expect(subject).to eq [1, 2]
-            end
-
-            context 'when negating the match' do
-              let(:options) { {negate: true} }
-
-              it 'is all other groups' do
-                expect(subject).to eq [3]
-              end
             end
           end
         end

@@ -58,7 +58,6 @@ RSpec.describe FilterTree::ScoreFilter do
         db: db,
         timezone: 'UTC',
         type: 'score',
-        negate: false,
         score_id: 1,
         comparison_mode: 'greater_than',
         comparison_string: '10',
@@ -74,7 +73,6 @@ RSpec.describe FilterTree::ScoreFilter do
     it 'returns a hash with all the appropriate properties' do
       expect(subject.to_h.deep_symbolize_keys).to eq(
         type: 'score',
-        negate: false,
         scoreId: 1,
         comparisonMode: 'greater_than',
         comparisonString: '10',

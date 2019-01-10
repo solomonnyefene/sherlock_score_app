@@ -118,7 +118,6 @@ RSpec.describe FilterTree::CountFilter do
     it 'properly serializes the filter' do
       expect(subject.to_h.symbolize_keys).to eq(
         type: 'count',
-        negate: false,
         scoreId: 1,
         ambit: 'total',
         comparisonMode: 'greater_than',

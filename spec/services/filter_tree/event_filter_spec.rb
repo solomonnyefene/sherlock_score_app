@@ -106,7 +106,6 @@ RSpec.describe FilterTree::EventFilter do
       {
         type: 'event',
         event: 21,
-        negate: false,
         frequencyOccurrence: 'at_least',
         frequencyValue: 1
       }
@@ -117,7 +116,6 @@ RSpec.describe FilterTree::EventFilter do
     it 'returns a hash of attributes' do
       expect(subject.symbolize_keys).to eq(
         type: 'event',
-        negate: false,
         event: 'foo',
         frequencyOccurrence: 'at_least',
         frequencyValue: 1
@@ -150,8 +148,7 @@ RSpec.describe FilterTree::EventFilter do
       let(:attrs) do
         {
           type: 'event',
-          event: 'foo',
-          negate: false
+          event: 'foo'
         }
       end
 
@@ -170,40 +167,11 @@ RSpec.describe FilterTree::EventFilter do
       end
     end
 
-    context 'when negating' do
-      let(:attrs) do
-        {
-          type: 'event',
-          event: 'foo',
-          negate: true,
-          dateRange: {
-            type: 'preset',
-            preset: 'ever'
-          }
-        }
-      end
-
-      it 'translates to the proper SQL' do
-        expect(subject).to eq(normalize_sql(%[
-          SELECT id AS user_id FROM users LEFT JOIN (
-            SELECT user_id, SUM(count) AS event_count
-            FROM user_event_counts_all_time
-            WHERE event_id = 21
-            GROUP BY user_id
-          ) matching_users ON users.id = matching_users.user_id
-          WHERE NOT (
-            IFNULL(event_count, 0) >= 1
-          )
-        ]))
-      end
-    end
-
     context 'when using a frequency occurrence of "at_least"' do
       let(:attrs) do
         {
           type: 'event',
           event: 'foo',
-          negate: false,
           frequencyOccurrence: 'at_least',
           frequencyValue: 7
         }
@@ -229,7 +197,6 @@ RSpec.describe FilterTree::EventFilter do
         {
           type: 'event',
           event: 'foo',
-          negate: false,
           frequencyOccurrence: 'at_most',
           frequencyValue: 7
         }
@@ -255,7 +222,6 @@ RSpec.describe FilterTree::EventFilter do
         {
           type: 'event',
           event: 'foo',
-          negate: false,
           frequencyOccurrence: 'exactly',
           frequencyValue: 7
         }
@@ -281,7 +247,6 @@ RSpec.describe FilterTree::EventFilter do
         {
           type: 'event',
           event: 'foo',
-          negate: false,
           dateRange: {
             type: 'preset',
             preset: 'last_7_days'

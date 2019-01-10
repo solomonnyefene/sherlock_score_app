@@ -112,8 +112,7 @@ RSpec.describe FilterTree::LogicalOperator do
     it 'includes the operands' do
       expect(subject[:operands]).to include({
         type: 'event',
-        event: 'foo',
-        negate: false
+        event: 'foo'
       })
     end
 
@@ -177,9 +176,9 @@ RSpec.describe FilterTree::LogicalOperator do
               IFNULL(event_count, 0) >= 1
             )
           ) UNION ALL (
-            SELECT DISTINCT user_id
+            SELECT user_id
             FROM user_traits_with_values
-            WHERE trait_id = #{trait.id} AND (last_value IS NOT NULL)
+            WHERE trait_id = #{trait.id} AND last_value IS NOT NULL
           ) UNION ALL (
             SELECT id AS user_id
             FROM users LEFT JOIN (
