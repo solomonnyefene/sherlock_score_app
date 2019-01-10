@@ -48,18 +48,18 @@ module ReportingDB
       query(%[
         SELECT
           users.id,
-          tracking_id,
-          tv.value AS email,
           IFNULL(score, 0) AS score,
           IFNULL(score_yesterday, 0) AS score_yesterday,
           IFNULL(score_last_period, 0) AS score_last_period,
-          IFNULL(score - score_yesterday, 0) AS score_change
+          IFNULL(score - score_yesterday, 0) AS score_change,
+          name.last_value AS name,
+          email.last_value AS email,
+          users.tracking_id AS tracking_id,
+          COALESCE(name.last_value, email.last_value, users.tracking_id, '') AS display_name
         FROM users
+        LEFT JOIN user_traits_with_values name ON users.id = name.user_id AND name.trait_name = 'name'
+        LEFT JOIN user_traits_with_values email ON users.id = email.user_id AND email.trait_name = 'email'
         LEFT JOIN user_calculations c ON users.id = c.user_id AND c.profile_id = ?
-        LEFT JOIN user_trait_values utv
-           ON utv.user_id = users.id
-          AND utv.trait_id = (SELECT id FROM user_traits WHERE name = 'email')
-        LEFT JOIN trait_values tv ON tv.id = last_value_id
         WHERE users.id IN (#{subquery})
           AND users.id NOT IN (#{BLACKLISTED_USERS})
           AND users.id NOT IN (#{BLACKLISTED_GROUP_USERS})

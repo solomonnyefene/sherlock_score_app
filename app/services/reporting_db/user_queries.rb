@@ -14,7 +14,7 @@ module ReportingDB
         ]
       end
 
-      active = active_users ? ' AND score > 0 ' : ''
+      active = 'AND score > 0' if active_users
 
       group = if group_id
         %[
@@ -24,20 +24,26 @@ module ReportingDB
         ]
       end
 
+      by = 'LOWER(display_name)' if by == 'display_name'
+
       query(%[
         SELECT
           users.id AS id,
-          tracking_id,
-          email.last_value AS email,
           score,
           score_yesterday,
           score_last_period,
           score_change,
           #{tenure_expr('first_seen.last_value')} AS first_seen,
-          last_seen.last_seen AS last_seen
+          last_seen.last_seen AS last_seen,
+          name.last_value AS name,
+          email.last_value AS email,
+          users.tracking_id AS tracking_id,
+          COALESCE(name.last_value, email.last_value, users.tracking_id, '') AS display_name
         FROM users
         INNER JOIN profile_users ON users.id = profile_users.user_id
         LEFT JOIN user_calculations USING (user_id, profile_id)
+        LEFT JOIN user_traits_with_values name ON users.id = name.user_id AND name.trait_name = 'name'
+        LEFT JOIN user_traits_with_values email ON users.id = email.user_id AND email.trait_name = 'email'
         #{group}
         LEFT JOIN (
           SELECT user_id, #{last_active_expr} AS last_seen
@@ -45,9 +51,6 @@ module ReportingDB
           WHERE profile_id = ?
           GROUP BY user_id
         ) last_seen ON users.id = last_seen.user_id
-        LEFT JOIN user_traits_with_values email
-          ON users.id = email.user_id
-          AND email.trait_name = 'email'
         LEFT JOIN user_traits_with_values first_seen
           ON users.id = first_seen.user_id
           AND first_seen.trait_name = '#{CREATED_AT_TRAIT}'
@@ -56,7 +59,7 @@ module ReportingDB
           AND users.id NOT IN (#{BLACKLISTED_GROUP_USERS})
           #{segment}
           #{active}
-        ORDER BY `#{escape(by)}` #{escape(order)}, users.id
+        ORDER BY #{escape(by)} #{escape(order)}, users.id
         LIMIT ?
         OFFSET ?
       ], profile_id, profile_id, limit, offset).to_a
