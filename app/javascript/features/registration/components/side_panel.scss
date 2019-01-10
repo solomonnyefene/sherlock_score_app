@@ -3,4 +3,8 @@ $leftPanelWidth: 650px;
 .sidePanel {
   height: 100%;
   min-width: $leftPanelWidth;
+
+  img {
+    max-width: $leftPanelWidth;
+  }
 }

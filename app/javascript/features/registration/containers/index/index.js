@@ -3,9 +3,7 @@ import Index from 'features/registration/components/index';
 
 class Registration extends React.Component {
   render() {
-    return (
-      <Index />
-    );
+    return <Index />;
   };
 }
 
