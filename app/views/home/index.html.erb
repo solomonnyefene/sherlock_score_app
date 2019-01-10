@@ -13,7 +13,8 @@
     created_at: "<%= @product.created_at.iso8601 %>",
     owners: <%= raw @owners.pluck(:email).to_json %>,
     account_id_mapping: "<%= @product.account_id_mapping %>",
-    account_display_name_mapping: "<%= @product.account_display_name_mapping %>"
+    account_display_name_mapping: "<%= @product.account_display_name_mapping %>",
+    timezone: "<%= @product.timezone %>"
   };
   window.Score.account = {
     id: <%= @account.id %>,
