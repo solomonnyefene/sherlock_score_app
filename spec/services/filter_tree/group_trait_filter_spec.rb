@@ -24,6 +24,20 @@ RSpec.describe FilterTree::GroupTraitFilter do
         end
       end
 
+      context 'when scope is not "user"' do
+        subject { described_class.new(type: 'group_trait', property: property_index, db: db, timezone: 'UTC', scope: 'account') }
+
+        it 'is invalid' do
+          expect(subject.valid?).to eq false
+        end
+
+        it 'includes a descriptive error message' do
+          subject.valid?
+
+          expect(subject.errors.full_messages).to include 'Scope must be "user"'
+        end
+      end
+
       context 'when validating comparison modes and values' do
         let(:mode) { 'any_value' }
         let(:value) { nil }

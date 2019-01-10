@@ -2,6 +2,7 @@ module FilterTree
   class GroupTraitFilter < FilterTree::ParticleFilter
     validates :type, format: { with: /\Agroup_trait\z/ }
     validate :property_exists
+    validates :scope, inclusion: { in: %w(user), message: 'must be "user"' }
 
     def to_sql
       %[
