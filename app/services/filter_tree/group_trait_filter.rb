@@ -6,7 +6,7 @@ module FilterTree
 
     def to_sql
       %[
-        SELECT DISTINCT user_id
+        SELECT user_id
         FROM user_groups
         WHERE group_id IN (
           SELECT group_id

@@ -213,7 +213,7 @@ RSpec.describe FilterTree::PropertyFilter do
               }
             end
 
-            context 'when some user traits equal with the value' do
+            context 'when some user traits equal the value' do
               let(:value) { 'baz' }
 
               it 'is a list of users with a matching trait' do
@@ -551,7 +551,7 @@ RSpec.describe FilterTree::PropertyFilter do
               }
             end
 
-            context 'when some group traits equal with the value' do
+            context 'when some group traits equal the value' do
               let(:value) { 'baz' }
 
               it 'is a list of groups with a matching trait' do
