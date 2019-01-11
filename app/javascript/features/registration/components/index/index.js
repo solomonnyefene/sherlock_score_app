@@ -4,6 +4,7 @@ import styles from './index.scss';
 import plaid from '../../../../../assets/images/onboarding_plaid.png';
 import Select from 'components/km_select';
 import Title from 'features/registration/components/shared/title';
+import Label from 'features/registration/components/shared/label';
 import SidePanelContainer from 'features/registration/components/shared/side_panel_container';
 
 const ROLE_OPTIONS = [
@@ -31,12 +32,15 @@ class Index extends React.Component {
   renderForm = () => {
     return (
       <div className={styles.content}>
-        <Select
-          options={ROLE_OPTIONS}
-          value={this.state.role}
-          defaultLabel="Select your role"
-          onChange={role => this.onRoleChange(role.key)}
-        />
+        <div className={styles.field}>
+          <Label>Role</Label>
+          <Select
+            options={ROLE_OPTIONS}
+            value={this.state.role}
+            defaultLabel="Select your role"
+            onChange={role => this.onRoleChange(role.key)}
+          />
+        </div>
       </div>
     );
   };
