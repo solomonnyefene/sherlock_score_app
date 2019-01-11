@@ -25,6 +25,8 @@ module FilterTree
     end
 
     def to_sql
+      return match_any if operands.length == 1
+
       case type
       when 'and'
         match_exactly(operands.length)
