@@ -1,5 +1,7 @@
 import React from 'react';
+import PropTypes from 'prop-types';
 import classnames from 'classnames';
+import noop from 'lodash/noop';
 
 import styles from './index.scss';
 import plaid from '../../../../../assets/images/onboarding_plaid.png';
@@ -23,6 +25,14 @@ const ROLE_OPTIONS = [
 ];
 
 class Index extends React.Component {
+  static propTypes = {
+    onSubmit: PropTypes.func,
+  };
+
+  static defaultProps = {
+    onSubmit: noop,
+  };
+
   constructor(props) {
     super(props);
 
@@ -34,6 +44,7 @@ class Index extends React.Component {
 
   onRoleChange = role => this.setState({ role });
   onCompanyChange = company => this.setState({ company });
+  handleSubmit = () => this.props.onSubmit(this.state);
 
   renderForm = () => {
     const buttonClasses = classnames(styles.input, styles.button);
@@ -46,7 +57,7 @@ class Index extends React.Component {
           <Select
             options={ROLE_OPTIONS}
             value={this.state.role}
-            onChange={role => this.onRoleChange(role.key)}
+            onChange={this.onRoleChange}
             containerClass={styles.input}
           />
         </div>
@@ -59,7 +70,10 @@ class Index extends React.Component {
           />
         </div>
         <div className={styles.field}>
-          <Button className={buttonClasses}>
+          <Button
+            className={buttonClasses}
+            onClick={this.handleSubmit}
+          >
             Continue
           </Button>
         </div>
