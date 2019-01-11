@@ -75,6 +75,7 @@ module FilterTree
               FROM user_groups
               INNER JOIN profile_users USING (user_id)
               WHERE profile_id = #{db.escape(profile_id)}
+                AND user_id NOT IN (#{BLACKLISTED_USERS})
             )
           ]
         end
