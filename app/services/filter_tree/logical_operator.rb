@@ -52,8 +52,6 @@ module FilterTree
     end
 
     def match_any
-      # note: UNION eliminates duplicates during the merge and so a DISTINCT or
-      # GROUP BY {id} isn't necessary (unlike UNION ALL which retains duplicates)
       %[
         SELECT #{id_field}
         FROM (
