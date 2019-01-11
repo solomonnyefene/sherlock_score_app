@@ -217,7 +217,7 @@ class Index extends React.Component {
             <TabbedView.View tab="users" label="Users">
               <UsersTable segment={selectedSegmentId} />
             </TabbedView.View>
-            <TabbedView.View tab="activity" label="Activity Breakdown">
+            <TabbedView.View tab="activity" label="Segment Adoption">
               <ActivityTable
                 scope="user"
                 segments={segments}

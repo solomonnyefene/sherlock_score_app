@@ -42,7 +42,7 @@ $ ./bin/rake db:create
 $ ./bin/rake db:migrate
 ```
 
-To load production data, see [database/README.md](https://github.com/kissmetrics/score-app/tree/master/database)
+To load production data, see [database/README.md](https://github.com/sherlockscore/score-app/tree/master/database)
 
 ## Running
 

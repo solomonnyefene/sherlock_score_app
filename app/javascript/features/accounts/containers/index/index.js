@@ -265,7 +265,7 @@ class Accounts extends React.Component {
                 registerResetPaginationFn={this.registerResetFn}
               />
             </TabbedView.View>
-            <TabbedView.View tab="activity" label="Activity Breakdown">
+            <TabbedView.View tab="activity" label="Segment Adoption">
               <ActivityTable
                 scope="group"
                 segments={segments}
