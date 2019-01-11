@@ -14,6 +14,8 @@ module FilterTree
     end
 
     def account_sql
+      # FIXME: test me!
+      # FIXME: blacklisted users should be excluded from the subquery
       %[
         SELECT groups.id AS group_id
         FROM groups
@@ -35,6 +37,7 @@ module FilterTree
     end
 
     def user_sql
+      # FIXME: test me!
       %[
         SELECT users.id AS user_id
         FROM users
