@@ -37,7 +37,7 @@ module FilterTree
     end
 
     def event
-      @event ||= @db.id_for_event(@event_input) if @event_input
+      @event ||= @db.id_for_event(@event_input)
     end
 
     private
