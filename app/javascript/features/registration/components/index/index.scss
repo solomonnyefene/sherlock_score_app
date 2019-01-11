@@ -3,7 +3,7 @@
 
   .field {
     width: 100%;
-    margin-bottom: 20px;
+    margin-bottom: 25px;
 
     .input {
       width: 100%;
@@ -13,7 +13,15 @@
       padding: 0 10px;
       border-radius: 2px;
       border: 1px solid #CEDBDB;
-      background: transparent;
+
+      &.textInput {
+        background: transparent;
+      }
+
+      &.button {
+        // workaround on input width
+        width: calc(100% + 22px);
+      }
     }
   }
 }

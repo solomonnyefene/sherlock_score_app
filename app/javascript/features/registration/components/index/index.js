@@ -1,8 +1,10 @@
 import React from 'react';
+import classnames from 'classnames';
 
 import styles from './index.scss';
 import plaid from '../../../../../assets/images/onboarding_plaid.png';
 import Select from 'components/select';
+import Button from 'components/core/new_button';
 import TextInput from 'components/core/text_input';
 import Title from 'features/registration/components/shared/title';
 import Label from 'features/registration/components/shared/label';
@@ -34,6 +36,9 @@ class Index extends React.Component {
   onCompanyChange = company => this.setState({ company });
 
   renderForm = () => {
+    const buttonClasses = classnames(styles.input, styles.button);
+    const textInputClasses = classnames(styles.input, styles.textInput);
+
     return (
       <div className={styles.content}>
         <div className={styles.field}>
@@ -48,10 +53,15 @@ class Index extends React.Component {
         <div className={styles.field}>
           <Label>Company name</Label>
           <TextInput
-            className={styles.input}
+            className={textInputClasses}
             placeholder="Watson private eye"
             onChange={this.onCompanyChange}
           />
+        </div>
+        <div className={styles.field}>
+          <Button className={buttonClasses}>
+            Continue
+          </Button>
         </div>
       </div>
     );
