@@ -45,6 +45,7 @@ class ProductDashboard < Administrate::BaseDashboard
     :name,
     :account,
     :scores,
+    :connection_authorizations,
     :km_product_id,
     :km_auth_token,
     :created_at,
@@ -73,7 +74,7 @@ class ProductDashboard < Administrate::BaseDashboard
   # Overwrite this method to customize how products are displayed
   # across all pages of the admin dashboard.
   #
-  # def display_resource(product)
-  #   "Product ##{product.id}"
-  # end
+  def display_resource(product)
+    "Product ##{product.id} (#{product.name || '?'})"
+  end
 end
