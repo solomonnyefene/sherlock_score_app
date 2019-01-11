@@ -38,7 +38,8 @@ class ConnectionAuthorizationDashboard < Administrate::BaseDashboard
     :user,
     :connections,
     :id,
-    :credentials,
+    # XXX: do NOT show credentials
+    # :credentials,
     :created_at,
     :updated_at,
     :integration,
@@ -52,7 +53,8 @@ class ConnectionAuthorizationDashboard < Administrate::BaseDashboard
     :product,
     :user,
     :connections,
-    :credentials,
+    # XXX: do NOT show credentials
+    # :credentials,
     :integration,
     :metadata,
   ].freeze
