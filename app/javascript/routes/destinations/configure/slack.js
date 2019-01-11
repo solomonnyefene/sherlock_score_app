@@ -4,6 +4,7 @@ import styles from './index.scss'
 import listStyles from './slack.scss'
 import MaterialIcon from 'material-icons-react'
 import Select from 'components/km_select'
+import currentProductStore from 'features/current_product/store';
 
 class Channel extends Component {
   renderRealtime(props) {
@@ -37,8 +38,7 @@ class Slack extends Component {
   }
 
   componentWillMount() {
-    const { data } = this.props
-    fetch(`/products/${ data.viewer.accounts[0].products[0].id }/slack_channels/`, {
+    fetch(`/products/${currentProductStore.id}/slack_channels/`, {
       credentials: 'same-origin'
     })
       .then(r => r.json())
