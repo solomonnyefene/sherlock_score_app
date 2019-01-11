@@ -878,6 +878,16 @@ RSpec.describe FilterTree::EventFilter do
                           expect(subject).to eq [1, 3]
                         end
                       end
+
+                      context 'when a user is blacklisted' do
+                        before { user2.blacklist }
+
+                        # now only user1 (group 1) and user3 (group 2) are counted
+
+                        it 'is a list of groups that did the event 1 time' do
+                          expect(subject).to eq [1, 2]
+                        end
+                      end
                     end
 
                     context 'when the value is two' do
