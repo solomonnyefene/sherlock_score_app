@@ -25,24 +25,25 @@ class ConnectionAuthorizationDashboard < Administrate::BaseDashboard
   # By default, it's limited to four items to reduce clutter on index pages.
   # Feel free to add, remove, or rearrange items.
   COLLECTION_ATTRIBUTES = [
+    :id,
+    :integration,
     :product,
     :user,
-    :connections,
-    :id,
+    :connections
   ].freeze
 
   # SHOW_PAGE_ATTRIBUTES
   # an array of attributes that will be displayed on the model's show page.
   SHOW_PAGE_ATTRIBUTES = [
+    :id,
+    :integration,
     :product,
     :user,
     :connections,
-    :id,
     # XXX: do NOT show credentials
     # :credentials,
     :created_at,
     :updated_at,
-    :integration,
     :metadata,
   ].freeze
 
@@ -50,19 +51,19 @@ class ConnectionAuthorizationDashboard < Administrate::BaseDashboard
   # an array of attributes that will be displayed
   # on the model's form (`new` and `edit`) pages.
   FORM_ATTRIBUTES = [
+    :integration,
     :product,
     :user,
     :connections,
     # XXX: do NOT show credentials
     # :credentials,
-    :integration,
     :metadata,
   ].freeze
 
   # Overwrite this method to customize how connection authorizations are displayed
   # across all pages of the admin dashboard.
   #
-  # def display_resource(connection_authorization)
-  #   "ConnectionAuthorization ##{connection_authorization.id}"
-  # end
+  def display_resource(connection_authorization)
+    "Authorization ##{connection_authorization.id} (#{connection_authorization.integration})"
+  end
 end
