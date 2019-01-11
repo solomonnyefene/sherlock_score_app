@@ -5,7 +5,7 @@ module FilterTree
     validates :scope, inclusion: { in: %w(user), message: 'must be "user"' }
 
     def to_sql
-      %[
+      matching_users = %[
         SELECT user_id
         FROM user_groups
         WHERE group_id IN (
@@ -15,6 +15,12 @@ module FilterTree
             AND #{comparison_sql}
         )
       ]
+
+      if negate
+        "SELECT id AS user_id FROM users WHERE id NOT IN (#{matching_users})"
+      else
+        matching_users
+      end
     end
 
     def trait

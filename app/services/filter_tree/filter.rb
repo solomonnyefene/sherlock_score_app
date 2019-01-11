@@ -4,7 +4,7 @@ module FilterTree
     include ActiveModel::Validations
     include ParamConversion
 
-    BASE_PARAMS = %I(dateRange).freeze
+    BASE_PARAMS = %I(dateRange negate).freeze
     INVALID_DATE_RANGE = 'Date range must be a JSON object'.freeze
 
     SCOPES = %w[user account].freeze
@@ -25,30 +25,33 @@ module FilterTree
 
     FILTER_TYPES = FILTERS.keys.map(&:to_s).freeze
 
-    attr_reader :scope, :type, :date_range_input, :db, :profile_id, :timezone
+    attr_reader :scope, :type, :date_range_input, :negate, :db, :profile_id, :timezone
 
     validates :scope, inclusion: {
       in: SCOPES,
       message: "must be one of #{SCOPES.map(&:inspect).join(', ')}"
     }
+    validates :negate, inclusion: { in: [true, false], message: 'must be a Boolean' }
     validates :type, inclusion: {
       in: FILTER_TYPES,
       message: "must be one of #{FILTER_TYPES.map(&:inspect).join(', ')}"
     }
     validate :date_range_is_valid, if: :date_range_input
 
-    def initialize(**attrs)
+    def initialize(negate: false, **attrs)
       @scope = attrs[:scope] || "user"
       @type = attrs[:type]
       @db = attrs[:db]
       @profile_id = attrs[:profileId]
       @timezone = attrs[:timezone]
       @date_range_input = attrs[:dateRange]
+      @negate = negate
     end
 
     def to_h
       {
         type: type,
+        negate: negate,
         dateRange: date_range&.to_h
       }.compact.with_indifferent_access
     end

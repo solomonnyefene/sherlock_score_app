@@ -22,6 +22,20 @@ RSpec.shared_examples_for :particle_filters do
       end
     end
 
+    context 'when negate is not a boolean' do
+      subject { described_class.new(negate: 'wutang', db: db) }
+
+      it 'is invalid' do
+        expect(subject.valid?).to eq false
+      end
+
+      it 'includes a descriptive error message' do
+        subject.valid?
+
+        expect(subject.errors.full_messages).to include 'Negate must be a Boolean'
+      end
+    end
+
     context 'when validating comparison modes and values' do
       let(:mode) { 'any_value' }
       let(:value) { nil }
@@ -343,6 +357,20 @@ RSpec.shared_examples_for :particle_filters do
     end
   end
 
+  describe '#negate' do
+    subject { described_class.new(negate: true, db: db) }
+
+    it 'is the negate value' do
+      expect(subject.negate).to eq true
+    end
+
+    it 'defaults to false' do
+      filter = described_class.new(db: db)
+
+      expect(filter.negate).to eq false
+    end
+  end
+
   describe '#trait' do
     subject { described_class.new(property: trait_index, db: db) }
 
@@ -385,6 +413,10 @@ RSpec.shared_examples_for :particle_filters do
 
   describe '#to_h' do
     subject { described_class.new(db: db) }
+
+    it 'includes the negate value' do
+      expect(subject.to_h[:negate]).to eq false
+    end
 
     context 'when a trait is an ID' do
       subject { described_class.new(property: trait_index, db: db) }

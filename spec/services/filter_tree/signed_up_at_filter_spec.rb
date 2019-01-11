@@ -37,6 +37,7 @@ RSpec.describe FilterTree::SignedUpAtFilter do
     it 'returns a hash with the correct properties' do
       expect(subject.to_h.deep_symbolize_keys).to eq(
         type: 'signed_up_at',
+        negate: false,
         dateRange: {
           type: 'preset',
           preset: 'ever'
