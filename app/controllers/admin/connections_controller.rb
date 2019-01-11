@@ -15,7 +15,9 @@ module Admin
     #   Connection.find_by!(slug: param)
     # end
 
-    # See https://administrate-prototype.herokuapp.com/customizing_controller_actions
-    # for more information
+    # disable 'new' link -- action is one of new, edit, show, destroy.
+    def valid_action?(name, resource = resource_class)
+      %w[new].exclude?(name.to_s) && super
+    end
   end
 end
