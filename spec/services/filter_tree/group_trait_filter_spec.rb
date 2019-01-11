@@ -5,7 +5,7 @@ RSpec.describe FilterTree::GroupTraitFilter do
     let(:type) { 'group_trait' }
 
     let!(:trait) { fixtures.group_trait('bar') }
-    let(:property_index) { trait.id }
+    let(:trait_index) { trait.id }
 
     it_behaves_like :filters
 
@@ -21,6 +21,20 @@ RSpec.describe FilterTree::GroupTraitFilter do
           subject.valid?
 
           expect(subject.errors.full_messages).to include 'Type must be one of "event", "property", "group_trait", "score", "score_trend", "count"'
+        end
+      end
+
+      context 'when scope is not "user"' do
+        subject { described_class.new(type: 'group_trait', property: trait_index, db: db, timezone: 'UTC', scope: 'account') }
+
+        it 'is invalid' do
+          expect(subject.valid?).to eq false
+        end
+
+        it 'includes a descriptive error message' do
+          subject.valid?
+
+          expect(subject.errors.full_messages).to include 'Scope must be "user"'
         end
       end
 
@@ -49,7 +63,7 @@ RSpec.describe FilterTree::GroupTraitFilter do
           described_class.new(
             db: db,
             type: type,
-            property: property_index,
+            property: trait_index,
             comparison_mode: mode,
             comparison_items: items,
             comparison_string: value,
@@ -352,66 +366,12 @@ RSpec.describe FilterTree::GroupTraitFilter do
           it 'includes a descriptive error message' do
             subject.valid?
 
-            expect(subject.errors.full_messages).to include 'Min must be less than 3'
-            expect(subject.errors.full_messages).to include 'Max must be greater than 10'
-          end
-        end
-
-        context 'when comparison mode is "in"' do
-          let(:mode) { 'in' }
-
-          context 'when items are missing' do
-            let(:items) { nil }
-
-            it 'is invalid' do
-              expect(subject.valid?).to eq false
-            end
-
-            it 'includes a descriptive error message' do
-              subject.valid?
-
-              expect(subject.errors.full_messages).to include "Comparison items can't be blank"
-            end
-          end
-
-          context 'when items is not an array' do
-            let(:items) { 'foo' }
-
-            it 'is invalid' do
-              expect(subject.valid?).to eq false
-            end
-
-            it 'includes a descriptive error message' do
-              subject.valid?
-
-              expect(subject.errors.full_messages).to include 'Comparison items is not an array of strings'
-            end
-          end
-
-          context 'when items is not an array of strings' do
-            let(:items) { [1, 'foo'] }
-
-            it 'is invalid' do
-              expect(subject.valid?).to eq false
-            end
-
-            it 'includes a descriptive error message' do
-              subject.valid?
-
-              expect(subject.errors.full_messages).to include 'Comparison items is not an array of strings'
-            end
-          end
-
-          context 'when items are present' do
-            let(:items) { %w(foo bar) }
-
-            it 'is valid' do
-              expect(subject.valid?).to eq true
-            end
+            expect(subject.errors.full_messages).to include 'Min must be less than or equal to 3'
+            expect(subject.errors.full_messages).to include 'Max must be greater than or equal to 10'
           end
         end
       end
-    end
+      end
 
     describe '#negate' do
       subject { described_class.new(negate: true, db: db) }
@@ -427,11 +387,11 @@ RSpec.describe FilterTree::GroupTraitFilter do
       end
     end
 
-    describe '#property' do
-      subject { described_class.new(property: property_index, db: db) }
+    describe '#trait' do
+      subject { described_class.new(property: trait_index, db: db) }
 
-      it 'is the property value' do
-        expect(subject.property).to eq property_index
+      it 'is the trait ID' do
+        expect(subject.trait).to eq trait_index
       end
     end
 
@@ -448,16 +408,6 @@ RSpec.describe FilterTree::GroupTraitFilter do
 
       it 'is the comparison string value' do
         expect(subject.comparison_string).to eq 'wutang'
-      end
-    end
-
-    describe '#comparison_items' do
-      let(:items) { %w(foo bar) }
-
-      subject { described_class.new(comparison_items: items, db: db) }
-
-      it 'is the comparison string value' do
-        expect(subject.comparison_items).to eq items
       end
     end
 
@@ -484,24 +434,24 @@ RSpec.describe FilterTree::GroupTraitFilter do
         expect(subject.to_h[:negate]).to eq false
       end
 
-      context 'when a property is an ID' do
-        subject { described_class.new(scope: 'account', property: property_index, db: db) }
+      context 'when a trait is an ID' do
+        subject { described_class.new(scope: 'account', property: trait_index, db: db) }
 
-        it 'translates to the property name' do
+        it 'translates to the trait name' do
           expect(subject.to_h[:property]).to eq 'bar'
         end
 
-        context 'when a property is a name' do
+        context 'when a trait is a name' do
           subject { described_class.new(scope: 'account', property: 'bar', db: db) }
 
-          it 'returns the property name' do
+          it 'returns the trait name' do
             expect(subject.to_h[:property]).to eq 'bar'
           end
         end
       end
 
-      context 'when a property value is not provided' do
-        it 'excludes the property value' do
+      context 'when a trait value is not provided' do
+        it 'excludes the trait value' do
           expect(subject.to_h).to_not have_key :property
         end
       end
@@ -525,16 +475,6 @@ RSpec.describe FilterTree::GroupTraitFilter do
 
         it 'includes the value' do
           expect(subject.to_h[:comparisonString]).to eq 'wutang'
-        end
-      end
-
-      context 'when a comparison string is provided' do
-        let(:items) { %w(foo bar) }
-
-        subject { described_class.new(comparison_items: items, db: db) }
-
-        it 'includes the value' do
-          expect(subject.to_h[:comparisonItems]).to eq items
         end
       end
 
@@ -574,54 +514,631 @@ RSpec.describe FilterTree::GroupTraitFilter do
     end
   end
 
-  describe '#to_sql' do
-    let(:property_name) { 'foo' }
-    let!(:trait) { fixtures.group_trait(property_name) }
-    let(:property_index) { trait.id }
+  describe 'matching' do
+    subject do
+      raise filter.errors.full_messages.join(', ') unless filter.valid?
+      db.query(filter.to_sql).to_a.map { |row| row['user_id'] }.uniq.sort
+    end
 
     let(:filter) do
-      described_class.new(
-        type: 'group_trait',
-        db: db,
-        property: property,
-        timezone: 'UTC',
-        scope: 'account'
-      )
+      described_class.new(type: 'group_trait', property: trait.id, negate: negate, db: db, timezone: 'UTC', **options)
     end
 
-    subject { normalize_sql(filter.to_sql) }
+    let(:negate) { false }
 
-    context 'when given a trait ID' do
-      let(:property) { property_index }
+    let(:options) { {} }
 
-      it 'returns the appropriate sql' do
-        expect(subject).to eq(normalize_sql(%[
-          SELECT DISTINCT user_id
-          FROM user_groups
-          WHERE group_id IN (
-            SELECT group_id
-            FROM group_traits_with_values
-            WHERE trait_id = #{trait.id}
-              AND (last_value IS NOT NULL)
-          )
-        ]))
+    context 'when matching users' do
+      let!(:trait) { fixtures.group_trait('foo') }
+
+      context 'when there are no users' do
+        it_behaves_like :no_results
       end
-    end
 
-    context 'when given a trait name' do
-      let(:property) { property_name }
+      context 'when there are users' do
+        let!(:user1) { fixtures.user('123', id = 1) }
+        let!(:user2) { fixtures.user('456', id = 2) }
+        let!(:user3) { fixtures.user('789', id = 3) }
+        let!(:user4) { fixtures.user('000', id = 4) }
 
-      it 'returns the appropriate sql' do
-        expect(subject).to eq(normalize_sql(%[
-          SELECT DISTINCT user_id
-          FROM user_groups
-          WHERE group_id IN (
-            SELECT group_id
-            FROM group_traits_with_values
-            WHERE trait_id = #{trait.id}
-              AND (last_value IS NOT NULL)
-          )
-        ]))
+        before do
+          # throw in a user trait with the same name and ID to make sure we're matching group traits only
+          fixtures.user_trait('foo', id = trait.id)
+          user1.traits(foo: 'bar')
+          user2.traits(foo: 'bar')
+          user3.traits(foo: 'bar')
+          user4.traits(foo: 'bar')
+        end
+
+        context 'when there are no groups' do
+          it_behaves_like :no_results
+        end
+
+        context 'when there are groups' do
+          let!(:group1) { fixtures.group('acme') }
+          let!(:group2) { fixtures.group('xyz') }
+
+          context 'when the groups have no users' do
+            it_behaves_like :no_results
+
+            context 'when negating the match' do
+              let(:negate) { true }
+
+              it 'is all groups' do
+                expect(subject).to eq [1, 2, 3, 4]
+              end
+            end
+          end
+
+          context 'when the groups have users' do
+            before do
+              group1.users(user1, user2)
+              group2.users(user3)
+            end
+
+            context 'when no groups have the trait' do
+              it_behaves_like :no_results
+
+              context 'when negating the match' do
+                let(:negate) { true }
+
+                it 'is all groups' do
+                  expect(subject).to eq [1, 2, 3, 4]
+                end
+              end
+            end
+
+            context 'when groups have the trait' do
+              before do
+                group1.traits(foo: 'bar')
+                group2.traits(foo: 'BAZ')
+              end
+
+              context 'when a comparison mode is omitted' do
+                it 'is a list of users in a group with the trait' do
+                  expect(subject).to eq [1, 2, 3]
+                end
+
+                context 'when negating the match' do
+                  let(:negate) { true }
+
+                  it 'is all other groups' do
+                    expect(subject).to eq [4]
+                  end
+                end
+              end
+
+              context 'when the comparison mode is "starts_with"' do
+                let(:options) do
+                  {
+                    comparisonMode: 'starts_with',
+                    comparisonString: value
+                  }
+                end
+
+                context 'when all group traits start with the value' do
+                  let(:value) { 'bA' }
+
+                  it 'is a list of users in matching groups' do
+                    expect(subject).to eq [1, 2, 3]
+                  end
+
+                  context 'when negating the match' do
+                    let(:negate) { true }
+
+                    it 'is all other groups' do
+                      expect(subject).to eq [4]
+                    end
+                  end
+                end
+
+                context 'when some group traits start with the value' do
+                  let(:value) { 'BAR' }
+
+                  it 'is a list of users in a group with a matching trait' do
+                    expect(subject).to eq [1, 2]
+                  end
+
+                  context 'when negating the match' do
+                    let(:negate) { true }
+
+                    it 'is all other groups' do
+                      expect(subject).to eq [3, 4]
+                    end
+                  end
+                end
+
+                context 'when no group traits start with the value' do
+                  let(:value) { 'bars' }
+
+                  it_behaves_like :no_results
+
+                  context 'when negating the match' do
+                    let(:negate) { true }
+
+                    it 'is all other groups' do
+                      expect(subject).to eq [1, 2, 3, 4]
+                    end
+                  end
+                end
+              end
+
+              context 'when the comparison mode is "begins_with"' do
+                let(:options) do
+                  {
+                    comparisonMode: 'begins_with',
+                    comparisonString: value
+                  }
+                end
+
+                context 'when all group traits start with the value' do
+                  let(:value) { 'bA' }
+
+                  it 'is a list of users in matching groups' do
+                    expect(subject).to eq [1, 2, 3]
+                  end
+
+                  context 'when negating the match' do
+                    let(:negate) { true }
+
+                    it 'is all other groups' do
+                      expect(subject).to eq [4]
+                    end
+                  end
+                end
+
+                context 'when some group traits start with the value' do
+                  let(:value) { 'BAR' }
+
+                  it 'is a list of users in a group with a matching trait' do
+                    expect(subject).to eq [1, 2]
+                  end
+
+                  context 'when negating the match' do
+                    let(:negate) { true }
+
+                    it 'is all other groups' do
+                      expect(subject).to eq [3, 4]
+                    end
+                  end
+                end
+
+                context 'when no group traits start with the value' do
+                  let(:value) { 'bars' }
+
+                  it_behaves_like :no_results
+
+                  context 'when negating the match' do
+                    let(:negate) { true }
+
+                    it 'is all other groups' do
+                      expect(subject).to eq [1, 2, 3, 4]
+                    end
+                  end
+                end
+              end
+
+              context 'when the comparison mode is "ends_with"' do
+                let(:options) do
+                  {
+                    comparisonMode: 'ends_with',
+                    comparisonString: value
+                  }
+                end
+
+                context 'when some group traits end with the value' do
+                  let(:value) { 'Az' }
+
+                  it 'is a list of users in a group with a matching trait' do
+                    expect(subject).to eq [3]
+                  end
+
+                  context 'when negating the match' do
+                    let(:negate) { true }
+
+                    it 'is all other groups' do
+                      expect(subject).to eq [1, 2, 4]
+                    end
+                  end
+                end
+
+                context 'when no group traits end with the value' do
+                  let(:value) { 'foobaz' }
+
+                  it_behaves_like :no_results
+
+                  context 'when negating the match' do
+                    let(:negate) { true }
+
+                    it 'is all other groups' do
+                      expect(subject).to eq [1, 2, 3, 4]
+                    end
+                  end
+                end
+              end
+
+              context 'when the comparison mode is "contains"' do
+                let(:options) do
+                  {
+                    comparisonMode: 'contains',
+                    comparisonString: value
+                  }
+                end
+
+                context 'when all group traits contain the value' do
+                  let(:value) { 'A' }
+
+                  it 'is a list of users in matching groups' do
+                    expect(subject).to eq [1, 2, 3]
+                  end
+
+                  context 'when negating the match' do
+                    let(:negate) { true }
+
+                    it 'is all other groups' do
+                      expect(subject).to eq [4]
+                    end
+                  end
+                end
+
+                context 'when some group traits contain the value' do
+                  let(:value) { 'BAR' }
+
+                  it 'is a list of users in a group with a matching trait' do
+                    expect(subject).to eq [1, 2]
+                  end
+
+                  context 'when negating the match' do
+                    let(:negate) { true }
+
+                    it 'is all other groups' do
+                      expect(subject).to eq [3, 4]
+                    end
+                  end
+                end
+
+                context 'when no group traits contain the value' do
+                  let(:value) { 'bars' }
+
+                  it_behaves_like :no_results
+
+                  context 'when negating the match' do
+                    let(:negate) { true }
+
+                    it 'is all other groups' do
+                      expect(subject).to eq [1, 2, 3, 4]
+                    end
+                  end
+                end
+              end
+
+              context 'when the comparison mode is "equals"' do
+                let(:options) do
+                  {
+                    comparisonMode: 'equals',
+                    comparisonString: value
+                  }
+                end
+
+                context 'when some group traits equal the value' do
+                  let(:value) { 'baz' }
+
+                  it 'is a list of users in a group with a matching trait' do
+                    expect(subject).to eq [3]
+                  end
+
+                  context 'when negating the match' do
+                    let(:negate) { true }
+
+                    it 'is all other groups' do
+                      expect(subject).to eq [1, 2, 4]
+                    end
+                  end
+                end
+
+                context 'when no group traits equal the value' do
+                  let(:value) { 'foobaz' }
+
+                  it_behaves_like :no_results
+
+                  context 'when negating the match' do
+                    let(:negate) { true }
+
+                    it 'is all other groups' do
+                      expect(subject).to eq [1, 2, 3, 4]
+                    end
+                  end
+                end
+              end
+
+              context 'when using numeric traits' do
+                before do
+                  group1.traits(foo: '3')
+                  group2.traits(foo: '1')
+                end
+
+                context 'when the comparison mode is "in_range"' do
+                  let(:options) do
+                    {
+                      comparisonMode: 'in_range',
+                      comparisonRangeMin: min,
+                      comparisonRangeMax: max
+                    }
+                  end
+
+                  context 'when all group traits are in the range' do
+                    let(:min) { 1 }
+                    let(:max) { 3 }
+
+                    it 'is a list of all users' do
+                      expect(subject).to eq [1, 2, 3]
+                    end
+
+                    context 'when negating the match' do
+                      let(:negate) { true }
+
+                      it 'is all other groups' do
+                        expect(subject).to eq [4]
+                      end
+                    end
+                  end
+
+                  context 'when some group traits are in the range' do
+                    let(:min) { 1 }
+                    let(:max) { 1 }
+
+                    it 'is a list of users in a group with a matching trait' do
+                      expect(subject).to eq [3]
+                    end
+
+                    context 'when negating the match' do
+                      let(:negate) { true }
+
+                      it 'is all other groups' do
+                        expect(subject).to eq [1, 2, 4]
+                      end
+                    end
+                  end
+
+                  context 'when no group traits are in the range' do
+                    let(:min) { 4 }
+                    let(:max) { 10000 }
+
+                    it_behaves_like :no_results
+
+                    context 'when negating the match' do
+                      let(:negate) { true }
+
+                      it 'is all other groups' do
+                        expect(subject).to eq [1, 2, 3, 4]
+                      end
+                    end
+                  end
+                end
+
+                context 'when the comparison mode is "greater_than"' do
+                  let(:options) do
+                    {
+                      comparisonMode: 'greater_than',
+                      comparisonString: value
+                    }
+                  end
+
+                  context 'when all group traits are greater than' do
+                    let(:value) { '0' }
+
+                    it 'is a list of all users' do
+                      expect(subject).to eq [1, 2, 3]
+                    end
+
+                    context 'when negating the match' do
+                      let(:negate) { true }
+
+                      it 'is all other groups' do
+                        expect(subject).to eq [4]
+                      end
+                    end
+                  end
+
+                  context 'when some group traits are greater than' do
+                    let(:value) { '1' }
+
+                    it 'is a list of users in a group with a matching trait' do
+                      expect(subject).to eq [1, 2]
+                    end
+
+                    context 'when negating the match' do
+                      let(:negate) { true }
+
+                      it 'is all other groups' do
+                        expect(subject).to eq [3, 4]
+                      end
+                    end
+                  end
+
+                  context 'when no group traits are greater than' do
+                    let(:value) { '3' }
+
+                    it_behaves_like :no_results
+
+                    context 'when negating the match' do
+                      let(:negate) { true }
+
+                      it 'is all other groups' do
+                        expect(subject).to eq [1, 2, 3, 4]
+                      end
+                    end
+                  end
+                end
+
+                context 'when the comparison mode is "greater_than_or_equal_to"' do
+                  let(:options) do
+                    {
+                      comparisonMode: 'greater_than_or_equal_to',
+                      comparisonString: value
+                    }
+                  end
+
+                  context 'when all group traits are greater than or equal to' do
+                    let(:value) { '1' }
+
+                    it 'is a list of all users' do
+                      expect(subject).to eq [1, 2, 3]
+                    end
+
+                    context 'when negating the match' do
+                      let(:negate) { true }
+
+                      it 'is all other groups' do
+                        expect(subject).to eq [4]
+                      end
+                    end
+                  end
+
+                  context 'when some group traits are greater than or equal to' do
+                    let(:value) { '3' }
+
+                    it 'is a list of users in a group with a matching trait' do
+                      expect(subject).to eq [1, 2]
+                    end
+
+                    context 'when negating the match' do
+                      let(:negate) { true }
+
+                      it 'is all other groups' do
+                        expect(subject).to eq [3, 4]
+                      end
+                    end
+                  end
+
+                  context 'when no group traits are greater than or equal to' do
+                    let(:value) { '4' }
+
+                    it_behaves_like :no_results
+
+                    context 'when negating the match' do
+                      let(:negate) { true }
+
+                      it 'is all other groups' do
+                        expect(subject).to eq [1, 2, 3, 4]
+                      end
+                    end
+                  end
+                end
+
+                context 'when the comparison mode is "less_than"' do
+                  let(:options) do
+                    {
+                      comparisonMode: 'less_than',
+                      comparisonString: value
+                    }
+                  end
+
+                  context 'when all group traits are less than' do
+                    let(:value) { '4' }
+
+                    it 'is a list of all users' do
+                      expect(subject).to eq [1, 2, 3]
+                    end
+
+                    context 'when negating the match' do
+                      let(:negate) { true }
+
+                      it 'is all other groups' do
+                        expect(subject).to eq [4]
+                      end
+                    end
+                  end
+
+                  context 'when some group traits are less than' do
+                    let(:value) { '2' }
+
+                    it 'is a list of users in a group with a matching trait' do
+                      expect(subject).to eq [3]
+                    end
+
+                    context 'when negating the match' do
+                      let(:negate) { true }
+
+                      it 'is all other groups' do
+                        expect(subject).to eq [1, 2, 4]
+                      end
+                    end
+                  end
+
+                  context 'when no group traits are less' do
+                    let(:value) { '1' }
+
+                    it_behaves_like :no_results
+
+                    context 'when negating the match' do
+                      let(:negate) { true }
+
+                      it 'is all other groups' do
+                        expect(subject).to eq [1, 2, 3, 4]
+                      end
+                    end
+                  end
+                end
+
+                context 'when the comparison mode is "less_than_or_equal_to"' do
+                  let(:options) do
+                    {
+                      comparisonMode: 'less_than_or_equal_to',
+                      comparisonString: value
+                    }
+                  end
+
+                  context 'when all group traits are less than or equal to' do
+                    let(:value) { '3' }
+
+                    it 'is a list of all users' do
+                      expect(subject).to eq [1, 2, 3]
+                    end
+
+                    context 'when negating the match' do
+                      let(:negate) { true }
+
+                      it 'is all other groups' do
+                        expect(subject).to eq [4]
+                      end
+                    end
+                  end
+
+                  context 'when some group traits are less than or equal to' do
+                    let(:value) { '1' }
+
+                    it 'is a list of users in a group with a matching trait' do
+                      expect(subject).to eq [3]
+                    end
+
+                    context 'when negating the match' do
+                      let(:negate) { true }
+
+                      it 'is all other groups' do
+                        expect(subject).to eq [1, 2, 4]
+                      end
+                    end
+                  end
+
+                  context 'when no group traits are less than or equal to' do
+                    let(:value) { '0' }
+
+                    it_behaves_like :no_results
+
+                    context 'when negating the match' do
+                      let(:negate) { true }
+
+                      it 'is all other groups' do
+                        expect(subject).to eq [1, 2, 3, 4]
+                      end
+                    end
+                  end
+                end
+              end
+            end
+          end
+        end
       end
     end
   end

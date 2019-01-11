@@ -140,65 +140,349 @@ RSpec.describe FilterTree::LogicalOperator do
     end
   end
 
-  describe '#to_sql' do
-    let!(:event1) { fixtures.event('foo') }
-    let!(:event2) { fixtures.event('foofoo') }
-    let!(:trait) { fixtures.user_trait('foofoofoo') }
+  describe 'matching' do
+    let(:profile) { fixtures.profile(1) }
 
-    let(:operands) do
-      [
-        { type: 'event', event: event1.name },
-        { type: 'property', property: trait.name },
-        { type: 'event', event: event2.name, dateRange: { type: 'preset', preset: 'last_7_days' } }
-      ]
+    subject do
+      raise filter.errors.full_messages.join(', ') unless filter.valid?
+      prefix = scope == 'user' ? 'user' : 'group'
+      db.query(filter.to_sql).to_a.map { |row| row["#{prefix}_id"] }.uniq.sort
     end
 
     let(:filter) do
-      described_class.new(type: 'and', operands: operands, db: db, timezone: 'UTC')
+      described_class.new(type: type, scope: scope, operands: operands, db: db, profile_id: profile.id, timezone: 'UTC')
     end
 
-    subject { normalize_sql(filter.to_sql) }
+    let(:has_foo_trait) { {type: 'property', property: 'foo'} }
+    let(:has_bar_trait) { {type: 'property', property: 'bar'} }
+    let(:operands) { [has_foo_trait, has_bar_trait] }
 
-    before { Timecop.freeze('2018-11-12') } # 17847 days since epoch
-    after { Timecop.return }
+    context 'when matching users' do
+      let(:scope) { 'user' }
 
-    it 'unions the sql of its operands' do
-      expect(subject).to eq(normalize_sql(%[
-        SELECT user_id FROM (
-          (
-            SELECT id AS user_id
-            FROM users LEFT JOIN (
-              SELECT user_id, SUM(count) AS event_count
-              FROM user_event_counts_all_time
-              WHERE event_id = #{event1.id}
-              GROUP BY user_id
-            ) matching_users ON users.id = matching_users.user_id
-            WHERE (
-              IFNULL(event_count, 0) >= 1
-            )
-          ) UNION ALL (
-            SELECT DISTINCT user_id
-            FROM user_traits_with_values
-            WHERE trait_id = #{trait.id} AND (last_value IS NOT NULL)
-          ) UNION ALL (
-            SELECT id AS user_id
-            FROM users LEFT JOIN (
-              SELECT user_id, SUM(count) AS event_count
-              FROM user_event_counts_by_day
-              WHERE event_id = #{event2.id}
-                AND (17847 - days_since_epoch) BETWEEN 1 AND 7
-              GROUP BY user_id
-            ) matching_users ON users.id = matching_users.user_id
-            WHERE (
-              IFNULL(event_count, 0) >= 1
-            )
-          )
-        ) candidates
-        WHERE user_id NOT IN (SELECT user_id FROM user_blacklist)
-          AND user_id NOT IN (SELECT user_id FROM user_groups INNER JOIN group_blacklist USING (group_id))
-        GROUP BY user_id
-        HAVING COUNT(*) = 3
-      ]))
+      let!(:user1) { fixtures.user('123', id = 1).traits(foo: 'abc') }
+      let!(:user2) { fixtures.user('456', id = 2).traits(bar: 'def') }
+      let!(:user3) { fixtures.user('789', id = 3).traits(foo: 'xyz', bar: 'ghi') }
+
+      context 'when using a conjunction' do
+        let(:type) { 'and' }
+
+        context 'when the users are not part of the profile' do
+          it_behaves_like :no_results
+        end
+
+        context 'when the users are part of the profile' do
+          before { profile.users(user1, user2, user3) }
+
+          it 'is a list of matching users' do
+            expect(subject).to eq [3]
+          end
+
+          context 'when there is one operand' do
+            let(:operands) { [has_foo_trait] }
+
+            it 'is a list of matching users' do
+              expect(subject).to eq [1, 3]
+            end
+
+            context 'when a user is blacklisted' do
+              before { user3.blacklist }
+
+              it 'is omitted from results' do
+                expect(subject).to eq [1]
+              end
+            end
+
+            context 'when a user is part of a blacklisted group' do
+              before { fixtures.group('acme').users(user3).blacklist }
+
+              it 'is omitted from results' do
+                expect(subject).to eq [1]
+              end
+            end
+          end
+        end
+      end
+
+      context 'when using a disjunction' do
+        let(:type) { 'or' }
+
+        context 'when the users are not part of the profile' do
+          it_behaves_like :no_results
+        end
+
+        context 'when the users are part of the profile' do
+          before { profile.users(user1, user2, user3) }
+
+          it 'is a list of matching users' do
+            expect(subject).to eq [1, 2, 3]
+          end
+
+          context 'when there is one operand' do
+            let(:operands) { [has_foo_trait] }
+
+            it 'is a list of matching users' do
+              expect(subject).to eq [1, 3]
+            end
+
+            context 'when a user is blacklisted' do
+              before { user3.blacklist }
+
+              it 'is omitted from results' do
+                expect(subject).to eq [1]
+              end
+            end
+
+            context 'when a user is part of a blacklisted group' do
+              before { fixtures.group('acme').users(user3).blacklist }
+
+              it 'is omitted from results' do
+                expect(subject).to eq [1]
+              end
+            end
+          end
+        end
+      end
+
+      context 'when using an exclusive disjunction' do
+        let(:type) { 'xor' }
+
+        context 'when the users are not part of the profile' do
+          it_behaves_like :no_results
+        end
+
+        context 'when the users are part of the profile' do
+          before { profile.users(user1, user2, user3) }
+
+          it 'is a list of matching users' do
+            expect(subject).to eq [1, 2]
+          end
+
+          context 'when there is one operand' do
+            let(:operands) { [has_foo_trait] }
+
+            it 'is a list of matching users' do
+              expect(subject).to eq [1, 3]
+            end
+
+            context 'when a user is blacklisted' do
+              before { user3.blacklist }
+
+              it 'is omitted from results' do
+                expect(subject).to eq [1]
+              end
+            end
+
+            context 'when a user is part of a blacklisted group' do
+              before { fixtures.group('acme').users(user3).blacklist }
+
+              it 'is omitted from results' do
+                expect(subject).to eq [1]
+              end
+            end
+          end
+        end
+      end
+    end
+
+    context 'when matching groups' do
+      let(:scope) { 'account' }
+
+      let!(:group1) { fixtures.group('acme', id = 1).traits(foo: 'abc') }
+      let!(:group2) { fixtures.group('xyz', id = 2).traits(bar: 'def') }
+      let!(:group3) { fixtures.group('abc', id = 3).traits(foo: 'xyz', bar: 'ghi') }
+
+      context 'when using a conjunction' do
+        let(:type) { 'and' }
+
+        context 'when there are no users' do
+          it_behaves_like :no_results
+        end
+
+        context 'when there are users' do
+          let!(:user1) { fixtures.user('123') }
+          let!(:user2) { fixtures.user('456') }
+          let!(:user3) { fixtures.user('789') }
+          let!(:user4) { fixtures.user('000') }
+          let!(:user5) { fixtures.user('012') }
+
+          context 'when the users are not part of the groups' do
+            it_behaves_like :no_results
+          end
+
+          context 'when the users are part of the groups' do
+            before do
+              group1.users(user1, user2)
+              group2.users(user3, user4)
+              group3.users(user5)
+            end
+
+            context 'when the users are not part of the profile' do
+              it_behaves_like :no_results
+            end
+
+            context 'when the users are part of the profile' do
+              before { profile.users(user1, user2, user3, user4, user5) }
+
+              it 'is a list of matching groups' do
+                expect(subject).to eq [3]
+              end
+
+              context 'when there is one operand' do
+                let(:operands) { [has_foo_trait] }
+
+                it 'is a list of matching groups' do
+                  expect(subject).to eq [1, 3]
+                end
+
+                context 'when a group is blacklisted' do
+                  before { group3.blacklist }
+
+                  it 'is omitted from results' do
+                    expect(subject).to eq [1]
+                  end
+                end
+
+                context 'when a group is made up of only blacklisted users' do
+                  before { user5.blacklist }
+
+                  it 'is omitted from results' do
+                    expect(subject).to eq [1]
+                  end
+                end
+              end
+            end
+          end
+        end
+      end
+
+      context 'when using a disjunction' do
+        let(:type) { 'or' }
+
+        context 'when there are no users' do
+          it_behaves_like :no_results
+        end
+
+        context 'when there are users' do
+          let!(:user1) { fixtures.user('123') }
+          let!(:user2) { fixtures.user('456') }
+          let!(:user3) { fixtures.user('789') }
+          let!(:user4) { fixtures.user('000') }
+          let!(:user5) { fixtures.user('012') }
+
+          context 'when the users are not part of the groups' do
+            it_behaves_like :no_results
+          end
+
+          context 'when the users are part of the groups' do
+            before do
+              group1.users(user1, user2)
+              group2.users(user3, user4)
+              group3.users(user5)
+            end
+
+            context 'when the users are not part of the profile' do
+              it_behaves_like :no_results
+            end
+
+            context 'when the users are part of the profile' do
+              before { profile.users(user1, user2, user3, user4, user5) }
+
+              it 'is a list of matching groups' do
+                expect(subject).to eq [1, 2, 3]
+              end
+
+              context 'when there is one operand' do
+                let(:operands) { [has_foo_trait] }
+
+                it 'is a list of matching groups' do
+                  expect(subject).to eq [1, 3]
+                end
+
+                context 'when a group is blacklisted' do
+                  before { group3.blacklist }
+
+                  it 'is omitted from results' do
+                    expect(subject).to eq [1]
+                  end
+                end
+
+                context 'when a group is made up of only blacklisted users' do
+                  before { user5.blacklist }
+
+                  it 'is omitted from results' do
+                    expect(subject).to eq [1]
+                  end
+                end
+              end
+            end
+          end
+        end
+      end
+
+      context 'when using an exclusive disjunction' do
+        let(:type) { 'xor' }
+
+        context 'when there are no users' do
+          it_behaves_like :no_results
+        end
+
+        context 'when there are users' do
+          let!(:user1) { fixtures.user('123') }
+          let!(:user2) { fixtures.user('456') }
+          let!(:user3) { fixtures.user('789') }
+          let!(:user4) { fixtures.user('000') }
+          let!(:user5) { fixtures.user('012') }
+
+          context 'when the users are not part of the groups' do
+            it_behaves_like :no_results
+          end
+
+          context 'when the users are part of the groups' do
+            before do
+              group1.users(user1, user2)
+              group2.users(user3, user4)
+              group3.users(user5)
+            end
+
+            context 'when the users are not part of the profile' do
+              it_behaves_like :no_results
+            end
+
+            context 'when the users are part of the profile' do
+              before { profile.users(user1, user2, user3, user4, user5) }
+
+              it 'is a list of matching groups' do
+                expect(subject).to eq [1, 2]
+              end
+
+              context 'when there is one operand' do
+                let(:operands) { [has_foo_trait] }
+
+                it 'is a list of matching groups' do
+                  expect(subject).to eq [1, 3]
+                end
+
+                context 'when a group is blacklisted' do
+                  before { group3.blacklist }
+
+                  it 'is omitted from results' do
+                    expect(subject).to eq [1]
+                  end
+                end
+
+                context 'when a group is made up of only blacklisted users' do
+                  before { user5.blacklist }
+
+                  it 'is omitted from results' do
+                    expect(subject).to eq [1]
+                  end
+                end
+              end
+            end
+          end
+        end
+      end
     end
   end
 end

@@ -56,6 +56,9 @@ module FilterTree
     end
 
     def total_users_sql
+      # FIXME: test me!
+      # FIXME: blacklisted users should be excluded from the subquery
+      # FIXME: groups with zero users aren't considered
       %[
         SELECT group_id
         FROM (
@@ -68,6 +71,9 @@ module FilterTree
     end
 
     def active_users_sql
+      # FIXME: test me!
+      # FIXME: blacklisted users should be excluded from the subquery
+      # FIXME: groups with zero (active) users aren't considered
       %[
         SELECT group_id
         FROM (
@@ -85,6 +91,7 @@ module FilterTree
     end
 
     def comparison_sql
+      # FIXME: test me!
       case comparison_mode
       when 'equals'
         "= #{db.escape(comparison_string)}"

@@ -25,6 +25,8 @@ module FilterTree
     end
 
     def to_sql
+      return match_any if operands.length == 1
+
       case type
       when 'and'
         match_exactly(operands.length)
@@ -52,8 +54,6 @@ module FilterTree
     end
 
     def match_any
-      # note: UNION eliminates duplicates during the merge and so a DISTINCT or
-      # GROUP BY {id} isn't necessary (unlike UNION ALL which retains duplicates)
       %[
         SELECT #{id_field}
         FROM (
@@ -77,6 +77,7 @@ module FilterTree
               FROM user_groups
               INNER JOIN profile_users USING (user_id)
               WHERE profile_id = #{db.escape(profile_id)}
+                AND user_id NOT IN (#{BLACKLISTED_USERS})
             )
           ]
         end

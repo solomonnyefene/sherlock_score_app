@@ -3,7 +3,7 @@ RSpec.shared_examples_for :particle_filters do
   let!(:trait) { fixtures.user_trait('foofoo') }
 
   let(:event_index) { event.id }
-  let(:property_index) { trait.id }
+  let(:trait_index) { trait.id }
 
   it_behaves_like :filters
 
@@ -48,9 +48,8 @@ RSpec.shared_examples_for :particle_filters do
           db: db,
           type: type,
           event: event_index,
-          property: property_index,
+          property: trait_index,
           comparison_mode: mode,
-          comparison_items: items,
           comparison_string: value,
           comparison_range_min: min,
           comparison_range_max: max
@@ -351,62 +350,8 @@ RSpec.shared_examples_for :particle_filters do
         it 'includes a descriptive error message' do
           subject.valid?
 
-          expect(subject.errors.full_messages).to include 'Min must be less than 3'
-          expect(subject.errors.full_messages).to include 'Max must be greater than 10'
-        end
-      end
-
-      context 'when comparison mode is "in"' do
-        let(:mode) { 'in' }
-
-        context 'when items are missing' do
-          let(:items) { nil }
-
-          it 'is invalid' do
-            expect(subject.valid?).to eq false
-          end
-
-          it 'includes a descriptive error message' do
-            subject.valid?
-
-            expect(subject.errors.full_messages).to include "Comparison items can't be blank"
-          end
-        end
-
-        context 'when items is not an array' do
-          let(:items) { 'foo' }
-
-          it 'is invalid' do
-            expect(subject.valid?).to eq false
-          end
-
-          it 'includes a descriptive error message' do
-            subject.valid?
-
-            expect(subject.errors.full_messages).to include 'Comparison items is not an array of strings'
-          end
-        end
-
-        context 'when items is not an array of strings' do
-          let(:items) { [1, 'foo'] }
-
-          it 'is invalid' do
-            expect(subject.valid?).to eq false
-          end
-
-          it 'includes a descriptive error message' do
-            subject.valid?
-
-            expect(subject.errors.full_messages).to include 'Comparison items is not an array of strings'
-          end
-        end
-
-        context 'when items are present' do
-          let(:items) { %w(foo bar) }
-
-          it 'is valid' do
-            expect(subject.valid?).to eq true
-          end
+          expect(subject.errors.full_messages).to include 'Min must be less than or equal to 3'
+          expect(subject.errors.full_messages).to include 'Max must be greater than or equal to 10'
         end
       end
     end
@@ -426,11 +371,11 @@ RSpec.shared_examples_for :particle_filters do
     end
   end
 
-  describe '#property' do
-    subject { described_class.new(property: property_index, db: db) }
+  describe '#trait' do
+    subject { described_class.new(property: trait_index, db: db) }
 
-    it 'is the property value' do
-      expect(subject.property).to eq property_index
+    it 'is the trait index' do
+      expect(subject.trait).to eq trait_index
     end
   end
 
@@ -447,16 +392,6 @@ RSpec.shared_examples_for :particle_filters do
 
     it 'is the comparison string value' do
       expect(subject.comparison_string).to eq 'wutang'
-    end
-  end
-
-  describe '#comparison_items' do
-    let(:items) { %w(foo bar) }
-
-    subject { described_class.new(comparison_items: items, db: db) }
-
-    it 'is the comparison string value' do
-      expect(subject.comparison_items).to eq items
     end
   end
 
@@ -483,24 +418,24 @@ RSpec.shared_examples_for :particle_filters do
       expect(subject.to_h[:negate]).to eq false
     end
 
-    context 'when a property is an ID' do
-      subject { described_class.new(property: property_index, db: db) }
+    context 'when a trait is an ID' do
+      subject { described_class.new(property: trait_index, db: db) }
 
-      it 'translates to the property name' do
+      it 'translates to the trait name' do
         expect(subject.to_h[:property]).to eq 'foofoo'
       end
 
-      context 'when a property is a name' do
+      context 'when a trait is a name' do
         subject { described_class.new(property: 'foofoo', db: db) }
 
-        it 'returns the property name' do
+        it 'returns the trait name' do
           expect(subject.to_h[:property]).to eq 'foofoo'
         end
       end
     end
 
-    context 'when a property value is not provided' do
-      it 'excludes the property value' do
+    context 'when a trait value is not provided' do
+      it 'excludes the trait value' do
         expect(subject.to_h).to_not have_key :property
       end
     end
@@ -524,16 +459,6 @@ RSpec.shared_examples_for :particle_filters do
 
       it 'includes the value' do
         expect(subject.to_h[:comparisonString]).to eq 'wutang'
-      end
-    end
-
-    context 'when a comparison string is provided' do
-      let(:items) { %w(foo bar) }
-
-      subject { described_class.new(comparison_items: items, db: db) }
-
-      it 'includes the value' do
-        expect(subject.to_h[:comparisonItems]).to eq items
       end
     end
 

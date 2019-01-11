@@ -1,7 +1,7 @@
 module FilterTree
   class ParticleFilter < FilterTree::Filter
     PARTICLE_FILTER_TYPES = %w(event property group_trait score score_trend count).freeze
-    MODES_WITHOUT_COMPARISON_STRING = %w(any_value empty in_range in).freeze
+    MODES_WITHOUT_COMPARISON_STRING = %w(any_value empty in_range).freeze
     COMPARISON_MODES = %w(
       any_value
       empty
@@ -15,10 +15,9 @@ module FilterTree
       greater_than_or_equal_to
       less_than_or_equal_to
       in_range
-      in
     ).freeze
 
-    attr_reader :db, :timezone, :property_input, :comparison_mode, :comparison_string, :comparison_items, :min, :max
+    attr_reader :db, :timezone, :trait_input, :comparison_mode, :comparison_string, :min, :max
 
     validates :type, inclusion: {
       in: PARTICLE_FILTER_TYPES,
@@ -29,9 +28,8 @@ module FilterTree
       message: "must be one of #{COMPARISON_MODES.map(&:inspect).join(', ')}"
     }, allow_nil: true
     validates :comparison_string, presence: true, if: :comparison_string_required?
-    validates :comparison_items, presence: true, array_of_strings: true, if: :comparison_items_required?
-    validates :min, numericality: { only_integer: true, less_than: :max }, if: :ranged?
-    validates :max, numericality: { only_integer: true, greater_than: :min }, if: :ranged?
+    validates :min, numericality: { only_integer: true, less_than_or_equal_to: :max }, if: :ranged?
+    validates :max, numericality: { only_integer: true, greater_than_or_equal_to: :min }, if: :ranged?
 
     def initialize(**attrs)
       convert_kwargs_to_camel_case!(attrs)
@@ -39,46 +37,46 @@ module FilterTree
 
       @db = attrs[:db]
       @timezone = attrs[:timezone]
-      @property_input = attrs[:property]
+      # FIXME: trait is known as "property" for legacy reasons
+      @trait_input = attrs[:property]
       @comparison_mode = attrs[:comparisonMode]
       @comparison_string = attrs[:comparisonString]
-      @comparison_items = attrs[:comparisonItems]
       @min = attrs[:comparisonRangeMin]
       @max = attrs[:comparisonRangeMax]
     end
 
     def to_h
       super.merge(
-        property: property_name,
+        # FIXME: trait is known as "property" for legacy reasons
+        property: trait_name,
         comparisonMode: comparison_mode,
         comparisonString: comparison_string,
-        comparisonItems: comparison_items,
         comparisonRangeMin: min,
         comparisonRangeMax: max
       ).compact.with_indifferent_access
     end
 
-    def property_name
-      @property_name ||= user_segment? ?
-        db.name_for_user_trait(property_input) :
-        db.name_for_group_trait(property_input)
+    def trait_name
+      @trait_name ||= user_segment? ?
+        db.name_for_user_trait(trait_input) :
+        db.name_for_group_trait(trait_input)
     end
 
-    def property
-      @property ||= if account_segment?
-                      @db.id_for_group_trait(@property_input)
-                    else
-                      @db.id_for_user_trait(@property_input)
-                    end
+    def trait
+      @trait ||= if account_segment?
+                   @db.id_for_group_trait(@trait_input)
+                 else
+                   @db.id_for_user_trait(@trait_input)
+                 end
     end
 
     private
 
-    def property_exists
-      if !property_input.present?
+    def trait_exists
+      if !trait_input.present?
         errors.add(:property, 'can\'t be blank')
-      elsif !property.present?
-        errors.add(:property, "not found: #{property_input.inspect}")
+      elsif !trait.present?
+        errors.add(:property, "not found: #{trait_input.inspect}")
       end
     end
 
@@ -90,16 +88,30 @@ module FilterTree
       comparison_mode && !MODES_WITHOUT_COMPARISON_STRING.include?(comparison_mode)
     end
 
-    def comparison_items_required?
-      comparison_mode == 'in'
-    end
-
     def escaped_comparison_string
       @escaped_comparison_string ||= db.escape(comparison_string.to_s.downcase)
     end
 
-    def escaped_comparison_items
-      @escaped_comparison_items ||= db.escape(comparison_items.map { |i| i.to_s.downcase })
+    def comparison_sql
+      # FIXME: what if the comparison string contains a % character?
+      # FIXME: should an empty (not-null) string "" match `empty` below?
+
+      lowercase_value = "LOWER(last_value)"
+      case comparison_mode
+      when 'empty' then 'last_value IS NULL'
+      when 'contains' then "#{lowercase_value} LIKE '%#{escaped_comparison_string}%'"
+      when 'starts_with' then "#{lowercase_value} LIKE '#{escaped_comparison_string}%'"
+      when 'begins_with' then "#{lowercase_value} LIKE '#{escaped_comparison_string}%'"
+      when 'ends_with' then "#{lowercase_value} LIKE '%#{escaped_comparison_string}'"
+      when 'equals' then "#{lowercase_value} = '#{escaped_comparison_string}'"
+      when 'greater_than' then "#{lowercase_value} > #{escaped_comparison_string}"
+      when 'less_than' then "#{lowercase_value} < #{escaped_comparison_string}"
+      when 'greater_than_or_equal_to' then "#{lowercase_value} >= #{escaped_comparison_string}"
+      when 'less_than_or_equal_to' then "#{lowercase_value} <= #{escaped_comparison_string}"
+      when 'in_range' then "#{lowercase_value} BETWEEN #{db.escape(min)} AND #{db.escape(max)}"
+      else
+        'last_value IS NOT NULL'
+      end
     end
   end
 end

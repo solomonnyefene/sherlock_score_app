@@ -22,6 +22,7 @@ module FilterTree
     end
 
     def account_sql
+      # FIXME: test me!
       %[
         SELECT group_id
         FROM (
@@ -37,6 +38,7 @@ module FilterTree
     end
 
     def user_sql
+      # FIXME: test me!
       %[
         SELECT user_id
         FROM (
@@ -49,6 +51,7 @@ module FilterTree
     private
 
     def users_last_active
+      # FIXME: blacklisted users should be excluded
       %[
         SELECT user_id, #{today} - MAX(days_since_epoch) AS days_ago
         FROM user_event_scores_by_day

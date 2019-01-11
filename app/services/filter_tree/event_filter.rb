@@ -37,7 +37,7 @@ module FilterTree
     end
 
     def event
-      @event ||= @db.id_for_event(@event_input) if @event_input
+      @event ||= @db.id_for_event(@event_input)
     end
 
     private
@@ -54,6 +54,7 @@ module FilterTree
           INNER JOIN (
             #{event_counts_by_user}
           ) matching_users USING (user_id)
+          WHERE user_id NOT IN (#{BLACKLISTED_USERS})
           GROUP BY group_id
         ) matching_groups ON groups.id = matching_groups.group_id
         WHERE #{negate ? 'NOT' : ''} (
