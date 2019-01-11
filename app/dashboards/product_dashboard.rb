@@ -45,7 +45,6 @@ class ProductDashboard < Administrate::BaseDashboard
     :name,
     :account,
     :scores,
-    :connections,
     :connection_authorizations,
     :km_product_id,
     :km_auth_token,
