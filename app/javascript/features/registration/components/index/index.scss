@@ -2,10 +2,18 @@
   width: 100%;
 
   .field {
-    margin-bottom: 10px;
+    width: 100%;
+    margin-bottom: 20px;
 
-    & > * {
-      width: 450px;
+    .input {
+      width: 100%;
+      height: 40px;
+      font-size: 14px;
+      line-height: 40px;
+      padding: 0 10px;
+      border-radius: 2px;
+      border: 1px solid #CEDBDB;
+      background: transparent;
     }
   }
 }

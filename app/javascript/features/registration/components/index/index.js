@@ -2,12 +2,14 @@ import React from 'react';
 
 import styles from './index.scss';
 import plaid from '../../../../../assets/images/onboarding_plaid.png';
-import Select from 'components/km_select';
+import Select from 'components/select';
+import TextInput from 'components/core/text_input';
 import Title from 'features/registration/components/shared/title';
 import Label from 'features/registration/components/shared/label';
 import SidePanelContainer from 'features/registration/components/shared/side_panel_container';
 
 const ROLE_OPTIONS = [
+  { name: 'Select your role', key: '' },
   { name: 'None', key: 'None' },
   { name: 'CEO', key: 'CEO' },
   { name: 'Founder/CEO', key: 'Founder/CEO' },
@@ -24,10 +26,12 @@ class Index extends React.Component {
 
     this.state = {
       role: '',
+      company: '',
     };
   }
 
   onRoleChange = role => this.setState({ role });
+  onCompanyChange = company => this.setState({ company });
 
   renderForm = () => {
     return (
@@ -37,8 +41,16 @@ class Index extends React.Component {
           <Select
             options={ROLE_OPTIONS}
             value={this.state.role}
-            defaultLabel="Select your role"
             onChange={role => this.onRoleChange(role.key)}
+            containerClass={styles.input}
+          />
+        </div>
+        <div className={styles.field}>
+          <Label>Company name</Label>
+          <TextInput
+            className={styles.input}
+            placeholder="Watson private eye"
+            onChange={this.onCompanyChange}
           />
         </div>
       </div>
