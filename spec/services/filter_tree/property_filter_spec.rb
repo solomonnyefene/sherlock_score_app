@@ -53,8 +53,10 @@ RSpec.describe FilterTree::PropertyFilter do
       db.query(filter.to_sql).to_a.map { |row| row["#{prefix}_id"] }.uniq.sort
     end
 
+    let(:negate) { false }
+
     let(:filter) do
-      described_class.new(type: 'property', property: trait.id, db: db, timezone: 'UTC', scope: scope, **options)
+      described_class.new(type: 'property', negate: negate, property: trait.id, db: db, timezone: 'UTC', scope: scope, **options)
     end
 
     let(:options) { {} }
@@ -77,7 +79,7 @@ RSpec.describe FilterTree::PropertyFilter do
           it_behaves_like :no_results
 
           context 'when negating the match' do
-            let(:options) { {negate: true} }
+            let(:negate) { true }
 
             it 'is all users' do
               expect(subject).to eq [1, 2, 3]
@@ -97,7 +99,7 @@ RSpec.describe FilterTree::PropertyFilter do
             end
 
             context 'when negating the match' do
-              let(:options) { {negate: true} }
+              let(:negate) { true }
 
               it 'is all other users' do
                 expect(subject).to eq [3]
@@ -119,6 +121,14 @@ RSpec.describe FilterTree::PropertyFilter do
               it 'is a list of all users' do
                 expect(subject).to eq [1, 2]
               end
+
+              context 'when negating the match' do
+                let(:negate) { true }
+
+                it 'is all other users' do
+                  expect(subject).to eq [3]
+                end
+              end
             end
 
             context 'when some user traits start with the value' do
@@ -127,12 +137,28 @@ RSpec.describe FilterTree::PropertyFilter do
               it 'is a list of users with a matching trait' do
                 expect(subject).to eq [1]
               end
+
+              context 'when negating the match' do
+                let(:negate) { true }
+
+                it 'is all other users' do
+                  expect(subject).to eq [2, 3]
+                end
+              end
             end
 
             context 'when no user traits start with the value' do
               let(:value) { 'bars' }
 
               it_behaves_like :no_results
+
+              context 'when negating the match' do
+                let(:negate) { true }
+
+                it 'is all other users' do
+                  expect(subject).to eq [1, 2, 3]
+                end
+              end
             end
           end
 
@@ -150,6 +176,14 @@ RSpec.describe FilterTree::PropertyFilter do
               it 'is a list of all users' do
                 expect(subject).to eq [1, 2]
               end
+
+              context 'when negating the match' do
+                let(:negate) { true }
+
+                it 'is all other users' do
+                  expect(subject).to eq [3]
+                end
+              end
             end
 
             context 'when some user traits start with the value' do
@@ -158,12 +192,28 @@ RSpec.describe FilterTree::PropertyFilter do
               it 'is a list of users with a matching trait' do
                 expect(subject).to eq [1]
               end
+
+              context 'when negating the match' do
+                let(:negate) { true }
+
+                it 'is all other users' do
+                  expect(subject).to eq [2, 3]
+                end
+              end
             end
 
             context 'when no user traits start with the value' do
               let(:value) { 'bars' }
 
               it_behaves_like :no_results
+
+              context 'when negating the match' do
+                let(:negate) { true }
+
+                it 'is all other users' do
+                  expect(subject).to eq [1, 2, 3]
+                end
+              end
             end
           end
 
@@ -181,12 +231,28 @@ RSpec.describe FilterTree::PropertyFilter do
               it 'is a list of users with a matching trait' do
                 expect(subject).to eq [2]
               end
+
+              context 'when negating the match' do
+                let(:negate) { true }
+
+                it 'is all other users' do
+                  expect(subject).to eq [1, 3]
+                end
+              end
             end
 
             context 'when no user traits end with the value' do
               let(:value) { 'foobaz' }
 
               it_behaves_like :no_results
+
+              context 'when negating the match' do
+                let(:negate) { true }
+
+                it 'is all other users' do
+                  expect(subject).to eq [1, 2, 3]
+                end
+              end
             end
           end
 
@@ -204,6 +270,14 @@ RSpec.describe FilterTree::PropertyFilter do
               it 'is a list of all users' do
                 expect(subject).to eq [1, 2]
               end
+
+              context 'when negating the match' do
+                let(:negate) { true }
+
+                it 'is all other users' do
+                  expect(subject).to eq [3]
+                end
+              end
             end
 
             context 'when some user traits contain the value' do
@@ -212,12 +286,28 @@ RSpec.describe FilterTree::PropertyFilter do
               it 'is a list of users with a matching trait' do
                 expect(subject).to eq [1]
               end
+
+              context 'when negating the match' do
+                let(:negate) { true }
+
+                it 'is all other users' do
+                  expect(subject).to eq [2, 3]
+                end
+              end
             end
 
             context 'when no user traits contain the value' do
               let(:value) { 'bars' }
 
               it_behaves_like :no_results
+
+              context 'when negating the match' do
+                let(:negate) { true }
+
+                it 'is all other users' do
+                  expect(subject).to eq [1, 2, 3]
+                end
+              end
             end
           end
 
@@ -234,6 +324,14 @@ RSpec.describe FilterTree::PropertyFilter do
 
               it 'is a list of users with a matching trait' do
                 expect(subject).to eq [2]
+              end
+
+              context 'when negating the match' do
+                let(:negate) { true }
+
+                it 'is all other users' do
+                  expect(subject).to eq [1, 3]
+                end
               end
             end
 
@@ -266,6 +364,14 @@ RSpec.describe FilterTree::PropertyFilter do
                 it 'is a list of all users' do
                   expect(subject).to eq [1, 2]
                 end
+
+                context 'when negating the match' do
+                  let(:negate) { true }
+
+                  it 'is all other users' do
+                    expect(subject).to eq [3]
+                  end
+                end
               end
 
               context 'when some user traits are in the range' do
@@ -275,6 +381,14 @@ RSpec.describe FilterTree::PropertyFilter do
                 it 'is a list of users with a matching trait' do
                   expect(subject).to eq [2]
                 end
+
+                context 'when negating the match' do
+                  let(:negate) { true }
+
+                  it 'is all other users' do
+                    expect(subject).to eq [1, 3]
+                  end
+                end
               end
 
               context 'when no user traits are in the range' do
@@ -282,6 +396,14 @@ RSpec.describe FilterTree::PropertyFilter do
                 let(:max) { 10000 }
 
                 it_behaves_like :no_results
+
+                context 'when negating the match' do
+                  let(:negate) { true }
+
+                  it 'is all other users' do
+                    expect(subject).to eq [1, 2, 3]
+                  end
+                end
               end
             end
 
@@ -299,6 +421,14 @@ RSpec.describe FilterTree::PropertyFilter do
                 it 'is a list of all users' do
                   expect(subject).to eq [1, 2]
                 end
+
+                context 'when negating the match' do
+                  let(:negate) { true }
+
+                  it 'is all other users' do
+                    expect(subject).to eq [3]
+                  end
+                end
               end
 
               context 'when some user traits are greater than' do
@@ -307,12 +437,28 @@ RSpec.describe FilterTree::PropertyFilter do
                 it 'is a list of users with a matching trait' do
                   expect(subject).to eq [1]
                 end
+
+                context 'when negating the match' do
+                  let(:negate) { true }
+
+                  it 'is all other users' do
+                    expect(subject).to eq [2, 3]
+                  end
+                end
               end
 
               context 'when no user traits are greater than' do
                 let(:value) { '3' }
 
                 it_behaves_like :no_results
+
+                context 'when negating the match' do
+                  let(:negate) { true }
+
+                  it 'is all other users' do
+                    expect(subject).to eq [1, 2, 3]
+                  end
+                end
               end
             end
 
@@ -330,6 +476,14 @@ RSpec.describe FilterTree::PropertyFilter do
                 it 'is a list of all users' do
                   expect(subject).to eq [1, 2]
                 end
+
+                context 'when negating the match' do
+                  let(:negate) { true }
+
+                  it 'is all other users' do
+                    expect(subject).to eq [3]
+                  end
+                end
               end
 
               context 'when some user traits are greater than or equal to' do
@@ -338,12 +492,28 @@ RSpec.describe FilterTree::PropertyFilter do
                 it 'is a list of users with a matching trait' do
                   expect(subject).to eq [1]
                 end
+
+                context 'when negating the match' do
+                  let(:negate) { true }
+
+                  it 'is all other users' do
+                    expect(subject).to eq [2, 3]
+                  end
+                end
               end
 
               context 'when no user traits are greater than or equal to' do
                 let(:value) { '4' }
 
                 it_behaves_like :no_results
+
+                context 'when negating the match' do
+                  let(:negate) { true }
+
+                  it 'is all other users' do
+                    expect(subject).to eq [1, 2, 3]
+                  end
+                end
               end
             end
 
@@ -361,6 +531,14 @@ RSpec.describe FilterTree::PropertyFilter do
                 it 'is a list of all users' do
                   expect(subject).to eq [1, 2]
                 end
+
+                context 'when negating the match' do
+                  let(:negate) { true }
+
+                  it 'is all other users' do
+                    expect(subject).to eq [3]
+                  end
+                end
               end
 
               context 'when some user traits are less than' do
@@ -369,12 +547,28 @@ RSpec.describe FilterTree::PropertyFilter do
                 it 'is a list of users with a matching trait' do
                   expect(subject).to eq [2]
                 end
+
+                context 'when negating the match' do
+                  let(:negate) { true }
+
+                  it 'is all other users' do
+                    expect(subject).to eq [1, 3]
+                  end
+                end
               end
 
               context 'when no user traits are less' do
                 let(:value) { '1' }
 
                 it_behaves_like :no_results
+
+                context 'when negating the match' do
+                  let(:negate) { true }
+
+                  it 'is all other users' do
+                    expect(subject).to eq [1, 2, 3]
+                  end
+                end
               end
             end
 
@@ -392,6 +586,14 @@ RSpec.describe FilterTree::PropertyFilter do
                 it 'is a list of all users' do
                   expect(subject).to eq [1, 2]
                 end
+
+                context 'when negating the match' do
+                  let(:negate) { true }
+
+                  it 'is all other users' do
+                    expect(subject).to eq [3]
+                  end
+                end
               end
 
               context 'when some user traits are less than or equal to' do
@@ -400,12 +602,28 @@ RSpec.describe FilterTree::PropertyFilter do
                 it 'is a list of users with a matching trait' do
                   expect(subject).to eq [2]
                 end
+
+                context 'when negating the match' do
+                  let(:negate) { true }
+
+                  it 'is all other users' do
+                    expect(subject).to eq [1, 3]
+                  end
+                end
               end
 
               context 'when no user traits are less than or equal to' do
                 let(:value) { '0' }
 
                 it_behaves_like :no_results
+
+                context 'when negating the match' do
+                  let(:negate) { true }
+
+                  it 'is all other users' do
+                    expect(subject).to eq [1, 2, 3]
+                  end
+                end
               end
             end
           end
@@ -431,7 +649,7 @@ RSpec.describe FilterTree::PropertyFilter do
           it_behaves_like :no_results
 
           context 'when negating the match' do
-            let(:options) { {negate: true} }
+            let(:negate) { true }
 
             it 'is all groups' do
               expect(subject).to eq [1, 2, 3]
@@ -451,7 +669,7 @@ RSpec.describe FilterTree::PropertyFilter do
             end
 
             context 'when negating the match' do
-              let(:options) { {negate: true} }
+              let(:negate) { true }
 
               it 'is all other groups' do
                 expect(subject).to eq [3]
@@ -473,6 +691,14 @@ RSpec.describe FilterTree::PropertyFilter do
               it 'is a list of all groups' do
                 expect(subject).to eq [1, 2]
               end
+
+              context 'when negating the match' do
+                let(:negate) { true }
+
+                it 'is all other groups' do
+                  expect(subject).to eq [3]
+                end
+              end
             end
 
             context 'when some group traits start with the value' do
@@ -481,12 +707,28 @@ RSpec.describe FilterTree::PropertyFilter do
               it 'is a list of groups with a matching trait' do
                 expect(subject).to eq [1]
               end
+
+              context 'when negating the match' do
+                let(:negate) { true }
+
+                it 'is all other groups' do
+                  expect(subject).to eq [2, 3]
+                end
+              end
             end
 
             context 'when no group traits start with the value' do
               let(:value) { 'bars' }
 
               it_behaves_like :no_results
+
+              context 'when negating the match' do
+                let(:negate) { true }
+
+                it 'is all other groups' do
+                  expect(subject).to eq [1, 2, 3]
+                end
+              end
             end
           end
 
@@ -511,6 +753,14 @@ RSpec.describe FilterTree::PropertyFilter do
 
               it 'is a list of groups with a matching trait' do
                 expect(subject).to eq [1]
+              end
+
+              context 'when negating the match' do
+                let(:negate) { true }
+
+                it 'is all other groups' do
+                  expect(subject).to eq [2, 3]
+                end
               end
             end
 

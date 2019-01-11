@@ -521,8 +521,10 @@ RSpec.describe FilterTree::GroupTraitFilter do
     end
 
     let(:filter) do
-      described_class.new(type: 'group_trait', property: trait.id, db: db, timezone: 'UTC', **options)
+      described_class.new(type: 'group_trait', property: trait.id, negate: negate, db: db, timezone: 'UTC', **options)
     end
+
+    let(:negate) { false }
 
     let(:options) { {} }
 
@@ -558,6 +560,14 @@ RSpec.describe FilterTree::GroupTraitFilter do
 
           context 'when the groups have no users' do
             it_behaves_like :no_results
+
+            context 'when negating the match' do
+              let(:negate) { true }
+
+              it 'is all groups' do
+                expect(subject).to eq [1, 2, 3, 4]
+              end
+            end
           end
 
           context 'when the groups have users' do
@@ -568,6 +578,14 @@ RSpec.describe FilterTree::GroupTraitFilter do
 
             context 'when no groups have the trait' do
               it_behaves_like :no_results
+
+              context 'when negating the match' do
+                let(:negate) { true }
+
+                it 'is all groups' do
+                  expect(subject).to eq [1, 2, 3, 4]
+                end
+              end
             end
 
             context 'when groups have the trait' do
@@ -579,6 +597,14 @@ RSpec.describe FilterTree::GroupTraitFilter do
               context 'when a comparison mode is omitted' do
                 it 'is a list of users in a group with the trait' do
                   expect(subject).to eq [1, 2, 3]
+                end
+
+                context 'when negating the match' do
+                  let(:negate) { true }
+
+                  it 'is all other groups' do
+                    expect(subject).to eq [4]
+                  end
                 end
               end
 
@@ -596,6 +622,14 @@ RSpec.describe FilterTree::GroupTraitFilter do
                   it 'is a list of users in matching groups' do
                     expect(subject).to eq [1, 2, 3]
                   end
+
+                  context 'when negating the match' do
+                    let(:negate) { true }
+
+                    it 'is all other groups' do
+                      expect(subject).to eq [4]
+                    end
+                  end
                 end
 
                 context 'when some group traits start with the value' do
@@ -604,12 +638,28 @@ RSpec.describe FilterTree::GroupTraitFilter do
                   it 'is a list of users in a group with a matching trait' do
                     expect(subject).to eq [1, 2]
                   end
+
+                  context 'when negating the match' do
+                    let(:negate) { true }
+
+                    it 'is all other groups' do
+                      expect(subject).to eq [3, 4]
+                    end
+                  end
                 end
 
                 context 'when no group traits start with the value' do
                   let(:value) { 'bars' }
 
                   it_behaves_like :no_results
+
+                  context 'when negating the match' do
+                    let(:negate) { true }
+
+                    it 'is all other groups' do
+                      expect(subject).to eq [1, 2, 3, 4]
+                    end
+                  end
                 end
               end
 
@@ -627,6 +677,14 @@ RSpec.describe FilterTree::GroupTraitFilter do
                   it 'is a list of users in matching groups' do
                     expect(subject).to eq [1, 2, 3]
                   end
+
+                  context 'when negating the match' do
+                    let(:negate) { true }
+
+                    it 'is all other groups' do
+                      expect(subject).to eq [4]
+                    end
+                  end
                 end
 
                 context 'when some group traits start with the value' do
@@ -635,12 +693,28 @@ RSpec.describe FilterTree::GroupTraitFilter do
                   it 'is a list of users in a group with a matching trait' do
                     expect(subject).to eq [1, 2]
                   end
+
+                  context 'when negating the match' do
+                    let(:negate) { true }
+
+                    it 'is all other groups' do
+                      expect(subject).to eq [3, 4]
+                    end
+                  end
                 end
 
                 context 'when no group traits start with the value' do
                   let(:value) { 'bars' }
 
                   it_behaves_like :no_results
+
+                  context 'when negating the match' do
+                    let(:negate) { true }
+
+                    it 'is all other groups' do
+                      expect(subject).to eq [1, 2, 3, 4]
+                    end
+                  end
                 end
               end
 
@@ -658,12 +732,28 @@ RSpec.describe FilterTree::GroupTraitFilter do
                   it 'is a list of users in a group with a matching trait' do
                     expect(subject).to eq [3]
                   end
+
+                  context 'when negating the match' do
+                    let(:negate) { true }
+
+                    it 'is all other groups' do
+                      expect(subject).to eq [1, 2, 4]
+                    end
+                  end
                 end
 
                 context 'when no group traits end with the value' do
                   let(:value) { 'foobaz' }
 
                   it_behaves_like :no_results
+
+                  context 'when negating the match' do
+                    let(:negate) { true }
+
+                    it 'is all other groups' do
+                      expect(subject).to eq [1, 2, 3, 4]
+                    end
+                  end
                 end
               end
 
@@ -681,6 +771,14 @@ RSpec.describe FilterTree::GroupTraitFilter do
                   it 'is a list of users in matching groups' do
                     expect(subject).to eq [1, 2, 3]
                   end
+
+                  context 'when negating the match' do
+                    let(:negate) { true }
+
+                    it 'is all other groups' do
+                      expect(subject).to eq [4]
+                    end
+                  end
                 end
 
                 context 'when some group traits contain the value' do
@@ -689,12 +787,28 @@ RSpec.describe FilterTree::GroupTraitFilter do
                   it 'is a list of users in a group with a matching trait' do
                     expect(subject).to eq [1, 2]
                   end
+
+                  context 'when negating the match' do
+                    let(:negate) { true }
+
+                    it 'is all other groups' do
+                      expect(subject).to eq [3, 4]
+                    end
+                  end
                 end
 
                 context 'when no group traits contain the value' do
                   let(:value) { 'bars' }
 
                   it_behaves_like :no_results
+
+                  context 'when negating the match' do
+                    let(:negate) { true }
+
+                    it 'is all other groups' do
+                      expect(subject).to eq [1, 2, 3, 4]
+                    end
+                  end
                 end
               end
 
@@ -712,12 +826,28 @@ RSpec.describe FilterTree::GroupTraitFilter do
                   it 'is a list of users in a group with a matching trait' do
                     expect(subject).to eq [3]
                   end
+
+                  context 'when negating the match' do
+                    let(:negate) { true }
+
+                    it 'is all other groups' do
+                      expect(subject).to eq [1, 2, 4]
+                    end
+                  end
                 end
 
                 context 'when no group traits equal the value' do
                   let(:value) { 'foobaz' }
 
                   it_behaves_like :no_results
+
+                  context 'when negating the match' do
+                    let(:negate) { true }
+
+                    it 'is all other groups' do
+                      expect(subject).to eq [1, 2, 3, 4]
+                    end
+                  end
                 end
               end
 
@@ -743,6 +873,14 @@ RSpec.describe FilterTree::GroupTraitFilter do
                     it 'is a list of all users' do
                       expect(subject).to eq [1, 2, 3]
                     end
+
+                    context 'when negating the match' do
+                      let(:negate) { true }
+
+                      it 'is all other groups' do
+                        expect(subject).to eq [4]
+                      end
+                    end
                   end
 
                   context 'when some group traits are in the range' do
@@ -752,6 +890,14 @@ RSpec.describe FilterTree::GroupTraitFilter do
                     it 'is a list of users in a group with a matching trait' do
                       expect(subject).to eq [3]
                     end
+
+                    context 'when negating the match' do
+                      let(:negate) { true }
+
+                      it 'is all other groups' do
+                        expect(subject).to eq [1, 2, 4]
+                      end
+                    end
                   end
 
                   context 'when no group traits are in the range' do
@@ -759,6 +905,14 @@ RSpec.describe FilterTree::GroupTraitFilter do
                     let(:max) { 10000 }
 
                     it_behaves_like :no_results
+
+                    context 'when negating the match' do
+                      let(:negate) { true }
+
+                      it 'is all other groups' do
+                        expect(subject).to eq [1, 2, 3, 4]
+                      end
+                    end
                   end
                 end
 
@@ -776,6 +930,14 @@ RSpec.describe FilterTree::GroupTraitFilter do
                     it 'is a list of all users' do
                       expect(subject).to eq [1, 2, 3]
                     end
+
+                    context 'when negating the match' do
+                      let(:negate) { true }
+
+                      it 'is all other groups' do
+                        expect(subject).to eq [4]
+                      end
+                    end
                   end
 
                   context 'when some group traits are greater than' do
@@ -784,12 +946,28 @@ RSpec.describe FilterTree::GroupTraitFilter do
                     it 'is a list of users in a group with a matching trait' do
                       expect(subject).to eq [1, 2]
                     end
+
+                    context 'when negating the match' do
+                      let(:negate) { true }
+
+                      it 'is all other groups' do
+                        expect(subject).to eq [3, 4]
+                      end
+                    end
                   end
 
                   context 'when no group traits are greater than' do
                     let(:value) { '3' }
 
                     it_behaves_like :no_results
+
+                    context 'when negating the match' do
+                      let(:negate) { true }
+
+                      it 'is all other groups' do
+                        expect(subject).to eq [1, 2, 3, 4]
+                      end
+                    end
                   end
                 end
 
@@ -807,6 +985,14 @@ RSpec.describe FilterTree::GroupTraitFilter do
                     it 'is a list of all users' do
                       expect(subject).to eq [1, 2, 3]
                     end
+
+                    context 'when negating the match' do
+                      let(:negate) { true }
+
+                      it 'is all other groups' do
+                        expect(subject).to eq [4]
+                      end
+                    end
                   end
 
                   context 'when some group traits are greater than or equal to' do
@@ -815,12 +1001,28 @@ RSpec.describe FilterTree::GroupTraitFilter do
                     it 'is a list of users in a group with a matching trait' do
                       expect(subject).to eq [1, 2]
                     end
+
+                    context 'when negating the match' do
+                      let(:negate) { true }
+
+                      it 'is all other groups' do
+                        expect(subject).to eq [3, 4]
+                      end
+                    end
                   end
 
                   context 'when no group traits are greater than or equal to' do
                     let(:value) { '4' }
 
                     it_behaves_like :no_results
+
+                    context 'when negating the match' do
+                      let(:negate) { true }
+
+                      it 'is all other groups' do
+                        expect(subject).to eq [1, 2, 3, 4]
+                      end
+                    end
                   end
                 end
 
@@ -838,6 +1040,14 @@ RSpec.describe FilterTree::GroupTraitFilter do
                     it 'is a list of all users' do
                       expect(subject).to eq [1, 2, 3]
                     end
+
+                    context 'when negating the match' do
+                      let(:negate) { true }
+
+                      it 'is all other groups' do
+                        expect(subject).to eq [4]
+                      end
+                    end
                   end
 
                   context 'when some group traits are less than' do
@@ -846,12 +1056,28 @@ RSpec.describe FilterTree::GroupTraitFilter do
                     it 'is a list of users in a group with a matching trait' do
                       expect(subject).to eq [3]
                     end
+
+                    context 'when negating the match' do
+                      let(:negate) { true }
+
+                      it 'is all other groups' do
+                        expect(subject).to eq [1, 2, 4]
+                      end
+                    end
                   end
 
                   context 'when no group traits are less' do
                     let(:value) { '1' }
 
                     it_behaves_like :no_results
+
+                    context 'when negating the match' do
+                      let(:negate) { true }
+
+                      it 'is all other groups' do
+                        expect(subject).to eq [1, 2, 3, 4]
+                      end
+                    end
                   end
                 end
 
@@ -869,6 +1095,14 @@ RSpec.describe FilterTree::GroupTraitFilter do
                     it 'is a list of all users' do
                       expect(subject).to eq [1, 2, 3]
                     end
+
+                    context 'when negating the match' do
+                      let(:negate) { true }
+
+                      it 'is all other groups' do
+                        expect(subject).to eq [4]
+                      end
+                    end
                   end
 
                   context 'when some group traits are less than or equal to' do
@@ -877,12 +1111,28 @@ RSpec.describe FilterTree::GroupTraitFilter do
                     it 'is a list of users in a group with a matching trait' do
                       expect(subject).to eq [3]
                     end
+
+                    context 'when negating the match' do
+                      let(:negate) { true }
+
+                      it 'is all other groups' do
+                        expect(subject).to eq [1, 2, 4]
+                      end
+                    end
                   end
 
                   context 'when no group traits are less than or equal to' do
                     let(:value) { '0' }
 
                     it_behaves_like :no_results
+
+                    context 'when negating the match' do
+                      let(:negate) { true }
+
+                      it 'is all other groups' do
+                        expect(subject).to eq [1, 2, 3, 4]
+                      end
+                    end
                   end
                 end
               end
