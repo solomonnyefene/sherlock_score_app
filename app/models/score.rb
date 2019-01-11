@@ -3,8 +3,8 @@ class Score < ApplicationRecord
 
   belongs_to :product
 
-  has_many :connections
-  has_many :segments
+  has_many :connections, :dependent => :destroy
+  has_many :segments, :dependent => :destroy
 
   delegate :account, to: :product
 
