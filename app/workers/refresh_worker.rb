@@ -133,18 +133,24 @@ class RefreshWorker
 
     segments.each do |segment|
       segment.start
-      subject = segment.scope == 'account' ? 'group' : 'user'
 
-      db.query(%[
-        INSERT IGNORE INTO segment_current_#{subject}s
-        (segment_id, #{subject}_id, profile_id)
-          SELECT #{segment.id}, #{subject}_id, #{score.id}
-          FROM (#{segment_filter_tree(segment).to_sql}) subjects
-      ])
+      begin
+        raise "segment ##{segment.id} is invalid: #{segment.errors.full_messages.join(', ')}" unless segment.valid?
 
-      # TODO: anyway to handle segment error?
+        subject = segment.scope == 'account' ? 'group' : 'user'
 
-      segment.complete
+        db.query(%[
+          INSERT IGNORE INTO segment_current_#{subject}s
+          (segment_id, #{subject}_id, profile_id)
+            SELECT #{segment.id}, #{subject}_id, #{score.id}
+            FROM (#{segment_filter_tree(segment).to_sql}) subjects
+        ])
+
+        segment.complete
+      rescue
+        segment.error(message: 'There was an error updating the segment')
+        raise
+      end
     end
   end
 end
