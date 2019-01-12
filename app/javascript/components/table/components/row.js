@@ -14,7 +14,7 @@ const Cell = ({ column, cellData, rowData }) => {
   return (
     <td style={{ width: columnWidth, maxWidth: columnWidth }}>
       {loading ? <CELLS.blank /> : (
-        <Cell cellData={column.render ? renderedCellData : cellData} />
+        <Cell cellData={column.render ? renderedCellData : cellData} rowData={rowData} />
       )}
     </td>
   );

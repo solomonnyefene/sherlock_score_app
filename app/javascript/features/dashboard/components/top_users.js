@@ -14,8 +14,7 @@ const COLUMNS = [
   {
     name: 'Identity',
     type: 'identity',
-    width: 300,
-    render: ({ id, email, tracking_id }) => ({ id, email, tracking_id })
+    width: 300
   },
   {
     name: 'Score',

@@ -1,5 +1,4 @@
 import React, { Component } from 'react';
-import { isObject } from 'lodash';
 import Avatar from 'components/avatar';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import { injectStores } from 'lib/stores';
@@ -14,21 +13,21 @@ const stores = {
 @observer
 class Identity extends Component {
   render () {
-    const { cellData, rowData, scoresStore } = this.props;
-    let id
-    let email = cellData
-    let trackingId
+    const { cellData, rowData, scoresStore, display_name } = this.props;
+    const user = typeof cellData === 'object' ? cellData : rowData;
 
-    if (typeof cellData === 'object') {
-      id = cellData.id
-      email = cellData.email
-      trackingId = cellData.tracking_id
-    }
+    const id = user.id;
+    const email = typeof cellData === 'string' ? cellData : user.email;
+    const name = user.name;
+    const trackingId = user.tracking_id;
+    const displayName = display_name || user.display_name;
 
     return (
       <a href={`/scores/${scoresStore.currentScoreId}/users/${id}`}>
         <Avatar className={styles.avatar} email={email} />
-        <div className={styles.email}>{email || trackingId || <i>No email trait</i>}</div>
+        <div className={styles.email}>
+          {displayName || name || email || trackingId || <i>No email trait</i>}
+        </div>
       </a>
     )
   }

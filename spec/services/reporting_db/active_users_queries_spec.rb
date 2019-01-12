@@ -66,7 +66,7 @@ RSpec.describe ReportingDB::ActiveUsersQueries do
 
     context 'when there are users' do
       let!(:user1) { fixtures.user('1234', id = 1).profiles(profile).traits(email: 'foo@bar.com') }
-      let!(:user2) { fixtures.user('5678', id = 2).profiles(profile) }
+      let!(:user2) { fixtures.user('5678', id = 2).profiles(profile).traits(name: 'John') }
 
       context 'when the users are inactive' do
         it_behaves_like :no_results
@@ -84,6 +84,8 @@ RSpec.describe ReportingDB::ActiveUsersQueries do
               id: 1,
               tracking_id: '1234',
               email: 'foo@bar.com',
+              name: nil,
+              display_name: 'foo@bar.com',
               score: 0.5,
               score_yesterday: 0.25,
               score_last_period: 0.125,
@@ -93,6 +95,8 @@ RSpec.describe ReportingDB::ActiveUsersQueries do
               id: 2,
               tracking_id: '5678',
               email: nil,
+              name: 'John',
+              display_name: 'John',
               score: 0.25,
               score_yesterday: 0.375,
               score_last_period: 0,
@@ -110,6 +114,8 @@ RSpec.describe ReportingDB::ActiveUsersQueries do
                 id: 1,
                 tracking_id: '1234',
                 email: 'foo@bar.com',
+                name: nil,
+                display_name: 'foo@bar.com',
                 score: 0.5,
                 score_yesterday: 0.25,
                 score_last_period: 0.125,
@@ -128,6 +134,8 @@ RSpec.describe ReportingDB::ActiveUsersQueries do
                 id: 2,
                 tracking_id: '5678',
                 email: nil,
+                name: 'John',
+                display_name: 'John',
                 score: 0.25,
                 score_yesterday: 0.375,
                 score_last_period: 0,
@@ -146,6 +154,8 @@ RSpec.describe ReportingDB::ActiveUsersQueries do
                 id: 2,
                 tracking_id: '5678',
                 email: nil,
+                name: 'John',
+                display_name: 'John',
                 score: 0.25,
                 score_yesterday: 0.375,
                 score_last_period: 0,
@@ -175,7 +185,7 @@ RSpec.describe ReportingDB::ActiveUsersQueries do
 
     context 'when there are users' do
       let!(:user1) { fixtures.user('1234', id = 1).profiles(profile).traits(email: 'foo@bar.com') }
-      let!(:user2) { fixtures.user('5678', id = 2).profiles(profile) }
+      let!(:user2) { fixtures.user('5678', id = 2).profiles(profile).traits(name: 'John') }
 
       context 'when the users are inactive' do
         it_behaves_like :no_results
@@ -201,6 +211,8 @@ RSpec.describe ReportingDB::ActiveUsersQueries do
                 id: 1,
                 tracking_id: '1234',
                 email: 'foo@bar.com',
+                name: nil,
+                display_name: 'foo@bar.com',
                 count: 3,
                 score: 0.5,
                 score_yesterday: 0.25,
@@ -211,6 +223,8 @@ RSpec.describe ReportingDB::ActiveUsersQueries do
                 id: 2,
                 tracking_id: '5678',
                 email: nil,
+                name: 'John',
+                display_name: 'John',
                 count: 1,
                 score: 0.25,
                 score_yesterday: 0.375,
@@ -229,6 +243,8 @@ RSpec.describe ReportingDB::ActiveUsersQueries do
                   id: 1,
                   tracking_id: '1234',
                   email: 'foo@bar.com',
+                  name: nil,
+                  display_name: 'foo@bar.com',
                   count: 1,
                   score: 0.5,
                   score_yesterday: 0.25,
@@ -248,6 +264,8 @@ RSpec.describe ReportingDB::ActiveUsersQueries do
                   id: 1,
                   tracking_id: '1234',
                   email: 'foo@bar.com',
+                  name: nil,
+                  display_name: 'foo@bar.com',
                   count: 3,
                   score: 0.5,
                   score_yesterday: 0.25,
@@ -267,6 +285,8 @@ RSpec.describe ReportingDB::ActiveUsersQueries do
                   id: 2,
                   tracking_id: '5678',
                   email: nil,
+                  name: 'John',
+                  display_name: 'John',
                   count: 1,
                   score: 0.25,
                   score_yesterday: 0.375,
@@ -286,6 +306,8 @@ RSpec.describe ReportingDB::ActiveUsersQueries do
                   id: 2,
                   tracking_id: '5678',
                   email: nil,
+                  name: 'John',
+                  display_name: 'John',
                   count: 1,
                   score: 0.25,
                   score_yesterday: 0.375,
@@ -310,6 +332,8 @@ RSpec.describe ReportingDB::ActiveUsersQueries do
                   id: 1,
                   tracking_id: '1234',
                   email: 'foo@bar.com',
+                  name: nil,
+                  display_name: 'foo@bar.com',
                   count: 3,
                   score: 0.5,
                   score_yesterday: 0.25,
@@ -320,6 +344,8 @@ RSpec.describe ReportingDB::ActiveUsersQueries do
                   id: 2,
                   tracking_id: '5678',
                   email: nil,
+                  name: 'John',
+                  display_name: 'John',
                   count: 1,
                   score: 0.25,
                   score_yesterday: 0.375,
@@ -340,6 +366,8 @@ RSpec.describe ReportingDB::ActiveUsersQueries do
                 id: 1,
                 tracking_id: '1234',
                 email: 'foo@bar.com',
+                name: nil,
+                display_name: 'foo@bar.com',
                 count: 1,
                 score: 0.5,
                 score_yesterday: 0.25,

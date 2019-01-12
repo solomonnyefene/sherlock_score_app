@@ -10,11 +10,10 @@ import styles from './users_table.scss';
 
 const COLUMNS = [
   {
-    id: 'email',
+    id: 'display_name',
     name: 'User',
     type: 'identity',
-    width: 280,
-    render: ({ id, email, tracking_id }) => ({ id, email, tracking_id })
+    width: 280
   },
   {
     id: 'score',
