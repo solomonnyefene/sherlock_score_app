@@ -35,6 +35,8 @@ RSpec.describe ReportingDB::UserQueries do
                 id: 1,
                 tracking_id: '123',
                 email: nil,
+                name: nil,
+                display_name: '123',
                 score: nil,
                 score_yesterday: nil,
                 score_last_period: nil,
@@ -46,6 +48,8 @@ RSpec.describe ReportingDB::UserQueries do
                 id: 2,
                 tracking_id: '456',
                 email: nil,
+                name: nil,
+                display_name: '456',
                 score: nil,
                 score_yesterday: nil,
                 score_last_period: nil,
@@ -57,6 +61,8 @@ RSpec.describe ReportingDB::UserQueries do
                 id: 3,
                 tracking_id: '789',
                 email: nil,
+                name: nil,
+                display_name: '789',
                 score: nil,
                 score_yesterday: nil,
                 score_last_period: nil,
@@ -82,11 +88,9 @@ RSpec.describe ReportingDB::UserQueries do
               .score(profile.id, raw_score: 1200, score: 0.125, score_yesterday: 0.25, score_last_period: 0.125, score_change: -0.125)
 
             user2
-              .traits(email: 'bar@acme.com')
+              .traits(email: 'bar@acme.com', name: 'Bar')
               .events_by_day(page_view: -1, logged_out: 0)
               .score(profile.id, raw_score: 1000, score: 0.5, score_yesterday: 0.375, score_last_period: 0, score_change: 0.125)
-
-            user3.traits(email: 'abc@xyz.com')
 
             fixtures.profile(profile).weights(page_view: 10)
           end
@@ -96,6 +100,8 @@ RSpec.describe ReportingDB::UserQueries do
               id: 1,
               tracking_id: '123',
               email: 'foo@acme.com',
+              name: nil,
+              display_name: 'foo@acme.com',
               score: 0.125,
               score_yesterday: 0.25,
               score_last_period: 0.125,
@@ -110,6 +116,8 @@ RSpec.describe ReportingDB::UserQueries do
               id: 2,
               tracking_id: '456',
               email: 'bar@acme.com',
+              name: 'Bar',
+              display_name: 'Bar',
               score: 0.5,
               score_yesterday: 0.375,
               score_last_period: 0.0,
@@ -123,7 +131,9 @@ RSpec.describe ReportingDB::UserQueries do
             {
               id: 3,
               tracking_id: '789',
-              email: 'abc@xyz.com',
+              email: nil,
+              name: nil,
+              display_name: '789',
               score: nil,
               score_yesterday: nil,
               score_last_period: nil,

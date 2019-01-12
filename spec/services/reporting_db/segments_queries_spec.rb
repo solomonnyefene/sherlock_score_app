@@ -208,7 +208,7 @@ RSpec.describe ReportingDB::SegmentsQueries do
 
     context 'when there are users' do
       let!(:user1) { fixtures.user('1234', id = 1).traits(email: 'foo@bar.com') }
-      let!(:user2) { fixtures.user('5678', id = 2) }
+      let!(:user2) { fixtures.user('5678', id = 2).traits(name: 'John') }
 
       context 'when the users are inactive' do
         it 'is a list of users' do
@@ -217,6 +217,8 @@ RSpec.describe ReportingDB::SegmentsQueries do
               id: 1,
               tracking_id: '1234',
               email: 'foo@bar.com',
+              name: nil,
+              display_name: 'foo@bar.com',
               score: 0.0,
               score_yesterday: 0.0,
               score_last_period: 0.0,
@@ -226,6 +228,8 @@ RSpec.describe ReportingDB::SegmentsQueries do
               id: 2,
               tracking_id: '5678',
               email: nil,
+              name: 'John',
+              display_name: 'John',
               score: 0.0,
               score_yesterday: 0.0,
               score_last_period: 0.0,
@@ -247,6 +251,8 @@ RSpec.describe ReportingDB::SegmentsQueries do
               id: 1,
               tracking_id: '1234',
               email: 'foo@bar.com',
+              name: nil,
+              display_name: 'foo@bar.com',
               score: 0.5,
               score_yesterday: 0.25,
               score_last_period: 0.125,
@@ -256,6 +262,8 @@ RSpec.describe ReportingDB::SegmentsQueries do
               id: 2,
               tracking_id: '5678',
               email: nil,
+              name: 'John',
+              display_name: 'John',
               score: 0.25,
               score_yesterday: 0.375,
               score_last_period: 0,
@@ -273,6 +281,8 @@ RSpec.describe ReportingDB::SegmentsQueries do
                 id: 1,
                 tracking_id: '1234',
                 email: 'foo@bar.com',
+                name: nil,
+                display_name: 'foo@bar.com',
                 score: 0.5,
                 score_yesterday: 0.25,
                 score_last_period: 0.125,
@@ -291,6 +301,8 @@ RSpec.describe ReportingDB::SegmentsQueries do
                 id: 2,
                 tracking_id: '5678',
                 email: nil,
+                name: 'John',
+                display_name: 'John',
                 score: 0.25,
                 score_yesterday: 0.375,
                 score_last_period: 0,
@@ -315,6 +327,8 @@ RSpec.describe ReportingDB::SegmentsQueries do
                 id: 2,
                 tracking_id: '5678',
                 email: nil,
+                name: 'John',
+                display_name: 'John',
                 score: 0.25,
                 score_yesterday: 0.375,
                 score_last_period: 0,
@@ -333,6 +347,8 @@ RSpec.describe ReportingDB::SegmentsQueries do
                 id: 2,
                 tracking_id: '5678',
                 email: nil,
+                name: 'John',
+                display_name: 'John',
                 score: 0.25,
                 score_yesterday: 0.375,
                 score_last_period: 0,
