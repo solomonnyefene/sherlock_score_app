@@ -42,6 +42,7 @@ class ScoreDashboard < Administrate::BaseDashboard
     :id,
     :name,
     :product,
+    :segments,
     :config,
     :filter,
     :lookback,

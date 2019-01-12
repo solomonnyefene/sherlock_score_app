@@ -1,45 +1,30 @@
 module FilterTree
   class GroupTraitFilter < FilterTree::ParticleFilter
     validates :type, format: { with: /\Agroup_trait\z/ }
-    validate :property_exists
+    validate :trait_exists
+    validates :scope, inclusion: { in: %w(user), message: 'must be "user"' }
 
     def to_sql
-      %[
-        SELECT DISTINCT user_id
+      matching_users = %[
+        SELECT user_id
         FROM user_groups
         WHERE group_id IN (
           SELECT group_id
           FROM group_traits_with_values
-          WHERE trait_id = #{property}
-            AND #{negate ? 'NOT' : ''} (#{comparison_sql})
+          WHERE trait_id = #{trait}
+            AND #{comparison_sql}
         )
       ]
-    end
 
-    def property
-      @property ||= @db.id_for_group_trait(@property_input)
-    end
-
-    private
-
-    def comparison_sql
-      lowercase_value = "LOWER(last_value)"
-      case comparison_mode
-      when 'empty' then 'last_value IS NULL'
-      when 'contains' then "#{lowercase_value} LIKE '%#{escaped_comparison_string}%'"
-      when 'starts_with' then "#{lowercase_value} LIKE '#{escaped_comparison_string}%'"
-      when 'begins_with' then "#{lowercase_value} LIKE '#{escaped_comparison_string}%'"
-      when 'ends_with' then "#{lowercase_value} LIKE '%#{escaped_comparison_string}'"
-      when 'equals' then "#{lowercase_value} = '#{escaped_comparison_string}'"
-      when 'greater_than' then "#{lowercase_value} > #{escaped_comparison_string}"
-      when 'less_than' then "#{lowercase_value} < #{escaped_comparison_string}"
-      when 'greater_than_or_equal_to' then "#{lowercase_value} >= #{escaped_comparison_string}"
-      when 'less_than_or_equal_to' then "#{lowercase_value} <= #{escaped_comparison_string}"
-      when 'in_range' then "#{lowercase_value} BETWEEN #{db.escape(min)} AND #{db.escape(max)}"
-      when 'in' then "#{lowercase_value} IN (#{escaped_comparison_items})"
+      if negate
+        "SELECT id AS user_id FROM users WHERE id NOT IN (#{matching_users})"
       else
-        'last_value IS NOT NULL'
+        matching_users
       end
+    end
+
+    def trait
+      @trait ||= @db.id_for_group_trait(@trait_input)
     end
   end
 end

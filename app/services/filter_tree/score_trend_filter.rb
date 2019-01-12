@@ -55,6 +55,10 @@ module FilterTree
     end
 
     def account_sql
+      # FIXME: test me!
+      # FIXME: blacklisted users should be excluded from the subquery
+      # FIXME: users without a row in user_calculations aren't considered
+      # FIXME: groups with a null score change aren't considered
       %[
         SELECT group_id
         FROM (
@@ -71,6 +75,8 @@ module FilterTree
     end
 
     def user_sql
+      # FIXME: test me!
+      # FIXME: users without a row in user_calculations aren't considered
       %[
         SELECT user_id
         FROM (
