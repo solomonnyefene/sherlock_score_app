@@ -76,52 +76,50 @@ export default class Table extends React.Component {
     const empty = !loading && !data.length;
 
     return (
-      <div className={styles.container}>
-        <ReactTable
-          defaultSortDesc
-          resizable={false}
-          multiSort={false}
-          loadingText={<span className="fa fa-circle-notch fa-spin"/>}
-          noDataText="No results found."
+      <ReactTable
+        defaultSortDesc
+        resizable={false}
+        multiSort={false}
+        loadingText={<span className="fa fa-circle-notch fa-spin"/>}
+        noDataText="No results found."
 
-          getProps={() => ({ className: styles.wrapper })}
-          getTableProps={() => ({ className: styles.table })}
-          getTheadProps={() => ({ className: styles.thead })}
-          getTheadTrProps={() => ({ className: styles.theadTr })}
-          getTheadThProps={(state, rowInfo, column) => {
-            const { sorted } = state;
-            const sort = sorted && sorted.find(col => col.id === column.id);
+        getProps={() => ({ className: styles.wrapper })}
+        getTableProps={() => ({ className: styles.table })}
+        getTheadProps={() => ({ className: styles.thead })}
+        getTheadTrProps={() => ({ className: styles.theadTr })}
+        getTheadThProps={(state, rowInfo, column) => {
+          const { sorted } = state;
+          const sort = sorted && sorted.find(col => col.id === column.id);
 
-            return {
-              className: classNames({
-                [styles.theadTh]: true,
-                [styles.pointer]: state.sortable && column.sortable !== false,
-                [styles.desc]: sort && sort.desc,
-                [styles.asc]: sort && !sort.desc,
-              })
-            };
-          }}
-          getTbodyProps={() => ({ className: styles.tbody })}
-          getTrGroupProps={() => ({ className: styles.trGroup })}
-          getTrProps={() => ({ className: styles.tr })}
-          getThProps={() => ({ className: styles.th })}
-          getTdProps={() => ({ className: styles.td })}
-          getLoadingProps={() => ({
-            className: loading ? styles.loadingActive : styles.loading
-          })}
-          getNoDataProps={() => ({
-            className: empty ? styles.noDataActive : styles.noData
-          })}
+          return {
+            className: classNames({
+              [styles.theadTh]: true,
+              [styles.pointer]: state.sortable && column.sortable !== false,
+              [styles.desc]: sort && sort.desc,
+              [styles.asc]: sort && !sort.desc,
+            })
+          };
+        }}
+        getTbodyProps={() => ({ className: styles.tbody })}
+        getTrGroupProps={() => ({ className: styles.trGroup })}
+        getTrProps={() => ({ className: styles.tr })}
+        getThProps={() => ({ className: styles.th })}
+        getTdProps={() => ({ className: styles.td })}
+        getLoadingProps={() => ({
+          className: loading ? styles.loadingActive : styles.loading
+        })}
+        getNoDataProps={() => ({
+          className: empty ? styles.noDataActive : styles.noData
+        })}
 
-          {...this.props}
+        {...this.props}
 
-          data={data}
-          total={total}
-          columns={this.mapColumns(columns)}
-          showPageSizeOptions={false}
-          PaginationComponent={Paginator}
-        />
-      </div>
-    )
+        data={data}
+        total={total}
+        columns={this.mapColumns(columns)}
+        showPageSizeOptions={false}
+        PaginationComponent={Paginator}
+      />
+    );
   }
 }
