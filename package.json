@@ -23,7 +23,7 @@
     "mobx": "^5.0.3",
     "mobx-decorators": "^5.0.1",
     "mobx-react": "^5.2.3",
-    "moment": "2.19.2",
+    "moment": "^2.19",
     "moment-timezone": "^0.5.14",
     "prop-types": "^15.6.0",
     "react": "^16.4.1",
