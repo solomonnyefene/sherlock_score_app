@@ -15,6 +15,7 @@ class MarketingController < ApplicationController
       redirect_to root_path and return
     end
 
+    @account = current_user.accounts.first
     @product = current_user.products.first
   end
 
