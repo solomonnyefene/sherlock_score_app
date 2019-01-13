@@ -59,14 +59,14 @@ export default class ActivityTableContainer extends React.Component {
       {
         id: 'counts',
         name: 'Times',
-        width: 160,
+        width: 120,
         render: ({ value }) => <NumberCell value={ numeric(round(value, 1)) } />,
         accessor: row => row.total_events,
       },
       {
         id: 'weight',
         name: 'Weight',
-        width: 160,
+        width: 120,
         render: ({ value }) => <NumberCell value={ value ? numeric(value) : null } />,
         accessor: row => row.weight,
       },
@@ -79,7 +79,8 @@ export default class ActivityTableContainer extends React.Component {
       },
       {
         id: 'percent',
-        name: '% of Total Score',
+        name: '% of Score',
+        minWidth: 140,
         render: ({ value }) => <Percent value={ round(value * 100, 1) } />,
         accessor: row => row.percentage_of_total_score,
       }
@@ -91,15 +92,17 @@ export default class ActivityTableContainer extends React.Component {
   };
 
   render () {
-    const data = this.props.lookup ? this.props.lookup.results : [];
+    const data = this.props.lookup
+      ? this.props.lookup.results.filter(event => event.total_events)
+      : [];
 
-    if (!data.length && this.props.lookup) {
-      return <h6>No results for the selected period.</h6>;
-    }
+    const scoredEvent = data.find(event => event.weight);
+    const unscoredEvent = data.find(event => !event.weight);
+    const showToggle = scoredEvent && unscoredEvent;
 
-    const filteredData = data.filter(
-      event => event.total_events && (this.state.showUnscored || event.weight)
-    );
+    const filteredData = showToggle ? data.filter(
+      event => this.state.showUnscored || event.weight
+    ) : data;
 
     return (
       <React.Fragment>
@@ -110,11 +113,15 @@ export default class ActivityTableContainer extends React.Component {
           showPagination={false}
           loading={!this.props.lookup}
         />
-        <div className={styles.unscoredToggle}>
-          <a onClick={this.toggleShowUnscored}>
-            {`${this.state.showUnscored ? 'Hide' : 'Show'} unscored events`}
-          </a>
-        </div>
+        {
+          showToggle && (
+            <div className={styles.unscoredToggle}>
+              <a onClick={this.toggleShowUnscored}>
+                {`${this.state.showUnscored ? 'Hide' : 'Show'} unscored events`}
+              </a>
+            </div>
+          )
+        }
       </React.Fragment>
     );
   }
