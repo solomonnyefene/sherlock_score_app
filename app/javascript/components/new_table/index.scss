@@ -1,7 +1,7 @@
 @import '../../lib/ui_common/score_theme.scss';
 
 $headerVerticalPadding: 10px;
-$tableLeftPadding: 20px;
+$tableHorizontalPadding: 20px;
 $cellVerticalPadding: 5px;
 
 .wrapper {
@@ -91,11 +91,11 @@ $cellVerticalPadding: 5px;
 
 .theadTh, .td {
   &:first-child {
-    padding-left: $tableLeftPadding;
+    padding-left: $tableHorizontalPadding;
   }
 
   &:last-child {
-    padding-right: $tableLeftPadding;
+    padding-right: $tableHorizontalPadding;
   }
 }
 
