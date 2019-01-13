@@ -1,12 +1,11 @@
 import React, { Fragment } from 'react';
-import ReactTable from 'react-table';
+import ReactTable, { ReactTableDefaults } from 'react-table';
 import ReactTooltip from 'react-tooltip';
 import PropTypes from 'prop-types';
 import classNames from 'classnames';
 
-import './table.scss';
-import 'react-table/react-table.css';
 import Paginator from './components/paginator';
+import styles from './index.scss';
 
 export default class Table extends React.Component {
   constructor(props) {
@@ -17,8 +16,11 @@ export default class Table extends React.Component {
     data: PropTypes.array,
     total : PropTypes.number,
     columns: PropTypes.array,
-    fixedFirstCol: PropTypes.bool,
-    thin: PropTypes.bool,
+    sortable: PropTypes.bool,
+  };
+
+  static defaultProps = {
+    sortable: true,
   };
 
   mapColumns(columns) {
@@ -32,7 +34,7 @@ export default class Table extends React.Component {
 
   renderHeader(column) {
     const { id, header, tooltip } = column;
-    const defaultHeader = <span>{column.name}</span>;
+    const defaultHeader = <span className={styles.th}>{column.name}</span>;
     const component = header || defaultHeader;
 
     return (
@@ -45,14 +47,14 @@ export default class Table extends React.Component {
                 id={`tooltip-${id}`}
                 effect="solid"
               >
-                <div className="tooltip-container">
+                <div className={styles.tooltipContainer}>
                   { tooltip }
                 </div>
               </ReactTooltip>
               <div
                 data-tip
                 data-for={`tooltip-${id}`}
-                className="tooltip-icon"
+                className={styles.tooltipIcon}
               >
                 <i className="fa fa-info-circle" />
               </div>
@@ -68,27 +70,56 @@ export default class Table extends React.Component {
       data,
       total,
       columns,
-      fixedFirstCol,
-      thin,
+      loading,
     } = this.props;
 
-    const classes = classNames({
-      fixed: fixedFirstCol,
-      thin
-    });
+    const empty = !loading && !data.length;
 
     return (
-      <div>
-        <ReactTable
-          {...this.props}
-          className={classes}
-          data={data}
-          total={total}
-          columns={this.mapColumns(columns)}
-          showPageSizeOptions={false}
-          PaginationComponent={Paginator}
-        />
-      </div>
-    )
+      <ReactTable
+        defaultSortDesc
+        resizable={false}
+        multiSort={false}
+        loadingText={<span className="fa fa-circle-notch fa-spin"/>}
+        noDataText="No results found."
+
+        getProps={() => ({ className: styles.wrapper })}
+        getTableProps={() => ({ className: styles.table })}
+        getTheadProps={() => ({ className: styles.thead })}
+        getTheadTrProps={() => ({ className: styles.theadTr })}
+        getTheadThProps={(state, rowInfo, column) => {
+          const { sorted } = state;
+          const sort = sorted && sorted.find(col => col.id === column.id);
+
+          return {
+            className: classNames({
+              [styles.theadTh]: true,
+              [styles.pointer]: state.sortable && column.sortable !== false,
+              [styles.desc]: sort && sort.desc,
+              [styles.asc]: sort && !sort.desc,
+            })
+          };
+        }}
+        getTbodyProps={() => ({ className: styles.tbody })}
+        getTrGroupProps={() => ({ className: styles.trGroup })}
+        getTrProps={() => ({ className: styles.tr })}
+        getThProps={() => ({ className: styles.th })}
+        getTdProps={() => ({ className: styles.td })}
+        getLoadingProps={() => ({
+          className: loading ? styles.loadingActive : styles.loading
+        })}
+        getNoDataProps={() => ({
+          className: empty ? styles.noDataActive : styles.noData
+        })}
+
+        {...this.props}
+
+        data={data}
+        total={total}
+        columns={this.mapColumns(columns)}
+        showPageSizeOptions={false}
+        PaginationComponent={Paginator}
+      />
+    );
   }
 }

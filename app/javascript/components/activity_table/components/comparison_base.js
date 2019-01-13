@@ -46,7 +46,7 @@ class ComparisonBase extends React.Component {
     } = this.state;
 
     return (
-      <React.Fragment>
+      <div className={styles.container}>
         <span className={styles.selectText}>
           Compared to
         </span>
@@ -55,7 +55,7 @@ class ComparisonBase extends React.Component {
           value={selectedSegmentId || ''}
           onChange={this.handleSegmentChange.bind(this)}
         />
-      </React.Fragment>
+      </div>
     );
   };
 }

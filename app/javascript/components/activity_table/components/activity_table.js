@@ -234,10 +234,6 @@ export default class ActivityTable extends React.Component {
   render() {
     const { events, isLoading } = this.props;
 
-    if (isLoading) {
-      return <h6>Loading...</h6>;
-    }
-
     const filteredData = this.state.showUnscored ? events : filter(
       events, event => event.weight
     );
@@ -260,6 +256,7 @@ export default class ActivityTable extends React.Component {
             columns={this.getColumns()}
             pageSize={filteredData.length}
             showPagination={false}
+            loading={isLoading}
             defaultSorted={[
               {
                 id: 'adoption',

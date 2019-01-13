@@ -95,7 +95,7 @@ class ActivityTableContainer extends React.Component {
     return (
       <ActivityTable
         scope={scope}
-        events={data}
+        events={data || []}
         segments={segments}
         segmentId={segmentId}
         totalCount={totalCount}

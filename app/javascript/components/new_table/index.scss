@@ -1,0 +1,148 @@
+@import '../../lib/ui_common/score_theme.scss';
+
+$headerVerticalPadding: 10px;
+$tableHorizontalPadding: 20px;
+$cellVerticalPadding: 5px;
+
+.wrapper {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.table {
+  display: flex;
+  flex: auto 1;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  border: 1px solid $borderColor;
+  border-collapse: collapse;
+  overflow: auto;
+}
+
+.thead {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  border-top: 1px solid $borderColor;
+  border-bottom: 1px solid $borderColor;
+  background: $contrastBackground;
+}
+
+.theadTr {
+  display: inline-flex;
+  flex: 1 0 auto;
+  text-align: left;
+}
+
+.pointer {
+  cursor: pointer;
+}
+
+.theadTh {
+  position: relative;
+  padding: $headerVerticalPadding 0;
+}
+
+.asc, .desc {
+  & div span::after {
+    font-size: 8px;
+    content: '▼';
+    position: relative;
+    top: -1px;
+    left: 4px;
+  }
+}
+
+.asc {
+  & div span::after {
+    content: '▲';
+  }
+}
+
+.tbody {
+  display: flex;
+  flex: 99999 1 auto;
+  flex-direction: column;
+  overflow: visible;
+}
+
+.trGroup {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  align-items: stretch;
+  border-bottom: 1px solid $borderColor;
+}
+
+.tr {
+  display: inline-flex;
+  flex: 1 0 auto;
+}
+
+.th, .td {
+  flex: 1 0 0;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  padding: $cellVerticalPadding 0;
+  overflow: hidden;
+}
+
+.theadTh, .td {
+  &:first-child {
+    padding-left: $tableHorizontalPadding;
+  }
+
+  &:last-child {
+    padding-right: $tableHorizontalPadding;
+  }
+}
+
+.th {
+  text-transform: uppercase;
+  color: $darkTextColor;
+  font-size: 14px;
+  font-weight: bold;
+  border-bottom: 0;
+  border-right: 0;
+}
+
+.td {
+  color: $darkTextColor;
+  font-size: 14px;
+  border-right: 0;
+  line-height: 45px;
+}
+
+.loading {
+  display: none;
+
+  & > * {
+    display: none;
+  }
+}
+
+.noData {
+  display: none;
+}
+
+.loadingActive, .noDataActive {
+  margin: 40px;
+  text-align: center;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.tooltipContainer {
+  max-width: 200px;
+  line-height: 23px;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  text-transform: none;
+}
+
+.tooltipIcon {
+  display: inline;
+  margin-left: 10px;
+}
