@@ -3,6 +3,7 @@ import merge from 'lodash/merge';
 
 import { injectStores } from 'lib/stores';
 import Index from 'features/registration/components/index';
+import Timezone from 'features/registration/components/index/timezone';
 
 const stores = {
   registrationsStore: 'registrationsStore',
@@ -41,8 +42,11 @@ class Registration extends React.Component {
   };
 
   render() {
-    if (this.state.step === 'timezone') {
-      return null;
+    const { step } = this.state;
+    const { timezones } = this.props;
+
+    if (step === 'timezone') {
+      return <Timezone timezones={timezones} />;
     }
 
     return (
