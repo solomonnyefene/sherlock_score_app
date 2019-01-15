@@ -27,6 +27,9 @@ module Refreshers
       @db = db
       @filter_tree = segment.filter_tree(db)
       @subject = segment.scope == 'account' ? 'group' : 'user'
+
+      @segment_id = @segment.id
+      @profile_id = @segment.score_id
     end
 
     def refresh
@@ -60,7 +63,7 @@ module Refreshers
           FROM segment_current_#{@subject}s
           WHERE profile_id = ?
           AND segment_id = ?
-      ], @segment.score_id, @segment.id)
+      ], @profile_id, @segment_id)
     end
 
     def delete_current_subjects
@@ -68,16 +71,16 @@ module Refreshers
         DELETE FROM segment_current_#{@subject}s
         WHERE profile_id = ?
         AND segment_id = ?
-      ], @segment.score_id, @segment.id)
+      ], @profile_id, @segment_id)
     end
 
     def refresh_current_subjects
       @db.query(%[
         INSERT IGNORE INTO segment_current_#{@subject}s
         (segment_id, #{@subject}_id, profile_id)
-          SELECT #{@segment.id}, #{@subject}_id, #{@segment.score_id}
+          SELECT ?, #{@subject}_id, ?
           FROM (#{@filter_tree.to_sql}) subjects
-      ])
+      ], @segment_id, @profile_id)
     end
   end
 end
