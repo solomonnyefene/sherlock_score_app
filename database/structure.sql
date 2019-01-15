@@ -195,3 +195,23 @@ CREATE TABLE user_calculations_over_time (
   score FLOAT NOT NULL,
   PRIMARY KEY (profile_id, user_id, days_since_epoch)
 ) ENGINE=MyISAM;
+
+CREATE TABLE user_segment_history (
+  profile_id INT NOT NULL,
+  segment_id INT NOT NULL,
+  start_timestamp INT NOT NULL,
+  end_timestamp INT NOT NULL,
+  event ENUM("entry", "exit") NOT NULL,
+  user_id INT NOT NULL,
+  PRIMARY KEY (profile_id, segment_id, start_timestamp, event, user_id)
+) ENGINE=MyISAM;
+
+CREATE TABLE group_segment_history (
+  profile_id INT NOT NULL,
+  segment_id INT NOT NULL,
+  start_timestamp INT NOT NULL,
+  end_timestamp INT NOT NULL,
+  event ENUM("entry", "exit") NOT NULL,
+  group_id INT NOT NULL,
+  PRIMARY KEY (profile_id, segment_id, start_timestamp, event, group_id)
+) ENGINE=MyISAM;
