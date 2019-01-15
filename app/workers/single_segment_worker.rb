@@ -6,6 +6,6 @@ class SingleSegmentWorker
   def perform(id)
     segment = Segment.find_by(id: id)
 
-    Refreshers::SegmentSubjects.refresh(segment)
+    Refreshers::Segment.refresh(segment)
   end
 end

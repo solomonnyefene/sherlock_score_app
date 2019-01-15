@@ -9,7 +9,7 @@ class RefreshWorker
 
     Refreshers::ProfileUsers.refresh(score)
     Refreshers::ScoreCache.refresh(score)
-    Refreshers::SegmentSubjects.refresh_all(score.segments)
+    Refreshers::Segment.refresh_all(score.segments)
 
     IntegrationRunnerWorker.perform_async(score_id)
   end
