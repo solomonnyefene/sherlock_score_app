@@ -16,6 +16,7 @@ persistCache({
 */
 
 document.addEventListener('DOMContentLoaded', () => {
+  const timezonesJSON = window.timezones || [];
   const productJSON = window.Score.product || {};
   const userJSON = window.Score.user || {};
   const accountJSON = window.Score.account || {};
@@ -55,6 +56,7 @@ document.addEventListener('DOMContentLoaded', () => {
             lastExport={lastExport}
             hasData={hasData}
             scores={scoresJSON || []}
+            timezones={timezonesJSON}
           />
         </ScrollToTop>
       </BrowserRouter>

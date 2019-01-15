@@ -87,6 +87,7 @@ class App extends Component {
         status,
         paywalled,
       },
+      timezones,
     } = this.props;
 
     const score = scoresStore.currentScore;
@@ -96,7 +97,7 @@ class App extends Component {
     }
 
     if (!status) {
-      return <Registration />;
+      return <Registration timezones={timezones} />;
     }
 
     if (!hasData) {
