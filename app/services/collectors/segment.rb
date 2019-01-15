@@ -1,5 +1,5 @@
-module Segments
-  class Collector
+module Collectors
+  class Segment
     def self.collect(segment)
       return unless segment
 

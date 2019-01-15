@@ -6,6 +6,6 @@ class SingleSegmentWorker
   def perform(id)
     segment = Segment.find_by(id: id)
 
-    Segments::Collector.collect(segment)
+    Collectors::Segment.collect(segment)
   end
 end
