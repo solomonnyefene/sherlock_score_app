@@ -8,7 +8,6 @@ class KmAuthenticatedController < AuthenticatedController
     product = account.products.create(product_params)
 
     if product.valid?
-      Subscription.create(account: account, **subscription_params)
       ReportingDB.create(reporting_database)
       redirect_to root_path
     else
@@ -36,10 +35,6 @@ class KmAuthenticatedController < AuthenticatedController
       account_id_mapping: 'group id',
       account_display_name_mapping: 'name'
     }
-  end
-
-  def subscription_params
-    { status: 'trialing', trial_end: 17.days.from_now }
   end
 
   def reporting_database
