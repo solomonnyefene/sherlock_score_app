@@ -174,5 +174,145 @@ RSpec.describe Refreshers::Segment do
         end
       end
     end
+
+    context 'when the segment is scoped to accounts' do
+      let(:scope) { 'account' }
+
+      context 'when there are no matching groups' do
+        it 'is a noop' do
+          subject
+
+          expect(segment_current_groups).to be_empty
+          expect(segment_previous_groups).to be_empty
+        end
+      end
+
+      context 'when there are matching groups' do
+        let!(:user1) { fixtures.user('123', id = 1) }
+        let!(:user2) { fixtures.user('456', id = 2) }
+        let!(:user3) { fixtures.user('789', id = 3) }
+        let!(:user4) { fixtures.user('000', id = 4) }
+
+        let!(:group1) { fixtures.group('abc', id = 10).users(user1) }
+        let!(:group2) { fixtures.group('foo', id = 20).users(user2) }
+        let!(:group3) { fixtures.group('bar', id = 30).users(user3) }
+        let!(:group4) { fixtures.group('xyz', id = 40).users(user4) }
+
+        before do
+          user1.events_all_time({ visited_site => 1 })
+          user2.events_all_time({ visited_site => 10 })
+          user3.events_all_time({ visited_site => 100 })
+          # user4 did not do the event
+        end
+
+        context 'when the users are not part of the profile' do
+          it 'is a noop' do
+            subject
+
+            expect(segment_current_groups).to be_empty
+            expect(segment_previous_groups).to be_empty
+          end
+
+          context 'when groups were in the segment previously' do
+            before do
+              group1.segment(profile, segment.id)
+              group2.segment(profile, segment.id)
+              group4.segment(profile, segment.id)
+            end
+
+            it 'empties the current list' do
+              subject
+
+              expect(segment_current_groups).to be_empty
+            end
+
+            it 'adds the previous list of users to segment_previous_groups' do
+              subject
+
+              expect(segment_previous_groups).to eq [
+                {profile_id: profile.id, segment_id: segment.id, group_id: 10},
+                {profile_id: profile.id, segment_id: segment.id, group_id: 20},
+                {profile_id: profile.id, segment_id: segment.id, group_id: 40}
+              ]
+            end
+          end
+        end
+
+        context 'when the users are part of the profile' do
+          before { profile.users(user1, user3, user4) } # note: user2 intentionally omitted
+
+          context 'when no groups were in the segment previously' do
+            it 'updates the current list' do
+              subject
+
+              expect(segment_current_groups).to eq [
+                {profile_id: profile.id, segment_id: segment.id, group_id: 10},
+                {profile_id: profile.id, segment_id: segment.id, group_id: 30}
+              ]
+            end
+
+            it 'does not add groups to the previous list' do
+              subject
+
+              expect(segment_previous_groups).to be_empty
+            end
+          end
+
+          context 'when groups were in the segment previously' do
+            before do
+              group1.segment(profile, segment.id)
+              group2.segment(profile, segment.id)
+              group4.segment(profile, segment.id)
+            end
+
+            it 'updates the current list' do
+              subject
+
+              expect(segment_current_groups).to eq [
+                {profile_id: profile.id, segment_id: segment.id, group_id: 10},
+                {profile_id: profile.id, segment_id: segment.id, group_id: 30}
+              ]
+            end
+
+            it 'adds the previous list of users to segment_previous_groups' do
+              subject
+
+              expect(segment_previous_groups).to eq [
+                {profile_id: profile.id, segment_id: segment.id, group_id: 10},
+                {profile_id: profile.id, segment_id: segment.id, group_id: 20},
+                {profile_id: profile.id, segment_id: segment.id, group_id: 40}
+              ]
+            end
+
+            context 'when rows from other segments are present' do
+              let(:other_profile) { profile.id + 1 }
+              let(:other_segment) { segment.id + 1 }
+
+              before do
+                group1.segment(other_profile, other_segment)
+                group1.previous_segment(other_profile, other_segment)
+              end
+
+              it 'preserves the rows' do
+                subject
+
+                expect(segment_current_groups).to eq [
+                  {profile_id: profile.id, segment_id: segment.id, group_id: 10},
+                  {profile_id: profile.id, segment_id: segment.id, group_id: 30},
+                  {profile_id: other_profile, segment_id: other_segment, group_id: 10}
+                ]
+
+                expect(segment_previous_groups).to eq [
+                  {profile_id: profile.id, segment_id: segment.id, group_id: 10},
+                  {profile_id: profile.id, segment_id: segment.id, group_id: 20},
+                  {profile_id: profile.id, segment_id: segment.id, group_id: 40},
+                  {profile_id: other_profile, segment_id: other_segment, group_id: 10}
+                ]
+              end
+            end
+          end
+        end
+      end
+    end
   end
 end
