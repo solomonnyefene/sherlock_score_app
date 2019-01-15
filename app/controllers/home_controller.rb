@@ -35,8 +35,8 @@ class HomeController < KmAuthenticatedController
   def timezones
     ActiveSupport::TimeZone.all.map do |timezone|
       {
-        key: timezone.tzinfo.name,
-        name: timezone.name
+        value: timezone.tzinfo.name,
+        label: timezone.name
       }
     end
   end

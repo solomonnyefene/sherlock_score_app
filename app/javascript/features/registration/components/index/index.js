@@ -2,10 +2,10 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import classnames from 'classnames';
 import noop from 'lodash/noop';
+import ReactSelect from 'react-select';
 
 import styles from './index.scss';
 import plaid from '../../../../../assets/images/onboarding_plaid.png';
-import Select from 'components/select';
 import Button from 'components/core/new_button';
 import TextInput from 'components/core/text_input';
 import Title from 'features/registration/components/shared/title';
@@ -13,15 +13,14 @@ import Label from 'features/registration/components/shared/label';
 import SidePanelContainer from 'features/registration/components/shared/side_panel_container';
 
 const ROLE_OPTIONS = [
-  { name: 'Select your role', key: '' },
-  { name: 'None', key: 'None' },
-  { name: 'CEO', key: 'CEO' },
-  { name: 'Founder/CEO', key: 'Founder/CEO' },
-  { name: 'Product', key: 'Product' },
-  { name: 'Marketing', key: 'Marketing' },
-  { name: 'Customer Success', key: 'Customer Success' },
-  { name: 'Sales', key: 'Sales' },
-  { name: 'Other', key: 'Other' },
+  { label: 'None', value: 'None' },
+  { label: 'CEO', value: 'CEO' },
+  { label: 'Founder/CEO', value: 'Founder/CEO' },
+  { label: 'Product', value: 'Product' },
+  { label: 'Marketing', value: 'Marketing' },
+  { label: 'Customer Success', value: 'Customer Success' },
+  { label: 'Sales', value: 'Sales' },
+  { label: 'Other', value: 'Other' },
 ];
 
 class Index extends React.Component {
@@ -49,16 +48,23 @@ class Index extends React.Component {
   renderForm = () => {
     const buttonClasses = classnames(styles.input, styles.button);
     const textInputClasses = classnames(styles.input, styles.textInput);
+    const selectClasses = base => ({
+      ...base,
+      border: 'none',
+      background: 'transparent',
+    });
 
     return (
       <div className={styles.content}>
         <div className={styles.field}>
           <Label>Role</Label>
-          <Select
+          <ReactSelect
             options={ROLE_OPTIONS}
             value={this.state.role}
             onChange={this.onRoleChange}
-            containerClass={styles.input}
+            placeholder="Select your role"
+            className={styles.select}
+            styles={{ control: selectClasses }}
           />
         </div>
         <div className={styles.field}>
