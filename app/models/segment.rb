@@ -569,6 +569,12 @@ class Segment < ApplicationRecord
         **config
       )
 
+      unless filter_tree.is_a?(FilterTree::LogicalOperator)
+        # the top-level filter tree node must be a LogicalOperator (And/Or), as this
+        # class is responsible for profile user and user/group blacklist masking
+        raise 'Invalid top-level filter type'
+      end
+
       if filter_tree.invalid?
         filter_tree.errors.full_messages.each do |message|
           errors.add(:base, message)
