@@ -37,6 +37,8 @@ module Refreshers
         archive_current_subjects
         delete_current_subjects
         refresh_current_subjects
+
+        @segment.update(refreshed_at: Time.now)
       end
     end
 

@@ -5,9 +5,11 @@ RSpec.describe Refreshers::Segment do
 
   let!(:visited_site) { fixtures.event('visited site') }
 
+  let(:created_at) { Time.utc(2019, 1, 1) }
+
   let(:score) { create(:score) }
   let(:product) { create(:product) }
-  let(:segment) { create(:segment, score: score, product: product, filter_definition: filter_definition, scope: scope) }
+  let(:segment) { create(:segment, score: score, product: product, filter_definition: filter_definition, scope: scope, created_at: created_at) }
 
   let(:profile) { fixtures.profile(score.id) }
 
@@ -40,15 +42,26 @@ RSpec.describe Refreshers::Segment do
   describe '#refresh' do
     subject { refresher.refresh }
 
+    before { Timecop.freeze('2019-01-15T00:00:00Z') }
+    after { Timecop.return }
+
     context 'when the segment is scoped to users' do
       let(:scope) { 'user' }
 
       context 'when there are no matching users' do
-        it 'is a noop' do
+        it 'empties the list of current users' do
           subject
 
           expect(segment_current_users).to be_empty
           expect(segment_previous_users).to be_empty
+        end
+
+        it 'updates the refreshed_at timestamp' do
+          expect(segment.refreshed_at).to be_nil
+
+          subject
+
+          expect(segment.refreshed_at.utc).to eq Time.utc(2019, 1, 15)
         end
       end
 
@@ -66,7 +79,7 @@ RSpec.describe Refreshers::Segment do
         end
 
         context 'when the users are not part of the profile' do
-          it 'is a noop' do
+          it 'empties the list of current users' do
             subject
 
             expect(segment_current_users).to be_empty
@@ -179,7 +192,7 @@ RSpec.describe Refreshers::Segment do
       let(:scope) { 'account' }
 
       context 'when there are no matching groups' do
-        it 'is a noop' do
+        it 'empties the list of current groups' do
           subject
 
           expect(segment_current_groups).to be_empty
@@ -206,7 +219,7 @@ RSpec.describe Refreshers::Segment do
         end
 
         context 'when the users are not part of the profile' do
-          it 'is a noop' do
+          it 'empties the list of current groups' do
             subject
 
             expect(segment_current_groups).to be_empty
