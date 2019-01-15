@@ -1,18 +1,12 @@
 class RefreshWorker
   include Sidekiq::Worker
 
-  attr_reader :db
-
-  SCOPES = %w(user group).freeze
-
   def perform(score_id)
-    @score_id = score_id
+    score = Score.find(score_id)
 
     score.start
 
-    ReportingDB::Connection.for_product(product) do |db|
-      @db = db # FIXME
-
+    ReportingDB::Connection.for_product(score.product) do |db|
       event_ids_with_weights = score.event_weights.map do |pair|
         {
           id: db.id_for_event(pair[:filter][:event]),
@@ -21,75 +15,38 @@ class RefreshWorker
       end
 
       db.transaction do
-        perform_filter_work
+        filter_tree = score.filter_tree(db)
+        raise "Score has invalid filter tree." if filter_tree && !filter_tree.valid?
 
-        db.refresh!(score.id, event_weights: event_ids_with_weights, lookback: score.lookback)
+        db.query('DELETE FROM profile_users WHERE profile_id = ?', score_id)
 
-        @score.segments.each do |segment|
+        if filter_tree
+          db.query(%[
+            INSERT IGNORE INTO profile_users (user_id, profile_id)
+            SELECT user_id, #{score_id} FROM (#{filter_tree.to_sql}) subjects
+          ])
+        else
+          db.query(%[
+            INSERT INTO profile_users(user_id, profile_id)
+            SELECT id as user_id, #{score_id} FROM users
+          ])
+        end
+
+        db.refresh!(score_id, event_weights: event_ids_with_weights, lookback: score.lookback)
+
+        score.segments.each do |segment|
           Segments::Collector.new(segment, db).collect
         end
       end
     end
 
-    IntegrationRunnerWorker.perform_async(score.id)
+    IntegrationRunnerWorker.perform_async(score_id)
 
     score.complete
 
   rescue Mysql2::Error => e
-    message = "#{self.class.name}: #{e.message}"
-
-    score.error(message: message)
-    log(message, :error)
+    score.error(message: e.message)
 
     raise
-  end
-
-  private
-
-  def log(message, level = :info)
-    logger.send(level, "#{self.class.name}: #{message}")
-  end
-
-  def score
-    @score ||= Score.find(@score_id)
-  end
-
-  def product
-    @product ||= score.product
-  end
-
-  def filter_tree
-    @filter_tree ||= FilterTree::Filter.from_type(
-      db: db,
-      timezone: product.timezone,
-      scope: 'user',
-      **score.filter.to_h.deep_symbolize_keys
-    )
-  end
-
-  def perform_filter_work
-    if score.filter.present?
-      raise StandardError, "Segment has invalid filter tree." unless filter_tree.valid?
-
-      # Delete relevant `profile_users`
-      db.query(%[
-        DELETE FROM profile_users WHERE profile_id = ?
-      ], score.id)
-
-      db.query(%[
-        INSERT IGNORE INTO profile_users (user_id, profile_id)
-        SELECT user_id, #{score.id} FROM (#{filter_tree.to_sql}) subjects
-      ])
-    else
-      # Delete relevant `profile_users`
-      db.query(%[
-        DELETE FROM profile_users WHERE profile_id = ?
-      ], score.id)
-
-      db.query(%[
-        INSERT INTO profile_users(user_id, profile_id)
-        SELECT id as user_id, #{score.id} FROM users
-      ])
-    end
   end
 end

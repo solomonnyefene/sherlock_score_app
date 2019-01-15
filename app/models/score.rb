@@ -34,6 +34,17 @@ class Score < ApplicationRecord
     event_weights.map { |event_weight| event_weight[:filter][:event] }
   end
 
+  def filter_tree(db)
+    return unless filter.present?
+
+    FilterTree::Filter.from_type(
+      db: db,
+      timezone: product.timezone,
+      scope: 'user',
+      **filter.to_h.deep_symbolize_keys
+    )
+  end
+
   private
 
   def config_conforms_to_spec
