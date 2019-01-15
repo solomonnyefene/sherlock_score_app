@@ -17,6 +17,8 @@ module Segments
     end
 
     def collect
+      raise "Segment has invalid filter tree" unless @filter_tree.valid?
+
       @segment.start
 
       delete_previous_subjects

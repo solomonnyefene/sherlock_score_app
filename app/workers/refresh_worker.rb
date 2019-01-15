@@ -8,15 +8,19 @@ class RefreshWorker
 
     ReportingDB::Connection.for_product(score.product) do |db|
       event_ids_with_weights = score.event_weights.map do |pair|
+        event_name = pair[:filter][:event]
+        event_id = db.id_for_event(event_name)
+        raise "No reporting DB event named '#{event_name}'" unless event_id
+
         {
-          id: db.id_for_event(pair[:filter][:event]),
+          id: event_id,
           weight: pair[:weight]
         }
       end
 
       db.transaction do
         filter_tree = score.filter_tree(db)
-        raise "Score has invalid filter tree." if filter_tree && !filter_tree.valid?
+        raise "Score has invalid filter tree" if filter_tree && !filter_tree.valid?
 
         db.query('DELETE FROM profile_users WHERE profile_id = ?', score_id)
 
