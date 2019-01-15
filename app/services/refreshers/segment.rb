@@ -1,3 +1,15 @@
+# The segment refresher is responsible for two things:
+# - calculating which subjects (users/groups) are currently in a segment
+# - comparing the current list to the previous run, to work out which subjects
+#   entered/exited the segment in that time
+#
+# The `segment_current_{users,groups}` tables keep track of current segment
+# memberships, while the `{user,group}_segment_history` tables track changes
+# over time.
+#
+# It's not currently possible to know exactly when a subject entered or exited a segment. Rather,
+# bounding timestamps are provided that represent the window over which the subject moved. To
+# improve accuracy (shrink bounding timestamps), segments should be refreshed more often.
 module Refreshers
   class Segment
     def self.refresh(segment)
