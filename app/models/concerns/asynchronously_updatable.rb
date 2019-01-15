@@ -58,4 +58,17 @@ module AsynchronouslyUpdatable
   def error(message: '')
     update(status: :errored, status_message: message, status_changed_at: Time.current)
   end
+
+  def transaction(&_block)
+    raise ArgumentError, 'No block was given' unless block_given?
+
+    begin
+      start
+      yield
+      complete
+    rescue => e
+      error(message: e.message)
+      raise
+    end
+  end
 end

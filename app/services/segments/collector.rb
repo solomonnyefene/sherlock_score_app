@@ -17,19 +17,14 @@ module Segments
     end
 
     def collect
-      raise "Segment has invalid filter tree" unless @filter_tree.valid?
+      @segment.transaction do
+        raise "Segment has invalid filter tree" unless @filter_tree.valid?
 
-      @segment.start
-
-      delete_previous_subjects
-      swap_current_subjects
-      delete_current_subjects
-      collect_current_subjects
-
-      @segment.complete
-    rescue => e
-      @segment.error(message: e.message)
-      raise
+        delete_previous_subjects
+        archive_current_subjects
+        delete_current_subjects
+        collect_current_subjects
+      end
     end
 
     private
@@ -42,7 +37,7 @@ module Segments
       ], @segment.score_id, @segment.id)
     end
 
-    def swap_current_subjects
+    def archive_current_subjects
       @db.query(%[
         INSERT INTO segment_previous_#{@subject}s
         (segment_id, #{@subject}_id, profile_id)
