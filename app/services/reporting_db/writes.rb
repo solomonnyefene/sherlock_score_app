@@ -2,7 +2,16 @@ module ReportingDB
   module Writes
     include Snippets
 
-    PROFILE_TABLES = %w[event_weights profile_users segment_current_groups segment_previous_groups segment_previous_users].freeze
+    PROFILE_TABLES = %w[
+      event_weights
+      profile_users
+      segment_current_users
+      segment_previous_users
+      segment_current_groups
+      segment_previous_groups
+      user_segment_history
+      group_segment_history
+    ].freeze
 
     # Maximum lookback in days. Ntote that this value cannot be increased without changes to the pipeline
     MAX_LOOKBACK = 90
