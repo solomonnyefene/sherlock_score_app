@@ -5,7 +5,7 @@ module ReportingDB
 
       def initialize(factory, id, _ = nil)
         @factory = factory
-        @id = id
+        @id = id.to_i
       end
 
       def weights(weights)
