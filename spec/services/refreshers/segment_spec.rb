@@ -25,19 +25,11 @@ RSpec.describe Refreshers::Segment do
     }
   end
 
-  def select(table, *fields)
-    db.query(%[
-      SELECT #{fields.map(&:to_s).join(', ')}
-      FROM #{table.to_s}
-      ORDER BY #{(1..fields.length).to_a.join(', ')}
-    ]).map(&:symbolize_keys)
-  end
+  let(:segment_current_users) { fixtures.select(:segment_current_users, :profile_id, :segment_id, :user_id) }
+  let(:segment_previous_users) { fixtures.select(:segment_previous_users, :profile_id, :segment_id, :user_id) }
 
-  let(:segment_current_users) { select(:segment_current_users, :profile_id, :segment_id, :user_id) }
-  let(:segment_previous_users) { select(:segment_previous_users, :profile_id, :segment_id, :user_id) }
-
-  let(:segment_current_groups) { select(:segment_current_groups, :profile_id, :segment_id, :group_id) }
-  let(:segment_previous_groups) { select(:segment_previous_groups, :profile_id, :segment_id, :group_id) }
+  let(:segment_current_groups) { fixtures.select(:segment_current_groups, :profile_id, :segment_id, :group_id) }
+  let(:segment_previous_groups) { fixtures.select(:segment_previous_groups, :profile_id, :segment_id, :group_id) }
 
   describe '#refresh' do
     subject { refresher.refresh }
