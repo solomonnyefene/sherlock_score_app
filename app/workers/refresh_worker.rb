@@ -1,8 +1,6 @@
 class RefreshWorker
   include Sidekiq::Worker
 
-  sidekiq_options lock: :until_executed
-
   def perform(score_id)
     score = Score.find(score_id)
     return unless score
