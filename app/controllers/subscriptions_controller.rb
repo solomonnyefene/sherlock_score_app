@@ -49,6 +49,8 @@ class SubscriptionsController < KmAuthenticatedController
     if transaction
       Devise.sign_out_all_scopes ? sign_out : sign_out(:user)
 
+      SegmentTracker.canceled(@account.users.pluck(:email))
+
       redirect_to after_sign_out_path_for :user, notice: 'Your account has been successfully cancelled. We hope to see you again soon.'
     else
       render_error status: 400, messages: subscription.errors.full_messages + current_user.errors.full_messages
