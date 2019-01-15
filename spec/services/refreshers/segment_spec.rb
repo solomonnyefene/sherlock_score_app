@@ -31,10 +31,15 @@ RSpec.describe Refreshers::Segment do
   let(:segment_current_groups) { fixtures.select(:segment_current_groups, :profile_id, :segment_id, :group_id) }
   let(:segment_previous_groups) { fixtures.select(:segment_previous_groups, :profile_id, :segment_id, :group_id) }
 
+  let(:user_segment_history) { fixtures.select(:user_segment_history, :profile_id, :segment_id, :start_timestamp, :end_timestamp, :event, :user_id) }
+  let(:group_segment_history) { fixtures.select(:group_segment_history, :profile_id, :segment_id, :start_timestamp, :end_timestamp, :event, :group_id) }
+
   describe '#refresh' do
     subject { refresher.refresh }
 
-    before { Timecop.freeze('2019-01-15T00:00:00Z') }
+    let(:refreshed_at) { Time.utc(2019, 1, 15) }
+
+    before { Timecop.freeze(refreshed_at) }
     after { Timecop.return }
 
     context 'when the segment is scoped to users' do
@@ -46,6 +51,7 @@ RSpec.describe Refreshers::Segment do
 
           expect(segment_current_users).to be_empty
           expect(segment_previous_users).to be_empty
+          expect(user_segment_history).to be_empty
         end
 
         it 'updates the refreshed_at timestamp' do
@@ -53,7 +59,7 @@ RSpec.describe Refreshers::Segment do
 
           subject
 
-          expect(segment.refreshed_at.utc).to eq Time.utc(2019, 1, 15)
+          expect(segment.refreshed_at).to eq refreshed_at
         end
       end
 
@@ -76,6 +82,7 @@ RSpec.describe Refreshers::Segment do
 
             expect(segment_current_users).to be_empty
             expect(segment_previous_users).to be_empty
+            expect(user_segment_history).to be_empty
           end
 
           context 'when users were in the segment previously' do
@@ -100,6 +107,16 @@ RSpec.describe Refreshers::Segment do
                 {profile_id: profile.id, segment_id: segment.id, user_id: 4}
               ]
             end
+
+            it 'adds entries to the history' do
+              subject
+
+              expect(user_segment_history).to eq [
+                {profile_id: profile.id, segment_id: segment.id, start_timestamp: created_at.to_i, end_timestamp: refreshed_at.to_i, event: 'exit', user_id: 1},
+                {profile_id: profile.id, segment_id: segment.id, start_timestamp: created_at.to_i, end_timestamp: refreshed_at.to_i, event: 'exit', user_id: 2},
+                {profile_id: profile.id, segment_id: segment.id, start_timestamp: created_at.to_i, end_timestamp: refreshed_at.to_i, event: 'exit', user_id: 4}
+              ]
+            end
           end
         end
 
@@ -120,6 +137,15 @@ RSpec.describe Refreshers::Segment do
               subject
 
               expect(segment_previous_users).to be_empty
+            end
+
+            it 'adds entries to the history' do
+              subject
+
+              expect(user_segment_history).to eq [
+                {profile_id: profile.id, segment_id: segment.id, start_timestamp: created_at.to_i, end_timestamp: refreshed_at.to_i, event: 'entry', user_id: 1},
+                {profile_id: profile.id, segment_id: segment.id, start_timestamp: created_at.to_i, end_timestamp: refreshed_at.to_i, event: 'entry', user_id: 3}
+              ]
             end
           end
 
@@ -147,6 +173,39 @@ RSpec.describe Refreshers::Segment do
                 {profile_id: profile.id, segment_id: segment.id, user_id: 2},
                 {profile_id: profile.id, segment_id: segment.id, user_id: 4}
               ]
+            end
+
+            it 'adds entries to the history' do
+              subject
+
+              expect(user_segment_history).to eq [
+                {profile_id: profile.id, segment_id: segment.id, start_timestamp: created_at.to_i, end_timestamp: refreshed_at.to_i, event: 'entry', user_id: 3},
+                {profile_id: profile.id, segment_id: segment.id, start_timestamp: created_at.to_i, end_timestamp: refreshed_at.to_i, event: 'exit', user_id: 2},
+                {profile_id: profile.id, segment_id: segment.id, start_timestamp: created_at.to_i, end_timestamp: refreshed_at.to_i, event: 'exit', user_id: 4}
+              ]
+            end
+
+            context 'when running subsequent refreshes' do
+              it 'appends history' do
+                # calculate the initial segment state:
+                subject
+
+                # user4 enters the segment by doing the event:
+                user4.events_all_time({ visited_site => 1000 })
+
+                # refresh again:
+                next_refresh = Time.utc(2019, 2, 1)
+                Timecop.freeze(next_refresh) { refresher.refresh }
+
+                expect(user_segment_history).to eq [
+                  {profile_id: profile.id, segment_id: segment.id, start_timestamp: created_at.to_i, end_timestamp: refreshed_at.to_i, event: 'entry', user_id: 3},
+                  {profile_id: profile.id, segment_id: segment.id, start_timestamp: created_at.to_i, end_timestamp: refreshed_at.to_i, event: 'exit', user_id: 2},
+                  {profile_id: profile.id, segment_id: segment.id, start_timestamp: created_at.to_i, end_timestamp: refreshed_at.to_i, event: 'exit', user_id: 4},
+
+                  # new entry:
+                  {profile_id: profile.id, segment_id: segment.id, start_timestamp: refreshed_at.to_i, end_timestamp: next_refresh.to_i, event: 'entry', user_id: 4}
+                ]
+              end
             end
 
             context 'when rows from other segments are present' do
@@ -189,6 +248,7 @@ RSpec.describe Refreshers::Segment do
 
           expect(segment_current_groups).to be_empty
           expect(segment_previous_groups).to be_empty
+          expect(group_segment_history).to be_empty
         end
       end
 
@@ -216,6 +276,7 @@ RSpec.describe Refreshers::Segment do
 
             expect(segment_current_groups).to be_empty
             expect(segment_previous_groups).to be_empty
+            expect(group_segment_history).to be_empty
           end
 
           context 'when groups were in the segment previously' do
@@ -240,6 +301,16 @@ RSpec.describe Refreshers::Segment do
                 {profile_id: profile.id, segment_id: segment.id, group_id: 40}
               ]
             end
+
+            it 'adds entries to the history' do
+              subject
+
+              expect(group_segment_history).to eq [
+                {profile_id: profile.id, segment_id: segment.id, start_timestamp: created_at.to_i, end_timestamp: refreshed_at.to_i, event: 'exit', group_id: 10},
+                {profile_id: profile.id, segment_id: segment.id, start_timestamp: created_at.to_i, end_timestamp: refreshed_at.to_i, event: 'exit', group_id: 20},
+                {profile_id: profile.id, segment_id: segment.id, start_timestamp: created_at.to_i, end_timestamp: refreshed_at.to_i, event: 'exit', group_id: 40}
+              ]
+            end
           end
         end
 
@@ -260,6 +331,15 @@ RSpec.describe Refreshers::Segment do
               subject
 
               expect(segment_previous_groups).to be_empty
+            end
+
+            it 'adds entries to the history' do
+              subject
+
+              expect(group_segment_history).to eq [
+                {profile_id: profile.id, segment_id: segment.id, start_timestamp: created_at.to_i, end_timestamp: refreshed_at.to_i, event: 'entry', group_id: 10},
+                {profile_id: profile.id, segment_id: segment.id, start_timestamp: created_at.to_i, end_timestamp: refreshed_at.to_i, event: 'entry', group_id: 30}
+              ]
             end
           end
 
@@ -287,6 +367,39 @@ RSpec.describe Refreshers::Segment do
                 {profile_id: profile.id, segment_id: segment.id, group_id: 20},
                 {profile_id: profile.id, segment_id: segment.id, group_id: 40}
               ]
+            end
+
+            it 'adds entries to the history' do
+              subject
+
+              expect(group_segment_history).to eq [
+                {profile_id: profile.id, segment_id: segment.id, start_timestamp: created_at.to_i, end_timestamp: refreshed_at.to_i, event: 'entry', group_id: 30},
+                {profile_id: profile.id, segment_id: segment.id, start_timestamp: created_at.to_i, end_timestamp: refreshed_at.to_i, event: 'exit', group_id: 20},
+                {profile_id: profile.id, segment_id: segment.id, start_timestamp: created_at.to_i, end_timestamp: refreshed_at.to_i, event: 'exit', group_id: 40}
+              ]
+            end
+
+            context 'when running subsequent refreshes' do
+              it 'appends history' do
+                # calculate the initial segment state:
+                subject
+
+                # user4/group4 enters the segment by doing the event:
+                user4.events_all_time({ visited_site => 1000 })
+
+                # refresh again:
+                next_refresh = Time.utc(2019, 2, 1)
+                Timecop.freeze(next_refresh) { refresher.refresh }
+
+                expect(group_segment_history).to eq [
+                  {profile_id: profile.id, segment_id: segment.id, start_timestamp: created_at.to_i, end_timestamp: refreshed_at.to_i, event: 'entry', group_id: 30},
+                  {profile_id: profile.id, segment_id: segment.id, start_timestamp: created_at.to_i, end_timestamp: refreshed_at.to_i, event: 'exit', group_id: 20},
+                  {profile_id: profile.id, segment_id: segment.id, start_timestamp: created_at.to_i, end_timestamp: refreshed_at.to_i, event: 'exit', group_id: 40},
+
+                  # new entry:
+                  {profile_id: profile.id, segment_id: segment.id, start_timestamp: refreshed_at.to_i, end_timestamp: next_refresh.to_i, event: 'entry', group_id: 40}
+                ]
+              end
             end
 
             context 'when rows from other segments are present' do
