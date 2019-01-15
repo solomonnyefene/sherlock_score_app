@@ -25,7 +25,9 @@ class RefreshWorker
 
         db.refresh!(score.id, event_weights: event_ids_with_weights, lookback: score.lookback)
 
-        perform_segment_runner
+        @score.segments.each do |segment|
+          Segments::Collector.new(segment, db).collect
+        end
       end
     end
 
@@ -65,20 +67,6 @@ class RefreshWorker
     )
   end
 
-  def segments
-    @segments ||= @score.segments
-  end
-
-  def segment_filter_tree(segment)
-    FilterTree::Filter.from_type(
-      **segment.config,
-      db: db,
-      timezone: product.timezone,
-      profile_id: segment.score_id,
-      scope: segment.scope
-    )
-  end
-
   def perform_filter_work
     if score.filter.present?
       raise StandardError, "Segment has invalid filter tree." unless filter_tree.valid?
@@ -102,55 +90,6 @@ class RefreshWorker
         INSERT INTO profile_users(user_id, profile_id)
         SELECT id as user_id, #{score.id} FROM users
       ])
-    end
-  end
-
-  def perform_segment_runner
-    @product_id = product.id
-
-    SCOPES.each do |subject|
-      # delete previous users
-      db.query(%[
-        DELETE FROM segment_previous_#{subject}s
-        WHERE profile_id = ?
-      ], score.id)
-
-      # swap current users to previous users
-      db.query(%[
-        INSERT INTO segment_previous_#{subject}s
-        (segment_id, #{subject}_id, profile_id)
-          SELECT segment_id, #{subject}_id, profile_id
-          FROM segment_current_#{subject}s
-          WHERE profile_id = ?
-      ], score.id)
-
-      # delete current users
-      db.query(%[
-        DELETE FROM segment_current_#{subject}s
-        WHERE profile_id = ?
-      ], score.id)
-    end
-
-    segments.each do |segment|
-      segment.start
-
-      begin
-        raise "segment ##{segment.id} is invalid: #{segment.errors.full_messages.join(', ')}" unless segment.valid?
-
-        subject = segment.scope == 'account' ? 'group' : 'user'
-
-        db.query(%[
-          INSERT IGNORE INTO segment_current_#{subject}s
-          (segment_id, #{subject}_id, profile_id)
-            SELECT #{segment.id}, #{subject}_id, #{score.id}
-            FROM (#{segment_filter_tree(segment).to_sql}) subjects
-        ])
-
-        segment.complete
-      rescue
-        segment.error(message: 'There was an error updating the segment')
-        raise
-      end
     end
   end
 end

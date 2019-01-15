@@ -3,59 +3,7 @@ class SingleSegmentWorker
 
   def perform(id)
     segment = Segment.find_by(id: id)
-    return unless segment
 
-    segment.start
-
-    ReportingDB::Connection.for_product(segment.score.product) do |db|
-      db.transaction do
-        perform_segment_runner(db, segment)
-      end
-    end
-
-    segment.complete
-  rescue Mysql2::Error => e
-    message = "#{self.class.name}: #{e.message}"
-
-    segment.error(message: message)
-
-    raise
-  end
-
-  private
-
-  def perform_segment_runner(db, segment)
-    subject = segment.scope == 'account' ? 'group' : 'user'
-
-    # delete previous users
-    db.query(%[
-      DELETE FROM segment_previous_#{subject}s
-      WHERE profile_id = ?
-      AND segment_id = ?
-    ], segment.score_id, segment.id)
-
-    # swap current users to previous users
-    db.query(%[
-      INSERT INTO segment_previous_#{subject}s
-      (segment_id, #{subject}_id, profile_id)
-        SELECT segment_id, #{subject}_id, profile_id
-        FROM segment_current_#{subject}s
-        WHERE profile_id = ?
-        AND segment_id = ?
-    ], segment.score_id, segment.id)
-
-    # delete current users (already swapped to previous)
-    db.query(%[
-      DELETE FROM segment_current_#{subject}s
-      WHERE profile_id = ?
-      AND segment_id = ?
-    ], segment.score_id, segment.id)
-
-    db.query(%[
-      INSERT IGNORE INTO segment_current_#{subject}s
-      (segment_id, #{subject}_id, profile_id)
-        SELECT #{segment.id}, #{subject}_id, #{segment.score_id}
-        FROM (#{segment.filter_tree(db).to_sql}) subjects
-    ])
+    Segments::Collector.collect(segment)
   end
 end
