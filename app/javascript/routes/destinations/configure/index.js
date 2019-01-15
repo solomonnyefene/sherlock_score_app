@@ -8,7 +8,6 @@ import Notification from 'components/notification'
 import qs from 'qs'
 import Score from './score'
 import allProviders from '../providers'
-import Salesforce from './salesforce'
 import { injectStores } from 'lib/stores'
 import currentProductStore from 'features/current_product/store';
 
@@ -84,7 +83,6 @@ export default class ConfigureDestination extends Component {
 
 
     const provider = allProviders.find(i => i.name === providerParam)
-    const isSF = provider.name === 'salesforce'
 
     // Handle the success query param. This is set after a user first
     // connects a destination. This logic should be moved to the connection
@@ -114,14 +112,13 @@ export default class ConfigureDestination extends Component {
         <Heading><Link to={`/scores/${scoresStore.currentScoreId}/destinations`}>Destinations</Link> / { provider.readableName }</Heading>
         { showSuccess && <Notification.Success className={styles.success} message={`Congratulations! You are now connected with ${ provider.readableName }!`} /> }
         <div className={ styles.content }>
-          <div className={ classNames(styles.card, { [styles.hasSidebar]: isSF }) }>
+          <div className={ styles.card }>
             <h1 className={ styles.title }>Configure { provider.readableName }</h1>
             <span className={ styles.description }>
               Please configure each score profile you'd like to sync.
             </span>
             { scores }
           </div>
-          { isSF && <Salesforce score={scoresStore.currentScore} product={currentProductStore} refetch={this.fetchAuthorizationWithConnections} {...this.props} {...this.state} /> }
         </div>
       </div>
     )
