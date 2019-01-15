@@ -52,7 +52,13 @@ class App extends Component {
   }
 
   componentWillMount () {
-    const { scores, scoresStore, product, currentProductStore, history } = this.props;
+    const {
+      scores,
+      scoresStore,
+      product,
+      currentProductStore,
+      history,
+    } = this.props;
 
     this._focusStack = new FocusStack();
     currentProductStore.id = product.id;
@@ -74,17 +80,22 @@ class App extends Component {
 
   render () {
     const {
-      hasData, product, subscription: { paywalled }, scoresStore
+      hasData,
+      product,
+      scoresStore,
+      subscription: {
+        status,
+        paywalled,
+      },
     } = this.props;
 
-    const { attributes: { timezone } } = product;
     const score = scoresStore.currentScore;
 
     if (paywalled) {
       return <Paywall />;
     }
 
-    if (!timezone) {
+    if (!status) {
       return <Registration />;
     }
 
