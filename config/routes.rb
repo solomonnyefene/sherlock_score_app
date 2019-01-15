@@ -57,6 +57,8 @@ Rails.application.routes.draw do
   end
 
   namespace :app, defaults: { format: :json } do
+    resources :registrations, only: :create
+
     resources :products, only: [] do
       member do
         get :events
