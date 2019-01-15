@@ -26,6 +26,16 @@ class Score < ApplicationRecord
     config_hash[:event_weights].to_a
   end
 
+  def event_ids_and_weights(db)
+    event_weights.map do |pair|
+      name = pair[:filter][:event]
+      id = db.id_for_event(name)
+      raise "No reporting DB event named '#{name}'" unless id
+
+      { id: id, weight: pair[:weight] }
+    end
+  end
+
   def config_hash
     config.to_h.deep_symbolize_keys
   end

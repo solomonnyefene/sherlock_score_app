@@ -7,19 +7,8 @@ class RefreshWorker
     score = Score.find(score_id)
     return unless score
 
-    score.transaction do
-      ReportingDB::Connection.for_product(score.product) do |db|
-        event_ids_with_weights = score.event_weights.map do |pair|
-          event_name = pair[:filter][:event]
-          event_id = db.id_for_event(event_name)
-          raise "No reporting DB event named '#{event_name}'" unless event_id
-
-          {
-            id: event_id,
-            weight: pair[:weight]
-          }
-        end
-
+    ReportingDB::Connection.for_product(score.product) do |db|
+      score.transaction do
         db.transaction do
           filter_tree = score.filter_tree(db)
           raise "Score has invalid filter tree" if filter_tree && !filter_tree.valid?
@@ -38,15 +27,15 @@ class RefreshWorker
             ])
           end
 
-          db.refresh!(score_id, event_weights: event_ids_with_weights, lookback: score.lookback)
+          db.refresh!(score_id, event_weights: score.event_ids_and_weights(db), lookback: score.lookback)
 
           score.segments.each do |segment|
             Segments::Collector.new(segment, db).collect
           end
         end
       end
-
-      IntegrationRunnerWorker.perform_async(score_id)
     end
+
+    IntegrationRunnerWorker.perform_async(score_id)
   end
 end
