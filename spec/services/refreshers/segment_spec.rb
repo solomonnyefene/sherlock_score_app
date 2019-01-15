@@ -5,7 +5,8 @@ RSpec.describe Refreshers::Segment do
 
   let!(:visited_site) { fixtures.event('visited site') }
 
-  let(:created_at) { Time.utc(2019, 1, 1) }
+  let(:created_at) { Time.now - 2.days }
+  let(:refreshed_at) { Time.now - 1.day }
 
   let(:score) { create(:score) }
   let(:product) { create(:product) }
@@ -35,12 +36,9 @@ RSpec.describe Refreshers::Segment do
   let(:group_segment_history) { fixtures.select(:group_segment_history, :profile_id, :segment_id, :start_timestamp, :end_timestamp, :event, :group_id) }
 
   describe '#refresh' do
-    subject { refresher.refresh }
-
-    let(:refreshed_at) { Time.utc(2019, 1, 15) }
-
-    before { Timecop.freeze(refreshed_at) }
-    after { Timecop.return }
+    subject do
+      Timecop.freeze(refreshed_at) { refresher.refresh }
+    end
 
     context 'when the segment is scoped to users' do
       let(:scope) { 'user' }
@@ -186,16 +184,19 @@ RSpec.describe Refreshers::Segment do
             end
 
             context 'when running subsequent refreshes' do
-              it 'appends history' do
+              let(:next_refresh) { refreshed_at + 8.days }
+
+              def refresh_twice
                 # calculate the initial segment state:
                 subject
-
                 # user4 enters the segment by doing the event:
                 user4.events_all_time({ visited_site => 1000 })
-
                 # refresh again:
-                next_refresh = Time.utc(2019, 2, 1)
                 Timecop.freeze(next_refresh) { refresher.refresh }
+              end
+
+              it 'appends history' do
+                refresh_twice
 
                 expect(user_segment_history).to eq [
                   {profile_id: profile.id, segment_id: segment.id, start_timestamp: created_at.to_i, end_timestamp: refreshed_at.to_i, event: 'entry', user_id: 3},
@@ -205,6 +206,26 @@ RSpec.describe Refreshers::Segment do
                   # new entry:
                   {profile_id: profile.id, segment_id: segment.id, start_timestamp: refreshed_at.to_i, end_timestamp: next_refresh.to_i, event: 'entry', user_id: 4}
                 ]
+              end
+
+              context 'when previous entries started before the MAX_HISTORY cutoff point' do
+                let(:created_at) { Time.now - 9.days }
+
+                it 'does not remove them' do
+                  refresh_twice
+
+                  expect(user_segment_history.length).to eq 4
+                end
+
+                context 'when previous entries bounding timestamps were both before the MAX_HISTORY cutoff point' do
+                  let(:refreshed_at) { Time.now - 8.days }
+
+                  it 'removes them' do
+                    refresh_twice
+
+                    expect(user_segment_history.length).to eq 1
+                  end
+                end
               end
             end
 
@@ -380,16 +401,19 @@ RSpec.describe Refreshers::Segment do
             end
 
             context 'when running subsequent refreshes' do
-              it 'appends history' do
+              let(:next_refresh) { refreshed_at + 8.days }
+
+              def refresh_twice
                 # calculate the initial segment state:
                 subject
-
                 # user4/group4 enters the segment by doing the event:
                 user4.events_all_time({ visited_site => 1000 })
-
                 # refresh again:
-                next_refresh = Time.utc(2019, 2, 1)
                 Timecop.freeze(next_refresh) { refresher.refresh }
+              end
+
+              it 'appends history' do
+                refresh_twice
 
                 expect(group_segment_history).to eq [
                   {profile_id: profile.id, segment_id: segment.id, start_timestamp: created_at.to_i, end_timestamp: refreshed_at.to_i, event: 'entry', group_id: 30},
@@ -399,6 +423,26 @@ RSpec.describe Refreshers::Segment do
                   # new entry:
                   {profile_id: profile.id, segment_id: segment.id, start_timestamp: refreshed_at.to_i, end_timestamp: next_refresh.to_i, event: 'entry', group_id: 40}
                 ]
+              end
+
+              context 'when previous entries started before the MAX_HISTORY cutoff point' do
+                let(:created_at) { Time.now - 9.days }
+
+                it 'does not remove them' do
+                  refresh_twice
+
+                  expect(group_segment_history.length).to eq 4
+                end
+
+                context 'when previous entries bounding timestamps were both before the MAX_HISTORY cutoff point' do
+                  let(:refreshed_at) { Time.now - 8.days }
+
+                  it 'removes them' do
+                    refresh_twice
+
+                    expect(group_segment_history.length).to eq 1
+                  end
+                end
               end
             end
 

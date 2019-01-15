@@ -12,6 +12,8 @@
 # improve accuracy (shrink bounding timestamps), segments should be refreshed more often.
 module Refreshers
   class Segment
+    MAX_HISTORY = 7.days
+
     def self.refresh(segment)
       return unless segment
 
@@ -59,6 +61,7 @@ module Refreshers
 
         @segment.update(refreshed_at: this_refresh)
 
+        truncate_history(this_refresh - MAX_HISTORY)
         calculate_diffs(last_refresh, this_refresh)
       end
     end
@@ -99,6 +102,18 @@ module Refreshers
           SELECT ?, #{@subject}_id, ?
           FROM (#{@filter_tree.to_sql}) subjects
       ], @segment_id, @profile_id)
+    end
+
+    def truncate_history(cutoff_point)
+      %w(user group).each do |scope|
+        @db.query(%[
+          DELETE FROM #{scope}_segment_history
+          WHERE profile_id = ?
+            AND segment_id = ?
+            AND start_timestamp < ?
+            AND end_timestamp < ?
+        ], @profile_id, @segment_id, cutoff_point.to_i, cutoff_point.to_i)
+      end
     end
 
     def calculate_diffs(last_refresh, this_refresh)
