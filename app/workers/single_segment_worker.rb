@@ -18,7 +18,8 @@ class SingleSegmentWorker
     message = "#{self.class.name}: #{e.message}"
 
     segment.error(message: message)
-    log(message, :error)
+
+    raise
   end
 
   private
@@ -66,9 +67,5 @@ class SingleSegmentWorker
       profile_id: segment.score_id,
       scope: segment.scope
     )
-  end
-
-  def log(message, level = :info)
-    logger.send(level, "#{self.class.name}: #{message}")
   end
 end
