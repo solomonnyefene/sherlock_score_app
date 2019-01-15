@@ -64,6 +64,8 @@ module FilterTree
     end
 
     def user_sql
+      # FIXME: avoid GROUP BY / HAVING for common case (match >= 1). Checking for the existence
+      #        of a row in the counts tables is sufficient, since count is guaranteed to be >0
       %[
         SELECT id AS user_id
         FROM users
