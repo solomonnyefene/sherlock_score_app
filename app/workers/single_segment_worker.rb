@@ -55,17 +55,7 @@ class SingleSegmentWorker
       INSERT IGNORE INTO segment_current_#{subject}s
       (segment_id, #{subject}_id, profile_id)
         SELECT #{segment.id}, #{subject}_id, #{segment.score_id}
-        FROM (#{segment_filter_tree(segment, db).to_sql}) subjects
+        FROM (#{segment.filter_tree(db).to_sql}) subjects
     ])
-  end
-
-  def segment_filter_tree(segment, db)
-    FilterTree::Filter.from_type(
-      **segment.config,
-      db: db,
-      timezone: segment.score.product.timezone,
-      profile_id: segment.score_id,
-      scope: segment.scope
-    )
   end
 end

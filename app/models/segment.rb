@@ -40,6 +40,16 @@ class Segment < ApplicationRecord
     scope == 'user'
   end
 
+  def filter_tree(db)
+    FilterTree::Filter.from_type(
+      **config,
+      db: db,
+      timezone: score.product.timezone,
+      profile_id: score_id,
+      scope: scope
+    )
+  end
+
   def self.for_lookback(lookback)
     where(%[
       segments.default = false OR
