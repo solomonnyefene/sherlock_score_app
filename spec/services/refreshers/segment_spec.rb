@@ -184,7 +184,7 @@ RSpec.describe Refreshers::Segment do
             end
 
             context 'when running subsequent refreshes' do
-              let(:next_refresh) { refreshed_at + 8.days }
+              let(:next_refresh) { refreshed_at + 1.day }
 
               def refresh_twice
                 # calculate the initial segment state:
@@ -210,6 +210,8 @@ RSpec.describe Refreshers::Segment do
 
               context 'when previous entries started before the MAX_HISTORY cutoff point' do
                 let(:created_at) { Time.now - 9.days }
+                let(:refreshed_at) { Time.now - 6.days  }
+                let(:next_refresh) { Time.now }
 
                 it 'does not remove them' do
                   refresh_twice
@@ -401,7 +403,7 @@ RSpec.describe Refreshers::Segment do
             end
 
             context 'when running subsequent refreshes' do
-              let(:next_refresh) { refreshed_at + 8.days }
+              let(:next_refresh) { refreshed_at + 1.day }
 
               def refresh_twice
                 # calculate the initial segment state:
@@ -427,6 +429,8 @@ RSpec.describe Refreshers::Segment do
 
               context 'when previous entries started before the MAX_HISTORY cutoff point' do
                 let(:created_at) { Time.now - 9.days }
+                let(:refreshed_at) { Time.now - 6.days  }
+                let(:next_refresh) { Time.now }
 
                 it 'does not remove them' do
                   refresh_twice
