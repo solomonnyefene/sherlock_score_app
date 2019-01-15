@@ -1,5 +1,5 @@
 module Refreshers
-  class Segments
+  class Segment
     def self.refresh(segment)
       return unless segment
 
@@ -31,7 +31,7 @@ module Refreshers
 
     def refresh
       @segment.transaction do
-        raise "Segment has invalid filter tree" unless @filter_tree.valid?
+        raise RuntimeError, "Segment is invalid: #{@segment.errors.full_messages.join(', ')}" unless @segment.valid?
 
         delete_previous_subjects
         archive_current_subjects

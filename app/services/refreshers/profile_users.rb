@@ -16,7 +16,7 @@ module Refreshers
 
     def refresh
       @score.transaction do
-        raise "Score has invalid filter tree" if @filter_tree && !@filter_tree.valid?
+        raise RuntimeError, "Score has invalid filter: #{@filter_tree.errors.full_messages.join(', ')}" if @filter_tree && !@filter_tree.valid?
 
         delete_profile_users
         if @filter_tree
