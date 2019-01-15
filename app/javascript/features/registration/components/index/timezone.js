@@ -33,7 +33,13 @@ class Timezone extends React.Component {
 
   renderForm = () => {
     const { timezones } = this.props;
+
     const buttonClasses = classnames(styles.input, styles.button);
+    const selectClasses = base => ({
+      ...base,
+      border: 'none',
+      background: 'transparent',
+    });
 
     return (
       <div className={styles.content}>
@@ -43,7 +49,8 @@ class Timezone extends React.Component {
             options={timezones}
             value={this.state.timezone}
             onChange={this.onTimezoneChange}
-            containerClass={styles.input}
+            className={styles.select}
+            styles={{ control: selectClasses }}
           />
         </div>
         <div className={styles.field}>
