@@ -1,5 +1,5 @@
 module Refreshers
-  class Segment
+  class SegmentSubjects
     def self.refresh(segment)
       return unless segment
 

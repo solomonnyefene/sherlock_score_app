@@ -1,5 +1,5 @@
 module Refreshers
-  class Profile
+  class ProfileUsers
     def self.refresh(score)
       return unless score
 
