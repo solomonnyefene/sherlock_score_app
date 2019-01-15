@@ -7,20 +7,18 @@ class RefreshWorker
     score = Score.find(score_id)
     return unless score
 
-    # collect users in the scoring profile
-    Collectors::Profile.collect(score)
+    # refresh profile users
+    Refreshers::Profile.refresh(score)
 
+    # refresh and cache user scores
     ReportingDB::Connection.for_product(score.product) do |db|
-      # refresh and cache user scores
       db.transaction do
         db.refresh!(score_id, event_weights: score.event_ids_and_weights(db), lookback: score.lookback)
       end
-
-      # collect users/groups in each linked segment
-      score.segments.each do |segment|
-        Collectors::Segment.new(segment, db).collect
-      end
     end
+
+    # refresh segment users/groups
+    Refreshers::Segment.refresh_all(score.segments)
 
     # spawn integration workers
     IntegrationRunnerWorker.perform_async(score_id)

@@ -1,11 +1,24 @@
-module Collectors
+module Refreshers
   class Segment
-    def self.collect(segment)
+    def self.refresh(segment)
       return unless segment
 
-      ReportingDB::Connection.for_product(segment.score.product) do |db|
-        instance = new(segment, db)
-        db.transaction { instance.collect }
+      refresh_all([segment])
+    end
+
+    def self.refresh_all(segments)
+      return if segments.empty?
+
+      product = segments.first.product
+
+      ReportingDB::Connection.for_product(product) do |db|
+        db.transaction do
+          segments.each do |segment|
+            raise ArgumentError, 'product mismatch' unless product.id == segment.product_id
+
+            new(segment, db).refresh
+          end
+        end
       end
     end
 
@@ -16,14 +29,14 @@ module Collectors
       @subject = segment.scope == 'account' ? 'group' : 'user'
     end
 
-    def collect
+    def refresh
       @segment.transaction do
         raise "Segment has invalid filter tree" unless @filter_tree.valid?
 
         delete_previous_subjects
         archive_current_subjects
         delete_current_subjects
-        collect_current_subjects
+        refresh_current_subjects
       end
     end
 
@@ -56,7 +69,7 @@ module Collectors
       ], @segment.score_id, @segment.id)
     end
 
-    def collect_current_subjects
+    def refresh_current_subjects
       @db.query(%[
         INSERT IGNORE INTO segment_current_#{@subject}s
         (segment_id, #{@subject}_id, profile_id)
