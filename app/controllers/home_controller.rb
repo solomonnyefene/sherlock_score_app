@@ -1,6 +1,6 @@
 class HomeController < KmAuthenticatedController
   after_action :close_reporting_db_connection
-  before_action :check_segment
+  # before_action :check_segment
 
   def index
     @product = current_user.products.first
@@ -9,6 +9,7 @@ class HomeController < KmAuthenticatedController
     @last_export = db&.updated_at&.iso8601
     @has_data = db&.has_data?
     @admin_authenticated = current_user != true_user
+    @timezones = timezones
 
     @accounts_user = AccountsUser.find_by(user_id: current_user.id, account_id: @account.id)
     @owners = @account.users.select{ |u| u.accounts_users.first.role === 'owner'}
@@ -31,9 +32,18 @@ class HomeController < KmAuthenticatedController
     db.close unless db.nil?
   end
 
-  def check_segment
-    if !current_user.products.first.account.integrated_segment
-      redirect_to '/connect-segment' and return
+  def timezones
+    ActiveSupport::TimeZone.all.map do |timezone|
+      {
+        key: timezone.tzinfo.name,
+        name: timezone.name
+      }
     end
   end
+
+  # def check_segment
+  #   if !current_user.products.first.account.integrated_segment
+  #     redirect_to '/connect-segment' and return
+  #   end
+  # end
 end

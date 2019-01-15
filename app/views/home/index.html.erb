@@ -3,6 +3,7 @@
 <script src="https://cdn.ravenjs.com/3.26.2/raven.min.js" crossorigin="anonymous"></script>
 <script id="stripe-js" src="https://js.stripe.com/v3/" async></script>
 <script>
+  window.timezones = <%= raw @timezones.to_json %>;
   window.Score = {};
   window.Score.product = {
     id: <%= @product.id %>,
@@ -26,7 +27,7 @@
   window.Score.subscription = {
     status: "<%= @subscription&.status %>",
     last_four: "<%= raw @subscription&.last_four %>",
-    paywalled: <%= raw @subscription&.paywalled?&.to_json %>,
+    paywalled: <%= @subscription&.paywalled? ? "true" : "false" %>,
     stripe_plan_id: "<%= raw @subscription&.stripe_plan_id %>",
     trial_end: "<%= raw @subscription&.trial_end&.iso8601 %>"
   };
