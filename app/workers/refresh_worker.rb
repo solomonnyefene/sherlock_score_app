@@ -8,7 +8,7 @@ class RefreshWorker
     return unless score
 
     Refreshers::ProfileUsers.refresh(score)
-    Refreshers::ScoreCache.refresh(score)
+    Refreshers::Score.refresh(score)
     Refreshers::Segment.refresh_all(score.segments)
 
     IntegrationRunnerWorker.perform_async(score_id)

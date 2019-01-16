@@ -1,5 +1,5 @@
 module Refreshers
-  class ScoreCache
+  class Score
     def self.refresh(score)
       return unless score
 
