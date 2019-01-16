@@ -9,9 +9,9 @@ class TrialExpiredWorker
       subscriptions.trial_end > TIMESTAMP 'yesterday'
       AND subscriptions.trial_end < TIMESTAMP 'today'
     ]).each do |subscription|
-      next unless !subscription&.account&.users&.any?
+      next unless subscription&.account&.users&.any?
 
-      SegmentTracker.trail_expired(subscription.account.users.pluck(:email))
+      SegmentTracker.trial_expired(subscription.account.users.pluck(:email))
     end
   end
 end
