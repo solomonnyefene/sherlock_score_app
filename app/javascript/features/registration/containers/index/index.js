@@ -24,13 +24,23 @@ class Registration extends React.Component {
     };
   };
 
-  persistRegistration = () => {
-    const { role, company } = this.state.data;
-    const { registrationsStore } = this.props;
+  persistProduct = () => {
+    const { data: { timezone } } = this.state;
+    const { registrationsStore: { products } } = this.props;
 
-    registrationsStore.registrations.createRegistration({
-      role,
-      company,
+    return products.updateProduct({ timezone });
+  };
+
+  persistRegistration = () => {
+    const { data: { role, company } } = this.state;
+    const { registrationsStore: { registrations } } = this.props;
+
+    return registrations.createRegistration({ role, company });
+  };
+
+  handlePersist = () => {
+    this.persistRegistration().then(() => {
+      return this.persistProduct();
     });
   };
 
@@ -41,12 +51,23 @@ class Registration extends React.Component {
     });
   };
 
+  onSubmit = data => {
+    this.setState({
+      data: merge(this.state.data, data),
+    }, this.handlePersist);
+  };
+
   render() {
     const { step } = this.state;
     const { timezones } = this.props;
 
     if (step === 'timezone') {
-      return <Timezone timezones={timezones} />;
+      return (
+        <Timezone
+          timezones={timezones}
+          onSubmit={this.onSubmit}
+        />
+      );
     }
 
     return (
