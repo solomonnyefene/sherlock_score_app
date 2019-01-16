@@ -40,6 +40,16 @@ class Segment < ApplicationRecord
     scope == 'user'
   end
 
+  def filter_tree(db)
+    FilterTree::Filter.from_type(
+      **config,
+      db: db,
+      timezone: product.timezone,
+      profile_id: score_id,
+      scope: scope
+    )
+  end
+
   def self.for_lookback(lookback)
     where(%[
       segments.default = false OR
@@ -549,23 +559,18 @@ class Segment < ApplicationRecord
   end
 
   def config_conforms_to_spec
-    db = ReportingDB::Connection.new(product.reporting_database, product.timezone)
-    begin
-      filter_tree = FilterTree::Filter.from_type(
-        db: db,
-        timezone: product.timezone,
-        profile_id: score_id,
-        scope: scope,
-        **config
-      )
+    ReportingDB::Connection.for_product(product) do |db|
+      filter_tree = filter_tree(db)
 
       if filter_tree.invalid?
         filter_tree.errors.full_messages.each do |message|
           errors.add(:base, message)
         end
+      elsif !filter_tree.is_a?(FilterTree::LogicalOperator)
+        # the top-level filter tree node *must* be a LogicalOperator (And/Or), as this
+        # class is responsible for profile user and user/group blacklist masking
+        errors.add(:base, 'Invalid top-level filter type')
       end
-    ensure
-      db.close
     end
   end
 end

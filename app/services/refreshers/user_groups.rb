@@ -1,0 +1,96 @@
+# The user groups refresher is repsonsible for assigning users to groups
+# according to the configurable ID trait (product.id_trait).
+#
+# Current mappings are stored in the `user_groups` table.
+#
+# The ID trait value corresponds to a group tracking ID. For example, if the ID trait
+# is "group_id" and a user has "group_id" equal to "ACME", they will be assigned to
+# the group with tracking ID (`groups.tracking_id`) equal to "ACME".
+#
+# There may not be an existing group for each value of the ID trait across all users. For
+# example, there  might not be a row in the `groups` table where `tracking_id` equals "ACME".
+# In this case, any missing groups are created implicitly. In order to avoid clashing with
+# the pipeline, implicitly created groups are given a high internal ID (>=100M). Implicit
+# groups are cleared on each run; group IDs should therefore be considered unstable.
+#
+module Refreshers
+  class UserGroups
+    MIN_IMPLICIT_GROUP_ID = 100_000_000
+
+    INSERT_BATCH_SIZE = 1_000
+
+    def self.refresh(product)
+      return unless product
+
+      ReportingDB::Connection.for_product(product) do |db|
+        db.transaction { new(product, db).refresh }
+      end
+    end
+
+    def initialize(product, db)
+      @product = product
+      @db = db
+    end
+
+    def refresh
+      delete_implicit_groups
+      refresh_implicit_groups
+
+      delete_user_groups
+      refresh_user_groups
+    end
+
+    private
+
+    def delete_implicit_groups
+      @db.query('DELETE FROM groups WHERE id >= ?', MIN_IMPLICIT_GROUP_ID)
+    end
+
+    def refresh_implicit_groups
+      query_prefix = 'INSERT IGNORE INTO groups (id, tracking_id) VALUES '
+      implicit_groups_with_ids.each_slice(INSERT_BATCH_SIZE) do |batch|
+        insert = query_prefix + Array.new(batch.length) { '(?,?)' }.join(',')
+        @db.query(insert, *batch.flatten)
+      end
+    end
+
+    def implicit_groups
+      @db.query(%[
+        SELECT DISTINCT trait_values.value
+        FROM user_trait_values
+        INNER JOIN trait_values ON trait_values.id = user_trait_values.last_value_id
+        LEFT JOIN groups ON groups.tracking_id = trait_values.value
+        WHERE user_trait_values.trait_id = (SELECT id FROM user_traits WHERE name = ?)
+          AND (groups.id IS NULL OR groups.id >= ?)
+      ], @product.id_trait, MIN_IMPLICIT_GROUP_ID)
+    end
+
+    def implicit_groups_with_ids
+      next_id = MIN_IMPLICIT_GROUP_ID
+      implicit_groups.map do |row|
+        id = next_id
+        next_id += 1
+        [id, row['value']]
+      end
+    end
+
+    def delete_user_groups
+      @db.query("DELETE FROM user_groups")
+    end
+
+    def refresh_user_groups
+      @db.query(%[
+        INSERT IGNORE INTO user_groups (user_id, group_id)
+        SELECT user_id, groups.id AS group_id
+        FROM user_trait_values
+        INNER JOIN trait_values ON trait_values.id = user_trait_values.last_value_id
+        INNER JOIN groups ON groups.tracking_id = trait_values.value
+        WHERE user_trait_values.trait_id = (
+          SELECT id
+          FROM user_traits
+          WHERE name = ?
+        )
+      ], @product.id_trait)
+    end
+  end
+end

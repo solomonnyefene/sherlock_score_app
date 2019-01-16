@@ -1,81 +1,11 @@
 class SingleSegmentWorker
   include Sidekiq::Worker
 
-  attr_reader :segment
+  sidekiq_options lock: :until_executed
 
   def perform(id)
-    @segment = Segment.find_by(id: id)
-    return unless @segment
+    segment = Segment.find_by(id: id)
 
-    @segment.start
-
-    db.transaction do
-      perform_segment_runner
-    end
-
-    @segment.complete
-  rescue Mysql2::Error => e
-    message = "#{self.class.name}: #{e.message}"
-
-    @segment.error(message: message)
-    log(message, :error)
-  ensure
-    db.close
-  end
-
-  private
-
-  def perform_segment_runner
-    subject = @segment.scope == 'account' ? 'group' : 'user'
-
-    # delete previous users
-    db.query(%[
-      DELETE FROM segment_previous_#{subject}s
-      WHERE profile_id = ?
-      AND segment_id = ?
-    ], @segment.score_id, @segment.id)
-
-    # swap current users to previous users
-    db.query(%[
-      INSERT INTO segment_previous_#{subject}s
-      (segment_id, #{subject}_id, profile_id)
-        SELECT segment_id, #{subject}_id, profile_id
-        FROM segment_current_#{subject}s
-        WHERE profile_id = ?
-        AND segment_id = ?
-    ], @segment.score_id, @segment.id)
-
-    # delete current users (already swapped to previous)
-    db.query(%[
-      DELETE FROM segment_current_#{subject}s
-      WHERE profile_id = ?
-      AND segment_id = ?
-    ], @segment.score_id, @segment.id)
-
-    db.query(%[
-      INSERT IGNORE INTO segment_current_#{subject}s
-      (segment_id, #{subject}_id, profile_id)
-        SELECT #{@segment.id}, #{subject}_id, #{@segment.score_id}
-        FROM (#{segment_filter_tree(@segment).to_sql}) subjects
-    ])
-  end
-
-  def segment_filter_tree(segment)
-    FilterTree::Filter.from_type(
-      **segment.config,
-      db: db,
-      timezone: segment.score.product.timezone,
-      profile_id: segment.score_id,
-      scope: segment.scope
-    )
-  end
-
-  def log(message, level = :info)
-    logger.send(level, "#{self.class.name}: #{message}")
-  end
-
-  def db
-    product = @segment.score.product
-    @db ||= ReportingDB::Connection.new(product.reporting_database, product.timezone)
+    Refreshers::Segment.refresh(segment)
   end
 end

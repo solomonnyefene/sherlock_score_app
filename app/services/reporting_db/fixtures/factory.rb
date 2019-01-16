@@ -68,6 +68,14 @@ module ReportingDB
         ])
       end
 
+      def select(table, *fields)
+        db.query(%[
+          SELECT #{fields.map(&:to_s).join(', ')}
+          FROM #{table.to_s}
+          ORDER BY #{(1..fields.length).to_a.join(', ')}
+        ]).map(&:symbolize_keys)
+      end
+
       def insert(table, *rows)
         return if rows.empty?
 

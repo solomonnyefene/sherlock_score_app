@@ -57,12 +57,16 @@ module FilterTree
     end
 
     def trait_name
+      return if @trait_input.nil?
+
       @trait_name ||= user_segment? ?
-        db.name_for_user_trait(trait_input) :
-        db.name_for_group_trait(trait_input)
+        db.name_for_user_trait(@trait_input) :
+        db.name_for_group_trait(@trait_input)
     end
 
     def trait
+      return if @trait_input.nil?
+
       @trait ||= if account_segment?
                    @db.id_for_group_trait(@trait_input)
                  else

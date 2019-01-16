@@ -1,156 +1,16 @@
 class RefreshWorker
   include Sidekiq::Worker
 
-  attr_reader :db
-
-  SCOPES = %w(user group).freeze
+  sidekiq_options lock: :until_executed
 
   def perform(score_id)
-    @score_id = score_id
+    score = Score.find(score_id)
+    return unless score
 
-    score.start
+    Refreshers::ProfileUsers.refresh(score)
+    Refreshers::Score.refresh(score)
+    Refreshers::Segment.refresh_all(score.segments)
 
-    ReportingDB::Connection.for_product(product) do |db|
-      @db = db # FIXME
-
-      event_ids_with_weights = score.event_weights.map do |pair|
-        {
-          id: db.id_for_event(pair[:filter][:event]),
-          weight: pair[:weight]
-        }
-      end
-
-      db.transaction do
-        perform_filter_work
-
-        db.refresh!(score.id, event_weights: event_ids_with_weights, lookback: score.lookback)
-
-        perform_segment_runner
-      end
-    end
-
-    IntegrationRunnerWorker.perform_async(score.id)
-
-    score.complete
-
-  rescue Mysql2::Error => e
-    message = "#{self.class.name}: #{e.message}"
-
-    score.error(message: message)
-    log(message, :error)
-
-    raise
-  end
-
-  private
-
-  def log(message, level = :info)
-    logger.send(level, "#{self.class.name}: #{message}")
-  end
-
-  def score
-    @score ||= Score.find(@score_id)
-  end
-
-  def product
-    @product ||= score.product
-  end
-
-  def filter_tree
-    @filter_tree ||= FilterTree::Filter.from_type(
-      db: db,
-      timezone: product.timezone,
-      scope: 'user',
-      **score.filter.to_h.deep_symbolize_keys
-    )
-  end
-
-  def segments
-    @segments ||= @score.segments
-  end
-
-  def segment_filter_tree(segment)
-    FilterTree::Filter.from_type(
-      **segment.config,
-      db: db,
-      timezone: product.timezone,
-      profile_id: segment.score_id,
-      scope: segment.scope
-    )
-  end
-
-  def perform_filter_work
-    if score.filter.present?
-      raise StandardError, "Segment has invalid filter tree." unless filter_tree.valid?
-
-      # Delete relevant `profile_users`
-      db.query(%[
-        DELETE FROM profile_users WHERE profile_id = ?
-      ], score.id)
-
-      db.query(%[
-        INSERT IGNORE INTO profile_users (user_id, profile_id)
-        SELECT user_id, #{score.id} FROM (#{filter_tree.to_sql}) subjects
-      ])
-    else
-      # Delete relevant `profile_users`
-      db.query(%[
-        DELETE FROM profile_users WHERE profile_id = ?
-      ], score.id)
-
-      db.query(%[
-        INSERT INTO profile_users(user_id, profile_id)
-        SELECT id as user_id, #{score.id} FROM users
-      ])
-    end
-  end
-
-  def perform_segment_runner
-    @product_id = product.id
-
-    SCOPES.each do |subject|
-      # delete previous users
-      db.query(%[
-        DELETE FROM segment_previous_#{subject}s
-        WHERE profile_id = ?
-      ], score.id)
-
-      # swap current users to previous users
-      db.query(%[
-        INSERT INTO segment_previous_#{subject}s
-        (segment_id, #{subject}_id, profile_id)
-          SELECT segment_id, #{subject}_id, profile_id
-          FROM segment_current_#{subject}s
-          WHERE profile_id = ?
-      ], score.id)
-
-      # delete current users
-      db.query(%[
-        DELETE FROM segment_current_#{subject}s
-        WHERE profile_id = ?
-      ], score.id)
-    end
-
-    segments.each do |segment|
-      segment.start
-
-      begin
-        raise "segment ##{segment.id} is invalid: #{segment.errors.full_messages.join(', ')}" unless segment.valid?
-
-        subject = segment.scope == 'account' ? 'group' : 'user'
-
-        db.query(%[
-          INSERT IGNORE INTO segment_current_#{subject}s
-          (segment_id, #{subject}_id, profile_id)
-            SELECT #{segment.id}, #{subject}_id, #{score.id}
-            FROM (#{segment_filter_tree(segment).to_sql}) subjects
-        ])
-
-        segment.complete
-      rescue
-        segment.error(message: 'There was an error updating the segment')
-        raise
-      end
-    end
+    IntegrationRunnerWorker.perform_async(score_id)
   end
 end
