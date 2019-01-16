@@ -5,7 +5,6 @@ class GroupAssociationWorker
     product = Product.find(product_id)
     return unless product
 
-    Refreshers::ImplicitGroups.refresh(product)
     Refreshers::UserGroups.refresh(product)
 
     if options['refresh']
