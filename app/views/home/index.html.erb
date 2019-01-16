@@ -15,6 +15,7 @@
     owners: <%= raw @owners.pluck(:email).to_json %>,
     account_id_mapping: "<%= @product.account_id_mapping %>",
     account_display_name_mapping: "<%= @product.account_display_name_mapping %>",
+    integrated_segment: <%= @account&.integrated_segment? ? "true" : "false" %>,
     timezone: "<%= @product.timezone %>"
   };
   window.Score.account = {
