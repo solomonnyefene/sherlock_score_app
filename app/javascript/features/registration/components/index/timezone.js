@@ -7,6 +7,7 @@ import ReactSelect from 'react-select';
 
 import styles from './index.scss';
 import plaid from '../../../../../assets/images/onboarding_plaid.png';
+import Loading from 'components/loading_dots';
 import Button from 'components/core/new_button';
 import Title from 'features/registration/components/shared/title';
 import Label from 'features/registration/components/shared/label';
@@ -36,7 +37,10 @@ class Timezone extends React.Component {
   );
 
   renderForm = () => {
-    const { timezones } = this.props;
+    const {
+      loading,
+      timezones,
+    } = this.props;
 
     const buttonClasses = classnames(styles.input, styles.button);
     const selectClasses = base => ({
@@ -59,10 +63,11 @@ class Timezone extends React.Component {
         </div>
         <div className={styles.field}>
           <Button
+            disabled={loading}
             className={buttonClasses}
             onClick={this.handleSubmit}
           >
-            Continue
+            {loading ? <Loading small /> : 'Continue'}
           </Button>
         </div>
       </div>
