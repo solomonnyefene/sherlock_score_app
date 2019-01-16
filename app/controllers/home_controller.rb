@@ -1,6 +1,5 @@
 class HomeController < KmAuthenticatedController
   after_action :close_reporting_db_connection
-  # before_action :check_segment
 
   def index
     @product = current_user.products.first
@@ -40,10 +39,4 @@ class HomeController < KmAuthenticatedController
       }
     end
   end
-
-  # def check_segment
-  #   if !current_user.products.first.account.integrated_segment
-  #     redirect_to '/connect-segment' and return
-  #   end
-  # end
 end
