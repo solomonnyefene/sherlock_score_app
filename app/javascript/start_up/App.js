@@ -12,6 +12,7 @@ import { injectStores } from 'lib/stores';
 import ScoreStatus from 'components/score_status';
 import NewScore from 'features/score/containers/new';
 import Registration from 'features/registration/containers/index';
+import ConnectSegment from 'features/registration/containers/connect_segment';
 import Router from './Router';
 
 const stores = {
@@ -91,6 +92,12 @@ class App extends Component {
     } = this.props;
 
     const score = scoresStore.currentScore;
+    const {
+      attributes: {
+        km_key,
+        integrated_segment,
+      }
+    } = product;
 
     if (paywalled) {
       return <Paywall />;
@@ -98,6 +105,10 @@ class App extends Component {
 
     if (!status) {
       return <Registration timezones={timezones} />;
+    }
+
+    if (!integrated_segment) {
+      return <ConnectSegment apiKey={km_key} />
     }
 
     if (!hasData) {
