@@ -10,6 +10,11 @@
 # It's not currently possible to know exactly when a subject entered or exited a segment. Rather,
 # bounding timestamps are provided that represent the window over which the subject moved. To
 # improve accuracy (shrink bounding timestamps), segments should be refreshed more often.
+#
+# Another issue to be aware of with the current strategy is that subjects that enter then
+# exit (or exit then enter) between refreshes will not show up in history since they'd be
+# present in the current and previous lists, i.e. the history has been coalesced. Again,
+# accuracy can be improved by refreshing more often.
 module Refreshers
   class Segment
     MAX_HISTORY = 7.days
