@@ -16,7 +16,8 @@ module Refreshers
 
     def refresh
       @score.transaction do
-        # FIXME: move refresh! logic into this class
+        # FIXME: move refresh logic into this class
+        # FIXME: test me!
         @db.refresh!(@score.id, event_weights: @event_weights, lookback: @score.lookback)
       end
     end

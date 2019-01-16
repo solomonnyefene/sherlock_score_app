@@ -1,5 +1,5 @@
 module Refreshers
-  class GroupUsers
+  class UserGroups
     def self.refresh(product)
       return unless product
 
