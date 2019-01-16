@@ -7,7 +7,7 @@ class Registrations extends Collection {
 
   constructor (config = {}) {
     const endpoints = {
-      mutate: `/app/registrations`,
+      mutate: '/app/registrations',
     };
 
     super(Object.assign(config, { endpoints }));

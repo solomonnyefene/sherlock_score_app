@@ -1,8 +1,8 @@
-import { computed, observable, set, action, toJS } from 'mobx';
-import { isString, isNull } from 'lodash';
+import { computed, set, action } from 'mobx';
+import { isString } from 'lodash';
 import PersistedModel from 'lib/stores/persisted_model';
 
-class Registrations extends PersistedModel {
+class Registration extends PersistedModel {
   constructor(props) {
     super(props);
   };
@@ -30,16 +30,8 @@ class Registrations extends PersistedModel {
   }
 
   @action set (body) {
-    if (body.filter) {
-      this.globalFilter = observable(Filter.parse(toJS(body.filter)));
-    }
-
-    if (isNull(body.filter)) {
-      this.globalFilter = null;
-    }
-
     set(this, body);
   }
 }
 
-export default Registrations;
+export default Registration;
