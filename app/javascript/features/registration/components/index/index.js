@@ -39,11 +39,16 @@ class Index extends React.Component {
       role: '',
       company: '',
     };
-  }
+  };
 
-  onRoleChange = role => this.setState({ role });
-  onCompanyChange = company => this.setState({ company });
-  handleSubmit = () => this.props.onSubmit(this.state);
+  handleSubmit = () => {
+    const { role, company } = this.state;
+
+    return this.props.onSubmit({
+      company,
+      role: role.value,
+    })
+  };
 
   renderForm = () => {
     const buttonClasses = classnames(styles.input, styles.button);
@@ -61,10 +66,10 @@ class Index extends React.Component {
           <ReactSelect
             options={ROLE_OPTIONS}
             value={this.state.role}
-            onChange={this.onRoleChange}
             placeholder="Select your role"
             className={styles.select}
             styles={{ control: selectClasses }}
+            onChange={role => this.setState({ role })}
           />
         </div>
         <div className={styles.field}>
@@ -72,7 +77,7 @@ class Index extends React.Component {
           <TextInput
             className={textInputClasses}
             placeholder="Watson private eye"
-            onChange={this.onCompanyChange}
+            onChange={company => this.setState({ company })}
           />
         </div>
         <div className={styles.field}>

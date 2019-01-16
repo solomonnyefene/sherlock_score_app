@@ -1,6 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import classnames from 'classnames';
+import find from 'lodash/find';
 import noop from 'lodash/noop';
 import ReactSelect from 'react-select';
 
@@ -24,12 +25,15 @@ class Timezone extends React.Component {
     super(props);
 
     this.state = {
-      timezone: 'America/Los_Angeles',
+      timezone: find(props.timezones, { value: 'America/Los_Angeles' }),
     };
-  }
+  };
 
-  onTimezoneChange = timezone => this.setState({ timezone });
-  handleSubmit = () => this.props.onSubmit(this.state);
+  handleSubmit = () => (
+    this.props.onSubmit({
+      timezone: this.state.timezone.value,
+    })
+  );
 
   renderForm = () => {
     const { timezones } = this.props;
@@ -48,9 +52,9 @@ class Timezone extends React.Component {
           <ReactSelect
             options={timezones}
             value={this.state.timezone}
-            onChange={this.onTimezoneChange}
             className={styles.select}
             styles={{ control: selectClasses }}
+            onChange={timezone => this.setState({ timezone })}
           />
         </div>
         <div className={styles.field}>
