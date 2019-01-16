@@ -4,6 +4,12 @@ module App
 
     after_action :close_reporting_db_connection, only: %i(events)
 
+    def update
+      authorize! :update, @product
+
+      @product.update(params.permit(:timezone))
+    end
+
     def scores
       authorize! :read, @product
 
