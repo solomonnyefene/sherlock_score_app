@@ -1,3 +1,18 @@
+# The user groups refresher is repsonsible for assigning users to groups
+# according to the configurable ID trait (product.id_trait).
+#
+# Current mappings are stored in the `user_groups` table.
+#
+# The ID trait value corresponds to a group tracking ID. For example, if the ID trait
+# is "group_id" and a user has "group_id" equal to "ACME", they will be assigned to
+# the group with tracking ID (`groups.tracking_id`) equal to "ACME".
+#
+# There may not be an existing group for each value of the ID trait across all users. For
+# example, there  might not be a row in the `groups` table where `tracking_id` equals "ACME".
+# In this case, any missing groups are created implicitly. In order to avoid clashing with
+# the pipeline, implicitly created groups are given a high internal ID (>=100M). Implicit
+# groups are cleared on each run; group IDs should therefore be considered unstable.
+#
 module Refreshers
   class UserGroups
     MIN_IMPLICIT_GROUP_ID = 100_000_000

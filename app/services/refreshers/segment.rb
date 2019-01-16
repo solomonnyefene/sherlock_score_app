@@ -15,6 +15,7 @@
 # exit (or exit then enter) between refreshes will not show up in history since they'd be
 # present in the current and previous lists, i.e. the history has been coalesced. Again,
 # accuracy can be improved by refreshing more often.
+#
 module Refreshers
   class Segment
     MAX_HISTORY = 7.days
