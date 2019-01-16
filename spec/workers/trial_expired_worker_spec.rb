@@ -1,0 +1,63 @@
+require 'rails_helper'
+
+RSpec.describe TrialExpiredWorker do
+  describe '#perform' do
+    let(:expiry) { 1.days.from_now }
+    let(:user_a) { create(:user, email: 'abc@bar.com') }
+    let(:user_b) { create(:user, email: 'xyz@bar.com') }
+    
+    def create_account_with_users
+      subscription = create(:subscription, status: :trialing, trial_end: expiry)
+      account = create(:account, subscription: subscription)
+      create(:product, account: account)      
+      create(:accounts_user, account: account, user: user_a)
+      create(:accounts_user, account: account, user: user_b)
+    end
+
+    before do
+      create_account_with_users
+      allow(SegmentTracker).to receive(:trial_expired)
+    end
+
+    context 'when no trials expired yesterday' do
+      before { described_class.new.perform }
+
+      it 'does not send events to Segment' do
+        expect(SegmentTracker).to_not have_received(:trial_expired)
+      end
+    end
+
+    context 'when a trial expired yesterday' do
+      let(:expiry) { 1.days.ago }
+      before { described_class.new.perform }
+
+      it 'sends events to Segment' do
+        expect(SegmentTracker).to have_received(:trial_expired).with(['abc@bar.com', 'xyz@bar.com'])
+      end
+    end
+
+    context 'when a trial expired two days ago' do
+      let(:expiry) { 2.days.ago }
+      before { described_class.new.perform }
+
+      it 'does not send events to Segment' do
+        expect(SegmentTracker).to_not have_received(:trial_expired)
+      end
+    end
+
+    context 'when multiple trials expired yesterday' do
+      let(:expiry) { 1.days.ago }
+      let(:user_a) { create(:user, email: 'abc@foo.com') }
+      let(:user_b) { create(:user, email: 'xyz@foo.com') }
+
+      before do
+        create_account_with_users
+        described_class.new.perform
+      end
+
+      it 'sends events to Segment multiple times' do
+        expect(SegmentTracker).to have_received(:trial_expired).twice
+      end
+    end
+  end
+end
