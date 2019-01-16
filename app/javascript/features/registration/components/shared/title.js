@@ -8,7 +8,13 @@ const renderSubtitle = subtitle => {
   return isArray(subtitle)
     ? (
       <div>
-        { map(subtitle, text => (<h3>{ text }</h3>)) }
+        { 
+          map(subtitle, (text, index) => (
+            <h3 key={index}>
+              { text }
+            </h3>
+          ))
+        }
       </div>
     )
     : <h2>{ subtitle }</h2>;
