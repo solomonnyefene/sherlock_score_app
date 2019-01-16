@@ -42,7 +42,7 @@ RSpec.describe ReceivedDataWorker do
     context 'when all of the products have data' do
       let(:has_data) { true }
 
-      it 'does not send events to Segment' do
+      it 'sends events to Segment' do
         expect(SegmentTracker).to have_received(:received_data).with(['abc@bar.com', 'xyz@bar.com'])
       end
 
