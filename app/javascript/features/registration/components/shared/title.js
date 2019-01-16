@@ -7,7 +7,7 @@ import './title.scss';
 const renderSubtitle = subtitle => {
   return isArray(subtitle)
     ? (
-      <div>
+      <div className="subtitles">
         { 
           map(subtitle, (text, index) => (
             <h3 key={index}>
