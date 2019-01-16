@@ -16,6 +16,7 @@ class Registration extends React.Component {
 
     this.state = {
       step: 'company',
+      loading: false,
       data: {
         role: '',
         company: '',
@@ -39,9 +40,13 @@ class Registration extends React.Component {
   };
 
   handlePersist = () => {
-    this.persistRegistration().then(() => {
-      return this.persistProduct();
+    this.setState({
+      loading: true,
     });
+
+    this.persistRegistration()
+      .then(() => this.persistProduct())
+      .then(() => window.location.reload());
   };
 
   onSubmitCompany = data => {
@@ -58,12 +63,16 @@ class Registration extends React.Component {
   };
 
   render() {
-    const { step } = this.state;
+    const {
+      step,
+      loading,
+    } = this.state;
     const { timezones } = this.props;
 
     if (step === 'timezone') {
       return (
         <Timezone
+          loading={loading}
           timezones={timezones}
           onSubmit={this.onSubmit}
         />
