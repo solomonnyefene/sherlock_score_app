@@ -8,6 +8,11 @@ module App
       authorize! :update, @product
 
       @product.update(params.permit(:timezone))
+
+      db.query(%[
+        INSERT INTO config (timezone, lowercase_identifiers)
+        VALUES (?, 1)
+      ], params[:timezone])
     end
 
     def scores
