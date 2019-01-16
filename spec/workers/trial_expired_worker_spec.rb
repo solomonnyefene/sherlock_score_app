@@ -9,18 +9,18 @@ RSpec.describe TrialExpiredWorker do
     def create_account_with_users
       subscription = create(:subscription, status: :trialing, trial_end: expiry)
       account = create(:account, subscription: subscription)
-      create(:product, account: account)      
+      create(:product, account: account)
       create(:accounts_user, account: account, user: user_a)
       create(:accounts_user, account: account, user: user_b)
     end
 
-    before do
-      create_account_with_users
-      allow(SegmentTracker).to receive(:trial_expired)
-    end
+    before { allow(SegmentTracker).to receive(:trial_expired) }
 
     context 'when no trials expired yesterday' do
-      before { described_class.new.perform }
+      before do
+        create_account_with_users
+        described_class.new.perform
+      end
 
       it 'does not send events to Segment' do
         expect(SegmentTracker).to_not have_received(:trial_expired)
@@ -29,7 +29,11 @@ RSpec.describe TrialExpiredWorker do
 
     context 'when a trial expired yesterday' do
       let(:expiry) { 1.days.ago }
-      before { described_class.new.perform }
+      
+      before do
+        create_account_with_users
+        described_class.new.perform
+      end
 
       it 'sends events to Segment' do
         expect(SegmentTracker).to have_received(:trial_expired).with(['abc@bar.com', 'xyz@bar.com'])
@@ -38,7 +42,11 @@ RSpec.describe TrialExpiredWorker do
 
     context 'when a trial expired two days ago' do
       let(:expiry) { 2.days.ago }
-      before { described_class.new.perform }
+      
+      before do
+        create_account_with_users
+        described_class.new.perform
+      end
 
       it 'does not send events to Segment' do
         expect(SegmentTracker).to_not have_received(:trial_expired)
@@ -47,10 +55,9 @@ RSpec.describe TrialExpiredWorker do
 
     context 'when multiple trials expired yesterday' do
       let(:expiry) { 1.days.ago }
-      let(:user_a) { create(:user, email: 'abc@foo.com') }
-      let(:user_b) { create(:user, email: 'xyz@foo.com') }
 
       before do
+        create_account_with_users
         create_account_with_users
         described_class.new.perform
       end
