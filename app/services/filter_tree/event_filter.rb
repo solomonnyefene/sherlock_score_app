@@ -43,39 +43,81 @@ module FilterTree
     private
 
     def account_sql
-      %[
-        SELECT id AS group_id
-        FROM groups
-        LEFT JOIN (
-          SELECT
-            group_id,
-            SUM(event_count) event_count
-          FROM user_groups
-          INNER JOIN (
-            #{event_counts_by_user}
-          ) matching_users USING (user_id)
-          WHERE user_id NOT IN (#{BLACKLISTED_USERS})
-          GROUP BY group_id
-        ) matching_groups ON groups.id = matching_groups.group_id
-        WHERE #{negate ? 'NOT' : ''} (
-          IFNULL(event_count, 0) #{frequency_sql}
-        )
-      ]
+      if frequency_occurrence == 'at_least' && frequency_value == 1
+        !negate ? groups_that_did_event : groups_that_did_not_do_event
+      elsif frequency_occurrence == 'equals' && frequency_value == 0
+        !negate ? groups_that_did_not_do_event : groups_that_did_event
+      elsif frequency_occurrence == 'at_most' && frequency_value == 0
+        !negate ? groups_that_did_not_do_event : groups_that_did_event
+      else
+        %[
+          SELECT id AS group_id
+          FROM groups
+          LEFT JOIN (
+            SELECT
+              group_id,
+              SUM(event_count) event_count
+            FROM user_groups
+            INNER JOIN (
+              #{event_counts_by_user}
+            ) matching_users USING (user_id)
+            WHERE user_id NOT IN (#{BLACKLISTED_USERS})
+            GROUP BY group_id
+          ) matching_groups ON groups.id = matching_groups.group_id
+          WHERE #{negate ? 'NOT' : ''} (
+            IFNULL(event_count, 0) #{frequency_sql}
+          )
+        ]
+      end
     end
 
     def user_sql
-      # FIXME: avoid GROUP BY / HAVING for common case (match >= 1). Checking for the existence
-      #        of a row in the counts tables is sufficient, since count is guaranteed to be >0
+      if frequency_occurrence == 'at_least' && frequency_value == 1
+        !negate ? users_that_did_event : users_that_did_not_do_event
+      elsif frequency_occurrence == 'equals' && frequency_value == 0
+        !negate ? users_that_did_not_do_event : users_that_did_event
+      elsif frequency_occurrence == 'at_most' && frequency_value == 0
+        !negate ? users_that_did_not_do_event : users_that_did_event
+      else
+        %[
+          SELECT id AS user_id
+          FROM users
+          LEFT JOIN (
+            #{event_counts_by_user}
+          ) matching_users ON users.id = matching_users.user_id
+          WHERE #{negate ? 'NOT' : ''} (
+            IFNULL(event_count, 0) #{frequency_sql}
+          )
+        ]
+      end
+    end
+
+    def users_that_did_event
       %[
-        SELECT id AS user_id
-        FROM users
-        LEFT JOIN (
-          #{event_counts_by_user}
-        ) matching_users ON users.id = matching_users.user_id
-        WHERE #{negate ? 'NOT' : ''} (
-          IFNULL(event_count, 0) #{frequency_sql}
-        )
+        SELECT user_id
+        FROM #{event_counts_table}
+        WHERE event_id = #{db.escape(event)}
+          #{date_range_sql}
       ]
+    end
+
+    def users_that_did_not_do_event
+      "SELECT id AS user_id FROM users WHERE id NOT IN (#{users_that_did_event})"
+    end
+
+    def groups_that_did_event
+      %[
+        SELECT group_id
+        FROM #{event_counts_table}
+        INNER JOIN user_groups USING (user_id)
+        WHERE event_id = #{db.escape(event)}
+          AND user_id NOT IN (#{BLACKLISTED_USERS})
+          #{date_range_sql}
+      ]
+    end
+
+    def groups_that_did_not_do_event
+      "SELECT id AS group_id FROM groups WHERE id NOT IN (#{groups_that_did_event})"
     end
 
     def event_counts_by_user
