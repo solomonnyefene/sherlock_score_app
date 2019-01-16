@@ -81,7 +81,11 @@ module ReportingDB
 
         fields = rows.first.keys
         placeholders = repeat("(#{repeat('?', fields.length)})", rows.length)
-        args = rows.flat_map { |row| row.values_at(*fields) }
+        args = rows.flat_map do |row|
+          row.values_at(*fields).map do |value|
+            value.is_a?(Symbol) ? value.to_s : value
+          end
+        end
 
         @db.query(%[
           INSERT IGNORE INTO #{table} (#{fields.map(&:to_s).join(', ')})
