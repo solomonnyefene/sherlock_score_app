@@ -56,6 +56,7 @@ Rails.application.routes.draw do
     get '/refresh-scores', to: 'tasks#refresh_scores'
     get '/refresh-user-groups', to: 'tasks#refresh_user_groups'
     get '/received-data', to: 'tasks#received_data'
+    get '/trial-expired', to: 'tasks#trial_expired'
   end
 
   namespace :app, defaults: { format: :json } do
