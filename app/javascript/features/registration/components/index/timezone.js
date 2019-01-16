@@ -79,7 +79,7 @@ class Timezone extends React.Component {
       <SidePanelContainer img={plaid}>
         <Title
           title="What time zone are you in?"
-          subtitle="this will help us make product updates at the right time."
+          subtitle="This will help us make product updates at the right time."
         />
         { this.renderForm() }
       </SidePanelContainer>
