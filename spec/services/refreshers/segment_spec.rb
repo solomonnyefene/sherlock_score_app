@@ -8,8 +8,8 @@ RSpec.describe Refreshers::Segment do
   let(:created_at) { Time.now - 2.days }
   let(:refreshed_at) { Time.now - 1.day }
 
-  let(:score) { create(:score) }
   let(:product) { create(:product) }
+  let(:score) { create(:score, product: product) }
   let(:segment) { create(:segment, score: score, product: product, filter_definition: filter_definition, scope: scope, created_at: created_at) }
 
   let(:profile) { fixtures.profile(score.id) }
