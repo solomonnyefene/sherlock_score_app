@@ -206,6 +206,32 @@ RSpec.describe ReportingDB::GroupQueries do
                   expect(subject).to eq [group1_row, group2_row, group3_row]
                 end
 
+                context 'when selecting a subset of groups' do
+                  context 'when selecting one group' do
+                    let(:options) { {group_id: 2} }
+
+                    it 'is the group' do
+                      expect(subject).to eq [group2_row]
+                    end
+                  end
+
+                  context 'when selecting multiple groups' do
+                    let(:options) { {group_id: [1, 2]} }
+
+                    it 'is the groups' do
+                      expect(subject).to eq [group1_row, group2_row]
+                    end
+
+                    context 'when a group is blacklisted' do
+                      before { group1.blacklist }
+
+                      it 'is included' do
+                        expect(subject).to eq [group1_row, group2_row]
+                      end
+                    end
+                  end
+                end
+
                 context 'when including only active groups' do
                   let(:options) { {active_groups: true} }
 

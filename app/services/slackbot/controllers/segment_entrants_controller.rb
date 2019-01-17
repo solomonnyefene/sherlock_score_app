@@ -1,16 +1,17 @@
 module Slackbot
   module Controllers
     class SegmentEntrantsController < Slackbot::Controllers::Base
+      DEFAULT_LIMIT = 100
+
       def index
         # Adds a check that the score belongs to the product since the score ID
         # here is provided over the wire
         if product && score && score.product_id == product.id
           ReportingDB::Connection.for_product(product) do |db|
+
+            # find segments with at least one new entrant yesterday
             segments = score.segments.select do |segment|
-              db.joined_subjects(
-                segment_id: segment.id,
-                profile_id: score.id
-              ).any?
+              segment.history(db, :yesterday).any? { |row| row[:event] == :entry }
             end
 
             if segments.any?
@@ -49,7 +50,7 @@ module Slackbot
                 ]
               )
             else
-              render(text: 'No new entrants today.')
+              render(text: 'No new entrants.')
             end
           end
         else
@@ -62,20 +63,40 @@ module Slackbot
         # segment ID here is provided over the wire
         if product && score && segment && segment.score.product_id == product.id
           ReportingDB::Connection.for_product(product) do |db|
-            subjects = db.joined_subjects(show_params)
 
-            if subjects.any?
+            history = segment.history(db, :yesterday)
+            entry_history = history.select { |row| row[:event] == :entry }
+            new_entrants = entry_history.map { |row| row[:id] }
+
+            if new_entrants.any?
+              subjects = if segment.user_scoped?
+                           db.users(user_id: new_entrants, **show_params)
+                         else
+                           db.groups(
+                             group_id: new_entrants,
+                             display_trait: product.display_trait,
+                             trait_scope: product.display_trait_scope,
+                             **show_params
+                           )
+                         end
+
+              headers = column_headers([
+                segment.scope.titleize,
+                'Score',
+                'Change'
+              ])
+
+              line_items = subjects.map { |subject| line_item_for(subject.symbolize_keys) }
+
               render(
-                text: "There #{subjects.count === 1 ? 'is' : 'are'} #{subjects.count} new #{segment.scope.pluralize(subjects.count)} in #{segment.name} today",
+                text: "There #{subjects.count === 1 ? 'was' : 'were'} #{subjects.count} new #{segment.scope.pluralize(subjects.count)} in #{segment.name} yesterday",
                 attachments: [
                   {
                     fallback: 'Upgrade your Slack client to use messages like these.',
                     color: GREY,
                     mrkdwn: true,
                     mrkdwn_in: ['text'],
-                    text: subjects.reduce(column_headers(%w[User Score Change]) + "\n") do |memo, subject|
-                      memo += line_item_for(subject.deep_symbolize_keys)
-                    end
+                    text: ([headers] + line_items).join("\n")
                   }
                 ]
               )
@@ -91,7 +112,7 @@ module Slackbot
       private
 
       def show_params
-        { segment_id: segment.id, profile_id: score.id }
+        { profile_id: score.id, limit: DEFAULT_LIMIT }
       end
 
       def score
@@ -117,7 +138,7 @@ module Slackbot
                 else
                   link_tag(
                     url: account_link(score.id, subject[:id]),
-                    text: subject[:name]
+                    text: subject[:name] || subject[:tracking_id]
                   )
                 end
 

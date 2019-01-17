@@ -147,6 +147,40 @@ RSpec.describe ReportingDB::UserQueries do
             expect(subject).to eq [user2_row, user1_row, user3_row]
           end
 
+          context 'when asking for a subset of users' do
+            context 'when asking for one user' do
+              let(:options) { {user_id: 1} }
+
+              it 'is a subset of results' do
+                expect(subject).to eq [user1_row]
+              end
+            end
+
+            context 'when asking for multiple users' do
+              let(:options) { {user_id: [1, 2]} }
+
+              it 'is a subset of results' do
+                expect(subject).to eq [user2_row, user1_row]
+              end
+
+              context 'when a user is blacklisted' do
+                before { user1.blacklist }
+
+                it 'they are included in results' do
+                  expect(subject).to eq [user2_row, user1_row]
+                end
+              end
+
+              context 'when a user is part of a blacklisted group' do
+                before { fixtures.group('acme').users(user1).blacklist }
+
+                it 'they are included in results' do
+                  expect(subject).to eq [user2_row, user1_row]
+                end
+              end
+            end
+          end
+
           context 'when limiting results' do
             let(:limit) { 2 }
 
