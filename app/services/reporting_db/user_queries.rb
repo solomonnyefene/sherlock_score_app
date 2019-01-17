@@ -2,7 +2,7 @@ module ReportingDB
   module UserQueries
     include Snippets
 
-    def users(profile_id:, by: 'score', order: 'DESC', limit: 50, offset: 0, segment_id: nil, active_users: false, group_id: nil)
+    def users(profile_id:, by: 'score', order: 'DESC', limit: 50, offset: 0, segment_id: nil, active_users: false, user_id: nil, group_id: nil)
       segment = if segment_id
         %[
           AND users.id IN (
@@ -15,6 +15,17 @@ module ReportingDB
       end
 
       active = 'AND score > 0' if active_users
+
+      users = if user_id.is_a?(Array)
+                "AND users.id IN (#{user_id.map { |id| escape(id) }.join(', ')})"
+              elsif user_id
+                "AND users.id = (#{escape(user_id)})"
+              else
+                %[
+                  AND users.id NOT IN (#{BLACKLISTED_USERS})
+                  AND users.id NOT IN (#{BLACKLISTED_GROUP_USERS})
+                ]
+              end
 
       group = if group_id
         %[
@@ -55,8 +66,7 @@ module ReportingDB
           ON users.id = first_seen.user_id
           AND first_seen.trait_name = '#{CREATED_AT_TRAIT}'
         WHERE profile_id = ?
-          AND users.id NOT IN (#{BLACKLISTED_USERS})
-          AND users.id NOT IN (#{BLACKLISTED_GROUP_USERS})
+          #{users}
           #{segment}
           #{active}
         ORDER BY #{escape(by)} #{escape(order)}, users.id
