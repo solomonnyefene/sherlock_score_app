@@ -39,6 +39,8 @@ class SubscriptionsController < KmAuthenticatedController
       subscription.stripe_subscription_id
     ).delete
 
+    emails = @account&.users&.pluck(:email)
+
     # Update local cache of subscription data and destroy user
     transaction = ActiveRecord::Base.transaction do
       subscription.update(status: 'canceled')
@@ -48,6 +50,8 @@ class SubscriptionsController < KmAuthenticatedController
 
     if transaction
       Devise.sign_out_all_scopes ? sign_out : sign_out(:user)
+
+      SegmentTracker.canceled(emails)
 
       redirect_to after_sign_out_path_for :user, notice: 'Your account has been successfully cancelled. We hope to see you again soon.'
     else

@@ -19,5 +19,11 @@ module Tasks
 
       head :accepted
     end
+
+    def trial_expired
+      TrialExpiredWorker.perform_async
+
+      head :accepted
+    end
   end
 end
