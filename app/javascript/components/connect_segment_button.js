@@ -8,7 +8,7 @@ class ConnectSegmentButton extends Component {
   };
 
   static defaultProps = {
-    redirectUrl: '',
+    redirectUrl: `${process.env.APP_ROOT}/connect-segment-success`,
   };
 
   componentDidMount() {
