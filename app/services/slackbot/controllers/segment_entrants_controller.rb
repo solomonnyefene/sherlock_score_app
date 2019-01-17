@@ -58,6 +58,88 @@ module Slackbot
         end
       end
 
+      def summary
+        # check that the user has access to the requested score
+        if !product || !score || score.product_id != product.id
+          return render_error
+        end
+
+        ReportingDB::Connection.for_product(product) do |db|
+          entry_counts = score.segments.each_with_object({}) do |segment, memo|
+            history = segment.history(db, :yesterday)
+            entry_count = history.count { |row| row[:event] == :entry }
+            memo[segment.id] = entry_count
+          end
+
+          user_segments, account_segments = score.segments.partition(&:user_scoped?)
+
+          user_segment_entrants = user_segments.map { |s| entry_counts[s.id] }.sum
+          account_segment_entrants = user_segments.map { |s| entry_counts[s.id] }.sum
+
+          user_segment_list = user_segments.map do |segment|
+            count = entry_counts[segment.id]
+            "_#{segment.name}_: #{count} new #{'user'.pluralize(count)}"
+          end
+
+          account_segment_list = user_segments.map do |segment|
+            count = entry_counts[segment.id]
+            "_#{segment.name}_: #{count} new #{'account'.pluralize(count)}"
+          end
+
+          attachments = []
+
+          if user_segment_list.present? || account_segment_list.present?
+            if user_segment_list.present?
+              attachments << {
+                fallback: 'Upgrade your Slack client to use messages like these.',
+                color: '#E3E4E6',
+                text: (['*User segments*'] + user_segment_list).join("\n"),
+                mrkdwn: true,
+                mrkdwn_in: ['text'],
+              }
+            end
+
+            if account_segment_list.present?
+              attachments << {
+                fallback: 'Upgrade your Slack client to use messages like these.',
+                color: '#E3E4E6',
+                text: (['*Account segments*'] + account_segment_list).join("\n"),
+                mrkdwn: true,
+                mrkdwn_in: ['text'],
+              }
+            end
+
+            attachments << {
+              fallback: 'Upgrade your Slack client to use messages like these.',
+              color: '#E3E4E6',
+              callback_id: 'segment_entrants_index',
+              attachment_type: 'default',
+              text: 'Want to know more about these users?',
+              actions: [
+                {
+                  name: 'list',
+                  text: 'List by segment',
+                  type: 'button',
+                  value: "#{score.id}"
+                }
+              ]
+            }
+          end
+
+          render(
+            text: [
+              'Good morning, friend!',
+              'We have some updates on your Sherlock segments.',
+              "#{user_segment_entrants} NEW #{'user'.pluralize(user_segment_entrants)}",
+              'and',
+              "#{account_segment_entrants} NEW #{'account'.pluralize(account_segment_entrants)}",
+              'have entered a segment as of today.'
+            ].join(' '),
+            attachments: attachments
+          )
+        end
+      end
+
       def show
         # Adds a check that the segment belongs to the product since the
         # segment ID here is provided over the wire
