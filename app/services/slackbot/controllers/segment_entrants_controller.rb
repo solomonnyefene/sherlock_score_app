@@ -65,13 +65,18 @@ module Slackbot
         end
 
         ReportingDB::Connection.for_product(product) do |db|
-          entry_counts = score.segments.each_with_object({}) do |segment, memo|
+
+          segments = score.segments.for_lookback(score.lookback)
+
+          entry_counts = segments.each_with_object({}) do |segment, memo|
             history = segment.history(db, :yesterday)
             entry_count = history.count { |row| row[:event] == :entry }
             memo[segment.id] = entry_count
           end
 
-          user_segments, account_segments = score.segments.partition(&:user_scoped?)
+          segments_with_new_entrants = score.segments.select  { |s| entry_counts[s.id] > 0 }
+
+          user_segments, account_segments = segments_with_new_entrants.partition(&:user_scoped?)
 
           user_segment_entrants = user_segments.map { |s| entry_counts[s.id] }.sum
           account_segment_entrants = user_segments.map { |s| entry_counts[s.id] }.sum
@@ -114,7 +119,7 @@ module Slackbot
               color: '#E3E4E6',
               callback_id: 'segment_entrants_index',
               attachment_type: 'default',
-              text: 'Want to know more about these users?',
+              text: 'Want to know more about these segments?',
               actions: [
                 {
                   name: 'list',
