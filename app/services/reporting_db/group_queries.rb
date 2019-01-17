@@ -2,7 +2,7 @@ module ReportingDB
   module GroupQueries
     include Snippets
 
-    def groups(profile_id:, display_trait:, trait_scope:, by: 'score', order:'DESC', limit: 50, offset: 0, segment_id: nil, active_groups: false)
+    def groups(profile_id:, display_trait:, trait_scope:, by: 'score', order:'DESC', limit: 50, offset: 0, segment_id: nil, active_groups: false, group_id: nil)
       # FIXME: should this select groups with no users?
       # FIXME: should a group be omitted from results if all its users are blacklisted?
 
@@ -18,6 +18,16 @@ module ReportingDB
       end
 
       active = active_groups ? ' AND active_users > 0 ' : ''
+
+      groups = if group_id.is_a?(Array)
+                 "AND groups.id IN (#{group_id.map { |id| escape(id) }.join(', ')})"
+               elsif group_id
+                 "AND groups.id = (#{escape(group_id)})"
+               else
+                 %[
+                   AND groups.id NOT IN (#{BLACKLISTED_GROUPS})
+                 ]
+               end
 
       query(%[
         SELECT
@@ -67,7 +77,8 @@ module ReportingDB
           WHERE profile_id = ?
           GROUP BY group_id
         ) group_segments ON group_segments.group_id = groups.id
-        WHERE groups.id NOT IN (#{BLACKLISTED_GROUPS})
+        WHERE 1=1
+          #{groups}
           #{active}
           #{segment}
         ORDER BY `#{escape(by)}` #{escape(order)}, groups.id
