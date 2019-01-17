@@ -545,11 +545,22 @@ RSpec.describe ReportingDB::SegmentsQueries do
     let(:start_timestamp) { 1_400_000_000 }
     let(:end_timestamp) { 1_500_000_000 }
     let(:coalesce) { false }
+    let(:leeway) { 0 }
 
     let(:other_profile) { profile.id + 1 }
     let(:other_segment) { segment_id + 1 }
 
-    subject { db.segment_history(scope: scope, profile_id: profile.id, segment_id: segment_id, start_timestamp: start_timestamp, end_timestamp: end_timestamp, coalesce: coalesce) }
+    subject do
+      db.segment_history(
+        scope: scope,
+        profile_id: profile.id,
+        segment_id: segment_id,
+        start_timestamp: start_timestamp,
+        end_timestamp: end_timestamp,
+        coalesce: coalesce,
+        leeway: leeway
+      )
+    end
 
     context 'when looking at user segment history' do
       let(:scope) { :user }
@@ -719,6 +730,15 @@ RSpec.describe ReportingDB::SegmentsQueries do
               {event: :exit,  id: 80},
               {event: :entry, id: 80}
             ]
+          end
+
+          context 'when using leeway' do
+            let(:leeway) { 50_000_000 }
+
+            it 'includes additional events' do
+              expect(subject).to include(event: :exit, id: 1)
+              expect(subject).to include(event: :entry, id: 2)
+            end
           end
         end
 

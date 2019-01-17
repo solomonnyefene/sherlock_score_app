@@ -21,7 +21,11 @@ RSpec.describe 'POST /webhooks/slack/action' do
 
   let!(:event) { fixtures.event('visited site', id = 1) }
 
-  subject { post '/connections/webhooks/slack/action', params: params, as: :json }
+  def post_action
+    post '/connections/webhooks/slack/action', params: params, as: :json
+  end
+
+  subject { post_action }
 
   before do
     allow(Providers::Slack::API).to receive(:new).with(credentials.stringify_keys).and_return(slack)
@@ -563,8 +567,9 @@ RSpec.describe 'POST /webhooks/slack/action' do
   end
 
   context 'when a `/sherlock segments new` command is sent' do
-    let!(:segment) { create(:segment, score: score, product: product) }
-    let(:product) { create(:product) }
+    let(:scope) { 'user' }
+    let!(:segment) { create(:segment, score: score, product: product, scope: scope) }
+    let(:product) { create(:product, timezone: timezone) }
     let(:score) { create(:score, product: product) }
     let(:auth) do
       create(:connection_authorization, {
@@ -595,69 +600,182 @@ RSpec.describe 'POST /webhooks/slack/action' do
       })
     end
 
-    context 'when there are new entrants' do
-      before do
-        fixtures
-          .user('alice@example.com', id = 1)
-          .traits(email: 'alice@example.com')
-          .profiles(score.id)
-          .segment(score.id, segment.id)
-          .events_by_day({ event => -1 })
-      end
+    let!(:user1) { fixtures.user('alice@example.com') }
+    let!(:user2) { fixtures.user('bob@example.com') }
 
-      it 'responds with results' do
+    let(:timezone) { 'US/Pacific' }
+    let(:now) { '2018-01-17T08:23:45-08:00'}
+
+    # bounding timestamps for yesterday (Jan 16th) in PST are [1516089600, 1516176000)
+    let(:start_of_yesterday) { 1516089600 }
+    let(:end_of_yesterday) { 1516176000 }
+
+    subject do
+      Timecop.freeze(now) { post_action }
+    end
+
+    shared_examples_for :no_new_entrants do
+      it 'responds with "No new entrants."' do
         Sidekiq::Testing.inline! do
           subject
 
           expect(slack).to have_received(:respond_with_url).with(response_url, {
-            text: 'Select a segment to see new entrants:',
-            attachments: [
-              {
-                fallback: 'Upgrade your Slack client to use messages like these.',
-                color: '#E3E4E6',
-                attachment_type: 'default',
-                callback_id: 'segment_entrants_show',
-                actions: [
-                  {
-                    name: 'segment_list',
-                    text: 'Select a segment',
-                    type: 'select',
-                    option_groups: [
-                      {
-                        text: 'User segments',
-                        options: [
-                          {
-                            text: segment.name,
-                            value: segment.id,
-                          }
-                        ]
-                      },
-                      {
-                        text: 'Account segments',
-                        options: []
-                      }
-                    ]
-                  }
-                ]
-              }
-            ]
+            text: 'No new entrants.',
           })
         end
       end
     end
 
-    context 'when there are no new entrants' do
-      it 'responds with "No new entrants today."' do
-        Sidekiq::Testing.inline! do
-          subject
+    context 'when there is a user segment' do
+      let(:history) { [] }
 
-          expect(slack).to have_received(:respond_with_url).with(response_url, {
-            text: 'No new entrants today.',
-          })
+      before { fixtures.insert(:user_segment_history, *history) }
+
+      shared_examples_for :new_user_entrants do
+        it 'responds with results' do
+          Sidekiq::Testing.inline! do
+            subject
+
+            expect(slack).to have_received(:respond_with_url).with(response_url, {
+              text: 'Select a segment to see new entrants:',
+              attachments: [
+                {
+                  fallback: 'Upgrade your Slack client to use messages like these.',
+                  color: '#E3E4E6',
+                  attachment_type: 'default',
+                  callback_id: 'segment_entrants_show',
+                  actions: [
+                    {
+                      name: 'segment_list',
+                      text: 'Select a segment',
+                      type: 'select',
+                      option_groups: [
+                        {
+                          text: 'User segments',
+                          options: [
+                            {
+                              text: segment.name,
+                              value: segment.id,
+                            }
+                          ]
+                        },
+                        {
+                          text: 'Account segments',
+                          options: []
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            })
+          end
+        end
+      end
+
+      context 'when there are new entrants' do
+        context 'when there is an entry fully inside the day boundary' do
+          let(:history) do
+            [
+              {
+                profile_id: score.id,
+                segment_id: segment.id,
+                start_timestamp: start_of_yesterday,
+                end_timestamp: start_of_yesterday + 600,
+                event: :entry,
+                user_id: 1
+              }
+            ]
+          end
+
+          it_behaves_like :new_user_entrants
+        end
+
+        context 'when there is an entry outside the day boundary but within the allowed leeway' do
+          let(:history) do
+            [
+              {
+                profile_id: score.id,
+                segment_id: segment.id,
+                start_timestamp: start_of_yesterday - 600,
+                end_timestamp: start_of_yesterday + 600,
+                event: :entry,
+                user_id: 1
+              }
+            ]
+          end
+
+          it_behaves_like :new_user_entrants
+        end
+      end
+
+      context 'when there are no new entrants' do
+        context 'because there is no history' do
+          it_behaves_like :no_new_entrants
+        end
+
+        context 'because there is no history yesterday' do
+          let(:history) do
+            [
+              {
+                profile_id: score.id,
+                segment_id: segment.id,
+                start_timestamp: start_of_yesterday - 3600,
+                end_timestamp: start_of_yesterday,
+                event: :entry,
+                user_id: 1
+              }
+            ]
+          end
+
+          it_behaves_like :no_new_entrants
+        end
+
+        context 'because there are only exits yesterday' do
+          let(:history) do
+            [
+              {
+                profile_id: score.id,
+                segment_id: segment.id,
+                start_timestamp: start_of_yesterday + 600,
+                end_timestamp: start_of_yesterday + 1200,
+                event: :exit,
+                user_id: 1
+              }
+            ]
+          end
+
+          it_behaves_like :no_new_entrants
+        end
+
+        context 'because entries/exits yesterday cancel each other out' do
+          let(:history) do
+            [
+              {
+                profile_id: score.id,
+                segment_id: segment.id,
+                start_timestamp: start_of_yesterday,
+                end_timestamp: start_of_yesterday + 600,
+                event: :entry,
+                user_id: 1
+              },
+              {
+                profile_id: score.id,
+                segment_id: segment.id,
+                start_timestamp: start_of_yesterday + 600,
+                end_timestamp: start_of_yesterday + 1200,
+                event: :exit,
+                user_id: 1
+              }
+            ]
+          end
+
+          it_behaves_like :no_new_entrants
         end
       end
     end
   end
+
 
   context 'when a user selects a segment from a `/sherlock segments new` command' do
     let(:segment) { create(:segment, score: score, product: product) }

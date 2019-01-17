@@ -6,11 +6,10 @@ module Slackbot
         # here is provided over the wire
         if product && score && score.product_id == product.id
           ReportingDB::Connection.for_product(product) do |db|
+
+            # find segments with at least one new entrant yesterday
             segments = score.segments.select do |segment|
-              db.joined_subjects(
-                segment_id: segment.id,
-                profile_id: score.id
-              ).any?
+              segment.history(db, :yesterday).any? { |row| row[:event] == :entry }
             end
 
             if segments.any?
@@ -49,7 +48,7 @@ module Slackbot
                 ]
               )
             else
-              render(text: 'No new entrants today.')
+              render(text: 'No new entrants.')
             end
           end
         else
@@ -66,7 +65,7 @@ module Slackbot
 
             if subjects.any?
               render(
-                text: "There #{subjects.count === 1 ? 'is' : 'are'} #{subjects.count} new #{segment.scope.pluralize(subjects.count)} in #{segment.name} today",
+                text: "There #{subjects.count === 1 ? 'was' : 'were'} #{subjects.count} new #{segment.scope.pluralize(subjects.count)} in #{segment.name}",
                 attachments: [
                   {
                     fallback: 'Upgrade your Slack client to use messages like these.',
