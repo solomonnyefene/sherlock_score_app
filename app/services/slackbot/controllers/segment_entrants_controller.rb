@@ -72,7 +72,12 @@ module Slackbot
               subjects = if segment.user_scoped?
                            db.users(user_id: new_entrants, **show_params)
                          else
-                           raise NotImplementedError
+                           db.groups(
+                             group_id: new_entrants,
+                             display_trait: product.display_trait,
+                             trait_scope: product.display_trait_scope,
+                             **show_params
+                           )
                          end
 
               headers = column_headers([

@@ -1029,6 +1029,59 @@ RSpec.describe 'POST /webhooks/slack/action' do
           end
         end
       end
+
+      context 'when it is an account segment' do
+        let(:scope) { 'account' }
+
+        context 'where there are no new entrants' do
+          it 'responds with no results' do
+            Sidekiq::Testing.inline! do
+              subject
+
+              expect(slack).to have_received(:respond_with_url).with(response_url, {
+                text: 'No results.'
+              })
+            end
+          end
+        end
+
+        context 'when there are new entrants' do
+          before do
+            fixtures.insert(:group_segment_history,
+              {
+                profile_id: score.id,
+                segment_id: segment.id,
+                start_timestamp: start_of_yesterday,
+                end_timestamp: start_of_yesterday + 600,
+                event: :entry,
+                group_id: 10
+              }
+            )
+          end
+
+          it 'responds with results' do
+            Sidekiq::Testing.inline! do
+              subject
+
+              expect(slack).to have_received(:respond_with_url).with(response_url, {
+                text: 'There was 1 new account in My Custom Segment yesterday',
+                attachments: [
+                  {
+                    fallback: 'Upgrade your Slack client to use messages like these.',
+                    color: '#E3E4E6',
+                    mrkdwn: true,
+                    mrkdwn_in: ['text'],
+                    text: [
+                      '*Account | Score | Change*',
+                      "<http://localhost:3000/scores/#{score.id}/accounts/10|ACME Inc.> *62.5* (+31.3)"
+                    ].join("\n")
+                  }
+                ]
+              })
+            end
+          end
+        end
+      end
     end
   end
 
