@@ -95,8 +95,11 @@ module ReportingDB
       ], profile_id, display_trait, display_trait, limit).to_a
     end
 
-    def segment_history(scope:, profile_id:, segment_id:, start_timestamp:, end_timestamp:, coalesce:)
+    def segment_history(scope:, profile_id:, segment_id:, start_timestamp:, end_timestamp:, coalesce:, leeway: 0)
       raise ArgumentError, 'scope must be one of :user, :group' unless %i(user group).include?(scope)
+
+      actual_start = start_timestamp - leeway
+      actual_end = end_timestamp + leeway
 
       results = query(%[
         SELECT event, #{scope}_id id
@@ -106,7 +109,7 @@ module ReportingDB
           AND start_timestamp BETWEEN ? AND ?
           AND end_timestamp BETWEEN ? AND ?
         ORDER BY start_timestamp, id
-      ], profile_id, segment_id, start_timestamp, end_timestamp, start_timestamp, end_timestamp)
+      ], profile_id, segment_id, actual_start, actual_end, actual_start, actual_end)
 
       if coalesce
         last_event_by_id = {}
