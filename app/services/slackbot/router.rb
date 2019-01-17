@@ -53,6 +53,10 @@ module Slackbot
       elsif command.args == %w[segments new]
         { controller: 'Slackbot::Controllers::SegmentEntrantsController', action: 'index' }
 
+      # /sherlock segments summary
+      elsif command.args == %w[segments summary]
+        { controller: 'Slackbot::Controllers::SegmentEntrantsController', action: 'summary' }
+
       else
         default
       end
