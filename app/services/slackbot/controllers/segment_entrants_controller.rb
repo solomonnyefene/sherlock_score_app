@@ -74,7 +74,7 @@ module Slackbot
             memo[segment.id] = entry_count
           end
 
-          segments_with_new_entrants = score.segments.select  { |s| entry_counts[s.id] > 0 }
+          segments_with_new_entrants = segments.select  { |s| entry_counts[s.id] > 0 }
 
           user_segments, account_segments = segments_with_new_entrants.partition(&:user_scoped?)
 
@@ -138,7 +138,7 @@ module Slackbot
               "#{user_segment_entrants} NEW #{'user'.pluralize(user_segment_entrants)}",
               'and',
               "#{account_segment_entrants} NEW #{'account'.pluralize(account_segment_entrants)}",
-              'have entered a segment as of today.'
+              'entered a segment yesterday.'
             ].join(' '),
             attachments: attachments
           )
