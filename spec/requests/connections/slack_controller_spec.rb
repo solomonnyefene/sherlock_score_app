@@ -774,6 +774,157 @@ RSpec.describe 'POST /webhooks/slack/action' do
         end
       end
     end
+
+    context 'when there is an account segment' do
+      let(:scope) { 'account' }
+
+      let(:history) { [] }
+
+      before { fixtures.insert(:group_segment_history, *history) }
+
+      shared_examples_for :new_group_entrants do
+        it 'responds with results' do
+          Sidekiq::Testing.inline! do
+            subject
+
+            expect(slack).to have_received(:respond_with_url).with(response_url, {
+              text: 'Select a segment to see new entrants:',
+              attachments: [
+                {
+                  fallback: 'Upgrade your Slack client to use messages like these.',
+                  color: '#E3E4E6',
+                  attachment_type: 'default',
+                  callback_id: 'segment_entrants_show',
+                  actions: [
+                    {
+                      name: 'segment_list',
+                      text: 'Select a segment',
+                      type: 'select',
+                      option_groups: [
+                        {
+                          text: 'User segments',
+                          options: []
+                        },
+                        {
+                          text: 'Account segments',
+                          options: [
+                            {
+                              text: segment.name,
+                              value: segment.id,
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            })
+          end
+        end
+      end
+
+      context 'when there are new entrants' do
+        context 'when there is an entry fully inside the day boundary' do
+          let(:history) do
+            [
+              {
+                profile_id: score.id,
+                segment_id: segment.id,
+                start_timestamp: start_of_yesterday,
+                end_timestamp: start_of_yesterday + 600,
+                event: :entry,
+                group_id: 1
+              }
+            ]
+          end
+
+          it_behaves_like :new_group_entrants
+        end
+
+        context 'when there is an entry outside the day boundary but within the allowed leeway' do
+          let(:history) do
+            [
+              {
+                profile_id: score.id,
+                segment_id: segment.id,
+                start_timestamp: start_of_yesterday - 600,
+                end_timestamp: start_of_yesterday + 600,
+                event: :entry,
+                group_id: 1
+              }
+            ]
+          end
+
+          it_behaves_like :new_group_entrants
+        end
+      end
+
+      context 'when there are no new entrants' do
+        context 'because there is no history' do
+          it_behaves_like :no_new_entrants
+        end
+
+        context 'because there is no history yesterday' do
+          let(:history) do
+            [
+              {
+                profile_id: score.id,
+                segment_id: segment.id,
+                start_timestamp: start_of_yesterday - 3600,
+                end_timestamp: start_of_yesterday,
+                event: :entry,
+                group_id: 1
+              }
+            ]
+          end
+
+          it_behaves_like :no_new_entrants
+        end
+
+        context 'because there are only exits yesterday' do
+          let(:history) do
+            [
+              {
+                profile_id: score.id,
+                segment_id: segment.id,
+                start_timestamp: start_of_yesterday + 600,
+                end_timestamp: start_of_yesterday + 1200,
+                event: :exit,
+                group_id: 1
+              }
+            ]
+          end
+
+          it_behaves_like :no_new_entrants
+        end
+
+        context 'because entries/exits yesterday cancel each other out' do
+          let(:history) do
+            [
+              {
+                profile_id: score.id,
+                segment_id: segment.id,
+                start_timestamp: start_of_yesterday,
+                end_timestamp: start_of_yesterday + 600,
+                event: :entry,
+                group_id: 1
+              },
+              {
+                profile_id: score.id,
+                segment_id: segment.id,
+                start_timestamp: start_of_yesterday + 600,
+                end_timestamp: start_of_yesterday + 1200,
+                event: :exit,
+                group_id: 1
+              }
+            ]
+          end
+
+          it_behaves_like :no_new_entrants
+        end
+      end
+    end
   end
 
 
