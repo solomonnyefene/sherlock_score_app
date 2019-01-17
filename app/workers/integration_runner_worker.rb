@@ -71,6 +71,10 @@ class IntegrationRunnerWorker
     @score ||= Score.find_by(id: score_id)
   end
 
+  def segments
+    score.segments.for_lookback(score.lookback)
+  end
+
   def product
     @product ||= score&.product
   end
@@ -161,7 +165,7 @@ class IntegrationRunnerWorker
     end
 
     def diffs_by_segment
-      score.segments.user.map do |segment|
+      segments.user.map do |segment|
         {
           segment_id: segment.id,
           segment_kind: segment.default? ? 'default' : 'custom',
