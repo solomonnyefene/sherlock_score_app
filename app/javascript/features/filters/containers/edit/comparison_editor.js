@@ -2,7 +2,7 @@ import React, { Component, } from 'react';
 import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import { injectStores } from 'lib/stores';
-import { noop, find, } from 'lodash';
+import { find, } from 'lodash';
 import ComparisonEditor from 'features/filters/components/edit/comparison_editor';
 import { NUMERIC_MODES, GROUPED_COMPARISON_MODES } from 'features/filters/constants/index';
 
@@ -17,13 +17,7 @@ class ComparisonEditorContainer extends Component {
     filter: MobxTypes.observableObject.isRequired,
     min: PropTypes.number,
     max: PropTypes.number,
-    suggestions: PropTypes.shape({
-      loading: PropTypes.bool,
-      items: PropTypes.arrayOf(PropTypes.shape({
-        label: PropTypes.string,
-        value: PropTypes.string,
-      })),
-    }),
+    getSuggestions: PropTypes.func,
     options: PropTypes.arrayOf(PropTypes.shape({
       label: PropTypes.string,
       options: PropTypes.arrayOf(PropTypes.shape({
@@ -55,8 +49,7 @@ class ComparisonEditorContainer extends Component {
   };
 
   _handleChangeComparisonString = ({ target: { value } }) => {
-    console.log(value)
-    const { filter, min, max, coerceNumeric } = this.props;
+    const { filter, min, max, } = this.props;
     const isNumeric = !!find(NUMERIC_MODES, { key: filter.comparisonMode })
     const bounded = isNumeric ? this._bound(value, min, max) : value;
     const comparisonString = `${bounded}`;
@@ -79,15 +72,15 @@ class ComparisonEditorContainer extends Component {
   };
 
   render () {
-    const { filter, options, suggestions } = this.props;
+    const { filter, options, getSuggestions } = this.props;
     const isNumeric = !!find(NUMERIC_MODES, { key: filter.comparisonMode });
 
     return (
       <ComparisonEditor
+        property={filter.property}
         comparisonMode={filter.comparisonMode}
         comparisonModes={options}
         comparisonString={filter.comparisonString}
-        comparisonStringSuggestions={suggestions}
         comparisonRangeMin={filter.comparisonRangeMin}
         comparisonRangeMax={filter.comparisonRangeMax}
         onChangeComparisonMode={this._handleChangeComparisonMode}
@@ -95,6 +88,7 @@ class ComparisonEditorContainer extends Component {
         onChangeComparisonRangeMin={this._handleChangeComparisonRangeMin}
         onChangeComparisonRangeMax={this._handleChangeComparisonRangeMax}
         isNumeric={isNumeric}
+        getSuggestions={getSuggestions}
       />
     );
   }

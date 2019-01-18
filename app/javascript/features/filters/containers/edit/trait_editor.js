@@ -1,14 +1,16 @@
 import React, { Component, } from 'react';
 import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
+import curry from 'lodash/curry';
 import { injectStores } from 'lib/stores';
-import { noop, curry, } from 'lodash';
 import TraitEditor from 'features/filters/components/edit/trait_editor';
 import ComparisonEditor from 'features/filters/containers/edit/comparison_editor';
-import { ALL_COMPARISON_MODES, DEFAULT_SCOPE, SCOPES, } from 'features/filters/constants/index';
+import { DEFAULT_SCOPE, SCOPES, } from 'features/filters/constants/index';
+import { get } from 'util/request_helpers';
 
 const stores = {
   traitsStore: 'traitsStore',
+  scoresStore: 'scoresStore',
 };
 
 @injectStores(stores)
@@ -17,6 +19,7 @@ class TraitEditorContainer extends Component {
   static propTypes = {
     filter: MobxTypes.observableObject.isRequired,
     traitsStore: MobxTypes.observableObject.isRequired,
+    scoresStore: MobxTypes.observableObject.isRequired,
     scope: PropTypes.oneOf(SCOPES),
   };
 
@@ -28,6 +31,16 @@ class TraitEditorContainer extends Component {
     const { filter } = this.props;
 
     filter.update({ [key]: value });
+  };
+
+  search = (query) => {
+    const trait = this.props.filter.property;
+    const { currentScoreId } = this.props.scoresStore;
+    const escapedQuery = window.encodeURIComponent(query || '');
+    const url = `/app/scores/${currentScoreId}/traits/${trait}/${escapedQuery}`;
+
+    return get(url)
+      .then(response => (response && response.results) || [], () => []);
   };
 
   render () {
@@ -47,7 +60,10 @@ class TraitEditorContainer extends Component {
         onChangeTrait={curriedUpdate('property')}
         onChangeNegate={curriedUpdate('negate')}
       >
-        <ComparisonEditor suggestions={{loading: false, items: []}} filter={filter} />
+        <ComparisonEditor
+          getSuggestions={this.search}
+          filter={filter}
+        />
       </TraitEditor>
     );
   }

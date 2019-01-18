@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import { noop, find } from 'lodash';
 import Select from 'react-select';
-import Creatable from 'react-select/lib/Creatable';
+import AsyncCreatableSelect from 'react-select/lib/AsyncCreatable';
 import { ALL_COMPARISON_MODES } from 'features/filters/constants/index';
 
 import styles from 'features/filters/components/edit/comparison_editor.scss';
@@ -13,16 +13,18 @@ const ComparisonEditor = props => {
     comparisonMode, comparisonModes, comparisonRangeMin, comparisonRangeMax,
     comparisonString, onChangeComparisonMode, onChangeComparisonString,
     onChangeComparisonRangeMin, onChangeComparisonRangeMax,
-    isNumeric, comparisonStringSuggestions
+    isNumeric, getSuggestions, property
   } = props;
   const flattenedOptions = comparisonModes.reduce((memo, group) => {
     return memo.concat(group.options)
   }, []);
   const value = find(flattenedOptions, { value: comparisonMode });
   const valueDefinition = find(ALL_COMPARISON_MODES, { key: comparisonMode });
-  const showSuggestions = comparisonStringSuggestions
-    && comparisonStringSuggestions.items.length
-    && comparisonMode === 'equals';
+
+  const getSuggestionsOptions = inputValue =>
+    getSuggestions(inputValue).then(
+      results => results.map(value => ({ value, label: value }))
+    );
 
   return (
     <div>
@@ -35,15 +37,17 @@ const ComparisonEditor = props => {
       </div>
       {valueDefinition.comparisonString && (
         <div className={styles.field}>
-          {showSuggestions ? (
-            <Creatable
-              options={comparisonStringSuggestions.items}
-              isLoading={comparisonStringSuggestions.loading}
+          {getSuggestions && comparisonMode === 'equals' ? (
+            <AsyncCreatableSelect
+              key={property}
+              defaultOptions
+              allowCreateWhileLoading
               value={{value: comparisonString, label: comparisonString}}
               placeholder="Enter text here"
-              onChange={value => onChangeComparisonString({target: value})}
+              createOptionPosition="first"
+              loadOptions={getSuggestionsOptions}
+              onChange={target => onChangeComparisonString({target})}
               formatCreateLabel={inputValue => inputValue}
-              allowCreateWhileLoading
             />
           ) : (
             <input
@@ -92,6 +96,8 @@ ComparisonEditor.propTypes = {
   onChangeComparisonString: PropTypes.func,
   onChangeComparisonRangeMin: PropTypes.func,
   onChangeComparisonRangeMax: PropTypes.func,
+  getSuggestions: PropTypes.func,
+  property: PropTypes.string,
 };
 
 ComparisonEditor.defaultProps = {
