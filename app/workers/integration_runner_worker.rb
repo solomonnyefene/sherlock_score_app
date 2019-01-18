@@ -166,6 +166,8 @@ class IntegrationRunnerWorker
 
     def slack_params_for(connection)
       {
+        connection_authorization_id: connection.connection_authorization_id,
+        score_id: score_id,
         config: connection.config
       }
     end
@@ -184,7 +186,7 @@ class IntegrationRunnerWorker
     def enrich_params_for(connection)
       case connection.integration.to_sym
       when :slack
-        shared_params(connection).merge(slack_params_for(connection))
+        slack_params_for(connection)
       when :salesforce
         shared_params(connection).merge(salesforce_params_for(connection))
       else
