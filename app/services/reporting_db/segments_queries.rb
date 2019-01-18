@@ -129,5 +129,19 @@ module ReportingDB
         results.map { |row| { event: row['event'].to_sym, id: row['id'] } }
       end
     end
+
+    def trait_values(trait_name, search)
+      query(%[
+        SELECT DISTINCT(last_value) AS value
+        FROM user_traits_with_values
+        WHERE trait_name = ? AND LOWER(last_value) LIKE CONCAT('%', ?, '%')
+        UNION
+        SELECT DISTINCT(last_value) AS value
+        FROM group_traits_with_values
+        WHERE trait_name = ? AND LOWER(last_value) LIKE CONCAT('%', ?, '%')
+        LIMIT 10
+      ], trait_name, search.downcase, trait_name,
+        search.downcase).to_a.map{|trait| trait['value']}
+    end
   end
 end
