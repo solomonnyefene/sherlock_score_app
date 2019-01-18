@@ -28,7 +28,6 @@ class IntegrationRunnerWorker
         "score_id=#{@score_id}",
         "subscription=#{subscription&.id}",
         "is_in_good_standing=#{subscription&.in_good_standing?}",
-        "is_watson=#{subscription&.watson?}",
       ].join(' '))
     end
 
@@ -84,7 +83,7 @@ class IntegrationRunnerWorker
   end
 
   def authorized?
-    subscription&.in_good_standing? && !subscription&.watson?
+    subscription&.in_good_standing?
   end
 
   def with_reporting_db(&_block)
