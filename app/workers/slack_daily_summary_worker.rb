@@ -6,31 +6,93 @@ class SlackDailySummaryWorker
 
     log_channel_count
 
-    channels.each do |channel|
-      log_channel(channel)
+    ReportingDB::Connection.for_product(product) do |db|
+      channels.each do |channel|
+        log_channel(channel)
 
-      response = slack.send_message(
-        channel: channel['id'],
-        text: "Good morning, friend! We have some updates on your Sherlock segments. #{user_segment_entrants} NEW users and #{account_segment_entrants} NEW accounts have entered a segment as of today.",
-        attachments: [
-          {
+        entry_counts = segments.each_with_object({}) do |segment, memo|
+          history = segment.history(db, :yesterday)
+          entry_count = history.count { |row| row[:event] == :entry }
+          memo[segment.id] = entry_count
+        end
+
+        segments_with_new_entrants = segments.select { |s| entry_counts[s.id] > 0 }
+
+        user_segments, account_segments = segments_with_new_entrants.partition(&:user_scoped?)
+
+        user_segment_entrants = user_segments.map { |s| entry_counts[s.id] }.sum
+        account_segment_entrants = user_segments.map { |s| entry_counts[s.id] }.sum
+
+        user_segment_list = user_segments.map do |segment|
+          count = entry_counts[segment.id]
+          "_#{segment.name}_: #{count} new #{'user'.pluralize(count)}"
+        end
+
+        account_segment_list = user_segments.map do |segment|
+          count = entry_counts[segment.id]
+          "_#{segment.name}_: #{count} new #{'account'.pluralize(count)}"
+        end
+
+        attachments = []
+
+        if user_segment_list.present? || account_segment_list.present?
+          if user_segment_list.present?
+            attachments << {
+              fallback: 'Upgrade your Slack client to use messages like these.',
+              color: '#E3E4E6',
+              text: (['*User segments*'] + user_segment_list).join("\n"),
+              mrkdwn: true,
+              mrkdwn_in: ['text'],
+            }
+          end
+
+          if account_segment_list.present?
+            attachments << {
+              fallback: 'Upgrade your Slack client to use messages like these.',
+              color: '#E3E4E6',
+              text: (['*Account segments*'] + account_segment_list).join("\n"),
+              mrkdwn: true,
+              mrkdwn_in: ['text'],
+            }
+          end
+
+          attachments << {
             fallback: 'Upgrade your Slack client to use messages like these.',
             color: '#E3E4E6',
-            text: [
-              user_segments_list,
-              account_segments_list
-            ].join("\n\n"),
+            callback_id: 'segment_entrants_index',
+            attachment_type: 'default',
+            text: 'Want to know more about these segments? type `/sherlock segments new` or click the button below:',
             mrkdwn: true,
             mrkdwn_in: ['text'],
-          },
-          list_by_segment_button
-        ]
-      )
+            actions: [
+              {
+                name: 'list',
+                text: 'List by segment',
+                type: 'button',
+                value: "#{score.id}"
+              }
+            ]
+          }
+        end
 
-      if response.success?
-        log_success(channel)
-      else
-        log_failure(channel, response)
+        response = slack.send_message(
+          channel: channel['id'],
+          text: [
+            'Good morning, friend!',
+            'We have some updates on your Sherlock segments.',
+            "#{user_segment_entrants} NEW #{'user'.pluralize(user_segment_entrants)}",
+            'and',
+            "#{account_segment_entrants} NEW #{'account'.pluralize(account_segment_entrants)}",
+            'entered a segment yesterday.'
+          ].join(' '),
+          attachments: attachments
+        )
+
+        if response.success?
+          log_success(channel)
+        else
+          log_failure(channel, response)
+        end
       end
     end
   end
@@ -43,6 +105,18 @@ class SlackDailySummaryWorker
 
   def slack
     @slack ||= ::Providers::Slack::API.new(credentials)
+  end
+
+  def score
+    @score ||= Score.find_by(id: @result['score_id'])
+  end
+
+  def product
+    score.product
+  end
+
+  def segments
+    score.segments.for_lookback(score.lookback)
   end
 
   def connection_authorization_id
@@ -100,79 +174,5 @@ class SlackDailySummaryWorker
       "status=#{response.status}",
       "body=#{response.body}",
     ].join(' '), :error)
-  end
-
-  # diffs: [
-  #   {
-  #     segment_id: 123,
-  #     segment_kind: 'custom',
-  #     dropped: [],
-  #     joined: []
-  #   }
-  # ]
-  def account_segments
-    @new_account_segments ||= @result['diffs'].map do |diff|
-      segment = Segment.find_by(id: diff['segment_id'])
-
-      if segment&.account_scoped?
-        diff.symbolize_keys.merge(name: segment.name)
-      end
-    end.compact
-  end
-
-  def account_segment_entrants
-    @account_segment_entrants ||= account_segments.reduce(0) do |memo, diff|
-      memo + diff[:joined].to_a.count
-    end
-  end
-
-  def user_segments
-    @new_user_segments ||= @result['diffs'].map do |diff|
-      segment = Segment.find_by(id: diff['segment_id'])
-
-      if segment&.user_scoped?
-        diff.symbolize_keys.merge(name: segment.name)
-      end
-    end.compact
-  end
-
-  def user_segment_entrants
-    @user_segment_entrants ||= user_segments.reduce(0) do |memo, diff|
-      memo + diff[:joined].to_a.count
-    end
-  end
-
-  def user_segments_list
-    return '' unless user_segments.any?
-
-    user_segments.reduce("*User segments*\n") do |memo, diff|
-      memo + "_#{diff[:name]}_ #{diff[:joined].to_a.count} new users"
-    end
-  end
-
-  def account_segments_list
-    return '' unless account_segments.any?
-
-    account_segments.reduce("*Account segments*\n") do |memo, diff|
-      memo + "_#{diff[:name]}_ #{diff[:joined].to_a.count} new accounts"
-    end
-  end
-
-  def list_by_segment_button
-    {
-      fallback: 'Upgrade your Slack client to use messages like these.',
-      color: '#E3E4E6',
-      callback_id: 'segment_entrants_index',
-      attachment_type: 'default',
-      text: 'Want to know more about these users?',
-      actions: [
-        {
-          name: 'list',
-          text: 'List by segment',
-          type: 'button',
-          value: "#{@result['score_id']}"
-        }
-      ]
-    }
   end
 end
