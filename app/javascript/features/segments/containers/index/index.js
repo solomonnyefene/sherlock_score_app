@@ -5,7 +5,6 @@ import { injectStores } from 'lib/stores';
 import Loading from 'components/loading';
 import Index from 'features/segments/components/index/index';
 import { track } from 'util/track';
-import { segmentsEditPath } from 'features/segments/routes/helpers';
 
 import styles from 'features/segments/components/shared/edit.scss';
 
@@ -28,9 +27,6 @@ class IndexContainer extends Component {
     account: PropTypes.shape({
       custom_segments_allowed: PropTypes.number,
     }),
-    subscription: PropTypes.shape({
-      stripe_plan_id: PropTypes.string,
-    }).isRequired
   };
 
   state = {
@@ -69,14 +65,6 @@ class IndexContainer extends Component {
     return <p>{error}</p>;
   }
 
-  // TODO: Remove context once stores implemented, push logic into view model
-  _disallowAccountSegments () {
-    const { subscription: { stripe_plan_id } } = this.context;
-    const plansWithoutAccess = ['watson_monthly', 'watson_annual'];
-
-    return plansWithoutAccess.includes(stripe_plan_id);
-  }
-
   _renderSegments () {
     const { scope, segmentsStore } = this.props;
     const { account: { custom_segments_allowed } } = this.context;
@@ -86,7 +74,6 @@ class IndexContainer extends Component {
       <Index
         scope={scope}
         hasMaxSegments={hasMaxSegments}
-        disallowAccountSegments={this._disallowAccountSegments()}
       />
     );
   }

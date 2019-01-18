@@ -9,7 +9,6 @@ import { injectStores } from 'lib/stores';
 import Stats from 'features/accounts/containers/index/stats';
 import Heading from 'components/layout/heading';
 import AccountSettings from 'features/account_settings/containers/account_settings';
-import Upgrade from 'features/accounts/containers/index/upgrade';
 import Card from 'components/card';
 import styles from './index.scss';
 import TabbedView from 'components/tabbed_view';
@@ -281,14 +280,6 @@ class Accounts extends React.Component {
   }
 
   render() {
-    const plan = this.context.subscription.stripe_plan_id;
-
-    // Trial users will get hit with the pay wall
-    // so we don't worry about them.
-    if (plan === 'watson_monthly' || plan === 'watson_annual') {
-      return <Upgrade />;
-    }
-
     const { product } = this.props;
     const { segments, total_groups, total_active_groups } = this.props.lookup || {};
     const {

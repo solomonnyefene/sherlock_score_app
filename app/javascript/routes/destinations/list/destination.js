@@ -1,5 +1,4 @@
 import React, { Component } from 'react'
-import PropTypes from 'prop-types'
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import classNames from 'classnames'
 import styles from './destination.scss'
@@ -20,41 +19,23 @@ export default class Destination extends Component {
     scoresStore: MobxTypes.observableObject.isRequired,
   };
 
-  static contextTypes = {
-    subscription: PropTypes.shape({
-      status: PropTypes.string,
-      trial_end: PropTypes.string,
-      stripe_plan_id: PropTypes.string
-    }).isRequired
-  }
-
   onConnectClick = e => {
     e.preventDefault()
-    if (this.needsUpgrade()) {
-      return window.location = `/my-account`
-    }
+
     const { name } = this.props.provider
     window.location = `/destinations/auth/${ name }`
   }
+
   onConfigureClick = e => {
     e.preventDefault()
-    if (this.needsUpgrade()) {
-      return window.location = `/my-account`
-    }
+
     const { authorization: { id, integration }, scoresStore } = this.props;
 
     if (id) {
       window.location = `/scores/${scoresStore.currentScoreId}/destinations/${ integration }/configure`
     }
   }
-  needsUpgrade = () => {
-    const { stripe_plan_id } = this.context.subscription
-    const { provider: { name } } = this.props
-    return (
-      name !== 'segment' &&
-      (stripe_plan_id === 'watson_monthly' || stripe_plan_id === 'watson_annual')
-    )
-  }
+
   renderScoreCount = () => {
     const { connections } = this.props.authorization
     const activeConnections = connections.filter(c => c.active)
@@ -73,6 +54,7 @@ export default class Destination extends Component {
       </div>
     )
   }
+
   renderConnect = () => {
     const { readableName } = this.props.provider
     return (
@@ -81,13 +63,7 @@ export default class Destination extends Component {
       </div>
     )
   }
-  renderUpgrade = () => {
-    return (
-      <div className={ styles.right }>
-        <Button onClick={() => { window.location = `/my-account` }}>Upgrade plan for access</Button>
-      </div>
-    )
-  }
+
   render() {
     const {
       authorization: {
@@ -110,11 +86,7 @@ export default class Destination extends Component {
             { description }
           </span>
         </div>
-        { this.needsUpgrade()
-          ? this.renderUpgrade()
-          : !!id
-            ? this.renderScoreCount()
-            : this.renderConnect() }
+        { !!id ? this.renderScoreCount() : this.renderConnect() }
       </div>
     )
   }
