@@ -119,7 +119,9 @@ module Slackbot
               color: '#E3E4E6',
               callback_id: 'segment_entrants_index',
               attachment_type: 'default',
-              text: 'Want to know more about these segments?',
+              text: 'Want to know more about these segments? Type `/sherlock segments new` or click the button below',
+              mrkdwn: true,
+              mrkdwn_in: ['text'],
               actions: [
                 {
                   name: 'list',
