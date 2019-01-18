@@ -83,7 +83,7 @@ Rails.application.routes.draw do
       resources :active_users, only: :show
       resources :active_user_breakdowns, only: [:show]
       resources :activity, only: :show
-      resources :globosearches, only: :show
+      resources :globosearches, only: :show, :constraints => { :id => /[^\/]+/ }
       resources :previews, only: :index
       resources :segments, only: [:index, :create, :update, :destroy]
       resources :segment_queries, only: [:index, :show]
@@ -97,6 +97,7 @@ Rails.application.routes.draw do
       get '/dashboard/top_users', to: 'dashboards#top_users'
       get '/dashboard/top_accounts', to: 'dashboards#top_accounts'
       get '/dashboard/events', to: 'dashboards#event_breakdown'
+      get '/traits/:trait(/:query)', to: 'traits#search', :constraints => { :query => /[^\/]+/ }
     end
   end
 

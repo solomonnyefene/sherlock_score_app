@@ -10,6 +10,7 @@ module ReportingDB
     include ScoresQueries
     include SegmentsQueries
     include SlackbotQueries
+    include TraitQueries
     include Writes
     include GroupQueries
     include IntegrationWorkerQueries
