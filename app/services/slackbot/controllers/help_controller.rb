@@ -11,7 +11,7 @@ module Slackbot
               options: [
                 { text: 'Users', value: 'users' },
                 { text: 'Accounts', value: 'accounts' },
-                # { text: 'Segments', value: 'segments' },
+                { text: 'Segments', value: 'segments' },
               ]
             )
           ]
@@ -43,9 +43,10 @@ module Slackbot
         )
       end
 
-      # Need to figure out how scope will be passed and how to match segment
       def segments_topic
-        render(text: '')
+        render(
+          text: 'See new segment entrants by running `/sherlock segments new`.',
+        )
       end
 
       private

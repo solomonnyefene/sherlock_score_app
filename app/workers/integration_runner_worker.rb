@@ -71,6 +71,10 @@ class IntegrationRunnerWorker
     @score ||= Score.find_by(id: score_id)
   end
 
+  def segments
+    score.segments.for_lookback(score.lookback)
+  end
+
   def product
     @product ||= score&.product
   end
@@ -118,7 +122,7 @@ class IntegrationRunnerWorker
 
     def already_scheduled?(integration)
       Sidekiq::ScheduledSet.new.find do |worker|
-        worker.klass == WORKER[integration] &&
+        worker.klass == WORKER[integration].to_s &&
           worker.args.first['score_id'].to_i == @score_id.to_i
       end.present?
     end
@@ -160,27 +164,9 @@ class IntegrationRunnerWorker
       }
     end
 
-    def diffs_by_segment
-      score.segments.user.map do |segment|
-        {
-          segment_id: segment.id,
-          segment_kind: segment.default? ? 'default' : 'custom',
-          dropped: @db.dropped_subjects(
-            segment_id: segment.id,
-            profile_id: score.id
-          ),
-          joined: @db.joined_subjects(
-            segment_id: segment.id,
-            profile_id: score.id
-          )
-        }
-      end
-    end
-
     def slack_params_for(connection)
       {
-        config: connection.config,
-        diffs: diffs_by_segment
+        config: connection.config
       }
     end
 
