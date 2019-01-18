@@ -88,7 +88,7 @@ class SlackDailySummaryWorker
           attachments: attachments
         )
 
-        if response.success?
+        if response.success? && response.body[:ok]
           log_success(channel)
         else
           log_failure(channel, response)
