@@ -85,7 +85,7 @@ class SlackDailySummaryWorker
             "#{account_segment_entrants} NEW #{'account'.pluralize(account_segment_entrants)}",
             'entered a segment yesterday.'
           ].join(' '),
-          attachments: attachments
+          attachments: attachments.to_json
         )
 
         if response.success? && response.body[:ok]
