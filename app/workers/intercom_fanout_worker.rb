@@ -38,7 +38,7 @@ class IntercomFanoutWorker
 
   def groups_by_id
     @groups_by_id ||= groups.each_with_object({}) do |group, memo|
-      memo[group['id']] = group
+      memo[group['id'].to_i] = group
     end
   end
 
