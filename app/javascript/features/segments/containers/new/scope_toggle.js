@@ -18,27 +18,8 @@ class ScopeToggle extends Component {
     onChange: noop,
   };
 
-  // TODO: Remove context once stores implemented
-  static contextTypes = {
-    subscription: PropTypes.shape({
-      stripe_plan_id: PropTypes.string,
-    }).isRequired
-  };
-
-  // TODO: Remove context once stores implemented, push logic into view model
-  _disallowAccountSegments () {
-    const { subscription: { stripe_plan_id } } = this.context;
-    const plansWithoutAccess = ['watson_monthly', 'watson_annual'];
-
-    return plansWithoutAccess.includes(stripe_plan_id);
-  }
-
   render () {
     const { value, onChange } = this.props;
-
-    if (this._disallowAccountSegments()) {
-      return null;
-    }
 
     return (
       <ReactSelect

@@ -38,14 +38,6 @@ export default class AccountDetails extends Component {
     lookup: {}
   };
 
-  static contextTypes = {
-    subscription: PropTypes.shape({
-      status: PropTypes.string,
-      trial_end: PropTypes.string,
-      stripe_plan_id: PropTypes.string
-    }).isRequired
-  }
-
   constructor (props) {
     super(props);
     
@@ -53,7 +45,6 @@ export default class AccountDetails extends Component {
   }
 
   render () {
-    const { stripe_plan_id } = this.context.subscription
     const { id } = this.props;
 
     const {
@@ -79,11 +70,6 @@ export default class AccountDetails extends Component {
 
     if (name) {
       email = `@${name.toLowerCase().replace(/ /g,'')}.com`;
-    }
-
-    // Trial users will get hit with the pay wall so we don't worry about them.
-    if (stripe_plan_id === 'watson_monthly' || stripe_plan_id === 'watson_annual') {
-      return <Upgrade />
     }
 
     return (

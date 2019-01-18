@@ -20,22 +20,19 @@ class Index extends Component {
   static propTypes = {
     scope: PropTypes.oneOf(SCOPES).isRequired,
     hasMaxSegments: PropTypes.bool,
-    disallowAccountSegments: PropTypes.bool,
   };
 
   static defaultProps = {
     hasMaxSegments: false,
-    disallowAccountSegments: false,
   };
 
   _renderScopeToggle () {
-    const { scope, disallowAccountSegments } = this.props;
+    const { scope } = this.props;
 
     return (
       <Link
         className={styles.scopeToggle}
         to={segmentsPath({ scope: OPPOSITE_SCOPE[scope] })}
-        disabled={disallowAccountSegments}
       >
         Switch to {OPPOSITE_SCOPE[scope]} segments
       </Link>
