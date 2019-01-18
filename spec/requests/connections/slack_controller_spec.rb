@@ -68,6 +68,12 @@ RSpec.describe 'POST /webhooks/slack/action' do
                   name: 'topic',
                   text: 'Accounts',
                   value: 'accounts'
+                },
+                {
+                  type: 'button',
+                  name: 'topic',
+                  text: 'Segments',
+                  value: 'segments'
                 }
               ]
             }
@@ -133,7 +139,7 @@ RSpec.describe 'POST /webhooks/slack/action' do
           subject
 
           expect(slack).to have_received(:respond_with_url).with(response_url, {
-            text: ''
+            text: 'See new segment entrants by running `/sherlock segments new`.'
           })
         end
       end
@@ -178,6 +184,12 @@ RSpec.describe 'POST /webhooks/slack/action' do
                     name: 'topic',
                     text: 'Accounts',
                     value: 'accounts'
+                  },
+                  {
+                    type: 'button',
+                    name: 'topic',
+                    text: 'Segments',
+                    value: 'segments'
                   }
                 ]
               }
@@ -233,6 +245,12 @@ RSpec.describe 'POST /webhooks/slack/action' do
                     name: 'topic',
                     text: 'Accounts',
                     value: 'accounts'
+                  },
+                  {
+                    type: 'button',
+                    name: 'topic',
+                    text: 'Segments',
+                    value: 'segments'
                   }
                 ]
               }
@@ -560,7 +578,7 @@ RSpec.describe 'POST /webhooks/slack/action' do
         subject
 
         expect(slack).to have_received(:respond_with_url).with(response_url, {
-          text: ''
+          text: 'See new segment entrants by running `/sherlock segments new`.'
         })
       end
     end
@@ -1118,6 +1136,12 @@ RSpec.describe 'POST /webhooks/slack/action' do
                   name: 'topic',
                   text: 'Accounts',
                   value: 'accounts'
+                },
+                {
+                  type: 'button',
+                  name: 'topic',
+                  text: 'Segments',
+                  value: 'segments'
                 }
               ]
             }
