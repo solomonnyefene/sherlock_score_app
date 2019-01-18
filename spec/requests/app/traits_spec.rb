@@ -15,7 +15,7 @@ RSpec.describe 'GET /app/scores/:score_id/traits' do
   end
   let(:group) { fixtures.group('123', id = 1) }
   let(:group_traits) do
-    fixtures.group_trat('foo')
+    fixtures.group_trait('foo')
     group.traits(foo: 'bar')
   end
 

@@ -10,7 +10,6 @@ module ReportingDB
       end
     end
 
-
     def user_trait_values(trait_name, search)
       query(%[
         SELECT DISTINCT(last_value) AS value
@@ -18,7 +17,7 @@ module ReportingDB
         WHERE trait_name = ?
           AND LOWER(last_value) LIKE CONCAT('%', ?, '%')
         LIMIT 10
-      ], trait_name, search.downcase).to_a.map{|trait| trait['value']}
+      ], trait_name, search.downcase).pluck('value')
     end
 
     def group_trait_values(trait_name, search)
@@ -28,7 +27,7 @@ module ReportingDB
         WHERE trait_name = ?
           AND LOWER(last_value) LIKE CONCAT('%', ?, '%')
         LIMIT 10
-      ], trait_name, search.downcase).to_a.map{|trait| trait['value']}
+      ], trait_name, search.downcase).pluck('value')
     end
   end
 end

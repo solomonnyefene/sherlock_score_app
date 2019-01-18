@@ -34,7 +34,7 @@ class TraitEditorContainer extends Component {
   };
 
   search = (query) => {
-    const trait = this.props.filter.property;
+    const trait = window.encodeURIComponent(this.props.filter.property);
     const { scope } = this.props;
     const { currentScoreId } = this.props.scoresStore;
     const escapedQuery = window.encodeURIComponent(query || '');
