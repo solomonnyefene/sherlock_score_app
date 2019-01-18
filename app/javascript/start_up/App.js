@@ -108,7 +108,7 @@ class App extends Component {
     }
 
     if (!integrated_segment) {
-      return <ConnectSegment apiKey={km_key} />
+      return <ConnectSegment apiKey={km_key} />;
     }
 
     if (!hasData) {

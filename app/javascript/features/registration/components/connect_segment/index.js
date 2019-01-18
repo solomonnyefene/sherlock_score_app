@@ -1,4 +1,5 @@
 import React, { Fragment } from 'react';
+import PropTypes from 'prop-types';
 import Collapse, { Panel } from 'rc-collapse';
 import 'rc-collapse/assets/index.css';
 
@@ -16,6 +17,10 @@ const CollapseHeader = () => (
 );
 
 class ConnectSegment extends React.Component {
+  static propTypes = {
+    apiKey: PropTypes.string.isRequired,
+  };
+
   constructor(props) {
     super(props);
 
@@ -43,37 +48,31 @@ class ConnectSegment extends React.Component {
     );
   };
 
-  renderHelperText = () => {
-    const {
-      apiKey,
-    } = this.props;
-
-    return (
-      <Collapse className={styles.collapse}>
-        <Panel
-          showArrow={false}
-          header={<CollapseHeader />}
-          headerClass={styles.collapseHeader}
-        >
-          <div className={styles.collapseContent}>
-            <p>
-              Teams use <a href="https://segment.com/" target="_blank">Segment</a> to send data to apps
-              they're using. Currently, we only accept data from Segment. If you're not sure whether your
-              team is using Segment, you should ask a member of your <strong> product team.</strong>
-            </p>
-            <h6>But what should I say?</h6>
-            <p className={styles.quote}>{
-              <Fragment>
-                Hey [product person], are we using Segment? If we are, I'd like to try out a product
-                called <a href="https://www.sherlockscore.com/" target="_blank"> Sherlock</a>.
-                Would you mind enabling with our production data? The API key is XXX. Thanks!
-              </Fragment>
-            }</p>
-          </div>
-        </Panel>
-      </Collapse>
-    );
-  };
+  renderHelperText = () => (
+    <Collapse className={styles.collapse}>
+      <Panel
+        showArrow={false}
+        header={<CollapseHeader />}
+        headerClass={styles.collapseHeader}
+      >
+        <div className={styles.collapseContent}>
+          <p>
+            Teams use <a href="https://segment.com/" target="_blank">Segment</a> to send data to apps
+            they're using. Currently, we only accept data from Segment. If you're not sure whether your
+            team is using Segment, you should ask a member of your <strong> product team.</strong>
+          </p>
+          <h6>But what should I say?</h6>
+          <p className={styles.quote}>{
+            <Fragment>
+              Hey [product person], are we using Segment? If we are, I'd like to try out a product
+              called <a href="https://www.sherlockscore.com/" target="_blank"> Sherlock</a>.
+              Would you mind enabling with our production data? The API key is XXX. Thanks!
+            </Fragment>
+          }</p>
+        </div>
+      </Panel>
+    </Collapse>
+  );
 
   render() {
     return (
