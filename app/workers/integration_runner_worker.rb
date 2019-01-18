@@ -146,11 +146,13 @@ class IntegrationRunnerWorker
     end
 
     def enrich_with_segment_names(subjects)
-      subjects.map do |subject|
-        segment_ids = subject['segments'].to_s.split(',')
-        segment_names = score.segments.where(id: segment_ids).pluck(:name)
+      segment_names = score.segments.pluck(:id, :name).each_with_object({}) do |(id, name), memo|
+        memo[id] = name
+      end
 
-        subject.merge('segments' => segment_names)
+      subjects.map do |subject|
+        names = subject['segments'].to_s.split(',').map { |id| segment_names[id.to_i] }
+        subject.merge('segments' => names)
       end
     end
 
