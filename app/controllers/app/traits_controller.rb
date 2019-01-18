@@ -6,7 +6,11 @@ module App
       authorize! :read, @score
 
       ReportingDB::Connection.for_product(@score.product) do |db|
-        @results = db.trait_values(params[:trait], params[:query] || '')
+        if !params[:scope] || !params[:trait]
+          render_error status: 400, messages: ['Missing required params']
+        end
+
+        @results = db.trait_values(params[:scope], params[:trait], params[:query] || '')
 
         if @results.empty?
           render_error status: 404, messages: ['Unable to find trait values for query']
