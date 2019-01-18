@@ -24,12 +24,12 @@
   height: 25px;
   width: 25px;
   animation: bounce 1.5s infinite ease;
+}
 
-  &.small {
-    height: 10px;
-    width: 10px;
-    background-color: $primaryButton;
-  }
+.dot.small {
+  height: 10px;
+  width: 10px;
+  background-color: $primaryButton;
 }
 
 .dot:nth-child(4) {
