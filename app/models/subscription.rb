@@ -27,8 +27,4 @@ class Subscription < ApplicationRecord
   def in_good_standing?
     !cancelled? && !paywalled?
   end
-
-  def watson?
-    ['watson_monthly', 'watson_annual'].include?(self.stripe_plan_id)
-  end
 end
