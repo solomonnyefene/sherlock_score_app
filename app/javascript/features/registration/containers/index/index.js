@@ -1,4 +1,6 @@
 import React from 'react';
+import PropTypes from 'prop-types';
+import { PropTypes as MobxTypes } from 'mobx-react';
 import merge from 'lodash/merge';
 
 import { injectStores } from 'lib/stores';
@@ -11,6 +13,16 @@ const stores = {
 
 @injectStores(stores)
 class Registration extends React.Component {
+  static propTypes = {
+    registrationsStore: MobxTypes.observableObject.isRequired,
+    timezones: PropTypes.arrayOf(
+      PropTypes.shape({
+        label: PropTypes.string,
+        value: PropTypes.string,
+      })
+    ).isRequired,
+  };
+
   constructor(props) {
     super(props);
 

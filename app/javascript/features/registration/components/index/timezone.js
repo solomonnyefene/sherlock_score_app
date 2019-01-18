@@ -15,10 +15,18 @@ import SidePanelContainer from 'features/registration/components/shared/side_pan
 
 class Timezone extends React.Component {
   static propTypes = {
+    timezones: PropTypes.arrayOf(
+      PropTypes.shape({
+        label: PropTypes.string,
+        value: PropTypes.string,
+      })
+    ).isRequired,
+    loading: PropTypes.bool,
     onSubmit: PropTypes.func,
   };
 
   static defaultProps = {
+    loading: false,
     onSubmit: noop,
   };
 

@@ -1,14 +1,13 @@
 import React from 'react';
+import PropTypes from 'prop-types';
 
-import { injectStores } from 'lib/stores';
 import ConnectSegmentComponent from 'features/registration/components/connect_segment';
 
-const stores = {
-  registrationsStore: 'registrationsStore',
-};
-
-@injectStores(stores)
 class ConnectSegment extends React.Component {
+  static propTypes = {
+    apiKey: PropTypes.string.isRequired,
+  };
+
   render() {
     const { apiKey } = this.props;
 
