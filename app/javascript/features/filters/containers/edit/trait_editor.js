@@ -47,7 +47,7 @@ class TraitEditorContainer extends Component {
         onChangeTrait={curriedUpdate('property')}
         onChangeNegate={curriedUpdate('negate')}
       >
-        <ComparisonEditor filter={filter} />
+        <ComparisonEditor suggestions={{loading: false, items: []}} filter={filter} />
       </TraitEditor>
     );
   }

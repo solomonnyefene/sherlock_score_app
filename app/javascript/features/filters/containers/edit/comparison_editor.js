@@ -17,6 +17,13 @@ class ComparisonEditorContainer extends Component {
     filter: MobxTypes.observableObject.isRequired,
     min: PropTypes.number,
     max: PropTypes.number,
+    suggestions: PropTypes.shape({
+      loading: PropTypes.bool,
+      items: PropTypes.arrayOf(PropTypes.shape({
+        label: PropTypes.string,
+        value: PropTypes.string,
+      })),
+    }),
     options: PropTypes.arrayOf(PropTypes.shape({
       label: PropTypes.string,
       options: PropTypes.arrayOf(PropTypes.shape({
@@ -48,6 +55,7 @@ class ComparisonEditorContainer extends Component {
   };
 
   _handleChangeComparisonString = ({ target: { value } }) => {
+    console.log(value)
     const { filter, min, max, coerceNumeric } = this.props;
     const isNumeric = !!find(NUMERIC_MODES, { key: filter.comparisonMode })
     const bounded = isNumeric ? this._bound(value, min, max) : value;
@@ -71,7 +79,7 @@ class ComparisonEditorContainer extends Component {
   };
 
   render () {
-    const { filter, options } = this.props;
+    const { filter, options, suggestions } = this.props;
     const isNumeric = !!find(NUMERIC_MODES, { key: filter.comparisonMode });
 
     return (
@@ -79,6 +87,7 @@ class ComparisonEditorContainer extends Component {
         comparisonMode={filter.comparisonMode}
         comparisonModes={options}
         comparisonString={filter.comparisonString}
+        comparisonStringSuggestions={suggestions}
         comparisonRangeMin={filter.comparisonRangeMin}
         comparisonRangeMax={filter.comparisonRangeMax}
         onChangeComparisonMode={this._handleChangeComparisonMode}
