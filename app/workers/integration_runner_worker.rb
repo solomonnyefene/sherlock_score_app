@@ -164,27 +164,9 @@ class IntegrationRunnerWorker
       }
     end
 
-    def diffs_by_segment
-      segments.user.map do |segment|
-        {
-          segment_id: segment.id,
-          segment_kind: segment.default? ? 'default' : 'custom',
-          dropped: @db.dropped_subjects(
-            segment_id: segment.id,
-            profile_id: score.id
-          ),
-          joined: @db.joined_subjects(
-            segment_id: segment.id,
-            profile_id: score.id
-          )
-        }
-      end
-    end
-
     def slack_params_for(connection)
       {
-        config: connection.config,
-        diffs: diffs_by_segment
+        config: connection.config
       }
     end
 
