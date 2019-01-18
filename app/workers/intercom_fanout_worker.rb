@@ -24,7 +24,7 @@ class IntercomFanoutWorker
 
   def companies_for_user(user)
     user['groups'].to_s.split(',').each_with_object([]) do |group_id, memo|
-      group = groups.find { |g| g['id'].to_i == group_id.to_i }
+      group = groups_by_id[group_id.to_i]
 
       if group
         memo.push({
@@ -33,6 +33,12 @@ class IntercomFanoutWorker
           custom_attributes: custom_attributes_for(group)
         })
       end
+    end
+  end
+
+  def groups_by_id
+    @groups_by_id ||= groups.each_with_object({}) do |group, memo|
+      memo[group['id'].to_i] = group
     end
   end
 
