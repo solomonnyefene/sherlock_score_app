@@ -1,5 +1,6 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
+import { noop } from 'lodash';
 import { toJS } from 'mobx';
 import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import { withRouter } from 'react-router-dom';
@@ -10,6 +11,8 @@ const GENERAL_ERROR = 'There was a problem updating your score.';
 
 const stores = {
   scoresStore: 'scoresStore',
+  traitsStore: 'traitsStore',
+  eventsStore: 'eventsStore'
 };
 
 @withRouter
@@ -20,6 +23,8 @@ class EditContainer extends Component {
     id: PropTypes.string.isRequired,
     product: PropTypes.object.isRequired,
     scoresStore: MobxTypes.observableObject.isRequired,
+    traitsStore: MobxTypes.observableObject.isRequired,
+    eventsStore: MobxTypes.observableObject.isRequired,
     history: PropTypes.object.isRequired,
   };
 
@@ -27,6 +32,26 @@ class EditContainer extends Component {
     loading: false,
     error: null,
   };
+
+  componentDidMount () {
+    const { eventsStore, traitsStore } = this.props;
+
+    this._load(() => (
+      eventsStore.events.loadEvents().then(() => (
+        traitsStore.traits.loadTraits()
+      ))
+    ));
+  }
+
+  _load (fn, onSuccess = noop) {
+    this.setState({ loading: true, error: null }, () => {
+      fn().then(response => {
+        this.setState({ loading: false, error: null }, () => onSuccess(response));
+      }).catch(message => {
+        this.setState({ loading: false, error: message });
+      })
+    });
+  }
 
   _handleCancel = () => {
     this._handleChange(score => score.load());
