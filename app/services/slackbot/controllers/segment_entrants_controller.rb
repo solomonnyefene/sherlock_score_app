@@ -178,7 +178,7 @@ module Slackbot
               line_items = subjects.map { |subject| line_item_for(subject.symbolize_keys) }
 
               render(
-                text: "#{subjects.count} new #{segment.scope.pluralize(subjects.count)} entered the `#{segment.name}‘ segment yesterday",
+                text: "#{subjects.count} new #{segment.scope.pluralize(subjects.count)} entered the ‘#{segment.name}’ segment yesterday",
                 attachments: [
                   {
                     fallback: 'Upgrade your Slack client to use messages like these.',

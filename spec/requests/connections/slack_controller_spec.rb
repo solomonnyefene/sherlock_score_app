@@ -1028,7 +1028,7 @@ RSpec.describe 'POST /webhooks/slack/action' do
               subject
 
               expect(slack).to have_received(:respond_with_url).with(response_url, {
-                text: '2 new users entered the `My Custom Segment‘ segment yesterday',
+                text: '2 new users entered the ‘My Custom Segment’ segment yesterday',
                 attachments: [
                   {
                     fallback: 'Upgrade your Slack client to use messages like these.',
@@ -1082,7 +1082,7 @@ RSpec.describe 'POST /webhooks/slack/action' do
               subject
 
               expect(slack).to have_received(:respond_with_url).with(response_url, {
-                text: '1 new account entered the `My Custom Segment‘ segment yesterday',
+                text: '1 new account entered the ‘My Custom Segment’ segment yesterday',
                 attachments: [
                   {
                     fallback: 'Upgrade your Slack client to use messages like these.',
