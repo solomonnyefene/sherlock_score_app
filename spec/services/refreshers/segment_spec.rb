@@ -57,7 +57,7 @@ RSpec.describe Refreshers::Segment do
 
           subject
 
-          expect(segment.refreshed_at).to eq refreshed_at
+          expect(segment.refreshed_at).to eq refreshed_at.utc.change(usec: 0)
         end
       end
 
