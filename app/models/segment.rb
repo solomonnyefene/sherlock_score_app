@@ -77,10 +77,8 @@ class Segment < ApplicationRecord
   def self.for_lookback(lookback)
     where(%[
       segments.default = false OR
-      (
-        segments.name NOT LIKE '✨ New%' OR
-        filter_definition::text ~ 'preset":"last_#{lookback}'
-      )
+      segments.name NOT LIKE '✨ New%' OR
+      segments.filter_definition LIKE '%preset":"last_#{lookback}%'
     ])
   end
 
