@@ -84,6 +84,9 @@ class App extends Component {
       hasData,
       product,
       scoresStore,
+      user: {
+        user_role,
+      },
       subscription: {
         status,
         paywalled,
@@ -112,7 +115,7 @@ class App extends Component {
     }
 
     if (!hasData) {
-      return <NoDataYet />;
+      return <NoDataYet userRole={user_role} />;
     }
 
     if (!score) {
