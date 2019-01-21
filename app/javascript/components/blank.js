@@ -1,10 +1,18 @@
 import React, { Component } from 'react';
+import PropTypes from 'prop-types';
 
 import styles from './blank.scss';
 import ConnectSegmentLoading from 'components/connect_segment_loading';
+import ExternalResourceContainer from 'components/external_resource/containers';
 
 export default class Blank extends Component {
+  static propTypes = {
+    userRole: PropTypes.string.isRequired,
+  };
+
   render () {
+    const { userRole } = this.props;
+
     return (
       <div className={styles.container}>
         <div className={styles.card}>
@@ -20,6 +28,7 @@ export default class Blank extends Component {
                 In the meantime, here are some resources:
               </p>
           </div>
+          <ExternalResourceContainer userRole={userRole} />
         </div>
       </div>
     );
