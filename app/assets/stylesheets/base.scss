@@ -37,12 +37,10 @@ main {
 
   .left-panel {
     height: 100%;
-    min-width: $leftPanelWidth;
-
-    img {
-      height: 100%;
-      max-width: $leftPanelWidth;
-    }
+    width: $leftPanelWidth;
+    background-image: url('onboarding_bg.png');
+    background-size: cover;
+    background-repeat: no-repeat;
 
     .overlay {
       display: flex;
