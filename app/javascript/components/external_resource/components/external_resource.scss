@@ -1,0 +1,30 @@
+.container {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  width: 100%;
+  margin-top: 50px;
+
+  .card {
+    width: 300px;
+    margin: 0 30px;
+    border: 1px solid #CEDBDB;
+    cursor: pointer;
+
+    .thumbnail {
+      height: 150px;
+      background-size: cover;
+      border-bottom: 1px solid #CEDBDB;
+    }
+
+    .title {
+      display: flex;
+      align-items: center;
+      min-height: 75px;
+      padding: 20px;
+      text-align: center;
+      font-weight: bold;
+      line-height: 20px;
+    }
+  }
+}
