@@ -14,7 +14,7 @@ class ExternalResource extends React.Component {
   };
 
   handleClick = url => {
-    window.open(url, '_blank');
+    return url ? window.open(url, '_blank') : null;
   };
 
   render () {
