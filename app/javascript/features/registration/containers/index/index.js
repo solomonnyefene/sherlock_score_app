@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import { PropTypes as MobxTypes } from 'mobx-react';
 import merge from 'lodash/merge';
 
+import { track } from 'util/track';
 import { injectStores } from 'lib/stores';
 import Index from 'features/registration/components/index';
 import Timezone from 'features/registration/components/index/timezone';
@@ -52,12 +53,31 @@ class Registration extends React.Component {
   };
 
   handlePersist = () => {
+    const {
+      user: {
+        email,
+        name,
+        user_role,
+        created_at,
+        account_id,
+        subscription_status,
+      },
+    } = this.props;
+
     this.setState({
       loading: true,
     });
 
     this.persistRegistration()
       .then(() => this.persistProduct())
+      .then(() => track('Account sign up', {
+        'email': email,
+        'name': name,
+        'CreatedAt': created_at,
+        'User status': subscription_status,
+        'Role': user_role,
+        'GroupID': account_id,
+      }))
       .then(() => window.location.reload());
   };
 

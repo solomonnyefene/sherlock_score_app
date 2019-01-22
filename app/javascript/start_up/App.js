@@ -84,9 +84,7 @@ class App extends Component {
       hasData,
       product,
       scoresStore,
-      user: {
-        user_role,
-      },
+      user,
       subscription: {
         status,
         paywalled,
@@ -95,6 +93,7 @@ class App extends Component {
     } = this.props;
 
     const score = scoresStore.currentScore;
+    const { user_role } = user;
     const {
       attributes: {
         km_key,
@@ -107,7 +106,12 @@ class App extends Component {
     }
 
     if (!status) {
-      return <Registration timezones={timezones} />;
+      return (
+        <Registration
+          user={user}
+          timezones={timezones}
+        />
+      );
     }
 
     if (!integrated_segment) {
