@@ -3,8 +3,8 @@ import PropTypes from 'prop-types';
 import map from 'lodash/map';
 import extend from 'lodash/extend';
 
+import styles from './index.scss';
 import { getPost } from 'util/wordpress_helpers';
-import plaid from '../../../../assets/images/onboarding_plaid.png';
 import ExternalResourceList from 'components/external_resource/components/external_resource_list';
 
 const BASE_POSTS = [
@@ -26,8 +26,12 @@ const OTHER_POSTS = [
 
 const EMPTY_POST = {
   link: '',
-  title: 'Loading...',
-  image: plaid,
+  title: (
+    <div className={styles.container}>
+      <div className={styles.bar} />
+      <div className={styles.bar} />
+    </div>
+  ),
 };
 
 class ExternalResourceContainer extends React.Component {
