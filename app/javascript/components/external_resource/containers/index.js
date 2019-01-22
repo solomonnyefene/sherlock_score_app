@@ -1,8 +1,10 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import map from 'lodash/map';
+import extend from 'lodash/extend';
 
 import { getPost } from 'util/wordpress_helpers';
+import plaid from '../../../../assets/images/onboarding_plaid.png';
 import ExternalResourceList from 'components/external_resource/components/external_resource_list';
 
 const BASE_POSTS = [
@@ -22,13 +24,23 @@ const OTHER_POSTS = [
   39,
 ];
 
+const EMPTY_POST = {
+  link: '',
+  title: 'Loading...',
+  image: plaid,
+};
+
 class ExternalResourceContainer extends React.Component {
   static propTypes = {
     userRole: PropTypes.string.isRequired,
   };
 
   state = {
-    posts: [],
+    posts: [
+      extend({ id: 0 }, EMPTY_POST),
+      extend({ id: 1 }, EMPTY_POST),
+      extend({ id: 2 }, EMPTY_POST),
+    ],
   };
 
   async componentDidMount() {
