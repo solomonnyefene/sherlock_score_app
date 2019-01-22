@@ -6,10 +6,13 @@ import styles from './external_resource.scss';
 class ExternalResource extends React.Component {
   static propTypes = {
     post: PropTypes.shape({
+      title: PropTypes.oneOfType([
+        PropTypes.string,
+        PropTypes.element,
+      ]).isRequired,
       id: PropTypes.number.isRequired,
       link: PropTypes.string.isRequired,
-      title: PropTypes.string.isRequired,
-      image: PropTypes.string.isRequired,
+      image: PropTypes.string,
     }).isRequired,
   };
 
