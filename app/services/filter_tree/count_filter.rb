@@ -71,7 +71,6 @@ module FilterTree
 
     def active_users_sql
       # FIXME: test me!
-      # FIXME: blacklisted users should be excluded from the subquery
       # FIXME: groups with zero (active) users aren't considered
       %[
         SELECT group_id
@@ -80,8 +79,9 @@ module FilterTree
           FROM user_groups
           INNER JOIN user_event_scores_by_day USING(user_id)
           WHERE profile_id = #{db.escape(score_id)}
+            AND user_id NOT IN (#{BLACKLISTED_USERS})
             AND score > 0
-            AND days_since_epoch >= #{today} - #{db.escape(score&.lookback || 7)}
+            AND days_since_epoch >= #{today} - #{db.escape(score.lookback)}
             AND days_since_epoch < #{today}
           GROUP BY group_id
           HAVING count #{comparison_sql}

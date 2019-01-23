@@ -478,6 +478,14 @@ RSpec.describe FilterTree::CountFilter do
                   xit 'is a list of groups with no active users' do
                     expect(subject).to eq [3, 4]
                   end
+
+                  context 'when a group has all of its users blacklisted' do
+                    before { user3.blacklist }
+
+                    xit 'is omitted' do
+                      expect(subject).to eq [2, 3, 4]
+                    end
+                  end
                 end
 
                 context 'when the value is one' do
@@ -485,6 +493,14 @@ RSpec.describe FilterTree::CountFilter do
 
                   it 'is a list of groups with one active users' do
                     expect(subject).to eq [2]
+                  end
+
+                  context 'when a user is blacklisted' do
+                    before { user2.blacklist }
+
+                    it 'is omitted' do
+                      expect(subject).to eq [1, 2]
+                    end
                   end
                 end
 
