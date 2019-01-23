@@ -169,226 +169,237 @@ RSpec.describe FilterTree::CountFilter do
           let!(:group2) { fixtures.group('abc', id = 2).users(user3) }
           let!(:group3) { fixtures.group('xyz', id = 3) }
 
-          context 'when comparison mode is omitted' do
-            it 'is all groups' do
+          context 'when the users are not part of the profile' do
+            it 'is a list of all groups' do
+              # note: if comparison mode is omitted, it matches groups with >= 0 total users, which is all groups
               expect(subject).to eq [1, 2, 3]
             end
           end
 
-          context 'when the comparison mode is "equals"' do
-            let(:options) do
-              {
-                comparisonMode: 'equals',
-                comparisonString: value
-              }
+          context 'when the users are part of the profile' do
+            before { fixtures.profile(score.id).users(user1, user2, user3, user4) }
+
+            context 'when comparison mode is omitted' do
+              it 'is all groups' do
+                expect(subject).to eq [1, 2, 3]
+              end
             end
 
-            context 'when the value is zero' do
-              let(:value) { 0 }
-
-              it 'is a list of groups with no users' do
-                expect(subject).to eq [3]
+            context 'when the comparison mode is "equals"' do
+              let(:options) do
+                {
+                  comparisonMode: 'equals',
+                  comparisonString: value
+                }
               end
 
-              context 'when the blacklist fully eliminates users from a group' do
-                before { user3.blacklist }
+              context 'when the value is zero' do
+                let(:value) { 0 }
 
-                it 'is a list of groups with no (non-blacklisted) users' do
+                it 'is a list of groups with no users' do
+                  expect(subject).to eq [3]
+                end
+
+                context 'when the blacklist fully eliminates users from a group' do
+                  before { user3.blacklist }
+
+                  it 'is a list of groups with no (non-blacklisted) users' do
+                    expect(subject).to eq [2, 3]
+                  end
+                end
+              end
+
+              context 'when the value is one' do
+                let(:value) { 1 }
+
+                it 'is a list of groups with one user' do
+                  expect(subject).to eq [2]
+                end
+
+                context 'when a user is blacklisted' do
+                  before { user2.blacklist }
+
+                  it 'is a list of groups with one (non-blacklisted) user' do
+                    expect(subject).to eq [1, 2]
+                  end
+                end
+              end
+
+              context 'when the value is two' do
+                let(:value) { 2 }
+
+                it 'is a list of groups with two users' do
+                  expect(subject).to eq [1]
+                end
+              end
+            end
+
+            context 'when the comparison mode is "greater_than"' do
+              let(:options) do
+                {
+                  comparisonMode: 'greater_than',
+                  comparisonString: value
+                }
+              end
+
+              context 'when the value is zero' do
+                let(:value) { 0 }
+
+                it 'is a list of groups with more than zero users' do
+                  expect(subject).to eq [1, 2]
+                end
+              end
+
+              context 'when the value is one' do
+                let(:value) { 1 }
+
+                it 'is a list of groups with more than one user' do
+                  expect(subject).to eq [1]
+                end
+              end
+
+              context 'when the value is two' do
+                let(:value) { 2 }
+
+                it 'is a list of groups with more than two users' do
+                  expect(subject).to be_empty
+                end
+              end
+            end
+
+            context 'when the comparison mode is "less_than"' do
+              let(:options) do
+                {
+                  comparisonMode: 'less_than',
+                  comparisonString: value
+                }
+              end
+
+              context 'when the value is zero' do
+                let(:value) { 0 }
+
+                it 'is a list of groups with less than zero users' do
+                  expect(subject).to be_empty
+                end
+              end
+
+              context 'when the value is one' do
+                let(:value) { 1 }
+
+                it 'is a list of groups with less than one user' do
+                  expect(subject).to eq [3]
+                end
+              end
+
+              context 'when the value is two' do
+                let(:value) { 2 }
+
+                it 'is a list of groups with less than two users' do
                   expect(subject).to eq [2, 3]
                 end
               end
             end
 
-            context 'when the value is one' do
-              let(:value) { 1 }
-
-              it 'is a list of groups with one user' do
-                expect(subject).to eq [2]
+            context 'when the comparison mode is "greater_than_or_equal_to"' do
+              let(:options) do
+                {
+                  comparisonMode: 'greater_than_or_equal_to',
+                  comparisonString: value
+                }
               end
 
-              context 'when a user is blacklisted' do
-                before { user2.blacklist }
+              context 'when the value is zero' do
+                let(:value) { 0 }
 
-                it 'is a list of groups with one (non-blacklisted) user' do
+                it 'is a list of groups with >= zero users' do
+                  expect(subject).to eq [1, 2, 3]
+                end
+              end
+
+              context 'when the value is one' do
+                let(:value) { 1 }
+
+                it 'is a list of groups with >= one user' do
                   expect(subject).to eq [1, 2]
+                end
+              end
+
+              context 'when the value is two' do
+                let(:value) { 2 }
+
+                it 'is a list of groups with >= two users' do
+                  expect(subject).to eq [1]
                 end
               end
             end
 
-            context 'when the value is two' do
-              let(:value) { 2 }
-
-              it 'is a list of groups with two users' do
-                expect(subject).to eq [1]
+            context 'when the comparison mode is "less_than_or_equal_to"' do
+              let(:options) do
+                {
+                  comparisonMode: 'less_than_or_equal_to',
+                  comparisonString: value
+                }
               end
-            end
-          end
 
-          context 'when the comparison mode is "greater_than"' do
-            let(:options) do
-              {
-                comparisonMode: 'greater_than',
-                comparisonString: value
-              }
-            end
+              context 'when the value is zero' do
+                let(:value) { 0 }
 
-            context 'when the value is zero' do
-              let(:value) { 0 }
-
-              it 'is a list of groups with more than zero users' do
-                expect(subject).to eq [1, 2]
+                it 'is a list of groups with <= zero users' do
+                  expect(subject).to eq [3]
+                end
               end
-            end
 
-            context 'when the value is one' do
-              let(:value) { 1 }
+              context 'when the value is one' do
+                let(:value) { 1 }
 
-              it 'is a list of groups with more than one user' do
-                expect(subject).to eq [1]
+                it 'is a list of groups with <= one user' do
+                  expect(subject).to eq [2, 3]
+                end
               end
-            end
 
-            context 'when the value is two' do
-              let(:value) { 2 }
+              context 'when the value is two' do
+                let(:value) { 2 }
 
-              it 'is a list of groups with more than two users' do
-                expect(subject).to be_empty
-              end
-            end
-          end
-
-          context 'when the comparison mode is "less_than"' do
-            let(:options) do
-              {
-                comparisonMode: 'less_than',
-                comparisonString: value
-              }
-            end
-
-            context 'when the value is zero' do
-              let(:value) { 0 }
-
-              it 'is a list of groups with less than zero users' do
-                expect(subject).to be_empty
+                it 'is a list of groups with <= two users' do
+                  expect(subject).to eq [1, 2, 3]
+                end
               end
             end
 
-            context 'when the value is one' do
-              let(:value) { 1 }
-
-              it 'is a list of groups with less than one user' do
-                expect(subject).to eq [3]
+            context 'when the comparison mode is "in_range"' do
+              let(:options) do
+                {
+                  comparisonMode: 'in_range',
+                  comparisonRangeMin: min,
+                  comparisonRangeMax: max
+                }
               end
-            end
 
-            context 'when the value is two' do
-              let(:value) { 2 }
+              context 'when the range includes zero' do
+                let(:min) { 0 }
+                let(:max) { 1 }
 
-              it 'is a list of groups with less than two users' do
-                expect(subject).to eq [2, 3]
+                it 'is a list of groups with zero or one user' do
+                  expect(subject).to eq [2, 3]
+                end
               end
-            end
-          end
 
-          context 'when the comparison mode is "greater_than_or_equal_to"' do
-            let(:options) do
-              {
-                comparisonMode: 'greater_than_or_equal_to',
-                comparisonString: value
-              }
-            end
+              context 'when the range is one value' do
+                let(:min) { 1 }
+                let(:max) { 1 }
 
-            context 'when the value is zero' do
-              let(:value) { 0 }
-
-              it 'is a list of groups with >= zero users' do
-                expect(subject).to eq [1, 2, 3]
+                it 'is a list of groups with one user' do
+                  expect(subject).to eq [2]
+                end
               end
-            end
 
-            context 'when the value is one' do
-              let(:value) { 1 }
+              context 'when the range does not include zero' do
+                let(:min) { 1 }
+                let(:max) { 2 }
 
-              it 'is a list of groups with >= one user' do
-                expect(subject).to eq [1, 2]
-              end
-            end
-
-            context 'when the value is two' do
-              let(:value) { 2 }
-
-              it 'is a list of groups with >= two users' do
-                expect(subject).to eq [1]
-              end
-            end
-          end
-
-          context 'when the comparison mode is "less_than_or_equal_to"' do
-            let(:options) do
-              {
-                comparisonMode: 'less_than_or_equal_to',
-                comparisonString: value
-              }
-            end
-
-            context 'when the value is zero' do
-              let(:value) { 0 }
-
-              it 'is a list of groups with <= zero users' do
-                expect(subject).to eq [3]
-              end
-            end
-
-            context 'when the value is one' do
-              let(:value) { 1 }
-
-              it 'is a list of groups with <= one user' do
-                expect(subject).to eq [2, 3]
-              end
-            end
-
-            context 'when the value is two' do
-              let(:value) { 2 }
-
-              it 'is a list of groups with <= two users' do
-                expect(subject).to eq [1, 2, 3]
-              end
-            end
-          end
-
-          context 'when the comparison mode is "in_range"' do
-            let(:options) do
-              {
-                comparisonMode: 'in_range',
-                comparisonRangeMin: min,
-                comparisonRangeMax: max
-              }
-            end
-
-            context 'when the range includes zero' do
-              let(:min) { 0 }
-              let(:max) { 1 }
-
-              it 'is a list of groups with zero or one user' do
-                expect(subject).to eq [2, 3]
-              end
-            end
-
-            context 'when the range is one value' do
-              let(:min) { 1 }
-              let(:max) { 1 }
-
-              it 'is a list of groups with one user' do
-                expect(subject).to eq [2]
-              end
-            end
-
-            context 'when the range does not include zero' do
-              let(:min) { 1 }
-              let(:max) { 2 }
-
-              it 'is a list of groups with one or two users' do
-                expect(subject).to eq [1, 2]
+                it 'is a list of groups with one or two users' do
+                  expect(subject).to eq [1, 2]
+                end
               end
             end
           end

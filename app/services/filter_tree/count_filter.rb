@@ -62,7 +62,9 @@ module FilterTree
         LEFT JOIN (
           SELECT group_id, COUNT(user_id) AS count
           FROM user_groups
-          WHERE user_id NOT IN (#{BLACKLISTED_USERS})
+          INNER JOIN profile_users USING (user_id)
+          WHERE profile_id = #{db.escape(score_id)}
+            AND user_id NOT IN (#{BLACKLISTED_USERS})
           GROUP BY group_id
         ) AS total_users ON group_id = groups.id
         WHERE IFNULL(count, 0) #{comparison_sql}
@@ -76,7 +78,7 @@ module FilterTree
         LEFT JOIN (
           SELECT group_id, COUNT(DISTINCT user_id) AS count
           FROM user_groups
-          INNER JOIN user_event_scores_by_day USING(user_id)
+          INNER JOIN user_event_scores_by_day USING (user_id)
           WHERE profile_id = #{db.escape(score_id)}
             AND user_id NOT IN (#{BLACKLISTED_USERS})
             AND days_since_epoch >= #{today} - #{db.escape(score.lookback)}
