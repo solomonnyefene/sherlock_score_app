@@ -106,5 +106,116 @@ RSpec.describe Refreshers::Score do
         end
       end
     end
+
+    context 'when calculating user scores' do
+      def round(f)
+        f.round(4)
+      end
+
+      let(:calculations) do
+        fixtures.select(:user_calculations,
+          :profile_id,
+          :user_id,
+          :raw_score,
+          :score,
+          :score_yesterday,
+          :score_last_period,
+          :score_change
+        ).each do |row|
+          [:score, :score_yesterday, :score_last_period, :score_change].each do |key|
+            row[key] = round(row[key])
+          end
+        end
+      end
+
+      context 'when there are no users' do
+        it 'is a noop' do
+          subject
+
+          expect(calculations).to be_empty
+        end
+      end
+
+      let(:total_user_count) { 20 }
+      let(:profile_user_count) { 10 }
+      let(:blacklisted_user_count) { 0 }
+
+      before do
+        # create N users (e.g. user1, user2, user3 ... userN)
+        (1..total_user_count).each do |n|
+          user = fixtures.user("user#{n}", id = n)
+
+          # in this lookback period, each user does events:
+          # - visited_site: n*5 times yesterday (e.g. user1 did it 5 times, user5 did it 25 times)
+          # - ran_report: n times `lookback` days ago, e.g. user3 did it 3 times 7 days ago (for 7 day lookback)
+          # - logged_in: 3 times yesterday
+          user.events_by_day(
+            visited_site: [-1] * (5 * n),
+            ran_report: [-lookback] * n,
+            logged_in: [-1] * 3
+          )
+
+          # each user does visited_site n times in the last lookback period
+          user.events_by_day(visited_site: [-lookback - 1] * n)
+
+          # each user does some events today too, though these aren't included in the score calculation
+          user.events_by_day(
+            visited_site: [0] * n,
+            ran_report: [0] * 3,
+            logged_in: [0] * 2
+          )
+
+          # only some users are part of the profile
+          user.profiles(score.id) if n <= profile_user_count
+        end
+      end
+
+      let(:effective_user_count) { profile_user_count - blacklisted_user_count }
+
+      let(:quantile_count) { (effective_user_count * 0.9).floor }
+
+      def raw_score_today_for_nth_user(n)
+        # visited site 5 times (weight=1), ran report 1 time (weight=10):
+        (n * 5 * 1) + (n * 1 * 10)
+      end
+
+      def raw_score_yesterday_for_nth_user(n)
+        # visited site and ran report 1 time each
+        (n * 1 * 1) + (n * 1 * 10)
+      end
+
+      def raw_score_last_period_for_nth_user(n)
+        n # visited site 1 time
+      end
+
+      let(:lambda) { -1 / raw_score_today_for_nth_user(quantile_count + 1).to_f }
+
+      def normalize(raw_score)
+        1 - Math.exp(raw_score * lambda)
+      end
+
+      let(:expected_calculations) do
+        (1..profile_user_count).map do |n|
+          {
+            profile_id: score.id,
+            user_id: n,
+            raw_score: raw_score_today_for_nth_user(n),
+            score: round(normalize(raw_score_today_for_nth_user(n))),
+            score_yesterday: round(normalize(raw_score_yesterday_for_nth_user(n))),
+            score_last_period: round(normalize(raw_score_last_period_for_nth_user(n))),
+            score_change: round(
+              normalize(raw_score_today_for_nth_user(n)) -
+                normalize(raw_score_yesterday_for_nth_user(n))
+            )
+          }
+        end
+      end
+
+      it 'calculates user scores' do
+        subject
+
+        expect(calculations).to eq expected_calculations
+      end
+    end
   end
 end
