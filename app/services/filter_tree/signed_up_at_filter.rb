@@ -14,7 +14,6 @@ module FilterTree
     end
 
     def account_sql
-      # FIXME: test me!
       # FIXME: blacklisted users should be excluded from the subquery
       %[
         SELECT groups.id AS group_id
@@ -37,7 +36,6 @@ module FilterTree
     end
 
     def user_sql
-      # FIXME: test me!
       %[
         SELECT users.id AS user_id
         FROM users
@@ -55,10 +53,6 @@ module FilterTree
       return 'IS NOT NULL' if date_range.nil?
 
       date_range.to_timestamp_sql
-    end
-
-    def score
-      @score ||= Score.find(score_id)
     end
   end
 end

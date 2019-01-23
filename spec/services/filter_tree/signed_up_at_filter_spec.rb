@@ -46,128 +46,175 @@ RSpec.describe FilterTree::SignedUpAtFilter do
     end
   end
 
-  describe '#to_sql' do
-    before { Timecop.freeze('2018-11-29T00:00:00Z') }
-    after  { Timecop.return }
-
-    let(:filter) do
-      described_class.new(
-        type: 'signed_up_at',
-        date_range: {
-          type: 'preset',
-          preset: 'ever'
-        },
-        db: db,
-        timezone: 'UTC',
-        scope: scope
-      )
+  describe 'matching' do
+    subject do
+      raise filter.errors.full_messages.join(', ') unless filter.valid?
+      prefix = scope == 'user' ? 'user' : 'group'
+      db.query(filter.to_sql).pluck("#{prefix}_id").uniq.sort
     end
 
-    subject { normalize_sql(filter.to_sql) }
+    let(:filter) do
+      described_class.new(type: 'signed_up_at', db: db, timezone: 'UTC', scope: scope, **options)
+    end
 
-    context 'when user-scoped' do
+    let(:options) { {} }
+
+    context 'when matching users' do
       let(:scope) { 'user' }
 
-      it 'returns the correct SQL' do
-        expect(subject).to eq(normalize_sql(%[
-          SELECT users.id AS user_id
-          FROM users
-          INNER JOIN user_trait_values utv
-            ON utv.user_id = users.id
-            AND utv.trait_id = (
-              SELECT id
-              FROM user_traits
-              WHERE name = 'created_at'
-            )
-          INNER JOIN trait_values tv
-            ON tv.id = last_value_id
-          WHERE CAST(
-            UNIX_TIMESTAMP(
-              IF(
-                tv.value RLIKE '^[0-9]{9,10}$',
-                FROM_UNIXTIME(tv.value),
-                CONVERT_TZ(
-                  STR_TO_DATE(
-                    REPLACE(LEFT(tv.value, 19), ' ', 'T'),
-                    '%Y-%m-%dT%H:%i:%S'),
-                  RIGHT(REPLACE(tv.value, 'Z', '+00:00'), 6),
-                  @@global.time_zone
-                )
-              )
-            ) * 1000 AS UNSIGNED
-          ) IS NOT NULL
-        ]))
+      context 'when there are no users' do
+        it_behaves_like :no_results
+      end
+
+      context 'when there are users' do
+        let!(:user1) { fixtures.user('123', id = 1) }
+        let!(:user2) { fixtures.user('456', id = 2) }
+        let!(:user3) { fixtures.user('789', id = 3) }
+
+        context 'when the users are missing the trait' do
+          it_behaves_like :no_results
+        end
+
+        context 'when the users have the trait' do
+          before do
+            user1.traits(created_at: '2018-01-01T12:34:56Z')
+            user2.traits(created_at: 'invalid')
+            user3.traits(created_at: Time.now.utc.iso8601)
+          end
+
+          it 'is a list of users that signed up' do
+            expect(subject).to eq [1, 3]
+          end
+
+          context 'when using a date range' do
+
+            context 'when the date range is "today"' do
+              let(:options) do
+                {
+                  date_range: {
+                    type: 'preset',
+                    preset: 'today'
+                  }
+                }
+              end
+
+              it 'is a list of users that signed up today' do
+                expect(subject).to eq [3]
+              end
+            end
+
+            context 'when the date range is a specific day' do
+              let(:options) do
+                {
+                  date_range: {
+                    type: 'on',
+                    date: '2018-01-01'
+                  }
+                }
+              end
+
+              it 'is a list of users that signed up on that day' do
+                expect(subject).to eq [1]
+              end
+            end
+          end
+        end
       end
     end
 
-    context 'when group-scoped' do
+    context 'when matching groups' do
       let(:scope) { 'account' }
 
-      it 'returns the correct SQL' do
-        expect(subject).to eq(normalize_sql(%[
-          SELECT groups.id AS group_id
-          FROM groups
-          LEFT JOIN group_trait_values gtv
-            ON gtv.group_id = groups.id
-            AND gtv.trait_id = (
-              SELECT id
-              FROM group_traits
-              WHERE name = 'created_at'
-            )
-          LEFT JOIN trait_values tv
-            ON tv.id = last_value_id
-          LEFT JOIN (
-            SELECT
-              group_id,
-              MIN(
-                CAST(
-                  UNIX_TIMESTAMP(
-                    IF(
-                      tv.value RLIKE '^[0-9]{9,10}$',
-                      FROM_UNIXTIME(tv.value),
-                      CONVERT_TZ(
-                        STR_TO_DATE(
-                          REPLACE(LEFT(tv.value, 19), ' ', 'T'),
-                          '%Y-%m-%dT%H:%i:%S'),
-                        RIGHT(REPLACE(tv.value, 'Z', '+00:00'), 6),
-                        @@global.time_zone
-                      )
-                    )
-                  ) * 1000 AS UNSIGNED
-                )
-              ) AS min_created_at
-            FROM user_groups
-            INNER JOIN user_trait_values utv
-              ON utv.user_id = user_groups.user_id
-              AND utv.trait_id = (
-                SELECT id
-                FROM user_traits
-                WHERE name = 'created_at'
-              )
-            INNER JOIN trait_values tv
-              ON tv.id = last_value_id
-            GROUP BY group_id
-          ) min_created_at
-            ON min_created_at.group_id = groups.id
-          WHERE IFNULL(
-            CAST(
-              UNIX_TIMESTAMP(
-                IF(
-                  tv.value RLIKE '^[0-9]{9,10}$',
-                  FROM_UNIXTIME(tv.value),
-                  CONVERT_TZ(
-                    STR_TO_DATE(
-                      REPLACE(LEFT(tv.value, 19), ' ', 'T'),
-                      '%Y-%m-%dT%H:%i:%S'),
-                    RIGHT(REPLACE(tv.value, 'Z', '+00:00'), 6),
-                    @@global.time_zone
-                  )
-                )
-              ) * 1000 AS UNSIGNED
-            ),
-            min_created_at
-          ) IS NOT NULL
-        ]))
+      context 'when there are no users' do
+        it_behaves_like :no_results
+      end
+
+      context 'when there are users and groups' do
+        let!(:user1) { fixtures.user('123') }
+        let!(:user2) { fixtures.user('456') }
+        let!(:user3) { fixtures.user('789') }
+        let!(:user4) { fixtures.user('000') }
+
+        let!(:group1) { fixtures.group('acme', id = 1) }
+        let!(:group2) { fixtures.group('abc', id = 2) }
+        let!(:group3) { fixtures.group('xyz', id = 3) }
+        let!(:group4) { fixtures.group('foo', id = 4) }
+
+        context 'when the users are not part of a group' do
+          it_behaves_like :no_results
+        end
+
+        context 'when the users are part of a group' do
+          before do
+            group1.users(user1, user2)
+            group2.users(user3)
+            group3.users(user4)
+          end
+
+          context 'when the users are missing the trait' do
+            it_behaves_like :no_results
+          end
+
+          context 'when the users have the trait' do
+            before do
+              # group1:
+              user1.traits(created_at: '2018-01-01T23:59:59Z')
+              user2.traits(created_at: Time.now.utc.iso8601)
+
+              # group2:
+              user3.traits(created_at: 'invalid')
+
+              # group3:
+              user4.traits(created_at: Time.now.utc.iso8601)
+
+              # group4 has no users
+            end
+
+            it 'is a list of groups that signed up ever' do
+              expect(subject).to eq [1, 3]
+            end
+
+            context 'when using a date range' do
+              context 'when the preset is "today"' do
+                let(:options) do
+                  {
+                    date_range: {
+                      type: 'preset',
+                      preset: 'today'
+                    }
+                  }
+                end
+
+                it 'is a list of groups that signed up today' do
+                  expect(subject).to eq [3]
+                end
+              end
+
+              context 'when the date range is a specific day' do
+                let(:options) do
+                  {
+                    date_range: {
+                      type: 'on',
+                      date: '2018-01-01'
+                    }
+                  }
+                end
+
+                it 'is a list of users that signed up on that day' do
+                  expect(subject).to eq [1]
+                end
+
+                context 'when a group trait is present' do
+                  before { group3.traits(created_at: '2018-01-01T00:00:00Z') }
+
+                  it 'takes precedence' do
+                    expect(subject).to eq [1, 3]
+                  end
+                end
+              end
+            end
+          end
+        end
       end
     end
   end
