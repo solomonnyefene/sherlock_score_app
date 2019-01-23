@@ -68,7 +68,7 @@ module ReportingDB
                 end
 
       if Rails.env.development?
-        elapsed = "#{(Time.now - start).round(3)}s"
+        elapsed = Time.now - start
 
         while !args.empty?
           arg = args.shift
@@ -80,7 +80,17 @@ module ReportingDB
           sql.sub!('?', replacement)
         end
 
-        Rails.logger.debug("[#{elapsed.rjust(6).red}] #{sql.yellow}")
+        color, background = if elapsed < 0.1
+                              [:green, :default]
+                            elsif elapsed < 1.0
+                              [:red, :default]
+                            else
+                              [:white, :red]
+                            end
+
+        elapsed_str = "#{elapsed.round(3)}s".rjust(6).colorize(color: color, background: background)
+
+        Rails.logger.debug("[#{elapsed_str}] #{sql.yellow}")
       end
 
       results
