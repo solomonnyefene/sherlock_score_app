@@ -47,7 +47,7 @@ module FilterTree
       # FIXME: test me!
       # FIXME: groups with active users aren't considered
       # FIXME: blacklisted users should be excluded from the subquery
-      # FIXME: groups with a null score aren't considered
+      # FIXME: groups with a null/zero score aren't considered
       %[
         SELECT group_id
         FROM (
@@ -67,9 +67,8 @@ module FilterTree
     end
 
     def user_sql
-      # FIXME: test me!
-      # FIXME: users without a row in user_calculations aren't considered
-      # FIXME: users with a raw_score of zero aren't considered
+      # FIXME: profile users without a row in user_calculations aren't considered
+      # FIXME: profile users with a raw_score of zero aren't considered
       %[
         SELECT user_id
         FROM (#{user_scores}) user_scores
@@ -91,7 +90,6 @@ module FilterTree
     end
 
     def where_sql
-      # FIXME: test me!
       comparison_score = db.escape(comparison_string)
       case comparison_mode
       when 'equals' then "score_today = #{comparison_score}"
@@ -100,8 +98,6 @@ module FilterTree
       when 'greater_than_or_equal_to' then "score_today >= #{comparison_score}"
       when 'less_than_or_equal_to' then "score_today <= #{comparison_score}"
       when 'in_range' then "score_today BETWEEN #{db.escape(min)} AND #{db.escape(max)}"
-      else
-        "score_today > 0"
       end
     end
 

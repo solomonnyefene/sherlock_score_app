@@ -87,4 +87,269 @@ RSpec.describe FilterTree::ScoreFilter do
       )
     end
   end
+
+  describe 'matching' do
+    let(:profile) { fixtures.profile(1) }
+
+    subject do
+      raise filter.errors.full_messages.join(', ') unless filter.valid?
+      prefix = scope == 'user' ? 'user' : 'group'
+      db.query(filter.to_sql).pluck("#{prefix}_id").uniq.sort
+    end
+
+    let(:filter) do
+      described_class.new(type: 'score', db: db, timezone: 'UTC', profile_id: profile.id, scope: scope, **options)
+    end
+
+    let(:options) do
+      {
+        comparisonMode: 'greater_than_or_equal_to',
+        comparisonString: 0
+      }
+    end
+
+    context 'when matching users' do
+      let(:scope) { 'user' }
+
+      context 'when there are no users' do
+        it_behaves_like :no_results
+      end
+
+      context 'when there are users' do
+        let!(:user1) { fixtures.user('123', id = 1) }
+        let!(:user2) { fixtures.user('456', id = 2) }
+        let!(:user3) { fixtures.user('789', id = 3) }
+        let!(:user4) { fixtures.user('000', id = 4) }
+        let!(:user5) { fixtures.user('012', id = 5) }
+
+        context 'when the users are not part of the profile' do
+          it_behaves_like :no_results
+        end
+
+        context 'when the users are part of the profile' do
+          before { profile.users(user1, user2, user3, user4) }
+
+          context 'when the users have no score' do
+            it_behaves_like :no_results
+          end
+
+          context 'when the users have a score' do
+            before do
+              user1.score(profile.id, raw_score: 1200, score: 0.5)
+              user2.score(profile.id, raw_score: 1200, score: 0.75)
+
+              # explicit score of zero:
+              user3.score(profile.id, raw_score: 0, score: 0.0)
+
+              # user4 and user5 have an implicit score of zero (no row in user_calculations)
+            end
+
+            it 'is a list of users that have a score > 0' do
+              expect(subject).to eq [1, 2]
+            end
+
+            context 'when comparison mode is "equals"' do
+              let(:options) do
+                {
+                  comparisonMode: 'equals',
+                  comparisonString: value
+                }
+              end
+
+              context 'when the value is zero' do
+                let(:value) { 0 }
+
+                it 'is empty' do
+                  # FIXME: user3 and user4 should be included. user5 should not because it isn't part of the profile
+                  expect(subject).to be_empty
+                end
+              end
+
+              context 'when the value is 50' do
+                let(:value) { 50 }
+
+                it 'is a list of users with a score of 50' do
+                  expect(subject).to eq [1]
+                end
+              end
+
+              context 'when the value is 100' do
+                let(:value) { 100 }
+
+                it 'is empty' do
+                  expect(subject).to be_empty
+                end
+              end
+            end
+
+            context 'when comparison mode is "greater_than"' do
+              let(:options) do
+                {
+                  comparisonMode: 'greater_than',
+                  comparisonString: value
+                }
+              end
+
+              context 'when the value is zero' do
+                let(:value) { 0 }
+
+                it 'is a list of users with score greater than zero' do
+                  expect(subject).to eq [1, 2]
+                end
+              end
+
+              context 'when the value is 50' do
+                let(:value) { 50 }
+
+                it 'is a list of users with score greater than 50' do
+                  expect(subject).to eq [2]
+                end
+              end
+
+              context 'when the value is 100' do
+                let(:value) { 100 }
+
+                it 'is empty' do
+                  expect(subject).to be_empty
+                end
+              end
+            end
+
+            context 'when comparison mode is "greater_than_or_equal_to"' do
+              let(:options) do
+                {
+                  comparisonMode: 'greater_than_or_equal_to',
+                  comparisonString: value
+                }
+              end
+
+              context 'when the value is zero' do
+                let(:value) { 0 }
+
+                it 'is a list of users with score greater than or equal to zero' do
+                  # FIXME: this should include user3 and user4
+                  expect(subject).to eq [1, 2]
+                end
+              end
+
+              context 'when the value is 50' do
+                let(:value) { 50 }
+
+                it 'is a list of users with score greater than or equal to 50' do
+                  expect(subject).to eq [1, 2]
+                end
+              end
+
+              context 'when the value is 100' do
+                let(:value) { 100 }
+
+                it 'is empty' do
+                  expect(subject).to be_empty
+                end
+              end
+            end
+
+            context 'when comparison mode is "less_than"' do
+              let(:options) do
+                {
+                  comparisonMode: 'less_than',
+                  comparisonString: value
+                }
+              end
+
+              context 'when the value is zero' do
+                let(:value) { 0 }
+
+                it 'is empty' do
+                  expect(subject).to be_empty
+                end
+              end
+
+              context 'when the value is 50' do
+                let(:value) { 50 }
+
+                it 'is a list of users with score less than 50' do
+                  # FIXME: this should include user3 and user4
+                  expect(subject).to be_empty
+                end
+              end
+
+              context 'when the value is 100' do
+                let(:value) { 100 }
+
+                it 'is a list of users with score less than 100' do
+                  # FIXME: this should include user3 and user4
+                  expect(subject).to eq [1, 2]
+                end
+              end
+            end
+
+            context 'when comparison mode is "less_than_or_equal_to"' do
+              let(:options) do
+                {
+                  comparisonMode: 'less_than_or_equal_to',
+                  comparisonString: value
+                }
+              end
+
+              context 'when the value is zero' do
+                let(:value) { 0 }
+
+                it 'is empty' do
+                  expect(subject).to be_empty
+                end
+              end
+
+              context 'when the value is 50' do
+                let(:value) { 50 }
+
+                it 'is a list of users with score less than or equal to 50' do
+                  # FIXME: this should include user3 and user4
+                  expect(subject).to eq [1]
+                end
+              end
+
+              context 'when the value is 100' do
+                let(:value) { 100 }
+
+                it 'is a list of users with score less than or equal to 100' do
+                  # FIXME: this should include user3 and user4
+                  expect(subject).to eq [1, 2]
+                end
+              end
+            end
+
+            context 'when comparison mode is "in_range"' do
+              let(:options) do
+                {
+                  comparisonMode: 'in_range',
+                  comparisonRangeMin: min,
+                  comparisonRangeMax: max,
+                }
+              end
+
+              context 'when the range is a single value' do
+                let(:min) { 50 }
+                let(:max) { 50 }
+
+                it 'is a list of users with that score' do
+                  expect(subject).to eq [1]
+                end
+              end
+
+              context 'when the range includes all scores' do
+                let(:min) { 0 }
+                let(:max) { 100 }
+
+                it 'is a list of all users' do
+                  # FIXME: this should include user3 and user4
+                  expect(subject).to eq [1, 2]
+                end
+              end
+            end
+          end
+        end
+      end
+    end
+  end
 end
