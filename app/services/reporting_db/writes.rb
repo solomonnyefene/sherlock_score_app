@@ -13,7 +13,6 @@ module ReportingDB
       group_segment_history
     ].freeze
 
-    # Maximum lookback in days. Ntote that this value cannot be increased without changes to the pipeline
     MAX_LOOKBACK = 90
 
     def refresh!(profile_id, lookback:, quantile: 0.90)
@@ -47,8 +46,6 @@ module ReportingDB
                else
                  -1 / threshold.to_f
                end
-
-      query("DELETE FROM user_event_counts_by_day WHERE days_since_epoch < #{today} - ?", MAX_LOOKBACK)
 
       query('DELETE FROM user_calculations WHERE profile_id = ?', profile_id)
       query(%[

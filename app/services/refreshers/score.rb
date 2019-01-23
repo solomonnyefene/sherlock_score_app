@@ -1,5 +1,8 @@
 module Refreshers
   class Score
+    # Maximum lookback in days. Note that this value cannot be increased without changes to the pipeline
+    MAX_LOOKBACK = 90
+
     def self.refresh(score)
       return unless score
 
@@ -16,6 +19,8 @@ module Refreshers
     def refresh
       @score.transaction do
         cache_event_weights
+
+        roll_off_historical_counts
 
         @db.refresh!(@score.id, lookback: @score.lookback)
       end
@@ -34,6 +39,10 @@ module Refreshers
       values = event_weights.flat_map { |e| [e[:id], e[:weight], @score.id] }
 
       @db.query("INSERT INTO event_weights(event_id, weight, profile_id) VALUES #{placeholders}", *values)
+    end
+
+    def roll_off_historical_counts
+      @db.query('DELETE FROM user_event_counts_by_day WHERE days_since_epoch < ?', @db.today - MAX_LOOKBACK)
     end
   end
 end
