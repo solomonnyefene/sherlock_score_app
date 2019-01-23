@@ -16,16 +16,7 @@ module ReportingDB
     # Maximum lookback in days. Ntote that this value cannot be increased without changes to the pipeline
     MAX_LOOKBACK = 90
 
-    def refresh!(profile_id, event_weights:, lookback:, quantile: 0.90)
-      return false unless event_weights.present?
-
-      placeholders = ('(?, ?, ?), ' * event_weights.length).chomp(', ')
-      values = event_weights.flat_map do |event_weight|
-        [event_weight[:id], event_weight[:weight], profile_id]
-      end
-
-      query('DELETE FROM event_weights WHERE profile_id = ?', profile_id)
-      query("INSERT INTO event_weights(event_id, weight, profile_id) VALUES #{placeholders}", *values)
+    def refresh!(profile_id, lookback:, quantile: 0.90)
 
       quantile_count = query(%[
         SELECT FLOOR(? * COUNT(DISTINCT user_id)) quantile_count
