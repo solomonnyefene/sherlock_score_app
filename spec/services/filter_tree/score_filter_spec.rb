@@ -445,6 +445,22 @@ RSpec.describe FilterTree::ScoreFilter do
                   it 'is a list of groups with a score of 50' do
                     expect(subject).to eq [1]
                   end
+
+                  context 'when a user is blacklisted' do
+                    before { user1.blacklist }
+
+                    it 'is omitted' do
+                      expect(subject).to be_empty
+                    end
+
+                    context 'when the value changes' do
+                      let(:value) { 75 }
+
+                      it 'is a list of groups with a score of 75' do
+                        expect(subject).to eq [1, 4]
+                      end
+                    end
+                  end
                 end
 
                 context 'when the value is 100' do
