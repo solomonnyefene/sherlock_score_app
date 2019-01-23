@@ -78,13 +78,10 @@ module FilterTree
       # FIXME: profile users without a row in user_calculations aren't considered (implicit zero score/change)
       %[
         SELECT user_id
-        FROM (
-          SELECT
-            user_id,
-            score_today - score_yesterday AS score_change
-          FROM (#{user_scores}) user_scores
-        ) user_scores_2
-        WHERE #{direction} AND #{where_sql}
+        FROM user_calculations
+        WHERE profile_id = #{db.escape(score.id)}
+          AND #{direction}
+          AND #{where_sql}
       ]
     end
 
