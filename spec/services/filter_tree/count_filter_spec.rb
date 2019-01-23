@@ -132,14 +132,14 @@ RSpec.describe FilterTree::CountFilter do
   describe 'matching' do
     let(:lookback) { 7 }
 
-    before { fixtures.event('visited site') }
+    let!(:visited_site) { fixtures.event('visited site') }
 
     let(:score) { create(:score, lookback: lookback) }
 
     let(:options) { {} }
 
     let(:filter) do
-      described_class.new(type: 'count', db: db, score_id: score.id, scope: 'account', ambit: ambit, **options)
+      described_class.new(type: 'count', db: db, score_id: score.id, scope: 'account', ambit: ambit, timezone: 'UTC', **options)
     end
 
     subject do
@@ -389,6 +389,112 @@ RSpec.describe FilterTree::CountFilter do
 
               it 'is a list of groups with one or two users' do
                 expect(subject).to eq [1, 2]
+              end
+            end
+          end
+        end
+      end
+    end
+
+    context 'when counting active users' do
+      let(:ambit) { 'active' }
+
+      context 'when there are no users' do
+        it_behaves_like :no_results
+      end
+
+      context 'when there are users' do
+        let!(:user1) { fixtures.user('123') }
+        let!(:user2) { fixtures.user('456') }
+        let!(:user3) { fixtures.user('789') }
+        let!(:user4) { fixtures.user('000') }
+
+        context 'when the users do not belong to a group' do
+          it_behaves_like :no_results
+        end
+
+        context 'when the users belong to groups' do
+          let!(:group1) { fixtures.group('acme', id = 1).users(user1, user2) }
+          let!(:group2) { fixtures.group('abc', id = 2).users(user3) }
+          let!(:group3) { fixtures.group('xyz', id = 3).users(user4) }
+          let!(:group4) { fixtures.group('lol', id = 4) }
+
+          context 'when the users are not part of the profile' do
+            it_behaves_like :no_results
+          end
+
+          context 'when the users are part of the profile' do
+            before do
+              fixtures
+                .profile(score.id)
+                .weights({ visited_site => 10 })
+                .users(user1, user2, user3, user4)
+            end
+
+            context 'when the users were inactive in the lookback period' do
+              it_behaves_like :no_results
+            end
+
+            context 'when the users were active in the lookback period' do
+              before do
+                # group1
+                user1
+                  .events_by_day({ visited_site => [-1, -3, -7] })
+                  .score(score.id, raw_score: 2000, score: 0.75)
+
+                user2
+                  .events_by_day({ visited_site => [-1] })
+                  .score(score.id, raw_score: 100, score: 0.125)
+
+                # group2
+                user3
+                  .events_by_day({ visited_site => [-1] })
+                  .score(score.id, raw_score: 2000, score: 0.75)
+
+                # group3
+                user4
+                  .events_by_day({ visited_site => -30 })
+
+                # group4 has no users
+              end
+
+              context 'when comparison mode is omitted' do
+                xit 'is all groups' do
+                  expect(subject).to eq [1, 2, 3, 4]
+                end
+              end
+
+              context 'when the comparison mode is "equals"' do
+                let(:options) do
+                  {
+                    comparisonMode: 'equals',
+                    comparisonString: value
+                  }
+                end
+
+                context 'when the value is zero' do
+                  let(:value) { 0 }
+
+                  xit 'is a list of groups with no active users' do
+                    expect(subject).to eq [3, 4]
+                  end
+                end
+
+                context 'when the value is one' do
+                  let(:value) { 1 }
+
+                  it 'is a list of groups with one active users' do
+                    expect(subject).to eq [2]
+                  end
+                end
+
+                context 'when the value is two' do
+                  let(:value) { 2 }
+
+                  it 'is a list of groups with two active users' do
+                    expect(subject).to eq [1]
+                  end
+                end
               end
             end
           end

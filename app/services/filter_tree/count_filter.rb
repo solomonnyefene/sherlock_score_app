@@ -90,7 +90,6 @@ module FilterTree
     end
 
     def comparison_sql
-      # FIXME: test me!
       case comparison_mode
       when 'equals'
         "= #{db.escape(comparison_string)}"
