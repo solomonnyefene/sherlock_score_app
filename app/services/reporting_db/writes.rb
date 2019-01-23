@@ -47,37 +47,6 @@ module ReportingDB
                  -1 / threshold.to_f
                end
 
-      query('DELETE FROM user_calculations WHERE profile_id = ?', profile_id)
-      query(%[
-        INSERT INTO user_calculations (
-          profile_id,
-          user_id,
-          raw_score,
-          score,
-          score_yesterday,
-          score_last_period,
-          score_change
-        )
-        SELECT
-          #{profile_id},
-          calculations.*,
-          score - score_yesterday AS score_change
-        FROM (
-          SELECT
-            user_id,
-            SUM(IF(days_since_epoch >= #{today - lookback}, score, 0)) AS raw_score,
-            1 - EXP(SUM(IF(days_since_epoch >= #{today - lookback}, score, 0)) * ?) AS score,
-            1 - EXP(SUM(IF(days_since_epoch >= #{today - lookback - 1} AND
-                           days_since_epoch < #{today - 1}, score, 0)) * ?) AS score_yesterday,
-            1 - EXP(SUM(IF(days_since_epoch < #{today - lookback}, score, 0)) * ?) AS score_last_period
-          FROM user_event_scores_by_day
-          WHERE days_since_epoch >= #{today - lookback * 2}
-            AND days_since_epoch < #{today}
-            AND profile_id = ?
-          GROUP BY 1
-        ) calculations
-      ], lambda, lambda, lambda, profile_id)
-
       lookback_days = MAX_LOOKBACK.times.map { |i| "SELECT #{i}" }.join(' UNION ALL ')
       query('CREATE TEMPORARY TABLE IF NOT EXISTS lookback_days (days_ago INT NOT NULL PRIMARY KEY)')
       query("INSERT IGNORE INTO lookback_days #{lookback_days}")

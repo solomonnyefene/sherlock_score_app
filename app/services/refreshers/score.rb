@@ -1,5 +1,10 @@
 module Refreshers
   class Score
+    # FIXME: move required snippets
+    include ReportingDB::Snippets
+
+    QUANTILE = 0.9
+
     # Maximum lookback in days. Note that this value cannot be increased without changes to the pipeline
     MAX_LOOKBACK = 90
 
@@ -21,6 +26,9 @@ module Refreshers
         cache_event_weights
 
         roll_off_historical_counts
+
+        delete_stale_scores
+        calculate_scores
 
         @db.refresh!(@score.id, lookback: @score.lookback)
       end
@@ -44,6 +52,84 @@ module Refreshers
     def roll_off_historical_counts
       # FIXME: also roll off counts for user_event_counts_by_{week,month,year}
       @db.query('DELETE FROM user_event_counts_by_day WHERE days_since_epoch < ?', @db.today - MAX_LOOKBACK)
+    end
+
+    def delete_stale_scores
+      @db.query('DELETE FROM user_calculations WHERE profile_id = ?', @score.id)
+    end
+
+    def calculate_scores
+      @db.query(%[
+        INSERT INTO user_calculations (
+          profile_id,
+          user_id,
+          raw_score,
+          score,
+          score_yesterday,
+          score_last_period,
+          score_change
+        )
+        SELECT
+          ?,
+          calculations.*,
+          score - score_yesterday AS score_change
+        FROM (
+          SELECT
+            user_id,
+            SUM(IF(days_since_epoch >= ?, score, 0)) AS raw_score,
+            1 - EXP(SUM(IF(days_since_epoch >= ?, score, 0)) * ?) AS score,
+            1 - EXP(SUM(IF(days_since_epoch >= ? AND days_since_epoch < ?, score, 0)) * ?) AS score_yesterday,
+            1 - EXP(SUM(IF(days_since_epoch < ?, score, 0)) * ?) AS score_last_period
+          FROM user_event_scores_by_day
+          WHERE days_since_epoch >= ?
+            AND days_since_epoch < ?
+            AND profile_id = ?
+          GROUP BY 1
+        ) calculations
+      ], @score.id, lookback_start, lookback_start, lambda, lookback_start - 1, @db.today - 1,
+        lambda, lookback_start, lambda, @db.today - @score.lookback * 2, @db.today, @score.id)
+    end
+
+    def lookback_start
+      @db.today - @score.lookback
+    end
+
+    def lambda
+      @lambda ||= begin
+        if threshold.nil? || threshold.zero?
+          0
+        else
+          -1 / threshold.to_f
+        end
+      end
+    end
+
+    def threshold
+      @db.query(%[
+        SELECT SUM(score) threshold
+        FROM user_event_scores_by_day
+        WHERE days_since_epoch >= #{@db.today} - ?
+          AND days_since_epoch < #{@db.today}
+          AND user_id NOT IN (#{BLACKLISTED_USERS})
+          AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
+          AND profile_id = ?
+        GROUP BY user_id
+        ORDER BY 1
+        LIMIT 1
+        OFFSET ?
+      ], @score.lookback, @score.id, quantile_count).first.try(:[], 'threshold')
+    end
+
+    def quantile_count
+      @db.query(%[
+        SELECT FLOOR(? * COUNT(DISTINCT user_id)) quantile_count
+        FROM user_event_scores_by_day
+        WHERE days_since_epoch >= #{@db.today} - ?
+          AND days_since_epoch < #{@db.today}
+          AND user_id NOT IN (#{BLACKLISTED_USERS})
+          AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
+          AND profile_id = ?
+      ], QUANTILE, @score.lookback, @score.id).first['quantile_count'].to_i
     end
   end
 end
