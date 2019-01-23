@@ -30,7 +30,8 @@ module Refreshers
         delete_stale_scores
         calculate_scores
 
-        @db.refresh!(@score.id, lookback: @score.lookback)
+        delete_stale_scores_over_time
+        calculate_scores_over_time
       end
     end
 
@@ -56,6 +57,10 @@ module Refreshers
 
     def delete_stale_scores
       @db.query('DELETE FROM user_calculations WHERE profile_id = ?', @score.id)
+    end
+
+    def delete_stale_scores_over_time
+      @db.query('DELETE FROM user_calculations_over_time WHERE profile_id = ?', @score.id)
     end
 
     def calculate_scores
@@ -90,8 +95,48 @@ module Refreshers
         lambda, lookback_start, lambda, @db.today - @score.lookback * 2, @db.today, @score.id)
     end
 
+    def calculate_scores_over_time
+      @db.query(%[
+        INSERT INTO user_calculations_over_time (
+          profile_id,
+          user_id,
+          days_since_epoch,
+          raw_score,
+          score
+        )
+        SELECT
+          ?,
+          calculations.*
+        FROM (
+          SELECT
+            user_id,
+            ? - days_ago AS days_since_epoch,
+            SUM(score) AS raw_score,
+            1 - EXP(SUM(score) * ?) AS score
+          FROM (#{lookback_days}) lookback_days
+          INNER JOIN (
+            SELECT
+              user_id,
+              days_since_epoch,
+              SUM(score) AS score
+            FROM user_event_scores_by_day
+            WHERE profile_id = ?
+              AND days_since_epoch < ?
+            GROUP BY 1, 2
+          ) scores ON ? - days_since_epoch >= days_ago AND ? - days_since_epoch - days_ago < ?
+          WHERE days_ago <= ?
+          GROUP BY 1, 2
+        ) calculations
+      ], @score.id, @db.today, lambda, @score.id, @db.today, @db.today, @db.today,
+        @score.lookback, MAX_LOOKBACK - @score.lookback)
+    end
+
     def lookback_start
       @db.today - @score.lookback
+    end
+
+    def lookback_days
+      Array.new(MAX_LOOKBACK) { |i| "SELECT #{i} days_ago" }.join(' UNION ALL ')
     end
 
     def lambda

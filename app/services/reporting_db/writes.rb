@@ -1,7 +1,5 @@
 module ReportingDB
   module Writes
-    include Snippets
-
     PROFILE_TABLES = %w[
       event_weights
       profile_users
@@ -12,77 +10,6 @@ module ReportingDB
       user_segment_history
       group_segment_history
     ].freeze
-
-    MAX_LOOKBACK = 90
-
-    def refresh!(profile_id, lookback:, quantile: 0.90)
-
-      quantile_count = query(%[
-        SELECT FLOOR(? * COUNT(DISTINCT user_id)) quantile_count
-        FROM user_event_scores_by_day
-        WHERE days_since_epoch >= #{today} - ?
-          AND days_since_epoch < #{today}
-          AND user_id NOT IN (#{BLACKLISTED_USERS})
-          AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
-          AND profile_id = ?
-      ], quantile, lookback, profile_id).first['quantile_count'].to_i
-
-      threshold = query(%[
-        SELECT SUM(score) threshold
-        FROM user_event_scores_by_day
-        WHERE days_since_epoch >= #{today} - ?
-          AND days_since_epoch < #{today}
-          AND user_id NOT IN (#{BLACKLISTED_USERS})
-          AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
-          AND profile_id = ?
-        GROUP BY user_id
-        ORDER BY 1
-        LIMIT 1
-        OFFSET ?
-      ], lookback, profile_id, quantile_count).first.try(:[], 'threshold')
-
-      lambda = if threshold.nil? || threshold.zero?
-                 0
-               else
-                 -1 / threshold.to_f
-               end
-
-      lookback_days = MAX_LOOKBACK.times.map { |i| "SELECT #{i} days_ago" }.join(' UNION ALL ')
-
-      query('DELETE FROM user_calculations_over_time WHERE profile_id = ?', profile_id)
-      query(%[
-        INSERT INTO user_calculations_over_time (
-          profile_id,
-          user_id,
-          days_since_epoch,
-          raw_score,
-          score
-        )
-        SELECT
-          #{profile_id},
-          calculations.*
-        FROM (
-          SELECT
-            user_id,
-            #{today} - days_ago AS days_since_epoch,
-            SUM(score) AS raw_score,
-            1 - EXP(SUM(score) * ?) AS score
-          FROM (#{lookback_days}) lookback_days
-          INNER JOIN (
-            SELECT
-              user_id,
-              days_since_epoch,
-              SUM(score) AS score
-            FROM user_event_scores_by_day
-            WHERE profile_id = ?
-              AND days_since_epoch < #{today}
-            GROUP BY 1, 2
-          ) scores ON #{today} - days_since_epoch >= days_ago AND #{today} - days_since_epoch - days_ago < ?
-          WHERE days_ago <= ?
-          GROUP BY 1, 2
-        ) calculations
-      ], lambda, profile_id, lookback, MAX_LOOKBACK - lookback)
-    end
 
     def delete_score(score_id)
       transaction do
