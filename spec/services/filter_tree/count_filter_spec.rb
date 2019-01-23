@@ -170,8 +170,8 @@ RSpec.describe FilterTree::CountFilter do
           let!(:group3) { fixtures.group('xyz', id = 3) }
 
           context 'when comparison mode is omitted' do
-            it 'is a list of groups with at least one member' do
-              expect(subject).to eq [1, 2]
+            it 'is all groups' do
+              expect(subject).to eq [1, 2, 3]
             end
           end
 
@@ -186,14 +186,14 @@ RSpec.describe FilterTree::CountFilter do
             context 'when the value is zero' do
               let(:value) { 0 }
 
-              xit 'is a list of groups with no users' do
+              it 'is a list of groups with no users' do
                 expect(subject).to eq [3]
               end
 
               context 'when the blacklist fully eliminates users from a group' do
                 before { user3.blacklist }
 
-                xit 'is a list of groups with no (non-blacklisted) users' do
+                it 'is a list of groups with no (non-blacklisted) users' do
                   expect(subject).to eq [2, 3]
                 end
               end
@@ -276,7 +276,7 @@ RSpec.describe FilterTree::CountFilter do
             context 'when the value is one' do
               let(:value) { 1 }
 
-              xit 'is a list of groups with less than one user' do
+              it 'is a list of groups with less than one user' do
                 expect(subject).to eq [3]
               end
             end
@@ -284,8 +284,8 @@ RSpec.describe FilterTree::CountFilter do
             context 'when the value is two' do
               let(:value) { 2 }
 
-              xit 'is a list of groups with less than two users' do
-                expect(subject).to [2, 3]
+              it 'is a list of groups with less than two users' do
+                expect(subject).to eq [2, 3]
               end
             end
           end
@@ -301,7 +301,7 @@ RSpec.describe FilterTree::CountFilter do
             context 'when the value is zero' do
               let(:value) { 0 }
 
-              xit 'is a list of groups with >= zero users' do
+              it 'is a list of groups with >= zero users' do
                 expect(subject).to eq [1, 2, 3]
               end
             end
@@ -334,7 +334,7 @@ RSpec.describe FilterTree::CountFilter do
             context 'when the value is zero' do
               let(:value) { 0 }
 
-              xit 'is a list of groups with <= zero users' do
+              it 'is a list of groups with <= zero users' do
                 expect(subject).to eq [3]
               end
             end
@@ -342,7 +342,7 @@ RSpec.describe FilterTree::CountFilter do
             context 'when the value is one' do
               let(:value) { 1 }
 
-              xit 'is a list of groups with <= one user' do
+              it 'is a list of groups with <= one user' do
                 expect(subject).to eq [2, 3]
               end
             end
@@ -350,8 +350,8 @@ RSpec.describe FilterTree::CountFilter do
             context 'when the value is two' do
               let(:value) { 2 }
 
-              xit 'is a list of groups with <= two users' do
-                expect(subject).to [1, 2, 3]
+              it 'is a list of groups with <= two users' do
+                expect(subject).to eq [1, 2, 3]
               end
             end
           end
@@ -369,7 +369,7 @@ RSpec.describe FilterTree::CountFilter do
               let(:min) { 0 }
               let(:max) { 1 }
 
-              xit 'is a list of groups with zero or one user' do
+              it 'is a list of groups with zero or one user' do
                 expect(subject).to eq [2, 3]
               end
             end
@@ -387,7 +387,7 @@ RSpec.describe FilterTree::CountFilter do
               let(:min) { 1 }
               let(:max) { 2 }
 
-              xit 'is a list of groups with one or two users' do
+              it 'is a list of groups with one or two users' do
                 expect(subject).to eq [1, 2]
               end
             end

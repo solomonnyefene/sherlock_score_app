@@ -56,17 +56,16 @@ module FilterTree
     end
 
     def total_users_sql
-      # FIXME: test me!
-      # FIXME: groups with zero users aren't considered
       %[
-        SELECT group_id
-        FROM (
+        SELECT groups.id group_id
+        FROM groups
+        LEFT JOIN (
           SELECT group_id, COUNT(user_id) AS count
           FROM user_groups
           WHERE user_id NOT IN (#{BLACKLISTED_USERS})
           GROUP BY group_id
-          HAVING count #{comparison_sql}
-        ) AS total_users_query
+        ) AS total_users ON group_id = groups.id
+        WHERE IFNULL(count, 0) #{comparison_sql}
       ]
     end
 
