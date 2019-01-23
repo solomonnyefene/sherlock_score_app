@@ -81,7 +81,7 @@ class ConnectSegment extends React.Component {
           title="Connect with Segment"
           subtitle={[
             "We use your Segment data to score your users and accounts.",
-            "If you're using segment, please enable it with Sherlock.",
+            "If you're using Segment, please enable it with Sherlock.",
           ]}
         />
         { this.renderForm() }
