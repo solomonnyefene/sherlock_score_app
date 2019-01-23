@@ -48,54 +48,39 @@ module FilterTree
       # FIXME: groups with a null/zero score aren't considered
       %[
         SELECT group_id
-        FROM (
-          SELECT
-            group_id,
-            AVG(score_today) AS score_today
-          FROM user_groups
-          INNER JOIN (
-            #{user_scores}
-            HAVING score_today > 0
-          ) AS user_scores USING (user_id)
-          WHERE user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
-          GROUP BY group_id
-        ) group_scores
-        WHERE #{where_sql}
+        FROM user_calculations
+        INNER JOIN user_groups USING (user_id)
+        WHERE profile_id = #{db.escape(profile_id)}
+          AND raw_score > 0
+          AND user_id NOT IN (#{BLACKLISTED_USERS})
+        GROUP BY 1
+        HAVING AVG(score) #{where_sql}
       ]
     end
 
     def user_sql
-      # FIXME: profile users without a row in user_calculations aren't considered
-      # FIXME: profile users with a raw_score of zero aren't considered
+      # FIXME: profile users without a row in user_calculations aren't considered (implicit zero score)
+      # FIXME: profile users with a raw_score of zero aren't considered (explicit zero score)
       %[
         SELECT user_id
-        FROM (#{user_scores}) user_scores
-        WHERE #{where_sql}
+        FROM user_calculations
+        WHERE profile_id = #{db.escape(profile_id)}
+          AND raw_score > 0
+          AND score #{where_sql}
       ]
     end
 
     private
 
-    def user_scores
-      %[
-        SELECT
-          user_id,
-          score AS score_today
-        FROM user_calculations
-        WHERE profile_id = #{db.escape(profile_id)}
-          AND raw_score > 0
-      ]
-    end
-
     def where_sql
       comparison_score = db.escape(comparison_string)
       case comparison_mode
-      when 'equals' then "score_today = #{comparison_score}"
-      when 'greater_than' then "score_today > #{comparison_score}"
-      when 'less_than' then "score_today < #{comparison_score}"
-      when 'greater_than_or_equal_to' then "score_today >= #{comparison_score}"
-      when 'less_than_or_equal_to' then "score_today <= #{comparison_score}"
-      when 'in_range' then "score_today BETWEEN #{db.escape(min)} AND #{db.escape(max)}"
+      when 'equals' then "= #{comparison_score}"
+      when 'greater_than' then "> #{comparison_score}"
+      when 'less_than' then "< #{comparison_score}"
+      when 'greater_than_or_equal_to' then ">= #{comparison_score}"
+      when 'less_than_or_equal_to' then "<= #{comparison_score}"
+      when 'in_range' then "BETWEEN #{db.escape(min)} AND #{db.escape(max)}"
       end
     end
 
