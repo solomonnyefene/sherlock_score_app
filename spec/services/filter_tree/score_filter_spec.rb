@@ -15,7 +15,7 @@ RSpec.describe FilterTree::ScoreFilter do
     let(:type) { 'score' }
     let(:score_id) { score.id }
 
-    subject { described_class.new(type: type, scoreId: score_id, comparisonMode: comparison_mode, negate: false, profile_id: score_id, db: db, timezone: 'UTC') }
+    subject { described_class.new(type: type, comparisonMode: comparison_mode, negate: false, profile_id: score_id, db: db, timezone: 'UTC') }
 
     context 'when type is score' do
       it 'is valid' do
@@ -37,7 +37,7 @@ RSpec.describe FilterTree::ScoreFilter do
       end
     end
 
-    context 'when score_id is absent' do
+    context 'when profile_id is absent' do
       let(:score_id) { nil }
 
       it 'is invalid' do
@@ -47,7 +47,7 @@ RSpec.describe FilterTree::ScoreFilter do
       it 'includes a descriptive error message' do
         subject.valid?
 
-        expect(subject.errors.full_messages).to include "Score can't be blank"
+        expect(subject.errors.full_messages).to include "Profile can't be blank"
       end
     end
   end
@@ -59,7 +59,6 @@ RSpec.describe FilterTree::ScoreFilter do
         timezone: 'UTC',
         type: 'score',
         negate: false,
-        score_id: 1,
         comparison_mode: 'greater_than',
         comparison_string: '10',
         comparison_range_min: 1,
@@ -75,7 +74,6 @@ RSpec.describe FilterTree::ScoreFilter do
       expect(subject.to_h.deep_symbolize_keys).to eq(
         type: 'score',
         negate: false,
-        scoreId: 1,
         comparisonMode: 'greater_than',
         comparisonString: '10',
         comparisonRangeMin: 1,
