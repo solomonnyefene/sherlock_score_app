@@ -287,6 +287,14 @@ RSpec.describe FilterTree::LastActiveFilter do
                     it 'is a list of groups that were last active yesterday' do
                       expect(subject).to eq [2]
                     end
+
+                    context 'when a user is blacklisted' do
+                      before { user2.blacklist }
+
+                      it 'is omitted' do
+                        expect(subject).to eq [1, 2]
+                      end
+                    end
                   end
                 end
               end
