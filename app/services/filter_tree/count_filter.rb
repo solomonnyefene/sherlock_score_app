@@ -105,8 +105,6 @@ module FilterTree
         "<= #{db.escape(comparison_string)}"
       when 'in_range'
         "BETWEEN #{db.escape(min)} AND #{db.escape(max)}"
-      when 'in'
-        "IN (#{db.escape(comparison_items)})"
       else
         '>= 0'
       end
