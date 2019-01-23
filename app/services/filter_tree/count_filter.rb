@@ -56,42 +56,39 @@ module FilterTree
     end
 
     def total_users_sql
-      # FIXME: test me!
-      # FIXME: blacklisted users should be excluded from the subquery
-      # FIXME: groups with zero users aren't considered
       %[
-        SELECT group_id
-        FROM (
+        SELECT groups.id AS group_id
+        FROM groups
+        LEFT JOIN (
           SELECT group_id, COUNT(user_id) AS count
           FROM user_groups
+          INNER JOIN profile_users USING (user_id)
+          WHERE profile_id = #{db.escape(score_id)}
+            AND user_id NOT IN (#{BLACKLISTED_USERS})
           GROUP BY group_id
-          HAVING count #{comparison_sql}
-        ) AS total_users_query
+        ) AS total_users ON group_id = groups.id
+        WHERE IFNULL(count, 0) #{comparison_sql}
       ]
     end
 
     def active_users_sql
-      # FIXME: test me!
-      # FIXME: blacklisted users should be excluded from the subquery
-      # FIXME: groups with zero (active) users aren't considered
       %[
-        SELECT group_id
-        FROM (
-          SELECT group_id, COUNT(DISTINCT(user_id)) AS count
+        SELECT groups.id AS group_id
+        FROM groups
+        LEFT JOIN (
+          SELECT group_id, COUNT(DISTINCT user_id) AS count
           FROM user_groups
-          INNER JOIN user_event_scores_by_day USING(user_id)
+          INNER JOIN user_event_scores_by_day USING (user_id)
           WHERE profile_id = #{db.escape(score_id)}
-            AND score > 0
-            AND days_since_epoch >= #{today} - #{db.escape(score&.lookback || 7)}
-            AND days_since_epoch < #{today}
+            AND user_id NOT IN (#{BLACKLISTED_USERS})
+            AND days_since_epoch >= #{today} - #{db.escape(score.lookback)}
           GROUP BY group_id
-          HAVING count #{comparison_sql}
-        ) AS active_users_query
+        ) AS active_users ON group_id = groups.id
+        WHERE IFNULL(count, 0) #{comparison_sql}
       ]
     end
 
     def comparison_sql
-      # FIXME: test me!
       case comparison_mode
       when 'equals'
         "= #{db.escape(comparison_string)}"
@@ -105,8 +102,6 @@ module FilterTree
         "<= #{db.escape(comparison_string)}"
       when 'in_range'
         "BETWEEN #{db.escape(min)} AND #{db.escape(max)}"
-      when 'in'
-        "IN (#{db.escape(comparison_items)})"
       else
         '>= 0'
       end
