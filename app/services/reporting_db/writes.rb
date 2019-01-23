@@ -47,9 +47,7 @@ module ReportingDB
                  -1 / threshold.to_f
                end
 
-      lookback_days = MAX_LOOKBACK.times.map { |i| "SELECT #{i}" }.join(' UNION ALL ')
-      query('CREATE TEMPORARY TABLE IF NOT EXISTS lookback_days (days_ago INT NOT NULL PRIMARY KEY)')
-      query("INSERT IGNORE INTO lookback_days #{lookback_days}")
+      lookback_days = MAX_LOOKBACK.times.map { |i| "SELECT #{i} days_ago" }.join(' UNION ALL ')
 
       query('DELETE FROM user_calculations_over_time WHERE profile_id = ?', profile_id)
       query(%[
@@ -69,7 +67,7 @@ module ReportingDB
             #{today} - days_ago AS days_since_epoch,
             SUM(score) AS raw_score,
             1 - EXP(SUM(score) * ?) AS score
-          FROM lookback_days
+          FROM (#{lookback_days}) lookback_days
           INNER JOIN (
             SELECT
               user_id,
