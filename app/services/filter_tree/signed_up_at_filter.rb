@@ -14,7 +14,6 @@ module FilterTree
     end
 
     def account_sql
-      # FIXME: blacklisted users should be excluded from the subquery
       %[
         SELECT groups.id AS group_id
         FROM groups
@@ -29,6 +28,7 @@ module FilterTree
               ON utv.user_id = user_groups.user_id
              AND utv.trait_id = (SELECT id FROM user_traits WHERE name = '#{CREATED_AT_TRAIT}')
            INNER JOIN trait_values tv ON tv.id = last_value_id
+           WHERE user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
            GROUP BY group_id
         ) min_created_at ON min_created_at.group_id = groups.id
         WHERE #{"IFNULL(#{tenure_expr('tv.value')}, min_created_at)"} #{where_sql}

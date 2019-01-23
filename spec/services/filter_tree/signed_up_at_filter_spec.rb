@@ -188,6 +188,14 @@ RSpec.describe FilterTree::SignedUpAtFilter do
                 it 'is a list of groups that signed up today' do
                   expect(subject).to eq [3]
                 end
+
+                context 'when a user is blacklisted' do
+                  before { user1.blacklist }
+
+                  it 'is omitted' do
+                    expect(subject).to eq [1, 3]
+                  end
+                end
               end
 
               context 'when the date range is a specific day' do
