@@ -449,8 +449,7 @@ RSpec.describe FilterTree::CountFilter do
                   .score(score.id, raw_score: 2000, score: 0.75)
 
                 user2
-                  .events_by_day({ visited_site => [-1] })
-                  .score(score.id, raw_score: 100, score: 0.125)
+                  .events_by_day({ visited_site => 0 }) # no score, but did a scored event today so considered active
 
                 # group2
                 user3
@@ -459,7 +458,7 @@ RSpec.describe FilterTree::CountFilter do
 
                 # group3
                 user4
-                  .events_by_day({ visited_site => -30 })
+                  .events_by_day({ visited_site => -30, 'signed up' => -1 })
 
                 # group4 has no users
               end

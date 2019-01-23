@@ -79,9 +79,7 @@ module FilterTree
           INNER JOIN user_event_scores_by_day USING(user_id)
           WHERE profile_id = #{db.escape(score_id)}
             AND user_id NOT IN (#{BLACKLISTED_USERS})
-            AND score > 0
             AND days_since_epoch >= #{today} - #{db.escape(score.lookback)}
-            AND days_since_epoch < #{today}
           GROUP BY group_id
         ) AS active_users ON group_id = groups.id
         WHERE IFNULL(count, 0) #{comparison_sql}
