@@ -18,10 +18,10 @@ module FilterTree
       only_float: true, greater_than_or_equal_to: 0
     }, unless: :ranged?
     validates :min, numericality: {
-      only_integer: true, greater_than_or_equal_to: 0, less_than: :max
+      only_integer: true, greater_than_or_equal_to: 0, less_than_or_equal_to: :max
     }, if: :ranged?
     validates :max, numericality: {
-      only_integer: true, greater_than_or_equal_to: 0, greater_than: :min
+      only_integer: true, greater_than_or_equal_to: 0, greater_than_or_equal_to: :min
     }, if: :ranged?
     validates :score_id, presence: true, numericality: { only_integer: true }
     validates :negate, inclusion: {
