@@ -75,8 +75,7 @@ module FilterTree
     end
 
     def user_sql
-      # FIXME: test me!
-      # FIXME: users without a row in user_calculations aren't considered
+      # FIXME: profile users without a row in user_calculations aren't considered (implicit zero score/change)
       %[
         SELECT user_id
         FROM (
@@ -119,8 +118,6 @@ module FilterTree
         floor = db.escape(min.to_f / 100)
         ceiling = db.escape(max.to_f / 100)
         "ABS(score_change) BETWEEN #{floor} AND #{ceiling}"
-      else
-        'ABS(score_change) != 0' # Waste of space?
       end
     end
 
