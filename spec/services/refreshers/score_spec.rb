@@ -217,6 +217,47 @@ RSpec.describe Refreshers::Score do
           expect(calculations).to eq expected_calculations
         end
 
+        context 'when rows exist in the table' do
+          before do
+            fixtures.insert(:user_calculations,
+              {
+                profile_id: 9999,
+                user_id: 1,
+                raw_score: 20,
+                score: 0.5,
+                score_yesterday: 0.25,
+                score_last_period: 0.125,
+                score_change: 0.375
+              },
+              {
+                profile_id: score.id,
+                user_id: 2,
+                raw_score: 20,
+                score: 0.5,
+                score_yesterday: 0.25,
+                score_last_period: 0.125,
+                score_change: 0.375
+              },
+            )
+          end
+
+          it 'replaces only rows from the current scoring profile' do
+            subject
+
+            expect(calculations).to eq expected_calculations + [
+              {
+                profile_id: 9999,
+                user_id: 1,
+                raw_score: 20,
+                score: 0.5,
+                score_yesterday: 0.25,
+                score_last_period: 0.125,
+                score_change: 0.375
+              }
+            ]
+          end
+        end
+
         context 'when a user is blacklisted' do
           let(:blacklisted_user_count) { 1 }
 
