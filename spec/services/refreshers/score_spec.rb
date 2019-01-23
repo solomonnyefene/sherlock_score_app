@@ -109,7 +109,7 @@ RSpec.describe Refreshers::Score do
 
     context 'when calculating user scores' do
       def round(f)
-        f.round(4)
+        f.round(3)
       end
 
       let(:calculations) do
@@ -128,11 +128,24 @@ RSpec.describe Refreshers::Score do
         end
       end
 
+      let(:calculations_over_time) do
+        fixtures.select(:user_calculations_over_time,
+          :profile_id,
+          :user_id,
+          :days_since_epoch,
+          :raw_score,
+          :score
+        ).each do |row|
+          row[:score] = round(row[:score])
+        end
+      end
+
       context 'when there are no users' do
         it 'is a noop' do
           subject
 
           expect(calculations).to be_empty
+          expect(calculations_over_time).to be_empty
         end
       end
 
@@ -211,10 +224,40 @@ RSpec.describe Refreshers::Score do
           end
         end
 
+        let(:today) { db.today }
+        let(:over_time_lookback) { today - 8 }
+
+        let(:expected_calculations_over_time) do
+          (1..profile_user_count).flat_map do |n|
+            (over_time_lookback..today).map do |day|
+
+              raw_score = 0
+              if day >= today - 1
+                raw_score += n * 5 * 1 # did visited site 5 times yesterday
+              end
+              if day >= today - lookback && day < today
+                raw_score += n * 1 * 10 # did ran report 1 time, lookback days ago
+              end
+              if day < today - 1
+                raw_score += n * 1 # did visited site 1 day before the lookback
+              end
+
+              {
+                profile_id: score.id,
+                user_id: n,
+                days_since_epoch: day,
+                raw_score: raw_score,
+                score: round(normalize(raw_score))
+              }
+            end
+          end
+        end
+
         it 'calculates user scores' do
           subject
 
           expect(calculations).to eq expected_calculations
+          expect(calculations_over_time).to eq expected_calculations_over_time
         end
 
         context 'when rows exist in the table' do
@@ -239,6 +282,23 @@ RSpec.describe Refreshers::Score do
                 score_change: 0.375
               },
             )
+
+            fixtures.insert(:user_calculations_over_time,
+              {
+                profile_id: 9999,
+                user_id: 1,
+                days_since_epoch: db.today - 1,
+                raw_score: 20,
+                score: 0.5
+              },
+              {
+                profile_id: score.id,
+                user_id: 2,
+                days_since_epoch: db.today - 1,
+                raw_score: 20,
+                score: 0.5,
+              }
+            )
           end
 
           it 'replaces only rows from the current scoring profile' do
@@ -255,6 +315,16 @@ RSpec.describe Refreshers::Score do
                 score_change: 0.375
               }
             ]
+
+            expect(calculations_over_time).to eq expected_calculations_over_time + [
+              {
+                profile_id: 9999,
+                user_id: 1,
+                days_since_epoch: db.today - 1,
+                raw_score: 20,
+                score: 0.5
+              }
+            ]
           end
         end
 
@@ -268,6 +338,7 @@ RSpec.describe Refreshers::Score do
 
             expect(effective_user_count).to eq (profile_user_count - 1)
             expect(calculations).to eq expected_calculations
+            expect(calculations_over_time).to eq expected_calculations_over_time
           end
         end
 
@@ -286,6 +357,7 @@ RSpec.describe Refreshers::Score do
 
             expect(effective_user_count).to eq (profile_user_count - 2)
             expect(calculations).to eq expected_calculations
+            expect(calculations_over_time).to eq expected_calculations_over_time
           end
         end
       end
