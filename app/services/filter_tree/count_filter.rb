@@ -57,7 +57,7 @@ module FilterTree
 
     def total_users_sql
       %[
-        SELECT groups.id group_id
+        SELECT groups.id AS group_id
         FROM groups
         LEFT JOIN (
           SELECT group_id, COUNT(user_id) AS count
@@ -70,12 +70,11 @@ module FilterTree
     end
 
     def active_users_sql
-      # FIXME: test me!
-      # FIXME: groups with zero (active) users aren't considered
       %[
-        SELECT group_id
-        FROM (
-          SELECT group_id, COUNT(DISTINCT(user_id)) AS count
+        SELECT groups.id AS group_id
+        FROM groups
+        LEFT JOIN (
+          SELECT group_id, COUNT(DISTINCT user_id) AS count
           FROM user_groups
           INNER JOIN user_event_scores_by_day USING(user_id)
           WHERE profile_id = #{db.escape(score_id)}
@@ -84,8 +83,8 @@ module FilterTree
             AND days_since_epoch >= #{today} - #{db.escape(score.lookback)}
             AND days_since_epoch < #{today}
           GROUP BY group_id
-          HAVING count #{comparison_sql}
-        ) AS active_users_query
+        ) AS active_users ON group_id = groups.id
+        WHERE IFNULL(count, 0) #{comparison_sql}
       ]
     end
 

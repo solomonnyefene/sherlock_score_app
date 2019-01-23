@@ -420,7 +420,10 @@ RSpec.describe FilterTree::CountFilter do
           let!(:group4) { fixtures.group('lol', id = 4) }
 
           context 'when the users are not part of the profile' do
-            it_behaves_like :no_results
+            it 'is a list of all groups' do
+              # note: if comparison mode is omitted, it matches groups with >= 0 active users, which is all groups
+              expect(subject).to eq [1, 2, 3, 4]
+            end
           end
 
           context 'when the users are part of the profile' do
@@ -432,7 +435,10 @@ RSpec.describe FilterTree::CountFilter do
             end
 
             context 'when the users were inactive in the lookback period' do
-              it_behaves_like :no_results
+              it 'is a list of all groups' do
+                # note: if comparison mode is omitted, it matches groups with >= 0 active users, which is all groups
+                expect(subject).to eq [1, 2, 3, 4]
+              end
             end
 
             context 'when the users were active in the lookback period' do
@@ -459,7 +465,7 @@ RSpec.describe FilterTree::CountFilter do
               end
 
               context 'when comparison mode is omitted' do
-                xit 'is all groups' do
+                it 'is all groups' do
                   expect(subject).to eq [1, 2, 3, 4]
                 end
               end
@@ -475,14 +481,14 @@ RSpec.describe FilterTree::CountFilter do
                 context 'when the value is zero' do
                   let(:value) { 0 }
 
-                  xit 'is a list of groups with no active users' do
+                  it 'is a list of groups with no active users' do
                     expect(subject).to eq [3, 4]
                   end
 
                   context 'when a group has all of its users blacklisted' do
                     before { user3.blacklist }
 
-                    xit 'is omitted' do
+                    it 'is omitted' do
                       expect(subject).to eq [2, 3, 4]
                     end
                   end
