@@ -21,7 +21,6 @@ module FilterTree
     end
 
     def account_sql
-      # FIXME: test me!
       # FIXME: blacklisted users should be excluded
       %[
         SELECT group_id
