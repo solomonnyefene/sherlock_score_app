@@ -44,8 +44,7 @@ module FilterTree
     end
 
     def account_sql
-      # FIXME: test me!
-      # FIXME: groups with active users aren't considered
+      # FIXME: groups with inactive users aren't considered
       # FIXME: blacklisted users should be excluded from the subquery
       # FIXME: groups with a null/zero score aren't considered
       %[
