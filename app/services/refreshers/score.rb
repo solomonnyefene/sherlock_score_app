@@ -1,3 +1,9 @@
+# The score refresher is responsible for calculating and cache user scores
+# given event counts and weights.
+#
+# User scores are cached in `user_calculations` and over time calculations are cached
+# in `user_calculations_over_time`.
+#
 module Refreshers
   class Score
     # FIXME: move required snippets
