@@ -37,13 +37,10 @@ module FilterTree
 
     def user_sql
       %[
-        SELECT users.id AS user_id
-        FROM users
-        INNER JOIN user_trait_values utv
-           ON utv.user_id = users.id
-          AND utv.trait_id = (SELECT id FROM user_traits WHERE name = '#{CREATED_AT_TRAIT}')
-        INNER JOIN trait_values tv ON tv.id = last_value_id
-        WHERE #{tenure_expr('tv.value')} #{where_sql}
+        SELECT user_id
+        FROM user_traits_with_values
+        WHERE trait_name = '#{CREATED_AT_TRAIT}'
+          AND #{tenure_expr('last_value')} #{where_sql}
       ]
     end
 
