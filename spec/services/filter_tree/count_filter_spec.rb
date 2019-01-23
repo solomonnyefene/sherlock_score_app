@@ -170,9 +170,12 @@ RSpec.describe FilterTree::CountFilter do
           let!(:group3) { fixtures.group('xyz', id = 3) }
 
           context 'when the users are not part of the profile' do
-            it 'is a list of all groups' do
-              # note: if comparison mode is omitted, it matches groups with >= 0 total users, which is all groups
-              expect(subject).to eq [1, 2, 3]
+            context 'when matching groups with no users' do
+              let(:options) { {comparisonMode: 'equals', comparisonString: 0} }
+
+              it 'is a list of all groups' do
+                expect(subject).to eq [1, 2, 3]
+              end
             end
           end
 
@@ -431,9 +434,12 @@ RSpec.describe FilterTree::CountFilter do
           let!(:group4) { fixtures.group('lol', id = 4) }
 
           context 'when the users are not part of the profile' do
-            it 'is a list of all groups' do
-              # note: if comparison mode is omitted, it matches groups with >= 0 active users, which is all groups
-              expect(subject).to eq [1, 2, 3, 4]
+            context 'when matching groups with no active users' do
+              let(:options) { {comparisonMode: 'equals', comparisonString: 0} }
+
+              it 'is a list of all groups' do
+                expect(subject).to eq [1, 2, 3, 4]
+              end
             end
           end
 
@@ -446,9 +452,12 @@ RSpec.describe FilterTree::CountFilter do
             end
 
             context 'when the users were inactive in the lookback period' do
-              it 'is a list of all groups' do
-                # note: if comparison mode is omitted, it matches groups with >= 0 active users, which is all groups
-                expect(subject).to eq [1, 2, 3, 4]
+              context 'when matching groups with no active users' do
+                let(:options) { {comparisonMode: 'equals', comparisonString: 0} }
+
+                it 'is a list of all groups' do
+                  expect(subject).to eq [1, 2, 3, 4]
+                end
               end
             end
 
