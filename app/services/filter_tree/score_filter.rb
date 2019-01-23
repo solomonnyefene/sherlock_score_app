@@ -1,6 +1,6 @@
 module FilterTree
   class ScoreFilter < FilterTree::Filter
-    attr_reader :db, :type, :comparison_mode, :comparison_string, :min, :max, :score_id, :negate
+    attr_reader :db, :type, :comparison_mode, :comparison_string, :min, :max
 
     COMPARISON_MODES = %w(
       equals
@@ -18,9 +18,7 @@ module FilterTree
     validates :min, numericality: { only_float: true, greater_than_or_equal_to: 0 }, if: :ranged?
     validates :max, numericality: { only_float: true, greater_than_or_equal_to: 0 }, if: :ranged?
     validate :range_is_valid, if: :ranged?
-    validates :score_id, presence: true, numericality: { only_integer: true }
     validates :profile_id, presence: true, numericality: { only_integer: true }
-    validates :negate, inclusion: { in: [true, false], message: 'must be a Boolean' }
 
     def initialize(**attrs)
       convert_kwargs_to_camel_case!(attrs)
@@ -30,12 +28,10 @@ module FilterTree
       @comparison_string = attrs[:comparisonString].to_f / 100
       @min = attrs[:comparisonRangeMin].to_f / 100
       @max = attrs[:comparisonRangeMax].to_f / 100
-      @score_id = attrs[:scoreId]
     end
 
     def to_h
       super.merge(
-        scoreId: score_id,
         comparisonMode: comparison_mode,
         comparisonString: (comparison_string * 100).to_i.to_s,
         comparisonRangeMin: (min * 100).to_i,
@@ -66,7 +62,7 @@ module FilterTree
           WHERE user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
           GROUP BY group_id
         ) group_scores
-        WHERE #{negate ? 'NOT' : ''} (#{where_sql})
+        WHERE #{where_sql}
       ]
     end
 
@@ -77,7 +73,7 @@ module FilterTree
       %[
         SELECT user_id
         FROM (#{user_scores}) user_scores
-        WHERE #{negate ? 'NOT' : ''} (#{where_sql})
+        WHERE #{where_sql}
       ]
     end
 
@@ -107,10 +103,6 @@ module FilterTree
       else
         "score_today > 0"
       end
-    end
-
-    def score
-      @score ||= Score.find(score_id)
     end
 
     def ranged?
