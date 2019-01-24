@@ -30,7 +30,7 @@ class App extends Component {
     product: PropTypes.object,
     subscription: PropTypes.object,
     lastExport: PropTypes.string,
-    hasData: PropTypes.bool,
+    has_data: PropTypes.bool,
     scoresStore: MobxTypes.observableObject.isRequired,
     history: PropTypes.object.isRequired,
   };
@@ -43,7 +43,7 @@ class App extends Component {
   };
 
   static defaultProps = {
-    hasData: false,
+    has_data: false,
   };
 
   getChildContext () {
@@ -81,7 +81,7 @@ class App extends Component {
 
   render () {
     const {
-      hasData,
+      has_data,
       product,
       scoresStore,
       user,
@@ -118,7 +118,7 @@ class App extends Component {
       return <ConnectSegment apiKey={km_key} />;
     }
 
-    if (!hasData) {
+    if (!has_data) {
       return <NoDataYet userRole={user_role} />;
     }
 
