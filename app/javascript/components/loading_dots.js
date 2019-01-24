@@ -1,11 +1,19 @@
 import React from 'react';
+import classnames from 'classnames';
+
 import styles from 'components/loading_dots.scss';
 
-export default () => (
-  <div className={styles.container}>
-    <div className={styles.dot}></div>
-    <div className={styles.dot}></div>
-    <div className={styles.dot}></div>
-    <div className={styles.dot}></div>
-  </div>
-);
+export default (small = false) => {
+  const dotClasses = classnames(styles.dot, {
+    [styles.small]: small,
+  });
+
+  return (
+    <div className={styles.container}>
+      <div className={dotClasses}></div>
+      <div className={dotClasses}></div>
+      <div className={dotClasses}></div>
+      <div className={dotClasses}></div>
+    </div>
+  );
+};

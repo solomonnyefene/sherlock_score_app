@@ -7,10 +7,12 @@ import Header from 'components/layout/header';
 import Footer from 'components/layout/footer';
 import Paywall from 'views/paywall';
 import ScoreUpdating from 'features/score/containers/updating';
-import NoDataYet from 'components/blank'
+import NoDataYet from 'components/blank';
 import { injectStores } from 'lib/stores';
 import ScoreStatus from 'components/score_status';
 import NewScore from 'features/score/containers/new';
+import Registration from 'features/registration/containers/index';
+import ConnectSegment from 'features/registration/containers/connect_segment';
 import Router from './Router';
 
 const stores = {
@@ -28,7 +30,7 @@ class App extends Component {
     product: PropTypes.object,
     subscription: PropTypes.object,
     lastExport: PropTypes.string,
-    hasData: PropTypes.bool,
+    has_data: PropTypes.bool,
     scoresStore: MobxTypes.observableObject.isRequired,
     history: PropTypes.object.isRequired,
   };
@@ -41,7 +43,7 @@ class App extends Component {
   };
 
   static defaultProps = {
-    hasData: false,
+    has_data: false,
   };
 
   getChildContext () {
@@ -51,7 +53,13 @@ class App extends Component {
   }
 
   componentWillMount () {
-    const { scores, scoresStore, product, currentProductStore, history } = this.props;
+    const {
+      scores,
+      scoresStore,
+      product,
+      currentProductStore,
+      history,
+    } = this.props;
 
     this._focusStack = new FocusStack();
     currentProductStore.id = product.id;
@@ -73,16 +81,43 @@ class App extends Component {
 
   render () {
     const {
-      hasData, product, subscription: { paywalled }, scoresStore
+      has_data,
+      product,
+      scoresStore,
+      user,
+      subscription: {
+        status,
+        paywalled,
+      },
+      timezones,
     } = this.props;
+
     const score = scoresStore.currentScore;
+    const { user_role } = user;
+    const {
+      attributes: {
+        km_key,
+        integrated_segment,
+      }
+    } = product;
 
     if (paywalled) {
       return <Paywall />;
     }
 
-    if (!hasData) {
-      return <NoDataYet />;
+    if (!status) {
+      return (
+        <Registration
+          user={user}
+          timezones={timezones}
+        />
+      );
+    }
+
+    if (!has_data) {
+      return integrated_segment
+        ? <NoDataYet userRole={user_role} />
+        : <ConnectSegment apiKey={km_key} />;
     }
 
     if (!score) {
