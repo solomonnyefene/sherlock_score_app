@@ -59,14 +59,13 @@ module FilterTree
     end
 
     def user_sql
-      # FIXME: profile users without a row in user_calculations aren't considered (implicit zero score)
-      # FIXME: profile users with a raw_score of zero aren't considered (explicit zero score)
       %[
-        SELECT user_id
-        FROM user_calculations
+        SELECT users.id AS user_id
+        FROM users
+        INNER JOIN profile_users ON users.id = user_id
+        LEFT JOIN user_calculations USING (user_id, profile_id)
         WHERE profile_id = #{db.escape(profile_id)}
-          AND raw_score > 0
-          AND score #{where_sql}
+          AND IFNULL(score, 0.0) #{where_sql}
       ]
     end
 
