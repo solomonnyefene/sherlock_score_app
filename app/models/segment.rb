@@ -201,6 +201,13 @@ class Segment < ApplicationRecord
           operands: [
             {
               negate: false,
+              comparison_mode: 'greater_than',
+              score_id: score.id,
+              comparison_string: 0,
+              type: 'score'
+            },
+            {
+              negate: false,
               comparison_mode: 'less_than',
               score_id: score.id,
               comparison_string: 25,
@@ -405,6 +412,13 @@ class Segment < ApplicationRecord
         filter_definition: {
           type: 'and',
           operands: [
+            {
+              negate: false,
+              comparison_mode: 'greater_than',
+              score_id: score.id,
+              comparison_string: 0,
+              type: 'score'
+            },
             {
               negate: false,
               comparison_mode: 'less_than',
