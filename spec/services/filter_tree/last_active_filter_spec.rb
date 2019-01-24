@@ -187,6 +187,31 @@ RSpec.describe FilterTree::LastActiveFilter do
                     expect(subject).to eq [1]
                   end
                 end
+
+                context 'when the preset is "score_lookback"' do
+                  let(:preset) { 'score_lookback' }
+
+                  before { fixtures.event('visited site') }
+                  before { create(:score, id: profile.id, lookback: lookback) }
+
+                  before { user2.events_by_day(ran_report: -7) }
+
+                  context 'when the lookback is one day' do
+                    let(:lookback) { 1 }
+
+                    it 'is a list of users that were last active yesterday' do
+                      expect(subject).to eq [1]
+                    end
+                  end
+
+                  context 'when the lookback is one week' do
+                    let(:lookback) { 7 }
+
+                    it 'is a list of users that were last active in the past week' do
+                      expect(subject).to eq [1, 2]
+                    end
+                  end
+                end
               end
             end
           end
