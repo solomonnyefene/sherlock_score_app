@@ -37,7 +37,7 @@ namespace :scores do
           Score.where(product_id: product.id).each do |score|
             Rails.logger.info("Patching default segments for score profile #{score.id}")
 
-            transaction = ActiveRecord::Base.transaction do
+            ActiveRecord::Base.transaction do
               default_segments = score.segments.where(default: true).all
 
               # Patch the New users / New groups segments
@@ -131,13 +131,8 @@ namespace :scores do
               end
             end
 
-            if transaction
-              Rails.logger.info("Success. Submitting async refresh job for score profile #{score.id}")
-              RefreshWorker.perform_async(score.id)
-            else
-              Rails.logger.warn("Error replacing default segments for score profile #{score.id}")
-              puts transaction
-            end
+            Rails.logger.info("Success. Submitting async refresh job for score profile #{score.id}")
+            RefreshWorker.perform_async(score.id)
           end
 
           connection.close
