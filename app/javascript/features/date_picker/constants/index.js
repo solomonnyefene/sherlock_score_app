@@ -81,6 +81,17 @@ export const RANGE = {
   units: 'days',
   suffix: 'ago',
 };
+export const SCORE_LOOKBACK = {
+  key: 'score_lookback',
+  value: 'score_lookback',
+  type: 'preset',
+  preset: 'score_lookback',
+  label: 'within scoring period',
+  rolling: true,
+  unit: '',
+  units: '',
+  suffix: '',
+};
 // export const EXACTLY = {
 //   key: 'exactly',
 //   value: 'exactly',
@@ -142,7 +153,7 @@ export const EVER = {
 // Definitions for use as options in Period Pickers throughout the app.
 export const DYNAMIC = [
   // EXACTLY,
-  LAST, TODAY, YESTERDAY, THIS_MONTH_TO_DATE, MORE_THAN, LESS_THAN, RANGE
+  LAST, TODAY, YESTERDAY, THIS_MONTH_TO_DATE, MORE_THAN, LESS_THAN, RANGE, SCORE_LOOKBACK
 ];
 export const FIXED = [
   // AFTER, ON, BETWEEN,

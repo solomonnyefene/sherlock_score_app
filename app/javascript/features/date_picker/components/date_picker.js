@@ -23,6 +23,7 @@ const DATE_EDITORS = {
   after: StaticDate,
   on: StaticDate,
   between: StaticInterval,
+  score_lookback: null,
   ever: null,
 };
 

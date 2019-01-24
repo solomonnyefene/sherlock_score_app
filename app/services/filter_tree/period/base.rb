@@ -4,7 +4,7 @@ module FilterTree
       include ActiveModel::Validations
 
       TYPES = %w(before after between on preset).freeze
-      PRESETS = %w(today yesterday this_month_to_date ever).freeze
+      PRESETS = %w(today yesterday this_month_to_date ever score_lookback).freeze
       LAST_X_DAYS = /\Alast_(\d+)_days\z/i
       ALL_PRESETS = PRESETS + [LAST_X_DAYS]
       REQUIRES_DATE = %w(before after between on).freeze
@@ -22,14 +22,17 @@ module FilterTree
 
       validate :duration_not_in_future, if: :requires_date?
 
-      attr_reader :type, :date, :preset, :timezone, :db
+      validates :score_id, presence: true, numericality: { only_integer: true }, if: :score_lookback?
 
-      def initialize(type: nil, date: nil, preset: nil, timezone: nil, db: nil, **_attrs)
+      attr_reader :type, :date, :preset, :timezone, :db, :score_id
+
+      def initialize(type: nil, date: nil, preset: nil, timezone: nil, db: nil, score_id: nil, **_attrs)
         @type = type
         @date = date
         @preset = preset
         @timezone = timezone
         @db = db
+        @score_id = score_id
       end
 
       def to_h
@@ -89,6 +92,10 @@ module FilterTree
 
       def ever?
         preset? && preset == 'ever'
+      end
+
+      def score_lookback?
+        preset? && preset == 'score_lookback'
       end
 
       def last_x_days?

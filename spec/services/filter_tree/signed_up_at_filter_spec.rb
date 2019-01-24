@@ -103,6 +103,45 @@ RSpec.describe FilterTree::SignedUpAtFilter do
               end
             end
 
+            context 'when the preset is "score_lookback"' do
+              let(:score) { create(:score, lookback: lookback) }
+
+              let(:options) do
+                {
+                  date_range: {
+                    type: 'preset',
+                    preset: 'score_lookback'
+                  },
+                  score_id: score.id
+                }
+              end
+
+              before do
+                user1.traits(created_at: (Time.now.utc - 1.day).iso8601)
+                user2.traits(created_at: 'invalid')
+                user3.traits(created_at: (Time.now.utc - 7.days).iso8601)
+              end
+
+              before { fixtures.event('visited site') }
+
+              context 'when the lookback is one day' do
+                let(:lookback) { 1 }
+
+                it 'is a list of users that signed up yesterday' do
+                  expect(subject).to eq [1]
+                end
+              end
+
+              context 'when the lookback is one week' do
+                let(:lookback) { 7 }
+
+                it 'is a list of users that signed up in the past week' do
+                  expect(subject).to eq [1, 3]
+                end
+              end
+            end
+
+
             context 'when the date range is a specific day' do
               let(:options) do
                 {
