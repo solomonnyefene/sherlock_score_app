@@ -23,7 +23,7 @@ class SignedUpAt extends Model {
   }
 
   @computed get hasValidScoreId () {
-    return isInteger(this.scoreId);
+    return this.scoreId === null || isInteger(this.scoreId);
   }
 
   @computed get hasValidDateRange() {
