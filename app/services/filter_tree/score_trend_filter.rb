@@ -62,12 +62,13 @@ module FilterTree
         FROM (
           SELECT
             group_id,
-            AVG(IF(score_today > 0, score_today, NULL)) - AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_change
+            AVG(IF(score > 0, score, NULL)) - AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_change
           FROM user_groups
-          INNER JOIN (#{user_scores}) AS user_scores USING (user_id)
-          WHERE user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
-          GROUP BY group_id
-        ) group_scores
+          INNER JOIN user_calculations USING (user_id)
+          WHERE profile_id = #{db.escape(score.id)}
+            AND user_id NOT IN (#{BLACKLISTED_USERS})
+          GROUP BY 1
+        ) group_score_changes
         WHERE #{direction} AND #{where_sql}
       ]
     end
@@ -84,17 +85,6 @@ module FilterTree
     end
 
     private
-
-    def user_scores
-      %[
-        SELECT
-          user_id,
-          score AS score_today,
-          score_yesterday
-        FROM user_calculations
-        WHERE profile_id = #{db.escape(score.id)}
-      ]
-    end
 
     def direction
       "score_change #{negate ? '<=' : '>='} 0"
