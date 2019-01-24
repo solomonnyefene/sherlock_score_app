@@ -12,6 +12,12 @@ module FilterTree
       @score_id = attrs[:scoreId]
     end
 
+    def date_range_input
+      return unless @date_range_input
+
+      @date_range_input.merge(score_id: @score_id).compact
+    end
+
     def to_h
       super.merge(scoreId: score_id).compact.with_indifferent_access
     end
