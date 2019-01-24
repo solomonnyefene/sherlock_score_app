@@ -111,46 +111,9 @@ class Segment < ApplicationRecord
             {
               date_range: {
                 type: 'preset',
-                preset: 'last_1_days'
+                preset: 'score_lookback'
               },
-              type: 'signed_up_at'
-            }
-          ]
-        }
-      },
-      {
-        name: '✨ New accounts',
-        score_id: score.id,
-        product_id: score.product.id,
-        default: true,
-        scope: 'account',
-        filter_definition: {
-          type: 'and',
-          operands: [
-            {
-              date_range: {
-                type: 'preset',
-                preset: 'last_7_days'
-              },
-              type: 'signed_up_at'
-            }
-          ]
-        }
-      },
-      {
-        name: '✨ New accounts',
-        score_id: score.id,
-        product_id: score.product.id,
-        default: true,
-        scope: 'account',
-        filter_definition: {
-          type: 'and',
-          operands: [
-            {
-              date_range: {
-                type: 'preset',
-                preset: 'last_30_days'
-              },
+              score_id: score.id,
               type: 'signed_up_at'
             }
           ]
@@ -354,46 +317,9 @@ class Segment < ApplicationRecord
             {
               date_range: {
                 type: 'preset',
-                preset: 'last_1_days'
+                preset: 'score_lookback'
               },
-              type: 'signed_up_at'
-            }
-          ]
-        }
-      },
-      {
-        name: '✨ New users',
-        score_id: score.id,
-        product_id: score.product.id,
-        default: true,
-        scope: 'user',
-        filter_definition: {
-          type: 'and',
-          operands: [
-            {
-              date_range: {
-                type: 'preset',
-                preset: 'last_7_days'
-              },
-              type: 'signed_up_at'
-            }
-          ]
-        }
-      },
-      {
-        name: '✨ New users',
-        score_id: score.id,
-        product_id: score.product.id,
-        default: true,
-        scope: 'user',
-        filter_definition: {
-          type: 'and',
-          operands: [
-            {
-              date_range: {
-                type: 'preset',
-                preset: 'last_30_days'
-              },
+              score_id: score.id,
               type: 'signed_up_at'
             }
           ]
