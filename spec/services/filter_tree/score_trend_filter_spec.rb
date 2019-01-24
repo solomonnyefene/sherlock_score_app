@@ -983,11 +983,19 @@ RSpec.describe FilterTree::ScoreTrendFilter do
         let!(:user7) { fixtures.user('056') }
         let!(:user8) { fixtures.user('078') }
 
+        let!(:user9) { fixtures.user('900') }
+        let!(:user10) { fixtures.user('901') }
+        let!(:user11) { fixtures.user('902') }
+        let!(:user12) { fixtures.user('903') }
+        let!(:user13) { fixtures.user('904') }
+
         let!(:group1) { fixtures.group('acme', id = 1) }
         let!(:group2) { fixtures.group('abc', id = 2) }
         let!(:group3) { fixtures.group('xyz', id = 3) }
         let!(:group4) { fixtures.group('foobar', id = 4) }
         let!(:group5) { fixtures.group('nah', id = 5) }
+        let!(:group6) { fixtures.group('zzz', id = 6) }
+        let!(:group7) { fixtures.group('yyy', id = 7) }
 
         context 'when the users are not part of a group' do
           it_behaves_like :no_results
@@ -999,6 +1007,9 @@ RSpec.describe FilterTree::ScoreTrendFilter do
             group2.users(user4)
             group3.users(user5)
             group4.users(user6, user7)
+            # group5 has no users
+            group6.users(user9, user10, user11, user12)
+            group7.users(user13)
           end
 
           context 'when the users are not part of the profile' do
@@ -1006,7 +1017,7 @@ RSpec.describe FilterTree::ScoreTrendFilter do
           end
 
           context 'when the users are part of the profile' do
-            before { profile.users(user1, user2, user3, user4, user5, user6, user8) }
+            before { profile.users(user1, user2, user3, user4, user5, user6, user8, user9, user10, user11, user12, user13) }
 
             context 'when the users have no score' do
               it_behaves_like :no_results
@@ -1031,6 +1042,15 @@ RSpec.describe FilterTree::ScoreTrendFilter do
                 # user7 has implicit score of zero, and isn't part of the scoring profile
 
                 # group5 has no users
+
+                # group6:
+                user9.score(profile.id, raw_score: 500, score: 0.25, score_yesterday: 0.5, score_change: -0.25)
+                user10.score(profile.id, raw_score: 500, score: 0.25, score_yesterday: 1.0, score_change: -0.75)
+                user11.score(profile.id, raw_score: 500, score: 0.25, score_yesterday: 0.0, score_change: 0.25)
+                # user12 has implicit score of zero
+
+                # group7:
+                user13.score(profile.id, raw_score: 100, score: 0.25, score_yesterday: 1.0, score_change: -0.75)
               end
 
               context 'when matching positive score changes' do
@@ -1251,6 +1271,231 @@ RSpec.describe FilterTree::ScoreTrendFilter do
                     it 'is a list of all groups' do
                       # FIXME: group2, group3, and group5 should be included
                       expect(subject).to eq [1, 4]
+                    end
+                  end
+                end
+              end
+
+              context 'when matching negative score changes' do
+                let(:negate) { true }
+
+                it 'is a list of groups that have a score change >= 0' do
+                  expect(subject).to eq [6, 7]
+                end
+
+                context 'when comparison mode is "equals"' do
+                  let(:options) do
+                    {
+                      comparisonMode: 'equals',
+                      comparisonString: value
+                    }
+                  end
+
+                  context 'when the value is zero' do
+                    let(:value) { 0 }
+
+                    it 'is empty' do
+                      # FIXME: group2, group3, and group5 should be included
+                      expect(subject).to be_empty
+                    end
+                  end
+
+                  context 'when the value is 50' do
+                    let(:value) { 50 }
+
+                    it 'is a list of groups with a score change of 50' do
+                      expect(subject).to eq [6]
+                    end
+
+                    context 'when a user is blacklisted' do
+                      before { user9.blacklist }
+
+                      it 'is omitted' do
+                        expect(subject).to be_empty
+                      end
+
+                      context 'when the value changes' do
+                        let(:value) { 75 }
+
+                        it 'is a list of groups with a score change of 75' do
+                          expect(subject).to eq [6, 7]
+                        end
+                      end
+                    end
+                  end
+
+                  context 'when the value is 100' do
+                    let(:value) { 100 }
+
+                    it 'is empty' do
+                      expect(subject).to be_empty
+                    end
+                  end
+                end
+
+                context 'when comparison mode is "greater_than"' do
+                  let(:options) do
+                    {
+                      comparisonMode: 'greater_than',
+                      comparisonString: value
+                    }
+                  end
+
+                  context 'when the value is zero' do
+                    let(:value) { 0 }
+
+                    it 'is a list of groups with score change greater than zero' do
+                      expect(subject).to eq [6, 7]
+                    end
+                  end
+
+                  context 'when the value is 50' do
+                    let(:value) { 50 }
+
+                    it 'is a list of groups with score change greater than 50' do
+                      expect(subject).to eq [7]
+                    end
+                  end
+
+                  context 'when the value is 100' do
+                    let(:value) { 100 }
+
+                    it 'is empty' do
+                      expect(subject).to be_empty
+                    end
+                  end
+                end
+
+                context 'when comparison mode is "greater_than_or_equal_to"' do
+                  let(:options) do
+                    {
+                      comparisonMode: 'greater_than_or_equal_to',
+                      comparisonString: value
+                    }
+                  end
+
+                  context 'when the value is zero' do
+                    let(:value) { 0 }
+
+                    it 'is a list of groups with score change greater than or equal to zero' do
+                      # FIXME: group2, group3, and group5 should be included
+                      expect(subject).to eq [6, 7]
+                    end
+                  end
+
+                  context 'when the value is 50' do
+                    let(:value) { 50 }
+
+                    it 'is a list of groups with score change greater than or equal to 50' do
+                      expect(subject).to eq [6, 7]
+                    end
+                  end
+
+                  context 'when the value is 100' do
+                    let(:value) { 100 }
+
+                    it 'is empty' do
+                      expect(subject).to be_empty
+                    end
+                  end
+                end
+
+                context 'when comparison mode is "less_than"' do
+                  let(:options) do
+                    {
+                      comparisonMode: 'less_than',
+                      comparisonString: value
+                    }
+                  end
+
+                  context 'when the value is zero' do
+                    let(:value) { 0 }
+
+                    it 'is empty' do
+                      expect(subject).to be_empty
+                    end
+                  end
+
+                  context 'when the value is 50' do
+                    let(:value) { 50 }
+
+                    it 'is a list of groups with score change less than 50' do
+                      # FIXME: group2, group3, and group5 should be included
+                      expect(subject).to be_empty
+                    end
+                  end
+
+                  context 'when the value is 100' do
+                    let(:value) { 100 }
+
+                    it 'is a list of groups with score change less than 100' do
+                      # FIXME: group2, group3, and group5 should be included
+                      expect(subject).to eq [6, 7]
+                    end
+                  end
+                end
+
+                context 'when comparison mode is "less_than_or_equal_to"' do
+                  let(:options) do
+                    {
+                      comparisonMode: 'less_than_or_equal_to',
+                      comparisonString: value
+                    }
+                  end
+
+                  context 'when the value is zero' do
+                    let(:value) { 0 }
+
+                    it 'is empty' do
+                      # FIXME: group2, group3, and group5 should be included
+                      expect(subject).to be_empty
+                    end
+                  end
+
+                  context 'when the value is 50' do
+                    let(:value) { 50 }
+
+                    it 'is a list of groups with score change less than or equal to 50' do
+                      # FIXME: group2, group3, and group5 should be included
+                      expect(subject).to eq [6]
+                    end
+                  end
+
+                  context 'when the value is 100' do
+                    let(:value) { 100 }
+
+                    it 'is a list of groups with score change less than or equal to 100' do
+                      # FIXME: group2, group3, and group5 should be included
+                      expect(subject).to eq [6, 7]
+                    end
+                  end
+                end
+
+                context 'when comparison mode is "in_range"' do
+                  let(:options) do
+                    {
+                      comparisonMode: 'in_range',
+                      comparisonRangeMin: min,
+                      comparisonRangeMax: max,
+                    }
+                  end
+
+                  context 'when the range is a single value' do
+                    let(:min) { 50 }
+                    let(:max) { 50 }
+
+                    it 'is a list of groups with that score change' do
+                      expect(subject).to eq [6]
+                    end
+                  end
+
+                  context 'when the range includes all score changes' do
+                    let(:min) { 0 }
+                    let(:max) { 100 }
+
+                    it 'is a list of all groups' do
+                      # FIXME: group2, group3, and group5 should be included
+                      expect(subject).to eq [6, 7]
                     end
                   end
                 end
