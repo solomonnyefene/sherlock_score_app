@@ -8,7 +8,7 @@ const VALID_TYPES = [
   'preset', 'between', 'before', 'after', 'on',
 ];
 const VALID_PRESETS = [
-  'today', 'yesterday', 'this_month_to_date', 'ever',
+  'today', 'yesterday', 'this_month_to_date', 'ever', 'score_lookback'
 ];
 
 const DURATION = /^-P(\d+)D(\/-P\d+D)?$/;
