@@ -313,6 +313,26 @@ class Segment < ApplicationRecord
         }
       },
       {
+        name: 'Active today',
+        score_id: score.id,
+        product_id: score.product.id,
+        default: true,
+        scope: 'account',
+        filter_definition: {
+          type: 'and',
+          operands: [
+            {
+              date_range: {
+                type: 'preset',
+                preset: 'today'
+              },
+              score_id: score.id,
+              type: 'last_active'
+            }
+          ]
+        }
+      },
+      {
         name: '✨ New users',
         score_id: score.id,
         product_id: score.product.id,
@@ -502,6 +522,26 @@ class Segment < ApplicationRecord
                 date: '-P180D'
               },
               type: 'signed_up_at'
+            }
+          ]
+        }
+      },
+      {
+        name: 'Active today',
+        score_id: score.id,
+        product_id: score.product.id,
+        default: true,
+        scope: 'user',
+        filter_definition: {
+          type: 'and',
+          operands: [
+            {
+              date_range: {
+                type: 'preset',
+                preset: 'today'
+              },
+              score_id: score.id,
+              type: 'last_active'
             }
           ]
         }
