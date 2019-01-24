@@ -116,7 +116,7 @@ class SlackDailySummaryWorker
   end
 
   def segments
-    score.segments.for_lookback(score.lookback)
+    score.segments
   end
 
   def connection_authorization_id

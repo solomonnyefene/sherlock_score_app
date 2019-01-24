@@ -54,7 +54,6 @@ module App
         @traits = db.traits_for_group(group_id)
         @segments = @score.segments
           .where(id: db.segments_by_group(group_id, @score.id))
-          .for_lookback(@score.lookback)
         @score_over_time = db.score_over_time_for_account(
           @score.id,
           group_id
@@ -95,7 +94,6 @@ module App
       ReportingDB::Connection.for_product(@score.product) do |db|
         @segments = @score.segments
           .account
-          .for_lookback(@score.lookback)
           .order(:id)
           .enrich_with_reporting_db_segments(db.segment_account_info(@score.id))
 

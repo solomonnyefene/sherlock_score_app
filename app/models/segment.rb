@@ -74,16 +74,6 @@ class Segment < ApplicationRecord
     )
   end
 
-  def self.for_lookback(lookback)
-    where(%[
-      segments.default = false OR
-      (
-        segments.name NOT LIKE '✨ New%' OR
-        filter_definition::text ~ 'preset":"last_#{lookback}'
-      )
-    ])
-  end
-
   def self.enrich_with_reporting_db_segments(reporting_db_segments)
     all.map do |app_segment|
       reporting_db_segment = reporting_db_segments[app_segment.id]
