@@ -22,6 +22,13 @@ module ReportingDB
     raise
   end
 
+  def self.set_config(database, timezone)
+    database.query(%[
+      INSERT INTO config (timezone, lowercase_identifiers)
+      VALUES (?, 1)
+    ], timezone)
+  end
+
   def self.path_to_schema
     File.join(Rails.root, 'database', 'structure.sql')
   end

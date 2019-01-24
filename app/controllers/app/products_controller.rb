@@ -9,10 +9,7 @@ module App
 
       @product.update(params.permit(:timezone))
 
-      db.query(%[
-        INSERT INTO config (timezone, lowercase_identifiers)
-        VALUES (?, 1)
-      ], params[:timezone])
+      ReportingDB.set_config(db, params[:timezone])
     end
 
     def scores
