@@ -72,7 +72,7 @@ namespace :scores do
               end
 
               # Patch the Least engaged segments
-              least_engaged_segments = default_segments.select { |s| s.name == 'Least engaged' }
+              least_engaged_segments = default_segments.select { |s| s.name.starts_with?('Least engaged') }
               least_engaged_segments.each do |segment|
                 # skip segments that have already been migrated
                 next if segment.config[:operands].length == 2
