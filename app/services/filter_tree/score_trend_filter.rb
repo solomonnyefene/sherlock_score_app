@@ -55,11 +55,10 @@ module FilterTree
     end
 
     def account_sql
-      # FIXME: users without a row in user_calculations aren't considered
-      # FIXME: groups with a null score change aren't considered
       %[
-        SELECT group_id
-        FROM (
+        SELECT groups.id AS group_id
+        FROM groups
+        LEFT JOIN (
           SELECT
             group_id,
             AVG(IF(score > 0, score, NULL)) - AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_change
@@ -68,9 +67,9 @@ module FilterTree
           WHERE profile_id = #{db.escape(score.id)}
             AND user_id NOT IN (#{BLACKLISTED_USERS})
           GROUP BY 1
-        ) group_score_changes
-        WHERE score_change #{direction}
-          AND ABS(score_change) #{where_sql}
+        ) group_score_changes ON groups.id = group_id
+        WHERE IFNULL(score_change, 0.0) #{direction}
+          AND ABS(IFNULL(score_change, 0.0)) #{where_sql}
       ]
     end
 
