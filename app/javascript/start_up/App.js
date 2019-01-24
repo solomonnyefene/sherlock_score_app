@@ -114,12 +114,10 @@ class App extends Component {
       );
     }
 
-    if (!integrated_segment) {
-      return <ConnectSegment apiKey={km_key} />;
-    }
-
     if (!has_data) {
-      return <NoDataYet userRole={user_role} />;
+      return integrated_segment
+        ? <NoDataYet userRole={user_role} />
+        : <ConnectSegment apiKey={km_key} />;
     }
 
     if (!score) {
