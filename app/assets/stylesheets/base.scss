@@ -1,6 +1,9 @@
 @import url('https://fonts.googleapis.com/css?family=Lato:100,300,400,700,900');
 @import './score_theme.scss';
 
+// onboarding left panel width
+$leftPanelWidth: 650px;
+
 body {
   font-family: 'Lato', sans-serif;
   background: $appBackground;
@@ -273,5 +276,163 @@ y41IDEzLjUgMTkyIDMxLjMgMTkyeiIgc3R5bGU9ImZpbGw6ICNjY2M7Ii8+PC9zdmc+');
 
   .showpass.active {
     fill: #5496e4;
+  }
+}
+
+.devise-sign-up {
+  display: flex;
+  position: absolute;
+  height: 100%;
+  width: 100%;
+  background: #fff;
+  text-align: center;
+
+  .left-panel {
+    height: 100%;
+    width: $leftPanelWidth;
+    background-image: url('onboarding_bg.png');
+    background-size: cover;
+    background-repeat: no-repeat;
+
+    .overlay {
+      display: flex;
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: $leftPanelWidth;
+      height: 100%;
+      background-color: rgba(38, 43, 63, 0.85);
+
+      .content {
+        color: white;
+        padding: 250px 100px 0;
+        text-align: left;
+        
+        p {
+          font-size: 28px;
+          line-height: 42px;
+        }
+
+        .identity {
+          font-size: 22px;
+          line-height: 32px;
+          margin-top: 40px;
+          font-style: italic;
+
+          img {
+            width: 100px;
+            height: 100px;
+            margin-top: 30px;
+          }
+        }
+      }
+    }
+  }
+
+  .right-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 500px;
+    padding: 200px 0 0 100px;
+
+    h1 {
+      font-size: 36px;
+      margin-bottom: 20px;
+    }
+
+    h2 {
+      font-size: 18px;
+      margin-bottom: 45px;
+    }
+
+    form {
+      width: 100%;
+    }
+  }
+
+  .actions {
+    padding-top: 25px;
+
+    input[type=submit] {
+      background: #14ccaa;
+      color: #fff;
+      border: none;
+      border-radius: 2px;
+      font-size: 14px;
+      padding: 10px 40px;
+      cursor: pointer;
+    }
+
+    p {
+      padding-top: 12px;
+
+      a {
+        font-size: 13px;
+        color: #aaa;
+      }
+    }
+  }
+
+  .field {
+    margin-top: 15px;
+    color: #666;
+    font-size: 13px;
+  }
+
+  label {
+    display: block;
+    margin-bottom: 5px;
+    text-align: left;
+    font-size: 14px;
+
+    em {
+      color: #aaa;
+      font-size: 13px;
+    }
+  }
+
+  input[type=email],
+  input[type=text],
+  input[type=password] {
+    padding: 10px;
+    border-radius: 2px;
+    border: 1px solid #ddd;
+    font-size: 14px;
+    width: 500px;
+    font-weight: bold;
+    color: #4d556a;
+    vertical-align: middle;
+
+    &::placeholder {
+      opacity: 0.5;
+    }
+  }
+
+  .actions {
+    padding-top: 25px;
+
+    input[type=submit] {
+      background: #14ccaa;
+      color: #fff;
+      border: none;
+      border-radius: 2px;
+      font-size: 14px;
+      padding: 10px 40px;
+      width: 100%;
+      cursor: pointer;
+    }
+  }
+
+  .showpass {
+    cursor: pointer;
+    position: absolute;
+    fill: #ccc;
+    transition: all 200ms ease-in-out;
+    transform: translate(230px, -30px);
+  }
+
+  .showpass.active {
+    fill: #14ccaa;
   }
 }

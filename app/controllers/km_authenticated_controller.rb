@@ -4,13 +4,14 @@ class KmAuthenticatedController < AuthenticatedController
   private
 
   def register_with_km
-    respond_to do |format|
-      format.html { redirect_to new_km_registration_path }
-      format.json do
-        render_error status: 403, messages: [
-          "Forbidden. Before proceeding, register at #{km_registrations_path.inspect}"
-        ]
-      end
+    account = current_user.accounts.create(account_params)
+    product = account.products.create(product_params)
+
+    if product.valid?
+      ReportingDB.create(reporting_database)
+      redirect_to root_path
+    else
+      render_error(status: 400, messages: product.errors.full_messages)
     end
   end
 
@@ -19,5 +20,38 @@ class KmAuthenticatedController < AuthenticatedController
   # "current" product
   def registered_with_km?
     current_user.products.any?(&:km_auth_token?)
+  end
+
+  def account_params
+    { km_account_id: 0 }
+  end
+
+  def product_params
+    {
+      km_product_id: 0,
+      km_auth_token: 'x',
+      reporting_database: reporting_database,
+      km_key: key,
+      account_id_mapping: 'group id',
+      account_display_name_mapping: 'name'
+    }
+  end
+
+  def reporting_database
+    @reporting_database ||= "sherlock_data_#{key}"
+  end
+
+  def key
+    @key ||= SecureRandom.hex(20)
+  end
+
+  def with_reporting_db(&_block)
+    db = ReportingDB::Connection.new(reporting_database, timezone)
+
+    yield db
+
+    db.close
+  ensure
+    db&.close
   end
 end
