@@ -69,7 +69,8 @@ module FilterTree
             AND user_id NOT IN (#{BLACKLISTED_USERS})
           GROUP BY 1
         ) group_score_changes
-        WHERE #{direction} AND #{where_sql}
+        WHERE score_change #{direction}
+          AND ABS(score_change) #{where_sql}
       ]
     end
 
@@ -77,32 +78,29 @@ module FilterTree
       # FIXME: profile users without a row in user_calculations aren't considered (implicit zero score/change)
       %[
         SELECT user_id
-        FROM user_calculations
+        FROM users
+        LEFT JOIN user_calculations ON user_id = users.id
         WHERE profile_id = #{db.escape(score.id)}
-          AND #{direction}
-          AND #{where_sql}
+          AND IFNULL(score_change, 0.0) #{direction}
+          AND ABS(IFNULL(score_change, 0.0)) #{where_sql}
       ]
     end
 
     private
 
     def direction
-      "score_change #{negate ? '<=' : '>='} 0"
+      "#{negate ? '<=' : '>='} 0"
     end
 
     def where_sql
       comparison_score = db.escape(comparison_string.to_f / 100)
-
       case comparison_mode
-      when 'equals' then "ABS(score_change) = #{comparison_score}"
-      when 'greater_than' then "ABS(score_change) > #{comparison_score}"
-      when 'less_than' then "ABS(score_change) < #{comparison_score}"
-      when 'greater_than_or_equal_to' then "ABS(score_change) >= #{comparison_score}"
-      when 'less_than_or_equal_to' then "ABS(score_change) <= #{comparison_score}"
-      when 'in_range'
-        floor = db.escape(min.to_f / 100)
-        ceiling = db.escape(max.to_f / 100)
-        "ABS(score_change) BETWEEN #{floor} AND #{ceiling}"
+      when 'equals' then "= #{comparison_score}"
+      when 'greater_than' then "> #{comparison_score}"
+      when 'less_than' then "< #{comparison_score}"
+      when 'greater_than_or_equal_to' then ">= #{comparison_score}"
+      when 'less_than_or_equal_to' then "<= #{comparison_score}"
+      when 'in_range' then "BETWEEN #{db.escape(min.to_f / 100)} AND #{db.escape(max.to_f / 100)}"
       end
     end
 
