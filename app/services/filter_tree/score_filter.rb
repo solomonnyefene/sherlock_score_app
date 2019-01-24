@@ -44,17 +44,19 @@ module FilterTree
     end
 
     def account_sql
-      # FIXME: groups with inactive users aren't considered
-      # FIXME: groups with a null/zero score aren't considered
       %[
-        SELECT group_id
-        FROM user_calculations
-        INNER JOIN user_groups USING (user_id)
-        WHERE profile_id = #{db.escape(profile_id)}
-          AND raw_score > 0
-          AND user_id NOT IN (#{BLACKLISTED_USERS})
-        GROUP BY 1
-        HAVING AVG(score) #{where_sql}
+        SELECT groups.id AS group_id
+        FROM groups
+        LEFT JOIN (
+          SELECT group_id, AVG(score) AS score
+          FROM user_calculations
+          INNER JOIN user_groups USING (user_id)
+          WHERE profile_id = #{db.escape(profile_id)}
+            AND raw_score > 0
+            AND user_id NOT IN (#{BLACKLISTED_USERS})
+          GROUP BY 1
+        ) group_scores ON groups.id = group_id
+        WHERE IFNULL(score, 0.0) #{where_sql}
       ]
     end
 
