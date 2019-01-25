@@ -5,6 +5,9 @@ import WeeklyActive from 'features/dashboard/containers/weekly_active';
 import Score from 'features/dashboard/containers/score';
 import TopUsers from 'features/dashboard/containers/top_users';
 import TopAccounts from 'features/dashboard/containers/top_accounts';
+import RedHotUsers from 'features/dashboard/containers/red_hot_users';
+import RedHotAccounts from 'features/dashboard/containers/red_hot_accounts';
+import ConfigureAccounts from 'features/dashboard/containers/configure_accounts';
 import Heading from 'components/layout/heading';
 import Banner from 'components/banner';
 
@@ -19,6 +22,7 @@ class Dashboard extends Component {
 
   render () {
     const { name } = this.props;
+    const accountsConfigured = false;
 
     return (
       <div>
@@ -29,7 +33,16 @@ class Dashboard extends Component {
           <Score className={styles.score} />
           <h4 className={styles.accountsTitle}>Accounts and users</h4>
           <TopUsers className={styles.topUsers} />
-          <TopAccounts className={styles.topAccounts} />
+          {
+            accountsConfigured &&
+            <TopAccounts className={styles.topAccounts} />
+          }
+          <RedHotUsers className={styles.redHotUsers} />
+          {
+            accountsConfigured
+            ? <RedHotAccounts className={styles.redHotAccounts} />
+            : <ConfigureAccounts className={styles.configureAccounts} />
+          }
         </div>
         <Banner
           className={styles.banner}

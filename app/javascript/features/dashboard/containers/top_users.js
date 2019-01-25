@@ -1,41 +1,27 @@
-import React, { Component } from 'react';
-import PropTypes from 'prop-types';
-import { observer, PropTypes as MobxTypes, } from 'mobx-react';
-import lookup from 'decorators/simple_lookup';
-import TopUsers from 'features/dashboard/components/top_users';
-import LoadingTable from 'components/loading/table';
+import React from 'react';
+import ScopedList from 'features/dashboard/components/scoped_list';
 
-import styles from 'features/dashboard/components/top_users.scss';
+export default class TopUsers extends React.Component {
+  render() {
+    const { className } = this.props;
 
-const path = ({ scoresStore }) => {
-  const scoreId = scoresStore.currentScoreId;
+    const views = [
+      {
+        title: 'Top users',
+        tab: 'Top',
+        columns: [],
+        data: [],
+        seeAll: ''
+      },
+      {
+        title: 'New users',
+        tab: 'New',
+        columns: [],
+        data: [],
+        seeAll: ''
+      }
+    ];
 
-  return `/app/scores/${scoreId}/dashboard/top_users`;
-};
-
-const shouldUpdate = (prevProps, props) => (
-  prevProps.currentScore.id !== props.currentScore.id
-);
-
-@lookup({ path, shouldUpdate })
-@observer
-class TopUsersContainer extends Component {
-  static propTypes = {
-    scoresStore: MobxTypes.observableObject.isRequired,
-    lookup: PropTypes.object,
-  };
-
-  render () {
-    const { lookup } = this.props;
-
-    if (!lookup) {
-      return <LoadingTable rows={10} columns={3} styles={styles} />;
-    }
-
-    return (
-      <TopUsers {...this.props} topUsers={lookup.top_users} />
-    );
+    return <ScopedList views={views} className={className} />;
   }
 }
-
-export default TopUsersContainer;

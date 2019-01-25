@@ -1,0 +1,48 @@
+@import '../../../lib/ui_common/score_theme.scss';
+
+.container {
+  background: $white;
+  padding: 30px;
+  margin-bottom: 0;
+  border: 1px solid $borderColor;
+  border-radius: 4px;
+
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  grid-template-rows: [image] 40px [title] auto [subtitle] 80px [settings] auto [save] auto [help] auto;
+}
+
+.image {
+  grid-column-start: span 12;
+  grid-row-start: image;
+}
+
+.title {
+  grid-column-start: span 12;
+  grid-row-start: title;
+}
+
+.subtitle {
+  grid-column-start: span 12;
+  grid-row-start: subtitle;
+}
+
+.accountId {
+  grid-column-start: span 6;
+  grid-row-start: settings;
+}
+
+.accountDisplayName {
+  grid-column-start: span 6;
+  grid-row-start: settings;
+}
+
+.save {
+  grid-column-start: span 12;
+  grid-row-start: save;
+}
+
+.help {
+  grid-column-start: span 12;
+  grid-row-start: help;
+}

@@ -1,7 +1,7 @@
 .container {
   display: grid;
   grid-template-columns: repeat(12, 1fr);
-  grid-template-rows: [kpi-title] auto [kpis] auto [accounts-title] auto [accounts] auto;
+  grid-template-rows: [kpi-title] auto [kpis] auto [accounts-title] auto [accounts] auto [red-hot] auto;
   grid-gap: 25px;
   padding: 25px;
 }
@@ -39,4 +39,21 @@
 .topAccounts {
   grid-column-start: span 6;
   grid-row-start: accounts;
+}
+
+.redHotUsers {
+  grid-column-start: span 6;
+  grid-row-start: red-hot;
+}
+
+.redHotAccounts {
+  grid-column-start: span 6;
+  grid-row-start: red-hot;
+}
+
+.configureAccounts {
+  grid-column-start: span 6;
+  grid-row-start: accounts;
+  grid-row-end: red-hot-end;
+  background: red;
 }

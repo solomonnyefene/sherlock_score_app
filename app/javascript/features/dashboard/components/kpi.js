@@ -50,7 +50,7 @@ export default class Kpi extends React.Component {
           <Metric {...kpi} deltaLabel="30 days ago" />
         </div>
         <div className={styles.description}>
-          This is a KPI description
+          {kpi.description}
         </div>
       </div>
     )

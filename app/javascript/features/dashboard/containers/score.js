@@ -13,7 +13,8 @@ export default class Score extends React.Component {
         metric: '1.0',
         current: 1,
         previous: 1.5,
-        percentage: .5
+        percentage: .5,
+        description: 'Average score of 24.5 multiplied by 318 active users equals a total score of 7,791.',
       },
       {
         title: 'Total score',
@@ -22,6 +23,7 @@ export default class Score extends React.Component {
         current: 1,
         previous: 1.5,
         percentage: .5,
+        description: 'Average score of 24.5 multiplied by 318 active users equals a total score of 7,791.',
       }
     ];
 

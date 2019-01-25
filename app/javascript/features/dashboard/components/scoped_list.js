@@ -12,7 +12,7 @@ export default class ScopedList extends React.Component {
       tab: PropTypes.string,
       columns: PropTypes.array,
       data: PropTypes.array,
-      seeAll: PropTypes.func,
+      seeAll: PropTypes.string,
     }))
   };
 
@@ -35,10 +35,10 @@ export default class ScopedList extends React.Component {
         <div className={styles.title}>{view.title}</div>
         <div className={styles.toggle}></div>
         <div className={styles.table}>
-
+          Table
         </div>
         <div className={styles.seeAll}>
-
+          See all
         </div>
       </div>
     )
