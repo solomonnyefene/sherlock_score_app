@@ -10,7 +10,7 @@ module Slackbot
           ReportingDB::Connection.for_product(product) do |db|
 
             # find segments with at least one new entrant yesterday
-            segments = score.segments.for_lookback(score.lookback).select do |segment|
+            segments = score.segments.select do |segment|
               segment.history(db, :yesterday).any? { |row| row[:event] == :entry }
             end
 
@@ -66,7 +66,7 @@ module Slackbot
 
         ReportingDB::Connection.for_product(product) do |db|
 
-          segments = score.segments.for_lookback(score.lookback)
+          segments = score.segments
 
           entry_counts = segments.each_with_object({}) do |segment, memo|
             history = segment.history(db, :yesterday)
