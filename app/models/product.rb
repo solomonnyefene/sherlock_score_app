@@ -43,7 +43,7 @@ class Product < ApplicationRecord
   private
 
   def reporting_db_state
-    @reporting_db_state ||= with_reporting_db do |db|
+    @reporting_db_state ||= ReportingDB::Connection.for_product(self) do |db|
       has_group_traits = db.has_group_traits?
 
       id_trait = if !account_id_mapping.nil?
@@ -76,16 +76,6 @@ class Product < ApplicationRecord
         display_trait_scope: display_trait_scope,
         has_data: db.has_data?
       }
-    end
-  end
-
-  def with_reporting_db(&_block)
-    db = ReportingDB::Connection.new(reporting_database, timezone)
-
-    begin
-      yield db
-    ensure
-      db.close
     end
   end
 end
