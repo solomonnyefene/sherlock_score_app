@@ -4,7 +4,7 @@ export const DEFAULT_FILTER = {
 };
 
 export const NEW_SCORE_ATTRIBUTES = {
-  name: 'My new scoring profile',
+  name: 'New score profile',
   config: {
     lookback: 604800000,
     event_weights: [],
