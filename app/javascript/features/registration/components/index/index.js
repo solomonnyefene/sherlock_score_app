@@ -51,6 +51,9 @@ class Index extends React.Component {
   };
 
   renderForm = () => {
+    const { role, company } = this.state;
+    const filledForm = role && company;
+
     const buttonClasses = classnames(styles.input, styles.button);
     const textInputClasses = classnames(styles.input, styles.textInput);
     const selectClasses = base => ({
@@ -62,7 +65,7 @@ class Index extends React.Component {
     return (
       <div className={styles.content}>
         <div className={styles.field}>
-          <Label>Role</Label>
+          <Label>Role *</Label>
           <ReactSelect
             options={ROLE_OPTIONS}
             value={this.state.role}
@@ -73,7 +76,7 @@ class Index extends React.Component {
           />
         </div>
         <div className={styles.field}>
-          <Label>Company name</Label>
+          <Label>Company name *</Label>
           <TextInput
             className={textInputClasses}
             placeholder="Watson private eye"
@@ -82,6 +85,7 @@ class Index extends React.Component {
         </div>
         <div className={styles.field}>
           <Button
+            disabled={!filledForm}
             className={buttonClasses}
             onClick={this.handleSubmit}
           >
