@@ -65,7 +65,6 @@ module App
       with_reporting_db do |db|
         @segments = @score.segments
           .user
-          .for_lookback(@score.lookback)
           .order(:id)
           .enrich_with_reporting_db_segments(db.segment_user_info(@score.id))
 

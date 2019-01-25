@@ -15,7 +15,6 @@ module App
           @score_over_time = db.score_over_time_for_user(@score.id, user_id)
           @segments = @score.segments
             .where(id: db.segments_by_user(user_id, @score.id))
-            .for_lookback(@score.lookback)
           @traits = db.traits_for_user(user_id)
           @first_seen = db.user_first_seen(user_id)
           @last_seen = db.user_last_seen(user_id, @score.id)
