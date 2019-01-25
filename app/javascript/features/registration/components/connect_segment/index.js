@@ -64,9 +64,13 @@ class ConnectSegment extends React.Component {
           <h6>But what should I say?</h6>
           <p className={styles.quote}>{
             <Fragment>
-              Hey [product person], are we using Segment? If we are, I'd like to try out a product
-              called <a href="https://www.sherlockscore.com/" target="_blank"> Sherlock</a>.
-              Would you mind enabling with our production data? The API key is XXX. Thanks!
+              Hey [product person],<br /><br />
+              Are we using Segment?<br /><br />
+              If we are, I'd like to try out a product called
+              <a href="https://www.sherlockscore.com/" target="_blank"> Sherlock</a>.
+              Would you mind enabling with our production data?<br /><br />
+              The API key is <strong>{`${this.props.apiKey}`}</strong>.<br /><br />
+              Thanks!
             </Fragment>
           }</p>
         </div>

@@ -60,7 +60,7 @@ class Timezone extends React.Component {
     return (
       <div className={styles.content}>
         <div className={styles.field}>
-          <Label>Timezone</Label>
+          <Label>Timezone *</Label>
           <ReactSelect
             options={timezones}
             value={this.state.timezone}

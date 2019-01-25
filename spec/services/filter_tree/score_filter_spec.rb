@@ -128,7 +128,9 @@ RSpec.describe FilterTree::ScoreFilter do
           before { profile.users(user1, user2, user3, user4) }
 
           context 'when the users have no score' do
-            it_behaves_like :no_results
+            it 'is a list of users with score >= 0 (all profile users)' do
+              expect(subject).to eq [1, 2, 3, 4]
+            end
           end
 
           context 'when the users have a score' do
@@ -142,8 +144,8 @@ RSpec.describe FilterTree::ScoreFilter do
               # user4 and user5 have an implicit score of zero (no row in user_calculations)
             end
 
-            it 'is a list of users that have a score > 0' do
-              expect(subject).to eq [1, 2]
+            it 'is a list of users that have a score >= 0' do
+              expect(subject).to eq [1, 2, 3, 4]
             end
 
             context 'when comparison mode is "equals"' do
@@ -157,9 +159,8 @@ RSpec.describe FilterTree::ScoreFilter do
               context 'when the value is zero' do
                 let(:value) { 0 }
 
-                it 'is empty' do
-                  # FIXME: user3 and user4 should be included. user5 should not because it isn't part of the profile
-                  expect(subject).to be_empty
+                it 'is a list of users with a score of zero' do
+                  expect(subject).to eq [3, 4]
                 end
               end
 
@@ -225,8 +226,7 @@ RSpec.describe FilterTree::ScoreFilter do
                 let(:value) { 0 }
 
                 it 'is a list of users with score greater than or equal to zero' do
-                  # FIXME: this should include user3 and user4
-                  expect(subject).to eq [1, 2]
+                  expect(subject).to eq [1, 2, 3, 4]
                 end
               end
 
@@ -267,8 +267,7 @@ RSpec.describe FilterTree::ScoreFilter do
                 let(:value) { 50 }
 
                 it 'is a list of users with score less than 50' do
-                  # FIXME: this should include user3 and user4
-                  expect(subject).to be_empty
+                  expect(subject).to eq [3, 4]
                 end
               end
 
@@ -276,8 +275,7 @@ RSpec.describe FilterTree::ScoreFilter do
                 let(:value) { 100 }
 
                 it 'is a list of users with score less than 100' do
-                  # FIXME: this should include user3 and user4
-                  expect(subject).to eq [1, 2]
+                  expect(subject).to eq [1, 2, 3, 4]
                 end
               end
             end
@@ -293,9 +291,8 @@ RSpec.describe FilterTree::ScoreFilter do
               context 'when the value is zero' do
                 let(:value) { 0 }
 
-                it 'is empty' do
-                  # FIXME: this should include user3 and user4
-                  expect(subject).to be_empty
+                it 'is a list of users with a score of zero' do
+                  expect(subject).to eq [3, 4]
                 end
               end
 
@@ -303,8 +300,7 @@ RSpec.describe FilterTree::ScoreFilter do
                 let(:value) { 50 }
 
                 it 'is a list of users with score less than or equal to 50' do
-                  # FIXME: this should include user3 and user4
-                  expect(subject).to eq [1]
+                  expect(subject).to eq [1, 3, 4]
                 end
               end
 
@@ -312,8 +308,7 @@ RSpec.describe FilterTree::ScoreFilter do
                 let(:value) { 100 }
 
                 it 'is a list of users with score less than or equal to 100' do
-                  # FIXME: this should include user3 and user4
-                  expect(subject).to eq [1, 2]
+                  expect(subject).to eq [1, 2, 3, 4]
                 end
               end
             end
@@ -341,8 +336,7 @@ RSpec.describe FilterTree::ScoreFilter do
                 let(:max) { 100 }
 
                 it 'is a list of all users' do
-                  # FIXME: this should include user3 and user4
-                  expect(subject).to eq [1, 2]
+                  expect(subject).to eq [1, 2, 3, 4]
                 end
               end
             end
@@ -374,7 +368,9 @@ RSpec.describe FilterTree::ScoreFilter do
         let!(:group5) { fixtures.group('nah', id = 5) }
 
         context 'when the users are not part of a group' do
-          it_behaves_like :no_results
+          it 'is a list of groups that have a score >= 0 (all groups)' do
+            expect(subject).to eq [1, 2, 3, 4, 5]
+          end
         end
 
         context 'when the users are part of the group' do
@@ -386,14 +382,18 @@ RSpec.describe FilterTree::ScoreFilter do
           end
 
           context 'when the users are not part of the profile' do
-            it_behaves_like :no_results
+            it 'is a list of groups that have a score >= 0 (all groups)' do
+              expect(subject).to eq [1, 2, 3, 4, 5]
+            end
           end
 
           context 'when the users are part of the profile' do
             before { profile.users(user1, user2, user3, user4, user5, user6) }
 
             context 'when the users have no score' do
-              it_behaves_like :no_results
+              it 'is a list of groups that have a score >= 0 (all groups)' do
+                expect(subject).to eq [1, 2, 3, 4, 5]
+              end
             end
 
             context 'when the users have a score' do
@@ -416,8 +416,8 @@ RSpec.describe FilterTree::ScoreFilter do
                 # group5 has no users
               end
 
-              it 'is a list of groups that have a score > 0' do
-                expect(subject).to eq [1, 4]
+              it 'is a list of groups that have a score >= 0 (all groups)' do
+                expect(subject).to eq [1, 2, 3, 4, 5]
               end
 
               context 'when comparison mode is "equals"' do
@@ -431,9 +431,8 @@ RSpec.describe FilterTree::ScoreFilter do
                 context 'when the value is zero' do
                   let(:value) { 0 }
 
-                  it 'is empty' do
-                    # FIXME: group2, group3, and group5 should be included
-                    expect(subject).to be_empty
+                  it 'is list of groups with a score of zero' do
+                    expect(subject).to eq [2, 3, 5]
                   end
                 end
 
@@ -515,8 +514,7 @@ RSpec.describe FilterTree::ScoreFilter do
                   let(:value) { 0 }
 
                   it 'is a list of groups with score greater than or equal to zero' do
-                    # FIXME: group2, group3, and group5 should be included
-                    expect(subject).to eq [1, 4]
+                    expect(subject).to eq [1, 2, 3, 4, 5]
                   end
                 end
 
@@ -557,8 +555,7 @@ RSpec.describe FilterTree::ScoreFilter do
                   let(:value) { 50 }
 
                   it 'is a list of groups with score less than 50' do
-                    # FIXME: group2, group3, and group5 should be included
-                    expect(subject).to be_empty
+                    expect(subject).to eq [2, 3, 5]
                   end
                 end
 
@@ -566,8 +563,7 @@ RSpec.describe FilterTree::ScoreFilter do
                   let(:value) { 100 }
 
                   it 'is a list of groups with score less than 100' do
-                    # FIXME: group2, group3, and group5 should be included
-                    expect(subject).to eq [1, 4]
+                    expect(subject).to eq [1, 2, 3, 4, 5]
                   end
                 end
               end
@@ -583,9 +579,8 @@ RSpec.describe FilterTree::ScoreFilter do
                 context 'when the value is zero' do
                   let(:value) { 0 }
 
-                  it 'is empty' do
-                    # FIXME: group2, group3, and group5 should be included
-                    expect(subject).to be_empty
+                  it 'is a list of groups with a score of zero' do
+                    expect(subject).to eq [2, 3, 5]
                   end
                 end
 
@@ -593,8 +588,7 @@ RSpec.describe FilterTree::ScoreFilter do
                   let(:value) { 50 }
 
                   it 'is a list of groups with score less than or equal to 50' do
-                    # FIXME: group2, group3, and group5 should be included
-                    expect(subject).to eq [1]
+                    expect(subject).to eq [1, 2, 3, 5]
                   end
                 end
 
@@ -602,8 +596,7 @@ RSpec.describe FilterTree::ScoreFilter do
                   let(:value) { 100 }
 
                   it 'is a list of groups with score less than or equal to 100' do
-                    # FIXME: group2, group3, and group5 should be included
-                    expect(subject).to eq [1, 4]
+                    expect(subject).to eq [1, 2, 3, 4, 5]
                   end
                 end
               end
@@ -631,8 +624,7 @@ RSpec.describe FilterTree::ScoreFilter do
                   let(:max) { 100 }
 
                   it 'is a list of all groups' do
-                    # FIXME: group2, group3, and group5 should be included
-                    expect(subject).to eq [1, 4]
+                    expect(subject).to eq [1, 2, 3, 4, 5]
                   end
                 end
               end

@@ -74,14 +74,6 @@ class Segment < ApplicationRecord
     )
   end
 
-  def self.for_lookback(lookback)
-    where(%[
-      segments.default = false OR
-      segments.name NOT LIKE '✨ New%' OR
-      segments.filter_definition LIKE '%preset":%"last_#{lookback}%'
-    ])
-  end
-
   def self.enrich_with_reporting_db_segments(reporting_db_segments)
     all.map do |app_segment|
       reporting_db_segment = reporting_db_segments[app_segment.id]
@@ -109,46 +101,9 @@ class Segment < ApplicationRecord
             {
               date_range: {
                 type: 'preset',
-                preset: 'last_1_days'
+                preset: 'score_lookback'
               },
-              type: 'signed_up_at'
-            }
-          ]
-        }
-      },
-      {
-        name: '✨ New accounts',
-        score_id: score.id,
-        product_id: score.product.id,
-        default: true,
-        scope: 'account',
-        filter_definition: {
-          type: 'and',
-          operands: [
-            {
-              date_range: {
-                type: 'preset',
-                preset: 'last_7_days'
-              },
-              type: 'signed_up_at'
-            }
-          ]
-        }
-      },
-      {
-        name: '✨ New accounts',
-        score_id: score.id,
-        product_id: score.product.id,
-        default: true,
-        scope: 'account',
-        filter_definition: {
-          type: 'and',
-          operands: [
-            {
-              date_range: {
-                type: 'preset',
-                preset: 'last_30_days'
-              },
+              score_id: score.id,
               type: 'signed_up_at'
             }
           ]
@@ -234,6 +189,13 @@ class Segment < ApplicationRecord
         filter_definition: {
           type: 'and',
           operands: [
+            {
+              negate: false,
+              comparison_mode: 'greater_than',
+              score_id: score.id,
+              comparison_string: 0,
+              type: 'score'
+            },
             {
               negate: false,
               comparison_mode: 'less_than',
@@ -341,20 +303,21 @@ class Segment < ApplicationRecord
         }
       },
       {
-        name: '✨ New users',
+        name: 'Active today',
         score_id: score.id,
         product_id: score.product.id,
         default: true,
-        scope: 'user',
+        scope: 'account',
         filter_definition: {
           type: 'and',
           operands: [
             {
               date_range: {
                 type: 'preset',
-                preset: 'last_1_days'
+                preset: 'today'
               },
-              type: 'signed_up_at'
+              score_id: score.id,
+              type: 'last_active'
             }
           ]
         }
@@ -371,27 +334,9 @@ class Segment < ApplicationRecord
             {
               date_range: {
                 type: 'preset',
-                preset: 'last_7_days'
+                preset: 'score_lookback'
               },
-              type: 'signed_up_at'
-            }
-          ]
-        }
-      },
-      {
-        name: '✨ New users',
-        score_id: score.id,
-        product_id: score.product.id,
-        default: true,
-        scope: 'user',
-        filter_definition: {
-          type: 'and',
-          operands: [
-            {
-              date_range: {
-                type: 'preset',
-                preset: 'last_30_days'
-              },
+              score_id: score.id,
               type: 'signed_up_at'
             }
           ]
@@ -479,6 +424,13 @@ class Segment < ApplicationRecord
           operands: [
             {
               negate: false,
+              comparison_mode: 'greater_than',
+              score_id: score.id,
+              comparison_string: 0,
+              type: 'score'
+            },
+            {
+              negate: false,
               comparison_mode: 'less_than',
               score_id: score.id,
               comparison_string: 25,
@@ -560,6 +512,26 @@ class Segment < ApplicationRecord
                 date: '-P180D'
               },
               type: 'signed_up_at'
+            }
+          ]
+        }
+      },
+      {
+        name: 'Active today',
+        score_id: score.id,
+        product_id: score.product.id,
+        default: true,
+        scope: 'user',
+        filter_definition: {
+          type: 'and',
+          operands: [
+            {
+              date_range: {
+                type: 'preset',
+                preset: 'today'
+              },
+              score_id: score.id,
+              type: 'last_active'
             }
           ]
         }
