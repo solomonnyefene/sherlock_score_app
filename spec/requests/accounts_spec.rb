@@ -2,7 +2,7 @@ require 'rails_helper'
 
 RSpec.describe AccountsController do
   let(:json) { Oj.load(response.body, symbol_keys: true) }
-  let(:user) { create(:user) }
+  let(:user) { create(:user, :registered) }
 
   context '#index' do
     subject { get '/accounts', as: :json }
@@ -12,27 +12,21 @@ RSpec.describe AccountsController do
     context 'when authorized' do
       before(:each) { sign_in(user) }
 
-      it_behaves_like :registered_endpoints
+      context 'when accounts exist' do
+        let(:account) { user.accounts.first }
 
-      context 'when registered' do
-        let(:user) { create(:user, :registered) }
+        before do
+          create(:subscription, account: account, status: 'active')
+          another_user = create(:user)
+          another_account = create(:account)
+          create(:accounts_user, user: another_user, account: another_account)
+        end
 
-        context 'when accounts exist' do
-          let(:account) { user.accounts.first }
+        it "renders the user's accounts only" do
+          subject
 
-          before do
-            create(:subscription, account: account, status: 'active')
-            another_user = create(:user)
-            another_account = create(:account)
-            create(:accounts_user, user: another_user, account: another_account)
-          end
-
-          it "renders the user's accounts only" do
-            subject
-
-            expect(json)
-              .to eq([{ id: account.id }])
-          end
+          expect(json)
+            .to eq([{ id: account.id }])
         end
       end
     end

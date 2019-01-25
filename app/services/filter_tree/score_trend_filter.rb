@@ -18,10 +18,10 @@ module FilterTree
       only_float: true, greater_than_or_equal_to: 0
     }, unless: :ranged?
     validates :min, numericality: {
-      only_integer: true, greater_than_or_equal_to: 0, less_than: :max
+      only_integer: true, greater_than_or_equal_to: 0, less_than_or_equal_to: :max
     }, if: :ranged?
     validates :max, numericality: {
-      only_integer: true, greater_than_or_equal_to: 0, greater_than: :min
+      only_integer: true, greater_than_or_equal_to: 0, greater_than_or_equal_to: :min
     }, if: :ranged?
     validates :score_id, presence: true, numericality: { only_integer: true }
     validates :negate, inclusion: {
@@ -55,8 +55,6 @@ module FilterTree
     end
 
     def account_sql
-      # FIXME: test me!
-      # FIXME: blacklisted users should be excluded from the subquery
       # FIXME: users without a row in user_calculations aren't considered
       # FIXME: groups with a null score change aren't considered
       %[
@@ -64,43 +62,29 @@ module FilterTree
         FROM (
           SELECT
             group_id,
-            AVG(IF(score_today > 0, score_today, NULL)) - AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_change
+            AVG(IF(score > 0, score, NULL)) - AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_change
           FROM user_groups
-          INNER JOIN (#{user_scores}) AS user_scores USING (user_id)
-          WHERE user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
-          GROUP BY group_id
-        ) group_scores
+          INNER JOIN user_calculations USING (user_id)
+          WHERE profile_id = #{db.escape(score.id)}
+            AND user_id NOT IN (#{BLACKLISTED_USERS})
+          GROUP BY 1
+        ) group_score_changes
         WHERE #{direction} AND #{where_sql}
       ]
     end
 
     def user_sql
-      # FIXME: test me!
-      # FIXME: users without a row in user_calculations aren't considered
+      # FIXME: profile users without a row in user_calculations aren't considered (implicit zero score/change)
       %[
         SELECT user_id
-        FROM (
-          SELECT
-            user_id,
-            score_today - score_yesterday AS score_change
-          FROM (#{user_scores}) user_scores
-        ) user_scores_2
-        WHERE #{direction} AND #{where_sql}
+        FROM user_calculations
+        WHERE profile_id = #{db.escape(score.id)}
+          AND #{direction}
+          AND #{where_sql}
       ]
     end
 
     private
-
-    def user_scores
-      %[
-        SELECT
-          user_id,
-          score AS score_today,
-          score_yesterday
-        FROM user_calculations
-        WHERE profile_id = #{db.escape(score.id)}
-      ]
-    end
 
     def direction
       "score_change #{negate ? '<=' : '>='} 0"
@@ -119,8 +103,6 @@ module FilterTree
         floor = db.escape(min.to_f / 100)
         ceiling = db.escape(max.to_f / 100)
         "ABS(score_change) BETWEEN #{floor} AND #{ceiling}"
-      else
-        'ABS(score_change) != 0' # Waste of space?
       end
     end
 

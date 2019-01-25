@@ -1,6 +1,6 @@
 module FilterTree
   class ScoreFilter < FilterTree::Filter
-    attr_reader :db, :type, :comparison_mode, :comparison_string, :min, :max, :score_id, :negate
+    attr_reader :db, :type, :comparison_mode, :comparison_string, :min, :max
 
     COMPARISON_MODES = %w(
       equals
@@ -18,9 +18,7 @@ module FilterTree
     validates :min, numericality: { only_float: true, greater_than_or_equal_to: 0 }, if: :ranged?
     validates :max, numericality: { only_float: true, greater_than_or_equal_to: 0 }, if: :ranged?
     validate :range_is_valid, if: :ranged?
-    validates :score_id, presence: true, numericality: { only_integer: true }
     validates :profile_id, presence: true, numericality: { only_integer: true }
-    validates :negate, inclusion: { in: [true, false], message: 'must be a Boolean' }
 
     def initialize(**attrs)
       convert_kwargs_to_camel_case!(attrs)
@@ -30,12 +28,10 @@ module FilterTree
       @comparison_string = attrs[:comparisonString].to_f / 100
       @min = attrs[:comparisonRangeMin].to_f / 100
       @max = attrs[:comparisonRangeMax].to_f / 100
-      @score_id = attrs[:scoreId]
     end
 
     def to_h
       super.merge(
-        scoreId: score_id,
         comparisonMode: comparison_mode,
         comparisonString: (comparison_string * 100).to_i.to_s,
         comparisonRangeMin: (min * 100).to_i,
@@ -48,69 +44,44 @@ module FilterTree
     end
 
     def account_sql
-      # FIXME: test me!
-      # FIXME: groups with active users aren't considered
-      # FIXME: blacklisted users should be excluded from the subquery
-      # FIXME: groups with a null score aren't considered
+      # FIXME: groups with inactive users aren't considered
+      # FIXME: groups with a null/zero score aren't considered
       %[
         SELECT group_id
-        FROM (
-          SELECT
-            group_id,
-            AVG(score_today) AS score_today
-          FROM user_groups
-          INNER JOIN (
-            #{user_scores}
-            HAVING score_today > 0
-          ) AS user_scores USING (user_id)
-          WHERE user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
-          GROUP BY group_id
-        ) group_scores
-        WHERE #{negate ? 'NOT' : ''} (#{where_sql})
+        FROM user_calculations
+        INNER JOIN user_groups USING (user_id)
+        WHERE profile_id = #{db.escape(profile_id)}
+          AND raw_score > 0
+          AND user_id NOT IN (#{BLACKLISTED_USERS})
+        GROUP BY 1
+        HAVING AVG(score) #{where_sql}
       ]
     end
 
     def user_sql
-      # FIXME: test me!
-      # FIXME: users without a row in user_calculations aren't considered
-      # FIXME: users with a raw_score of zero aren't considered
+      # FIXME: profile users without a row in user_calculations aren't considered (implicit zero score)
+      # FIXME: profile users with a raw_score of zero aren't considered (explicit zero score)
       %[
         SELECT user_id
-        FROM (#{user_scores}) user_scores
-        WHERE #{negate ? 'NOT' : ''} (#{where_sql})
+        FROM user_calculations
+        WHERE profile_id = #{db.escape(profile_id)}
+          AND raw_score > 0
+          AND score #{where_sql}
       ]
     end
 
     private
 
-    def user_scores
-      %[
-        SELECT
-          user_id,
-          score AS score_today
-        FROM user_calculations
-        WHERE profile_id = #{db.escape(profile_id)}
-          AND raw_score > 0
-      ]
-    end
-
     def where_sql
-      # FIXME: test me!
       comparison_score = db.escape(comparison_string)
       case comparison_mode
-      when 'equals' then "score_today = #{comparison_score}"
-      when 'greater_than' then "score_today > #{comparison_score}"
-      when 'less_than' then "score_today < #{comparison_score}"
-      when 'greater_than_or_equal_to' then "score_today >= #{comparison_score}"
-      when 'less_than_or_equal_to' then "score_today <= #{comparison_score}"
-      when 'in_range' then "score_today BETWEEN #{db.escape(min)} AND #{db.escape(max)}"
-      else
-        "score_today > 0"
+      when 'equals' then "= #{comparison_score}"
+      when 'greater_than' then "> #{comparison_score}"
+      when 'less_than' then "< #{comparison_score}"
+      when 'greater_than_or_equal_to' then ">= #{comparison_score}"
+      when 'less_than_or_equal_to' then "<= #{comparison_score}"
+      when 'in_range' then "BETWEEN #{db.escape(min)} AND #{db.escape(max)}"
       end
-    end
-
-    def score
-      @score ||= Score.find(score_id)
     end
 
     def ranged?

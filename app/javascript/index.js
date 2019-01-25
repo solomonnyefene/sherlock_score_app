@@ -16,6 +16,7 @@ persistCache({
 */
 
 document.addEventListener('DOMContentLoaded', () => {
+  const timezonesJSON = window.timezones || [];
   const productJSON = window.Score.product || {};
   const userJSON = window.Score.user || {};
   const accountJSON = window.Score.account || {};
@@ -24,7 +25,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const stripeApiKey = window.Score.stripeApiKey || '';
   const product = new Product(productJSON);
   const lastExport = window.Score.lastExport;
-  const hasData = window.Score.hasData || false;
+  const has_data = window.Score.has_data || false;
   const DSN = `${process.env.SENTRY_FRONTEND_KEY || ''}`;
 
   if (window.Raven && DSN) {
@@ -53,8 +54,9 @@ document.addEventListener('DOMContentLoaded', () => {
             account={accountJSON}
             subscription={subscriptionJSON}
             lastExport={lastExport}
-            hasData={hasData}
+            has_data={has_data}
             scores={scoresJSON || []}
+            timezones={timezonesJSON}
           />
         </ScrollToTop>
       </BrowserRouter>

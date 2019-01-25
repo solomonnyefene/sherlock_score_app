@@ -43,14 +43,18 @@ module FilterTree
 
       private
 
-      def last_x_days
-        Time.use_zone(timezone) do
-          interval_from(last_x_days_value.days.ago.beginning_of_day)
-        end
+      def interval
+        @interval ||= if last_x_days?
+                        last_n_days(last_x_days_value, timezone)
+                      elsif score_lookback?
+                        last_n_days(score.lookback, timezone)
+                      else
+                        date_range_for(preset_id, timezone)
+                      end
       end
 
-      def interval
-        @interval ||= last_x_days? ? last_x_days : date_range_for(preset_id, timezone)
+      def score
+        @score ||= Score.find_by(id: score_id)
       end
 
       def preset_id

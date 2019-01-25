@@ -129,55 +129,416 @@ RSpec.describe FilterTree::CountFilter do
     end
   end
 
-  describe '#to_sql' do
-    subject { normalize_sql(filter.to_sql) }
+  describe 'matching' do
+    let(:lookback) { 7 }
 
-    let(:comparison_mode) { 'greater_than' }
-    let(:comparison_string) { '10' }
+    let!(:visited_site) { fixtures.event('visited site') }
 
-    context 'when scope is account' do
-      let(:scope) { 'account' }
+    let(:score) { create(:score, lookback: lookback) }
 
-      context 'when ambit is total' do
-        let(:ambit) { 'total' }
+    let(:options) { {} }
 
-        it 'returns an appropriate SQL query' do
-          expect(subject).to eq(normalize_sql(%[
-            SELECT group_id
-            FROM (
-              SELECT group_id, COUNT(user_id) AS count
-              FROM user_groups
-              GROUP BY group_id
-              HAVING count > 10
-            ) AS total_users_query
-          ]))
-        end
+    let(:filter) do
+      described_class.new(type: 'count', db: db, score_id: score.id, scope: 'account', ambit: ambit, timezone: 'UTC', **options)
+    end
+
+    subject do
+      raise filter.errors.full_messages.join(', ') unless filter.valid?
+      db.query(filter.to_sql).pluck('group_id').uniq.sort
+    end
+
+    context 'when counting total users' do
+      let(:ambit) { 'total' }
+
+      context 'when there are no users' do
+        it_behaves_like :no_results
       end
 
-      before { Timecop.freeze('2018-11-12') } # 17847 days since epoch
-      after { Timecop.return }
+      context 'when there are users' do
+        let!(:user1) { fixtures.user('123') }
+        let!(:user2) { fixtures.user('456') }
+        let!(:user3) { fixtures.user('789') }
+        let!(:user4) { fixtures.user('000') }
 
-      context 'when ambit is active' do
-        let!(:event) { fixtures.event('visited site') }
-        let(:score) { create(:score, lookback: 7) }
-        let(:score_id) { score.id }
-        let(:ambit) { 'active' }
+        context 'when the users do not belong to a group' do
+          it_behaves_like :no_results
+        end
 
-        it 'returns an appropriate SQL query' do
-          expect(subject).to eq(normalize_sql(%[
-            SELECT group_id
-            FROM (
-              SELECT group_id, COUNT(DISTINCT(user_id)) AS count
-              FROM user_groups
-              INNER JOIN user_event_scores_by_day USING(user_id)
-              WHERE profile_id = #{score.id}
-                AND score > 0
-                AND days_since_epoch >= 17847 - #{score.lookback}
-                AND days_since_epoch < 17847
-              GROUP BY group_id
-              HAVING count > 10
-            ) AS active_users_query
-          ]))
+        context 'when the users belong to groups' do
+          let!(:group1) { fixtures.group('acme', id = 1).users(user1, user2) }
+          let!(:group2) { fixtures.group('abc', id = 2).users(user3) }
+          let!(:group3) { fixtures.group('xyz', id = 3) }
+
+          context 'when the users are not part of the profile' do
+            context 'when matching groups with no users' do
+              let(:options) { {comparisonMode: 'equals', comparisonString: 0} }
+
+              it 'is a list of all groups' do
+                expect(subject).to eq [1, 2, 3]
+              end
+            end
+          end
+
+          context 'when the users are part of the profile' do
+            before { fixtures.profile(score.id).users(user1, user2, user3, user4) }
+
+            context 'when comparison mode is omitted' do
+              it 'is all groups' do
+                expect(subject).to eq [1, 2, 3]
+              end
+            end
+
+            context 'when the comparison mode is "equals"' do
+              let(:options) do
+                {
+                  comparisonMode: 'equals',
+                  comparisonString: value
+                }
+              end
+
+              context 'when the value is zero' do
+                let(:value) { 0 }
+
+                it 'is a list of groups with no users' do
+                  expect(subject).to eq [3]
+                end
+
+                context 'when the blacklist fully eliminates users from a group' do
+                  before { user3.blacklist }
+
+                  it 'is a list of groups with no (non-blacklisted) users' do
+                    expect(subject).to eq [2, 3]
+                  end
+                end
+              end
+
+              context 'when the value is one' do
+                let(:value) { 1 }
+
+                it 'is a list of groups with one user' do
+                  expect(subject).to eq [2]
+                end
+
+                context 'when a user is blacklisted' do
+                  before { user2.blacklist }
+
+                  it 'is a list of groups with one (non-blacklisted) user' do
+                    expect(subject).to eq [1, 2]
+                  end
+                end
+              end
+
+              context 'when the value is two' do
+                let(:value) { 2 }
+
+                it 'is a list of groups with two users' do
+                  expect(subject).to eq [1]
+                end
+              end
+            end
+
+            context 'when the comparison mode is "greater_than"' do
+              let(:options) do
+                {
+                  comparisonMode: 'greater_than',
+                  comparisonString: value
+                }
+              end
+
+              context 'when the value is zero' do
+                let(:value) { 0 }
+
+                it 'is a list of groups with more than zero users' do
+                  expect(subject).to eq [1, 2]
+                end
+              end
+
+              context 'when the value is one' do
+                let(:value) { 1 }
+
+                it 'is a list of groups with more than one user' do
+                  expect(subject).to eq [1]
+                end
+              end
+
+              context 'when the value is two' do
+                let(:value) { 2 }
+
+                it 'is a list of groups with more than two users' do
+                  expect(subject).to be_empty
+                end
+              end
+            end
+
+            context 'when the comparison mode is "less_than"' do
+              let(:options) do
+                {
+                  comparisonMode: 'less_than',
+                  comparisonString: value
+                }
+              end
+
+              context 'when the value is zero' do
+                let(:value) { 0 }
+
+                it 'is a list of groups with less than zero users' do
+                  expect(subject).to be_empty
+                end
+              end
+
+              context 'when the value is one' do
+                let(:value) { 1 }
+
+                it 'is a list of groups with less than one user' do
+                  expect(subject).to eq [3]
+                end
+              end
+
+              context 'when the value is two' do
+                let(:value) { 2 }
+
+                it 'is a list of groups with less than two users' do
+                  expect(subject).to eq [2, 3]
+                end
+              end
+            end
+
+            context 'when the comparison mode is "greater_than_or_equal_to"' do
+              let(:options) do
+                {
+                  comparisonMode: 'greater_than_or_equal_to',
+                  comparisonString: value
+                }
+              end
+
+              context 'when the value is zero' do
+                let(:value) { 0 }
+
+                it 'is a list of groups with >= zero users' do
+                  expect(subject).to eq [1, 2, 3]
+                end
+              end
+
+              context 'when the value is one' do
+                let(:value) { 1 }
+
+                it 'is a list of groups with >= one user' do
+                  expect(subject).to eq [1, 2]
+                end
+              end
+
+              context 'when the value is two' do
+                let(:value) { 2 }
+
+                it 'is a list of groups with >= two users' do
+                  expect(subject).to eq [1]
+                end
+              end
+            end
+
+            context 'when the comparison mode is "less_than_or_equal_to"' do
+              let(:options) do
+                {
+                  comparisonMode: 'less_than_or_equal_to',
+                  comparisonString: value
+                }
+              end
+
+              context 'when the value is zero' do
+                let(:value) { 0 }
+
+                it 'is a list of groups with <= zero users' do
+                  expect(subject).to eq [3]
+                end
+              end
+
+              context 'when the value is one' do
+                let(:value) { 1 }
+
+                it 'is a list of groups with <= one user' do
+                  expect(subject).to eq [2, 3]
+                end
+              end
+
+              context 'when the value is two' do
+                let(:value) { 2 }
+
+                it 'is a list of groups with <= two users' do
+                  expect(subject).to eq [1, 2, 3]
+                end
+              end
+            end
+
+            context 'when the comparison mode is "in_range"' do
+              let(:options) do
+                {
+                  comparisonMode: 'in_range',
+                  comparisonRangeMin: min,
+                  comparisonRangeMax: max
+                }
+              end
+
+              context 'when the range includes zero' do
+                let(:min) { 0 }
+                let(:max) { 1 }
+
+                it 'is a list of groups with zero or one user' do
+                  expect(subject).to eq [2, 3]
+                end
+              end
+
+              context 'when the range is one value' do
+                let(:min) { 1 }
+                let(:max) { 1 }
+
+                it 'is a list of groups with one user' do
+                  expect(subject).to eq [2]
+                end
+              end
+
+              context 'when the range does not include zero' do
+                let(:min) { 1 }
+                let(:max) { 2 }
+
+                it 'is a list of groups with one or two users' do
+                  expect(subject).to eq [1, 2]
+                end
+              end
+            end
+          end
+        end
+      end
+    end
+
+    context 'when counting active users' do
+      let(:ambit) { 'active' }
+
+      context 'when there are no users' do
+        it_behaves_like :no_results
+      end
+
+      context 'when there are users' do
+        let!(:user1) { fixtures.user('123') }
+        let!(:user2) { fixtures.user('456') }
+        let!(:user3) { fixtures.user('789') }
+        let!(:user4) { fixtures.user('000') }
+
+        context 'when the users do not belong to a group' do
+          it_behaves_like :no_results
+        end
+
+        context 'when the users belong to groups' do
+          let!(:group1) { fixtures.group('acme', id = 1).users(user1, user2) }
+          let!(:group2) { fixtures.group('abc', id = 2).users(user3) }
+          let!(:group3) { fixtures.group('xyz', id = 3).users(user4) }
+          let!(:group4) { fixtures.group('lol', id = 4) }
+
+          context 'when the users are not part of the profile' do
+            context 'when matching groups with no active users' do
+              let(:options) { {comparisonMode: 'equals', comparisonString: 0} }
+
+              it 'is a list of all groups' do
+                expect(subject).to eq [1, 2, 3, 4]
+              end
+            end
+          end
+
+          context 'when the users are part of the profile' do
+            before do
+              fixtures
+                .profile(score.id)
+                .weights({ visited_site => 10 })
+                .users(user1, user2, user3, user4)
+            end
+
+            context 'when the users were inactive in the lookback period' do
+              context 'when matching groups with no active users' do
+                let(:options) { {comparisonMode: 'equals', comparisonString: 0} }
+
+                it 'is a list of all groups' do
+                  expect(subject).to eq [1, 2, 3, 4]
+                end
+              end
+            end
+
+            context 'when the users were active in the lookback period' do
+              before do
+                # group1
+                user1
+                  .events_by_day({ visited_site => [-1, -3, -7] })
+                  .score(score.id, raw_score: 2000, score: 0.75)
+
+                user2
+                  .events_by_day({ visited_site => 0 }) # no score, but did a scored event today so considered active
+
+                # group2
+                user3
+                  .events_by_day({ visited_site => [-1] })
+                  .score(score.id, raw_score: 2000, score: 0.75)
+
+                # group3
+                user4
+                  .events_by_day({ visited_site => -30, 'signed up' => -1 })
+
+                # group4 has no users
+              end
+
+              context 'when comparison mode is omitted' do
+                it 'is all groups' do
+                  expect(subject).to eq [1, 2, 3, 4]
+                end
+              end
+
+              context 'when the comparison mode is "equals"' do
+                let(:options) do
+                  {
+                    comparisonMode: 'equals',
+                    comparisonString: value
+                  }
+                end
+
+                context 'when the value is zero' do
+                  let(:value) { 0 }
+
+                  it 'is a list of groups with no active users' do
+                    expect(subject).to eq [3, 4]
+                  end
+
+                  context 'when a group has all of its users blacklisted' do
+                    before { user3.blacklist }
+
+                    it 'is omitted' do
+                      expect(subject).to eq [2, 3, 4]
+                    end
+                  end
+                end
+
+                context 'when the value is one' do
+                  let(:value) { 1 }
+
+                  it 'is a list of groups with one active users' do
+                    expect(subject).to eq [2]
+                  end
+
+                  context 'when a user is blacklisted' do
+                    before { user2.blacklist }
+
+                    it 'is omitted' do
+                      expect(subject).to eq [1, 2]
+                    end
+                  end
+                end
+
+                context 'when the value is two' do
+                  let(:value) { 2 }
+
+                  it 'is a list of groups with two active users' do
+                    expect(subject).to eq [1]
+                  end
+                end
+              end
+            end
+          end
         end
       end
     end

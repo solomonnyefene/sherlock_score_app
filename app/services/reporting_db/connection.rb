@@ -59,29 +59,18 @@ module ReportingDB
 
     def query(sql, *args)
       @connection.abandon_results!
-      sql.squish!
+
+      sql.squish! # so the query is easier to debug in slow query log, etc.
+
       start = Time.now
+
       results = if args.empty?
                   @connection.query(sql)
                 else
                   @connection.prepare(sql).execute(*args)
                 end
 
-      if Rails.env.development?
-        elapsed = "#{(Time.now - start).round(3)}s"
-
-        while !args.empty?
-          arg = args.shift
-          replacement = if arg.is_a?(Integer) || arg =~ /^[0-9]+(\.[0-9]+)?$/
-                          arg.to_s
-                        else
-                          "\"#{escape(arg)}\""
-                        end
-          sql.sub!('?', replacement)
-        end
-
-        Rails.logger.debug("[#{elapsed.rjust(6).red}] #{sql.yellow}")
-      end
+      debug_query(sql, args, start) if Rails.env.development?
 
       results
     end
@@ -113,6 +102,34 @@ module ReportingDB
       @connection.query('ROLLBACK')
     rescue Mysql2::Error => e
       Rails.logger.debug("Failed ROLLBACK: #{e.message}")
+    end
+
+    def debug_query(sql, args, start)
+      elapsed = Time.now - start
+
+      # interpolate args so that the query can be copy/pasted into the MySQL console
+      while !args.empty?
+        arg = args.shift
+        replacement = if arg.is_a?(Integer) || arg.is_a?(Float) || arg =~ /^[0-9]+(\.[0-9]+)?$/
+          arg.to_s
+        else
+          "\"#{escape(arg)}\""
+        end
+        sql.sub!('?', replacement)
+      end
+
+      # give a visual indication of how terrible the query was
+      color, background = if elapsed < 0.1
+                            [:green, :default]
+                          elsif elapsed < 1.0
+                            [:red, :default]
+                          else
+                            [:white, :red]
+                          end
+
+      elapsed_str = "#{elapsed.round(3)}s".rjust(6).colorize(color: color, background: background)
+
+      Rails.logger.debug("[#{elapsed_str}] #{sql.yellow}")
     end
   end
 end

@@ -4,6 +4,18 @@ module App
 
     after_action :close_reporting_db_connection, only: %i(events)
 
+    def update
+      authorize! :update, @product
+
+      if db.has_data?
+        render_error status: 403, messages: ['Unable to change timezone']
+      end
+
+      @product.update(params.permit(:timezone))
+
+      ReportingDB.set_config(db, params[:timezone])
+    end
+
     def scores
       authorize! :read, @product
 

@@ -1,28 +1,36 @@
-import React, { Component } from 'react'
-import classNames from 'classnames'
-import styles from './blank.scss'
-import logo from './layout/logo.png';
+import React, { Component } from 'react';
+import PropTypes from 'prop-types';
+
+import styles from './blank.scss';
+import ConnectSegmentLoading from 'components/connect_segment_loading';
+import ExternalResourceContainer from 'components/external_resource/containers';
 
 export default class Blank extends Component {
+  static propTypes = {
+    userRole: PropTypes.string.isRequired,
+  };
+
   render () {
+    const { userRole } = this.props;
+
     return (
       <div className={styles.container}>
         <div className={styles.card}>
-          <img className={styles.logo} src={logo} alt="Sherlock" />
+          <h1>Welcome to Sherlock!</h1>
           <div className={styles.content}>
-            <div className={classNames(styles.col, styles.copy)}>
-              <h1 className={styles.title}>You've connected us to Segment!<br />We're almost there...</h1>
               <p className={styles.message}>
-                We're gathering your data now and will have it ready by tomorrow. In the meantime,
-                here's an overview of what to expect when you check back.
+                We're collecting and processing your events from Segment at the moment.
+                This may take up to 24 hours - we'll ping you by email once it's ready!
               </p>
-            </div>
-            <div className={styles.col}>
-              <iframe width="560" height="315" src="https://www.youtube.com/embed/93uxQVVZpZg" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-            </div>
+              <ConnectSegmentLoading />
+              <p className={styles.message}>
+                Once we're done collecting your events, you can set up your first scoring profile!
+                In the meantime, here are some resources:
+              </p>
           </div>
+          <ExternalResourceContainer userRole={userRole} />
         </div>
       </div>
     );
-  }
-}
+  };
+};

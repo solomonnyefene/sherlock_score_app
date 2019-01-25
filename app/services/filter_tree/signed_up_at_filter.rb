@@ -1,12 +1,27 @@
 module FilterTree
   class SignedUpAtFilter < FilterTree::Filter
-    attr_reader :db, :type
+    attr_reader :db, :type, :score_id
 
     validates :type, format: { with: /\Asigned_up_at\z/ }
+
+    # FIXME
+    # validates :score_id, presence: true, numericality: { only_integer: true }
 
     def initialize(**attrs)
       convert_kwargs_to_camel_case!(attrs)
       super(attrs)
+
+      @score_id = attrs[:scoreId]
+    end
+
+    def date_range_input
+      return unless @date_range_input
+
+      @date_range_input.merge(score_id: @score_id).compact
+    end
+
+    def to_h
+      super.merge(scoreId: score_id).compact.with_indifferent_access
     end
 
     def to_sql
@@ -14,8 +29,6 @@ module FilterTree
     end
 
     def account_sql
-      # FIXME: test me!
-      # FIXME: blacklisted users should be excluded from the subquery
       %[
         SELECT groups.id AS group_id
         FROM groups
@@ -30,6 +43,7 @@ module FilterTree
               ON utv.user_id = user_groups.user_id
              AND utv.trait_id = (SELECT id FROM user_traits WHERE name = '#{CREATED_AT_TRAIT}')
            INNER JOIN trait_values tv ON tv.id = last_value_id
+           WHERE user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
            GROUP BY group_id
         ) min_created_at ON min_created_at.group_id = groups.id
         WHERE #{"IFNULL(#{tenure_expr('tv.value')}, min_created_at)"} #{where_sql}
@@ -37,15 +51,11 @@ module FilterTree
     end
 
     def user_sql
-      # FIXME: test me!
       %[
-        SELECT users.id AS user_id
-        FROM users
-        INNER JOIN user_trait_values utv
-           ON utv.user_id = users.id
-          AND utv.trait_id = (SELECT id FROM user_traits WHERE name = '#{CREATED_AT_TRAIT}')
-        INNER JOIN trait_values tv ON tv.id = last_value_id
-        WHERE #{tenure_expr('tv.value')} #{where_sql}
+        SELECT user_id
+        FROM user_traits_with_values
+        WHERE trait_name = '#{CREATED_AT_TRAIT}'
+          AND #{tenure_expr('last_value')} #{where_sql}
       ]
     end
 
@@ -55,10 +65,6 @@ module FilterTree
       return 'IS NOT NULL' if date_range.nil?
 
       date_range.to_timestamp_sql
-    end
-
-    def score
-      @score ||= Score.find(score_id)
     end
   end
 end
