@@ -7,7 +7,6 @@ RSpec.describe SegmentsController do
   let(:score) { create(:score) }
 
   before(:each) do
-    create(:subscription, status: 'active', account: product.account)
     fixtures.event('visited site', id = 1)
   end
 

@@ -6,7 +6,6 @@ RSpec.describe ScoresController do
   let(:product) { create(:product) }
 
   before do
-    create(:subscription, account: product.account, status: 'active')
     fixtures.event('visited site')
   end
 
