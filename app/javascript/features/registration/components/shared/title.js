@@ -17,12 +17,12 @@ const renderSubtitle = subtitle => {
         }
       </div>
     )
-    : <h2>{ subtitle }</h2>;
+    : <h2 className={styles.subtitle}>{ subtitle }</h2>;
 };
 
 export default props => (
   <Fragment>
-    <h1>{ props.title }</h1>
+    <h1 className={styles.title}>{ props.title }</h1>
     {
       props.subtitle && renderSubtitle(props.subtitle)
     }
