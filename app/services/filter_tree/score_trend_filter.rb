@@ -55,11 +55,10 @@ module FilterTree
     end
 
     def account_sql
-      # FIXME: users without a row in user_calculations aren't considered
-      # FIXME: groups with a null score change aren't considered
       %[
-        SELECT group_id
-        FROM (
+        SELECT groups.id AS group_id
+        FROM groups
+        LEFT JOIN (
           SELECT
             group_id,
             AVG(IF(score > 0, score, NULL)) - AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_change
@@ -68,41 +67,39 @@ module FilterTree
           WHERE profile_id = #{db.escape(score.id)}
             AND user_id NOT IN (#{BLACKLISTED_USERS})
           GROUP BY 1
-        ) group_score_changes
-        WHERE #{direction} AND #{where_sql}
+        ) group_score_changes ON groups.id = group_id
+        WHERE IFNULL(score_change, 0.0) #{direction}
+          AND ABS(IFNULL(score_change, 0.0)) #{where_sql}
       ]
     end
 
     def user_sql
-      # FIXME: profile users without a row in user_calculations aren't considered (implicit zero score/change)
       %[
-        SELECT user_id
-        FROM user_calculations
+        SELECT users.id AS user_id
+        FROM users
+        INNER JOIN profile_users ON users.id = user_id
+        LEFT JOIN user_calculations USING (user_id, profile_id)
         WHERE profile_id = #{db.escape(score.id)}
-          AND #{direction}
-          AND #{where_sql}
+          AND IFNULL(score_change, 0.0) #{direction}
+          AND ABS(IFNULL(score_change, 0.0)) #{where_sql}
       ]
     end
 
     private
 
     def direction
-      "score_change #{negate ? '<=' : '>='} 0"
+      "#{negate ? '<=' : '>='} 0"
     end
 
     def where_sql
       comparison_score = db.escape(comparison_string.to_f / 100)
-
       case comparison_mode
-      when 'equals' then "ABS(score_change) = #{comparison_score}"
-      when 'greater_than' then "ABS(score_change) > #{comparison_score}"
-      when 'less_than' then "ABS(score_change) < #{comparison_score}"
-      when 'greater_than_or_equal_to' then "ABS(score_change) >= #{comparison_score}"
-      when 'less_than_or_equal_to' then "ABS(score_change) <= #{comparison_score}"
-      when 'in_range'
-        floor = db.escape(min.to_f / 100)
-        ceiling = db.escape(max.to_f / 100)
-        "ABS(score_change) BETWEEN #{floor} AND #{ceiling}"
+      when 'equals' then "= #{comparison_score}"
+      when 'greater_than' then "> #{comparison_score}"
+      when 'less_than' then "< #{comparison_score}"
+      when 'greater_than_or_equal_to' then ">= #{comparison_score}"
+      when 'less_than_or_equal_to' then "<= #{comparison_score}"
+      when 'in_range' then "BETWEEN #{db.escape(min.to_f / 100)} AND #{db.escape(max.to_f / 100)}"
       end
     end
 

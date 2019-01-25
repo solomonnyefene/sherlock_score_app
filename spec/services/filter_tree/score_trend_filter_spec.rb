@@ -524,7 +524,9 @@ RSpec.describe FilterTree::ScoreTrendFilter do
           before { profile.users(user1, user2, user3, user4, user6, user7) }
 
           context 'when the users have no score' do
-            it_behaves_like :no_results
+            it 'is a list of users with score change >= 0 (all profile users)' do
+              expect(subject).to eq [1, 2, 3, 4, 6, 7]
+            end
           end
 
           context 'when the users have a score' do
@@ -546,8 +548,7 @@ RSpec.describe FilterTree::ScoreTrendFilter do
 
             context 'when matching positive score changes' do
               it 'is a list of users that have a score change >= 0' do
-                # FIXME: user4 should be included
-                expect(subject).to eq [1, 2, 3]
+                expect(subject).to eq [1, 2, 3, 4]
               end
 
               context 'when comparison mode is "equals"' do
@@ -561,9 +562,8 @@ RSpec.describe FilterTree::ScoreTrendFilter do
                 context 'when the value is zero' do
                   let(:value) { 0 }
 
-                  it 'is empty' do
-                    # FIXME: user4 should be included. user5 should not because it isn't part of the profile
-                    expect(subject).to eq [3]
+                  it 'a list of users with score change of zero' do
+                    expect(subject).to eq [3, 4]
                   end
                 end
 
@@ -629,8 +629,7 @@ RSpec.describe FilterTree::ScoreTrendFilter do
                   let(:value) { 0 }
 
                   it 'is a list of users with score change greater than or equal to zero' do
-                    # FIXME: this should include user4
-                    expect(subject).to eq [1, 2, 3]
+                    expect(subject).to eq [1, 2, 3, 4]
                   end
                 end
 
@@ -671,8 +670,7 @@ RSpec.describe FilterTree::ScoreTrendFilter do
                   let(:value) { 50 }
 
                   it 'is a list of users with score change less than 50' do
-                    # FIXME: this should include user4
-                    expect(subject).to eq [3]
+                    expect(subject).to eq [3, 4]
                   end
                 end
 
@@ -680,8 +678,7 @@ RSpec.describe FilterTree::ScoreTrendFilter do
                   let(:value) { 100 }
 
                   it 'is a list of users with score change less than 100' do
-                    # FIXME: this should include user4
-                    expect(subject).to eq [1, 2, 3]
+                    expect(subject).to eq [1, 2, 3, 4]
                   end
                 end
               end
@@ -698,8 +695,7 @@ RSpec.describe FilterTree::ScoreTrendFilter do
                   let(:value) { 0 }
 
                   it 'is list of users with a score change of zero' do
-                    # FIXME: this should include user4
-                    expect(subject).to eq [3]
+                    expect(subject).to eq [3, 4]
                   end
                 end
 
@@ -707,8 +703,7 @@ RSpec.describe FilterTree::ScoreTrendFilter do
                   let(:value) { 50 }
 
                   it 'is a list of users with score change less than or equal to 50' do
-                    # FIXME: this should include user4
-                    expect(subject).to eq [1, 3]
+                    expect(subject).to eq [1, 3, 4]
                   end
                 end
 
@@ -716,8 +711,7 @@ RSpec.describe FilterTree::ScoreTrendFilter do
                   let(:value) { 100 }
 
                   it 'is a list of users with score change less than or equal to 100' do
-                    # FIXME: this should include user4
-                    expect(subject).to eq [1, 2, 3]
+                    expect(subject).to eq [1, 2, 3, 4]
                   end
                 end
               end
@@ -745,8 +739,7 @@ RSpec.describe FilterTree::ScoreTrendFilter do
                   let(:max) { 100 }
 
                   it 'is a list of all users with a score change >= 0' do
-                    # FIXME: this should include user4
-                    expect(subject).to eq [1, 2, 3]
+                    expect(subject).to eq [1, 2, 3, 4]
                   end
                 end
               end
@@ -756,8 +749,7 @@ RSpec.describe FilterTree::ScoreTrendFilter do
               let(:negate) { true }
 
               it 'is a list of users that have a score change >= 0' do
-                # FIXME: user4 should be included
-                expect(subject).to eq [3, 6, 7]
+                expect(subject).to eq [3, 4, 6, 7]
               end
 
               context 'when comparison mode is "equals"' do
@@ -772,8 +764,7 @@ RSpec.describe FilterTree::ScoreTrendFilter do
                   let(:value) { 0 }
 
                   it 'is empty' do
-                    # FIXME: user4 should be included. user5 should not because it isn't part of the profile
-                    expect(subject).to eq [3]
+                    expect(subject).to eq [3, 4]
                   end
                 end
 
@@ -839,8 +830,7 @@ RSpec.describe FilterTree::ScoreTrendFilter do
                   let(:value) { 0 }
 
                   it 'is a list of users with score change greater than or equal to zero' do
-                    # FIXME: this should include user4
-                    expect(subject).to eq [3, 6, 7]
+                    expect(subject).to eq [3, 4, 6, 7]
                   end
                 end
 
@@ -881,8 +871,7 @@ RSpec.describe FilterTree::ScoreTrendFilter do
                   let(:value) { 50 }
 
                   it 'is a list of users with score change less than 50' do
-                    # FIXME: this should include user4
-                    expect(subject).to eq [3]
+                    expect(subject).to eq [3, 4]
                   end
                 end
 
@@ -890,8 +879,7 @@ RSpec.describe FilterTree::ScoreTrendFilter do
                   let(:value) { 100 }
 
                   it 'is a list of users with score change less than 100' do
-                    # FIXME: this should include user4
-                    expect(subject).to eq [3, 6, 7]
+                    expect(subject).to eq [3, 4, 6, 7]
                   end
                 end
               end
@@ -908,8 +896,7 @@ RSpec.describe FilterTree::ScoreTrendFilter do
                   let(:value) { 0 }
 
                   it 'is list of users with a score change of zero' do
-                    # FIXME: this should include user4
-                    expect(subject).to eq [3]
+                    expect(subject).to eq [3, 4]
                   end
                 end
 
@@ -917,8 +904,7 @@ RSpec.describe FilterTree::ScoreTrendFilter do
                   let(:value) { 50 }
 
                   it 'is a list of users with score change less than or equal to 50' do
-                    # FIXME: this should include user4
-                    expect(subject).to eq [3, 6]
+                    expect(subject).to eq [3, 4, 6]
                   end
                 end
 
@@ -926,8 +912,7 @@ RSpec.describe FilterTree::ScoreTrendFilter do
                   let(:value) { 100 }
 
                   it 'is a list of users with score change less than or equal to 100' do
-                    # FIXME: this should include user4
-                    expect(subject).to eq [3, 6, 7]
+                    expect(subject).to eq [3, 4, 6, 7]
                   end
                 end
               end
@@ -955,8 +940,7 @@ RSpec.describe FilterTree::ScoreTrendFilter do
                   let(:max) { 100 }
 
                   it 'is a list of all users with a score change >= 0' do
-                    # FIXME: this should include user4
-                    expect(subject).to eq [3, 6, 7]
+                    expect(subject).to eq [3, 4, 6, 7]
                   end
                 end
               end
@@ -998,7 +982,9 @@ RSpec.describe FilterTree::ScoreTrendFilter do
         let!(:group7) { fixtures.group('yyy', id = 7) }
 
         context 'when the users are not part of a group' do
-          it_behaves_like :no_results
+          it 'is a list of groups that have a score change >= 0' do
+            expect(subject).to eq [1, 2, 3, 4, 5, 6, 7]
+          end
         end
 
         context 'when the users are part of the group' do
@@ -1013,14 +999,18 @@ RSpec.describe FilterTree::ScoreTrendFilter do
           end
 
           context 'when the users are not part of the profile' do
-            it_behaves_like :no_results
+            it 'is a list of groups that have a score change >= 0' do
+              expect(subject).to eq [1, 2, 3, 4, 5, 6, 7]
+            end
           end
 
           context 'when the users are part of the profile' do
             before { profile.users(user1, user2, user3, user4, user5, user6, user8, user9, user10, user11, user12, user13) }
 
             context 'when the users have no score' do
-              it_behaves_like :no_results
+              it 'is a list of groups that have a score change >= 0' do
+                expect(subject).to eq [1, 2, 3, 4, 5, 6, 7]
+              end
             end
 
             context 'when the users have a score' do
@@ -1055,7 +1045,7 @@ RSpec.describe FilterTree::ScoreTrendFilter do
 
               context 'when matching positive score changes' do
                 it 'is a list of groups that have a score change >= 0' do
-                  expect(subject).to eq [1, 4]
+                  expect(subject).to eq [1, 2, 3, 4, 5]
                 end
 
                 context 'when comparison mode is "equals"' do
@@ -1069,9 +1059,8 @@ RSpec.describe FilterTree::ScoreTrendFilter do
                   context 'when the value is zero' do
                     let(:value) { 0 }
 
-                    it 'is empty' do
-                      # FIXME: group2, group3, and group5 should be included
-                      expect(subject).to be_empty
+                    it 'is a list of groups with a score change of zero' do
+                      expect(subject).to eq [2, 3, 5]
                     end
                   end
 
@@ -1153,8 +1142,7 @@ RSpec.describe FilterTree::ScoreTrendFilter do
                     let(:value) { 0 }
 
                     it 'is a list of groups with score change greater than or equal to zero' do
-                      # FIXME: group2, group3, and group5 should be included
-                      expect(subject).to eq [1, 4]
+                      expect(subject).to eq [1, 2, 3, 4, 5]
                     end
                   end
 
@@ -1195,8 +1183,7 @@ RSpec.describe FilterTree::ScoreTrendFilter do
                     let(:value) { 50 }
 
                     it 'is a list of groups with score change less than 50' do
-                      # FIXME: group2, group3, and group5 should be included
-                      expect(subject).to be_empty
+                      expect(subject).to eq [2, 3, 5]
                     end
                   end
 
@@ -1204,8 +1191,7 @@ RSpec.describe FilterTree::ScoreTrendFilter do
                     let(:value) { 100 }
 
                     it 'is a list of groups with score change less than 100' do
-                      # FIXME: group2, group3, and group5 should be included
-                      expect(subject).to eq [1, 4]
+                      expect(subject).to eq [1, 2, 3, 4, 5]
                     end
                   end
                 end
@@ -1221,9 +1207,8 @@ RSpec.describe FilterTree::ScoreTrendFilter do
                   context 'when the value is zero' do
                     let(:value) { 0 }
 
-                    it 'is empty' do
-                      # FIXME: group2, group3, and group5 should be included
-                      expect(subject).to be_empty
+                    it 'is list of groups with a score change of zero' do
+                      expect(subject).to eq [2, 3, 5]
                     end
                   end
 
@@ -1231,8 +1216,7 @@ RSpec.describe FilterTree::ScoreTrendFilter do
                     let(:value) { 50 }
 
                     it 'is a list of groups with score change less than or equal to 50' do
-                      # FIXME: group2, group3, and group5 should be included
-                      expect(subject).to eq [1]
+                      expect(subject).to eq [1, 2, 3, 5]
                     end
                   end
 
@@ -1240,8 +1224,7 @@ RSpec.describe FilterTree::ScoreTrendFilter do
                     let(:value) { 100 }
 
                     it 'is a list of groups with score change less than or equal to 100' do
-                      # FIXME: group2, group3, and group5 should be included
-                      expect(subject).to eq [1, 4]
+                      expect(subject).to eq [1, 2, 3, 4, 5]
                     end
                   end
                 end
@@ -1269,8 +1252,7 @@ RSpec.describe FilterTree::ScoreTrendFilter do
                     let(:max) { 100 }
 
                     it 'is a list of all groups' do
-                      # FIXME: group2, group3, and group5 should be included
-                      expect(subject).to eq [1, 4]
+                      expect(subject).to eq [1, 2, 3, 4, 5]
                     end
                   end
                 end
@@ -1280,7 +1262,7 @@ RSpec.describe FilterTree::ScoreTrendFilter do
                 let(:negate) { true }
 
                 it 'is a list of groups that have a score change >= 0' do
-                  expect(subject).to eq [6, 7]
+                  expect(subject).to eq [2, 3, 5, 6, 7]
                 end
 
                 context 'when comparison mode is "equals"' do
@@ -1294,9 +1276,8 @@ RSpec.describe FilterTree::ScoreTrendFilter do
                   context 'when the value is zero' do
                     let(:value) { 0 }
 
-                    it 'is empty' do
-                      # FIXME: group2, group3, and group5 should be included
-                      expect(subject).to be_empty
+                    it 'is a list of groups with a score change of zero' do
+                      expect(subject).to eq [2, 3, 5]
                     end
                   end
 
@@ -1378,8 +1359,7 @@ RSpec.describe FilterTree::ScoreTrendFilter do
                     let(:value) { 0 }
 
                     it 'is a list of groups with score change greater than or equal to zero' do
-                      # FIXME: group2, group3, and group5 should be included
-                      expect(subject).to eq [6, 7]
+                      expect(subject).to eq [2, 3, 5, 6, 7]
                     end
                   end
 
@@ -1420,8 +1400,7 @@ RSpec.describe FilterTree::ScoreTrendFilter do
                     let(:value) { 50 }
 
                     it 'is a list of groups with score change less than 50' do
-                      # FIXME: group2, group3, and group5 should be included
-                      expect(subject).to be_empty
+                      expect(subject).to eq [2, 3, 5]
                     end
                   end
 
@@ -1429,8 +1408,7 @@ RSpec.describe FilterTree::ScoreTrendFilter do
                     let(:value) { 100 }
 
                     it 'is a list of groups with score change less than 100' do
-                      # FIXME: group2, group3, and group5 should be included
-                      expect(subject).to eq [6, 7]
+                      expect(subject).to eq [2, 3, 5, 6, 7]
                     end
                   end
                 end
@@ -1446,9 +1424,8 @@ RSpec.describe FilterTree::ScoreTrendFilter do
                   context 'when the value is zero' do
                     let(:value) { 0 }
 
-                    it 'is empty' do
-                      # FIXME: group2, group3, and group5 should be included
-                      expect(subject).to be_empty
+                    it 'is list of groups with a score change of zero' do
+                      expect(subject).to eq [2, 3, 5]
                     end
                   end
 
@@ -1456,8 +1433,7 @@ RSpec.describe FilterTree::ScoreTrendFilter do
                     let(:value) { 50 }
 
                     it 'is a list of groups with score change less than or equal to 50' do
-                      # FIXME: group2, group3, and group5 should be included
-                      expect(subject).to eq [6]
+                      expect(subject).to eq [2, 3, 5, 6]
                     end
                   end
 
@@ -1465,8 +1441,7 @@ RSpec.describe FilterTree::ScoreTrendFilter do
                     let(:value) { 100 }
 
                     it 'is a list of groups with score change less than or equal to 100' do
-                      # FIXME: group2, group3, and group5 should be included
-                      expect(subject).to eq [6, 7]
+                      expect(subject).to eq [2, 3, 5, 6, 7]
                     end
                   end
                 end
@@ -1494,8 +1469,7 @@ RSpec.describe FilterTree::ScoreTrendFilter do
                     let(:max) { 100 }
 
                     it 'is a list of all groups' do
-                      # FIXME: group2, group3, and group5 should be included
-                      expect(subject).to eq [6, 7]
+                      expect(subject).to eq [2, 3, 5, 6, 7]
                     end
                   end
                 end
