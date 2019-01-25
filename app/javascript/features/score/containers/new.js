@@ -65,6 +65,10 @@ class NewContainer extends Component {
     });
    };
 
+  handleClickFirstScore = () => {
+    this.setState({ firstScore: false });
+  };
+
   _saveScore () {
     const { scoresStore } = this.props;
     const { score } = this.state;
@@ -87,7 +91,11 @@ class NewContainer extends Component {
     const { loading, error, score, firstScore } = this.state;
 
     if (firstScore) {
-      return <FirstScorePlaceholder />;
+      return (
+        <FirstScorePlaceholder
+          handleClick={this.handleClickFirstScore}
+        />
+      );
     }
 
     return (
