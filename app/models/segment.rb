@@ -78,7 +78,7 @@ class Segment < ApplicationRecord
     where(%[
       segments.default = false OR
       segments.name NOT LIKE '✨ New%' OR
-      segments.filter_definition LIKE '%preset":"last_#{lookback}%'
+      segments.filter_definition LIKE '%preset":%"last_#{lookback}%'
     ])
   end
 
