@@ -4,8 +4,11 @@ import { observer, } from 'mobx-react';
 import { noop } from 'lodash';
 import cx from 'classnames';
 import MaterialIcon from 'material-icons-react';
+import ReactTooltip from 'react-tooltip';
+import numeral from 'numeral';
 
 import styles from './event_list.scss';
+import { numeric } from 'util/format';
 
 @observer
 class Event extends Component {
@@ -23,19 +26,42 @@ class Event extends Component {
   };
 
   render () {
-    const { name, weighted, onClick, disabled } = this.props;
+    const {
+      name,
+      count,
+      weighted,
+      onClick,
+      disabled
+    } = this.props;
 
     return (
       <li
         className={cx(styles.item, { [styles.weighted]: weighted, [styles.disabled]: !weighted && disabled })}
         onClick={!weighted && disabled ? noop : onClick}
       >
-        <MaterialIcon
-          size={14}
-          color={weighted && '#5ec29f'}
-          icon={weighted ? 'check' : 'add'}
-        />
-        {name}
+        <div className={styles.content}>
+          <MaterialIcon
+            size={14}
+            color={weighted && '#5ec29f'}
+            icon={weighted ? 'check' : 'add'}
+          />
+          {name}
+          <div 
+            data-tip
+            data-for={name}
+            className={cx(styles.badge, { [styles.weighted]: weighted })}
+          >
+            { numeral(count).format('0 a') }
+          </div>
+          <ReactTooltip
+            id={name}
+            effect="solid"
+            place="bottom"
+          >
+            <strong>Number of events ever: </strong>
+            { numeric(count) }
+          </ReactTooltip>
+        </div>
       </li>
     );
   }
