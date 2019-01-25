@@ -94,7 +94,7 @@ module FilterTree
 
     def users_that_did_event
       %[
-        SELECT user_id
+        SELECT DISTINCT user_id
         FROM #{event_counts_table}
         WHERE event_id = #{db.escape(event)}
           #{date_range_sql}
@@ -107,7 +107,7 @@ module FilterTree
 
     def groups_that_did_event
       %[
-        SELECT group_id
+        SELECT DISTINCT group_id
         FROM #{event_counts_table}
         INNER JOIN user_groups USING (user_id)
         WHERE event_id = #{db.escape(event)}
