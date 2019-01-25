@@ -1,0 +1,28 @@
+@import '../../../lib/ui_common/score_theme.scss';
+
+.container {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  grid-template-rows: [title] 40px [table] auto [see-all] auto;
+}
+
+.title {
+  grid-column-start: span 6;
+  grid-row-start: title;
+}
+
+.toggle {
+  grid-column-start: span 6;
+  grid-row-start: title;
+  text-align: right;
+}
+
+.table {
+  grid-column-start: span 12;
+  grid-row-start: table;
+}
+
+.seeAll {
+  grid-column-start: span 12;
+  grid-row-start: see-all;
+}
