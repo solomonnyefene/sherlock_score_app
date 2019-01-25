@@ -2,8 +2,8 @@ require 'rails_helper'
 
 RSpec.describe SegmentsController do
   let(:json) { Oj.load(response.body, symbol_keys: true) }
-  let(:user) { create(:user, :registered) }
-  let(:product) { create(:product) }
+  let!(:user) { create(:user, :registered) }
+  let(:product) { user.products.first }
   let(:score) { create(:score) }
 
   before(:each) do
