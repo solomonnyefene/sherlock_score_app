@@ -33,7 +33,7 @@ class TopUsersContainer extends Component {
     }
 
     return (
-      <TopUsers topUsers={lookup.top_users} />
+      <TopUsers {...this.props} topUsers={lookup.top_users} />
     );
   }
 }

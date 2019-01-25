@@ -1,9 +1,6 @@
 @import '../../../lib/ui_common/score_theme.scss';
 
 .container {
-  grid-row: 3;
-  grid-column-start: 1;
-  grid-column-end: 9;
   background: $contentBackground;
   border: 1px solid $borderColor;
   border-radius: 5px;

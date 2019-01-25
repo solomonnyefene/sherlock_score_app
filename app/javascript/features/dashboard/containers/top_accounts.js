@@ -39,7 +39,7 @@ class TopAccountsContainer extends Component {
     }
 
     return (
-      <TopAccounts accounts={lookup.top_accounts || []} />
+      <TopAccounts {...this.props} accounts={lookup.top_accounts || []} />
     );
   }
 }

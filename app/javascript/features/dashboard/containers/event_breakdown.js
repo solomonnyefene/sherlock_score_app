@@ -40,6 +40,7 @@ class EventBreakdownContainer extends Component {
 
     return (
       <EventBreakdown
+        {...this.props}
         events={lookup.events}
         eventPath={this._eventPath}
       />
