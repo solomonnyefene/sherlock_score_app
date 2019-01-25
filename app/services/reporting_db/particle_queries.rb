@@ -41,7 +41,13 @@ module ReportingDB
     end
 
     def events
-      query('SELECT id, name FROM events').to_a
+      query(%[
+        SELECT id, name, SUM(count) AS count
+        FROM events
+        LEFT JOIN user_event_counts_all_time
+        ON events.id = user_event_counts_all_time.event_id
+        GROUP BY id
+      ]).to_a
     end
 
     private
