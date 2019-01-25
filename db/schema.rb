@@ -12,7 +12,7 @@
 
 ActiveRecord::Schema.define(version: 20190115061352) do
 
-  create_table "accounts", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
+  create_table "accounts", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4" do |t|
     t.integer "km_account_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -25,7 +25,7 @@ ActiveRecord::Schema.define(version: 20190115061352) do
     t.index ["km_account_id"], name: "index_accounts_on_km_account_id"
   end
 
-  create_table "accounts_users", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
+  create_table "accounts_users", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4" do |t|
     t.bigint "user_id", null: false
     t.bigint "account_id", null: false
     t.datetime "created_at", null: false
@@ -35,7 +35,7 @@ ActiveRecord::Schema.define(version: 20190115061352) do
     t.index ["user_id"], name: "index_accounts_users_on_user_id"
   end
 
-  create_table "connection_authorizations", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
+  create_table "connection_authorizations", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4" do |t|
     t.integer "product_id", null: false
     t.json "credentials"
     t.datetime "created_at", null: false
@@ -45,7 +45,7 @@ ActiveRecord::Schema.define(version: 20190115061352) do
     t.json "metadata"
   end
 
-  create_table "connections", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
+  create_table "connections", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4" do |t|
     t.integer "score_id", null: false
     t.integer "connection_authorization_id", null: false
     t.integer "custom_segment_id"
@@ -56,7 +56,7 @@ ActiveRecord::Schema.define(version: 20190115061352) do
     t.string "integration", null: false
   end
 
-  create_table "products", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
+  create_table "products", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4" do |t|
     t.bigint "account_id", null: false
     t.integer "km_product_id", null: false
     t.string "km_auth_token", null: false
@@ -72,7 +72,7 @@ ActiveRecord::Schema.define(version: 20190115061352) do
     t.index ["km_product_id"], name: "index_products_on_km_product_id"
   end
 
-  create_table "scores", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
+  create_table "scores", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4" do |t|
     t.bigint "product_id", null: false
     t.json "config"
     t.datetime "created_at", null: false
@@ -86,7 +86,7 @@ ActiveRecord::Schema.define(version: 20190115061352) do
     t.index ["product_id"], name: "index_scores_on_product_id"
   end
 
-  create_table "segments", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
+  create_table "segments", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4" do |t|
     t.bigint "product_id"
     t.integer "created_by_user_id"
     t.string "name"
@@ -103,7 +103,7 @@ ActiveRecord::Schema.define(version: 20190115061352) do
     t.index ["product_id"], name: "index_segments_on_product_id"
   end
 
-  create_table "subscriptions", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
+  create_table "subscriptions", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4" do |t|
     t.bigint "account_id", null: false
     t.string "status", null: false
     t.datetime "trial_end"
@@ -116,7 +116,7 @@ ActiveRecord::Schema.define(version: 20190115061352) do
     t.index ["account_id"], name: "index_subscriptions_on_account_id"
   end
 
-  create_table "users", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
+  create_table "users", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4" do |t|
     t.string "email", default: "", null: false
     t.string "encrypted_password", default: "", null: false
     t.string "reset_password_token"
