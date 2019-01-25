@@ -1,0 +1,35 @@
+.content {
+  width: 100%;
+
+  .field {
+    width: 100%;
+    margin-bottom: 25px;
+
+    .select {
+      height: 40px;
+      font-size: 14px;
+      line-height: 18px;
+      border-radius: 2px;
+      border: 1px solid #CEDBDB;
+    }
+
+    .input {
+      height: 40px;
+      font-size: 14px;
+      line-height: 40px;
+      padding: 0 10px;
+      border-radius: 2px;
+      border: 1px solid #CEDBDB;
+      // workaround on input width
+      width: calc(100% - 22px);
+
+      &.textInput {
+        background: transparent;
+      }
+
+      &.button {
+        width: 100%;
+      }
+    }
+  }
+}

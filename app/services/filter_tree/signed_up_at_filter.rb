@@ -1,12 +1,27 @@
 module FilterTree
   class SignedUpAtFilter < FilterTree::Filter
-    attr_reader :db, :type
+    attr_reader :db, :type, :score_id
 
     validates :type, format: { with: /\Asigned_up_at\z/ }
+
+    # FIXME
+    # validates :score_id, presence: true, numericality: { only_integer: true }
 
     def initialize(**attrs)
       convert_kwargs_to_camel_case!(attrs)
       super(attrs)
+
+      @score_id = attrs[:scoreId]
+    end
+
+    def date_range_input
+      return unless @date_range_input
+
+      @date_range_input.merge(score_id: @score_id).compact
+    end
+
+    def to_h
+      super.merge(scoreId: score_id).compact.with_indifferent_access
     end
 
     def to_sql
