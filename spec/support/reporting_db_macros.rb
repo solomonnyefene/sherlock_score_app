@@ -1,3 +1,7 @@
+class TestConnection < ReportingDB::Connection
+  public_class_method :new
+end
+
 module ReportingDBMacros
   TEST_DATABASE = ENV['MOCK_PRODUCT_DATABASE']
 
@@ -10,7 +14,7 @@ module ReportingDBMacros
     @used_db = true
     @db ||= begin
       ReportingDB.create(TEST_DATABASE, recreate: true)
-      ReportingDB::Connection.new(TEST_DATABASE, 'UTC')
+      TestConnection.new(TEST_DATABASE, 'UTC')
     end
   end
 
