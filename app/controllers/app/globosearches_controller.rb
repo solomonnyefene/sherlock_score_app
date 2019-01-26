@@ -8,7 +8,7 @@ module App
       query = params.require(:id)
       product = @score.product
 
-      with_reporting_db do |db|
+      ReportingDB::Connection.for_product(product)  do |db|
         @users = db.user_search(query, @score.id)
         @accounts = db.group_search(
           query,
@@ -17,19 +17,6 @@ module App
           @score.id
         )
         @events = db.events_search(query, @score.id, @score.lookback)
-      end
-    end
-
-    private
-
-    def with_reporting_db(&_block)
-      product = @score.product
-      db = ReportingDB::Connection.new(product.reporting_database, product.timezone)
-
-      begin
-        yield db
-      ensure
-        db.close
       end
     end
   end

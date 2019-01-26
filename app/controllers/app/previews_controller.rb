@@ -5,7 +5,7 @@ module App
     def index
       authorize! :read, @score
 
-      with_reporting_db do |db|
+      ReportingDB::Connection.for_product(product)  do |db|
         @filter_tree = FilterTree::Filter.from_type(db: db, timezone: product.timezone, **filter_tree_params)
 
         if @filter_tree.valid?
@@ -26,16 +26,6 @@ module App
 
     def product
       @product ||= @score.product
-    end
-
-    def with_reporting_db(&_block)
-      db = ReportingDB::Connection.new(product.reporting_database, product.timezone)
-
-      begin
-        yield db
-      ensure
-        db.close
-      end
     end
 
     def segment_params

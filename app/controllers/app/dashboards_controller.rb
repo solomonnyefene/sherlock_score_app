@@ -12,7 +12,7 @@ module App
     def summary
       authorize! :read, @score
 
-      with_reporting_db do |db|
+      ReportingDB::Connection.for_product(@score.product)  do |db|
          @over_time = db.score_over_time(@score.id, query_params)
 
          @total_score = @over_time.blank? ? 0 : @over_time.first['total_score']
@@ -24,7 +24,7 @@ module App
     def charts
       authorize! :read, @score
 
-      with_reporting_db do |db|
+      ReportingDB::Connection.for_product(@score.product)  do |db|
         @over_time = db.score_over_time(@score.id, **query_params)
         @active_users_count = @over_time.blank? ? 0 : @over_time.first['active_users']
         @last_export = db.updated_at
@@ -45,7 +45,7 @@ module App
     def top_users
       authorize! :read, @score
 
-      with_reporting_db do |db|
+      ReportingDB::Connection.for_product(@score.product)  do |db|
         @top_users = db.top_active_users(@score.id, **query_params)
       end
     end
@@ -53,7 +53,7 @@ module App
     def top_accounts
       authorize! :read, @score
 
-      with_reporting_db do |db|
+      ReportingDB::Connection.for_product(@score.product)  do |db|
         @top_accounts = db.top_accounts(@score.id, **top_accounts_params)
       end
     end
@@ -61,7 +61,7 @@ module App
     def event_breakdown
       authorize! :read, @score
 
-      with_reporting_db do |db|
+      ReportingDB::Connection.for_product(@score.product)  do |db|
         @events = db.score_breakdown(@score.id, **query_params)
       end
     end
@@ -77,17 +77,6 @@ module App
 
     def query_params
       { lookback: @score.lookback_in_days }
-    end
-
-    def with_reporting_db(&_block)
-      product = @score.product
-      db = ReportingDB::Connection.new(product.reporting_database, product.timezone)
-
-      begin
-        yield db
-      ensure
-        db.close
-      end
     end
   end
 end

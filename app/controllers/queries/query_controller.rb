@@ -3,13 +3,7 @@ module Queries
     load_and_authorize_resource :score
     respond_to :json
 
-    after_action :close_reporting_db_connection
-
     attr_reader :score
-
-    def db
-      @db ||= ReportingDB::Connection.new(product.reporting_database, product.timezone)
-    end
 
     def product
       @product ||= @score.product
@@ -25,12 +19,6 @@ module Queries
 
     def event_weights
       @event_weights ||= @score.event_weights
-    end
-
-    private
-
-    def close_reporting_db_connection
-      db.close
     end
   end
 end

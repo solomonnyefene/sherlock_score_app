@@ -44,6 +44,5 @@ module App
     def lookback
       @lookback ||= (params[:lookback] || @score.lookback)
     end
-
   end
 end
