@@ -22,9 +22,9 @@ class WeightList extends Component {
     if (!eventWeights.length) {
       return (
         <div className={styles.container}>
-          <div class={styles.arrow}>
-            <div class={styles.curve}></div>
-            <div class={styles.point}></div>
+          <div className={styles.arrow}>
+            <div className={styles.curve}></div>
+            <div className={styles.point}></div>
           </div>
           <EmptyState
             headline={EMPTY_HEADLINE}
