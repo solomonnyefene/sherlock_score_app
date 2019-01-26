@@ -1,18 +1,46 @@
 @import '../../../lib/ui_common/z_indices.scss';
+@import '../../../lib/ui_common/score_theme.scss';
+
+.header {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24px 48px;
+  border-bottom: 1px solid $borderColor;
+  background-color: $contentBackground;
+
+  .buttonContainer {
+    font-size: 14px;
+    font-weight: 400;
+
+    .button {
+      padding: 10px 20px;
+      border-radius: 2px;
+
+      &.cancel {
+        color: $white;
+        background-color: $lightTextColor;
+        margin-right: 15px;
+      }
+  
+      &.save {
+        color: $white;
+        background: $primaryButton;
+      }
+    }
+
+    .delete {
+      margin-right: 15px;
+    }
+  }
+}
 
 .container {
   position: relative;
-  background: #fff;
+  background-color: $contentBackground;
   min-height: 120vh;
   padding: 24px 48px 0 48px;
-
-  .header {
-    display: flex;
-    flex-direction: row;
-    justify-items: space-between;
-    align-items: center;
-    position: relative;
-  }
 
   .sliders {
     padding-top: 20px;
@@ -21,35 +49,6 @@
     position: relative;
     width: 100%;
     margin: 0 auto;
-  }
-
-  .buttonContainer {
-    position: absolute;
-    top: 0;
-    right: 0;
-
-    .cancel {
-      font-size: 14px;
-      font-weight: 400;
-      background: #d0d0d0;
-      color: #ffffff;
-      padding: 15px 25px;
-      border-radius: 3px;
-      margin-right: 15px;
-    }
-
-    .save {
-      font-size: 14px;
-      font-weight: 400;
-      background: #4b90e2;
-      color: #fff;
-      padding: 15px 25px;
-      border-radius: 3px;
-    }
-
-    .delete {
-      margin-right: 15px;
-    }
   }
 }
 
