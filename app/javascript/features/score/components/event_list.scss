@@ -30,44 +30,42 @@
 }
 
 .item {
-  margin: 0;
-  padding: 0;
   display: inline-block;
-  border: 1px solid $borderColor;
-  border-radius: 3px;
   font-size: 14px;
-  padding: 6px 12px;
-  margin-bottom: 10px;
-  margin-right: 10px;
+  padding: 6px;
+  margin: 0 10px 10px 0;
+  border: 1px solid $lightTextColor;
+  border-radius: 2px;
   cursor: pointer;
-
-  i {
-    vertical-align: middle;
-    margin-right: 4px;
-  }
 
   .content {
     display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    i {
+      margin: 0 10px 0 4px;
+    }
 
     .badge {
       font-size: 12px;
       padding: 2px 5px;
       border-radius: 9px;
-      color: white;
-      background: $lightTextColor;
+      color: $white;
+      background-color: $lightTextColor;
       width: fit-content;
       margin-left: 10px;
     }
 
     .weighted {
-      background: #5ec29f;
+      background-color: $primaryButton;
     }
   }
 }
 
 .weighted {
-  color: $carribbeanGreen;
-  border: 1px solid $carribbeanGreen;
+  color: $primaryButton;
+  border: 1px solid $primaryButton;
 }
 
 .disabled {
