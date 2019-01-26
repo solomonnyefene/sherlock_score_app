@@ -28,3 +28,7 @@ module ReportingDBMacros
     end
   end
 end
+
+RSpec.configure do |config|
+  config.include ReportingDBMacros
+end
