@@ -1,4 +1,5 @@
 @import '../lib/ui_common/z_indices.scss';
+@import '../lib/ui_common/score_theme.scss';
 
 .container {
   display: inline-block;
@@ -7,7 +8,7 @@
   pre,
   input {
     position: relative;
-    color: #3d465e;
+    color: $lightTextColor;
     font-size: 20px;
     font-family: Lato, sans-serif;
     font-weight: 800;
@@ -20,14 +21,13 @@
   }
 
   span.edit {
-    color: #b1b1b1;
     font-weight: 400;
     position: absolute;
     top: 60%;
     transform: translate(-101%, -50%);
     z-index: $editableTextSpan;
     margin-left: 5px;
-    color: #272727;
+    color: $lightTextColor;
     width: 18px;
     height: 18px;
     font-size: 14px;
