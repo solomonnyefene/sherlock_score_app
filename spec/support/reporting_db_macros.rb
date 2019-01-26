@@ -32,7 +32,9 @@ module ReportingDBMacros
     user_trait_values
     user_traits
     users
-  )
+  ).freeze
+
+  TRUNCATE_STATEMENT = TABLES_TO_TRUNCATE.map { |t| "TRUNCATE TABLE #{t}" }.join('; ')
 
   def self.setup
     @db = nil
@@ -54,13 +56,7 @@ module ReportingDBMacros
   def self.run(&_block)
     @used_db = false
     yield
-    truncate if @used_db
-  end
-
-  def self.truncate
-    TABLES_TO_TRUNCATE.each do |table_name|
-      @db.query("TRUNCATE TABLE #{table_name}")
-    end
+    @db.query(TRUNCATE_STATEMENT) if @used_db
   end
 
   def db
