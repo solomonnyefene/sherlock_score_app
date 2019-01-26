@@ -24,9 +24,6 @@ module ReportingDBMacros
     user_calculations_over_time
     user_event_counts_all_time
     user_event_counts_by_day
-    user_event_counts_by_month
-    user_event_counts_by_week
-    user_event_counts_by_year
     user_groups
     user_segment_history
     user_trait_values
