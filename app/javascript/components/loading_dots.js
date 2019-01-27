@@ -3,7 +3,7 @@ import classnames from 'classnames';
 
 import styles from 'components/loading_dots.scss';
 
-export default (small = false) => {
+export default ({ small = false }) => {
   const dotClasses = classnames(styles.dot, {
     [styles.small]: small,
   });
