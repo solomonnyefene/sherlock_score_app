@@ -42,7 +42,10 @@ module ReportingDB
 
     def events
       query(%[
-        SELECT id, name, SUM(count) AS count
+        SELECT
+        id,
+        name,
+        IFNULL(SUM(count), 0) AS count
         FROM events
         LEFT JOIN user_event_counts_all_time
         ON events.id = user_event_counts_all_time.event_id
