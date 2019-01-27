@@ -113,7 +113,10 @@ class Edit extends Component {
           {error && <Notice type="error" message={error} />}
           <div className={style.sliders}>
             <Tabs tabs={tabs} />
-            <Lookback score={score} />
+            <Lookback
+              score={score}
+              tooltip="This defines how many days of event activity will be included in your scores."
+            />
           </div>
         </div>
       </Fragment>
