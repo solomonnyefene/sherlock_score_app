@@ -2,7 +2,7 @@ class TestReportingDBConnection < ReportingDB::Connection
   public_class_method :new
 end
 
-class TestQueryConnection < Query::Connection
+class TestConnection < Query::Connection
   public_class_method :new
 end
 
@@ -36,36 +36,38 @@ module ReportingDBMacros
   ].map { |t| "TRUNCATE TABLE #{t}" }.join('; ').freeze
 
   def self.setup
-    @db = nil
-    @used_db = false
+    @connection = nil
+    @used_connection = false
   end
 
-  def self.db
-    @used_db = true
-    @db ||= begin
+  def self.connection
+    @used_connection = true
+    @connection ||= begin
+
+      # FIXME: move this
       ReportingDB.create(TEST_DATABASE, recreate: true)
-      connection = TestQueryConnection.new(
+
+      TestConnection.new(
         host: ENV['CLEARDB_HOST'],
         user: ENV['CLEARDB_USERNAME'],
         pass: ENV['CLEARDB_PASSWORD'],
         database: TEST_DATABASE
       )
-      TestReportingDBConnection.new(connection, 'UTC')
     end
   end
 
   def self.tear_down
-    @db&.close
+    @connection&.close
   end
 
   def self.run(&_block)
-    @used_db = false
+    @used_connection = false
     yield
-    @db.query(TRUNCATE_STATEMENT) if @used_db
+    @connection.query(TRUNCATE_STATEMENT) if @used_connection
   end
 
   def db
-    ReportingDBMacros.db
+    @db ||= TestReportingDBConnection.new(ReportingDBMacros.connection, 'UTC')
   end
 
   def fixtures
