@@ -1,11 +1,15 @@
-class TestConnection < ReportingDB::Connection
+class TestReportingDBConnection < ReportingDB::Connection
+  public_class_method :new
+end
+
+class TestQueryConnection < Query::Connection
   public_class_method :new
 end
 
 module ReportingDBMacros
   TEST_DATABASE = ENV['MOCK_PRODUCT_DATABASE']
 
-  TABLES_TO_TRUNCATE = %w(
+  TRUNCATE_STATEMENT = %w[
     event_weights
     events
     group_blacklist
@@ -29,20 +33,24 @@ module ReportingDBMacros
     user_trait_values
     user_traits
     users
-  ).freeze
-
-  TRUNCATE_STATEMENT = TABLES_TO_TRUNCATE.map { |t| "TRUNCATE TABLE #{t}" }.join('; ')
+  ].map { |t| "TRUNCATE TABLE #{t}" }.join('; ').freeze
 
   def self.setup
     @db = nil
     @used_db = false
   end
 
-  def self.get_db
+  def self.db
     @used_db = true
     @db ||= begin
       ReportingDB.create(TEST_DATABASE, recreate: true)
-      TestConnection.new(TEST_DATABASE, 'UTC')
+      connection = TestQueryConnection.new(
+        host: ENV['CLEARDB_HOST'],
+        user: ENV['CLEARDB_USERNAME'],
+        pass: ENV['CLEARDB_PASSWORD'],
+        database: TEST_DATABASE
+      )
+      TestReportingDBConnection.new(connection, 'UTC')
     end
   end
 
@@ -57,7 +65,7 @@ module ReportingDBMacros
   end
 
   def db
-    ReportingDBMacros.get_db
+    ReportingDBMacros.db
   end
 
   def fixtures
