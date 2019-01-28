@@ -11,35 +11,33 @@ namespace :segments do
     Product.find_in_batches.each do |batch|
       batch.each do |product|
         begin
-          db = ReportingDB::Connection.new(product.reporting_database, product.timezone)
-
           existing_segments = product.segments.pluck(:id)
 
-          product.scores.each do |score|
-            segment_tables.each do |table|
-              segment_ids = db.query(%[
-                SELECT DISTINCT(segment_id)
-                FROM #{table}
-                WHERE profile_id = ?;
-              ], score.id).map { |result| result['segment_id'] }
+          ReportingDB::Connection.for_product(product) do |db|
+            product.scores.each do |score|
+              segment_tables.each do |table|
+                segment_ids = db.query(%[
+                  SELECT DISTINCT(segment_id)
+                  FROM #{table}
+                  WHERE profile_id = ?;
+                ], score.id).map { |result| result['segment_id'] }
 
-              orphan_ids = segment_ids.select do |id|
-                !existing_segments.include?(id)
-              end
+                orphan_ids = segment_ids.select do |id|
+                  !existing_segments.include?(id)
+                end
 
-              if orphan_ids && !orphan_ids.empty?
-                db.query(%[
-                  DELETE FROM #{table}
-                  WHERE segment_id IN (#{orphan_ids.join(', ')});
-                ])
+                if orphan_ids && !orphan_ids.empty?
+                  db.query(%[
+                    DELETE FROM #{table}
+                    WHERE segment_id IN (#{orphan_ids.join(', ')});
+                  ])
+                end
               end
             end
           end
-
-          db.close
         rescue Mysql2::Error => e
           Rails.logger.warn(e.message)
-          next          
+          next
         end
       end
     end

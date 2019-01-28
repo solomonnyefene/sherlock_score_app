@@ -1,6 +1,5 @@
 class ScoresController < KmAuthenticatedController
   skip_before_action :verify_authenticity_token
-  after_action :close_reporting_db_connection, only: %i(create update)
 
   load_and_authorize_resource :product
   load_resource :score, through: :product
@@ -48,13 +47,5 @@ class ScoresController < KmAuthenticatedController
 
   def lookback_in_days
     params[:config][:lookback] / (24 * 60 * 60 * 1000) if params[:config][:lookback]
-  end
-
-  def db
-    @db ||= ReportingDB::Connection.new(@product.reporting_database, @product.timezone)
-  end
-
-  def close_reporting_db_connection
-    db.close
   end
 end

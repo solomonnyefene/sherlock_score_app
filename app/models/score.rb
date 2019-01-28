@@ -58,8 +58,7 @@ class Score < ApplicationRecord
   private
 
   def config_conforms_to_spec
-    db = ReportingDB::Connection.new(product.reporting_database, product.timezone)
-    begin
+    ReportingDB::Connection.for_product(product) do |db|
       filter_tree = FilterTree::ScoreConfig.new(
         db: db,
         timezone: product.timezone,
@@ -71,8 +70,6 @@ class Score < ApplicationRecord
           errors.add(:base, message)
         end
       end
-    ensure
-      db.close
     end
   end
 end

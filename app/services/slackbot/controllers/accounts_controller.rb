@@ -5,7 +5,7 @@ module Slackbot
 
       def top
         if product && score
-          with_reporting_db do |db|
+          ReportingDB::Connection.for_product(product) do |db|
             results = db.top_accounts(score.id, shared_query_params)
 
             if results.empty?
@@ -21,13 +21,13 @@ module Slackbot
 
       def show
         if product && score
-          with_reporting_db do |db|
+          ReportingDB::Connection.for_product(product) do |db|
             results = db.search_globally_for_account(query_params)
 
             if results.empty?
               render no_results
             elsif results.length == 1
-              render single_account(results[0].symbolize_keys)
+              render single_account(db, results[0].symbolize_keys)
             else
               render multiple_accounts(results)
             end
@@ -62,23 +62,13 @@ module Slackbot
         @query ||= message.args[1..-1].join(' ')
       end
 
-      def with_reporting_db(&_block)
-        @db = ReportingDB::Connection.new(product.reporting_database, product.timezone)
-
-        yield @db
-
-        @db.close
-      ensure
-        @db&.close
-      end
-
-      def single_account(info)
-        user_list = @db.users(
+      def single_account(db, info)
+        user_list = db.users(
           profile_id: score.id,
           group_id: info[:id],
           limit: 10
         )
-        activity = @db.events_by_type(:all, {
+        activity = db.events_by_type(:all, {
           group_id: info[:id],
           profile_id: score.id,
           lookback: 7,

@@ -1,12 +1,14 @@
 class HomeController < KmAuthenticatedController
-  after_action :close_reporting_db_connection
-
   def index
     @product = current_user.products.first
     @account = @product.account
     @subscription = @account.subscription
-    @last_export = db&.updated_at&.iso8601
-    @has_data = db&.has_data?
+
+    ReportingDB::Connection.for_product(@product) do |db|
+      @last_export = db.updated_at.iso8601
+      @has_data = db.has_data?
+    end
+
     @admin_authenticated = current_user != true_user
     @timezones = timezones
 
@@ -18,18 +20,6 @@ class HomeController < KmAuthenticatedController
   end
 
   private
-
-  def db
-    begin
-      @db ||= ReportingDB::Connection.new(@product.reporting_database, @product.timezone)
-    rescue Mysql2::Error => e
-      raise unless e.message.starts_with? 'Unknown database'
-    end
-  end
-
-  def close_reporting_db_connection
-    db.close unless db.nil?
-  end
 
   def timezones
     ActiveSupport::TimeZone.all.map do |timezone|

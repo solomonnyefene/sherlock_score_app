@@ -44,14 +44,4 @@ class KmAuthenticatedController < AuthenticatedController
   def key
     @key ||= SecureRandom.hex(20)
   end
-
-  def with_reporting_db(&_block)
-    db = ReportingDB::Connection.new(reporting_database, timezone)
-
-    yield db
-
-    db.close
-  ensure
-    db&.close
-  end
 end

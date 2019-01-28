@@ -4,16 +4,25 @@ module Queries
       def create
         render json: { success: false }, status: :bad_request and return unless params.has_key?(:id)
 
-        db.blacklist_group(params[:id])
+        ReportingDB::Connection.for_product(product) do |db|
+          db.blacklist_group(params[:id])
+        end
+
         render json: { success: true }, status: :ok
       end
 
       def index
-        @groups = db.group_blacklist
+        ReportingDB::Connection.for_product(product)
+          @groups = db.group_blacklist
+        end
       end
 
       def show
-        if db.group_blacklisted?(params[:id])
+        blacklisted = ReportingDB::Connection.for_product(product) do |db|
+          db.group_blacklisted?(params[:id])
+        end
+
+        if blacklisted
           render json: { success: true }, status: :ok
         else
           render json: { success: false }, status: :not_found
@@ -21,7 +30,10 @@ module Queries
       end
 
       def destroy
-        db.whitelist_group(params[:id])
+        ReportingDB::Connection.for_product(product) do |db|
+          db.whitelist_group(params[:id])
+        end
+
         render json: { success: true }, status: :ok
       end
     end
