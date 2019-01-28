@@ -1,4 +1,4 @@
-import React, { Component } from 'react';
+import React, { Fragment, Component } from 'react';
 import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import cx from 'classnames';
@@ -100,21 +100,26 @@ class Edit extends Component {
     }
 
     return (
-      <div className={style.container}>
-        {error && <Notice type="error" message={error} />}
+      <Fragment>
         <div className={style.header}>
           <EditableText text={name} onChange={this._onChangeName} />
           <div className={style.buttonContainer}>
             {onDelete && this._renderButton('Delete', this._handleDelete, style.delete)}
-            {onCancel && this._renderButton('Cancel', this._handleCancel, style.cancel)}
-            {this._renderButton('Update Score', this._handleSave, style.save)}
+            {onCancel && this._renderButton('Cancel', this._handleCancel, [style.button, style.cancel])}
+            {this._renderButton('Save Score', this._handleSave, [style.button, style.save])}
           </div>
         </div>
-        <div className={style.sliders}>
-          <Tabs tabs={tabs} />
-          <Lookback score={score} />
+        <div className={style.container}>
+          {error && <Notice type="error" message={error} />}
+          <div className={style.sliders}>
+            <Tabs tabs={tabs} />
+            <Lookback
+              score={score}
+              tooltip="This defines how many days of event activity will be included in your scores."
+            />
+          </div>
         </div>
-      </div>
+      </Fragment>
     );
   }
 }

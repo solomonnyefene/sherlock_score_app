@@ -13,7 +13,7 @@ const EmptyState = ({ icon, headline, description, children }) => {
           <Icon icon={Icon[icon]} />
         </div>
       )}
-      <h5 className={styles.headline}>{headline}</h5>
+      <h3 className={styles.headline}>{headline}</h3>
       <div className={styles.description}>{description}</div>
       <div>{children}</div>
     </Well>

@@ -51,8 +51,8 @@ TooltipButton.propTypes = {
   title: PropTypes.string.isRequired,
   additionalClassNames: PropTypes.string,
   children: PropTypes.oneOfType([PropTypes.object, PropTypes.string]),
-  theme: PropTypes.oneOf(['gray', 'transparent', 'none', 'text']),
-  placement: PropTypes.oneOf(['above', 'below', 'left', 'right']),
+  theme: PropTypes.oneOf(['gray', 'black', 'transparent', 'none', 'text']),
+  placement: PropTypes.oneOf(['above', 'below', 'below-left', 'left', 'right']),
   shape: PropTypes.oneOf(['circle', 'square']),
   size: PropTypes.oneOf(['minimal', 'small', 'large', 'auto']),
   element: PropTypes.string

@@ -13,6 +13,11 @@ const LOOKBACKS = [
 class LookbackContainer extends Component {
   static propTypes = {
     score: MobxTypes.observableObject.isRequired,
+    tooltip: PropTypes.string,
+  };
+
+  static defaultProps = {
+    tooltip: '',
   };
 
   _handleChange (lookback) {
@@ -22,12 +27,13 @@ class LookbackContainer extends Component {
   }
 
   render () {
-    const { score } = this.props;
+    const { score, tooltip } = this.props;
 
     return (
       <Lookback
         options={LOOKBACKS}
         value={score.config.lookback}
+        tooltip={tooltip}
         onChange={newLookback => this._handleChange(newLookback)}
       />
     );

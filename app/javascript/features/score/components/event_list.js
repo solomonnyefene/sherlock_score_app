@@ -68,6 +68,7 @@ class EventList extends Component {
             <Event
               key={`${event.id}-${event.isWeighted}`}
               name={event.name}
+              count={event.count}
               onClick={() => onClick(event)}
               weighted={event.isWeighted}
               disabled={atCapacity}

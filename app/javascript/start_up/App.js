@@ -121,7 +121,12 @@ class App extends Component {
     }
 
     if (!score) {
-      return <NewScore product={product} />;
+      return (
+        <NewScore
+          firstScore
+          product={product}
+        />
+      );
     }
 
     if (score.isUpdating) {

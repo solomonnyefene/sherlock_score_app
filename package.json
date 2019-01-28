@@ -25,6 +25,7 @@
     "mobx-react": "^5.2.3",
     "moment": "^2.19",
     "moment-timezone": "^0.5.14",
+    "numeral": "^2.0.6",
     "prop-types": "^15.6.0",
     "rc-collapse": "^1.10.2",
     "react": "^16.4.1",
