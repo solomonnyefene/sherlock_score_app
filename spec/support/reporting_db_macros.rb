@@ -61,7 +61,7 @@ module ReportingDBMacros
   end
 
   def fixtures
-    @fixtures ||= ReportingDB::Fixtures::Factory.new(db)
+    @fixtures ||= Fixtures::Factory.new(db)
   end
 end
 
