@@ -17,7 +17,7 @@ module Admin
         @events = db.events
         @traits = db.traits
         @has_data = db.has_data?
-        @updated_at = db.updated_at.iso8601
+        @updated_at = Time.now.iso8601 # FIXME: deprecated
       end
     rescue Mysql2::Error => e
       redirect_to admin_products_path,
