@@ -1,22 +1,17 @@
 @import '../lib/ui_common/z_indices.scss';
-
-$white: #ffffff;
-$primaryTextColor: #000000;
-$progressBarBackgroundColor: #e0e0e0;
-$green: #45c29e;
-$lightTextColor: #aaa;
+@import '../lib/ui_common/score_theme.scss';
 
 .container {
   position: relative;
   margin: 0;
-  padding: 15px 40px 0 0;
+  padding: 0 40px 13px 0;
   list-style: none;
 }
 
 .header {
-  margin-bottom: 4px;
-  color: $primaryTextColor;
-  font-size: 15px;
+  margin: 10px 0;
+  color: $darkTextColor;
+  font-size: 18px;
   font-weight: 700;
 }
 
@@ -24,7 +19,7 @@ $lightTextColor: #aaa;
   position: relative;
   top: -15px;
   height: 5px;
-  background: $progressBarBackgroundColor;
+  background-color: $borderColor;
 }
 
 .fill {
@@ -33,20 +28,19 @@ $lightTextColor: #aaa;
   left: 0;
   width: 75%;
   height: 5px;
-  background: $green;
+  background-color: $primaryButton;
 }
 
-// position:relative and top:-12px are used to line up bar with ranged input
+// position:relative and top:-7px are used to line up bar with ranged input
 .label {
   display: inline-block;
   position: relative;
-  top: -12px;
+  top: -7px;
   width: 50%;
   margin: 0;
   padding: 0;
   color: $lightTextColor;
-  font-size: 10px;
-  font-weight: 700;
+  font-size: 12px;
 
   &:nth-of-type(2) {
     text-align: right;
@@ -55,10 +49,10 @@ $lightTextColor: #aaa;
 
 .value {
   position: absolute;
-  top: 33px;
+  top: 24px;
   right: 0;
-  color: $primaryTextColor;
-  font-size: 22px;
+  color: $darkTextColor;
+  font-size: 24px;
   font-weight: 700;
 }
 
@@ -77,7 +71,7 @@ $lightTextColor: #aaa;
   height: 17px;
   border: 0;
   border-radius: 100%;
-  background: $green;
+  background-color: $primaryButton;
   cursor: pointer;
   transform: translate(-2px, -2px);
   -webkit-appearance: none;
