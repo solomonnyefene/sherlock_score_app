@@ -6,7 +6,7 @@ class TestConnection < Query::Connection
   public_class_method :new
 end
 
-module ReportingDBMacros
+module QueryMacros
   TEST_DATABASE = ENV['MOCK_PRODUCT_DATABASE']
 
   TRUNCATE_STATEMENT = %w[
@@ -43,9 +43,7 @@ module ReportingDBMacros
   def self.connection
     @used_connection = true
     @connection ||= begin
-
-      # FIXME: move this
-      ReportingDB.create(TEST_DATABASE, recreate: true)
+      DatabaseFactory.create(TEST_DATABASE, recreate: true)
 
       TestConnection.new(
         host: ENV['CLEARDB_HOST'],
@@ -67,7 +65,7 @@ module ReportingDBMacros
   end
 
   def db
-    @db ||= TestReportingDBConnection.new(ReportingDBMacros.connection, 'UTC')
+    @db ||= TestReportingDBConnection.new(QueryMacros.connection, 'UTC')
   end
 
   def fixtures
@@ -76,18 +74,18 @@ module ReportingDBMacros
 end
 
 RSpec.configure do |config|
-  config.include ReportingDBMacros
+  config.include QueryMacros
 
   config.before(:suite) do
-    ReportingDBMacros.setup
+    QueryMacros.setup
   end
 
   config.after(:suite) do
-    ReportingDBMacros.tear_down
+    QueryMacros.tear_down
   end
 
   config.around(:each) do |example|
-    ReportingDBMacros.run do
+    QueryMacros.run do
       example.run
     end
   end

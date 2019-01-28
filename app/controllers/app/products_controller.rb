@@ -10,7 +10,7 @@ module App
           render_error status: 403, messages: ['Unable to change timezone']
         end
 
-        ReportingDB.set_config(db, params[:timezone])
+        DatabaseFactory.set_config(db, params[:timezone])
       end
 
       @product.update(params.permit(:timezone))
