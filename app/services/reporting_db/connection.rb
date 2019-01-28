@@ -38,8 +38,7 @@ module ReportingDB
 
     private_class_method :for_config
 
-    # FIXME: uncomment this once all code uses the following high-level static helpers
-    # private_class_method :new
+    private_class_method :new
 
     def initialize(database, timezone)
       @connection = Mysql2::Client.new(

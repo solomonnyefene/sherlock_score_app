@@ -6,7 +6,7 @@ module App
     def index
       authorize! :read, @score
 
-      with_reporting_db do |db|
+      ReportingDB::Connection.for_product(@score.product) do |db|
         @segments = db.segment_subject_summary(**query_params)
       end
     end
@@ -14,7 +14,7 @@ module App
     def show
       authorize! :read, @score
 
-      with_reporting_db do |db|
+      ReportingDB::Connection.for_product(@score.product) do |db|
         @results = db.segment_subjects(**show_params)
         @total = db.count_segment_subjects(**show_params)
       end
@@ -44,17 +44,6 @@ module App
 
     def segment
       @segment_query
-    end
-
-    def with_reporting_db(&_block)
-      product = @score.product
-      db = ReportingDB::Connection.new(product.reporting_database, product.timezone)
-
-      begin
-        yield db
-      ensure
-        db.close
-      end
     end
   end
 end

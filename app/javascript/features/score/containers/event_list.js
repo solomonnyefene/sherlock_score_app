@@ -1,6 +1,7 @@
 import React, { Component } from 'react';
-import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
+import orderBy from 'lodash/orderBy';
+
 import { injectStores } from 'lib/stores';
 import EventList from 'features/score/components/event_list';
 
@@ -44,6 +45,7 @@ class EventListContainer extends Component {
     const events = eventsStore.events.items.map(event => ({
       id: event.name,
       name: event.name,
+      count: event.count,
       isWeighted: weighted.includes(event.name),
     }));
 
@@ -53,7 +55,7 @@ class EventListContainer extends Component {
 
     return (
       <EventList
-        events={events}
+        events={orderBy(events, 'count', 'desc')}
         atCapacity={!score.hasCapacity}
         onClick={event => this._toggleEvent(event)}
       />

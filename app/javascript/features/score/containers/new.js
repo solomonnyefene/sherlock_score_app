@@ -3,8 +3,10 @@ import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import { withRouter } from 'react-router-dom';
 import { injectStores } from 'lib/stores';
+
 import Edit from 'features/score/components/edit';
 import Score from 'features/score/stores/models/score';
+import FirstScorePlaceholder from 'features/score/components/first_score_placeholder';
 import { NEW_SCORE_ATTRIBUTES } from 'features/score/constants';
 
 const GENERAL_ERROR = 'There was a problem creating your score.';
@@ -21,9 +23,15 @@ class NewContainer extends Component {
     product: PropTypes.object.isRequired,
     scoresStore: MobxTypes.observableObject.isRequired,
     history: PropTypes.object.isRequired,
+    firstScore: PropTypes.bool,
+  };
+
+  static defaultProps = {
+    firstScore: false,
   };
 
   state = {
+    firstScore: false,
     loading: false,
     error: null,
     score: null
@@ -36,6 +44,7 @@ class NewContainer extends Component {
       loading: false,
       error: null,
       score: new Score(null, NEW_SCORE_ATTRIBUTES),
+      firstScore: props.firstScore,
     };
   }
 
@@ -56,6 +65,10 @@ class NewContainer extends Component {
     });
    };
 
+  handleClickFirstScore = () => {
+    this.setState({ firstScore: false });
+  };
+
   _saveScore () {
     const { scoresStore } = this.props;
     const { score } = this.state;
@@ -75,7 +88,15 @@ class NewContainer extends Component {
 
   render () {
     const { history, product } = this.props;
-    const { loading, error, score } = this.state;
+    const { loading, error, score, firstScore } = this.state;
+
+    if (firstScore) {
+      return (
+        <FirstScorePlaceholder
+          handleClick={this.handleClickFirstScore}
+        />
+      );
+    }
 
     return (
       <Edit

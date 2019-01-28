@@ -360,8 +360,8 @@ RSpec.describe ReportingDB::ParticleQueries do
 
       it 'is a list of events' do
         expect(subject).to eq [
-          {id: 1, name: 'page_view'},
-          {id: 2, name: 'signed_up'}
+          {id: 1, name: 'page_view', count: 0},
+          {id: 2, name: 'signed_up', count: 0}
         ]
       end
     end

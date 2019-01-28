@@ -7,7 +7,7 @@ module App
 
       product = @score.product
 
-      with_reporting_db do |db|
+      ReportingDB::Connection.for_product(product) do |db|
         user_id = params.require(:id)
         @active_user = db.active_user(@score.id, user_id)
         if @active_user
@@ -32,19 +32,6 @@ module App
 
       unless @active_user.try(:[], 'id')
         render_error(status: 404, messages: ['Active user not found.'])
-      end
-    end
-
-    private
-
-    def with_reporting_db(&_block)
-      product = @score.product
-      db = ReportingDB::Connection.new(product.reporting_database, product.timezone)
-
-      begin
-        yield db
-      ensure
-        db.close
       end
     end
   end

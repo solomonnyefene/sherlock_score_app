@@ -33,7 +33,9 @@ class IntegrationRunnerWorker
 
     log(['msg="Authorized run"', "score_id=#{@score_id}"].join(' '), :info)
 
-    with_reporting_db do
+    ReportingDB::Connection.for_product(product) do |db|
+      @db = db # FIXME
+
       score.connections.active.connectable.each do |connection|
         integration = connection.integration.to_sym
         worker = WORKER[integration]
@@ -84,16 +86,6 @@ class IntegrationRunnerWorker
 
   def authorized?
     subscription&.in_good_standing?
-  end
-
-  def with_reporting_db(&_block)
-    @db = ReportingDB::Connection.new(product.reporting_database, product.timezone)
-
-    begin
-      yield @db
-    ensure
-      @db.close
-    end
   end
 
   concerning :IntegrationScheduling do

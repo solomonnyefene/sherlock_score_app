@@ -12,7 +12,8 @@ module Admin
 
     def reporting_db
       @product = Product.find(params[:id])
-      with_reporting_db do |db|
+
+      ReportingDB::Connection.for_product(@product) do |db|
         @events = db.events
         @traits = db.traits
         @has_data = db.has_data?
@@ -31,16 +32,6 @@ module Admin
     # disable 'new' link -- action is one of new, edit, show, destroy.
     def valid_action?(name, resource = resource_class)
       %w[new].exclude?(name.to_s) && super
-    end
-
-    private
-
-    def with_reporting_db(&_block)
-      db = ReportingDB::Connection.new(@product.reporting_database, @product.timezone)
-
-      yield db
-
-      db.close
     end
   end
 end

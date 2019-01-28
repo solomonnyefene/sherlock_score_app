@@ -12,7 +12,7 @@ module App
     def index
       authorize! :read, @score
 
-      with_reporting_db do |db|
+      ReportingDB::Connection.for_product(@score.product) do |db|
         @total = db.count_users(
           segment_id: @segment_id,
           active_users: @active_users,
@@ -33,7 +33,7 @@ module App
     def stats
       authorize! :read, @score
 
-      with_reporting_db do |db|
+      ReportingDB::Connection.for_product(@score.product) do |db|
         @total_users = db.count_users(
           segment_id: @segment_id,
           active_users: @active_users,
@@ -62,7 +62,7 @@ module App
     def segments
       authorize! :read, @score
 
-      with_reporting_db do |db|
+      ReportingDB::Connection.for_product(@score.product) do |db|
         @segments = @score.segments
           .user
           .order(:id)
@@ -81,17 +81,6 @@ module App
     def map_active_users_segment
       @segment_id = params[:segment] === '-1' ? nil : params[:segment]
       @active_users = params[:segment] === '-1'
-    end
-
-    def with_reporting_db(&_block)
-      product = @score.product
-      db = ReportingDB::Connection.new(product.reporting_database, product.timezone)
-
-      begin
-        yield db
-      ensure
-        db.close
-      end
     end
 
     def query_params

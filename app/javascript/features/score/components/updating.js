@@ -1,5 +1,4 @@
 import React, { Component } from 'react';
-import PropTypes from 'prop-types';
 import icon from 'components/icon.png';
 import LoadingDots from 'components/loading_dots';
 

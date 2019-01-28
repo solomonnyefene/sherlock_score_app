@@ -5,7 +5,7 @@ module Slackbot
 
       def top
         if product && score
-          with_reporting_db do |db|
+          ReportingDB::Connection.for_product(product) do |db|
             results = db.top_active_users(score.id, query_params)
 
             if results.empty?
@@ -21,13 +21,13 @@ module Slackbot
 
       def show
         if product && score
-          with_reporting_db do |db|
+          ReportingDB::Connection.for_product(product) do |db|
             results = db.search_globally_for(query, score.id, query_params)
 
             if results.empty?
               render no_results
             elsif results.length == 1
-              render single_user(results[0].symbolize_keys)
+              render single_user(db, results[0].symbolize_keys)
             else
               render multiple_users(results)
             end
@@ -51,18 +51,8 @@ module Slackbot
         @query ||= message.args[1..-1].join(' ')
       end
 
-      def with_reporting_db(&_block)
-        @db = ReportingDB::Connection.new(product.reporting_database, product.timezone)
-
-        yield @db
-
-        @db.close
-      ensure
-        @db&.close
-      end
-
-      def single_user(info)
-        activity = @db.event_breakdown_for_user(score.id, info[:id], {
+      def single_user(db, info)
+        activity = db.event_breakdown_for_user(score.id, info[:id], {
           lookback: score.lookback
         }).each_with_object({}) do |record, memo|
           event_name = record['name']
@@ -70,11 +60,11 @@ module Slackbot
           memo[event_name] = record['counts']
         end
 
-        segments = score.segments.where(id: @db.segments_by_user(info[:id], score.id))
+        segments = score.segments.where(id: db.segments_by_user(info[:id], score.id))
 
         trait_info = {
-          last_seen: @db.user_last_seen(info[:id], score.id),
-          tenure: @db.user_first_seen(info[:id]),
+          last_seen: db.user_last_seen(info[:id], score.id),
+          tenure: db.user_first_seen(info[:id]),
           segments: segments.pluck(:name).join(', ')
         }
 
