@@ -3,12 +3,14 @@ module ReportingDB
     include Snippets
 
     def user_group(user_id)
-      query(%[
-        SELECT group_id
-        FROM user_groups
-        WHERE user_id = ?
-        LIMIT 1
-      ], user_id).first.try(:[], 'group_id')
+      Query::Factory.new(self).users(
+        user_id: user_id,
+        profile_users_only: false,
+        include: {
+          group_id: true
+        },
+        limit: 1
+      ).pluck_first('group_id')
     end
 
     def user_first_seen(user_id)

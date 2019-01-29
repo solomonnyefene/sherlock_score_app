@@ -34,7 +34,8 @@ module Query
           last_seen: true,
           name: true,
           email: true,
-          display_name: true
+          display_name: true,
+          group_id: true
         }
       }
     end
@@ -65,6 +66,8 @@ module Query
         )
       end
 
+      select << 'user_groups.group_id' if include?(:group_id)
+
       select
     end
 
@@ -92,15 +95,6 @@ module Query
       joins << trait_join(:email) if include_any?(:email, :display_name) || @options[:matches]
       joins << trait_join(:created_at) if include?(:first_seen)
 
-      if @options[:group_id]
-        @args << @options[:group_id]
-        joins << %(
-          INNER JOIN user_groups
-          ON user_groups.user_id = users.id
-          AND user_groups.group_id = ?
-        )
-      end
-
       if include?(:last_seen)
         @args << @options[:profile_id]
         joins << %(
@@ -111,6 +105,17 @@ module Query
             GROUP BY user_id
           ) last_seen ON users.id = last_seen.user_id
         )
+      end
+
+      if @options[:group_id]
+        @args << @options[:group_id]
+        joins << %(
+          INNER JOIN user_groups
+          ON user_groups.user_id = users.id
+          AND user_groups.group_id = ?
+        )
+      elsif include?(:group_id)
+        joins << 'LEFT JOIN user_groups ON user_groups.user_id = users.id'
       end
 
       joins
