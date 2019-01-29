@@ -37,7 +37,7 @@ module ReportingDB
       Query::Factory.new(self).users(
         profile_id: profile_id,
         event_id: event_id,
-        event_lookback: lookback,
+        event_lookback: lookback.to_i,
         timezone: @timezone,
         include: {
           id: true,

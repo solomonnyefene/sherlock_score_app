@@ -96,7 +96,12 @@ module Query
       joins = []
 
       if @options[:profile_users_only]
-        joins << 'INNER JOIN profile_users ON profile_users.user_id = users.id'
+        @args << @options[:profile_id]
+        joins << %(
+          INNER JOIN profile_users
+             ON profile_users.user_id = users.id
+            AND profile_users.profile_id = ?
+        )
       end
 
       if include_any?(:score, :score_yesterday, :score_last_period, :score_change)
