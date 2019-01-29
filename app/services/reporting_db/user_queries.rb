@@ -9,6 +9,19 @@ module ReportingDB
         group_id: group_id,
         user_id: user_id,
         active: active_users,
+        include: {
+          id: true,
+          tracking_id: true,
+          score: true,
+          score_yesterday: true,
+          score_last_period: true,
+          score_change: true,
+          first_seen: true,
+          last_seen: true,
+          name: true,
+          email: true,
+          display_name: true
+        },
         order_by: by,
         desc: order.casecmp('desc').zero?,
         limit: limit,
@@ -20,14 +33,17 @@ module ReportingDB
 
     def user_search(query, profile_id, limit: 5)
       users_query = Query::Users.new(
+        profile_users_only: false,
         profile_id: profile_id,
-        profile_users: false,
         matches: query,
-        include_score_yesterday: false,
-        include_score_last_period: false,
-        include_first_seen: false,
-        include_last_seen: false,
-        include_display_name: false,
+        include: {
+          id: true,
+          tracking_id: true,
+          score: true,
+          score_change: true,
+          name: true,
+          email: true
+        },
         order_by: 'score',
         desc: true,
         limit: limit

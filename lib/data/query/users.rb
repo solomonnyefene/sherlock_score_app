@@ -6,7 +6,7 @@ module Query
       {
         # Whether to filter out users that aren't part of the profile. If this is false,
         # users outside the profile are included but have NULL scores
-        profile_users: true,
+        profile_users_only: true,
 
         # Profile ID to use when fetching scores and other profile-scoped calculations (e.g. last_seen)
         profile_id: nil,
@@ -23,35 +23,39 @@ module Query
         user_id: nil,
 
         # Fields to include in the output
-        include_tracking_id: true,
-        include_score: true,
-        include_score_yesterday: true,
-        include_score_last_period: true,
-        include_score_change: true,
-        include_first_seen: true,
-        include_last_seen: true,
-        include_name: true,
-        include_email: true,
-        include_display_name: true
+        include: {
+          id: true,
+          tracking_id: true,
+          score: true,
+          score_yesterday: true,
+          score_last_period: true,
+          score_change: true,
+          first_seen: true,
+          last_seen: true,
+          name: true,
+          email: true,
+          display_name: true
+        }
       }
     end
 
     def select
-      select = ['users.id']
-      select << 'users.tracking_id' if @options[:include_tracking_id]
+      select = []
+      select << 'users.id' if include?(:id)
+      select << 'users.tracking_id' if include?(:tracking_id)
 
-      select << 'user_calculations.score' if @options[:include_score]
-      select << 'user_calculations.score_yesterday' if @options[:include_score_yesterday]
-      select << 'user_calculations.score_last_period' if @options[:include_score_last_period]
-      select << 'user_calculations.score_change' if @options[:include_score_change]
+      select << 'user_calculations.score' if include?(:score)
+      select << 'user_calculations.score_yesterday' if include?(:score_yesterday)
+      select << 'user_calculations.score_last_period' if include?(:score_last_period)
+      select << 'user_calculations.score_change' if include?(:score_change)
 
-      select << "#{tenure_expr('created_at_trait.last_value')} AS first_seen" if @options[:include_first_seen]
-      select << 'last_seen' if @options[:include_last_seen]
+      select << "#{tenure_expr('created_at_trait.last_value')} AS first_seen" if include?(:first_seen)
+      select << 'last_seen' if include?(:last_seen)
 
-      select << 'name_trait.last_value AS name' if @options[:include_name]
-      select << 'email_trait.last_value AS email' if @options[:include_email]
+      select << 'name_trait.last_value AS name' if include?(:name)
+      select << 'email_trait.last_value AS email' if include?(:email)
 
-      if @options[:include_display_name]
+      if include?(:display_name)
         select << %(
           COALESCE(
             name_trait.last_value,
@@ -71,16 +75,16 @@ module Query
     def joins
       joins = []
 
-      if @options[:profile_users]
+      if @options[:profile_users_only]
         joins << 'INNER JOIN profile_users ON users.id = profile_users.user_id'
         joins << 'LEFT JOIN user_calculations USING (user_id, profile_id)'
       else
         joins << 'LEFT JOIN user_calculations ON users.id = user_calculations.user_id'
       end
 
-      joins << trait_join('name') if @options[:include_name] || @options[:include_display_name] || @options[:matches]
-      joins << trait_join('email') if @options[:include_email] || @options[:include_display_name] || @options[:matches]
-      joins << trait_join('created_at') if @options[:include_first_seen]
+      joins << trait_join(:name) if include_any?(:name, :display_name) || @options[:matches]
+      joins << trait_join(:email) if include_any?(:email, :display_name) || @options[:matches]
+      joins << trait_join(:created_at) if include?(:first_seen)
 
       if @options[:group_id]
         @args << @options[:group_id]
@@ -91,7 +95,7 @@ module Query
         )
       end
 
-      if @options[:include_last_seen]
+      if include?(:last_seen)
         @args << @options[:profile_id]
         joins << %(
           LEFT JOIN (

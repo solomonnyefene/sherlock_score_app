@@ -20,6 +20,8 @@ module Query
       )
     end
 
+    private
+
     def defaults
       {}
     end
@@ -44,7 +46,13 @@ module Query
       []
     end
 
-    private
+    def include?(field)
+      @options[:include].include?(field)
+    end
+
+    def include_any?(*fields)
+      fields.any? { |field| include?(field) }
+    end
 
     def select_directive
       fields = select
