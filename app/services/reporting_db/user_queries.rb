@@ -3,7 +3,7 @@ module ReportingDB
     include Snippets
 
     def users(profile_id:, by: 'score', order: 'DESC', limit: 50, offset: 0, segment_id: nil, active_users: false, user_id: nil, group_id: nil)
-      users_query = Query::Users.new(
+      Query::Factory.new(self).users(
         profile_id: profile_id,
         segment_id: segment_id,
         group_id: group_id,
@@ -26,13 +26,11 @@ module ReportingDB
         desc: order.casecmp('desc').zero?,
         limit: limit,
         offset: offset
-      )
-
-      query(users_query.sql, *users_query.args).to_a
+      ).all
     end
 
     def user_search(query, profile_id, limit: 5)
-      users_query = Query::Users.new(
+      Query::Factory.new(self).users(
         profile_users_only: false,
         profile_id: profile_id,
         matches: query,
@@ -47,9 +45,7 @@ module ReportingDB
         order_by: 'score',
         desc: true,
         limit: limit
-      )
-
-      query(users_query.sql, *users_query.args).to_a
+      ).all
     end
 
     def user_adoption_rate(profile_id, user_id, lookback)

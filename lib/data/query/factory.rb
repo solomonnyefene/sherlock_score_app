@@ -1,0 +1,38 @@
+module Query
+  class Factory
+    def initialize(connection)
+      @connection = connection
+    end
+
+    def users(**options)
+      wrap(Query::Users.new(options))
+    end
+
+    private
+
+    def wrap(query)
+      Wrapper.new(@connection, query)
+    end
+
+    class Wrapper
+      def initialize(connection, query)
+        @connection = connection
+        @query = query
+      end
+
+      def all
+        results.to_a
+      end
+
+      def first
+        results.first
+      end
+
+      private
+
+      def results
+        @connection.query(query.sql, *query.args)
+      end
+    end
+  end
+end
