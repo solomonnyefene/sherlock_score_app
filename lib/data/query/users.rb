@@ -103,13 +103,13 @@ module Query
 
       if include?(:last_seen)
         @args << @options[:profile_id]
-        # FIXME: add inner user_id filter if @options[:user_id] is present
         joins << %(
           LEFT JOIN (
             SELECT user_id, #{last_active_expr} AS last_seen
             FROM user_event_scores_by_day
             WHERE profile_id = ?
-            GROUP BY user_id
+              #{inline_user_filter}
+            GROUP BY 1
           ) last_seen ON users.id = last_seen.user_id
         )
       end
@@ -127,18 +127,31 @@ module Query
 
       if include?(:segments)
         @args << @options[:profile_id]
-        # FIXME: add inner user_id filter if @options[:user_id] is present
         joins << %(
           LEFT JOIN (
             SELECT user_id, GROUP_CONCAT(segment_id) AS segments
             FROM segment_current_users
             WHERE profile_id = ?
+              #{inline_user_filter}
             GROUP BY 1
           ) user_segments ON user_segments.user_id = users.id
         )
       end
 
       joins
+    end
+
+    def inline_user_filter
+      # this is a performance optimization for nested subqueries
+      # if we're only after rows for a selection of users, we can manually push down the user ID filter
+      user_id = @options[:user_id]
+      if user_id.is_a?(Array)
+        @args.concat(user_id)
+        "AND user_id IN (#{Array.new(user_id.length) { '?' }.join(',')})"
+      elsif user_id.is_a?(Integer)
+        @args << user_id
+        'AND user_id = ?'
+      end
     end
 
     def trait_join(name)
