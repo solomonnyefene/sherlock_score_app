@@ -3,6 +3,8 @@ module Query
     SLOW_QUERY_THRESHOLD = 0.1
     VERY_SLOW_QUERY_THRESHOLD = 1.0
 
+    DEBUGGER_THRESHOLD = ENV['DEBUGGER_THRESHOLD'].to_f
+
     def initialize(sql, args, start_time, failed)
       @sql = sql
       @args = args
@@ -10,8 +12,10 @@ module Query
       @failed = failed
     end
 
-    def summary
+    def print_summary
       elapsed = Time.now - @start_time
+
+      return unless elapsed >= DEBUGGER_THRESHOLD
 
       color, background = colors(elapsed)
 
@@ -19,7 +23,7 @@ module Query
 
       pretty_summary = summary.rjust(6).colorize(color: color, background: background)
 
-      "[#{pretty_summary}] #{interpolated_args.yellow}"
+      puts "[#{pretty_summary}] #{interpolated_args.yellow}"
     end
 
     def colors(elapsed)

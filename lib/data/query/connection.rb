@@ -60,7 +60,7 @@ module Query
         failed = true
         raise
       ensure
-        puts Debugger.new(sql, args, start_time, failed).summary if @debug
+        Debugger.new(sql, args, start_time, failed).print_summary if @debug
       end
     end
 
