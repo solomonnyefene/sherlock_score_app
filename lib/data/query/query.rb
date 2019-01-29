@@ -10,14 +10,7 @@ module Query
       @timezone = options[:timezone]
 
       @args = []
-      @sql = %(
-        #{select_directive}
-        #{from_directive}
-        #{join_directives}
-        #{where_directive}
-        #{order_directive}
-        #{limit_directive}
-      )
+      @sql = build_query
     end
 
     private
@@ -52,6 +45,31 @@ module Query
 
     def include_any?(*fields)
       fields.any? { |field| include?(field) }
+    end
+
+    def build_query
+      query = %(
+        #{select_directive}
+        #{from_directive}
+        #{join_directives}
+        #{where_directive}
+        #{order_directive}
+        #{limit_directive}
+      )
+
+      # FIXME: this is here for legacy reasons
+      replacements = @options[:replacements]
+      if replacements.is_a?(Hash)
+        fields = @options[:include].map do |field, include|
+          next unless include
+
+          replacements.key?(field) ? replacements[field] : field
+        end
+
+        query = "SELECT #{fields.join(', ')} FROM (#{query}) q"
+      end
+
+      query
     end
 
     def select_directive
