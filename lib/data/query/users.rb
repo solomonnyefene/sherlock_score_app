@@ -103,6 +103,7 @@ module Query
 
       if include?(:last_seen)
         @args << @options[:profile_id]
+        # FIXME: add inner user_id filter if @options[:user_id] is present
         joins << %(
           LEFT JOIN (
             SELECT user_id, #{last_active_expr} AS last_seen
@@ -126,6 +127,7 @@ module Query
 
       if include?(:segments)
         @args << @options[:profile_id]
+        # FIXME: add inner user_id filter if @options[:user_id] is present
         joins << %(
           LEFT JOIN (
             SELECT user_id, GROUP_CONCAT(segment_id) AS segments
