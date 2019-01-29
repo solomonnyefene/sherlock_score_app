@@ -22,6 +22,9 @@ module Query
         # of a blacklisted group) will be included provided that the ID(s) are present
         user_id: nil,
 
+        # Only include users that are present in the specified semijoin query
+        semijoin: nil,
+
         # Fields to include in the output
         include: {
           id: true,
@@ -152,6 +155,8 @@ module Query
         @args << @options[:profile_id]
         where << 'users.id IN (SELECT user_id FROM segment_current_users WHERE segment_id = ? AND profile_id = ?)'
       end
+
+      where << "users.id IN (#{@options[:semijoin]})" if @options[:semijoin]
 
       where << 'score > 0' if @options[:active]
 
