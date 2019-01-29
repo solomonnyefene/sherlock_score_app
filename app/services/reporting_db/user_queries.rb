@@ -21,7 +21,7 @@ module ReportingDB
     def user_search(query, profile_id, limit: 5)
       query(%[
         SELECT
-          users.id AS id,
+          users.id,
           tracking_id,
           user_email.last_value AS email,
           user_name.last_value AS name,

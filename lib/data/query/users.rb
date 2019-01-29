@@ -1,23 +1,48 @@
 module Query
   class Users < Query::Query
+    private
+
     def defaults
-      {}
+      {
+        include_tracking_id: true,
+        include_score: true,
+        include_score_yesterday: true,
+        include_score_last_period: true,
+        include_score_change: true,
+        include_first_seen: true,
+        include_last_seen: true,
+        include_name: true,
+        include_email: true,
+        include_display_name: true
+      }
     end
 
     def select
-      [
-        'users.id',
-        'score',
-        'score_yesterday',
-        'score_last_period',
-        'score_change',
-        "#{tenure_expr('first_seen.last_value')} AS first_seen",
-        'last_seen.last_seen AS last_seen',
-        'name.last_value AS name',
-        'email.last_value AS email',
-        'users.tracking_id',
-        'COALESCE(name.last_value, email.last_value, users.tracking_id) AS display_name'
-      ]
+      select = ['users.id']
+      select << 'users.tracking_id' if @options[:include_tracking_id]
+
+      select << 'user_calculations.score' if @options[:include_score]
+      select << 'user_calculations.score_yesterday' if @options[:include_score_yesterday]
+      select << 'user_calculations.score_last_period' if @options[:include_score_last_period]
+      select << 'user_calculations.score_change' if @options[:include_score_change]
+
+      select << "#{tenure_expr('created_at_trait.last_value')} AS first_seen" if @options[:include_first_seen]
+      select << 'last_seen' if @options[:include_last_seen]
+
+      select << 'name_trait.last_value AS name' if @options[:include_name]
+      select << 'email_trait.last_value AS email' if @options[:include_email]
+
+      if @options[:include_display_name]
+        select << %(
+          COALESCE(
+            name_trait.last_value,
+            email_trait.last_value,
+            users.tracking_id
+          ) AS display_name
+        )
+      end
+
+      select
     end
 
     def from
@@ -27,11 +52,12 @@ module Query
     def joins
       joins = [
         'INNER JOIN profile_users ON users.id = profile_users.user_id',
-        'LEFT JOIN user_calculations USING (user_id, profile_id)',
-        'LEFT JOIN user_traits_with_values name ON users.id = name.user_id AND name.trait_name = "name"',
-        'LEFT JOIN user_traits_with_values email ON users.id = email.user_id AND email.trait_name = "email"',
-        "LEFT JOIN user_traits_with_values first_seen ON users.id = first_seen.user_id AND first_seen.trait_name = '#{CREATED_AT_TRAIT}'"
+        'LEFT JOIN user_calculations USING (user_id, profile_id)'
       ]
+
+      joins << trait_join('name') if @options[:include_name] || @options[:include_display_name]
+      joins << trait_join('email') if @options[:include_email] || @options[:include_display_nameee]
+      joins << trait_join('created_at') if @options[:include_first_seen]
 
       if @options[:group_id]
         @args << @options[:group_id]
@@ -42,17 +68,27 @@ module Query
         )
       end
 
-      @args << @options[:profile_id]
-      joins << %(
-        LEFT JOIN (
-          SELECT user_id, #{last_active_expr} AS last_seen
-          FROM user_event_scores_by_day
-          WHERE profile_id = ?
-          GROUP BY user_id
-        ) last_seen ON users.id = last_seen.user_id
-      )
+      if @options[:include_last_seen]
+        @args << @options[:profile_id]
+        joins << %(
+          LEFT JOIN (
+            SELECT user_id, #{last_active_expr} AS last_seen
+            FROM user_event_scores_by_day
+            WHERE profile_id = ?
+            GROUP BY user_id
+          ) last_seen ON users.id = last_seen.user_id
+        )
+      end
 
       joins
+    end
+
+    def trait_join(name)
+      %(
+        LEFT JOIN user_traits_with_values #{name}_trait
+          ON users.id = #{name}_trait.user_id
+         AND #{name}_trait.trait_name = '#{name}'
+      )
     end
 
     def where
@@ -84,9 +120,13 @@ module Query
     def order
       order = []
 
-      if @options[:order_by]
-        # FIXME: the field needs to be escaped
-        order << "#{@options[:order_by]} #{@options[:desc] ? 'DESC' : ''}"
+      field = @options[:order_by]
+      if field
+        raise 'invalid order by field' unless field.to_s =~ /^[a-z_]+$/
+
+        field = 'LOWER(display_name)' if field == 'display_name'
+
+        order << "#{field} #{@options[:desc] ? 'DESC' : ''}"
       end
 
       order << ['users.id']
