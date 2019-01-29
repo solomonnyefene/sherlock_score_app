@@ -55,7 +55,7 @@ module Query
                   @connection.prepare(sql).execute(*args)
                 end
 
-      puts Query::Debugger.new(sql, args, start_time).summary if @debug
+      puts Debugger.new(sql, args, start_time).summary if @debug
 
       results
     end

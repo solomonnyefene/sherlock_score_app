@@ -16,7 +16,7 @@ module Query
 
       elapsed_str = "#{elapsed.round(3)}s".rjust(6).colorize(color: color, background: background)
 
-      Rails.logger.debug("[#{elapsed_str}] #{interpolated_args.yellow}")
+      "[#{elapsed_str}] #{interpolated_args.yellow}"
     end
 
     def colors(elapsed)
