@@ -12,7 +12,7 @@ module Queries
       end
 
       def index
-        ReportingDB::Connection.for_product(product)
+        ReportingDB::Connection.for_product(product) do |db|
           @users = db.user_blacklist
         end
       end
