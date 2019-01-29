@@ -1,14 +1,8 @@
 module ReportingDB
   module IntegrationWorkerQueries
-    def all_users(profile_id:, lookback: 7)
-      # FIXME: what if event names clash with a field in the SELECT list?
-      # FIXME: should event counts include today?
+    def all_users(profile_id:)
       # FIXME: should this include inactive users from the profile?
       # FIXME: should this respect the blacklists?
-
-      cases = weighted_event_map(profile_id).map do |id, name|
-        ", CAST(SUM(IF(event_id = #{escape(id)}, count, 0)) AS UNSIGNED) AS `#{escape(name)}`"
-      end
 
       query(%[
         SELECT
@@ -21,19 +15,8 @@ module ReportingDB
           score,
           score_yesterday,
           score_last_period,
-          event_cases.*,
           score_change
         FROM user_calculations
-        LEFT JOIN (
-          SELECT
-            user_id
-            #{cases.join(' ')}
-          FROM user_event_scores_by_day
-          WHERE days_since_epoch >= #{today} - ?
-            AND days_since_epoch < #{today}
-            AND profile_id = ?
-          GROUP BY 1
-        ) event_cases USING (user_id)
         INNER JOIN users ON users.id = user_calculations.user_id
         LEFT JOIN user_trait_values utv
            ON utv.user_id = users.id
@@ -48,7 +31,7 @@ module ReportingDB
         LEFT JOIN user_groups ON user_groups.user_id = users.id
         WHERE profile_id = ?
         ORDER BY 1
-      ], lookback, profile_id, profile_id, profile_id).to_a
+      ], profile_id, profile_id).to_a
     end
 
     def all_groups(profile_id:, display_trait:, trait_scope:)

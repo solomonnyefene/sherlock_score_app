@@ -8,7 +8,7 @@ RSpec.describe ReportingDB::IntegrationWorkerQueries do
   describe '#all_users' do
     let(:lookback) { 7 }
 
-    subject { db.all_users(profile_id: profile.id, lookback: lookback).map(&:symbolize_keys) }
+    subject { db.all_users(profile_id: profile.id).map(&:symbolize_keys) }
 
     context 'when there are no users' do
       it_behaves_like :no_results
@@ -29,21 +29,9 @@ RSpec.describe ReportingDB::IntegrationWorkerQueries do
 
           user1
             .score(profile.id, raw_score: 1200, score: 0.5, score_yesterday: 0.25, score_last_period: 0.125, score_change: 0.25)
-            .events_by_day(
-              page_view: [
-                0, # not included currently
-                -1,
-                -7,
-                -8 # not included
-              ]
-            )
 
           user2
             .score(profile.id, raw_score: 1000, score: 0.25, score_yesterday: 0.375, score_last_period: 0, score_change: -0.125)
-            .events_by_day(
-              page_view: -1,
-              signed_up: [-1, -2, -30]
-            )
 
           user2.segment(profile, 1).segment(profile, 2)
 
@@ -62,9 +50,6 @@ RSpec.describe ReportingDB::IntegrationWorkerQueries do
               score: 0.5,
               score_yesterday: 0.25,
               score_last_period: 0.125,
-              user_id: 1,
-              page_view: 2,
-              signed_up: 0,
               score_change: 0.25
             },
             {
@@ -77,9 +62,6 @@ RSpec.describe ReportingDB::IntegrationWorkerQueries do
               score: 0.25,
               score_yesterday: 0.375,
               score_last_period: 0.0,
-              user_id: 2,
-              page_view: 1,
-              signed_up: 2,
               score_change: -0.125
             }
           ]
