@@ -3,10 +3,11 @@ module Query
     SLOW_QUERY_THRESHOLD = 0.1
     VERY_SLOW_QUERY_THRESHOLD = 1.0
 
-    def initialize(sql, args, start_time)
+    def initialize(sql, args, start_time, failed)
       @sql = sql
       @args = args
       @start_time = start_time
+      @failed = failed
     end
 
     def summary
@@ -14,13 +15,15 @@ module Query
 
       color, background = colors(elapsed)
 
-      elapsed_str = "#{elapsed.round(3)}s".rjust(6).colorize(color: color, background: background)
+      summary = @failed ? 'FAILED' : "#{elapsed.round(3)}s"
 
-      "[#{elapsed_str}] #{interpolated_args.yellow}"
+      pretty_summary = summary.rjust(6).colorize(color: color, background: background)
+
+      "[#{pretty_summary}] #{interpolated_args.yellow}"
     end
 
     def colors(elapsed)
-      if elapsed >= VERY_SLOW_QUERY_THRESHOLD
+      if @failed || elapsed >= VERY_SLOW_QUERY_THRESHOLD
         %i[white red]
       elsif elapsed >= SLOW_QUERY_THRESHOLD
         %i[red default]

@@ -48,16 +48,20 @@ module Query
       sql = sql.squish # so the query is easier to debug in slow query log, etc.
 
       start_time = Time.now
+      failed = false
 
-      results = if args.empty?
-                  @connection.query(sql)
-                else
-                  @connection.prepare(sql).execute(*args)
-                end
-
-      puts Debugger.new(sql, args, start_time).summary if @debug
-
-      results
+      begin
+        if args.empty?
+          @connection.query(sql)
+        else
+          @connection.prepare(sql).execute(*args)
+        end
+      rescue Mysql2::Error
+        failed = true
+        raise
+      ensure
+        puts Debugger.new(sql, args, start_time, failed).summary if @debug
+      end
     end
 
     def escape(val)
