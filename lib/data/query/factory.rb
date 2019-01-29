@@ -5,7 +5,7 @@ module Query
     end
 
     def users(**options)
-      wrap(Query::Users.new(options))
+      wrap(Users.new(options))
     end
 
     private
@@ -31,7 +31,7 @@ module Query
       private
 
       def results
-        @connection.query(query.sql, *query.args)
+        @connection.query(@query.sql, *@query.args)
       end
     end
   end

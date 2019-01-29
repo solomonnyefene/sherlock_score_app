@@ -40,6 +40,14 @@ class Product < ApplicationRecord
     reporting_db_state[:has_data]
   end
 
+  def query(&_block)
+    raise ArgumentError, 'No block was given' unless block_given?
+
+    Query::Connection.open(reporting_database) do |connection|
+      yield Query::Factory.new(connection)
+    end
+  end
+
   private
 
   def reporting_db_state
