@@ -35,7 +35,8 @@ module Query
           name: true,
           email: true,
           display_name: true,
-          group_id: true
+          group_id: true,
+          segments: true
         }
       }
     end
@@ -67,6 +68,8 @@ module Query
       end
 
       select << 'user_groups.group_id' if include?(:group_id)
+
+      select << 'user_segments.segments' if include?(:segments)
 
       select
     end
@@ -116,6 +119,18 @@ module Query
         )
       elsif include?(:group_id)
         joins << 'LEFT JOIN user_groups ON user_groups.user_id = users.id'
+      end
+
+      if include?(:segments)
+        @args << @options[:profile_id]
+        joins << %(
+          LEFT JOIN (
+            SELECT user_id, GROUP_CONCAT(segment_id) AS segments
+            FROM segment_current_users
+            WHERE profile_id = ?
+            GROUP BY 1
+          ) user_segments ON user_segments.user_id = users.id
+        )
       end
 
       joins
