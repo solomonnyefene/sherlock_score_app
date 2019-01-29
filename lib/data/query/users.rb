@@ -76,10 +76,16 @@ module Query
       joins = []
 
       if @options[:profile_users_only]
-        joins << 'INNER JOIN profile_users ON users.id = profile_users.user_id'
-        joins << 'LEFT JOIN user_calculations USING (user_id, profile_id)'
-      else
-        joins << 'LEFT JOIN user_calculations ON users.id = user_calculations.user_id'
+        joins << 'INNER JOIN profile_users ON profile_users.user_id = users.id'
+      end
+
+      if include_any?(:score, :score_yesterday, :score_last_period, :score_change)
+        @args << @options[:profile_id]
+        joins << %(
+          LEFT JOIN user_calculations
+            ON user_calculations.user_id = users.id
+           AND user_calculations.profile_id = ?
+        )
       end
 
       joins << trait_join(:name) if include_any?(:name, :display_name) || @options[:matches]
