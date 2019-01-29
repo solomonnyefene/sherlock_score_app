@@ -1,0 +1,30 @@
+@import '../../../../lib/ui_common/z_indices.scss';
+@import '../../../../lib/ui_common/score_theme.scss';
+
+.buttonsContainer {
+  position: relative;
+  float: right;
+  margin-right: 28px;
+  z-index: $scoreEditContainer;
+
+  .button {
+    padding: 10px 20px;
+    border: 1px solid $borderColor;
+    border-radius: 2px;
+    margin-right: 10px;
+    font-size: 14px;
+    font-weight: normal;
+    cursor: pointer;
+
+    &.cancel {
+      color: $darkTextColor;
+      background-color: $contrastBackground;
+    }
+
+    &.save {
+      color: $white;
+      background-color: $primaryButton;
+      border: 1px solid $primaryButton;
+    }
+  }
+}
