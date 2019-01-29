@@ -25,10 +25,17 @@ module Query
         # Only include users that are present in the specified semijoin query
         semijoin: nil,
 
+        # Only include users that did the specified event, over the specified lookback.
+        # Event occurrences from today are excluded if lookback > 0. If lookback is nil, all
+        # event occurrences are considered
+        event_id: nil,
+        event_lookback: nil,
+
         # Fields to include in the output
         include: {
           id: true,
           tracking_id: true,
+          event_count: false,
           score: true,
           score_yesterday: true,
           score_last_period: true,
@@ -73,6 +80,10 @@ module Query
       select << 'user_groups.group_id' if include?(:group_id)
 
       select << 'user_segments.segments' if include?(:segments)
+
+      if include?(:event_count) && @options[:event_id]
+        select << 'IFNULL(CAST(event_count.event_count AS UNSIGNED), 0) event_count'
+      end
 
       select
     end
@@ -138,6 +149,35 @@ module Query
         )
       end
 
+      if @options[:event_id]
+        @args << @options[:event_id]
+        event_lookback = @options[:event_lookback]
+        if event_lookback
+          @args << event_lookback
+          joins << %(
+            LEFT JOIN (
+              SELECT user_id, SUM(count) AS event_count
+              FROM user_event_counts_by_day
+              WHERE event_id = ?
+                AND days_since_epoch >= #{today} - ?
+                #{event_lookback.positive? ? "AND days_since_epoch < #{today}" : ''}
+                #{inline_user_filter}
+              GROUP BY 1
+            ) event_count ON event_count.user_id = users.id
+          )
+        else
+          joins << %(
+            LEFT JOIN (
+              SELECT user_id, SUM(count) AS event_count
+              FROM user_event_counts_all_time
+              WHERE event_id = ?
+                #{inline_user_filter}
+              GROUP BY 1
+            ) event_count ON event_count.user_id = users.id
+          )
+        end
+      end
+
       joins
     end
 
@@ -174,6 +214,8 @@ module Query
       where << "users.id IN (#{@options[:semijoin]})" if @options[:semijoin]
 
       where << 'score > 0' if @options[:active]
+
+      where << 'event_count > 0' if @options[:event_id]
 
       user_id = @options[:user_id]
       if user_id.is_a?(Array)
