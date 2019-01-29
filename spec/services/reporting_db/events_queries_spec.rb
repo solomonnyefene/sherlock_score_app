@@ -2033,32 +2033,6 @@ RSpec.describe ReportingDB::EventsQueries do
     end
   end
 
-  describe '#weighted_event_map' do
-    let!(:page_view) { fixtures.event(:page_view) }
-    let!(:signed_up) { fixtures.event(:signed_up) }
-
-    subject { db.weighted_event_map(profile.id).symbolize_keys }
-
-    context 'when the profile has no weighted events' do
-      let(:profile) { double(:profile, id: 1) }
-
-      it 'is empty' do
-        expect(subject).to eq({})
-      end
-    end
-
-    context 'when the profile has weighted events' do
-      let(:profile) { fixtures.profile(1).weights(page_view: 10, signed_up: 100) }
-
-      it 'is a map of event IDs => names' do
-        expect(subject).to eq({
-          page_view.id => 'page_view',
-          signed_up.id => 'signed_up'
-        })
-      end
-    end
-  end
-
   describe '#event_weights' do
     subject { db.event_weights(profile.id).map(&:symbolize_keys) }
 

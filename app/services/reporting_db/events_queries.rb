@@ -353,16 +353,6 @@ module ReportingDB
       ).to_a
     end
 
-    def weighted_event_map(profile_id)
-      query(%[
-        SELECT id, name
-        FROM events
-        WHERE id IN (SELECT event_id FROM event_weights WHERE profile_id = #{escape(profile_id)})
-      ]).each_with_object({}) do |row, acc|
-        acc[row['id']] = row['name']
-      end
-    end
-
     def event_weights(profile_id)
       query(%[
         SELECT id, name, weight
