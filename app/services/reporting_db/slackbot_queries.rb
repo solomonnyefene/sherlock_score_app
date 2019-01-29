@@ -2,6 +2,30 @@ module ReportingDB
   module SlackbotQueries
     include Snippets
 
+    def search_globally_for(email, profile_id, limit: 5, **_options)
+      query(%[
+        SELECT
+          id,
+          tracking_id,
+          utv.last_value AS email,
+          score,
+          score_yesterday,
+          score_last_period,
+          score_change
+        FROM profile_users
+        INNER JOIN users ON users.id = profile_users.user_id
+        LEFT JOIN user_calculations USING (user_id, profile_id)
+        LEFT JOIN user_traits_with_values utv ON users.id = utv.user_id AND trait_name = 'email'
+        WHERE profile_id = ?
+          AND (
+            utv.last_value LIKE CONCAT('%', ?, '%') OR
+            tracking_id LIKE CONCAT('%', ?, '%')
+          )
+        ORDER BY score DESC, id
+        LIMIT ?
+      ], profile_id, email, email, limit).to_a
+    end
+
     def search_globally_for_account(user_query: '', profile_id:, display_trait:, trait_scope:, limit: 10, **_options)
       query(%[
         SELECT id, name, score, score_yesterday, score_last_period, score_change

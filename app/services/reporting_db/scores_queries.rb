@@ -75,14 +75,5 @@ module ReportingDB
         ORDER BY days_ago
       ], profile_id).to_a
     end
-
-    def event_weights(profile_id)
-      query(%[
-        SELECT id, name, weight
-        FROM event_weights
-        JOIN events ON event_weights.event_id = events.id
-        WHERE profile_id = ?
-      ], profile_id).to_a
-    end
   end
 end

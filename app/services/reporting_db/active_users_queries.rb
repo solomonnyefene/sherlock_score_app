@@ -69,55 +69,5 @@ module ReportingDB
         LIMIT ?
       ], event_id, lookback, profile_id, limit).to_a
     end
-
-    def search_globally_for(email, profile_id, limit: 5, **_options)
-      query(%[
-        SELECT
-          id,
-          tracking_id,
-          utv.last_value AS email,
-          score,
-          score_yesterday,
-          score_last_period,
-          score_change
-        FROM profile_users
-        INNER JOIN users ON users.id = profile_users.user_id
-        LEFT JOIN user_calculations USING (user_id, profile_id)
-        LEFT JOIN user_traits_with_values utv ON users.id = utv.user_id AND trait_name = 'email'
-        WHERE profile_id = ?
-          AND (
-            utv.last_value LIKE CONCAT('%', ?, '%') OR
-            tracking_id LIKE CONCAT('%', ?, '%')
-          )
-        ORDER BY score DESC, id
-        LIMIT ?
-      ], profile_id, email, email, limit).to_a
-    end
-
-    def weighted_event_map(profile_id)
-      query(%[
-        SELECT id, name
-        FROM events
-        WHERE id IN (SELECT event_id FROM event_weights WHERE profile_id = #{escape(profile_id)})
-      ]).each_with_object({}) do |row, acc|
-        acc[row['id']] = row['name']
-      end
-    end
-
-    def user_blacklist
-      query('SELECT user_id FROM user_blacklist').to_a
-    end
-
-    def blacklist_user(user_id)
-      query('INSERT IGNORE INTO user_blacklist(user_id) VALUES (?)', user_id)
-    end
-
-    def whitelist_user(user_id)
-      query('DELETE FROM user_blacklist WHERE user_id = ?', user_id)
-    end
-
-    def user_blacklisted?(user_id)
-      query('SELECT user_id FROM user_blacklist WHERE user_id = ?', user_id).any?
-    end
   end
 end

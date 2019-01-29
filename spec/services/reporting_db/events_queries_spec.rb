@@ -1363,4 +1363,487 @@ RSpec.describe ReportingDB::EventsQueries do
       end
     end
   end
+
+  describe '#event_breakdown_for_user' do
+    let(:page_view) { fixtures.event(:page_view) }
+    let(:signed_up) { fixtures.event(:signed_up) }
+    let(:ran_report) { fixtures.event(:ran_report) }
+
+    let(:options) { {} }
+
+    subject { db.event_breakdown_for_user(profile.id, user.id, lookback: lookback, **options).map(&:symbolize_keys) }
+
+    context 'when there is no lookback' do
+      let(:lookback) { -1 }
+
+      context 'when the user does not exist' do
+        let(:user) { double(:user, id: 1) }
+
+        it_behaves_like :no_results
+      end
+
+      context 'when the user exists' do
+        let(:user) { fixtures.user('12345').profiles(profile) }
+
+        context 'when the user has not done any events' do
+          it_behaves_like :no_results
+        end
+
+        context 'when the user has done events' do
+          before { user.events_all_time(page_view: 30, signed_up: 10, ran_report: 20) }
+
+          context 'when the events are not part of the scoring profile' do
+            it 'is a breakdown where the scores are all zero' do
+              expect(subject).to eq [
+                {
+                  id: page_view.id,
+                  name: page_view.name,
+                  weight: 0.0,
+                  counts: 30,
+                  event_score: 0.0,
+                  percentage_of_total_score: 0.0
+                },
+                {
+                  id: ran_report.id,
+                  name: ran_report.name,
+                  weight: 0.0,
+                  counts: 20,
+                  event_score: 0.0,
+                  percentage_of_total_score: 0.0
+                },
+                {
+                  id: signed_up.id,
+                  name: signed_up.name,
+                  weight: 0.0,
+                  counts: 10,
+                  event_score: 0.0,
+                  percentage_of_total_score: 0.0
+                }
+              ]
+            end
+          end
+
+          context 'when some events are part of the scoring profile' do
+            before { profile.weights(signed_up: 4, ran_report: 6) }
+
+            let(:ran_report_row) do
+              {
+                id: ran_report.id,
+                name: ran_report.name,
+                weight: 6.0,
+                counts: 20,
+                event_score: 120.0,
+                percentage_of_total_score: 75.0
+              }
+            end
+
+            let(:signed_up_row) do
+              {
+                id: signed_up.id,
+                name: signed_up.name,
+                weight: 4.0,
+                counts: 10,
+                event_score: 40.0,
+                percentage_of_total_score: 25.0
+              }
+            end
+
+            let(:page_view_row) do
+              {
+                id: page_view.id,
+                name: page_view.name,
+                weight: 0.0,
+                counts: 30,
+                event_score: 0.0,
+                percentage_of_total_score: 0.0
+              }
+            end
+
+            it 'is a breakdown of events for the user, ordered by score desc' do
+              expect(subject).to eq [ran_report_row, signed_up_row, page_view_row]
+            end
+
+            context 'when limiting results' do
+              let(:options) { {limit: 2} }
+
+              it 'is the expected subset of rows' do
+                expect(subject).to eq [ran_report_row, signed_up_row]
+              end
+            end
+
+            context 'when paginating results' do
+              let(:options) { {limit: 2, offset: 1} }
+
+              it 'is the expected subset of rows' do
+                expect(subject).to eq [signed_up_row, page_view_row]
+              end
+            end
+
+            context 'when sorting by name' do
+              let(:options) { {by: 'name'} }
+
+              it 'sorts by name desc' do
+                expect(subject).to eq [signed_up_row, ran_report_row, page_view_row]
+              end
+            end
+
+            context 'when sorting by name desc' do
+              let(:options) { {by: 'name', order: 'DESC'} }
+
+              it 'sorts by name desc' do
+                expect(subject).to eq [signed_up_row, ran_report_row, page_view_row]
+              end
+            end
+
+            context 'when sorting by name asc' do
+              let(:options) { {by: 'name', order: 'ASC'} }
+
+              it 'sorts by name asc' do
+                expect(subject).to eq [page_view_row, ran_report_row, signed_up_row]
+              end
+            end
+          end
+        end
+      end
+    end
+
+    context 'when looking at today only' do
+      let(:lookback) { 0 }
+
+      context 'when the user does not exist' do
+        let(:user) { double(:user, id: 1) }
+
+        it_behaves_like :no_results
+      end
+
+      context 'when the user exists' do
+        let(:user) { fixtures.user('12345').profiles(profile) }
+
+        context 'when the user has not done any events' do
+          it_behaves_like :no_results
+        end
+
+        context 'when the user has done events' do
+          before { user.events_by_day(page_view: [0, 0, 0], signed_up: [0], ran_report: [0, 0]) }
+
+          context 'when the events are not part of the scoring profile' do
+            it 'is a breakdown where the scores are all zero' do
+              expect(subject).to eq [
+                {
+                  id: page_view.id,
+                  name: page_view.name,
+                  weight: 0.0,
+                  counts: 3,
+                  event_score: 0.0,
+                  percentage_of_total_score: 0.0
+                },
+                {
+                  id: ran_report.id,
+                  name: ran_report.name,
+                  weight: 0.0,
+                  counts: 2,
+                  event_score: 0.0,
+                  percentage_of_total_score: 0.0
+                },
+                {
+                  id: signed_up.id,
+                  name: signed_up.name,
+                  weight: 0.0,
+                  counts: 1,
+                  event_score: 0.0,
+                  percentage_of_total_score: 0.0
+                }
+              ]
+            end
+          end
+
+          context 'when some events are part of the scoring profile' do
+            before { profile.weights(signed_up: 4, ran_report: 6) }
+
+            let(:ran_report_row) do
+              {
+                id: ran_report.id,
+                name: ran_report.name,
+                weight: 6.0,
+                counts: 2,
+                event_score: 12.0,
+                percentage_of_total_score: 75.0
+              }
+            end
+
+            let(:signed_up_row) do
+              {
+                id: signed_up.id,
+                name: signed_up.name,
+                weight: 4.0,
+                counts: 1,
+                event_score: 4.0,
+                percentage_of_total_score: 25.0
+              }
+            end
+
+            let(:page_view_row) do
+              {
+                id: page_view.id,
+                name: page_view.name,
+                weight: 0.0,
+                counts: 3,
+                event_score: 0.0,
+                percentage_of_total_score: 0.0
+              }
+            end
+
+            it 'is a breakdown of events for the user, ordered by score desc' do
+              expect(subject).to eq [ran_report_row, signed_up_row, page_view_row]
+            end
+
+            context 'when limiting results' do
+              let(:options) { {limit: 2} }
+
+              it 'is the expected subset of rows' do
+                expect(subject).to eq [ran_report_row, signed_up_row]
+              end
+            end
+
+            context 'when paginating results' do
+              let(:options) { {limit: 2, offset: 1} }
+
+              it 'is the expected subset of rows' do
+                expect(subject).to eq [signed_up_row, page_view_row]
+              end
+            end
+
+            context 'when sorting by name' do
+              let(:options) { {by: 'name'} }
+
+              it 'sorts by name desc' do
+                expect(subject).to eq [signed_up_row, ran_report_row, page_view_row]
+              end
+            end
+
+            context 'when sorting by name desc' do
+              let(:options) { {by: 'name', order: 'DESC'} }
+
+              it 'sorts by name desc' do
+                expect(subject).to eq [signed_up_row, ran_report_row, page_view_row]
+              end
+            end
+
+            context 'when sorting by name asc' do
+              let(:options) { {by: 'name', order: 'ASC'} }
+
+              it 'sorts by name asc' do
+                expect(subject).to eq [page_view_row, ran_report_row, signed_up_row]
+              end
+            end
+          end
+        end
+      end
+    end
+
+    context 'when looking at the past week only' do
+      let(:lookback) { 7 }
+
+      context 'when the user does not exist' do
+        let(:user) { double(:user, id: 1) }
+
+        it_behaves_like :no_results
+      end
+
+      context 'when the user exists' do
+        let(:user) { fixtures.user('12345').profiles(profile) }
+
+        context 'when the user has not done any events' do
+          it_behaves_like :no_results
+        end
+
+        context 'when the user has done events' do
+          before do
+            user.events_by_day(
+              page_view: [
+                           0, # events from today are not included
+                           -1, # included
+                           -3, # included
+                           -7, # included
+                           -8 # events past the lookback are not included
+                         ],
+              signed_up: [0, -1, -30],
+              ran_report: [0, -1, -7, -30]
+            )
+          end
+
+          context 'when the events are not part of the scoring profile' do
+            it 'is a breakdown where the scores are all zero' do
+              expect(subject).to eq [
+                {
+                  id: page_view.id,
+                  name: page_view.name,
+                  weight: 0.0,
+                  counts: 3,
+                  event_score: 0.0,
+                  percentage_of_total_score: 0.0
+                },
+                {
+                  id: ran_report.id,
+                  name: ran_report.name,
+                  weight: 0.0,
+                  counts: 2,
+                  event_score: 0.0,
+                  percentage_of_total_score: 0.0
+                },
+                {
+                  id: signed_up.id,
+                  name: signed_up.name,
+                  weight: 0.0,
+                  counts: 1,
+                  event_score: 0.0,
+                  percentage_of_total_score: 0.0
+                }
+              ]
+            end
+          end
+
+          context 'when some events are part of the scoring profile' do
+            before { profile.weights(signed_up: 4, ran_report: 6) }
+
+            let(:ran_report_row) do
+              {
+                id: ran_report.id,
+                name: ran_report.name,
+                weight: 6.0,
+                counts: 2,
+                event_score: 12.0,
+                percentage_of_total_score: 75.0
+              }
+            end
+
+            let(:signed_up_row) do
+              {
+                id: signed_up.id,
+                name: signed_up.name,
+                weight: 4.0,
+                counts: 1,
+                event_score: 4.0,
+                percentage_of_total_score: 25.0
+              }
+            end
+
+            let(:page_view_row) do
+              {
+                id: page_view.id,
+                name: page_view.name,
+                weight: 0.0,
+                counts: 3,
+                event_score: 0.0,
+                percentage_of_total_score: 0.0
+              }
+            end
+
+            it 'is a breakdown of events for the user, ordered by score desc' do
+              expect(subject).to eq [ran_report_row, signed_up_row, page_view_row]
+            end
+
+            context 'when limiting results' do
+              let(:options) { {limit: 2} }
+
+              it 'is the expected subset of rows' do
+                expect(subject).to eq [ran_report_row, signed_up_row]
+              end
+            end
+
+            context 'when paginating results' do
+              let(:options) { {limit: 2, offset: 1} }
+
+              it 'is the expected subset of rows' do
+                expect(subject).to eq [signed_up_row, page_view_row]
+              end
+            end
+
+            context 'when sorting by name' do
+              let(:options) { {by: 'name'} }
+
+              it 'sorts by name desc' do
+                expect(subject).to eq [signed_up_row, ran_report_row, page_view_row]
+              end
+            end
+
+            context 'when sorting by name desc' do
+              let(:options) { {by: 'name', order: 'DESC'} }
+
+              it 'sorts by name desc' do
+                expect(subject).to eq [signed_up_row, ran_report_row, page_view_row]
+              end
+            end
+
+            context 'when sorting by name asc' do
+              let(:options) { {by: 'name', order: 'ASC'} }
+
+              it 'sorts by name asc' do
+                expect(subject).to eq [page_view_row, ran_report_row, signed_up_row]
+              end
+            end
+          end
+        end
+      end
+    end
+  end
+
+  describe '#weighted_event_map' do
+    let!(:page_view) { fixtures.event(:page_view) }
+    let!(:signed_up) { fixtures.event(:signed_up) }
+
+    subject { db.weighted_event_map(profile.id).symbolize_keys }
+
+    context 'when the profile has no weighted events' do
+      let(:profile) { double(:profile, id: 1) }
+
+      it 'is empty' do
+        expect(subject).to eq({})
+      end
+    end
+
+    context 'when the profile has weighted events' do
+      let(:profile) { fixtures.profile(1).weights(page_view: 10, signed_up: 100) }
+
+      it 'is a map of event IDs => names' do
+        expect(subject).to eq({
+          page_view.id => 'page_view',
+          signed_up.id => 'signed_up'
+        })
+      end
+    end
+  end
+
+  describe '#event_weights' do
+    subject { db.event_weights(profile.id).map(&:symbolize_keys) }
+
+    context 'when there are no events' do
+      it_behaves_like :no_results
+    end
+
+    context 'when there are events' do
+      before do
+        fixtures.event(:page_view, id = 1)
+        fixtures.event(:signed_up, id = 2)
+        fixtures.event(:ran_report, id = 3)
+      end
+
+      context 'when the events are not part of the profile' do
+        it_behaves_like :no_results
+      end
+
+      context 'when the events are part of the profile' do
+        before do
+          fixtures.profile(profile).weights(page_view: 10, signed_up: 100)
+        end
+
+        it 'is a list of events and weights' do
+          expect(subject).to eq [
+            {id: 1, name: 'page_view', weight: 10.0},
+            {id: 2, name: 'signed_up', weight: 100.0}
+          ]
+        end
+      end
+    end
+  end
 end

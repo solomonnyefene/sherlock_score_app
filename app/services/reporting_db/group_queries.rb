@@ -351,30 +351,6 @@ module ReportingDB
       ], profile_id, group_id).first.values.first
     end
 
-    def traits_for_group(group_id)
-      # FIXME: don't use camelCase
-      query(%[
-        SELECT
-          trait_name as name,
-          last_value as lastValue
-        FROM group_traits_with_values
-        WHERE group_id = ?
-        ORDER BY 1
-      ], group_id).to_a
-    end
-
-    def trait_for_all_groups(trait_name)
-      # FIXME: should blacklisted groups be excluded?
-      query(%[
-        SELECT
-          group_id,
-          last_value as value
-        FROM group_traits_with_values
-        WHERE trait_name = ?
-        ORDER BY 1
-      ], trait_name).to_a
-    end
-
     def group_first_seen(group_id)
       # FIXME: should blacklisted users be excluded?
       query(%[
@@ -408,22 +384,6 @@ module ReportingDB
         INNER JOIN user_event_scores_by_day USING (user_id)
         WHERE group_id = ? AND profile_id = ?
       ], group_id, profile_id).first&.values&.first
-    end
-
-    def group_blacklist
-      query('SELECT group_id FROM group_blacklist').to_a
-    end
-
-    def blacklist_group(group_id)
-      query('INSERT IGNORE INTO group_blacklist (group_id) VALUES (?)', group_id)
-    end
-
-    def whitelist_group(group_id)
-      query('DELETE FROM group_blacklist WHERE group_id = ?', group_id)
-    end
-
-    def group_blacklisted?(group_id)
-      query('SELECT group_id FROM group_blacklist WHERE group_id = ?', group_id).any?
     end
   end
 end
