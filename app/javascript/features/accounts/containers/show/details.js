@@ -12,6 +12,7 @@ import Graph from './graph';
 import Segments from 'components/segments';
 import UsersTable from 'features/users/containers/index/users_table';
 import ActivityTable from 'features/users/containers/show/activity_table';
+import AccountActivation from 'features/account_activation/containers/details/index';
 import Traits from './traits';
 import lookup from 'decorators/simple_lookup';
 
@@ -86,6 +87,7 @@ export default class AccountDetails extends Component {
               className={styles.center}
               title={nameLabel}
             />
+            <AccountActivation />
             <Traits
               id={scoreId}
               firstSeen={first_seen}
