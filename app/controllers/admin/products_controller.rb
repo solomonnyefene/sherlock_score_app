@@ -13,11 +13,12 @@ module Admin
     def reporting_db
       @product = Product.find(params[:id])
 
+      @updated_at = Time.now.iso8601 # FIXME: deprecated
+      @has_data = @product.has_data?
+
       ReportingDB::Connection.for_product(@product) do |db|
         @events = db.events
         @traits = db.traits
-        @has_data = db.has_data?
-        @updated_at = Time.now.iso8601 # FIXME: deprecated
       end
     rescue Mysql2::Error => e
       redirect_to admin_products_path,
