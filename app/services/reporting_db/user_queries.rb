@@ -3,76 +3,19 @@ module ReportingDB
     include Snippets
 
     def users(profile_id:, by: 'score', order: 'DESC', limit: 50, offset: 0, segment_id: nil, active_users: false, user_id: nil, group_id: nil)
-      segment = if segment_id
-        %[
-          AND users.id IN (
-            SELECT user_id
-            FROM segment_current_users
-            WHERE segment_id = #{escape(segment_id)}
-              AND profile_id = #{escape(profile_id)}
-          )
-        ]
-      end
+      users_query = Query::Users.new(
+        profile_id: profile_id,
+        segment_id: segment_id,
+        group_id: group_id,
+        user_id: user_id,
+        active: active_users,
+        order_by: by,
+        desc: order.casecmp('desc').zero?,
+        limit: limit,
+        offset: offset
+      )
 
-      active = 'AND score > 0' if active_users
-
-      users = if user_id.is_a?(Array)
-                "AND users.id IN (#{user_id.map { |id| escape(id) }.join(', ')})"
-              elsif user_id
-                "AND users.id = (#{escape(user_id)})"
-              else
-                %[
-                  AND users.id NOT IN (#{BLACKLISTED_USERS})
-                  AND users.id NOT IN (#{BLACKLISTED_GROUP_USERS})
-                ]
-              end
-
-      group = if group_id
-        %[
-          INNER JOIN user_groups
-          ON user_groups.user_id = users.id
-          AND user_groups.group_id = #{escape(group_id)}
-        ]
-      end
-
-      by = 'LOWER(display_name)' if by == 'display_name'
-
-      query(%[
-        SELECT
-          users.id AS id,
-          score,
-          score_yesterday,
-          score_last_period,
-          score_change,
-          #{tenure_expr('first_seen.last_value')} AS first_seen,
-          last_seen.last_seen AS last_seen,
-          name.last_value AS name,
-          email.last_value AS email,
-          users.tracking_id AS tracking_id,
-          COALESCE(name.last_value, email.last_value, users.tracking_id) AS display_name
-        FROM users
-        INNER JOIN profile_users ON users.id = profile_users.user_id
-        LEFT JOIN user_calculations USING (user_id, profile_id)
-        LEFT JOIN user_traits_with_values name ON users.id = name.user_id AND name.trait_name = 'name'
-        LEFT JOIN user_traits_with_values email ON users.id = email.user_id AND email.trait_name = 'email'
-        #{group}
-        LEFT JOIN (
-          SELECT user_id, #{last_active_expr} AS last_seen
-          FROM user_event_scores_by_day
-          WHERE profile_id = ?
-          GROUP BY user_id
-        ) last_seen ON users.id = last_seen.user_id
-        LEFT JOIN user_traits_with_values first_seen
-          ON users.id = first_seen.user_id
-          AND first_seen.trait_name = '#{CREATED_AT_TRAIT}'
-        WHERE profile_id = ?
-          #{users}
-          #{segment}
-          #{active}
-        ORDER BY #{escape(by)} #{escape(order)}, users.id
-        LIMIT ?
-        OFFSET ?
-      ], profile_id, profile_id, limit, offset).to_a
+      query(users_query.sql, *users_query.args).to_a
     end
 
     def user_search(query, profile_id, limit: 5)
