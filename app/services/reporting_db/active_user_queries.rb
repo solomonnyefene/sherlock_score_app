@@ -8,45 +8,47 @@ module ReportingDB
         profile_users_only: false,
         include: {
           group_id: true
-        },
-        limit: 1
+        }
       ).pluck_first('group_id')
     end
 
     def user_first_seen(user_id)
-      query(%[
-        SELECT #{tenure_expr('last_value')} as first_seen
-        FROM user_traits_with_values
-        WHERE user_id = ? AND trait_name = '#{CREATED_AT_TRAIT}'
-      ], user_id).first.try(:[], 'first_seen')
+      Query::Factory.new(self).users(
+        user_id: user_id,
+        profile_users_only: false,
+        include: {
+          first_seen: true
+        }
+      ).pluck_first('first_seen')
     end
 
     def user_last_seen(user_id, profile_id)
       # note: we only consider events from a scoring profile. "Last seen" is a misnomer; we show
       # "Last active" to the user
-      query(%[
-        SELECT #{last_active_expr} AS last_seen
-        FROM user_event_counts_by_day
-        INNER JOIN event_weights USING (event_id)
-        WHERE user_id = ? AND profile_id = ?
-      ], user_id, profile_id).first.try(:[], 'last_seen')
+      Query::Factory.new(self).users(
+        user_id: user_id,
+        profile_id: profile_id,
+        include: {
+          last_seen: true
+        }
+      ).pluck_first('last_seen')
     end
 
     def active_user(profile_id, user_id)
-      query(%[
-        SELECT
-          users.id,
-          tracking_id,
-          score,
-          score_yesterday,
-          score_last_period,
-          score_change,
-          utv.last_value AS email
-        FROM users
-        LEFT JOIN user_calculations ON user_id = id AND profile_id = ?
-        LEFT JOIN user_traits_with_values utv ON id = utv.user_id AND trait_name = 'email'
-        WHERE id = ?
-      ], profile_id, user_id).first
+      Query::Factory.new(self).users(
+        user_id: user_id,
+        profile_id: profile_id,
+        profile_users_only: false,
+        include: {
+          id: true,
+          tracking_id: true,
+          score: true,
+          score_yesterday: true,
+          score_last_period: true,
+          score_change: true,
+          email: true
+        }
+      ).first
     end
 
     def traits_for_user(user_id)

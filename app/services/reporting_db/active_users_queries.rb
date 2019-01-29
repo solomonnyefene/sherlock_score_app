@@ -13,28 +13,24 @@ module ReportingDB
     end
 
     def top_active_users(profile_id, limit: 10, **_options)
-      # FIXME: should we exclude users with raw_score = 0?
-      query(%[
-        SELECT
-          id,
-          score,
-          score_yesterday,
-          score_last_period,
-          score_change,
-          name.last_value AS name,
-          email.last_value AS email,
-          users.tracking_id AS tracking_id,
-          COALESCE(name.last_value, email.last_value, users.tracking_id) AS display_name
-        FROM user_calculations
-        INNER JOIN users ON users.id = user_calculations.user_id
-        LEFT JOIN user_traits_with_values name ON users.id = name.user_id AND name.trait_name = 'name'
-        LEFT JOIN user_traits_with_values email ON users.id = email.user_id AND email.trait_name = 'email'
-        WHERE users.id NOT IN (#{BLACKLISTED_USERS})
-          AND users.id NOT IN (#{BLACKLISTED_GROUP_USERS})
-          AND profile_id = ?
-        ORDER BY score DESC, id
-        LIMIT ?
-      ], profile_id, limit).to_a
+      Query::Factory.new(self).users(
+        profile_id: profile_id,
+        active: true,
+        include: {
+          id: true,
+          tracking_id: true,
+          score: true,
+          score_yesterday: true,
+          score_last_period: true,
+          score_change: true,
+          name: true,
+          email: true,
+          display_name: true
+        },
+        order_by: 'score',
+        desc: true,
+        limit: limit
+      ).all
     end
 
     def top_active_users_by_event(event_id, profile_id:, lookback: 7, limit: 50)
