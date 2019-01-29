@@ -315,6 +315,44 @@ module ReportingDB
       end
     end
 
+    def score_breakdown(profile_id, lookback: 7, by: 'percentage_of_total_score', order: 'DESC')
+      # FIXME: raw_score is eventually consistent but counts are not, so percentage_of_total_score might go over 100%
+
+      query(
+        %[
+          SELECT
+            e.id,
+            name,
+            weight,
+            CAST(IFNULL(counts, 0) AS UNSIGNED) counts,
+            CAST(IFNULL(counts * weight, 0) AS UNSIGNED) event_score,
+            IFNULL(counts * weight * 100 / (
+              SELECT SUM(raw_score)
+              FROM user_calculations
+              WHERE profile_id = ?
+                AND user_id NOT IN (#{BLACKLISTED_USERS})
+                AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
+            ), 0) AS percentage_of_total_score
+          FROM event_weights w
+          INNER JOIN events e ON e.id = w.event_id
+          LEFT JOIN (
+            SELECT
+              event_id AS id,
+              SUM(count) AS counts
+            FROM user_event_scores_by_day
+            WHERE days_since_epoch >= #{today} - ?
+              AND days_since_epoch < #{today}
+              AND profile_id = ?
+              AND user_id NOT IN (#{BLACKLISTED_USERS})
+              AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
+            GROUP BY event_id
+          ) stats USING (id)
+          WHERE profile_id = ?
+          ORDER BY `#{escape(by)}` #{escape(order)}, weight DESC
+        ], profile_id, lookback, profile_id, profile_id
+      ).to_a
+    end
+
     def weighted_event_map(profile_id)
       query(%[
         SELECT id, name
