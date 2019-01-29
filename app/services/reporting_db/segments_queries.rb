@@ -29,11 +29,13 @@ module ReportingDB
     end
 
     def segments_by_user(user_id, profile_id)
-      query(%[
-        SELECT segment_id as segment
-        FROM segment_current_users
-        WHERE user_id = ? AND profile_id = ?
-      ], user_id, profile_id).to_a.map { |record| record['segment'] }
+      Query::Factory.new(self).users(
+        user_id: user_id,
+        profile_id: profile_id,
+        include: {
+          segments: true
+        }
+      ).pluck_first('segments').to_s.split(',').map(&:to_i)
     end
 
     def segments_by_group(group_id, profile_id)
@@ -45,27 +47,25 @@ module ReportingDB
     end
 
     def preview_user_segment(profile_id:, subquery:, limit: 50, **_options)
-      query(%[
-        SELECT
-          users.id,
-          IFNULL(score, 0) AS score,
-          IFNULL(score_yesterday, 0) AS score_yesterday,
-          IFNULL(score_last_period, 0) AS score_last_period,
-          IFNULL(score - score_yesterday, 0) AS score_change,
-          name.last_value AS name,
-          email.last_value AS email,
-          users.tracking_id AS tracking_id,
-          COALESCE(name.last_value, email.last_value, users.tracking_id) AS display_name
-        FROM users
-        LEFT JOIN user_traits_with_values name ON users.id = name.user_id AND name.trait_name = 'name'
-        LEFT JOIN user_traits_with_values email ON users.id = email.user_id AND email.trait_name = 'email'
-        LEFT JOIN user_calculations c ON users.id = c.user_id AND c.profile_id = ?
-        WHERE users.id IN (#{subquery})
-          AND users.id NOT IN (#{BLACKLISTED_USERS})
-          AND users.id NOT IN (#{BLACKLISTED_GROUP_USERS})
-        ORDER BY score DESC
-        LIMIT ?
-      ], profile_id, limit).to_a
+      Query::Factory.new(self).users(
+        profile_id: profile_id,
+        profile_users_only: false,
+        semijoin: subquery,
+        include: {
+          id: true,
+          tracking_id: true,
+          score: true,
+          score_yesterday: true,
+          score_last_period: true,
+          score_change: true,
+          name: true,
+          email: true,
+          display_name: true
+        },
+        order_by: 'score',
+        desc: true,
+        limit: limit
+      ).all
     end
 
     def preview_account_segment(profile_id:, display_trait:, trait_scope:, subquery:, limit: 50, **_options)

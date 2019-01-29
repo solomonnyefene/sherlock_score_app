@@ -125,7 +125,7 @@ RSpec.describe ReportingDB::SegmentsQueries do
     end
 
     context 'when the user exists' do
-      let!(:user) { fixtures.user('1234') }
+      let!(:user) { fixtures.user('1234').profiles(profile) }
 
       context 'when the user is not part of any segments' do
         it_behaves_like :no_results
@@ -219,10 +219,10 @@ RSpec.describe ReportingDB::SegmentsQueries do
               email: 'foo@bar.com',
               name: nil,
               display_name: 'foo@bar.com',
-              score: 0.0,
-              score_yesterday: 0.0,
-              score_last_period: 0.0,
-              score_change: 0.0
+              score: nil,
+              score_yesterday: nil,
+              score_last_period: nil,
+              score_change: nil
             },
             {
               id: 2,
@@ -230,10 +230,10 @@ RSpec.describe ReportingDB::SegmentsQueries do
               email: nil,
               name: 'John',
               display_name: 'John',
-              score: 0.0,
-              score_yesterday: 0.0,
-              score_last_period: 0.0,
-              score_change: 0.0
+              score: nil,
+              score_yesterday: nil,
+              score_last_period: nil,
+              score_change: nil
             }
           ]
         end
