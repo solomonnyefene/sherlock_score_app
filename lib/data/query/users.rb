@@ -4,6 +4,25 @@ module Query
 
     def defaults
       {
+        # Whether to filter out users that aren't part of the profile. If this is false,
+        # users outside the profile are included but have NULL scores
+        profile_users: true,
+
+        # Profile ID to use when fetching scores and other profile-scoped calculations (e.g. last_seen)
+        profile_id: nil,
+
+        # Only include users that are part of this segment
+        segment_id: nil,
+
+        # Only include users that are part of this group
+        group_id: nil,
+
+        # Only include the following user(s). The value can be a single user ID or array of user IDs.
+        # When specified, the blacklist is *not* respected. Blacklisted users (including users that are part
+        # of a blacklisted group) will be included provided that the ID(s) are present
+        user_id: nil,
+
+        # Fields to include in the output
         include_tracking_id: true,
         include_score: true,
         include_score_yesterday: true,
@@ -50,13 +69,17 @@ module Query
     end
 
     def joins
-      joins = [
-        'INNER JOIN profile_users ON users.id = profile_users.user_id',
-        'LEFT JOIN user_calculations USING (user_id, profile_id)'
-      ]
+      joins = []
 
-      joins << trait_join('name') if @options[:include_name] || @options[:include_display_name]
-      joins << trait_join('email') if @options[:include_email] || @options[:include_display_nameee]
+      if @options[:profile_users]
+        joins << 'INNER JOIN profile_users ON users.id = profile_users.user_id'
+        joins << 'LEFT JOIN user_calculations USING (user_id, profile_id)'
+      else
+        joins << 'LEFT JOIN user_calculations ON users.id = user_calculations.user_id'
+      end
+
+      joins << trait_join('name') if @options[:include_name] || @options[:include_display_name] || @options[:matches]
+      joins << trait_join('email') if @options[:include_email] || @options[:include_display_name] || @options[:matches]
       joins << trait_join('created_at') if @options[:include_first_seen]
 
       if @options[:group_id]
@@ -112,6 +135,19 @@ module Query
       else
         where << "users.id NOT IN (#{BLACKLISTED_USERS})"
         where << "users.id NOT IN (#{BLACKLISTED_GROUP_USERS})"
+      end
+
+      if @options[:matches]
+        clauses = %w[
+          name_trait.last_value
+          email_trait.last_value
+          users.tracking_id
+        ].map do |field|
+          @args << @options[:matches]
+          "LOWER(#{field}) LIKE LOWER(CONCAT('%', ?, '%'))"
+        end
+
+        where << clauses.join(' OR ')
       end
 
       where

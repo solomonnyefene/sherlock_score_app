@@ -19,28 +19,21 @@ module ReportingDB
     end
 
     def user_search(query, profile_id, limit: 5)
-      query(%[
-        SELECT
-          users.id,
-          tracking_id,
-          user_email.last_value AS email,
-          user_name.last_value AS name,
-          score,
-          score_change
-        FROM users
-        LEFT JOIN user_traits_with_values user_email
-           ON user_email.user_id = users.id
-          AND user_email.trait_name = 'email'
-        LEFT JOIN user_traits_with_values user_name
-          ON user_name.user_id = users.id
-         AND user_name.trait_name = 'name'
-        LEFT JOIN user_calculations ON users.id = user_calculations.user_id AND profile_id = ?
-        WHERE LOWER(user_email.last_value) LIKE LOWER(CONCAT('%', ?, '%'))
-          OR LOWER(tracking_id) LIKE LOWER(CONCAT('%', ?, '%'))
-          OR LOWER(user_name.last_value) LIKE LOWER(CONCAT('%', ?, '%'))
-        ORDER BY score DESC, users.id
-        LIMIT ?
-      ], profile_id, query, query, query, limit).to_a
+      users_query = Query::Users.new(
+        profile_id: profile_id,
+        profile_users: false,
+        matches: query,
+        include_score_yesterday: false,
+        include_score_last_period: false,
+        include_first_seen: false,
+        include_last_seen: false,
+        include_display_name: false,
+        order_by: 'score',
+        desc: true,
+        limit: limit
+      )
+
+      query(users_query.sql, *users_query.args).to_a
     end
 
     def user_adoption_rate(profile_id, user_id, lookback)
