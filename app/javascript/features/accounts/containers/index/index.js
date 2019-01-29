@@ -47,6 +47,7 @@ class Accounts extends React.Component {
   static propTypes = {
     segmentsStore: MobxTypes.observableObject.isRequired,
     scoresStore: MobxTypes.observableObject.isRequired,
+    history: PropTypes.object.isRequired,
   };
 
   static contextTypes = {
@@ -213,6 +214,12 @@ class Accounts extends React.Component {
     return actions;
   };
 
+  handleAccountActivation = () => {
+    const { history } = this.props;
+
+    history.push(`/account-activation`);
+  };
+
   registerResetFn = fn => {
     this.resetPagination = fn;
   };
@@ -341,6 +348,16 @@ class Accounts extends React.Component {
               onClick={this.closeSettings}
             >
               Close
+            </a>
+          </div>
+        }
+        {(!showSettings && !needsMapping) &&
+          <div className={styles.settingsContainer}>
+            <a
+              className={styles.activationBtn}
+              onClick={this.handleAccountActivation}
+            >
+              Account activation
             </a>
           </div>
         }
