@@ -6,8 +6,6 @@ RSpec.describe ReportingDB::IntegrationWorkerQueries do
   let(:segment_id) { 23 }
 
   describe '#all_users' do
-    let(:lookback) { 7 }
-
     subject { db.all_users(profile_id: profile.id).map(&:symbolize_keys) }
 
     context 'when there are no users' do
@@ -18,10 +16,6 @@ RSpec.describe ReportingDB::IntegrationWorkerQueries do
       let!(:user1) { fixtures.user('1234', id = 1).profiles(profile).traits(email: 'foo@acme.com') }
       let!(:user2) { fixtures.user('5678', id = 2).profiles(profile).traits(email: 'bar@acme.com') }
       let!(:user3) { fixtures.user('9999', id = 3).profiles(profile) }
-
-      context 'when the users are inactive' do
-        it_behaves_like :no_results
-      end
 
       context 'when the users are active' do
         before do
@@ -38,7 +32,7 @@ RSpec.describe ReportingDB::IntegrationWorkerQueries do
           fixtures.group('acme', id = 45).users(user2)
         end
 
-        it 'is a list of active users' do
+        it 'is a list of users' do
           expect(subject).to eq [
             {
               id: 1,
@@ -61,6 +55,17 @@ RSpec.describe ReportingDB::IntegrationWorkerQueries do
               score_yesterday: 0.375,
               score_last_period: 0.0,
               score_change: -0.125
+            },
+            {
+              id: 3,
+              tracking_id: '9999',
+              segments: nil,
+              group_id: nil,
+              email: nil,
+              score: nil,
+              score_yesterday: nil,
+              score_last_period: nil,
+              score_change: nil
             }
           ]
         end

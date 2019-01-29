@@ -1,36 +1,20 @@
 module ReportingDB
   module IntegrationWorkerQueries
     def all_users(profile_id:)
-      # FIXME: should this include inactive users from the profile?
-      # FIXME: should this respect the blacklists?
-
-      query(%[
-        SELECT
-          users.id,
-          tracking_id,
-          segments,
-          group_id,
-          tv.value email,
-          score,
-          score_yesterday,
-          score_last_period,
-          score_change
-        FROM user_calculations
-        INNER JOIN users ON users.id = user_calculations.user_id
-        LEFT JOIN user_trait_values utv
-           ON utv.user_id = users.id
-          AND utv.trait_id = (SELECT id FROM user_traits WHERE name = 'email')
-        LEFT JOIN trait_values tv ON tv.id = utv.last_value_id
-        LEFT JOIN (
-          SELECT user_id, GROUP_CONCAT(segment_id) as segments
-          FROM segment_current_users
-          WHERE profile_id = ?
-          GROUP BY user_id
-        ) user_segments ON user_segments.user_id = users.id
-        LEFT JOIN user_groups ON user_groups.user_id = users.id
-        WHERE profile_id = ?
-        ORDER BY 1
-      ], profile_id, profile_id).to_a
+      Query::Factory.new(self).users(
+        profile_id: profile_id,
+        include: {
+          id: true,
+          tracking_id: true,
+          score: true,
+          score_yesterday: true,
+          score_last_period: true,
+          score_change: true,
+          email: true,
+          group_id: true,
+          segments: true
+        }
+      ).all
     end
 
     def all_groups(profile_id:, display_trait:, trait_scope:)
