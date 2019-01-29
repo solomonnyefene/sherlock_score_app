@@ -1,3 +1,5 @@
+require 'colorize'
+
 module Query
   class Debugger
     SLOW_QUERY_THRESHOLD = 0.1

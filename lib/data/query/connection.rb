@@ -1,5 +1,3 @@
-require 'colorize'
-
 module Query
   class Connection
     READ_TIMEOUT = 120
