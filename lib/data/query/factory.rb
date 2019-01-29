@@ -28,6 +28,15 @@ module Query
         results.first
       end
 
+      def pluck(field)
+        results.pluck(field)
+      end
+
+      def pluck_first(field)
+        row = first
+        row.nil? ? nil : row[field]
+      end
+
       private
 
       def results
