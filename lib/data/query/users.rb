@@ -301,7 +301,7 @@ module Query
 
       where << 'score > 0' if @options[:active]
 
-      where << 'event_count > 0' if @options[:event_id]
+      where << 'event_count.count > 0' if @options[:event_id]
 
       user_id = @options[:user_id]
       if user_id.is_a?(Array)
