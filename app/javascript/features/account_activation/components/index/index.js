@@ -4,6 +4,7 @@ import cx from 'classnames';
 
 import styles from './index.scss';
 import Heading from 'components/layout/heading';
+import AddCondition from 'features/filters/components/edit/add_condition';
 import ActivationItem from 'features/account_activation/components/shared/activation_item';
 
 const STEPS = [
@@ -107,6 +108,36 @@ export default class AccountActivation extends React.Component {
     );
   };
 
+  renderMessage = () => {
+    return (
+      <p className={styles.message}>
+        What conditions should an account meet to be considered an
+        <span className={styles.bold}>
+          {' activated account '}
+        </span>
+        ?
+      </p>
+    );
+  };
+
+  renderCondition = condition => {
+    return (
+      <div className={styles.condition}>
+        <p>{condition.title}</p>
+      </div>
+    );
+  };
+
+  renderAddCondition = () => {
+    return (
+      <div className={styles.addCondition}>
+        <AddCondition
+          editable
+        />
+      </div>
+    );
+  };
+
   render () {
     const { conditions } = this.props;
 
@@ -115,7 +146,11 @@ export default class AccountActivation extends React.Component {
         { this.renderHeading() }
         <div className={styles.content}>
           <div className={styles.conditions}>
-
+            { this.renderMessage() }
+            <div className={styles.conditionsList}>
+              { conditions.map(this.renderCondition) }
+            </div>
+            { this.renderAddCondition() }
           </div>
           { this.renderHelperBox() }
         </div>
