@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import filter from 'lodash/filter';
 
 import styles from './details.scss';
-import ActivationItem from 'features/account_activation/components/details/activation_item';
+import ActivationItem from 'features/account_activation/components/shared/activation_item';
 
 export default class AccountActivation extends React.Component {
   static propTypes = {
