@@ -139,40 +139,14 @@ module ReportingDB
     end
 
     def count_new_users(profile_id:, segment_id: nil)
-      segment = if segment_id
-        %[
-          AND user_id IN (
-            SELECT user_id
-            FROM segment_current_users
-            WHERE segment_id = #{escape(segment_id)}
-              AND profile_id = #{escape(profile_id)}
-          )
-        ]
-      end
-
-      query(%[
-        SELECT COUNT(*)
-        FROM profile_users
-        WHERE profile_id = ?
-        AND user_id IN (
-          SELECT user_id
-          FROM (
-            SELECT user_id, SUM(COUNT) event_count
-            FROM user_event_counts_by_day
-            WHERE days_since_epoch = #{today}
-            GROUP BY 1
-          ) total_events_today
-          INNER JOIN (
-            SELECT user_id, SUM(COUNT) event_count
-            FROM user_event_counts_all_time
-            GROUP BY 1
-          ) total_events_ever USING (user_id)
-          WHERE total_events_today.event_count = total_events_ever.event_count
-        )
-        AND user_id NOT IN (#{BLACKLISTED_USERS})
-        AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
-        #{segment}
-      ], profile_id).first.values.first.to_i
+      Query::Factory.new(self).user_summary(
+        profile_id: profile_id,
+        segment_id: segment_id,
+        timezone: @timezone,
+        include: {
+          new_today: true
+        }
+      ).pluck_first('new_today')
     end
   end
 end
