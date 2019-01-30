@@ -65,6 +65,9 @@ module Query
         limit: nil,
         offset: nil,
 
+        # The trait to use when determining the user's name
+        name_trait: 'name',
+
         # Fields to include in the output
         include: {
           id: true,
@@ -191,7 +194,7 @@ module Query
         )
       end
 
-      joins << trait_join(:name) if include_any?(:name, :display_name) || @options[:matches]
+      joins << trait_join(@options[:name_trait]) if include_any?(:name, :display_name) || @options[:matches]
       joins << trait_join(:email) if include_any?(:email, :display_name) || @options[:matches]
       joins << trait_join(:created_at) if include?(:first_seen)
 
