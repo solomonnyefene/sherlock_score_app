@@ -52,7 +52,7 @@ module ReportingDB
           event_count: true
         },
         replacements: {
-          event_count: 'event_count AS count'
+          event_count: 'CAST(event_count AS UNSIGNED) AS count'
         },
         order_by: 'event_count',
         desc: true,
