@@ -1,6 +1,21 @@
 module Query
   class Users < ::Query::Query
-    LOWERCASE_SORT_FIELDS = %i[display_name].freeze
+    FIELDS_WITH_LOWERCASE_SORT = %i[display_name].freeze
+
+    FIELDS_THAT_NEED_PROFILE = %i[
+      profile_users_only
+      score
+      score_yesterday
+      score_last_period
+      score_change
+      active
+      last_seen
+      segments
+      overall_scored_events
+      recently_scored_events
+      scoring_profile_events
+      segment_id
+    ].freeze
 
     private
 
@@ -73,10 +88,12 @@ module Query
     end
 
     def check
-      raise 'a profile ID is required' unless @options[:profile_id]
+      if @options[:active] || include_any?(*FIELDS_THAT_NEED_PROFILE)
+        raise 'a profile ID is required' unless @options[:profile_id]
+      end
 
-      if include?(:recently_scored_events) && !@options[:adoption_lookback]
-        raise 'an adoption rate lookback is required'
+      if include?(:recently_scored_events)
+        raise 'an adoption rate lookback is required' unless @options[:adoption_lookback]
       end
 
       order_by = @options[:order_by]
@@ -367,7 +384,7 @@ module Query
 
       field = @options[:order_by]
       if field
-        field = "LOWER(#{field})" if LOWERCASE_SORT_FIELDS.include?(field.to_sym)
+        field = "LOWER(#{field})" if FIELDS_WITH_LOWERCASE_SORT.include?(field.to_sym)
 
         order << "#{field} #{@options[:desc] ? 'DESC' : ''}"
       end
