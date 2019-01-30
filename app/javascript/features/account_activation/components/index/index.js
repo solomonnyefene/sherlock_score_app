@@ -4,11 +4,107 @@ import cx from 'classnames';
 
 import styles from './index.scss';
 import Heading from 'components/layout/heading';
-import ActivationItem from 'features/account_activation/components/details/activation_item';
+import ActivationItem from 'features/account_activation/components/shared/activation_item';
+
+const STEPS = [
+  true,
+  true,
+  true,
+  false,
+];
 
 export default class AccountActivation extends React.Component {
   static propTypes = {
     conditions: PropTypes.array.isRequired,
+  };
+
+  renderHeading = () => {
+    return (
+      <Heading>
+        Account activation settings
+        <div className={styles.buttonsContainer}>
+          <a
+            className={cx(styles.button, styles.cancel)}
+            onClick={this.closeSettings}
+          >
+            Cancel
+          </a>
+          <a
+            className={cx(styles.button, styles.save)}
+            onClick={this.closeSettings}
+          >
+            Save settings
+          </a>
+        </div>
+      </Heading>
+    );
+  };
+
+  renderSteps = (isChecked, index) => {
+    const condition = {
+      completed: isChecked,
+      title: (
+        <div
+          style={{
+            width: '100%',
+            margin: '5px 0',
+          }}
+          className={styles.emptyBar}
+        />
+      )
+    };
+
+    return <ActivationItem key={index} condition={condition} />
+  };
+
+  renderHelperBox = () => {
+    return (
+      <div className={styles.helpContainer}>
+        <div className={styles.title}>
+          How it works
+        </div>
+        <div className={styles.subtitle}>
+          Each account's activation percentage ranges
+          from 0-100% based on number of conditions met.
+        </div>
+        <div className={styles.exampleBox}>
+          <div className={styles.accountDetails}>
+            <div className={styles.avatar} />
+            <div className={styles.emptyBar} />
+          </div>
+          <div className={styles.detailsContainer}>
+            <div className={styles.activationContainer}>
+              <div className={styles.activation}>
+                Activation
+                <div
+                  style={{ width: '50px' }}
+                  className={styles.emptyBar}
+                />
+              </div>
+              <div className={styles.progress}>
+                <div
+                  style={{ width: '100%' }}
+                  className={styles.emptyBar}
+                >
+                  <div className={styles.fill} />
+                </div>
+              </div>
+            </div>
+            <div className={styles.steps}>
+              {
+                STEPS.map((isChecked, index) => (
+                  this.renderSteps(isChecked, index)
+                ))
+              }
+            </div>
+          </div>
+        </div>
+        <div className={styles.subtitle}>
+          Account activation will appear on each account's
+          profile and can be sent to your connections.
+        </div>
+      </div>
+    );
   };
 
   render () {
@@ -16,23 +112,13 @@ export default class AccountActivation extends React.Component {
 
     return (
       <Fragment>
-        <Heading>
-          Account activation settings
-          <div className={styles.buttonsContainer}>
-            <a
-              className={cx(styles.button, styles.cancel)}
-              onClick={this.closeSettings}
-            >
-              Cancel
-            </a>
-            <a
-              className={cx(styles.button, styles.save)}
-              onClick={this.closeSettings}
-            >
-              Save settings
-            </a>
+        { this.renderHeading() }
+        <div className={styles.content}>
+          <div className={styles.conditions}>
+
           </div>
-        </Heading>
+          { this.renderHelperBox() }
+        </div>
       </Fragment>
     );
   };

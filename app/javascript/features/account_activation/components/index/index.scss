@@ -9,7 +9,6 @@
 
   .button {
     padding: 10px 20px;
-    border: 1px solid $borderColor;
     border-radius: 2px;
     margin-right: 10px;
     font-size: 14px;
@@ -18,13 +17,103 @@
 
     &.cancel {
       color: $darkTextColor;
-      background-color: $contrastBackground;
+      background-color: $borderColor;
     }
 
     &.save {
       color: $white;
       background-color: $primaryButton;
       border: 1px solid $primaryButton;
+    }
+  }
+}
+
+.content {
+  width: 100%;
+  height: 100%;
+  padding: 30px;
+  display: flex;
+  box-sizing: border-box;
+
+  .conditions {
+    flex: 5;
+    height: 300px;
+    background-color: red;
+  }
+  
+  .helpContainer {
+    flex: 1;
+    padding: 0 30px;
+
+    .title {
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      margin-top: 15px;
+      line-height: 20px;
+    }
+
+    .emptyBar {
+      position: relative;
+      width: 100px;
+      height: 6px;
+      margin: 15px 0;
+      background-color: $borderColor;
+
+      .fill {
+        width: 75%;
+        position: absolute;
+        background: $primaryButton;
+        top: 0;
+        left: 0;
+        bottom: 0;
+      }
+    }
+
+    .exampleBox {
+      margin-top: 15px;
+      border-radius: 4px;
+      border: 1px solid $borderColor;
+
+      .accountDetails {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 25px 0 10px;
+        border-bottom: 1px solid $borderColor;
+
+        .avatar {
+          width: 30px;
+          height: 30px;
+          border-radius: 15px;
+          background-color: $borderColor;
+        }
+      }
+
+      .detailsContainer {
+        padding: 15px;
+
+        .activationContainer {
+          .activation {
+            width: 100%;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 16px;
+            font-weight: bold;
+            color: $primaryButton;
+          }
+        }
+
+        .steps {
+          margin-top: 30px;
+        }
+      }
     }
   }
 }
