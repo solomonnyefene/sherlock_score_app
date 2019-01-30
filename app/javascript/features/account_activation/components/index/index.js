@@ -114,7 +114,7 @@ export default class AccountActivation extends React.Component {
       <p className={styles.message}>
         What conditions should an account meet to be considered an
         <span className={styles.bold}>
-          {' activated account '}
+          {' activated account'}
         </span>
         ?
       </p>
