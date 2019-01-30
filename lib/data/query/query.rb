@@ -45,30 +45,41 @@ module Query
       []
     end
 
+    def limit
+      @options[:limit]
+    end
+
+    def offset
+      @options[:offset]
+    end
+
+    def includes
+      @includes ||= @options[:include].select { |_, include| include }
+    end
+
     def include?(field)
-      @options[:include][field]
+      includes.key?(field)
     end
 
     def include_any?(*fields)
-      fields.any? { |field| include?(field) }
+      fields.any? { |field| includes.key?(field) }
     end
 
     def build_query
-      query = %(
-        #{select_directive}
-        #{from_directive}
-        #{join_directives}
-        #{where_directive}
-        #{order_directive}
-        #{limit_directive}
+      query = Builder.build(
+        select: select,
+        from: from,
+        joins: joins,
+        where: where,
+        order: order,
+        limit: limit,
+        offset: offset
       )
 
       # FIXME: this is here for legacy reasons
       replacements = @options[:replacements]
       if replacements.is_a?(Hash)
-        fields = @options[:include].map do |field, include|
-          next unless include
-
+        fields = includes.map do |field, _|
           replacements.key?(field) ? replacements[field] : field
         end
 
@@ -76,43 +87,6 @@ module Query
       end
 
       query
-    end
-
-    def select_directive
-      fields = select
-      raise 'at least one select field is required' if fields.empty?
-
-      "SELECT #{fields.join(', ')}"
-    end
-
-    def from_directive
-      "FROM #{from}"
-    end
-
-    def join_directives
-      joins.join(' ')
-    end
-
-    def where_directive
-      clauses = where
-      "WHERE #{clauses.join(' AND ')}" unless clauses.empty?
-    end
-
-    def order_directive
-      clauses = order
-      "ORDER BY #{clauses.join(', ')}" unless clauses.empty?
-    end
-
-    def limit_directive
-      return unless @options[:limit]
-
-      @args << @options[:limit].to_i
-      if @options[:offset]
-        @args << @options[:offset].to_i
-        'LIMIT ? OFFSET ?'
-      else
-        'LIMIT ?'
-      end
     end
   end
 end

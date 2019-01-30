@@ -88,6 +88,8 @@ module Query
     end
 
     def check
+      super
+
       if @options[:active] || include_any?(*FIELDS_THAT_NEED_PROFILE)
         raise 'a profile ID is required' unless @options[:profile_id]
       end
