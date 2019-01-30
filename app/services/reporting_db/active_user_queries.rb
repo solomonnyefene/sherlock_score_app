@@ -50,19 +50,5 @@ module ReportingDB
         }
       ).first
     end
-
-    def score_over_time_for_user(profile_id, user_id)
-      # FIXME: check for off-by-one error
-      query(%[
-        SELECT
-          #{today} - days_since_epoch - 1 AS days_ago,
-          score
-        FROM user_calculations_over_time
-        WHERE profile_id = ?
-          AND user_id = ?
-          AND days_since_epoch < #{today}
-        ORDER BY 1
-      ], profile_id, user_id).to_a
-    end
   end
 end

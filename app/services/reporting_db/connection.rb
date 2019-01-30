@@ -12,6 +12,7 @@ module ReportingDB
     include GroupQueries
     include IntegrationWorkerQueries
     include UserQueries
+    include OverTimeQueries
     include UtilQueries
 
     def self.for_product(product, &block)

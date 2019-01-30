@@ -18,24 +18,5 @@ module ReportingDB
         ], profile_id
       ).to_a
     end
-
-    def score_over_time(profile_id, **_options)
-      # FIXME: check for off-by-one error
-      # FIXME: should the average score only consider active users? i.e. AVG(IF(score > 0, score, NULL))
-      query(%[
-        SELECT
-          #{today} - days_since_epoch - 1 AS days_ago,
-          AVG(score) AS avg_score,
-          SUM(score) AS total_score,
-          CAST(SUM(IF(raw_score > 0, 1, 0)) AS UNSIGNED) AS active_users
-        FROM user_calculations_over_time
-        WHERE profile_id = ?
-          AND user_id NOT IN (#{BLACKLISTED_USERS})
-          AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
-          AND days_since_epoch < #{today}
-        GROUP BY days_ago
-        ORDER BY days_ago
-      ], profile_id).to_a
-    end
   end
 end
