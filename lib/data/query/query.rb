@@ -15,7 +15,7 @@ module Query
       @sql = build_query
     end
 
-    private
+    protected
 
     def defaults
       {}
@@ -53,16 +53,18 @@ module Query
       @options[:offset]
     end
 
-    def includes
-      @includes ||= @options[:include].select { |_, include| include }
-    end
-
     def include?(field)
       includes.key?(field)
     end
 
     def include_any?(*fields)
       fields.any? { |field| includes.key?(field) }
+    end
+
+    private
+
+    def includes
+      @includes ||= @options[:include].select { |_, include| include }
     end
 
     def build_query

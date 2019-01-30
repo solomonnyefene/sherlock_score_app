@@ -17,7 +17,7 @@ module Query
       segment_id
     ].freeze
 
-    private
+    protected
 
     def defaults
       {
@@ -311,33 +311,6 @@ module Query
       joins
     end
 
-    def inline_user_filter
-      # this is a performance optimization for nested subqueries
-      # if we're only after rows for a selection of users, we can manually push down the user ID filter
-      user_id = @options[:user_id]
-      if user_id.is_a?(Array)
-        @args.concat(user_id)
-        "AND user_id IN (#{Array.new(user_id.length) { '?' }.join(',')})"
-      elsif user_id.is_a?(Integer)
-        @args << user_id
-        'AND user_id = ?'
-      end
-    end
-
-    def trait_join(name)
-      %(
-        LEFT JOIN user_traits_with_values #{name}_trait
-          ON users.id = #{name}_trait.user_id
-         AND #{name}_trait.trait_name = '#{name}'
-      )
-    end
-
-    def active?
-      %(
-        user_calculations.score > 0
-      )
-    end
-
     def where
       where = []
 
@@ -393,6 +366,35 @@ module Query
 
       order << ['users.id']
       order
+    end
+
+    private
+
+    def inline_user_filter
+      # this is a performance optimization for nested subqueries
+      # if we're only after rows for a selection of users, we can manually push down the user ID filter
+      user_id = @options[:user_id]
+      if user_id.is_a?(Array)
+        @args.concat(user_id)
+        "AND user_id IN (#{Array.new(user_id.length) { '?' }.join(',')})"
+      elsif user_id.is_a?(Integer)
+        @args << user_id
+        'AND user_id = ?'
+      end
+    end
+
+    def trait_join(name)
+      %(
+        LEFT JOIN user_traits_with_values #{name}_trait
+          ON users.id = #{name}_trait.user_id
+         AND #{name}_trait.trait_name = '#{name}'
+      )
+    end
+
+    def active?
+      %(
+        user_calculations.score > 0
+      )
     end
   end
 end

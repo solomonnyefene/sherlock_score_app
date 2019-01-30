@@ -1,6 +1,6 @@
 module Query
   class UserSummary < ::Query::Query
-    private
+    protected
 
     def defaults
       {
@@ -68,15 +68,6 @@ module Query
       select
     end
 
-    def count_where(where, as:)
-      "IFNULL(CAST(SUM(IF(#{where}, 1, 0)) AS UNSIGNED), 0) AS #{as}"
-    end
-
-    def avg(value, where: nil, as:)
-      value = "IF(#{where}, #{value}, NULL)" if where
-      "IFNULL(AVG(#{value}), 0.0) AS #{as}"
-    end
-
     def from
       user_query = Users.new(
         profile_id: @options[:profile_id],
@@ -99,6 +90,17 @@ module Query
 
       @args.concat(user_query.args)
       "(#{user_query.sql}) user_list"
+    end
+
+    private
+
+    def count_where(where, as:)
+      "IFNULL(CAST(SUM(IF(#{where}, 1, 0)) AS UNSIGNED), 0) AS #{as}"
+    end
+
+    def avg(value, where: nil, as:)
+      value = "IF(#{where}, #{value}, NULL)" if where
+      "IFNULL(AVG(#{value}), 0.0) AS #{as}"
     end
   end
 end

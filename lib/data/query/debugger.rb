@@ -28,6 +28,8 @@ module Query
       puts "[#{pretty_summary}] #{interpolated_args.yellow}"
     end
 
+    private
+
     def colors(elapsed)
       if @failed || elapsed >= VERY_SLOW_QUERY_THRESHOLD
         %i[white red]
@@ -46,8 +48,6 @@ module Query
         sql
       end
     end
-
-    private
 
     def escape(arg)
       if arg.is_a?(Integer) || arg.is_a?(Float) || arg =~ /^[0-9]+(\.[0-9]+)?$/

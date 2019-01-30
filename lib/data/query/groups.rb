@@ -1,6 +1,6 @@
 module Query
   class Groups < ::Query::Query
-    private
+    protected
 
     def defaults
       {
