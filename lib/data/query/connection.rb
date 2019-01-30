@@ -37,7 +37,7 @@ module Query
         flags: Mysql2::Client::FOUND_ROWS | Mysql2::Client::MULTI_STATEMENTS
       )
 
-      @debug = debug
+      @debug = ENV.key?('DEBUGGER_ENABLED') || debug
     end
 
     def query(sql, *args)
