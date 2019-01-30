@@ -5,6 +5,7 @@ import cx from 'classnames';
 import styles from './index.scss';
 import Heading from 'components/layout/heading';
 import AddCondition from 'features/filters/components/edit/add_condition';
+import Condition from 'features/account_activation/components/index/condition';
 import ActivationItem from 'features/account_activation/components/shared/activation_item';
 
 const STEPS = [
@@ -123,7 +124,7 @@ export default class AccountActivation extends React.Component {
   renderCondition = condition => {
     return (
       <div className={styles.condition}>
-        <p>{condition.title}</p>
+        <Condition condition={condition} />
       </div>
     );
   };
@@ -133,6 +134,7 @@ export default class AccountActivation extends React.Component {
       <div className={styles.addCondition}>
         <AddCondition
           editable
+          onClick={() => {}}
         />
       </div>
     );
