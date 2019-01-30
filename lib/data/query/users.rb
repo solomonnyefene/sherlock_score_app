@@ -55,7 +55,8 @@ module Query
           segments: true,
           scoring_profile_events: false,
           overall_scored_events: false,
-          recently_scored_events: false
+          recently_scored_events: false,
+          new_today: false
         }
       }
     end
@@ -105,6 +106,15 @@ module Query
 
       if include?(:recently_scored_events)
         select << 'IFNULL(recently_scored_events.count, 0) AS recently_scored_events'
+      end
+
+      if include?(:new_today)
+        select << %(
+          (
+            total_events_today.count > 0 AND
+            total_events_today.count = total_events_ever.count
+          ) AS new_today
+        )
       end
 
       select
@@ -221,6 +231,7 @@ module Query
       if include?(:recently_scored_events)
         @args << @options[:profile_id]
         @args << @options[:adoption_lookback]
+        # FIXME: should we count events that occurred today?
         joins << %(
           LEFT JOIN (
             SELECT user_id, COUNT(DISTINCT event_id) AS count
@@ -230,6 +241,26 @@ module Query
               #{inline_user_filter}
             GROUP BY 1
           ) recently_scored_events ON recently_scored_events.user_id = users.id
+        )
+      end
+
+      if include?(:new_today)
+        joins << %(
+          LEFT JOIN (
+            SELECT user_id, SUM(count) AS count
+            FROM user_event_counts_by_day
+            WHERE days_since_epoch = #{today}
+              #{inline_user_filter}
+            GROUP BY 1
+          ) total_events_today ON total_events_today.user_id = users.id
+        )
+        joins << %(
+          LEFT JOIN (
+            SELECT user_id, SUM(count) AS count
+            FROM user_event_counts_all_time
+            WHERE 1=1 #{inline_user_filter}
+            GROUP BY 1
+          ) total_events_ever ON total_events_ever.user_id = users.id
         )
       end
 
