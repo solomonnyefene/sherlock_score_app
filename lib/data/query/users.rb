@@ -340,7 +340,14 @@ module Query
 
       if @options[:respect_blacklist]
         where << "users.id NOT IN (#{BLACKLISTED_USERS})" if @options[:respect_user_blacklist]
-        where << "users.id NOT IN (#{BLACKLISTED_GROUP_USERS})" if @options[:respect_group_blacklist]
+
+        if @options[:respect_group_blacklist]
+          if @options[:group_id] || include?(:group_id)
+            where << "(user_groups.group_id IS NULL OR user_groups.group_id NOT IN (#{BLACKLISTED_GROUPS}))"
+          else
+            where << "users.id NOT IN (#{BLACKLISTED_GROUP_USERS})"
+          end
+        end
       end
 
       if @options[:matches]
