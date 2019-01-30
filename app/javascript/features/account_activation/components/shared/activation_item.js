@@ -1,7 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-import styles from './details.scss';
+import styles from './activation_item.scss';
 
 const ActivationItem = ({ condition }) => (
   <div className={styles.activationItem}>
