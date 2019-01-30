@@ -12,6 +12,10 @@ module Query
       wrap(UserSummary.new(options))
     end
 
+    def groups(**options)
+      wrap(Users.new(options))
+    end
+
     private
 
     def wrap(query)
@@ -30,6 +34,10 @@ module Query
 
       def first
         results.first
+      end
+
+      def any?
+        results.any?
       end
 
       def pluck(field)
