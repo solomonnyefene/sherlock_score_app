@@ -243,8 +243,9 @@ module Query
         @args << @options[:profile_id]
         joins << %(
           LEFT JOIN (
-            SELECT user_id, COUNT(DISTINCT event_id) AS count
-            FROM user_event_scores_by_day
+            SELECT user_id, COUNT(*) AS count
+            FROM user_event_counts_all_time
+            INNER JOIN event_weights USING (event_id)
             WHERE profile_id = ?
               #{inline_user_filter}
             GROUP BY 1
@@ -258,7 +259,8 @@ module Query
         joins << %(
           LEFT JOIN (
             SELECT user_id, COUNT(DISTINCT event_id) AS count
-            FROM user_event_scores_by_day
+            FROM user_event_counts_by_day
+            INNER JOIN event_weights USING (event_id)
             WHERE profile_id = ?
               AND days_since_epoch >= #{today} - ?
               #{inline_user_filter}
