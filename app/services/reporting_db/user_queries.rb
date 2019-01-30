@@ -132,49 +132,15 @@ module ReportingDB
     end
 
     def count_users(profile_id:, segment_id: nil, active_users: false, group_id: nil)
-      segment = if segment_id
-        %[
-          AND id IN (
-            SELECT user_id
-            FROM segment_current_users
-            WHERE segment_id = #{escape(segment_id)}
-              AND profile_id = #{escape(profile_id)}
-          )
-        ]
-      end
-
-      group = if group_id
-        %[
-          INNER JOIN user_groups
-          ON user_groups.user_id = users.id
-          AND user_groups.group_id = #{escape(group_id)}
-        ]
-      end
-
-      if active_users
-        return query(%[
-          SELECT count(*)
-          FROM users
-          INNER JOIN profile_users ON users.id = profile_users.user_id
-          INNER JOIN user_calculations USING (user_id, profile_id)
-          #{group}
-          WHERE profile_id = ?
-            AND score > 0
-            AND user_id NOT IN (#{BLACKLISTED_USERS})
-            AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
-        ], profile_id).first.values.first.to_i
-      end
-
-      query(%[
-        SELECT count(*)
-        FROM users
-        INNER JOIN profile_users ON profile_users.user_id = users.id
-        #{group}
-        WHERE profile_id = ?
-          AND id NOT IN (#{BLACKLISTED_USERS})
-          AND id NOT IN (#{BLACKLISTED_GROUP_USERS})
-          #{segment}
-      ], profile_id).first.values.first.to_i
+      Query::Factory.new(self).user_summary(
+        profile_id: profile_id,
+        segment_id: segment_id,
+        group_id: group_id,
+        active: active_users,
+        include: {
+          count: true
+        }
+      ).pluck_first('count')
     end
 
     def count_new_users(profile_id:, segment_id: nil)

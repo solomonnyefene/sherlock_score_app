@@ -8,6 +8,10 @@ module Query
       wrap(Users.new(options))
     end
 
+    def user_summary(**options)
+      wrap(UserSummary.new(options))
+    end
+
     private
 
     def wrap(query)
