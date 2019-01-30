@@ -16,10 +16,20 @@ module Query
         # Only include users that are part of this group
         group_id: nil,
 
+        # Lookback to use when calculating adoption rate
+        adoption_lookback: nil,
+
         # Fields to include in the output
         include: {
           count: true,
-          new_today: false
+          new_today: false,
+          active_users: false,
+          active_users_yesterday: false,
+          avg_score: false,
+          avg_score_yesterday: false,
+          avg_unique_events: false,
+          avg_overall_adoption_rate: false,
+          avg_adoption_rate: false
         }
       }
     end
@@ -70,9 +80,9 @@ module Query
     def from
       user_query = Users.new(
         profile_id: @options[:profile_id],
+        active: @options[:active],
         segment_id: @options[:segment_id],
         group_id: @options[:group_id],
-        active: @options[:active],
         adoption_lookback: @options[:adoption_lookback],
         timezone: @options[:timezone],
         include: {
