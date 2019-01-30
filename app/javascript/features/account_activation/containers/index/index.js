@@ -4,19 +4,19 @@ import Index from 'features/account_activation/components/index';
 const conditions = [
   {
     title: 'Account has done sent message more than 2,000 times ever ever ever ever ever ever ever ever ever ever ever ever',
-    completed: true,
+    type: 'trait',
   },
   {
     title: 'Account has trait live surveys more than 2',
-    completed: true,
+    type: 'event',
   },
   {
     title: 'Account has done connected data at least 1 times ever',
-    completed: true,
+    type: 'event',
   },
   {
     title: 'Account has trait active accounts more than 10',
-    completed: false,
+    type: 'event',
   },
 ];
 
