@@ -28,11 +28,43 @@ module Query
       select = []
       select << 'COUNT(*) AS count' if include?(:count)
 
-      if include?(:new_today)
-        select << 'IFNULL(CAST(SUM(IF(new_today, 1, 0)) AS UNSIGNED), 0) AS new_today'
+      select << count_where('new_today', as: 'new_today') if include?(:new_today)
+
+      select << count_where('active', as: 'active_users') if include?(:active_users)
+      select << count_where('score_yesterday > 0', as: 'active_users_yesterday') if include?(:active_users_yesterday)
+
+      select << avg('score', where: 'score > 0', as: 'avg_score') if include?(:avg_score)
+      select << avg('score_yesterday', where: 'score_yesterday > 0', as: 'avg_score_yesterday') if include?(:avg_score_yesterday)
+
+      select << avg('overall_scored_events', where: 'active', as: 'avg_unique_events') if include?(:avg_unique_events)
+
+      if include?(:avg_overall_adoption_rate)
+        select << %(
+          IFNULL(
+            AVG(IF(active, overall_scored_events, NULL)) /
+              scoring_profile_events
+          , 0.0) AS avg_overall_adoption_rate
+        )
+      end
+      if include?(:avg_adoption_rate)
+        select << %(
+          IFNULL(
+            AVG(IF(active, recently_scored_events, NULL)) /
+              scoring_profile_events
+          , 0.0) AS avg_adoption_rate
+        )
       end
 
       select
+    end
+
+    def count_where(where, as:)
+      "IFNULL(CAST(SUM(IF(#{where}, 1, 0)) AS UNSIGNED), 0) AS #{as}"
+    end
+
+    def avg(value, where: nil, as:)
+      value = "IF(#{where}, #{value}, NULL)" if where
+      "IFNULL(AVG(#{value}), 0.0) AS #{as}"
     end
 
     def from
@@ -41,11 +73,17 @@ module Query
         segment_id: @options[:segment_id],
         group_id: @options[:group_id],
         active: @options[:active],
+        adoption_lookback: @options[:adoption_lookback],
         timezone: @options[:timezone],
         include: {
           id: true,
-          score: @options[:active],
-          new_today: include?(:new_today)
+          active: include_any?(:active_users, :avg_unique_events, :avg_adoption_rate, :avg_overall_adoption_rate),
+          score: include?(:avg_score),
+          score_yesterday: include_any?(:active_users_yesterday, :avg_score_yesterday),
+          new_today: include?(:new_today),
+          overall_scored_events: include_any?(:avg_unique_events, :avg_overall_adoption_rate),
+          recently_scored_events: include?(:avg_adoption_rate),
+          scoring_profile_events: include_any?(:avg_adoption_rate, :avg_overall_adoption_rate)
         }
       )
 

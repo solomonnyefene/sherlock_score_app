@@ -64,66 +64,22 @@ module ReportingDB
     end
 
     def user_stats(profile_id, lookback, segment_id: nil, active_users: false)
-      # FIXME: should the adoption rate calculations and avg_unique_events include inactive users (score = 0)?
-      # FIXME: should the event counts include today?
-
-      segment = if segment_id
-        %[
-          AND users.id IN (
-            SELECT user_id
-            FROM segment_current_users
-            WHERE segment_id = #{escape(segment_id)}
-              AND profile_id = #{escape(profile_id)}
-          )
-        ]
-      end
-      
-      active = active_users ? ' AND score > 0 ' : ''
-
-      query(%[
-        SELECT
-          IFNULL(CAST(SUM(IF(score, 1, 0)) AS UNSIGNED), 0) AS active_users,
-          IFNULL(CAST(SUM(IF(score_yesterday, 1, 0)) AS UNSIGNED), 0) AS active_users_yesterday,
-          IFNULL(AVG(IF(score, score, NULL)), 0.0) AS avg_score,
-          IFNULL(AVG(IF(score_yesterday, score_yesterday, NULL)), 0.0) AS avg_score_yesterday,
-          IFNULL(AVG(IF(score, events.count, NULL)), 0.0) AS avg_unique_events,
-          IFNULL(
-            AVG(IF(score, events.count, NULL)) /
-            (SELECT count(*) FROM event_weights WHERE profile_id = ?)
-          , 0.0) AS avg_overall_adoption_rate,
-          IFNULL(
-            AVG(IF(score, events_by_day.count, NULL)) /
-            (SELECT count(*) FROM event_weights WHERE profile_id = ?)
-          , 0.0) AS avg_adoption_rate
-        FROM users
-        INNER JOIN profile_users ON profile_users.user_id = users.id
-        LEFT JOIN user_calculations USING (user_id, profile_id)
-        LEFT JOIN (
-          SELECT
-            user_id,
-            COUNT(DISTINCT event_id) AS count
-          FROM user_event_scores_by_day
-          WHERE days_since_epoch >= #{today} - ?
-            AND days_since_epoch < #{today}
-            AND profile_id = ?
-          GROUP BY user_id
-        ) events_by_day ON users.id = events_by_day.user_id
-        LEFT JOIN (
-          SELECT
-            user_id,
-            COUNT(event_counts.event_id) AS count
-          FROM user_event_counts_all_time event_counts
-          INNER JOIN event_weights
-            ON event_counts.event_id = event_weights.event_id
-          WHERE event_weights.profile_id = ?
-          GROUP BY user_id
-        ) events ON users.id = events.user_id
-        WHERE profile_id = ?
-          AND users.id NOT IN (#{BLACKLISTED_USERS})
-          AND users.id NOT IN (#{BLACKLISTED_GROUP_USERS})
-          #{segment}
-          #{active}
-      ], profile_id, profile_id, lookback, profile_id, profile_id, profile_id).to_a.first
+      Query::Factory.new(self).user_summary(
+        profile_id: profile_id,
+        adoption_lookback: lookback,
+        segment_id: segment_id,
+        active: active_users,
+        timezone: @timezone,
+        include: {
+          active_users: true,
+          active_users_yesterday: true,
+          avg_score: true,
+          avg_score_yesterday: true,
+          avg_unique_events: true,
+          avg_overall_adoption_rate: true,
+          avg_adoption_rate: true
+        }
+      ).first
     end
 
     def count_users(profile_id:, segment_id: nil, active_users: false, group_id: nil)

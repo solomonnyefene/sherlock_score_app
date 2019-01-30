@@ -160,7 +160,7 @@ module Query
         )
       end
 
-      if include_any?(:score, :score_yesterday, :score_last_period, :score_change, :active)
+      if @options[:active] || include_any?(:score, :score_yesterday, :score_last_period, :score_change, :active)
         @args << @options[:profile_id]
         joins << %(
           LEFT JOIN user_calculations
