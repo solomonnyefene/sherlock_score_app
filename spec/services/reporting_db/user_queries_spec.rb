@@ -662,7 +662,7 @@ RSpec.describe ReportingDB::UserQueries do
                 avg_score_yesterday: 0.25,
                 avg_unique_events: 2.0,
                 avg_overall_adoption_rate: 0.5,
-                avg_adoption_rate: 0.25
+                avg_adoption_rate: 0.375
               )
             end
 
@@ -677,7 +677,7 @@ RSpec.describe ReportingDB::UserQueries do
                   avg_score_yesterday: 0.0,
                   avg_unique_events: 2.0,
                   avg_overall_adoption_rate: 0.5,
-                  avg_adoption_rate: 0.25
+                  avg_adoption_rate: 0.375
                 )
               end
             end
@@ -698,7 +698,7 @@ RSpec.describe ReportingDB::UserQueries do
                   avg_score_yesterday: 0.0,
                   avg_unique_events: 2.0,
                   avg_overall_adoption_rate: 0.5,
-                  avg_adoption_rate: 0.25
+                  avg_adoption_rate: 0.375
                 )
               end
             end
@@ -714,7 +714,7 @@ RSpec.describe ReportingDB::UserQueries do
                   avg_score_yesterday: 0.0,
                   avg_unique_events: 2.0,
                   avg_overall_adoption_rate: 0.5,
-                  avg_adoption_rate: 0.25
+                  avg_adoption_rate: 0.375
                 )
               end
             end
@@ -730,7 +730,7 @@ RSpec.describe ReportingDB::UserQueries do
                   avg_score_yesterday: 0.0,
                   avg_unique_events: 2.0,
                   avg_overall_adoption_rate: 0.5,
-                  avg_adoption_rate: 0.25
+                  avg_adoption_rate: 0.375
                 )
               end
             end
