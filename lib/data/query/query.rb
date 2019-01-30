@@ -9,6 +9,8 @@ module Query
       @options = defaults.merge(options)
       @timezone = options[:timezone]
 
+      check
+
       @args = []
       @sql = build_query
     end
@@ -17,6 +19,10 @@ module Query
 
     def defaults
       {}
+    end
+
+    def check
+      # noop
     end
 
     def select

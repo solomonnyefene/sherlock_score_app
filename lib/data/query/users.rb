@@ -1,5 +1,7 @@
 module Query
   class Users < ::Query::Query
+    LOWERCASE_SORT_FIELDS = %i[display_name].freeze
+
     private
 
     def defaults
@@ -37,6 +39,14 @@ module Query
         # Lookback to use when calculating adoption rate
         adoption_lookback: nil,
 
+        # Optional field to order by
+        order_by: nil,
+        desc: true,
+
+        # Optional pagination options
+        limit: nil,
+        offset: nil,
+
         # Fields to include in the output
         include: {
           id: true,
@@ -60,6 +70,17 @@ module Query
           new_today: false
         }
       }
+    end
+
+    def check
+      raise 'a profile ID is required' unless @options[:profile_id]
+
+      if include?(:recently_scored_events) && !@options[:adoption_lookback]
+        raise 'an adoption rate lookback is required'
+      end
+
+      order_by = @options[:order_by]
+      raise 'invalid order by field' if order_by && order_by.to_s !~ /^[a-z_]+$/
     end
 
     def select
@@ -139,7 +160,7 @@ module Query
         )
       end
 
-      if include_any?(:score, :score_yesterday, :score_last_period, :score_change)
+      if include_any?(:score, :score_yesterday, :score_last_period, :score_change, :active)
         @args << @options[:profile_id]
         joins << %(
           LEFT JOIN user_calculations
@@ -344,9 +365,7 @@ module Query
 
       field = @options[:order_by]
       if field
-        raise 'invalid order by field' unless field.to_s =~ /^[a-z_]+$/
-
-        field = 'LOWER(display_name)' if field == 'display_name'
+        field = "LOWER(#{field})" if LOWERCASE_SORT_FIELDS.include?(field.to_sym)
 
         order << "#{field} #{@options[:desc] ? 'DESC' : ''}"
       end
