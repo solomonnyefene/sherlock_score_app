@@ -40,7 +40,7 @@ module Query
     end
 
     def include?(field)
-      @options[:include].include?(field)
+      @options[:include][field]
     end
 
     def include_any?(*fields)

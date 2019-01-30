@@ -18,7 +18,8 @@ module Query
 
         # Fields to include in the output
         include: {
-          count: true
+          count: true,
+          new_today: false
         }
       }
     end
@@ -26,6 +27,10 @@ module Query
     def select
       select = []
       select << 'COUNT(*) AS count' if include?(:count)
+
+      if include?(:new_today)
+        select << 'IFNULL(CAST(SUM(IF(new_today, 1, 0)) AS UNSIGNED), 0) AS new_today'
+      end
 
       select
     end
@@ -36,8 +41,11 @@ module Query
         segment_id: @options[:segment_id],
         group_id: @options[:group_id],
         active: @options[:active],
+        timezone: @options[:timezone],
         include: {
-          score: true
+          id: true,
+          score: @options[:active],
+          new_today: include?(:new_today)
         }
       )
 
