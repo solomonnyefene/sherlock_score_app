@@ -7,7 +7,9 @@ module ReportingDB
         profile_id: profile_id,
         segment_id: segment_id,
         group_id: group_id,
+        respect_group_blacklist: group_id.nil?,
         user_id: user_id,
+        respect_blacklist: user_id.nil?,
         active: active_users,
         include: {
           id: true,
@@ -53,6 +55,7 @@ module ReportingDB
         profile_users_only: false,
         profile_id: profile_id,
         user_id: user_id,
+        respect_blacklist: false,
         adoption_lookback: lookback,
         timezone: @timezone,
         include: {

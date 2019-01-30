@@ -37,9 +37,12 @@ module Query
         # Only include users that are part of this group
         group_id: nil,
 
-        # Only include the following user(s). The value can be a single user ID or array of user IDs.
-        # When specified, the blacklist is *not* respected. Blacklisted users (including users that are part
-        # of a blacklisted group) will be included provided that the ID(s) are present
+        # Whether to omit blacklisted users
+        respect_blacklist: true, # takes precedence over the following two flags
+        respect_user_blacklist: true,
+        respect_group_blacklist: true,
+
+        # Only include the following user(s). The value can be a single user ID or array of user IDs
         user_id: nil,
 
         # Only include users that are present in the specified semijoin query
@@ -333,9 +336,11 @@ module Query
       elsif user_id
         @args << user_id
         where << 'users.id = ?'
-      else
-        where << "users.id NOT IN (#{BLACKLISTED_USERS})"
-        where << "users.id NOT IN (#{BLACKLISTED_GROUP_USERS})"
+      end
+
+      if @options[:respect_blacklist]
+        where << "users.id NOT IN (#{BLACKLISTED_USERS})" if @options[:respect_user_blacklist]
+        where << "users.id NOT IN (#{BLACKLISTED_GROUP_USERS})" if @options[:respect_group_blacklist]
       end
 
       if @options[:matches]

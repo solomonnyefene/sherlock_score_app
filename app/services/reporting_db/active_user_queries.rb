@@ -5,6 +5,7 @@ module ReportingDB
     def user_group(user_id)
       Query::Factory.new(self).users(
         user_id: user_id,
+        respect_blacklist: false,
         profile_users_only: false,
         include: {
           group_id: true
@@ -15,6 +16,7 @@ module ReportingDB
     def user_first_seen(user_id)
       Query::Factory.new(self).users(
         user_id: user_id,
+        respect_blacklist: false,
         profile_users_only: false,
         include: {
           first_seen: true
@@ -27,6 +29,7 @@ module ReportingDB
       # "Last active" to the user
       Query::Factory.new(self).users(
         user_id: user_id,
+        respect_blacklist: false,
         profile_id: profile_id,
         include: {
           last_seen: true
@@ -37,6 +40,7 @@ module ReportingDB
     def active_user(profile_id, user_id)
       Query::Factory.new(self).users(
         user_id: user_id,
+        respect_blacklist: false,
         profile_id: profile_id,
         profile_users_only: false,
         include: {
