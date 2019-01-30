@@ -1,6 +1,5 @@
 module ReportingDB
   class Connection
-    include AccountQueries
     include ActiveUserQueries
     include ActiveUsersQueries
     include EventsQueries
