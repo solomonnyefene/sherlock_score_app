@@ -234,7 +234,6 @@ module Query
       if include?(:recently_scored_events)
         @args << @options[:profile_id]
         @args << @options[:adoption_lookback]
-        # FIXME: should we count events that occurred today?
         joins << %(
           LEFT JOIN (
             SELECT user_id, COUNT(DISTINCT event_id) AS count
