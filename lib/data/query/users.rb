@@ -42,6 +42,7 @@ module Query
           id: true,
           tracking_id: true,
           event_count: false,
+          active: true,
           score: true,
           score_yesterday: true,
           score_last_period: true,
@@ -65,6 +66,8 @@ module Query
       select = []
       select << 'users.id' if include?(:id)
       select << 'users.tracking_id' if include?(:tracking_id)
+
+      select << "(#{active?}) AS active" if include?(:active)
 
       select << 'user_calculations.score' if include?(:score)
       select << 'user_calculations.score_yesterday' if include?(:score_yesterday)
@@ -288,6 +291,12 @@ module Query
       )
     end
 
+    def active?
+      %(
+        user_calculations.score > 0
+      )
+    end
+
     def where
       where = []
 
@@ -299,7 +308,7 @@ module Query
 
       where << "users.id IN (#{@options[:semijoin]})" if @options[:semijoin]
 
-      where << 'score > 0' if @options[:active]
+      where << "(#{active?})" if @options[:active]
 
       where << 'event_count.count > 0' if @options[:event_id]
 
