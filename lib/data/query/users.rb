@@ -34,6 +34,9 @@ module Query
         event_id: nil,
         event_lookback: nil,
 
+        # Lookback to use when calculating adoption rate
+        adoption_lookback: nil,
+
         # Fields to include in the output
         include: {
           id: true,
@@ -49,7 +52,10 @@ module Query
           email: true,
           display_name: true,
           group_id: true,
-          segments: true
+          segments: true,
+          scoring_profile_events: false,
+          overall_scored_events: false,
+          recently_scored_events: false
         }
       }
     end
@@ -85,7 +91,20 @@ module Query
       select << 'user_segments.segments' if include?(:segments)
 
       if include?(:event_count) && @options[:event_id]
-        select << 'IFNULL(CAST(event_count.event_count AS UNSIGNED), 0) event_count'
+        select << 'IFNULL(CAST(event_count.count AS UNSIGNED), 0) AS event_count'
+      end
+
+      if include?(:scoring_profile_events)
+        @args << @options[:profile_id]
+        select << '(SELECT COUNT(*) FROM event_weights WHERE profile_id = ?) AS scoring_profile_events'
+      end
+
+      if include?(:overall_scored_events)
+        select << 'IFNULL(overall_scored_events.count, 0) AS overall_scored_events'
+      end
+
+      if include?(:recently_scored_events)
+        select << 'IFNULL(recently_scored_events.count, 0) AS recently_scored_events'
       end
 
       select
@@ -164,7 +183,7 @@ module Query
           @args << event_lookback
           joins << %(
             LEFT JOIN (
-              SELECT user_id, SUM(count) AS event_count
+              SELECT user_id, SUM(count) AS count
               FROM user_event_counts_by_day
               WHERE event_id = ?
                 AND days_since_epoch >= #{today} - ?
@@ -176,7 +195,7 @@ module Query
         else
           joins << %(
             LEFT JOIN (
-              SELECT user_id, SUM(count) AS event_count
+              SELECT user_id, SUM(count) AS count
               FROM user_event_counts_all_time
               WHERE event_id = ?
                 #{inline_user_filter}
@@ -184,6 +203,34 @@ module Query
             ) event_count ON event_count.user_id = users.id
           )
         end
+      end
+
+      if include?(:overall_scored_events)
+        @args << @options[:profile_id]
+        joins << %(
+          LEFT JOIN (
+            SELECT user_id, COUNT(DISTINCT event_id) AS count
+            FROM user_event_scores_by_day
+            WHERE profile_id = ?
+              #{inline_user_filter}
+            GROUP BY 1
+          ) overall_scored_events ON overall_scored_events.user_id = users.id
+        )
+      end
+
+      if include?(:recently_scored_events)
+        @args << @options[:profile_id]
+        @args << @options[:adoption_lookback]
+        joins << %(
+          LEFT JOIN (
+            SELECT user_id, COUNT(DISTINCT event_id) AS count
+            FROM user_event_scores_by_day
+            WHERE profile_id = ?
+              AND days_since_epoch >= #{today} - ?
+              #{inline_user_filter}
+            GROUP BY 1
+          ) recently_scored_events ON recently_scored_events.user_id = users.id
+        )
       end
 
       joins

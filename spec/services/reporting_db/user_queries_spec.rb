@@ -462,21 +462,17 @@ RSpec.describe ReportingDB::UserQueries do
   describe '#user_adoption_rate' do
     let(:lookback) { 7 }
 
-    subject { db.user_adoption_rate(profile.id, user.id, lookback).symbolize_keys }
+    subject { db.user_adoption_rate(profile.id, user.id, lookback)&.symbolize_keys }
 
     context 'when the user does not exist' do
       let(:user) { double(:user, id: 1) }
 
       it 'is a set of zero counts' do
-        expect(subject).to eq(
-          scoring_profile_events: 0,
-          overall_scored_events: 0,
-          recently_scored_events: 0
-        )
+        expect(subject).to be_nil
       end
 
       context 'when the user exists and is active' do
-        let(:user) { fixtures.user('123') }
+        let(:user) { fixtures.user('123').profiles(profile) }
 
         before do
           user.events_by_day(

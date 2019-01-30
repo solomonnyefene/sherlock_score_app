@@ -49,23 +49,18 @@ module ReportingDB
     end
 
     def user_adoption_rate(profile_id, user_id, lookback)
-      # FIXME: should this include events from today?
-      # FIXME: should this respect the blacklists?
-      query(%[
-        SELECT
-          COUNT(DISTINCT event_weights.event_id) AS scoring_profile_events,
-          COUNT(DISTINCT event_counts.event_id) AS overall_scored_events,
-          COUNT(DISTINCT recent_event_counts.event_id) AS recently_scored_events
-        FROM event_weights
-        LEFT JOIN user_event_counts_by_day recent_event_counts
-          ON event_weights.event_id = recent_event_counts.event_id
-          AND recent_event_counts.user_id = ?
-          AND days_since_epoch >= #{today} - ?
-        LEFT JOIN user_event_counts_all_time event_counts
-          ON event_weights.event_id = event_counts.event_id
-          AND event_counts.user_id = ?
-        WHERE profile_id = ?
-      ], user_id, lookback, user_id, profile_id).first
+      Query::Factory.new(self).users(
+        profile_users_only: false,
+        profile_id: profile_id,
+        user_id: user_id,
+        adoption_lookback: lookback,
+        timezone: @timezone,
+        include: {
+          scoring_profile_events: true,
+          overall_scored_events: true,
+          recently_scored_events: true
+        }
+      ).first
     end
 
     def user_stats(profile_id, lookback, segment_id: nil, active_users: false)
