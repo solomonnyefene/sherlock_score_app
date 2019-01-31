@@ -3,6 +3,11 @@ module Query
     protected
 
     FIELDS_THAT_NEED_USERS = %i[
+      total_users
+      profile_users
+      active_users
+      active_user_percentage
+      total_score
       score
       score_yesterday
       score_last_period
@@ -165,7 +170,9 @@ module Query
         )
       end
 
-      joins << trait_join(@options[:name_trait], as: :name_trait) unless user_scoped_name?
+      if (include?(:name) || @options[:matches]) && !user_scoped_name?
+        joins << trait_join(@options[:name_trait], as: :name_trait)
+      end
 
       joins
     end
