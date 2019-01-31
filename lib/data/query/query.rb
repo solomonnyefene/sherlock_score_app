@@ -53,11 +53,7 @@ module Query
       @options[:offset]
     end
 
-    def include?(field)
-      includes.key?(field)
-    end
-
-    def include_any?(*fields)
+    def include?(*fields)
       fields.any? { |field| includes.key?(field) }
     end
 

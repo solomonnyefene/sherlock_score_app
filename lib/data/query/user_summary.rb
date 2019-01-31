@@ -78,13 +78,13 @@ module Query
         timezone: @options[:timezone],
         include: {
           id: true,
-          active: include_any?(:active_users, :avg_unique_events, :avg_adoption_rate, :avg_overall_adoption_rate),
+          active: include?(:active_users, :avg_unique_events, :avg_adoption_rate, :avg_overall_adoption_rate),
           score: include?(:avg_score),
-          score_yesterday: include_any?(:active_users_yesterday, :avg_score_yesterday),
+          score_yesterday: include?(:active_users_yesterday, :avg_score_yesterday),
           new_today: include?(:new_today),
-          overall_scored_events: include_any?(:avg_unique_events, :avg_overall_adoption_rate),
+          overall_scored_events: include?(:avg_unique_events, :avg_overall_adoption_rate),
           recently_scored_events: include?(:avg_adoption_rate),
-          scoring_profile_events: include_any?(:avg_adoption_rate, :avg_overall_adoption_rate)
+          scoring_profile_events: include?(:avg_adoption_rate, :avg_overall_adoption_rate)
         }
       )
 

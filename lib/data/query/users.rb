@@ -96,7 +96,7 @@ module Query
     def check
       super
 
-      if @options[:active] || include_any?(*FIELDS_THAT_NEED_PROFILE)
+      if @options[:active] || include?(*FIELDS_THAT_NEED_PROFILE)
         raise 'a profile ID is required' unless @options[:profile_id]
       end
 
@@ -185,7 +185,7 @@ module Query
         )
       end
 
-      if @options[:active] || include_any?(:score, :score_yesterday, :score_last_period, :score_change, :active)
+      if @options[:active] || include?(:score, :score_yesterday, :score_last_period, :score_change, :active)
         @args << @options[:profile_id]
         joins << %(
           LEFT JOIN user_calculations
@@ -194,10 +194,10 @@ module Query
         )
       end
 
-      if include_any?(:name, :display_name) || @options[:matches]
+      if include?(:name, :display_name) || @options[:matches]
         joins << trait_join(@options[:name_trait], as: :name)
       end
-      if include_any?(:email, :display_name) || @options[:matches]
+      if include?(:email, :display_name) || @options[:matches]
         joins << trait_join(:email)
       end
 
