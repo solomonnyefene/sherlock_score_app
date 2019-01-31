@@ -194,8 +194,13 @@ module Query
         )
       end
 
-      joins << trait_join(@options[:name_trait]) if include_any?(:name, :display_name) || @options[:matches]
-      joins << trait_join(:email) if include_any?(:email, :display_name) || @options[:matches]
+      if include_any?(:name, :display_name) || @options[:matches]
+        joins << trait_join(@options[:name_trait], as: :name)
+      end
+      if include_any?(:email, :display_name) || @options[:matches]
+        joins << trait_join(:email)
+      end
+
       joins << trait_join(:created_at) if include?(:first_seen)
 
       if include?(:last_seen)
@@ -398,11 +403,12 @@ module Query
       end
     end
 
-    def trait_join(name)
+    def trait_join(trait_name, as: nil)
+      as = trait_name if as.nil?
       %(
-        LEFT JOIN user_traits_with_values #{name}_trait
-          ON users.id = #{name}_trait.user_id
-         AND #{name}_trait.trait_name = '#{name}'
+        LEFT JOIN user_traits_with_values #{as}_trait
+          ON users.id = #{as}_trait.user_id
+         AND #{as}_trait.trait_name = '#{trait_name}'
       )
     end
 
