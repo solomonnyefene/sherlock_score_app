@@ -2,8 +2,24 @@ module Query
   class Groups < ::Query::Query
     protected
 
+    FIELDS_THAT_NEED_USERS = %i[
+      score
+      score_yesterday
+      score_last_period
+      score_change
+    ].freeze
+
     def defaults
       {
+        # The trait to use when determining the group's name
+        name_trait: nil,
+        name_trait_scope: nil, # user/group
+
+        # Whether to omit blacklisted users/groups
+        respect_blacklist: true, # takes precedence over the following two flags
+        respect_user_blacklist: true,
+        respect_group_blacklist: true,
+
         # Optional field to order by
         order_by: nil,
         desc: true,
@@ -15,13 +31,24 @@ module Query
         # Fields to include in the output
         include: {
           id: true,
-          tracking_id: true
+          tracking_id: true,
+          name: false,
+          score: false,
+          score_yesterday: false,
+          score_last_period: false,
+          score_change: false
         }
       }
     end
 
     def check
       super
+
+      if include?(:name)
+        raise 'missing name trait scope' unless @options[:name_trait_scope]
+        scope = @options[:name_trait_scope] = @options[:name_trait_scope].to_sym
+        raise 'invalid name trait scope' unless %i[user group].include?(scope)
+      end
 
       order_by = @options[:order_by]
       raise 'invalid order by field' if order_by && order_by.to_s !~ /^[a-z_]+$/
@@ -31,6 +58,18 @@ module Query
       select = []
       select << 'groups.id' if include?(:id)
       select << 'groups.tracking_id' if include?(:tracking_id)
+
+      if include?(:name)
+        select << "#{user_scoped_name? ? 'user_summary.name' : 'name_trait.last_value'} AS name"
+      end
+
+      select << 'user_summary.avg_score AS score' if include?(:score)
+      select << 'user_summary.avg_score_yesterday AS score_yesterday' if include?(:score_yesterday)
+      select << 'user_summary.avg_score_last_period AS score_last_period' if include?(:score_last_period)
+
+      if include?(:score_change)
+        select << '(user_summary.avg_score - user_summary.avg_score_yesterday) AS score_change'
+      end
 
       select
     end
@@ -42,11 +81,45 @@ module Query
     def joins
       joins = []
 
+      if include?(*FIELDS_THAT_NEED_USERS) || user_scoped_name?
+        user_summary = UserSummary.new(
+          profile_users_only: false,
+          profile_id: @options[:profile_id],
+          group_id: @options[:group_id],
+          respect_blacklist: @options[:respect_blacklist],
+          respect_user_blacklist: @options[:respect_user_blacklist],
+          respect_group_blacklist: false, # handled elsewhere
+          name_trait: @options[:name_trait],
+          group_by: 'group_id',
+          include: {
+            profile_users: true,
+            name: user_scoped_name?,
+            avg_score: include?(:score, :score_change),
+            avg_score_yesterday: include?(:score_yesterday),
+            avg_score_last_period: include?(:score_last_period)
+          }
+        )
+
+        @args.concat(user_summary.args)
+        joins << "LEFT JOIN (#{user_summary.sql}) user_summary ON user_summary.group_id = groups.id"
+      end
+
+      if @options[:name_trait_scope] == :group
+        joins << trait_join(@options[:name_trait], as: :name_trait)
+      end
+
       joins
     end
 
     def where
       where = []
+
+      if @options[:respect_blacklist] && @options[:respect_group_blacklist]
+        where << "groups.id NOT IN (#{BLACKLISTED_GROUPS})"
+      end
+
+      # FIXME: should we ever include groups without profile users?
+      where << 'profile_users > 0'
 
       where
     end
@@ -61,6 +134,17 @@ module Query
 
       order << ['groups.id']
       order
+    end
+
+    private
+
+    def user_scoped_name?
+      include?(:name) && @options[:name_trait_scope] == :user
+    end
+
+    def trait_join(trait_name, as:)
+      @args << trait_name
+      "LEFT JOIN group_traits_with_values #{as} ON groups.id = #{as}.group_id AND #{as}.trait_name = ?"
     end
   end
 end

@@ -121,6 +121,7 @@ module Query
 
       select << "(#{active?}) AS active" if include?(:active)
 
+      # FIXME: coerce these from NULL to 0.0?
       select << 'user_calculations.score' if include?(:score)
       select << 'user_calculations.score_yesterday' if include?(:score_yesterday)
       select << 'user_calculations.score_last_period' if include?(:score_last_period)

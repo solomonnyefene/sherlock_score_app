@@ -13,7 +13,7 @@ module Query
     end
 
     def groups(**options)
-      wrap(Users.new(options))
+      wrap(Groups.new(options))
     end
 
     private
