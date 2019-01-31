@@ -195,13 +195,15 @@ module Query
       end
 
       if include?(:name, :display_name) || @options[:matches]
-        joins << trait_join(@options[:name_trait], as: :name)
+        joins << trait_join(@options[:name_trait], as: :name_trait)
       end
       if include?(:email, :display_name) || @options[:matches]
-        joins << trait_join(:email)
+        joins << trait_join('email', as: :email_trait)
       end
 
-      joins << trait_join(:created_at) if include?(:first_seen)
+      if include?(:first_seen)
+        joins << trait_join('created_at', as: :created_at_trait)
+      end
 
       if include?(:last_seen)
         @args << @options[:profile_id]
@@ -403,19 +405,13 @@ module Query
       end
     end
 
-    def trait_join(trait_name, as: nil)
-      as = trait_name if as.nil?
-      %(
-        LEFT JOIN user_traits_with_values #{as}_trait
-          ON users.id = #{as}_trait.user_id
-         AND #{as}_trait.trait_name = '#{trait_name}'
-      )
+    def trait_join(trait_name, as:)
+      @args << trait_name
+      "LEFT JOIN user_traits_with_values #{as} ON users.id = #{as}.user_id AND #{as}.trait_name = ?"
     end
 
     def active?
-      %(
-        user_calculations.score > 0
-      )
+      'user_calculations.score > 0'
     end
   end
 end
