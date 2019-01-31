@@ -409,7 +409,7 @@ module Query
       if user_id.is_a?(Array)
         @args.concat(user_id)
         "AND user_id IN (#{Array.new(user_id.length) { '?' }.join(',')})"
-      elsif user_id.is_a?(Integer)
+      elsif user_id
         @args << user_id
         'AND user_id = ?'
       end
