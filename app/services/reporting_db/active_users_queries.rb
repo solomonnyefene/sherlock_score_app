@@ -51,13 +51,14 @@ module ReportingDB
           display_name: true,
           event_count: true
         },
-        replacements: {
-          event_count: 'CAST(event_count AS UNSIGNED) AS count'
-        },
         order_by: 'event_count',
         desc: true,
         limit: limit
-      ).all
+      ).map do |row|
+        # FIXME
+        row['count'] = row.delete('event_count').to_i
+        row
+      end
     end
   end
 end

@@ -12,7 +12,16 @@ module Query
       check
 
       @args = []
-      @sql = build_query
+      @sql = Builder.build(
+        select: select,
+        from: from,
+        joins: joins,
+        where: where,
+        group: group,
+        order: order,
+        limit: limit,
+        offset: offset
+      )
     end
 
     protected
@@ -65,31 +74,6 @@ module Query
 
     def includes
       @includes ||= @options[:include].select { |_, include| include }
-    end
-
-    def build_query
-      query = Builder.build(
-        select: select,
-        from: from,
-        joins: joins,
-        where: where,
-        group: group,
-        order: order,
-        limit: limit,
-        offset: offset
-      )
-
-      # FIXME: this is here for legacy reasons
-      replacements = @options[:replacements]
-      if replacements.is_a?(Hash)
-        fields = includes.map do |field, _|
-          replacements.key?(field) ? replacements[field] : field
-        end
-
-        query = "SELECT #{fields.join(', ')} FROM (#{query}) q"
-      end
-
-      query
     end
   end
 end

@@ -49,6 +49,10 @@ module Query
         row.nil? ? nil : row[field]
       end
 
+      def map(&block)
+        results.map(&block)
+      end
+
       private
 
       def results
