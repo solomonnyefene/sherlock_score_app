@@ -75,6 +75,7 @@ module Query
         include: {
           id: true,
           tracking_id: true,
+          profile_id: true,
           event_count: false,
           active: true,
           score: true,
@@ -115,6 +116,8 @@ module Query
       select = []
       select << 'users.id' if include?(:id)
       select << 'users.tracking_id' if include?(:tracking_id)
+
+      select << 'user_calculations.profile_id' if include?(:profile_id)
 
       select << "(#{active?}) AS active" if include?(:active)
 
@@ -188,7 +191,7 @@ module Query
         )
       end
 
-      if @options[:active] || include?(:score, :score_yesterday, :score_last_period, :score_change, :active)
+      if @options[:active] || include?(:profile_id?, :score, :score_yesterday, :score_last_period, :score_change, :active)
         @args << @options[:profile_id]
         joins << %(
           LEFT JOIN user_calculations

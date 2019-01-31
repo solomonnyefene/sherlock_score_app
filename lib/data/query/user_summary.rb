@@ -38,6 +38,7 @@ module Query
         include: {
           count: true,
           new_today: false,
+          profile_users: false,
           active_users: false,
           active_users_yesterday: false,
           avg_score: false,
@@ -63,6 +64,8 @@ module Query
       select << @options[:group_by].to_s if @options[:group_by]
 
       select << 'COUNT(*) AS count' if include?(:count)
+
+      select << 'COUNT(profile_id) AS profile_users' if include?(:profile_users)
 
       select << 'MIN(name) AS name' if include?(:name)
 
@@ -113,6 +116,7 @@ module Query
         implicit_sort: false,
         include: {
           id: true,
+          profile_id: include?(:profile_users),
           group_id: @options[:group_by] == :group_id,
           name: include?(:name),
           active: include?(:active_users, :avg_unique_events, :avg_adoption_rate, :avg_overall_adoption_rate),
