@@ -36,8 +36,8 @@ module Query
 
         # Fields to include in the output
         include: {
-          count: true,
-          new_today: false,
+          total_users: true,
+          new_users_today: false,
           profile_users: false,
           active_users: false,
           active_users_yesterday: false,
@@ -63,16 +63,16 @@ module Query
 
       select << @options[:group_by].to_s if @options[:group_by]
 
-      select << 'COUNT(*) AS count' if include?(:count)
+      select << 'COUNT(*) AS total_users' if include?(:total_users)
 
       select << 'COUNT(profile_id) AS profile_users' if include?(:profile_users)
 
-      select << 'MIN(name) AS name' if include?(:name)
-
-      select << count_where('new_today', as: 'new_today') if include?(:new_today)
+      select << count_where('new_today', as: 'new_users_today') if include?(:new_users_today)
 
       select << count_where('active', as: 'active_users') if include?(:active_users)
       select << count_where('score_yesterday > 0', as: 'active_users_yesterday') if include?(:active_users_yesterday)
+
+      select << 'MIN(name) AS name' if include?(:name)
 
       select << avg('score', where: 'score > 0', as: 'avg_score') if include?(:avg_score)
       select << avg('score_yesterday', where: 'score_yesterday > 0', as: 'avg_score_yesterday') if include?(:avg_score_yesterday)
@@ -115,7 +115,7 @@ module Query
         name_trait: @options[:name_trait],
         implicit_sort: false,
         include: {
-          id: true,
+          id: include?(:total_users),
           profile_id: include?(:profile_users),
           group_id: @options[:group_by] == :group_id,
           name: include?(:name),
@@ -123,7 +123,7 @@ module Query
           score: include?(:avg_score),
           score_yesterday: include?(:active_users_yesterday, :avg_score_yesterday),
           score_last_period: include?(:avg_score_last_period),
-          new_today: include?(:new_today),
+          new_today: include?(:new_users_today),
           overall_scored_events: include?(:avg_unique_events, :avg_overall_adoption_rate),
           recently_scored_events: include?(:avg_adoption_rate),
           scoring_profile_events: include?(:avg_adoption_rate, :avg_overall_adoption_rate)

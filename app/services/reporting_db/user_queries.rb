@@ -93,9 +93,9 @@ module ReportingDB
         group_id: group_id,
         active: active_users,
         include: {
-          count: true
+          total_users: true
         }
-      ).pluck_first('count')
+      ).pluck_first('total_users')
     end
 
     def count_new_users(profile_id:, segment_id: nil)
@@ -104,9 +104,9 @@ module ReportingDB
         segment_id: segment_id,
         timezone: @timezone,
         include: {
-          new_today: true
+          new_users_today: true
         }
-      ).pluck_first('new_today')
+      ).pluck_first('new_users_today')
     end
   end
 end
