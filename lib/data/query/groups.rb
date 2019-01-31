@@ -11,6 +11,11 @@ module Query
 
     def defaults
       {
+        # Whether to filter out groups that aren't part of the profile. A group is part of the
+        # profile if it has at least one non-blacklisted user that's part of the profile. If this
+        # is false, groups outside the profile are included but have NULL scores
+        profile_groups_only: true,
+
         # The trait to use when determining the group's name
         name_trait: nil,
         name_trait_scope: nil, # user/group
@@ -92,7 +97,7 @@ module Query
           name_trait: @options[:name_trait],
           group_by: 'group_id',
           include: {
-            profile_users: true,
+            profile_users: @options[:profile_groups_only],
             name: user_scoped_name?,
             avg_score: include?(:score, :score_change),
             avg_score_yesterday: include?(:score_yesterday),
@@ -118,8 +123,7 @@ module Query
         where << "groups.id NOT IN (#{BLACKLISTED_GROUPS})"
       end
 
-      # FIXME: should we ever include groups without profile users?
-      where << 'profile_users > 0'
+      where << 'user_summary.profile_users > 0' if @options[:profile_groups_only]
 
       where
     end
