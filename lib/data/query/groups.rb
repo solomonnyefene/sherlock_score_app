@@ -138,7 +138,7 @@ module Query
       where << "groups.id IN (#{@options[:semijoin]})" if @options[:semijoin]
 
       if @options[:respect_blacklist] && @options[:respect_group_blacklist]
-        where << "groups.id NOT IN (#{BLACKLISTED_GROUPS})"
+        where << "groups.id NOT IN (#{blacklisted_groups})"
       end
 
       where << 'user_summary.profile_users > 0' if @options[:profile_groups_only]

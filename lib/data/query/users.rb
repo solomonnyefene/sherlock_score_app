@@ -130,7 +130,7 @@ module Query
       select << 'user_calculations.score_last_period' if include?(:score_last_period)
       select << 'user_calculations.score_change' if include?(:score_change)
 
-      select << "#{tenure_expr('created_at_trait.last_value')} AS first_seen" if include?(:first_seen)
+      select << "#{tenure('created_at_trait.last_value')} AS first_seen" if include?(:first_seen)
       select << 'last_seen' if include?(:last_seen)
 
       select << 'name_trait.last_value AS name' if include?(:name)
@@ -219,7 +219,15 @@ module Query
         @args << @options[:profile_id]
         joins << %(
           LEFT JOIN (
-            SELECT user_id, #{last_active_expr} AS last_seen
+            SELECT
+              user_id,
+              DATE(
+                CONVERT_TZ(
+                  FROM_UNIXTIME(MAX(days_since_epoch) * 86400),
+                  @@global.time_zone,
+                  '+00:00'
+                )
+              ) AS last_seen
             FROM user_event_scores_by_day
             WHERE profile_id = ?
               #{inline_user_filter}
@@ -359,13 +367,13 @@ module Query
       end
 
       if @options[:respect_blacklist]
-        where << "users.id NOT IN (#{BLACKLISTED_USERS})" if @options[:respect_user_blacklist]
+        where << "users.id NOT IN (#{blacklisted_users})" if @options[:respect_user_blacklist]
 
         if @options[:respect_group_blacklist]
           if @options[:group_id] || include?(:group_id)
-            where << "(user_groups.group_id IS NULL OR user_groups.group_id NOT IN (#{BLACKLISTED_GROUPS}))"
+            where << "(user_groups.group_id IS NULL OR user_groups.group_id NOT IN (#{blacklisted_groups}))"
           else
-            where << "users.id NOT IN (#{BLACKLISTED_GROUP_USERS})"
+            where << "users.id NOT IN (#{blacklisted_group_users})"
           end
         end
       end
