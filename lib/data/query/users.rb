@@ -103,7 +103,7 @@ module Query
     def check
       super
 
-      if @options[:active] || include?(*FIELDS_THAT_NEED_PROFILE)
+      if @options[:active] || @options[:segment_id] || include?(*FIELDS_THAT_NEED_PROFILE)
         raise 'a profile ID is required' unless @options[:profile_id]
       end
 

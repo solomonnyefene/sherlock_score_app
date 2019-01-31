@@ -16,6 +16,18 @@ module Query
         # is false, groups outside the profile are included but have NULL scores
         profile_groups_only: true,
 
+        # Only include active groups (with at least one active user)
+        active: false,
+
+        # Profile ID to use when fetching scores and other profile-scoped calculations (e.g. last_seen)
+        profile_id: nil,
+
+        # Only include groups that are part of this segment
+        segment_id: nil,
+
+        # Only include the following group(s). The value can be a single group ID or array of group IDs
+        group_id: nil,
+
         # The trait to use when determining the group's name
         name_trait: nil,
         name_trait_scope: nil, # user/group
@@ -44,17 +56,25 @@ module Query
           id: true,
           tracking_id: true,
           name: false,
+          total_users: true,
+          profile_users: true,
           active_users: true,
+          active_user_percentage: true,
           score: false,
           score_yesterday: false,
           score_last_period: false,
-          score_change: false
+          score_change: false,
+          segments: false
         }
       }
     end
 
     def check
       super
+
+      if @options[:segment_id] || include?(:segments)
+        raise 'a profile ID is required' unless @options[:profile_id]
+      end
 
       if include?(:name)
         raise 'missing name trait scope' unless @options[:name_trait_scope]
@@ -73,7 +93,15 @@ module Query
 
       select << "#{name_field} AS name" if include?(:name)
 
+      select << 'user_summary.total_users' if include?(:total_users)
+      select << 'user_summary.profile_users' if include?(:profile_users)
       select << 'user_summary.active_users' if include?(:active_users)
+
+      if include?(:active_user_percentage)
+        # FIXME: is this correct?
+        compare_to = @options[:profile_groups_only] ? 'profile_users' : 'total_users'
+        select << "IFNULL(user_summary.active_users / user_summary.#{compare_to}, 0.0) AS active_user_percentage"
+      end
 
       select << 'user_summary.avg_score AS score' if include?(:score)
       select << 'user_summary.avg_score_yesterday AS score_yesterday' if include?(:score_yesterday)
@@ -82,6 +110,8 @@ module Query
       if include?(:score_change)
         select << '(user_summary.avg_score - user_summary.avg_score_yesterday) AS score_change'
       end
+
+      select << 'group_segments.segments' if include?(:segments)
 
       select
     end
@@ -104,8 +134,9 @@ module Query
           name_trait: @options[:name_trait],
           group_by: :group_id,
           include: {
-            profile_users: @options[:profile_groups_only],
-            active_users: include?(:active_users),
+            total_users: include?(:total_users),
+            profile_users: include?(:profile_users) || @options[:profile_groups_only],
+            active_users: include?(:active_users, :active_user_percentage) || @options[:active],
             name: user_scoped_name? && (include?(:name) || @options[:matches]),
             avg_score: include?(:score, :score_change),
             avg_score_yesterday: include?(:score_yesterday),
@@ -117,6 +148,19 @@ module Query
         joins << "LEFT JOIN (#{user_summary.sql}) user_summary ON user_summary.group_id = groups.id"
       end
 
+      if include?(:segments)
+        @args << @options[:profile_id]
+        joins << %(
+          LEFT JOIN (
+            SELECT group_id, GROUP_CONCAT(segment_id) AS segments
+            FROM segment_current_groups
+            WHERE profile_id = ?
+              #{inline_group_filter}
+            GROUP BY 1
+          ) group_segments ON group_segments.group_id = groups.id
+        )
+      end
+
       joins << trait_join(@options[:name_trait], as: :name_trait) unless user_scoped_name?
 
       joins
@@ -124,6 +168,21 @@ module Query
 
     def where
       where = []
+
+      group_id = @options[:group_id]
+      if group_id.is_a?(Array)
+        @args.concat(group_id)
+        where << "groups.id IN (#{Array.new(group_id.length) { '?' }.join(',')})"
+      elsif group_id
+        @args << group_id
+        where << 'groups.id = ?'
+      end
+
+      if @options[:segment_id]
+        @args << @options[:segment_id]
+        @args << @options[:profile_id]
+        where << 'groups.id IN (SELECT group_id FROM segment_current_groups WHERE segment_id = ? AND profile_id = ?)'
+      end
 
       if @options[:matches]
         fields = %w[groups.tracking_id] + [name_field]
@@ -141,6 +200,7 @@ module Query
         where << "groups.id NOT IN (#{blacklisted_groups})"
       end
 
+      where << 'user_summary.active_users > 0' if @options[:active]
       where << 'user_summary.profile_users > 0' if @options[:profile_groups_only]
 
       where
@@ -166,6 +226,19 @@ module Query
 
     def name_field
       user_scoped_name? ? 'user_summary.name' : 'name_trait.last_value'
+    end
+
+    def inline_group_filter
+      # this is a performance optimization for nested subqueries
+      # if we're only after rows for a selection of groups, we can manually push down the group ID filter
+      group_id = @options[:group_id]
+      if group_id.is_a?(Array)
+        @args.concat(group_id)
+        "AND group_id IN (#{Array.new(group_id.length) { '?' }.join(',')})"
+      elsif group_id
+        @args << group_id
+        'AND group_id = ?'
+      end
     end
 
     def trait_join(trait_name, as:)
