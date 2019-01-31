@@ -436,8 +436,8 @@ RSpec.describe ReportingDB::SegmentsQueries do
                   id: 2,
                   name: nil,
                   score: 0.125,
-                  score_yesterday: nil,
-                  score_last_period: nil,
+                  score_yesterday: 0.0,
+                  score_last_period: 0.0,
                   score_change: 0.125,
                 }
               ]
@@ -452,8 +452,8 @@ RSpec.describe ReportingDB::SegmentsQueries do
                     id: 2,
                     name: nil,
                     score: 0.125,
-                    score_yesterday: nil,
-                    score_last_period: nil,
+                    score_yesterday: 0.0,
+                    score_last_period: 0.0,
                     score_change: 0.125,
                   }
                 ]

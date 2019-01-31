@@ -25,6 +25,12 @@ module Query
         respect_user_blacklist: true,
         respect_group_blacklist: true,
 
+        # Match groups with a tracking ID or name that matches this search term
+        matches: nil,
+
+        # Only include groups that are present in the specified semijoin query
+        semijoin: nil,
+
         # Optional field to order by
         order_by: nil,
         desc: true,
@@ -128,6 +134,8 @@ module Query
 
         where << "(#{clauses.join(' OR ')})"
       end
+
+      where << "groups.id IN (#{@options[:semijoin]})" if @options[:semijoin]
 
       if @options[:respect_blacklist] && @options[:respect_group_blacklist]
         where << "groups.id NOT IN (#{BLACKLISTED_GROUPS})"
