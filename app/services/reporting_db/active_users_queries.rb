@@ -56,7 +56,7 @@ module ReportingDB
         limit: limit
       ).map do |row|
         # FIXME
-        row['count'] = row.delete('event_count').to_i
+        row['count'] = row.delete('event_count')
         row
       end
     end

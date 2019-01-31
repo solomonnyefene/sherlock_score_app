@@ -93,9 +93,9 @@ module Query
 
       select << "#{name_field} AS name" if include?(:name)
 
-      select << 'user_summary.total_users' if include?(:total_users)
-      select << 'user_summary.profile_users' if include?(:profile_users)
-      select << 'user_summary.active_users' if include?(:active_users)
+      select << 'CAST(IFNULL(user_summary.total_users, 0) AS UNSIGNED) AS total_users' if include?(:total_users)
+      select << 'CAST(IFNULL(user_summary.profile_users, 0) AS UNSIGNED) AS profile_users' if include?(:profile_users)
+      select << 'CAST(IFNULL(user_summary.active_users, 0) AS UNSIGNED) AS active_users' if include?(:active_users)
 
       if include?(:active_user_percentage)
         # FIXME: is this correct?
@@ -103,12 +103,12 @@ module Query
         select << "IFNULL(user_summary.active_users / user_summary.#{compare_to}, 0.0) AS active_user_percentage"
       end
 
-      select << 'user_summary.avg_score AS score' if include?(:score)
-      select << 'user_summary.avg_score_yesterday AS score_yesterday' if include?(:score_yesterday)
-      select << 'user_summary.avg_score_last_period AS score_last_period' if include?(:score_last_period)
+      select << 'IFNULL(user_summary.avg_score, 0.0) AS score' if include?(:score)
+      select << 'IFNULL(user_summary.avg_score_yesterday, 0.0) AS score_yesterday' if include?(:score_yesterday)
+      select << 'IFNULL(user_summary.avg_score_last_period, 0.0) AS score_last_period' if include?(:score_last_period)
 
       if include?(:score_change)
-        select << '(user_summary.avg_score - user_summary.avg_score_yesterday) AS score_change'
+        select << 'IFNULL(user_summary.avg_score - user_summary.avg_score_yesterday, 0.0) AS score_change'
       end
 
       select << 'group_segments.segments' if include?(:segments)

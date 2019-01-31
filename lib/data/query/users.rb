@@ -151,7 +151,7 @@ module Query
       select << 'user_segments.segments' if include?(:segments)
 
       if include?(:event_count) && @options[:event_id]
-        select << 'IFNULL(CAST(event_count.count AS UNSIGNED), 0) AS event_count'
+        select << 'CAST(IFNULL(event_count.count, 0) AS UNSIGNED) AS event_count'
       end
 
       if include?(:scoring_profile_events)
@@ -160,19 +160,19 @@ module Query
       end
 
       if include?(:overall_scored_events)
-        select << 'IFNULL(overall_scored_events.count, 0) AS overall_scored_events'
+        select << 'CAST(IFNULL(overall_scored_events.count, 0) AS UNSIGNED) AS overall_scored_events'
       end
 
       if include?(:recently_scored_events)
-        select << 'IFNULL(recently_scored_events.count, 0) AS recently_scored_events'
+        select << 'CAST(IFNULL(recently_scored_events.count, 0) AS UNSIGNED) AS recently_scored_events'
       end
 
       if include?(:new_today)
         select << %(
-          (
+          IFNULL(
             total_events_today.count > 0 AND
             total_events_today.count = total_events_ever.count
-          ) AS new_today
+          , FALSE) AS new_today
         )
       end
 

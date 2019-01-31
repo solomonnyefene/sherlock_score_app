@@ -137,7 +137,7 @@ module Query
     private
 
     def count_where(where, as:)
-      "IFNULL(CAST(SUM(IF(#{where}, 1, 0)) AS UNSIGNED), 0) AS #{as}"
+      "CAST(IFNULL(SUM(IF(#{where}, 1, 0)), 0) AS UNSIGNED) AS #{as}"
     end
 
     def avg(value, where: nil, as:)
