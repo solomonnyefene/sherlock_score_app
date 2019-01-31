@@ -55,7 +55,7 @@ module Query
       super
 
       group_by = @options[:group_by] = @options[:group_by]&.to_sym
-      raise 'invalid field to group by' unless group_by == :group_id
+      raise 'invalid field to group by' if group_by && group_by != :group_id
     end
 
     def select

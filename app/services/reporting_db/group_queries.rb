@@ -88,35 +88,24 @@ module ReportingDB
     end
 
     def group_search(query, trait_scope, display_trait, profile_id, limit: 5)
-      query(%[
-        SELECT
-          id,
-          tracking_id,
-          name,
-          IFNULL(CAST(active_users AS UNSIGNED), 0) active_users,
-          IFNULL(score, 0.0) score
-        FROM groups
-        LEFT JOIN (
-          SELECT
-            user_groups.group_id AS id,
-            MIN(#{trait_scope}_scoped.last_value) AS name,
-            SUM(IF(score > 0, 1, 0)) AS active_users,
-            IFNULL(AVG(IF(score > 0, score, NULL)), 0) AS score
-          FROM user_groups
-          LEFT JOIN user_calculations c ON c.user_id = user_groups.user_id AND profile_id = ?
-          LEFT JOIN user_traits_with_values user_scoped
-            ON user_scoped.user_id = user_groups.user_id
-           AND user_scoped.trait_name = ?
-          LEFT JOIN group_traits_with_values group_scoped
-            ON group_scoped.group_id = user_groups.group_id
-            AND group_scoped.trait_name = ?
-          GROUP BY 1
-        ) group_calculations USING (id)
-        WHERE LOWER(name) LIKE LOWER(CONCAT('%', ?, '%'))
-           OR LOWER(tracking_id) LIKE LOWER(CONCAT('%', ?, '%'))
-        ORDER BY score DESC, id
-        LIMIT ?
-      ], profile_id, display_trait, display_trait, query, query, limit).to_a
+      Query::Factory.new(self).groups(
+        profile_groups_only: false,
+        profile_id: profile_id,
+        name_trait: display_trait,
+        name_trait_scope: trait_scope,
+        respect_blacklist: false,
+        matches: query,
+        include: {
+          id: true,
+          tracking_id: true,
+          name: true,
+          active_users: true,
+          score: true
+        },
+        order_by: 'score',
+        desc: true,
+        limit: limit
+      ).all
     end
 
     def group_adoption_rate(profile_id, group_id, lookback)

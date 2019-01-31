@@ -38,6 +38,7 @@ module Query
           id: true,
           tracking_id: true,
           name: false,
+          active_users: true,
           score: false,
           score_yesterday: false,
           score_last_period: false,
@@ -64,9 +65,9 @@ module Query
       select << 'groups.id' if include?(:id)
       select << 'groups.tracking_id' if include?(:tracking_id)
 
-      if include?(:name)
-        select << "#{user_scoped_name? ? 'user_summary.name' : 'name_trait.last_value'} AS name"
-      end
+      select << "#{name_field} AS name" if include?(:name)
+
+      select << 'user_summary.active_users' if include?(:active_users)
 
       select << 'user_summary.avg_score AS score' if include?(:score)
       select << 'user_summary.avg_score_yesterday AS score_yesterday' if include?(:score_yesterday)
@@ -95,10 +96,11 @@ module Query
           respect_user_blacklist: @options[:respect_user_blacklist],
           respect_group_blacklist: false, # handled elsewhere
           name_trait: @options[:name_trait],
-          group_by: 'group_id',
+          group_by: :group_id,
           include: {
             profile_users: @options[:profile_groups_only],
-            name: user_scoped_name?,
+            active_users: include?(:active_users),
+            name: user_scoped_name? && (include?(:name) || @options[:matches]),
             avg_score: include?(:score, :score_change),
             avg_score_yesterday: include?(:score_yesterday),
             avg_score_last_period: include?(:score_last_period)
@@ -109,15 +111,23 @@ module Query
         joins << "LEFT JOIN (#{user_summary.sql}) user_summary ON user_summary.group_id = groups.id"
       end
 
-      if @options[:name_trait_scope] == :group
-        joins << trait_join(@options[:name_trait], as: :name_trait)
-      end
+      joins << trait_join(@options[:name_trait], as: :name_trait) unless user_scoped_name?
 
       joins
     end
 
     def where
       where = []
+
+      if @options[:matches]
+        fields = %w[groups.tracking_id] + [name_field]
+        clauses = fields.map do |field|
+          @args << @options[:matches]
+          "LOWER(#{field}) LIKE LOWER(CONCAT('%', ?, '%'))"
+        end
+
+        where << "(#{clauses.join(' OR ')})"
+      end
 
       if @options[:respect_blacklist] && @options[:respect_group_blacklist]
         where << "groups.id NOT IN (#{BLACKLISTED_GROUPS})"
@@ -144,6 +154,10 @@ module Query
 
     def user_scoped_name?
       include?(:name) && @options[:name_trait_scope] == :user
+    end
+
+    def name_field
+      user_scoped_name? ? 'user_summary.name' : 'name_trait.last_value'
     end
 
     def trait_join(trait_name, as:)
