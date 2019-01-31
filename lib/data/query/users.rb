@@ -37,7 +37,7 @@ module Query
         # Only include users that are part of this group
         group_id: nil,
 
-        # Whether to omit blacklisted users
+        # Whether to omit blacklisted users/groups
         respect_blacklist: true, # takes precedence over the following two flags
         respect_user_blacklist: true,
         respect_group_blacklist: true,
@@ -60,6 +60,9 @@ module Query
         # Optional field to order by
         order_by: nil,
         desc: true,
+
+        # Whether to secondary sort by user ID
+        implicit_sort: true,
 
         # Optional pagination options
         limit: nil,
@@ -386,7 +389,7 @@ module Query
         order << "#{field} #{@options[:desc] ? 'DESC' : ''}"
       end
 
-      order << ['users.id']
+      order << ['users.id'] if @options[:implicit_sort]
       order
     end
 

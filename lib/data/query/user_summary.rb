@@ -76,6 +76,7 @@ module Query
         group_id: @options[:group_id],
         adoption_lookback: @options[:adoption_lookback],
         timezone: @options[:timezone],
+        implicit_sort: false,
         include: {
           id: true,
           active: include?(:active_users, :avg_unique_events, :avg_adoption_rate, :avg_overall_adoption_rate),
