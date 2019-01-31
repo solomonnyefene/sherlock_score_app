@@ -1431,8 +1431,8 @@ RSpec.describe ReportingDB::GroupQueries do
 
         context'when the users are active' do
           before do
-            user1.score(profile, raw_score: 1000, score: 1.0)
-            user2.score(profile, raw_score: 500, score: 0.5)
+            user1.profiles(profile).score(profile, raw_score: 1000, score: 1.0)
+            user2.profiles(profile).score(profile, raw_score: 500, score: 0.5)
           end
 
           it 'is the number of active users' do

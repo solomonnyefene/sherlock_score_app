@@ -265,26 +265,25 @@ module ReportingDB
     end
 
     def count_active_users_for_group(group_id, profile_id)
-      query(%[
-        SELECT COUNT(*)
-        FROM user_groups
-        INNER JOIN user_calculations USING (user_id)
-        WHERE profile_id = ?
-          AND group_id = ?
-          AND raw_score > 0
-          AND user_id NOT IN (#{BLACKLISTED_USERS})
-      ], profile_id, group_id).first.values.first
+      Query::Factory.new(self).groups(
+        profile_id: profile_id,
+        group_id: group_id,
+        respect_group_blacklist: false,
+        include: {
+          active_users: true
+        }
+      ).pluck_first('active_users') || 0
     end
 
     def count_total_users_for_group(group_id, profile_id)
-      query(%[
-        SELECT COUNT(*)
-        FROM user_groups
-        INNER JOIN profile_users USING (user_id)
-        WHERE profile_id = ?
-          AND group_id = ?
-          AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
-      ], profile_id, group_id).first.values.first
+      Query::Factory.new(self).groups(
+        profile_id: profile_id,
+        group_id: group_id,
+        respect_group_blacklist: false,
+        include: {
+          profile_users: true
+        }
+      ).pluck_first('profile_users') || 0
     end
 
     def group_first_seen(group_id)
