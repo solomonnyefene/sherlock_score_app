@@ -36,6 +36,7 @@ module ReportingDB
         profile_users_only: false,
         profile_id: profile_id,
         matches: query,
+        respect_blacklist: false,
         include: {
           id: true,
           tracking_id: true,

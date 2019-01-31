@@ -71,6 +71,9 @@ module Query
         # The trait to use when determining the user's name
         name_trait: 'name',
 
+        # Match users with a tracking ID, name or email that matches this search term
+        matches: nil,
+
         # Fields to include in the output
         include: {
           id: true,
@@ -377,7 +380,7 @@ module Query
           "LOWER(#{field}) LIKE LOWER(CONCAT('%', ?, '%'))"
         end
 
-        where << clauses.join(' OR ')
+        where << "(#{clauses.join(' OR ')})"
       end
 
       where

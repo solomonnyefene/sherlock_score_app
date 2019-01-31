@@ -6,6 +6,7 @@ module ReportingDB
       Query::Factory.new(self).users(
         profile_id: profile_id,
         matches: query,
+        respect_blacklist: false,
         include: {
           id: true,
           tracking_id: true,
