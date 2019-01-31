@@ -28,6 +28,9 @@ module Query
         respect_user_blacklist: true,
         respect_group_blacklist: true,
 
+        # The trait to use when determining the user's name
+        name_trait: 'name',
+
         # Optional field to group by
         group_by: nil,
 
@@ -106,6 +109,7 @@ module Query
         respect_group_blacklist: @options[:respect_group_blacklist],
         adoption_lookback: @options[:adoption_lookback],
         timezone: @options[:timezone],
+        name_trait: @options[:name_trait],
         implicit_sort: false,
         include: {
           id: true,
