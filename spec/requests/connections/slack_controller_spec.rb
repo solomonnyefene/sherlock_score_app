@@ -547,8 +547,8 @@ RSpec.describe 'POST /webhooks/slack/action' do
                     color: '#E3E4E6',
                     text: [
                       '*Account | Score | Change*',
-                      '<http://localhost:3000/scores/1/accounts/4|Watson Media LTD> *18.8* (+6.3)',
                       '<http://localhost:3000/scores/1/accounts/5|Watson Inc.> *75.0* (+50.0)',
+                      '<http://localhost:3000/scores/1/accounts/4|Watson Media LTD> *18.8* (+6.3)',
                       '_To see more about an individual account, simply use `/sherlock account account-name`._'
                     ].join("\n"),
                     mrkdwn: true,
