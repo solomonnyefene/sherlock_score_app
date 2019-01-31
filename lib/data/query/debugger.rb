@@ -55,7 +55,7 @@ module Query
     end
 
     def pretty_sql
-      @pretty_sql ||= if PRETTY && sql_with_interpolated_args.length > 100
+      @pretty_sql ||= if PRETTY && sql_with_interpolated_args.length > 200
                         formatter.format(sql_with_interpolated_args)
                       else
                         sql_with_interpolated_args

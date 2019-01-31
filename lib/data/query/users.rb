@@ -34,9 +34,6 @@ module Query
         # Only include users that are part of this segment
         segment_id: nil,
 
-        # Only include users that are part of this group
-        group_id: nil,
-
         # Whether to omit blacklisted users/groups
         respect_blacklist: true, # takes precedence over the following two flags
         respect_user_blacklist: true,
@@ -44,6 +41,9 @@ module Query
 
         # Only include the following user(s). The value can be a single user ID or array of user IDs
         user_id: nil,
+
+        # Only include users that are part of the following group(s). The value can be a single group ID or array of group IDs
+        group_id: nil,
 
         # Only include users that are present in the specified semijoin query
         semijoin: nil,
@@ -236,14 +236,7 @@ module Query
         )
       end
 
-      if @options[:group_id]
-        @args << @options[:group_id]
-        joins << %(
-          INNER JOIN user_groups
-          ON user_groups.user_id = users.id
-          AND user_groups.group_id = ?
-        )
-      elsif include?(:group_id)
+      if @options[:group_id] || include?(:group_id)
         joins << 'LEFT JOIN user_groups ON user_groups.user_id = users.id'
       end
 
@@ -357,14 +350,8 @@ module Query
 
       where << 'event_count.count > 0' if @options[:event_id]
 
-      user_id = @options[:user_id]
-      if user_id.is_a?(Array)
-        @args.concat(user_id)
-        where << "users.id IN (#{Array.new(user_id.length) { '?' }.join(',')})"
-      elsif user_id
-        @args << user_id
-        where << 'users.id = ?'
-      end
+      where << "users.id #{is_in(@options[:user_id])}" if @options[:user_id]
+      where << "user_groups.group_id #{is_in(@options[:group_id])}" if @options[:group_id]
 
       if @options[:respect_blacklist]
         where << "users.id NOT IN (#{blacklisted_users})" if @options[:respect_user_blacklist]
@@ -413,14 +400,9 @@ module Query
     def inline_user_filter
       # this is a performance optimization for nested subqueries
       # if we're only after rows for a selection of users, we can manually push down the user ID filter
-      user_id = @options[:user_id]
-      if user_id.is_a?(Array)
-        @args.concat(user_id)
-        "AND user_id IN (#{Array.new(user_id.length) { '?' }.join(',')})"
-      elsif user_id
-        @args << user_id
-        'AND user_id = ?'
-      end
+      return unless @options[:user_id]
+
+      "AND user_id #{is_in(@options[:user_id])}"
     end
 
     def trait_join(trait_name, as:)

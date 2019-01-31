@@ -169,14 +169,7 @@ module Query
     def where
       where = []
 
-      group_id = @options[:group_id]
-      if group_id.is_a?(Array)
-        @args.concat(group_id)
-        where << "groups.id IN (#{Array.new(group_id.length) { '?' }.join(',')})"
-      elsif group_id
-        @args << group_id
-        where << 'groups.id = ?'
-      end
+      where << "groups.id #{is_in(@options[:group_id])}" if @options[:group_id]
 
       if @options[:segment_id]
         @args << @options[:segment_id]
@@ -231,14 +224,9 @@ module Query
     def inline_group_filter
       # this is a performance optimization for nested subqueries
       # if we're only after rows for a selection of groups, we can manually push down the group ID filter
-      group_id = @options[:group_id]
-      if group_id.is_a?(Array)
-        @args.concat(group_id)
-        "AND group_id IN (#{Array.new(group_id.length) { '?' }.join(',')})"
-      elsif group_id
-        @args << group_id
-        'AND group_id = ?'
-      end
+      return unless @options[:group_id]
+
+      "AND group_id #{is_in(@options[:group_id])}"
     end
 
     def trait_join(trait_name, as:)

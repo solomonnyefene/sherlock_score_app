@@ -118,6 +118,16 @@ module Query
       @timezone ||= ActiveSupport::TimeZone.new(@options[:timezone])
     end
 
+    def is_in(values)
+      if values.is_a?(Array)
+        @args.concat(values)
+        "IN (#{Array.new(values.length) { '?' }.join(',')})"
+      else
+        @args << values
+        '= ?'
+      end
+    end
+
     private
 
     def includes
