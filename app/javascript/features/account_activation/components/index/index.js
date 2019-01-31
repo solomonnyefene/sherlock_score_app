@@ -121,9 +121,9 @@ export default class AccountActivation extends React.Component {
     );
   };
 
-  renderCondition = condition => {
+  renderCondition = (condition, index) => {
     return (
-      <div className={styles.condition}>
+      <div key={index} className={styles.condition}>
         <Condition condition={condition} />
       </div>
     );
