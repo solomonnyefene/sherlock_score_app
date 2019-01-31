@@ -51,6 +51,7 @@ GEM
       momentjs-rails (~> 2.8)
       sass-rails (~> 5.0)
       selectize-rails (~> 0.6)
+    anbt-sql-formatter (0.1.0)
     api-ai-ruby (2.1.0)
       http (~> 2.0)
     arel (8.0.0)
@@ -335,6 +336,7 @@ PLATFORMS
 
 DEPENDENCIES
   administrate
+  anbt-sql-formatter
   api-ai-ruby
   bootsnap
   bootstrap (~> 4.1.1)

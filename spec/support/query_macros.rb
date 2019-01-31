@@ -43,7 +43,10 @@ module QueryMacros
   def self.connection
     @used_connection = true
     @connection ||= begin
-      DatabaseFactory.create(TEST_DATABASE, recreate: true)
+
+      Query::Debugger.disable do
+        DatabaseFactory.create(TEST_DATABASE, recreate: true)
+      end
 
       TestConnection.new(
         host: ENV['CLEARDB_HOST'],
@@ -60,8 +63,14 @@ module QueryMacros
 
   def self.run(&_block)
     @used_connection = false
+
     yield
-    @connection.query(TRUNCATE_STATEMENT) if @used_connection
+
+    if @used_connection
+      Query::Debugger.disable do
+        @connection.query(TRUNCATE_STATEMENT)
+      end
+    end
   end
 
   def db

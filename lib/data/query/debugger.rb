@@ -1,3 +1,5 @@
+require 'anbt-sql-formatter/rule'
+require 'anbt-sql-formatter/formatter'
 require 'colorize'
 
 module Query
@@ -5,7 +7,19 @@ module Query
     SLOW_QUERY_THRESHOLD = 0.1
     VERY_SLOW_QUERY_THRESHOLD = 1.0
 
-    DEBUGGER_THRESHOLD = ENV['DEBUGGER_THRESHOLD'].to_f
+    THRESHOLD = ENV['DEBUGGER_THRESHOLD'].to_f
+    PRETTY = ENV.key?('DEBUGGER_PRETTY')
+
+    def self.disable(&_block)
+      @enabled = false
+      yield
+    ensure
+      @enabled = true
+    end
+
+    def self.enabled?
+      defined?(@enabled) && @enabled
+    end
 
     def initialize(sql, args, start_time, failed)
       @sql = sql
@@ -17,7 +31,7 @@ module Query
     def print_summary
       elapsed = Time.now - @start_time
 
-      return unless elapsed >= DEBUGGER_THRESHOLD
+      return unless self.class.enabled? && elapsed >= THRESHOLD
 
       color, background = colors(elapsed)
 
@@ -25,7 +39,7 @@ module Query
 
       pretty_summary = summary.rjust(6).colorize(color: color, background: background)
 
-      puts "[#{pretty_summary}] #{interpolated_args.yellow}"
+      puts "[#{pretty_summary}] #{pretty_sql.yellow}"
     end
 
     private
@@ -40,8 +54,35 @@ module Query
       end
     end
 
-    def interpolated_args
-      @interpolated_args ||= begin
+    def pretty_sql
+      @pretty_sql ||= if PRETTY && sql_with_interpolated_args.length > 100
+                        formatter.format(sql_with_interpolated_args)
+                      else
+                        sql_with_interpolated_args
+                      end
+    end
+
+    def formatter
+      rule = AnbtSql::Rule.new
+      rule.keyword = AnbtSql::Rule::KEYWORD_UPPER_CASE
+      rule.in_values_num = AnbtSql::Rule::ONELINE_IN_VALUES_NUM
+      rule.space_after_comma = true
+      rule.indent_string = '  '
+      rule.kw_plus1_indent_x_nl = []
+      rule.kw_minus1_indent_nl_x_plus1_indent = [
+        'FROM', 'LEFT JOIN', 'INNER JOIN', 'WHERE', 'HAVING', 'ORDER BY', 'GROUP BY'
+      ]
+      rule.kw_nl_x_plus1_indent = []
+      rule.kw_multi_words = ['LEFT JOIN', 'INNER JOIN', 'ORDER BY', 'GROUP BY']
+      rule.function_names.concat(%w[
+        COUNT SUM AVG IF IFNULL CAST GROUP_CONCAT LOWER
+      ])
+
+      AnbtSql::Formatter.new(rule)
+    end
+
+    def sql_with_interpolated_args
+      @sql_with_interpolated_args ||= begin
         sql = @sql.dup
         args = @args.dup
         sql.sub!('?', escape(args.shift)) until args.empty?
