@@ -45,6 +45,10 @@ module Query
       []
     end
 
+    def group
+      @options[:group_by]
+    end
+
     def limit
       @options[:limit]
     end
@@ -69,6 +73,7 @@ module Query
         from: from,
         joins: joins,
         where: where,
+        group: group,
         order: order,
         limit: limit,
         offset: offset
