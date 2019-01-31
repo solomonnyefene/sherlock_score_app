@@ -4,6 +4,10 @@ module Query
 
     def defaults
       {
+        # Whether to filter out users that aren't part of the profile. If this is false,
+        # users outside the profile are included but have NULL scores
+        profile_users_only: true,
+
         # Profile ID to use when fetching scores and other profile-scoped calculations (e.g. last_seen)
         profile_id: nil,
 
@@ -19,6 +23,11 @@ module Query
         # Lookback to use when calculating adoption rate
         adoption_lookback: nil,
 
+        # Whether to omit blacklisted users/groups
+        respect_blacklist: true, # takes precedence over the following two flags
+        respect_user_blacklist: true,
+        respect_group_blacklist: true,
+
         # Optional field to group by
         group_by: nil,
 
@@ -30,6 +39,7 @@ module Query
           active_users_yesterday: false,
           avg_score: false,
           avg_score_yesterday: false,
+          avg_score_last_period: false,
           avg_unique_events: false,
           avg_overall_adoption_rate: false,
           avg_adoption_rate: false
@@ -51,6 +61,8 @@ module Query
 
       select << 'COUNT(*) AS count' if include?(:count)
 
+      select << 'MIN(name) AS name' if include?(:name)
+
       select << count_where('new_today', as: 'new_today') if include?(:new_today)
 
       select << count_where('active', as: 'active_users') if include?(:active_users)
@@ -58,6 +70,7 @@ module Query
 
       select << avg('score', where: 'score > 0', as: 'avg_score') if include?(:avg_score)
       select << avg('score_yesterday', where: 'score_yesterday > 0', as: 'avg_score_yesterday') if include?(:avg_score_yesterday)
+      select << avg('score_last_period', where: 'score_last_period > 0', as: 'avg_score_last_period') if include?(:avg_score_last_period)
 
       select << avg('overall_scored_events', where: 'active', as: 'avg_unique_events') if include?(:avg_unique_events)
 
@@ -83,19 +96,25 @@ module Query
 
     def from
       user_query = Users.new(
+        profile_users_only: @options[:profile_users_only],
         profile_id: @options[:profile_id],
         active: @options[:active],
         segment_id: @options[:segment_id],
         group_id: @options[:group_id],
+        respect_blacklist: @options[:respect_blacklist],
+        respect_user_blacklist: @options[:respect_user_blacklist],
+        respect_group_blacklist: @options[:respect_group_blacklist],
         adoption_lookback: @options[:adoption_lookback],
         timezone: @options[:timezone],
         implicit_sort: false,
         include: {
           id: true,
           group_id: @options[:group_by].to_s == 'group_id',
+          name: include?(:name),
           active: include?(:active_users, :avg_unique_events, :avg_adoption_rate, :avg_overall_adoption_rate),
           score: include?(:avg_score),
           score_yesterday: include?(:active_users_yesterday, :avg_score_yesterday),
+          score_last_period: include?(:avg_score_last_period),
           new_today: include?(:new_today),
           overall_scored_events: include?(:avg_unique_events, :avg_overall_adoption_rate),
           recently_scored_events: include?(:avg_adoption_rate),
