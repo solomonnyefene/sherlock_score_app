@@ -120,7 +120,7 @@ module Query
       select << 'users.id' if include?(:id)
       select << 'users.tracking_id' if include?(:tracking_id)
 
-      select << 'user_calculations.profile_id' if include?(:profile_id)
+      select << 'profile_users.profile_id' if include?(:profile_id)
 
       select << "(#{active?}) AS active" if include?(:active)
 
@@ -186,16 +186,16 @@ module Query
     def joins
       joins = []
 
-      if @options[:profile_users_only]
+      if @options[:profile_users_only] || include?(:profile_id)
         @args << @options[:profile_id]
         joins << %(
-          INNER JOIN profile_users
+          #{@options[:profile_users_only] ? 'INNER' : 'LEFT'} JOIN profile_users
              ON profile_users.user_id = users.id
             AND profile_users.profile_id = ?
         )
       end
 
-      if @options[:active] || include?(:profile_id?, :score, :score_yesterday, :score_last_period, :score_change, :active)
+      if @options[:active] || include?(:score, :score_yesterday, :score_last_period, :score_change, :active)
         @args << @options[:profile_id]
         joins << %(
           LEFT JOIN user_calculations
