@@ -245,11 +245,6 @@ RSpec.describe ReportingDB::SlackbotQueries do
             group2.users(user4)
           end
 
-          context 'when the groups have no name' do
-            # the query can't match by name if the name is missing
-            it_behaves_like :no_results
-          end
-
           context 'when the groups have a name' do
             before do
               group1.traits(name: 'ACME')
@@ -274,8 +269,8 @@ RSpec.describe ReportingDB::SlackbotQueries do
                     id: 2,
                     name: 'xyz',
                     score: 0.125,
-                    score_yesterday: nil,
-                    score_last_period: nil,
+                    score_yesterday: 0.0,
+                    score_last_period: 0.0,
                     score_change: 0.125,
                   }
                 ]
@@ -300,8 +295,8 @@ RSpec.describe ReportingDB::SlackbotQueries do
                     id: 2,
                     name: 'XYZ corporation',
                     score: 0.125,
-                    score_yesterday: nil,
-                    score_last_period: nil,
+                    score_yesterday: 0.0,
+                    score_last_period: 0.0,
                     score_change: 0.125,
                   }
                 ]
@@ -358,8 +353,8 @@ RSpec.describe ReportingDB::SlackbotQueries do
                       id: 2,
                       name: 'XYZ corporation',
                       score: 0.125,
-                      score_yesterday: nil,
-                      score_last_period: nil,
+                      score_yesterday: 0.0,
+                      score_last_period: 0.0,
                       score_change: 0.125,
                     }
                   ]
