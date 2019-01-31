@@ -429,7 +429,7 @@ module Query
     end
 
     def active?
-      'user_calculations.score > 0'
+      'IFNULL(user_calculations.score > 0, FALSE)'
     end
   end
 end
