@@ -41,6 +41,7 @@ module Query
           profile_users: false,
           active_users: false,
           active_users_yesterday: false,
+          total_score: false,
           avg_score: false,
           avg_score_yesterday: false,
           avg_score_last_period: false,
@@ -73,6 +74,8 @@ module Query
       select << count_where('score_yesterday > 0', as: 'active_users_yesterday') if include?(:active_users_yesterday)
 
       select << 'MIN(name) AS name' if include?(:name)
+
+      select << 'IFNULL(SUM(score), 0.0) AS total_score' if include?(:total_score)
 
       select << avg('score', where: 'score > 0', as: 'avg_score') if include?(:avg_score)
       select << avg('score_yesterday', where: 'score_yesterday > 0', as: 'avg_score_yesterday') if include?(:avg_score_yesterday)
@@ -120,7 +123,7 @@ module Query
           group_id: @options[:group_by] == :group_id,
           name: include?(:name),
           active: include?(:active_users, :avg_unique_events, :avg_adoption_rate, :avg_overall_adoption_rate),
-          score: include?(:avg_score),
+          score: include?(:avg_score, :total_score),
           score_yesterday: include?(:active_users_yesterday, :avg_score_yesterday),
           score_last_period: include?(:avg_score_last_period),
           new_today: include?(:new_users_today),

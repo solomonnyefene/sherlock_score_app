@@ -64,6 +64,7 @@ module Query
           score_yesterday: false,
           score_last_period: false,
           score_change: false,
+          total_score: false,
           segments: false
         }
       }
@@ -97,9 +98,11 @@ module Query
       select << 'CAST(IFNULL(user_summary.profile_users, 0) AS UNSIGNED) AS profile_users' if include?(:profile_users)
       select << 'CAST(IFNULL(user_summary.active_users, 0) AS UNSIGNED) AS active_users' if include?(:active_users)
 
+      select << 'IFNULL(user_summary.total_score, 0.0) AS total_score' if include?(:total_score)
+
       if include?(:active_user_percentage)
         # FIXME: is this correct?
-        compare_to = @options[:profile_groups_only] ? 'profile_users' : 'total_users'
+        compare_to = @options[:profile_id] ? 'profile_users' : 'total_users'
         select << "IFNULL(user_summary.active_users / user_summary.#{compare_to}, 0.0) AS active_user_percentage"
       end
 
@@ -138,6 +141,7 @@ module Query
             profile_users: include?(:profile_users) || @options[:profile_groups_only],
             active_users: include?(:active_users, :active_user_percentage) || @options[:active],
             name: user_scoped_name? && (include?(:name) || @options[:matches]),
+            total_score: include?(:total_score),
             avg_score: include?(:score, :score_change),
             avg_score_yesterday: include?(:score_yesterday),
             avg_score_last_period: include?(:score_last_period)
