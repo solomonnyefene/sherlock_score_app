@@ -53,14 +53,14 @@ module Query
     def check
       super
 
-      group_by = @options[:group_by]
-      raise 'invalid field to group by' if group_by && group_by.to_s != 'group_id'
+      group_by = @options[:group_by] = @options[:group_by]&.to_sym
+      raise 'invalid field to group by' unless group_by == :group_id
     end
 
     def select
       select = []
 
-      select << @options[:group_by] if @options[:group_by]
+      select << @options[:group_by].to_s if @options[:group_by]
 
       select << 'COUNT(*) AS count' if include?(:count)
 
@@ -113,7 +113,7 @@ module Query
         implicit_sort: false,
         include: {
           id: true,
-          group_id: @options[:group_by].to_s == 'group_id',
+          group_id: @options[:group_by] == :group_id,
           name: include?(:name),
           active: include?(:active_users, :avg_unique_events, :avg_adoption_rate, :avg_overall_adoption_rate),
           score: include?(:avg_score),
