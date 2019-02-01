@@ -2,6 +2,7 @@ module ReportingDB
   module IntegrationWorkerQueries
     def all_users(profile_id:)
       Query::Factory.new(self).users(
+        profile_users_only: true,
         profile_id: profile_id,
         include: {
           id: true,

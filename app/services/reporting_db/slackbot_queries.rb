@@ -4,6 +4,7 @@ module ReportingDB
 
     def search_globally_for(query, profile_id, limit: 5, **_options)
       Query::Factory.new(self).users(
+        profile_users_only: true,
         profile_id: profile_id,
         matches: query,
         respect_blacklist: false,

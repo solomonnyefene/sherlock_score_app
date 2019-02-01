@@ -48,8 +48,8 @@ module ReportingDB
 
     def preview_user_segment(profile_id:, subquery:, limit: 50, **_options)
       Query::Factory.new(self).users(
-        profile_id: profile_id,
         profile_users_only: false,
+        profile_id: profile_id,
         semijoin: subquery,
         include: {
           id: true,

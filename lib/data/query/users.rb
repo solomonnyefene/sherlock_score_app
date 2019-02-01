@@ -20,7 +20,7 @@ module Query
       {
         # Whether to filter out users that aren't part of the profile. If this is false,
         # users outside the profile are included but have NULL scores
-        profile_users_only: true,
+        profile_users_only: false,
 
         # Only include active users (with current score > 0)
         active: false,

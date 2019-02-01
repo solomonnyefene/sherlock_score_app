@@ -4,6 +4,7 @@ module ReportingDB
 
     def users(profile_id:, by: 'score', order: 'DESC', limit: 50, offset: 0, segment_id: nil, active_users: false, user_id: nil, group_id: nil)
       Query::Factory.new(self).users(
+        profile_users_only: true,
         profile_id: profile_id,
         segment_id: segment_id,
         group_id: group_id,
@@ -73,6 +74,7 @@ module ReportingDB
 
     def user_stats(profile_id, lookback, segment_id: nil, active_users: false)
       Query::Factory.new(self).user_summary(
+        profile_users_only: true,
         profile_id: profile_id,
         adoption_lookback: lookback,
         segment_id: segment_id,
@@ -92,6 +94,7 @@ module ReportingDB
 
     def count_users(profile_id:, segment_id: nil, active_users: false, group_id: nil)
       Query::Factory.new(self).user_summary(
+        profile_users_only: true,
         profile_id: profile_id,
         segment_id: segment_id,
         group_id: group_id,
@@ -104,6 +107,7 @@ module ReportingDB
 
     def count_new_users(profile_id:, segment_id: nil)
       Query::Factory.new(self).user_summary(
+        profile_users_only: true,
         profile_id: profile_id,
         segment_id: segment_id,
         timezone: @timezone,

@@ -14,6 +14,7 @@ module ReportingDB
 
     def top_active_users(profile_id, limit: 10, **_options)
       Query::Factory.new(self).users(
+        profile_users_only: true,
         profile_id: profile_id,
         active: true,
         include: {
@@ -35,6 +36,7 @@ module ReportingDB
 
     def top_active_users_by_event(event_id, profile_id:, lookback: 7, limit: 50)
       Query::Factory.new(self).users(
+        profile_users_only: true,
         profile_id: profile_id,
         event_id: event_id,
         event_lookback: lookback.to_i,

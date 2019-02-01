@@ -28,6 +28,7 @@ module ReportingDB
       # note: we only consider events from a scoring profile. "Last seen" is a misnomer; we show
       # "Last active" to the user
       Query::Factory.new(self).users(
+        profile_users_only: false,
         user_id: user_id,
         respect_blacklist: false,
         profile_id: profile_id,
