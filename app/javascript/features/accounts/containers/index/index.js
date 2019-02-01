@@ -6,6 +6,7 @@ import get from 'lodash/get';
 import find from 'lodash/find';
 import QueryString from 'query-string';
 import { injectStores } from 'lib/stores';
+import MaterialIcon from 'material-icons-react';
 
 import Stats from 'features/accounts/containers/index/stats';
 import Heading from 'components/layout/heading';
@@ -358,6 +359,7 @@ class Accounts extends React.Component {
               onClick={this.handleAccountActivation}
             >
               Account activation
+              <MaterialIcon icon="settings" size={20} color="#ACACAC" />
             </a>
           </div>
         }
