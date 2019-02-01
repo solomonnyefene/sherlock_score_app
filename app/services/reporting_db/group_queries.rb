@@ -143,7 +143,6 @@ module ReportingDB
               COUNT(DISTINCT event_id) AS count
             FROM user_event_scores_by_day
             WHERE days_since_epoch >= #{today} - ?
-              AND days_since_epoch < #{today}
               AND profile_id = ?
             GROUP BY user_id
           ) event_counts_by_day USING (user_id)
