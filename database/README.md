@@ -20,9 +20,9 @@ Host hello.sherlockscore.com
     IdentityFile ~/.ssh/sherlock.key
 ```
 
-### Credentials
+#### Credentials
 
-A username and password is required for production databases. Ask @ops for access.
+The scripts will ask for read-only credentials for the production databases. Ask @ops for access.
 
 ### App database
 
@@ -34,7 +34,7 @@ $ ./database/import-app-database.sh
 
 Enter the username and password when prompted.
 
-This will drop and recreate the local `score-app-rails_development` PostgreSQL database. **Local state will be lost.**
+This will drop and recreate the local `sherlock_app` MySQL database. **Local state will be lost.**
 
 Imported password hashes won't be valid in your local environment. To update a password (in order to impersonate a user):
 
@@ -50,7 +50,7 @@ Make sure the password meets the app requirements (for example, a minimum of 8 c
 To import a production reporting database:
 
 ```console
-$ ./database/import-reporting-database.sh <NAME>
+$ ./database/import-reporting-database.sh <DATABASE_NAME>
 ```
 
 Enter the username and password when prompted.

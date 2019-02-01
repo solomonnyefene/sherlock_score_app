@@ -1,20 +1,24 @@
 #!/bin/bash
 
-HOST=score-pgdb.spacepencil.net
-DATABASE=scoreapp
+HOST=app-db-slave.infra.sherlockscore.com
 
-printf "Enter username: "
-read USER
+if [ -z ${MYSQL_PASSWORD+x} ]; then
+  printf "Enter password: "
+  read MYSQL_PASSWORD
+fi
 
-LOCAL_USER="$(whoami)"
-LOCAL_DATABASE=score-app-rails_development
+LOCAL_USER=root
+LOCAL_DATABASE=sherlock_app
 
 set -ex
 
-psql -U "$LOCAL_USER" -c "DROP DATABASE IF EXISTS \"$LOCAL_DATABASE\""
-psql -U "$LOCAL_USER" -c "CREATE DATABASE \"$LOCAL_DATABASE\""
+mysql -u "$LOCAL_USER" -e "DROP DATABASE IF EXISTS $LOCAL_DATABASE"
+mysql -u "$LOCAL_USER" -e "CREATE DATABASE $LOCAL_DATABASE"
 
-ssh -C hello.sherlockscore.com pg_dump -U "$USER" -h "$HOST" "$DATABASE" \
-  | sed -e "s/$USER/$LOCAL_USER/g" \
-  | egrep -v '^(REVOKE|GRANT)' \
-  | psql -U "$LOCAL_USER" "$LOCAL_DATABASE"
+ssh -C hello.sherlockscore.com \
+    mysqldump \
+      -u dev_ro -h "$HOST" -p"$MYSQL_PASSWORD" \
+      --quick --skip-add-drop-table --skip-add-locks --skip-comments --skip-lock-tables \
+      sherlockapp \
+  | grep -v DEFINER= \
+  | mysql -u "$LOCAL_USER" "$LOCAL_DATABASE"
