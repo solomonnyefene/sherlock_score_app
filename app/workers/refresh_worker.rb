@@ -5,7 +5,7 @@ class RefreshWorker
 
   def perform(score_id)
     score = Score.find(score_id)
-    return unless score
+    return unless score&.account&.subscription&.in_good_standing?
 
     Refreshers::ProfileUsers.refresh(score)
     Refreshers::Score.refresh(score)
