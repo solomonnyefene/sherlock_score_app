@@ -32,7 +32,7 @@ To import the production app database:
 $ ./database/import-app-database.sh
 ```
 
-Enter the username and password when prompted.
+Enter the password when prompted.
 
 This will drop and recreate the local `sherlock_app` MySQL database. **Local state will be lost.**
 
@@ -53,7 +53,7 @@ To import a production reporting database:
 $ ./database/import-reporting-database.sh <DATABASE_NAME>
 ```
 
-Enter the username and password when prompted.
+Enter the password when prompted.
 
 For example, to import `sherlock_data_67bb42ddb8fcbbeb403db4a2f0fd1cb2d3e7e637` ([product #19](https://app.sherlockscore.com/admin/products/19)):
 
