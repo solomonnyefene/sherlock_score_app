@@ -12,6 +12,7 @@ module Query
       score_yesterday
       score_last_period
       score_change
+      first_seen
       last_seen
     ].freeze
 
@@ -71,6 +72,7 @@ module Query
           score_last_period: false,
           score_change: false,
           total_score: false,
+          first_seen: false,
           last_seen: false,
           segments: false
         }
@@ -121,6 +123,9 @@ module Query
         select << 'IFNULL(user_summary.avg_score - user_summary.avg_score_yesterday, 0.0) AS score_change'
       end
 
+      if include?(:first_seen)
+        select << "IFNULL(#{tenure('created_at_trait.last_value')}, user_summary.first_seen) AS first_seen"
+      end
       select << 'user_summary.last_seen' if include?(:last_seen)
 
       select << 'group_segments.segments' if include?(:segments)
@@ -154,6 +159,7 @@ module Query
             avg_score: include?(:score, :score_change),
             avg_score_yesterday: include?(:score_yesterday),
             avg_score_last_period: include?(:score_last_period),
+            first_seen: include?(:first_seen),
             last_seen: include?(:last_seen)
           }
         )
@@ -177,6 +183,10 @@ module Query
 
       if (include?(:name) || @options[:matches]) && !user_scoped_name?
         joins << trait_join(@options[:name_trait], as: :name_trait)
+      end
+
+      if include?(:first_seen)
+        joins << trait_join('created_at', as: :created_at_trait)
       end
 
       joins

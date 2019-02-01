@@ -46,6 +46,7 @@ module Query
           avg_score_yesterday: false,
           avg_score_last_period: false,
           avg_unique_events: false,
+          first_seen: false,
           last_seen: false,
           avg_overall_adoption_rate: false,
           avg_adoption_rate: false,
@@ -84,6 +85,7 @@ module Query
 
       select << avg('overall_scored_events', where: 'active', as: 'avg_unique_events') if include?(:avg_unique_events)
 
+      select << 'MIN(user_list.first_seen) AS first_seen' if include?(:first_seen)
       select << 'MAX(user_list.last_seen) AS last_seen' if include?(:last_seen)
 
       if include?(:avg_overall_adoption_rate)
@@ -125,6 +127,7 @@ module Query
           profile_id: include?(:profile_users),
           group_id: @options[:group_by] == :group_id,
           name: include?(:name),
+          first_seen: include?(:first_seen),
           last_seen: include?(:last_seen),
           active: include?(:active_users, :avg_unique_events, :avg_adoption_rate, :avg_overall_adoption_rate),
           score: include?(:avg_score, :total_score),

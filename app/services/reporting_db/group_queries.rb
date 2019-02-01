@@ -282,28 +282,14 @@ module ReportingDB
     end
 
     def group_first_seen(group_id)
-      # FIXME: should blacklisted users be excluded?
-      query(%[
-        SELECT
-          IFNULL(
-            #{tenure_expr('tv.value')},
-            (
-              SELECT MIN(#{tenure_expr('tv.value')}) AS min_created_at
-              FROM user_groups
-              INNER JOIN user_trait_values utv
-                 ON utv.user_id = user_groups.user_id
-                AND utv.trait_id = (SELECT id FROM user_traits WHERE name = '#{CREATED_AT_TRAIT}')
-              INNER JOIN trait_values tv ON tv.id = last_value_id
-              WHERE group_id = ?
-            )
-          ) AS first_seen
-        FROM groups
-        LEFT JOIN group_trait_values gtv
-           ON gtv.group_id = groups.id
-          AND gtv.trait_id = (SELECT id FROM group_traits WHERE name = '#{CREATED_AT_TRAIT}')
-        LEFT JOIN trait_values tv ON tv.id = last_value_id
-        WHERE groups.id = ?
-      ], group_id, group_id).first&.values&.first
+      Query::Factory.new(self).groups(
+        profile_groups_only: false,
+        respect_group_blacklist: false,
+        group_id: group_id,
+        include: {
+          first_seen: true
+        }
+      ).pluck_first('first_seen')
     end
 
     def group_last_seen(group_id, profile_id)
