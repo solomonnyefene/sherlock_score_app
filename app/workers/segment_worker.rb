@@ -1,6 +1,7 @@
 class SegmentWorker
-
   include Sidekiq::Worker
+
+  sidekiq_options queue: 'background'
 
   attr_reader :result, :api
 
