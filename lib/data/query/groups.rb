@@ -189,7 +189,7 @@ module Query
 
       if include?(*FIELDS_THAT_NEED_USERS) || options?(:active, :profile_groups_only) || user_scoped_name?
         user_summary = UserSummary.new(
-          profile_users_only: false,
+          profile_users_only: @options[:profile_groups_only],
           profile_id: @options[:profile_id],
           group_id: @options[:group_id],
           respect_blacklist: @options[:respect_blacklist],

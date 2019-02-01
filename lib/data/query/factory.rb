@@ -16,6 +16,10 @@ module Query
       wrap(Groups.new(options))
     end
 
+    def group_summary(**options)
+      wrap(GroupSummary.new(options))
+    end
+
     private
 
     def wrap(query)

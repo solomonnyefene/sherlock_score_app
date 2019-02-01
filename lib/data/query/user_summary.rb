@@ -6,7 +6,7 @@ module Query
       {
         # Whether to filter out users that aren't part of the profile. If this is false,
         # users outside the profile are included but have NULL scores
-        profile_users_only: true,
+        profile_users_only: false,
 
         # Profile ID to use when fetching scores and other profile-scoped calculations (e.g. last_seen)
         profile_id: nil,

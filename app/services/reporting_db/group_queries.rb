@@ -181,33 +181,15 @@ module ReportingDB
     end
 
     def count_groups(profile_id:, segment_id: nil, active_groups: false)
-      # FIXME: should groups with no users be counted?
-      # FIXME: should groups made up of only backlisted users be counted?
-
-      active = 'AND score > 0' if active_groups
-
-      segment = if segment_id
-                  %[
-                    AND group_id IN (
-                      SELECT group_id
-                      FROM segment_current_groups
-                      WHERE segment_id = #{escape(segment_id)}
-                        AND profile_id = #{escape(profile_id)}
-                    )
-                  ]
-                end
-
-      query(%[
-        SELECT COUNT(DISTINCT group_id)
-        FROM user_groups
-        INNER JOIN profile_users USING (user_id)
-        LEFT JOIN user_calculations USING (user_id, profile_id)
-        WHERE profile_id = ?
-          AND user_id NOT IN (#{BLACKLISTED_USERS})
-          AND group_id NOT IN (#{BLACKLISTED_GROUPS})
-          #{active}
-          #{segment}
-      ], profile_id).first.values.first.to_i
+      Query::Factory.new(self).group_summary(
+        profile_groups_only: true,
+        profile_id: profile_id,
+        segment_id: segment_id,
+        active: active_groups,
+        include: {
+          total_groups: true
+        }
+      ).pluck_first('total_groups')
     end
 
     def top_groups_by_event(event_id:, profile_id:, display_trait:, trait_scope:, lookback: 7, limit: 20)
