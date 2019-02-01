@@ -64,7 +64,11 @@ module ReportingDB
           overall_scored_events: true,
           recently_scored_events: true
         }
-      ).first
+      ).first || {
+        scoring_profile_events: 0,
+        overall_scored_events: 0,
+        recently_scored_events: 0
+      }
     end
 
     def user_stats(profile_id, lookback, segment_id: nil, active_users: false)

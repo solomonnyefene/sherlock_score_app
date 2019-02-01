@@ -56,34 +56,23 @@ module ReportingDB
     end
 
     def group_adoption_rate(profile_id, group_id, lookback)
-      # FIXME: should this include events from today?
-      query(%[
-        SELECT
-          COUNT(DISTINCT event_weights.event_id) AS scoring_profile_events,
-          COUNT(DISTINCT event_counts.event_id) AS overall_scored_events,
-          COUNT(DISTINCT recent_event_counts.event_id) AS recently_scored_events
-        FROM event_weights
-        LEFT JOIN user_event_counts_by_day recent_event_counts
-          ON event_weights.event_id = recent_event_counts.event_id
-          AND days_since_epoch >= #{today} - ?
-          AND recent_event_counts.user_id IN (
-            SELECT user_id
-            FROM user_groups
-            WHERE group_id = ?
-              AND user_id NOT IN (#{BLACKLISTED_USERS})
-              AND group_id NOT IN (#{BLACKLISTED_GROUPS})
-          )
-        LEFT JOIN user_event_counts_all_time event_counts
-          ON event_weights.event_id = event_counts.event_id
-          AND event_counts.user_id IN (
-            SELECT user_id
-            FROM user_groups
-            WHERE group_id = ?
-              AND user_id NOT IN (#{BLACKLISTED_USERS})
-              AND group_id NOT IN (#{BLACKLISTED_GROUPS})
-          )
-        WHERE profile_id = ?
-      ], lookback, group_id, group_id, profile_id).first
+      Query::Factory.new(self).groups(
+        profile_groups_only: false,
+        profile_id: profile_id,
+        group_id: group_id,
+        adoption_lookback: lookback.to_i,
+        timezone: @timezone,
+        respect_group_blacklist: false,
+        include: {
+          scoring_profile_events: true,
+          overall_scored_events: true,
+          recently_scored_events: true
+        }
+      ).first || {
+        scoring_profile_events: 0,
+        overall_scored_events: 0,
+        recently_scored_events: 0
+      }
     end
 
     def group_stats(profile_id, lookback, segment_id: nil, active_groups: false)

@@ -388,11 +388,15 @@ module Query
         order << "#{field} #{@options[:desc] ? 'DESC' : ''}"
       end
 
-      order << ['users.id'] if @options[:implicit_sort]
+      order << ['users.id'] if @options[:implicit_sort] && !single_user?
       order
     end
 
     private
+
+    def single_user?
+      @options[:user_id] && !@options[:user_id].is_a?(Array)
+    end
 
     def inline_user_filter
       # this is a performance optimization for nested subqueries

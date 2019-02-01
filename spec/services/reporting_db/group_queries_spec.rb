@@ -663,11 +663,11 @@ RSpec.describe ReportingDB::GroupQueries do
                 context 'when the group is blacklisted' do
                   before { group.blacklist }
 
-                  it 'is omitted from results' do
+                  it 'is included in results' do
                     expect(subject).to eq(
                       scoring_profile_events: 4,
-                      overall_scored_events: 0,
-                      recently_scored_events: 0
+                      overall_scored_events: 3,
+                      recently_scored_events: 1
                     )
                   end
                 end

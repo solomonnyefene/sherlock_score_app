@@ -2,6 +2,13 @@ module Query
   class Groups < ::Query::Query
     protected
 
+    FIELDS_THAT_NEED_PROFILE = %i[
+      segments
+      overall_scored_events
+      recently_scored_events
+      scoring_profile_events
+    ].freeze
+
     FIELDS_THAT_NEED_USERS = %i[
       total_users
       profile_users
@@ -56,9 +63,15 @@ module Query
         # Only include groups that are present in the specified semijoin query
         semijoin: nil,
 
+        # Lookback to use when calculating adoption rate
+        adoption_lookback: nil,
+
         # Optional field to order by
         order_by: nil,
         desc: true,
+
+        # Whether to secondary sort by group ID
+        implicit_sort: true,
 
         # Optional pagination options
         limit: nil,
@@ -81,6 +94,9 @@ module Query
           first_seen: false,
           last_seen: false,
           event_count: false,
+          scoring_profile_events: false,
+          overall_scored_events: false,
+          recently_scored_events: false,
           segments: false
         }
       }
@@ -89,7 +105,7 @@ module Query
     def check
       super
 
-      if @options[:segment_id] || include?(:segments)
+      if include?(*FIELDS_THAT_NEED_PROFILE) || options?(:segment_id)
         raise 'a profile ID is required' unless @options[:profile_id]
       end
 
@@ -97,6 +113,10 @@ module Query
         raise 'missing name trait scope' unless @options[:name_trait_scope]
         scope = @options[:name_trait_scope] = @options[:name_trait_scope].to_sym
         raise 'invalid name trait scope' unless %i[user group].include?(scope)
+      end
+
+      if include?(:recently_scored_events)
+        raise 'an adoption rate lookback is required' unless @options[:adoption_lookback]
       end
 
       order_by = @options[:order_by]
@@ -139,6 +159,19 @@ module Query
 
       if include?(:event_count) && @options[:event_id]
         select << 'CAST(IFNULL(event_count.count, 0) AS UNSIGNED) AS event_count'
+      end
+
+      if include?(:scoring_profile_events)
+        @args << @options[:profile_id]
+        select << '(SELECT COUNT(*) FROM event_weights WHERE profile_id = ?) AS scoring_profile_events'
+      end
+
+      if include?(:overall_scored_events)
+        select << 'CAST(IFNULL(overall_scored_events.count, 0) AS UNSIGNED) AS overall_scored_events'
+      end
+
+      if include?(:recently_scored_events)
+        select << 'CAST(IFNULL(recently_scored_events.count, 0) AS UNSIGNED) AS recently_scored_events'
       end
 
       select
@@ -204,10 +237,6 @@ module Query
         @args << @options[:event_id]
         event_lookback = @options[:event_lookback]
 
-        blacklist_antijoin = if @options[:respect_blacklist] && @options[:respect_user_blacklist]
-                               "AND user_id NOT IN (#{blacklisted_users})"
-                             end
-
         if event_lookback
           @args << event_lookback
           joins << %(
@@ -218,8 +247,8 @@ module Query
               WHERE event_id = ?
                 AND days_since_epoch >= #{today} - ?
                 #{event_lookback.positive? ? "AND days_since_epoch < #{today}" : ''}
-                #{blacklist_antijoin}
                 #{inline_group_filter}
+                #{inline_user_blacklist_antijoin}
               GROUP BY 1
             ) event_count ON event_count.group_id = groups.id
           )
@@ -230,12 +259,46 @@ module Query
               FROM user_event_counts_all_time
               INNER JOIN user_groups USING (user_id)
               WHERE event_id = ?
-                #{blacklist_antijoin}
                 #{inline_group_filter}
+                #{inline_user_blacklist_antijoin}
               GROUP BY 1
             ) event_count ON event_count.group_id = groups.id
           )
         end
+      end
+
+      if include?(:overall_scored_events)
+        @args << @options[:profile_id]
+        joins << %(
+          LEFT JOIN (
+            SELECT group_id, COUNT(DISTINCT event_id) AS count
+            FROM user_event_counts_all_time
+            INNER JOIN event_weights USING (event_id)
+            INNER JOIN user_groups USING (user_id)
+            WHERE profile_id = ?
+              #{inline_group_filter}
+              #{inline_user_blacklist_antijoin}
+            GROUP BY 1
+          ) overall_scored_events ON overall_scored_events.group_id = groups.id
+        )
+      end
+
+      if include?(:recently_scored_events)
+        @args << @options[:profile_id]
+        @args << @options[:adoption_lookback]
+        joins << %(
+          LEFT JOIN (
+            SELECT group_id, COUNT(DISTINCT event_id) AS count
+            FROM user_event_counts_by_day
+            INNER JOIN event_weights USING (event_id)
+            INNER JOIN user_groups USING (user_id)
+            WHERE profile_id = ?
+              AND days_since_epoch >= #{today} - ?
+              #{inline_group_filter}
+              #{inline_user_blacklist_antijoin}
+            GROUP BY 1
+          ) recently_scored_events ON recently_scored_events.group_id = groups.id
+        )
       end
 
       joins
@@ -284,11 +347,15 @@ module Query
         order << "#{field} #{@options[:desc] ? 'DESC' : ''}"
       end
 
-      order << ['groups.id']
+      order << ['groups.id'] if @options[:implicit_sort] && !single_group?
       order
     end
 
     private
+
+    def single_group?
+      @options[:group_id] && !@options[:group_id].is_a?(Array)
+    end
 
     def user_scoped_name?
       include?(:name) && @options[:name_trait_scope] == :user
@@ -296,6 +363,12 @@ module Query
 
     def name_field
       user_scoped_name? ? 'user_summary.name' : 'name_trait.last_value'
+    end
+
+    def inline_user_blacklist_antijoin
+      return unless @options[:respect_blacklist] && @options[:respect_user_blacklist]
+
+      "AND user_id NOT IN (#{blacklisted_users})"
     end
 
     def inline_group_filter

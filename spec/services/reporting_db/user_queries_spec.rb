@@ -468,7 +468,11 @@ RSpec.describe ReportingDB::UserQueries do
       let(:user) { double(:user, id: 1) }
 
       it 'is a set of zero counts' do
-        expect(subject).to be_nil
+        expect(subject).to eq(
+          scoring_profile_events: 0,
+          overall_scored_events: 0,
+          recently_scored_events: 0
+        )
       end
 
       context 'when the user exists and is active' do
