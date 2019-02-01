@@ -97,7 +97,8 @@ module Query
           scoring_profile_events: false,
           overall_scored_events: false,
           recently_scored_events: false,
-          segments: false
+          segments: false,
+          blacklisted: false
         }
       }
     end
@@ -173,6 +174,8 @@ module Query
       if include?(:recently_scored_events)
         select << 'CAST(IFNULL(recently_scored_events.count, 0) AS UNSIGNED) AS recently_scored_events'
       end
+
+      select << 'IFNULL(blacklisted_groups.group_id, FALSE) AS blacklisted' if include?(:blacklisted)
 
       select
     end
@@ -301,6 +304,10 @@ module Query
         )
       end
 
+      if (@options[:respect_blacklist] && @options[:respect_group_blacklist]) || include?(:blacklisted)
+        joins << "LEFT JOIN (#{blacklisted_groups}) blacklisted_groups ON blacklisted_groups.group_id = groups.id"
+      end
+
       joins
     end
 
@@ -328,7 +335,7 @@ module Query
       where << "groups.id IN (#{@options[:semijoin]})" if @options[:semijoin]
 
       if @options[:respect_blacklist] && @options[:respect_group_blacklist]
-        where << "groups.id NOT IN (#{blacklisted_groups})"
+        where << 'NOT IFNULL(blacklisted_groups.group_id, FALSE)'
       end
 
       where << 'user_summary.active_users > 0' if @options[:active]
