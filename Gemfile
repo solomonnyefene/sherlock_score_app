@@ -1,7 +1,6 @@
 source 'https://rubygems.org'
 
 gem 'rails', '~> 5.1'
-gem 'pg', '~> 0.18'
 gem 'mysql2', '~> 0.5.2'
 
 gem 'administrate'

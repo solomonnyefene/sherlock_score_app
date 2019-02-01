@@ -32,9 +32,7 @@ module Slackbot
       end
 
       def connection_authorization
-        @connection_authorization ||= ConnectionAuthorization.where(
-          "metadata ->> 'team_id' = '#{message.team_id}'"
-        ).first
+        @connection_authorization ||= ConnectionAuthorization.for_team_id(message.team_id).first
       end
 
       def score

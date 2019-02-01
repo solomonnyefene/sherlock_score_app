@@ -6,8 +6,7 @@ class TrialExpiredWorker
 
   def perform
     Subscription.where(%[
-      subscriptions.trial_end > TIMESTAMP 'yesterday'
-      AND subscriptions.trial_end < TIMESTAMP 'today'
+      DATE(subscriptions.trial_end) = DATE(DATE_SUB(NOW(), INTERVAL 1 DAY))
     ]).each do |subscription|
       next unless subscription&.account&.users&.any?
 

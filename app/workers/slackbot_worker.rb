@@ -33,9 +33,7 @@ class SlackbotWorker
   end
 
   def connection_authorization
-    @connection_authorization ||= ConnectionAuthorization.where(
-      "metadata ->> 'team_id' = '#{request_params[:team_id]}'"
-    ).first
+    @connection_authorization ||= ConnectionAuthorization.for_team_id(request_params[:team_id]).first
   end
 
   def product
