@@ -2,11 +2,10 @@ require 'rails_helper'
 
 RSpec.describe ScoresController do
   let(:json) { Oj.load(response.body, symbol_keys: true) }
-  let(:user) { create(:user, :registered) }
-  let(:product) { create(:product) }
+  let!(:user) { create(:user, :registered) }
+  let(:product) { user.products.first }
 
   before do
-    create(:subscription, account: product.account, status: 'active')
     fixtures.event('visited site')
   end
 
@@ -296,8 +295,6 @@ RSpec.describe ScoresController do
       end
 
       context 'when score exists' do
-        let(:score) { create(:score, product: product) }
-
         subject do
           put "/products/#{product.id}/scores/#{score.id}", params: params, as: :json
         end
@@ -305,18 +302,17 @@ RSpec.describe ScoresController do
         context 'when score does not belong to the user' do
           let(:score) { create(:score) }
 
-          it 'returns a 403' do
+          it 'returns a 404 Not Found' do
             subject
 
             expect(json).to eq(
-              status: 403,
-              messages: ['You are not authorized to access this page.']
+              status: 404,
+              messages: ["Couldn't find Score"]
             )
           end
         end
 
         context 'when score belongs to the user' do
-          let(:product) { user.products.first }
           let(:score) { create(:score, product: product) }
 
           context 'when score is valid' do

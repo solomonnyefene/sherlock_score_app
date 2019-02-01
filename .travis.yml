@@ -8,10 +8,6 @@ branches:
 
 services:
   - mysql
-  - postgresql
-
-addons:
-  postgresql: "9.6"
 
 language: ruby
 cache: bundler
@@ -29,5 +25,4 @@ notifications:
 
 env:
   global:
-  - PGPORT=5433
   - RAILS_ENV=test
