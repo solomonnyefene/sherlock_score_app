@@ -1175,7 +1175,7 @@ RSpec.describe ReportingDB::GroupQueries do
         context 'when the users are active' do
           before do
             user1
-              .events_by_day(page_view: [0, -1, -3, -8], signed_up: -3)
+              .events_by_day(page_view: [0, -1, -3, -8], signed_up: 0)
               .score(profile.id, raw_score: 1200, score: 0.5, score_yesterday: 0.25, score_last_period: 0.125, score_change: 0.25)
 
             user2
@@ -1223,7 +1223,7 @@ RSpec.describe ReportingDB::GroupQueries do
                     {
                       id: 1,
                       name: nil,
-                      count: 4,
+                      count: 3,
                       score: 0.375,
                       score_yesterday: 0.3125,
                       score_last_period: 0.125,
@@ -1235,7 +1235,7 @@ RSpec.describe ReportingDB::GroupQueries do
                       count: 3,
                       score: 0.25,
                       score_yesterday: 0.375,
-                      score_last_period: 0,
+                      score_last_period: 0.0,
                       score_change: -0.125
                     }
                   ]
@@ -1277,10 +1277,10 @@ RSpec.describe ReportingDB::GroupQueries do
                         id: 1,
                         name: nil,
                         count: 1,
-                        score: 0.5,
-                        score_yesterday: 0.25,
+                        score: 0.375,
+                        score_yesterday: 0.3125,
                         score_last_period: 0.125,
-                        score_change: 0.25
+                        score_change: 0.0625
                       }
                     ]
                   end
@@ -1294,7 +1294,7 @@ RSpec.describe ReportingDB::GroupQueries do
                       {
                         id: 1,
                         name: nil,
-                        count: 4,
+                        count: 3,
                         score: 0.375,
                         score_yesterday: 0.3125,
                         score_last_period: 0.125,
@@ -1353,16 +1353,18 @@ RSpec.describe ReportingDB::GroupQueries do
               context 'when counting sign ups' do
                 let(:event_id) { signed_up.id }
 
+                let(:lookback) { 0 }
+
                 it 'is a list of groups' do
                   expect(subject).to eq [
                     {
                       id: 1,
                       name: nil,
                       count: 1,
-                      score: 0.5,
-                      score_yesterday: 0.25,
+                      score: 0.375,
+                      score_yesterday: 0.3125,
                       score_last_period: 0.125,
-                      score_change: 0.25
+                      score_change: 0.0625
                     },
                     {
                       id: 2,

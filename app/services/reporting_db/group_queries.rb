@@ -223,40 +223,30 @@ module ReportingDB
     end
 
     def top_groups_by_event(event_id:, profile_id:, display_trait:, trait_scope:, lookback: 7, limit: 20)
-      # FIXME: today should not be included if lookback > 0
-
-      query(%[
-        SELECT
-          user_groups.group_id AS id,
-          MIN(#{trait_scope}_name.last_value) AS name,
-          CAST(SUM(event_counts.count) AS UNSIGNED) AS count,
-          IFNULL(AVG(IF(score > 0, score, NULL)), 0.0) AS score,
-          IFNULL(AVG(IF(score_yesterday > 0, score_yesterday, NULL)), 0.0) AS score_yesterday,
-          IFNULL(AVG(IF(score_last_period > 0, score_last_period, NULL)), 0.0) AS score_last_period,
-          IFNULL(AVG(IF(score > 0, score, NULL)), 0.0) - IFNULL(AVG(IF(score_yesterday > 0, score_yesterday, NULL)), 0.0) AS score_change
-        FROM user_groups
-        INNER JOIN profile_users USING (user_id)
-        LEFT JOIN user_calculations USING (user_id, profile_id)
-        INNER JOIN (
-          SELECT user_id, SUM(count) AS count
-          FROM user_event_counts_by_day
-          WHERE event_id = ?
-            AND days_since_epoch >= #{today} - ?
-          GROUP BY 1
-        ) event_counts USING (user_id)
-        LEFT JOIN user_traits_with_values user_name
-          ON user_name.user_id = user_groups.user_id
-         AND user_name.trait_name = ?
-        LEFT JOIN group_traits_with_values group_name
-          ON group_name.group_id = user_groups.group_id
-          AND group_name.trait_name = ?
-        WHERE profile_id = ?
-          AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
-          AND user_groups.group_id NOT IN (#{BLACKLISTED_GROUPS})
-        GROUP BY user_groups.group_id
-        ORDER BY count DESC, id
-        LIMIT ?
-      ], event_id, lookback, display_trait, display_trait, profile_id, limit).to_a
+      Query::Factory.new(self).groups(
+        profile_id: profile_id,
+        name_trait: display_trait,
+        name_trait_scope: trait_scope,
+        event_id: event_id,
+        event_lookback: lookback.to_i,
+        timezone: @timezone,
+        include: {
+          id: true,
+          name: true,
+          event_count: true,
+          score: true,
+          score_yesterday: true,
+          score_last_period: true,
+          score_change: true
+        },
+        order_by: 'event_count',
+        desc: true,
+        limit: limit
+      ).map do |row|
+        # FIXME
+        row['count'] = row.delete('event_count')
+        row
+      end
     end
 
     def count_active_users_for_group(group_id, profile_id)

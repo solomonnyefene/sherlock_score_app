@@ -44,6 +44,12 @@ module Query
         respect_user_blacklist: true,
         respect_group_blacklist: true,
 
+        # Only include groups that did the specified event, over the specified lookback.
+        # Event occurrences from today are excluded if lookback > 0. If lookback is nil, all
+        # event occurrences are considered
+        event_id: nil,
+        event_lookback: nil,
+
         # Match groups with a tracking ID or name that matches this search term
         matches: nil,
 
@@ -74,6 +80,7 @@ module Query
           total_score: false,
           first_seen: false,
           last_seen: false,
+          event_count: false,
           segments: false
         }
       }
@@ -129,6 +136,10 @@ module Query
       select << 'user_summary.last_seen' if include?(:last_seen)
 
       select << 'group_segments.segments' if include?(:segments)
+
+      if include?(:event_count) && @options[:event_id]
+        select << 'CAST(IFNULL(event_count.count, 0) AS UNSIGNED) AS event_count'
+      end
 
       select
     end
@@ -189,6 +200,44 @@ module Query
         joins << trait_join('created_at', as: :created_at_trait)
       end
 
+      if @options[:event_id]
+        @args << @options[:event_id]
+        event_lookback = @options[:event_lookback]
+
+        blacklist_antijoin = if @options[:respect_blacklist] && @options[:respect_user_blacklist]
+                               "AND user_id NOT IN (#{blacklisted_users})"
+                             end
+
+        if event_lookback
+          @args << event_lookback
+          joins << %(
+            LEFT JOIN (
+              SELECT group_id, SUM(count) AS count
+              FROM user_event_counts_by_day
+              INNER JOIN user_groups USING (user_id)
+              WHERE event_id = ?
+                AND days_since_epoch >= #{today} - ?
+                #{event_lookback.positive? ? "AND days_since_epoch < #{today}" : ''}
+                #{blacklist_antijoin}
+                #{inline_group_filter}
+              GROUP BY 1
+            ) event_count ON event_count.group_id = groups.id
+          )
+        else
+          joins << %(
+            LEFT JOIN (
+              SELECT group_id, SUM(count) AS count
+              FROM user_event_counts_all_time
+              INNER JOIN user_groups USING (user_id)
+              WHERE event_id = ?
+                #{blacklist_antijoin}
+                #{inline_group_filter}
+              GROUP BY 1
+            ) event_count ON event_count.group_id = groups.id
+          )
+        end
+      end
+
       joins
     end
 
@@ -221,6 +270,8 @@ module Query
 
       where << 'user_summary.active_users > 0' if @options[:active]
       where << 'user_summary.profile_users > 0' if @options[:profile_groups_only]
+
+      where << 'event_count.count > 0' if @options[:event_id]
 
       where
     end
