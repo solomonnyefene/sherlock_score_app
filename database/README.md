@@ -2,6 +2,14 @@
 
 ### Prerequisites
 
+#### MySQL
+
+The scripts assume that:
+- a local instance is running
+- there's a `root` user without a password
+
+#### SSH
+
 The import scripts dump production databases on the bastion host (hello.sherlockscore.com) and so SSH access is required.
 
 Example SSH config (`~/.ssh/config`):
