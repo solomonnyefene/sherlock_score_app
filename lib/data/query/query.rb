@@ -66,6 +66,10 @@ module Query
       fields.any? { |field| includes.key?(field) }
     end
 
+    def options?(*options)
+      options.any? { |option| @options[option] }
+    end
+
     def blacklisted_users
       'SELECT user_id FROM user_blacklist'
     end

@@ -135,7 +135,7 @@ module Query
     def joins
       joins = []
 
-      if include?(*FIELDS_THAT_NEED_USERS) || user_scoped_name? || @options[:active] || @options[:profile_groups_only]
+      if include?(*FIELDS_THAT_NEED_USERS) || options?(:active, :profile_groups_only) || user_scoped_name?
         user_summary = UserSummary.new(
           profile_users_only: false,
           profile_id: @options[:profile_id],

@@ -1,9 +1,6 @@
 module Query
   class Users < ::Query::Query
-    FIELDS_WITH_LOWERCASE_SORT = %i[display_name].freeze
-
     FIELDS_THAT_NEED_PROFILE = %i[
-      profile_users_only
       score
       score_yesterday
       score_last_period
@@ -103,7 +100,7 @@ module Query
     def check
       super
 
-      if @options[:active] || @options[:segment_id] || include?(*FIELDS_THAT_NEED_PROFILE)
+      if include?(*FIELDS_THAT_NEED_PROFILE) || options?(:active, :segment_id, :profile_users_only)
         raise 'a profile ID is required' unless @options[:profile_id]
       end
 
@@ -386,7 +383,7 @@ module Query
 
       field = @options[:order_by]
       if field
-        field = "LOWER(#{field})" if FIELDS_WITH_LOWERCASE_SORT.include?(field.to_sym)
+        field = "LOWER(#{field})" if field == 'display_name'
 
         order << "#{field} #{@options[:desc] ? 'DESC' : ''}"
       end
