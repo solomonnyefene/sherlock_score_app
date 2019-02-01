@@ -307,13 +307,15 @@ module ReportingDB
     end
 
     def group_last_seen(group_id, profile_id)
-      # FIXME: should blacklisted users be excluded?
-      query(%[
-        SELECT #{last_active_expr} AS last_seen
-        FROM user_groups
-        INNER JOIN user_event_scores_by_day USING (user_id)
-        WHERE group_id = ? AND profile_id = ?
-      ], group_id, profile_id).first&.values&.first
+      Query::Factory.new(self).groups(
+        profile_groups_only: false,
+        profile_id: profile_id,
+        group_id: group_id,
+        respect_group_blacklist: false,
+        include: {
+          last_seen: true
+        }
+      ).pluck_first('last_seen')
     end
 
     def top_accounts(profile_id, display_trait:, trait_scope:, limit: 10, **_options)

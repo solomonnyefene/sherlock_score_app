@@ -46,8 +46,9 @@ module Query
           avg_score_yesterday: false,
           avg_score_last_period: false,
           avg_unique_events: false,
+          last_seen: false,
           avg_overall_adoption_rate: false,
-          avg_adoption_rate: false
+          avg_adoption_rate: false,
         }
       }
     end
@@ -82,6 +83,8 @@ module Query
       select << avg('score_last_period', where: 'score_last_period > 0', as: 'avg_score_last_period') if include?(:avg_score_last_period)
 
       select << avg('overall_scored_events', where: 'active', as: 'avg_unique_events') if include?(:avg_unique_events)
+
+      select << 'MAX(user_list.last_seen) AS last_seen' if include?(:last_seen)
 
       if include?(:avg_overall_adoption_rate)
         select << %(
@@ -122,6 +125,7 @@ module Query
           profile_id: include?(:profile_users),
           group_id: @options[:group_by] == :group_id,
           name: include?(:name),
+          last_seen: include?(:last_seen),
           active: include?(:active_users, :avg_unique_events, :avg_adoption_rate, :avg_overall_adoption_rate),
           score: include?(:avg_score, :total_score),
           score_yesterday: include?(:active_users_yesterday, :avg_score_yesterday),

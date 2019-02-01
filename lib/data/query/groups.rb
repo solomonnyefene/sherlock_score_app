@@ -12,6 +12,7 @@ module Query
       score_yesterday
       score_last_period
       score_change
+      last_seen
     ].freeze
 
     def defaults
@@ -70,6 +71,7 @@ module Query
           score_last_period: false,
           score_change: false,
           total_score: false,
+          last_seen: false,
           segments: false
         }
       }
@@ -119,6 +121,8 @@ module Query
         select << 'IFNULL(user_summary.avg_score - user_summary.avg_score_yesterday, 0.0) AS score_change'
       end
 
+      select << 'user_summary.last_seen' if include?(:last_seen)
+
       select << 'group_segments.segments' if include?(:segments)
 
       select
@@ -149,7 +153,8 @@ module Query
             total_score: include?(:total_score),
             avg_score: include?(:score, :score_change),
             avg_score_yesterday: include?(:score_yesterday),
-            avg_score_last_period: include?(:score_last_period)
+            avg_score_last_period: include?(:score_last_period),
+            last_seen: include?(:last_seen)
           }
         )
 
