@@ -2,9 +2,9 @@
 
 HOST=app-db-slave.infra.sherlockscore.com
 
-if [ -z ${MYSQL_PASSWORD+x} ]; then
+if [ -z ${MYSQL_DUMP_PASSWORD+x} ]; then
   printf "Enter password: "
-  read MYSQL_PASSWORD
+  read MYSQL_DUMP_PASSWORD
 fi
 
 LOCAL_USER=root
@@ -17,7 +17,7 @@ mysql -u "$LOCAL_USER" -e "CREATE DATABASE $LOCAL_DATABASE"
 
 ssh -C hello.sherlockscore.com \
     mysqldump \
-      -u dev_ro -h "$HOST" -p"$MYSQL_PASSWORD" \
+      -u dev_ro -h "$HOST" -p"$MYSQL_DUMP_PASSWORD" \
       --quick --skip-add-drop-table --skip-add-locks --skip-comments --skip-lock-tables \
       sherlockapp \
   | grep -v DEFINER= \
