@@ -43,8 +43,8 @@ class Product < ApplicationRecord
   def query(&_block)
     raise ArgumentError, 'No block was given' unless block_given?
 
-    Query::Connection.open(reporting_database) do |connection|
-      yield Query::Factory.new(connection)
+    ::Query::Connection.open(reporting_database) do |connection|
+      yield ::Query::Factory.new(connection)
     end
   end
 
