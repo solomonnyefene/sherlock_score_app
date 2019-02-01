@@ -7,7 +7,7 @@
 class SlackbotWorker
   include Sidekiq::Worker
 
-  sidekiq_options queue: 'slackbot'
+  sidekiq_options queue: 'interactive'
 
   attr_reader :request_params
 
