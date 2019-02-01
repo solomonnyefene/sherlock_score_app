@@ -70,8 +70,7 @@ module ReportingDB
 
     def preview_account_segment(profile_id:, display_trait:, trait_scope:, subquery:, limit: 50, **_options)
       Query::Factory.new(self).groups(
-        # FIXME: should a group be included if it's empty or all its users are blacklisted?
-        # profile_groups_only: false,
+        profile_groups_only: true,
         profile_id: profile_id,
         name_trait: display_trait,
         name_trait_scope: trait_scope,

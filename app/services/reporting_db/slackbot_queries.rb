@@ -24,7 +24,7 @@ module ReportingDB
 
     def search_globally_for_account(user_query: '', profile_id:, display_trait:, trait_scope:, limit: 10, **_options)
       Query::Factory.new(self).groups(
-        # profile_groups_only: false,
+        profile_groups_only: true,
         profile_id: profile_id,
         name_trait: display_trait,
         name_trait_scope: trait_scope,

@@ -4,8 +4,7 @@ module ReportingDB
 
     def groups(profile_id:, display_trait:, trait_scope:, by: 'score', order:'DESC', limit: 50, offset: 0, segment_id: nil, active_groups: false, group_id: nil)
       Query::Factory.new(self).groups(
-        # FIXME: should this select groups with no (non-blacklisted) users?
-        # profile_groups_only: false,
+        profile_groups_only: true,
         profile_id: profile_id,
         group_id: group_id,
         respect_group_blacklist: group_id.nil?,
@@ -213,6 +212,7 @@ module ReportingDB
 
     def top_groups_by_event(event_id:, profile_id:, display_trait:, trait_scope:, lookback: 7, limit: 20)
       Query::Factory.new(self).groups(
+        profile_groups_only: true,
         profile_id: profile_id,
         name_trait: display_trait,
         name_trait_scope: trait_scope,
@@ -240,6 +240,7 @@ module ReportingDB
 
     def count_active_users_for_group(group_id, profile_id)
       Query::Factory.new(self).groups(
+        profile_groups_only: true,
         profile_id: profile_id,
         group_id: group_id,
         respect_group_blacklist: false,
@@ -251,6 +252,7 @@ module ReportingDB
 
     def count_total_users_for_group(group_id, profile_id)
       Query::Factory.new(self).groups(
+        profile_groups_only: true,
         profile_id: profile_id,
         group_id: group_id,
         respect_group_blacklist: false,
@@ -285,6 +287,7 @@ module ReportingDB
 
     def top_accounts(profile_id, display_trait:, trait_scope:, limit: 10, **_options)
       Query::Factory.new(self).groups(
+        profile_groups_only: true,
         profile_id: profile_id,
         name_trait: display_trait,
         name_trait_scope: trait_scope,

@@ -19,8 +19,7 @@ module ReportingDB
 
     def all_groups(profile_id:, display_trait:, trait_scope:)
       Query::Factory.new(self).groups(
-        # FIXME: should this select groups with no (non-blacklisted) users?
-        # profile_groups_only: false,
+        profile_groups_only: true,
         profile_id: profile_id,
         name_trait: display_trait,
         name_trait_scope: trait_scope,
