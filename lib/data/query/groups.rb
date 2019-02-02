@@ -13,6 +13,7 @@ module Query
       total_users
       profile_users
       active_users
+      active_users_yesterday
       active_user_percentage
       total_score
       score
@@ -85,6 +86,7 @@ module Query
           total_users: true,
           profile_users: true,
           active_users: true,
+          active_users_yesterday: true,
           active_user_percentage: true,
           score: false,
           score_yesterday: false,
@@ -134,6 +136,7 @@ module Query
       select << 'CAST(IFNULL(user_summary.total_users, 0) AS UNSIGNED) AS total_users' if include?(:total_users)
       select << 'CAST(IFNULL(user_summary.profile_users, 0) AS UNSIGNED) AS profile_users' if include?(:profile_users)
       select << 'CAST(IFNULL(user_summary.active_users, 0) AS UNSIGNED) AS active_users' if include?(:active_users)
+      select << 'CAST(IFNULL(user_summary.active_users_yesterday, 0) AS UNSIGNED) AS active_users_yesterday' if include?(:active_users_yesterday)
 
       select << 'IFNULL(user_summary.total_score, 0.0) AS total_score' if include?(:total_score)
 
@@ -201,6 +204,7 @@ module Query
             total_users: include?(:total_users),
             profile_users: include?(:profile_users) || @options[:profile_groups_only],
             active_users: include?(:active_users, :active_user_percentage) || @options[:active],
+            active_users_yesterday: include?(:active_users_yesterday),
             name: user_scoped_name? && (include?(:name) || @options[:matches]),
             total_score: include?(:total_score),
             avg_score: include?(:score, :score_change),

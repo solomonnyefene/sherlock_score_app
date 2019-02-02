@@ -34,20 +34,9 @@ module Query
 
         # Fields to include in the output
         include: {
-          total_users: true,
-          new_users_today: false,
-          profile_users: false,
-          active_users: false,
-          active_users_yesterday: false,
-          total_score: false,
-          avg_score: false,
-          avg_score_yesterday: false,
-          avg_score_last_period: false,
-          avg_unique_events: false,
-          first_seen: false,
-          last_seen: false,
-          avg_overall_adoption_rate: false,
-          avg_adoption_rate: false,
+          total_groups: true,
+          active_groups: true,
+          active_groups_yesterday: true,
         }
       }
     end
@@ -56,6 +45,9 @@ module Query
       select = []
 
       select << 'COUNT(*) AS total_groups' if include?(:total_groups)
+
+      select << count_where('group_list.active_users > 0', as: 'active_groups') if include?(:active_groups)
+      select << count_where('group_list.active_users_yesterday > 0', as: 'active_groups_yesterday') if include?(:active_groups_yesterday)
 
       select
     end
@@ -74,7 +66,9 @@ module Query
         timezone: @options[:timezone],
         implicit_sort: false,
         include: {
-          id: include?(:total_groups)
+          id: include?(:total_groups),
+          active_users: include?(:active_groups),
+          active_users_yesterday: include?(:active_groups_yesterday),
         }
       )
 

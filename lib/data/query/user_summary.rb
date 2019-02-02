@@ -143,16 +143,5 @@ module Query
       @args.concat(user_query.args)
       "(#{user_query.sql}) user_list"
     end
-
-    private
-
-    def count_where(where, as:)
-      "CAST(IFNULL(SUM(IF(#{where}, 1, 0)), 0) AS UNSIGNED) AS #{as}"
-    end
-
-    def avg(value, where: nil, as:)
-      value = "IF(#{where}, #{value}, NULL)" if where
-      "IFNULL(AVG(#{value}), 0.0) AS #{as}"
-    end
   end
 end
