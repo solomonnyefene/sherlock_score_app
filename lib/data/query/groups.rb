@@ -15,6 +15,7 @@ module Query
       active_users
       active_users_yesterday
       active_user_percentage
+      active_user_percentage_yesterday
       score
       score_yesterday
       score_last_period
@@ -89,6 +90,7 @@ module Query
           active_users: true,
           active_users_yesterday: true,
           active_user_percentage: true,
+          active_user_percentage_yesterday: true,
           score: false,
           score_yesterday: false,
           score_last_period: false,
@@ -144,8 +146,12 @@ module Query
       select << 'IFNULL(user_summary.total_score_yesterday, 0.0) AS total_score_yesterday' if include?(:total_score_yesterday)
 
       if include?(:active_user_percentage)
-        # FIXME: is this correct?
+        # FIXME: is this correct? or should it be compared to total_users?
         select << "IFNULL(user_summary.active_users / user_summary.profile_users, 0.0) AS active_user_percentage"
+      end
+      if include?(:active_user_percentage_yesterday)
+        # FIXME: is this correct? or should it be compared to total_users?
+        select << "IFNULL(user_summary.active_users_yesterday / user_summary.profile_users, 0.0) AS active_user_percentage_yesterday"
       end
 
       select << 'IFNULL(user_summary.avg_score, 0.0) AS score' if include?(:score)
@@ -206,7 +212,7 @@ module Query
             total_users: include?(:total_users),
             profile_users: include?(:profile_users) || @options[:profile_groups_only],
             active_users: include?(:active_users, :active_user_percentage) || @options[:active],
-            active_users_yesterday: include?(:active_users_yesterday),
+            active_users_yesterday: include?(:active_users_yesterday, :active_user_percentage_yesterday),
             name: user_scoped_name? && (include?(:name) || @options[:matches]),
             total_score: include?(:total_score),
             total_score_yesterday: include?(:total_score_yesterday),

@@ -42,7 +42,9 @@ module Query
           avg_total_score: true,
           avg_total_score_yesterday: true,
           avg_active_users: true,
-          avg_active_users_yesterday: true
+          avg_active_users_yesterday: true,
+          avg_active_users_percentage: true,
+          avg_active_users_percentage_yesterday: true,
         }
       }
     end
@@ -63,6 +65,13 @@ module Query
 
       select << avg('active_users', where: 'active_users > 0', as: 'avg_active_users') if include?(:avg_active_users)
       select << avg('active_users_yesterday', where: 'active_users_yesterday > 0', as: 'avg_active_users_yesterday') if include?(:avg_active_users_yesterday)
+
+      if include?(:avg_active_users_percentage)
+        select << avg('active_user_percentage', where: 'active_users > 0', as: 'avg_active_users_percentage')
+      end
+      if include?(:avg_active_users_percentage_yesterday)
+        select << avg('active_user_percentage_yesterday', where: 'active_users_yesterday > 0', as: 'avg_active_users_percentage_yesterday')
+      end
 
       select
     end
@@ -87,7 +96,9 @@ module Query
           score: include?(:avg_score),
           score_yesterday: include?(:avg_score_yesterday),
           total_score: include?(:avg_score),
-          total_score_yesterday: include?(:avg_total_score_yesterday)
+          total_score_yesterday: include?(:avg_total_score_yesterday),
+          active_user_percentage: include?(:avg_active_users_percentage),
+          active_user_percentage_yesterday: include?(:avg_active_users_percentage_yesterday),
         }
       )
 
