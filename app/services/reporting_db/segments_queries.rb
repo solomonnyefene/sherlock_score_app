@@ -30,6 +30,7 @@ module ReportingDB
 
     def segments_by_user(user_id, profile_id)
       Query::Factory.new(self).users(
+        profile_users_only: false,
         user_id: user_id,
         profile_id: profile_id,
         include: {
@@ -39,11 +40,14 @@ module ReportingDB
     end
 
     def segments_by_group(group_id, profile_id)
-      query(%[
-        SELECT segment_id as segment
-        FROM segment_current_groups
-        WHERE group_id = ? AND profile_id = ?
-      ], group_id, profile_id).to_a.map { |record| record['segment'] }
+      Query::Factory.new(self).groups(
+        profile_groups_only: false,
+        user_id: group_id,
+        profile_id: profile_id,
+        include: {
+          segments: true
+        }
+      ).pluck_first('segments').to_s.split(',').map(&:to_i)
     end
 
     def preview_user_segment(profile_id:, subquery:, limit: 50, **_options)
