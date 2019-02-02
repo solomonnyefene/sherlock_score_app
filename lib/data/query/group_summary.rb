@@ -45,6 +45,8 @@ module Query
           avg_active_users_yesterday: true,
           avg_active_users_percentage: true,
           avg_active_users_percentage_yesterday: true,
+          avg_overall_adoption_rate: true,
+          avg_adoption_rate: true
         }
       }
     end
@@ -73,6 +75,23 @@ module Query
         select << avg('active_user_percentage_yesterday', where: 'active_users_yesterday > 0', as: 'avg_active_users_percentage_yesterday')
       end
 
+      if include?(:avg_overall_adoption_rate)
+        select << %(
+          IFNULL(
+            AVG(IF(active_users > 0, overall_scored_events, NULL)) /
+              scoring_profile_events
+          , 0.0) AS avg_overall_adoption_rate
+        )
+      end
+      if include?(:avg_adoption_rate)
+        select << %(
+          IFNULL(
+            AVG(IF(active_users > 0, recently_scored_events, NULL)) /
+              scoring_profile_events
+          , 0.0) AS avg_adoption_rate
+        )
+      end
+
       select
     end
 
@@ -99,6 +118,9 @@ module Query
           total_score_yesterday: include?(:avg_total_score_yesterday),
           active_user_percentage: include?(:avg_active_users_percentage),
           active_user_percentage_yesterday: include?(:avg_active_users_percentage_yesterday),
+          overall_scored_events: include?(:avg_overall_adoption_rate),
+          recently_scored_events: include?(:avg_adoption_rate),
+          scoring_profile_events: include?(:avg_adoption_rate, :avg_overall_adoption_rate)
         }
       )
 
