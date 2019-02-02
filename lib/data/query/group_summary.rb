@@ -38,7 +38,9 @@ module Query
           active_groups: true,
           active_groups_yesterday: true,
           avg_score: true,
-          avg_score_yesterday: true
+          avg_score_yesterday: true,
+          avg_total_score: true,
+          avg_total_score_yesterday: true
         }
       }
     end
@@ -53,6 +55,9 @@ module Query
 
       select << avg('group_list.score', as: 'avg_score') if include?(:avg_score)
       select << avg('group_list.score_yesterday', as: 'avg_score_yesterday') if include?(:avg_score_yesterday)
+
+      select << avg('group_list.total_score', as: 'avg_total_score') if include?(:avg_total_score)
+      select << avg('group_list.total_score_yesterday', as: 'avg_total_score_yesterday') if include?(:avg_total_score_yesterday)
 
       select
     end
@@ -75,7 +80,9 @@ module Query
           active_users: include?(:active_groups),
           active_users_yesterday: include?(:active_groups_yesterday),
           score: include?(:avg_score),
-          score_yesterday: include?(:avg_score_yesterday)
+          score_yesterday: include?(:avg_score_yesterday),
+          total_score: include?(:avg_score),
+          total_score_yesterday: include?(:avg_total_score_yesterday)
         }
       )
 
