@@ -816,8 +816,8 @@ RSpec.describe ReportingDB::GroupQueries do
                   avg_active_users_yesterday: round(4.0/3.0),            # (2+1+1)/3
                   avg_active_users_percentage: 0.75,                     # (1+0.5)/2 -- group2 isn't included
                   avg_active_users_percentage_yesterday: round(2.0/3.0), # (0.5+0.5+1)/3
-                  avg_overall_adoption_rate: round((2.0/3.0+1)/2.0),
-                  avg_adoption_rate: 0.5
+                  avg_overall_adoption_rate: 1.0,
+                  avg_adoption_rate: round(((2.0/3.0)+1)/2.0)
                 }
               end
 
@@ -853,8 +853,8 @@ RSpec.describe ReportingDB::GroupQueries do
                       avg_active_users_yesterday: 1.5,
                       avg_active_users_percentage: 0.75,
                       avg_active_users_percentage_yesterday: 0.75,
-                      avg_overall_adoption_rate: round((2.0/3.0+1)/2.0),
-                      avg_adoption_rate: 0.5
+                      avg_overall_adoption_rate: 1.0,
+                      avg_adoption_rate: round(((2.0/3.0)+1)/2.0)
                     )
                   end
                 end
@@ -876,7 +876,7 @@ RSpec.describe ReportingDB::GroupQueries do
                       avg_active_users_percentage: 0.5,
                       avg_active_users_percentage_yesterday: 0.75,
                       avg_overall_adoption_rate: 1.0,
-                      avg_adoption_rate: round(2.0/3.0)
+                      avg_adoption_rate: 1.0
                     )
                   end
                 end
@@ -901,7 +901,7 @@ RSpec.describe ReportingDB::GroupQueries do
                       avg_active_users_percentage: 0.5,
                       avg_active_users_percentage_yesterday: 0.75,
                       avg_overall_adoption_rate: 1.0,
-                      avg_adoption_rate: round(2.0/3.0)
+                      avg_adoption_rate: 1.0
                     )
                   end
                 end
@@ -928,7 +928,7 @@ RSpec.describe ReportingDB::GroupQueries do
                       avg_active_users_percentage: 0.5,
                       avg_active_users_percentage_yesterday: 0.75,
                       avg_overall_adoption_rate: 1.0,
-                      avg_adoption_rate: round(2.0/3.0)
+                      avg_adoption_rate: 1.0
                     )
                   end
                 end

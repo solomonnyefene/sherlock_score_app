@@ -75,95 +75,34 @@ module ReportingDB
     end
 
     def group_stats(profile_id, lookback, segment_id: nil, active_groups: false)
-      # FIXME: should score be *100 when it isn't elsewhere? e.g. user_stats
-      # FIXME: should groups be included in the total_groups count if the have no users?
-      # FIXME: should groups be included in the total_groups count if the have only blacklisted users?
-      # FIXME: should adoption rate calculations consider inactive users and groups?
-      # FIXME: should avg_total_score exclude inactive groups?
-
-      segment = if segment_id
-        %[
-          AND user_groups.group_id IN (
-            SELECT group_id
-            FROM segment_current_groups
-            WHERE segment_id = #{escape(segment_id)}
-              AND profile_id = #{escape(profile_id)}
-          )
-        ]
-      end
-
-      active = active_groups ? ' WHERE groups.average_user_score > 0 ' : ''
-
-      query(%[
-        SELECT
-          IFNULL(CAST(SUM(IF(groups.active_users > 0, 1, 0)) AS UNSIGNED), 0) AS active_groups,
-          IFNULL(CAST(SUM(IF(groups.active_users_yesterday > 0, 1, 0)) AS UNSIGNED), 0) AS active_groups_yesterday,
-          COUNT(groups.id) AS total_groups,
-          IFNULL(AVG(groups.average_user_score), 0.0) AS avg_score,
-          IFNULL(AVG(groups.average_user_score_yesterday), 0.0) AS avg_score_yesterday,
-          IFNULL(AVG(groups.total_score), 0.0) AS avg_total_score,
-          IFNULL(AVG(groups.total_score_yesterday), 0.0) AS avg_total_score_yesterday,
-          IFNULL(AVG(IF(groups.total_score > 0, groups.active_users, NULL)), 0.0) AS avg_active_users,
-          IFNULL(AVG(IF(
-            groups.total_score_yesterday > 0, groups.active_users_yesterday, NULL
-          )), 0.0) AS avg_active_users_yesterday,
-          IFNULL(AVG(IF(
-            groups.total_score > 0, groups.active_users_percentage, NULL
-          )), 0.0) AS avg_active_users_percentage,
-          IFNULL(AVG(IF(
-            groups.total_score_yesterday > 0, groups.active_users_percentage_yesterday, NULL
-          )), 0.0) AS avg_active_users_percentage_yesterday,
-          IFNULL(
-            AVG(IF(groups.total_score > 0, groups.avg_overall_event_counts, NULL)) /
-            (SELECT count(*) FROM event_weights WHERE profile_id = ?)
-          , 0.0) AS avg_overall_adoption_rate,
-          IFNULL(
-            AVG(IF(groups.total_score > 0, groups.avg_event_counts, NULL)) /
-            (SELECT count(*) FROM event_weights WHERE profile_id = ?)
-          , 0.0) AS avg_adoption_rate
-        FROM (
-          SELECT
-            user_groups.group_id AS id,
-            SUM(score) * 100 AS total_score,
-            SUM(score_yesterday) * 100 AS total_score_yesterday,
-            SUM(score) / SUM(IF(score > 0, 1, 0)) AS average_user_score,
-            SUM(score_yesterday) /  SUM(IF(score_yesterday > 0, 1, 0)) AS average_user_score_yesterday,
-            SUM(IF(score > 0, 1, 0)) AS active_users,
-            SUM(IF(score_yesterday > 0, 1, 0)) AS active_users_yesterday,
-            AVG(IF(score > 0, 1, 0)) AS active_users_percentage,
-            AVG(IF(score_yesterday > 0, 1, 0)) AS active_users_percentage_yesterday,
-            AVG(IF(score > 0, user_events.count, NULL)) AS avg_overall_event_counts,
-            AVG(IF(score > 0, event_counts_by_day.count, NULL)) AS avg_event_counts
-          FROM user_groups
-          INNER JOIN profile_users USING (user_id)
-          LEFT JOIN user_calculations USING (user_id, profile_id)
-          LEFT JOIN (
-            SELECT
-              user_id,
-              COUNT(DISTINCT event_id) AS count
-            FROM user_event_scores_by_day
-            WHERE days_since_epoch >= #{today} - ?
-              AND profile_id = ?
-            GROUP BY user_id
-          ) event_counts_by_day USING (user_id)
-          LEFT JOIN (
-            SELECT
-              user_id,
-              COUNT(event_counts.event_id) AS count
-            FROM user_event_counts_all_time event_counts
-            INNER JOIN event_weights
-              ON event_counts.event_id = event_weights.event_id
-            WHERE event_weights.profile_id = ?
-            GROUP BY user_id
-          ) user_events USING (user_id)
-          WHERE profile_id = ?
-          AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
-          AND user_groups.group_id NOT IN (#{BLACKLISTED_GROUPS})
-          #{segment}
-          GROUP BY user_groups.group_id
-        ) groups
-        #{active}
-      ], profile_id, profile_id, lookback, profile_id, profile_id, profile_id).to_a.first
+      Query::Factory.new(self).group_summary(
+        profile_groups_only: true,
+        profile_id: profile_id,
+        segment_id: segment_id,
+        active: active_groups,
+        adoption_lookback: lookback.to_i,
+        timezone: @timezone,
+        include: {
+          total_groups: true,
+          active_groups: true,
+          active_groups_yesterday: true,
+          avg_score: true,
+          avg_score_yesterday: true,
+          avg_total_score: true,
+          avg_total_score_yesterday: true,
+          avg_active_users: true,
+          avg_active_users_yesterday: true,
+          avg_active_users_percentage: true,
+          avg_active_users_percentage_yesterday: true,
+          avg_adoption_rate: true,
+          avg_overall_adoption_rate: true
+        }
+      ).map do |row|
+        # FIXME
+        row['avg_total_score'] *= 100
+        row['avg_total_score_yesterday'] *= 100
+        row
+      end.first
     end
 
     def group_name(group_id:, display_trait:, trait_scope:)
