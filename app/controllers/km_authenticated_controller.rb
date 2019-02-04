@@ -8,7 +8,7 @@ class KmAuthenticatedController < AuthenticatedController
     product = account.products.create(product_params)
 
     if product.valid?
-      ReportingDB.create(reporting_database)
+      DatabaseFactory.create(reporting_database)
       redirect_to root_path
     else
       render_error(status: 400, messages: product.errors.full_messages)

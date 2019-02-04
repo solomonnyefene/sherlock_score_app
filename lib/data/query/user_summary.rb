@@ -1,0 +1,149 @@
+module Query
+  class UserSummary < ::Query::Query
+    protected
+
+    def defaults
+      {
+        # Whether to filter out users that aren't part of the profile. If this is false,
+        # users outside the profile are included but have NULL scores
+        profile_users_only: false,
+
+        # Profile ID to use when fetching scores and other profile-scoped calculations (e.g. last_seen)
+        profile_id: nil,
+
+        # Only include active users (with current score > 0)
+        active: false,
+
+        # Only include users that are part of this segment
+        segment_id: nil,
+
+        # Only include users that are part of this group
+        group_id: nil,
+
+        # Lookback to use when calculating adoption rate
+        adoption_lookback: nil,
+
+        # Whether to omit blacklisted users/groups
+        respect_blacklist: true, # takes precedence over the following two flags
+        respect_user_blacklist: true,
+        respect_group_blacklist: true,
+
+        # The trait to use when determining the user's name
+        name_trait: 'name',
+
+        # Optional field to group by
+        group_by: nil,
+
+        # Fields to include in the output
+        include: {
+          total_users: true,
+          new_users_today: false,
+          profile_users: false,
+          active_users: false,
+          active_users_yesterday: false,
+          total_score: false,
+          total_score_yesterday: false,
+          avg_score: false,
+          avg_score_yesterday: false,
+          avg_score_last_period: false,
+          avg_unique_events: false,
+          first_seen: false,
+          last_seen: false,
+          avg_overall_adoption_rate: false,
+          avg_adoption_rate: false,
+        }
+      }
+    end
+
+    def check
+      super
+
+      group_by = @options[:group_by] = @options[:group_by]&.to_sym
+      raise 'invalid field to group by' if group_by && group_by != :group_id
+    end
+
+    def select
+      select = []
+
+      select << @options[:group_by].to_s if @options[:group_by]
+
+      select << 'COUNT(*) AS total_users' if include?(:total_users)
+
+      select << 'COUNT(profile_id) AS profile_users' if include?(:profile_users)
+
+      select << count_where('new_today', as: 'new_users_today') if include?(:new_users_today)
+
+      select << count_where('active', as: 'active_users') if include?(:active_users)
+      select << count_where('score_yesterday > 0', as: 'active_users_yesterday') if include?(:active_users_yesterday)
+
+      select << 'MIN(name) AS name' if include?(:name)
+
+      select << 'IFNULL(SUM(score), 0.0) AS total_score' if include?(:total_score)
+      select << 'IFNULL(SUM(score_yesterday), 0.0) AS total_score_yesterday' if include?(:total_score_yesterday)
+
+      select << avg('score', where: 'score > 0', as: 'avg_score') if include?(:avg_score)
+      select << avg('score_yesterday', where: 'score_yesterday > 0', as: 'avg_score_yesterday') if include?(:avg_score_yesterday)
+      select << avg('score_last_period', where: 'score_last_period > 0', as: 'avg_score_last_period') if include?(:avg_score_last_period)
+
+      select << avg('overall_scored_events', where: 'active', as: 'avg_unique_events') if include?(:avg_unique_events)
+
+      select << 'MIN(user_list.first_seen) AS first_seen' if include?(:first_seen)
+      select << 'MAX(user_list.last_seen) AS last_seen' if include?(:last_seen)
+
+      if include?(:avg_overall_adoption_rate)
+        select << %(
+          IFNULL(
+            AVG(IF(active, overall_scored_events, NULL)) /
+              scoring_profile_events
+          , 0.0) AS avg_overall_adoption_rate
+        )
+      end
+      if include?(:avg_adoption_rate)
+        select << %(
+          IFNULL(
+            AVG(IF(active, recently_scored_events, NULL)) /
+              scoring_profile_events
+          , 0.0) AS avg_adoption_rate
+        )
+      end
+
+      select
+    end
+
+    def from
+      user_query = Users.new(
+        profile_users_only: @options[:profile_users_only],
+        profile_id: @options[:profile_id],
+        active: @options[:active],
+        segment_id: @options[:segment_id],
+        group_id: @options[:group_id],
+        respect_blacklist: @options[:respect_blacklist],
+        respect_user_blacklist: @options[:respect_user_blacklist],
+        respect_group_blacklist: @options[:respect_group_blacklist],
+        adoption_lookback: @options[:adoption_lookback],
+        timezone: @options[:timezone],
+        name_trait: @options[:name_trait],
+        implicit_sort: false,
+        include: {
+          id: include?(:total_users),
+          profile_id: include?(:profile_users),
+          group_id: @options[:group_by] == :group_id,
+          name: include?(:name),
+          first_seen: include?(:first_seen),
+          last_seen: include?(:last_seen),
+          active: include?(:active_users, :avg_unique_events, :avg_adoption_rate, :avg_overall_adoption_rate),
+          score: include?(:avg_score, :total_score),
+          score_yesterday: include?(:active_users_yesterday, :avg_score_yesterday, :total_score_yesterday),
+          score_last_period: include?(:avg_score_last_period),
+          new_today: include?(:new_users_today),
+          overall_scored_events: include?(:avg_unique_events, :avg_overall_adoption_rate),
+          recently_scored_events: include?(:avg_adoption_rate),
+          scoring_profile_events: include?(:avg_adoption_rate, :avg_overall_adoption_rate)
+        }
+      )
+
+      @args.concat(user_query.args)
+      "(#{user_query.sql}) user_list"
+    end
+  end
+end

@@ -125,7 +125,7 @@ RSpec.describe ReportingDB::SegmentsQueries do
     end
 
     context 'when the user exists' do
-      let!(:user) { fixtures.user('1234') }
+      let!(:user) { fixtures.user('1234').profiles(profile) }
 
       context 'when the user is not part of any segments' do
         it_behaves_like :no_results
@@ -219,10 +219,10 @@ RSpec.describe ReportingDB::SegmentsQueries do
               email: 'foo@bar.com',
               name: nil,
               display_name: 'foo@bar.com',
-              score: 0.0,
-              score_yesterday: 0.0,
-              score_last_period: 0.0,
-              score_change: 0.0
+              score: nil,
+              score_yesterday: nil,
+              score_last_period: nil,
+              score_change: nil
             },
             {
               id: 2,
@@ -230,10 +230,10 @@ RSpec.describe ReportingDB::SegmentsQueries do
               email: nil,
               name: 'John',
               display_name: 'John',
-              score: 0.0,
-              score_yesterday: 0.0,
-              score_last_period: 0.0,
-              score_change: 0.0
+              score: nil,
+              score_yesterday: nil,
+              score_last_period: nil,
+              score_change: nil
             }
           ]
         end
@@ -382,24 +382,28 @@ RSpec.describe ReportingDB::SegmentsQueries do
       let!(:user1) do
         fixtures
           .user('foo@acme.com')
+          .profiles(profile)
           .score(profile, raw_score: 1400, score: 0.25, score_yesterday: 0.5, score_last_period: 0.0, score_change: -0.25)
       end
 
       let!(:user2) do
         fixtures
           .user('bar@acme.com')
+          .profiles(profile)
           .score(profile, raw_score: 1200, score: 0.75, score_yesterday: 0.25, score_last_period: 0.25, score_change: 0.5)
       end
 
       let!(:user3) do
         fixtures
           .user('qux@acme.com')
+          .profiles(profile)
           .score(profile, raw_score: 0, score: 0.0, score_yesterday: 0.0, score_last_period: 0.25, score_change: 0.0)
       end
 
       let!(:user4) do
         fixtures
           .user('abc@xyz.com')
+          .profiles(profile)
           .score(profile, raw_score: 1400, score: 0.125, score_yesterday: 0.0, score_last_period: 0.0, score_change: -0.125)
       end
 
@@ -436,8 +440,8 @@ RSpec.describe ReportingDB::SegmentsQueries do
                   id: 2,
                   name: nil,
                   score: 0.125,
-                  score_yesterday: nil,
-                  score_last_period: nil,
+                  score_yesterday: 0.0,
+                  score_last_period: 0.0,
                   score_change: 0.125,
                 }
               ]
@@ -452,8 +456,8 @@ RSpec.describe ReportingDB::SegmentsQueries do
                     id: 2,
                     name: nil,
                     score: 0.125,
-                    score_yesterday: nil,
-                    score_last_period: nil,
+                    score_yesterday: 0.0,
+                    score_last_period: 0.0,
                     score_change: 0.125,
                   }
                 ]

@@ -1,0 +1,433 @@
+module Query
+  class Users < ::Query::Query
+    FIELDS_THAT_NEED_PROFILE = %i[
+      score
+      score_yesterday
+      score_last_period
+      score_change
+      active
+      last_seen
+      segments
+      overall_scored_events
+      recently_scored_events
+      scoring_profile_events
+      segment_id
+    ].freeze
+
+    protected
+
+    def defaults
+      {
+        # Whether to filter out users that aren't part of the profile. If this is false,
+        # users outside the profile are included but have NULL scores
+        profile_users_only: false,
+
+        # Only include active users (with current score > 0)
+        active: false,
+
+        # Profile ID to use when fetching scores and other profile-scoped calculations (e.g. last_seen)
+        profile_id: nil,
+
+        # Only include users that are part of this segment
+        segment_id: nil,
+
+        # Whether to omit blacklisted users/groups
+        respect_blacklist: true, # takes precedence over the following two flags
+        respect_user_blacklist: true,
+        respect_group_blacklist: true,
+
+        # Only include the following user(s). The value can be a single user ID or array of user IDs
+        user_id: nil,
+
+        # Only include users that are part of the following group(s). The value can be a single group ID or array of group IDs
+        group_id: nil,
+
+        # Only include users that are present in the specified semijoin query
+        semijoin: nil,
+
+        # Only include users that did the specified event, over the specified lookback.
+        # Event occurrences from today are excluded if lookback > 0. If lookback is nil, all
+        # event occurrences are considered
+        event_id: nil,
+        event_lookback: nil,
+
+        # Lookback to use when calculating adoption rate
+        adoption_lookback: nil,
+
+        # Optional field to order by
+        order_by: nil,
+        desc: true,
+
+        # Whether to secondary sort by user ID
+        implicit_sort: true,
+
+        # Optional pagination options
+        limit: nil,
+        offset: nil,
+
+        # The trait to use when determining the user's name
+        name_trait: 'name',
+
+        # Match users with a tracking ID, name or email that matches this search term
+        matches: nil,
+
+        # Fields to include in the output
+        include: {
+          id: true,
+          tracking_id: false,
+          profile_id: false,
+          event_count: false,
+          active: false,
+          score: false,
+          score_yesterday: false,
+          score_last_period: false,
+          score_change: false,
+          first_seen: false,
+          last_seen: false,
+          name: false,
+          email: false,
+          display_name: false,
+          group_id: false,
+          segments: false,
+          scoring_profile_events: false,
+          overall_scored_events: false,
+          recently_scored_events: false,
+          new_today: false
+        }
+      }
+    end
+
+    def check
+      super
+
+      if include?(*FIELDS_THAT_NEED_PROFILE) || options?(:active, :segment_id, :profile_users_only)
+        raise 'a profile ID is required' unless @options[:profile_id]
+      end
+
+      if include?(:recently_scored_events)
+        raise 'an adoption rate lookback is required' unless @options[:adoption_lookback]
+      end
+
+      order_by = @options[:order_by]
+      raise 'invalid order by field' if order_by && order_by.to_s !~ /^[a-z_]+$/
+    end
+
+    def select
+      select = []
+      select << 'users.id' if include?(:id)
+      select << 'users.tracking_id' if include?(:tracking_id)
+
+      select << 'profile_users.profile_id' if include?(:profile_id)
+
+      select << "(#{active?}) AS active" if include?(:active)
+
+      # FIXME: coerce these from NULL to 0.0?
+      select << 'user_calculations.score' if include?(:score)
+      select << 'user_calculations.score_yesterday' if include?(:score_yesterday)
+      select << 'user_calculations.score_last_period' if include?(:score_last_period)
+      select << 'user_calculations.score_change' if include?(:score_change)
+
+      select << "#{tenure('created_at_trait.last_value')} AS first_seen" if include?(:first_seen)
+      select << 'last_seen' if include?(:last_seen)
+
+      select << 'name_trait.last_value AS name' if include?(:name)
+      select << 'email_trait.last_value AS email' if include?(:email)
+
+      if include?(:display_name)
+        select << %(
+          COALESCE(
+            name_trait.last_value,
+            email_trait.last_value,
+            users.tracking_id
+          ) AS display_name
+        )
+      end
+
+      select << 'user_groups.group_id' if include?(:group_id)
+
+      select << 'user_segments.segments' if include?(:segments)
+
+      if include?(:event_count) && @options[:event_id]
+        select << 'CAST(IFNULL(event_count.count, 0) AS UNSIGNED) AS event_count'
+      end
+
+      if include?(:scoring_profile_events)
+        @args << @options[:profile_id]
+        select << '(SELECT COUNT(*) FROM event_weights WHERE profile_id = ?) AS scoring_profile_events'
+      end
+
+      if include?(:overall_scored_events)
+        select << 'CAST(IFNULL(overall_scored_events.count, 0) AS UNSIGNED) AS overall_scored_events'
+      end
+
+      if include?(:recently_scored_events)
+        select << 'CAST(IFNULL(recently_scored_events.count, 0) AS UNSIGNED) AS recently_scored_events'
+      end
+
+      if include?(:new_today)
+        select << %(
+          IFNULL(
+            total_events_today.count > 0 AND
+            total_events_today.count = total_events_ever.count
+          , FALSE) AS new_today
+        )
+      end
+
+      select
+    end
+
+    def from
+      'users'
+    end
+
+    def joins
+      joins = []
+
+      if @options[:profile_users_only] || include?(:profile_id)
+        @args << @options[:profile_id]
+        joins << %(
+          #{@options[:profile_users_only] ? 'INNER' : 'LEFT'} JOIN profile_users
+             ON profile_users.user_id = users.id
+            AND profile_users.profile_id = ?
+        )
+      end
+
+      if @options[:active] || include?(:score, :score_yesterday, :score_last_period, :score_change, :active)
+        @args << @options[:profile_id]
+        joins << %(
+          LEFT JOIN user_calculations
+            ON user_calculations.user_id = users.id
+           AND user_calculations.profile_id = ?
+        )
+      end
+
+      if @options[:active] || include?(:active)
+        @args << @options[:profile_id]
+        joins << %(
+          LEFT JOIN (
+             SELECT DISTINCT user_id
+             FROM user_event_scores_by_day
+             WHERE profile_id = ?
+               AND days_since_epoch = #{today}
+          ) users_active_today ON users_active_today.user_id = users.id
+        )
+      end
+
+      if include?(:name, :display_name) || @options[:matches]
+        joins << trait_join(@options[:name_trait], as: :name_trait)
+      end
+      if include?(:email, :display_name) || @options[:matches]
+        joins << trait_join('email', as: :email_trait)
+      end
+
+      if include?(:first_seen)
+        joins << trait_join('created_at', as: :created_at_trait)
+      end
+
+      if include?(:last_seen)
+        @args << @options[:profile_id]
+        joins << %(
+          LEFT JOIN (
+            SELECT
+              user_id,
+              DATE(
+                CONVERT_TZ(
+                  FROM_UNIXTIME(MAX(days_since_epoch) * 86400),
+                  @@global.time_zone,
+                  '+00:00'
+                )
+              ) AS last_seen
+            FROM user_event_scores_by_day
+            WHERE profile_id = ?
+              #{inline_user_filter}
+            GROUP BY 1
+          ) last_seen ON users.id = last_seen.user_id
+        )
+      end
+
+      if @options[:group_id] || include?(:group_id)
+        joins << 'LEFT JOIN user_groups ON user_groups.user_id = users.id'
+      end
+
+      if include?(:segments)
+        @args << @options[:profile_id]
+        joins << %(
+          LEFT JOIN (
+            SELECT user_id, GROUP_CONCAT(segment_id) AS segments
+            FROM segment_current_users
+            WHERE profile_id = ?
+              #{inline_user_filter}
+            GROUP BY 1
+          ) user_segments ON user_segments.user_id = users.id
+        )
+      end
+
+      if @options[:event_id]
+        @args << @options[:event_id]
+        event_lookback = @options[:event_lookback]
+        if event_lookback
+          @args << event_lookback
+          joins << %(
+            LEFT JOIN (
+              SELECT user_id, SUM(count) AS count
+              FROM user_event_counts_by_day
+              WHERE event_id = ?
+                AND days_since_epoch >= #{today} - ?
+                #{event_lookback.positive? ? "AND days_since_epoch < #{today}" : ''}
+                #{inline_user_filter}
+              GROUP BY 1
+            ) event_count ON event_count.user_id = users.id
+          )
+        else
+          joins << %(
+            LEFT JOIN (
+              SELECT user_id, SUM(count) AS count
+              FROM user_event_counts_all_time
+              WHERE event_id = ?
+                #{inline_user_filter}
+              GROUP BY 1
+            ) event_count ON event_count.user_id = users.id
+          )
+        end
+      end
+
+      if include?(:overall_scored_events)
+        @args << @options[:profile_id]
+        joins << %(
+          LEFT JOIN (
+            SELECT user_id, COUNT(*) AS count
+            FROM user_event_counts_all_time
+            INNER JOIN event_weights USING (event_id)
+            WHERE profile_id = ?
+              #{inline_user_filter}
+            GROUP BY 1
+          ) overall_scored_events ON overall_scored_events.user_id = users.id
+        )
+      end
+
+      if include?(:recently_scored_events)
+        @args << @options[:profile_id]
+        @args << @options[:adoption_lookback]
+        joins << %(
+          LEFT JOIN (
+            SELECT user_id, COUNT(DISTINCT event_id) AS count
+            FROM user_event_counts_by_day
+            INNER JOIN event_weights USING (event_id)
+            WHERE profile_id = ?
+              AND days_since_epoch >= #{today} - ?
+              #{inline_user_filter}
+            GROUP BY 1
+          ) recently_scored_events ON recently_scored_events.user_id = users.id
+        )
+      end
+
+      if include?(:new_today)
+        joins << %(
+          LEFT JOIN (
+            SELECT user_id, SUM(count) AS count
+            FROM user_event_counts_by_day
+            WHERE days_since_epoch = #{today}
+              #{inline_user_filter}
+            GROUP BY 1
+          ) total_events_today ON total_events_today.user_id = users.id
+        )
+        joins << %(
+          LEFT JOIN (
+            SELECT user_id, SUM(count) AS count
+            FROM user_event_counts_all_time
+            WHERE 1=1 #{inline_user_filter}
+            GROUP BY 1
+          ) total_events_ever ON total_events_ever.user_id = users.id
+        )
+      end
+
+      joins
+    end
+
+    def where
+      where = []
+
+      if @options[:segment_id]
+        @args << @options[:segment_id]
+        @args << @options[:profile_id]
+        where << 'users.id IN (SELECT user_id FROM segment_current_users WHERE segment_id = ? AND profile_id = ?)'
+      end
+
+      where << "users.id IN (#{@options[:semijoin]})" if @options[:semijoin]
+
+      where << "(#{active?})" if @options[:active]
+
+      where << 'event_count.count > 0' if @options[:event_id]
+
+      where << "users.id #{is_in(@options[:user_id])}" if @options[:user_id]
+      where << "user_groups.group_id #{is_in(@options[:group_id])}" if @options[:group_id]
+
+      if @options[:respect_blacklist]
+        where << "users.id NOT IN (#{blacklisted_users})" if @options[:respect_user_blacklist]
+
+        if @options[:respect_group_blacklist]
+          if @options[:group_id] || include?(:group_id)
+            where << "(user_groups.group_id IS NULL OR user_groups.group_id NOT IN (#{blacklisted_groups}))"
+          else
+            where << "users.id NOT IN (#{blacklisted_group_users})"
+          end
+        end
+      end
+
+      if @options[:matches]
+        clauses = %w[
+          name_trait.last_value
+          email_trait.last_value
+          users.tracking_id
+        ].map do |field|
+          @args << @options[:matches]
+          "LOWER(#{field}) LIKE LOWER(CONCAT('%', ?, '%'))"
+        end
+
+        where << "(#{clauses.join(' OR ')})"
+      end
+
+      where
+    end
+
+    def order
+      order = []
+
+      field = @options[:order_by]
+      if field
+        field = "LOWER(#{field})" if field == 'display_name'
+
+        order << "#{field} #{@options[:desc] ? 'DESC' : ''}"
+      end
+
+      order << ['users.id'] if @options[:implicit_sort] && !single_user?
+      order
+    end
+
+    private
+
+    def single_user?
+      @options[:user_id] && !@options[:user_id].is_a?(Array)
+    end
+
+    def inline_user_filter
+      # this is a performance optimization for nested subqueries
+      # if we're only after rows for a selection of users, we can manually push down the user ID filter
+      return unless @options[:user_id]
+
+      "AND user_id #{is_in(@options[:user_id])}"
+    end
+
+    def trait_join(trait_name, as:)
+      @args << trait_name
+      "LEFT JOIN user_traits_with_values #{as} ON users.id = #{as}.user_id AND #{as}.trait_name = ?"
+    end
+
+    def active?
+      # a user is considered active if:
+      # - they have a non-zero score (i.e. did a scored event within the lookback period), OR
+      # - they've done a scored event today
+      'IFNULL(user_calculations.score > 0, FALSE) || users_active_today.user_id IS NOT NULL'
+    end
+  end
+end

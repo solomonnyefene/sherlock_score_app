@@ -240,5 +240,126 @@ module ReportingDB
         OFFSET ?
       ], profile_id, profile_id, profile_id, limit, offset).to_a
     end
+
+    def event_breakdown_for_user(profile_id, user_id, lookback: 7, order: 'DESC', by: 'event_score', limit: 1000, offset: 0)
+      lookback = lookback.to_i
+      if lookback == -1
+        query(%[
+          SELECT
+            events.id,
+            events.name,
+            IFNULL(weight, 0) AS weight,
+            CAST(counts AS UNSIGNED) counts,
+            IFNULL(counts * weight, 0) AS event_score,
+            IFNULL(
+              100 * counts * weight / (
+                SELECT SUM(count * weight)
+                FROM user_event_counts_all_time
+                INNER JOIN event_weights USING (event_id)
+                WHERE profile_id = ?
+                  AND user_id = ?
+              ),
+              0.0
+            ) AS percentage_of_total_score
+          FROM (
+            SELECT
+              event_id AS id,
+              count AS counts
+            FROM user_event_counts_all_time
+            WHERE user_id = ?
+          ) AS uec
+          INNER JOIN events USING (id)
+          LEFT JOIN event_weights AS weights ON events.id = weights.event_id AND profile_id = ?
+          ORDER BY `#{escape(by)}` #{escape(order)}, events.name
+          LIMIT ?
+          OFFSET ?
+        ], profile_id, user_id, user_id, profile_id, limit, offset).to_a
+      else
+        today_filter = "AND days_since_epoch < #{today}" if lookback > 0
+
+        query(%[
+          SELECT
+            events.id,
+            events.name,
+            IFNULL(weight, 0) AS weight,
+            CAST(counts AS UNSIGNED) counts,
+            IFNULL(counts * weight, 0) AS event_score,
+            IFNULL(
+              100 * counts * weight / (
+                SELECT SUM(count * weight)
+                FROM user_event_counts_by_day
+                INNER JOIN event_weights USING (event_id)
+                WHERE days_since_epoch >= #{today} - ?
+                  #{today_filter}
+                  AND profile_id = ?
+                  AND user_id = ?
+              ),
+              0.0
+            ) AS percentage_of_total_score
+          FROM (
+            SELECT
+              event_id AS id,
+              SUM(count) AS counts
+            FROM user_event_counts_by_day
+            WHERE days_since_epoch >= #{today} - ?
+              #{today_filter}
+              AND user_id = ?
+            GROUP BY event_id
+          ) AS uec
+          INNER JOIN events USING (id)
+          LEFT JOIN event_weights AS weights ON events.id = weights.event_id AND profile_id = ?
+          ORDER BY `#{escape(by)}` #{escape(order)}, events.name
+          LIMIT ?
+          OFFSET ?
+        ], lookback, profile_id, user_id, lookback, user_id, profile_id, limit, offset).to_a
+      end
+    end
+
+    def score_breakdown(profile_id, lookback: 7, by: 'percentage_of_total_score', order: 'DESC')
+      # FIXME: raw_score is eventually consistent but counts are not, so percentage_of_total_score might go over 100%
+
+      query(
+        %[
+          SELECT
+            e.id,
+            name,
+            weight,
+            CAST(IFNULL(counts, 0) AS UNSIGNED) counts,
+            CAST(IFNULL(counts * weight, 0) AS UNSIGNED) event_score,
+            IFNULL(counts * weight * 100 / (
+              SELECT SUM(raw_score)
+              FROM user_calculations
+              WHERE profile_id = ?
+                AND user_id NOT IN (#{BLACKLISTED_USERS})
+                AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
+            ), 0) AS percentage_of_total_score
+          FROM event_weights w
+          INNER JOIN events e ON e.id = w.event_id
+          LEFT JOIN (
+            SELECT
+              event_id AS id,
+              SUM(count) AS counts
+            FROM user_event_scores_by_day
+            WHERE days_since_epoch >= #{today} - ?
+              AND days_since_epoch < #{today}
+              AND profile_id = ?
+              AND user_id NOT IN (#{BLACKLISTED_USERS})
+              AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
+            GROUP BY event_id
+          ) stats USING (id)
+          WHERE profile_id = ?
+          ORDER BY `#{escape(by)}` #{escape(order)}, weight DESC
+        ], profile_id, lookback, profile_id, profile_id
+      ).to_a
+    end
+
+    def event_weights(profile_id)
+      query(%[
+        SELECT id, name, weight
+        FROM event_weights
+        JOIN events ON event_weights.event_id = events.id
+        WHERE profile_id = ?
+      ], profile_id).to_a
+    end
   end
 end

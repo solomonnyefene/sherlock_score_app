@@ -462,7 +462,7 @@ RSpec.describe ReportingDB::UserQueries do
   describe '#user_adoption_rate' do
     let(:lookback) { 7 }
 
-    subject { db.user_adoption_rate(profile.id, user.id, lookback).symbolize_keys }
+    subject { db.user_adoption_rate(profile.id, user.id, lookback)&.symbolize_keys }
 
     context 'when the user does not exist' do
       let(:user) { double(:user, id: 1) }
@@ -476,7 +476,7 @@ RSpec.describe ReportingDB::UserQueries do
       end
 
       context 'when the user exists and is active' do
-        let(:user) { fixtures.user('123') }
+        let(:user) { fixtures.user('123').profiles(profile) }
 
         before do
           user.events_by_day(
@@ -666,7 +666,7 @@ RSpec.describe ReportingDB::UserQueries do
                 avg_score_yesterday: 0.25,
                 avg_unique_events: 2.0,
                 avg_overall_adoption_rate: 0.5,
-                avg_adoption_rate: 0.25
+                avg_adoption_rate: 0.375
               )
             end
 
@@ -681,7 +681,7 @@ RSpec.describe ReportingDB::UserQueries do
                   avg_score_yesterday: 0.0,
                   avg_unique_events: 2.0,
                   avg_overall_adoption_rate: 0.5,
-                  avg_adoption_rate: 0.25
+                  avg_adoption_rate: 0.375
                 )
               end
             end
@@ -702,7 +702,7 @@ RSpec.describe ReportingDB::UserQueries do
                   avg_score_yesterday: 0.0,
                   avg_unique_events: 2.0,
                   avg_overall_adoption_rate: 0.5,
-                  avg_adoption_rate: 0.25
+                  avg_adoption_rate: 0.375
                 )
               end
             end
@@ -718,7 +718,7 @@ RSpec.describe ReportingDB::UserQueries do
                   avg_score_yesterday: 0.0,
                   avg_unique_events: 2.0,
                   avg_overall_adoption_rate: 0.5,
-                  avg_adoption_rate: 0.25
+                  avg_adoption_rate: 0.375
                 )
               end
             end
@@ -734,7 +734,7 @@ RSpec.describe ReportingDB::UserQueries do
                   avg_score_yesterday: 0.0,
                   avg_unique_events: 2.0,
                   avg_overall_adoption_rate: 0.5,
-                  avg_adoption_rate: 0.25
+                  avg_adoption_rate: 0.375
                 )
               end
             end

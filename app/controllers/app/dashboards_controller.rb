@@ -27,7 +27,7 @@ module App
       ReportingDB::Connection.for_product(@score.product)  do |db|
         @over_time = db.score_over_time(@score.id, **query_params)
         @active_users_count = @over_time.blank? ? 0 : @over_time.first['active_users']
-        @last_export = db.updated_at
+        @last_export = Time.now # FIXME: deprecated
         @quantiles = db.score_quantiles(@score.id, **query_params).map do |quantile|
           segment = @score.segments.find_by(
             default: true,

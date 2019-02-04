@@ -68,8 +68,8 @@ RSpec.describe ReportingDB::GroupQueries do
                       id: 1,
                       name: nil,
                       score: 0.0,
-                      score_yesterday: nil,
-                      score_last_period: nil,
+                      score_yesterday: 0.0,
+                      score_last_period: 0.0,
                       score_change: 0.0,
                       total_score: 0.0,
                       total_users: 4,
@@ -82,8 +82,8 @@ RSpec.describe ReportingDB::GroupQueries do
                       id: 2,
                       name: nil,
                       score: 0.0,
-                      score_yesterday: nil,
-                      score_last_period: nil,
+                      score_yesterday: 0.0,
+                      score_last_period: 0.0,
                       score_change: 0.0,
                       total_score: 0.0,
                       total_users: 1,
@@ -96,8 +96,8 @@ RSpec.describe ReportingDB::GroupQueries do
                       id: 3,
                       name: nil,
                       score: 0.0,
-                      score_yesterday: nil,
-                      score_last_period: nil,
+                      score_yesterday: 0.0,
+                      score_last_period: 0.0,
                       score_change: 0.0,
                       total_score: 0.0,
                       total_users: 1,
@@ -173,8 +173,8 @@ RSpec.describe ReportingDB::GroupQueries do
                     id: 2,
                     name: nil,
                     score: 0.125,
-                    score_yesterday: nil,
-                    score_last_period: nil,
+                    score_yesterday: 0.0,
+                    score_last_period: 0.0,
                     score_change: 0.125,
                     total_score: 0.125,
                     total_users: 1,
@@ -190,8 +190,8 @@ RSpec.describe ReportingDB::GroupQueries do
                     id: 3,
                     name: nil,
                     score: 0.0,
-                    score_yesterday: nil,
-                    score_last_period: nil,
+                    score_yesterday: 0.0,
+                    score_last_period: 0.0,
                     score_change: 0.0,
                     total_score: 0.0,
                     total_users: 1,
@@ -663,11 +663,11 @@ RSpec.describe ReportingDB::GroupQueries do
                 context 'when the group is blacklisted' do
                   before { group.blacklist }
 
-                  it 'is omitted from results' do
+                  it 'is included in results' do
                     expect(subject).to eq(
                       scoring_profile_events: 4,
-                      overall_scored_events: 0,
-                      recently_scored_events: 0
+                      overall_scored_events: 3,
+                      recently_scored_events: 1
                     )
                   end
                 end
@@ -816,8 +816,8 @@ RSpec.describe ReportingDB::GroupQueries do
                   avg_active_users_yesterday: round(4.0/3.0),            # (2+1+1)/3
                   avg_active_users_percentage: 0.75,                     # (1+0.5)/2 -- group2 isn't included
                   avg_active_users_percentage_yesterday: round(2.0/3.0), # (0.5+0.5+1)/3
-                  avg_overall_adoption_rate: round((2.0/3.0+1)/2.0),
-                  avg_adoption_rate: 0.5
+                  avg_overall_adoption_rate: 1.0,
+                  avg_adoption_rate: round(((2.0/3.0)+1)/2.0)
                 }
               end
 
@@ -834,7 +834,11 @@ RSpec.describe ReportingDB::GroupQueries do
                 before { profile.weights(page_view: 1, signed_up: 10, ran_report: 100) }
 
                 it 'is group stats' do
-                  expect(subject).to eq expected_results
+                  # user6 is now considered active despite having a score of zero, as they signed up today
+                  expect(subject).to eq expected_results.merge(
+                    avg_active_users: 2,
+                    avg_active_users_percentage: 1.0
+                  )
                 end
 
                 context 'when limiting results to active groups' do
@@ -849,12 +853,12 @@ RSpec.describe ReportingDB::GroupQueries do
                       avg_score_yesterday: 0.5,
                       avg_total_score: 43.75,
                       avg_total_score_yesterday: 93.75,
-                      avg_active_users: 1.5,
+                      avg_active_users: 2,
                       avg_active_users_yesterday: 1.5,
-                      avg_active_users_percentage: 0.75,
+                      avg_active_users_percentage: 1.0,
                       avg_active_users_percentage_yesterday: 0.75,
-                      avg_overall_adoption_rate: round((2.0/3.0+1)/2.0),
-                      avg_adoption_rate: 0.5
+                      avg_overall_adoption_rate: 1.0,
+                      avg_adoption_rate: round(((2.0/3.0)+1)/2.0)
                     )
                   end
                 end
@@ -871,12 +875,12 @@ RSpec.describe ReportingDB::GroupQueries do
                       avg_score_yesterday: 0.5,
                       avg_total_score: 6.25,
                       avg_total_score_yesterday: 93.75,
-                      avg_active_users: 1.0,
+                      avg_active_users: 2.0,
                       avg_active_users_yesterday: 1.5,
-                      avg_active_users_percentage: 0.5,
+                      avg_active_users_percentage: 1.0,
                       avg_active_users_percentage_yesterday: 0.75,
                       avg_overall_adoption_rate: 1.0,
-                      avg_adoption_rate: round(2.0/3.0)
+                      avg_adoption_rate: 1.0
                     )
                   end
                 end
@@ -896,12 +900,12 @@ RSpec.describe ReportingDB::GroupQueries do
                       avg_score_yesterday: 0.5,
                       avg_total_score: 6.25,
                       avg_total_score_yesterday: 93.75,
-                      avg_active_users: 1.0,
+                      avg_active_users: 2.0,
                       avg_active_users_yesterday: 1.5,
-                      avg_active_users_percentage: 0.5,
+                      avg_active_users_percentage: 1.0,
                       avg_active_users_percentage_yesterday: 0.75,
                       avg_overall_adoption_rate: 1.0,
-                      avg_adoption_rate: round(2.0/3.0)
+                      avg_adoption_rate: 1.0
                     )
                   end
                 end
@@ -923,12 +927,12 @@ RSpec.describe ReportingDB::GroupQueries do
                       avg_score_yesterday: 0.5,
                       avg_total_score: 6.25,
                       avg_total_score_yesterday: 93.75,
-                      avg_active_users: 1.0,
+                      avg_active_users: 2.0,
                       avg_active_users_yesterday: 1.5,
-                      avg_active_users_percentage: 0.5,
+                      avg_active_users_percentage: 1.0,
                       avg_active_users_percentage_yesterday: 0.75,
                       avg_overall_adoption_rate: 1.0,
-                      avg_adoption_rate: round(2.0/3.0)
+                      avg_adoption_rate: 1.0
                     )
                   end
                 end
@@ -1175,7 +1179,7 @@ RSpec.describe ReportingDB::GroupQueries do
         context 'when the users are active' do
           before do
             user1
-              .events_by_day(page_view: [0, -1, -3, -8], signed_up: -3)
+              .events_by_day(page_view: [0, -1, -3, -8], signed_up: 0)
               .score(profile.id, raw_score: 1200, score: 0.5, score_yesterday: 0.25, score_last_period: 0.125, score_change: 0.25)
 
             user2
@@ -1223,7 +1227,7 @@ RSpec.describe ReportingDB::GroupQueries do
                     {
                       id: 1,
                       name: nil,
-                      count: 4,
+                      count: 3,
                       score: 0.375,
                       score_yesterday: 0.3125,
                       score_last_period: 0.125,
@@ -1235,7 +1239,7 @@ RSpec.describe ReportingDB::GroupQueries do
                       count: 3,
                       score: 0.25,
                       score_yesterday: 0.375,
-                      score_last_period: 0,
+                      score_last_period: 0.0,
                       score_change: -0.125
                     }
                   ]
@@ -1277,10 +1281,10 @@ RSpec.describe ReportingDB::GroupQueries do
                         id: 1,
                         name: nil,
                         count: 1,
-                        score: 0.5,
-                        score_yesterday: 0.25,
+                        score: 0.375,
+                        score_yesterday: 0.3125,
                         score_last_period: 0.125,
-                        score_change: 0.25
+                        score_change: 0.0625
                       }
                     ]
                   end
@@ -1294,7 +1298,7 @@ RSpec.describe ReportingDB::GroupQueries do
                       {
                         id: 1,
                         name: nil,
-                        count: 4,
+                        count: 3,
                         score: 0.375,
                         score_yesterday: 0.3125,
                         score_last_period: 0.125,
@@ -1353,16 +1357,18 @@ RSpec.describe ReportingDB::GroupQueries do
               context 'when counting sign ups' do
                 let(:event_id) { signed_up.id }
 
+                let(:lookback) { 0 }
+
                 it 'is a list of groups' do
                   expect(subject).to eq [
                     {
                       id: 1,
                       name: nil,
                       count: 1,
-                      score: 0.5,
-                      score_yesterday: 0.25,
+                      score: 0.375,
+                      score_yesterday: 0.3125,
                       score_last_period: 0.125,
-                      score_change: 0.25
+                      score_change: 0.0625
                     },
                     {
                       id: 2,
@@ -1431,8 +1437,8 @@ RSpec.describe ReportingDB::GroupQueries do
 
         context'when the users are active' do
           before do
-            user1.score(profile, raw_score: 1000, score: 1.0)
-            user2.score(profile, raw_score: 500, score: 0.5)
+            user1.profiles(profile).score(profile, raw_score: 1000, score: 1.0)
+            user2.profiles(profile).score(profile, raw_score: 500, score: 0.5)
           end
 
           it 'is the number of active users' do
@@ -1517,70 +1523,6 @@ RSpec.describe ReportingDB::GroupQueries do
               end
             end
           end
-        end
-      end
-    end
-  end
-
-  describe '#traits_for_group' do
-    subject { db.traits_for_group(group.id).map(&:symbolize_keys) }
-
-    context 'when the group does not exist' do
-      let(:group) { double(:group, id: 1) }
-
-      it_behaves_like :no_results
-    end
-
-    context 'when there are groups' do
-      let!(:group) { fixtures.group('1234', id = 1) }
-      let!(:other_group) { fixtures.group('5678', id = 2) }
-
-      context 'when the groups have no traits' do
-        it_behaves_like :no_results
-      end
-
-      context 'when the groups have traits' do
-        before do
-          group.traits(name: 'foo', active: 'true')
-          other_group.traits(name: 'bar', active: 'false')
-        end
-
-        it 'is a list of trait values by group' do
-          expect(subject).to eq [
-            {name: 'active', lastValue: 'true'},
-            {name: 'name', lastValue: 'foo'}
-          ]
-        end
-      end
-    end
-  end
-
-  describe '#trait_for_all_groups' do
-    subject { db.trait_for_all_groups('name').map(&:symbolize_keys) }
-
-    context 'when there are no groups' do
-      it_behaves_like :no_results
-    end
-
-    context 'when there are groups' do
-      let!(:group1) { fixtures.group('1234', id = 1) }
-      let!(:group2) { fixtures.group('5678', id = 2) }
-
-      context 'when the groups have no traits' do
-        it_behaves_like :no_results
-      end
-
-      context 'when the groups have traits' do
-        before do
-          group1.traits(name: 'foo', active: 'true')
-          group2.traits(name: 'bar', active: 'false')
-        end
-
-        it 'is a list of trait values by group' do
-          expect(subject).to eq [
-            {group_id: 1, value: 'foo'},
-            {group_id: 2, value: 'bar'}
-          ]
         end
       end
     end
@@ -1717,93 +1659,127 @@ RSpec.describe ReportingDB::GroupQueries do
     end
   end
 
-  describe '#group_blacklist' do
-    subject { db.group_blacklist.map(&:symbolize_keys) }
+  describe '#top_accounts' do
+    let(:display_trait) { 'name' }
+    let(:trait_scope) { 'group' }
+    let(:limit) { 10 }
 
-    context 'when the blacklist is empty' do
+    let(:results) do
+      db.top_accounts(profile.id, display_trait: display_trait, trait_scope: trait_scope, limit: limit)
+    end
+
+    subject { results.map(&:symbolize_keys) }
+
+    context 'when there are no users' do
       it_behaves_like :no_results
     end
 
-    context 'when the blacklist has groups' do
-      let!(:group1) { fixtures.group('1234', id = 1).blacklist }
-      let!(:group2) { fixtures.group('5678', id = 2).blacklist }
-      let!(:group3) { fixtures.group('9999', id = 3) }
-
-      it 'is a list of group IDs' do
-        expect(subject).to eq [
-          {group_id: group1.id},
-          {group_id: group2.id}
-        ]
-      end
-    end
-  end
-
-  describe '#group_blacklisted?' do
-    subject { db.group_blacklisted?(group.id) }
-
-    let!(:group) { fixtures.group('1234') }
-
-    context 'when the group is not blacklisted' do
-      it 'is false' do
-        expect(subject).to be false
-      end
-    end
-
-    context 'when the group is blacklisted' do
-      before { group.blacklist }
-
-      it 'is true' do
-        expect(subject).to be true
-      end
-    end
-  end
-
-  describe '#blacklist_group' do
-    subject { db.group_blacklisted?(group.id) }
-
-    let!(:group) { fixtures.group('1234') }
-
-    context 'when the group is not already blacklisted' do
-      before { db.blacklist_group(group.id) }
-
-      it 'blacklists the group' do
-        expect(subject).to be true
-      end
-    end
-
-    context 'when the group is already blacklisted' do
-      before do
-        group.blacklist
-        db.blacklist_group(group.id)
+    context 'when there are users' do
+      let!(:user1) do
+        fixtures
+          .user('foo@acme.com')
+          .profiles(profile)
+          .score(profile, raw_score: 1400, score: 0.25, score_yesterday: 0.5, score_last_period: 0.0, score_change: -0.25)
       end
 
-      it 'is a noop' do
-        expect(subject).to be true
-      end
-    end
-  end
-
-  describe '#whitelist_group' do
-    subject { db.group_blacklisted?(group.id) }
-
-    let!(:group) { fixtures.group('1234') }
-
-    context 'when the group is not already blacklisted' do
-      before { db.whitelist_group(group.id) }
-
-      it 'is a noop' do
-        expect(subject).to be false
-      end
-    end
-
-    context 'when the group is already blacklisted' do
-      before do
-        group.blacklist
-        db.whitelist_group(group.id)
+      let!(:user2) do
+        fixtures
+          .user('bar@acme.com')
+          .profiles(profile)
+          .score(profile, raw_score: 1200, score: 0.75, score_yesterday: 0.25, score_last_period: 0.25, score_change: 0.5)
       end
 
-      it 'whitelists the group' do
-        expect(subject).to be false
+      let!(:user3) do
+        fixtures
+          .user('qux@acme.com')
+          .profiles(profile)
+          .score(profile, raw_score: 0, score: 0.0, score_yesterday: 0.0, score_last_period: 0.25, score_change: 0.0)
+      end
+
+      let!(:user4) do
+        fixtures
+          .user('abc@xyz.com')
+          .profiles(profile)
+          .score(profile, raw_score: 1400, score: 0.125, score_yesterday: 0.0, score_last_period: 0.0, score_change: -0.125)
+      end
+
+      context 'when there are no groups' do
+        it_behaves_like :no_results
+      end
+
+      context 'when there are groups' do
+        let!(:group1) { fixtures.group('acme', id = 1) }
+        let!(:group2) { fixtures.group('xyz', id = 2) }
+
+        context 'when the groups have no users' do
+          # note: top_accounts() only shows active accounts
+          it_behaves_like :no_results
+        end
+
+        context 'when the groups have assigned users' do
+          before do
+            group1.users(user1, user2, user3)
+            group2.users(user4)
+          end
+
+          context 'when the groups have no name' do
+            it 'is a list of accounts where the name is nil' do
+              expect(subject).to eq [
+                {
+                  id: 1,
+                  name: nil,
+                  score: 0.5,              # (0.25 + 0.75) / 2 -- user3 was inactive so isn't included
+                  score_yesterday: 0.375,  # (0.5 + 0.25) / 2 -- user3 was inactive so isn't included
+                  score_last_period: 0.25, # (0.25 + 0.25) / 2 -- user1 was inactive so isn't included
+                  score_change: 0.125,     # score - score_yesterday
+                },
+                {
+                  id: 2,
+                  name: nil,
+                  score: 0.125,
+                  score_yesterday: 0.0,
+                  score_last_period: 0.0,
+                  score_change: 0.125,
+                }
+              ]
+            end
+          end
+
+          context 'when the groups have a name' do
+            subject { results.map { |row| row['name'] } }
+
+            before do
+              group1.traits(name: 'ACME')
+              group2.traits(name: 'xyz')
+
+              user1.traits(account_name: 'acme inc.')
+              user4.traits(account_name: 'XYZ corporation')
+            end
+
+            context 'when using a group-scoped trait' do
+              it 'retrieves the correct name' do
+                expect(subject).to eq ['ACME', 'xyz']
+              end
+            end
+
+            context 'when using a user-scoped trait' do
+              let(:display_trait) { 'account_name' }
+              let(:trait_scope) { 'user' }
+
+              it 'retrieves the correct name' do
+                expect(subject).to eq ['acme inc.', 'XYZ corporation']
+              end
+
+              context 'when limiting results' do
+                let(:limit) { 1 }
+
+                it 'is the expected number of results' do
+                  expect(subject).to eq ['acme inc.']
+                end
+              end
+            end
+          end
+        end
       end
     end
   end
