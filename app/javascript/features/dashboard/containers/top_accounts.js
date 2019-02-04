@@ -1,24 +1,51 @@
 import React from 'react';
 import ScopedList from 'features/dashboard/components/scoped_list';
+import { Company, Donut, ScoreChange } from 'components/new_table/cells';
+import { round } from 'util/format';
+
+const COLS = [
+  {
+    id: 'name',
+    name: 'Company',
+    render: ({row: { _original }}) => (
+      <Company value={_original} />
+    ),
+    accessor: row => row.email,
+  },
+  {
+    id: 'change',
+    name: 'Change',
+    width: 125,
+    render: ({ value }) => <ScoreChange value={value} />,
+    accessor: row => row.score_change,
+  },
+  {
+    id: 'score',
+    name: 'Score',
+    width: 125,
+    render: ({ value }) => <Donut value={round(value * 100, 1)} />,
+    accessor: row => row.score,
+  },
+];
 
 export default class TopAccounts extends React.Component {
   render() {
-    const { className } = this.props;
+    const { className, data = {} } = this.props;
 
     const views = [
       {
         title: 'Top accounts',
         tab: 'Top',
-        columns: [],
-        data: [],
-        seeAll: ''
+        columns: COLS,
+        data: data.top_accounts,
+        seeAll: 'accounts'
       },
       {
         title: 'New accounts',
         tab: 'New',
-        columns: [],
-        data: [],
-        seeAll: ''
+        columns: COLS,
+        data: data.new_accounts,
+        seeAll: 'accounts'
       }
     ];
 
