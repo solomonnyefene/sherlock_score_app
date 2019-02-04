@@ -14,47 +14,13 @@ RSpec.describe '/app/scores/:score_id/dashboard/' do
       sign_in(user)
     end
 
-    context 'summary' do
+    context 'index' do
       it 'renders' do
         get "/app/scores/#{score.id}/dashboard/summary"
 
         expect(json.keys).to include(*%i[
-          average_score total_score count over_time
+          average_score total_score count over_time top_users new_users top_accounts new_accounts active_users active_accounts red_hot_accounts ice_cold_accounts red_hot_users ice_cold_users
         ])
-      end
-    end
-
-    context 'charts' do
-      it 'renders' do
-        get "/app/scores/#{score.id}/dashboard/charts"
-
-        expect(json.keys).to include(*%i[
-          quantiles active_users_count score_over_time last_export
-        ])
-      end
-    end
-
-    context 'top_users' do
-      it 'renders' do
-        get "/app/scores/#{score.id}/dashboard/top_users"
-
-        expect(json.keys).to include(*%i[top_users])
-      end
-    end
-
-    context 'top_accounts' do
-      it 'renders' do
-        get "/app/scores/#{score.id}/dashboard/top_accounts"
-
-        expect(json.keys).to include(*%i[top_accounts])
-      end
-    end
-
-    context 'events' do
-      it 'renders' do
-        get "/app/scores/#{score.id}/dashboard/events"
-
-        expect(json.keys).to include(*%i[events])
       end
     end
   end
@@ -69,4 +35,3 @@ RSpec.describe '/app/scores/:score_id/dashboard/' do
     end
   end
 end
-
