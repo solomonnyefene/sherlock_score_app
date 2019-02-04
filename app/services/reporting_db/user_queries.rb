@@ -2,7 +2,7 @@ module ReportingDB
   module UserQueries
     include Snippets
 
-    def users(profile_id:, by: 'score', order: 'DESC', limit: 50, offset: 0, segment_id: nil, active_users: false, user_id: nil, group_id: nil)
+    def users(profile_id:, by: 'score', order: 'DESC', limit: 50, offset: 0, segment_id: nil, active_users: false, user_id: nil, group_id: nil, red_hot: nil, ice_cold: nil)
       segment = if segment_id
         %[
           AND users.id IN (
@@ -37,6 +37,9 @@ module ReportingDB
 
       by = 'LOWER(display_name)' if by == 'display_name'
 
+      hot = red_hot ? ' AND score_change > 0.1 ' : ''
+      cold = ice_cold ? ' AND score_change < -0.1 ' : ''
+
       query(%[
         SELECT
           users.id AS id,
@@ -69,6 +72,8 @@ module ReportingDB
           #{users}
           #{segment}
           #{active}
+          #{hot}
+          #{cold}
         ORDER BY #{escape(by)} #{escape(order)}, users.id
         LIMIT ?
         OFFSET ?
@@ -264,6 +269,43 @@ module ReportingDB
         AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
         #{segment}
       ], profile_id).first.values.first.to_i
+    end
+
+    def new_users(profile_id, lookback)
+      query(%[
+        SELECT
+          users.id AS id,
+          IFNULL(score, 0) AS score,
+          IFNULL(score_change, 0) AS score_change,
+          name.last_value AS name,
+          email.last_value AS email,
+          users.tracking_id AS tracking_id,
+          COALESCE(name.last_value, email.last_value, users.tracking_id) AS display_name
+        FROM users
+        INNER JOIN profile_users ON (users.id = profile_users.user_id)
+        LEFT JOIN user_calculations USING (user_id, profile_id)
+        LEFT JOIN user_traits_with_values name ON users.id = name.user_id AND name.trait_name = 'name'
+        LEFT JOIN user_traits_with_values email ON users.id = email.user_id AND email.trait_name = 'email'
+        WHERE profile_id = ?
+        AND users.id IN (
+          SELECT user_id
+          FROM (
+            SELECT user_id, SUM(COUNT) event_count
+            FROM user_event_counts_by_day
+            WHERE days_since_epoch > #{today} - ?
+            GROUP BY 1
+          ) total_events_in_lookback
+          INNER JOIN (
+            SELECT user_id, SUM(COUNT) event_count
+            FROM user_event_counts_all_time
+            GROUP BY 1
+          ) total_events_ever USING (user_id)
+          WHERE total_events_in_lookback.event_count = total_events_ever.event_count
+        )
+        AND users.id NOT IN (#{BLACKLISTED_USERS})
+        AND users.id NOT IN (#{BLACKLISTED_GROUP_USERS})
+        LIMIT 5
+      ], profile_id, lookback).to_a
     end
   end
 end

@@ -1,0 +1,16 @@
+{
+  average_score: @average_score,
+  total_score: @total_score,
+  count: @count,
+  over_time: @over_time,
+  top_users: @top_users,
+  new_users: @new_users,
+  top_accounts: @top_accounts,
+  new_accounts: @new_accounts,
+  active_users: @active_users,
+  active_accounts: @active_accounts,
+  red_hot_accounts: @red_hot_accounts,
+  ice_cold_accounts: @ice_cold_accounts,
+  red_hot_users: @red_hot_users,
+  ice_cold_users: @ice_cold_users,
+}

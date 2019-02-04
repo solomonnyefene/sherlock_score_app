@@ -86,16 +86,12 @@ Rails.application.routes.draw do
       resources :previews, only: :index
       resources :segments, only: [:index, :create, :update, :destroy]
       resources :segment_queries, only: [:index, :show]
+      resources :dashboards, only: :index
 
       get '/accounts-stats', to: 'accounts#stats'
       get '/accounts-segments', to: 'accounts#segments'
       get '/users-stats', to: 'users#stats'
       get '/users-segments', to: 'users#segments'
-      get '/dashboard/summary', to: 'dashboards#summary'
-      get '/dashboard/charts', to: 'dashboards#charts'
-      get '/dashboard/top_users', to: 'dashboards#top_users'
-      get '/dashboard/top_accounts', to: 'dashboards#top_accounts'
-      get '/dashboard/events', to: 'dashboards#event_breakdown'
       get '/traits/:trait(/:query)', to: 'traits#search', :constraints => { :query => /[^\/]+/ }
     end
   end
