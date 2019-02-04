@@ -56,6 +56,9 @@ export const round = function (num = 0, precision = 2) {
   return Math.round(num * multiple) / multiple;
 };
 
+export const score = num => round(num * 100, 1);
+export const scoreStr = num => score(num).toString();
+
 export const date = function (date, format = DEFAULT_DATE_FORMAT) {
   return moment(date).format(format);
 };
