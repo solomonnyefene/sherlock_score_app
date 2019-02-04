@@ -23,7 +23,8 @@ module ReportingDB
 
     def has_data?
       # note: there can't be traits/events/counts without there first being users/groups
-      query('SELECT id FROM users LIMIT 1').any? || query('SELECT id FROM groups LIMIT 1').any?
+      Query::Factory.new(self).users(respect_blacklist: false, limit: 1).any? ||
+        Query::Factory.new(self).groups(respect_blacklist: false, limit: 1).any?
     end
 
     def user_blacklist
