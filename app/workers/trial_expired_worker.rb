@@ -4,6 +4,8 @@
 class TrialExpiredWorker
   include Sidekiq::Worker
 
+  sidekiq_options queue: 'background'
+
   def perform
     Subscription.where(%[
       DATE(subscriptions.trial_end) = DATE(DATE_SUB(NOW(), INTERVAL 1 DAY))

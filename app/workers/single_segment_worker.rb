@@ -1,7 +1,7 @@
 class SingleSegmentWorker
   include Sidekiq::Worker
 
-  sidekiq_options lock: :until_executed
+  sidekiq_options queue: 'interactive', lock: :until_executed
 
   def perform(id)
     segment = Segment.find_by(id: id)

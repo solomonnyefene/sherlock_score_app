@@ -1,6 +1,8 @@
 class IntercomFanoutWorker
   include Sidekiq::Worker
 
+  sidekiq_options queue: 'background'
+
   def perform(result)
     @result = result
     log_user_count

@@ -8,6 +8,8 @@
 class IntercomUserUpdateWorker
   include Sidekiq::Worker
 
+  sidekiq_options queue: 'background'
+
   TOO_MANY_REQUESTS = 429
 
   attr_reader :connection_authorization_id

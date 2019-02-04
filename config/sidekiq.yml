@@ -1,7 +1,5 @@
-:concurrency: 10
+:concurrency: 6
 :queues:
-  - sherlock
-  - slackbot
-  - sherlock_slack
-  - segment_runner
-  - default
+  - ["interactive", 100]
+  - ["default", 10]
+  - ["background", 1]
