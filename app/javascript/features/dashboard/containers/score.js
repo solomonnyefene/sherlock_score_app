@@ -8,7 +8,7 @@ export default class Score extends React.Component {
     const averageScore = data.average_score;
     const totalScore = data.total_score;
 
-    const description = '';
+    const description = `Average score of ${scoreStr(averageScore)} multiplied by ${data.active_users} equals a total score of ${scoreStr(data.total_score)}.`;
   
     const kpis = [
       {
@@ -19,7 +19,7 @@ export default class Score extends React.Component {
         current: data.average_score,
         previous: data.average_score,
         percentage: data.average_score,
-        description: 'Average score of 24.5 multiplied by 318 active users equals a total score of 7,791.',
+        description: averageScore ? description : '',
         graph,
         dataKey: 'Average score',
       },
@@ -29,7 +29,7 @@ export default class Score extends React.Component {
         metric: totalScore ? scoreStr(totalScore) : '-',
         current: data.total_score,
         previous: data.total_score,
-        description: 'Average score of 24.5 multiplied by 318 active users equals a total score of 7,791.',
+        description: averageScore ? description : '',
         graph,
         dataKey: 'Total score',
       }
