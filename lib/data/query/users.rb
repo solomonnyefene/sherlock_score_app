@@ -201,6 +201,18 @@ module Query
         )
       end
 
+      if @options[:active] || include?(:active)
+        @args << @options[:profile_id]
+        joins << %(
+          LEFT JOIN (
+             SELECT DISTINCT user_id
+             FROM user_event_scores_by_day
+             WHERE profile_id = ?
+               AND days_since_epoch = #{today}
+          ) users_active_today ON users_active_today.user_id = users.id
+        )
+      end
+
       if include?(:name, :display_name) || @options[:matches]
         joins << trait_join(@options[:name_trait], as: :name_trait)
       end
@@ -412,7 +424,10 @@ module Query
     end
 
     def active?
-      'IFNULL(user_calculations.score > 0, FALSE)'
+      # a user is considered active if:
+      # - they have a non-zero score (i.e. did a scored event within the lookback period), OR
+      # - they've done a scored event today
+      'IFNULL(user_calculations.score > 0, FALSE) || users_active_today.user_id IS NOT NULL'
     end
   end
 end

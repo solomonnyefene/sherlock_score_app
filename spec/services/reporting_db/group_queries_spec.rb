@@ -834,7 +834,11 @@ RSpec.describe ReportingDB::GroupQueries do
                 before { profile.weights(page_view: 1, signed_up: 10, ran_report: 100) }
 
                 it 'is group stats' do
-                  expect(subject).to eq expected_results
+                  # user6 is now considered active despite having a score of zero, as they signed up today
+                  expect(subject).to eq expected_results.merge(
+                    avg_active_users: 2,
+                    avg_active_users_percentage: 1.0
+                  )
                 end
 
                 context 'when limiting results to active groups' do
@@ -849,9 +853,9 @@ RSpec.describe ReportingDB::GroupQueries do
                       avg_score_yesterday: 0.5,
                       avg_total_score: 43.75,
                       avg_total_score_yesterday: 93.75,
-                      avg_active_users: 1.5,
+                      avg_active_users: 2,
                       avg_active_users_yesterday: 1.5,
-                      avg_active_users_percentage: 0.75,
+                      avg_active_users_percentage: 1.0,
                       avg_active_users_percentage_yesterday: 0.75,
                       avg_overall_adoption_rate: 1.0,
                       avg_adoption_rate: round(((2.0/3.0)+1)/2.0)
@@ -871,9 +875,9 @@ RSpec.describe ReportingDB::GroupQueries do
                       avg_score_yesterday: 0.5,
                       avg_total_score: 6.25,
                       avg_total_score_yesterday: 93.75,
-                      avg_active_users: 1.0,
+                      avg_active_users: 2.0,
                       avg_active_users_yesterday: 1.5,
-                      avg_active_users_percentage: 0.5,
+                      avg_active_users_percentage: 1.0,
                       avg_active_users_percentage_yesterday: 0.75,
                       avg_overall_adoption_rate: 1.0,
                       avg_adoption_rate: 1.0
@@ -896,9 +900,9 @@ RSpec.describe ReportingDB::GroupQueries do
                       avg_score_yesterday: 0.5,
                       avg_total_score: 6.25,
                       avg_total_score_yesterday: 93.75,
-                      avg_active_users: 1.0,
+                      avg_active_users: 2.0,
                       avg_active_users_yesterday: 1.5,
-                      avg_active_users_percentage: 0.5,
+                      avg_active_users_percentage: 1.0,
                       avg_active_users_percentage_yesterday: 0.75,
                       avg_overall_adoption_rate: 1.0,
                       avg_adoption_rate: 1.0
@@ -923,9 +927,9 @@ RSpec.describe ReportingDB::GroupQueries do
                       avg_score_yesterday: 0.5,
                       avg_total_score: 6.25,
                       avg_total_score_yesterday: 93.75,
-                      avg_active_users: 1.0,
+                      avg_active_users: 2.0,
                       avg_active_users_yesterday: 1.5,
-                      avg_active_users_percentage: 0.5,
+                      avg_active_users_percentage: 1.0,
                       avg_active_users_percentage_yesterday: 0.75,
                       avg_overall_adoption_rate: 1.0,
                       avg_adoption_rate: 1.0

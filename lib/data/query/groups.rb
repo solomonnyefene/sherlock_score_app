@@ -208,6 +208,7 @@ module Query
           respect_user_blacklist: @options[:respect_user_blacklist],
           respect_group_blacklist: false, # handled elsewhere
           name_trait: @options[:name_trait],
+          timezone: @options[:timezone],
           group_by: :group_id,
           include: {
             total_users: include?(:total_users),

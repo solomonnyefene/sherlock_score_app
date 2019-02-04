@@ -17,6 +17,7 @@ module ReportingDB
         profile_users_only: true,
         profile_id: profile_id,
         active: true,
+        timezone: @timezone,
         include: {
           id: true,
           tracking_id: true,

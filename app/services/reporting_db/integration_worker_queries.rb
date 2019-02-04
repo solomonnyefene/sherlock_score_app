@@ -24,6 +24,7 @@ module ReportingDB
         profile_id: profile_id,
         name_trait: display_trait,
         name_trait_scope: trait_scope,
+        timezone: @timezone,
         include: {
           id: true,
           tracking_id: true,

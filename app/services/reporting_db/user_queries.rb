@@ -12,6 +12,7 @@ module ReportingDB
         user_id: user_id,
         respect_blacklist: user_id.nil?,
         active: active_users,
+        timezone: @timezone,
         include: {
           id: true,
           tracking_id: true,
@@ -99,6 +100,7 @@ module ReportingDB
         segment_id: segment_id,
         group_id: group_id,
         active: active_users,
+        timezone: @timezone,
         include: {
           total_users: true
         }

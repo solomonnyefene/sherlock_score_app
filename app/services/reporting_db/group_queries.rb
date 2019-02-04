@@ -12,6 +12,7 @@ module ReportingDB
         active: active_groups,
         name_trait: display_trait,
         name_trait_scope: trait_scope,
+        timezone: @timezone,
         include: {
           id: true,
           tracking_id: true,
@@ -41,6 +42,7 @@ module ReportingDB
         name_trait_scope: trait_scope,
         respect_blacklist: false,
         matches: query,
+        timezone: @timezone,
         include: {
           id: true,
           tracking_id: true,
@@ -124,6 +126,7 @@ module ReportingDB
         profile_id: profile_id,
         segment_id: segment_id,
         active: active_groups,
+        timezone: @timezone,
         include: {
           total_groups: true
         }
@@ -164,6 +167,7 @@ module ReportingDB
         profile_id: profile_id,
         group_id: group_id,
         respect_group_blacklist: false,
+        timezone: @timezone,
         include: {
           active_users: true
         }
