@@ -3,7 +3,7 @@ module ReportingDB
     include Snippets
 
     def users(profile_id:, by: 'score', order: 'DESC', limit: 50, offset: 0, segment_id: nil, active_users: false, user_id: nil, group_id: nil)
-      Query::Factory.new(self).users(
+      ::Query::Factory.new(self).users(
         profile_users_only: true,
         profile_id: profile_id,
         segment_id: segment_id,
@@ -34,7 +34,7 @@ module ReportingDB
     end
 
     def user_search(query, profile_id, limit: 5)
-      Query::Factory.new(self).users(
+      ::Query::Factory.new(self).users(
         profile_users_only: false,
         profile_id: profile_id,
         matches: query,
@@ -54,7 +54,7 @@ module ReportingDB
     end
 
     def user_adoption_rate(profile_id, user_id, lookback)
-      Query::Factory.new(self).users(
+      ::Query::Factory.new(self).users(
         profile_users_only: false,
         profile_id: profile_id,
         user_id: user_id,
@@ -74,7 +74,7 @@ module ReportingDB
     end
 
     def user_stats(profile_id, lookback, segment_id: nil, active_users: false)
-      Query::Factory.new(self).user_summary(
+      ::Query::Factory.new(self).user_summary(
         profile_users_only: true,
         profile_id: profile_id,
         adoption_lookback: lookback,
@@ -94,7 +94,7 @@ module ReportingDB
     end
 
     def count_users(profile_id:, segment_id: nil, active_users: false, group_id: nil)
-      Query::Factory.new(self).user_summary(
+      ::Query::Factory.new(self).user_summary(
         profile_users_only: true,
         profile_id: profile_id,
         segment_id: segment_id,
@@ -108,7 +108,7 @@ module ReportingDB
     end
 
     def count_new_users(profile_id:, segment_id: nil)
-      Query::Factory.new(self).user_summary(
+      ::Query::Factory.new(self).user_summary(
         profile_users_only: true,
         profile_id: profile_id,
         segment_id: segment_id,

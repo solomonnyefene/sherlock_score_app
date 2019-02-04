@@ -3,7 +3,7 @@ module ReportingDB
     include Snippets
 
     def groups(profile_id:, display_trait:, trait_scope:, by: 'score', order:'DESC', limit: 50, offset: 0, segment_id: nil, active_groups: false, group_id: nil)
-      Query::Factory.new(self).groups(
+      ::Query::Factory.new(self).groups(
         profile_groups_only: true,
         profile_id: profile_id,
         group_id: group_id,
@@ -35,7 +35,7 @@ module ReportingDB
     end
 
     def group_search(query, trait_scope, display_trait, profile_id, limit: 5)
-      Query::Factory.new(self).groups(
+      ::Query::Factory.new(self).groups(
         profile_groups_only: false,
         profile_id: profile_id,
         name_trait: display_trait,
@@ -57,7 +57,7 @@ module ReportingDB
     end
 
     def group_adoption_rate(profile_id, group_id, lookback)
-      Query::Factory.new(self).groups(
+      ::Query::Factory.new(self).groups(
         profile_groups_only: false,
         profile_id: profile_id,
         group_id: group_id,
@@ -77,7 +77,7 @@ module ReportingDB
     end
 
     def group_stats(profile_id, lookback, segment_id: nil, active_groups: false)
-      Query::Factory.new(self).group_summary(
+      ::Query::Factory.new(self).group_summary(
         profile_groups_only: true,
         profile_id: profile_id,
         segment_id: segment_id,
@@ -108,7 +108,7 @@ module ReportingDB
     end
 
     def group_name(group_id:, display_trait:, trait_scope:)
-      Query::Factory.new(self).groups(
+      ::Query::Factory.new(self).groups(
         profile_groups_only: false,
         group_id: group_id,
         name_trait: display_trait,
@@ -121,7 +121,7 @@ module ReportingDB
     end
 
     def count_groups(profile_id:, segment_id: nil, active_groups: false)
-      Query::Factory.new(self).group_summary(
+      ::Query::Factory.new(self).group_summary(
         profile_groups_only: true,
         profile_id: profile_id,
         segment_id: segment_id,
@@ -134,7 +134,7 @@ module ReportingDB
     end
 
     def top_groups_by_event(event_id:, profile_id:, display_trait:, trait_scope:, lookback: 7, limit: 20)
-      Query::Factory.new(self).groups(
+      ::Query::Factory.new(self).groups(
         profile_groups_only: true,
         profile_id: profile_id,
         name_trait: display_trait,
@@ -162,7 +162,7 @@ module ReportingDB
     end
 
     def count_active_users_for_group(group_id, profile_id)
-      Query::Factory.new(self).groups(
+      ::Query::Factory.new(self).groups(
         profile_groups_only: true,
         profile_id: profile_id,
         group_id: group_id,
@@ -175,7 +175,7 @@ module ReportingDB
     end
 
     def count_total_users_for_group(group_id, profile_id)
-      Query::Factory.new(self).groups(
+      ::Query::Factory.new(self).groups(
         profile_groups_only: true,
         profile_id: profile_id,
         group_id: group_id,
@@ -187,7 +187,7 @@ module ReportingDB
     end
 
     def group_first_seen(group_id)
-      Query::Factory.new(self).groups(
+      ::Query::Factory.new(self).groups(
         profile_groups_only: false,
         respect_group_blacklist: false,
         group_id: group_id,
@@ -198,7 +198,7 @@ module ReportingDB
     end
 
     def group_last_seen(group_id, profile_id)
-      Query::Factory.new(self).groups(
+      ::Query::Factory.new(self).groups(
         profile_groups_only: false,
         profile_id: profile_id,
         group_id: group_id,
@@ -210,7 +210,7 @@ module ReportingDB
     end
 
     def top_accounts(profile_id, display_trait:, trait_scope:, limit: 10, **_options)
-      Query::Factory.new(self).groups(
+      ::Query::Factory.new(self).groups(
         profile_groups_only: true,
         profile_id: profile_id,
         name_trait: display_trait,

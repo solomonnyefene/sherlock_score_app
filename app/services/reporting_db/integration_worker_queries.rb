@@ -1,7 +1,7 @@
 module ReportingDB
   module IntegrationWorkerQueries
     def all_users(profile_id:)
-      Query::Factory.new(self).users(
+      ::Query::Factory.new(self).users(
         profile_users_only: true,
         profile_id: profile_id,
         include: {
@@ -19,7 +19,7 @@ module ReportingDB
     end
 
     def all_groups(profile_id:, display_trait:, trait_scope:)
-      Query::Factory.new(self).groups(
+      ::Query::Factory.new(self).groups(
         profile_groups_only: true,
         profile_id: profile_id,
         name_trait: display_trait,

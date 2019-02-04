@@ -2,7 +2,7 @@ class TestReportingDBConnection < ReportingDB::Connection
   public_class_method :new
 end
 
-class TestConnection < Query::Connection
+class TestConnection < ::Query::Connection
   public_class_method :new
 end
 
@@ -44,7 +44,7 @@ module QueryMacros
     @used_connection = true
     @connection ||= begin
 
-      Query::Debugger.disable do
+      ::Query::Debugger.disable do
         DatabaseFactory.create(TEST_DATABASE, recreate: true)
       end
 
@@ -67,7 +67,7 @@ module QueryMacros
     yield
 
     if @used_connection
-      Query::Debugger.disable do
+      ::Query::Debugger.disable do
         @connection.query(TRUNCATE_STATEMENT)
       end
     end

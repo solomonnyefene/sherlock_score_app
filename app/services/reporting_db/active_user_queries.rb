@@ -3,7 +3,7 @@ module ReportingDB
     include Snippets
 
     def user_group(user_id)
-      Query::Factory.new(self).users(
+      ::Query::Factory.new(self).users(
         user_id: user_id,
         respect_blacklist: false,
         profile_users_only: false,
@@ -14,7 +14,7 @@ module ReportingDB
     end
 
     def user_first_seen(user_id)
-      Query::Factory.new(self).users(
+      ::Query::Factory.new(self).users(
         user_id: user_id,
         respect_blacklist: false,
         profile_users_only: false,
@@ -27,7 +27,7 @@ module ReportingDB
     def user_last_seen(user_id, profile_id)
       # note: we only consider events from a scoring profile. "Last seen" is a misnomer; we show
       # "Last active" to the user
-      Query::Factory.new(self).users(
+      ::Query::Factory.new(self).users(
         profile_users_only: false,
         user_id: user_id,
         respect_blacklist: false,
@@ -39,7 +39,7 @@ module ReportingDB
     end
 
     def active_user(profile_id, user_id)
-      Query::Factory.new(self).users(
+      ::Query::Factory.new(self).users(
         user_id: user_id,
         respect_blacklist: false,
         profile_id: profile_id,

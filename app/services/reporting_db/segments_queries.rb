@@ -29,7 +29,7 @@ module ReportingDB
     end
 
     def segments_by_user(user_id, profile_id)
-      Query::Factory.new(self).users(
+      ::Query::Factory.new(self).users(
         profile_users_only: false,
         user_id: user_id,
         profile_id: profile_id,
@@ -40,7 +40,7 @@ module ReportingDB
     end
 
     def segments_by_group(group_id, profile_id)
-      Query::Factory.new(self).groups(
+      ::Query::Factory.new(self).groups(
         profile_groups_only: false,
         user_id: group_id,
         profile_id: profile_id,
@@ -51,7 +51,7 @@ module ReportingDB
     end
 
     def preview_user_segment(profile_id:, subquery:, limit: 50, **_options)
-      Query::Factory.new(self).users(
+      ::Query::Factory.new(self).users(
         profile_users_only: false,
         profile_id: profile_id,
         semijoin: subquery,
@@ -73,7 +73,7 @@ module ReportingDB
     end
 
     def preview_account_segment(profile_id:, display_trait:, trait_scope:, subquery:, limit: 50, **_options)
-      Query::Factory.new(self).groups(
+      ::Query::Factory.new(self).groups(
         profile_groups_only: true,
         profile_id: profile_id,
         name_trait: display_trait,

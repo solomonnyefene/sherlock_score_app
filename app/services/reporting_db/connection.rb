@@ -25,7 +25,7 @@ module ReportingDB
     def self.for_config(database:, timezone:, &_block)
       raise ArgumentError, 'No block was given' unless block_given?
 
-      Query::Connection.open(database) do |connection|
+      ::Query::Connection.open(database) do |connection|
         yield new(connection, timezone)
       end
     end
