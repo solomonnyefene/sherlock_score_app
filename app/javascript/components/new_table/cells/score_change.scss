@@ -1,5 +1,11 @@
 @import '../../../lib/ui_common/theme.scss';
 
+.container {
+  position: relative;
+  height: 45px;
+  top: 2px;
+}
+
 .plus {
   &:before {
     content: "+";
