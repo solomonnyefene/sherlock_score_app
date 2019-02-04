@@ -18,7 +18,7 @@ module Query
     end
 
     def self.enabled?
-      defined?(@enabled) && @enabled
+      !defined?(@enabled) || @enabled
     end
 
     def initialize(sql, args, start_time, failed)
