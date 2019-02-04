@@ -7,6 +7,7 @@ module Query
       overall_scored_events
       recently_scored_events
       scoring_profile_events
+      event_count
     ].freeze
 
     FIELDS_THAT_NEED_USERS = %i[
@@ -250,6 +251,8 @@ module Query
       end
 
       if @options[:event_id]
+        @args << @options[:profile_id]
+
         @args << @options[:event_id]
         event_lookback = @options[:event_lookback]
 
@@ -260,7 +263,9 @@ module Query
               SELECT group_id, SUM(count) AS count
               FROM user_event_counts_by_day
               INNER JOIN user_groups USING (user_id)
-              WHERE event_id = ?
+              INNER JOIN profile_users USING (user_id)
+              WHERE profile_id = ?
+                AND event_id = ?
                 AND days_since_epoch >= #{today} - ?
                 #{event_lookback.positive? ? "AND days_since_epoch < #{today}" : ''}
                 #{inline_group_filter}
@@ -274,7 +279,9 @@ module Query
               SELECT group_id, SUM(count) AS count
               FROM user_event_counts_all_time
               INNER JOIN user_groups USING (user_id)
-              WHERE event_id = ?
+              INNER JOIN profile_users USING (user_id)
+              WHERE profile_id = ?
+                AND event_id = ?
                 #{inline_group_filter}
                 #{inline_user_blacklist_antijoin}
               GROUP BY 1
