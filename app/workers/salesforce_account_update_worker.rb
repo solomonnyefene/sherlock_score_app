@@ -2,6 +2,8 @@ class SalesforceAccountUpdateWorker
   include Sidekiq::Worker
   DEFAULT_LEVEL = :info
 
+  sidekiq_options queue: 'background'
+
   attr_reader :params
 
   # @param {hash}    params

@@ -2,6 +2,8 @@ class SalesforceProfilesWorker
 
   include Sidekiq::Worker
 
+  sidekiq_options queue: 'background'
+
   attr_reader :logger, :connection_authorization_id
 
   def perform(connection_authorization_id)

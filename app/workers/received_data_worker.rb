@@ -12,6 +12,8 @@
 class ReceivedDataWorker
   include Sidekiq::Worker
 
+  sidekiq_options queue: 'background'
+
   def perform
     Account.where(received_data: false).each do |account|
       next unless account.products.to_a.any?(&:has_data?)
