@@ -1,7 +1,9 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-export default class ConfigureAccounts extends React.Component {
+import ConfigureAccounts from 'features/dashboard/components/configure_accounts';
+
+export default class ConfigureAccountsContainer extends React.Component {
   static propTypes = {
     className: PropTypes.string,
   };

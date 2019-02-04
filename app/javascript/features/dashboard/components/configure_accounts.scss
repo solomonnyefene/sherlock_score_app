@@ -15,34 +15,41 @@
 .image {
   grid-column-start: span 12;
   grid-row-start: image;
+  justify-self: center;
 }
 
 .title {
   grid-column-start: span 12;
   grid-row-start: title;
+  justify-self: center;
 }
 
 .subtitle {
   grid-column-start: span 12;
   grid-row-start: subtitle;
+  justify-self: center;
 }
 
 .accountId {
   grid-column-start: span 6;
   grid-row-start: settings;
+  justify-self: end;
 }
 
 .accountDisplayName {
   grid-column-start: span 6;
   grid-row-start: settings;
+  justify-self: start;
 }
 
 .save {
   grid-column-start: span 12;
   grid-row-start: save;
+  justify-self: center;
 }
 
 .help {
   grid-column-start: span 12;
   grid-row-start: help;
+  justify-self: center;
 }

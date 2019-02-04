@@ -1,5 +1,6 @@
 import React from 'react';
 import PropTypes from 'prop-types';
+import classnames from 'classnames';
 
 import styles from './configure_accounts.scss';
 
@@ -14,7 +15,7 @@ export default class ConfigureAccounts extends React.Component {
     return (
       <div className={classnames(styles.container, className)}>
         <div className={styles.image}>
-        
+          image
         </div>
         <div className={styles.title}>
           See your most (and least) engaged accounts
@@ -34,7 +35,6 @@ export default class ConfigureAccounts extends React.Component {
         <div className={styles.help}>
           (You can change your settings anytime)
         </div>
-
       </div>
     );
   }
