@@ -1,10 +1,19 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import classnames from 'classnames';
+import { round } from 'util/format';
+import { ResponsiveContainer, LineChart, CartesianGrid, XAxis, YAxis, Tooltip, Line } from 'recharts';
 
 import Metric from 'components/metric';
 import IconToggle from 'components/icon_toggle';
+import theme from 'lib/ui_common/score_theme.scss';
 import styles from './kpi.scss';
+
+const RANGE_BUFFER = 0.1;
+const RANGE = [
+  dataMin => round(dataMin - (dataMin * RANGE_BUFFER), 0),
+  dataMax => round(dataMax + (dataMax * RANGE_BUFFER), 0)
+];
 
 export default class Kpi extends React.Component {
   static propTypes = {
@@ -49,6 +58,26 @@ export default class Kpi extends React.Component {
         <div className={styles.metric}>
           <Metric {...kpi} deltaLabel="30 days ago" />
         </div>
+        { kpi.graph && <div className={styles.graph}>
+          <ResponsiveContainer
+            width="100%"
+            height={parseInt(styles.graphHeight)}
+            >
+            <LineChart data={kpi.graph}>
+              <XAxis dataKey="Date" hide />
+              <YAxis dataKey={kpi.dataKey} hide domain={RANGE} />
+              <Tooltip />
+              <Line
+                dataKey={kpi.dataKey}
+                type="monotone"
+                strokeWidth={3}
+                stroke={theme.linkColor}
+                dot={false}
+                animationDuration={500}
+              />
+            </LineChart>
+          </ResponsiveContainer>
+        </div> }
         <div className={styles.description}>
           {kpi.description}
         </div>

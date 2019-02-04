@@ -1,0 +1,52 @@
+import React from 'react';
+import Kpi from 'features/dashboard/components/kpi';
+import { injectStores } from 'lib/stores';
+
+const stores = {
+  scoresStore: 'scoresStore',
+};
+
+const HUMANIZE_TITLE = {
+  1: 'Daily',
+  7: 'Weekly',
+  30: 'Monthly',
+};
+
+const HUMANIZE_TEXT = {
+  1: 'day',
+  7: '7 days',
+  30: '30 days',
+};
+
+@injectStores(stores)
+export default class ActiveUsers extends React.Component {
+  render() {
+    const { scoresStore, className, data = {}, graph } = this.props;
+    const { lookback } = scoresStore.currentScore;
+
+    const usersDescription = `${data.active_users} users have done at least one scored event in the last ${HUMANIZE_TEXT[lookback]}.`;
+    const accountsDescription = `${data.active_accounts} accounts have done at least one scored event in the last ${HUMANIZE_TEXT[lookback]}.`;
+
+    const kpis = [
+      {
+        title: `${HUMANIZE_TITLE[lookback]} active users`,
+        icon: 'user',
+        tooltip: 'Active users',
+        metric: data.active_users ? data.active_users.toString() : '-',
+        description: data.active_users ? usersDescription : '',
+        graph,
+        dataKey: 'Active users',
+      },
+      {
+        title: `${HUMANIZE_TITLE[lookback]} active accounts`,
+        icon: 'building',
+        metric: data.active_accounts ? data.active_accounts.toString() : '-',
+        description: data.active_accounts ? accountsDescription : '',
+        graph,
+        dataKey: 'Active accounts',
+      },
+    ];
+
+    return <Kpi className={className} kpis={kpis} />;
+  }
+}

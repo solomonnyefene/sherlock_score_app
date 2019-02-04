@@ -1,5 +1,12 @@
 @import '../../../lib/ui_common/score_theme.scss';
 
+$graphHeight: 150;
+$graphMargin: 10;
+
+:export {
+  graphHeight: $graphHeight;
+}
+
 .container {
   background: $white;
   padding: 30px;
@@ -11,7 +18,7 @@
 
   display: grid;
   grid-template-columns: repeat(12, 1fr);
-  grid-template-rows: [title] 40px [metric] auto [graph] 80px [description] auto;
+  grid-template-rows: [title] 40px [metric] auto [graph] (($graphHeight + $graphMargin) * 1px) [description] auto;
 }
 
 .title {
@@ -28,6 +35,11 @@
 .metric {
   grid-column-start: span 12;
   grid-row-start: metric;
+}
+
+.graph {
+  grid-column-start: span 12;
+  grid-row-start: graph;
 }
 
 .description {
