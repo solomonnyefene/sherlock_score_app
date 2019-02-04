@@ -6452,13 +6452,6 @@ react-transition-group@^2.2.1:
     prop-types "^15.6.2"
     react-lifecycles-compat "^3.0.4"
 
-react-trend@^1.2.4:
-  version "1.2.4"
-  resolved "https://registry.yarnpkg.com/react-trend/-/react-trend-1.2.4.tgz#498987286abd43ee3dff881115cd64d1c8e72d95"
-  integrity sha1-SYmHKGq9Q+49/4gRFc1k0cjnLZU=
-  dependencies:
-    prop-types "^15.5.8"
-
 react-virtualized@^9.12.0:
   version "9.21.0"
   resolved "https://registry.yarnpkg.com/react-virtualized/-/react-virtualized-9.21.0.tgz#8267c40ffb48db35b242a36dea85edcf280a6506"
