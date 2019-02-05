@@ -5,12 +5,12 @@ module App
     def update
       authorize! :update, @product
 
-      ReportingDB::Connection.for_product(@product) do |db|
-        if db.has_data?
-          render_error status: 403, messages: ['Unable to change timezone']
-        end
+      if @product.has_data?
+        render_error status: 403, messages: ['Unable to change timezone']
+      end
 
-        ReportingDB.set_config(db, params[:timezone])
+      ReportingDB::Connection.for_product(@product) do |db|
+        DatabaseFactory.set_config(db, params[:timezone])
       end
 
       @product.update(params.permit(:timezone))

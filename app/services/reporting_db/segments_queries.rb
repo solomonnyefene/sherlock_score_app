@@ -29,70 +29,68 @@ module ReportingDB
     end
 
     def segments_by_user(user_id, profile_id)
-      query(%[
-        SELECT segment_id as segment
-        FROM segment_current_users
-        WHERE user_id = ? AND profile_id = ?
-      ], user_id, profile_id).to_a.map { |record| record['segment'] }
+      ::Query::Factory.new(self).users(
+        profile_users_only: false,
+        user_id: user_id,
+        profile_id: profile_id,
+        include: {
+          segments: true
+        }
+      ).pluck_first('segments').to_s.split(',').map(&:to_i)
     end
 
     def segments_by_group(group_id, profile_id)
-      query(%[
-        SELECT segment_id as segment
-        FROM segment_current_groups
-        WHERE group_id = ? AND profile_id = ?
-      ], group_id, profile_id).to_a.map { |record| record['segment'] }
+      ::Query::Factory.new(self).groups(
+        profile_groups_only: false,
+        user_id: group_id,
+        profile_id: profile_id,
+        include: {
+          segments: true
+        }
+      ).pluck_first('segments').to_s.split(',').map(&:to_i)
     end
 
     def preview_user_segment(profile_id:, subquery:, limit: 50, **_options)
-      query(%[
-        SELECT
-          users.id,
-          IFNULL(score, 0) AS score,
-          IFNULL(score_yesterday, 0) AS score_yesterday,
-          IFNULL(score_last_period, 0) AS score_last_period,
-          IFNULL(score - score_yesterday, 0) AS score_change,
-          name.last_value AS name,
-          email.last_value AS email,
-          users.tracking_id AS tracking_id,
-          COALESCE(name.last_value, email.last_value, users.tracking_id) AS display_name
-        FROM users
-        LEFT JOIN user_traits_with_values name ON users.id = name.user_id AND name.trait_name = 'name'
-        LEFT JOIN user_traits_with_values email ON users.id = email.user_id AND email.trait_name = 'email'
-        LEFT JOIN user_calculations c ON users.id = c.user_id AND c.profile_id = ?
-        WHERE users.id IN (#{subquery})
-          AND users.id NOT IN (#{BLACKLISTED_USERS})
-          AND users.id NOT IN (#{BLACKLISTED_GROUP_USERS})
-        ORDER BY score DESC
-        LIMIT ?
-      ], profile_id, limit).to_a
+      ::Query::Factory.new(self).users(
+        profile_users_only: false,
+        profile_id: profile_id,
+        semijoin: subquery,
+        include: {
+          id: true,
+          tracking_id: true,
+          score: true,
+          score_yesterday: true,
+          score_last_period: true,
+          score_change: true,
+          name: true,
+          email: true,
+          display_name: true
+        },
+        order_by: 'score',
+        desc: true,
+        limit: limit
+      ).all
     end
 
     def preview_account_segment(profile_id:, display_trait:, trait_scope:, subquery:, limit: 50, **_options)
-      # FIXME: should a group be included if all its users are blacklisted (and given a score of zero)?
-      query(%[
-        SELECT
-          user_groups.group_id AS id,
-          MIN(#{trait_scope}_name.last_value) AS name,
-          AVG(IF(score > 0, score, NULL)) AS score,
-          AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_yesterday,
-          AVG(IF(score_last_period > 0, score_last_period, NULL)) AS score_last_period,
-          IFNULL(AVG(IF(score > 0, score, NULL)), 0) - IFNULL(AVG(IF(score_yesterday > 0, score_yesterday, NULL)), 0) AS score_change
-        FROM user_groups
-        LEFT JOIN user_calculations c ON c.user_id = user_groups.user_id AND c.profile_id = ?
-        LEFT JOIN user_traits_with_values user_name
-          ON user_name.user_id = user_groups.user_id
-         AND user_name.trait_name = ?
-        LEFT JOIN group_traits_with_values group_name
-          ON group_name.group_id = user_groups.group_id
-         AND group_name.trait_name = ?
-        WHERE user_groups.group_id IN (#{subquery})
-          AND user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
-          AND user_groups.group_id NOT IN (#{BLACKLISTED_GROUPS})
-        GROUP BY user_groups.group_id
-        ORDER BY score DESC
-        LIMIT ?
-      ], profile_id, display_trait, display_trait, limit).to_a
+      ::Query::Factory.new(self).groups(
+        profile_groups_only: true,
+        profile_id: profile_id,
+        name_trait: display_trait,
+        name_trait_scope: trait_scope,
+        semijoin: subquery,
+        include: {
+          id: true,
+          name: true,
+          score: true,
+          score_yesterday: true,
+          score_last_period: true,
+          score_change: true
+        },
+        order_by: 'score',
+        desc: true,
+        limit: limit
+      ).all
     end
 
     def segment_history(scope:, profile_id:, segment_id:, start_timestamp:, end_timestamp:, coalesce:, leeway: 0)

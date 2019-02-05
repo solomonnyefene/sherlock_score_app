@@ -4,10 +4,8 @@ class HomeController < KmAuthenticatedController
     @account = @product.account
     @subscription = @account.subscription
 
-    ReportingDB::Connection.for_product(@product) do |db|
-      @last_export = db.updated_at.iso8601
-      @has_data = db.has_data?
-    end
+    @updated_at = Time.now.iso8601 # FIXME: deprecated
+    @has_data = @product.has_data?
 
     @admin_authenticated = current_user != true_user
     @timezones = timezones

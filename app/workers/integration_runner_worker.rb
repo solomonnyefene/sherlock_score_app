@@ -125,7 +125,7 @@ class IntegrationRunnerWorker
 
   concerning :DownstreamWorkerParameterEnrichment do
     def all_users
-      @all_users ||= @db.all_users(profile_id: score.id, lookback: score.lookback)
+      @all_users ||= @db.all_users(profile_id: score.id)
     end
 
     def all_groups

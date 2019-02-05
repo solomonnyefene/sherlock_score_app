@@ -6,9 +6,7 @@ RSpec.describe ReportingDB::IntegrationWorkerQueries do
   let(:segment_id) { 23 }
 
   describe '#all_users' do
-    let(:lookback) { 7 }
-
-    subject { db.all_users(profile_id: profile.id, lookback: lookback).map(&:symbolize_keys) }
+    subject { db.all_users(profile_id: profile.id).map(&:symbolize_keys) }
 
     context 'when there are no users' do
       it_behaves_like :no_results
@@ -19,68 +17,55 @@ RSpec.describe ReportingDB::IntegrationWorkerQueries do
       let!(:user2) { fixtures.user('5678', id = 2).profiles(profile).traits(email: 'bar@acme.com') }
       let!(:user3) { fixtures.user('9999', id = 3).profiles(profile) }
 
-      context 'when the users are inactive' do
-        it_behaves_like :no_results
-      end
-
       context 'when the users are active' do
         before do
           profile.weights(page_view: 1, signed_up: 2)
 
           user1
             .score(profile.id, raw_score: 1200, score: 0.5, score_yesterday: 0.25, score_last_period: 0.125, score_change: 0.25)
-            .events_by_day(
-              page_view: [
-                0, # not included currently
-                -1,
-                -7,
-                -8 # not included
-              ]
-            )
 
           user2
             .score(profile.id, raw_score: 1000, score: 0.25, score_yesterday: 0.375, score_last_period: 0, score_change: -0.125)
-            .events_by_day(
-              page_view: -1,
-              signed_up: [-1, -2, -30]
-            )
 
           user2.segment(profile, 1).segment(profile, 2)
 
           fixtures.group('acme', id = 45).users(user2)
         end
 
-        it 'is a list of active users' do
+        it 'is a list of users' do
           expect(subject).to eq [
             {
               id: 1,
               tracking_id: '1234',
               segments: nil,
-              groups: nil,
+              group_id: nil,
               email: 'foo@acme.com',
-              customer_id: '1234',
               score: 0.5,
               score_yesterday: 0.25,
               score_last_period: 0.125,
-              user_id: 1,
-              page_view: 2,
-              signed_up: 0,
               score_change: 0.25
             },
             {
               id: 2,
               tracking_id: '5678',
               segments: '1,2',
-              groups: '45',
+              group_id: 45,
               email: 'bar@acme.com',
-              customer_id: '5678',
               score: 0.25,
               score_yesterday: 0.375,
               score_last_period: 0.0,
-              user_id: 2,
-              page_view: 1,
-              signed_up: 2,
               score_change: -0.125
+            },
+            {
+              id: 3,
+              tracking_id: '9999',
+              segments: nil,
+              group_id: nil,
+              email: nil,
+              score: nil,
+              score_yesterday: nil,
+              score_last_period: nil,
+              score_change: nil
             }
           ]
         end
@@ -121,8 +106,8 @@ RSpec.describe ReportingDB::IntegrationWorkerQueries do
                 name: 'ACME',
                 id_trait_value: '11',
                 score: 0.0,
-                score_yesterday: nil,
-                score_last_period: nil,
+                score_yesterday: 0.0,
+                score_last_period: 0.0,
                 score_change: 0.0,
                 total_score: 0.0,
                 total_users: 2,
@@ -136,8 +121,8 @@ RSpec.describe ReportingDB::IntegrationWorkerQueries do
                 name: 'xyz',
                 id_trait_value: '22',
                 score: 0.0,
-                score_yesterday: nil,
-                score_last_period: nil,
+                score_yesterday: 0.0,
+                score_last_period: 0.0,
                 score_change: 0.0,
                 total_score: 0.0,
                 total_users: 1,
@@ -178,8 +163,8 @@ RSpec.describe ReportingDB::IntegrationWorkerQueries do
                 name: 'xyz',
                 id_trait_value: '22',
                 score: 0.0,
-                score_yesterday: nil,
-                score_last_period: nil,
+                score_yesterday: 0.0,
+                score_last_period: 0.0,
                 score_change: 0.0,
                 total_score: 0.0,
                 total_users: 1,
@@ -222,8 +207,8 @@ RSpec.describe ReportingDB::IntegrationWorkerQueries do
                   name: 'xyz inc.',
                   id_trait_value: '22',
                   score: 0.0,
-                  score_yesterday: nil,
-                  score_last_period: nil,
+                  score_yesterday: 0.0,
+                  score_last_period: 0.0,
                   score_change: 0.0,
                   total_score: 0.0,
                   total_users: 1,
