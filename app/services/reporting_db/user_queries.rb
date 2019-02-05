@@ -114,46 +114,28 @@ module ReportingDB
         segment_id: segment_id,
         timezone: @timezone,
         include: {
-          new_users_today: true
+          new_users: true
         }
-      ).pluck_first('new_users_today')
+      ).pluck_first('new_users')
     end
 
     def new_users(profile_id, lookback)
-      query(%[
-        SELECT
-          users.id AS id,
-          IFNULL(score, 0) AS score,
-          IFNULL(score_change, 0) AS score_change,
-          name.last_value AS name,
-          email.last_value AS email,
-          users.tracking_id AS tracking_id,
-          COALESCE(name.last_value, email.last_value, users.tracking_id) AS display_name
-        FROM users
-        INNER JOIN profile_users ON (users.id = profile_users.user_id)
-        LEFT JOIN user_calculations USING (user_id, profile_id)
-        LEFT JOIN user_traits_with_values name ON users.id = name.user_id AND name.trait_name = 'name'
-        LEFT JOIN user_traits_with_values email ON users.id = email.user_id AND email.trait_name = 'email'
-        WHERE profile_id = ?
-        AND users.id IN (
-          SELECT user_id
-          FROM (
-            SELECT user_id, SUM(COUNT) event_count
-            FROM user_event_counts_by_day
-            WHERE days_since_epoch > #{today} - ?
-            GROUP BY 1
-          ) total_events_in_lookback
-          INNER JOIN (
-            SELECT user_id, SUM(COUNT) event_count
-            FROM user_event_counts_all_time
-            GROUP BY 1
-          ) total_events_ever USING (user_id)
-          WHERE total_events_in_lookback.event_count = total_events_ever.event_count
-        )
-        AND users.id NOT IN (#{BLACKLISTED_USERS})
-        AND users.id NOT IN (#{BLACKLISTED_GROUP_USERS})
-        LIMIT 5
-      ], profile_id, lookback).to_a
+      ::Query::Factory.new(self).users(
+        profile_users_only: true,
+        profile_id: profile_id,
+        timezone: @timezone,
+        new: true,
+        include: {
+          id: true,
+          tracking_id: true,
+          score: true,
+          score_change: true,
+          name: true,
+          email: true,
+          display_name: true
+        },
+        limit: 5
+      ).all
     end
   end
 end

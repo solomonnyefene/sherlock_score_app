@@ -37,7 +37,7 @@ module Query
         # Fields to include in the output
         include: {
           total_users: true,
-          new_users_today: false,
+          new_users: false,
           profile_users: false,
           active_users: false,
           active_users_yesterday: false,
@@ -71,7 +71,7 @@ module Query
 
       select << 'COUNT(profile_id) AS profile_users' if include?(:profile_users)
 
-      select << count_where('new_today', as: 'new_users_today') if include?(:new_users_today)
+      select << count_where('new', as: 'new_users') if include?(:new_users)
 
       select << count_where('active', as: 'active_users') if include?(:active_users)
       select << count_where('score_yesterday > 0', as: 'active_users_yesterday') if include?(:active_users_yesterday)
@@ -135,7 +135,7 @@ module Query
           score: include?(:avg_score, :total_score),
           score_yesterday: include?(:active_users_yesterday, :avg_score_yesterday, :total_score_yesterday),
           score_last_period: include?(:avg_score_last_period),
-          new_today: include?(:new_users_today),
+          new: include?(:new_users),
           overall_scored_events: include?(:avg_unique_events, :avg_overall_adoption_rate),
           recently_scored_events: include?(:avg_adoption_rate),
           scoring_profile_events: include?(:avg_adoption_rate, :avg_overall_adoption_rate)
