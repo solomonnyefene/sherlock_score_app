@@ -25,8 +25,9 @@ module Query
         # Only include active users (with current score > 0)
         active: false,
 
-        # Only include new users (that first did events today)
+        # Only include new users (that first did events within the specified lookback)
         new: false,
+        new_lookback: 0,
 
         # Profile ID to use when fetching scores and other profile-scoped calculations (e.g. last_seen)
         profile_id: nil,
@@ -318,11 +319,12 @@ module Query
       end
 
       if include?(:new) || @options[:new]
+        @args << @options[:new_lookback]
         joins << %(
           LEFT JOIN (
             SELECT user_id, SUM(count) AS count
             FROM user_event_counts_by_day
-            WHERE days_since_epoch = #{today}
+            WHERE days_since_epoch >= #{today} - ?
               #{inline_user_filter}
             GROUP BY 1
           ) total_events_today ON total_events_today.user_id = users.id

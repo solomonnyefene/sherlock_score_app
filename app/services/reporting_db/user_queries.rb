@@ -125,6 +125,7 @@ module ReportingDB
         profile_id: profile_id,
         timezone: @timezone,
         new: true,
+        new_lookback: lookback.to_i,
         include: {
           id: true,
           tracking_id: true,
