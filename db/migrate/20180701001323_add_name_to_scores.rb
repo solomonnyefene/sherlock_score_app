@@ -12,7 +12,7 @@ class AddNameToScores < ActiveRecord::Migration[5.1]
         Segment.reset_column_information
         Segment.transaction do
           score.name = "Default Score"
-          score.lookback = score.lookback_in_days
+          score.lookback = score.config_hash[:lookback].to_i / (24 * 60 * 60 * 1000)
           score.save!
 
           Segment.where(product_id: score.product_id).update_all(score_id: score.id)

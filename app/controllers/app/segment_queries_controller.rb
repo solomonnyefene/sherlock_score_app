@@ -36,7 +36,7 @@ module App
     def query_params
       sort_params.merge(
         profile_id: @score.id,
-        lookback: @score.lookback_in_days,
+        lookback: @score.lookback,
         display_trait: @score.product.display_trait,
         trait_scope: @score.product.display_trait_scope,
       )

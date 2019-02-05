@@ -9,7 +9,7 @@ module App
         @over_time = db.score_over_time(@score.id, query_params)
 
         @top_users = db.top_active_users(@score.id, **query_params)
-        @new_users = db.new_users(@score.id, @score.lookback_in_days)
+        @new_users = db.new_users(@score.id, @score.lookback)
 
         @top_accounts = db.top_accounts(@score.id, **top_accounts_params)
         @new_accounts = db.new_groups(@score.id, **top_accounts_params)
@@ -60,7 +60,7 @@ module App
     end
 
     def query_params
-      { lookback: @score.lookback_in_days }
+      { lookback: @score.lookback }
     end
   end
 end
