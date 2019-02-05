@@ -2,6 +2,9 @@ module App
   class DashboardsController < KmAuthenticatedController
     load_resource :score
 
+    MIN_SCORE_CHANGE = 0.1 # include >= 10% as red hot, and <= -10% as ice cold
+    DEFAULT_LIMIT = 5
+
     def index
       authorize! :read, @score
 
@@ -14,43 +17,59 @@ module App
         @top_accounts = db.top_accounts(@score.id, **top_accounts_params)
         @new_accounts = db.new_groups(@score.id, **top_accounts_params)
 
-        @red_hot_accounts = db.groups(
-          profile_id: @score.id,
-          red_hot: true,
-          by: 'score_change',
-          display_trait: @score.product.display_trait,
-          trait_scope: @score.product.display_trait_scope,
-        )
-        @ice_cold_accounts = db.groups(
-          profile_id: @score.id,
-          ice_cold: true,
-          by: 'score_change',
-          order: 'ASC',
-          display_trait: @score.product.display_trait,
-          trait_scope: @score.product.display_trait_scope,
-        )
-
-        @red_hot_users = db.users(
-          profile_id: @score.id,
-          red_hot: true,
-          by: 'score_change',
-        )
-        @ice_cold_users = db.users(
-          profile_id: @score.id,
-          ice_cold: true,
-          by: 'score_change',
-          order: 'ASC'
-        )
-
         @total_score = @over_time.blank? ? 0 : @over_time.first['total_score']
         @average_score = @over_time.blank? ? 0 : @over_time.first['avg_score']
         @active_users = @over_time.blank? ? 0 : @over_time.first['active_users']
         @active_accounts = @over_time.blank? ? 0 : @over_time.first['active_groups']
         @count = @over_time.blank? ? 0 : @over_time.first['active_users']
       end
+
+      @score.product.query do |query|
+        @red_hot_accounts, @ice_cold_accounts = split_red_hot_ice_cold(query.groups(
+          profile_id: @score.id,
+          profile_groups_only: true,
+          min_score_change: 0.1,
+          order_by: 'score_change',
+          include: {
+            id: true,
+            tracking_id: true,
+            name: true,
+            score: true,
+            score_change: true
+          }
+        ))
+
+        @red_hot_users, @ice_cold_users = split_red_hot_ice_cold(query.users(
+          profile_id: @score.id,
+          profile_users_only: true,
+          min_score_change: 0.1,
+          order_by: 'score_change',
+          include: {
+            id: true,
+            tracking_id: true,
+            name: true,
+            email: true,
+            display_name: true,
+            score: true,
+            score_change: true
+          }
+        ))
+      end
     end
 
     private
+
+    def split_red_hot_ice_cold(results)
+      rows = results.all
+
+      red_hot = rows.select { |row| row['score_change'].positive? }
+      ice_cold = rows.select { |row| row['score_change'].negative? }
+
+      top_red_hot = red_hot.slice(0, DEFAULT_LIMIT) || []
+      top_ice_cold = ice_cold.reverse.slice(0, DEFAULT_LIMIT) || []
+
+      [top_red_hot, top_ice_cold]
+    end
 
     def top_accounts_params
       query_params.merge(

@@ -72,6 +72,9 @@ module Query
         # Only include groups that are present in the specified semijoin query
         semijoin: nil,
 
+        # Only include groups who have an absolute score change >= min_score_change
+        min_score_change: nil,
+
         # Lookback to use when calculating adoption rate
         adoption_lookback: nil,
 
@@ -166,9 +169,7 @@ module Query
       select << 'IFNULL(user_summary.avg_score_yesterday, 0.0) AS score_yesterday' if include?(:score_yesterday)
       select << 'IFNULL(user_summary.avg_score_last_period, 0.0) AS score_last_period' if include?(:score_last_period)
 
-      if include?(:score_change)
-        select << 'IFNULL(user_summary.avg_score - user_summary.avg_score_yesterday, 0.0) AS score_change'
-      end
+      select << "#{score_change} AS score_change" if include?(:score_change)
 
       if include?(:first_seen)
         select << "IFNULL(#{tenure('created_at_trait.last_value')}, user_summary.first_seen) AS first_seen"
@@ -206,7 +207,7 @@ module Query
     def joins
       joins = []
 
-      if include?(*FIELDS_THAT_NEED_USERS) || options?(:active, :profile_groups_only) || user_scoped_name?
+      if include?(*FIELDS_THAT_NEED_USERS) || options?(:active, :profile_groups_only,:min_score_change) || user_scoped_name?
         user_summary = UserSummary.new(
           profile_users_only: @options[:profile_groups_only],
           profile_id: @options[:profile_id],
@@ -227,8 +228,8 @@ module Query
             name: user_scoped_name? && (include?(:name) || @options[:matches]),
             total_score: include?(:total_score),
             total_score_yesterday: include?(:total_score_yesterday),
-            avg_score: include?(:score, :score_change),
-            avg_score_yesterday: include?(:score_yesterday, :score_change),
+            avg_score: include?(:score, :score_change) || @options[:min_score_change],
+            avg_score_yesterday: include?(:score_yesterday, :score_change) || @options[:min_score_change],
             avg_score_last_period: include?(:score_last_period),
             first_seen: include?(:first_seen),
             last_seen: include?(:last_seen)
@@ -378,6 +379,11 @@ module Query
 
       where << 'event_count.count > 0' if @options[:event_id]
 
+      if @options[:min_score_change]
+        @args << @options[:min_score_change]
+        where << "ABS(#{score_change}) >= ?"
+      end
+
       where
     end
 
@@ -405,6 +411,10 @@ module Query
 
     def name_field
       user_scoped_name? ? 'user_summary.name' : 'name_trait.last_value'
+    end
+
+    def score_change
+      'IFNULL(user_summary.avg_score - user_summary.avg_score_yesterday, 0.0)'
     end
 
     def inline_user_blacklist_antijoin

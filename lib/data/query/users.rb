@@ -49,6 +49,9 @@ module Query
         # Only include users that are present in the specified semijoin query
         semijoin: nil,
 
+        # Only include users who have an absolute score change >= min_score_change
+        min_score_change: nil,
+
         # Only include users that did the specified event, over the specified lookback.
         # Event occurrences from today are excluded if lookback > 0. If lookback is nil, all
         # event occurrences are considered
@@ -104,7 +107,7 @@ module Query
     def check
       super
 
-      if include?(*FIELDS_THAT_NEED_PROFILE) || options?(:active, :segment_id, :profile_users_only)
+      if include?(*FIELDS_THAT_NEED_PROFILE) || options?(:active, :segment_id, :profile_users_only, :min_score_change)
         raise 'a profile ID is required' unless @options[:profile_id]
       end
 
@@ -371,6 +374,11 @@ module Query
             where << "users.id NOT IN (#{blacklisted_group_users})"
           end
         end
+      end
+
+      if @options[:min_score_change]
+        @args << @options[:min_score_change]
+        where << 'IFNULL(ABS(user_calculations.score_change), 0.0) >= ?'
       end
 
       if @options[:matches]
