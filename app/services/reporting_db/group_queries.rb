@@ -35,46 +35,23 @@ module ReportingDB
     end
 
     def new_groups(profile_id, lookback:, trait_scope:, display_trait:)
-      query(%[
-        SELECT
-          groups.id AS id,
-          MIN(#{trait_scope}_name.last_value) AS name,
-          IFNULL(AVG(IF(score > 0, score, NULL)), 0) AS score,
-          IFNULL(AVG(IF(score > 0, score, NULL)), 0) - IFNULL(AVG(IF(score_yesterday > 0, score_yesterday, NULL)), 0) AS score_change,
-          groups.tracking_id AS tracking_id
-        FROM users
-        INNER JOIN profile_users ON users.id = profile_users.user_id
-        LEFT JOIN user_calculations USING (user_id, profile_id)
-        INNER JOIN user_groups ON user_groups.user_id = users.id
-        LEFT JOIN groups ON groups.id = user_groups.group_id
-        LEFT JOIN user_traits_with_values user_name
-          ON user_name.user_id = user_groups.user_id
-          AND user_name.trait_name = ?
-        LEFT JOIN group_traits_with_values group_name
-          ON group_name.group_id = user_groups.group_id
-          AND group_name.trait_name = ?
-        WHERE profile_id = ?
-        AND users.id IN (
-          SELECT user_id
-          FROM (
-            SELECT user_id, SUM(COUNT) event_count
-            FROM user_event_counts_by_day
-            WHERE days_since_epoch > #{today} - ?
-            GROUP BY 1
-          ) total_events_in_lookback
-          INNER JOIN (
-            SELECT user_id, SUM(COUNT) event_count
-            FROM user_event_counts_all_time
-            GROUP BY 1
-          ) total_events_ever USING (user_id)
-          WHERE total_events_in_lookback.event_count = total_events_ever.event_count
-        )
-        AND users.id NOT IN (#{BLACKLISTED_USERS})
-        AND users.id NOT IN (#{BLACKLISTED_GROUP_USERS})
-        AND groups.id NOT IN (#{BLACKLISTED_GROUPS})
-        GROUP BY groups.id
-        LIMIT 5
-      ], display_trait, display_trait, profile_id, lookback).to_a
+      ::Query::Factory.new(self).groups(
+        profile_groups_only: true,
+        profile_id: profile_id,
+        name_trait: display_trait,
+        name_trait_scope: trait_scope,
+        new: true,
+        new_lookback: lookback.to_i,
+        timezone: @timezone,
+        include: {
+          id: true,
+          tracking_id: true,
+          score: true,
+          score_change: true,
+          name: true
+        },
+        limit: 5
+      ).all
     end
 
     def group_search(query, trait_scope, display_trait, profile_id, limit: 5)
