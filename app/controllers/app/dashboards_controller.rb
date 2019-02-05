@@ -9,13 +9,7 @@ module App
       authorize! :read, @score
 
       ReportingDB::Connection.for_product(@score.product)  do |db|
-        @over_time = db.score_over_time(@score.id, query_params)
-
-        @top_users = db.top_active_users(@score.id, **query_params)
-        @new_users = db.new_users(@score.id, @score.lookback)
-
-        @top_accounts = db.top_accounts(@score.id, **top_accounts_params)
-        @new_accounts = db.new_groups(@score.id, **top_accounts_params)
+        @over_time = db.score_over_time(@score.id, lookback: @score.lookback)
 
         @total_score = @over_time.blank? ? 0 : @over_time.first['total_score']
         @average_score = @over_time.blank? ? 0 : @over_time.first['avg_score']
@@ -25,39 +19,89 @@ module App
       end
 
       @score.product.query do |query|
-        @red_hot_accounts, @ice_cold_accounts = split_red_hot_ice_cold(query.groups(
+        @top_users = query.users(
+          profile_id: @score.id,
+          profile_users_only: true,
+          active: true,
+          include: user_includes,
+          order_by: 'score',
+          desc: true,
+          limit: DEFAULT_LIMIT
+        ).all
+
+        @new_users = query.users(
+          profile_id: @score.id,
+          profile_users_only: true,
+          new: true,
+          include: user_includes,
+          order_by: 'score',
+          desc: true,
+          limit: DEFAULT_LIMIT
+        ).all
+
+        @top_accounts = query.groups(
           profile_id: @score.id,
           profile_groups_only: true,
-          min_score_change: 0.1,
-          order_by: 'score_change',
-          include: {
-            id: true,
-            tracking_id: true,
-            name: true,
-            score: true,
-            score_change: true
-          }
-        ))
+          active: true,
+          include: group_includes,
+          order_by: 'score',
+          desc: true,
+          limit: DEFAULT_LIMIT
+        ).all
+
+        @new_accounts = query.groups(
+          profile_id: @score.id,
+          profile_groups_only: true,
+          new: true,
+          include: group_includes,
+          order_by: 'score',
+          desc: true,
+          limit: DEFAULT_LIMIT
+        ).all
 
         @red_hot_users, @ice_cold_users = split_red_hot_ice_cold(query.users(
           profile_id: @score.id,
           profile_users_only: true,
           min_score_change: 0.1,
           order_by: 'score_change',
-          include: {
-            id: true,
-            tracking_id: true,
-            name: true,
-            email: true,
-            display_name: true,
-            score: true,
-            score_change: true
-          }
+          desc: true,
+          include: user_includes
+        ))
+
+        @red_hot_accounts, @ice_cold_accounts = split_red_hot_ice_cold(query.groups(
+          profile_id: @score.id,
+          profile_groups_only: true,
+          min_score_change: 0.1,
+          order_by: 'score_change',
+          desc: true,
+          include: group_includes
         ))
       end
     end
 
     private
+
+    def user_includes
+      {
+        id: true,
+        tracking_id: true,
+        name: true,
+        email: true,
+        display_name: true,
+        score: true,
+        score_change: true
+      }
+    end
+
+    def group_includes
+      {
+        id: true,
+        tracking_id: true,
+        name: true,
+        score: true,
+        score_change: true
+      }
+    end
 
     def split_red_hot_ice_cold(results)
       rows = results.all
@@ -69,17 +113,6 @@ module App
       top_ice_cold = ice_cold.reverse.slice(0, DEFAULT_LIMIT) || []
 
       [top_red_hot, top_ice_cold]
-    end
-
-    def top_accounts_params
-      query_params.merge(
-        display_trait: @score.product.display_trait,
-        trait_scope: @score.product.display_trait_scope,
-      )
-    end
-
-    def query_params
-      { lookback: @score.lookback }
     end
   end
 end
