@@ -13,6 +13,7 @@ module Query
     FIELDS_THAT_NEED_USERS = %i[
       total_users
       profile_users
+      new_users
       active_users
       active_users_yesterday
       active_user_percentage
@@ -89,6 +90,7 @@ module Query
           total_users: false,
           profile_users: false,
           active_users: false,
+          new_users: false,
           active_users_yesterday: false,
           active_user_percentage: false,
           active_user_percentage_yesterday: false,
@@ -139,6 +141,7 @@ module Query
       select << "#{name_field} AS name" if include?(:name)
 
       select << 'CAST(IFNULL(user_summary.total_users, 0) AS UNSIGNED) AS total_users' if include?(:total_users)
+      select << 'CAST(IFNULL(user_summary.new_users, 0) AS UNSIGNED) AS new_users' if include?(:new_users)
       select << 'CAST(IFNULL(user_summary.profile_users, 0) AS UNSIGNED) AS profile_users' if include?(:profile_users)
       select << 'CAST(IFNULL(user_summary.active_users, 0) AS UNSIGNED) AS active_users' if include?(:active_users)
       select << 'CAST(IFNULL(user_summary.active_users_yesterday, 0) AS UNSIGNED) AS active_users_yesterday' if include?(:active_users_yesterday)
@@ -213,6 +216,7 @@ module Query
           include: {
             total_users: include?(:total_users),
             profile_users: include?(:profile_users) || @options[:profile_groups_only],
+            new_users: include?(:new_users),
             active_users: include?(:active_users, :active_user_percentage) || @options[:active],
             active_users_yesterday: include?(:active_users_yesterday, :active_user_percentage_yesterday),
             name: user_scoped_name? && (include?(:name) || @options[:matches]),
