@@ -3,6 +3,7 @@ module App
     load_resource :score
 
     MIN_SCORE_CHANGE = 0.1 # include >= 10% as red hot, and <= -10% as ice cold
+
     DEFAULT_LIMIT = 5
 
     def index
@@ -19,88 +20,65 @@ module App
       end
 
       @score.product.query do |query|
-        @top_users = query.users(
-          profile_id: @score.id,
-          profile_users_only: true,
-          active: true,
-          include: user_includes,
-          order_by: 'score',
-          desc: true,
-          limit: DEFAULT_LIMIT
-        ).all
+        @top_users = query.users(user_params.merge(active: true)).all
+        @new_users = query.users(user_params.merge(new: true)).all
 
-        @new_users = query.users(
-          profile_id: @score.id,
-          profile_users_only: true,
-          new: true,
-          include: user_includes,
-          order_by: 'score',
-          desc: true,
-          limit: DEFAULT_LIMIT
-        ).all
-
-        @top_accounts = query.groups(
-          profile_id: @score.id,
-          profile_groups_only: true,
-          active: true,
-          include: group_includes,
-          order_by: 'score',
-          desc: true,
-          limit: DEFAULT_LIMIT
-        ).all
-
-        @new_accounts = query.groups(
-          profile_id: @score.id,
-          profile_groups_only: true,
-          new: true,
-          include: group_includes,
-          order_by: 'score',
-          desc: true,
-          limit: DEFAULT_LIMIT
-        ).all
+        @top_accounts = query.groups(group_params.merge(active: true)).all
+        @new_accounts = query.groups(group_params.merge(new: true)).all
 
         @red_hot_users, @ice_cold_users = split_red_hot_ice_cold(query.users(
-          profile_id: @score.id,
-          profile_users_only: true,
-          min_score_change: 0.1,
-          order_by: 'score_change',
-          desc: true,
-          include: user_includes
+          user_params.merge(
+            min_score_change: 0.1,
+            order_by: 'score_change'
+          )
         ))
 
         @red_hot_accounts, @ice_cold_accounts = split_red_hot_ice_cold(query.groups(
-          profile_id: @score.id,
-          profile_groups_only: true,
-          min_score_change: 0.1,
-          order_by: 'score_change',
-          desc: true,
-          include: group_includes
+          group_params.merge(
+            min_score_change: 0.1,
+            order_by: 'score_change'
+          )
         ))
       end
     end
 
     private
 
-    def user_includes
+    def query_params
       {
-        id: true,
-        tracking_id: true,
-        name: true,
-        email: true,
-        display_name: true,
-        score: true,
-        score_change: true
+        profile_id: @score.id,
+        order_by: 'score',
+        desc: true,
+        limit: DEFAULT_LIMIT
       }
     end
 
-    def group_includes
-      {
-        id: true,
-        tracking_id: true,
-        name: true,
-        score: true,
-        score_change: true
-      }
+    def user_params
+      query_params.merge(
+        profile_users_only: true,
+        include: {
+          id: true,
+          tracking_id: true,
+          name: true,
+          email: true,
+          display_name: true,
+          score: true,
+          score_change: true
+        }
+      )
+    end
+
+    def group_params
+      query_params.merge(
+        profile_groups_only: true,
+        include: {
+          id: true,
+          tracking_id: true,
+          name: true,
+          score: true,
+          score_change: true
+        }
+      )
     end
 
     def split_red_hot_ice_cold(results)
