@@ -16,7 +16,7 @@ RSpec.describe '/app/scores/:score_id/dashboard/' do
 
     context 'index' do
       it 'renders' do
-        get "/app/scores/#{score.id}/dashboard/summary"
+        get "/app/scores/#{score.id}/dashboards"
 
         expect(json.keys).to include(*%i[
           average_score total_score count over_time top_users new_users top_accounts new_accounts active_users active_accounts red_hot_accounts ice_cold_accounts red_hot_users ice_cold_users
@@ -28,7 +28,7 @@ RSpec.describe '/app/scores/:score_id/dashboard/' do
   context 'when not signed in' do
     context 'summary' do
       it 'renders an error' do
-        get "/app/scores/#{score.id}/dashboard/summary"
+        get "/app/scores/#{score.id}/dashboards"
 
         expect(response.status).to eq(401)
       end
