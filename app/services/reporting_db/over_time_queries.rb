@@ -48,7 +48,7 @@ module ReportingDB
         LEFT JOIN user_groups USING (user_id)
         WHERE profile_id = ?
           AND user_id NOT IN (#{BLACKLISTED_USERS})
-          AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
+          AND (group_id IS NULL OR group_id NOT IN (#{BLACKLISTED_GROUPS}))
           AND days_since_epoch < #{today}
         GROUP BY days_ago
         ORDER BY days_ago
