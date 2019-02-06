@@ -4,6 +4,8 @@ class CreateActivations < ActiveRecord::Migration[5.1]
       t.references :score
       t.string :scope, null: false
       t.json :steps_json, null: false
+
+      t.index [:score_id, :scope], unique: true
     end
   end
 end
