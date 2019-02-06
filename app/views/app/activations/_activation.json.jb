@@ -1,0 +1,6 @@
+{
+  id: activation.id,
+  score_id: activation.score_id,
+  scope: activation.scope,
+  steps_json: activation.steps_json
+}
