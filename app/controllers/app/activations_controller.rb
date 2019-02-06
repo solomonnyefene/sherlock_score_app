@@ -36,7 +36,7 @@ module App
     def update_params
       params.permit(:scope).merge(
         # bypass key whitelisting, as the filter trees are nested recursively
-        steps_json: Array.wrap(params.require(:steps_json)).map(&:permit!)
+        steps: Array.wrap(params.require(:steps)).map(&:permit!)
       )
     end
   end

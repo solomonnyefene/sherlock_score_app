@@ -38,7 +38,7 @@ ActiveRecord::Schema.define(version: 20190206220009) do
   create_table "activations", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4" do |t|
     t.bigint "score_id"
     t.string "scope", null: false
-    t.json "steps_json", null: false
+    t.json "steps", null: false
     t.index ["score_id", "scope"], name: "index_activations_on_score_id_and_scope", unique: true
     t.index ["score_id"], name: "index_activations_on_score_id"
   end

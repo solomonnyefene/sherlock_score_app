@@ -12,13 +12,13 @@ RSpec.describe '/app/scores/:score_id/activations' do
   let(:step1) { {type: 'event', event: visited_site.name} }
   let(:step2) { {type: 'event', event: ran_report.name} }
 
-  let!(:activation) { create(:activation, score: score, scope: 'user', steps_json: [step1, step2]) }
+  let!(:activation) { create(:activation, score: score, scope: 'user', steps: [step1, step2]) }
 
   let(:create_params) do
     {
       params: {
         scope: 'account',
-        steps_json: [step1]
+        steps: [step1]
       }
     }
   end
@@ -27,7 +27,7 @@ RSpec.describe '/app/scores/:score_id/activations' do
     {
       params: {
         scope: 'account',
-        steps_json: [step2]
+        steps: [step2]
       }
     }
   end
@@ -43,7 +43,7 @@ RSpec.describe '/app/scores/:score_id/activations' do
 
         expect(response.status).to eq 200
         expect(json).to_not be_empty
-        expect(json[0].keys).to eq %i[id score_id scope steps_json]
+        expect(json[0].keys).to eq %i[id score_id scope steps]
       end
     end
 
@@ -61,7 +61,7 @@ RSpec.describe '/app/scores/:score_id/activations' do
         put "/#{prefix}/activations/#{activation.id}", update_params
 
         expect(response.status).to eq 200
-        expect(activation.reload.steps_json.map(&:symbolize_keys)).to eq [step2]
+        expect(activation.reload.steps.map(&:symbolize_keys)).to eq [step2]
       end
     end
 

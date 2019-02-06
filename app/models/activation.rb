@@ -8,5 +8,5 @@ class Activation < ApplicationRecord
 
   validates :score_id, presence: true
   validates :scope, presence: true, inclusion: { in: VALID_SCOPES }
-  validates :steps_json, presence: true
+  validates :steps, presence: true
 end

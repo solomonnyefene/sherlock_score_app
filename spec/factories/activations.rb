@@ -2,7 +2,7 @@ FactoryBot.define do
   factory :activation do
     score
     scope 'user'
-    steps_json do
+    steps do
       [
         {
           type: 'event',
