@@ -41,6 +41,14 @@ class Ability
       subscription.in_good_standing? && users.find_by(id: user.id).present?
     end
 
+    can :crud, Activation do |activation|
+      account = activation.account
+      users = account.users
+      subscription = account.subscription
+
+      subscription.in_good_standing? && users.find_by(id: user.id).present?
+    end
+
     can :crud, Score do |score|
       account = score.account
       users = account.users
