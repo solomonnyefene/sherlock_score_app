@@ -15,6 +15,8 @@ import Registration from 'features/registration/containers/index';
 import ConnectSegment from 'features/registration/containers/connect_segment';
 import Router from './Router';
 
+import './FontAwesome';
+
 const stores = {
   currentProductStore: 'currentProductStore',
   scoresStore: 'scoresStore',

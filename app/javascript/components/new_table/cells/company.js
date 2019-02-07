@@ -28,10 +28,12 @@ class Company extends Component {
     }
 
     return (
-      <Link to={`/scores/${scoresStore.currentScoreId}/accounts/${id}`} onClick={onClick}>
-        <Avatar className={styles.avatar} email={name ? `@${name.toLowerCase().replace(/ /g,'')}.com` : null} />
-        <div className={styles.email}>{name || ''}</div>
-      </Link>
+      <div className={styles.wrapper}>
+        <Link to={`/scores/${scoresStore.currentScoreId}/accounts/${id}`} onClick={onClick}>
+          <Avatar className={styles.avatar} email={name ? `@${name.toLowerCase().replace(/ /g,'')}.com` : null} />
+          <div className={styles.email}>{name || ''}</div>
+        </Link>
+      </div>
     )
   }
 }

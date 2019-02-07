@@ -34,6 +34,26 @@ module ReportingDB
       ).all
     end
 
+    def new_groups(profile_id, lookback:, trait_scope:, display_trait:)
+      ::Query::Factory.new(self).groups(
+        profile_groups_only: true,
+        profile_id: profile_id,
+        name_trait: display_trait,
+        name_trait_scope: trait_scope,
+        new: true,
+        new_lookback: lookback.to_i,
+        timezone: @timezone,
+        include: {
+          id: true,
+          tracking_id: true,
+          score: true,
+          score_change: true,
+          name: true
+        },
+        limit: 5
+      ).all
+    end
+
     def group_search(query, trait_scope, display_trait, profile_id, limit: 5)
       ::Query::Factory.new(self).groups(
         profile_groups_only: false,

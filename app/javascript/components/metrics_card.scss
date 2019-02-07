@@ -1,12 +1,5 @@
 @import '../lib/ui_common/score_theme.scss';
 
-$metricDonutSize: 42;
-$metricFontSize: 38;
-
-:export {
-  metricDonutSize: $metricDonutSize;
-}
-
 .cardContainer {
   background: $white;
   padding: 25px 25px 32px;
@@ -27,35 +20,6 @@ $metricFontSize: 38;
     color: $grayMidnight;
     margin-bottom: 15px;
     margin-top: 5px;
-  }
-
-  .dataContainer {
-    display: flex;
-    flex-direction: row;
-    justify-content: flex-start;
-    align-items: center;
-
-    .deltaContainer {
-      margin-left: 12px;
-      font-size: 12px;
-
-      .delta {
-        margin-left: 5px;
-        font-size: 16px;
-      }
-    }
-
-    .metric {
-      color: $grayMidnight;
-      font-size: 38px;
-      margin-right: 10px;
-    }
-
-    .donutWrapper {
-      & > div {
-        margin: ((($metricDonutSize - $metricFontSize) / 2) * -1px) auto;
-      }
-    }
   }
 
   .defaultDelta {

@@ -1,0 +1,9 @@
+{
+  average_score: @average_score,
+  total_score: @total_score,
+  count: @count,
+  over_time: @over_time,
+  active_users: @active_users,
+  active_accounts: @active_accounts,
+  segments: @segments,
+}

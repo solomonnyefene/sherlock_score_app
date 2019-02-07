@@ -64,11 +64,12 @@ class Accounts extends React.Component {
     super(props);
 
     const selectedSegmentId = get(props, 'location.state.selectedSegmentId', -1);
+    const showSettings = get(props, 'location.state.configureAccounts', false);
 
     this.state = {
       selectedSegmentId,
+      showSettings,
       showFilters: false,
-      showSettings: false,
       showCreateSegment: false,
     };
   };

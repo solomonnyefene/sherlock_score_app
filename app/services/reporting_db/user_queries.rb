@@ -114,9 +114,29 @@ module ReportingDB
         segment_id: segment_id,
         timezone: @timezone,
         include: {
-          new_users_today: true
+          new_users: true
         }
-      ).pluck_first('new_users_today')
+      ).pluck_first('new_users')
+    end
+
+    def new_users(profile_id, lookback)
+      ::Query::Factory.new(self).users(
+        profile_users_only: true,
+        profile_id: profile_id,
+        timezone: @timezone,
+        new: true,
+        new_lookback: lookback.to_i,
+        include: {
+          id: true,
+          tracking_id: true,
+          score: true,
+          score_change: true,
+          name: true,
+          email: true,
+          display_name: true
+        },
+        limit: 5
+      ).all
     end
   end
 end

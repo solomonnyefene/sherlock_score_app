@@ -31,10 +31,12 @@ class Identity extends Component {
     }
 
     return (
-      <Link to={`/scores/${scoresStore.currentScoreId}/users/${id}`} onClick={onClick}>
-        <Avatar className={styles.avatar} email={email} />
-        <div className={styles.email}>{name || email || trackingId || <i>No email trait</i>}</div>
-      </Link>
+      <div className={styles.wrapper}>
+        <Link to={`/scores/${scoresStore.currentScoreId}/users/${id}`} onClick={onClick}>
+          <Avatar className={styles.avatar} email={email} />
+          <div className={styles.email}>{name || email || trackingId || <i>No email trait</i>}</div>
+        </Link>
+      </div>
     )
   }
 }

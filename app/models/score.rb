@@ -19,10 +19,6 @@ class Score < ApplicationRecord
     config.present?
   end
 
-  def lookback_in_days
-    config_hash[:lookback].to_i / (24 * 60 * 60 * 1000)
-  end
-
   def event_weights
     config_hash[:event_weights].to_a
   end

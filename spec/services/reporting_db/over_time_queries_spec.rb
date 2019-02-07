@@ -193,6 +193,9 @@ RSpec.describe ReportingDB::OverTimeQueries do
     let!(:user2) { fixtures.user('bar') }
     let!(:user3) { fixtures.user('baz') }
 
+    let!(:group1) { fixtures.group('acme') }
+    let!(:group2) { fixtures.group('xyz') }
+
     context 'when the users are inactive' do
       it_behaves_like :no_results
     end
@@ -211,6 +214,8 @@ RSpec.describe ReportingDB::OverTimeQueries do
           {days_ago: -2, raw_score: 0, score: 0 },
           {days_ago: -3, raw_score: 1000, score: 0.125 },
         )
+
+        group1.users(user1, user2)
       end
 
       it 'is the score over time' do
@@ -219,19 +224,22 @@ RSpec.describe ReportingDB::OverTimeQueries do
             days_ago: 0,      # FIXME: days ago are shifted by one currently
             avg_score: 0.25,  # (0.125 + 0.375) / 2 -- user3 is omitted
             total_score: 0.5,
-            active_users: 2
+            active_users: 2,
+            active_groups: 1
           },
           {
             days_ago: 1,
             avg_score: 0.125,
             total_score: 0.25,
-            active_users: 1
+            active_users: 1,
+            active_groups: 1
           },
           {
             days_ago: 2,
             avg_score: 0.0625,
             total_score: 0.125,
-            active_users: 1
+            active_users: 1,
+            active_groups: 1
           }
         ]
       end
@@ -245,48 +253,32 @@ RSpec.describe ReportingDB::OverTimeQueries do
               days_ago: 0,
               avg_score: 0.375,
               total_score: 0.375,
-              active_users: 1
+              active_users: 1,
+              active_groups: 1
             },
             {
               days_ago: 1,
               avg_score: 0.0,
               total_score: 0.0,
-              active_users: 0
+              active_users: 0,
+              active_groups: 0
             },
             {
               days_ago: 2,
               avg_score: 0.125,
               total_score: 0.125,
-              active_users: 1
+              active_users: 1,
+              active_groups: 1
             }
           ]
         end
       end
 
-      context 'when a user belongs to a blacklisted group' do
-        before { fixtures.group('1111').users(user1).blacklist }
+      context 'when a group is blacklisted' do
+        before { group1.blacklist }
 
-        it 'is included in results' do
-          expect(subject).to eq [
-            {
-              days_ago: 0,
-              avg_score: 0.375,
-              total_score: 0.375,
-              active_users: 1
-            },
-            {
-              days_ago: 1,
-              avg_score: 0.0,
-              total_score: 0.0,
-              active_users: 0
-            },
-            {
-              days_ago: 2,
-              avg_score: 0.125,
-              total_score: 0.125,
-              active_users: 1
-            }
-          ]
+        it 'is omitted from the results' do
+          expect(subject).to be_empty
         end
       end
     end

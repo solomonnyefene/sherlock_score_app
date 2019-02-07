@@ -42,11 +42,13 @@ module ReportingDB
           #{today} - days_since_epoch - 1 AS days_ago,
           AVG(score) AS avg_score,
           SUM(score) AS total_score,
-          CAST(SUM(IF(raw_score > 0, 1, 0)) AS UNSIGNED) AS active_users
+          CAST(SUM(IF(raw_score > 0, 1, 0)) AS UNSIGNED) AS active_users,
+          COUNT(DISTINCT CASE WHEN raw_score > 0 THEN group_id ELSE NULL END) AS active_groups
         FROM user_calculations_over_time
+        LEFT JOIN user_groups USING (user_id)
         WHERE profile_id = ?
           AND user_id NOT IN (#{BLACKLISTED_USERS})
-          AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
+          AND (group_id IS NULL OR group_id NOT IN (#{BLACKLISTED_GROUPS}))
           AND days_since_epoch < #{today}
         GROUP BY days_ago
         ORDER BY days_ago

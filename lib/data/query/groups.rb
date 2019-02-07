@@ -13,6 +13,7 @@ module Query
     FIELDS_THAT_NEED_USERS = %i[
       total_users
       profile_users
+      new_users
       active_users
       active_users_yesterday
       active_user_percentage
@@ -36,6 +37,10 @@ module Query
 
         # Only include active groups (with at least one active user)
         active: false,
+
+        # Only include new groups (where all *profile* users are new within the specified lookback)
+        new: false,
+        new_lookback: 0,
 
         # Profile ID to use when fetching scores and other profile-scoped calculations (e.g. last_seen)
         profile_id: nil,
@@ -67,6 +72,9 @@ module Query
         # Only include groups that are present in the specified semijoin query
         semijoin: nil,
 
+        # Only include groups who have an absolute score change >= min_score_change
+        min_score_change: nil,
+
         # Lookback to use when calculating adoption rate
         adoption_lookback: nil,
 
@@ -89,6 +97,7 @@ module Query
           total_users: false,
           profile_users: false,
           active_users: false,
+          new_users: false,
           active_users_yesterday: false,
           active_user_percentage: false,
           active_user_percentage_yesterday: false,
@@ -139,6 +148,7 @@ module Query
       select << "#{name_field} AS name" if include?(:name)
 
       select << 'CAST(IFNULL(user_summary.total_users, 0) AS UNSIGNED) AS total_users' if include?(:total_users)
+      select << 'CAST(IFNULL(user_summary.new_users, 0) AS UNSIGNED) AS new_users' if include?(:new_users)
       select << 'CAST(IFNULL(user_summary.profile_users, 0) AS UNSIGNED) AS profile_users' if include?(:profile_users)
       select << 'CAST(IFNULL(user_summary.active_users, 0) AS UNSIGNED) AS active_users' if include?(:active_users)
       select << 'CAST(IFNULL(user_summary.active_users_yesterday, 0) AS UNSIGNED) AS active_users_yesterday' if include?(:active_users_yesterday)
@@ -159,9 +169,7 @@ module Query
       select << 'IFNULL(user_summary.avg_score_yesterday, 0.0) AS score_yesterday' if include?(:score_yesterday)
       select << 'IFNULL(user_summary.avg_score_last_period, 0.0) AS score_last_period' if include?(:score_last_period)
 
-      if include?(:score_change)
-        select << 'IFNULL(user_summary.avg_score - user_summary.avg_score_yesterday, 0.0) AS score_change'
-      end
+      select << "#{score_change} AS score_change" if include?(:score_change)
 
       if include?(:first_seen)
         select << "IFNULL(#{tenure('created_at_trait.last_value')}, user_summary.first_seen) AS first_seen"
@@ -199,7 +207,7 @@ module Query
     def joins
       joins = []
 
-      if include?(*FIELDS_THAT_NEED_USERS) || options?(:active, :profile_groups_only) || user_scoped_name?
+      if include?(*FIELDS_THAT_NEED_USERS) || options?(:active, :profile_groups_only,:min_score_change) || user_scoped_name?
         user_summary = UserSummary.new(
           profile_users_only: @options[:profile_groups_only],
           profile_id: @options[:profile_id],
@@ -207,19 +215,21 @@ module Query
           respect_blacklist: @options[:respect_blacklist],
           respect_user_blacklist: @options[:respect_user_blacklist],
           respect_group_blacklist: false, # handled elsewhere
+          new_lookback: @options[:new_lookback],
           name_trait: @options[:name_trait],
           timezone: @options[:timezone],
           group_by: :group_id,
           include: {
             total_users: include?(:total_users),
-            profile_users: include?(:profile_users) || @options[:profile_groups_only],
+            profile_users: include?(:profile_users) || options?(:profile_groups_only, :new),
+            new_users: include?(:new_users) || @options[:new],
             active_users: include?(:active_users, :active_user_percentage) || @options[:active],
             active_users_yesterday: include?(:active_users_yesterday, :active_user_percentage_yesterday),
             name: user_scoped_name? && (include?(:name) || @options[:matches]),
             total_score: include?(:total_score),
             total_score_yesterday: include?(:total_score_yesterday),
-            avg_score: include?(:score, :score_change),
-            avg_score_yesterday: include?(:score_yesterday),
+            avg_score: include?(:score, :score_change) || @options[:min_score_change],
+            avg_score_yesterday: include?(:score_yesterday, :score_change) || @options[:min_score_change],
             avg_score_last_period: include?(:score_last_period),
             first_seen: include?(:first_seen),
             last_seen: include?(:last_seen)
@@ -362,7 +372,17 @@ module Query
       where << 'user_summary.active_users > 0' if @options[:active]
       where << 'user_summary.profile_users > 0' if @options[:profile_groups_only]
 
+      if @options[:new]
+        where << 'user_summary.new_users > 0'
+        where << 'user_summary.new_users = user_summary.profile_users'
+      end
+
       where << 'event_count.count > 0' if @options[:event_id]
+
+      if @options[:min_score_change]
+        @args << @options[:min_score_change]
+        where << "ABS(#{score_change}) >= ?"
+      end
 
       where
     end
@@ -391,6 +411,10 @@ module Query
 
     def name_field
       user_scoped_name? ? 'user_summary.name' : 'name_trait.last_value'
+    end
+
+    def score_change
+      'IFNULL(user_summary.avg_score - user_summary.avg_score_yesterday, 0.0)'
     end
 
     def inline_user_blacklist_antijoin

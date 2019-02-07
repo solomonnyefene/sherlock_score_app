@@ -1,48 +1,59 @@
-import React, { Component } from 'react';
-import PropTypes from 'prop-types';
-import { observer, PropTypes as MobxTypes, } from 'mobx-react';
-import { injectStores } from 'lib/stores';
-import lookup from 'decorators/simple_lookup';
-import TopAccounts from 'features/dashboard/components/top_accounts';
-import LoadingTable from 'components/loading/table';
+import React from 'react';
+import ScopedList from 'features/dashboard/components/scoped_list';
+import { Company, Donut, ScoreChange } from 'components/new_table/cells';
+import { round } from 'util/format';
 
-import styles from 'features/dashboard/components/top_accounts.scss';
+const COLS = [
+  {
+    id: 'name',
+    name: 'Company',
+    render: ({row: { _original }}) => (
+      <Company value={_original} />
+    ),
+    accessor: row => row.email,
+  },
+  {
+    id: 'change',
+    name: 'Change',
+    width: 125,
+    render: ({ value }) => <ScoreChange value={value} />,
+    accessor: row => row.score_change,
+  },
+  {
+    id: 'score',
+    name: 'Score',
+    width: 125,
+    render: ({ value }) => <Donut value={round(value * 100, 1)} />,
+    accessor: row => row.score,
+  },
+];
 
-const stores = {
-  scoresStore: 'scoresStore'
-};
+export default class TopAccounts extends React.Component {
+  render() {
+    const { className, data = {} } = this.props;
 
-const path = ({ scoresStore }) => {
-  const scoreId = scoresStore.currentScoreId;
+    const views = [
+      {
+        title: 'Top accounts',
+        tab: 'Top',
+        columns: COLS,
+        data: data.top_accounts,
+        segmentId: data.segments && data.segments.most_engaged_accounts,
+        url: `?by=score`,
+        account: true,
+        seeAll: 'accounts'
+      },
+      {
+        title: 'New accounts',
+        tab: 'New',
+        columns: COLS,
+        data: data.new_accounts,
+        segmentId: data.segments && data.segments.new_accounts,
+        account: true,
+        seeAll: 'accounts'
+      }
+    ];
 
-  return `/app/scores/${scoreId}/dashboard/top_accounts`;
-};
-
-const shouldUpdate = (prevProps, props) => (
-  prevProps.currentScore.id !== props.currentScore.id
-);
-
-@injectStores(stores)
-@lookup({ path, shouldUpdate })
-@observer
-class TopAccountsContainer extends Component {
-  static propTypes = {
-    scoresStore: MobxTypes.observableObject.isRequired,
-    lookup: PropTypes.object,
-  };
-
-  render () {
-    const { lookup } = this.props;
-
-    if (!lookup) {
-      return <LoadingTable rows={10} columns={2} styles={styles} />;
-    }
-
-    return (
-      <TopAccounts accounts={lookup.top_accounts || []} />
-    );
+    return <ScopedList views={views} className={className} />;
   }
 }
-
-export default TopAccountsContainer;
-

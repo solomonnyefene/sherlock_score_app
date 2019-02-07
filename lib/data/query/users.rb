@@ -25,6 +25,10 @@ module Query
         # Only include active users (with current score > 0)
         active: false,
 
+        # Only include new users (that first did events within the specified lookback)
+        new: false,
+        new_lookback: 0,
+
         # Profile ID to use when fetching scores and other profile-scoped calculations (e.g. last_seen)
         profile_id: nil,
 
@@ -44,6 +48,9 @@ module Query
 
         # Only include users that are present in the specified semijoin query
         semijoin: nil,
+
+        # Only include users who have an absolute score change >= min_score_change
+        min_score_change: nil,
 
         # Only include users that did the specified event, over the specified lookback.
         # Event occurrences from today are excluded if lookback > 0. If lookback is nil, all
@@ -92,7 +99,7 @@ module Query
           scoring_profile_events: false,
           overall_scored_events: false,
           recently_scored_events: false,
-          new_today: false
+          new: false
         }
       }
     end
@@ -100,7 +107,7 @@ module Query
     def check
       super
 
-      if include?(*FIELDS_THAT_NEED_PROFILE) || options?(:active, :segment_id, :profile_users_only)
+      if include?(*FIELDS_THAT_NEED_PROFILE) || options?(:active, :segment_id, :profile_users_only, :min_score_change)
         raise 'a profile ID is required' unless @options[:profile_id]
       end
 
@@ -120,6 +127,8 @@ module Query
       select << 'profile_users.profile_id' if include?(:profile_id)
 
       select << "(#{active?}) AS active" if include?(:active)
+
+      select << "(#{new?}) AS new" if include?(:new)
 
       # FIXME: coerce these from NULL to 0.0?
       select << 'user_calculations.score' if include?(:score)
@@ -162,15 +171,6 @@ module Query
 
       if include?(:recently_scored_events)
         select << 'CAST(IFNULL(recently_scored_events.count, 0) AS UNSIGNED) AS recently_scored_events'
-      end
-
-      if include?(:new_today)
-        select << %(
-          IFNULL(
-            total_events_today.count > 0 AND
-            total_events_today.count = total_events_ever.count
-          , FALSE) AS new_today
-        )
       end
 
       select
@@ -321,12 +321,13 @@ module Query
         )
       end
 
-      if include?(:new_today)
+      if include?(:new) || @options[:new]
+        @args << @options[:new_lookback]
         joins << %(
           LEFT JOIN (
             SELECT user_id, SUM(count) AS count
             FROM user_event_counts_by_day
-            WHERE days_since_epoch = #{today}
+            WHERE days_since_epoch >= #{today} - ?
               #{inline_user_filter}
             GROUP BY 1
           ) total_events_today ON total_events_today.user_id = users.id
@@ -356,6 +357,7 @@ module Query
       where << "users.id IN (#{@options[:semijoin]})" if @options[:semijoin]
 
       where << "(#{active?})" if @options[:active]
+      where << "(#{new?})" if @options[:new]
 
       where << 'event_count.count > 0' if @options[:event_id]
 
@@ -372,6 +374,11 @@ module Query
             where << "users.id NOT IN (#{blacklisted_group_users})"
           end
         end
+      end
+
+      if @options[:min_score_change]
+        @args << @options[:min_score_change]
+        where << 'IFNULL(ABS(user_calculations.score_change), 0.0) >= ?'
       end
 
       if @options[:matches]
@@ -421,6 +428,15 @@ module Query
     def trait_join(trait_name, as:)
       @args << trait_name
       "LEFT JOIN user_traits_with_values #{as} ON users.id = #{as}.user_id AND #{as}.trait_name = ?"
+    end
+
+    def new?
+      %(
+        IFNULL(
+          total_events_today.count > 0 AND
+          total_events_today.count = total_events_ever.count
+        , FALSE)
+      )
     end
 
     def active?

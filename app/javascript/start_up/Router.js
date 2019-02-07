@@ -59,7 +59,7 @@ class Router extends Component {
         <Route
           exact
           path="/scores/:id/dashboard"
-          render={() => <Dashboard />}
+          render={() => <Dashboard product={product} />}
         />
         <Route
           exact
