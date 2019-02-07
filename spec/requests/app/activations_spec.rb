@@ -14,24 +14,6 @@ RSpec.describe '/app/scores/:score_id/activations' do
 
   let!(:activation) { create(:activation, score: score, scope: 'user', steps: [step1, step2]) }
 
-  let(:create_params) do
-    {
-      params: {
-        scope: 'account',
-        steps: [step1]
-      }
-    }
-  end
-
-  let(:update_params) do
-    {
-      params: {
-        scope: 'account',
-        steps: [step2]
-      }
-    }
-  end
-
   let(:prefix) { "/app/scores/#{score.id}" }
 
   context 'when signed in' do
@@ -49,16 +31,34 @@ RSpec.describe '/app/scores/:score_id/activations' do
 
     context 'create' do
       it 'renders' do
-        post "/#{prefix}/activations", create_params
+        post "/#{prefix}/activations", params: { scope: 'account', steps: [step1] }
 
         expect(response.status).to eq 200
         expect(Activation.find_by(id: json[:id])).to_not be_nil
+      end
+
+      context 'when steps are empty' do
+        it 'is a bad request' do
+          post "/#{prefix}/activations", params: { scope: 'account', steps: [] }
+
+          expect(response.status).to eq 400
+          expect(json).to eq(status: 400, messages: ['Steps must be a non-empty array of filters'])
+        end
+      end
+
+      context 'when an activation already exists with the (score_id, scope)' do
+        it 'is a bad request' do
+          post "/#{prefix}/activations", params: { scope: 'user', steps: [step1] }
+
+          expect(response.status).to eq 400
+          expect(json).to eq(status: 400, messages: ['The record is not unique'])
+        end
       end
     end
 
     context 'update' do
       it 'renders' do
-        put "/#{prefix}/activations/#{activation.id}", update_params
+        put "/#{prefix}/activations/#{activation.id}", params: { steps: [step2] }
 
         expect(response.status).to eq 200
         expect(activation.reload.steps.map(&:symbolize_keys)).to eq [step2]

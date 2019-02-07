@@ -12,7 +12,11 @@ module App
     def create
       authorize! :create, @activation
 
-      @activation.save
+      if @activation.invalid?
+        render_error(status: 400, messages: @activation.errors.full_messages)
+      else
+        @activation.save
+      end
     end
 
     def update
@@ -34,10 +38,16 @@ module App
     end
 
     def update_params
-      params.permit(:scope).merge(
-        # bypass key whitelisting, as the filter trees are nested recursively
-        steps: Array.wrap(params.require(:steps)).map(&:permit!)
-      )
+      steps = params.require(:steps)
+
+      # bypass key whitelisting, as the filter trees are nested recursively
+      steps = if steps.any? { |step| !step.is_a?(ActionController::Parameters) }
+                nil
+              else
+                steps.map(&:permit!)
+              end
+
+      params.permit(:scope).merge(steps: steps)
     end
   end
 end
