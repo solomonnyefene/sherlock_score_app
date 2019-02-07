@@ -85,6 +85,7 @@ Rails.application.routes.draw do
       resources :globosearches, only: :show, :constraints => { :id => /[^\/]+/ }
       resources :previews, only: :index
       resources :segments, only: [:index, :create, :update, :destroy]
+      resources :activations, only: [:index, :create, :update, :destroy]
       resources :segment_queries, only: [:index, :show]
 
       get '/accounts-stats', to: 'accounts#stats'

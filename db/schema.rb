@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20190115061352) do
+ActiveRecord::Schema.define(version: 20190206220009) do
 
   create_table "accounts", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4" do |t|
     t.integer "km_account_id", null: false
@@ -33,6 +33,14 @@ ActiveRecord::Schema.define(version: 20190115061352) do
     t.integer "role", default: 0
     t.index ["account_id"], name: "index_accounts_users_on_account_id"
     t.index ["user_id"], name: "index_accounts_users_on_user_id"
+  end
+
+  create_table "activations", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4" do |t|
+    t.bigint "score_id"
+    t.string "scope", null: false
+    t.json "steps", null: false
+    t.index ["score_id", "scope"], name: "index_activations_on_score_id_and_scope", unique: true
+    t.index ["score_id"], name: "index_activations_on_score_id"
   end
 
   create_table "connection_authorizations", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4" do |t|
