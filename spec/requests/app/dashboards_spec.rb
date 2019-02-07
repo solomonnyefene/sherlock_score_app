@@ -19,7 +19,7 @@ RSpec.describe '/app/scores/:score_id/dashboard/' do
         get "/app/scores/#{score.id}/dashboards"
 
         expect(json.keys).to include(*%i[
-          average_score total_score count over_time top_users new_users top_accounts new_accounts active_users active_accounts red_hot_accounts ice_cold_accounts red_hot_users ice_cold_users
+          average_score total_score count over_time active_users active_accounts segments
         ])
       end
     end
