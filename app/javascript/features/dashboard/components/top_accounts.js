@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
-import { identity } from 'lodash';
+import classnames from 'classnames';
 import Table from 'components/table/simple';
 import EmptyState from 'components/empty_state';
 import { round } from 'util/format';
@@ -27,6 +27,7 @@ const COLUMNS = [
 class TopAccounts extends Component {
   static propTypes = {
     accounts: PropTypes.array.isRequired,
+    className: PropTypes.string,
   };
 
   _renderContents () {
@@ -47,7 +48,7 @@ class TopAccounts extends Component {
 
   render () {
     return (
-      <div className={styles.container}>
+      <div className={classnames(styles.container, this.props.className)}>
         <h1 className={styles.header}>Top accounts</h1>
         {this._renderContents()}
       </div>

@@ -25,7 +25,7 @@ class IntercomFanoutWorker
   private
 
   def companies_for_user(user)
-    groups = (user['group_id'] || user['groups']).to_s.split(',')
+    user_groups = (user['group_id'] || user['groups']).to_s.split(',')
 
     user_groups.each_with_object([]) do |group_id, memo|
       group = groups_by_id[group_id.to_i]

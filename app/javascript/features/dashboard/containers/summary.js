@@ -33,6 +33,7 @@ class SummaryContainer extends Component {
 
     return (
       <Summary
+        {...this.props}
         lookback={score.lookback}
         totalScore={lookup.total_score}
         totalScoreOverTime={lookup.over_time || []}

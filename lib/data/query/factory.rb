@@ -1,23 +1,24 @@
 module Query
   class Factory
-    def initialize(connection)
+    def initialize(connection, **defaults)
       @connection = connection
+      @defaults = defaults
     end
 
     def users(**options)
-      wrap(Users.new(options))
+      wrap(Users.new(@defaults.merge(options)))
     end
 
     def user_summary(**options)
-      wrap(UserSummary.new(options))
+      wrap(UserSummary.new(@defaults.merge(options)))
     end
 
     def groups(**options)
-      wrap(Groups.new(options))
+      wrap(Groups.new(@defaults.merge(options)))
     end
 
     def group_summary(**options)
-      wrap(GroupSummary.new(options))
+      wrap(GroupSummary.new(@defaults.merge(options)))
     end
 
     private

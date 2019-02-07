@@ -1,0 +1,50 @@
+@import '../../../lib/ui_common/score_theme.scss';
+
+$graphHeight: 150;
+$graphMargin: 10;
+
+:export {
+  graphHeight: $graphHeight;
+}
+
+.container {
+  background: $white;
+  padding: 30px;
+  margin-bottom: 0;
+  border: 1px solid $borderColor;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: bold;
+
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  grid-template-rows: [title] 40px [metric] auto [graph] (($graphHeight + $graphMargin) * 1px) [description] auto;
+}
+
+.title {
+  grid-column-start: span 6;
+  grid-row-start: title;
+}
+
+.toggle {
+  grid-column-start: span 6;
+  grid-row-start: title;
+  text-align: right;
+}
+
+.metric {
+  grid-column-start: span 12;
+  grid-row-start: metric;
+}
+
+.graph {
+  grid-column-start: span 12;
+  grid-row-start: graph;
+}
+
+.description {
+  grid-column-start: span 12;
+  grid-row-start: description;
+  font-weight: normal;
+  color: $lightTextColor;
+}

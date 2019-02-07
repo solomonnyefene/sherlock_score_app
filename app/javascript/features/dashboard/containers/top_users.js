@@ -1,41 +1,57 @@
-import React, { Component } from 'react';
-import PropTypes from 'prop-types';
-import { observer, PropTypes as MobxTypes, } from 'mobx-react';
-import lookup from 'decorators/simple_lookup';
-import TopUsers from 'features/dashboard/components/top_users';
-import LoadingTable from 'components/loading/table';
+import React from 'react';
+import ScopedList from 'features/dashboard/components/scoped_list';
+import { Identity, Donut, ScoreChange } from 'components/new_table/cells';
+import { round } from 'util/format';
 
-import styles from 'features/dashboard/components/top_users.scss';
+const COLS = [
+  {
+    id: 'name',
+    name: 'User',
+    render: ({row: { _original }}) => (
+      <Identity value={_original} />
+    ),
+    accessor: row => row.email,
+  },
+  {
+    id: 'change',
+    name: 'Change',
+    width: 125,
+    render: ({ value }) => <ScoreChange value={value} />,
+    accessor: row => row.score_change,
+  },
+  {
+    id: 'score',
+    name: 'Score',
+    width: 125,
+    render: ({ value }) => <Donut value={round(value * 100, 1)} />,
+    accessor: row => row.score,
+  },
+];
 
-const path = ({ scoresStore }) => {
-  const scoreId = scoresStore.currentScoreId;
+export default class TopUsers extends React.Component {
+  render() {
+    const { className, data = {} } = this.props;
 
-  return `/app/scores/${scoreId}/dashboard/top_users`;
-};
+    const views = [
+      {
+        title: 'Top users',
+        tab: 'Top',
+        columns: COLS,
+        data: data.top_users,
+        url: `?by=score`,
+        segmentId: data.segments && data.segments.most_engaged,
+        seeAll: 'users'
+      },
+      {
+        title: 'New users',
+        tab: 'New',
+        columns: COLS,
+        data: data.new_users,
+        segmentId: data.segments && data.segments.new_users,
+        seeAll: 'users'
+      }
+    ];
 
-const shouldUpdate = (prevProps, props) => (
-  prevProps.currentScore.id !== props.currentScore.id
-);
-
-@lookup({ path, shouldUpdate })
-@observer
-class TopUsersContainer extends Component {
-  static propTypes = {
-    scoresStore: MobxTypes.observableObject.isRequired,
-    lookup: PropTypes.object,
-  };
-
-  render () {
-    const { lookup } = this.props;
-
-    if (!lookup) {
-      return <LoadingTable rows={10} columns={3} styles={styles} />;
-    }
-
-    return (
-      <TopUsers topUsers={lookup.top_users} />
-    );
+    return <ScopedList views={views} className={className} />;
   }
 }
-
-export default TopUsersContainer;

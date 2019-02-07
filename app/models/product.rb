@@ -44,7 +44,13 @@ class Product < ApplicationRecord
     raise ArgumentError, 'No block was given' unless block_given?
 
     ::Query::Connection.open(reporting_database) do |connection|
-      yield ::Query::Factory.new(connection)
+      factory = ::Query::Factory.new(connection,
+        name_trait: display_trait,
+        name_trait_scope: display_trait_scope,
+        timezone: timezone,
+      )
+
+      yield factory
     end
   end
 

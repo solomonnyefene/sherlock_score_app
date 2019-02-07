@@ -71,9 +71,11 @@ export default class Table extends React.Component {
       total,
       columns,
       loading,
+      noDataText,
     } = this.props;
 
     const empty = !loading && !data.length;
+    const hideNoData = noDataText === null;
 
     return (
       <ReactTable
@@ -109,7 +111,11 @@ export default class Table extends React.Component {
           className: loading ? styles.loadingActive : styles.loading
         })}
         getNoDataProps={() => ({
-          className: empty ? styles.noDataActive : styles.noData
+          className: classNames({
+            [styles.noData]: !empty,
+            [styles.noDataActive]: empty,
+            [styles.hideNoData]: hideNoData
+          })
         })}
 
         {...this.props}
