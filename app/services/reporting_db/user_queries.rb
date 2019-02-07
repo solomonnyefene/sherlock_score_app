@@ -118,25 +118,5 @@ module ReportingDB
         }
       ).pluck_first('new_users')
     end
-
-    def new_users(profile_id, lookback)
-      ::Query::Factory.new(self).users(
-        profile_users_only: true,
-        profile_id: profile_id,
-        timezone: @timezone,
-        new: true,
-        new_lookback: lookback.to_i,
-        include: {
-          id: true,
-          tracking_id: true,
-          score: true,
-          score_change: true,
-          name: true,
-          email: true,
-          display_name: true
-        },
-        limit: 5
-      ).all
-    end
   end
 end

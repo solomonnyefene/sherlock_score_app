@@ -34,9 +34,6 @@ module Query
         # Optional field to group by
         group_by: nil,
 
-        # If a user did events for the first time within the specified lookback period they are considered new
-        new_lookback: 0,
-
         # Fields to include in the output
         include: {
           total_users: true,
@@ -124,7 +121,6 @@ module Query
         respect_user_blacklist: @options[:respect_user_blacklist],
         respect_group_blacklist: @options[:respect_group_blacklist],
         adoption_lookback: @options[:adoption_lookback],
-        new_lookback: @options[:new_lookback],
         timezone: @options[:timezone],
         name_trait: @options[:name_trait],
         implicit_sort: false,

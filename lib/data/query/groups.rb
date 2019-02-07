@@ -38,9 +38,8 @@ module Query
         # Only include active groups (with at least one active user)
         active: false,
 
-        # Only include new groups (where all *profile* users are new within the specified lookback)
+        # Only include new groups (where all *profile* users are new)
         new: false,
-        new_lookback: 0,
 
         # Profile ID to use when fetching scores and other profile-scoped calculations (e.g. last_seen)
         profile_id: nil,
@@ -71,9 +70,6 @@ module Query
 
         # Only include groups that are present in the specified semijoin query
         semijoin: nil,
-
-        # Only include groups who have an absolute score change >= min_score_change
-        min_score_change: nil,
 
         # Lookback to use when calculating adoption rate
         adoption_lookback: nil,
@@ -207,7 +203,7 @@ module Query
     def joins
       joins = []
 
-      if include?(*FIELDS_THAT_NEED_USERS) || options?(:active, :profile_groups_only,:min_score_change) || user_scoped_name?
+      if include?(*FIELDS_THAT_NEED_USERS) || options?(:active, :profile_groups_only) || user_scoped_name?
         user_summary = UserSummary.new(
           profile_users_only: @options[:profile_groups_only],
           profile_id: @options[:profile_id],
@@ -215,7 +211,6 @@ module Query
           respect_blacklist: @options[:respect_blacklist],
           respect_user_blacklist: @options[:respect_user_blacklist],
           respect_group_blacklist: false, # handled elsewhere
-          new_lookback: @options[:new_lookback],
           name_trait: @options[:name_trait],
           timezone: @options[:timezone],
           group_by: :group_id,
@@ -228,8 +223,8 @@ module Query
             name: user_scoped_name? && (include?(:name) || @options[:matches]),
             total_score: include?(:total_score),
             total_score_yesterday: include?(:total_score_yesterday),
-            avg_score: include?(:score, :score_change) || @options[:min_score_change],
-            avg_score_yesterday: include?(:score_yesterday, :score_change) || @options[:min_score_change],
+            avg_score: include?(:score, :score_change),
+            avg_score_yesterday: include?(:score_yesterday, :score_change),
             avg_score_last_period: include?(:score_last_period),
             first_seen: include?(:first_seen),
             last_seen: include?(:last_seen)
@@ -378,11 +373,6 @@ module Query
       end
 
       where << 'event_count.count > 0' if @options[:event_id]
-
-      if @options[:min_score_change]
-        @args << @options[:min_score_change]
-        where << "ABS(#{score_change}) >= ?"
-      end
 
       where
     end
