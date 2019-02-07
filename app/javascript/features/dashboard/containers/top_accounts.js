@@ -38,6 +38,9 @@ export default class TopAccounts extends React.Component {
         tab: 'Top',
         columns: COLS,
         data: data.top_accounts,
+        segmentId: data.segments && data.segments.most_engaged_accounts,
+        url: `?by=score`,
+        account: true,
         seeAll: 'accounts'
       },
       {
@@ -45,6 +48,8 @@ export default class TopAccounts extends React.Component {
         tab: 'New',
         columns: COLS,
         data: data.new_accounts,
+        segmentId: data.segments && data.segments.new_accounts,
+        account: true,
         seeAll: 'accounts'
       }
     ];

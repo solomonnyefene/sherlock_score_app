@@ -38,6 +38,8 @@ export default class TopUsers extends React.Component {
         tab: 'Top',
         columns: COLS,
         data: data.top_users,
+        url: `?by=score`,
+        segmentId: data.segments && data.segments.most_engaged,
         seeAll: 'users'
       },
       {
@@ -45,6 +47,7 @@ export default class TopUsers extends React.Component {
         tab: 'New',
         columns: COLS,
         data: data.new_users,
+        segmentId: data.segments && data.segments.new_users,
         seeAll: 'users'
       }
     ];

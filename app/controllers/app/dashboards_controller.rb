@@ -9,6 +9,18 @@ module App
     def index
       authorize! :read, @score
 
+      default_segments = @score.segments.where(default: true).index_by(&:name)
+      @segments = {
+        red_hot: default_segments['🔥 Red hot']&.id,
+        red_hot_accounts: default_segments['🔥 Red hot accounts']&.id,
+        ice_cold: default_segments['❄️ Ice cold']&.id,
+        ice_cold_accounts: default_segments['❄️ Ice cold accounts']&.id,
+        new_users: default_segments['✨ New users']&.id,
+        new_accounts: default_segments['✨ New accounts']&.id,
+        most_engaged: default_segments['Most engaged']&.id,
+        most_engaged_accounts: default_segments['Most engaged - accounts']&.id,
+      }
+
       ReportingDB::Connection.for_product(@score.product)  do |db|
         @over_time = db.score_over_time(@score.id, lookback: @score.lookback)
 
@@ -17,28 +29,6 @@ module App
         @active_users = @over_time.blank? ? 0 : @over_time.first['active_users']
         @active_accounts = @over_time.blank? ? 0 : @over_time.first['active_groups']
         @count = @over_time.blank? ? 0 : @over_time.first['active_users']
-      end
-
-      @score.product.query do |query|
-        @top_users = query.users(user_params.merge(active: true)).all
-        @new_users = query.users(user_params.merge(new: true)).all
-
-        @top_accounts = query.groups(group_params.merge(active: true)).all
-        @new_accounts = query.groups(group_params.merge(new: true)).all
-
-        @red_hot_users, @ice_cold_users = split_red_hot_ice_cold(query.users(
-          user_params.merge(
-            min_score_change: 0.1,
-            order_by: 'score_change'
-          )
-        ))
-
-        @red_hot_accounts, @ice_cold_accounts = split_red_hot_ice_cold(query.groups(
-          group_params.merge(
-            min_score_change: 0.1,
-            order_by: 'score_change'
-          )
-        ))
       end
     end
 

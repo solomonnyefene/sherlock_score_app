@@ -38,6 +38,7 @@ export default class RedHotUsers extends React.Component {
         tab: 'Red hot',
         columns: COLS,
         data: data.red_hot_users,
+        segmentId: data.segments && data.segments.red_hot,
         seeAll: 'users'
       },
       {
@@ -45,6 +46,7 @@ export default class RedHotUsers extends React.Component {
         tab: 'Ice cold',
         columns: COLS,
         data: data.ice_cold_users,
+        segmentId: data.segments && data.segments.ice_cold,
         seeAll: 'users'
       }
     ];

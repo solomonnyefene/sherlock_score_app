@@ -3,9 +3,9 @@ import PropTypes from 'prop-types';
 import classnames from 'classnames';
 import { Link } from 'react-router-dom';
 
-import Table from 'components/new_table';
 import { injectStores } from 'lib/stores';
 import styles from './scoped_list.scss';
+import ScopedListView from './scoped_list_view';
 
 const stores = {
   scoresStore: 'scoresStore',
@@ -19,7 +19,6 @@ export default class ScopedList extends React.Component {
       title: PropTypes.string,
       tab: PropTypes.string,
       columns: PropTypes.array,
-      data: PropTypes.array,
       seeAll: PropTypes.string,
     }))
   };
@@ -56,18 +55,13 @@ export default class ScopedList extends React.Component {
           ))}
         </div>
         <div className={styles.table}>
-          <Table
-            data={view.data}
-            columns={view.columns}
-            pageSize={5}
-            showPagination={false}
-            sortable={false}
-            loading={!view.data}
-            noDataText={null}
-          />
+          { view.segmentId && <ScopedListView view={view} /> }
         </div>
         <div className={styles.seeAll}>
-          <Link to={`/scores/${scoreId}/${view.seeAll}`}>
+          <Link to={{
+            pathname: `/scores/${scoreId}/${view.account ? 'accounts' : 'users'}`,
+            state: { selectedSegmentId: view.segmentId }
+          }}>
             See all
           </Link>
         </div>
