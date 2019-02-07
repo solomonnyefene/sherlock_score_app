@@ -4,7 +4,6 @@ module ReportingDB
     include ActiveUsersQueries
     include EventsQueries
     include ParticleQueries
-    include ScoresQueries
     include SegmentsQueries
     include SlackbotQueries
     include TraitQueries
