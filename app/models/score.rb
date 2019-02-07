@@ -5,6 +5,7 @@ class Score < ApplicationRecord
 
   has_many :connections, :dependent => :destroy
   has_many :segments, :dependent => :destroy
+  has_many :activations, :dependent => :destroy
 
   delegate :account, to: :product
 

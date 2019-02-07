@@ -9,6 +9,7 @@ module Rescueable
     rescue_from ::JWT::InvalidAudError, with: :unauthorized
     rescue_from ::CanCan::AccessDenied, with: :forbidden
     rescue_from ::ActiveRecord::RecordNotFound, with: :not_found
+    rescue_from ::ActiveRecord::RecordNotUnique, with: :not_unique
     rescue_from ::Faraday::ParsingError, with: :bad_gateway
     rescue_from ::Mysql2::Error, with: :internal_server_error
   end
@@ -44,5 +45,9 @@ module Rescueable
 
   def internal_server_error(exception)
     render_error(status: 500, messages: [exception.message])
+  end
+
+  def not_unique
+    render_error(status: 400, messages: ['The record is not unique'])
   end
 end
