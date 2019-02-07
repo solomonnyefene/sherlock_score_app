@@ -12,6 +12,16 @@ export default class Score extends React.Component {
   
     const kpis = [
       {
+        title: 'Total score',
+        icon: 'equals',
+        metric: totalScore ? scoreStr(totalScore) : '-',
+        current: data.total_score,
+        previous: data.total_score,
+        description: averageScore ? description : '',
+        graph,
+        dataKey: 'Total score',
+      },
+      {
         title: 'Average score',
         icon: 'percentage',
         tooltip: 'Active users',
@@ -23,16 +33,6 @@ export default class Score extends React.Component {
         graph,
         dataKey: 'Average score',
       },
-      {
-        title: 'Total score',
-        icon: 'equals',
-        metric: totalScore ? scoreStr(totalScore) : '-',
-        current: data.total_score,
-        previous: data.total_score,
-        description: averageScore ? description : '',
-        graph,
-        dataKey: 'Total score',
-      }
     ];
 
     return <Kpi kpis={kpis} className={className} />;
