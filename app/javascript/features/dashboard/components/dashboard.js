@@ -13,6 +13,7 @@ import ConfigureAccounts from 'features/dashboard/containers/configure_accounts'
 import Heading from 'components/layout/heading';
 import Banner from 'components/banner';
 import { score } from 'util/format';
+import currentProductStore from 'features/current_product/store';
 
 import styles from 'features/dashboard/components/dashboard.scss';
 import theme from 'lib/ui_common/score_theme.scss';
@@ -24,9 +25,7 @@ class Dashboard extends Component {
   };
 
   render () {
-    const { name, data } = this.props;
-    //TODO: implement
-    const accountsConfigured = true;
+    const { name, data, hasAccountMapping } = this.props;
     
     let graph;
     if (data && data.over_time) {
@@ -57,12 +56,12 @@ class Dashboard extends Component {
           <h4 className={styles.accountsTitle}>Accounts and users</h4>
           <TopUsers className={styles.topUsers} data={data} />
           {
-            accountsConfigured &&
+            hasAccountMapping &&
             <TopAccounts className={styles.topAccounts} data={data} />
           }
           <RedHotUsers className={styles.redHotUsers} data={data} />
           {
-            accountsConfigured
+            hasAccountMapping
             ? <RedHotAccounts 
                 className={styles.redHotAccounts}
                 data={data}

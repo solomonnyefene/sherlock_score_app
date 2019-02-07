@@ -27,10 +27,15 @@ class DashboardContainer extends Component {
   };
 
   render () {
-    const { scoresStore, lookup } = this.props;
+    const { scoresStore, lookup, product } = this.props;
     const score = scoresStore.currentScore;
+    const hasAccountMapping = Boolean(product.get('account_id_mapping'));
 
-    return <Dashboard name={score.name} data={lookup} />;
+    return <Dashboard
+      name={score.name}
+      data={lookup}
+      hasAccountMapping={hasAccountMapping}
+    />;
   }
 }
 
