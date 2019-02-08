@@ -32,7 +32,7 @@ class Users extends React.Component {
   constructor (props) {
     super(props);
 
-    if(!this.selectedSegmentId) {
+    if(!this.props.location.search || !QueryString.parse(this.props.location.search).segment) {
       this.props.history.push({
         pathname: `/scores/${this.props.scoresStore.currentScoreId}/users`,
         search: `?segment=active`
@@ -52,7 +52,15 @@ class Users extends React.Component {
   };
 
   get selectedSegmentId () {
+    if (!this.props.location.search) {
+      return -1;
+    }
+    
     const query = QueryString.parse(this.props.location.search);
+    
+    if (!query || !query.segment) {
+      return -1;
+    }
     
     switch(query.segment) {
       case 'all':
