@@ -95,7 +95,11 @@ module Query
           scoring_profile_events: false,
           overall_scored_events: false,
           recently_scored_events: false,
-          new: false
+          new: false,
+
+          # this field only indicates whether the *user* is blacklisted. The user might be part of a blacklisted
+          # group, however that isn't checked here
+          blacklisted: false
         }
       }
     end
@@ -169,6 +173,8 @@ module Query
         select << 'CAST(IFNULL(recently_scored_events.count, 0) AS UNSIGNED) AS recently_scored_events'
       end
 
+      select << 'IFNULL(blacklisted_users.user_id, FALSE) AS blacklisted' if include?(:blacklisted)
+
       select
     end
 
@@ -195,6 +201,10 @@ module Query
             ON user_calculations.user_id = users.id
            AND user_calculations.profile_id = ?
         )
+      end
+
+      if (@options[:respect_blacklist] && @options[:respect_user_blacklist]) || include?(:blacklisted)
+        joins << "LEFT JOIN (#{blacklisted_users}) blacklisted_users ON blacklisted_users.user_id = users.id"
       end
 
       if @options[:active] || include?(:active)
@@ -260,7 +270,7 @@ module Query
 
       if @options[:event_id]
         @args << @options[:event_id]
-        event_lookback = @options[:event_lookback]
+        event_lookback = @options[:event_lookback].to_i
         if event_lookback
           @args << event_lookback
           joins << %(
@@ -360,7 +370,7 @@ module Query
       where << "user_groups.group_id #{is_in(@options[:group_id])}" if @options[:group_id]
 
       if @options[:respect_blacklist]
-        where << "users.id NOT IN (#{blacklisted_users})" if @options[:respect_user_blacklist]
+        where << 'NOT IFNULL(blacklisted_users.user_id, FALSE)'
 
         if @options[:respect_group_blacklist]
           if @options[:group_id] || include?(:group_id)

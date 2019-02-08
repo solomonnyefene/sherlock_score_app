@@ -260,7 +260,7 @@ module Query
         @args << @options[:profile_id]
 
         @args << @options[:event_id]
-        event_lookback = @options[:event_lookback]
+        event_lookback = @options[:event_lookback].to_i
 
         if event_lookback
           @args << event_lookback
