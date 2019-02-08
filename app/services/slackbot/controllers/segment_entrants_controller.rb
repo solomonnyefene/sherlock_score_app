@@ -86,7 +86,7 @@ module Slackbot
             "_#{segment.name}_: #{count} new #{'user'.pluralize(count)}"
           end
 
-          account_segment_list = user_segments.map do |segment|
+          account_segment_list = account_segments.map do |segment|
             count = entry_counts[segment.id]
             "_#{segment.name}_: #{count} new #{'account'.pluralize(count)}"
           end
