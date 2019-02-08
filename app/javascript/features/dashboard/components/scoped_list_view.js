@@ -43,7 +43,7 @@ export default class ScopedListView extends React.Component {
         pageSize={listSize}
         showPagination={false}
         sortable={false}
-        loading={!lookup}
+        loading={false}
         noDataText={null}
       />
     )
