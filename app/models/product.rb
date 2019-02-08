@@ -88,7 +88,7 @@ class Product < ApplicationRecord
         id_trait: id_trait,
         display_trait: display_trait || NO_TRAIT,
         display_trait_scope: display_trait_scope,
-        has_data: db.has_data?
+        has_data: has_group_traits || db.has_data?
       }
     end
   end
