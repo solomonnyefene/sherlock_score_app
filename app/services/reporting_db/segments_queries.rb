@@ -50,49 +50,6 @@ module ReportingDB
       ).pluck_first('segments').to_s.split(',').map(&:to_i)
     end
 
-    def preview_user_segment(profile_id:, subquery:, limit: 50, **_options)
-      ::Query::Factory.new(self).users(
-        profile_users_only: false,
-        profile_id: profile_id,
-        semijoin: subquery,
-        include: {
-          id: true,
-          tracking_id: true,
-          score: true,
-          score_yesterday: true,
-          score_last_period: true,
-          score_change: true,
-          name: true,
-          email: true,
-          display_name: true
-        },
-        order_by: 'score',
-        desc: true,
-        limit: limit
-      ).all
-    end
-
-    def preview_account_segment(profile_id:, display_trait:, trait_scope:, subquery:, limit: 50, **_options)
-      ::Query::Factory.new(self).groups(
-        profile_groups_only: true,
-        profile_id: profile_id,
-        name_trait: display_trait,
-        name_trait_scope: trait_scope,
-        semijoin: subquery,
-        include: {
-          id: true,
-          name: true,
-          score: true,
-          score_yesterday: true,
-          score_last_period: true,
-          score_change: true
-        },
-        order_by: 'score',
-        desc: true,
-        limit: limit
-      ).all
-    end
-
     def segment_history(scope:, profile_id:, segment_id:, start_timestamp:, end_timestamp:, coalesce:, leeway: 0)
       raise ArgumentError, 'scope must be one of :user, :group' unless %i(user group).include?(scope)
 
