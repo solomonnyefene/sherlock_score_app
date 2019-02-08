@@ -88,21 +88,6 @@ module Slackbot
 
       private
 
-      def shared_query_params
-        @shared_query_params ||= {
-          trait_scope: product.display_trait_scope,
-          display_trait: product.display_trait,
-          limit: LIST_LIMIT
-        }
-      end
-
-      def query_params
-        @query_params ||= shared_query_params.merge(
-          user_query: query,
-          profile_id: score.id,
-        )
-      end
-
       def message
         @message ||= Slackbot::IncomingMessage::Base.from_message(request)
       end
