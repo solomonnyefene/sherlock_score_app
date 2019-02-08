@@ -28,28 +28,6 @@ module ReportingDB
       ], profile_id).to_a.map { |segment| [segment['id'], segment] }.to_h
     end
 
-    def segments_by_user(user_id, profile_id)
-      ::Query::Factory.new(self).users(
-        profile_users_only: false,
-        user_id: user_id,
-        profile_id: profile_id,
-        include: {
-          segments: true
-        }
-      ).pluck_first('segments').to_s.split(',').map(&:to_i)
-    end
-
-    def segments_by_group(group_id, profile_id)
-      ::Query::Factory.new(self).groups(
-        profile_groups_only: false,
-        user_id: group_id,
-        profile_id: profile_id,
-        include: {
-          segments: true
-        }
-      ).pluck_first('segments').to_s.split(',').map(&:to_i)
-    end
-
     def segment_history(scope:, profile_id:, segment_id:, start_timestamp:, end_timestamp:, coalesce:, leeway: 0)
       raise ArgumentError, 'scope must be one of :user, :group' unless %i(user group).include?(scope)
 
