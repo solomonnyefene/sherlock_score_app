@@ -60,7 +60,7 @@ export default class ScopedList extends React.Component {
         <div className={styles.seeAll}>
           <Link to={{
             pathname: `/scores/${scoreId}/${view.account ? 'accounts' : 'users'}`,
-            state: { selectedSegmentId: view.segmentId }
+            search: `?segment=${view.segmentId}`,
           }}>
             See all
           </Link>

@@ -2,7 +2,7 @@ import React from 'react';
 import { observer } from 'mobx-react';
 import { injectStores } from 'lib/stores';
 import { withRouter } from 'react-router-dom';
-import get from 'lodash/get';
+import QueryString from 'query-string';
 
 import Index from 'features/users/components/index';
 import lookup from 'decorators/simple_lookup';
@@ -27,23 +27,42 @@ const stores = {
 @lookup({ path, shouldUpdate })
 @observer
 class Users extends React.Component {
-  state = {
-    selectedSegmentId: -1,
-  };
-
+  state = {};
+  
   constructor (props) {
     super(props);
 
-    const selectedSegmentId = get(props, 'location.state.selectedSegmentId', -1);
-
-    this.state = {
-      selectedSegmentId,
-    };
-  };
+    if(!this.selectedSegmentId) {
+      this.props.history.push({
+        pathname: `/scores/${this.props.scoresStore.currentScoreId}/users`,
+        search: `?segment=active`
+      });
+    }
+  }
 
   componentDidMount () {
     analytics.track('User overview viewed');
+
+    if(!this.selectedSegmentId) {
+      this.props.history.push({
+        pathname: `/scores/${this.props.scoresStore.currentScoreId}/users`,
+        search: `?segment=active`
+      });
+    }
   };
+
+  get selectedSegmentId () {
+    const query = QueryString.parse(this.props.location.search);
+    
+    switch(query.segment) {
+      case 'all':
+        return null;
+      case 'active':
+        return -1;
+    }
+
+    return parseInt(query.segment);
+  }
 
   onSelectSegment = id => {
     if (this.resetPagination) {
@@ -51,7 +70,21 @@ class Users extends React.Component {
     }
 
     this.setState({
-      selectedSegmentId: id,
+      showFilters: false,
+      showCreateSegment: false,
+    });
+
+    let parsedId = id;
+    switch(id) {
+      case null:
+        parsedId = 'all'; break;
+      case -1:
+        parsedId = 'active';
+    }
+
+    this.props.history.push({
+      pathname: `/scores/${this.props.scoresStore.currentScoreId}/users`,
+      search: `?segment=${parsedId}`
     });
   };
 
@@ -61,10 +94,9 @@ class Users extends React.Component {
   };
 
   onDeleteSegment = () => {
-    const { selectedSegmentId } = this.state;
     const { segmentsStore } = this.props;
 
-    segmentsStore.segments.deleteSegment(selectedSegmentId).then(() => {
+    segmentsStore.segments.deleteSegment(this.selectedSegmentId).then(() => {
       track('User segment deleted');
       this.onSelectSegment(null);
       this.props.reload();
@@ -76,8 +108,7 @@ class Users extends React.Component {
   };
 
   render() {
-    const { selectedSegmentId } = this.state;
-    const { product } = this.props;
+    const { product, by } = this.props;
     const { total_users, total_active_users, segments } = this.props.lookup || {};
 
     return (
@@ -87,7 +118,7 @@ class Users extends React.Component {
         totalActiveCount={total_active_users}
         product={product}
         segments={segments}
-        selectedSegmentId={selectedSegmentId}
+        selectedSegmentId={this.selectedSegmentId}
         onSelectSegment={this.onSelectSegment}
         onCreateSegment={this.onCreateSegment}
         onDeleteSegment={this.onDeleteSegment}

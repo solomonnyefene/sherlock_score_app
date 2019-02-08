@@ -45,8 +45,8 @@ class Segments extends Component {
     if (redirectToSegment) {
       return (
         <Redirect to={{
-          state: { selectedSegmentId: clickedSegment },
           pathname: label === 'user' ? usersSegmentPath() : accountsSegmentPath(),
+          search: `?segment=${clickedSegment}`
         }} />
       );
     }
