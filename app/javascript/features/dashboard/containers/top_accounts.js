@@ -41,7 +41,8 @@ export default class TopAccounts extends React.Component {
         segmentId: data.segments && data.segments.most_engaged_accounts,
         url: `by=score`,
         account: true,
-        seeAll: 'accounts'
+        seeAll: 'accounts',
+        listSize: 10,
       },
       {
         title: 'New accounts',
@@ -50,7 +51,8 @@ export default class TopAccounts extends React.Component {
         data: data.new_accounts,
         segmentId: data.segments && data.segments.new_accounts,
         account: true,
-        seeAll: 'accounts'
+        seeAll: 'accounts',
+        listSize: 10,
       }
     ];
 

@@ -12,14 +12,14 @@ const stores = {
 
 const path = ({ scoresStore, view }) => {
   const scoreId = scoresStore.currentScoreId;
-  const { segmentId, url, account } = view;
+  const { segmentId, url, account, listSize = LIST_LIMIT } = view;
   const scope = account ? 'accounts' : 'users';
 
   if (url) {
-    return `/app/scores/${scoreId}/${scope}?${url}&limit=${LIST_LIMIT}`;
+    return `/app/scores/${scoreId}/${scope}?${url}&limit=${listSize}`;
   }
 
-  return `/app/scores/${scoreId}/${scope}?segment=${segmentId}&limit=${LIST_LIMIT}`;
+  return `/app/scores/${scoreId}/${scope}?segment=${segmentId}&limit=${listSize}`;
 };
 
 const shouldUpdate = (prevProps, props) => (
@@ -33,13 +33,14 @@ const shouldUpdate = (prevProps, props) => (
 export default class ScopedListView extends React.Component {
   render() {
     const { view, lookup } = this.props;
+    const { listSize = LIST_LIMIT } = view;
     const data = lookup ? lookup.results : [];
 
     return (
       <Table
         data={data}
         columns={view.columns}
-        pageSize={LIST_LIMIT}
+        pageSize={listSize}
         showPagination={false}
         sortable={false}
         loading={!lookup}
