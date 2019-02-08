@@ -195,6 +195,7 @@ class Index extends React.Component {
       totalCount,
       totalActiveCount,
       selectedSegmentId,
+      by,
     } = this.props;
 
     if (showFilters) {
@@ -215,7 +216,7 @@ class Index extends React.Component {
         <Card className={styles.tableCard}>
           <TabbedView>
             <TabbedView.View tab="users" label="Users">
-              <UsersTable segment={selectedSegmentId} />
+              <UsersTable segment={selectedSegmentId} by={by} />
             </TabbedView.View>
             <TabbedView.View tab="activity" label="Segment Adoption">
               <ActivityTable

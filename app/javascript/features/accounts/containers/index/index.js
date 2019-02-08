@@ -65,6 +65,8 @@ class Accounts extends React.Component {
         pathname: `/scores/${this.props.scoresStore.currentScoreId}/accounts`,
         search: `?segment=active`
       });
+
+      return;
     }
 
     const showSettings = get(props, 'location.state.configureAccounts', false);
@@ -288,6 +290,8 @@ class Accounts extends React.Component {
       );
     }
 
+    const { by } = QueryString.parse(this.props.location.search);
+
     return (
       <React.Fragment>
         <SegmentTitle
@@ -301,6 +305,7 @@ class Accounts extends React.Component {
               <AccountsTable
                 segment={this.selectedSegmentId}
                 registerResetPaginationFn={this.registerResetFn}
+                by={by}
               />
             </TabbedView.View>
             <TabbedView.View tab="activity" label="Segment Adoption">

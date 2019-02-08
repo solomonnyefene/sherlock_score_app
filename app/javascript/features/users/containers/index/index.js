@@ -42,13 +42,6 @@ class Users extends React.Component {
 
   componentDidMount () {
     analytics.track('User overview viewed');
-
-    if(!this.selectedSegmentId) {
-      this.props.history.push({
-        pathname: `/scores/${this.props.scoresStore.currentScoreId}/users`,
-        search: `?segment=active`
-      });
-    }
   };
 
   get selectedSegmentId () {
@@ -116,8 +109,9 @@ class Users extends React.Component {
   };
 
   render() {
-    const { product, by } = this.props;
+    const { product } = this.props;
     const { total_users, total_active_users, segments } = this.props.lookup || {};
+    const { by } = QueryString.parse(this.props.location.search);
 
     return (
       <Index
@@ -130,6 +124,7 @@ class Users extends React.Component {
         onSelectSegment={this.onSelectSegment}
         onCreateSegment={this.onCreateSegment}
         onDeleteSegment={this.onDeleteSegment}
+        by={by}
       />
     );
   }

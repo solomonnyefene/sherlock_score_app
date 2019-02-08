@@ -37,19 +37,16 @@ export default class TopUsers extends React.Component {
         title: 'Top users',
         tab: 'Top',
         columns: COLS,
-        data: data.top_users,
         url: `by=score`,
+        seeAll: '?by=score&segment=all',
         segmentId: data.segments && data.segments.most_engaged,
-        seeAll: 'users',
         listSize: 10,
       },
       {
         title: 'New users',
         tab: 'New',
         columns: COLS,
-        data: data.new_users,
         segmentId: data.segments && data.segments.new_users,
-        seeAll: 'users',
         listSize: 10,
       }
     ];
