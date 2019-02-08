@@ -33,26 +33,6 @@ module ReportingDB
       ).all
     end
 
-    def user_search(query, profile_id, limit: 5)
-      ::Query::Factory.new(self).users(
-        profile_users_only: false,
-        profile_id: profile_id,
-        matches: query,
-        respect_blacklist: false,
-        include: {
-          id: true,
-          tracking_id: true,
-          score: true,
-          score_change: true,
-          name: true,
-          email: true
-        },
-        order_by: 'score',
-        desc: true,
-        limit: limit
-      ).all
-    end
-
     def user_stats(profile_id, lookback, segment_id: nil, active_users: false)
       ::Query::Factory.new(self).user_summary(
         profile_users_only: true,

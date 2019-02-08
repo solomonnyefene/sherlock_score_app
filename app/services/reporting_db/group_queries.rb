@@ -34,28 +34,6 @@ module ReportingDB
       ).all
     end
 
-    def group_search(query, trait_scope, display_trait, profile_id, limit: 5)
-      ::Query::Factory.new(self).groups(
-        profile_groups_only: false,
-        profile_id: profile_id,
-        name_trait: display_trait,
-        name_trait_scope: trait_scope,
-        respect_blacklist: false,
-        matches: query,
-        timezone: @timezone,
-        include: {
-          id: true,
-          tracking_id: true,
-          name: true,
-          active_users: true,
-          score: true
-        },
-        order_by: 'score',
-        desc: true,
-        limit: limit
-      ).all
-    end
-
     def group_adoption_rate(profile_id, group_id, lookback)
       ::Query::Factory.new(self).groups(
         profile_groups_only: false,
