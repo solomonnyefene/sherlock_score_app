@@ -5,14 +5,28 @@ module Slackbot
 
       def top
         if product && score
-          ReportingDB::Connection.for_product(product) do |db|
-            results = db.top_accounts(score.id, shared_query_params)
+          results = product.query do |query|
+            query.groups(
+              profile_groups_only: true,
+              profile_id: score.id,
+              include: {
+                id: true,
+                name: true,
+                score: true,
+                score_yesterday: true,
+                score_last_period: true,
+                score_change: true
+              },
+              order_by: 'score',
+              desc: true,
+              limit: LIST_LIMIT
+            ).all
+          end
 
-            if results.empty?
-              render no_results
-            else
-              render multiple_accounts(results)
-            end
+          if results.empty?
+            render no_results
+          else
+            render multiple_accounts(results)
           end
         else
           render_error
@@ -21,13 +35,48 @@ module Slackbot
 
       def show
         if product && score
-          ReportingDB::Connection.for_product(product) do |db|
-            results = db.search_globally_for_account(query_params)
+          product.query do |query|
+            results = query.groups(
+              profile_groups_only: true,
+              profile_id: score.id,
+              respect_blacklist: false,
+              matches: user_query,
+              include: {
+                id: true,
+                name: true,
+                score: true,
+                score_yesterday: true,
+                score_last_period: true,
+                score_change: true
+              },
+              order_by: 'score',
+              desc: true,
+              limit: LIST_LIMIT
+            ).all
 
             if results.empty?
               render no_results
             elsif results.length == 1
-              render single_account(db, results[0].symbolize_keys)
+              info = results[0].symbolize_keys
+
+              user_list = query.users(
+                profile_users_only: true,
+                profile_id: score.id,
+                group_id: info[:id],
+                respect_group_blacklist: false,
+                include: {
+                  id: true,
+                  tracking_id: true,
+                  score: true,
+                  score_change: true,
+                  email: true
+                },
+                order_by: 'score',
+                desc: true,
+                limit: 10
+              ).all
+
+              render single_account(info, user_list)
             else
               render multiple_accounts(results)
             end
@@ -58,24 +107,22 @@ module Slackbot
         @message ||= Slackbot::IncomingMessage::Base.from_message(request)
       end
 
-      def query
-        @query ||= message.args[1..-1].join(' ')
+      def user_query
+        @user_query ||= message.args[1..-1].join(' ')
       end
 
-      def single_account(db, info)
-        user_list = db.users(
-          profile_id: score.id,
-          group_id: info[:id],
-          limit: 10
-        )
-        activity = db.events_by_type(:all, {
-          group_id: info[:id],
-          profile_id: score.id,
-          lookback: 7,
-          limit: 10,
-          by: 'total_events',
-          order: 'DESC'
-        })
+      def single_account(info, user_list)
+        # FIXME: this query hasn't been ported yet
+        activity = ReportingDB::Connection.for_product(product) do |db|
+          db.events_by_type(:all, {
+            group_id: info[:id],
+            profile_id: score.id,
+            lookback: 7,
+            limit: 10,
+            by: 'total_events',
+            order: 'DESC'
+          })
+        end
 
         account_card(info, activity, user_list)
       end
