@@ -6,7 +6,6 @@ module ReportingDB
     include SegmentsQueries
     include TraitQueries
     include GroupQueries
-    include IntegrationWorkerQueries
     include OverTimeQueries
     include UtilQueries
 
