@@ -7,30 +7,49 @@ module App
 
       product = @score.product
 
-      ReportingDB::Connection.for_product(product) do |db|
-        user_id = params.require(:id)
-        @active_user = db.active_user(@score.id, user_id)
-        if @active_user
-          @blacklisted = db.user_blacklisted?(user_id)
-          @score_over_time = db.score_over_time_for_user(@score.id, user_id)
-          @segments = @score.segments
-            .where(id: db.segments_by_user(user_id, @score.id))
-          @traits = db.traits_for_user(user_id)
-          @first_seen = db.user_first_seen(user_id)
-          @last_seen = db.user_last_seen(user_id, @score.id)
-          @user_group_id = db.user_group(user_id)
-          @user_group_name = db.group_name(
-            group_id: @user_group_id,
-            display_trait: product.display_trait,
-            trait_scope: product.display_trait_scope
-          )
-          @adoption_rate = db.user_adoption_rate(
-            @score.id, user_id, @score.lookback
-          )
+      user_id = params.require(:id)
+
+      product.query do |query|
+        @user = query.users(
+          profile_id: @score.id,
+          user_id: user_id,
+          respect_blacklist: false,
+          adoption_lookback: @score.lookback,
+          include: {
+            id: true,
+            tracking_id: true,
+            score: true,
+            score_change: true,
+            email: true,
+            first_seen: true,
+            last_seen: true,
+            overall_scored_events: true,
+            recently_scored_events: true,
+            scoring_profile_events: true,
+            group_id: true,
+            blacklisted: true,
+            segments: true
+          }
+        ).first&.symbolize_keys
+
+        if @user
+          @user_group_name = query.groups(
+            group_id: @user[:group_id],
+            respect_blacklist: false,
+            include: { name: true }
+          ).pluck_first('name')
         end
       end
 
-      unless @active_user.try(:[], 'id')
+      if @user
+        @segments = @score.segments.where(id: @user[:segments].to_s.split(','))
+
+        # FIXME: these queries haven't been ported yet
+        ReportingDB::Connection.for_product(product) do |db|
+          @score_over_time = db.score_over_time_for_user(@score.id, user_id)
+          @traits = db.traits_for_user(user_id)
+        end
+      else
         render_error(status: 404, messages: ['Active user not found.'])
       end
     end
