@@ -79,7 +79,7 @@ module Slackbot
           user_segments, account_segments = segments_with_new_entrants.partition(&:user_scoped?)
 
           user_segment_entrants = user_segments.map { |s| entry_counts[s.id] }.sum
-          account_segment_entrants = user_segments.map { |s| entry_counts[s.id] }.sum
+          account_segment_entrants = account_segments.map { |s| entry_counts[s.id] }.sum
 
           user_segment_list = user_segments.map do |segment|
             count = entry_counts[segment.id]
