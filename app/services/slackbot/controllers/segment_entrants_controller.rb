@@ -186,6 +186,23 @@ module Slackbot
                     mrkdwn: true,
                     mrkdwn_in: ['text'],
                     text: ([headers] + line_items).join("\n")
+                  },
+                  {
+                    fallback: 'Upgrade your Slack client to use messages like these.',
+                    color: '#E3E4E6',
+                    callback_id: 'segment_entrants_index',
+                    attachment_type: 'default',
+                    text: 'Want to see new users and accounts in other segments?',
+                    mrkdwn: true,
+                    mrkdwn_in: ['text'],
+                    actions: [
+                      {
+                        name: 'list',
+                        text: 'List by segment',
+                        type: 'button',
+                        value: score.id.to_s
+                      }
+                    ]
                   }
                 ]
               )
