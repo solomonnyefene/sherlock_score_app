@@ -85,7 +85,6 @@ Rails.application.routes.draw do
       resources :previews, only: :index
       resources :segments, only: [:index, :create, :update, :destroy]
       resources :activations, only: [:index, :create, :update, :destroy]
-      resources :segment_queries, only: [:index, :show]
       resources :dashboards, only: :index
 
       get '/accounts-stats', to: 'accounts#stats'
