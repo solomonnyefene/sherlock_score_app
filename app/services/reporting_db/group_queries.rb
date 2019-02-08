@@ -61,25 +61,5 @@ module ReportingDB
         row
       end
     end
-
-    def top_accounts(profile_id, display_trait:, trait_scope:, limit: 10, **_options)
-      ::Query::Factory.new(self).groups(
-        profile_groups_only: true,
-        profile_id: profile_id,
-        name_trait: display_trait,
-        name_trait_scope: trait_scope,
-        include: {
-          id: true,
-          name: true,
-          score: true,
-          score_yesterday: true,
-          score_last_period: true,
-          score_change: true
-        },
-        order_by: 'score',
-        desc: true,
-        limit: limit
-      ).all
-    end
   end
 end
