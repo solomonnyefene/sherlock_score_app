@@ -5,14 +5,32 @@ module Slackbot
 
       def top
         if product && score
-          ReportingDB::Connection.for_product(product) do |db|
-            results = db.top_active_users(score.id, query_params)
+          results = product.query do |query|
+            query.users(
+              profile_users_only: true,
+              profile_id: score.id,
+              active: true,
+              include: {
+                id: true,
+                tracking_id: true,
+                score: true,
+                score_yesterday: true,
+                score_last_period: true,
+                score_change: true,
+                name: true,
+                email: true,
+                display_name: true
+              },
+              order_by: 'score',
+              desc: true,
+              limit: LIST_LIMIT
+            ).all
+          end
 
-            if results.empty?
-              render no_results
-            else
-              render multiple_users(results)
-            end
+          if results.empty?
+            render no_results
+          else
+            render multiple_users(results)
           end
         else
           render_error
@@ -21,16 +39,36 @@ module Slackbot
 
       def show
         if product && score
-          ReportingDB::Connection.for_product(product) do |db|
-            results = db.search_globally_for(query, score.id, query_params)
+          results = product.query do |query|
+            query.users(
+              profile_users_only: true,
+              profile_id: score.id,
+              matches: user_query,
+              respect_blacklist: false,
+              include: {
+                id: true,
+                tracking_id: true,
+                score: true,
+                score_yesterday: true,
+                score_last_period: true,
+                score_change: true,
+                email: true,
+                segments: true,
+                first_seen: true,
+                last_seen: true
+              },
+              order_by: 'score',
+              desc: true,
+              limit: LIST_LIMIT
+            ).all
+          end
 
-            if results.empty?
-              render no_results
-            elsif results.length == 1
-              render single_user(db, results[0].symbolize_keys)
-            else
-              render multiple_users(results)
-            end
+          if results.empty?
+            render no_results
+          elsif results.length == 1
+            render single_user(results[0].symbolize_keys)
+          else
+            render multiple_users(results)
           end
         else
           render_error
@@ -39,32 +77,28 @@ module Slackbot
 
       private
 
-      def query_params
-        { lookback: score.lookback, limit: LIST_LIMIT, offset: 0 }
-      end
-
       def message
         @message ||= Slackbot::IncomingMessage::Base.from_message(request)
       end
 
-      def query
-        @query ||= message.args[1..-1].join(' ')
+      def user_query
+        @user_query ||= message.args[1..-1].join(' ')
       end
 
-      def single_user(db, info)
-        activity = db.event_breakdown_for_user(score.id, info[:id], {
-          lookback: score.lookback
-        }).each_with_object({}) do |record, memo|
-          event_name = record['name']
-
-          memo[event_name] = record['counts']
+      def single_user(info)
+        # FIXME: this query hasn't been ported yet
+        activity = ReportingDB::Connection.for_product(product) do |db|
+          db.event_breakdown_for_user(score.id, info[:id], lookback: score.lookback).each_with_object({}) do |record, memo|
+            event_name = record['name']
+            memo[event_name] = record['counts']
+          end
         end
 
-        segments = score.segments.where(id: db.segments_by_user(info[:id], score.id))
+        segments = score.segments.where(id: info[:segments].to_s.split(','))
 
         trait_info = {
-          last_seen: db.user_last_seen(info[:id], score.id),
-          tenure: db.user_first_seen(info[:id]),
+          last_seen: info[:last_seen],
+          tenure: info[:first_seen],
           segments: segments.pluck(:name).join(', ')
         }
 
