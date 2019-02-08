@@ -8,22 +8,22 @@ class SalesforceAccountUpdateWorker
 
   # @param {hash}    params
   # @param {integer} params.connection_authorization_id
-  # @param {?string} params.id_trait_value
+  # @param {?string} params.tracking_id
   # @param {array}   params.segments
   # @param {?number} params.score
   def perform(params = {})
     @params = params.symbolize_keys
 
-    return logfmt(msg: 'No group ID trait value') if id_trait_value.nil?
+    return logfmt(msg: 'No group tracking ID') if tracking_id.nil?
 
     logfmt(msg: 'Fetching accounts by group ID from Salesforce…')
-    response = salesforce.accounts_by_group_id(id_trait_value)
+    response = salesforce.accounts_by_group_id(tracking_id)
 
     if !response.success?
       return logfmt(
         level: :error,
         msg: 'Error fetching accounts by group ID',
-        id_trait_value: id_trait_value,
+        tracking_id: tracking_id,
         status: response.status,
         response: response.body.to_json,
       )
@@ -31,14 +31,14 @@ class SalesforceAccountUpdateWorker
       return logfmt(
         level: :error,
         msg: 'No accounts found matching this group ID',
-        id_trait_value: id_trait_value,
+        tracking_id: tracking_id,
         status: response.status,
         response: response.body.to_json,
       )
     else
       logfmt(
         msg: 'Successfully fetched accounts by group ID',
-        id_trait_value: id_trait_value,
+        tracking_id: tracking_id,
         status: response.status,
         response: response.body.to_json,
       )
@@ -78,8 +78,8 @@ class SalesforceAccountUpdateWorker
     @connection_authorization_id ||= @params[:connection_authorization_id]
   end
 
-  def id_trait_value
-    @id_trait_value ||= @params[:id_trait_value]
+  def tracking_id
+    @tracking_id ||= @params[:tracking_id]
   end
 
   def segments

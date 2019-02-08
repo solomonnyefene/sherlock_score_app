@@ -32,7 +32,7 @@ class IntercomFanoutWorker
 
       if group
         memo.push({
-          company_id: group['id_trait_value'],
+          company_id: group['tracking_id'],
           name: group['name'],
           custom_attributes: custom_attributes_for(group)
         })

@@ -39,11 +39,7 @@ module ReportingDB
           score_last_period: true,
           score_change: true
         }
-      ).map do |row|
-        # FIXME
-        row['id_trait_value'] = row['tracking_id']
-        row
-      end
+      ).all
     end
   end
 end
