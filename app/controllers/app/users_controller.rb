@@ -79,8 +79,8 @@ module App
     private
 
     def map_active_users_segment
-      @segment_id = params[:segment] === '-1' ? nil : params[:segment]
-      @active_users = params[:segment] === '-1'
+      @segment_id = params[:segment] == '-1' ? nil : params[:segment]
+      @active_users = params[:segment] == '-1'
     end
 
     def query_params

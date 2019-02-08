@@ -148,7 +148,7 @@ module Providers
           request.headers['Accept'] = 'application/json'
           request.headers.merge(headers)
           request.body = params
-          request.params = params if method === :get
+          request.params = params if method == :get
         end
 
         if response.status == 401
