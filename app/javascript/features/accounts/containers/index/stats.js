@@ -120,12 +120,12 @@ export default class StatsContainer extends React.Component {
       {
         name: 'Average total score',
         key: 'totalScore',
-        metric: this.toNumeric(avg_total_score),
+        metric: this.toRound(avg_total_score),
         current: avg_total_score,
         previous: avg_total_score_yesterday,
         color: theme.yellowSea,
         subtitle: segment && !isNil(all_avg_total_score) &&
-          `vs ${this.toNumeric(all_avg_total_score)} all accounts average`
+          `vs ${this.toRound(all_avg_total_score)} all accounts average`
       },
     ];
 

@@ -7,101 +7,155 @@ module App
     DEFAULT_LOOKBACK = 7
 
     load_resource :score, parent: true
-    before_action :map_active_groups_segment, only: [:index, :stats, :breakdown]
+    before_action :map_active_groups_segment, only: %i[index stats]
 
     def index
       authorize! :read, @score
 
-      ReportingDB::Connection.for_product(@score.product) do |db|
-        @total = db.count_groups(
-          segment_id: @segment_id,
-          active_groups: @active_groups,
-          profile_id: @score.id
-        )
-        @sort_params = sort_params
-        @account_list = db.groups(
+      @score.product.query do |query|
+        @account_list = query.groups(
+          profile_groups_only: true,
           profile_id: @score.id,
-          display_trait: @score.product.display_trait,
-          trait_scope: @score.product.display_trait_scope,
           segment_id: @segment_id,
-          active_groups: @active_groups,
-          **@sort_params
-        )
+          active: @active_groups,
+          include: {
+            id: true,
+            tracking_id: true,
+            name: true,
+            total_score: true,
+            total_users: true,
+            active_users: true,
+            active_user_percentage: true,
+            segments: true,
+            score: true,
+            score_yesterday: true,
+            score_last_period: true,
+            score_change: true
+          },
+          **sort_params
+        ).all
+
+        @total = query.group_summary(
+          profile_groups_only: true,
+          profile_id: @score.id,
+          segment_id: @segment_id,
+          active: @active_groups,
+          include: {
+            total_groups: true
+          }
+        ).pluck_first('total_groups')
       end
     end
 
     def show
       authorize! :read, @score
 
-      product = @score.product
+      group_id = params.require(:id)
 
-      ReportingDB::Connection.for_product(@score.product) do |db|
-        group_id = params.require(:id)
-
-        @name = db.group_name(
+      @score.product.query do |query|
+        @account = query.groups(
+          profile_groups_only: false,
+          profile_id: @score.id,
           group_id: group_id,
-          display_trait: product.display_trait,
-          trait_scope: product.display_trait_scope,
-        )
-        @excluded = db.group_blacklisted?(group_id)
-        @total_people_count = db.count_total_users_for_group(group_id, @score.id)
-        @total_active_people_count = db.count_active_users_for_group(
-          group_id,
-          @score.id
-        )
-        @first_seen = db.group_first_seen(group_id)
-        @last_seen = db.group_last_seen(group_id, @score.id)
-        @traits = db.traits_for_group(group_id)
-        @segments = @score.segments
-          .where(id: db.segments_by_group(group_id, @score.id))
-        @score_over_time = db.score_over_time_for_account(
-          @score.id,
-          group_id
-        )
-        @adoption_rate = db.group_adoption_rate(
-          @score.id, group_id, @score.lookback
-        )
+          adoption_lookback: @score.lookback,
+          respect_group_blacklist: false,
+          include: {
+            name: true,
+            blacklisted: true,
+            profile_users: true,
+            active_users: true,
+            first_seen: true,
+            last_seen: true,
+            overall_scored_events: true,
+            recently_scored_events: true,
+            scoring_profile_events: true,
+            segments: true
+          }
+        ).first&.symbolize_keys
+      end
+
+      if @account
+        @segments = @score.segments.where(id: @account[:segments].to_s.split(','))
+
+        # FIXME: these queries haven't been ported yet
+        ReportingDB::Connection.for_product(@score.product) do |db|
+          @score_over_time = db.score_over_time_for_account(@score.id, group_id)
+          @traits = db.traits_for_group(group_id)
+        end
+      else
+        render_error(status: 404, messages: ['Account not found.'])
       end
     end
 
     def stats
       authorize! :read, @score
 
-      ReportingDB::Connection.for_product(@score.product) do |db|
-        @total_accounts = db.count_groups(
+      @score.product.query do |query|
+        @summary = query.group_summary(
+          profile_groups_only: true,
+          profile_id: @score.id,
           segment_id: @segment_id,
-          active_groups: @active_groups,
-          profile_id: @score.id
-        )
-        @stats = db.group_stats(
-          @score.id,
-          @score.lookback,
-          segment_id: @segment_id,
-          active_groups: @active_groups
-        )
+          active: @active_groups,
+          adoption_lookback: @score.lookback,
+          include: {
+            total_groups: true,
+            active_groups: true,
+            active_groups_yesterday: true,
+            avg_score: true,
+            avg_score_yesterday: true,
+            avg_total_score: true,
+            avg_total_score_yesterday: true,
+            avg_active_users: true,
+            avg_active_users_yesterday: true,
+            avg_active_users_percentage: true,
+            avg_active_users_percentage_yesterday: true,
+            avg_adoption_rate: true,
+            avg_overall_adoption_rate: true
+          }
+        ).first&.symbolize_keys
 
-        @default_stats = {}
-        if @segment_id
-          @default_total_accounts = db.count_groups(profile_id: @score.id)
-          @default_stats = db.group_stats(@score.id, @score.lookback)
-        end
+        @default_summary = if @segment_id
+                             query.group_summary(
+                               profile_groups_only: true,
+                               profile_id: @score.id,
+                               adoption_lookback: @score.lookback,
+                               include: {
+                                 total_groups: true,
+                                 active_groups: true,
+                                 avg_score: true,
+                                 avg_total_score: true,
+                                 avg_active_users: true,
+                                 avg_active_users_percentage: true,
+                                 avg_adoption_rate: true,
+                                 avg_overall_adoption_rate: true
+                               }
+                             ).first&.symbolize_keys
+                           else
+                             @default_summary = {}
+                           end
       end
     end
 
     def segments
       authorize! :read, @score
 
+      @score.product.query do |query|
+        @summary = query.group_summary(
+          profile_groups_only: true,
+          profile_id: @score.id,
+          include: {
+            total_groups: true,
+            active_groups: true
+          }
+        ).first&.symbolize_keys
+      end
+
+      # FIXME: this query hasn't been ported yet
       ReportingDB::Connection.for_product(@score.product) do |db|
         @segments = @score.segments
           .account
           .order(:id)
           .enrich_with_reporting_db_segments(db.segment_account_info(@score.id))
-
-        @total_groups = db.count_groups(profile_id: @score.id)
-        @total_active_groups = db.count_groups(
-          active_groups: true,
-          profile_id: @score.id
-        )
       end
     end
 
@@ -117,9 +171,9 @@ module App
     end
 
     def sort_params
-      {
-        by: params[:by] || DEFAULT_BY,
-        order: params[:order] || DEFAULT_ORDER,
+      @sort_params ||= {
+        order_by: params[:by] || DEFAULT_BY,
+        desc: (params[:order] || DEFAULT_ORDER).casecmp('desc').zero?,
         limit: params[:limit] || DEFAULT_LIMIT,
         offset: params[:offset] || DEFAULT_OFFSET
       }

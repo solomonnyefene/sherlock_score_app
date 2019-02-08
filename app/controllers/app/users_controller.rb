@@ -54,11 +54,9 @@ module App
     def show
       authorize! :read, @score
 
-      product = @score.product
-
       user_id = params.require(:id)
 
-      product.query do |query|
+      @score.product.query do |query|
         @user = query.users(
           profile_id: @score.id,
           user_id: user_id,
@@ -94,12 +92,12 @@ module App
         @segments = @score.segments.where(id: @user[:segments].to_s.split(','))
 
         # FIXME: these queries haven't been ported yet
-        ReportingDB::Connection.for_product(product) do |db|
+        ReportingDB::Connection.for_product(@score.product) do |db|
           @score_over_time = db.score_over_time_for_user(@score.id, user_id)
           @traits = db.traits_for_user(user_id)
         end
       else
-        render_error(status: 404, messages: ['Active user not found.'])
+        render_error(status: 404, messages: ['User not found.'])
       end
     end
 
