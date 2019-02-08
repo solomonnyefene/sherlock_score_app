@@ -8,7 +8,7 @@ import lookup from 'decorators/simple_lookup_with_pagination';
 import { injectStores } from 'lib/stores';
 import AccountsTable from 'features/accounts/components/index/accounts_table';
 
-const path = ({ scoresStore, order, by, limit, offset, segment }) => {
+const path = ({ scoresStore, order, by = 'score', limit, offset, segment }) => {
   const scoreId = scoresStore.currentScoreId;
   let url = `/app/scores/${scoreId}/accounts?order=${order}&by=${by}&limit=${limit}&offset=${offset}`;
   if (!isNil(segment)) {

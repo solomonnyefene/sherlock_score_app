@@ -37,19 +37,15 @@ export default class RedHotAccounts extends React.Component {
         title: 'Red hot accounts',
         tab: 'Red hot',
         columns: COLS,
-        data: data.red_hot_accounts,
         segmentId: data.segments && data.segments.red_hot_accounts,
         account: true,
-        seeAll: 'accounts'
       },
       {
         title: 'Ice cold accounts',
         tab: 'Ice cold',
         columns: COLS,
-        data: data.ice_cold_accounts,
         segmentId: data.segments && data.segments.ice_cold_accounts,
         account: true,
-        seeAll: 'accounts'
       }
     ];
 

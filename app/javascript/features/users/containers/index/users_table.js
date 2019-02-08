@@ -7,7 +7,7 @@ import lookup from 'decorators/simple_lookup_with_pagination';
 import { injectStores } from 'lib/stores';
 import UsersTable from 'features/users/components/index/users_table';
 
-const path = ({ scoresStore, order, by, limit, offset, segment, account }) => {
+const path = ({ scoresStore, order, by = 'score', limit, offset, segment, account }) => {
   let url = `/app/scores/${scoresStore.currentScoreId}/`;
   url += account ? `accounts/${account}/users` : 'users';
   url += segment ? `?segment=${segment}&` : '?';

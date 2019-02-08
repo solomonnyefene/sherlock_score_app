@@ -4,20 +4,22 @@ import lookup from 'decorators/simple_lookup';
 import Table from 'components/new_table';
 import { injectStores } from 'lib/stores';
 
+const LIST_LIMIT = 5;
+
 const stores = {
   scoresStore: 'scoresStore',
 };
 
 const path = ({ scoresStore, view }) => {
   const scoreId = scoresStore.currentScoreId;
-  const { segmentId, url, account } = view;
+  const { segmentId, url, account, listSize = LIST_LIMIT } = view;
   const scope = account ? 'accounts' : 'users';
 
   if (url) {
-    return `/app/scores/${scoreId}/${scope}?${url}&limit=5`;
+    return `/app/scores/${scoreId}/${scope}?${url}&limit=${listSize}`;
   }
 
-  return `/app/scores/${scoreId}/${scope}?segment=${segmentId}&limit=5`;
+  return `/app/scores/${scoreId}/${scope}?segment=${segmentId}&limit=${listSize}`;
 };
 
 const shouldUpdate = (prevProps, props) => (
@@ -31,16 +33,17 @@ const shouldUpdate = (prevProps, props) => (
 export default class ScopedListView extends React.Component {
   render() {
     const { view, lookup } = this.props;
+    const { listSize = LIST_LIMIT } = view;
     const data = lookup ? lookup.results : [];
 
     return (
       <Table
         data={data}
         columns={view.columns}
-        pageSize={5}
+        pageSize={listSize}
         showPagination={false}
         sortable={false}
-        loading={!lookup}
+        loading={false}
         noDataText={null}
       />
     )
