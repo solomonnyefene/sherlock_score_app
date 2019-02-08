@@ -4,6 +4,8 @@ import lookup from 'decorators/simple_lookup';
 import Table from 'components/new_table';
 import { injectStores } from 'lib/stores';
 
+const LIST_LIMIT = 5;
+
 const stores = {
   scoresStore: 'scoresStore',
 };
@@ -14,10 +16,10 @@ const path = ({ scoresStore, view }) => {
   const scope = account ? 'accounts' : 'users';
 
   if (url) {
-    return `/app/scores/${scoreId}/${scope}?${url}&limit=5`;
+    return `/app/scores/${scoreId}/${scope}?${url}&limit=${LIST_LIMIT}`;
   }
 
-  return `/app/scores/${scoreId}/${scope}?segment=${segmentId}&limit=5`;
+  return `/app/scores/${scoreId}/${scope}?segment=${segmentId}&limit=${LIST_LIMIT}`;
 };
 
 const shouldUpdate = (prevProps, props) => (
@@ -37,7 +39,7 @@ export default class ScopedListView extends React.Component {
       <Table
         data={data}
         columns={view.columns}
-        pageSize={5}
+        pageSize={LIST_LIMIT}
         showPagination={false}
         sortable={false}
         loading={!lookup}
