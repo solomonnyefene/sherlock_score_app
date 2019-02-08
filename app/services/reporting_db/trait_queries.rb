@@ -44,18 +44,6 @@ module ReportingDB
       ], group_id).to_a
     end
 
-    def trait_for_all_groups(trait_name)
-      # FIXME: should blacklisted groups be excluded?
-      query(%[
-        SELECT
-          group_id,
-          last_value as value
-        FROM group_traits_with_values
-        WHERE trait_name = ?
-        ORDER BY 1
-      ], trait_name).to_a
-    end
-
     def traits_for_user(user_id)
       query(%[
         SELECT

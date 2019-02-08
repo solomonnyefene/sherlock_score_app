@@ -165,23 +165,10 @@ class IntegrationRunnerWorker
       }
     end
 
-    def salesforce_trait_values(connection)
-      auth = connection.connection_authorization
-      trait_name = auth.metadata.dig('mapping', 'traitName')
-
-      trait_name ? @db.trait_for_all_groups(trait_name) : []
-    end
-
-    def salesforce_params_for(connection)
-      { sf_trait_values: salesforce_trait_values(connection) }
-    end
-
     def enrich_params_for(connection)
       case connection.integration.to_sym
       when :slack
         slack_params_for(connection)
-      when :salesforce
-        shared_params(connection).merge(salesforce_params_for(connection))
       else
         shared_params(connection)
       end
