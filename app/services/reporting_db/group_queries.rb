@@ -34,83 +34,6 @@ module ReportingDB
       ).all
     end
 
-    def group_adoption_rate(profile_id, group_id, lookback)
-      ::Query::Factory.new(self).groups(
-        profile_groups_only: false,
-        profile_id: profile_id,
-        group_id: group_id,
-        adoption_lookback: lookback.to_i,
-        timezone: @timezone,
-        respect_group_blacklist: false,
-        include: {
-          scoring_profile_events: true,
-          overall_scored_events: true,
-          recently_scored_events: true
-        }
-      ).first || {
-        scoring_profile_events: 0,
-        overall_scored_events: 0,
-        recently_scored_events: 0
-      }
-    end
-
-    def group_stats(profile_id, lookback, segment_id: nil, active_groups: false)
-      ::Query::Factory.new(self).group_summary(
-        profile_groups_only: true,
-        profile_id: profile_id,
-        segment_id: segment_id,
-        active: active_groups,
-        adoption_lookback: lookback.to_i,
-        timezone: @timezone,
-        include: {
-          total_groups: true,
-          active_groups: true,
-          active_groups_yesterday: true,
-          avg_score: true,
-          avg_score_yesterday: true,
-          avg_total_score: true,
-          avg_total_score_yesterday: true,
-          avg_active_users: true,
-          avg_active_users_yesterday: true,
-          avg_active_users_percentage: true,
-          avg_active_users_percentage_yesterday: true,
-          avg_adoption_rate: true,
-          avg_overall_adoption_rate: true
-        }
-      ).map do |row|
-        # FIXME
-        row['avg_total_score'] *= 100
-        row['avg_total_score_yesterday'] *= 100
-        row
-      end.first
-    end
-
-    def group_name(group_id:, display_trait:, trait_scope:)
-      ::Query::Factory.new(self).groups(
-        profile_groups_only: false,
-        group_id: group_id,
-        name_trait: display_trait,
-        name_trait_scope: trait_scope,
-        respect_group_blacklist: false,
-        include: {
-          name: true
-        }
-      ).pluck_first('name')
-    end
-
-    def count_groups(profile_id:, segment_id: nil, active_groups: false)
-      ::Query::Factory.new(self).group_summary(
-        profile_groups_only: true,
-        profile_id: profile_id,
-        segment_id: segment_id,
-        active: active_groups,
-        timezone: @timezone,
-        include: {
-          total_groups: true
-        }
-      ).pluck_first('total_groups')
-    end
-
     def top_groups_by_event(event_id:, profile_id:, display_trait:, trait_scope:, lookback: 7, limit: 20)
       ::Query::Factory.new(self).groups(
         profile_groups_only: true,
@@ -137,54 +60,6 @@ module ReportingDB
         row['count'] = row.delete('event_count')
         row
       end
-    end
-
-    def count_active_users_for_group(group_id, profile_id)
-      ::Query::Factory.new(self).groups(
-        profile_groups_only: true,
-        profile_id: profile_id,
-        group_id: group_id,
-        respect_group_blacklist: false,
-        timezone: @timezone,
-        include: {
-          active_users: true
-        }
-      ).pluck_first('active_users') || 0
-    end
-
-    def count_total_users_for_group(group_id, profile_id)
-      ::Query::Factory.new(self).groups(
-        profile_groups_only: true,
-        profile_id: profile_id,
-        group_id: group_id,
-        respect_group_blacklist: false,
-        include: {
-          profile_users: true
-        }
-      ).pluck_first('profile_users') || 0
-    end
-
-    def group_first_seen(group_id)
-      ::Query::Factory.new(self).groups(
-        profile_groups_only: false,
-        respect_group_blacklist: false,
-        group_id: group_id,
-        include: {
-          first_seen: true
-        }
-      ).pluck_first('first_seen')
-    end
-
-    def group_last_seen(group_id, profile_id)
-      ::Query::Factory.new(self).groups(
-        profile_groups_only: false,
-        profile_id: profile_id,
-        group_id: group_id,
-        respect_group_blacklist: false,
-        include: {
-          last_seen: true
-        }
-      ).pluck_first('last_seen')
     end
 
     def top_accounts(profile_id, display_trait:, trait_scope:, limit: 10, **_options)
