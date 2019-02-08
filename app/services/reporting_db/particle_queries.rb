@@ -37,7 +37,7 @@ module ReportingDB
     end
 
     def has_group_traits?
-      query('SELECT * FROM group_traits LIMIT 1').any?
+      query('SELECT id FROM group_traits LIMIT 1').any?
     end
 
     def events

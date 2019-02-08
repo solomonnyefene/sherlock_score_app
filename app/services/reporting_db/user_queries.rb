@@ -53,26 +53,6 @@ module ReportingDB
       ).all
     end
 
-    def user_adoption_rate(profile_id, user_id, lookback)
-      ::Query::Factory.new(self).users(
-        profile_users_only: false,
-        profile_id: profile_id,
-        user_id: user_id,
-        respect_blacklist: false,
-        adoption_lookback: lookback,
-        timezone: @timezone,
-        include: {
-          scoring_profile_events: true,
-          overall_scored_events: true,
-          recently_scored_events: true
-        }
-      ).first || {
-        scoring_profile_events: 0,
-        overall_scored_events: 0,
-        recently_scored_events: 0
-      }
-    end
-
     def user_stats(profile_id, lookback, segment_id: nil, active_users: false)
       ::Query::Factory.new(self).user_summary(
         profile_users_only: true,

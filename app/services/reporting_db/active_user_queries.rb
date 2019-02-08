@@ -2,17 +2,6 @@ module ReportingDB
   module ActiveUserQueries
     include Snippets
 
-    def user_group(user_id)
-      ::Query::Factory.new(self).users(
-        user_id: user_id,
-        respect_blacklist: false,
-        profile_users_only: false,
-        include: {
-          group_id: true
-        }
-      ).pluck_first('group_id')
-    end
-
     def user_first_seen(user_id)
       ::Query::Factory.new(self).users(
         user_id: user_id,
@@ -36,24 +25,6 @@ module ReportingDB
           last_seen: true
         }
       ).pluck_first('last_seen')
-    end
-
-    def active_user(profile_id, user_id)
-      ::Query::Factory.new(self).users(
-        user_id: user_id,
-        respect_blacklist: false,
-        profile_id: profile_id,
-        profile_users_only: false,
-        include: {
-          id: true,
-          tracking_id: true,
-          score: true,
-          score_yesterday: true,
-          score_last_period: true,
-          score_change: true,
-          email: true
-        }
-      ).first
     end
   end
 end

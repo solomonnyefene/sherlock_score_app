@@ -7,36 +7,6 @@ RSpec.describe ReportingDB::ActiveUserQueries do
   let(:signed_up) { fixtures.event(:signed_up) }
   let(:ran_report) { fixtures.event(:ran_report) }
 
-  describe '#user_group' do
-    subject { db.user_group(user.id) }
-
-    context 'when the user does not exist' do
-      let(:user) { double(:user, id: 1) }
-
-      it 'is nil' do
-        expect(subject).to be_nil
-      end
-    end
-
-    context 'when the user exists' do
-      let(:user) { fixtures.user('foo@bar.com') }
-
-      context 'when the user does not belong to a group' do
-        it 'is nil' do
-          expect(subject).to be_nil
-        end
-      end
-
-      context 'when the user belongs to a group' do
-        let!(:group) { fixtures.group('1234').users(user) }
-
-        it 'is the group ID' do
-          expect(subject).to eq group.id
-        end
-      end
-    end
-  end
-
   describe '#user_first_seen' do
     subject { db.user_first_seen(user.id) }
 
@@ -169,77 +139,6 @@ RSpec.describe ReportingDB::ActiveUserQueries do
 
           it "yesterday's date" do
             expect(subject).to eq (Time.now.utc - 1.day).to_date
-          end
-        end
-      end
-    end
-  end
-
-  describe '#active_user' do
-    subject { db.active_user(profile.id, user.id)&.symbolize_keys }
-
-    context 'when the user does not exist' do
-      let(:user) { double(:user, id: 1) }
-
-      it 'is nil' do
-        expect(subject).to be_nil
-      end
-    end
-
-    context 'when the user exists' do
-      let(:user) { fixtures.user('12345') }
-
-      context 'when the user has no score' do
-        it 'is user details' do
-          # FIXME: should scores be coerced to zero?
-          expect(subject).to eq(
-            id: user.id,
-            tracking_id: '12345',
-            score: nil,
-            score_yesterday: nil,
-            score_last_period: nil,
-            score_change: nil,
-            email: nil
-          )
-        end
-      end
-
-      context 'when the user has a score' do
-        before do
-          user.score(profile, {
-            raw_score: 1400,
-            score: 1.0,
-            score_yesterday: 0.5,
-            score_last_period: 0.25,
-            score_change: 0.5
-          })
-        end
-
-        it 'is user details' do
-          expect(subject).to eq(
-            id: user.id,
-            tracking_id: '12345',
-            score: 1.0,
-            score_yesterday: 0.5,
-            score_last_period: 0.25,
-            score_change: 0.5,
-            email: nil
-          )
-        end
-
-        context 'when the user has an email trait' do
-          before { user.traits(email: 'foo@bar.com') }
-
-          it 'is user details' do
-            expect(subject).to eq(
-              id: user.id,
-              tracking_id: '12345',
-              score: 1.0,
-              score_yesterday: 0.5,
-              score_last_period: 0.25,
-              score_change: 0.5,
-              email: 'foo@bar.com'
-            )
           end
         end
       end
