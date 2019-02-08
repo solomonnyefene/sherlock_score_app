@@ -1096,6 +1096,23 @@ RSpec.describe 'POST /webhooks/slack/action' do
                       "<http://localhost:3000/scores/#{score.id}/users/1|alice@example.com> *75.0* (+25.0)",
                       "<http://localhost:3000/scores/#{score.id}/users/2|bob@example.com> *50.0* (+37.5)"
                     ].join("\n")
+                  },
+                  {
+                    fallback: 'Upgrade your Slack client to use messages like these.',
+                    color: '#E3E4E6',
+                    callback_id: 'segment_entrants_index',
+                    attachment_type: 'default',
+                    text: 'Want to see new users and accounts in other segments?',
+                    mrkdwn: true,
+                    mrkdwn_in: ['text'],
+                    actions: [
+                      {
+                        name: 'list',
+                        text: 'List by segment',
+                        type: 'button',
+                        value: score.id.to_s
+                      }
+                    ]
                   }
                 ]
               })
@@ -1149,6 +1166,23 @@ RSpec.describe 'POST /webhooks/slack/action' do
                       '*Account | Score | Change*',
                       "<http://localhost:3000/scores/#{score.id}/accounts/10|ACME Inc.> *62.5* (+31.3)"
                     ].join("\n")
+                  },
+                  {
+                    fallback: 'Upgrade your Slack client to use messages like these.',
+                    color: '#E3E4E6',
+                    callback_id: 'segment_entrants_index',
+                    attachment_type: 'default',
+                    text: 'Want to see new users and accounts in other segments?',
+                    mrkdwn: true,
+                    mrkdwn_in: ['text'],
+                    actions: [
+                      {
+                        name: 'list',
+                        text: 'List by segment',
+                        type: 'button',
+                        value: score.id.to_s
+                      }
+                    ]
                   }
                 ]
               })

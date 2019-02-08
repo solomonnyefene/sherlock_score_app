@@ -79,14 +79,14 @@ module Slackbot
           user_segments, account_segments = segments_with_new_entrants.partition(&:user_scoped?)
 
           user_segment_entrants = user_segments.map { |s| entry_counts[s.id] }.sum
-          account_segment_entrants = user_segments.map { |s| entry_counts[s.id] }.sum
+          account_segment_entrants = account_segments.map { |s| entry_counts[s.id] }.sum
 
           user_segment_list = user_segments.map do |segment|
             count = entry_counts[segment.id]
             "_#{segment.name}_: #{count} new #{'user'.pluralize(count)}"
           end
 
-          account_segment_list = user_segments.map do |segment|
+          account_segment_list = account_segments.map do |segment|
             count = entry_counts[segment.id]
             "_#{segment.name}_: #{count} new #{'account'.pluralize(count)}"
           end
@@ -186,6 +186,23 @@ module Slackbot
                     mrkdwn: true,
                     mrkdwn_in: ['text'],
                     text: ([headers] + line_items).join("\n")
+                  },
+                  {
+                    fallback: 'Upgrade your Slack client to use messages like these.',
+                    color: '#E3E4E6',
+                    callback_id: 'segment_entrants_index',
+                    attachment_type: 'default',
+                    text: 'Want to see new users and accounts in other segments?',
+                    mrkdwn: true,
+                    mrkdwn_in: ['text'],
+                    actions: [
+                      {
+                        name: 'list',
+                        text: 'List by segment',
+                        type: 'button',
+                        value: score.id.to_s
+                      }
+                    ]
                   }
                 ]
               )
