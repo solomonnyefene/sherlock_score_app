@@ -32,51 +32,5 @@ module ReportingDB
         offset: offset
       ).all
     end
-
-    def user_stats(profile_id, lookback, segment_id: nil, active_users: false)
-      ::Query::Factory.new(self).user_summary(
-        profile_users_only: true,
-        profile_id: profile_id,
-        adoption_lookback: lookback,
-        segment_id: segment_id,
-        active: active_users,
-        timezone: @timezone,
-        include: {
-          active_users: true,
-          active_users_yesterday: true,
-          avg_score: true,
-          avg_score_yesterday: true,
-          avg_unique_events: true,
-          avg_overall_adoption_rate: true,
-          avg_adoption_rate: true
-        }
-      ).first
-    end
-
-    def count_users(profile_id:, segment_id: nil, active_users: false, group_id: nil)
-      ::Query::Factory.new(self).user_summary(
-        profile_users_only: true,
-        profile_id: profile_id,
-        segment_id: segment_id,
-        group_id: group_id,
-        active: active_users,
-        timezone: @timezone,
-        include: {
-          total_users: true
-        }
-      ).pluck_first('total_users')
-    end
-
-    def count_new_users(profile_id:, segment_id: nil)
-      ::Query::Factory.new(self).user_summary(
-        profile_users_only: true,
-        profile_id: profile_id,
-        segment_id: segment_id,
-        timezone: @timezone,
-        include: {
-          new_users: true
-        }
-      ).pluck_first('new_users')
-    end
   end
 end
