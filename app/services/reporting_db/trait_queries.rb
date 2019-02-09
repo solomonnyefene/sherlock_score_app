@@ -11,7 +11,6 @@ module ReportingDB
     end
 
     def user_trait_values(trait_name, search)
-      # FIXME: test me!
       query(%[
         SELECT DISTINCT(last_value) AS value
         FROM user_traits_with_values
@@ -22,7 +21,6 @@ module ReportingDB
     end
 
     def group_trait_values(trait_name, search)
-      # FIXME: test me!
       query(%[
         SELECT DISTINCT(last_value) AS value
         FROM group_traits_with_values
