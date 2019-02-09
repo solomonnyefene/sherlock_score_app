@@ -21,23 +21,8 @@ module Query
       wrap(GroupSummary, options)
     end
 
-    def user_traits(**options)
-      wrap(UserTraits, options)
-    end
-
-    def group_traits(**options)
-      wrap(GroupTraits, options)
-    end
-
-    def traits(scope:, **options)
-      scope = scope.to_sym
-      if scope == :group || scope == :account
-        group_traits(**options)
-      elsif scope == :user
-        user_traits(**options)
-      else
-        raise 'invalid scope'
-      end
+    def traits(**options)
+      wrap(Traits, options)
     end
 
     private

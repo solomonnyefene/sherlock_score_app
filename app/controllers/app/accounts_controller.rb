@@ -74,8 +74,9 @@ module App
         ).first&.symbolize_keys
 
         if @account
-          @traits = query.group_traits(
-            group_id: group_id,
+          @traits = query.traits(
+            scope: :group,
+            id: group_id,
             include: {
               name: true,
               value: true

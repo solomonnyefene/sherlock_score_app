@@ -86,8 +86,9 @@ module App
             include: { name: true }
           ).pluck_first('name')
 
-          @traits = query.user_traits(
-            user_id: user_id,
+          @traits = query.traits(
+            scope: :user,
+            id: user_id,
             include: {
               name: true,
               value: true
