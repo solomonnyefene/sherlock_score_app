@@ -5,16 +5,25 @@ module App
     def search
       authorize! :read, @score
 
-      ReportingDB::Connection.for_product(@score.product) do |db|
-        if !params[:scope] || !params[:trait]
-          render_error status: 400, messages: ['Missing required params']
+      if params[:scope] && params[:trait]
+        @results = @score.product.query do |query|
+          query.traits(
+            scope: params[:scope],
+            distinct: true,
+            name: params[:trait],
+            matches: params[:query],
+            include: {
+              value: true
+            },
+            limit: 10
+          ).pluck('value')
         end
-
-        @results = db.trait_values(params[:scope], params[:trait], params[:query] || '')
 
         if @results.empty?
           render_error status: 404, messages: ['Unable to find trait values for query']
         end
+      else
+        render_error status: 400, messages: ['Missing required params']
       end
     end
   end

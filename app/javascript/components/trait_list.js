@@ -61,8 +61,8 @@ export default class TraitList extends React.Component {
               <div><TruncatedText value={trait.name} /></div>
               <div>
                 <TruncatedText
-                  value={trait.value || trait.lastValue}
-                  href={this.getHref(trait.value || trait.lastValue)}
+                  value={trait.value}
+                  href={this.getHref(trait.value)}
                 />
               </div>
             </div>

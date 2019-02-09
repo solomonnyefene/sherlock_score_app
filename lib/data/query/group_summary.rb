@@ -7,7 +7,7 @@ module Query
         # Whether to filter out groups that aren't part of the profile. A group is part of the
         # profile if it has at least one non-blacklisted user that's part of the profile. If this
         # is false, groups outside the profile are included but have NULL scores
-        profile_groups_only: false,
+        profile_only: false,
 
         # Only include active groups (with at least one active user)
         active: false,
@@ -97,7 +97,7 @@ module Query
 
     def from
       group_query = Groups.new(
-        profile_groups_only: @options[:profile_groups_only],
+        profile_only: @options[:profile_only],
         profile_id: @options[:profile_id],
         active: @options[:active],
         segment_id: @options[:segment_id],

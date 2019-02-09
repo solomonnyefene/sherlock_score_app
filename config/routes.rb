@@ -73,20 +73,18 @@ Rails.application.routes.draw do
         resources :events, only: :index
       end
 
-      resources :users, only: :index do
+      resources :users, only: [:index, :show] do
         resources :events, only: :index
       end
 
       resources :events, only: :index
       resources :breakdowns, only: :index
-      resources :active_users, only: :show
       resources :active_user_breakdowns, only: [:show]
       resources :activity, only: :show
       resources :globosearches, only: :show, :constraints => { :id => /[^\/]+/ }
       resources :previews, only: :index
       resources :segments, only: [:index, :create, :update, :destroy]
       resources :activations, only: [:index, :create, :update, :destroy]
-      resources :segment_queries, only: [:index, :show]
       resources :dashboards, only: :index
 
       get '/accounts-stats', to: 'accounts#stats'

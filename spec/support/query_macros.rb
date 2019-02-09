@@ -80,6 +80,10 @@ module QueryMacros
   def fixtures
     @fixtures ||= Fixtures::Factory.new(db)
   end
+
+  def factory
+    @factory ||= ::Query::Factory.new(QueryMacros.connection)
+  end
 end
 
 RSpec.configure do |config|

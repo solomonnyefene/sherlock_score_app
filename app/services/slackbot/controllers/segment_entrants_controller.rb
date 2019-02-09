@@ -151,64 +151,99 @@ module Slackbot
         # Adds a check that the segment belongs to the product since the
         # segment ID here is provided over the wire
         if product && score && segment && segment.score.product_id == product.id
-          ReportingDB::Connection.for_product(product) do |db|
+          # FIXME: this query has yet to be ported
+          history = ReportingDB::Connection.for_product(product) do |db|
+            segment.history(db, :yesterday)
+          end
 
-            history = segment.history(db, :yesterday)
-            entry_history = history.select { |row| row[:event] == :entry }
-            new_entrants = entry_history.map { |row| row[:id] }
+          entry_history = history.select { |row| row[:event] == :entry }
+          new_entrants = entry_history.map { |row| row[:id] }
 
-            if new_entrants.any?
-              subjects = if segment.user_scoped?
-                           db.users(user_id: new_entrants, **show_params)
-                         else
-                           db.groups(
-                             group_id: new_entrants,
-                             display_trait: product.display_trait,
-                             trait_scope: product.display_trait_scope,
+          if new_entrants.any?
+            subjects = product.query do |query|
+                         if segment.user_scoped?
+                           query.users(
+                             profile_only: true,
+                             user_id: new_entrants,
+                             respect_blacklist: false,
+                             include: {
+                               id: true,
+                               tracking_id: true,
+                               score: true,
+                               score_yesterday: true,
+                               score_last_period: true,
+                               score_change: true,
+                               first_seen: true,
+                               last_seen: true,
+                               name: true,
+                               email: true,
+                               display_name: true
+                             },
                              **show_params
-                           )
+                           ).all
+                         else
+                           query.groups(
+                             profile_only: true,
+                             group_id: new_entrants,
+                             respect_group_blacklist: false,
+                             include: {
+                               id: true,
+                               tracking_id: true,
+                               name: true,
+                               total_score: true,
+                               total_users: true,
+                               active_users: true,
+                               active_user_percentage: true,
+                               segments: true,
+                               score: true,
+                               score_yesterday: true,
+                               score_last_period: true,
+                               score_change: true
+                             },
+                             **show_params
+                           ).all
                          end
+                       end
 
-              headers = column_headers([
-                segment.scope.titleize,
-                'Score',
-                'Change'
-              ])
+            headers = column_headers([
+              segment.scope.titleize,
+              'Score',
+              'Change'
+            ])
 
-              line_items = subjects.map { |subject| line_item_for(subject.symbolize_keys) }
+            line_items = subjects.map { |subject| line_item_for(subject.symbolize_keys) }
 
-              render(
-                text: "#{subjects.count} new #{segment.scope.pluralize(subjects.count)} entered the ‘#{segment.name}’ segment yesterday",
-                attachments: [
-                  {
-                    fallback: 'Upgrade your Slack client to use messages like these.',
-                    color: GREY,
-                    mrkdwn: true,
-                    mrkdwn_in: ['text'],
-                    text: ([headers] + line_items).join("\n")
-                  },
-                  {
-                    fallback: 'Upgrade your Slack client to use messages like these.',
-                    color: '#E3E4E6',
-                    callback_id: 'segment_entrants_index',
-                    attachment_type: 'default',
-                    text: 'Want to see new users and accounts in other segments?',
-                    mrkdwn: true,
-                    mrkdwn_in: ['text'],
-                    actions: [
-                      {
-                        name: 'list',
-                        text: 'List by segment',
-                        type: 'button',
-                        value: score.id.to_s
-                      }
-                    ]
-                  }
-                ]
-              )
-            else
-              render no_results
-            end
+            render(
+              text: "#{subjects.count} new #{segment.scope.pluralize(subjects.count)} entered the ‘#{segment.name}’ segment yesterday",
+              attachments: [
+                {
+                  fallback: 'Upgrade your Slack client to use messages like these.',
+                  color: GREY,
+                  mrkdwn: true,
+                  mrkdwn_in: ['text'],
+                  text: ([headers] + line_items).join("\n")
+                },
+                {
+                  fallback: 'Upgrade your Slack client to use messages like these.',
+                  color: '#E3E4E6',
+                  callback_id: 'segment_entrants_index',
+                  attachment_type: 'default',
+                  text: 'Want to see new users and accounts in other segments?',
+                  mrkdwn: true,
+                  mrkdwn_in: ['text'],
+                  actions: [
+                    {
+                      name: 'list',
+                      text: 'List by segment',
+                      type: 'button',
+                      value: score.id.to_s
+                    }
+                  ]
+                }
+              ]
+            )
+          else
+            render no_results
           end
         else
           render_error
@@ -218,7 +253,7 @@ module Slackbot
       private
 
       def show_params
-        { profile_id: score.id, limit: DEFAULT_LIMIT }
+        { profile_id: score.id, limit: DEFAULT_LIMIT, order_by: 'score', desc: true }
       end
 
       def score

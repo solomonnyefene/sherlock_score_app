@@ -81,11 +81,11 @@ module FilterTree
     end
 
     def user_segment?
-      scope === "user"
+      scope == "user"
     end
 
     def account_segment?
-      scope === "account"
+      scope == "account"
     end
 
     def profile_filter?

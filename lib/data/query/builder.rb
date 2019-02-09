@@ -1,9 +1,9 @@
 module Query
   module Builder
-    def self.build(select:, from:, joins: [], where: [], group: nil, order: [], limit: nil, offset: nil)
+    def self.build(select:, distinct:, from:, joins: [], where: [], group: nil, order: [], limit: nil, offset: nil)
       raise 'at least one select field is required' if select.empty?
 
-      select_directive = "SELECT #{select.join(', ')}"
+      select_directive = "SELECT #{distinct ? 'DISTINCT' : ''} #{select.join(', ')}"
       from_directive = "FROM #{from}"
       join_directives = joins.join(' ')
       where_directive = "WHERE #{where.join(' AND ')}" unless where.empty?

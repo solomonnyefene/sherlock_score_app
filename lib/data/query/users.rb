@@ -20,14 +20,13 @@ module Query
       {
         # Whether to filter out users that aren't part of the profile. If this is false,
         # users outside the profile are included but have NULL scores
-        profile_users_only: false,
+        profile_only: false,
 
         # Only include active users (with current score > 0)
         active: false,
 
-        # Only include new users (that first did events within the specified lookback)
+        # Only include new users (that first did events today)
         new: false,
-        new_lookback: 0,
 
         # Profile ID to use when fetching scores and other profile-scoped calculations (e.g. last_seen)
         profile_id: nil,
@@ -48,9 +47,6 @@ module Query
 
         # Only include users that are present in the specified semijoin query
         semijoin: nil,
-
-        # Only include users who have an absolute score change >= min_score_change
-        min_score_change: nil,
 
         # Only include users that did the specified event, over the specified lookback.
         # Event occurrences from today are excluded if lookback > 0. If lookback is nil, all
@@ -99,7 +95,11 @@ module Query
           scoring_profile_events: false,
           overall_scored_events: false,
           recently_scored_events: false,
-          new: false
+          new: false,
+
+          # this field only indicates whether the *user* is blacklisted. The user might be part of a blacklisted
+          # group, however that isn't checked here
+          blacklisted: false
         }
       }
     end
@@ -107,7 +107,7 @@ module Query
     def check
       super
 
-      if include?(*FIELDS_THAT_NEED_PROFILE) || options?(:active, :segment_id, :profile_users_only, :min_score_change)
+      if include?(*FIELDS_THAT_NEED_PROFILE) || options?(:active, :segment_id, :profile_only)
         raise 'a profile ID is required' unless @options[:profile_id]
       end
 
@@ -173,6 +173,8 @@ module Query
         select << 'CAST(IFNULL(recently_scored_events.count, 0) AS UNSIGNED) AS recently_scored_events'
       end
 
+      select << 'IFNULL(blacklisted_users.user_id, FALSE) AS blacklisted' if include?(:blacklisted)
+
       select
     end
 
@@ -183,10 +185,10 @@ module Query
     def joins
       joins = []
 
-      if @options[:profile_users_only] || include?(:profile_id)
+      if @options[:profile_only] || include?(:profile_id)
         @args << @options[:profile_id]
         joins << %(
-          #{@options[:profile_users_only] ? 'INNER' : 'LEFT'} JOIN profile_users
+          #{@options[:profile_only] ? 'INNER' : 'LEFT'} JOIN profile_users
              ON profile_users.user_id = users.id
             AND profile_users.profile_id = ?
         )
@@ -199,6 +201,10 @@ module Query
             ON user_calculations.user_id = users.id
            AND user_calculations.profile_id = ?
         )
+      end
+
+      if (@options[:respect_blacklist] && @options[:respect_user_blacklist]) || include?(:blacklisted)
+        joins << "LEFT JOIN (#{blacklisted_users}) blacklisted_users ON blacklisted_users.user_id = users.id"
       end
 
       if @options[:active] || include?(:active)
@@ -264,7 +270,7 @@ module Query
 
       if @options[:event_id]
         @args << @options[:event_id]
-        event_lookback = @options[:event_lookback]
+        event_lookback = @options[:event_lookback].to_i
         if event_lookback
           @args << event_lookback
           joins << %(
@@ -322,12 +328,11 @@ module Query
       end
 
       if include?(:new) || @options[:new]
-        @args << @options[:new_lookback]
         joins << %(
           LEFT JOIN (
             SELECT user_id, SUM(count) AS count
             FROM user_event_counts_by_day
-            WHERE days_since_epoch >= #{today} - ?
+            WHERE days_since_epoch = #{today}
               #{inline_user_filter}
             GROUP BY 1
           ) total_events_today ON total_events_today.user_id = users.id
@@ -365,7 +370,7 @@ module Query
       where << "user_groups.group_id #{is_in(@options[:group_id])}" if @options[:group_id]
 
       if @options[:respect_blacklist]
-        where << "users.id NOT IN (#{blacklisted_users})" if @options[:respect_user_blacklist]
+        where << 'NOT IFNULL(blacklisted_users.user_id, FALSE)'
 
         if @options[:respect_group_blacklist]
           if @options[:group_id] || include?(:group_id)
@@ -374,11 +379,6 @@ module Query
             where << "users.id NOT IN (#{blacklisted_group_users})"
           end
         end
-      end
-
-      if @options[:min_score_change]
-        @args << @options[:min_score_change]
-        where << 'IFNULL(ABS(user_calculations.score_change), 0.0) >= ?'
       end
 
       if @options[:matches]

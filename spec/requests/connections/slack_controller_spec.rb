@@ -328,9 +328,10 @@ RSpec.describe 'POST /webhooks/slack/action' do
     end
 
     context 'when a single user exists' do
+      let(:user) { fixtures.user(email, id = 1) }
+
       before do
-        fixtures
-          .user(email, id = 1)
+        user
           .traits(email: email)
           .profiles(score.id)
           .events_by_day({ event => -1 })
@@ -351,10 +352,63 @@ RSpec.describe 'POST /webhooks/slack/action' do
                 mrkdwn_in: ['text'],
                 title: email,
                 thumb_url: 'https://www.gravatar.com/avatar/c160f8cc69a4f0bf2b0362752353d060',
-                text: "Score: *0.0* (0.0)\n\nSegments: No segments.\nTenure: Unknown ¯\\_(ツ)_/¯\nLast active: Unknown ¯\\_(ツ)_/¯\n\n*Activity* _(last 7 days)_\n - visited site: 1 time\n"
+                text: [
+                  'Score: *0.0* (0.0)',
+                  '',
+                  'Segments: No segments.',
+                  'Tenure: Unknown ¯\\_(ツ)_/¯',
+                  'Last active: Unknown ¯\\_(ツ)_/¯',
+                  '',
+                  '*Activity* _(last 7 days)_',
+                  ' - visited site: 1 time',
+                  ''
+                ].join("\n")
               }
             ]
           })
+        end
+      end
+
+      context 'when the user has segments, tenure, etc.' do
+        let!(:segment) { create(:segment, score: score, product: product, scope: 'user', name: 'Foobar') }
+
+        before do
+          profile = fixtures.profile(score.id)
+
+          user
+            .traits(created_at: (Time.now.utc - 2.day).iso8601)
+            .segment(profile, segment.id)
+        end
+
+        it 'responds with the user card' do
+          Sidekiq::Testing.inline! do
+            subject
+
+            expect(slack).to have_received(:respond_with_url).with(response_url, {
+              text: "Ultimately the truth will reveal itself. I believe this is the result for which you search:",
+              attachments: [
+                {
+                  fallback: 'Upgrade your Slack client to use messages like these.',
+                  color: '#E3E4E6',
+                  mrkdwn: true,
+                  mrkdwn_in: ['text'],
+                  title: email,
+                  thumb_url: 'https://www.gravatar.com/avatar/c160f8cc69a4f0bf2b0362752353d060',
+                  text: [
+                    'Score: *0.0* (0.0)',
+                    '',
+                    'Segments: Foobar',
+                    'Tenure: 2 days',
+                    'Last active: Unknown ¯\\_(ツ)_/¯',
+                    '',
+                    '*Activity* _(last 7 days)_',
+                    ' - visited site: 1 time',
+                    ''
+                  ].join("\n")
+                }
+              ]
+            })
+          end
         end
       end
     end

@@ -1,0 +1,1809 @@
+require 'rails_helper'
+
+RSpec.describe Query::Users do
+  # these tests have been ported from the legacy reporting layer
+  # they're a bit of a mess, but they provide good coverage
+  describe 'legacy accessors' do
+    let(:profile) { fixtures.profile(1) }
+
+    let(:page_view) { fixtures.event(:page_view) }
+    let(:signed_up) { fixtures.event(:signed_up) }
+    let(:ran_report) { fixtures.event(:ran_report) }
+
+    describe '#user_group' do
+      subject do
+        factory.users(
+          user_id: user.id,
+          respect_blacklist: false,
+          profile_only: false,
+          include: {
+            group_id: true
+          }
+        ).pluck_first('group_id')
+      end
+
+      context 'when the user does not exist' do
+        let(:user) { double(:user, id: 1) }
+
+        it 'is nil' do
+          expect(subject).to be_nil
+        end
+      end
+
+      context 'when the user exists' do
+        let(:user) { fixtures.user('foo@bar.com') }
+
+        context 'when the user does not belong to a group' do
+          it 'is nil' do
+            expect(subject).to be_nil
+          end
+        end
+
+        context 'when the user belongs to a group' do
+          let!(:group) { fixtures.group('1234').users(user) }
+
+          it 'is the group ID' do
+            expect(subject).to eq group.id
+          end
+        end
+      end
+    end
+
+    describe '#user_first_seen' do
+      subject do
+        factory.users(
+          user_id: user.id,
+          respect_blacklist: false,
+          profile_only: false,
+          include: {
+            first_seen: true
+          }
+        ).pluck_first('first_seen')
+      end
+
+      context 'when the user does not exist' do
+        let(:user) { double(:user, id: 1) }
+
+        it 'is nil' do
+          expect(subject).to be_nil
+        end
+      end
+
+      context 'when the user exists' do
+        let(:user) { fixtures.user('foo@bar.com') }
+
+        context 'when the user does not have the created_at trait' do
+          it 'is nil' do
+            expect(subject).to be_nil
+          end
+        end
+
+        context 'when the user has the created_at trait' do
+          before { user.traits(created_at: created_at) }
+
+          context 'when the created_at trait is not a timestamp' do
+            let(:created_at) { 'foo' }
+
+            it 'is nil' do
+              expect(subject).to be_nil
+            end
+          end
+
+          context 'when the created_at trait is a timestamp' do
+            let(:created_at) { '2018-12-29T00:12:58Z' }
+
+            it 'is a unix timestamp in milliseconds' do
+              expect(subject).to eq 1546042378000
+            end
+
+            context 'when the timestamp is missing the T separator' do
+              let(:created_at) { '2018-12-29 00:12:58Z' }
+
+              it 'is a unix timestamp in milliseconds' do
+                expect(subject).to eq 1546042378000
+              end
+            end
+
+            context 'when the timestamp is missing a timezone' do
+              let(:created_at) { '2018-12-29 00:12:58' }
+
+              it 'is nil' do
+                expect(subject).to be_nil
+              end
+            end
+
+            context 'when the timestamp has an explicit UTC offset' do
+              let(:created_at) { '2018-12-29T00:12:58+00:00' }
+
+              it 'is a unix timestamp in milliseconds' do
+                expect(subject).to eq 1546042378000
+              end
+            end
+
+            context 'when the timestamp has an explicit AEST offset' do
+              let(:created_at) { '2018-12-29T00:12:58+10:00' }
+
+              it 'is a unix timestamp in milliseconds' do
+                expect(subject).to eq 1546006378000
+              end
+            end
+
+            context 'when the timestamp has a millisecond component' do
+              let(:created_at) { '2018-12-29T00:12:58.123Z' }
+
+              it 'is ignored' do
+                expect(subject).to eq 1546042378000
+              end
+            end
+
+            context 'when the timestamp has a microsecond component' do
+              let(:created_at) { '2018-12-29T00:12:58.123456Z' }
+
+              it 'is ignored' do
+                expect(subject).to eq 1546042378000
+              end
+            end
+
+            context 'when the timestamp has a nanosecond component' do
+              let(:created_at) { '2018-12-29T00:12:58.123456789Z' }
+
+              it 'is ignored' do
+                expect(subject).to eq 1546042378000
+              end
+            end
+          end
+        end
+      end
+    end
+
+    describe '#user_last_seen' do
+      subject do
+        factory.users(
+          profile_only: false,
+          user_id: user.id,
+          respect_blacklist: false,
+          profile_id: profile.id,
+          include: {
+            last_seen: true
+          }
+        ).pluck_first('last_seen')
+      end
+
+      context 'when the user does not exist' do
+        let(:user) { double(:user, id: 1) }
+
+        it 'is nil' do
+          expect(subject).to be_nil
+        end
+      end
+
+      context 'when the user exists' do
+        let(:user) { fixtures.user('foo@bar.com') }
+
+        context 'when the user has not done any events' do
+          it 'is nil' do
+            expect(subject).to be_nil
+          end
+        end
+
+        context 'when the user did an event yesterday' do
+          before { user.events_by_day(page_view: -1) }
+
+          context 'when the event is not part of the scoring profile' do
+            it 'is nil' do
+              expect(subject).to be_nil
+            end
+          end
+
+          context 'when the event is part of the scoring profile' do
+            before { profile.weights(page_view: 10).users(user) }
+
+            it "yesterday's date" do
+              expect(subject).to eq (Time.now.utc - 1.day).to_date
+            end
+          end
+        end
+      end
+    end
+
+    describe '#active_user' do
+      subject do
+        factory.users(
+          user_id: user.id,
+          respect_blacklist: false,
+          profile_id: profile.id,
+          profile_only: false,
+          include: {
+            id: true,
+            tracking_id: true,
+            score: true,
+            score_yesterday: true,
+            score_last_period: true,
+            score_change: true,
+            email: true
+          }
+        ).first&.symbolize_keys
+      end
+
+      context 'when the user does not exist' do
+        let(:user) { double(:user, id: 1) }
+
+        it 'is nil' do
+          expect(subject).to be_nil
+        end
+      end
+
+      context 'when the user exists' do
+        let(:user) { fixtures.user('12345') }
+
+        context 'when the user has no score' do
+          it 'is user details' do
+            # FIXME: should scores be coerced to zero?
+            expect(subject).to eq(
+              id: user.id,
+              tracking_id: '12345',
+              score: nil,
+              score_yesterday: nil,
+              score_last_period: nil,
+              score_change: nil,
+              email: nil
+            )
+          end
+        end
+
+        context 'when the user has a score' do
+          before do
+            user.score(profile, {
+              raw_score: 1400,
+              score: 1.0,
+              score_yesterday: 0.5,
+              score_last_period: 0.25,
+              score_change: 0.5
+            })
+          end
+
+          it 'is user details' do
+            expect(subject).to eq(
+              id: user.id,
+              tracking_id: '12345',
+              score: 1.0,
+              score_yesterday: 0.5,
+              score_last_period: 0.25,
+              score_change: 0.5,
+              email: nil
+            )
+          end
+
+          context 'when the user has an email trait' do
+            before { user.traits(email: 'foo@bar.com') }
+
+            it 'is user details' do
+              expect(subject).to eq(
+                id: user.id,
+                tracking_id: '12345',
+                score: 1.0,
+                score_yesterday: 0.5,
+                score_last_period: 0.25,
+                score_change: 0.5,
+                email: 'foo@bar.com'
+              )
+            end
+          end
+        end
+      end
+    end
+
+    describe '#top_active_users' do
+      let(:limit) { 10 }
+
+      subject do
+        factory.users(
+          profile_only: true,
+          profile_id: profile.id,
+          active: true,
+          timezone: 'UTC',
+          include: {
+            id: true,
+            tracking_id: true,
+            score: true,
+            score_yesterday: true,
+            score_last_period: true,
+            score_change: true,
+            name: true,
+            email: true,
+            display_name: true
+          },
+          order_by: 'score',
+          desc: true,
+          limit: limit
+        ).map(&:symbolize_keys)
+      end
+
+      context 'when there are no users' do
+        it_behaves_like :no_results
+      end
+
+      context 'when there are users' do
+        let!(:user1) { fixtures.user('1234', id = 1).profiles(profile).traits(email: 'foo@bar.com') }
+        let!(:user2) { fixtures.user('5678', id = 2).profiles(profile).traits(name: 'John') }
+
+        context 'when the users are inactive' do
+          it_behaves_like :no_results
+        end
+
+        context 'when the users are active' do
+          before do
+            user1.score(profile.id, raw_score: 1200, score: 0.5, score_yesterday: 0.25, score_last_period: 0.125, score_change: 0.25)
+            user2.score(profile.id, raw_score: 1000, score: 0.25, score_yesterday: 0.375, score_last_period: 0, score_change: -0.125)
+          end
+
+          it 'is a list of active users' do
+            expect(subject).to eq [
+              {
+                id: 1,
+                tracking_id: '1234',
+                email: 'foo@bar.com',
+                name: nil,
+                display_name: 'foo@bar.com',
+                score: 0.5,
+                score_yesterday: 0.25,
+                score_last_period: 0.125,
+                score_change: 0.25
+              },
+              {
+                id: 2,
+                tracking_id: '5678',
+                email: nil,
+                name: 'John',
+                display_name: 'John',
+                score: 0.25,
+                score_yesterday: 0.375,
+                score_last_period: 0,
+                score_change: -0.125
+              }
+            ]
+          end
+
+          context 'when limiting results' do
+            let(:limit) { 1 }
+
+            it 'is the expected number of results' do
+              expect(subject).to eq [
+                {
+                  id: 1,
+                  tracking_id: '1234',
+                  email: 'foo@bar.com',
+                  name: nil,
+                  display_name: 'foo@bar.com',
+                  score: 0.5,
+                  score_yesterday: 0.25,
+                  score_last_period: 0.125,
+                  score_change: 0.25
+                }
+              ]
+            end
+          end
+
+          context 'when a user is blacklisted' do
+            before { user1.blacklist }
+
+            it 'is omitted from results' do
+              expect(subject).to eq [
+                {
+                  id: 2,
+                  tracking_id: '5678',
+                  email: nil,
+                  name: 'John',
+                  display_name: 'John',
+                  score: 0.25,
+                  score_yesterday: 0.375,
+                  score_last_period: 0,
+                  score_change: -0.125
+                }
+              ]
+            end
+          end
+
+          context 'when a user is part of a blacklisted group' do
+            let!(:group) { fixtures.group('23').users(user1).blacklist }
+
+            it 'is omitted from results' do
+              expect(subject).to eq [
+                {
+                  id: 2,
+                  tracking_id: '5678',
+                  email: nil,
+                  name: 'John',
+                  display_name: 'John',
+                  score: 0.25,
+                  score_yesterday: 0.375,
+                  score_last_period: 0,
+                  score_change: -0.125
+                }
+              ]
+            end
+          end
+        end
+      end
+    end
+
+    describe '#top_active_users_by_event' do
+      let(:lookback) { 7 }
+      let(:limit) { 10 }
+
+      let(:event_id) { page_view.id }
+
+      subject do
+        factory.users(
+          profile_only: true,
+          profile_id: profile.id,
+          event_id: event_id,
+          event_lookback: lookback,
+          timezone: 'UTC',
+          include: {
+            id: true,
+            tracking_id: true,
+            score: true,
+            score_yesterday: true,
+            score_last_period: true,
+            score_change: true,
+            name: true,
+            email: true,
+            display_name: true,
+            event_count: true
+          },
+          order_by: 'event_count',
+          desc: true,
+          limit: limit
+        ).map(&:symbolize_keys)
+      end
+
+      context 'when there are no users' do
+        it_behaves_like :no_results
+      end
+
+      context 'when there are users' do
+        let!(:user1) { fixtures.user('1234', id = 1).profiles(profile).traits(email: 'foo@bar.com') }
+        let!(:user2) { fixtures.user('5678', id = 2).profiles(profile).traits(name: 'John') }
+
+        context 'when the users are inactive' do
+          it_behaves_like :no_results
+        end
+
+        context 'when the users are active' do
+          before do
+            user1
+              .events_by_day(page_view: [0, -1, -3, -8], signed_up: -3)
+              .score(profile.id, raw_score: 1200, score: 0.5, score_yesterday: 0.25, score_last_period: 0.125, score_change: 0.25)
+
+            user2
+              .events_by_day(page_view: -1)
+              .score(profile.id, raw_score: 1000, score: 0.25, score_yesterday: 0.375, score_last_period: 0, score_change: -0.125)
+          end
+
+          context 'when counting page views' do
+            let(:event_id) { page_view.id }
+
+            it 'is a list of active users with count > 0' do
+              expect(subject).to eq [
+                {
+                  id: 1,
+                  tracking_id: '1234',
+                  email: 'foo@bar.com',
+                  name: nil,
+                  display_name: 'foo@bar.com',
+                  event_count: 2,
+                  score: 0.5,
+                  score_yesterday: 0.25,
+                  score_last_period: 0.125,
+                  score_change: 0.25
+                },
+                {
+                  id: 2,
+                  tracking_id: '5678',
+                  email: nil,
+                  name: 'John',
+                  display_name: 'John',
+                  event_count: 1,
+                  score: 0.25,
+                  score_yesterday: 0.375,
+                  score_last_period: 0,
+                  score_change: -0.125
+                }
+              ]
+            end
+
+            context 'when lookback is today only' do
+              let(:lookback) { 0 }
+
+              it 'is a list of active users who did the event today' do
+                expect(subject).to eq [
+                  {
+                    id: 1,
+                    tracking_id: '1234',
+                    email: 'foo@bar.com',
+                    name: nil,
+                    display_name: 'foo@bar.com',
+                    event_count: 1,
+                    score: 0.5,
+                    score_yesterday: 0.25,
+                    score_last_period: 0.125,
+                    score_change: 0.25
+                  }
+                ]
+              end
+            end
+
+            context 'when limiting results' do
+              let(:limit) { 1 }
+
+              it 'is the expected number of results' do
+                expect(subject).to eq [
+                  {
+                    id: 1,
+                    tracking_id: '1234',
+                    email: 'foo@bar.com',
+                    name: nil,
+                    display_name: 'foo@bar.com',
+                    event_count: 2,
+                    score: 0.5,
+                    score_yesterday: 0.25,
+                    score_last_period: 0.125,
+                    score_change: 0.25
+                  }
+                ]
+              end
+            end
+
+            context 'when a user is blacklisted' do
+              before { user1.blacklist }
+
+              it 'is omitted from results' do
+                expect(subject).to eq [
+                  {
+                    id: 2,
+                    tracking_id: '5678',
+                    email: nil,
+                    name: 'John',
+                    display_name: 'John',
+                    event_count: 1,
+                    score: 0.25,
+                    score_yesterday: 0.375,
+                    score_last_period: 0,
+                    score_change: -0.125
+                  }
+                ]
+              end
+            end
+
+            context 'when a user is part of a blacklisted group' do
+              let!(:group) { fixtures.group('23').users(user1).blacklist }
+
+              it 'is omitted from results' do
+                expect(subject).to eq [
+                  {
+                    id: 2,
+                    tracking_id: '5678',
+                    email: nil,
+                    name: 'John',
+                    display_name: 'John',
+                    event_count: 1,
+                    score: 0.25,
+                    score_yesterday: 0.375,
+                    score_last_period: 0,
+                    score_change: -0.125
+                  }
+                ]
+              end
+            end
+
+            context 'when a user is not part of the profile' do
+              let!(:user3) do
+                fixtures
+                  .user('foo')
+                  .events_by_day(page_view: -1)
+                  .score(profile.id, raw_score: 900, score: 0.125, score_yesterday: 0.0, score_last_period: 0.0, score_change: 0.125)
+              end
+
+              it 'is omitted from results' do
+                expect(subject).to eq [
+                  {
+                    id: 1,
+                    tracking_id: '1234',
+                    email: 'foo@bar.com',
+                    name: nil,
+                    display_name: 'foo@bar.com',
+                    event_count: 2,
+                    score: 0.5,
+                    score_yesterday: 0.25,
+                    score_last_period: 0.125,
+                    score_change: 0.25
+                  },
+                  {
+                    id: 2,
+                    tracking_id: '5678',
+                    email: nil,
+                    name: 'John',
+                    display_name: 'John',
+                    event_count: 1,
+                    score: 0.25,
+                    score_yesterday: 0.375,
+                    score_last_period: 0,
+                    score_change: -0.125
+                  }
+                ]
+              end
+            end
+          end
+
+          context 'when counting sign ups' do
+            let(:event_id) { signed_up.id }
+
+            it 'is a list of active users with count > 0' do
+              expect(subject).to eq [
+                {
+                  id: 1,
+                  tracking_id: '1234',
+                  email: 'foo@bar.com',
+                  name: nil,
+                  display_name: 'foo@bar.com',
+                  event_count: 1,
+                  score: 0.5,
+                  score_yesterday: 0.25,
+                  score_last_period: 0.125,
+                  score_change: 0.25
+                }
+              ]
+            end
+          end
+        end
+      end
+    end
+
+    describe '#all_users' do
+      subject do
+        factory.users(
+          profile_only: true,
+          profile_id: profile.id,
+          include: {
+            id: true,
+            tracking_id: true,
+            score: true,
+            score_yesterday: true,
+            score_last_period: true,
+            score_change: true,
+            email: true,
+            group_id: true,
+            segments: true
+          }
+        ).map(&:symbolize_keys)
+      end
+
+      context 'when there are no users' do
+        it_behaves_like :no_results
+      end
+
+      context 'when there are users' do
+        let!(:user1) { fixtures.user('1234', id = 1).profiles(profile).traits(email: 'foo@acme.com') }
+        let!(:user2) { fixtures.user('5678', id = 2).profiles(profile).traits(email: 'bar@acme.com') }
+        let!(:user3) { fixtures.user('9999', id = 3).profiles(profile) }
+
+        context 'when the users are active' do
+          before do
+            profile.weights(page_view: 1, signed_up: 2)
+
+            user1
+              .score(profile.id, raw_score: 1200, score: 0.5, score_yesterday: 0.25, score_last_period: 0.125, score_change: 0.25)
+
+            user2
+              .score(profile.id, raw_score: 1000, score: 0.25, score_yesterday: 0.375, score_last_period: 0, score_change: -0.125)
+
+            user2.segment(profile, 1).segment(profile, 2)
+
+            fixtures.group('acme', id = 45).users(user2)
+          end
+
+          it 'is a list of users' do
+            expect(subject).to eq [
+              {
+                id: 1,
+                tracking_id: '1234',
+                segments: nil,
+                group_id: nil,
+                email: 'foo@acme.com',
+                score: 0.5,
+                score_yesterday: 0.25,
+                score_last_period: 0.125,
+                score_change: 0.25
+              },
+              {
+                id: 2,
+                tracking_id: '5678',
+                segments: '1,2',
+                group_id: 45,
+                email: 'bar@acme.com',
+                score: 0.25,
+                score_yesterday: 0.375,
+                score_last_period: 0.0,
+                score_change: -0.125
+              },
+              {
+                id: 3,
+                tracking_id: '9999',
+                segments: nil,
+                group_id: nil,
+                email: nil,
+                score: nil,
+                score_yesterday: nil,
+                score_last_period: nil,
+                score_change: nil
+              }
+            ]
+          end
+        end
+      end
+    end
+
+    describe '#segments_by_user' do
+      subject do
+        factory.users(
+          profile_only: false,
+          user_id: user.id,
+          profile_id: profile.id,
+          include: {
+            segments: true
+          }
+        ).pluck_first('segments').to_s.split(',').map(&:to_i)
+      end
+
+      context 'when the user does not exist' do
+        let(:user) { double(:user, id: 1) }
+
+        it_behaves_like :no_results
+      end
+
+      context 'when the user exists' do
+        let!(:user) { fixtures.user('1234').profiles(profile) }
+
+        context 'when the user is not part of any segments' do
+          it_behaves_like :no_results
+        end
+
+        context 'when the user is part of one segment' do
+          before { user.segment(profile, 1) }
+
+          it 'is an array of segment IDs' do
+            expect(subject).to eq [1]
+          end
+        end
+
+        context 'when the user is part of multiple segments' do
+          let(:some_other_profile) { fixtures.profile(profile.id + 1) }
+
+          before do
+            user
+              .segment(profile, 1)
+              .segment(profile, 2)
+              .segment(profile, 3)
+              .segment(some_other_profile, 4)
+          end
+
+          it 'is an array of segment IDs' do
+            expect(subject).to eq [1, 2, 3]
+          end
+        end
+      end
+    end
+
+    describe '#preview_user_segment' do
+      let(:limit) { 10 }
+
+      let(:subquery) { 'SELECT 1 UNION ALL SELECT 2' }
+
+      subject do
+        factory.users(
+          profile_only: false,
+          profile_id: profile.id,
+          semijoin: subquery,
+          include: {
+            id: true,
+            tracking_id: true,
+            score: true,
+            score_yesterday: true,
+            score_last_period: true,
+            score_change: true,
+            name: true,
+            email: true,
+            display_name: true
+          },
+          order_by: 'score',
+          desc: true,
+          limit: limit
+        ).map(&:symbolize_keys)
+      end
+
+      context 'when there are no users' do
+        it_behaves_like :no_results
+      end
+
+      context 'when there are users' do
+        let!(:user1) { fixtures.user('1234', id = 1).traits(email: 'foo@bar.com') }
+        let!(:user2) { fixtures.user('5678', id = 2).traits(name: 'John') }
+
+        context 'when the users are inactive' do
+          it 'is a list of users' do
+            expect(subject).to eq [
+              {
+                id: 1,
+                tracking_id: '1234',
+                email: 'foo@bar.com',
+                name: nil,
+                display_name: 'foo@bar.com',
+                score: nil,
+                score_yesterday: nil,
+                score_last_period: nil,
+                score_change: nil
+              },
+              {
+                id: 2,
+                tracking_id: '5678',
+                email: nil,
+                name: 'John',
+                display_name: 'John',
+                score: nil,
+                score_yesterday: nil,
+                score_last_period: nil,
+                score_change: nil
+              }
+            ]
+          end
+        end
+
+        context 'when the users are active' do
+          before do
+            user1.score(profile.id, raw_score: 1200, score: 0.5, score_yesterday: 0.25, score_last_period: 0.125, score_change: 0.25)
+            user2.score(profile.id, raw_score: 1000, score: 0.25, score_yesterday: 0.375, score_last_period: 0, score_change: -0.125)
+          end
+
+          it 'is a list of users' do
+            expect(subject).to eq [
+              {
+                id: 1,
+                tracking_id: '1234',
+                email: 'foo@bar.com',
+                name: nil,
+                display_name: 'foo@bar.com',
+                score: 0.5,
+                score_yesterday: 0.25,
+                score_last_period: 0.125,
+                score_change: 0.25
+              },
+              {
+                id: 2,
+                tracking_id: '5678',
+                email: nil,
+                name: 'John',
+                display_name: 'John',
+                score: 0.25,
+                score_yesterday: 0.375,
+                score_last_period: 0,
+                score_change: -0.125
+              }
+            ]
+          end
+
+          context 'when limiting results' do
+            let(:limit) { 1 }
+
+            it 'is the expected number of results' do
+              expect(subject).to eq [
+                {
+                  id: 1,
+                  tracking_id: '1234',
+                  email: 'foo@bar.com',
+                  name: nil,
+                  display_name: 'foo@bar.com',
+                  score: 0.5,
+                  score_yesterday: 0.25,
+                  score_last_period: 0.125,
+                  score_change: 0.25
+                }
+              ]
+            end
+          end
+
+          context 'when a subquery is used to filter users' do
+            let(:subquery) { 'SELECT 2' }
+
+            it 'is a subset of users' do
+              expect(subject).to eq [
+                {
+                  id: 2,
+                  tracking_id: '5678',
+                  email: nil,
+                  name: 'John',
+                  display_name: 'John',
+                  score: 0.25,
+                  score_yesterday: 0.375,
+                  score_last_period: 0,
+                  score_change: -0.125
+                }
+              ]
+            end
+
+            context 'when the subquery filters out all users' do
+              let(:subquery) { 'SELECT 1000' }
+
+              it_behaves_like :no_results
+            end
+          end
+
+          context 'when a user is blacklisted' do
+            before { user1.blacklist }
+
+            it 'is omitted from results' do
+              expect(subject).to eq [
+                {
+                  id: 2,
+                  tracking_id: '5678',
+                  email: nil,
+                  name: 'John',
+                  display_name: 'John',
+                  score: 0.25,
+                  score_yesterday: 0.375,
+                  score_last_period: 0,
+                  score_change: -0.125
+                }
+              ]
+            end
+          end
+
+          context 'when a user is part of a blacklisted group' do
+            let!(:group) { fixtures.group('23').users(user1).blacklist }
+
+            it 'is omitted from results' do
+              expect(subject).to eq [
+                {
+                  id: 2,
+                  tracking_id: '5678',
+                  email: nil,
+                  name: 'John',
+                  display_name: 'John',
+                  score: 0.25,
+                  score_yesterday: 0.375,
+                  score_last_period: 0,
+                  score_change: -0.125
+                }
+              ]
+            end
+          end
+        end
+      end
+    end
+
+    describe '#search_globally_for' do
+      let(:query) { '' }
+      let(:limit) { 10 }
+
+      subject do
+        factory.users(
+          profile_only: true,
+          profile_id: profile.id,
+          matches: query,
+          respect_blacklist: false,
+          include: {
+            id: true,
+            tracking_id: true,
+            score: true,
+            score_yesterday: true,
+            score_last_period: true,
+            score_change: true,
+            email: true
+          },
+          order_by: 'score',
+          desc: true,
+          limit: limit
+        ).map(&:symbolize_keys)
+      end
+
+      context 'when there are no users' do
+        it_behaves_like :no_results
+      end
+
+      context 'when there are users' do
+        let!(:user1) { fixtures.user('1234', id = 1).profiles(profile).traits(email: 'foo@bar.com') }
+        let!(:user2) { fixtures.user('5678', id = 2).profiles(profile) }
+
+        context 'when the users are inactive' do
+          it 'is a list of users' do
+            expect(subject).to eq [
+              {
+                id: 1,
+                tracking_id: '1234',
+                email: 'foo@bar.com',
+                score: nil,
+                score_yesterday: nil,
+                score_last_period: nil,
+                score_change: nil
+              },
+              {
+                id: 2,
+                tracking_id: '5678',
+                email: nil,
+                score: nil,
+                score_yesterday: nil,
+                score_last_period: nil,
+                score_change: nil
+              }
+            ]
+          end
+        end
+
+        context 'when the users are active' do
+          before do
+            user1.score(profile.id, raw_score: 1200, score: 0.5, score_yesterday: 0.25, score_last_period: 0.125, score_change: 0.25)
+            user2.score(profile.id, raw_score: 1000, score: 0.25, score_yesterday: 0.375, score_last_period: 0, score_change: -0.125)
+          end
+
+          it 'is a list of users' do
+            expect(subject).to eq [
+              {
+                id: 1,
+                tracking_id: '1234',
+                email: 'foo@bar.com',
+                score: 0.5,
+                score_yesterday: 0.25,
+                score_last_period: 0.125,
+                score_change: 0.25
+              },
+              {
+                id: 2,
+                tracking_id: '5678',
+                email: nil,
+                score: 0.25,
+                score_yesterday: 0.375,
+                score_last_period: 0,
+                score_change: -0.125
+              }
+            ]
+          end
+
+          context 'when searching by tracking ID' do
+            let(:query) { '7' }
+
+            it 'is a list of users that match' do
+              expect(subject).to eq [
+                {
+                  id: 2,
+                  tracking_id: '5678',
+                  email: nil,
+                  score: 0.25,
+                  score_yesterday: 0.375,
+                  score_last_period: 0,
+                  score_change: -0.125
+                }
+              ]
+            end
+          end
+
+          context 'when searching by email' do
+            let(:query) { 'bar' }
+
+            it 'is a list of users that match' do
+              expect(subject).to eq [
+                {
+                  id: 1,
+                  tracking_id: '1234',
+                  email: 'foo@bar.com',
+                  score: 0.5,
+                  score_yesterday: 0.25,
+                  score_last_period: 0.125,
+                  score_change: 0.25
+                }
+              ]
+            end
+          end
+
+          context 'when no users match the query' do
+            let(:query) { 'nobody' }
+
+            it_behaves_like :no_results
+          end
+
+          context 'when limiting results' do
+            let(:limit) { 1 }
+
+            it 'is the expected number of results' do
+              expect(subject).to eq [
+                {
+                  id: 1,
+                  tracking_id: '1234',
+                  email: 'foo@bar.com',
+                  score: 0.5,
+                  score_yesterday: 0.25,
+                  score_last_period: 0.125,
+                  score_change: 0.25
+                }
+              ]
+            end
+          end
+
+          context 'when a user is blacklisted' do
+            before { user1.blacklist }
+
+            it 'is included in the results' do
+              expect(subject).to eq [
+                {
+                  id: 1,
+                  tracking_id: '1234',
+                  email: 'foo@bar.com',
+                  score: 0.5,
+                  score_yesterday: 0.25,
+                  score_last_period: 0.125,
+                  score_change: 0.25
+                },
+                {
+                  id: 2,
+                  tracking_id: '5678',
+                  email: nil,
+                  score: 0.25,
+                  score_yesterday: 0.375,
+                  score_last_period: 0,
+                  score_change: -0.125
+                }
+              ]
+            end
+          end
+
+          context 'when a user is part of a blacklisted group' do
+            let!(:group) { fixtures.group('23').users(user1).blacklist }
+
+            it 'is included in the results' do
+              expect(subject).to eq [
+                {
+                  id: 1,
+                  tracking_id: '1234',
+                  email: 'foo@bar.com',
+                  score: 0.5,
+                  score_yesterday: 0.25,
+                  score_last_period: 0.125,
+                  score_change: 0.25
+                },
+                {
+                  id: 2,
+                  tracking_id: '5678',
+                  email: nil,
+                  score: 0.25,
+                  score_yesterday: 0.375,
+                  score_last_period: 0,
+                  score_change: -0.125
+                }
+              ]
+            end
+          end
+        end
+      end
+    end
+
+    describe '#users' do
+      let(:options) { {} }
+
+      subject do
+        factory.users(
+          profile_id: profile.id,
+          profile_only: true,
+          segment_id: options[:segment_id],
+          group_id: options[:group_id],
+          respect_group_blacklist: options[:group_id].nil?,
+          user_id: options[:user_id],
+          respect_blacklist: options[:user_id].nil?,
+          active: options[:active_users] || false,
+          timezone: 'UTC',
+          include: {
+            id: true,
+            tracking_id: true,
+            score: true,
+            score_yesterday: true,
+            score_last_period: true,
+            score_change: true,
+            first_seen: true,
+            last_seen: true,
+            name: true,
+            email: true,
+            display_name: true
+          },
+          order_by: options[:by] || 'score',
+          desc: options[:order].nil? || options[:order].casecmp('desc').zero?,
+          limit: options[:limit] || 50,
+          offset: options[:offset] || 0
+        ).all.map(&:symbolize_keys)
+      end
+
+      context 'when there are no users' do
+        it_behaves_like :no_results
+      end
+
+      context 'when there are users' do
+        let!(:user1) { fixtures.user('123', id = 1) }
+        let!(:user2) { fixtures.user('456', id = 2) }
+        let!(:user3) { fixtures.user('789', id = 3) }
+
+        context 'when the users are not in the scoring profile' do
+          it_behaves_like :no_results
+        end
+
+        context 'when the users are part of the scoring profile' do
+          before do
+            user1.profiles(profile)
+            user2.profiles(profile)
+            user3.profiles(profile)
+          end
+
+          context 'when the users are inactive' do
+            it 'is a list of users' do
+              expect(subject).to eq [
+                {
+                  id: 1,
+                  tracking_id: '123',
+                  email: nil,
+                  name: nil,
+                  display_name: '123',
+                  score: nil,
+                  score_yesterday: nil,
+                  score_last_period: nil,
+                  score_change: nil,
+                  first_seen: nil,
+                  last_seen: nil
+                },
+                {
+                  id: 2,
+                  tracking_id: '456',
+                  email: nil,
+                  name: nil,
+                  display_name: '456',
+                  score: nil,
+                  score_yesterday: nil,
+                  score_last_period: nil,
+                  score_change: nil,
+                  first_seen: nil,
+                  last_seen: nil
+                },
+                {
+                  id: 3,
+                  tracking_id: '789',
+                  email: nil,
+                  name: nil,
+                  display_name: '789',
+                  score: nil,
+                  score_yesterday: nil,
+                  score_last_period: nil,
+                  score_change: nil,
+                  first_seen: nil,
+                  last_seen: nil
+                }
+              ]
+            end
+
+            context 'when including active users only' do
+              let(:options) { {active_users: true} }
+
+              it_behaves_like :no_results
+            end
+          end
+
+          context 'when the users are active' do
+            before do
+              user1
+                .traits(created_at: '2018-12-29T00:12:58Z', email: 'foo@acme.com')
+                .events_by_day(page_view: -3, logged_out: -1)
+                .score(profile.id, raw_score: 1200, score: 0.125, score_yesterday: 0.25, score_last_period: 0.125, score_change: -0.125)
+
+              user2
+                .traits(email: 'bar@acme.com', name: 'Bar')
+                .events_by_day(page_view: -1, logged_out: 0)
+                .score(profile.id, raw_score: 1000, score: 0.5, score_yesterday: 0.375, score_last_period: 0, score_change: 0.125)
+
+              fixtures.profile(profile).weights(page_view: 10)
+            end
+
+            let(:user1_row) do
+              {
+                id: 1,
+                tracking_id: '123',
+                email: 'foo@acme.com',
+                name: nil,
+                display_name: 'foo@acme.com',
+                score: 0.125,
+                score_yesterday: 0.25,
+                score_last_period: 0.125,
+                score_change: -0.125,
+                first_seen: 1546042378000,
+                last_seen: Time.now.utc.to_date - 3.days
+              }
+            end
+
+            let(:user2_row) do
+              {
+                id: 2,
+                tracking_id: '456',
+                email: 'bar@acme.com',
+                name: 'Bar',
+                display_name: 'Bar',
+                score: 0.5,
+                score_yesterday: 0.375,
+                score_last_period: 0.0,
+                score_change: 0.125,
+                first_seen: nil,
+                last_seen: Time.now.utc.to_date - 1.day
+              }
+            end
+
+            let(:user3_row) do
+              {
+                id: 3,
+                tracking_id: '789',
+                email: nil,
+                name: nil,
+                display_name: '789',
+                score: nil,
+                score_yesterday: nil,
+                score_last_period: nil,
+                score_change: nil,
+                first_seen: nil,
+                last_seen: nil
+              }
+            end
+
+            it 'is a list of users' do
+              expect(subject).to eq [user2_row, user1_row, user3_row]
+            end
+
+            context 'when asking for a subset of users' do
+              context 'when asking for one user' do
+                let(:options) { {user_id: 1} }
+
+                it 'is a subset of results' do
+                  expect(subject).to eq [user1_row]
+                end
+              end
+
+              context 'when asking for multiple users' do
+                let(:options) { {user_id: [1, 2]} }
+
+                it 'is a subset of results' do
+                  expect(subject).to eq [user2_row, user1_row]
+                end
+
+                context 'when a user is blacklisted' do
+                  before { user1.blacklist }
+
+                  it 'they are included in results' do
+                    expect(subject).to eq [user2_row, user1_row]
+                  end
+                end
+
+                context 'when a user is part of a blacklisted group' do
+                  before { fixtures.group('acme').users(user1).blacklist }
+
+                  it 'they are included in results' do
+                    expect(subject).to eq [user2_row, user1_row]
+                  end
+                end
+              end
+            end
+
+            context 'when limiting results' do
+              let(:limit) { 2 }
+
+              let(:options) { {limit: limit, offset: offset} }
+
+              context 'when starting at zero' do
+                let(:offset) { 0 }
+
+                it 'is a subset of results' do
+                  expect(subject).to eq [user2_row, user1_row]
+                end
+              end
+
+              context 'when starting at one' do
+                let(:offset) { 1 }
+
+                it 'is a subset of results' do
+                  expect(subject).to eq [user1_row, user3_row]
+                end
+              end
+            end
+
+            context 'when a user is blacklisted' do
+              before { user2.blacklist }
+
+              it 'is omitted from results' do
+                expect(subject).to eq [user1_row, user3_row]
+              end
+            end
+
+            context 'when a user is part of a blacklisted group' do
+              before { fixtures.group('foobar').users(user2).blacklist }
+
+              it 'is omitted from results' do
+                expect(subject).to eq [user1_row, user3_row]
+              end
+            end
+
+            context 'when including active users only' do
+              let(:options) { {active_users: true} }
+
+              it 'is a list of active users' do
+                expect(subject).to eq [user2_row, user1_row]
+              end
+            end
+
+            context 'when including users from a group' do
+              let(:group) { fixtures.group('foobar').users(user1, user3) }
+
+              let(:options) { {group_id: group.id} }
+
+              it 'is a list of users in the group' do
+                expect(subject).to eq [user1_row, user3_row]
+              end
+            end
+
+            context 'when including users from a segment' do
+              let(:segment_id) { 23 }
+
+              before do
+                user1.segment(profile, segment_id)
+                user3.segment(profile, segment_id)
+              end
+
+              let(:options) { {segment_id: segment_id} }
+
+              it 'is a list of users in the segment' do
+                expect(subject).to eq [user1_row, user3_row]
+              end
+            end
+
+            context 'when sorting by a different column' do
+              let(:options) { {by: by, order: order} }
+
+              context 'when sorting by ID' do
+                let(:by) { 'id' }
+
+                context 'when sorting in asscending order' do
+                  let(:order) { 'ASC' }
+
+                  it 'is a list of users in the correct sorted order' do
+                    expect(subject).to eq [user1_row, user2_row, user3_row]
+                  end
+                end
+
+                context 'when sorting in descending order' do
+                  let(:order) { 'DESC' }
+
+                  it 'is a list of users in the correct sorted order' do
+                    expect(subject).to eq [user3_row, user2_row, user1_row]
+                  end
+                end
+              end
+
+              context 'when sorting by email' do
+                let(:by) { 'email' }
+
+                context 'when sorting in ascending order' do
+                  let(:order) { 'ASC' }
+
+                  it 'is a list of users in the correct sorted order' do
+                    # note: nulls come first in this case
+                    expect(subject).to eq [user3_row, user2_row, user1_row]
+                  end
+                end
+
+                context 'when sorting in descending order' do
+                  let(:order) { 'DESC' }
+
+                  it 'is a list of users in the correct sorted order' do
+                    expect(subject).to eq [user1_row, user2_row, user3_row]
+                  end
+                end
+              end
+            end
+          end
+        end
+      end
+    end
+
+    describe '#user_search' do
+      let(:query) { '' }
+      let(:limit) { 10 }
+
+      subject do
+        factory.users(
+          profile_only: false,
+          profile_id: profile.id,
+          matches: query,
+          respect_blacklist: false,
+          include: {
+            id: true,
+            tracking_id: true,
+            score: true,
+            score_change: true,
+            name: true,
+            email: true
+          },
+          order_by: 'score',
+          desc: true,
+          limit: limit
+        ).map(&:symbolize_keys)
+      end
+
+      context 'when there are no users' do
+        it_behaves_like :no_results
+      end
+
+      context 'when there are users' do
+        let!(:user1) { fixtures.user('123', id = 1).traits(email: 'foo@acme.com', name: 'Foo') }
+        let!(:user2) { fixtures.user('456', id = 2).traits(email: 'bar@acme.com') }
+        let!(:user3) { fixtures.user('789', id = 3).traits(name: 'Qux') }
+
+        context 'when the users are not part of the scoring profile' do
+          it 'is a list of users' do
+            expect(subject).to eq [
+              {
+                id: 1,
+                tracking_id: '123',
+                email: 'foo@acme.com',
+                name: 'Foo',
+                score: nil,
+                score_change: nil
+              },
+              {
+                id: 2,
+                tracking_id: '456',
+                email: 'bar@acme.com',
+                name: nil,
+                score: nil,
+                score_change: nil
+              },
+              {
+                id: 3,
+                tracking_id: '789',
+                email: nil,
+                name: 'Qux',
+                score: nil,
+                score_change: nil
+              }
+            ]
+          end
+        end
+
+        context 'when the users are part of a scoring profile and active' do
+          before do
+            user1.profiles(profile).score(profile, score: 0.25, score_change: 0.25)
+            user2.profiles(profile).score(profile, score: 0.5, score_change: 0.125)
+          end
+
+          let(:user1_row) do
+            {
+              id: 1,
+              tracking_id: '123',
+              email: 'foo@acme.com',
+              name: 'Foo',
+              score: 0.25,
+              score_change: 0.25
+            }
+          end
+
+          let(:user2_row) do
+            {
+              id: 2,
+              tracking_id: '456',
+              email: 'bar@acme.com',
+              name: nil,
+              score: 0.5,
+              score_change: 0.125
+            }
+          end
+
+          let(:user3_row) do
+            {
+              id: 3,
+              tracking_id: '789',
+              email: nil,
+              name: 'Qux',
+              score: nil,
+              score_change: nil
+            }
+          end
+
+          it 'is a list of users, sorted by score' do
+            expect(subject).to eq [user2_row, user1_row, user3_row]
+          end
+
+          context 'when a user is blacklisted' do
+            before { user1.blacklist }
+
+            it 'is included in results' do
+              expect(subject).to eq [user2_row, user1_row, user3_row]
+            end
+          end
+
+          context 'when a user is part of a blacklisted group' do
+            before { fixtures.group('foobar').users(user1).blacklist }
+
+            it 'is included in results' do
+              expect(subject).to eq [user2_row, user1_row, user3_row]
+            end
+          end
+
+          context 'when limiting results' do
+            let(:limit) { 2 }
+
+            it 'is a limited list of users' do
+              expect(subject).to eq [user2_row, user1_row]
+            end
+          end
+
+          context 'when searching by email' do
+            let(:query) { 'acme.com' }
+
+            it 'is a list of users that match the query' do
+              expect(subject).to eq [user2_row, user1_row]
+            end
+
+            context 'when the email does not exist' do
+              let(:query) { 'xyz@xyz.com' }
+
+              it_behaves_like :no_results
+            end
+          end
+
+          context 'when searching by name' do
+            let(:query) { 'foo' }
+
+            it 'is a list of users that match the query' do
+              expect(subject).to eq [user1_row]
+            end
+
+            context 'when the name does not exist' do
+              let(:query) { 'Chris' }
+
+              it_behaves_like :no_results
+            end
+          end
+
+          context 'when searching by tracking ID' do
+            let(:query) { '123' }
+
+            it 'is a list of users that match the query' do
+              expect(subject).to eq [user1_row]
+            end
+
+            context 'when the tracking ID does not exist' do
+              let(:query) { '99999' }
+
+              it_behaves_like :no_results
+            end
+          end
+        end
+      end
+    end
+
+    describe '#user_adoption_rate' do
+      let(:lookback) { 7 }
+
+      subject do
+        factory.users(
+          profile_only: false,
+          profile_id: profile.id,
+          user_id: user.id,
+          respect_blacklist: false,
+          adoption_lookback: lookback,
+          timezone: 'UTC',
+          include: {
+            scoring_profile_events: true,
+            overall_scored_events: true,
+            recently_scored_events: true
+          }
+        ).first&.symbolize_keys
+      end
+
+      context 'when the user does not exist' do
+        let(:user) { double(:user, id: 1) }
+
+        it 'is empty' do
+          expect(subject).to be_nil
+        end
+
+        context 'when the user exists and is active' do
+          let(:user) { fixtures.user('123').profiles(profile) }
+
+          before do
+            user.events_by_day(
+              page_view: [-1, -3, -8],
+              signed_up: [0],
+              ran_report: [-8],
+            ).events_all_time(
+              page_view: 3,
+              signed_up: 1,
+              ran_report: 1
+            )
+          end
+
+          context 'when the events are not scored events' do
+            it 'is a set of zero counts' do
+              expect(subject).to eq(
+                scoring_profile_events: 0,
+                overall_scored_events: 0,
+                recently_scored_events: 0
+              )
+            end
+          end
+
+          context 'when the events are scored events' do
+            before do
+              profile.weights(page_view: 1, signed_up: 10, ran_report: 100, setup_integration: 1000)
+            end
+
+            context 'when lookback is one week' do
+              it 'is a set of counts' do
+                expect(subject).to eq(
+                  scoring_profile_events: 4,
+                  overall_scored_events: 3,
+                  recently_scored_events: 2 # page_view + signed_up
+                )
+              end
+            end
+
+            context 'when lookback is 30 days' do
+              let(:lookback) { 30 }
+
+              it 'is a set of counts' do
+                expect(subject).to eq(
+                  scoring_profile_events: 4,
+                  overall_scored_events: 3,
+                  recently_scored_events: 3 # page_view + signed_up + ran_report
+                )
+              end
+            end
+
+            context 'when lookback is today only' do
+              let(:lookback) { 0 }
+
+              it 'is a set of counts' do
+                expect(subject).to eq(
+                  scoring_profile_events: 4,
+                  overall_scored_events: 3,
+                  recently_scored_events: 1 # signed_up
+                )
+              end
+
+              context 'when the user is blacklisted' do
+                before { user.blacklist }
+
+                it 'is included in results' do
+                  expect(subject).to eq(
+                    scoring_profile_events: 4,
+                    overall_scored_events: 3,
+                    recently_scored_events: 1
+                  )
+                end
+              end
+
+              context 'when the user is part of a blacklisted group' do
+                before { fixtures.group('acme').users(user).blacklist }
+
+                it 'is included in results' do
+                  expect(subject).to eq(
+                    scoring_profile_events: 4,
+                    overall_scored_events: 3,
+                    recently_scored_events: 1
+                  )
+                end
+              end
+            end
+          end
+        end
+      end
+    end
+  end
+end

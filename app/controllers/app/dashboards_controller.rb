@@ -2,10 +2,6 @@ module App
   class DashboardsController < KmAuthenticatedController
     load_resource :score
 
-    MIN_SCORE_CHANGE = 0.1 # include >= 10% as red hot, and <= -10% as ice cold
-
-    DEFAULT_LIMIT = 5
-
     def index
       authorize! :read, @score
 
@@ -19,66 +15,16 @@ module App
         new_accounts: default_segments['✨ New accounts']&.id,
       }
 
+      # FIXME: this query hasn't been ported yet
       ReportingDB::Connection.for_product(@score.product)  do |db|
         @over_time = db.score_over_time(@score.id, lookback: @score.lookback)
-
-        @total_score = @over_time.blank? ? 0 : @over_time.first['total_score']
-        @average_score = @over_time.blank? ? 0 : @over_time.first['avg_score']
-        @active_users = @over_time.blank? ? 0 : @over_time.first['active_users']
-        @active_accounts = @over_time.blank? ? 0 : @over_time.first['active_groups']
-        @count = @over_time.blank? ? 0 : @over_time.first['active_users']
       end
-    end
 
-    private
-
-    def query_params
-      {
-        profile_id: @score.id,
-        order_by: 'score',
-        desc: true,
-        limit: DEFAULT_LIMIT
-      }
-    end
-
-    def user_params
-      query_params.merge(
-        profile_users_only: true,
-        include: {
-          id: true,
-          tracking_id: true,
-          name: true,
-          email: true,
-          display_name: true,
-          score: true,
-          score_change: true
-        }
-      )
-    end
-
-    def group_params
-      query_params.merge(
-        profile_groups_only: true,
-        include: {
-          id: true,
-          tracking_id: true,
-          name: true,
-          score: true,
-          score_change: true
-        }
-      )
-    end
-
-    def split_red_hot_ice_cold(results)
-      rows = results.all
-
-      red_hot = rows.select { |row| row['score_change'].positive? }
-      ice_cold = rows.select { |row| row['score_change'].negative? }
-
-      top_red_hot = red_hot.slice(0, DEFAULT_LIMIT) || []
-      top_ice_cold = ice_cold.reverse.slice(0, DEFAULT_LIMIT) || []
-
-      [top_red_hot, top_ice_cold]
+      @total_score = @over_time.blank? ? 0 : @over_time.first['total_score']
+      @average_score = @over_time.blank? ? 0 : @over_time.first['avg_score']
+      @active_users = @over_time.blank? ? 0 : @over_time.first['active_users']
+      @active_accounts = @over_time.blank? ? 0 : @over_time.first['active_groups']
+      @count = @over_time.blank? ? 0 : @over_time.first['active_users']
     end
   end
 end

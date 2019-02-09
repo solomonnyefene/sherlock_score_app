@@ -1,16 +1,9 @@
 module ReportingDB
   class Connection
-    include ActiveUserQueries
     include ActiveUsersQueries
     include EventsQueries
     include ParticleQueries
-    include ScoresQueries
     include SegmentsQueries
-    include SlackbotQueries
-    include TraitQueries
-    include GroupQueries
-    include IntegrationWorkerQueries
-    include UserQueries
     include OverTimeQueries
     include UtilQueries
 

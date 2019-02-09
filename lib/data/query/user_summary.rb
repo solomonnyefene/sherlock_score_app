@@ -6,7 +6,7 @@ module Query
       {
         # Whether to filter out users that aren't part of the profile. If this is false,
         # users outside the profile are included but have NULL scores
-        profile_users_only: false,
+        profile_only: false,
 
         # Profile ID to use when fetching scores and other profile-scoped calculations (e.g. last_seen)
         profile_id: nil,
@@ -33,9 +33,6 @@ module Query
 
         # Optional field to group by
         group_by: nil,
-
-        # If a user did events for the first time within the specified lookback period they are considered new
-        new_lookback: 0,
 
         # Fields to include in the output
         include: {
@@ -115,7 +112,7 @@ module Query
 
     def from
       user_query = Users.new(
-        profile_users_only: @options[:profile_users_only],
+        profile_only: @options[:profile_only],
         profile_id: @options[:profile_id],
         active: @options[:active],
         segment_id: @options[:segment_id],
@@ -124,7 +121,6 @@ module Query
         respect_user_blacklist: @options[:respect_user_blacklist],
         respect_group_blacklist: @options[:respect_group_blacklist],
         adoption_lookback: @options[:adoption_lookback],
-        new_lookback: @options[:new_lookback],
         timezone: @options[:timezone],
         name_trait: @options[:name_trait],
         implicit_sort: false,

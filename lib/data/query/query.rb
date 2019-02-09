@@ -10,6 +10,7 @@ module Query
       @args = []
       @sql = Builder.build(
         select: select,
+        distinct: @options[:distinct],
         from: from,
         joins: joins,
         where: where,

@@ -16,7 +16,7 @@ import { track } from 'util/track';
 const path = ({ id, scoresStore }) => {
   const scoreId = scoresStore.currentScoreId;
 
-  return `/app/scores/${scoreId}/active_users/${id}`;
+  return `/app/scores/${scoreId}/users/${id}`;
 };
 
 const shouldUpdate = (prevProps, props) => (

@@ -98,7 +98,7 @@ export default ({
     );
     mappedTraits = mappedTraits
       .concat(filteredAccountTraits)
-      .filter(trait => trait.value || trait.lastValue);
+      .filter(trait => trait.value);
   }
 
   return <TraitList traits={mappedTraits} />;

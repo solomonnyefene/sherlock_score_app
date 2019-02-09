@@ -7,90 +7,190 @@ module App
     DEFAULT_LOOKBACK = 7
 
     load_resource :score, parent: true
-    before_action :map_active_users_segment, only: [:index, :stats, :breakdown]
+    before_action :map_active_users_segment, only: %i[index stats]
 
     def index
       authorize! :read, @score
 
-      ReportingDB::Connection.for_product(@score.product) do |db|
-        @total = db.count_users(
-          segment_id: @segment_id,
-          active_users: @active_users,
-          profile_id: @score.id,
-          group_id: params[:account_id]
-        )
-        @sort_params = sort_params
-        @user_list = db.users(
+      @score.product.query do |query|
+        group_id = params[:account_id]
+
+        @user_list = query.users(
+          profile_only: true,
           profile_id: @score.id,
           segment_id: @segment_id,
-          active_users: @active_users,
-          group_id: params[:account_id],
-          **@sort_params
-        )
+          group_id: group_id,
+          respect_group_blacklist: group_id.nil?,
+          active: @active_users,
+          include: {
+            id: true,
+            tracking_id: true,
+            score: true,
+            score_yesterday: true,
+            score_last_period: true,
+            score_change: true,
+            first_seen: true,
+            last_seen: true,
+            name: true,
+            email: true,
+            display_name: true
+          },
+          **sort_params
+        ).all
+
+        @total = query.user_summary(
+          profile_only: true,
+          profile_id: @score.id,
+          segment_id: @segment_id,
+          group_id: group_id,
+          active: @active_users,
+          include: {
+            total_users: true
+          }
+        ).pluck_first('total_users')
+      end
+    end
+
+    def show
+      authorize! :read, @score
+
+      user_id = params.require(:id)
+
+      @score.product.query do |query|
+        @user = query.users(
+          profile_only: false,
+          profile_id: @score.id,
+          user_id: user_id,
+          respect_blacklist: false,
+          adoption_lookback: @score.lookback,
+          include: {
+            id: true,
+            tracking_id: true,
+            score: true,
+            score_change: true,
+            email: true,
+            first_seen: true,
+            last_seen: true,
+            overall_scored_events: true,
+            recently_scored_events: true,
+            scoring_profile_events: true,
+            group_id: true,
+            blacklisted: true,
+            segments: true
+          }
+        ).first&.symbolize_keys
+
+        if @user
+          @user_group_name = query.groups(
+            profile_only: false,
+            group_id: @user[:group_id],
+            respect_blacklist: false,
+            include: { name: true }
+          ).pluck_first('name')
+
+          @traits = query.traits(
+            scope: :user,
+            id: user_id,
+            include: {
+              name: true,
+              value: true
+            }
+          ).all
+        end
+      end
+
+      if @user
+        @segments = @score.segments.where(id: @user[:segments].to_s.split(','))
+
+        # FIXME: this query hasn't been ported yet
+        ReportingDB::Connection.for_product(@score.product) do |db|
+          @score_over_time = db.score_over_time_for_user(@score.id, user_id)
+        end
+      else
+        render_error(status: 404, messages: ['User not found.'])
       end
     end
 
     def stats
       authorize! :read, @score
 
-      ReportingDB::Connection.for_product(@score.product) do |db|
-        @total_users = db.count_users(
-          segment_id: @segment_id,
-          active_users: @active_users,
-          profile_id: @score.id
-        )
-        new_users_today = db.count_new_users(
+      @score.product.query do |query|
+        @summary = query.user_summary(
+          profile_only: true,
           profile_id: @score.id,
-          segment_id: @segment_id
-        )
-        @total_users_yesterday = @total_users - new_users_today
-        @stats = db.user_stats(
-          @score.id,
-          @score.lookback,
           segment_id: @segment_id,
-          active_users: @active_users
-        )
+          active: @active_users,
+          adoption_lookback: @score.lookback,
+          include: {
+            total_users: true,
+            new_users: true,
+            active_users: true,
+            active_users_yesterday: true,
+            avg_score: true,
+            avg_score_yesterday: true,
+            avg_unique_events: true,
+            avg_overall_adoption_rate: true,
+            avg_adoption_rate: true
+          }
+        ).first&.symbolize_keys
 
-        @default_stats = {}
-        if @segment_id
-          @default_total_users = db.count_users(profile_id: @score.id)
-          @default_stats = db.user_stats(@score.id, @score.lookback)
-        end
+        @default_summary = if @segment_id
+                             query.user_summary(
+                               profile_only: true,
+                               profile_id: @score.id,
+                               adoption_lookback: @score.lookback,
+                               include: {
+                                 total_users: true,
+                                 active_users: true,
+                                 avg_score: true,
+                                 avg_overall_adoption_rate: true,
+                                 avg_adoption_rate: true
+                               }
+                             ).first&.symbolize_keys
+                           else
+                             @default_summary = {}
+                           end
       end
     end
 
     def segments
       authorize! :read, @score
 
+      @score.product.query do |query|
+        @summary = query.user_summary(
+          profile_only: true,
+          profile_id: @score.id,
+          include: {
+            total_users: true,
+            active_users: true
+          }
+        ).first&.symbolize_keys
+      end
+
+      # FIXME: this query hasn't been ported yet
       ReportingDB::Connection.for_product(@score.product) do |db|
         @segments = @score.segments
           .user
           .order(:id)
           .enrich_with_reporting_db_segments(db.segment_user_info(@score.id))
-
-        @total_users = db.count_users(profile_id: @score.id)
-        @total_active_users = db.count_users(
-          active_users: true,
-          profile_id: @score.id
-        )
       end
     end
 
     private
 
     def map_active_users_segment
-      @segment_id = params[:segment] === '-1' ? nil : params[:segment]
-      @active_users = params[:segment] === '-1'
+      @segment_id = params[:segment] == '-1' ? nil : params[:segment]
+      @active_users = params[:segment] == '-1'
     end
 
     def query_params
       params.permit(:limit, :offset, :order, :by).to_h.symbolize_keys
     end
 
-    def sort_params(default_by: DEFAULT_BY)
-      {
-        by: params[:by] || default_by,
-        order: params[:order] || DEFAULT_ORDER,
+    def sort_params
+      @sort_params ||= {
+        order_by: params[:by] || DEFAULT_BY,
+        desc: (params[:order] || DEFAULT_ORDER).casecmp('desc').zero?,
         limit: params[:limit] || DEFAULT_LIMIT,
         offset: params[:offset] || DEFAULT_OFFSET
       }

@@ -33,14 +33,13 @@ module Query
         # Whether to filter out groups that aren't part of the profile. A group is part of the
         # profile if it has at least one non-blacklisted user that's part of the profile. If this
         # is false, groups outside the profile are included but have NULL scores
-        profile_groups_only: false,
+        profile_only: false,
 
         # Only include active groups (with at least one active user)
         active: false,
 
-        # Only include new groups (where all *profile* users are new within the specified lookback)
+        # Only include new groups (where all *profile* users are new)
         new: false,
-        new_lookback: 0,
 
         # Profile ID to use when fetching scores and other profile-scoped calculations (e.g. last_seen)
         profile_id: nil,
@@ -71,9 +70,6 @@ module Query
 
         # Only include groups that are present in the specified semijoin query
         semijoin: nil,
-
-        # Only include groups who have an absolute score change >= min_score_change
-        min_score_change: nil,
 
         # Lookback to use when calculating adoption rate
         adoption_lookback: nil,
@@ -207,29 +203,28 @@ module Query
     def joins
       joins = []
 
-      if include?(*FIELDS_THAT_NEED_USERS) || options?(:active, :profile_groups_only,:min_score_change) || user_scoped_name?
+      if include?(*FIELDS_THAT_NEED_USERS) || options?(:active, :profile_only) || user_scoped_name?
         user_summary = UserSummary.new(
-          profile_users_only: @options[:profile_groups_only],
+          profile_only: @options[:profile_only],
           profile_id: @options[:profile_id],
           group_id: @options[:group_id],
           respect_blacklist: @options[:respect_blacklist],
           respect_user_blacklist: @options[:respect_user_blacklist],
           respect_group_blacklist: false, # handled elsewhere
-          new_lookback: @options[:new_lookback],
           name_trait: @options[:name_trait],
           timezone: @options[:timezone],
           group_by: :group_id,
           include: {
             total_users: include?(:total_users),
-            profile_users: include?(:profile_users) || options?(:profile_groups_only, :new),
+            profile_users: include?(:profile_users) || options?(:profile_only, :new),
             new_users: include?(:new_users) || @options[:new],
             active_users: include?(:active_users, :active_user_percentage) || @options[:active],
             active_users_yesterday: include?(:active_users_yesterday, :active_user_percentage_yesterday),
             name: user_scoped_name? && (include?(:name) || @options[:matches]),
             total_score: include?(:total_score),
             total_score_yesterday: include?(:total_score_yesterday),
-            avg_score: include?(:score, :score_change) || @options[:min_score_change],
-            avg_score_yesterday: include?(:score_yesterday, :score_change) || @options[:min_score_change],
+            avg_score: include?(:score, :score_change),
+            avg_score_yesterday: include?(:score_yesterday, :score_change),
             avg_score_last_period: include?(:score_last_period),
             first_seen: include?(:first_seen),
             last_seen: include?(:last_seen)
@@ -265,7 +260,7 @@ module Query
         @args << @options[:profile_id]
 
         @args << @options[:event_id]
-        event_lookback = @options[:event_lookback]
+        event_lookback = @options[:event_lookback].to_i
 
         if event_lookback
           @args << event_lookback
@@ -370,7 +365,7 @@ module Query
       end
 
       where << 'user_summary.active_users > 0' if @options[:active]
-      where << 'user_summary.profile_users > 0' if @options[:profile_groups_only]
+      where << 'user_summary.profile_users > 0' if @options[:profile_only]
 
       if @options[:new]
         where << 'user_summary.new_users > 0'
@@ -378,11 +373,6 @@ module Query
       end
 
       where << 'event_count.count > 0' if @options[:event_id]
-
-      if @options[:min_score_change]
-        @args << @options[:min_score_change]
-        where << "ABS(#{score_change}) >= ?"
-      end
 
       where
     end

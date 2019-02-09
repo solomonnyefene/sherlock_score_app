@@ -6,24 +6,29 @@ module Query
     end
 
     def users(**options)
-      wrap(Users.new(@defaults.merge(options)))
+      wrap(Users, options)
     end
 
     def user_summary(**options)
-      wrap(UserSummary.new(@defaults.merge(options)))
+      wrap(UserSummary, options)
     end
 
     def groups(**options)
-      wrap(Groups.new(@defaults.merge(options)))
+      wrap(Groups, options)
     end
 
     def group_summary(**options)
-      wrap(GroupSummary.new(@defaults.merge(options)))
+      wrap(GroupSummary, options)
+    end
+
+    def traits(**options)
+      wrap(Traits, options)
     end
 
     private
 
-    def wrap(query)
+    def wrap(klass, options)
+      query = klass.new(@defaults.merge(options))
       Wrapper.new(@connection, query)
     end
 
