@@ -3,7 +3,8 @@ module ReportingDB
     include Snippets
 
     def user_trait_values(trait_name, search)
-      ::Query::Factory.new(self).user_traits(
+      ::Query::Factory.new(self).traits(
+        scope: :user,
         distinct: true,
         name: trait_name,
         matches: search,
@@ -15,7 +16,8 @@ module ReportingDB
     end
 
     def group_trait_values(trait_name, search)
-      ::Query::Factory.new(self).group_traits(
+      ::Query::Factory.new(self).traits(
+        scope: :group,
         distinct: true,
         name: trait_name,
         matches: search,

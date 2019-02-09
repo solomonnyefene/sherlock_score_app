@@ -29,6 +29,17 @@ module Query
       wrap(GroupTraits, options)
     end
 
+    def traits(scope:, **options)
+      scope = scope.to_sym
+      if scope == :group || scope == :account
+        group_traits(**options)
+      elsif scope == :user
+        user_traits(**options)
+      else
+        raise 'invalid scope'
+      end
+    end
+
     private
 
     def wrap(klass, options)
