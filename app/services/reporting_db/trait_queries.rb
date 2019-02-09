@@ -2,32 +2,6 @@ module ReportingDB
   module TraitQueries
     include Snippets
 
-    def user_trait_values(trait_name, search)
-      ::Query::Factory.new(self).traits(
-        scope: :user,
-        distinct: true,
-        name: trait_name,
-        matches: search,
-        include: {
-          value: true
-        },
-        limit: 10
-      ).pluck('value')
-    end
-
-    def group_trait_values(trait_name, search)
-      ::Query::Factory.new(self).traits(
-        scope: :group,
-        distinct: true,
-        name: trait_name,
-        matches: search,
-        include: {
-          value: true
-        },
-        limit: 10
-      ).pluck('value')
-    end
-
     def traits_for_group(group_id)
       ::Query::Factory.new(self).group_traits(
         distinct: true,
