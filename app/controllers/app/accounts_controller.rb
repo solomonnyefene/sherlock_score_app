@@ -80,11 +80,7 @@ module App
               name: true,
               value: true
             }
-          ).map do |row|
-            # FIXME: don't use camelCase here..
-            row['lastValue'] = row.delete('value')
-            row
-          end
+          ).all
         end
       end
 
