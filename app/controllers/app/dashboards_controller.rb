@@ -13,8 +13,6 @@ module App
         ice_cold_accounts: default_segments['❄️ Ice cold accounts']&.id,
         new_users: default_segments['✨ New users']&.id,
         new_accounts: default_segments['✨ New accounts']&.id,
-        most_engaged: default_segments['Most engaged']&.id,
-        most_engaged_accounts: default_segments['Most engaged - accounts']&.id,
       }
 
       ReportingDB::Connection.for_product(@score.product)  do |db|

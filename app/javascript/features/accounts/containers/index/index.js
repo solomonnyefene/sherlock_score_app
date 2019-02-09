@@ -4,6 +4,7 @@ import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import { withRouter } from 'react-router-dom';
 import get from 'lodash/get';
 import find from 'lodash/find';
+import QueryString from 'query-string';
 import { injectStores } from 'lib/stores';
 
 import Stats from 'features/accounts/containers/index/stats';
@@ -56,18 +57,21 @@ class Accounts extends React.Component {
     }).isRequired
   };
 
-  state = {
-
-  };
-
   constructor (props) {
     super(props);
 
-    const selectedSegmentId = get(props, 'location.state.selectedSegmentId', -1);
+    if(!this.props.location.search || !QueryString.parse(this.props.location.search).segment) {
+      this.props.history.push({
+        pathname: `/scores/${this.props.scoresStore.currentScoreId}/accounts`,
+        search: `?segment=active`
+      });
+
+      return;
+    }
+
     const showSettings = get(props, 'location.state.configureAccounts', false);
 
     this.state = {
-      selectedSegmentId,
       showSettings,
       showFilters: false,
       showCreateSegment: false,
@@ -104,10 +108,22 @@ class Accounts extends React.Component {
     }
 
     this.setState({
-      selectedSegmentId: id,
       showFilters: false,
       showCreateSegment: false,
-    })
+    });
+
+    let parsedId = id;
+    switch(id) {
+      case null:
+        parsedId = 'all'; break;
+      case -1:
+        parsedId = 'active';
+    }
+
+    this.props.history.push({
+      pathname: `/scores/${this.props.scoresStore.currentScoreId}/accounts`,
+      search: `?segment=${parsedId}`
+    });
   };
 
   onCreateSegment = id => {
@@ -130,10 +146,9 @@ class Accounts extends React.Component {
   };
 
   onDeleteSegment = () => {
-    const { selectedSegmentId } = this.state;
     const { segmentsStore } = this.props;
 
-    segmentsStore.segments.deleteSegment(selectedSegmentId).then(() => {
+    segmentsStore.segments.deleteSegment(this.selectedSegmentId).then(() => {
       track('Account segment deleted');
       this.onSelectSegment(null);
       this.props.reload();
@@ -141,27 +156,22 @@ class Accounts extends React.Component {
   };
 
   getSelectedSegmentName = () => {
-    const { selectedSegmentId } = this.state;
     const { segments } = this.props.lookup || {};
 
-    if (selectedSegmentId === null) {
+    if (this.selectedSegmentId === null) {
       return 'All accounts';
-    } else if (selectedSegmentId === -1) {
+    } else if (this.selectedSegmentId === -1) {
       return 'All active accounts'
     } else {
-      const segment = find(segments, seg => seg.id === selectedSegmentId);
+      const segment = find(segments, seg => seg.id === this.selectedSegmentId);
       return segment ? segment.name : '-';
     }
   };
 
   getActions = () => {
-    const {
-      showFilters,
-      selectedSegmentId,
-    } = this.state;
-
+    const { showFilters } = this.state;
     const { segments } = this.props.lookup || {};
-    const segment = find(segments, { id: selectedSegmentId });
+    const segment = find(segments, { id: this.selectedSegmentId });
     const isRegularSegment = segment && !segment.default;
 
     const options = [
@@ -209,11 +219,41 @@ class Accounts extends React.Component {
     this.resetPagination = fn;
   };
 
+  onAddSegment = () => {
+    this.setState({
+      showCreateSegment: true,
+    });
+
+    this.props.history.push({
+      pathname: `/scores/${this.props.scoresStore.currentScoreId}/accounts`,
+    });
+  };
+
+  get selectedSegmentId() {
+    if (!this.props.location.search) {
+      return -1;
+    }
+    
+    const query = QueryString.parse(this.props.location.search);
+    
+    if (!query || !query.segment) {
+      return -1;
+    }
+    
+    switch(query.segment) {
+      case 'all':
+        return null;
+      case 'active':
+        return -1;
+    }
+
+    return parseInt(query.segment);
+  }
+
   renderContent() {
     const {
       showFilters,
       showCreateSegment,
-      selectedSegmentId,
     } = this.state;
 
     const {
@@ -226,7 +266,7 @@ class Accounts extends React.Component {
       return (
         <Edit
           simplified
-          id={`${selectedSegmentId}`}
+          id={`${this.selectedSegmentId}`}
           product={this.props.product}
           onSave={this.onCreateSegment}
           titleComponent={
@@ -250,26 +290,29 @@ class Accounts extends React.Component {
       );
     }
 
+    const { by } = QueryString.parse(this.props.location.search);
+
     return (
       <React.Fragment>
         <SegmentTitle
           title={this.getSelectedSegmentName()}
           actions={this.getActions()}
         />
-        <Stats segment={selectedSegmentId} />
+        <Stats segment={this.selectedSegmentId} />
         <Card className={styles.tableCard}>
           <TabbedView>
             <TabbedView.View tab="accounts" label="Accounts">
               <AccountsTable
-                segment={selectedSegmentId}
+                segment={this.selectedSegmentId}
                 registerResetPaginationFn={this.registerResetFn}
+                by={by}
               />
             </TabbedView.View>
             <TabbedView.View tab="activity" label="Segment Adoption">
               <ActivityTable
                 scope="group"
                 segments={segments}
-                segmentId={selectedSegmentId}
+                segmentId={this.selectedSegmentId}
                 totalCount={total_groups}
                 totalActiveCount={total_active_groups}
               />
@@ -283,10 +326,7 @@ class Accounts extends React.Component {
   render() {
     const { product } = this.props;
     const { segments, total_groups, total_active_groups } = this.props.lookup || {};
-    const {
-      showSettings,
-      selectedSegmentId,
-    } = this.state;
+    const { showSettings } = this.state;
 
     const needsMapping = (
       !product.get('account_id_mapping') ||
@@ -328,14 +368,11 @@ class Accounts extends React.Component {
             <SegmentsMenu
               scope="accounts"
               segments={segments}
-              selectedSegmentId={selectedSegmentId}
+              selectedSegmentId={this.selectedSegmentId}
               onSelectSegment={this.onSelectSegment}
               totalCount={total_groups}
               totalActiveCount={total_active_groups}
-              onAdd={() => this.setState({
-                showCreateSegment: true,
-                selectedSegmentId: null,
-              })}
+              onAdd={this.onAddSegment}
             />
           </div>
           <div className={styles.right}>

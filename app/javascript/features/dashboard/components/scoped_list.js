@@ -55,12 +55,12 @@ export default class ScopedList extends React.Component {
           ))}
         </div>
         <div className={styles.table}>
-          { view.segmentId && <ScopedListView view={view} /> }
+          { (view.segmentId || view.url) && <ScopedListView view={view} /> }
         </div>
         <div className={styles.seeAll}>
           <Link to={{
             pathname: `/scores/${scoreId}/${view.account ? 'accounts' : 'users'}`,
-            state: { selectedSegmentId: view.segmentId }
+            search: view.seeAll ? view.seeAll : `?segment=${view.segmentId}`,
           }}>
             See all
           </Link>
