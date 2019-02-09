@@ -2,14 +2,6 @@ module ReportingDB
   module TraitQueries
     include Snippets
 
-    def trait_values(scope, trait_name, search)
-      if scope == 'group'
-        group_trait_values(trait_name, search)
-      else
-        user_trait_values(trait_name, search)
-      end
-    end
-
     def user_trait_values(trait_name, search)
       query(%[
         SELECT DISTINCT(last_value) AS value
