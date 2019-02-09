@@ -3,13 +3,15 @@ module ReportingDB
     include Snippets
 
     def user_trait_values(trait_name, search)
-      query(%[
-        SELECT DISTINCT(last_value) AS value
-        FROM user_traits_with_values
-        WHERE trait_name = ?
-          AND LOWER(last_value) LIKE CONCAT('%', ?, '%')
-        LIMIT 10
-      ], trait_name, search.downcase).pluck('value')
+      ::Query::Factory.new(self).user_traits(
+        distinct: true,
+        name: trait_name,
+        matches: search,
+        include: {
+          value: true
+        },
+        limit: 10
+      ).pluck('value')
     end
 
     def group_trait_values(trait_name, search)
@@ -35,13 +37,14 @@ module ReportingDB
     end
 
     def traits_for_user(user_id)
-      query(%[
-        SELECT
-          trait_name name,
-          last_value value
-        FROM user_traits_with_values
-        WHERE user_id = ?
-      ], user_id).to_a
+      ::Query::Factory.new(self).user_traits(
+        distinct: true,
+        user_id: user_id,
+        include: {
+          name: true,
+          value: true
+        }
+      ).all
     end
   end
 end
