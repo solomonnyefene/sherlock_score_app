@@ -86,7 +86,6 @@ RSpec.describe Query::GroupTraits do
     describe '#traits_for_group' do
       subject do
         factory.group_traits(
-          distinct: true,
           group_id: group.id,
           include: {
             name: true,

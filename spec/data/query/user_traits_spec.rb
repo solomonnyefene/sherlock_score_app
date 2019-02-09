@@ -86,7 +86,6 @@ RSpec.describe Query::UserTraits do
     describe '#traits_for_user' do
       subject do
         factory.user_traits(
-          distinct: true,
           user_id: user.id,
           include: {
             name: true,

@@ -4,7 +4,6 @@ module ReportingDB
 
     def traits_for_group(group_id)
       ::Query::Factory.new(self).group_traits(
-        distinct: true,
         group_id: group_id,
         include: {
           name: true,
@@ -19,7 +18,6 @@ module ReportingDB
 
     def traits_for_user(user_id)
       ::Query::Factory.new(self).user_traits(
-        distinct: true,
         user_id: user_id,
         include: {
           name: true,
