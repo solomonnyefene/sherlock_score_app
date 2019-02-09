@@ -375,8 +375,6 @@ RSpec.describe 'POST /webhooks/slack/action' do
         before do
           profile = fixtures.profile(score.id)
 
-          profile.weights({ event => 1 })
-
           user
             .traits(created_at: (Time.now.utc - 2.day).iso8601)
             .segment(profile, segment.id)
@@ -401,7 +399,7 @@ RSpec.describe 'POST /webhooks/slack/action' do
                     '',
                     'Segments: Foobar',
                     'Tenure: 2 days',
-                    'Last active: 1 day ago',
+                    'Last active: Unknown ¯\\_(ツ)_/¯',
                     '',
                     '*Activity* _(last 7 days)_',
                     ' - visited site: 1 time',
