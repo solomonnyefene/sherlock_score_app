@@ -4,7 +4,6 @@ module ReportingDB
     include EventsQueries
     include ParticleQueries
     include SegmentsQueries
-    include TraitQueries
     include OverTimeQueries
     include UtilQueries
 
