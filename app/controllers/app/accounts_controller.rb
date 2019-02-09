@@ -72,15 +72,28 @@ module App
             segments: true
           }
         ).first&.symbolize_keys
+
+        if @account
+          @traits = query.group_traits(
+            group_id: group_id,
+            include: {
+              name: true,
+              value: true
+            }
+          ).map do |row|
+            # FIXME: don't use camelCase here..
+            row['lastValue'] = row.delete('value')
+            row
+          end
+        end
       end
 
       if @account
         @segments = @score.segments.where(id: @account[:segments].to_s.split(','))
 
-        # FIXME: these queries haven't been ported yet
+        # FIXME: this query hasn't been ported yet
         ReportingDB::Connection.for_product(@score.product) do |db|
           @score_over_time = db.score_over_time_for_account(@score.id, group_id)
-          @traits = db.traits_for_group(group_id)
         end
       else
         render_error(status: 404, messages: ['Account not found.'])

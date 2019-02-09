@@ -85,16 +85,23 @@ module App
             respect_blacklist: false,
             include: { name: true }
           ).pluck_first('name')
+
+          @traits = query.user_traits(
+            user_id: user_id,
+            include: {
+              name: true,
+              value: true
+            }
+          ).all
         end
       end
 
       if @user
         @segments = @score.segments.where(id: @user[:segments].to_s.split(','))
 
-        # FIXME: these queries haven't been ported yet
+        # FIXME: this query hasn't been ported yet
         ReportingDB::Connection.for_product(@score.product) do |db|
           @score_over_time = db.score_over_time_for_user(@score.id, user_id)
-          @traits = db.traits_for_user(user_id)
         end
       else
         render_error(status: 404, messages: ['User not found.'])
