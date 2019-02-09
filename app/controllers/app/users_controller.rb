@@ -16,7 +16,7 @@ module App
         group_id = params[:account_id]
 
         @user_list = query.users(
-          profile_users_only: true,
+          profile_only: true,
           profile_id: @score.id,
           segment_id: @segment_id,
           group_id: group_id,
@@ -39,7 +39,7 @@ module App
         ).all
 
         @total = query.user_summary(
-          profile_users_only: true,
+          profile_only: true,
           profile_id: @score.id,
           segment_id: @segment_id,
           group_id: group_id,
@@ -58,6 +58,7 @@ module App
 
       @score.product.query do |query|
         @user = query.users(
+          profile_only: false,
           profile_id: @score.id,
           user_id: user_id,
           respect_blacklist: false,
@@ -81,6 +82,7 @@ module App
 
         if @user
           @user_group_name = query.groups(
+            profile_only: false,
             group_id: @user[:group_id],
             respect_blacklist: false,
             include: { name: true }
@@ -114,7 +116,7 @@ module App
 
       @score.product.query do |query|
         @summary = query.user_summary(
-          profile_users_only: true,
+          profile_only: true,
           profile_id: @score.id,
           segment_id: @segment_id,
           active: @active_users,
@@ -134,7 +136,7 @@ module App
 
         @default_summary = if @segment_id
                              query.user_summary(
-                               profile_users_only: true,
+                               profile_only: true,
                                profile_id: @score.id,
                                adoption_lookback: @score.lookback,
                                include: {
@@ -156,7 +158,7 @@ module App
 
       @score.product.query do |query|
         @summary = query.user_summary(
-          profile_users_only: true,
+          profile_only: true,
           profile_id: @score.id,
           include: {
             total_users: true,

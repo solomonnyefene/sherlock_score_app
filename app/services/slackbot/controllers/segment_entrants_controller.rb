@@ -163,7 +163,7 @@ module Slackbot
             subjects = product.query do |query|
                          if segment.user_scoped?
                            query.users(
-                             profile_users_only: true,
+                             profile_only: true,
                              user_id: new_entrants,
                              respect_blacklist: false,
                              include: {
@@ -183,7 +183,7 @@ module Slackbot
                            ).all
                          else
                            query.groups(
-                             profile_groups_only: true,
+                             profile_only: true,
                              group_id: new_entrants,
                              respect_group_blacklist: false,
                              include: {

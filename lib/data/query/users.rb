@@ -20,7 +20,7 @@ module Query
       {
         # Whether to filter out users that aren't part of the profile. If this is false,
         # users outside the profile are included but have NULL scores
-        profile_users_only: false,
+        profile_only: false,
 
         # Only include active users (with current score > 0)
         active: false,
@@ -107,7 +107,7 @@ module Query
     def check
       super
 
-      if include?(*FIELDS_THAT_NEED_PROFILE) || options?(:active, :segment_id, :profile_users_only)
+      if include?(*FIELDS_THAT_NEED_PROFILE) || options?(:active, :segment_id, :profile_only)
         raise 'a profile ID is required' unless @options[:profile_id]
       end
 
@@ -185,10 +185,10 @@ module Query
     def joins
       joins = []
 
-      if @options[:profile_users_only] || include?(:profile_id)
+      if @options[:profile_only] || include?(:profile_id)
         @args << @options[:profile_id]
         joins << %(
-          #{@options[:profile_users_only] ? 'INNER' : 'LEFT'} JOIN profile_users
+          #{@options[:profile_only] ? 'INNER' : 'LEFT'} JOIN profile_users
              ON profile_users.user_id = users.id
             AND profile_users.profile_id = ?
         )

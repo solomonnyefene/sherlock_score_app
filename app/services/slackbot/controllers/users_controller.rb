@@ -7,7 +7,7 @@ module Slackbot
         if product && score
           results = product.query do |query|
             query.users(
-              profile_users_only: true,
+              profile_only: true,
               profile_id: score.id,
               active: true,
               include: {
@@ -41,7 +41,7 @@ module Slackbot
         if product && score
           results = product.query do |query|
             query.users(
-              profile_users_only: true,
+              profile_only: true,
               profile_id: score.id,
               matches: user_query,
               respect_blacklist: false,

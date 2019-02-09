@@ -12,7 +12,7 @@ RSpec.describe Query::UserSummary do
 
       subject do
         factory.user_summary(
-          profile_users_only: true,
+          profile_only: true,
           profile_id: profile.id,
           adoption_lookback: lookback,
           segment_id: options[:segment_id],
@@ -206,7 +206,7 @@ RSpec.describe Query::UserSummary do
 
       subject do
         factory.user_summary(
-          profile_users_only: true,
+          profile_only: true,
           profile_id: profile.id,
           segment_id: options[:segment_id],
           group_id: options[:group_id],
@@ -324,7 +324,7 @@ RSpec.describe Query::UserSummary do
 
       subject do
         factory.user_summary(
-          profile_users_only: true,
+          profile_only: true,
           profile_id: profile.id,
           segment_id: options[:segment_id],
           group_id: options[:group_id],

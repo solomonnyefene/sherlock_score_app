@@ -15,7 +15,7 @@ RSpec.describe Query::Users do
         factory.users(
           user_id: user.id,
           respect_blacklist: false,
-          profile_users_only: false,
+          profile_only: false,
           include: {
             group_id: true
           }
@@ -54,7 +54,7 @@ RSpec.describe Query::Users do
         factory.users(
           user_id: user.id,
           respect_blacklist: false,
-          profile_users_only: false,
+          profile_only: false,
           include: {
             first_seen: true
           }
@@ -159,7 +159,7 @@ RSpec.describe Query::Users do
     describe '#user_last_seen' do
       subject do
         factory.users(
-          profile_users_only: false,
+          profile_only: false,
           user_id: user.id,
           respect_blacklist: false,
           profile_id: profile.id,
@@ -212,7 +212,7 @@ RSpec.describe Query::Users do
           user_id: user.id,
           respect_blacklist: false,
           profile_id: profile.id,
-          profile_users_only: false,
+          profile_only: false,
           include: {
             id: true,
             tracking_id: true,
@@ -298,7 +298,7 @@ RSpec.describe Query::Users do
 
       subject do
         factory.users(
-          profile_users_only: true,
+          profile_only: true,
           profile_id: profile.id,
           active: true,
           timezone: 'UTC',
@@ -435,7 +435,7 @@ RSpec.describe Query::Users do
 
       subject do
         factory.users(
-          profile_users_only: true,
+          profile_only: true,
           profile_id: profile.id,
           event_id: event_id,
           event_lookback: lookback,
@@ -663,7 +663,7 @@ RSpec.describe Query::Users do
     describe '#all_users' do
       subject do
         factory.users(
-          profile_users_only: true,
+          profile_only: true,
           profile_id: profile.id,
           include: {
             id: true,
@@ -747,7 +747,7 @@ RSpec.describe Query::Users do
     describe '#segments_by_user' do
       subject do
         factory.users(
-          profile_users_only: false,
+          profile_only: false,
           user_id: user.id,
           profile_id: profile.id,
           include: {
@@ -802,7 +802,7 @@ RSpec.describe Query::Users do
 
       subject do
         factory.users(
-          profile_users_only: false,
+          profile_only: false,
           profile_id: profile.id,
           semijoin: subquery,
           include: {
@@ -987,7 +987,7 @@ RSpec.describe Query::Users do
 
       subject do
         factory.users(
-          profile_users_only: true,
+          profile_only: true,
           profile_id: profile.id,
           matches: query,
           respect_blacklist: false,
@@ -1191,7 +1191,7 @@ RSpec.describe Query::Users do
       subject do
         factory.users(
           profile_id: profile.id,
-          profile_users_only: true,
+          profile_only: true,
           segment_id: options[:segment_id],
           group_id: options[:group_id],
           respect_group_blacklist: options[:group_id].nil?,
@@ -1518,7 +1518,7 @@ RSpec.describe Query::Users do
 
       subject do
         factory.users(
-          profile_users_only: false,
+          profile_only: false,
           profile_id: profile.id,
           matches: query,
           respect_blacklist: false,
@@ -1693,7 +1693,7 @@ RSpec.describe Query::Users do
 
       subject do
         factory.users(
-          profile_users_only: false,
+          profile_only: false,
           profile_id: profile.id,
           user_id: user.id,
           respect_blacklist: false,

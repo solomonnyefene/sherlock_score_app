@@ -13,7 +13,7 @@ RSpec.describe Query::Groups do
 
       let(:results) do
         factory.groups(
-          profile_groups_only: true,
+          profile_only: true,
           profile_id: profile.id,
           group_id: options[:group_id],
           respect_group_blacklist: options[:group_id].nil?,
@@ -356,7 +356,7 @@ RSpec.describe Query::Groups do
 
       let(:results) do
         factory.groups(
-          profile_groups_only: false,
+          profile_only: false,
           profile_id: profile.id,
           name_trait: display_trait,
           name_trait_scope: trait_scope,
@@ -590,7 +590,7 @@ RSpec.describe Query::Groups do
 
       subject do
         factory.groups(
-          profile_groups_only: false,
+          profile_only: false,
           profile_id: profile.id,
           group_id: group.id,
           adoption_lookback: lookback,
@@ -744,7 +744,7 @@ RSpec.describe Query::Groups do
 
       subject do
         factory.groups(
-          profile_groups_only: false,
+          profile_only: false,
           group_id: group.id,
           name_trait: display_trait,
           name_trait_scope: trait_scope,
@@ -828,7 +828,7 @@ RSpec.describe Query::Groups do
 
       let(:results) do
         factory.groups(
-          profile_groups_only: true,
+          profile_only: true,
           profile_id: profile.id,
           name_trait: display_trait,
           name_trait_scope: trait_scope,
@@ -1101,7 +1101,7 @@ RSpec.describe Query::Groups do
     describe '#count_active_users_for_group' do
       subject do
         factory.groups(
-          profile_groups_only: false,
+          profile_only: false,
           profile_id: profile.id,
           group_id: group.id,
           respect_group_blacklist: false,
@@ -1179,7 +1179,7 @@ RSpec.describe Query::Groups do
     describe '#count_total_users_for_group' do
       subject do
         factory.groups(
-          profile_groups_only: false,
+          profile_only: false,
           profile_id: profile.id,
           group_id: group.id,
           respect_group_blacklist: false,
@@ -1252,7 +1252,7 @@ RSpec.describe Query::Groups do
     describe '#group_first_seen' do
       subject do
         factory.groups(
-          profile_groups_only: false,
+          profile_only: false,
           respect_group_blacklist: false,
           group_id: group.id,
           include: {
@@ -1323,7 +1323,7 @@ RSpec.describe Query::Groups do
     describe '#group_last_seen' do
       subject do
         factory.groups(
-          profile_groups_only: false,
+          profile_only: false,
           profile_id: profile.id,
           group_id: group.id,
           respect_group_blacklist: false,
@@ -1406,7 +1406,7 @@ RSpec.describe Query::Groups do
 
       let(:results) do
         factory.groups(
-          profile_groups_only: true,
+          profile_only: true,
           profile_id: profile.id,
           name_trait: display_trait,
           name_trait_scope: trait_scope,
@@ -1550,7 +1550,7 @@ RSpec.describe Query::Groups do
 
       subject do
         factory.groups(
-          profile_groups_only: true,
+          profile_only: true,
           profile_id: profile.id,
           name_trait: display_trait,
           name_trait_scope: trait_scope,
@@ -1715,7 +1715,7 @@ RSpec.describe Query::Groups do
 
       subject do
         factory.groups(
-          profile_groups_only: false,
+          profile_only: false,
           user_id: group.id,
           profile_id: profile.id,
           include: {
@@ -1770,7 +1770,7 @@ RSpec.describe Query::Groups do
 
       let(:results) do
         factory.groups(
-          profile_groups_only: true,
+          profile_only: true,
           profile_id: profile.id,
           name_trait: display_trait,
           name_trait_scope: trait_scope,
@@ -1969,7 +1969,7 @@ RSpec.describe Query::Groups do
 
       let(:results) do
         factory.groups(
-          profile_groups_only: true,
+          profile_only: true,
           profile_id: profile.id,
           name_trait: display_trait,
           name_trait_scope: trait_scope,

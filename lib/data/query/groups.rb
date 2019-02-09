@@ -33,7 +33,7 @@ module Query
         # Whether to filter out groups that aren't part of the profile. A group is part of the
         # profile if it has at least one non-blacklisted user that's part of the profile. If this
         # is false, groups outside the profile are included but have NULL scores
-        profile_groups_only: false,
+        profile_only: false,
 
         # Only include active groups (with at least one active user)
         active: false,
@@ -203,9 +203,9 @@ module Query
     def joins
       joins = []
 
-      if include?(*FIELDS_THAT_NEED_USERS) || options?(:active, :profile_groups_only) || user_scoped_name?
+      if include?(*FIELDS_THAT_NEED_USERS) || options?(:active, :profile_only) || user_scoped_name?
         user_summary = UserSummary.new(
-          profile_users_only: @options[:profile_groups_only],
+          profile_only: @options[:profile_only],
           profile_id: @options[:profile_id],
           group_id: @options[:group_id],
           respect_blacklist: @options[:respect_blacklist],
@@ -216,7 +216,7 @@ module Query
           group_by: :group_id,
           include: {
             total_users: include?(:total_users),
-            profile_users: include?(:profile_users) || options?(:profile_groups_only, :new),
+            profile_users: include?(:profile_users) || options?(:profile_only, :new),
             new_users: include?(:new_users) || @options[:new],
             active_users: include?(:active_users, :active_user_percentage) || @options[:active],
             active_users_yesterday: include?(:active_users_yesterday, :active_user_percentage_yesterday),
@@ -365,7 +365,7 @@ module Query
       end
 
       where << 'user_summary.active_users > 0' if @options[:active]
-      where << 'user_summary.profile_users > 0' if @options[:profile_groups_only]
+      where << 'user_summary.profile_users > 0' if @options[:profile_only]
 
       if @options[:new]
         where << 'user_summary.new_users > 0'

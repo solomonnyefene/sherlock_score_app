@@ -15,15 +15,16 @@ module App
         new_accounts: default_segments['✨ New accounts']&.id,
       }
 
+      # FIXME: this query hasn't been ported yet
       ReportingDB::Connection.for_product(@score.product)  do |db|
         @over_time = db.score_over_time(@score.id, lookback: @score.lookback)
-
-        @total_score = @over_time.blank? ? 0 : @over_time.first['total_score']
-        @average_score = @over_time.blank? ? 0 : @over_time.first['avg_score']
-        @active_users = @over_time.blank? ? 0 : @over_time.first['active_users']
-        @active_accounts = @over_time.blank? ? 0 : @over_time.first['active_groups']
-        @count = @over_time.blank? ? 0 : @over_time.first['active_users']
       end
+
+      @total_score = @over_time.blank? ? 0 : @over_time.first['total_score']
+      @average_score = @over_time.blank? ? 0 : @over_time.first['avg_score']
+      @active_users = @over_time.blank? ? 0 : @over_time.first['active_users']
+      @active_accounts = @over_time.blank? ? 0 : @over_time.first['active_groups']
+      @count = @over_time.blank? ? 0 : @over_time.first['active_users']
     end
   end
 end

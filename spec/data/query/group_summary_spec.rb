@@ -16,7 +16,7 @@ RSpec.describe Query::GroupSummary do
 
       subject do
         results = factory.group_summary(
-          profile_groups_only: true,
+          profile_only: true,
           profile_id: profile.id,
           segment_id: options[:segment_id],
           active: options[:active_groups],
@@ -298,7 +298,7 @@ RSpec.describe Query::GroupSummary do
 
       subject do
         factory.group_summary(
-          profile_groups_only: true,
+          profile_only: true,
           profile_id: profile.id,
           segment_id: options[:segment_id],
           active: options[:active_groups],

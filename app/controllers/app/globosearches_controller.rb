@@ -10,7 +10,6 @@ module App
       @score.product.query do |query|
         @users = query.users(
           **search_params,
-          profile_users_only: false,
           include: {
             id: true,
             tracking_id: true,
@@ -23,7 +22,6 @@ module App
 
         @accounts = query.groups(
           **search_params,
-          profile_groups_only: false,
           include: {
             id: true,
             tracking_id: true,
@@ -46,6 +44,7 @@ module App
 
     def search_params
       {
+        profile_only: false,
         profile_id: @score.id,
         respect_blacklist: false,
         matches: params.require(:id),

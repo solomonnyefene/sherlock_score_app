@@ -24,7 +24,6 @@ module App
       product.query do |query|
         @top_users = query.users(
           **top_params,
-          profile_users_only: true,
           include: {
             id: true,
             tracking_id: true,
@@ -45,7 +44,6 @@ module App
 
         @top_accounts = query.groups(
           **top_params,
-          profile_groups_only: true,
           include: {
             id: true,
             name: true,
@@ -67,6 +65,7 @@ module App
 
     def top_params
       {
+        profile_only: true,
         profile_id: @score.id,
         event_id: @id,
         event_lookback: lookback,

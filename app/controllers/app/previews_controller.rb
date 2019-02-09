@@ -19,7 +19,6 @@ module App
         @score.product.query do |query|
           @preview = if @user_segment
                        query.users(
-                         profile_users_only: false,
                          include: {
                            id: true,
                            tracking_id: true,
@@ -35,7 +34,6 @@ module App
                        ).all
                      else
                        query.groups(
-                         profile_groups_only: false,
                          include: {
                            id: true,
                            name: true,
@@ -77,6 +75,7 @@ module App
 
     def preview_params
       {
+        profile_only: false,
         profile_id: score.id,
         semijoin: @filter_sql,
         order_by: 'score',

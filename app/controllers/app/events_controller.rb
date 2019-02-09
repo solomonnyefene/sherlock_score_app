@@ -24,6 +24,7 @@ module App
         **@sort_params
       }
 
+      # FIXME: this query hasn't been ported yet
       ReportingDB::Connection.for_product(@score.product) do |db|
         # FIXME: should call db.count_events when pagination is implemented
         @total = 0

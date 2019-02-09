@@ -7,7 +7,7 @@ module Slackbot
         if product && score
           results = product.query do |query|
             query.groups(
-              profile_groups_only: true,
+              profile_only: true,
               profile_id: score.id,
               include: {
                 id: true,
@@ -37,7 +37,7 @@ module Slackbot
         if product && score
           product.query do |query|
             results = query.groups(
-              profile_groups_only: true,
+              profile_only: true,
               profile_id: score.id,
               respect_blacklist: false,
               matches: user_query,
@@ -60,7 +60,7 @@ module Slackbot
               info = results[0].symbolize_keys
 
               user_list = query.users(
-                profile_users_only: true,
+                profile_only: true,
                 profile_id: score.id,
                 group_id: info[:id],
                 respect_group_blacklist: false,

@@ -126,7 +126,7 @@ class IntegrationRunnerWorker
   concerning :DownstreamWorkerParameterEnrichment do
     def all_users
       @all_users ||= @query.users(
-        profile_users_only: true,
+        profile_only: true,
         profile_id: score.id,
         include: {
           id: true,
@@ -144,7 +144,7 @@ class IntegrationRunnerWorker
 
     def all_groups
       @all_groups ||= @query.groups(
-        profile_groups_only: true,
+        profile_only: true,
         profile_id: score.id,
         include: {
           id: true,

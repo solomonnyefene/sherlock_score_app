@@ -14,7 +14,7 @@ module App
 
       @score.product.query do |query|
         @account_list = query.groups(
-          profile_groups_only: true,
+          profile_only: true,
           profile_id: @score.id,
           segment_id: @segment_id,
           active: @active_groups,
@@ -36,7 +36,7 @@ module App
         ).all
 
         @total = query.group_summary(
-          profile_groups_only: true,
+          profile_only: true,
           profile_id: @score.id,
           segment_id: @segment_id,
           active: @active_groups,
@@ -54,7 +54,7 @@ module App
 
       @score.product.query do |query|
         @account = query.groups(
-          profile_groups_only: false,
+          profile_only: false,
           profile_id: @score.id,
           group_id: group_id,
           adoption_lookback: @score.lookback,
@@ -102,7 +102,7 @@ module App
 
       @score.product.query do |query|
         @summary = query.group_summary(
-          profile_groups_only: true,
+          profile_only: true,
           profile_id: @score.id,
           segment_id: @segment_id,
           active: @active_groups,
@@ -126,7 +126,7 @@ module App
 
         @default_summary = if @segment_id
                              query.group_summary(
-                               profile_groups_only: true,
+                               profile_only: true,
                                profile_id: @score.id,
                                adoption_lookback: @score.lookback,
                                include: {
@@ -151,7 +151,7 @@ module App
 
       @score.product.query do |query|
         @summary = query.group_summary(
-          profile_groups_only: true,
+          profile_only: true,
           profile_id: @score.id,
           include: {
             total_groups: true,
