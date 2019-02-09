@@ -25,6 +25,10 @@ module Query
       wrap(UserTraits, options)
     end
 
+    def group_traits(**options)
+      wrap(GroupTraits, options)
+    end
+
     private
 
     def wrap(klass, options)
