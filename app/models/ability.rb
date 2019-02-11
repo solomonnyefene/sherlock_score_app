@@ -7,7 +7,7 @@ class Ability
     alias_action :create, :read, :update, :destroy, to: :crud
 
     can :crud, Account do |account|
-      can_crud?(user, account)
+      account.users.find_by(id: user.id).present?
     end
 
     can :crud, Product do |product|
