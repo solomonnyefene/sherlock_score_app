@@ -252,21 +252,21 @@ RSpec.describe ReportingDB::OverTimeQueries do
             {
               days_ago: 0,
               avg_score: 0.375,
-              total_score: 0.375,
+              total_score: 3000,
               active_users: 1,
               active_groups: 1
             },
             {
               days_ago: 1,
               avg_score: 0.0,
-              total_score: 0.0,
+              total_score: 0,
               active_users: 0,
               active_groups: 0
             },
             {
               days_ago: 2,
               avg_score: 0.125,
-              total_score: 0.125,
+              total_score: 1000,
               active_users: 1,
               active_groups: 1
             }
