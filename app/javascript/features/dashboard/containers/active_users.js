@@ -31,7 +31,7 @@ export default class ActiveUsers extends React.Component {
     const { scoresStore, className, data = {}, graph } = this.props;
     const { lookback } = scoresStore.currentScore;
 
-    const usersDescription = `${numeric(data.active_accounts)} users have done at least one scored event in the last ${HUMANIZE_TEXT[lookback]}.`;
+    const usersDescription = `${numeric(data.active_users)} users have done at least one scored event in the last ${HUMANIZE_TEXT[lookback]}.`;
     const accountsDescription = `${numeric(data.active_accounts)} accounts have done at least one scored event in the last ${HUMANIZE_TEXT[lookback]}.`;      
 
     const kpis = [
