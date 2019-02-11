@@ -13,18 +13,18 @@ const COLS = [
     accessor: row => row.email,
   },
   {
-    id: 'change',
-    name: 'Change',
-    width: 125,
-    render: ({ value }) => <ScoreChange value={value} />,
-    accessor: row => row.score_change,
-  },
-  {
     id: 'score',
     name: 'Score',
     width: 125,
     render: ({ value }) => <Donut value={round(value * 100, 1)} />,
     accessor: row => row.score,
+  },
+  {
+    id: 'change',
+    name: 'Change',
+    width: 125,
+    render: ({ value }) => <ScoreChange value={value} />,
+    accessor: row => row.score_change,
   },
 ];
 
