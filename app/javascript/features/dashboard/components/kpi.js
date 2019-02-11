@@ -1,9 +1,10 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import classnames from 'classnames';
-import { round } from 'util/format';
 import { ResponsiveContainer, LineChart, CartesianGrid, XAxis, YAxis, Tooltip, Line } from 'recharts';
 
+import { round } from 'util/format';
+import { injectStores } from 'lib/stores';
 import Metric from 'components/metric';
 import IconToggle from 'components/icon_toggle';
 import theme from 'lib/ui_common/score_theme.scss';
@@ -15,6 +16,17 @@ const RANGE = [
   dataMax => round(dataMax + (dataMax * RANGE_BUFFER), 0)
 ];
 
+const stores = {
+  scoresStore: 'scoresStore',
+};
+
+const HUMANIZE_DELTA = {
+  1: 'yesterday',
+  7: '7 days ago',
+  30: '30 days ago',
+};
+
+@injectStores(stores)
 export default class Kpi extends React.Component {
   static propTypes = {
     className: PropTypes.string,
@@ -40,8 +52,9 @@ export default class Kpi extends React.Component {
   }
 
   render() {
-    const { className, kpis } = this.props;
+    const { className, kpis, scoresStore } = this.props;
     const { activeKpi } = this.state;
+    const { lookback } = scoresStore.currentScore;
 
     const kpi = kpis[activeKpi];
 
@@ -56,7 +69,7 @@ export default class Kpi extends React.Component {
           />
         </div>
         <div className={styles.metric}>
-          <Metric {...kpi} deltaLabel="30 days ago" />
+          <Metric {...kpi} deltaLabel={HUMANIZE_DELTA[lookback]} />
         </div>
         { kpi.graph && <div className={styles.graph}>
           <ResponsiveContainer

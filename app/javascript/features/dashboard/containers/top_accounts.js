@@ -6,18 +6,11 @@ import { round } from 'util/format';
 const COLS = [
   {
     id: 'name',
-    name: 'Company',
+    name: 'Account',
     render: ({row: { _original }}) => (
       <Company value={_original} />
     ),
     accessor: row => row.email,
-  },
-  {
-    id: 'change',
-    name: 'Change',
-    width: 125,
-    render: ({ value }) => <ScoreChange value={value} />,
-    accessor: row => row.score_change,
   },
   {
     id: 'score',
@@ -25,6 +18,13 @@ const COLS = [
     width: 125,
     render: ({ value }) => <Donut value={round(value * 100, 1)} />,
     accessor: row => row.score,
+  },
+  {
+    id: 'change',
+    name: 'Change',
+    width: 125,
+    render: ({ value }) => <ScoreChange value={value} />,
+    accessor: row => row.score_change,
   },
 ];
 
