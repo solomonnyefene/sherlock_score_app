@@ -20,7 +20,6 @@ module App
         @over_time = db.score_over_time(@score.id, lookback: @score.lookback) || []
       end
 
-      puts @score.lookback
       current_stats = @over_time.first || {}
       previous_stats = @over_time[@score.lookback] || {}
 
