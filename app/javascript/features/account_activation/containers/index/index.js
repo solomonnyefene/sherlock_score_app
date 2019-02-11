@@ -1,27 +1,70 @@
 import React from 'react';
+import { toJS, observable } from 'mobx';
+import { observer, PropTypes as MobxTypes } from 'mobx-react';
+
+import { injectStores } from 'lib/stores';
+import Filter from 'features/filters/stores/models/filter';
 import Index from 'features/account_activation/components/index';
 
-const conditions = [
-  {
-    title: 'Account has done sent message more than 2,000 times ever ever ever ever ever ever ever ever ever ever ever ever',
-    type: 'trait',
-  },
-  {
-    title: 'Account has trait live surveys more than 2',
-    type: 'event',
-  },
-  {
-    title: 'Account has done connected data at least 1 times ever',
-    type: 'event',
-  },
-  {
-    title: 'Account has trait active accounts more than 10',
-    type: 'event',
-  },
-];
+const stores = {
+  activationsStore: 'activationsStore',
+};
 
+const DEFAULT_FILTER = {
+  type: 'and',
+  operands: [],
+};
+
+@injectStores(stores)
+@observer
 export default class IndexContainer extends React.Component {
-  render() {
-    return <Index conditions={conditions} />;
+  static propTypes = {
+    activationsStore: MobxTypes.observableObject.isRequired,
+  };
+
+  constructor (props) {
+    super(props);
+
+    this.state = {
+      activations: this.parseFilter(DEFAULT_FILTER),
+    };
+
+    this.loadActivations();
   }
+
+  parseFilter = filter => {
+    return observable(Filter.parse(toJS(filter)))
+  };
+
+  loadActivations = () => {
+    const { activationsStore } = this.props;
+
+    this.setState({ loading: true });
+
+    return activationsStore
+      .activations
+      .loadActivations()
+      .then(response => {
+        const filter = response.length ? response : DEFAULT_FILTER;
+
+        this.setState({
+          loading: false,
+          activations: this.parseFilter(filter),
+        });
+      });
+  }
+
+  render() {
+    const {
+      loading,
+      activations,
+    } = this.state;
+
+    return (
+      <Index
+        loading={loading}
+        conditions={activations}
+      />
+    );
+  };
 }
