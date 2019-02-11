@@ -10,13 +10,11 @@ export default class Score extends React.Component {
     const averageScore = data.average_score;
     const totalScore = data.total_score;
 
-    const truncatedTotalScore = numeral(totalScore * 100).format('0.0a');
-
     const kpis = [
       {
         title: 'Total product score',
         icon: 'equals',
-        metric: totalScore ? truncatedTotalScore : '-',
+        metric: totalScore ? numeral(totalScore).format('0.0a') : '-',
         current: data.total_score,
         previous: data.total_score_previous,
         graph,
