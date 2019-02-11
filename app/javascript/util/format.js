@@ -1,7 +1,7 @@
 import moment from 'moment';
 import isFinite from 'lodash/isFinite';
 import isNaN from 'lodash/isNaN';
-import isNull from 'lodash/isNull';
+import isNil from 'lodash/isNil';
 import isNumber from 'lodash/isNumber';
 
 const DEFAULT_DATE_FORMAT = 'll';
@@ -37,7 +37,7 @@ export const percentage = function (num, { maxDigits = 1, nanString = '-', zeroS
 };
 
 export const numeric = function (num, { nanString = '-', zeroString } = {}) {
-  if (isNaN(num) || isNull(num)) {
+  if (isNaN(num) || isNil(num)) {
     return nanString;
   }
 

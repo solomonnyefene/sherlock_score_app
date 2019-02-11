@@ -1,6 +1,9 @@
 import React from 'react';
+import numeral from 'numeral';
+
 import Kpi from 'features/dashboard/components/kpi';
 import { injectStores } from 'lib/stores';
+import { numeric } from 'util/format';
 
 const stores = {
   scoresStore: 'scoresStore',
@@ -18,21 +21,25 @@ const HUMANIZE_TEXT = {
   30: '30 days',
 };
 
+const formatUserCount = count => count > 10000
+  ? numeral(count).format('0.0a')
+  : numeric(count);
+
 @injectStores(stores)
 export default class ActiveUsers extends React.Component {
   render() {
     const { scoresStore, className, data = {}, graph } = this.props;
     const { lookback } = scoresStore.currentScore;
 
-    const usersDescription = `${data.active_users} users have done at least one scored event in the last ${HUMANIZE_TEXT[lookback]}.`;
-    const accountsDescription = `${data.active_accounts} accounts have done at least one scored event in the last ${HUMANIZE_TEXT[lookback]}.`;
+    const usersDescription = `${numeric(data.active_users)} users have done at least one scored event in the last ${HUMANIZE_TEXT[lookback]}.`;
+    const accountsDescription = `${numeric(data.active_accounts)} accounts have done at least one scored event in the last ${HUMANIZE_TEXT[lookback]}.`;      
 
     const kpis = [
       {
         title: `${HUMANIZE_TITLE[lookback]} active users`,
         icon: 'user',
         tooltip: 'Active users',
-        metric: data.active_users ? data.active_users.toString() : '-',
+        metric: data.active_users ? formatUserCount(data.active_users) : '-',
         description: data.active_users ? usersDescription : '',
         current: data.active_users,
         previous: data.active_users_previous,
@@ -42,7 +49,7 @@ export default class ActiveUsers extends React.Component {
       {
         title: `${HUMANIZE_TITLE[lookback]} active accounts`,
         icon: 'building',
-        metric: data.active_accounts ? data.active_accounts.toString() : '-',
+        metric: data.active_accounts ? formatUserCount(data.active_accounts) : '-',
         description: data.active_accounts ? accountsDescription : '',
         current: data.active_accounts,
         previous: data.active_accounts_previous,

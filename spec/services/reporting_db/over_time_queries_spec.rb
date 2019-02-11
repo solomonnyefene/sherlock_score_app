@@ -223,21 +223,21 @@ RSpec.describe ReportingDB::OverTimeQueries do
           {
             days_ago: 0,      # FIXME: days ago are shifted by one currently
             avg_score: 0.25,  # (0.125 + 0.375) / 2 -- user3 is omitted
-            total_score: 0.5,
+            total_score: 4000,
             active_users: 2,
             active_groups: 1
           },
           {
             days_ago: 1,
             avg_score: 0.125,
-            total_score: 0.25,
+            total_score: 2000,
             active_users: 1,
             active_groups: 1
           },
           {
             days_ago: 2,
             avg_score: 0.0625,
-            total_score: 0.125,
+            total_score: 1000,
             active_users: 1,
             active_groups: 1
           }
@@ -252,21 +252,21 @@ RSpec.describe ReportingDB::OverTimeQueries do
             {
               days_ago: 0,
               avg_score: 0.375,
-              total_score: 0.375,
+              total_score: 3000,
               active_users: 1,
               active_groups: 1
             },
             {
               days_ago: 1,
               avg_score: 0.0,
-              total_score: 0.0,
+              total_score: 0,
               active_users: 0,
               active_groups: 0
             },
             {
               days_ago: 2,
               avg_score: 0.125,
-              total_score: 0.125,
+              total_score: 1000,
               active_users: 1,
               active_groups: 1
             }
