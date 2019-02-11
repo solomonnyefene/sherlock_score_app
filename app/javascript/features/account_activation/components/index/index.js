@@ -1,23 +1,21 @@
 import React, { Fragment } from 'react';
 import PropTypes from 'prop-types';
+import { PropTypes as MobxTypes } from 'mobx-react';
 import cx from 'classnames';
 
 import styles from './index.scss';
 import Heading from 'components/layout/heading';
-import AddCondition from 'features/filters/components/edit/add_condition';
-import Condition from 'features/account_activation/components/index/condition';
-import ActivationItem from 'features/account_activation/components/shared/activation_item';
-
-const STEPS = [
-  true,
-  true,
-  true,
-  false,
-];
+import ExpressionTree from 'features/filters/containers/expression_tree';
+import Help from 'features/account_activation/components/index/help';
 
 export default class AccountActivation extends React.Component {
   static propTypes = {
-    conditions: PropTypes.array.isRequired,
+    loading: PropTypes.bool,
+    conditions: MobxTypes.observableObject.isRequired,
+  };
+
+  static defaultProps = {
+    loading: false,
   };
 
   renderHeading = () => {
@@ -42,74 +40,7 @@ export default class AccountActivation extends React.Component {
     );
   };
 
-  renderSteps = (isChecked, index) => {
-    const condition = {
-      completed: isChecked,
-      title: (
-        <div
-          style={{
-            width: '100%',
-            margin: '5px 0',
-          }}
-          className={styles.emptyBar}
-        />
-      )
-    };
-
-    return <ActivationItem key={index} condition={condition} />
-  };
-
-  renderHelperBox = () => {
-    return (
-      <div className={styles.helpContainer}>
-        <div className={styles.title}>
-          How it works
-        </div>
-        <div className={styles.subtitle}>
-          Each account's activation percentage ranges
-          from 0-100% based on number of conditions met.
-        </div>
-        <div className={styles.exampleBox}>
-          <div className={styles.accountDetails}>
-            <div className={styles.avatar} />
-            <div className={styles.emptyBar} />
-          </div>
-          <div className={styles.detailsContainer}>
-            <div className={styles.activationContainer}>
-              <div className={styles.activation}>
-                Activation
-                <div
-                  style={{ width: '50px' }}
-                  className={styles.emptyBar}
-                />
-              </div>
-              <div className={styles.progress}>
-                <div
-                  style={{ width: '100%' }}
-                  className={styles.emptyBar}
-                >
-                  <div className={styles.fill} />
-                </div>
-              </div>
-            </div>
-            <div className={styles.steps}>
-              {
-                STEPS.map((isChecked, index) => (
-                  this.renderSteps(isChecked, index)
-                ))
-              }
-            </div>
-          </div>
-        </div>
-        <div className={styles.subtitle}>
-          Account activation will appear on each account's
-          profile and can be sent to your connections.
-        </div>
-      </div>
-    );
-  };
-
-  renderMessage = () => {
+  renderHeader = () => {
     return (
       <p className={styles.message}>
         What conditions should an account meet to be considered an
@@ -121,40 +52,36 @@ export default class AccountActivation extends React.Component {
     );
   };
 
-  renderCondition = (condition, index) => {
-    return (
-      <div key={index} className={styles.condition}>
-        <Condition condition={condition} />
-      </div>
-    );
-  };
+  renderConditions = () => {
+    const {
+      conditions,
+    } = this.props;
 
-  renderAddCondition = () => {
     return (
-      <div className={styles.addCondition}>
-        <AddCondition
+      <div className={styles.conditions}>
+        <ExpressionTree
           editable
-          onClick={() => {}}
+          scope='group'
+          expressionTree={conditions}
+          onUpdate={() => {}}
+          options={{
+            scope: 'group',
+            allowDelete: true,
+            operandSteps: true,
+            listHeader: this.renderHeader,
+          }}
         />
       </div>
     );
   };
 
   render () {
-    const { conditions } = this.props;
-
     return (
       <Fragment>
         { this.renderHeading() }
         <div className={styles.content}>
-          <div className={styles.conditions}>
-            { this.renderMessage() }
-            <div className={styles.conditionsList}>
-              { conditions.map(this.renderCondition) }
-            </div>
-            { this.renderAddCondition() }
-          </div>
-          { this.renderHelperBox() }
+          { this.renderConditions() }
+          <Help />
         </div>
       </Fragment>
     );
