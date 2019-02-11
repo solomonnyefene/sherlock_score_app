@@ -6,7 +6,7 @@ import { round } from 'util/format';
 const COLS = [
   {
     id: 'name',
-    name: 'Company',
+    name: 'Account',
     render: ({row: { _original }}) => (
       <Company value={_original} />
     ),
