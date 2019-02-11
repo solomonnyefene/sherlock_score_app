@@ -17,14 +17,22 @@ module App
 
       # FIXME: this query hasn't been ported yet
       ReportingDB::Connection.for_product(@score.product)  do |db|
-        @over_time = db.score_over_time(@score.id, lookback: @score.lookback)
+        @over_time = db.score_over_time(@score.id, lookback: @score.lookback) || []
       end
 
-      @total_score = @over_time.blank? ? 0 : @over_time.first['total_score']
-      @average_score = @over_time.blank? ? 0 : @over_time.first['avg_score']
-      @active_users = @over_time.blank? ? 0 : @over_time.first['active_users']
-      @active_accounts = @over_time.blank? ? 0 : @over_time.first['active_groups']
-      @count = @over_time.blank? ? 0 : @over_time.first['active_users']
+      puts @score.lookback
+      current_stats = @over_time.first || {}
+      previous_stats = @over_time[@score.lookback] || {}
+
+      @total_score = current_stats['total_score'] || 0
+      @total_score_previous = previous_stats['total_score'] || 0
+      @average_score = current_stats['avg_score'] || 0
+      @average_score_previous = previous_stats['avg_score'] || 0
+      @active_users = current_stats['active_users'] || 0
+      @active_users_previous = previous_stats['active_users'] || 0
+      @active_accounts = current_stats['active_groups'] || 0
+      @active_accounts_previous = previous_stats['active_groups'] || 0
+      @count = current_stats['active_users'] || 0
     end
   end
 end
