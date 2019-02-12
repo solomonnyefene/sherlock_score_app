@@ -197,6 +197,20 @@ module Query
 
       select << 'IFNULL(blacklisted_users.user_id, FALSE) AS blacklisted' if include?(:blacklisted)
 
+      if include?(:activation_steps)
+        select.concat(activation_steps.each_with_index.map { |step, i| "(#{step}) AS activation_step_#{i}" })
+      end
+
+      if include?(:activation_rate)
+        completed_steps = activation_steps.map { |step| "CAST(#{step} AS UNSIGNED)" }.join(' + ')
+
+        select << "IFNULL((#{completed_steps}) / #{activation_steps.length}, 0.0) AS activation_rate"
+      end
+
+      if include?(:activated)
+        select << "(#{activation_steps.join(' AND ')}) AS activated"
+      end
+
       select
     end
 
@@ -369,6 +383,17 @@ module Query
         )
       end
 
+      if include?(:activation_steps, :activation_rate, :activated) && activation
+        activation.step_filters.each_with_index do |filter_tree, i|
+          @args.concat(filter_tree.args)
+          joins << %(
+            LEFT JOIN (
+              #{filter_tree}
+            ) activation_step_#{i} ON activation_step_#{i}.user_id = users.id
+          )
+        end
+      end
+
       joins
     end
 
@@ -469,6 +494,16 @@ module Query
       # - they have a non-zero score (i.e. did a scored event within the lookback period), OR
       # - they've done a scored event today
       'IFNULL(user_calculations.score > 0, FALSE) || users_active_today.user_id IS NOT NULL'
+    end
+
+    def activation
+      @activation ||= @options[:activation_factory].user_activation(@options[:profile_id])
+    end
+
+    def activation_steps
+      return [] unless activation
+
+      Array.new(activation.steps.length) { |i| "activation_step_#{i}.user_id IS NOT NULL" }
     end
   end
 end
