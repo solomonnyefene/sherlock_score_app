@@ -2,6 +2,12 @@ module FilterTree
   class EventFilter < FilterTree::ParticleFilter
     OCCURRENCES = %w(at_least at_most exactly).freeze
 
+    OPERATORS = {
+      at_least: '>=',
+      at_most: '<=',
+      exactly: '='
+    }.freeze
+
     attr_reader :event_input, :frequency_occurrence, :frequency_value
 
     validates :type, format: { with: /\Aevent\z/ }
@@ -32,7 +38,7 @@ module FilterTree
       ).compact.with_indifferent_access
     end
 
-    def to_sql
+    def build_query
       user_segment? ? user_sql : account_sql
     end
 
@@ -93,10 +99,11 @@ module FilterTree
     end
 
     def users_that_did_event
+      @args << event
       %[
         SELECT DISTINCT user_id
         FROM #{event_counts_table}
-        WHERE event_id = #{db.escape(event)}
+        WHERE event_id = ?
           #{date_range_sql}
       ]
     end
@@ -106,11 +113,12 @@ module FilterTree
     end
 
     def groups_that_did_event
+      @args << event
       %[
         SELECT DISTINCT group_id
         FROM #{event_counts_table}
         INNER JOIN user_groups USING (user_id)
-        WHERE event_id = #{db.escape(event)}
+        WHERE event_id = ?
           AND user_id NOT IN (#{BLACKLISTED_USERS})
           #{date_range_sql}
       ]
@@ -121,22 +129,22 @@ module FilterTree
     end
 
     def event_counts_by_user
+      @args << event
       %[
         SELECT
           user_id,
           SUM(count) AS event_count
         FROM #{event_counts_table}
-        WHERE event_id = #{db.escape(event)}
+        WHERE event_id = ?
           #{date_range_sql}
         GROUP BY user_id
       ]
     end
 
     def frequency_sql
-      case frequency_occurrence
-      when 'at_least' then ">= #{db.escape(frequency_value)}"
-      when 'at_most' then "<= #{db.escape(frequency_value)}"
-      when 'exactly' then "= #{db.escape(frequency_value)}"
+      if frequency_occurrence && !(operator = OPERATORS[frequency_occurrence.to_sym]).nil?
+        @args << frequency_value
+        "#{operator} ?"
       else
         '>= 1'
       end
