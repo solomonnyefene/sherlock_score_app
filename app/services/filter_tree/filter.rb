@@ -47,6 +47,9 @@ module FilterTree
       @timezone = attrs[:timezone]
       @date_range_input = attrs[:dateRange]
       @negate = negate
+
+      @sql = nil
+      @args = nil
     end
 
     def to_h
@@ -90,6 +93,32 @@ module FilterTree
 
     def profile_filter?
       profile_id.present?
+    end
+
+    def build_query
+      raise NotImplementedError
+    end
+
+    def to_sql
+      raise RuntimeError, 'deprecated! use #sql and #args'
+    end
+
+    def sql
+      unless @sql
+        @args = []
+        @sql = build_query
+      end
+
+      @sql
+    end
+
+    def args
+      unless @args
+        @args = []
+        @sql = build_query
+      end
+
+      @args
     end
 
     private
