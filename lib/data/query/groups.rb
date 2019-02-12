@@ -69,6 +69,7 @@ module Query
         matches: nil,
 
         # Only include groups that are present in the specified semijoin query
+        # FIXME: accept a filter instance, rather than raw subquery
         semijoin: nil,
         semijoin_args: nil,
 
