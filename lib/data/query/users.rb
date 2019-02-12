@@ -47,6 +47,7 @@ module Query
 
         # Only include users that are present in the specified semijoin query
         semijoin: nil,
+        semijoin_args: nil,
 
         # Only include users that did the specified event, over the specified lookback.
         # Event occurrences from today are excluded if lookback > 0. If lookback is nil, all
@@ -359,7 +360,10 @@ module Query
         where << 'users.id IN (SELECT user_id FROM segment_current_users WHERE segment_id = ? AND profile_id = ?)'
       end
 
-      where << "users.id IN (#{@options[:semijoin]})" if @options[:semijoin]
+      if @options[:semijoin]
+        @args.concat(@options[:semijoin_args] || [])
+        where << "users.id IN (#{@options[:semijoin]})"
+      end
 
       where << "(#{active?})" if @options[:active]
       where << "(#{new?})" if @options[:new]

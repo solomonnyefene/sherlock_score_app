@@ -798,13 +798,15 @@ RSpec.describe Query::Users do
     describe '#preview_user_segment' do
       let(:limit) { 10 }
 
-      let(:subquery) { 'SELECT 1 UNION ALL SELECT 2' }
+      let(:subquery) { 'SELECT ? UNION ALL SELECT ?' }
+      let(:subquery_args) { [1, 2] }
 
       subject do
         factory.users(
           profile_only: false,
           profile_id: profile.id,
           semijoin: subquery,
+          semijoin_args: subquery_args,
           include: {
             id: true,
             tracking_id: true,
@@ -914,6 +916,7 @@ RSpec.describe Query::Users do
 
           context 'when a subquery is used to filter users' do
             let(:subquery) { 'SELECT 2' }
+            let(:subquery_args) { [] }
 
             it 'is a subset of users' do
               expect(subject).to eq [
@@ -933,6 +936,7 @@ RSpec.describe Query::Users do
 
             context 'when the subquery filters out all users' do
               let(:subquery) { 'SELECT 1000' }
+              let(:subquery_args) { [] }
 
               it_behaves_like :no_results
             end

@@ -70,6 +70,7 @@ module App
         profile_only: false,
         profile_id: score.id,
         semijoin: filter_tree.sql,
+        semijoin_args: filter_tree.args,
         order_by: 'score',
         desc: true,
         limit: params[:limit] || DEFAULT_LIMIT

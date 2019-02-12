@@ -1766,7 +1766,8 @@ RSpec.describe Query::Groups do
       let(:trait_scope) { 'group' }
       let(:limit) { 10 }
 
-      let(:subquery) { 'SELECT 1 UNION ALL SELECT 2' }
+      let(:subquery) { 'SELECT ? UNION ALL SELECT ?' }
+      let(:subquery_args) { [1, 2] }
 
       let(:results) do
         factory.groups(
@@ -1775,6 +1776,7 @@ RSpec.describe Query::Groups do
           name_trait: display_trait,
           name_trait_scope: trait_scope,
           semijoin: subquery,
+          semijoin_args: subquery_args,
           include: {
             id: true,
             name: true,
@@ -1866,6 +1868,7 @@ RSpec.describe Query::Groups do
 
               context 'when a subquery is used to filter groups' do
                 let(:subquery) { 'SELECT 2' }
+                let(:subquery_args) { nil }
 
                 it 'is a subset of users' do
                   expect(subject).to eq [
@@ -1882,6 +1885,7 @@ RSpec.describe Query::Groups do
 
                 context 'when the subquery filters out all groups' do
                   let(:subquery) { 'SELECT 1000' }
+                  let(:subquery_args) { nil }
 
                   it_behaves_like :no_results
                 end

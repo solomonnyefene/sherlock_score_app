@@ -70,6 +70,7 @@ module Query
 
         # Only include groups that are present in the specified semijoin query
         semijoin: nil,
+        semijoin_args: nil,
 
         # Lookback to use when calculating adoption rate
         adoption_lookback: nil,
@@ -358,7 +359,10 @@ module Query
         where << "(#{clauses.join(' OR ')})"
       end
 
-      where << "groups.id IN (#{@options[:semijoin]})" if @options[:semijoin]
+      if @options[:semijoin]
+        @args.concat(@options[:semijoin_args] || [])
+        where << "groups.id IN (#{@options[:semijoin]})"
+      end
 
       if @options[:respect_blacklist] && @options[:respect_group_blacklist]
         where << 'NOT IFNULL(blacklisted_groups.group_id, FALSE)'
