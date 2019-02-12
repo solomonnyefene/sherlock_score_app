@@ -127,8 +127,6 @@ RSpec.describe Query::Users do
   # these tests have been ported from the legacy reporting layer
   # they're a bit of a mess, but they provide good coverage
   describe 'legacy accessors' do
-    let(:profile) { fixtures.profile(1) }
-
     let(:page_view) { fixtures.event(:page_view) }
     let(:signed_up) { fixtures.event(:signed_up) }
     let(:ran_report) { fixtures.event(:ran_report) }
