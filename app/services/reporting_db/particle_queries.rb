@@ -4,14 +4,6 @@ module ReportingDB
       query('SELECT id FROM group_traits WHERE name = ?', name).any?
     end
 
-    def id_for_event(name)
-      query('SELECT id FROM events WHERE name = ?', name).first.try(:[], 'id')
-    end
-
-    def id_for_group_trait(name)
-      query('SELECT id FROM group_traits WHERE name = ?', name).first.try(:[], 'id')
-    end
-
     def traits
       query(%[
         SELECT id, name, "user" scope FROM user_traits

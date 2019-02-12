@@ -23,50 +23,6 @@ RSpec.describe ReportingDB::ParticleQueries do
     end
   end
 
-  describe '#id_for_event' do
-    subject { db.id_for_event(event_input) }
-
-    context 'when the event does not exist' do
-      let(:event_input) { 'foo' }
-
-      it 'is nil' do
-        expect(subject).to be_nil
-      end
-    end
-
-    context 'when the event exists' do
-      let!(:event) { fixtures.event('foo') }
-
-      let(:event_input) { event.name }
-
-      it 'is the event ID' do
-        expect(subject).to eq event.id
-      end
-    end
-  end
-
-  describe '#id_for_group_trait' do
-    subject { db.id_for_group_trait(trait_input) }
-
-    context 'when the trait does not exist' do
-      let(:trait_input) { 'foo' }
-
-      it 'is nil' do
-        expect(subject).to be_nil
-      end
-    end
-
-    context 'when the trait exists' do
-      let!(:trait) { fixtures.group_trait('foo') }
-
-      let(:trait_input) { trait.name }
-
-      it 'is the trait ID' do
-        expect(subject).to eq trait.id
-      end
-    end
-  end
-
   describe '#traits' do
     subject { db.traits.map(&:symbolize_keys) }
 
