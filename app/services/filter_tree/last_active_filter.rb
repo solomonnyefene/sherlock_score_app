@@ -22,11 +22,12 @@ module FilterTree
       super.merge(scoreId: score_id).compact.with_indifferent_access
     end
 
-    def to_sql
+    def build_query
       user_segment? ? user_sql : account_sql
     end
 
     def account_sql
+      @args << score_id
       %[
         SELECT group_id
         FROM (
@@ -34,7 +35,7 @@ module FilterTree
           FROM (
             SELECT user_id, #{today} - MAX(days_since_epoch) AS days_ago
             FROM user_event_scores_by_day
-            WHERE profile_id = #{db.escape(score_id)}
+            WHERE profile_id = ?
               #{early_date_filter}
             GROUP BY user_id
           ) AS t
@@ -47,12 +48,13 @@ module FilterTree
     end
 
     def user_sql
+      @args << score_id
       %[
         SELECT user_id
         FROM (
           SELECT user_id, #{today} - MAX(days_since_epoch) AS days_ago
           FROM user_event_scores_by_day
-          WHERE profile_id = #{db.escape(score_id)}
+          WHERE profile_id = ?
             #{early_date_filter}
           GROUP BY user_id
         ) AS t

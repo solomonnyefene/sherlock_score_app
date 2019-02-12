@@ -110,7 +110,7 @@ RSpec.describe FilterTree::LastActiveFilter do
     subject do
       raise filter.errors.full_messages.join(', ') unless filter.valid?
       prefix = scope == 'user' ? 'user' : 'group'
-      db.query(filter.to_sql).pluck("#{prefix}_id").uniq.sort
+      db.query(filter.sql, *filter.args).pluck("#{prefix}_id").uniq.sort
     end
 
     let(:filter) do
