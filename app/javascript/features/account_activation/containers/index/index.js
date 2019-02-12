@@ -119,22 +119,36 @@ export default class IndexContainer extends React.Component {
       : activations.update(activationId, body);
   };
 
-  handlePersist = () => {
+  deleteActivation = () => {
+    const {
+      activationId,
+    } = this.state;
+
+    const {
+      activationsStore: {
+        activations,
+      },
+    } = this.props;
+
+    return activations.delete(activationId);
+  };
+
+  call = fn => {
     this.setState({ loading: true });
 
-    return this.persistActivation()
-      .then(() => {
-        this.setState({ loading: false })
-      });
+    return fn()
+      .then(() => this.setState({ loading: false }))
+      .then(() => this.loadActivations());
   };
 
-  handleCancel = () => {
-    this.props.history.goBack();
-  };
+  handlePersist = () => this.call(this.persistActivation);
+  handleDelete = () => this.call(this.deleteActivation);
+  handleCancel = () => this.props.history.goBack();
 
   render() {
     const {
       loading,
+      isCreate,
     } = this.state;
 
     const {
@@ -155,8 +169,10 @@ export default class IndexContainer extends React.Component {
       <Index
         scope={scope}
         segment={segment}
+        isCreate={isCreate}
         onSave={this.handlePersist}
         onCancel={this.handleCancel}
+        onDelete={this.handleDelete}
       />
     );
   };
