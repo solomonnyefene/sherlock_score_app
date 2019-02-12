@@ -12,6 +12,9 @@ module Query
       recently_scored_events
       scoring_profile_events
       segment_id
+      activation_steps
+      activation_rate
+      activated
     ].freeze
 
     protected
@@ -102,7 +105,17 @@ module Query
           recently_scored_events: false,
           new: false,
 
-          # this field only indicates whether the *user* is blacklisted. The user might be part of a blacklisted
+          # A boolean column for each activation step (e.g. activation_step_0, activation_step_1, ..., activation_step_N)
+          # indicating whether the user has completed the step
+          activation_steps: false,
+
+          # A ratio indicating how many activation steps the user has completed [0.0, 1.0]
+          activation_rate: false,
+
+          # Whether the user has 100% activation
+          activated: false,
+
+          # This field indicates whether the user is blacklisted. The user might be part of a blacklisted
           # group, however that isn't checked here
           blacklisted: false
         }
@@ -118,6 +131,10 @@ module Query
 
       if include?(:recently_scored_events)
         raise 'an adoption rate lookback is required' unless @options[:adoption_lookback]
+      end
+
+      if include?(:activation_steps, :activation_rate, :activated)
+        raise 'an activation factory is required' unless @options[:activation_factory]
       end
 
       order_by = @options[:order_by]
