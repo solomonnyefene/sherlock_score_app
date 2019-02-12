@@ -99,13 +99,11 @@ RSpec.describe FilterTree::EventFilter do
     end
   end
 
-  before(:each) { fixtures.event('foo', id = 21) }
-
   describe '#to_h' do
     let(:attrs) do
       {
         type: 'event',
-        event: 21,
+        event: 'foo',
         negate: false,
         frequencyOccurrence: 'at_least',
         frequencyValue: 1
@@ -122,14 +120,6 @@ RSpec.describe FilterTree::EventFilter do
         frequencyOccurrence: 'at_least',
         frequencyValue: 1
       )
-    end
-
-    context 'when given an event id' do
-      let(:attrs) { { event: 21 } }
-
-      it 'translates the event id to a name' do
-        expect(subject[:event]).to eq 'foo'
-      end
     end
 
     context 'when given an event name' do
@@ -153,7 +143,7 @@ RSpec.describe FilterTree::EventFilter do
     let!(:event) { fixtures.event('page_view') }
 
     let(:filter) do
-      described_class.new(type: 'event', negate: negate, event: event.id, db: db, scope: scope, date_range: date_range, timezone: 'UTC', **options)
+      described_class.new(type: 'event', negate: negate, event: event.name, db: db, scope: scope, date_range: date_range, timezone: 'UTC', **options)
     end
 
     let(:date_range) { nil }
