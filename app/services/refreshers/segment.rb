@@ -31,20 +31,20 @@ module Refreshers
 
       product = segments.first.product
 
-      ReportingDB::Connection.for_product(product) do |db|
-        db.transaction do
+      Query::Connection.open(product.reporting_database) do |connection|
+        connection.transaction do
           segments.each do |segment|
             raise ArgumentError, 'product mismatch' unless product.id == segment.product_id
 
-            new(segment, db).refresh
+            new(segment, connection).refresh
           end
         end
       end
     end
 
-    def initialize(segment, db)
+    def initialize(segment, connection)
       @segment = segment
-      @db = db
+      @connection = connection
       @filter_tree = segment.filter_tree
       @subject = segment.scope == 'account' ? 'group' : 'user'
 
@@ -75,7 +75,7 @@ module Refreshers
     private
 
     def delete_previous_subjects
-      @db.query(%[
+      @connection.query(%[
         DELETE FROM segment_previous_#{@subject}s
         WHERE profile_id = ?
         AND segment_id = ?
@@ -83,7 +83,7 @@ module Refreshers
     end
 
     def archive_current_subjects
-      @db.query(%[
+      @connection.query(%[
         INSERT INTO segment_previous_#{@subject}s
         (segment_id, #{@subject}_id, profile_id)
           SELECT segment_id, #{@subject}_id, profile_id
@@ -94,7 +94,7 @@ module Refreshers
     end
 
     def delete_current_subjects
-      @db.query(%[
+      @connection.query(%[
         DELETE FROM segment_current_#{@subject}s
         WHERE profile_id = ?
         AND segment_id = ?
@@ -102,7 +102,7 @@ module Refreshers
     end
 
     def refresh_current_subjects
-      @db.query(%[
+      @connection.query(%[
         INSERT IGNORE INTO segment_current_#{@subject}s
         (segment_id, #{@subject}_id, profile_id)
           SELECT ?, #{@subject}_id, ?
@@ -112,7 +112,7 @@ module Refreshers
 
     def truncate_history(cutoff_point)
       %w(user group).each do |scope|
-        @db.query(%[
+        @connection.query(%[
           DELETE FROM #{scope}_segment_history
           WHERE profile_id = ?
             AND segment_id = ?
@@ -123,7 +123,7 @@ module Refreshers
     end
 
     def calculate_diffs(last_refresh, this_refresh)
-      @db.query(%[
+      @connection.query(%[
         INSERT IGNORE INTO #{@subject}_segment_history
           (profile_id, segment_id, start_timestamp, end_timestamp, event, #{@subject}_id)
         SELECT profile_id, segment_id, ?, ?, event, #{@subject}_id

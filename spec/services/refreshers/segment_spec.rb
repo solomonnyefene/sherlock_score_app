@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe Refreshers::Segment do
-  let(:refresher) { described_class.new(segment, db) }
+  let(:refresher) { described_class.new(segment, connection) }
 
   let!(:visited_site) { fixtures.event('visited site') }
 

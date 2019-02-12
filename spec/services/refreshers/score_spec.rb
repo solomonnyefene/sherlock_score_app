@@ -1,11 +1,13 @@
 require 'rails_helper'
 
 RSpec.describe Refreshers::Score do
-  let(:refresher) { described_class.new(score, db) }
+  let(:refresher) { described_class.new(score, connection) }
 
   let(:product) { create(:product) }
 
   let(:lookback) { 7 }
+
+  let(:today) { Time.now.utc.to_i / 86_400 }
 
   before do
     fixtures.event(:visited_site, id = 1)
@@ -85,12 +87,12 @@ RSpec.describe Refreshers::Score do
       context 'when there are counts' do
         before do
           fixtures.insert(:user_event_counts_by_day,
-            {user_id: 1, event_id: 1, days_since_epoch: db.today - 92, count: 1},
-            {user_id: 2, event_id: 2, days_since_epoch: db.today - 91, count: 2},
-            {user_id: 3, event_id: 3, days_since_epoch: db.today - 90, count: 3},
-            {user_id: 4, event_id: 4, days_since_epoch: db.today - 89, count: 3},
-            {user_id: 5, event_id: 5, days_since_epoch: db.today, count: 5},
-            {user_id: 6, event_id: 6, days_since_epoch: db.today + 1, count: 6}
+            {user_id: 1, event_id: 1, days_since_epoch: today - 92, count: 1},
+            {user_id: 2, event_id: 2, days_since_epoch: today - 91, count: 2},
+            {user_id: 3, event_id: 3, days_since_epoch: today - 90, count: 3},
+            {user_id: 4, event_id: 4, days_since_epoch: today - 89, count: 3},
+            {user_id: 5, event_id: 5, days_since_epoch: today, count: 5},
+            {user_id: 6, event_id: 6, days_since_epoch: today + 1, count: 6}
           )
         end
 
@@ -98,10 +100,10 @@ RSpec.describe Refreshers::Score do
           subject
 
           expect(counts_by_day).to eq [
-            {user_id: 3, event_id: 3, days_since_epoch: db.today - 90, count: 3},
-            {user_id: 4, event_id: 4, days_since_epoch: db.today - 89, count: 3},
-            {user_id: 5, event_id: 5, days_since_epoch: db.today, count: 5},
-            {user_id: 6, event_id: 6, days_since_epoch: db.today + 1, count: 6}
+            {user_id: 3, event_id: 3, days_since_epoch: today - 90, count: 3},
+            {user_id: 4, event_id: 4, days_since_epoch: today - 89, count: 3},
+            {user_id: 5, event_id: 5, days_since_epoch: today, count: 5},
+            {user_id: 6, event_id: 6, days_since_epoch: today + 1, count: 6}
           ]
         end
       end
@@ -224,7 +226,6 @@ RSpec.describe Refreshers::Score do
           end
         end
 
-        let(:today) { db.today }
         let(:over_time_lookback) { today - 8 }
 
         let(:expected_calculations_over_time) do
@@ -287,14 +288,14 @@ RSpec.describe Refreshers::Score do
               {
                 profile_id: 9999,
                 user_id: 1,
-                days_since_epoch: db.today - 1,
+                days_since_epoch: today - 1,
                 raw_score: 20,
                 score: 0.5
               },
               {
                 profile_id: score.id,
                 user_id: 2,
-                days_since_epoch: db.today - 1,
+                days_since_epoch: today - 1,
                 raw_score: 20,
                 score: 0.5,
               }
@@ -320,7 +321,7 @@ RSpec.describe Refreshers::Score do
               {
                 profile_id: 9999,
                 user_id: 1,
-                days_since_epoch: db.today - 1,
+                days_since_epoch: today - 1,
                 raw_score: 20,
                 score: 0.5
               }
