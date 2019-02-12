@@ -22,7 +22,7 @@ module Refreshers
     def self.refresh(product)
       return unless product
 
-      Query::Connection.open(score.product.reporting_database) do |connection|
+      Query::Connection.open(product.reporting_database) do |connection|
         connection.transaction { new(product, connection).refresh }
       end
     end
