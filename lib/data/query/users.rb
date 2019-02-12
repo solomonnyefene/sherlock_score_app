@@ -14,7 +14,6 @@ module Query
       segment_id
       activation_steps
       activation_rate
-      activated
     ].freeze
 
     protected
@@ -112,9 +111,6 @@ module Query
           # A ratio indicating how many activation steps the user has completed [0.0, 1.0]
           activation_rate: false,
 
-          # Whether the user has 100% activation
-          activated: false,
-
           # This field indicates whether the user is blacklisted. The user might be part of a blacklisted
           # group, however that isn't checked here
           blacklisted: false
@@ -133,7 +129,7 @@ module Query
         raise 'an adoption rate lookback is required' unless @options[:adoption_lookback]
       end
 
-      if include?(:activation_steps, :activation_rate, :activated)
+      if include?(:activation_steps, :activation_rate)
         raise 'an activation factory is required' unless @options[:activation_factory]
       end
 
@@ -383,7 +379,7 @@ module Query
         )
       end
 
-      if include?(:activation_steps, :activation_rate, :activated) && activation
+      if include?(:activation_steps, :activation_rate) && activation
         activation.step_filters.each_with_index do |filter_tree, i|
           @args.concat(filter_tree.args)
           joins << %(
