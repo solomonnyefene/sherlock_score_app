@@ -1,6 +1,6 @@
 module FilterTree
   class SignedUpAtFilter < FilterTree::Filter
-    attr_reader :db, :type, :score_id
+    attr_reader :type, :score_id
 
     validates :type, format: { with: /\Asigned_up_at\z/ }
 
@@ -24,7 +24,7 @@ module FilterTree
       super.merge(scoreId: score_id).compact.with_indifferent_access
     end
 
-    def to_sql
+    def build_query
       user_segment? ? user_sql : account_sql
     end
 

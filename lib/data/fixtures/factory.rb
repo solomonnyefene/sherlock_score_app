@@ -1,9 +1,10 @@
 module Fixtures
   class Factory
-    attr_reader :db
+    attr_reader :connection, :timezone
 
-    def initialize(db)
-      @db = db
+    def initialize(connection, timezone)
+      @connection = connection
+      @timezone = ActiveSupport::TimeZone.new(timezone)
     end
 
     def user(user, id = nil)
@@ -41,9 +42,9 @@ module Fixtures
     def intern(table, field, value, id = nil)
       id = id.nil? ? Random.rand(100_000_000) : id
 
-      @db.query("INSERT IGNORE INTO #{table} (id, #{field}) VALUES (?, ?)", id, value)
+      @connection.query("INSERT IGNORE INTO #{table} (id, #{field}) VALUES (?, ?)", id, value)
 
-      result = @db.query("SELECT id FROM #{table} WHERE #{field} = ?", value).first
+      result = @connection.query("SELECT id FROM #{table} WHERE #{field} = ?", value).first
 
       raise "ID #{id} is taken for #{value}" if result.nil?
 
@@ -60,7 +61,7 @@ module Fixtures
         "(#{owner_id}, #{trait_id}, #{value_id}, 0)"
       end
 
-      @db.query(%[
+      @connection.query(%[
         INSERT INTO #{scope}_trait_values (#{scope}_id, trait_id, last_value_id, timestamp)
         VALUES #{rows.join(', ')}
         ON DUPLICATE KEY UPDATE last_value_id = VALUES(last_value_id)
@@ -68,7 +69,7 @@ module Fixtures
     end
 
     def select(table, *fields)
-      db.query(%[
+      connection.query(%[
         SELECT #{fields.map(&:to_s).join(', ')}
         FROM #{table.to_s}
         ORDER BY #{(1..fields.length).to_a.join(', ')}
@@ -86,7 +87,7 @@ module Fixtures
         end
       end
 
-      @db.query(%[
+      @connection.query(%[
         INSERT IGNORE INTO #{table} (#{fields.map(&:to_s).join(', ')})
         VALUES #{placeholders}
       ], *args)

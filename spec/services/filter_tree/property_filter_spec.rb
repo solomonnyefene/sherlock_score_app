@@ -6,10 +6,9 @@ RSpec.describe FilterTree::PropertyFilter do
   it_behaves_like :particle_filters
 
   describe 'validations' do
-    let!(:trait) { fixtures.user_trait('foo') }
-    let(:trait_index) { trait.id }
+    let(:trait) { 'foo' }
 
-    subject { described_class.new(type: type, property: trait_index, db: db, timezone: 'UTC') }
+    subject { described_class.new(type: type, property: trait, timezone: 'UTC') }
 
     context 'when type is property' do
       it 'is valid' do
@@ -32,7 +31,7 @@ RSpec.describe FilterTree::PropertyFilter do
     end
 
     context 'when trait is absent' do
-      let(:trait_index) { nil }
+      let(:trait) { nil }
 
       it 'is invalid' do
         expect(subject.valid?).to eq false
@@ -41,7 +40,7 @@ RSpec.describe FilterTree::PropertyFilter do
       it 'includes a descriptive error message' do
         subject.valid?
 
-        expect(subject.errors.full_messages).to include "Property can't be blank"
+        expect(subject.errors.full_messages).to include "Trait can't be blank"
       end
     end
   end
@@ -50,13 +49,13 @@ RSpec.describe FilterTree::PropertyFilter do
     subject do
       raise filter.errors.full_messages.join(', ') unless filter.valid?
       prefix = scope == 'user' ? 'user' : 'group'
-      db.query(filter.to_sql).to_a.map { |row| row["#{prefix}_id"] }.uniq.sort
+      connection.query(filter.sql, *filter.args).pluck("#{prefix}_id").uniq.sort
     end
 
     let(:negate) { false }
 
     let(:filter) do
-      described_class.new(type: 'property', negate: negate, property: trait.id, db: db, timezone: 'UTC', scope: scope, **options)
+      described_class.new(type: 'property', negate: negate, property: trait.name, timezone: 'UTC', scope: scope, **options)
     end
 
     let(:options) { {} }

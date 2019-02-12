@@ -16,8 +16,6 @@ module Fixtures
     def events_by_day(events)
       return self if events.empty?
 
-      today = @factory.db.today
-
       rows = events.each.map do |name, occurrences|
         event_id = @factory.event(name).id
 
@@ -30,7 +28,7 @@ module Fixtures
         end
       end
 
-      @factory.db.query(%[
+      @factory.connection.query(%[
         INSERT INTO user_event_counts_by_day (user_id, event_id, days_since_epoch, count)
         VALUES #{rows.join(', ')}
         ON DUPLICATE KEY UPDATE count = count + VALUES(count)
@@ -48,7 +46,7 @@ module Fixtures
         "(#{@id}, #{event_id}, #{count})"
       end
 
-      @factory.db.query(%[
+      @factory.connection.query(%[
         INSERT INTO user_event_counts_all_time (user_id, event_id, count)
         VALUES #{rows.join(', ')}
         ON DUPLICATE KEY UPDATE count = count + VALUES(count)
@@ -97,8 +95,6 @@ module Fixtures
     end
 
     def score_over_time(profile, *over_time)
-      today = @factory.db.today
-
       rows = over_time.map do |row|
         days_ago = row[:days_ago]
         unless days_ago.is_a?(Integer) && days_ago <= 0
@@ -116,6 +112,13 @@ module Fixtures
 
       @factory.insert(:user_calculations_over_time, *rows)
       self
+    end
+
+    private
+
+    def today
+      # the number of days since epoch (1970-01-01) in the specified timezone
+      @today ||= Time.utc(*@factory.timezone.now.to_a).to_i / 86_400
     end
   end
 end

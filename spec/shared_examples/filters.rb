@@ -1,5 +1,5 @@
 RSpec.shared_examples_for :filters do
-  subject { described_class.new(db: db, timezone: 'UTC', **attrs) }
+  subject { described_class.new(timezone: 'UTC', **attrs) }
 
   describe '#type' do
     let(:attrs) { { type: 'event' } }
@@ -52,7 +52,7 @@ RSpec.shared_examples_for :filters do
   end
 
   describe '.from_type' do
-    subject { FilterTree::Filter.from_type(type: type, db: db, timezone: 'UTC') }
+    subject { FilterTree::Filter.from_type(type: type, timezone: 'UTC') }
 
     context 'when type is event' do
       let(:type) { 'event' }
@@ -87,16 +87,16 @@ RSpec.shared_examples_for :filters do
     end
 
     context 'when type is omitted' do
-      subject { FilterTree::Filter.from_type(db: db, timezone: 'UTC') }
+      subject { FilterTree::Filter.from_type(timezone: 'UTC') }
 
       it 'returns a null filter' do
         expect(subject).to be_a FilterTree::NullFilter
       end
     end
 
-    context 'when db is omitted' do
+    context 'when timezone is omitted' do
       it 'raises an error' do
-        expect { FilterTree::Filter.from_type({}) }.to raise_error ArgumentError, 'missing keywords: db, timezone'
+        expect { FilterTree::Filter.from_type({}) }.to raise_error ArgumentError, 'missing keyword: timezone'
       end
     end
   end

@@ -8,7 +8,7 @@ RSpec.describe FilterTree::ScoreConfig do
     fixtures.event('My Event', id = 23)
   end
 
-  subject { described_class.new(db: db, timezone: 'UTC', **query_params.to_h) }
+  subject { described_class.new(timezone: 'UTC', **query_params.to_h) }
 
   describe 'validations' do
     before { subject.valid? }
@@ -40,7 +40,6 @@ RSpec.describe FilterTree::ScoreConfig do
               weight: 10,
               filter: {
                 type: 'event',
-                event: 1
               }
             }
           ]
@@ -48,7 +47,7 @@ RSpec.describe FilterTree::ScoreConfig do
       end
 
       it 'returns a descriptive message' do
-        expect(subject.errors.full_messages).to eq(['Event not found: 1'])
+        expect(subject.errors.full_messages).to eq(["Event can't be blank"])
       end
     end
 
@@ -61,7 +60,7 @@ RSpec.describe FilterTree::ScoreConfig do
               weight: 10,
               filter: {
                 type: 'event',
-                event: 23
+                event: 'My Event'
               }
             }
           end
@@ -87,7 +86,7 @@ RSpec.describe FilterTree::ScoreConfig do
               weight: 100,
               filter: {
                 type: 'event',
-                event: 23
+                event: 'My Event'
               }
             }
           ]
@@ -108,7 +107,7 @@ RSpec.describe FilterTree::ScoreConfig do
               weight: 0,
               filter: {
                 type: 'event',
-                event: 23
+                event: 'My Event'
               }
             }
           ]
@@ -129,7 +128,7 @@ RSpec.describe FilterTree::ScoreConfig do
               weight: nil,
               filter: {
                 type: 'event',
-                event: 23
+                event: 'My Event'
               }
             }
           ]
@@ -151,7 +150,7 @@ RSpec.describe FilterTree::ScoreConfig do
               weight: 1,
               filter: {
                 type: 'event',
-                event: 23
+                event: 'My Event'
               }
             }
           ]
@@ -175,7 +174,7 @@ RSpec.describe FilterTree::ScoreConfig do
               weight: 1,
               filter: {
                 type: 'event',
-                event: 23
+                event: "My Event"
               }
             }
           ]
@@ -198,14 +197,14 @@ RSpec.describe FilterTree::ScoreConfig do
               weight: 1,
               filter: {
                 type: 'event',
-                event: 23
+                event: 'My Event'
               }
             },
             {
               weight: 2,
               filter: {
                 type: 'event',
-                event: 23
+                event: 'My Event'
               }
             }
           ]
@@ -228,7 +227,7 @@ RSpec.describe FilterTree::ScoreConfig do
               weight: 1,
               filter: {
                 type: 'event',
-                event: 23
+                event: 'My Event'
               }
             }
           ]
@@ -261,7 +260,7 @@ RSpec.describe FilterTree::ScoreConfig do
               weight: 1,
               filter: {
                 type: 'event',
-                event: 23
+                event: 'My Event'
               }
             }
           ],
@@ -303,7 +302,7 @@ RSpec.describe FilterTree::ScoreConfig do
               weight: 1,
               filter: {
                 type: 'event',
-                event: 23
+                event: 'My Event'
               }
             }
           ],
@@ -341,7 +340,7 @@ RSpec.describe FilterTree::ScoreConfig do
               weight: 1,
               filter: {
                 type: 'event',
-                event: 23
+                event: 'My Event'
               }
             }
           ]
@@ -405,7 +404,6 @@ RSpec.describe FilterTree::ScoreConfig do
 
     subject do
       described_class.new(
-        db: db,
         timezone: 'UTC',
         lookback: 7,
         eventWeights: [
@@ -422,26 +420,6 @@ RSpec.describe FilterTree::ScoreConfig do
     end
 
     before { fixtures.event(event_name, id = event_id) }
-
-    context 'when event filters reference particles by ID' do
-      let(:event) { event_id }
-
-      it 'translates them to names' do
-        expect(subject.to_h.deep_symbolize_keys).to eq(
-          lookback: 7,
-          event_weights: [
-            {
-              weight: 10,
-              filter: {
-                type: 'event',
-                negate: false,
-                event: event_name
-              }
-            }
-          ]
-        )
-      end
-    end
 
     context 'when event filters reference particles by name' do
       let(:event) { event_name }

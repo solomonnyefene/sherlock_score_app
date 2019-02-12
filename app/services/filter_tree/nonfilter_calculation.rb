@@ -3,10 +3,9 @@ module FilterTree
     include ActiveModel::Validations
     include ParamConversion
 
-    attr_reader :db, :timezone, :subject
+    attr_reader :timezone, :subject
 
-    def initialize(db:, timezone:, **subject)
-      @db = db
+    def initialize(timezone:, **subject)
       @timezone = timezone
       @subject = subject
     end

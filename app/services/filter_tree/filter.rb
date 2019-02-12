@@ -26,7 +26,7 @@ module FilterTree
 
     FILTER_TYPES = FILTERS.keys.map(&:to_s).freeze
 
-    attr_reader :scope, :type, :date_range_input, :negate, :db, :profile_id, :timezone
+    attr_reader :scope, :type, :date_range_input, :negate, :profile_id, :timezone
 
     validates :scope, inclusion: {
       in: SCOPES,
@@ -42,11 +42,13 @@ module FilterTree
     def initialize(negate: false, **attrs)
       @scope = attrs[:scope] || "user"
       @type = attrs[:type]
-      @db = attrs[:db]
       @profile_id = attrs[:profileId]
       @timezone = attrs[:timezone]
       @date_range_input = attrs[:dateRange]
       @negate = negate
+
+      @sql = nil
+      @args = nil
     end
 
     def to_h
@@ -57,14 +59,13 @@ module FilterTree
       }.compact.with_indifferent_access
     end
 
-    def self.from_type(type: nil, db:, timezone:, **attrs)
+    def self.from_type(type: nil, timezone:, **attrs)
       return FilterTree::NullFilter.new unless type
 
       filter_klass = FILTERS[type.to_sym] || name
 
       filter_klass.constantize.new(
         type: type,
-        db: db,
         timezone: timezone,
         **attrs
       )
@@ -74,7 +75,6 @@ module FilterTree
       return nil unless date_range_provided?
 
       @date_range ||= FilterTree::Period.from_type(
-        db: db,
         timezone: timezone,
         **date_range_input
       )
@@ -90,6 +90,32 @@ module FilterTree
 
     def profile_filter?
       profile_id.present?
+    end
+
+    def build_query
+      raise NotImplementedError
+    end
+
+    def to_sql
+      raise RuntimeError, 'deprecated! use #sql and #args'
+    end
+
+    def sql
+      unless @sql
+        @args = []
+        @sql = build_query
+      end
+
+      @sql
+    end
+
+    def args
+      unless @args
+        @args = []
+        @sql = build_query
+      end
+
+      @args
     end
 
     private

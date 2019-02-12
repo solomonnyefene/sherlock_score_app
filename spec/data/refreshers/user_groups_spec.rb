@@ -5,7 +5,7 @@ RSpec.describe Refreshers::UserGroups do
 
   let(:product) { create(:product, account_id_mapping: id_trait) }
 
-  let(:refresher) { described_class.new(product, db) }
+  let(:refresher) { described_class.new(product, connection) }
 
   let(:groups) { fixtures.select(:groups, :id, :tracking_id) }
   let(:user_groups) { fixtures.select(:user_groups, :user_id, :group_id) }

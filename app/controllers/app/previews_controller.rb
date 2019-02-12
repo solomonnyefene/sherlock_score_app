@@ -7,17 +7,9 @@ module App
     def index
       authorize! :read, @score
 
-      # FIXME: filters haven't been decoupled from the reporting DB layer yet
-      ReportingDB::Connection.for_product(product)  do |db|
-        filter_tree = FilterTree::Filter.from_type(db: db, timezone: product.timezone, **filter_tree_params)
-        @filter_sql = filter_tree.to_sql
-        @user_segment = filter_tree.user_segment?
-        @valid_filter = filter_tree.valid?
-      end
-
-      if @valid_filter
-        @score.product.query do |query|
-          @preview = if @user_segment
+      if filter_tree.valid?
+        @preview = @score.product.query do |query|
+                     if filter_tree.user_segment?
                        query.users(
                          include: {
                            id: true,
@@ -65,19 +57,20 @@ module App
       Oj.load(params.require(:segment), symbol_keys: true)
     end
 
-    def filter_tree_params
-      {
+    def filter_tree
+      @filter_tree ||= FilterTree::Filter.from_type(
         timezone: product.timezone,
         profile_id: score.id,
         **segment_params
-      }
+      )
     end
 
     def preview_params
       {
         profile_only: false,
         profile_id: score.id,
-        semijoin: @filter_sql,
+        semijoin: filter_tree.sql,
+        semijoin_args: filter_tree.args,
         order_by: 'score',
         desc: true,
         limit: params[:limit] || DEFAULT_LIMIT

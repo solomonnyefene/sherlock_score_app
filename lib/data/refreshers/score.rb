@@ -28,14 +28,15 @@ module Refreshers
     def self.refresh(score)
       return unless score
 
-      ReportingDB::Connection.for_product(score.product) do |db|
-        db.transaction { new(score, db).refresh }
+      Query::Connection.open(score.product.reporting_database) do |connection|
+        connection.transaction { new(score, connection).refresh }
       end
     end
 
-    def initialize(score, db)
+    def initialize(score, connection)
       @score = score
-      @db = db
+      @timezone = score.product.timezone
+      @connection = connection
     end
 
     def refresh
@@ -55,33 +56,38 @@ module Refreshers
     private
 
     def cache_event_weights
-      @db.query('DELETE FROM event_weights WHERE profile_id = ?', @score.id)
+      @connection.query('DELETE FROM event_weights WHERE profile_id = ?', @score.id)
 
-      event_weights = @score.event_ids_and_weights(@db)
+      return unless @score.event_weights.present?
 
-      return unless event_weights.present?
+      placeholders = Array.new(@score.event_weights.length) { '(?,?,?)' }.join(', ')
 
-      placeholders = Array.new(event_weights.length) { '(?,?,?)' }.join(', ')
-      values = event_weights.flat_map { |e| [e[:id], e[:weight], @score.id] }
+      values = @score.event_weights.flat_map do |pair|
+        name = pair[:filter][:event]
+        row = @connection.query('SELECT id FROM events WHERE name = ?', name).first
+        raise "No reporting DB event named '#{name}'" unless row
 
-      @db.query("INSERT INTO event_weights(event_id, weight, profile_id) VALUES #{placeholders}", *values)
+        [row['id'], pair[:weight], @score.id]
+      end
+
+      @connection.query("INSERT INTO event_weights(event_id, weight, profile_id) VALUES #{placeholders}", *values)
     end
 
     def roll_off_historical_counts
       # FIXME: also roll off counts for user_event_counts_by_{week,month,year}
-      @db.query('DELETE FROM user_event_counts_by_day WHERE days_since_epoch < ?', @db.today - MAX_LOOKBACK)
+      @connection.query('DELETE FROM user_event_counts_by_day WHERE days_since_epoch < ?', today - MAX_LOOKBACK)
     end
 
     def delete_stale_scores
-      @db.query('DELETE FROM user_calculations WHERE profile_id = ?', @score.id)
+      @connection.query('DELETE FROM user_calculations WHERE profile_id = ?', @score.id)
     end
 
     def delete_stale_scores_over_time
-      @db.query('DELETE FROM user_calculations_over_time WHERE profile_id = ?', @score.id)
+      @connection.query('DELETE FROM user_calculations_over_time WHERE profile_id = ?', @score.id)
     end
 
     def calculate_scores
-      @db.query(%[
+      @connection.query(%[
         INSERT INTO user_calculations (
           profile_id,
           user_id,
@@ -108,12 +114,12 @@ module Refreshers
             AND profile_id = ?
           GROUP BY 1
         ) calculations
-      ], @score.id, lookback_start, lookback_start, lambda, lookback_start - 1, @db.today - 1,
-        lambda, lookback_start, lambda, @db.today - @score.lookback * 2, @db.today, @score.id)
+      ], @score.id, lookback_start, lookback_start, lambda, lookback_start - 1, today - 1,
+        lambda, lookback_start, lambda, today - @score.lookback * 2, today, @score.id)
     end
 
     def calculate_scores_over_time
-      @db.query(%[
+      @connection.query(%[
         INSERT INTO user_calculations_over_time (
           profile_id,
           user_id,
@@ -144,12 +150,12 @@ module Refreshers
           WHERE days_ago <= ?
           GROUP BY 1, 2
         ) calculations
-      ], @score.id, @db.today, lambda, @score.id, @db.today, @db.today, @db.today,
+      ], @score.id, today, lambda, @score.id, today, today, today,
         @score.lookback, MAX_LOOKBACK - @score.lookback)
     end
 
     def lookback_start
-      @db.today - @score.lookback
+      today - @score.lookback
     end
 
     def lookback_days
@@ -167,11 +173,11 @@ module Refreshers
     end
 
     def threshold
-      @db.query(%[
+      @connection.query(%[
         SELECT SUM(score) threshold
         FROM user_event_scores_by_day
-        WHERE days_since_epoch >= #{@db.today} - ?
-          AND days_since_epoch < #{@db.today}
+        WHERE days_since_epoch >= #{today} - ?
+          AND days_since_epoch < #{today}
           AND user_id NOT IN (#{BLACKLISTED_USERS})
           AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
           AND profile_id = ?
@@ -183,11 +189,11 @@ module Refreshers
     end
 
     def quantile_count
-      @db.query(%[
+      @connection.query(%[
         SELECT FLOOR(? * COUNT(DISTINCT user_id)) quantile_count
         FROM user_event_scores_by_day
-        WHERE days_since_epoch >= #{@db.today} - ?
-          AND days_since_epoch < #{@db.today}
+        WHERE days_since_epoch >= #{today} - ?
+          AND days_since_epoch < #{today}
           AND user_id NOT IN (#{BLACKLISTED_USERS})
           AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
           AND profile_id = ?

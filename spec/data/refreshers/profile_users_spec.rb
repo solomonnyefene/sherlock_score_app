@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe Refreshers::ProfileUsers do
-  let(:refresher) { described_class.new(score, db) }
+  let(:refresher) { described_class.new(score, connection) }
 
   let!(:visited_site) { fixtures.event('visited site') }
 

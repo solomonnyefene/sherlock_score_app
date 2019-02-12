@@ -22,14 +22,14 @@ module Refreshers
     def self.refresh(product)
       return unless product
 
-      ReportingDB::Connection.for_product(product) do |db|
-        db.transaction { new(product, db).refresh }
+      Query::Connection.open(product.reporting_database) do |connection|
+        connection.transaction { new(product, connection).refresh }
       end
     end
 
-    def initialize(product, db)
+    def initialize(product, connection)
       @product = product
-      @db = db
+      @connection = connection
     end
 
     def refresh
@@ -43,19 +43,19 @@ module Refreshers
     private
 
     def delete_implicit_groups
-      @db.query('DELETE FROM groups WHERE id >= ?', MIN_IMPLICIT_GROUP_ID)
+      @connection.query('DELETE FROM groups WHERE id >= ?', MIN_IMPLICIT_GROUP_ID)
     end
 
     def refresh_implicit_groups
       query_prefix = 'INSERT IGNORE INTO groups (id, tracking_id) VALUES '
       implicit_groups_with_ids.each_slice(INSERT_BATCH_SIZE) do |batch|
         insert = query_prefix + Array.new(batch.length) { '(?,?)' }.join(',')
-        @db.query(insert, *batch.flatten)
+        @connection.query(insert, *batch.flatten)
       end
     end
 
     def implicit_groups
-      @db.query(%[
+      @connection.query(%[
         SELECT DISTINCT trait_values.value
         FROM user_trait_values
         INNER JOIN trait_values ON trait_values.id = user_trait_values.last_value_id
@@ -75,11 +75,11 @@ module Refreshers
     end
 
     def delete_user_groups
-      @db.query("DELETE FROM user_groups")
+      @connection.query("DELETE FROM user_groups")
     end
 
     def refresh_user_groups
-      @db.query(%[
+      @connection.query(%[
         INSERT IGNORE INTO user_groups (user_id, group_id)
         SELECT user_id, groups.id AS group_id
         FROM user_trait_values

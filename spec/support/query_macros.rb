@@ -73,16 +73,21 @@ module QueryMacros
     end
   end
 
-  def db
-    @db ||= TestReportingDBConnection.new(QueryMacros.connection, 'UTC')
+  def connection
+    QueryMacros.connection
   end
 
   def fixtures
-    @fixtures ||= Fixtures::Factory.new(db)
+    @fixtures ||= Fixtures::Factory.new(connection, 'UTC')
   end
 
   def factory
-    @factory ||= ::Query::Factory.new(QueryMacros.connection)
+    @factory ||= ::Query::Factory.new(connection)
+  end
+
+  def db
+    # FIXME: deprecated
+    @db ||= TestReportingDBConnection.new(connection, 'UTC')
   end
 end
 

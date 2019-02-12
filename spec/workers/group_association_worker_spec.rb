@@ -13,7 +13,7 @@ RSpec.describe GroupAssociationWorker do
       it 'populates the user_groups table with the correct users' do
         subject.perform(product.id)
 
-        expect(db.query('SELECT * FROM user_groups').to_a).to eq([
+        expect(connection.query('SELECT * FROM user_groups').to_a).to eq([
           { 'user_id' => user.id, 'group_id' => group.id }
         ])
       end
@@ -24,7 +24,7 @@ RSpec.describe GroupAssociationWorker do
         it 'truncates previous records' do
           subject.perform(product.id)
 
-          expect(db.query('SELECT * FROM user_groups').to_a).to_not include(
+          expect(connection.query('SELECT * FROM user_groups').to_a).to_not include(
             { 'user_id' => old_user.id, 'group_id' => group.id }
           )
         end

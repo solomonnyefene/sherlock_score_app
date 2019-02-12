@@ -2,7 +2,13 @@ module FilterTree
   class EventFilter < FilterTree::ParticleFilter
     OCCURRENCES = %w(at_least at_most exactly).freeze
 
-    attr_reader :event_input, :frequency_occurrence, :frequency_value
+    OPERATORS = {
+      at_least: '>=',
+      at_most: '<=',
+      exactly: '='
+    }.freeze
+
+    attr_reader :event, :frequency_occurrence, :frequency_value
 
     validates :type, format: { with: /\Aevent\z/ }
     validates :frequency_occurrence, inclusion: {
@@ -13,31 +19,27 @@ module FilterTree
       only_integer: true,
       greater_than_or_equal_to: 0
     }, allow_nil: true
-    validate :event_exists
+    validates :event, presence: true
 
     def initialize(**attrs)
       convert_kwargs_to_camel_case!(attrs)
       super(attrs)
 
-      @event_input = attrs[:event]
+      @event = attrs[:event]
       @frequency_occurrence = attrs[:frequencyOccurrence]
       @frequency_value = attrs[:frequencyValue]
     end
 
     def to_h
       super.merge(
-        event: db.name_for_event(event_input),
+        event: event,
         frequencyOccurrence: frequency_occurrence,
         frequencyValue: frequency_value
       ).compact.with_indifferent_access
     end
 
-    def to_sql
+    def build_query
       user_segment? ? user_sql : account_sql
-    end
-
-    def event
-      @event ||= @db.id_for_event(@event_input)
     end
 
     private
@@ -93,10 +95,11 @@ module FilterTree
     end
 
     def users_that_did_event
+      @args << event
       %[
         SELECT DISTINCT user_id
         FROM #{event_counts_table}
-        WHERE event_id = #{db.escape(event)}
+        WHERE event_id = (SELECT id FROM events WHERE name = ?)
           #{date_range_sql}
       ]
     end
@@ -106,11 +109,12 @@ module FilterTree
     end
 
     def groups_that_did_event
+      @args << event
       %[
         SELECT DISTINCT group_id
         FROM #{event_counts_table}
         INNER JOIN user_groups USING (user_id)
-        WHERE event_id = #{db.escape(event)}
+        WHERE event_id = (SELECT id FROM events WHERE name = ?)
           AND user_id NOT IN (#{BLACKLISTED_USERS})
           #{date_range_sql}
       ]
@@ -121,32 +125,24 @@ module FilterTree
     end
 
     def event_counts_by_user
+      @args << event
       %[
         SELECT
           user_id,
           SUM(count) AS event_count
         FROM #{event_counts_table}
-        WHERE event_id = #{db.escape(event)}
+        WHERE event_id = (SELECT id FROM events WHERE name = ?)
           #{date_range_sql}
         GROUP BY user_id
       ]
     end
 
     def frequency_sql
-      case frequency_occurrence
-      when 'at_least' then ">= #{db.escape(frequency_value)}"
-      when 'at_most' then "<= #{db.escape(frequency_value)}"
-      when 'exactly' then "= #{db.escape(frequency_value)}"
+      if frequency_occurrence && !(operator = OPERATORS[frequency_occurrence.to_sym]).nil?
+        @args << frequency_value
+        "#{operator} ?"
       else
         '>= 1'
-      end
-    end
-
-    def event_exists
-      if !event_input.present?
-        errors.add(:event, 'can\'t be blank')
-      elsif !event.present?
-        errors.add(:event, "not found: #{event_input.inspect}")
       end
     end
 

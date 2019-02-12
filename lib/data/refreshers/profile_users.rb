@@ -3,15 +3,15 @@ module Refreshers
     def self.refresh(score)
       return unless score
 
-      ReportingDB::Connection.for_product(score.product) do |db|
-        db.transaction { new(score, db).refresh }
+      Query::Connection.open(score.product.reporting_database) do |connection|
+        connection.transaction { new(score, connection).refresh }
       end
     end
 
-    def initialize(score, db)
+    def initialize(score, connection)
       @score = score
-      @db = db
-      @filter_tree = score.filter_tree(db)
+      @connection = connection
+      @filter_tree = score.filter_tree
     end
 
     def refresh
@@ -30,21 +30,21 @@ module Refreshers
     private
 
     def delete_profile_users
-      @db.query('DELETE FROM profile_users WHERE profile_id = ?', @score.id)
+      @connection.query('DELETE FROM profile_users WHERE profile_id = ?', @score.id)
     end
 
     def refresh_all_users
-      @db.query(%[
+      @connection.query(%[
         INSERT INTO profile_users(user_id, profile_id)
         SELECT id as user_id, #{@score.id} FROM users
       ])
     end
 
     def refresh_filtered_users
-      @db.query(%[
+      @connection.query(%[
         INSERT IGNORE INTO profile_users (user_id, profile_id)
-        SELECT user_id, #{@score.id} FROM (#{@filter_tree.to_sql}) subjects
-      ])
+        SELECT user_id, #{@score.id} FROM (#{@filter_tree.sql}) subjects
+      ], *@filter_tree.args)
     end
   end
 end

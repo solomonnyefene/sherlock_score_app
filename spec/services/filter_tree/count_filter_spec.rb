@@ -14,7 +14,6 @@ RSpec.describe FilterTree::CountFilter do
   let(:filter) do
     described_class.new(
       type: type,
-      db: db,
       scope: scope,
       timezone: timezone,
       score_id: score_id,
@@ -139,12 +138,12 @@ RSpec.describe FilterTree::CountFilter do
     let(:options) { {} }
 
     let(:filter) do
-      described_class.new(type: 'count', db: db, score_id: score.id, scope: 'account', ambit: ambit, timezone: 'UTC', **options)
+      described_class.new(type: 'count', score_id: score.id, scope: 'account', ambit: ambit, timezone: 'UTC', **options)
     end
 
     subject do
       raise filter.errors.full_messages.join(', ') unless filter.valid?
-      db.query(filter.to_sql).pluck('group_id').uniq.sort
+      connection.query(filter.sql, *filter.args).pluck('group_id').uniq.sort
     end
 
     context 'when counting total users' do
