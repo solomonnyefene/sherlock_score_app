@@ -1,6 +1,129 @@
 require 'rails_helper'
 
 RSpec.describe Query::Users do
+  let(:profile) { fixtures.profile(1) }
+
+  describe 'activations' do
+    let!(:user1) { fixtures.user('123', 1) }
+    let!(:user2) { fixtures.user('456', 2) }
+    let!(:user3) { fixtures.user('789', 3) }
+
+    let(:product) { create(:product) }
+    let!(:score) { create(:score, product: product, id: profile.id) }
+
+    subject do
+      factory.users(
+        profile_id: profile.id,
+        activation_factory: ActivationFactory.new(product),
+        respect_blacklist: false,
+        include: {
+          id: true,
+          activation_steps: true,
+          activation_rate: true
+        }
+      ).map(&:symbolize_keys)
+    end
+
+    let(:no_activation_results) do
+      [
+        {
+          id: 1,
+          activation_rate: 0.0
+        },
+        {
+          id: 2,
+          activation_rate: 0.0
+        },
+        {
+          id: 3,
+          activation_rate: 0.0
+        }
+      ]
+    end
+
+    context 'when there are no activations' do
+      it 'is a list of users that are not activated' do
+        expect(subject).to eq no_activation_results
+      end
+    end
+
+    context 'when there are activations' do
+      let(:scope) { 'user' }
+
+      let(:steps) do
+        [
+          {type: 'event', event: 'visited_site'},
+          {type: 'event', event: 'ran_report'}
+        ]
+      end
+
+      let!(:activation) { create(:activation, score: score, scope: scope, steps: steps) }
+
+      context 'when no users have done any steps' do
+        it 'is a list of users that are not activated' do
+          expect(subject).to eq [
+            {
+              id: 1,
+              activation_step_0: 0,
+              activation_step_1: 0,
+              activation_rate: 0.0
+            },
+            {
+              id: 2,
+              activation_step_0: 0,
+              activation_step_1: 0,
+              activation_rate: 0.0
+            },
+            {
+              id: 3,
+              activation_step_0: 0,
+              activation_step_1: 0,
+              activation_rate: 0.0
+            }
+          ]
+        end
+      end
+
+      context 'when users have completed steps' do
+        before do
+          user1.events_all_time(visited_site: 1)
+          user2.events_all_time(visited_site: 1, ran_report: 1)
+        end
+
+        it 'is a list of users that are not activated' do
+          expect(subject).to eq [
+            {
+              id: 1,
+              activation_step_0: 1,
+              activation_step_1: 0,
+              activation_rate: 0.5
+            },
+            {
+              id: 2,
+              activation_step_0: 1,
+              activation_step_1: 1,
+              activation_rate: 1.0
+            },
+            {
+              id: 3,
+              activation_step_0: 0,
+              activation_step_1: 0,
+              activation_rate: 0.0
+            }
+          ]
+        end
+      end
+
+      context 'when the activation is account-scoped' do
+        let(:scope) { 'account' }
+
+        it 'is ignored' do
+          expect(subject).to eq no_activation_results
+        end
+      end
+    end
+  end
+
   # these tests have been ported from the legacy reporting layer
   # they're a bit of a mess, but they provide good coverage
   describe 'legacy accessors' do

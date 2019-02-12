@@ -198,13 +198,13 @@ module Query
       end
 
       if include?(:activation_rate)
-        completed_steps = activation_steps.map { |step| "CAST(#{step} AS UNSIGNED)" }.join(' + ')
+        select << if activation
+                    completed_steps = activation_steps.map { |step| "CAST(#{step} AS UNSIGNED)" }.join(' + ')
 
-        select << "IFNULL((#{completed_steps}) / #{activation_steps.length}, 0.0) AS activation_rate"
-      end
-
-      if include?(:activated)
-        select << "(#{activation_steps.join(' AND ')}) AS activated"
+                    "(#{completed_steps}) / #{activation_steps.length} AS activation_rate"
+                  else
+                    "0.0 AS activation_rate"
+                  end
       end
 
       select
@@ -384,7 +384,7 @@ module Query
           @args.concat(filter_tree.args)
           joins << %(
             LEFT JOIN (
-              #{filter_tree}
+              #{filter_tree.sql}
             ) activation_step_#{i} ON activation_step_#{i}.user_id = users.id
           )
         end
