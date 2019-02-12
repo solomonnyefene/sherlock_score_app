@@ -5,40 +5,20 @@ RSpec.describe ReportingDB::ParticleQueries do
     subject { db.group_trait_exists?(trait_input) }
 
     context 'when the trait does not exist' do
-      context 'when the input is a trait ID' do
-        let(:trait_input) { 123 }
+      let(:trait_input) { 'foo' }
 
-        it 'is false' do
-          expect(subject).to be false
-        end
-      end
-
-      context 'when the input is a trait name' do
-        let(:trait_input) { 'foo' }
-
-        it 'is false' do
-          expect(subject).to be false
-        end
+      it 'is false' do
+        expect(subject).to be false
       end
     end
 
     context 'when the trait exists' do
       let!(:trait) { fixtures.group_trait('foo') }
 
-      context 'when the input is a trait ID' do
-        let(:trait_input) { trait.id }
+      let(:trait_input) { trait.name }
 
-        it 'is true' do
-          expect(subject).to be true
-        end
-      end
-
-      context 'when the input is a trait name' do
-        let(:trait_input) { trait.name }
-
-        it 'is true' do
-          expect(subject).to be true
-        end
+      it 'is true' do
+        expect(subject).to be true
       end
     end
   end
@@ -47,40 +27,20 @@ RSpec.describe ReportingDB::ParticleQueries do
     subject { db.id_for_event(event_input) }
 
     context 'when the event does not exist' do
-      context 'when the input is a event ID' do
-        let(:event_input) { 123 }
+      let(:event_input) { 'foo' }
 
-        it 'is nil' do
-          expect(subject).to be_nil
-        end
-      end
-
-      context 'when the input is a event name' do
-        let(:event_input) { 'foo' }
-
-        it 'is nil' do
-          expect(subject).to be_nil
-        end
+      it 'is nil' do
+        expect(subject).to be_nil
       end
     end
 
     context 'when the event exists' do
       let!(:event) { fixtures.event('foo') }
 
-      context 'when the input is a event ID' do
-        let(:event_input) { event.id }
+      let(:event_input) { event.name }
 
-        it 'is the event ID' do
-          expect(subject).to eq event.id
-        end
-      end
-
-      context 'when the input is a event name' do
-        let(:event_input) { event.name }
-
-        it 'is the event ID' do
-          expect(subject).to eq event.id
-        end
+      it 'is the event ID' do
+        expect(subject).to eq event.id
       end
     end
   end
@@ -89,40 +49,20 @@ RSpec.describe ReportingDB::ParticleQueries do
     subject { db.id_for_group_trait(trait_input) }
 
     context 'when the trait does not exist' do
-      context 'when the input is a trait ID' do
-        let(:trait_input) { 123 }
+      let(:trait_input) { 'foo' }
 
-        it 'is nil' do
-          expect(subject).to be_nil
-        end
-      end
-
-      context 'when the input is a trait name' do
-        let(:trait_input) { 'foo' }
-
-        it 'is nil' do
-          expect(subject).to be_nil
-        end
+      it 'is nil' do
+        expect(subject).to be_nil
       end
     end
 
     context 'when the trait exists' do
       let!(:trait) { fixtures.group_trait('foo') }
 
-      context 'when the input is a trait ID' do
-        let(:trait_input) { trait.id }
+      let(:trait_input) { trait.name }
 
-        it 'is the trait ID' do
-          expect(subject).to eq trait.id
-        end
-      end
-
-      context 'when the input is a trait name' do
-        let(:trait_input) { trait.name }
-
-        it 'is the trait ID' do
-          expect(subject).to eq trait.id
-        end
+      it 'is the trait ID' do
+        expect(subject).to eq trait.id
       end
     end
   end
