@@ -60,6 +60,14 @@ class Accounts extends React.Component {
   constructor (props) {
     super(props);
 
+    const showSettings = get(props, 'location.state.configureAccounts', false);
+
+    this.state = {
+      showSettings,
+      showFilters: false,
+      showCreateSegment: false,
+    };
+
     if(!this.props.location.search || !QueryString.parse(this.props.location.search).segment) {
       this.props.history.push({
         pathname: `/scores/${this.props.scoresStore.currentScoreId}/accounts`,
@@ -68,14 +76,6 @@ class Accounts extends React.Component {
 
       return;
     }
-
-    const showSettings = get(props, 'location.state.configureAccounts', false);
-
-    this.state = {
-      showSettings,
-      showFilters: false,
-      showCreateSegment: false,
-    };
   };
 
   componentDidMount () {
