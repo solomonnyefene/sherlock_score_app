@@ -24,7 +24,7 @@ module FilterTree
       super.merge(scoreId: score_id).compact.with_indifferent_access
     end
 
-    def to_sql
+    def build_query
       user_segment? ? user_sql : account_sql
     end
 
