@@ -100,7 +100,8 @@ export default class IndexContainer extends React.Component {
       },
     } = this.props;
 
-    const filters = this._segment.filter.toObject;
+    const segment = this._segment;
+    const filters = segment.filter.toObject;
 
     const body = {
       steps: filters.operands,
@@ -113,6 +114,15 @@ export default class IndexContainer extends React.Component {
     return isCreate
       ? activations.create(body)
       : activations.update(activationId, body);
+  };
+
+  handlePersist = () => {
+    this.setState({ loading: true });
+
+    return this.persistActivation()
+      .then(() => {
+        this.setState({ loading: false })
+      });
   };
 
   render() {
@@ -134,7 +144,7 @@ export default class IndexContainer extends React.Component {
       <Index
         scope={scope}
         segment={segment}
-        onSave={this.persistActivation}
+        onSave={this.handlePersist}
       />
     );
   };
