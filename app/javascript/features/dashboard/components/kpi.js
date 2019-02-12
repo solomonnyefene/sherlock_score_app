@@ -40,6 +40,7 @@ export default class Kpi extends React.Component {
       tooltip: PropTypes.string,
       graph: PropTypes.array,
       description: PropTypes.string,
+      formatter: PropTypes.func,
     }))
   };
 
@@ -79,7 +80,7 @@ export default class Kpi extends React.Component {
             <LineChart data={kpi.graph}>
               <XAxis dataKey="Date" hide />
               <YAxis dataKey={kpi.dataKey} hide domain={RANGE} />
-              <Tooltip />
+              <Tooltip formatter={kpi.formatter} />
               <Line
                 dataKey={kpi.dataKey}
                 type="monotone"

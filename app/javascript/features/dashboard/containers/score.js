@@ -20,6 +20,7 @@ export default class Score extends React.Component {
         graph,
         dataKey: 'Total score',
         description: 'Total raw engagement score for you active user base',
+        formatter: value => numeral(value).format('0.00a'),
       },
       {
         title: 'Average score',

@@ -31,7 +31,7 @@ class Dashboard extends Component {
     if (data && data.over_time) {
       graph = data.over_time.reverse().map(dataPoint => ({
         'Average score': score(dataPoint.avg_score),
-        'Total score': score(dataPoint.total_score),
+        'Total score': dataPoint.total_score,
         'Active users': dataPoint.active_users,
         'Active accounts': dataPoint.active_groups,
         'Date': moment().subtract(dataPoint.days_ago, 'days').format('ll')
