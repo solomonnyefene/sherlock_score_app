@@ -6,7 +6,7 @@ import find from 'lodash/find';
 import extend from 'lodash/extend';
 
 import { injectStores } from 'lib/stores';
-import Loading from 'components/loading';
+import Loading from 'components/loading_dots';
 import Filter from 'features/filters/stores/models/filter';
 import Index from 'features/account_activation/components/index';
 import Segment from 'features/segments/stores/models/segment';
@@ -137,7 +137,11 @@ export default class IndexContainer extends React.Component {
     const segment = this._segment || null;
 
     if (loading) {
-      return <Loading />;
+      return (
+        <div style={{ marginTop: '30px' }}>
+          <Loading small />
+        </div>
+      );
     }
 
     return (
