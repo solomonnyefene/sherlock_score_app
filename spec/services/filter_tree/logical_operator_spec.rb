@@ -10,7 +10,7 @@ RSpec.describe FilterTree::LogicalOperator do
     let(:operands) { [{ type: 'event', event: 37 }] }
 
     subject do
-      described_class.new(type: type, operands: operands, db: db, timezone: 'UTC')
+      described_class.new(type: type, operands: operands, timezone: 'UTC')
     end
 
     context 'when type is "and"' do
@@ -89,7 +89,7 @@ RSpec.describe FilterTree::LogicalOperator do
     let(:operands) { [{ type: 'event', event: 37 }] }
 
     subject do
-      described_class.new(type: 'and', operands: operands, db: db, timezone: 'UTC')
+      described_class.new(type: 'and', operands: operands, timezone: 'UTC')
     end
 
     it 'returns an array of the appropriate filter objects' do
@@ -105,7 +105,7 @@ RSpec.describe FilterTree::LogicalOperator do
       }
     end
     let(:operands) { [{ type: 'event', event: 'foo' }] }
-    let(:operator) { described_class.new(db: db, timezone: 'UTC', **params) }
+    let(:operator) { described_class.new(timezone: 'UTC', **params) }
 
     subject { operator.to_h }
 
@@ -150,7 +150,7 @@ RSpec.describe FilterTree::LogicalOperator do
     end
 
     let(:filter) do
-      described_class.new(type: type, scope: scope, operands: operands, db: db, profile_id: profile.id, timezone: 'UTC')
+      described_class.new(type: type, scope: scope, operands: operands, profile_id: profile.id, timezone: 'UTC')
     end
 
     let(:has_foo_trait) { {type: 'property', property: 'foo'} }

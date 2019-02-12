@@ -8,7 +8,7 @@ RSpec.describe FilterTree::ScoreTrendFilter do
 
     describe 'validations' do
       context 'when type is not "score_trend"' do
-        subject { described_class.new(type: 'wutang', db: db, timezone: 'UTC') }
+        subject { described_class.new(type: 'wutang', timezone: 'UTC') }
 
         it 'is invalid' do
           expect(subject.valid?).to eq false
@@ -22,7 +22,7 @@ RSpec.describe FilterTree::ScoreTrendFilter do
       end
 
       context 'when negate is not a boolean' do
-        subject { described_class.new(negate: 'wutang', db: db) }
+        subject { described_class.new(negate: 'wutang') }
 
         it 'is invalid' do
           expect(subject.valid?).to eq false
@@ -41,7 +41,6 @@ RSpec.describe FilterTree::ScoreTrendFilter do
             type: 'score_trend',
             negate: false,
             score_id: nil,
-            db: db,
             timezone: 'UTC',
           )
         end
@@ -63,7 +62,6 @@ RSpec.describe FilterTree::ScoreTrendFilter do
             type: 'score_trend',
             negate: false,
             score_id: [],
-            db: db,
             timezone: 'UTC',
           )
         end
@@ -85,7 +83,6 @@ RSpec.describe FilterTree::ScoreTrendFilter do
             type: 'score_trend',
             negate: false,
             score_id: 3.14,
-            db: db,
             timezone: 'UTC',
           )
         end
@@ -109,7 +106,6 @@ RSpec.describe FilterTree::ScoreTrendFilter do
 
         subject do
           described_class.new(
-            db: db,
             type: type,
             score_id: 1,
             comparison_mode: mode,
@@ -337,21 +333,21 @@ RSpec.describe FilterTree::ScoreTrendFilter do
     end
 
     describe '#negate' do
-      subject { described_class.new(negate: true, db: db) }
+      subject { described_class.new(negate: true) }
 
       it 'is the negate value' do
         expect(subject.negate).to eq true
       end
 
       it 'defaults to false' do
-        filter = described_class.new(db: db)
+        filter = described_class.new
 
         expect(filter.negate).to eq false
       end
     end
 
     describe '#comparison_mode' do
-      subject { described_class.new(comparison_mode: 'any_value', db: db) }
+      subject { described_class.new(comparison_mode: 'any_value') }
 
       it 'is the comparison mode value' do
         expect(subject.comparison_mode).to eq 'any_value'
@@ -359,7 +355,7 @@ RSpec.describe FilterTree::ScoreTrendFilter do
     end
 
     describe '#comparison_string' do
-      subject { described_class.new(comparison_string: 'wutang', db: db) }
+      subject { described_class.new(comparison_string: 'wutang') }
 
       it 'is the comparison string value' do
         expect(subject.comparison_string).to eq 'wutang'
@@ -367,7 +363,7 @@ RSpec.describe FilterTree::ScoreTrendFilter do
     end
 
     describe '#min' do
-      subject { described_class.new(comparison_range_min: 10, db: db) }
+      subject { described_class.new(comparison_range_min: 10) }
 
       it 'is the min range value' do
         expect(subject.min).to eq 10
@@ -375,7 +371,7 @@ RSpec.describe FilterTree::ScoreTrendFilter do
     end
 
     describe '#max' do
-      subject { described_class.new(comparison_range_max: 10, db: db) }
+      subject { described_class.new(comparison_range_max: 10) }
 
       it 'is the max range value' do
         expect(subject.max).to eq 10
@@ -383,14 +379,14 @@ RSpec.describe FilterTree::ScoreTrendFilter do
     end
 
     describe '#to_h' do
-      subject { described_class.new(db: db) }
+      subject { described_class.new }
 
       it 'includes the negate value' do
         expect(subject.to_h[:negate]).to eq false
       end
 
       context 'when a comparison mode is provided' do
-        subject { described_class.new(comparison_mode: 'any_value', db: db) }
+        subject { described_class.new(comparison_mode: 'any_value') }
 
         it 'includes the mode' do
           expect(subject.to_h[:comparisonMode]).to eq 'any_value'
@@ -404,7 +400,7 @@ RSpec.describe FilterTree::ScoreTrendFilter do
       end
 
       context 'when a comparison string is provided' do
-        subject { described_class.new(comparison_string: 'wutang', db: db) }
+        subject { described_class.new(comparison_string: 'wutang') }
 
         it 'includes the value' do
           expect(subject.to_h[:comparisonString]).to eq 'wutang'
@@ -418,7 +414,7 @@ RSpec.describe FilterTree::ScoreTrendFilter do
       end
 
       context 'when a min is provided' do
-        subject { described_class.new(comparison_range_min: 10, db: db) }
+        subject { described_class.new(comparison_range_min: 10) }
 
         it 'includes the value' do
           expect(subject.to_h[:comparisonRangeMin]).to eq 10
@@ -432,7 +428,7 @@ RSpec.describe FilterTree::ScoreTrendFilter do
       end
 
       context 'when a max is provided' do
-        subject { described_class.new(comparison_range_max: 10, db: db) }
+        subject { described_class.new(comparison_range_max: 10) }
 
         it 'includes the value' do
           expect(subject.to_h[:comparisonRangeMax]).to eq 10
@@ -457,7 +453,6 @@ RSpec.describe FilterTree::ScoreTrendFilter do
         comparison_string: 10,
         comparison_range_min: 1,
         comparison_range_max: 10,
-        db: db,
         timezone: 'UTC'
       )
     end
@@ -490,7 +485,7 @@ RSpec.describe FilterTree::ScoreTrendFilter do
     let(:negate) { false }
 
     let(:filter) do
-      described_class.new(type: 'score_trend', db: db, timezone: 'UTC', score_id: profile.id, negate: negate, scope: scope, **options)
+      described_class.new(type: 'score_trend', timezone: 'UTC', score_id: profile.id, negate: negate, scope: scope, **options)
     end
 
     let(:options) do

@@ -10,7 +10,7 @@ module FilterTree
       less_than_or_equal_to: '<='
     }.freeze
 
-    attr_reader :db, :type, :score_id, :ambit
+    attr_reader :type, :score_id, :ambit
 
     validates :type, format: { with: /\Acount\z/ }
     validates :score_id, presence: true, numericality: { only_integer: true }

@@ -11,7 +11,7 @@ module Refreshers
     def initialize(score, db)
       @score = score
       @db = db
-      @filter_tree = score.filter_tree(db)
+      @filter_tree = score.filter_tree
     end
 
     def refresh

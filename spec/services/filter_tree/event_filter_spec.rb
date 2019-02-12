@@ -7,7 +7,7 @@ RSpec.describe FilterTree::EventFilter do
 
   describe 'validations' do
     context 'when type is not "event"' do
-      subject { described_class.new(type: 'property', db: db, timezone: 'UTC') }
+      subject { described_class.new(type: 'property', timezone: 'UTC') }
 
       it 'is invalid' do
         expect(subject.valid?).to eq false
@@ -21,7 +21,7 @@ RSpec.describe FilterTree::EventFilter do
     end
 
     context 'when event is omitted' do
-      subject { described_class.new(type: 'event', db: db, timezone: 'UTC') }
+      subject { described_class.new(type: 'event', timezone: 'UTC') }
 
       it 'is invalid' do
         expect(subject.valid?).to eq false
@@ -35,7 +35,7 @@ RSpec.describe FilterTree::EventFilter do
     end
 
     context 'when frequency occurrence is not an accepted occurrence' do
-      subject { described_class.new(frequencyOccurrence: 'wutang', db: db, timezone: 'UTC') }
+      subject { described_class.new(frequencyOccurrence: 'wutang', timezone: 'UTC') }
 
       it 'is invalid' do
         expect(subject.valid?).to eq false
@@ -51,7 +51,7 @@ RSpec.describe FilterTree::EventFilter do
     end
 
     context 'when frequency value is negative' do
-      subject { described_class.new(frequencyValue: -1, db: db, timezone: 'UTC') }
+      subject { described_class.new(frequencyValue: -1, timezone: 'UTC') }
 
       it 'is invalid' do
         expect(subject.valid?).to eq false
@@ -67,7 +67,7 @@ RSpec.describe FilterTree::EventFilter do
     end
 
     context 'when frequency value is not a number' do
-      subject { described_class.new(frequencyValue: 'wutang', db: db, timezone: 'UTC') }
+      subject { described_class.new(frequencyValue: 'wutang', timezone: 'UTC') }
 
       it 'is invalid' do
         expect(subject.valid?).to eq false
@@ -83,7 +83,7 @@ RSpec.describe FilterTree::EventFilter do
     end
 
     context 'when frequency value is not an integer' do
-      subject { described_class.new(frequencyValue: 1.2, db: db, timezone: 'UTC') }
+      subject { described_class.new(frequencyValue: 1.2, timezone: 'UTC') }
 
       it 'is invalid' do
         expect(subject.valid?).to eq false
@@ -110,7 +110,7 @@ RSpec.describe FilterTree::EventFilter do
       }
     end
 
-    subject { FilterTree::EventFilter.new(db: db, timezone: 'UTC', **attrs).to_h }
+    subject { FilterTree::EventFilter.new(timezone: 'UTC', **attrs).to_h }
 
     it 'returns a hash of attributes' do
       expect(subject.symbolize_keys).to eq(
@@ -143,7 +143,7 @@ RSpec.describe FilterTree::EventFilter do
     let!(:event) { fixtures.event('page_view') }
 
     let(:filter) do
-      described_class.new(type: 'event', negate: negate, event: event.name, db: db, scope: scope, date_range: date_range, timezone: 'UTC', **options)
+      described_class.new(type: 'event', negate: negate, event: event.name, scope: scope, date_range: date_range, timezone: 'UTC', **options)
     end
 
     let(:date_range) { nil }

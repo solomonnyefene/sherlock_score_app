@@ -10,7 +10,7 @@ RSpec.describe FilterTree::GroupTraitFilter do
 
     describe 'validations' do
       context 'when type is not one of "event", "property", "group_trait", "score", "score_trend"' do
-        subject { described_class.new(type: 'wutang', db: db, timezone: 'UTC') }
+        subject { described_class.new(type: 'wutang', timezone: 'UTC') }
 
         it 'is invalid' do
           expect(subject.valid?).to eq false
@@ -24,7 +24,7 @@ RSpec.describe FilterTree::GroupTraitFilter do
       end
 
       context 'when scope is not "user"' do
-        subject { described_class.new(type: 'group_trait', property: trait.name, db: db, timezone: 'UTC', scope: 'account') }
+        subject { described_class.new(type: 'group_trait', property: trait.name, timezone: 'UTC', scope: 'account') }
 
         it 'is invalid' do
           expect(subject.valid?).to eq false
@@ -38,7 +38,7 @@ RSpec.describe FilterTree::GroupTraitFilter do
       end
 
       context 'when negate is not a boolean' do
-        subject { described_class.new(negate: 'wutang', db: db) }
+        subject { described_class.new(negate: 'wutang') }
 
         it 'is invalid' do
           expect(subject.valid?).to eq false
@@ -60,7 +60,6 @@ RSpec.describe FilterTree::GroupTraitFilter do
 
         subject do
           described_class.new(
-            db: db,
             type: type,
             property: trait.name,
             comparison_mode: mode,
@@ -373,21 +372,21 @@ RSpec.describe FilterTree::GroupTraitFilter do
       end
 
     describe '#negate' do
-      subject { described_class.new(negate: true, db: db) }
+      subject { described_class.new(negate: true) }
 
       it 'is the negate value' do
         expect(subject.negate).to eq true
       end
 
       it 'defaults to false' do
-        filter = described_class.new(db: db)
+        filter = described_class.new
 
         expect(filter.negate).to eq false
       end
     end
 
     describe '#trait' do
-      subject { described_class.new(property: trait.name, db: db) }
+      subject { described_class.new(property: trait.name) }
 
       it 'is the trait ID' do
         expect(subject.trait).to eq trait.name
@@ -395,7 +394,7 @@ RSpec.describe FilterTree::GroupTraitFilter do
     end
 
     describe '#comparison_mode' do
-      subject { described_class.new(comparison_mode: 'any_value', db: db) }
+      subject { described_class.new(comparison_mode: 'any_value') }
 
       it 'is the comparison mode value' do
         expect(subject.comparison_mode).to eq 'any_value'
@@ -403,7 +402,7 @@ RSpec.describe FilterTree::GroupTraitFilter do
     end
 
     describe '#comparison_string' do
-      subject { described_class.new(comparison_string: 'wutang', db: db) }
+      subject { described_class.new(comparison_string: 'wutang') }
 
       it 'is the comparison string value' do
         expect(subject.comparison_string).to eq 'wutang'
@@ -411,7 +410,7 @@ RSpec.describe FilterTree::GroupTraitFilter do
     end
 
     describe '#min' do
-      subject { described_class.new(comparison_range_min: 10, db: db) }
+      subject { described_class.new(comparison_range_min: 10) }
 
       it 'is the min range value' do
         expect(subject.min).to eq 10
@@ -419,7 +418,7 @@ RSpec.describe FilterTree::GroupTraitFilter do
     end
 
     describe '#max' do
-      subject { described_class.new(comparison_range_max: 10, db: db) }
+      subject { described_class.new(comparison_range_max: 10) }
 
       it 'is the max range value' do
         expect(subject.max).to eq 10
@@ -427,21 +426,21 @@ RSpec.describe FilterTree::GroupTraitFilter do
     end
 
     describe '#to_h' do
-      subject { described_class.new(type: type, db: db) }
+      subject { described_class.new(type: type) }
 
       it 'includes the negate value' do
         expect(subject.to_h[:negate]).to eq false
       end
 
       context 'when a trait is an ID' do
-        subject { described_class.new(scope: 'account', property: trait.name, db: db) }
+        subject { described_class.new(scope: 'account', property: trait.name) }
 
         it 'translates to the trait name' do
           expect(subject.to_h[:property]).to eq 'bar'
         end
 
         context 'when a trait is a name' do
-          subject { described_class.new(scope: 'account', property: 'bar', db: db) }
+          subject { described_class.new(scope: 'account', property: 'bar') }
 
           it 'returns the trait name' do
             expect(subject.to_h[:property]).to eq 'bar'
@@ -456,7 +455,7 @@ RSpec.describe FilterTree::GroupTraitFilter do
       end
 
       context 'when a comparison mode is provided' do
-        subject { described_class.new(comparison_mode: 'any_value', db: db) }
+        subject { described_class.new(comparison_mode: 'any_value') }
 
         it 'includes the mode' do
           expect(subject.to_h[:comparisonMode]).to eq 'any_value'
@@ -470,7 +469,7 @@ RSpec.describe FilterTree::GroupTraitFilter do
       end
 
       context 'when a comparison string is provided' do
-        subject { described_class.new(comparison_string: 'wutang', db: db) }
+        subject { described_class.new(comparison_string: 'wutang') }
 
         it 'includes the value' do
           expect(subject.to_h[:comparisonString]).to eq 'wutang'
@@ -484,7 +483,7 @@ RSpec.describe FilterTree::GroupTraitFilter do
       end
 
       context 'when a min is provided' do
-        subject { described_class.new(comparison_range_min: 10, db: db) }
+        subject { described_class.new(comparison_range_min: 10) }
 
         it 'includes the value' do
           expect(subject.to_h[:comparisonRangeMin]).to eq 10
@@ -498,7 +497,7 @@ RSpec.describe FilterTree::GroupTraitFilter do
       end
 
       context 'when a max is provided' do
-        subject { described_class.new(comparison_range_max: 10, db: db) }
+        subject { described_class.new(comparison_range_max: 10) }
 
         it 'includes the value' do
           expect(subject.to_h[:comparisonRangeMax]).to eq 10
@@ -520,7 +519,7 @@ RSpec.describe FilterTree::GroupTraitFilter do
     end
 
     let(:filter) do
-      described_class.new(type: 'group_trait', property: trait.name, negate: negate, db: db, timezone: 'UTC', **options)
+      described_class.new(type: 'group_trait', property: trait.name, negate: negate, timezone: 'UTC', **options)
     end
 
     let(:negate) { false }

@@ -39,9 +39,9 @@ module FilterTree
 
     validate :date_range_or_lookback, if: :config?
 
-    def initialize(db:, timezone: nil, **subject)
+    def initialize(timezone: nil, **subject)
       convert_kwargs_to_camel_case!(subject)
-      super(db: db, timezone: timezone, **subject)
+      super(timezone: timezone, **subject)
     end
 
     def to_h
@@ -85,7 +85,6 @@ module FilterTree
 
     def to_filter(params)
       FilterTree::Filter.from_type(
-        db: db,
         timezone: timezone,
         **params.deep_symbolize_keys,
         scope: 'user'
@@ -140,7 +139,6 @@ module FilterTree
       if date_range?
         @date_range_period ||= FilterTree::Period.from_type(
           timezone: timezone,
-          db: db,
           **date_range
         )
       end
@@ -176,7 +174,6 @@ module FilterTree
       if relative_to?
         @relative_to_period ||= FilterTree::Period.from_type(
           timezone: timezone,
-          db: db,
           **relative_to
         )
       end

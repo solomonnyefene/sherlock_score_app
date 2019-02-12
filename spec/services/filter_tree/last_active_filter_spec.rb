@@ -7,7 +7,7 @@ RSpec.describe FilterTree::LastActiveFilter do
 
   describe 'validations' do
     context 'when type is not "last_active"' do
-      subject { described_class.new(type: 'foo', db: db, timezone: 'UTC') }
+      subject { described_class.new(type: 'foo', timezone: 'UTC') }
 
       it 'is invalid' do
         expect(subject.valid?).to eq false
@@ -21,7 +21,7 @@ RSpec.describe FilterTree::LastActiveFilter do
     end
 
     context 'when score ID is absent' do
-      subject { described_class.new(type: 'last_active', db: db, timezone: 'UTC') }
+      subject { described_class.new(type: 'last_active', timezone: 'UTC') }
 
       it 'is invalid' do
         expect(subject.valid?).to eq false
@@ -39,7 +39,6 @@ RSpec.describe FilterTree::LastActiveFilter do
         described_class.new(
           type: 'last_active',
           score_id: [],
-          db: db,
           timezone: 'UTC'
         )
       end
@@ -60,7 +59,6 @@ RSpec.describe FilterTree::LastActiveFilter do
         described_class.new(
           type: 'last_active',
           score_id: 3.14,
-          db: db,
           timezone: 'UTC'
         )
       end
@@ -86,7 +84,6 @@ RSpec.describe FilterTree::LastActiveFilter do
           type: 'preset',
           preset: 'ever'
         },
-        db: db,
         timezone: 'UTC'
       )
     end
@@ -114,7 +111,7 @@ RSpec.describe FilterTree::LastActiveFilter do
     end
 
     let(:filter) do
-      described_class.new(type: 'last_active', db: db, timezone: 'UTC', score_id: profile.id, scope: scope, **options)
+      described_class.new(type: 'last_active', timezone: 'UTC', score_id: profile.id, scope: scope, **options)
     end
 
     let(:options) { {} }

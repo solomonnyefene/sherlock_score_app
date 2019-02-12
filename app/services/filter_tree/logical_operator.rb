@@ -11,12 +11,12 @@ module FilterTree
     validates :operands, presence: true
     validate :children
 
-    def initialize(db:, timezone:, operands: nil, **attrs)
+    def initialize(timezone:, operands: nil, **attrs)
       operands ||= []
       convert_kwargs_to_camel_case!(attrs)
       super
       @operands = operands.map do |operand|
-        FilterTree::Filter.from_type(db: db, timezone: timezone, scope: scope, profile_id: profile_id, **operand)
+        FilterTree::Filter.from_type(timezone: timezone, scope: scope, profile_id: profile_id, **operand)
       end
     end
 

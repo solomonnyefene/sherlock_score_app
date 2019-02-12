@@ -1,6 +1,6 @@
 module FilterTree
   class SignedUpAtFilter < FilterTree::Filter
-    attr_reader :db, :type, :score_id
+    attr_reader :type, :score_id
 
     validates :type, format: { with: /\Asigned_up_at\z/ }
 

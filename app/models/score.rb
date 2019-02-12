@@ -41,11 +41,10 @@ class Score < ApplicationRecord
     event_weights.map { |event_weight| event_weight[:filter][:event] }
   end
 
-  def filter_tree(db)
+  def filter_tree
     return unless filter.present?
 
-    FilterTree::Filter.from_type(
-      db: db,
+    @filter_tree ||= FilterTree::Filter.from_type(
       timezone: product.timezone,
       scope: 'user',
       **filter.to_h.deep_symbolize_keys
@@ -55,17 +54,14 @@ class Score < ApplicationRecord
   private
 
   def config_conforms_to_spec
-    ReportingDB::Connection.for_product(product) do |db|
-      filter_tree = FilterTree::ScoreConfig.new(
-        db: db,
-        timezone: product.timezone,
-        **config_hash
-      )
+    filter_tree = FilterTree::ScoreConfig.new(
+      timezone: product.timezone,
+      **config_hash
+    )
 
-      if filter_tree.invalid?
-        filter_tree.errors.full_messages.each do |message|
-          errors.add(:base, message)
-        end
+    if filter_tree.invalid?
+      filter_tree.errors.full_messages.each do |message|
+        errors.add(:base, message)
       end
     end
   end

@@ -24,14 +24,13 @@ module FilterTree
 
       validates :score_id, presence: true, numericality: { only_integer: true }, if: :score_lookback?
 
-      attr_reader :type, :date, :preset, :timezone, :db, :score_id
+      attr_reader :type, :date, :preset, :timezone, :score_id
 
-      def initialize(type: nil, date: nil, preset: nil, timezone: nil, db: nil, score_id: nil, **_attrs)
+      def initialize(type: nil, date: nil, preset: nil, timezone: nil, score_id: nil, **_attrs)
         @type = type
         @date = date
         @preset = preset
         @timezone = timezone
-        @db = db
         @score_id = score_id
       end
 

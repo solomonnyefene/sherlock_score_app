@@ -25,7 +25,7 @@ module FilterTree
       less_than_or_equal_to: '<='
     }.freeze
 
-    attr_reader :db, :timezone, :trait, :comparison_mode, :comparison_string, :min, :max
+    attr_reader :timezone, :trait, :comparison_mode, :comparison_string, :min, :max
 
     validates :type, inclusion: {
       in: PARTICLE_FILTER_TYPES,
@@ -43,7 +43,6 @@ module FilterTree
       convert_kwargs_to_camel_case!(attrs)
       super(attrs)
 
-      @db = attrs[:db]
       @timezone = attrs[:timezone]
       # FIXME: trait is known as "property" for legacy reasons
       @trait = attrs[:trait] || attrs[:property]

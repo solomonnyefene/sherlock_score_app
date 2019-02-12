@@ -15,7 +15,7 @@ RSpec.describe FilterTree::ScoreFilter do
     let(:type) { 'score' }
     let(:score_id) { score.id }
 
-    subject { described_class.new(type: type, comparisonMode: comparison_mode, negate: false, profile_id: score_id, db: db, timezone: 'UTC') }
+    subject { described_class.new(type: type, comparisonMode: comparison_mode, negate: false, profile_id: score_id, timezone: 'UTC') }
 
     context 'when type is score' do
       it 'is valid' do
@@ -55,7 +55,6 @@ RSpec.describe FilterTree::ScoreFilter do
   describe '#to_h' do
     subject do
       described_class.new(
-        db: db,
         timezone: 'UTC',
         type: 'score',
         negate: false,
@@ -96,7 +95,7 @@ RSpec.describe FilterTree::ScoreFilter do
     end
 
     let(:filter) do
-      described_class.new(type: 'score', db: db, timezone: 'UTC', profile_id: profile.id, scope: scope, **options)
+      described_class.new(type: 'score', timezone: 'UTC', profile_id: profile.id, scope: scope, **options)
     end
 
     let(:options) do

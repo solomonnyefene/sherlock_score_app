@@ -45,7 +45,7 @@ module Refreshers
     def initialize(segment, db)
       @segment = segment
       @db = db
-      @filter_tree = segment.filter_tree(db)
+      @filter_tree = segment.filter_tree
       @subject = segment.scope == 'account' ? 'group' : 'user'
 
       @segment_id = @segment.id

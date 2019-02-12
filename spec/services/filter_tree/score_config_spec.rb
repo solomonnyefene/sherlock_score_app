@@ -8,7 +8,7 @@ RSpec.describe FilterTree::ScoreConfig do
     fixtures.event('My Event', id = 23)
   end
 
-  subject { described_class.new(db: db, timezone: 'UTC', **query_params.to_h) }
+  subject { described_class.new(timezone: 'UTC', **query_params.to_h) }
 
   describe 'validations' do
     before { subject.valid? }
@@ -404,7 +404,6 @@ RSpec.describe FilterTree::ScoreConfig do
 
     subject do
       described_class.new(
-        db: db,
         timezone: 'UTC',
         lookback: 7,
         eventWeights: [

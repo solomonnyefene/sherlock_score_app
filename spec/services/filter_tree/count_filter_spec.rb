@@ -14,7 +14,6 @@ RSpec.describe FilterTree::CountFilter do
   let(:filter) do
     described_class.new(
       type: type,
-      db: db,
       scope: scope,
       timezone: timezone,
       score_id: score_id,
@@ -139,7 +138,7 @@ RSpec.describe FilterTree::CountFilter do
     let(:options) { {} }
 
     let(:filter) do
-      described_class.new(type: 'count', db: db, score_id: score.id, scope: 'account', ambit: ambit, timezone: 'UTC', **options)
+      described_class.new(type: 'count', score_id: score.id, scope: 'account', ambit: ambit, timezone: 'UTC', **options)
     end
 
     subject do

@@ -1,6 +1,6 @@
 module FilterTree
   class LastActiveFilter < FilterTree::Filter
-    attr_reader :db, :type, :score_id
+    attr_reader :type, :score_id
 
     validates :type, format: { with: /\Alast_active\z/ }
     validates :score_id, presence: true, numericality: { only_integer: true }

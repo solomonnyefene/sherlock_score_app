@@ -8,7 +8,7 @@ RSpec.describe FilterTree::PropertyFilter do
   describe 'validations' do
     let(:trait) { 'foo' }
 
-    subject { described_class.new(type: type, property: trait, db: db, timezone: 'UTC') }
+    subject { described_class.new(type: type, property: trait, timezone: 'UTC') }
 
     context 'when type is property' do
       it 'is valid' do
@@ -55,7 +55,7 @@ RSpec.describe FilterTree::PropertyFilter do
     let(:negate) { false }
 
     let(:filter) do
-      described_class.new(type: 'property', negate: negate, property: trait.name, db: db, timezone: 'UTC', scope: scope, **options)
+      described_class.new(type: 'property', negate: negate, property: trait.name, timezone: 'UTC', scope: scope, **options)
     end
 
     let(:options) { {} }

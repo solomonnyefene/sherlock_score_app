@@ -1,6 +1,6 @@
 module FilterTree
   class ScoreFilter < FilterTree::Filter
-    attr_reader :db, :type, :comparison_mode, :comparison_string, :min, :max
+    attr_reader :type, :comparison_mode, :comparison_string, :min, :max
 
     COMPARISON_MODES = %w(
       equals

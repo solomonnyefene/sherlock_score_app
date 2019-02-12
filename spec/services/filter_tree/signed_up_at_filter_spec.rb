@@ -7,7 +7,7 @@ RSpec.describe FilterTree::SignedUpAtFilter do
 
   describe 'validations' do
     context 'when type is not "signed_up_at"' do
-      subject { described_class.new(type: 'foo', db: db, timezone: 'UTC') }
+      subject { described_class.new(type: 'foo', timezone: 'UTC') }
 
       it 'is invalid' do
         expect(subject.valid?).to eq false
@@ -29,7 +29,6 @@ RSpec.describe FilterTree::SignedUpAtFilter do
           type: 'preset',
           preset: 'ever'
         },
-        db: db,
         timezone: 'UTC'
       )
     end
@@ -54,7 +53,7 @@ RSpec.describe FilterTree::SignedUpAtFilter do
     end
 
     let(:filter) do
-      described_class.new(type: 'signed_up_at', db: db, timezone: 'UTC', scope: scope, **options)
+      described_class.new(type: 'signed_up_at', timezone: 'UTC', scope: scope, **options)
     end
 
     let(:options) { {} }
