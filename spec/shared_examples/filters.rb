@@ -94,7 +94,7 @@ RSpec.shared_examples_for :filters do
       end
     end
 
-    context 'when db is omitted' do
+    context 'when timezone is omitted' do
       it 'raises an error' do
         expect { FilterTree::Filter.from_type({}) }.to raise_error ArgumentError, 'missing keyword: timezone'
       end

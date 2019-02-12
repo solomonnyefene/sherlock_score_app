@@ -515,7 +515,7 @@ RSpec.describe FilterTree::GroupTraitFilter do
   describe 'matching' do
     subject do
       raise filter.errors.full_messages.join(', ') unless filter.valid?
-      db.query(filter.sql, *filter.args).pluck('user_id').uniq.sort
+      connection.query(filter.sql, *filter.args).pluck('user_id').uniq.sort
     end
 
     let(:filter) do

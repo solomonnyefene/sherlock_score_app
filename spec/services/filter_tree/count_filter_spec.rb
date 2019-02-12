@@ -143,7 +143,7 @@ RSpec.describe FilterTree::CountFilter do
 
     subject do
       raise filter.errors.full_messages.join(', ') unless filter.valid?
-      db.query(filter.sql, *filter.args).pluck('group_id').uniq.sort
+      connection.query(filter.sql, *filter.args).pluck('group_id').uniq.sort
     end
 
     context 'when counting total users' do
