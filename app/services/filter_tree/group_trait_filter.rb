@@ -4,14 +4,16 @@ module FilterTree
     validate :trait_exists
     validates :scope, inclusion: { in: %w(user), message: 'must be "user"' }
 
-    def to_sql
+    def build_query
+      @args << trait
+
       matching_users = %[
         SELECT user_id
         FROM user_groups
         WHERE group_id IN (
           SELECT group_id
           FROM group_traits_with_values
-          WHERE trait_id = #{trait}
+          WHERE trait_id = ?
             AND #{comparison_sql}
         )
       ]
