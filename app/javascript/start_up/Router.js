@@ -136,7 +136,7 @@ class Router extends Component {
         />
         <Route
           path="/account-activation"
-          component={() => <AccountActivation />}
+          component={() => <AccountActivation scope="group" />}
         />
       </Switch>
     );
