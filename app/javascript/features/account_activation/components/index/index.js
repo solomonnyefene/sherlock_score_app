@@ -36,8 +36,17 @@ export default class AccountActivation extends React.Component {
 
   renderHeading = () => {
     const {
+      stepsChanged,
+    } = this.state;
+
+    const {
       onSave,
     } = this.props;
+
+    const saveButtonClasses = cx(styles.button, {
+      [styles.save]: stepsChanged,
+      [styles.disabled]: !stepsChanged,
+    })
 
     return (
       <Heading>
@@ -50,8 +59,8 @@ export default class AccountActivation extends React.Component {
             Cancel
           </a>
           <a
-            className={cx(styles.button, styles.save)}
-            onClick={onSave}
+            className={saveButtonClasses}
+            onClick={stepsChanged ? onSave : noop}
           >
             Save settings
           </a>

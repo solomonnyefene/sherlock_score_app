@@ -25,6 +25,13 @@
       background-color: $primaryButton;
       border: 1px solid $primaryButton;
     }
+
+    &.disabled {
+      cursor: not-allowed;
+      color: $darkTextColor;
+      background-color: $lightTextColor;
+      border: 1px solid $lightTextColor;
+    }
   }
 }
 
