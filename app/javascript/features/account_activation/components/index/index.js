@@ -1,6 +1,7 @@
 import React, { Fragment } from 'react';
 import PropTypes from 'prop-types';
-import { PropTypes as MobxTypes } from 'mobx-react';
+import { observer, PropTypes as MobxTypes } from 'mobx-react';
+import noop from 'lodash/noop';
 import cx from 'classnames';
 
 import styles from './index.scss';
@@ -8,17 +9,36 @@ import Heading from 'components/layout/heading';
 import ExpressionTree from 'features/filters/containers/expression_tree';
 import Help from 'features/account_activation/components/index/help';
 
+@observer
 export default class AccountActivation extends React.Component {
   static propTypes = {
-    loading: PropTypes.bool,
-    conditions: MobxTypes.observableObject.isRequired,
+    segment: MobxTypes.observableObject.isRequired,
+    onSave: PropTypes.func,
   };
 
   static defaultProps = {
-    loading: false,
+    onSave: noop,
+  };
+
+  constructor (props) {
+    super(props);
+
+    this.state = {
+      stepsChanged: false,
+    };
+  }
+
+  handleUpdate = () => {
+    this.setState({
+      stepsChanged: true,
+    })
   };
 
   renderHeading = () => {
+    const {
+      onSave,
+    } = this.props;
+
     return (
       <Heading>
         Account activation settings
@@ -31,7 +51,7 @@ export default class AccountActivation extends React.Component {
           </a>
           <a
             className={cx(styles.button, styles.save)}
-            onClick={this.closeSettings}
+            onClick={onSave}
           >
             Save settings
           </a>
@@ -54,7 +74,7 @@ export default class AccountActivation extends React.Component {
 
   renderConditions = () => {
     const {
-      conditions,
+      segment,
     } = this.props;
 
     return (
@@ -62,8 +82,8 @@ export default class AccountActivation extends React.Component {
         <ExpressionTree
           editable
           scope='group'
-          expressionTree={conditions}
-          onUpdate={() => {}}
+          onUpdate={this.handleUpdate}
+          expressionTree={segment.filter}
           options={{
             scope: 'group',
             allowDelete: true,
