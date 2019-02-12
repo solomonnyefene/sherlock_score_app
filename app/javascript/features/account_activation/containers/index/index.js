@@ -1,4 +1,5 @@
 import React from 'react';
+import { withRouter } from 'react-router-dom';
 import PropTypes from 'prop-types';
 import { toJS, observable } from 'mobx';
 import { observer, PropTypes as MobxTypes } from 'mobx-react';
@@ -17,10 +18,12 @@ const stores = {
   activationsStore: 'activationsStore',
 };
 
+@withRouter
 @observer
 @injectStores(stores)
 export default class IndexContainer extends React.Component {
   static propTypes = {
+    history: PropTypes.object.isRequired,
     scope: PropTypes.oneOf(SCOPES).isRequired,
     activationsStore: MobxTypes.observableObject.isRequired,
   };
@@ -125,6 +128,10 @@ export default class IndexContainer extends React.Component {
       });
   };
 
+  handleCancel = () => {
+    this.props.history.goBack();
+  };
+
   render() {
     const {
       loading,
@@ -149,6 +156,7 @@ export default class IndexContainer extends React.Component {
         scope={scope}
         segment={segment}
         onSave={this.handlePersist}
+        onCancel={this.handleCancel}
       />
     );
   };

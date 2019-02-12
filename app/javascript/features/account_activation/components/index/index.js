@@ -16,10 +16,12 @@ export default class AccountActivation extends React.Component {
     segment: MobxTypes.observableObject.isRequired,
     scope: PropTypes.oneOf(SCOPES).isRequired,
     onSave: PropTypes.func,
+    onCancel: PropTypes.func,
   };
 
   static defaultProps = {
     onSave: noop,
+    onCancel: noop,
   };
 
   constructor (props) {
@@ -43,6 +45,7 @@ export default class AccountActivation extends React.Component {
 
     const {
       onSave,
+      onCancel,
     } = this.props;
 
     const saveButtonClasses = cx(styles.button, {
@@ -56,7 +59,7 @@ export default class AccountActivation extends React.Component {
         <div className={styles.buttonsContainer}>
           <a
             className={cx(styles.button, styles.cancel)}
-            onClick={this.closeSettings}
+            onClick={onCancel}
           >
             Cancel
           </a>
