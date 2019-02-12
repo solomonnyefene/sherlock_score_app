@@ -8,11 +8,13 @@ import styles from './index.scss';
 import Heading from 'components/layout/heading';
 import ExpressionTree from 'features/filters/containers/expression_tree';
 import Help from 'features/account_activation/components/index/help';
+import { SCOPES } from 'features/filters/constants';
 
 @observer
 export default class AccountActivation extends React.Component {
   static propTypes = {
     segment: MobxTypes.observableObject.isRequired,
+    scope: PropTypes.oneOf(SCOPES).isRequired,
     onSave: PropTypes.func,
   };
 
@@ -83,6 +85,7 @@ export default class AccountActivation extends React.Component {
 
   renderConditions = () => {
     const {
+      scope,
       segment,
     } = this.props;
 
@@ -90,11 +93,11 @@ export default class AccountActivation extends React.Component {
       <div className={styles.conditions}>
         <ExpressionTree
           editable
-          scope='group'
+          scope={scope}
           onUpdate={this.handleUpdate}
           expressionTree={segment.filter}
           options={{
-            scope: 'group',
+            scope,
             allowDelete: true,
             operandSteps: true,
             listHeader: this.renderHeader,
