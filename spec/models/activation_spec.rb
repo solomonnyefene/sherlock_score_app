@@ -69,26 +69,6 @@ RSpec.describe Activation do
         end
       end
 
-      context 'when a step is scoped incorrectly' do
-        context 'when the top-level scope is "user"' do
-          let(:params) { {score: score, scope: 'user', steps: [{type: 'event', event: 'visited site', scope: 'account'}]} }
-
-          it 'is invalid' do
-            expect(subject).to be_invalid
-            expect(subject.errors.full_messages).to eq ['Steps must be user-scoped']
-          end
-        end
-
-        context 'when the top-level scope is "account"' do
-          let(:params) { {score: score, scope: 'account', steps: [{type: 'event', event: 'visited site', scope: 'user'}]} }
-
-          it 'is invalid' do
-            expect(subject).to be_invalid
-            expect(subject.errors.full_messages).to eq ['Steps must be account-scoped']
-          end
-        end
-      end
-
       context 'when steps is valid' do
         let(:params) { {score: score, scope: 'user', steps: [{type: 'event', event: 'visited site'}]} }
 
