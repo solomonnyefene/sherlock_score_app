@@ -76,6 +76,9 @@ module Query
         # Match users with a tracking ID, name or email that matches this search term
         matches: nil,
 
+        # Factory for activations
+        activation_factory: nil,
+
         # Fields to include in the output
         include: {
           id: true,

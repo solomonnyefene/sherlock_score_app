@@ -13,6 +13,9 @@ class Activation < ApplicationRecord
   validates :scope, presence: true, inclusion: { in: VALID_SCOPES }
   validate :steps_conform_to_spec
 
+  scope :user, -> { where(scope: 'user') }
+  scope :account, -> { where(scope: 'account') }
+
   def step_filters
     @step_filters ||= steps.map do |step|
       FilterTree::Filter.from_type(

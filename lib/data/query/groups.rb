@@ -87,6 +87,9 @@ module Query
         limit: nil,
         offset: nil,
 
+        # Factory for activations
+        activation_factory: nil,
+
         # Fields to include in the output
         include: {
           id: true,
@@ -215,6 +218,7 @@ module Query
           respect_group_blacklist: false, # handled elsewhere
           name_trait: @options[:name_trait],
           timezone: @options[:timezone],
+          activation_factory: @options[:activation_factory],
           group_by: :group_id,
           include: {
             total_users: include?(:total_users),

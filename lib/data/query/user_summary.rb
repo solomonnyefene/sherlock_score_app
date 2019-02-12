@@ -34,6 +34,9 @@ module Query
         # Optional field to group by
         group_by: nil,
 
+        # Factory for activations
+        activation_factory: nil,
+
         # Fields to include in the output
         include: {
           total_users: true,
@@ -123,6 +126,7 @@ module Query
         adoption_lookback: @options[:adoption_lookback],
         timezone: @options[:timezone],
         name_trait: @options[:name_trait],
+        activation_factory: @options[:activation_factory],
         implicit_sort: false,
         include: {
           id: include?(:total_users),
