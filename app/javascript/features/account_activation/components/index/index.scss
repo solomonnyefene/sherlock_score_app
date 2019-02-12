@@ -15,6 +15,11 @@
     font-weight: normal;
     cursor: pointer;
 
+    &.delete {
+      color: $white;
+      background-color: $apprentice;
+    }
+
     &.cancel {
       color: $darkTextColor;
       background-color: $borderColor;

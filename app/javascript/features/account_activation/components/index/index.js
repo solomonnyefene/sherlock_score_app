@@ -15,13 +15,17 @@ export default class AccountActivation extends React.Component {
   static propTypes = {
     segment: MobxTypes.observableObject.isRequired,
     scope: PropTypes.oneOf(SCOPES).isRequired,
+    isCreate: PropTypes.bool,
     onSave: PropTypes.func,
     onCancel: PropTypes.func,
+    onDelete: PropTypes.func,
   };
 
   static defaultProps = {
+    isCreate: false,
     onSave: noop,
     onCancel: noop,
+    onDelete: noop,
   };
 
   constructor (props) {
@@ -44,8 +48,10 @@ export default class AccountActivation extends React.Component {
     } = this.state;
 
     const {
+      isCreate,
       onSave,
       onCancel,
+      onDelete,
     } = this.props;
 
     const saveButtonClasses = cx(styles.button, {
@@ -57,6 +63,16 @@ export default class AccountActivation extends React.Component {
       <Heading>
         Account activation settings
         <div className={styles.buttonsContainer}>
+          {
+            !isCreate && (
+              <a
+                className={cx(styles.button, styles.delete)}
+                onClick={onDelete}
+              >
+                Delete Activation
+              </a>
+            )
+          }
           <a
             className={cx(styles.button, styles.cancel)}
             onClick={onCancel}
