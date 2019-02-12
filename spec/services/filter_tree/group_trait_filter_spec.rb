@@ -5,7 +5,6 @@ RSpec.describe FilterTree::GroupTraitFilter do
     let(:type) { 'group_trait' }
 
     let!(:trait) { fixtures.group_trait('bar') }
-    let(:trait_index) { trait.id }
 
     it_behaves_like :filters
 
@@ -25,7 +24,7 @@ RSpec.describe FilterTree::GroupTraitFilter do
       end
 
       context 'when scope is not "user"' do
-        subject { described_class.new(type: 'group_trait', property: trait_index, db: db, timezone: 'UTC', scope: 'account') }
+        subject { described_class.new(type: 'group_trait', property: trait.name, db: db, timezone: 'UTC', scope: 'account') }
 
         it 'is invalid' do
           expect(subject.valid?).to eq false
@@ -63,7 +62,7 @@ RSpec.describe FilterTree::GroupTraitFilter do
           described_class.new(
             db: db,
             type: type,
-            property: trait_index,
+            property: trait.name,
             comparison_mode: mode,
             comparison_items: items,
             comparison_string: value,
@@ -388,10 +387,10 @@ RSpec.describe FilterTree::GroupTraitFilter do
     end
 
     describe '#trait' do
-      subject { described_class.new(property: trait_index, db: db) }
+      subject { described_class.new(property: trait.name, db: db) }
 
       it 'is the trait ID' do
-        expect(subject.trait).to eq trait_index
+        expect(subject.trait).to eq trait.name
       end
     end
 
@@ -435,7 +434,7 @@ RSpec.describe FilterTree::GroupTraitFilter do
       end
 
       context 'when a trait is an ID' do
-        subject { described_class.new(scope: 'account', property: trait_index, db: db) }
+        subject { described_class.new(scope: 'account', property: trait.name, db: db) }
 
         it 'translates to the trait name' do
           expect(subject.to_h[:property]).to eq 'bar'
@@ -521,7 +520,7 @@ RSpec.describe FilterTree::GroupTraitFilter do
     end
 
     let(:filter) do
-      described_class.new(type: 'group_trait', property: trait.id, negate: negate, db: db, timezone: 'UTC', **options)
+      described_class.new(type: 'group_trait', property: trait.name, negate: negate, db: db, timezone: 'UTC', **options)
     end
 
     let(:negate) { false }

@@ -2,9 +2,6 @@ RSpec.shared_examples_for :particle_filters do
   let!(:event) { fixtures.event('foo') }
   let!(:trait) { fixtures.user_trait('foofoo') }
 
-  let(:event_index) { event.id }
-  let(:trait_index) { trait.id }
-
   it_behaves_like :filters
 
   describe 'validations' do
@@ -47,8 +44,8 @@ RSpec.shared_examples_for :particle_filters do
         described_class.new(
           db: db,
           type: type,
-          event: event_index,
-          property: trait_index,
+          event: event.name,
+          property: trait.name,
           comparison_mode: mode,
           comparison_string: value,
           comparison_range_min: min,
@@ -372,10 +369,10 @@ RSpec.shared_examples_for :particle_filters do
   end
 
   describe '#trait' do
-    subject { described_class.new(property: trait_index, db: db) }
+    subject { described_class.new(property: trait.name, db: db) }
 
     it 'is the trait index' do
-      expect(subject.trait).to eq trait_index
+      expect(subject.trait).to eq trait.name
     end
   end
 
@@ -419,7 +416,7 @@ RSpec.shared_examples_for :particle_filters do
     end
 
     context 'when a trait is an ID' do
-      subject { described_class.new(property: trait_index, db: db) }
+      subject { described_class.new(property: trait.name, db: db) }
 
       it 'translates to the trait name' do
         expect(subject.to_h[:property]).to eq 'foofoo'

@@ -1,7 +1,7 @@
 module FilterTree
   class PropertyFilter < FilterTree::ParticleFilter
     validates :type, format: { with: /\Aproperty\z/ }
-    validate :trait_exists
+    validates :trait, presence: true
 
     def build_query
       scope = user_segment? ? 'user' : 'group'
@@ -10,7 +10,7 @@ module FilterTree
       matches = %[
         SELECT #{scope}_id
         FROM #{scope}_traits_with_values
-        WHERE trait_id = ?
+        WHERE trait_name = ?
           AND LOWER(last_value) #{comparison_sql}
       ]
 
