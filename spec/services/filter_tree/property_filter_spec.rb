@@ -50,7 +50,7 @@ RSpec.describe FilterTree::PropertyFilter do
     subject do
       raise filter.errors.full_messages.join(', ') unless filter.valid?
       prefix = scope == 'user' ? 'user' : 'group'
-      db.query(filter.to_sql).to_a.map { |row| row["#{prefix}_id"] }.uniq.sort
+      db.query(filter.sql, *filter.args).pluck("#{prefix}_id").uniq.sort
     end
 
     let(:negate) { false }

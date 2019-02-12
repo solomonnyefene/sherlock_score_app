@@ -14,7 +14,7 @@ module FilterTree
           SELECT group_id
           FROM group_traits_with_values
           WHERE trait_id = ?
-            AND #{comparison_sql}
+            AND LOWER(last_value) #{comparison_sql}
         )
       ]
 

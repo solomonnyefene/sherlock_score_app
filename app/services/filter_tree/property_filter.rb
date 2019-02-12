@@ -3,14 +3,15 @@ module FilterTree
     validates :type, format: { with: /\Aproperty\z/ }
     validate :trait_exists
 
-    def to_sql
+    def build_query
       scope = user_segment? ? 'user' : 'group'
 
+      @args << trait
       matches = %[
         SELECT #{scope}_id
         FROM #{scope}_traits_with_values
-        WHERE trait_id = #{trait}
-          AND #{comparison_sql}
+        WHERE trait_id = ?
+          AND LOWER(last_value) #{comparison_sql}
       ]
 
       if negate
