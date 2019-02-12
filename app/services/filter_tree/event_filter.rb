@@ -45,7 +45,7 @@ module FilterTree
     private
 
     def account_sql
-      if frequency_occurrence == 'at_least' && frequency_value == 1
+      if !frequency_occurrence || (frequency_occurrence == 'at_least' && frequency_value == 1)
         !negate ? groups_that_did_event : groups_that_did_not_do_event
       elsif frequency_occurrence == 'equals' && frequency_value == 0
         !negate ? groups_that_did_not_do_event : groups_that_did_event
@@ -74,7 +74,7 @@ module FilterTree
     end
 
     def user_sql
-      if frequency_occurrence == 'at_least' && frequency_value == 1
+      if !frequency_occurrence || (frequency_occurrence == 'at_least' && frequency_value == 1)
         !negate ? users_that_did_event : users_that_did_not_do_event
       elsif frequency_occurrence == 'equals' && frequency_value == 0
         !negate ? users_that_did_not_do_event : users_that_did_event

@@ -48,6 +48,7 @@ class Product < ApplicationRecord
         name_trait: display_trait,
         name_trait_scope: display_trait_scope,
         timezone: timezone,
+        activation_factory: ActivationFactory.new(self)
       )
 
       yield factory

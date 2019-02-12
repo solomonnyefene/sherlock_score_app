@@ -8,6 +8,8 @@ module Query
       recently_scored_events
       scoring_profile_events
       event_count
+      activation_steps
+      activation_rate
     ].freeze
 
     FIELDS_THAT_NEED_USERS = %i[
@@ -87,6 +89,9 @@ module Query
         limit: nil,
         offset: nil,
 
+        # Factory for activations
+        activation_factory: nil,
+
         # Fields to include in the output
         include: {
           id: true,
@@ -112,7 +117,14 @@ module Query
           overall_scored_events: false,
           recently_scored_events: false,
           segments: false,
-          blacklisted: false
+          blacklisted: false,
+
+          # A boolean column for each activation step (e.g. activation_step_0, activation_step_1, ..., activation_step_N)
+          # indicating whether the group has completed the step
+          activation_steps: false,
+
+          # A ratio indicating how many activation steps the group has completed [0.0, 1.0]
+          activation_rate: false,
         }
       }
     end
@@ -132,6 +144,10 @@ module Query
 
       if include?(:recently_scored_events)
         raise 'an adoption rate lookback is required' unless @options[:adoption_lookback]
+      end
+
+      if include?(:activation_steps, :activation_rate)
+        raise 'an activation factory is required' unless @options[:activation_factory]
       end
 
       order_by = @options[:order_by]
@@ -195,6 +211,20 @@ module Query
 
       select << 'IFNULL(blacklisted_groups.group_id, FALSE) AS blacklisted' if include?(:blacklisted)
 
+      if include?(:activation_steps)
+        select.concat(activation_steps.each_with_index.map { |step, i| "(#{step}) AS activation_step_#{i}" })
+      end
+
+      if include?(:activation_rate)
+        select << if activation
+                    completed_steps = activation_steps.map { |step| "CAST(#{step} AS UNSIGNED)" }.join(' + ')
+
+                    "(#{completed_steps}) / #{activation_steps.length} AS activation_rate"
+                  else
+                    "0.0 AS activation_rate"
+                  end
+      end
+
       select
     end
 
@@ -215,6 +245,7 @@ module Query
           respect_group_blacklist: false, # handled elsewhere
           name_trait: @options[:name_trait],
           timezone: @options[:timezone],
+          activation_factory: @options[:activation_factory],
           group_by: :group_id,
           include: {
             total_users: include?(:total_users),
@@ -336,6 +367,17 @@ module Query
         joins << "LEFT JOIN (#{blacklisted_groups}) blacklisted_groups ON blacklisted_groups.group_id = groups.id"
       end
 
+      if include?(:activation_steps, :activation_rate) && activation
+        activation.step_filters.each_with_index do |filter_tree, i|
+          @args.concat(filter_tree.args)
+          joins << %(
+            LEFT JOIN (
+              #{filter_tree.sql}
+            ) activation_step_#{i} ON activation_step_#{i}.group_id = groups.id
+          )
+        end
+      end
+
       joins
     end
 
@@ -429,6 +471,16 @@ module Query
     def trait_join(trait_name, as:)
       @args << trait_name
       "LEFT JOIN group_traits_with_values #{as} ON groups.id = #{as}.group_id AND #{as}.trait_name = ?"
+    end
+
+    def activation
+      @activation ||= @options[:activation_factory].group_activation(@options[:profile_id])
+    end
+
+    def activation_steps
+      return [] unless activation
+
+      Array.new(activation.steps.length) { |i| "activation_step_#{i}.group_id IS NOT NULL" }
     end
   end
 end

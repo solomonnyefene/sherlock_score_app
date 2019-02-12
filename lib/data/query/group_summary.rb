@@ -32,6 +32,9 @@ module Query
         # Optional field to group by
         group_by: nil,
 
+        # Factory for activations
+        activation_factory: nil,
+
         # Fields to include in the output
         include: {
           total_groups: true,
@@ -107,6 +110,7 @@ module Query
         respect_group_blacklist: @options[:respect_group_blacklist],
         adoption_lookback: @options[:adoption_lookback],
         timezone: @options[:timezone],
+        activation_factory: @options[:activation_factory],
         implicit_sort: false,
         include: {
           id: include?(:total_groups),

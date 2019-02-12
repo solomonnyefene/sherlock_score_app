@@ -60,6 +60,15 @@ RSpec.describe Activation do
         end
       end
 
+      context 'when there are too many steps' do
+        let(:params) { {score: score, scope: 'user', steps: [{type: 'event', event: 'visited site'}] * 9} }
+
+        it 'is invalid' do
+          expect(subject).to be_invalid
+          expect(subject.errors.full_messages).to eq ['Steps must be an array with at most 8 filters']
+        end
+      end
+
       context 'when steps is valid' do
         let(:params) { {score: score, scope: 'user', steps: [{type: 'event', event: 'visited site'}]} }
 
