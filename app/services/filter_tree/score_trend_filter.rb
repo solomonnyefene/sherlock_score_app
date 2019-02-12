@@ -11,6 +11,14 @@ module FilterTree
       in_range
     ).freeze
 
+    OPERATORS = {
+      equals: '=',
+      greater_than: '>',
+      less_than: '<',
+      greater_than_or_equal_to: '>=',
+      less_than_or_equal_to: '<='
+    }.freeze
+
     validates :type, format: { with: /\Ascore_trend\z/ }
 
     validates :comparison_mode, inclusion: { in: COMPARISON_MODES, message: "must be one of #{COMPARISON_MODES.map(&:inspect).join(', ')}" }
@@ -50,11 +58,12 @@ module FilterTree
       ).compact.with_indifferent_access
     end
 
-    def to_sql
+    def build_query
       user_segment? ? user_sql : account_sql
     end
 
     def account_sql
+      @args << score.id
       %[
         SELECT groups.id AS group_id
         FROM groups
@@ -64,7 +73,7 @@ module FilterTree
             AVG(IF(score > 0, score, NULL)) - AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_change
           FROM user_groups
           INNER JOIN user_calculations USING (user_id)
-          WHERE profile_id = #{db.escape(score.id)}
+          WHERE profile_id = ?
             AND user_id NOT IN (#{BLACKLISTED_USERS})
           GROUP BY 1
         ) group_score_changes ON groups.id = group_id
@@ -74,12 +83,13 @@ module FilterTree
     end
 
     def user_sql
+      @args << score.id
       %[
         SELECT users.id AS user_id
         FROM users
         INNER JOIN profile_users ON users.id = user_id
         LEFT JOIN user_calculations USING (user_id, profile_id)
-        WHERE profile_id = #{db.escape(score.id)}
+        WHERE profile_id = ?
           AND IFNULL(score_change, 0.0) #{direction}
           AND ABS(IFNULL(score_change, 0.0)) #{where_sql}
       ]
@@ -92,14 +102,13 @@ module FilterTree
     end
 
     def where_sql
-      comparison_score = db.escape(comparison_string.to_f / 100)
-      case comparison_mode
-      when 'equals' then "= #{comparison_score}"
-      when 'greater_than' then "> #{comparison_score}"
-      when 'less_than' then "< #{comparison_score}"
-      when 'greater_than_or_equal_to' then ">= #{comparison_score}"
-      when 'less_than_or_equal_to' then "<= #{comparison_score}"
-      when 'in_range' then "BETWEEN #{db.escape(min.to_f / 100)} AND #{db.escape(max.to_f / 100)}"
+      if comparison_mode && !(operator = OPERATORS[comparison_mode.to_sym]).nil?
+        @args << comparison_string.to_f / 100
+        "#{operator} ?"
+      elsif comparison_mode == 'in_range'
+        @args << min.to_f / 100
+        @args << max.to_f / 100
+        'BETWEEN ? AND ?'
       end
     end
 
