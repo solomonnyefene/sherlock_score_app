@@ -2,9 +2,11 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { toJS, observable } from 'mobx';
 import { observer, PropTypes as MobxTypes } from 'mobx-react';
+import find from 'lodash/find';
 import extend from 'lodash/extend';
 
 import { injectStores } from 'lib/stores';
+import Loading from 'components/loading';
 import Filter from 'features/filters/stores/models/filter';
 import Index from 'features/account_activation/components/index';
 import Segment from 'features/segments/stores/models/segment';
@@ -26,14 +28,11 @@ export default class IndexContainer extends React.Component {
   constructor (props) {
     super(props);
 
-    const {
-      scope,
-    } = props;
-
-    this._segment = new Segment(null, extend({
-      scope,
-      name: 'Null segment',
-    }, DEFAULT_SEGMENT));
+    this.state = {
+      loading: true,
+      isCreate: false,
+      activationId: null,
+    };
 
     this.loadActivations();
   }
@@ -43,29 +42,97 @@ export default class IndexContainer extends React.Component {
   };
 
   loadActivations = () => {
-    const { activationsStore } = this.props;
+    const {
+      scope,
+      activationsStore,
+    } = this.props;
+
+    const responseScope = scope === 'user' ? scope : 'account';
 
     return activationsStore
       .activations
       .loadActivations()
       .then(response => {
-        // const filter = response.length ? response : DEFAULT_FILTER;
+        const {
+          scope,
+        } = this.props;
 
-        // this.setState({
-        //   activations: this.parseFilter(filter),
-        // });
+        const isCreate = response.length === 0;
+
+        let segment = {
+          scope,
+          name: 'Null segment',
+        };
+
+        const activation = find(response, activation => {
+          return activation.scope === responseScope;
+        });
+
+        if (!isCreate && activation) {
+          const operands = toJS(activation.steps);
+
+          segment.filter_definition = {
+            operands,
+            type: 'and',
+          };
+        }
+
+        this._segment = new Segment(null, extend(DEFAULT_SEGMENT, segment));
+
+        this.setState({
+          isCreate,
+          loading: false,
+          activationId: activation ? activation.id : null,
+        });
       });
   }
 
   persistActivation = () => {
-    console.log('AAAAA', this._segment.filter.toObject)
+    const {
+      isCreate,
+      activationId,
+    } = this.state;
+
+    const {
+      scope,
+      activationsStore: {
+        activations,
+      },
+    } = this.props;
+
+    const filters = this._segment.filter.toObject;
+
+    const body = {
+      steps: filters.operands,
+    };
+
+    if (isCreate) {
+      body.scope = scope === 'user' ? scope : 'account';
+    }
+
+    return isCreate
+      ? activations.create(body)
+      : activations.update(activationId, body);
   };
 
   render() {
-    const segment = this._segment;
+    const {
+      loading,
+    } = this.state;
+
+    const {
+      scope,
+    } = this.props;
+
+    const segment = this._segment || null;
+
+    if (loading) {
+      return <Loading />;
+    }
 
     return (
       <Index
+        scope={scope}
         segment={segment}
         onSave={this.persistActivation}
       />
