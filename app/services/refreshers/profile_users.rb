@@ -43,8 +43,8 @@ module Refreshers
     def refresh_filtered_users
       @db.query(%[
         INSERT IGNORE INTO profile_users (user_id, profile_id)
-        SELECT user_id, #{@score.id} FROM (#{@filter_tree.to_sql}) subjects
-      ])
+        SELECT user_id, #{@score.id} FROM (#{@filter_tree.sql}) subjects
+      ], *@filter_tree.args)
     end
   end
 end

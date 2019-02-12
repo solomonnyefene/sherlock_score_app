@@ -106,8 +106,8 @@ module Refreshers
         INSERT IGNORE INTO segment_current_#{@subject}s
         (segment_id, #{@subject}_id, profile_id)
           SELECT ?, #{@subject}_id, ?
-          FROM (#{@filter_tree.to_sql}) subjects
-      ], @segment_id, @profile_id)
+          FROM (#{@filter_tree.sql}) subjects
+      ], @segment_id, @profile_id, *@filter_tree.args)
     end
 
     def truncate_history(cutoff_point)
