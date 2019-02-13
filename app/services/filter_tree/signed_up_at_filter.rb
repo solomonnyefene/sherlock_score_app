@@ -24,42 +24,37 @@ module FilterTree
     end
 
     def account_sql
-      %[
-        SELECT groups.id AS group_id
-        FROM groups
-        LEFT JOIN group_trait_values gtv
-           ON gtv.group_id = groups.id
-          AND gtv.trait_id = (SELECT id FROM group_traits WHERE name = '#{CREATED_AT_TRAIT}')
-        LEFT JOIN trait_values tv ON tv.id = last_value_id
-        LEFT JOIN (
-           SELECT group_id, MIN(#{tenure_expr('tv.value')}) AS min_created_at
-           FROM user_groups
-           INNER JOIN user_trait_values utv
-              ON utv.user_id = user_groups.user_id
-             AND utv.trait_id = (SELECT id FROM user_traits WHERE name = '#{CREATED_AT_TRAIT}')
-           INNER JOIN trait_values tv ON tv.id = last_value_id
-           WHERE user_groups.user_id NOT IN (#{BLACKLISTED_USERS})
-           GROUP BY group_id
-        ) min_created_at ON min_created_at.group_id = groups.id
-        WHERE #{"IFNULL(#{tenure_expr('tv.value')}, min_created_at)"} #{where_sql}
-      ]
+      query = ::Query::Groups.new(
+        profile_id: score_id,
+        respect_group_blacklist: false,
+        implicit_sort: false,
+        include: { id: true, first_seen: true }
+      )
+
+      @args = query.args
+
+      %(
+        SELECT id AS group_id
+        FROM (#{query.sql}) group_list
+        WHERE first_seen #{date_range&.to_timestamp_sql || 'IS NOT NULL'}
+      )
     end
 
     def user_sql
-      %[
-        SELECT user_id
-        FROM user_traits_with_values
-        WHERE trait_name = '#{CREATED_AT_TRAIT}'
-          AND #{tenure_expr('last_value')} #{where_sql}
-      ]
-    end
+      query = ::Query::Users.new(
+        profile_id: score_id,
+        respect_blacklist: false,
+        implicit_sort: false,
+        include: { id: true, first_seen: true }
+      )
 
-    private
+      @args = query.args
 
-    def where_sql
-      return 'IS NOT NULL' if date_range.nil?
-
-      date_range.to_timestamp_sql
+      %(
+        SELECT id AS user_id
+        FROM (#{query.sql}) user_list
+        WHERE first_seen #{date_range&.to_timestamp_sql || 'IS NOT NULL'}
+      )
     end
   end
 end
