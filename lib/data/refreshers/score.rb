@@ -104,17 +104,17 @@ module Refreshers
         FROM (
           SELECT
             user_id,
-            SUM(IF(days_since_epoch >= ?, score, 0)) AS raw_score,
-            1 - EXP(SUM(IF(days_since_epoch >= ?, score, 0)) * ?) AS score,
+            SUM(IF(days_since_epoch >= ? AND days_since_epoch < ?, score, 0)) AS raw_score,
+            1 - EXP(SUM(IF(days_since_epoch >= ? AND days_since_epoch < ?, score, 0)) * ?) AS score,
             1 - EXP(SUM(IF(days_since_epoch >= ? AND days_since_epoch < ?, score, 0)) * ?) AS score_yesterday,
             1 - EXP(SUM(IF(days_since_epoch < ?, score, 0)) * ?) AS score_last_period
           FROM user_event_scores_by_day
           WHERE days_since_epoch >= ?
-            AND days_since_epoch < ?
+            AND days_since_epoch <= ?
             AND profile_id = ?
           GROUP BY 1
         ) calculations
-      ], @score.id, lookback_start, lookback_start, lambda, lookback_start - 1, today - 1,
+      ], @score.id, lookback_start, today, lookback_start, today, lambda, lookback_start - 1, today - 1,
         lambda, lookback_start, lambda, today - @score.lookback * 2, today, @score.id)
     end
 
