@@ -1,35 +1,101 @@
-import React from 'react';
+import React, { Fragment } from 'react';
+import PropTypes from 'prop-types';
+import { toJS, observable } from 'mobx';
+import { PropTypes as MobxTypes } from 'mobx-react';
 import { withRouter } from 'react-router-dom';
+import find from 'lodash/find';
+import zipWith from 'lodash/zipWith';
+import mapKeys from 'lodash/mapKeys';
+import camelCase from 'lodash/camelCase';
 
 import { injectStores } from 'lib/stores';
+import Humanize from 'features/humanize/containers/humanize';
 import Details from 'features/activation/components/details/index';
-
-const conditions = [
-  {
-    title: 'Account has done sent message more than 2,000 times ever ever ever ever ever ever ever ever ever ever ever ever',
-    completed: true,
-  },
-  {
-    title: 'Account has trait live surveys more than 2',
-    completed: true,
-  },
-  {
-    title: 'Account has done connected data at least 1 times ever',
-    completed: true,
-  },
-  {
-    title: 'Account has trait active accounts more than 10',
-    completed: false,
-  },
-];
 
 const stores = {
   scoresStore: 'scoresStore',
+  activationsStore: 'activationsStore',
 };
 
 @withRouter
 @injectStores(stores)
 export default class DetailsContainer extends React.Component {
+  static propTypes = {
+    activationRate: PropTypes.number.isRequired,
+    activationSteps: PropTypes.arrayOf(PropTypes.bool).isRequired,
+    scoresStore: MobxTypes.observableObject.isRequired,
+    activationsStore: MobxTypes.observableObject.isRequired,
+  };
+
+  constructor (props) {
+    super(props);
+
+    this.state = {
+      loading: true,
+      criteria: [],
+    };
+
+    this.loadActivations();
+  };
+
+  loadActivations = () => {
+    const {
+      scope,
+      activationsStore,
+    } = this.props;
+
+    return activationsStore
+      .activations
+      .loadActivations()
+      .then(response => {
+        const responseScope = scope === 'user' ? scope : 'account';
+        const activation = find(response, activation => activation.scope === responseScope);
+
+        this.setState({
+          loading: false,
+          criteria: activation ? activation.steps : [],
+        });
+      });
+  };
+
+  getOperand = step => {
+    const {
+      scope,
+    } = this.props;
+
+    const value = observable({
+      type: step.type,
+      filter: mapKeys(step, (value, key) => camelCase(key)),
+    });
+
+    return (
+      <Fragment>
+        <Humanize
+          type="operand"
+          scope={scope}
+          value={value}
+        />
+      </Fragment>
+    );
+  };
+
+  getConditions = () => {
+    const {
+      criteria,
+    } = this.state;
+
+    const {
+      activationSteps,
+    } = this.props;
+
+    return zipWith(criteria, activationSteps, (step, completed) => {
+      return {
+        completed,
+        title: this.getOperand(step),
+      };
+    });
+  };
+
   handleActivation = () => {
     const {
       history,
@@ -42,9 +108,16 @@ export default class DetailsContainer extends React.Component {
   };
 
   render() {
+    const {
+      activationRate,
+      activationSteps,
+    } = this.props;
+
     return (
       <Details
-        conditions={conditions}
+        activationRate={activationRate}
+        activationSteps={activationSteps}
+        conditions={this.getConditions()}
         onSettingsClick={this.handleActivation}
       />
     );
