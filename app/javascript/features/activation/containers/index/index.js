@@ -38,10 +38,6 @@ export default class IndexContainer extends React.Component {
     };
 
     this.loadActivations();
-  }
-
-  parseFilter = filter => {
-    return observable(Filter.parse(toJS(filter)))
   };
 
   loadActivations = () => {
@@ -88,7 +84,7 @@ export default class IndexContainer extends React.Component {
           activationId: activation ? activation.id : null,
         });
       });
-  }
+  };
 
   persistActivation = () => {
     const {
