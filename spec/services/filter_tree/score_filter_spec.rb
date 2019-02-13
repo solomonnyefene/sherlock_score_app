@@ -96,11 +96,6 @@ RSpec.describe FilterTree::ScoreFilter do
         let!(:user2) { fixtures.user('456', id = 2) }
         let!(:user3) { fixtures.user('789', id = 3) }
         let!(:user4) { fixtures.user('000', id = 4) }
-        let!(:user5) { fixtures.user('012', id = 5) }
-
-        context 'when the users are not part of the profile' do
-          it_behaves_like :no_results
-        end
 
         context 'when the users are part of the profile' do
           before { profile.users(user1, user2, user3, user4) }
@@ -119,7 +114,7 @@ RSpec.describe FilterTree::ScoreFilter do
               # explicit score of zero:
               user3.score(profile.id, raw_score: 0, score: 0.0)
 
-              # user4 and user5 have an implicit score of zero (no row in user_calculations)
+              # user4 has an implicit score of zero (no row in user_calculations)
             end
 
             it 'is a list of users that have a score >= 0' do
