@@ -106,11 +106,13 @@ module Refreshers
           SELECT
             user_id,
             MAX(days_since_epoch) last_seen,
-            SUM(IF(days_since_epoch >= ? AND days_since_epoch < ?, score, 0)) AS raw_score,
-            1 - EXP(SUM(IF(days_since_epoch >= ? AND days_since_epoch < ?, score, 0)) * ?) AS score,
-            1 - EXP(SUM(IF(days_since_epoch >= ? AND days_since_epoch < ?, score, 0)) * ?) AS score_yesterday,
-            1 - EXP(SUM(IF(days_since_epoch < ?, score, 0)) * ?) AS score_last_period
-          FROM user_event_scores_by_day
+            SUM(IF(days_since_epoch >= ? AND days_since_epoch < ?, count * weight, 0)) AS raw_score,
+            1 - EXP(SUM(IF(days_since_epoch >= ? AND days_since_epoch < ?, count * weight, 0)) * ?) AS score,
+            1 - EXP(SUM(IF(days_since_epoch >= ? AND days_since_epoch < ?, count * weight, 0)) * ?) AS score_yesterday,
+            1 - EXP(SUM(IF(days_since_epoch < ?, count * weight, 0)) * ?) AS score_last_period
+          FROM user_event_counts_by_day
+          INNER JOIN profile_users USING (user_id)
+          INNER JOIN event_weights USING (profile_id, event_id)
           WHERE days_since_epoch >= ?
             AND days_since_epoch <= ?
             AND profile_id = ?
@@ -143,8 +145,10 @@ module Refreshers
             SELECT
               user_id,
               days_since_epoch,
-              SUM(score) AS score
-            FROM user_event_scores_by_day
+              SUM(count * weight) AS score
+            FROM user_event_counts_by_day
+            INNER JOIN profile_users USING (user_id)
+            INNER JOIN event_weights USING (profile_id, event_id)
             WHERE profile_id = ?
               AND days_since_epoch < ?
             GROUP BY 1, 2
@@ -176,8 +180,10 @@ module Refreshers
 
     def threshold
       @connection.query(%[
-        SELECT SUM(score) threshold
-        FROM user_event_scores_by_day
+        SELECT SUM(count * weight) threshold
+        FROM user_event_counts_by_day
+        INNER JOIN profile_users USING (user_id)
+        INNER JOIN event_weights USING (profile_id, event_id)
         WHERE days_since_epoch >= #{today} - ?
           AND days_since_epoch < #{today}
           AND user_id NOT IN (#{BLACKLISTED_USERS})
@@ -193,7 +199,9 @@ module Refreshers
     def quantile_count
       @connection.query(%[
         SELECT FLOOR(? * COUNT(DISTINCT user_id)) quantile_count
-        FROM user_event_scores_by_day
+        FROM user_event_counts_by_day
+        INNER JOIN profile_users USING (user_id)
+        INNER JOIN event_weights USING (profile_id, event_id)
         WHERE days_since_epoch >= #{today} - ?
           AND days_since_epoch < #{today}
           AND user_id NOT IN (#{BLACKLISTED_USERS})
