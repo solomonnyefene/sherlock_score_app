@@ -44,7 +44,6 @@ module FilterTree
     def user_sql
       query = ::Query::Users.new(
         profile_id: score_id,
-        profile_only: true,
         respect_blacklist: false,
         implicit_sort: false,
         include: { id: true, score_change: true }
