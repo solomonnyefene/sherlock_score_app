@@ -19,18 +19,23 @@ module FilterTree
     end
 
     def build_query
-      @args << trait
+      query = ::Query::Traits.new(
+        scope: :group,
+        name: trait,
+        include: { group_id: true, value: true }
+      )
 
-      matching_users = %[
+      @args = query.args
+
+      matching_users = %(
         SELECT user_id
         FROM user_groups
         WHERE group_id IN (
           SELECT group_id
-          FROM group_traits_with_values
-          WHERE trait_name = ?
-            AND LOWER(last_value) #{comparison_sql || 'IS NOT NULL'}
+          FROM (#{query.sql}) trait_list
+          WHERE LOWER(value) #{comparison_sql || 'IS NOT NULL'}
         )
-      ]
+      )
 
       if negate
         "SELECT id AS user_id FROM users WHERE id NOT IN (#{matching_users})"
