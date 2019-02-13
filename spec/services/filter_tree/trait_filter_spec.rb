@@ -1,7 +1,7 @@
 require 'rails_helper'
 
-RSpec.describe FilterTree::PropertyFilter do
-  let(:type) { 'property' }
+RSpec.describe FilterTree::TraitFilter do
+  let(:type) { 'trait' }
 
   it_behaves_like :particle_filters
 
@@ -35,7 +35,7 @@ RSpec.describe FilterTree::PropertyFilter do
     let(:negate) { false }
 
     let(:filter) do
-      described_class.new(type: 'property', negate: negate, property: trait.name, timezone: 'UTC', scope: scope, **options)
+      described_class.new(type: type, negate: negate, property: trait.name, timezone: 'UTC', scope: scope, **options)
     end
 
     let(:options) { {} }

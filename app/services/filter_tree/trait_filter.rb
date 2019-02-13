@@ -1,5 +1,5 @@
 module FilterTree
-  class PropertyFilter < FilterTree::ParticleFilter
+  class TraitFilter < FilterTree::ParticleFilter
     validates :trait, presence: true
 
     def build_query
