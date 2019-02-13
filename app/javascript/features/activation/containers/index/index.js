@@ -133,16 +133,21 @@ export default class IndexContainer extends React.Component {
     return activations.delete(activationId);
   };
 
-  call = (fn, callback) => {
+  handlePersist = () => {
     this.setState({ loading: true });
 
-    return fn()
+    return this.persistActivation()
       .then(() => this.setState({ loading: false }))
-      .then(() => callback ? callback() : window.location.reload());
+      .then(() => this.loadActivations());
   };
 
-  handlePersist = () => this.call(this.persistActivation, this.loadActivations);
-  handleDelete = () => this.call(this.deleteActivation);
+  handleDelete = () => {
+    this.setState({ loading: true });
+
+    return this.deleteActivation()
+      .then(() => window.location.reload());
+  };
+
   handleCancel = () => this.props.history.goBack();
 
   render() {
