@@ -5,6 +5,7 @@ import filter from 'lodash/filter';
 import MaterialIcon from 'material-icons-react';
 
 import styles from './details.scss';
+import { round } from 'util/format';
 import ActivationItem from 'features/activation/components/shared/activation_item';
 
 export default class AccountActivation extends React.Component {
@@ -30,7 +31,7 @@ export default class AccountActivation extends React.Component {
 
     const total = conditions.length;
     const completed = filter(conditions, { completed: true }).length;
-    const percentage = activationRate * 100;
+    const percentage = round(activationRate * 100, 1);
 
     return {
       total,
