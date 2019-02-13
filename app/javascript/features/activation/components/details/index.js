@@ -9,6 +9,7 @@ import ActivationItem from 'features/activation/components/shared/activation_ite
 
 export default class AccountActivation extends React.Component {
   static propTypes = {
+    activationRate: PropTypes.number.isRequired,
     conditions: PropTypes.array.isRequired,
     onSettingsClick: PropTypes.func,
   };
@@ -22,11 +23,14 @@ export default class AccountActivation extends React.Component {
   };
 
   getConditionsNumbers = () => {
-    const { conditions } = this.props;
+    const {
+      conditions,
+      activationRate,
+    } = this.props;
 
     const total = conditions.length;
     const completed = filter(conditions, { completed: true }).length;
-    const percentage = (completed / total) * 100;
+    const percentage = activationRate * 100;
 
     return {
       total,

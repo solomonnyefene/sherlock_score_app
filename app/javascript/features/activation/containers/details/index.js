@@ -132,7 +132,6 @@ export default class DetailsContainer extends React.Component {
     return (
       <Details
         activationRate={activationRate}
-        activationSteps={activationSteps}
         conditions={this.getConditions()}
         onSettingsClick={this.handleActivation}
       />
