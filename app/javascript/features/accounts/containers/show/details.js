@@ -61,6 +61,8 @@ export default class AccountDetails extends Component {
       scoring_profile_events,
       overall_scored_events,
       recently_scored_events,
+      activation_rate = 0,
+      activation_steps = [],
     } = this.props.lookup;
 
     const scoreId = this.props.scoresStore.currentScoreId;
@@ -87,7 +89,11 @@ export default class AccountDetails extends Component {
               className={styles.center}
               title={nameLabel}
             />
-            <Activation />
+            <Activation
+              scope="group"
+              activationRate={activation_rate}
+              activationSteps={activation_steps}
+            />
             <Traits
               id={scoreId}
               firstSeen={first_seen}
