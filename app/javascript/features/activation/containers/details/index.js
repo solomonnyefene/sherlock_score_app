@@ -81,7 +81,7 @@ export default class DetailsContainer extends React.Component {
           type="operand"
         />
         {
-          step.requiresDateRange && (
+          (step.filter && step.filter.requiresDateRange) && (
             <Humanize
               scope={scope}
               value={step.filter.dateRange}
