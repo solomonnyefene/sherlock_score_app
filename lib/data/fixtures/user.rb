@@ -85,7 +85,7 @@ module Fixtures
       @factory.insert(:user_calculations, {
         profile_id: @factory.profile(profile).id,
         user_id: @id,
-        last_seen: last_seen,
+        last_seen: last_seen ? today + last_seen : last_seen,
         raw_score: raw_score,
         score: score,
         score_yesterday: score_yesterday,

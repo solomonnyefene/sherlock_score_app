@@ -3,8 +3,6 @@ require 'rails_helper'
 RSpec.describe Query::Groups do
   let(:profile) { fixtures.profile(1) }
 
-  let(:today) { Time.now.utc.to_i / 86_400 }
-
   describe 'activations' do
     let!(:user1) { fixtures.user('123') }
     let!(:user2) { fixtures.user('456') }
@@ -1506,9 +1504,9 @@ RSpec.describe Query::Groups do
 
             context 'when the users are active' do
               before do
-                user1.events_by_day(page_view: -5).score(profile, score: 0.5, last_seen: today - 5)
+                user1.events_by_day(page_view: -5).score(profile, score: 0.5, last_seen: -5)
                 user2.events_by_day(page_view: -2) # not part of the profile!
-                user3.events_by_day(page_view: -3).score(profile, score: 0.5, last_seen: today - 3)
+                user3.events_by_day(page_view: -3).score(profile, score: 0.5, last_seen: -3)
 
                 profile.weights(page_view: 10)
               end

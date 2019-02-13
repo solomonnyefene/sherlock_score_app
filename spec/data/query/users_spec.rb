@@ -3,8 +3,6 @@ require 'rails_helper'
 RSpec.describe Query::Users do
   let(:profile) { fixtures.profile(1) }
 
-  let(:today) { Time.now.utc.to_i / 86_400 }
-
   describe 'activations' do
     let!(:user1) { fixtures.user('123', 1) }
     let!(:user2) { fixtures.user('456', 2) }
@@ -310,7 +308,7 @@ RSpec.describe Query::Users do
         end
 
         context 'when the user did an event yesterday' do
-          before { user.events_by_day(page_view: -1).profiles(profile).score(profile, score: 0.5, last_seen: today - 1) }
+          before { user.events_by_day(page_view: -1).profiles(profile).score(profile, score: 0.5, last_seen: -1) }
 
           it "yesterday's date" do
             expect(subject).to eq((Time.now.utc - 1.day).to_date)
@@ -1414,7 +1412,7 @@ RSpec.describe Query::Users do
                 .traits(created_at: '2018-12-29T00:12:58Z', email: 'foo@acme.com')
                 .events_by_day(page_view: -3, logged_out: -1)
                 .score(profile.id,
-                  last_seen: today - 3,
+                  last_seen: -3,
                   raw_score: 1200,
                   score: 0.125,
                   score_yesterday: 0.25,
@@ -1426,7 +1424,7 @@ RSpec.describe Query::Users do
                 .traits(email: 'bar@acme.com', name: 'Bar')
                 .events_by_day(page_view: -1, logged_out: 0)
                 .score(profile.id,
-                  last_seen: today - 1,
+                  last_seen: -1,
                   raw_score: 1000,
                   score: 0.5,
                   score_yesterday: 0.375,
