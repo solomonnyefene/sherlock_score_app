@@ -9,7 +9,7 @@ import extend from 'lodash/extend';
 import { injectStores } from 'lib/stores';
 import Loading from 'components/loading_dots';
 import Filter from 'features/filters/stores/models/filter';
-import Index from 'features/account_activation/components/index';
+import Index from 'features/activation/components/index';
 import Segment from 'features/segments/stores/models/segment';
 import { DEFAULT_SEGMENT } from 'features/segments/constants/defaults';
 import { SCOPES } from 'features/filters/constants';
@@ -138,7 +138,7 @@ export default class IndexContainer extends React.Component {
 
     return fn()
       .then(() => this.setState({ loading: false }))
-      .then(() => this.loadActivations());
+      .then(() => window.location.reload());
   };
 
   handlePersist = () => this.call(this.persistActivation);

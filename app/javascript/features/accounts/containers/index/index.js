@@ -216,9 +216,14 @@ class Accounts extends React.Component {
   };
 
   handleAccountActivation = () => {
-    const { history } = this.props;
+    const {
+      history,
+      scoresStore: {
+        currentScoreId,
+      },
+    } = this.props;
 
-    history.push(`/account-activation`);
+    history.push(`/scores/${currentScoreId}/accounts/activation`);
   };
 
   registerResetFn = fn => {

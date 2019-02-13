@@ -1,7 +1,7 @@
 import { action } from 'mobx';
 
 import { Collection } from 'lib/stores';
-import { activationsPath } from '../../routes/helpers';
+import { activationsPath } from 'features/activation/routes/helpers';
 
 class Activations extends Collection {
   constructor(config = {}) {

@@ -7,7 +7,7 @@ import cx from 'classnames';
 import styles from './index.scss';
 import Heading from 'components/layout/heading';
 import ExpressionTree from 'features/filters/containers/expression_tree';
-import Help from 'features/account_activation/components/index/help';
+import Help from 'features/activation/components/index/help';
 import { SCOPES } from 'features/filters/constants';
 
 @observer

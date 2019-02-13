@@ -7,7 +7,7 @@ import Users from 'features/users/containers/index';
 import UserDetails from 'features/users/containers/show/details';
 import Accounts from 'features/accounts/containers/index';
 import AccountDetails from 'features/accounts/containers/show/details';
-import AccountActivation from 'features/account_activation/containers/index';
+import Activation from 'features/activation/containers/index';
 import Activity from 'features/activity/containers/index';
 import ActivityDetails from 'features/activity/containers/show/details';
 import NewScore from 'features/score/containers/new';
@@ -86,6 +86,16 @@ class Router extends Component {
         />
         <Route
           exact
+          path="/scores/:id/accounts/activation"
+          render={() => (
+            <Activation
+              scope="group"
+              {...routeProps}
+            />
+          )}
+        />
+        <Route
+          exact
           path="/scores/:id/accounts/:groupId"
           render={props => (
             <AccountDetails
@@ -133,10 +143,6 @@ class Router extends Component {
         <Route
           path="/my-account"
           component={() => <MyAccount product={product} />}
-        />
-        <Route
-          path="/account-activation"
-          component={() => <AccountActivation scope="group" />}
         />
       </Switch>
     );

@@ -1,7 +1,7 @@
 import React from 'react';
 
 import styles from './help.scss';
-import ActivationItem from 'features/account_activation/components/shared/activation_item';
+import ActivationItem from 'features/activation/components/shared/activation_item';
 
 const STEPS = [
   true,

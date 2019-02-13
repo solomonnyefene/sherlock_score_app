@@ -1,16 +1,20 @@
 import React from 'react';
 import PropTypes from 'prop-types';
+import noop from 'lodash/noop';
 import filter from 'lodash/filter';
 import MaterialIcon from 'material-icons-react';
-import { withRouter } from 'react-router-dom';
 
 import styles from './details.scss';
-import ActivationItem from 'features/account_activation/components/shared/activation_item';
+import ActivationItem from 'features/activation/components/shared/activation_item';
 
-@withRouter
 export default class AccountActivation extends React.Component {
   static propTypes = {
     conditions: PropTypes.array.isRequired,
+    onSettingsClick: PropTypes.func,
+  };
+
+  static defaultProps = {
+    onSettingsClick: noop,
   };
 
   state = {
@@ -35,12 +39,6 @@ export default class AccountActivation extends React.Component {
     this.setState({ showConditions: !this.state.showConditions });
   };
 
-  handleAccountActivation = () => {
-    const { history } = this.props;
-
-    history.push(`/account-activation`);
-  };
-
   render () {
     const { conditions } = this.props;
     const { showConditions } = this.state;
@@ -59,7 +57,7 @@ export default class AccountActivation extends React.Component {
             <div>
               <div className={styles.title}>
                 Account activation
-                <a onClick={this.handleAccountActivation}>
+                <a onClick={this.props.onSettingsClick}>
                   <MaterialIcon icon="settings" size={20} color="#ACACAC" />
                 </a>
               </div>

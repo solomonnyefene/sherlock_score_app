@@ -1,4 +1,4 @@
-import activationsStore from 'features/account_activation/stores/activations';
+import activationsStore from 'features/activation/stores/activations';
 import currentUserStore from 'features/current_user/stores/current_user';
 import currentProductStore from 'features/current_product/store';
 import eventsStore from 'features/events/stores/events';
