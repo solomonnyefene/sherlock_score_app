@@ -1,14 +1,13 @@
 import React from 'react';
 import { withRouter } from 'react-router-dom';
 import PropTypes from 'prop-types';
-import { toJS, observable } from 'mobx';
+import { toJS } from 'mobx';
 import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import find from 'lodash/find';
 import extend from 'lodash/extend';
 
 import { injectStores } from 'lib/stores';
 import Loading from 'components/loading_dots';
-import Filter from 'features/filters/stores/models/filter';
 import Index from 'features/activation/components/index';
 import Segment from 'features/segments/stores/models/segment';
 import { DEFAULT_SEGMENT } from 'features/segments/constants/defaults';
