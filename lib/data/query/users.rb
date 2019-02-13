@@ -155,7 +155,18 @@ module Query
       select << 'user_calculations.score_change' if include?(:score_change)
 
       select << "#{tenure('created_at_trait.last_value')} AS first_seen" if include?(:first_seen)
-      select << 'last_seen' if include?(:last_seen)
+
+      if include?(:last_seen)
+        select << %(
+          DATE(
+            CONVERT_TZ(
+              FROM_UNIXTIME(user_calculations.last_seen * 86400),
+              @@global.time_zone,
+              '+00:00'
+            )
+          ) AS last_seen
+        )
+      end
 
       select << 'name_trait.last_value AS name' if include?(:name)
       select << 'email_trait.last_value AS email' if include?(:email)
@@ -226,7 +237,7 @@ module Query
         )
       end
 
-      if @options[:active] || include?(:score, :score_yesterday, :score_last_period, :score_change, :active)
+      if @options[:active] || include?(:score, :score_yesterday, :score_last_period, :score_change, :active, :last_seen)
         @args << @options[:profile_id]
         joins << %(
           LEFT JOIN user_calculations
@@ -260,27 +271,6 @@ module Query
 
       if include?(:first_seen)
         joins << trait_join('created_at', as: :created_at_trait)
-      end
-
-      if include?(:last_seen)
-        @args << @options[:profile_id]
-        joins << %(
-          LEFT JOIN (
-            SELECT
-              user_id,
-              DATE(
-                CONVERT_TZ(
-                  FROM_UNIXTIME(MAX(days_since_epoch) * 86400),
-                  @@global.time_zone,
-                  '+00:00'
-                )
-              ) AS last_seen
-            FROM user_event_scores_by_day
-            WHERE profile_id = ?
-              #{inline_user_filter}
-            GROUP BY 1
-          ) last_seen ON users.id = last_seen.user_id
-        )
       end
 
       if @options[:group_id] || include?(:group_id)

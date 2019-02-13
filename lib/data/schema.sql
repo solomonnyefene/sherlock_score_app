@@ -179,7 +179,7 @@ CREATE VIEW group_traits_with_values AS
 CREATE TABLE user_calculations (
   profile_id INT NOT NULL,
   user_id INT NOT NULL,
-  last_seen INT NOT NULL,
+  last_seen INT DEFAULT NULL,
   raw_score INT NOT NULL,
   score FLOAT NOT NULL,
   score_yesterday FLOAT NOT NULL,
