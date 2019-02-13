@@ -94,7 +94,7 @@ RSpec.describe FilterTree::CountFilter do
       it 'has a helpful error message' do
         subject.valid?
 
-        expect(subject.errors.full_messages).to include 'Expression tree containing a "count" filter must have account scoping'
+        expect(subject.errors.full_messages).to include 'Scope must be "account"'
       end
     end
 

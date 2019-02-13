@@ -1,7 +1,5 @@
 module FilterTree
   class CountFilter < FilterTree::ParticleFilter
-    VALID_AMBITS = %w[total active].freeze
-
     OPERATORS = {
       equals: '=',
       greater_than: '>',
@@ -14,11 +12,8 @@ module FilterTree
 
     validates :type, format: { with: /\Acount\z/ }
     validates :score_id, presence: true, numericality: { only_integer: true }
-    validates :ambit, inclusion: {
-      in: VALID_AMBITS,
-      message: "must be one of #{VALID_AMBITS.map(&:inspect).join(', ')}"
-    }
-    validate :proper_scope
+    validates :ambit, inclusion: { in: %w[total active], message: 'must be one of "total", "active"' }
+    validates :scope, inclusion: { in: %w[account], message: 'must be "account"' }
 
     def initialize(**attrs)
       convert_kwargs_to_camel_case!(attrs)
@@ -39,12 +34,6 @@ module FilterTree
 
     def score
       @score ||= Score.find_by(id: score_id)
-    end
-
-    def proper_scope
-      if user_segment?
-        errors.add(:base, 'Expression tree containing a "count" filter must have account scoping')
-      end
     end
 
     def build_query
