@@ -4,7 +4,7 @@ module FilterTree
 
     validates :type, format: { with: /\Asigned_up_at\z/ }
 
-    # FIXME
+    # FIXME: only need score_id if date_range is the "score_config" preset
     # validates :score_id, presence: true, numericality: { only_integer: true }
 
     def initialize(**attrs)
