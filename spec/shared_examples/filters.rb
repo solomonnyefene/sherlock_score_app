@@ -62,11 +62,19 @@ RSpec.shared_examples_for :filters do
       end
     end
 
+    context 'when type is trait' do
+      let(:type) { 'trait' }
+
+      it 'creates a Trait Filter' do
+        expect(subject).to be_a FilterTree::TraitFilter
+      end
+    end
+
     context 'when type is property' do
       let(:type) { 'property' }
 
-      it 'creates a Property Filter' do
-        expect(subject).to be_a FilterTree::PropertyFilter
+      it 'creates a Trait Filter' do
+        expect(subject).to be_a FilterTree::TraitFilter
       end
     end
 

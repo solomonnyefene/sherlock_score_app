@@ -1,13 +1,7 @@
 module FilterTree
   class LogicalOperator < FilterTree::Filter
-    LOGICAL_OPERATORS = %w(and or xor).freeze
+    attr_reader :operands
 
-    attr_reader :operands, :type
-
-    validates :type, inclusion: {
-      in: LOGICAL_OPERATORS,
-      message: "must be one of #{LOGICAL_OPERATORS.map(&:inspect).join(', ')}"
-    }
     validates :operands, presence: true
     validate :children
 

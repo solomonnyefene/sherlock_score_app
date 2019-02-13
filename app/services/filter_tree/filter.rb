@@ -17,7 +17,9 @@ module FilterTree
       score: 'FilterTree::ScoreFilter',
       score_trend: 'FilterTree::ScoreTrendFilter',
       event: 'FilterTree::EventFilter',
-      property: 'FilterTree::PropertyFilter',
+      trait: 'FilterTree::TraitFilter',
+      # FIXME: trait is known as "property" for legacy reasons:
+      property: 'FilterTree::TraitFilter',
       signed_up_at: 'FilterTree::SignedUpAtFilter',
       last_active: 'FilterTree::LastActiveFilter',
       group_trait: 'FilterTree::GroupTraitFilter',
@@ -39,13 +41,13 @@ module FilterTree
     }
     validate :date_range_is_valid, if: :date_range_input
 
-    def initialize(negate: false, **attrs)
+    def initialize(**attrs)
       @scope = attrs[:scope] || "user"
       @type = attrs[:type]
       @profile_id = attrs[:profileId]
       @timezone = attrs[:timezone]
       @date_range_input = attrs[:dateRange]
-      @negate = negate
+      @negate = attrs[:negate] || false
 
       @sql = nil
       @args = nil

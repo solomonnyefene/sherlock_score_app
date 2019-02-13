@@ -1,5 +1,10 @@
 module FilterTree
-  class ScoreConfig < NonfilterCalculation
+  class ScoreConfig
+    include ActiveModel::Validations
+    include ParamConversion
+
+    attr_reader :timezone, :subject
+
     MAX_EVENTS = 30
     MIN_WEIGHT = 1
     MAX_WEIGHT = 10
@@ -41,7 +46,9 @@ module FilterTree
 
     def initialize(timezone: nil, **subject)
       convert_kwargs_to_camel_case!(subject)
-      super(timezone: timezone, **subject)
+
+      @timezone = timezone
+      @subject = subject
     end
 
     def to_h

@@ -1,5 +1,5 @@
 module FilterTree
-  class EventFilter < FilterTree::ParticleFilter
+  class EventFilter < FilterTree::Filter
     OCCURRENCES = %w(at_least at_most exactly).freeze
 
     OPERATORS = {
@@ -10,15 +10,11 @@ module FilterTree
 
     attr_reader :event, :frequency_occurrence, :frequency_value
 
-    validates :type, format: { with: /\Aevent\z/ }
     validates :frequency_occurrence, inclusion: {
       in: OCCURRENCES,
       message: "must be one of #{OCCURRENCES.map(&:inspect).join(', ')}"
     }, allow_nil: true
-    validates :frequency_value, numericality: {
-      only_integer: true,
-      greater_than_or_equal_to: 0
-    }, allow_nil: true
+    validates :frequency_value, numericality: { only_integer: true, greater_than_or_equal_to: 0 }, allow_nil: true
     validates :event, presence: true
 
     def initialize(**attrs)

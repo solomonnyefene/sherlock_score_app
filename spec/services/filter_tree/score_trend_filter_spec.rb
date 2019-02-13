@@ -7,20 +7,6 @@ RSpec.describe FilterTree::ScoreTrendFilter do
     it_behaves_like :filters
 
     describe 'validations' do
-      context 'when type is not "score_trend"' do
-        subject { described_class.new(type: 'wutang', timezone: 'UTC') }
-
-        it 'is invalid' do
-          expect(subject.valid?).to eq false
-        end
-
-        it 'includes a descriptive error message' do
-          subject.valid?
-
-          expect(subject.errors.full_messages).to include 'Type is invalid'
-        end
-      end
-
       context 'when negate is not a boolean' do
         subject { described_class.new(negate: 'wutang') }
 
@@ -507,13 +493,8 @@ RSpec.describe FilterTree::ScoreTrendFilter do
         let!(:user2) { fixtures.user('456', id = 2) }
         let!(:user3) { fixtures.user('789', id = 3) }
         let!(:user4) { fixtures.user('000', id = 4) }
-        let!(:user5) { fixtures.user('012', id = 5) }
         let!(:user6) { fixtures.user('023', id = 6) }
         let!(:user7) { fixtures.user('034', id = 7) }
-
-        context 'when the users are not part of the profile' do
-          it_behaves_like :no_results
-        end
 
         context 'when the users are part of the profile' do
           before { profile.users(user1, user2, user3, user4, user6, user7) }
@@ -533,8 +514,7 @@ RSpec.describe FilterTree::ScoreTrendFilter do
               # explicit score of zero
               user3.score(profile.id, raw_score: 0, score: 0.0, score_yesterday: 0.0, score_change: 0.0)
 
-              # user4 and user5 have an implicit score of zero (no row in user_calculations)
-              # user5 is not part of the profile
+              # user4 has an implicit score of zero (no row in user_calculations)
 
               # negative score change
               user6.score(profile.id, raw_score: 600, score: 0.25, score_yesterday: 0.75, score_change: -0.5)

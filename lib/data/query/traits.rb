@@ -56,8 +56,8 @@ module Query
 
       select << 'trait_id AS id' if include?(:id)
 
-      select << 'user_id AS name' if include?(:user_id)
-      select << 'group_id AS name' if include?(:group_id)
+      select << 'user_id' if include?(:user_id)
+      select << 'group_id' if include?(:group_id)
 
       select << 'trait_name AS name' if include?(:name)
       select << 'last_value AS value' if include?(:value)

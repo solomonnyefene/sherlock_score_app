@@ -3,23 +3,9 @@ require 'rails_helper'
 RSpec.describe FilterTree::EventFilter do
   let(:type) { 'event' }
 
-  it_behaves_like :particle_filters
+  it_behaves_like :filters
 
   describe 'validations' do
-    context 'when type is not "event"' do
-      subject { described_class.new(type: 'property', timezone: 'UTC') }
-
-      it 'is invalid' do
-        expect(subject.valid?).to eq false
-      end
-
-      it 'has a helpful error message' do
-        subject.valid?
-
-        expect(subject.errors.full_messages).to include 'Type is invalid'
-      end
-    end
-
     context 'when event is omitted' do
       subject { described_class.new(type: 'event', timezone: 'UTC') }
 
