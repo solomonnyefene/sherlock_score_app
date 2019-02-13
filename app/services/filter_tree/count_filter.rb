@@ -1,13 +1,5 @@
 module FilterTree
-  class CountFilter < FilterTree::ParticleFilter
-    OPERATORS = {
-      equals: '=',
-      greater_than: '>',
-      less_than: '<',
-      greater_than_or_equal_to: '>=',
-      less_than_or_equal_to: '<='
-    }.freeze
-
+  class CountFilter < FilterTree::ComparisonFilter
     attr_reader :score_id, :ambit
 
     validates :score_id, presence: true, numericality: { only_integer: true }
@@ -56,7 +48,7 @@ module FilterTree
             AND user_id NOT IN (#{BLACKLISTED_USERS})
           GROUP BY group_id
         ) AS total_users ON group_id = groups.id
-        WHERE IFNULL(count, 0) #{comparison_sql}
+        WHERE IFNULL(count, 0) #{comparison_sql || '>= 0'}
       ]
     end
 
@@ -75,21 +67,8 @@ module FilterTree
             AND days_since_epoch >= #{today} - ?
           GROUP BY group_id
         ) AS active_users ON group_id = groups.id
-        WHERE IFNULL(count, 0) #{comparison_sql}
+        WHERE IFNULL(count, 0) #{comparison_sql || '>= 0'}
       ]
-    end
-
-    def comparison_sql
-      if comparison_mode && !(operator = OPERATORS[comparison_mode.to_sym]).nil?
-        @args << comparison_string
-        "#{operator} ?"
-      elsif comparison_mode == 'in_range'
-        @args << min
-        @args << max
-        'BETWEEN ? AND ?'
-      else
-        '>= 0'
-      end
     end
   end
 end

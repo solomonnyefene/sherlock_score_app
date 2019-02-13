@@ -1,7 +1,5 @@
 module FilterTree
-  class ParticleFilter < FilterTree::Filter
-    MODES_WITHOUT_COMPARISON_STRING = %w(any_value empty in_range).freeze
-
+  class ComparisonFilter < FilterTree::Filter
     COMPARISON_MODES = %w(
       any_value
       empty
@@ -17,12 +15,21 @@ module FilterTree
       in_range
     ).freeze
 
+    MODES_WITHOUT_COMPARISON_STRING = %w(any_value empty in_range).freeze
+
     OPERATORS = {
       equals: '=',
       greater_than: '>',
       less_than: '<',
       greater_than_or_equal_to: '>=',
       less_than_or_equal_to: '<='
+    }.freeze
+
+    LIKE_VALUES = {
+      contains: 'LOWER(CONCAT("%", ?, "%"))',
+      starts_with: 'LOWER(CONCAT(?, "%"))',
+      begins_with: 'LOWER(CONCAT(?, "%"))',
+      ends_with: 'LOWER(CONCAT("%", ?))'
     }.freeze
 
     attr_reader :comparison_mode, :comparison_string, :min, :max
@@ -65,29 +72,24 @@ module FilterTree
     end
 
     def comparison_sql
-      # FIXME: what if the comparison string contains a % character?
-      # FIXME: should an empty (not-null) string "" match `empty` below?
+      return unless comparison_mode
 
-      if comparison_mode && !(operator = OPERATORS[comparison_mode.to_sym]).nil?
+      mode = comparison_mode.to_sym
+
+      if OPERATORS.key?(mode)
         @args << comparison_string
-        "#{operator} ?"
+        "#{OPERATORS[mode]} ?"
+      elsif LIKE_VALUES.key?(mode)
+        # FIXME: what if the comparison string contains a % character?
+        @args << comparison_string
+        "LIKE #{LIKE_VALUES[mode]}"
       elsif comparison_mode == 'empty'
+        # FIXME: should an empty (not-null) string "" match too?
         'IS NULL'
       elsif comparison_mode == 'in_range'
         @args << min
         @args << max
         "BETWEEN ? AND ?"
-      elsif comparison_mode == 'contains'
-        @args << comparison_string
-        "LIKE LOWER(CONCAT('%', ?, '%'))"
-      elsif comparison_mode == 'starts_with' || comparison_mode == 'begins_with'
-        @args << comparison_string
-        "LIKE LOWER(CONCAT(?, '%'))"
-      elsif comparison_mode == 'ends_with'
-        @args << comparison_string
-        "LIKE LOWER(CONCAT('%', ?))"
-      else
-        'IS NOT NULL'
       end
     end
   end

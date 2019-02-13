@@ -1,5 +1,5 @@
 module FilterTree
-  class EventFilter < FilterTree::ParticleFilter
+  class EventFilter < FilterTree::Filter
     OCCURRENCES = %w(at_least at_most exactly).freeze
 
     OPERATORS = {

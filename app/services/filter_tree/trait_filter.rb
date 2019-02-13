@@ -1,5 +1,5 @@
 module FilterTree
-  class TraitFilter < FilterTree::ParticleFilter
+  class TraitFilter < FilterTree::ComparisonFilter
     attr_reader :trait
 
     validates :trait, presence: true
@@ -25,7 +25,7 @@ module FilterTree
         SELECT #{scope}_id
         FROM #{scope}_traits_with_values
         WHERE trait_name = ?
-          AND LOWER(last_value) #{comparison_sql}
+          AND LOWER(last_value) #{comparison_sql || 'IS NOT NULL'}
       ]
 
       if negate

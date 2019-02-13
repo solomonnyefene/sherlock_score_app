@@ -1,5 +1,5 @@
 module FilterTree
-  class GroupTraitFilter < FilterTree::ParticleFilter
+  class GroupTraitFilter < FilterTree::ComparisonFilter
     attr_reader :trait
 
     validates :trait, presence: true
@@ -28,7 +28,7 @@ module FilterTree
           SELECT group_id
           FROM group_traits_with_values
           WHERE trait_name = ?
-            AND LOWER(last_value) #{comparison_sql}
+            AND LOWER(last_value) #{comparison_sql || 'IS NOT NULL'}
         )
       ]
 
