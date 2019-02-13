@@ -3,7 +3,7 @@ require 'rails_helper'
 RSpec.describe FilterTree::EventFilter do
   let(:type) { 'event' }
 
-  it_behaves_like :particle_filters
+  it_behaves_like :filters
 
   describe 'validations' do
     context 'when event is omitted' do

@@ -1,7 +1,22 @@
 module FilterTree
   class GroupTraitFilter < FilterTree::ParticleFilter
-    validates :scope, inclusion: { in: %w(user), message: 'must be "user"' }
+    attr_reader :trait
+
     validates :trait, presence: true
+    validates :scope, inclusion: { in: %w(user), message: 'must be "user"' }
+
+    def initialize(**attrs)
+      convert_kwargs_to_camel_case!(attrs)
+      super(attrs)
+
+      # FIXME: trait is known as "property" for legacy reasons
+      @trait = attrs[:trait] || attrs[:property]
+    end
+
+    def to_h
+      # FIXME: trait is known as "property" for legacy reasons
+      super.merge(property: @trait).compact.with_indifferent_access
+    end
 
     def build_query
       @args << trait

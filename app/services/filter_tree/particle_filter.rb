@@ -1,6 +1,7 @@
 module FilterTree
   class ParticleFilter < FilterTree::Filter
     MODES_WITHOUT_COMPARISON_STRING = %w(any_value empty in_range).freeze
+
     COMPARISON_MODES = %w(
       any_value
       empty
@@ -24,7 +25,7 @@ module FilterTree
       less_than_or_equal_to: '<='
     }.freeze
 
-    attr_reader :trait, :comparison_mode, :comparison_string, :min, :max
+    attr_reader :comparison_mode, :comparison_string, :min, :max
 
     validates :comparison_mode, inclusion: {
       in: COMPARISON_MODES,
@@ -38,8 +39,6 @@ module FilterTree
       convert_kwargs_to_camel_case!(attrs)
       super(attrs)
 
-      # FIXME: trait is known as "property" for legacy reasons
-      @trait = attrs[:trait] || attrs[:property]
       @comparison_mode = attrs[:comparisonMode]
       @comparison_string = attrs[:comparisonString]
       @min = attrs[:comparisonRangeMin]
@@ -48,8 +47,6 @@ module FilterTree
 
     def to_h
       super.merge(
-        # FIXME: trait is known as "property" for legacy reasons
-        property: @trait,
         comparisonMode: comparison_mode,
         comparisonString: comparison_string,
         comparisonRangeMin: min,

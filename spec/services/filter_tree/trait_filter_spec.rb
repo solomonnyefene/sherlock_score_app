@@ -3,15 +3,13 @@ require 'rails_helper'
 RSpec.describe FilterTree::TraitFilter do
   let(:type) { 'trait' }
 
-  it_behaves_like :particle_filters
+  let!(:trait) { fixtures.user_trait('bar') }
+
+  it_behaves_like :filters
 
   describe 'validations' do
-    let(:trait) { 'foo' }
-
-    subject { described_class.new(type: type, property: trait, timezone: 'UTC') }
-
-    context 'when trait is absent' do
-      let(:trait) { nil }
+    context 'when negate is not a boolean' do
+      subject { described_class.new(negate: 'wutang') }
 
       it 'is invalid' do
         expect(subject.valid?).to eq false
@@ -20,7 +18,326 @@ RSpec.describe FilterTree::TraitFilter do
       it 'includes a descriptive error message' do
         subject.valid?
 
-        expect(subject.errors.full_messages).to include "Trait can't be blank"
+        expect(subject.errors.full_messages).to include 'Negate must be a Boolean'
+      end
+    end
+
+    context 'when validating comparison modes and values' do
+      let(:mode) { 'any_value' }
+      let(:value) { nil }
+      let(:min) { nil }
+      let(:max) { nil }
+      let(:items) { nil }
+
+      subject do
+        described_class.new(
+          type: type,
+          property: trait.name,
+          comparison_mode: mode,
+          comparison_items: items,
+          comparison_string: value,
+          comparison_range_min: min,
+          comparison_range_max: max
+        )
+      end
+
+      context 'when comparison mode is "any_value"' do
+        let(:mode) { 'any_value' }
+        let(:value) { nil }
+
+        it 'is valid' do
+          expect(subject.valid?).to eq true
+        end
+      end
+
+      context 'when comparison mode is "empty"' do
+        let(:mode) { 'empty' }
+        let(:value) { nil }
+
+        it 'is valid' do
+          expect(subject.valid?).to eq true
+        end
+      end
+
+      context 'when comparison mode is "contains" and value is nil' do
+        let(:mode) { 'contains' }
+        let(:value) { nil }
+
+        it 'is invalid' do
+          expect(subject.valid?).to eq false
+        end
+
+        it 'includes a descriptive error message' do
+          subject.valid?
+
+          expect(subject.errors.full_messages).to include "Comparison string can't be blank"
+        end
+      end
+
+      context 'when comparison mode is "contains" and value is present' do
+        let(:mode) { 'contains' }
+        let(:value) { 'wutang' }
+
+        it 'is valid' do
+          expect(subject.valid?).to eq true
+        end
+      end
+
+      context 'when comparison mode is "begins_with" and value is nil' do
+        let(:mode) { 'begins_with' }
+        let(:value) { nil }
+
+        it 'is invalid' do
+          expect(subject.valid?).to eq false
+        end
+
+        it 'includes a descriptive error message' do
+          subject.valid?
+
+          expect(subject.errors.full_messages).to include "Comparison string can't be blank"
+        end
+      end
+
+      context 'when comparison mode is "begins_with" and value is present' do
+        let(:mode) { 'begins_with' }
+        let(:value) { 'wutang' }
+
+        it 'is valid' do
+          expect(subject.valid?).to eq true
+        end
+      end
+
+      context 'when comparison mode is "starts_with" and value is nil' do
+        let(:mode) { 'starts_with' }
+        let(:value) { nil }
+
+        it 'is invalid' do
+          expect(subject.valid?).to eq false
+        end
+
+        it 'includes a descriptive error message' do
+          subject.valid?
+
+          expect(subject.errors.full_messages).to include "Comparison string can't be blank"
+        end
+      end
+
+      context 'when comparison mode is "starts_with" and value is present' do
+        let(:mode) { 'starts_with' }
+        let(:value) { 'wutang' }
+
+        it 'is valid' do
+          expect(subject.valid?).to eq true
+        end
+      end
+
+      context 'when comparison mode is "ends_with" and value is nil' do
+        let(:mode) { 'ends_with' }
+        let(:value) { nil }
+
+        it 'is invalid' do
+          expect(subject.valid?).to eq false
+        end
+
+        it 'includes a descriptive error message' do
+          subject.valid?
+
+          expect(subject.errors.full_messages).to include "Comparison string can't be blank"
+        end
+      end
+
+      context 'when comparison mode is "ends_with" and value is present' do
+        let(:mode) { 'ends_with' }
+        let(:value) { 'wutang' }
+
+        it 'is valid' do
+          expect(subject.valid?).to eq true
+        end
+      end
+
+      context 'when comparison mode is "equals" and value is nil' do
+        let(:mode) { 'equals' }
+        let(:value) { nil }
+
+        it 'is invalid' do
+          expect(subject.valid?).to eq false
+        end
+
+        it 'includes a descriptive error message' do
+          subject.valid?
+
+          expect(subject.errors.full_messages).to include "Comparison string can't be blank"
+        end
+      end
+
+      context 'when comparison mode is "equals" and value is present' do
+        let(:mode) { 'equals' }
+        let(:value) { 'wutang' }
+
+        it 'is valid' do
+          expect(subject.valid?).to eq true
+        end
+      end
+
+      context 'when comparison mode is "greater_than" and value is nil' do
+        let(:mode) { 'greater_than' }
+        let(:value) { nil }
+
+        it 'is invalid' do
+          expect(subject.valid?).to eq false
+        end
+
+        it 'includes a descriptive error message' do
+          subject.valid?
+
+          expect(subject.errors.full_messages).to include "Comparison string can't be blank"
+        end
+      end
+
+      context 'when comparison mode is "greater_than" and value is present' do
+        let(:mode) { 'greater_than' }
+        let(:value) { 'wutang' }
+
+        it 'is valid' do
+          expect(subject.valid?).to eq true
+        end
+      end
+
+      context 'when comparison mode is "greater_than_or_equal_to" and value is nil' do
+        let(:mode) { 'greater_than_or_equal_to' }
+        let(:value) { nil }
+
+        it 'is invalid' do
+          expect(subject.valid?).to eq false
+        end
+
+        it 'includes a descriptive error message' do
+          subject.valid?
+
+          expect(subject.errors.full_messages).to include "Comparison string can't be blank"
+        end
+      end
+
+      context 'when comparison mode is "greater_than_or_equal_to" and value is present' do
+        let(:mode) { 'greater_than_or_equal_to' }
+        let(:value) { 'wutang' }
+
+        it 'is valid' do
+          expect(subject.valid?).to eq true
+        end
+      end
+
+      context 'when comparison mode is "less_than" and value is nil' do
+        let(:mode) { 'less_than' }
+        let(:value) { nil }
+
+        it 'is invalid' do
+          expect(subject.valid?).to eq false
+        end
+
+        it 'includes a descriptive error message' do
+          subject.valid?
+
+          expect(subject.errors.full_messages).to include "Comparison string can't be blank"
+        end
+      end
+
+      context 'when comparison mode is "less_than" and value is present' do
+        let(:mode) { 'less_than' }
+        let(:value) { 'wutang' }
+
+        it 'is valid' do
+          expect(subject.valid?).to eq true
+        end
+      end
+
+      context 'when comparison mode is "less_than_or_equal_to" and value is nil' do
+        let(:mode) { 'less_than_or_equal_to' }
+        let(:value) { nil }
+
+        it 'is invalid' do
+          expect(subject.valid?).to eq false
+        end
+
+        it 'includes a descriptive error message' do
+          subject.valid?
+
+          expect(subject.errors.full_messages).to include "Comparison string can't be blank"
+        end
+      end
+
+      context 'when comparison mode is "less_than_or_equal_to" and value is present' do
+        let(:mode) { 'less_than_or_equal_to' }
+        let(:value) { 'wutang' }
+
+        it 'is valid' do
+          expect(subject.valid?).to eq true
+        end
+      end
+
+      context 'when comparison mode is "in_range" and min/max is nil' do
+        let(:mode) { 'in_range' }
+        let(:value) { nil }
+        let(:min) { nil }
+        let(:max) { nil }
+
+        it 'is invalid' do
+          expect(subject.valid?).to eq false
+        end
+
+        it 'includes a descriptive error message' do
+          subject.valid?
+
+          expect(subject.errors.full_messages).to include 'Min is not a number'
+          expect(subject.errors.full_messages).to include 'Max is not a number'
+        end
+      end
+
+      context 'when comparison mode is "in_range" and min/max are present' do
+        let(:mode) { 'in_range' }
+        let(:value) { nil }
+        let(:min) { 10 }
+        let(:max) { 100 }
+
+        it 'is valid' do
+          expect(subject.valid?).to eq true
+        end
+      end
+
+      context 'when comparison mode is "in_range" and min/max are not integers' do
+        let(:mode) { 'in_range' }
+        let(:value) { nil }
+        let(:min) { 10.5 }
+        let(:max) { 100.3 }
+
+        it 'is invalid' do
+          expect(subject.valid?).to eq false
+        end
+
+        it 'includes a descriptive error message' do
+          subject.valid?
+
+          expect(subject.errors.full_messages).to include 'Min must be an integer'
+          expect(subject.errors.full_messages).to include 'Max must be an integer'
+        end
+      end
+
+      context 'when comparison mode is "in_range" and min is greater than max' do
+        let(:mode) { 'in_range' }
+        let(:value) { nil }
+        let(:min) { 10 }
+        let(:max) { 3 }
+
+        it 'is invalid' do
+          expect(subject.valid?).to eq false
+        end
+
+        it 'includes a descriptive error message' do
+          subject.valid?
+
+          expect(subject.errors.full_messages).to include 'Min must be less than or equal to 3'
+          expect(subject.errors.full_messages).to include 'Max must be greater than or equal to 10'
+        end
       end
     end
   end
