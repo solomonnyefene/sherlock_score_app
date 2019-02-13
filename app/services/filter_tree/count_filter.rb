@@ -23,52 +23,24 @@ module FilterTree
 
     private
 
-    def score
-      @score ||= Score.find_by(id: score_id)
-    end
-
     def build_query
-      if ambit == 'total'
-        build_total_users_query
-      else
-        build_active_users_query
-      end
-    end
+      field = ambit == 'total' ? :profile_users : :active_users
 
-    def build_total_users_query
-      @args << score_id
-      %[
-        SELECT groups.id AS group_id
-        FROM groups
-        LEFT JOIN (
-          SELECT group_id, COUNT(user_id) AS count
-          FROM user_groups
-          INNER JOIN profile_users USING (user_id)
-          WHERE profile_id = ?
-            AND user_id NOT IN (#{BLACKLISTED_USERS})
-          GROUP BY group_id
-        ) AS total_users ON group_id = groups.id
-        WHERE IFNULL(count, 0) #{comparison_sql || '>= 0'}
-      ]
-    end
+      query = ::Query::Groups.new(
+        profile_id: score_id,
+        respect_group_blacklist: false,
+        timezone: timezone,
+        implicit_sort: false,
+        include: { id: true }.merge(field => true)
+      )
 
-    def build_active_users_query
-      @args << score_id
-      @args << score.lookback
-      %[
-        SELECT groups.id AS group_id
-        FROM groups
-        LEFT JOIN (
-          SELECT group_id, COUNT(DISTINCT user_id) AS count
-          FROM user_groups
-          INNER JOIN user_event_scores_by_day USING (user_id)
-          WHERE profile_id = ?
-            AND user_id NOT IN (#{BLACKLISTED_USERS})
-            AND days_since_epoch >= #{today} - ?
-          GROUP BY group_id
-        ) AS active_users ON group_id = groups.id
-        WHERE IFNULL(count, 0) #{comparison_sql || '>= 0'}
-      ]
+      @args = query.args
+
+      %(
+        SELECT id AS group_id
+        FROM (#{query.sql}) group_list
+        WHERE #{field} #{comparison_sql || '>= 0'}
+      )
     end
   end
 end
