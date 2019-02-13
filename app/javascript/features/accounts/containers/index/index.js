@@ -73,8 +73,6 @@ class Accounts extends React.Component {
         pathname: `/scores/${this.props.scoresStore.currentScoreId}/accounts`,
         search: `?segment=active`
       });
-
-      return;
     }
   };
 
