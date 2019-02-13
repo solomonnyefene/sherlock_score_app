@@ -57,7 +57,7 @@ export default class IndexContainer extends React.Component {
 
         const isCreate = response.length === 0;
 
-        let segment = {
+        const segment = {
           scope,
           name: 'Null segment',
         };

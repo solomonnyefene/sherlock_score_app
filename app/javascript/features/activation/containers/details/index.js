@@ -1,16 +1,16 @@
 import React, { Fragment } from 'react';
 import PropTypes from 'prop-types';
-import { toJS, observable } from 'mobx';
 import { PropTypes as MobxTypes } from 'mobx-react';
 import { withRouter } from 'react-router-dom';
 import find from 'lodash/find';
+import extend from 'lodash/extend';
 import zipWith from 'lodash/zipWith';
-import mapKeys from 'lodash/mapKeys';
-import camelCase from 'lodash/camelCase';
 
 import { injectStores } from 'lib/stores';
 import Humanize from 'features/humanize/containers/humanize';
 import Details from 'features/activation/components/details/index';
+import Segment from 'features/segments/stores/models/segment';
+import { DEFAULT_SEGMENT } from 'features/segments/constants/defaults';
 
 const stores = {
   scoresStore: 'scoresStore',
@@ -51,47 +51,63 @@ export default class DetailsContainer extends React.Component {
         const responseScope = scope === 'user' ? scope : 'account';
         const activation = find(response, activation => activation.scope === responseScope);
 
+        const segment = {
+          scope,
+          name: 'Null segment',
+          filter_definition: {
+            type: 'and',
+            operands: activation ? activation.steps : [],
+          }
+        };
+
+        this._segment = new Segment(null, extend(DEFAULT_SEGMENT, segment));
+
         this.setState({
           loading: false,
-          criteria: activation ? activation.steps : [],
         });
       });
   };
 
-  getOperand = step => {
+  humanize = step => {
     const {
       scope,
     } = this.props;
 
-    const value = observable({
-      type: step.type,
-      filter: mapKeys(step, (value, key) => camelCase(key)),
-    });
-
     return (
       <Fragment>
         <Humanize
-          type="operand"
           scope={scope}
-          value={value}
+          value={step}
+          type="operand"
         />
+        {
+          step.requiresDateRange && (
+            <Humanize
+              scope={scope}
+              value={step.filter.dateRange}
+              type="period"
+            />
+          )
+        }
       </Fragment>
     );
   };
 
   getConditions = () => {
     const {
-      criteria,
-    } = this.state;
-
-    const {
       activationSteps,
     } = this.props;
 
-    return zipWith(criteria, activationSteps, (step, completed) => {
+    const emptySegment = {
+      filter: {},
+    };
+
+    const segment = this._segment || emptySegment;
+
+    return zipWith(segment.filter.operands, activationSteps, (step, completed) => {
       return {
         completed,
-        title: this.getOperand(step),
+        title: this.humanize(step),
       };
     });
   };
