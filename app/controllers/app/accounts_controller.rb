@@ -30,7 +30,8 @@ module App
             score: true,
             score_yesterday: true,
             score_last_period: true,
-            score_change: true
+            score_change: true,
+            activation_rate: true
           },
           **sort_params
         ).all
