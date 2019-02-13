@@ -56,7 +56,7 @@ RSpec.describe Activation do
 
         it 'is invalid' do
           expect(subject).to be_invalid
-          expect(subject.errors.full_messages).to eq ['Type must be one of "and", "or", "xor", "engagement_score", "score", "score_trend", "event", "property", "signed_up_at", "last_active", "group_trait", "count"']
+          expect(subject.errors.full_messages.first).to start_with 'Type must be one of '
         end
       end
 
