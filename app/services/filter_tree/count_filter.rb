@@ -29,6 +29,7 @@ module FilterTree
       query = ::Query::Groups.new(
         profile_id: score_id,
         respect_group_blacklist: false,
+        respect_user_blacklist: true,
         timezone: timezone,
         implicit_sort: false,
         include: { id: true }.merge(field => true)

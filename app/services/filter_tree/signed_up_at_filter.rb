@@ -27,6 +27,7 @@ module FilterTree
       query = ::Query::Groups.new(
         profile_id: score_id,
         respect_group_blacklist: false,
+        respect_user_blacklist: true,
         implicit_sort: false,
         include: { id: true, first_seen: true }
       )
