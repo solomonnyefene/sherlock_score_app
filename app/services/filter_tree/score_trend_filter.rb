@@ -23,46 +23,41 @@ module FilterTree
     end
 
     def account_sql
-      @args << score.id
-      %[
-        SELECT groups.id AS group_id
-        FROM groups
-        LEFT JOIN (
-          SELECT
-            group_id,
-            AVG(IF(score > 0, score, NULL)) - AVG(IF(score_yesterday > 0, score_yesterday, NULL)) AS score_change
-          FROM user_groups
-          INNER JOIN user_calculations USING (user_id)
-          WHERE profile_id = ?
-            AND user_id NOT IN (#{BLACKLISTED_USERS})
-          GROUP BY 1
-        ) group_score_changes ON groups.id = group_id
-        WHERE IFNULL(score_change, 0.0) #{direction}
+      query = ::Query::Groups.new(
+        profile_id: score_id,
+        respect_group_blacklist: false,
+        respect_user_blacklist: true,
+        implicit_sort: false,
+        include: { id: true, score_change: true }
+      )
+
+      @args = query.args
+
+      %(
+        SELECT id AS group_id
+        FROM (#{query.sql}) group_list
+        WHERE IFNULL(score_change, 0.0) #{negate ? '<=' : '>='} 0
           AND (ABS(IFNULL(score_change, 0.0)) * 100) #{comparison_sql || '>= 0'}
-      ]
+      )
     end
 
     def user_sql
-      @args << score.id
-      %[
-        SELECT users.id AS user_id
-        FROM users
-        INNER JOIN profile_users ON users.id = user_id
-        LEFT JOIN user_calculations USING (user_id, profile_id)
-        WHERE profile_id = ?
-          AND IFNULL(score_change, 0.0) #{direction}
+      query = ::Query::Users.new(
+        profile_id: score_id,
+        profile_only: true,
+        respect_blacklist: false,
+        implicit_sort: false,
+        include: { id: true, score_change: true }
+      )
+
+      @args = query.args
+
+      %(
+        SELECT id AS user_id
+        FROM (#{query.sql}) user_list
+        WHERE IFNULL(score_change, 0.0) #{negate ? '<=' : '>='} 0
           AND (ABS(IFNULL(score_change, 0.0)) * 100) #{comparison_sql || '>= 0'}
-      ]
-    end
-
-    private
-
-    def direction
-      "#{negate ? '<=' : '>='} 0"
-    end
-
-    def score
-      @score ||= Score.find_by(id: score_id)
+      )
     end
   end
 end
