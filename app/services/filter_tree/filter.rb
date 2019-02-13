@@ -24,6 +24,7 @@ module FilterTree
       last_active: 'FilterTree::LastActiveFilter',
       group_trait: 'FilterTree::GroupTraitFilter',
       count: 'FilterTree::CountFilter',
+      activation_rate: 'FilterTree::ActivationRateFilter',
     }.freeze
 
     FILTER_TYPES = FILTERS.keys.map(&:to_s).freeze

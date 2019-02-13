@@ -1,6 +1,6 @@
 class ActivationFactory
-  def initialize(product)
-    @product = product
+  def initialize(product_or_score)
+    @product_or_score = product_or_score
   end
 
   def user_activation(score_id)
@@ -14,7 +14,12 @@ class ActivationFactory
   private
 
   def activations(score_id)
-    score = @product.scores.where(id: score_id).first
+    score = if @product_or_score.is_a?(Product)
+              @product_or_score.scores.where(id: score_id).first
+            else
+              @product_or_score
+            end
+
     return unless score
 
     score.activations.where(score_id: score_id)
