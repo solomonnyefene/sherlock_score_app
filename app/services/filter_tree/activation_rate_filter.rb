@@ -1,19 +1,6 @@
 module FilterTree
   class ActivationRateFilter < FilterTree::ComparisonFilter
-    attr_reader :score_id
-
-    validates :score_id, presence: true, numericality: { only_integer: true }
-
-    def initialize(**attrs)
-      convert_kwargs_to_camel_case!(attrs)
-      super(attrs)
-
-      @score_id = attrs[:scoreId]
-    end
-
-    def to_h
-      super.merge(scoreId: score_id).compact.with_indifferent_access
-    end
+    validates :profile_id, presence: true, numericality: { only_integer: true }
 
     def build_query
       user_segment? ? user_sql : account_sql
@@ -47,7 +34,7 @@ module FilterTree
 
     def query_params
       {
-        profile_id: score_id,
+        profile_id: profile_id,
         respect_blacklist: false,
         implicit_sort: false,
         activation_factory: ActivationFactory.new(score),
@@ -56,7 +43,7 @@ module FilterTree
     end
 
     def score
-      Score.find_by(id: score_id)
+      Score.find_by(id: profile_id)
     end
   end
 end

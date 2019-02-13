@@ -15,7 +15,7 @@ RSpec.describe FilterTree::ActivationRateFilter do
     end
 
     let(:filter) do
-      described_class.new(type: 'activation_rate', score_id: profile.id, timezone: 'UTC', scope: scope, **options)
+      described_class.new(type: 'activation_rate', profile_id: profile.id, timezone: 'UTC', scope: scope, **options)
     end
 
     let(:options) { {} }
