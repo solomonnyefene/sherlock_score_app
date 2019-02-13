@@ -10,8 +10,15 @@ import ExpressionTree from 'features/filters/containers/expression_tree';
 import Help from 'features/activation/components/index/help';
 import { SCOPES } from 'features/filters/constants';
 
+const FILTER_TYPES = [
+  'event',
+  'property',
+  'signed_up_at',
+  'last_active',
+];
+
 @observer
-export default class AccountActivation extends React.Component {
+export default class Activation extends React.Component {
   static propTypes = {
     segment: MobxTypes.observableObject.isRequired,
     scope: PropTypes.oneOf(SCOPES).isRequired,
@@ -119,6 +126,7 @@ export default class AccountActivation extends React.Component {
             scope,
             allowDelete: true,
             operandSteps: true,
+            filterTypes: FILTER_TYPES,
             listHeader: this.renderHeader,
           }}
         />
