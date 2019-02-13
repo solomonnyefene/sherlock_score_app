@@ -91,6 +91,7 @@ module Refreshers
         INSERT INTO user_calculations (
           profile_id,
           user_id,
+          last_seen,
           raw_score,
           score,
           score_yesterday,
@@ -104,6 +105,7 @@ module Refreshers
         FROM (
           SELECT
             user_id,
+            MAX(days_since_epoch) last_seen,
             SUM(IF(days_since_epoch >= ? AND days_since_epoch < ?, score, 0)) AS raw_score,
             1 - EXP(SUM(IF(days_since_epoch >= ? AND days_since_epoch < ?, score, 0)) * ?) AS score,
             1 - EXP(SUM(IF(days_since_epoch >= ? AND days_since_epoch < ?, score, 0)) * ?) AS score_yesterday,
