@@ -10,33 +10,39 @@ module FilterTree
     end
 
     def account_sql
-      @args << profile_id
-      %[
-        SELECT groups.id AS group_id
-        FROM groups
-        LEFT JOIN (
-          SELECT group_id, AVG(score) AS score
-          FROM user_calculations
-          INNER JOIN user_groups USING (user_id)
-          WHERE profile_id = ?
-            AND raw_score > 0
-            AND user_id NOT IN (#{BLACKLISTED_USERS})
-          GROUP BY 1
-        ) group_scores ON groups.id = group_id
+      query = ::Query::Groups.new(
+        profile_id: profile_id,
+        respect_group_blacklist: false,
+        respect_user_blacklist: true,
+        implicit_sort: false,
+        include: { id: true, score: true }
+      )
+
+      @args = query.args
+
+      %(
+        SELECT id AS group_id
+        FROM (#{query.sql}) group_list
         WHERE (IFNULL(score, 0.0) * 100) #{comparison_sql || '>= 0'}
-      ]
+      )
     end
 
     def user_sql
-      @args << profile_id
-      %[
-        SELECT users.id AS user_id
-        FROM users
-        INNER JOIN profile_users ON users.id = user_id
-        LEFT JOIN user_calculations USING (user_id, profile_id)
-        WHERE profile_id = ?
-          AND (IFNULL(score, 0.0) * 100) #{comparison_sql || '>= 0'}
-      ]
+      query = ::Query::Users.new(
+        profile_id: profile_id,
+        profile_only: true,
+        respect_blacklist: false,
+        implicit_sort: false,
+        include: { id: true, score: true }
+      )
+
+      @args = query.args
+
+      %(
+        SELECT id AS user_id
+        FROM (#{query.sql}) user_list
+        WHERE (IFNULL(score, 0.0) * 100) #{comparison_sql || '>= 0'}
+      )
     end
   end
 end
