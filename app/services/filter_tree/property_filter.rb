@@ -1,6 +1,5 @@
 module FilterTree
   class PropertyFilter < FilterTree::ParticleFilter
-    validates :type, format: { with: /\Aproperty\z/ }
     validates :trait, presence: true
 
     def build_query

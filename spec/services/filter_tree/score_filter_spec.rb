@@ -12,30 +12,9 @@ RSpec.describe FilterTree::ScoreFilter do
   it_behaves_like :filters
 
   describe 'validations' do
-    let(:type) { 'score' }
     let(:score_id) { score.id }
 
-    subject { described_class.new(type: type, comparisonMode: comparison_mode, negate: false, profile_id: score_id, timezone: 'UTC') }
-
-    context 'when type is score' do
-      it 'is valid' do
-        expect(subject.valid?).to eq true
-      end
-    end
-
-    context 'when type is not score' do
-      let(:type) { 'donuts' }
-
-      it 'is invalid' do
-        expect(subject.valid?).to eq false
-      end
-
-      it 'includes a descriptive error message' do
-        subject.valid?
-
-        expect(subject.errors.full_messages).to include 'Type is invalid'
-      end
-    end
+    subject { described_class.new(type: 'score', comparisonMode: comparison_mode, negate: false, profile_id: score_id, timezone: 'UTC') }
 
     context 'when profile_id is absent' do
       let(:score_id) { nil }

@@ -1,6 +1,5 @@
 module FilterTree
   class GroupTraitFilter < FilterTree::ParticleFilter
-    validates :type, format: { with: /\Agroup_trait\z/ }
     validates :scope, inclusion: { in: %w(user), message: 'must be "user"' }
     validates :trait, presence: true
 

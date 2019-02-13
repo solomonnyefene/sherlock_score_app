@@ -13,28 +13,6 @@ RSpec.describe FilterTree::LogicalOperator do
       described_class.new(type: type, operands: operands, timezone: 'UTC')
     end
 
-    context 'when type is "and"' do
-      let(:type) { 'and' }
-
-      it 'is valid' do
-        expect(subject.valid?).to eq true
-      end
-    end
-
-    context 'when type is invalid' do
-      let(:type) { 'wutang' }
-
-      it 'is invalid' do
-        expect(subject.valid?).to eq false
-      end
-
-      it 'includes a descriptive error message' do
-        subject.valid?
-
-        expect(subject.errors.full_messages).to include 'Type must be one of "and", "or", "xor"'
-      end
-    end
-
     context 'when operands is empty' do
       let(:operands) { [] }
 

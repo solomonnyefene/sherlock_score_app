@@ -1,8 +1,7 @@
 module FilterTree
   class LogicalOperator < FilterTree::Filter
-    attr_reader :type, :operands
+    attr_reader :operands
 
-    validates :type, inclusion: { in: %w[and or xor], message: 'must be one of "and", "or", "xor"' }
     validates :operands, presence: true
     validate :children
 

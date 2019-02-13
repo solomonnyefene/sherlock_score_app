@@ -1,6 +1,5 @@
 module FilterTree
   class ParticleFilter < FilterTree::Filter
-    PARTICLE_FILTER_TYPES = %w(event property group_trait score score_trend count).freeze
     MODES_WITHOUT_COMPARISON_STRING = %w(any_value empty in_range).freeze
     COMPARISON_MODES = %w(
       any_value
@@ -27,10 +26,6 @@ module FilterTree
 
     attr_reader :timezone, :trait, :comparison_mode, :comparison_string, :min, :max
 
-    validates :type, inclusion: {
-      in: PARTICLE_FILTER_TYPES,
-      message: "must be one of #{PARTICLE_FILTER_TYPES.map(&:inspect).join(', ')}"
-    }
     validates :comparison_mode, inclusion: {
       in: COMPARISON_MODES,
       message: "must be one of #{COMPARISON_MODES.map(&:inspect).join(', ')}"

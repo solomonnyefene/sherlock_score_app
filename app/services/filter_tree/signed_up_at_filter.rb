@@ -1,11 +1,6 @@
 module FilterTree
   class SignedUpAtFilter < FilterTree::Filter
-    attr_reader :type, :score_id
-
-    validates :type, format: { with: /\Asigned_up_at\z/ }
-
-    # FIXME: only need score_id if date_range is the "score_config" preset
-    # validates :score_id, presence: true, numericality: { only_integer: true }
+    attr_reader :score_id
 
     def initialize(**attrs)
       convert_kwargs_to_camel_case!(attrs)

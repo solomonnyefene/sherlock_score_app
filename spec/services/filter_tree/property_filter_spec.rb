@@ -10,26 +10,6 @@ RSpec.describe FilterTree::PropertyFilter do
 
     subject { described_class.new(type: type, property: trait, timezone: 'UTC') }
 
-    context 'when type is property' do
-      it 'is valid' do
-        expect(subject.valid?).to eq true
-      end
-    end
-
-    context 'when type is not property' do
-      let(:type) { 'wutang' }
-
-      it 'is invalid' do
-        expect(subject.valid?).to eq false
-      end
-
-      it 'includes a descriptive error message' do
-        subject.valid?
-
-        expect(subject.errors.full_messages).to include 'Type is invalid'
-      end
-    end
-
     context 'when trait is absent' do
       let(:trait) { nil }
 

@@ -1,6 +1,6 @@
 module FilterTree
   class ScoreFilter < FilterTree::Filter
-    attr_reader :type, :comparison_mode, :comparison_string, :min, :max
+    attr_reader :comparison_mode, :comparison_string, :min, :max
 
     COMPARISON_MODES = %w(
       equals
@@ -18,8 +18,6 @@ module FilterTree
       greater_than_or_equal_to: '>=',
       less_than_or_equal_to: '<='
     }.freeze
-
-    validates :type, format: { with: /\Ascore\z/ }
 
     validates :comparison_mode, inclusion: { in: COMPARISON_MODES, message: "must be one of #{COMPARISON_MODES.map(&:inspect).join(', ')}" }
     validates :comparison_string, presence: true, numericality: { only_float: true, greater_than_or_equal_to: 0 }, unless: :ranged?

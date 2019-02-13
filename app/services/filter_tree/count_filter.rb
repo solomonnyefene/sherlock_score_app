@@ -8,9 +8,8 @@ module FilterTree
       less_than_or_equal_to: '<='
     }.freeze
 
-    attr_reader :type, :score_id, :ambit
+    attr_reader :score_id, :ambit
 
-    validates :type, format: { with: /\Acount\z/ }
     validates :score_id, presence: true, numericality: { only_integer: true }
     validates :ambit, inclusion: { in: %w[total active], message: 'must be one of "total", "active"' }
     validates :scope, inclusion: { in: %w[account], message: 'must be "account"' }

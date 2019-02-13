@@ -1,6 +1,6 @@
 module FilterTree
   class ScoreTrendFilter < FilterTree::Filter
-    attr_reader :type, :comparison_mode, :comparison_string, :min, :max, :score_id, :negate
+    attr_reader :comparison_mode, :comparison_string, :min, :max, :score_id, :negate
 
     COMPARISON_MODES = %w(
       equals
@@ -18,8 +18,6 @@ module FilterTree
       greater_than_or_equal_to: '>=',
       less_than_or_equal_to: '<='
     }.freeze
-
-    validates :type, format: { with: /\Ascore_trend\z/ }
 
     validates :comparison_mode, inclusion: { in: COMPARISON_MODES, message: "must be one of #{COMPARISON_MODES.map(&:inspect).join(', ')}" }
     validates :comparison_string, presence: true, numericality: {

@@ -10,7 +10,6 @@ module FilterTree
 
     attr_reader :event, :frequency_occurrence, :frequency_value
 
-    validates :type, format: { with: /\Aevent\z/ }
     validates :frequency_occurrence, inclusion: {
       in: OCCURRENCES,
       message: "must be one of #{OCCURRENCES.map(&:inspect).join(', ')}"
