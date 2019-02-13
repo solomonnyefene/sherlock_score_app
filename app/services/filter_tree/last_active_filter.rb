@@ -26,6 +26,7 @@ module FilterTree
     end
 
     def account_sql
+      # FIXME: use the query layer here, but do it in a way that preserves the early_date_filter optimization
       @args << score_id
       %[
         SELECT group_id
@@ -47,6 +48,7 @@ module FilterTree
     end
 
     def user_sql
+      # FIXME: use the query layer here, but do it in a way that preserves the early_date_filter optimization
       @args << score_id
       %[
         SELECT user_id
