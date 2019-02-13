@@ -1,8 +1,7 @@
 module FilterTree
   class LastActiveFilter < FilterTree::Filter
-    attr_reader :type, :score_id
+    attr_reader :score_id
 
-    validates :type, format: { with: /\Alast_active\z/ }
     validates :score_id, presence: true, numericality: { only_integer: true }
 
     def initialize(**attrs)
@@ -27,6 +26,7 @@ module FilterTree
     end
 
     def account_sql
+      # FIXME: use the query layer here, but do it in a way that preserves the early_date_filter optimization
       @args << score_id
       %[
         SELECT group_id
@@ -48,6 +48,7 @@ module FilterTree
     end
 
     def user_sql
+      # FIXME: use the query layer here, but do it in a way that preserves the early_date_filter optimization
       @args << score_id
       %[
         SELECT user_id

@@ -28,20 +28,6 @@ RSpec.describe FilterTree::CountFilter do
   subject { filter }
 
   describe 'validations' do
-    context 'when type is not "count"' do
-      let(:type) { 'event' }
-
-      it 'is invalid' do
-        expect(subject.valid?).to eq false
-      end
-
-      it 'has a helpful error message' do
-        subject.valid?
-
-        expect(subject.errors.full_messages).to include 'Type is invalid'
-      end
-    end
-
     context 'when score ID is absent' do
       let(:score_id) { nil }
 
@@ -94,7 +80,7 @@ RSpec.describe FilterTree::CountFilter do
       it 'has a helpful error message' do
         subject.valid?
 
-        expect(subject.errors.full_messages).to include 'Expression tree containing a "count" filter must have account scoping'
+        expect(subject.errors.full_messages).to include 'Scope must be "account"'
       end
     end
 

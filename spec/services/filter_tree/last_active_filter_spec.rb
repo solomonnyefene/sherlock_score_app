@@ -6,20 +6,6 @@ RSpec.describe FilterTree::LastActiveFilter do
   it_behaves_like :filters
 
   describe 'validations' do
-    context 'when type is not "last_active"' do
-      subject { described_class.new(type: 'foo', timezone: 'UTC') }
-
-      it 'is invalid' do
-        expect(subject.valid?).to eq false
-      end
-
-      it 'includes a descriptive error message' do
-        subject.valid?
-
-        expect(subject.errors.full_messages).to include 'Type is invalid'
-      end
-    end
-
     context 'when score ID is absent' do
       subject { described_class.new(type: 'last_active', timezone: 'UTC') }
 

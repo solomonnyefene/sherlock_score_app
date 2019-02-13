@@ -1,107 +1,47 @@
 module FilterTree
-  class ScoreFilter < FilterTree::Filter
-    attr_reader :type, :comparison_mode, :comparison_string, :min, :max
-
-    COMPARISON_MODES = %w(
-      equals
-      greater_than
-      less_than
-      greater_than_or_equal_to
-      less_than_or_equal_to
-      in_range
-    ).freeze
-
-    OPERATORS = {
-      equals: '=',
-      greater_than: '>',
-      less_than: '<',
-      greater_than_or_equal_to: '>=',
-      less_than_or_equal_to: '<='
-    }.freeze
-
-    validates :type, format: { with: /\Ascore\z/ }
-
-    validates :comparison_mode, inclusion: { in: COMPARISON_MODES, message: "must be one of #{COMPARISON_MODES.map(&:inspect).join(', ')}" }
-    validates :comparison_string, presence: true, numericality: { only_float: true, greater_than_or_equal_to: 0 }, unless: :ranged?
-    validates :min, numericality: { only_float: true, greater_than_or_equal_to: 0 }, if: :ranged?
-    validates :max, numericality: { only_float: true, greater_than_or_equal_to: 0 }, if: :ranged?
-    validate :range_is_valid, if: :ranged?
+  class ScoreFilter < FilterTree::ComparisonFilter
     validates :profile_id, presence: true, numericality: { only_integer: true }
 
-    def initialize(**attrs)
-      convert_kwargs_to_camel_case!(attrs)
-      super(attrs)
-
-      @comparison_mode = attrs[:comparisonMode]
-      @comparison_string = attrs[:comparisonString].to_f / 100
-      @min = attrs[:comparisonRangeMin].to_f / 100
-      @max = attrs[:comparisonRangeMax].to_f / 100
-    end
-
-    def to_h
-      super.merge(
-        comparisonMode: comparison_mode,
-        comparisonString: (comparison_string * 100).to_i.to_s,
-        comparisonRangeMin: (min * 100).to_i,
-        comparisonRangeMax: (max * 100).to_i,
-      ).compact.with_indifferent_access
-    end
+    validates :comparison_string, numericality: { only_integer: true, greater_than_or_equal_to: 0 }, unless: :ranged?
+    validates :min, numericality: { greater_than_or_equal_to: 0 }, if: :ranged?
 
     def build_query
       user_segment? ? user_sql : account_sql
     end
 
     def account_sql
-      @args << profile_id
-      %[
-        SELECT groups.id AS group_id
-        FROM groups
-        LEFT JOIN (
-          SELECT group_id, AVG(score) AS score
-          FROM user_calculations
-          INNER JOIN user_groups USING (user_id)
-          WHERE profile_id = ?
-            AND raw_score > 0
-            AND user_id NOT IN (#{BLACKLISTED_USERS})
-          GROUP BY 1
-        ) group_scores ON groups.id = group_id
-        WHERE IFNULL(score, 0.0) #{where_sql}
-      ]
+      query = ::Query::Groups.new(
+        profile_id: profile_id,
+        respect_group_blacklist: false,
+        respect_user_blacklist: true,
+        implicit_sort: false,
+        include: { id: true, score: true }
+      )
+
+      @args = query.args
+
+      %(
+        SELECT id AS group_id
+        FROM (#{query.sql}) group_list
+        WHERE (IFNULL(score, 0.0) * 100) #{comparison_sql || '>= 0'}
+      )
     end
 
     def user_sql
-      @args << profile_id
-      %[
-        SELECT users.id AS user_id
-        FROM users
-        INNER JOIN profile_users ON users.id = user_id
-        LEFT JOIN user_calculations USING (user_id, profile_id)
-        WHERE profile_id = ?
-          AND IFNULL(score, 0.0) #{where_sql}
-      ]
-    end
+      query = ::Query::Users.new(
+        profile_id: profile_id,
+        respect_blacklist: false,
+        implicit_sort: false,
+        include: { id: true, score: true }
+      )
 
-    private
+      @args = query.args
 
-    def where_sql
-      if comparison_mode && !(operator = OPERATORS[comparison_mode.to_sym]).nil?
-        @args << comparison_string
-        "#{operator} ?"
-      elsif comparison_mode == 'in_range'
-        @args << min
-        @args << max
-        'BETWEEN ? AND ?'
-      end
-    end
-
-    def ranged?
-      comparison_mode == 'in_range'
-    end
-
-    def range_is_valid
-      if min.is_a?(Integer) && max.is_a?(Integer) && min >= max
-        errors.add(:min, 'must be less than max')
-      end
+      %(
+        SELECT id AS user_id
+        FROM (#{query.sql}) user_list
+        WHERE (IFNULL(score, 0.0) * 100) #{comparison_sql || '>= 0'}
+      )
     end
   end
 end

@@ -1,5 +1,5 @@
 module FilterTree
-  class EventFilter < FilterTree::ParticleFilter
+  class EventFilter < FilterTree::Filter
     OCCURRENCES = %w(at_least at_most exactly).freeze
 
     OPERATORS = {
@@ -10,15 +10,11 @@ module FilterTree
 
     attr_reader :event, :frequency_occurrence, :frequency_value
 
-    validates :type, format: { with: /\Aevent\z/ }
     validates :frequency_occurrence, inclusion: {
       in: OCCURRENCES,
       message: "must be one of #{OCCURRENCES.map(&:inspect).join(', ')}"
     }, allow_nil: true
-    validates :frequency_value, numericality: {
-      only_integer: true,
-      greater_than_or_equal_to: 0
-    }, allow_nil: true
+    validates :frequency_value, numericality: { only_integer: true, greater_than_or_equal_to: 0 }, allow_nil: true
     validates :event, presence: true
 
     def initialize(**attrs)
@@ -45,7 +41,7 @@ module FilterTree
     private
 
     def account_sql
-      if frequency_occurrence == 'at_least' && frequency_value == 1
+      if !frequency_occurrence || (frequency_occurrence == 'at_least' && frequency_value == 1)
         !negate ? groups_that_did_event : groups_that_did_not_do_event
       elsif frequency_occurrence == 'equals' && frequency_value == 0
         !negate ? groups_that_did_not_do_event : groups_that_did_event
@@ -74,7 +70,7 @@ module FilterTree
     end
 
     def user_sql
-      if frequency_occurrence == 'at_least' && frequency_value == 1
+      if !frequency_occurrence || (frequency_occurrence == 'at_least' && frequency_value == 1)
         !negate ? users_that_did_event : users_that_did_not_do_event
       elsif frequency_occurrence == 'equals' && frequency_value == 0
         !negate ? users_that_did_not_do_event : users_that_did_event

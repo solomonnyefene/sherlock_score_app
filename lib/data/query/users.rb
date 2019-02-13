@@ -12,6 +12,8 @@ module Query
       recently_scored_events
       scoring_profile_events
       segment_id
+      activation_steps
+      activation_rate
     ].freeze
 
     protected
@@ -76,6 +78,9 @@ module Query
         # Match users with a tracking ID, name or email that matches this search term
         matches: nil,
 
+        # Factory for activations
+        activation_factory: nil,
+
         # Fields to include in the output
         include: {
           id: true,
@@ -99,7 +104,14 @@ module Query
           recently_scored_events: false,
           new: false,
 
-          # this field only indicates whether the *user* is blacklisted. The user might be part of a blacklisted
+          # A boolean column for each activation step (e.g. activation_step_0, activation_step_1, ..., activation_step_N)
+          # indicating whether the user has completed the step
+          activation_steps: false,
+
+          # A ratio indicating how many activation steps the user has completed [0.0, 1.0]
+          activation_rate: false,
+
+          # This field indicates whether the user is blacklisted. The user might be part of a blacklisted
           # group, however that isn't checked here
           blacklisted: false
         }
@@ -115,6 +127,10 @@ module Query
 
       if include?(:recently_scored_events)
         raise 'an adoption rate lookback is required' unless @options[:adoption_lookback]
+      end
+
+      if include?(:activation_steps, :activation_rate)
+        raise 'an activation factory is required' unless @options[:activation_factory]
       end
 
       order_by = @options[:order_by]
@@ -176,6 +192,20 @@ module Query
       end
 
       select << 'IFNULL(blacklisted_users.user_id, FALSE) AS blacklisted' if include?(:blacklisted)
+
+      if include?(:activation_steps)
+        select.concat(activation_steps.each_with_index.map { |step, i| "(#{step}) AS activation_step_#{i}" })
+      end
+
+      if include?(:activation_rate)
+        select << if activation
+                    completed_steps = activation_steps.map { |step| "CAST(#{step} AS UNSIGNED)" }.join(' + ')
+
+                    "(#{completed_steps}) / #{activation_steps.length} AS activation_rate"
+                  else
+                    "0.0 AS activation_rate"
+                  end
+      end
 
       select
     end
@@ -349,6 +379,17 @@ module Query
         )
       end
 
+      if include?(:activation_steps, :activation_rate) && activation
+        activation.step_filters.each_with_index do |filter_tree, i|
+          @args.concat(filter_tree.args)
+          joins << %(
+            LEFT JOIN (
+              #{filter_tree.sql}
+            ) activation_step_#{i} ON activation_step_#{i}.user_id = users.id
+          )
+        end
+      end
+
       joins
     end
 
@@ -449,6 +490,16 @@ module Query
       # - they have a non-zero score (i.e. did a scored event within the lookback period), OR
       # - they've done a scored event today
       'IFNULL(user_calculations.score > 0, FALSE) || users_active_today.user_id IS NOT NULL'
+    end
+
+    def activation
+      @activation ||= @options[:activation_factory].user_activation(@options[:profile_id])
+    end
+
+    def activation_steps
+      return [] unless activation
+
+      Array.new(activation.steps.length) { |i| "activation_step_#{i}.user_id IS NOT NULL" }
     end
   end
 end

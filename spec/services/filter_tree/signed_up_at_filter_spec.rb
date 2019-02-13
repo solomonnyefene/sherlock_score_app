@@ -5,22 +5,6 @@ RSpec.describe FilterTree::SignedUpAtFilter do
 
   it_behaves_like :filters
 
-  describe 'validations' do
-    context 'when type is not "signed_up_at"' do
-      subject { described_class.new(type: 'foo', timezone: 'UTC') }
-
-      it 'is invalid' do
-        expect(subject.valid?).to eq false
-      end
-
-      it 'includes a descriptive error message' do
-        subject.valid?
-
-        expect(subject.errors.full_messages).to include 'Type is invalid'
-      end
-    end
-  end
-
   describe '#to_h' do
     subject do
       described_class.new(

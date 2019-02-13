@@ -9,20 +9,6 @@ RSpec.describe FilterTree::GroupTraitFilter do
     it_behaves_like :filters
 
     describe 'validations' do
-      context 'when type is not one of "event", "property", "group_trait", "score", "score_trend"' do
-        subject { described_class.new(type: 'wutang', timezone: 'UTC') }
-
-        it 'is invalid' do
-          expect(subject.valid?).to eq false
-        end
-
-        it 'includes a descriptive error message' do
-          subject.valid?
-
-          expect(subject.errors.full_messages).to include 'Type must be one of "event", "property", "group_trait", "score", "score_trend", "count"'
-        end
-      end
-
       context 'when scope is not "user"' do
         subject { described_class.new(type: 'group_trait', property: trait.name, timezone: 'UTC', scope: 'account') }
 
