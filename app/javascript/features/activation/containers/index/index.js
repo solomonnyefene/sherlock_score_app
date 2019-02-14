@@ -4,6 +4,7 @@ import PropTypes from 'prop-types';
 import { toJS } from 'mobx';
 import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import find from 'lodash/find';
+import isNil from 'lodash/isNil';
 import extend from 'lodash/extend';
 
 import { injectStores } from 'lib/stores';
@@ -59,8 +60,6 @@ export default class IndexContainer extends React.Component {
           scope,
         } = this.props;
 
-        const isCreate = response.length === 0;
-
         const segment = {
           scope,
           name: 'Null segment',
@@ -69,6 +68,8 @@ export default class IndexContainer extends React.Component {
         const activation = find(response, activation => {
           return activation.scope === scopeName;
         });
+
+        const isCreate = isNil(activation);
 
         if (!isCreate && activation) {
           const operands = toJS(activation.steps);
@@ -97,7 +98,6 @@ export default class IndexContainer extends React.Component {
     } = this.state;
 
     const {
-      scope,
       activationsStore: {
         activations,
       },
