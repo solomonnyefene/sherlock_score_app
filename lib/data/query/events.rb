@@ -1,5 +1,14 @@
 module Query
   class Events < ::Query::Query
+    FIELDS_THAT_NEED_PROFILE = %i[
+      weight
+      count
+      user_count
+      avg_times_per_user
+      score
+      percentage_of_total_score
+    ].freeze
+
     protected
 
     def defaults
@@ -59,8 +68,8 @@ module Query
         @options[:lookback] = @options[:lookback].to_i
       end
 
-      if @options[:profile_only] || include?(:weight, :score, :percentage_of_total_score, :user_count, :avg_times_per_user)
-        raise 'missing profile_id' unless @options[:profile_id]
+      if include?(*FIELDS_THAT_NEED_PROFILE) || options?(:profile_only, :nonzero_count_only)
+        raise 'a profile ID is required' unless @options[:profile_id]
       end
     end
 
@@ -104,45 +113,28 @@ module Query
     def joins
       joins = []
 
-      if include?(:weight, :score)
+      if include?(:weight, :score) || @options[:profile_only]
         @args << @options[:profile_id]
         joins << 'LEFT JOIN event_weights ON event_weights.event_id = events.id AND event_weights.profile_id = ?'
       end
 
       if include?(:count, :user_count, :avg_times_per_user, :score, :percentage_of_total_score) || @options[:nonzero_count_only]
-        joins << if include?(:user_count, :avg_times_per_user)
-                   @args << @options[:profile_id]
-                   %(
-                     LEFT JOIN (
-                       SELECT
-                         event_id,
-                         COUNT(DISTINCT user_id) AS user_count,
-                         SUM(count) AS count
-                       FROM #{counts_table}
-                       INNER JOIN profile_users USING (user_id)
-                       WHERE profile_id = ?
-                         #{lookback_filter}
-                         #{user_filter}
-                         #{event_filter}
-                       GROUP BY event_id
-                     ) event_counts ON event_counts.event_id = events.id
-                   )
-                  else
-                    %(
-                     LEFT JOIN (
-                       SELECT
-                         event_id,
-                         SUM(count) AS count
-                       FROM #{counts_table}
-                       INNER JOIN profile_users USING (user_id)
-                       WHERE 1=1
-                         #{lookback_filter}
-                         #{user_filter}
-                         #{event_filter}
-                       GROUP BY event_id
-                     ) event_counts ON event_counts.event_id = events.id
-                   )
-                  end
+        @args << @options[:profile_id]
+        joins << %(
+                   LEFT JOIN (
+                     SELECT
+                       event_id,
+                       #{include?(:user_count, :avg_times_per_user) ? 'COUNT(DISTINCT user_id) AS user_count,' : ''}
+                       SUM(count) AS count
+                     FROM #{counts_table}
+                     INNER JOIN profile_users USING (user_id)
+                     WHERE profile_id = ?
+                       #{lookback_filter}
+                       #{user_filter}
+                       #{event_filter}
+                     GROUP BY event_id
+                   ) event_counts ON event_counts.event_id = events.id
+                 )
       end
 
       joins
