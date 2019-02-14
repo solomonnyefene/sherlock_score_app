@@ -33,13 +33,13 @@ module App
 
         @events = query.events(
           **search_params,
-          order_by: 'person_count',
+          order_by: 'user_count',
           lookback: @score.lookback,
           include: {
             id: true,
             name: true,
             count: true,
-            person_count: true
+            user_count: true
           }
         ).all
       end

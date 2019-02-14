@@ -42,7 +42,7 @@ module Query
           name: false,
           weight: false,
           count: false,
-          person_count: false,
+          user_count: false,
           avg_times_per_user: false,
           score: false,
           percentage_of_total_score: false
@@ -53,13 +53,13 @@ module Query
     def check
       super
 
-      if include?(:count, :person_count, :avg_times_per_user, :score, :percentage_of_total_score) || @options[:nonzero_count_only]
+      if include?(:count, :user_count, :avg_times_per_user, :score, :percentage_of_total_score) || @options[:nonzero_count_only]
         raise 'missing count lookback' unless @options[:lookback]
 
         @options[:lookback] = @options[:lookback].to_i
       end
 
-      if @options[:profile_only] || include?(:weight, :score, :percentage_of_total_score, :person_count, :avg_times_per_user)
+      if @options[:profile_only] || include?(:weight, :score, :percentage_of_total_score, :user_count, :avg_times_per_user)
         raise 'missing profile_id' unless @options[:profile_id]
       end
     end
@@ -71,11 +71,11 @@ module Query
       select << 'events.name' if include?(:name)
       select << 'IFNULL(event_weights.weight, 0.0) AS weight' if include?(:weight)
       select << 'CAST(IFNULL(event_counts.count, 0) AS UNSIGNED) AS count' if include?(:count)
-      select << 'IFNULL(event_counts.person_count, 0) AS person_count' if include?(:person_count)
+      select << 'IFNULL(event_counts.user_count, 0) AS user_count' if include?(:user_count)
       select << 'IFNULL(event_weights.weight * event_counts.count, 0.0) AS score' if include?(:score)
 
       if include?(:avg_times_per_user)
-        select << 'IFNULL(event_counts.count / event_counts.person_count, 0.0) AS avg_times_per_user'
+        select << 'IFNULL(event_counts.count / event_counts.user_count, 0.0) AS avg_times_per_user'
       end
 
       if include?(:percentage_of_total_score)
@@ -109,14 +109,14 @@ module Query
         joins << 'LEFT JOIN event_weights ON event_weights.event_id = events.id AND event_weights.profile_id = ?'
       end
 
-      if include?(:count, :person_count, :avg_times_per_user, :score, :percentage_of_total_score) || @options[:nonzero_count_only]
-        joins << if include?(:person_count, :avg_times_per_user)
+      if include?(:count, :user_count, :avg_times_per_user, :score, :percentage_of_total_score) || @options[:nonzero_count_only]
+        joins << if include?(:user_count, :avg_times_per_user)
                    @args << @options[:profile_id]
                    %(
                      LEFT JOIN (
                        SELECT
                          event_id,
-                         COUNT(DISTINCT user_id) AS person_count,
+                         COUNT(DISTINCT user_id) AS user_count,
                          SUM(count) AS count
                        FROM #{counts_table}
                        INNER JOIN profile_users USING (user_id)

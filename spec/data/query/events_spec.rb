@@ -21,9 +21,9 @@ RSpec.describe Query::Events do
             id: true,
             name: true,
             count: true,
-            person_count: true
+            user_count: true
           },
-          order_by: 'person_count',
+          order_by: 'user_count',
           limit: limit
         ).map(&:symbolize_keys)
       end
@@ -45,13 +45,13 @@ RSpec.describe Query::Events do
                 id: 1,
                 name: 'page_view',
                 count: 0,
-                person_count: 0
+                user_count: 0
               },
               {
                 id: 2,
                 name: 'signed_up',
                 count: 0,
-                person_count: 0
+                user_count: 0
               }
             ]
           end
@@ -65,7 +65,7 @@ RSpec.describe Query::Events do
                   id: 1,
                   name: 'page_view',
                   count: 0,
-                  person_count: 0
+                  user_count: 0
                 }
               ]
             end
@@ -114,13 +114,13 @@ RSpec.describe Query::Events do
                   id: 2,
                   name: 'signed_up',
                   count: 5,
-                  person_count: 2
+                  user_count: 2
                 },
                 {
                   id: 1,
                   name: 'page_view',
                   count: 1,
-                  person_count: 1
+                  user_count: 1
                 }
               ]
             end
@@ -134,13 +134,13 @@ RSpec.describe Query::Events do
                     id: 1,
                     name: 'page_view',
                     count: 1,
-                    person_count: 1
+                    user_count: 1
                   },
                   {
                     id: 2,
                     name: 'signed_up',
                     count: 2,
-                    person_count: 1
+                    user_count: 1
                   }
                 ]
               end
@@ -155,13 +155,13 @@ RSpec.describe Query::Events do
                     id: 1,
                     name: 'page_view',
                     count: 1,
-                    person_count: 1
+                    user_count: 1
                   },
                   {
                     id: 2,
                     name: 'signed_up',
                     count: 2,
-                    person_count: 1
+                    user_count: 1
                   }
                 ]
               end
@@ -176,7 +176,7 @@ RSpec.describe Query::Events do
                     id: 1,
                     name: 'page_view',
                     count: 1,
-                    person_count: 1
+                    user_count: 1
                   }
                 ]
               end

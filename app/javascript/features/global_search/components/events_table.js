@@ -18,11 +18,11 @@ export default ({ results, closeResults, lookback }) => {
       accessor: row => row.name,
     },
     {
-      id: 'person_count',
+      id: 'user_count',
       name: 'Users',
       width: 125,
       render: ({ value }) => <NumberCell value={numeric(round(value, 0))} />,
-      accessor: row => row.person_count,
+      accessor: row => row.user_count,
     },
     {
       id: 'count',
