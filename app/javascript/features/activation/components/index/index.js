@@ -2,6 +2,7 @@ import React, { Fragment } from 'react';
 import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import noop from 'lodash/noop';
+import capitalize from 'lodash/capitalize';
 import cx from 'classnames';
 
 import styles from './index.scss';
@@ -38,8 +39,11 @@ export default class Activation extends React.Component {
   constructor (props) {
     super(props);
 
+    const { scope } = props;
+
     this.state = {
       stepsChanged: false,
+      scopeName: scope === 'group' ? 'account' : scope,
     };
   }
 
@@ -51,6 +55,7 @@ export default class Activation extends React.Component {
 
   renderHeading = () => {
     const {
+      scopeName,
       stepsChanged,
     } = this.state;
 
@@ -64,11 +69,11 @@ export default class Activation extends React.Component {
     const saveButtonClasses = cx(styles.button, {
       [styles.save]: stepsChanged,
       [styles.disabled]: !stepsChanged,
-    })
+    });
 
     return (
       <Heading>
-        Account activation settings
+        {`${capitalize(scopeName)} activation settings`}
         <div className={styles.buttonsContainer}>
           {
             !isCreate && (
@@ -76,7 +81,7 @@ export default class Activation extends React.Component {
                 className={cx(styles.button, styles.delete)}
                 onClick={onDelete}
               >
-                Delete Activation
+                Delete activation
               </a>
             )
           }
@@ -98,11 +103,15 @@ export default class Activation extends React.Component {
   };
 
   renderHeader = () => {
+    const {
+      scopeName,
+    } = this.state;
+
     return (
       <p className={styles.message}>
-        What conditions should an account meet to be considered an
+        {`What conditions should an ${scopeName} meet to be considered an`}
         <span className={styles.bold}>
-          {' activated account'}
+          {` activated ${scopeName}`}
         </span>
         ?
       </p>
@@ -135,12 +144,16 @@ export default class Activation extends React.Component {
   };
 
   render () {
+    const {
+      scopeName,
+    } = this.state;
+
     return (
       <Fragment>
         { this.renderHeading() }
         <div className={styles.content}>
           { this.renderConditions() }
-          <Help />
+          <Help scope={scopeName} />
         </div>
       </Fragment>
     );

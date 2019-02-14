@@ -1,4 +1,5 @@
 import React from 'react';
+import capitalize from 'lodash/capitalize';
 
 import styles from './help.scss';
 import ActivationItem from 'features/activation/components/shared/activation_item';
@@ -27,15 +28,15 @@ const renderSteps = (isChecked, index) => {
   return <ActivationItem key={index} condition={condition} />
 };
 
-export default () => {
+export default ({ scope }) => {
   return (
     <div className={styles.helpContainer}>
       <div className={styles.title}>
         How it works
       </div>
       <div className={styles.subtitle}>
-        Each account's activation percentage ranges
-        from 0-100% based on number of conditions met.
+        {`Each ${scope}'s activation percentage ranges
+        from 0-100% based on number of conditions met.`}
       </div>
       <div className={styles.exampleBox}>
         <div className={styles.accountDetails}>
@@ -70,8 +71,8 @@ export default () => {
         </div>
       </div>
       <div className={styles.subtitle}>
-        Account activation will appear on each account's
-        profile and can be sent to your connections.
+        {`${capitalize(scope)} activation will appear on each
+         ${scope}'s profile and can be sent to your connections.`}
       </div>
     </div>
   );
