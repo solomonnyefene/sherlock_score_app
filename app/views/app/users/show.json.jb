@@ -23,4 +23,6 @@
   overall_scored_events: @user[:overall_scored_events].to_i,
   recently_scored_events: @user[:recently_scored_events].to_i,
   scoring_profile_events: @user[:scoring_profile_events].to_i,
+  activation_rate: @user[:activation_rate].to_f,
+  activation_steps: @activation_steps
 }

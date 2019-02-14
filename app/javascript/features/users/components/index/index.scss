@@ -15,6 +15,17 @@
     color: $blueSherlock;
     cursor: pointer;
   }
+
+  a.activationBtn {
+    padding: 8px 15px;
+    border: 1px solid $borderColor;
+    border-radius: 2px;
+    font-size: 14px;
+    font-weight: normal;
+    color: $darkTextColor;
+    background-color: $contrastBackground;
+    cursor: pointer;
+  }
 }
 
 .metricCardsContainer{
