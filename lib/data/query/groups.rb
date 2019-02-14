@@ -243,7 +243,7 @@ module Query
           respect_blacklist: @options[:respect_blacklist],
           respect_user_blacklist: @options[:respect_user_blacklist],
           respect_group_blacklist: false, # handled elsewhere
-          name_trait: @options[:name_trait],
+          user_name_trait: @options[:name_trait],
           timezone: @options[:timezone],
           activation_factory: @options[:activation_factory],
           group_by: :group_id,
