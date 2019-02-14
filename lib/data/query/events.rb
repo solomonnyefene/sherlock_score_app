@@ -43,6 +43,7 @@ module Query
           weight: false,
           count: false,
           person_count: false,
+          avg_times_per_user: false,
           score: false,
           percentage_of_total_score: false
         }
@@ -52,13 +53,13 @@ module Query
     def check
       super
 
-      if include?(:count, :person_count, :score, :percentage_of_total_score) || @options[:nonzero_count_only]
+      if include?(:count, :person_count, :avg_times_per_user, :score, :percentage_of_total_score) || @options[:nonzero_count_only]
         raise 'missing count lookback' unless @options[:lookback]
 
         @options[:lookback] = @options[:lookback].to_i
       end
 
-      if @options[:profile_only] || include?(:weight, :score, :percentage_of_total_score)
+      if @options[:profile_only] || include?(:weight, :score, :percentage_of_total_score, :person_count, :avg_times_per_user)
         raise 'missing profile_id' unless @options[:profile_id]
       end
     end
@@ -72,6 +73,10 @@ module Query
       select << 'CAST(IFNULL(event_counts.count, 0) AS UNSIGNED) AS count' if include?(:count)
       select << 'IFNULL(event_counts.person_count, 0) AS person_count' if include?(:person_count)
       select << 'IFNULL(event_weights.weight * event_counts.count, 0.0) AS score' if include?(:score)
+
+      if include?(:avg_times_per_user)
+        select << 'IFNULL(event_counts.count / event_counts.person_count, 0.0) AS avg_times_per_user'
+      end
 
       if include?(:percentage_of_total_score)
         @args << @options[:profile_id]
