@@ -179,7 +179,7 @@ module Refreshers
     end
 
     def threshold
-      @connection.query(%[
+      @threshold ||= @connection.query(%[
         SELECT SUM(count * weight) threshold
         FROM user_event_counts_by_day
         INNER JOIN profile_users USING (user_id)
@@ -197,7 +197,7 @@ module Refreshers
     end
 
     def quantile_count
-      @connection.query(%[
+      @quantile_count ||= @connection.query(%[
         SELECT FLOOR(? * COUNT(DISTINCT user_id)) quantile_count
         FROM user_event_counts_by_day
         INNER JOIN profile_users USING (user_id)
