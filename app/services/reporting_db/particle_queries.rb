@@ -17,16 +17,14 @@ module ReportingDB
     end
 
     def events
-      query(%[
-        SELECT
-        id,
-        name,
-        IFNULL(SUM(count), 0) AS count
-        FROM events
-        LEFT JOIN user_event_counts_all_time
-        ON events.id = user_event_counts_all_time.event_id
-        GROUP BY id
-      ]).to_a
+      ::Query::Factory.new(self).events(
+        lookback: -1, # include all time counts
+        include: {
+          id: true,
+          name: true,
+          count: true
+        }
+      ).all
     end
   end
 end
