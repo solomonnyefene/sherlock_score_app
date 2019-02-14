@@ -84,6 +84,7 @@ module Query
             WHERE profile_id = ?
               #{lookback_filter}
               #{user_filter}
+              #{event_filter}
           ), 0.0) AS percentage_of_total_score
         )
       end
@@ -114,6 +115,7 @@ module Query
             WHERE 1=1
               #{lookback_filter}
               #{user_filter}
+              #{event_filter}
             GROUP BY event_id
           ) event_counts ON event_counts.event_id = events.id
         )
@@ -164,26 +166,29 @@ module Query
       end
     end
 
+    def all_time?
+      @options[:lookback] == -1
+    end
+
     def counts_table
-      if @options[:lookback] == -1
-        'user_event_counts_all_time'
-      else
-        'user_event_counts_by_day'
-      end
+      all_time? ? 'user_event_counts_all_time' : 'user_event_counts_by_day'
     end
 
     def lookback_filter
-      return if @options[:lookback] == -1
+      return if all_time?
 
-      @args << @options[:lookback]
-
-      "AND days_since_epoch >= #{today} - ? #{exclude_today_filter}"
+      if @options[:lookback] == 0
+        "AND days_since_epoch = #{today}"
+      else
+        @args << @options[:lookback]
+        "AND days_since_epoch >= #{today} - ? AND days_since_epoch < #{today}"
+      end
     end
 
-    def exclude_today_filter
-      return unless @options[:lookback].positive?
+    def event_filter
+      return unless @options[:event_id]
 
-      "AND days_since_epoch < #{today}"
+      "AND event_id #{is_in(@options[:event_id])}"
     end
 
     def single_event?
