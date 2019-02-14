@@ -1818,17 +1818,17 @@ RSpec.describe ReportingDB::EventsQueries do
           it 'is a list of events' do
             expect(subject).to eq [
               {
-                id: 3,
-                name: 'ran_report',
-                weight: 100.0,
+                id: 2,
+                name: 'signed_up',
+                weight: 10.0,
                 counts: 0,
                 event_score: 0,
                 percentage_of_total_score: 0.0
               },
               {
-                id: 2,
-                name: 'signed_up',
-                weight: 10.0,
+                id: 3,
+                name: 'ran_report',
+                weight: 100.0,
                 counts: 0,
                 event_score: 0,
                 percentage_of_total_score: 0.0
@@ -1846,17 +1846,17 @@ RSpec.describe ReportingDB::EventsQueries do
             it 'is a list of events' do
               expect(subject).to eq [
                 {
-                  id: 3,
-                  name: 'ran_report',
-                  weight: 100.0,
+                  id: 2,
+                  name: 'signed_up',
+                  weight: 10.0,
                   counts: 0,
                   event_score: 0,
                   percentage_of_total_score: 0.0
                 },
                 {
-                  id: 2,
-                  name: 'signed_up',
-                  weight: 10.0,
+                  id: 3,
+                  name: 'ran_report',
+                  weight: 100.0,
                   counts: 0,
                   event_score: 0,
                   percentage_of_total_score: 0.0
