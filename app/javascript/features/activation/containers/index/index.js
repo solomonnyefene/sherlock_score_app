@@ -101,6 +101,10 @@ export default class IndexContainer extends React.Component {
     const segment = this._segment;
     const filters = segment.filter.toObject;
 
+    if (filters.operands.length === 0) {
+      return this.handleDelete();
+    }
+
     const body = {
       steps: filters.operands,
     };
