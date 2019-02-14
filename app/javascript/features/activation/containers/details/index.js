@@ -82,11 +82,14 @@ export default class DetailsContainer extends React.Component {
         />
         {
           (step.filter && step.filter.requiresDateRange) && (
-            <Humanize
-              scope={scope}
-              value={step.filter.dateRange}
-              type="period"
-            />
+            <Fragment>
+              {" "}
+              <Humanize
+                scope={scope}
+                value={step.filter.dateRange}
+                type="period"
+              />
+            </Fragment> 
           )
         }
       </Fragment>
