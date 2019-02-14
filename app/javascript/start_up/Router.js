@@ -69,6 +69,16 @@ class Router extends Component {
         />
         <Route
           exact
+          path="/scores/:id/users/activation"
+          render={() => (
+            <Activation
+              scope="user"
+              {...routeProps}
+            />
+          )}
+        />
+        <Route
+          exact
           path="/scores/:scoreId/users/:id"
           render={props => (
             <UserDetails
