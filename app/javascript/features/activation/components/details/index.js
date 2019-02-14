@@ -2,6 +2,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import noop from 'lodash/noop';
 import filter from 'lodash/filter';
+import capitalize from 'lodash/capitalize';
 import MaterialIcon from 'material-icons-react';
 
 import styles from './details.scss';
@@ -12,6 +13,7 @@ export default class AccountActivation extends React.Component {
   static propTypes = {
     activationRate: PropTypes.number.isRequired,
     conditions: PropTypes.array.isRequired,
+    scope: PropTypes.string.isRequired,
     onSettingsClick: PropTypes.func,
   };
 
@@ -45,8 +47,14 @@ export default class AccountActivation extends React.Component {
   };
 
   render () {
-    const { conditions } = this.props;
-    const { showConditions } = this.state;
+    const {
+      showConditions,
+    } = this.state;
+
+    const {
+      scope,
+      conditions,
+    } = this.props;
 
     const {
       total,
@@ -61,7 +69,7 @@ export default class AccountActivation extends React.Component {
           <div className={styles.titleContainer}>
             <div>
               <div className={styles.title}>
-                Account activation
+                {`${capitalize(scope)} activation`}
                 <a onClick={this.props.onSettingsClick}>
                   <MaterialIcon icon="settings" size={20} color="#ACACAC" />
                 </a>

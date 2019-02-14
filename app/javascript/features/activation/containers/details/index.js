@@ -30,15 +30,24 @@ export default class DetailsContainer extends React.Component {
   constructor (props) {
     super(props);
 
+    const {
+      scope,
+    } = props;
+
     this.state = {
       loading: true,
       criteria: [],
+      scopeName: scope === 'group' ? 'account' : scope,
     };
 
     this.loadActivations();
   };
 
   loadActivations = () => {
+    const {
+      scopeName,
+    } = this.state;
+
     const {
       scope,
       activationsStore,
@@ -48,8 +57,7 @@ export default class DetailsContainer extends React.Component {
       .activations
       .loadActivations()
       .then(response => {
-        const responseScope = scope === 'group' ? 'account' : scope;
-        const activation = find(response, activation => activation.scope === responseScope);
+        const activation = find(response, activation => activation.scope === scopeName);
 
         const segment = {
           scope,
@@ -117,23 +125,31 @@ export default class DetailsContainer extends React.Component {
 
   handleActivation = () => {
     const {
+      scopeName,
+    } = this.state;
+
+    const {
       history,
       scoresStore: {
         currentScoreId,
       },
     } = this.props;
 
-    history.push(`/scores/${currentScoreId}/accounts/activation`);
+    history.push(`/scores/${currentScoreId}/${scopeName}s/activation`);
   };
 
   render() {
     const {
+      scopeName,
+    } = this.state;
+
+    const {
       activationRate,
-      activationSteps,
     } = this.props;
 
     return (
       <Details
+        scope={scopeName}
         activationRate={activationRate}
         conditions={this.getConditions()}
         onSettingsClick={this.handleActivation}
