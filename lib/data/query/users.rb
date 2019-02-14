@@ -7,6 +7,7 @@ module Query
       score_change
       active
       last_seen
+      last_seen_days_ago
       segments
       overall_scored_events
       recently_scored_events
@@ -94,6 +95,7 @@ module Query
           score_change: false,
           first_seen: false,
           last_seen: false,
+          last_seen_days_ago: false,
           name: false,
           email: false,
           display_name: false,
@@ -168,6 +170,10 @@ module Query
         )
       end
 
+      if include?(:last_seen_days_ago)
+        select << "(#{today} - user_calculations.last_seen) AS last_seen_days_ago"
+      end
+
       select << 'name_trait.last_value AS name' if include?(:name)
       select << 'email_trait.last_value AS email' if include?(:email)
 
@@ -237,7 +243,7 @@ module Query
         )
       end
 
-      if @options[:active] || include?(:score, :score_yesterday, :score_last_period, :score_change, :active, :last_seen)
+      if @options[:active] || include?(:score, :score_yesterday, :score_last_period, :score_change, :active, :last_seen, :last_seen_days_ago)
         @args << @options[:profile_id]
         joins << %(
           LEFT JOIN user_calculations

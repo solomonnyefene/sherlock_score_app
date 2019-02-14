@@ -28,6 +28,7 @@ module Query
       total_score_yesterday
       first_seen
       last_seen
+      last_seen_days_ago
     ].freeze
 
     def defaults
@@ -112,6 +113,7 @@ module Query
           total_score_yesterday: false,
           first_seen: false,
           last_seen: false,
+          last_seen_days_ago: false,
           event_count: false,
           scoring_profile_events: false,
           overall_scored_events: false,
@@ -189,6 +191,7 @@ module Query
         select << "IFNULL(#{tenure('created_at_trait.last_value')}, user_summary.first_seen) AS first_seen"
       end
       select << 'user_summary.last_seen' if include?(:last_seen)
+      select << 'user_summary.last_seen_days_ago' if include?(:last_seen_days_ago)
 
       select << 'group_segments.segments' if include?(:segments)
 
@@ -260,7 +263,8 @@ module Query
             avg_score_yesterday: include?(:score_yesterday, :score_change),
             avg_score_last_period: include?(:score_last_period),
             first_seen: include?(:first_seen),
-            last_seen: include?(:last_seen)
+            last_seen: include?(:last_seen),
+            last_seen_days_ago: include?(:last_seen_days_ago)
           }
         )
 
