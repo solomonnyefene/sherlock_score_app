@@ -48,7 +48,7 @@ export default class DetailsContainer extends React.Component {
       .activations
       .loadActivations()
       .then(response => {
-        const responseScope = scope === 'user' ? scope : 'account';
+        const responseScope = scope === 'group' ? 'account' : scope;
         const activation = find(response, activation => activation.scope === responseScope);
 
         const segment = {

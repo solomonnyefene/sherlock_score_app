@@ -30,10 +30,13 @@ export default class IndexContainer extends React.Component {
   constructor (props) {
     super(props);
 
+    const { scope } = props;
+
     this.state = {
       loading: true,
       isCreate: false,
       activationId: null,
+      scopeName: scope === 'group' ? 'account' : scope,
     };
 
     this.loadActivations();
@@ -41,11 +44,12 @@ export default class IndexContainer extends React.Component {
 
   loadActivations = () => {
     const {
-      scope,
+      scopeName,
+    } = this.state;
+
+    const {
       activationsStore,
     } = this.props;
-
-    const responseScope = scope === 'user' ? scope : 'account';
 
     return activationsStore
       .activations
@@ -63,7 +67,7 @@ export default class IndexContainer extends React.Component {
         };
 
         const activation = find(response, activation => {
-          return activation.scope === responseScope;
+          return activation.scope === scopeName;
         });
 
         if (!isCreate && activation) {
@@ -87,6 +91,7 @@ export default class IndexContainer extends React.Component {
 
   persistActivation = () => {
     const {
+      scopeName,
       isCreate,
       activationId,
     } = this.state;
@@ -110,7 +115,7 @@ export default class IndexContainer extends React.Component {
     };
 
     if (isCreate) {
-      body.scope = scope === 'user' ? scope : 'account';
+      body.scope = scopeName;
     }
 
     return isCreate
