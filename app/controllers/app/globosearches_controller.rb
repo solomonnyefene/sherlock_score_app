@@ -34,7 +34,7 @@ module App
         @events = query.events(
           **search_params,
           order_by: 'person_count',
-          count_lookback: @score.lookback,
+          lookback: @score.lookback,
           include: {
             id: true,
             name: true,

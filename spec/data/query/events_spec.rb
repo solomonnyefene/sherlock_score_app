@@ -15,7 +15,7 @@ RSpec.describe Query::Events do
         factory.events(
           profile_id: profile.id,
           matches: query,
-          count_lookback: lookback,
+          lookback: lookback,
           timezone: 'UTC',
           include: {
             id: true,

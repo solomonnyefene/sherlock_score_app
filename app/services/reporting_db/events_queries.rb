@@ -185,76 +185,36 @@ module ReportingDB
     end
 
     def event_breakdown_for_user(profile_id, user_id, lookback: 7, order: 'DESC', by: 'event_score', limit: 1000, offset: 0)
-      lookback = lookback.to_i
-      if lookback == -1
-        query(%[
-          SELECT
-            events.id,
-            events.name,
-            IFNULL(weight, 0) AS weight,
-            CAST(counts AS UNSIGNED) counts,
-            IFNULL(counts * weight, 0) AS event_score,
-            IFNULL(
-              100 * counts * weight / (
-                SELECT SUM(count * weight)
-                FROM user_event_counts_all_time
-                INNER JOIN event_weights USING (event_id)
-                WHERE profile_id = ?
-                  AND user_id = ?
-              ),
-              0.0
-            ) AS percentage_of_total_score
-          FROM (
-            SELECT
-              event_id AS id,
-              count AS counts
-            FROM user_event_counts_all_time
-            WHERE user_id = ?
-          ) AS uec
-          INNER JOIN events USING (id)
-          LEFT JOIN event_weights AS weights ON events.id = weights.event_id AND profile_id = ?
-          ORDER BY `#{escape(by)}` #{escape(order)}, events.name
-          LIMIT ?
-          OFFSET ?
-        ], profile_id, user_id, user_id, profile_id, limit, offset).to_a
-      else
-        today_filter = "AND days_since_epoch < #{today}" if lookback > 0
+      # FIXME
+      if by == 'event_score'
+        by = 'score'
+      elsif by == 'counts'
+        by = 'count'
+      end
 
-        query(%[
-          SELECT
-            events.id,
-            events.name,
-            IFNULL(weight, 0) AS weight,
-            CAST(counts AS UNSIGNED) counts,
-            IFNULL(counts * weight, 0) AS event_score,
-            IFNULL(
-              100 * counts * weight / (
-                SELECT SUM(count * weight)
-                FROM user_event_counts_by_day
-                INNER JOIN event_weights USING (event_id)
-                WHERE days_since_epoch >= #{today} - ?
-                  #{today_filter}
-                  AND profile_id = ?
-                  AND user_id = ?
-              ),
-              0.0
-            ) AS percentage_of_total_score
-          FROM (
-            SELECT
-              event_id AS id,
-              SUM(count) AS counts
-            FROM user_event_counts_by_day
-            WHERE days_since_epoch >= #{today} - ?
-              #{today_filter}
-              AND user_id = ?
-            GROUP BY event_id
-          ) AS uec
-          INNER JOIN events USING (id)
-          LEFT JOIN event_weights AS weights ON events.id = weights.event_id AND profile_id = ?
-          ORDER BY `#{escape(by)}` #{escape(order)}, events.name
-          LIMIT ?
-          OFFSET ?
-        ], lookback, profile_id, user_id, lookback, user_id, profile_id, limit, offset).to_a
+      ::Query::Factory.new(self).events(
+        profile_id: profile_id,
+        user_id: user_id,
+        lookback: lookback,
+        timezone: @timezone,
+        nonzero_count_only: true,
+        include: {
+          id: true,
+          name: true,
+          weight: true,
+          count: true,
+          score: true,
+          percentage_of_total_score: true
+        },
+        order_by: by,
+        desc: order.casecmp('desc').zero?,
+        limit: limit,
+        offset: offset
+      ).map do |row|
+        # FIXME
+        row['event_score'] = row.delete('score')
+        row['counts'] = row.delete('count')
+        row
       end
     end
   end

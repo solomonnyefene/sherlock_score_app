@@ -13,11 +13,17 @@ module Query
         # Only include the following event(s). The value can be a single event ID or array of event IDs
         event_id: nil,
 
-        # Lookback to use when counting events
-        count_lookback: nil,
+        # Lookback to use when counting events, or -1 to count over all time
+        lookback: nil,
+
+        # Only count events from the following user(s). The value can be a single user ID or array of user IDs
+        user_id: nil,
 
         # Match events with a name that matches this search term
         matches: nil,
+
+        # Omit events with a non-zero count
+        nonzero_count_only: false,
 
         # Optional field to order by
         order_by: nil,
@@ -46,8 +52,10 @@ module Query
     def check
       super
 
-      if include?(:count, :person_count, :score, :percentage_of_total_score)
-        raise 'missing count lookback' unless @options[:count_lookback]
+      if include?(:count, :person_count, :score, :percentage_of_total_score) || @options[:nonzero_count_only]
+        raise 'missing count lookback' unless @options[:lookback]
+
+        @options[:lookback] = @options[:lookback].to_i
       end
 
       if @options[:profile_only] || include?(:weight, :score, :percentage_of_total_score)
@@ -60,29 +68,22 @@ module Query
 
       select << 'events.id' if include?(:id)
       select << 'events.name' if include?(:name)
-      select << 'event_weights.weight' if include?(:weight)
+      select << 'IFNULL(event_weights.weight, 0.0) AS weight' if include?(:weight)
       select << 'CAST(IFNULL(event_counts.count, 0) AS UNSIGNED) AS count' if include?(:count)
       select << 'IFNULL(event_counts.person_count, 0) AS person_count' if include?(:person_count)
       select << 'IFNULL(event_weights.weight * event_counts.count, 0.0) AS score' if include?(:score)
 
       if include?(:percentage_of_total_score)
-        lookback = @options[:count_lookback].to_i
-        exclude_today_filter = "AND days_since_epoch < #{today}" if lookback.positive?
-
         @args << @options[:profile_id]
-        @args << lookback
-
         select << %(
           IFNULL(count * weight * 100 / (
             SELECT SUM(count * weight)
-            FROM user_event_counts_by_day
+            FROM #{counts_table}
             INNER JOIN profile_users USING (user_id)
             INNER JOIN event_weights USING (profile_id, event_id)
             WHERE profile_id = ?
-              AND days_since_epoch >= #{today} - ?
-              #{exclude_today_filter}
-              AND user_id NOT IN (#{blacklisted_users})
-              AND user_id NOT IN (#{blacklisted_group_users})
+              #{lookback_filter}
+              #{user_filter}
           ), 0.0) AS percentage_of_total_score
         )
       end
@@ -102,22 +103,17 @@ module Query
         joins << 'LEFT JOIN event_weights ON event_weights.event_id = events.id AND event_weights.profile_id = ?'
       end
 
-      if include?(:count, :person_count, :score, :percentage_of_total_score)
-        lookback = @options[:count_lookback].to_i
-        @args << lookback
-        exclude_today_filter = "AND days_since_epoch < #{today}" if lookback.positive?
-
+      if include?(:count, :person_count, :score, :percentage_of_total_score) || @options[:nonzero_count_only]
         joins << %(
           LEFT JOIN (
             SELECT
               event_id,
               #{include?(:person_count) ? 'COUNT(DISTINCT user_id) AS person_count,' : ''}
               SUM(count) AS count
-            FROM user_event_counts_by_day
-            WHERE days_since_epoch >= #{today} - ?
-              #{exclude_today_filter}
-              AND user_id NOT IN (#{blacklisted_users})
-              AND user_id NOT IN (#{blacklisted_group_users})
+            FROM #{counts_table}
+            WHERE 1=1
+              #{lookback_filter}
+              #{user_filter}
             GROUP BY event_id
           ) event_counts ON event_counts.event_id = events.id
         )
@@ -132,6 +128,8 @@ module Query
       where << 'event_weights.weight IS NOT NULL' if @options[:profile_only]
 
       where << "events.id #{is_in(@options[:event_id])}" if @options[:event_id]
+
+      where << 'event_counts.count > 0' if @options[:nonzero_count_only]
 
       if @options[:matches]
         @args << @options[:matches]
@@ -154,6 +152,39 @@ module Query
     end
 
     private
+
+    def user_filter
+      if @options[:user_id]
+        "AND user_id #{is_in(@options[:user_id])}"
+      else
+        %(
+          AND user_id NOT IN (#{blacklisted_users})
+          AND user_id NOT IN (#{blacklisted_group_users})
+        )
+      end
+    end
+
+    def counts_table
+      if @options[:lookback] == -1
+        'user_event_counts_all_time'
+      else
+        'user_event_counts_by_day'
+      end
+    end
+
+    def lookback_filter
+      return if @options[:lookback] == -1
+
+      @args << @options[:lookback]
+
+      "AND days_since_epoch >= #{today} - ? #{exclude_today_filter}"
+    end
+
+    def exclude_today_filter
+      return unless @options[:lookback].positive?
+
+      "AND days_since_epoch < #{today}"
+    end
 
     def single_event?
       @options[:event_id] && !@options[:event_id].is_a?(Array)

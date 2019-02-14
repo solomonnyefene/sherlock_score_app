@@ -1137,9 +1137,9 @@ RSpec.describe ReportingDB::EventsQueries do
   end
 
   describe '#event_breakdown_for_user' do
-    let(:page_view) { fixtures.event(:page_view) }
-    let(:signed_up) { fixtures.event(:signed_up) }
-    let(:ran_report) { fixtures.event(:ran_report) }
+    let!(:page_view) { fixtures.event(:page_view, id = 1) }
+    let!(:ran_report) { fixtures.event(:ran_report, id = 2) }
+    let!(:signed_up) { fixtures.event(:signed_up, id = 3) }
 
     let(:options) { {} }
 
