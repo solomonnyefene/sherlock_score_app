@@ -64,28 +64,6 @@ module ReportingDB
       ], profile_id, id, profile_id, id).first
     end
 
-    def events_search(query, profile_id, lookback, limit: 5)
-      ::Query::Factory.new(self).events(
-        profile_id: profile_id,
-        matches: query,
-        count_lookback: lookback,
-        timezone: @timezone,
-        include: {
-          id: true,
-          name: true,
-          count: true,
-          person_count: true
-        },
-        order_by: 'person_count',
-        limit: limit
-      ).map do |row|
-        # FIXME
-        row['total_events'] = row.delete('count')
-        row['users'] = row.delete('person_count')
-        row
-      end
-    end
-
     def events_by_type(type, profile_id:, lookback:, by: 'total_users', order: 'DESC', limit: 50, offset: 0, group_id: nil, group_segment: nil, user_id: nil, user_segment: nil, active_users: false)
       table = case lookback.to_i
               when -1

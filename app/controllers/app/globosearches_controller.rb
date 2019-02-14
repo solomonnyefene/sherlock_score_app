@@ -30,13 +30,23 @@ module App
             score: true
           }
         ).all
-      end
 
-      # FIXME: these queries haven't been ported yet
-      ReportingDB::Connection.for_product(@score.product)  do |db|
-        query = params.require(:id)
-
-        @events = db.events_search(query, @score.id, @score.lookback)
+        @events = query.events(
+          **search_params,
+          order_by: 'person_count',
+          count_lookback: @score.lookback,
+          include: {
+            id: true,
+            name: true,
+            count: true,
+            person_count: true
+          }
+        ).map do |row|
+          # FIXME
+          row['total_events'] = row.delete('count')
+          row['users'] = row.delete('person_count')
+          row
+        end
       end
     end
 
