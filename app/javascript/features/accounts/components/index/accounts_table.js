@@ -39,9 +39,9 @@ const COLUMNS = [
     render: ({ total_score }) => numeric(round((total_score || 0) * 100, 0))
   },
   {
-    id: 'activation',
+    id: 'activation_rate',
     name: 'Activation',
-    type: 'donut',
+    type: 'percent',
     width: 120,
     render: ({ activation_rate }) => round((activation_rate || 0) * 100, 1)
   },
