@@ -41,12 +41,7 @@ module App
             count: true,
             person_count: true
           }
-        ).map do |row|
-          # FIXME
-          row['total_events'] = row.delete('count')
-          row['users'] = row.delete('person_count')
-          row
-        end
+        ).all
       end
     end
 
