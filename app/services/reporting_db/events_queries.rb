@@ -286,38 +286,5 @@ module ReportingDB
         ], lookback, profile_id, user_id, lookback, user_id, profile_id, limit, offset).to_a
       end
     end
-
-    def score_breakdown(profile_id, lookback: 7, by: 'percentage_of_total_score', order: 'DESC')
-      # FIXME
-      by = if by == 'counts'
-             by = 'count'
-           elsif by == 'event_score'
-             by = 'score'
-           else
-             by
-           end
-
-      ::Query::Factory.new(self).events(
-        profile_only: true,
-        profile_id: profile_id,
-        count_lookback: lookback,
-        timezone: @timezone,
-        include: {
-          id: true,
-          name: true,
-          weight: true,
-          count: true,
-          score: true,
-          percentage_of_total_score: true
-        },
-        order_by: by,
-        desc: order.casecmp('desc').zero?
-      ).map do |row|
-        # FIXME
-        row['counts'] = row.delete('count')
-        row['event_score'] = row.delete('score')
-        row
-      end
-    end
   end
 end
