@@ -109,21 +109,40 @@ module Query
         joins << 'LEFT JOIN event_weights ON event_weights.event_id = events.id AND event_weights.profile_id = ?'
       end
 
-      if include?(:count, :person_count, :score, :percentage_of_total_score) || @options[:nonzero_count_only]
-        joins << %(
-          LEFT JOIN (
-            SELECT
-              event_id,
-              #{include?(:person_count) ? 'COUNT(DISTINCT user_id) AS person_count,' : ''}
-              SUM(count) AS count
-            FROM #{counts_table}
-            WHERE 1=1
-              #{lookback_filter}
-              #{user_filter}
-              #{event_filter}
-            GROUP BY event_id
-          ) event_counts ON event_counts.event_id = events.id
-        )
+      if include?(:count, :person_count, :avg_times_per_user, :score, :percentage_of_total_score) || @options[:nonzero_count_only]
+        joins << if include?(:person_count, :avg_times_per_user)
+                   @args << @options[:profile_id]
+                   %(
+                     LEFT JOIN (
+                       SELECT
+                         event_id,
+                         COUNT(DISTINCT user_id) AS person_count,
+                         SUM(count) AS count
+                       FROM #{counts_table}
+                       INNER JOIN profile_users USING (user_id)
+                       WHERE profile_id = ?
+                         #{lookback_filter}
+                         #{user_filter}
+                         #{event_filter}
+                       GROUP BY event_id
+                     ) event_counts ON event_counts.event_id = events.id
+                   )
+                  else
+                    %(
+                     LEFT JOIN (
+                       SELECT
+                         event_id,
+                         SUM(count) AS count
+                       FROM #{counts_table}
+                       INNER JOIN profile_users USING (user_id)
+                       WHERE 1=1
+                         #{lookback_filter}
+                         #{user_filter}
+                         #{event_filter}
+                       GROUP BY event_id
+                     ) event_counts ON event_counts.event_id = events.id
+                   )
+                  end
       end
 
       joins
