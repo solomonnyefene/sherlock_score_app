@@ -30,7 +30,8 @@ module App
             score: true,
             score_yesterday: true,
             score_last_period: true,
-            score_change: true
+            score_change: true,
+            activation_rate: true
           },
           **sort_params
         ).all
@@ -69,9 +70,13 @@ module App
             overall_scored_events: true,
             recently_scored_events: true,
             scoring_profile_events: true,
-            segments: true
+            segments: true,
+            activation_rate: true,
+            activation_steps: true
           }
         ).first&.symbolize_keys
+
+        @activation_steps = @account.to_a.select { |k, _| k.to_s.starts_with?('activation_step_') }.sort.map { |_, v| v == 1 }
 
         if @account
           @traits = query.traits(

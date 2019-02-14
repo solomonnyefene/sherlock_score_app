@@ -32,6 +32,13 @@ const COLUMNS = [
     )
   },
   {
+    id: 'activation_rate',
+    name: 'Activation',
+    type: 'percent',
+    width: 120,
+    render: ({ activation_rate }) => round((activation_rate || 0) * 100, 1)
+  },
+  {
     id: 'last_seen',
     name: 'Last Active',
     type: 'normal',

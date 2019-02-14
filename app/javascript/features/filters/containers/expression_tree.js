@@ -38,6 +38,7 @@ class ExpressionTree extends Component {
     options: PropTypes.shape({
       listHeader: PropTypes.func,
       allowDelete: PropTypes.bool,
+      operandSteps: PropTypes.bool,
       filterTypes: PropTypes.arrayOf(PropTypes.string),
       listTypes: PropTypes.arrayOf(PropTypes.oneOf([
         AND, OR,
@@ -54,6 +55,7 @@ class ExpressionTree extends Component {
     scope: DEFAULT_SCOPE,
     options: {
       allowDelete: true,
+      operandSteps: false,
       listTypes: [
         AND, OR,
       ],

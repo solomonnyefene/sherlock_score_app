@@ -10,6 +10,7 @@ import Traits from './traits';
 import ActivityTable from './activity_table';
 import Segments from 'components/segments';
 import DetailAvatarBox from 'components/detail_avatar_box';
+import Activation from 'features/activation/containers/details/index';
 import lookup from 'decorators/simple_lookup';
 import { track } from 'util/track';
 
@@ -65,7 +66,9 @@ export default class UserDetails extends Component {
       status,
       scoring_profile_events,
       overall_scored_events,
-      recently_scored_events
+      recently_scored_events,
+      activation_rate = 0,
+      activation_steps = [],
     } = this.props.lookup;
 
     if (status && status === 404) {
@@ -91,6 +94,11 @@ export default class UserDetails extends Component {
               className={styles.center}
               title={nameTrait.value || email || tracking_id}
               subtitle={nameTrait.value ? email : ''}
+            />
+            <Activation
+              scope="user"
+              activationRate={activation_rate}
+              activationSteps={activation_steps}
             />
             <Traits
               firstSeen={first_seen}

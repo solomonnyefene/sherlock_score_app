@@ -12,6 +12,7 @@ import Graph from './graph';
 import Segments from 'components/segments';
 import UsersTable from 'features/users/containers/index/users_table';
 import ActivityTable from 'features/users/containers/show/activity_table';
+import Activation from 'features/activation/containers/details/index';
 import Traits from './traits';
 import lookup from 'decorators/simple_lookup';
 
@@ -60,6 +61,8 @@ export default class AccountDetails extends Component {
       scoring_profile_events,
       overall_scored_events,
       recently_scored_events,
+      activation_rate = 0,
+      activation_steps = [],
     } = this.props.lookup;
 
     const scoreId = this.props.scoresStore.currentScoreId;
@@ -85,6 +88,11 @@ export default class AccountDetails extends Component {
               size={75}
               className={styles.center}
               title={nameLabel}
+            />
+            <Activation
+              scope="group"
+              activationRate={activation_rate}
+              activationSteps={activation_steps}
             />
             <Traits
               id={scoreId}
