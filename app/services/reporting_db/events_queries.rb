@@ -319,17 +319,5 @@ module ReportingDB
         row
       end
     end
-
-    def event_weights(profile_id)
-      ::Query::Factory.new(self).events(
-        profile_only: true,
-        profile_id: profile_id,
-        include: {
-          id: true,
-          name: true,
-          weight: true
-        }
-      ).all
-    end
   end
 end
