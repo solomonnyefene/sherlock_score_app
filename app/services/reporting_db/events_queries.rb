@@ -354,12 +354,15 @@ module ReportingDB
     end
 
     def event_weights(profile_id)
-      query(%[
-        SELECT id, name, weight
-        FROM event_weights
-        JOIN events ON event_weights.event_id = events.id
-        WHERE profile_id = ?
-      ], profile_id).to_a
+      ::Query::Factory.new(self).events(
+        profile_only: true,
+        profile_id: profile_id,
+        include: {
+          id: true,
+          name: true,
+          weight: true
+        }
+      ).all
     end
   end
 end

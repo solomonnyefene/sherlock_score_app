@@ -21,6 +21,10 @@ module Query
       wrap(GroupSummary, options)
     end
 
+    def events(**options)
+      wrap(Events, options)
+    end
+
     def traits(**options)
       wrap(Traits, options)
     end
