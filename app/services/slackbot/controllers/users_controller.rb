@@ -39,8 +39,8 @@ module Slackbot
 
       def show
         if product && score
-          results = product.query do |query|
-            query.users(
+          product.query do |query|
+            results = query.users(
               profile_only: true,
               profile_id: score.id,
               matches: user_query,
@@ -61,14 +61,27 @@ module Slackbot
               desc: true,
               limit: LIST_LIMIT
             ).all
-          end
 
-          if results.empty?
-            render no_results
-          elsif results.length == 1
-            render single_user(results[0].symbolize_keys)
-          else
-            render multiple_users(results)
+            if results.empty?
+              render no_results
+            elsif results.length == 1
+              user = results[0].symbolize_keys
+
+              activity = query.events(
+                profile_id: score.id,
+                user_id: user[:id],
+                lookback: score.lookback,
+                include: { name: true, count: true },
+                order_by: 'count'
+              ).each_with_object({}) do |record, memo|
+                event_name = record['name']
+                memo[event_name] = record['count']
+              end
+
+              render single_user(user, activity)
+            else
+              render multiple_users(results)
+            end
           end
         else
           render_error
@@ -85,15 +98,7 @@ module Slackbot
         @user_query ||= message.args[1..-1].join(' ')
       end
 
-      def single_user(info)
-        # FIXME: this query hasn't been ported yet
-        activity = ReportingDB::Connection.for_product(product) do |db|
-          db.event_breakdown_for_user(score.id, info[:id], lookback: score.lookback).each_with_object({}) do |record, memo|
-            event_name = record['name']
-            memo[event_name] = record['counts']
-          end
-        end
-
+      def single_user(info, activity)
         segments = score.segments.where(id: info[:segments].to_s.split(','))
 
         trait_info = {

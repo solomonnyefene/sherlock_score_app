@@ -183,39 +183,5 @@ module ReportingDB
         OFFSET ?
       ], profile_id, profile_id, profile_id, limit, offset).to_a
     end
-
-    def event_breakdown_for_user(profile_id, user_id, lookback: 7, order: 'DESC', by: 'event_score', limit: 1000, offset: 0)
-      # FIXME
-      if by == 'event_score'
-        by = 'score'
-      elsif by == 'counts'
-        by = 'count'
-      end
-
-      ::Query::Factory.new(self).events(
-        profile_id: profile_id,
-        user_id: user_id,
-        lookback: lookback,
-        timezone: @timezone,
-        nonzero_count_only: true,
-        include: {
-          id: true,
-          name: true,
-          weight: true,
-          count: true,
-          score: true,
-          percentage_of_total_score: true
-        },
-        order_by: by,
-        desc: order.casecmp('desc').zero?,
-        limit: limit,
-        offset: offset
-      ).map do |row|
-        # FIXME
-        row['event_score'] = row.delete('score')
-        row['counts'] = row.delete('count')
-        row
-      end
-    end
   end
 end

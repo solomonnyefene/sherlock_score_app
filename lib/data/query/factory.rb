@@ -54,6 +54,10 @@ module Query
         results.any?
       end
 
+      def each_with_object(obj, &block)
+        results.each_with_object(obj, &block)
+      end
+
       def pluck(field)
         results.pluck(field)
       end
