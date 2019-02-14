@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import find from 'lodash/find';
 import isFunction from 'lodash/isFunction';
 import { observer } from 'mobx-react';
+import MaterialIcon from 'material-icons-react';
 
 import Heading from 'components/layout/heading';
 import SegmentsMenu from 'components/segments_menu';
@@ -29,6 +30,7 @@ class Index extends React.Component {
     onSelectSegment: PropTypes.func,
     onCreateSegment: PropTypes.func,
     onDeleteSegment: PropTypes.func,
+    onClickActivationSettings: PropTypes.func,
   };
 
   state = {
@@ -245,6 +247,15 @@ class Index extends React.Component {
       <div>
         <Heading>
           Users
+          <div className={styles.settingsContainer}>
+            <a
+              className={styles.activationBtn}
+              onClick={this.props.onClickActivationSettings}
+            >
+              User activation
+              <MaterialIcon icon="settings" size={20} color="#ACACAC" />
+            </a>
+          </div>
         </Heading>
         <div className={styles.container}>
           <div className={styles.left}>

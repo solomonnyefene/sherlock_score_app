@@ -104,6 +104,17 @@ class Users extends React.Component {
     });
   };
 
+  onClickActivationSettings = () => {
+    const {
+      history,
+      scoresStore: {
+        currentScoreId,
+      },
+    } = this.props;
+
+    history.push(`/scores/${currentScoreId}/users/activation`);
+  };
+
   registerResetFn = fn => {
     this.resetPagination = fn;
   };
@@ -124,6 +135,7 @@ class Users extends React.Component {
         onSelectSegment={this.onSelectSegment}
         onCreateSegment={this.onCreateSegment}
         onDeleteSegment={this.onDeleteSegment}
+        onClickActivationSettings={this.onClickActivationSettings}
         by={by}
       />
     );

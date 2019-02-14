@@ -6,6 +6,7 @@ import get from 'lodash/get';
 import find from 'lodash/find';
 import QueryString from 'query-string';
 import { injectStores } from 'lib/stores';
+import MaterialIcon from 'material-icons-react';
 
 import Stats from 'features/accounts/containers/index/stats';
 import Heading from 'components/layout/heading';
@@ -48,6 +49,7 @@ class Accounts extends React.Component {
   static propTypes = {
     segmentsStore: MobxTypes.observableObject.isRequired,
     scoresStore: MobxTypes.observableObject.isRequired,
+    history: PropTypes.object.isRequired,
   };
 
   static contextTypes = {
@@ -215,6 +217,17 @@ class Accounts extends React.Component {
     return actions;
   };
 
+  handleAccountActivation = () => {
+    const {
+      history,
+      scoresStore: {
+        currentScoreId,
+      },
+    } = this.props;
+
+    history.push(`/scores/${currentScoreId}/accounts/activation`);
+  };
+
   registerResetFn = fn => {
     this.resetPagination = fn;
   };
@@ -359,6 +372,17 @@ class Accounts extends React.Component {
               onClick={this.closeSettings}
             >
               Close
+            </a>
+          </div>
+        }
+        {(!showSettings && !needsMapping) &&
+          <div className={styles.settingsContainer}>
+            <a
+              className={styles.activationBtn}
+              onClick={this.handleAccountActivation}
+            >
+              Account activation
+              <MaterialIcon icon="settings" size={20} color="#ACACAC" />
             </a>
           </div>
         }

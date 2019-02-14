@@ -13,6 +13,7 @@ import ListHeader from 'features/filters/components/list_header';
 import styles from 'features/filters/components/show/list.scss';
 
 const DEFAULT_OPTIONS = {
+  operandSteps: false,
   listHeader: ListHeader,
   filterTypes: NODE_TYPES.map(({ key }) => key),
   listTypes: [
@@ -30,6 +31,7 @@ class List extends Component {
     isNested: PropTypes.bool.isRequired,
     options: PropTypes.shape({
       listHeader: PropTypes.func,
+      operandSteps: PropTypes.bool,
       listTypes: PropTypes.arrayOf(PropTypes.string),
       filterTypes: PropTypes.arrayOf(PropTypes.string),
       dateRanges: PropTypes.arrayOf(PropTypes.shape({
@@ -90,8 +92,10 @@ class List extends Component {
   _renderOperand = operand => {
     const { disabled, editable, options, scope, onUpdate, } = this.props;
 
+    const classes = styles[options.operandSteps ? 'operandSteps' : 'operand'];
+
     return (
-      <li key={operand.nodeId} className={styles.operand}>
+      <li key={operand.nodeId} className={classes}>
         <ExpressionTree
           editable={editable && !disabled}
           expressionTree={operand}

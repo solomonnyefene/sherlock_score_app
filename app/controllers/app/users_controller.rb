@@ -33,7 +33,8 @@ module App
             last_seen: true,
             name: true,
             email: true,
-            display_name: true
+            display_name: true,
+            activation_rate: true
           },
           **sort_params
         ).all
@@ -76,9 +77,13 @@ module App
             scoring_profile_events: true,
             group_id: true,
             blacklisted: true,
-            segments: true
+            segments: true,
+            activation_rate: true,
+            activation_steps: true
           }
         ).first&.symbolize_keys
+
+        @activation_steps = @user.to_a.select { |k, _| k.to_s.starts_with?('activation_step_') }.sort.map { |_, v| v == 1 }
 
         if @user
           @user_group_name = query.groups(

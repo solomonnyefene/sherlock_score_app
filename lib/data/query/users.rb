@@ -73,7 +73,7 @@ module Query
         offset: nil,
 
         # The trait to use when determining the user's name
-        name_trait: 'name',
+        user_name_trait: 'name',
 
         # Match users with a tracking ID, name or email that matches this search term
         matches: nil,
@@ -252,7 +252,7 @@ module Query
       end
 
       if include?(:name, :display_name) || @options[:matches]
-        joins << trait_join(@options[:name_trait], as: :name_trait)
+        joins << trait_join(@options[:user_name_trait], as: :name_trait)
       end
       if include?(:email, :display_name) || @options[:matches]
         joins << trait_join('email', as: :email_trait)
