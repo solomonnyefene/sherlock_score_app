@@ -65,32 +65,25 @@ module ReportingDB
     end
 
     def events_search(query, profile_id, lookback, limit: 5)
-      query(%[
-        SELECT
-          id,
-          name,
-          IFNULL(total_events, 0) total_events,
-          IFNULL(users, 0) users
-        FROM events
-        LEFT JOIN (
-          SELECT	
-            event_id,	
-            COUNT(DISTINCT user_id) AS users,
-            CAST(SUM(count) AS UNSIGNED) as total_events
-          FROM user_event_counts_by_day
-          INNER JOIN profile_users USING (user_id)
-          WHERE profile_id = ?
-            AND days_since_epoch >= #{today} - ?
-            AND days_since_epoch < #{today}
-            AND user_id NOT IN (#{BLACKLISTED_USERS})
-            AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
-          GROUP BY event_id
-        ) by_day ON by_day.event_id = id
-        WHERE LOWER(name) LIKE LOWER(CONCAT('%', ?, '%'))
-        GROUP BY id
-        ORDER BY users DESC, id
-        LIMIT ?
-      ], profile_id, lookback, query, limit).to_a
+      ::Query::Factory.new(self).events(
+        profile_id: profile_id,
+        matches: query,
+        count_lookback: lookback,
+        timezone: @timezone,
+        include: {
+          id: true,
+          name: true,
+          count: true,
+          person_count: true
+        },
+        order_by: 'person_count',
+        limit: limit
+      ).map do |row|
+        # FIXME
+        row['total_events'] = row.delete('count')
+        row['users'] = row.delete('person_count')
+        row
+      end
     end
 
     def events_by_type(type, profile_id:, lookback:, by: 'total_users', order: 'DESC', limit: 50, offset: 0, group_id: nil, group_segment: nil, user_id: nil, user_segment: nil, active_users: false)

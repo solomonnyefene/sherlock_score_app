@@ -16,6 +16,9 @@ module Query
         # Lookback to use when counting events
         count_lookback: nil,
 
+        # Match events with a name that matches this search term
+        matches: nil,
+
         # Optional field to order by
         order_by: nil,
         desc: true,
@@ -33,6 +36,7 @@ module Query
           name: false,
           weight: false,
           count: false,
+          person_count: false,
           score: false,
           percentage_of_total_score: false
         }
@@ -42,7 +46,7 @@ module Query
     def check
       super
 
-      if include?(:count, :score, :percentage_of_total_score)
+      if include?(:count, :person_count, :score, :percentage_of_total_score)
         raise 'missing count lookback' unless @options[:count_lookback]
       end
 
@@ -58,6 +62,7 @@ module Query
       select << 'events.name' if include?(:name)
       select << 'event_weights.weight' if include?(:weight)
       select << 'CAST(IFNULL(event_counts.count, 0) AS UNSIGNED) AS count' if include?(:count)
+      select << 'IFNULL(event_counts.person_count, 0) AS person_count' if include?(:person_count)
       select << 'IFNULL(event_weights.weight * event_counts.count, 0.0) AS score' if include?(:score)
 
       if include?(:percentage_of_total_score)
@@ -97,7 +102,7 @@ module Query
         joins << 'LEFT JOIN event_weights ON event_weights.event_id = events.id AND event_weights.profile_id = ?'
       end
 
-      if include?(:count, :score, :percentage_of_total_score)
+      if include?(:count, :person_count, :score, :percentage_of_total_score)
         lookback = @options[:count_lookback].to_i
         @args << lookback
         exclude_today_filter = "AND days_since_epoch < #{today}" if lookback.positive?
@@ -106,6 +111,7 @@ module Query
           LEFT JOIN (
             SELECT
               event_id,
+              #{include?(:person_count) ? 'COUNT(DISTINCT user_id) AS person_count,' : ''}
               SUM(count) AS count
             FROM user_event_counts_by_day
             WHERE days_since_epoch >= #{today} - ?
@@ -126,6 +132,11 @@ module Query
       where << 'event_weights.weight IS NOT NULL' if @options[:profile_only]
 
       where << "events.id #{is_in(@options[:event_id])}" if @options[:event_id]
+
+      if @options[:matches]
+        @args << @options[:matches]
+        where << "LOWER(name) LIKE LOWER(CONCAT('%', ?, '%'))"
+      end
 
       where
     end
