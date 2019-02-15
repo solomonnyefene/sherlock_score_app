@@ -128,7 +128,7 @@ class Accounts extends React.Component {
     });
   };
 
-  onCreateSegment = id => {
+  onCreateSegment = (id, { name }) => {
     const { showCreateSegment } = this.state;
 
     track(`Account segment ${showCreateSegment ? 'created' : 'saved'}`, {
