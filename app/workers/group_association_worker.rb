@@ -6,6 +6,7 @@ class GroupAssociationWorker
     return unless product
 
     Refreshers::UserGroups.refresh(product)
+    Refreshers::GroupScore.refresh(score)
 
     if options['refresh']
       product.scores.pluck(:id).each do |score_id|
