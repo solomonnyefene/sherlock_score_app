@@ -17,6 +17,9 @@ module Query
         # Whether to filter out events that aren't part of the profile
         profile_only: false,
 
+        # Whether to filter out events that *are* part of the profile
+        non_profile_only: false,
+
         # Profile ID to use when fetching event weights
         profile_id: nil,
 
@@ -77,7 +80,7 @@ module Query
         @options[:lookback] = @options[:lookback].to_i
       end
 
-      if include?(*FIELDS_THAT_NEED_PROFILE) || options?(:profile_only, :nonzero_count_only)
+      if include?(*FIELDS_THAT_NEED_PROFILE) || options?(:profile_only, :non_profile_only, :nonzero_count_only)
         raise 'a profile ID is required' unless @options[:profile_id]
       end
     end
@@ -123,7 +126,7 @@ module Query
     def joins
       joins = []
 
-      if include?(:weight, :score) || @options[:profile_only]
+      if include?(:weight, :score) || options?(:profile_only, :non_profile_only)
         @args << @options[:profile_id]
         joins << 'LEFT JOIN event_weights ON event_weights.event_id = events.id AND event_weights.profile_id = ?'
       end
@@ -192,6 +195,7 @@ module Query
       where = []
 
       where << 'event_weights.weight IS NOT NULL' if @options[:profile_only]
+      where << 'event_weights.weight IS NULL' if @options[:non_profile_only]
 
       where << "events.id #{is_in(@options[:event_id])}" if @options[:event_id]
 
