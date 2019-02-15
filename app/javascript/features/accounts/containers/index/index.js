@@ -10,6 +10,7 @@ import MaterialIcon from 'material-icons-react';
 
 import Stats from 'features/accounts/containers/index/stats';
 import Heading from 'components/layout/heading';
+import Loading from 'components/loading';
 import AccountSettings from 'features/account_settings/containers/account_settings';
 import Card from 'components/card';
 import styles from './index.scss';
@@ -66,6 +67,7 @@ class Accounts extends React.Component {
 
     this.state = {
       showSettings,
+      loading: false,
       showFilters: false,
       showCreateSegment: false,
     };
@@ -138,7 +140,7 @@ class Accounts extends React.Component {
     });
 
     this.onSelectSegment(id);
-    this.props.reload();
+    this.reloadData();
   };
 
   onCancelCreateSegment = () => {
@@ -151,7 +153,7 @@ class Accounts extends React.Component {
     segmentsStore.segments.deleteSegment(this.selectedSegmentId).then(() => {
       track('Account segment deleted');
       this.onSelectSegment(null);
-      this.props.reload();
+      this.reloadData();
     });
   };
 
@@ -261,8 +263,16 @@ class Accounts extends React.Component {
     return parseInt(query.segment);
   }
 
+  reloadData = () => {
+    this.setState({ loading: true });
+
+    return this.props.reload()
+      .then(() => this.setState({ loading: false }));
+  };
+
   renderContent() {
     const {
+      loading,
       showFilters,
       showCreateSegment,
     } = this.state;
@@ -272,6 +282,14 @@ class Accounts extends React.Component {
       total_groups,
       total_active_groups,
     } = this.props.lookup || {};
+
+    if (loading) {
+      return (
+        <div className={styles.loadingContainer}>
+          <Loading />
+        </div>
+      );
+    }
 
     if (showFilters) {
       return (

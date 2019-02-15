@@ -18,7 +18,7 @@ export default class Blank extends Component {
     return (
       <div className={styles.container}>
         <div className={styles.card}>
-          <h1>🥳🎉</h1>
+          <h1>😄🎉</h1>
           <h2>We've received your data!</h2>
           <p className={styles.message}>
             Let's make your first scoring profile!
