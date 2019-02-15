@@ -12,6 +12,7 @@ import {
   faPercentage,
   faUser,
   faCodeBranch,
+  faExpand,
 } from '@fortawesome/pro-solid-svg-icons';
 
 library.add(
@@ -21,4 +22,5 @@ library.add(
   faUser,
   faAngleRight,
   faCodeBranch,
+  faExpand,
 );
