@@ -149,22 +149,31 @@ module Query
       end
 
       if include?(*FIELDS_THAT_NEED_COUNTS) || @options[:nonzero_count_only]
-        @args << @options[:profile_id]
         joins << %(
           LEFT JOIN (
             SELECT
               event_id,
-              #{include?(:user_count, :avg_times_per_user) ? 'COUNT(DISTINCT user_id) AS user_count,' : ''}
-              #{include?(:group_count) ? 'COUNT(DISTINCT group_id) AS group_count,' : ''}
               SUM(count) AS count
-            FROM #{counts_table}
+              #{include?(:user_count, :avg_times_per_user) ? ', COUNT(*) AS user_count' : ''}
+              #{include?(:group_count) ? ', COUNT(DISTINCT group_id) AS group_count' : ''}
+            FROM (
+              SELECT event_id, user_id, SUM(count) AS count
+              FROM #{counts_table}
+              WHERE 1=1
+                #{lookback_filter}
+                #{user_filter}
+                #{event_filter}
+              GROUP BY 1, 2
+            ) event_counts
             INNER JOIN profile_users USING (user_id)
             LEFT JOIN user_groups USING (user_id)
-            WHERE profile_id = ?
-              #{counts_filter}
-            GROUP BY event_id
+            WHERE 1=1
+              #{group_filter}
+              AND profile_id = ?
+            GROUP BY 1
           ) event_counts ON event_counts.event_id = events.id
         )
+        @args << @options[:profile_id]
       end
 
       if include?(*FIELDS_THAT_NEED_USERS)
@@ -186,7 +195,7 @@ module Query
           LEFT JOIN (
             SELECT
               event_id
-              #{include?(:avg_user_score) ? ', AVG(score) AS avg_user_score' : ''}
+              #{include?(:avg_user_score) ? ', AVG(user_list.score) AS avg_user_score' : ''}
             FROM (
               SELECT DISTINCT event_id, user_id
               FROM #{counts_table}
