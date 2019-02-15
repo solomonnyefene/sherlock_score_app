@@ -8,30 +8,6 @@ module ReportingDB
       query('SELECT COUNT(*) FROM events').first.values.first.to_i
     end
 
-    def find_event(id, profile_id:, lookback:)
-      ::Query::Factory.new(self).events(
-        profile_id: profile_id,
-        event_id: id,
-        lookback: lookback,
-        timezone: @timezone,
-        include: {
-          id: true,
-          name: true,
-          count: true,
-          user_count: true,
-          avg_times_per_user: true,
-          score: true,
-          avg_score: true
-        }
-      ).map do |row|
-        # FIXME
-        row['total_events'] = row.delete('count')
-        row['total_users'] = row.delete('user_count')
-        row['total_score'] = row.delete('score')
-        row
-      end.first
-    end
-
     def events_by_type(type, profile_id:, lookback:, by: 'total_users', order: 'DESC', limit: 50, offset: 0, group_id: nil, group_segment: nil, user_id: nil, user_segment: nil, active_users: false)
       table = case lookback.to_i
               when -1
