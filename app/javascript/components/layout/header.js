@@ -47,7 +47,7 @@ class Header extends Component {
               <SettingsDropdown />
             </li>
             <li className={style.destinations}>
-              <Link to={`/scores/${id}/destinations`}>Destinations</Link>
+              <Link to={`/scores/${id}/destinations`}>Connections</Link>
             </li>
           </ul>
         </nav>

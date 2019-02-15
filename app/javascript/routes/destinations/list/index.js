@@ -58,7 +58,7 @@ class Destinations extends React.Component {
 
     return (
       <div>
-        <Heading>Destinations</Heading>
+        <Heading>Connections</Heading>
         { error && <Notification.Failure className={styles.error} message={ERROR_MESSAGES[error]} /> }
         <div className={ styles.content }>
           <div className={ styles.destinations }>
