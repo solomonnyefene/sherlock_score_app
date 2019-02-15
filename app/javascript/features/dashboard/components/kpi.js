@@ -45,7 +45,7 @@ const YAxisTick = ({ x, y, stroke, payload, formatter }) => {
         x={0}
         y={0}
         dy={4}
-        dx={-10}
+        dx={-20}
         textAnchor="middle"
       >
         {formatter ? formatter(payload.value) : payload.value}
@@ -188,7 +188,7 @@ export default class Kpi extends React.Component {
                   dataKey={kpi.dataKey}
                   type="monotone"
                   strokeWidth={3}
-                  stroke={theme.linkColor}
+                  stroke={modal ? theme.carribbeanGreen : theme.linkColor}
                   dot={false}
                   animationDuration={500}
                 />

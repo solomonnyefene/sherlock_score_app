@@ -24,6 +24,14 @@ $graphMargin: 30;
 
 .containerExpanded {
   grid-template-rows: [title] 40px [metric] auto [graph] (($graphHeight + $graphMargin) * 2px) [description] auto [expand] 30px;
+
+  .graph {
+    margin-top: 20px;
+  }
+
+  & text {
+    fill: $lightTextColor;
+  }
 }
 
 .containerHover {
@@ -52,7 +60,6 @@ $graphMargin: 30;
 .graph {
   grid-column-start: span 12;
   grid-row-start: graph;
-  margin-top: 20px;
 
   & svg {
     overflow: visible;
