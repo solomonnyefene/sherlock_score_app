@@ -16,27 +16,13 @@
 # in `user_calculations_over_time`.
 #
 module Refreshers
-  class UserScore
-    # FIXME: move required snippets
-    include ReportingDB::Snippets
-
-    QUANTILE = 0.9
-
-    # Maximum lookback in days. Note that this value cannot be increased without changes to the pipeline
-    MAX_LOOKBACK = 90
-
+  class UserScore < Score
     def self.refresh(score)
       return unless score
 
       Query::Connection.open(score.product.reporting_database) do |connection|
         connection.transaction { new(score, connection).refresh }
       end
-    end
-
-    def initialize(score, connection)
-      @score = score
-      @timezone = score.product.timezone
-      @connection = connection
     end
 
     def refresh
@@ -51,6 +37,10 @@ module Refreshers
         delete_stale_scores_over_time
         calculate_scores_over_time
       end
+    end
+
+    def scope
+      'user'
     end
 
     private
@@ -76,136 +66,6 @@ module Refreshers
     def roll_off_historical_counts
       # FIXME: also roll off counts for user_event_counts_by_{week,month,year}
       @connection.query('DELETE FROM user_event_counts_by_day WHERE days_since_epoch < ?', today - MAX_LOOKBACK)
-    end
-
-    def delete_stale_scores
-      @connection.query('DELETE FROM user_calculations WHERE profile_id = ?', @score.id)
-    end
-
-    def delete_stale_scores_over_time
-      @connection.query('DELETE FROM user_calculations_over_time WHERE profile_id = ?', @score.id)
-    end
-
-    def calculate_scores
-      @connection.query(%[
-        INSERT INTO user_calculations (
-          profile_id,
-          user_id,
-          raw_score,
-          score,
-          score_yesterday,
-          score_last_period,
-          score_change
-        )
-        SELECT
-          ?,
-          calculations.*,
-          score - score_yesterday AS score_change
-        FROM (
-          SELECT
-            user_id,
-            SUM(IF(days_since_epoch >= ?, count * weight, 0)) AS raw_score,
-            1 - EXP(SUM(IF(days_since_epoch >= ?, count * weight, 0)) * ?) AS score,
-            1 - EXP(SUM(IF(days_since_epoch >= ? AND days_since_epoch < ?, count * weight, 0)) * ?) AS score_yesterday,
-            1 - EXP(SUM(IF(days_since_epoch < ?, count * weight, 0)) * ?) AS score_last_period
-          FROM user_event_counts_by_day
-          INNER JOIN profile_users USING (user_id)
-          INNER JOIN event_weights USING (event_id, profile_id)
-          WHERE days_since_epoch >= ?
-            AND days_since_epoch < ?
-            AND profile_id = ?
-          GROUP BY 1
-        ) calculations
-      ], @score.id, lookback_start, lookback_start, lambda, lookback_start - 1, today - 1,
-        lambda, lookback_start, lambda, today - @score.lookback * 2, today, @score.id)
-    end
-
-    def calculate_scores_over_time
-      @connection.query(%[
-        INSERT INTO user_calculations_over_time (
-          profile_id,
-          user_id,
-          days_since_epoch,
-          raw_score,
-          score
-        )
-        SELECT
-          ?,
-          calculations.*
-        FROM (
-          SELECT
-            user_id,
-            ? - days_ago AS days_since_epoch,
-            SUM(score) AS raw_score,
-            1 - EXP(SUM(score) * ?) AS score
-          FROM (#{lookback_days}) lookback_days
-          INNER JOIN (
-            SELECT
-              user_id,
-              days_since_epoch,
-              SUM(count * weight) AS score
-            FROM user_event_counts_by_day
-            INNER JOIN profile_users USING (user_id)
-            INNER JOIN event_weights USING (event_id, profile_id)
-            WHERE profile_id = ?
-              AND days_since_epoch < ?
-            GROUP BY 1, 2
-          ) scores ON ? - days_since_epoch >= days_ago AND ? - days_since_epoch - days_ago < ?
-          WHERE days_ago <= ?
-          GROUP BY 1, 2
-        ) calculations
-      ], @score.id, today, lambda, @score.id, today, today, today,
-        @score.lookback, MAX_LOOKBACK - @score.lookback)
-    end
-
-    def lookback_start
-      today - @score.lookback
-    end
-
-    def lookback_days
-      Array.new(MAX_LOOKBACK) { |i| "SELECT #{i} days_ago" }.join(' UNION ALL ')
-    end
-
-    def lambda
-      @lambda ||= begin
-        if threshold.nil? || threshold.zero?
-          0
-        else
-          -1 / threshold.to_f
-        end
-      end
-    end
-
-    def threshold
-      @connection.query(%[
-        SELECT SUM(count * weight) threshold
-        FROM user_event_counts_by_day
-        INNER JOIN profile_users USING (user_id)
-        INNER JOIN event_weights USING (event_id, profile_id)
-        WHERE days_since_epoch >= #{today} - ?
-          AND days_since_epoch < #{today}
-          AND user_id NOT IN (#{BLACKLISTED_USERS})
-          AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
-          AND profile_id = ?
-        GROUP BY user_id
-        ORDER BY 1
-        LIMIT 1
-        OFFSET ?
-      ], @score.lookback, @score.id, quantile_count).first.try(:[], 'threshold')
-    end
-
-    def quantile_count
-      @connection.query(%[
-        SELECT FLOOR(? * COUNT(DISTINCT user_id)) quantile_count
-        FROM user_event_counts_by_day
-        INNER JOIN profile_users USING (user_id)
-        INNER JOIN event_weights USING (event_id, profile_id)
-        WHERE days_since_epoch >= #{today} - ?
-          AND days_since_epoch < #{today}
-          AND user_id NOT IN (#{BLACKLISTED_USERS})
-          AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
-          AND profile_id = ?
-      ], QUANTILE, @score.lookback, @score.id).first['quantile_count'].to_i
     end
   end
 end
