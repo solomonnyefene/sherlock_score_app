@@ -29,6 +29,14 @@ module Query
         # Only count events from the following user(s). The value can be a single user ID or array of user IDs
         user_id: nil,
 
+        # Only count events from the following group(s). The value can be a single group ID or array of group IDs
+        group_id: nil,
+
+        # Whether to omit blacklisted users/groups
+        respect_blacklist: true, # takes precedence over the following two flags
+        respect_user_blacklist: true,
+        respect_group_blacklist: true,
+
         # Match events with a name that matches this search term
         matches: nil,
 
@@ -96,6 +104,7 @@ module Query
             FROM #{counts_table}
             INNER JOIN profile_users USING (user_id)
             INNER JOIN event_weights USING (profile_id, event_id)
+            LEFT JOIN user_groups USING (user_id)
             WHERE profile_id = ?
               #{counts_filter}
           ), 0.0) AS percentage_of_total_score
@@ -129,6 +138,7 @@ module Query
               SUM(count) AS count
             FROM #{counts_table}
             INNER JOIN profile_users USING (user_id)
+            LEFT JOIN user_groups USING (user_id)
             WHERE profile_id = ?
               #{counts_filter}
             GROUP BY event_id
@@ -140,6 +150,8 @@ module Query
         user_query = Users.new(
           profile_only: true,
           profile_id: @options[:profile_id],
+          respect_blacklist: @options[:respect_blacklist],
+          respect_user_blacklist: @options[:respect_user_blacklist],
           implicit_sort: false,
           include: {
             id: true,
@@ -158,6 +170,7 @@ module Query
               SELECT DISTINCT event_id, user_id
               FROM #{counts_table}
               INNER JOIN profile_users USING (user_id)
+              LEFT JOIN user_groups USING (user_id)
               WHERE profile_id = ?
                 #{counts_filter}
             ) users_for_event
@@ -206,17 +219,6 @@ module Query
 
     private
 
-    def user_filter
-      if @options[:user_id]
-        "AND user_id #{is_in(@options[:user_id])}"
-      else
-        %(
-          AND user_id NOT IN (#{blacklisted_users})
-          AND user_id NOT IN (#{blacklisted_group_users})
-        )
-      end
-    end
-
     def all_time?
       @options[:lookback] == -1
     end
@@ -229,6 +231,7 @@ module Query
       %(
         #{lookback_filter}
         #{user_filter}
+        #{group_filter}
         #{event_filter}
       )
     end
@@ -241,6 +244,22 @@ module Query
       else
         @args << @options[:lookback]
         "AND days_since_epoch >= #{today} - ? AND days_since_epoch < #{today}"
+      end
+    end
+
+    def user_filter
+      if @options[:user_id]
+        "AND user_id #{is_in(@options[:user_id])}"
+      elsif @options[:respect_blacklist] && @options[:respect_user_blacklist]
+        "AND user_id NOT IN (#{blacklisted_users})"
+      end
+    end
+
+    def group_filter
+      if @options[:group_id]
+        "AND group_id #{is_in(@options[:group_id])}"
+      elsif @options[:respect_blacklist] && @options[:respect_group_blacklist]
+        "AND (group_id IS NULL OR group_id NOT IN (#{blacklisted_groups}))"
       end
     end
 
