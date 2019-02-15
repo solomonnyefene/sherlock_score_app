@@ -4,6 +4,7 @@ module Query
       weight
       count
       user_count
+      group_count
       avg_times_per_user
       score
       percentage_of_total_score
@@ -65,6 +66,7 @@ module Query
           count: false,
           user_count: false,
           avg_times_per_user: false,
+          group_count: false,
           score: false,
           percentage_of_total_score: false
         }
@@ -74,7 +76,7 @@ module Query
     def check
       super
 
-      if include?(:count, :user_count, :avg_times_per_user, :score, :percentage_of_total_score) || @options[:nonzero_count_only]
+      if include?(:count, :user_count, :avg_times_per_user, :group_count, :score, :percentage_of_total_score) || @options[:nonzero_count_only]
         raise 'missing count lookback' unless @options[:lookback]
 
         @options[:lookback] = @options[:lookback].to_i
@@ -93,6 +95,7 @@ module Query
       select << 'IFNULL(event_weights.weight, 0.0) AS weight' if include?(:weight)
       select << 'CAST(IFNULL(event_counts.count, 0) AS UNSIGNED) AS count' if include?(:count)
       select << 'IFNULL(event_counts.user_count, 0) AS user_count' if include?(:user_count)
+      select << 'IFNULL(event_counts.group_count, 0) AS group_count' if include?(:group_count)
       select << 'IFNULL(event_weights.weight * event_counts.count, 0.0) AS score' if include?(:score)
 
       if include?(:avg_times_per_user)
@@ -131,13 +134,14 @@ module Query
         joins << 'LEFT JOIN event_weights ON event_weights.event_id = events.id AND event_weights.profile_id = ?'
       end
 
-      if include?(:count, :user_count, :avg_times_per_user, :score, :percentage_of_total_score) || @options[:nonzero_count_only]
+      if include?(:count, :user_count, :avg_times_per_user, :group_count, :score, :percentage_of_total_score) || @options[:nonzero_count_only]
         @args << @options[:profile_id]
         joins << %(
           LEFT JOIN (
             SELECT
               event_id,
               #{include?(:user_count, :avg_times_per_user) ? 'COUNT(DISTINCT user_id) AS user_count,' : ''}
+              #{include?(:group_count) ? 'COUNT(DISTINCT group_id) AS group_count,' : ''}
               SUM(count) AS count
             FROM #{counts_table}
             INNER JOIN profile_users USING (user_id)
