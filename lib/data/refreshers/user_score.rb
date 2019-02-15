@@ -16,11 +16,11 @@
 # in `user_calculations_over_time`.
 #
 module Refreshers
-  class UserScore < Score
+  class UserScore < Refreshers::Score
     def self.refresh(score)
       return unless score
 
-      Query::Connection.open(score.product.reporting_database) do |connection|
+      ::Query::Connection.open(score.product.reporting_database) do |connection|
         connection.transaction { new(score, connection).refresh }
       end
     end
