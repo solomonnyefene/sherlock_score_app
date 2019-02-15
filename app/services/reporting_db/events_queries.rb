@@ -9,59 +9,27 @@ module ReportingDB
     end
 
     def find_event(id, profile_id:, lookback:)
-      table = case lookback.to_i
-              when -1
-                'user_event_counts_all_time'
-              when 0
-                %[
-                  (
-                    SELECT user_id, SUM(count) AS count
-                    FROM user_event_counts_by_day
-                    WHERE days_since_epoch = #{today}
-                      AND event_id = #{escape(id)}
-                    GROUP BY 1
-                  )
-                ]
-              else
-                %[
-                  (
-                    SELECT user_id, SUM(count) AS count
-                    FROM user_event_counts_by_day
-                    WHERE days_since_epoch >= #{today} - #{escape(lookback)}
-                      AND days_since_epoch < #{today}
-                      AND event_id = #{escape(id)}
-                    GROUP BY 1
-                  )
-                ]
-              end
-
-      query(%[
-        SELECT
-          id,
-          name,
-          IFNULL(total_users, 0) AS total_users,
-          IFNULL(total_events, 0) AS total_events,
-          IFNULL(avg_times_per_user, 0.0) AS avg_times_per_user,
-          IFNULL(avg_score, 0.0) AS avg_score,
-          IFNULL(weight * total_events, 0) AS total_score
-        FROM events
-        LEFT JOIN (
-          SELECT
-            COUNT(*) AS total_users,
-            CAST(SUM(count) AS UNSIGNED) AS total_events,
-            SUM(count) / COUNT(*) as avg_times_per_user,
-            AVG(score) AS avg_score
-          FROM profile_users
-          INNER JOIN #{table} eut USING (user_id)
-          LEFT JOIN user_calculations USING (user_id, profile_id)
-          LEFT JOIN user_groups USING (user_id)
-          WHERE profile_id = ?
-            AND user_id NOT IN (#{BLACKLISTED_USERS})
-            AND (group_id IS NULL OR group_id NOT IN (#{BLACKLISTED_GROUPS}))
-        ) event_scores ON 1=1
-        LEFT JOIN event_weights ON event_id = ? AND profile_id = ?
-        WHERE id = ?
-      ], profile_id, id, profile_id, id).first
+      ::Query::Factory.new(self).events(
+        profile_id: profile_id,
+        event_id: id,
+        lookback: lookback,
+        timezone: @timezone,
+        include: {
+          id: true,
+          name: true,
+          count: true,
+          user_count: true,
+          avg_times_per_user: true,
+          score: true,
+          avg_score: true
+        }
+      ).map do |row|
+        # FIXME
+        row['total_events'] = row.delete('count')
+        row['total_users'] = row.delete('user_count')
+        row['total_score'] = row.delete('score')
+        row
+      end.first
     end
 
     def events_by_type(type, profile_id:, lookback:, by: 'total_users', order: 'DESC', limit: 50, offset: 0, group_id: nil, group_segment: nil, user_id: nil, user_segment: nil, active_users: false)

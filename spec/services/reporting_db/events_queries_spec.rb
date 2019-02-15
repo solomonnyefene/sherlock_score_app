@@ -50,7 +50,7 @@ RSpec.describe ReportingDB::EventsQueries do
             total_events: 0,
             avg_times_per_user: 0.0,
             avg_score: 0.0,
-            total_score: 0
+            total_score: 0.0
           )
         end
       end
@@ -69,7 +69,7 @@ RSpec.describe ReportingDB::EventsQueries do
               total_events: 0,
               avg_times_per_user: 0.0,
               avg_score: 0.0,
-              total_score: 0
+              total_score: 0.0
             )
           end
         end
@@ -100,7 +100,7 @@ RSpec.describe ReportingDB::EventsQueries do
                 total_events: 0,
                 avg_times_per_user: 0.0,
                 avg_score: 0.0,
-                total_score: 0
+                total_score: 0.0
               )
             end
           end
@@ -121,7 +121,7 @@ RSpec.describe ReportingDB::EventsQueries do
                   total_events: 4,
                   avg_times_per_user: 4.0,
                   avg_score: 1.0,
-                  total_score: 0
+                  total_score: 0.0
                 )
               end
 
@@ -136,7 +136,7 @@ RSpec.describe ReportingDB::EventsQueries do
                     total_events: 4,
                     avg_times_per_user: 4.0,
                     avg_score: 1.0,
-                    total_score: 40
+                    total_score: 40.0
                   )
                 end
               end
@@ -152,7 +152,7 @@ RSpec.describe ReportingDB::EventsQueries do
                     total_events: 2,
                     avg_times_per_user: 1.0,
                     avg_score: 0.75,
-                    total_score: 0
+                    total_score: 0.0
                   )
                 end
 
@@ -167,7 +167,7 @@ RSpec.describe ReportingDB::EventsQueries do
                       total_events: 1,
                       avg_times_per_user: 1.0,
                       avg_score: 0.5,
-                      total_score: 0
+                      total_score: 0.0
                     )
                   end
                 end
@@ -183,7 +183,7 @@ RSpec.describe ReportingDB::EventsQueries do
                       total_events: 1,
                       avg_times_per_user: 1.0,
                       avg_score: 0.5,
-                      total_score: 0
+                      total_score: 0.0
                     )
                   end
                 end
@@ -200,7 +200,7 @@ RSpec.describe ReportingDB::EventsQueries do
                     total_events: 9,
                     avg_times_per_user: 3.0,
                     avg_score: 0.5,
-                    total_score: 0
+                    total_score: 0.0
                   )
                 end
               end
