@@ -187,6 +187,17 @@ CREATE TABLE user_calculations (
   PRIMARY KEY (profile_id, user_id)
 ) ENGINE=MyISAM;
 
+CREATE TABLE group_calculations (
+  profile_id INT NOT NULL,
+  group_id INT NOT NULL,
+  raw_score INT NOT NULL,
+  score FLOAT NOT NULL,
+  score_yesterday FLOAT NOT NULL,
+  score_last_period FLOAT NOT NULL,
+  score_change FLOAT NOT NULL,
+  PRIMARY KEY (profile_id, group_id)
+) ENGINE=MyISAM;
+
 CREATE TABLE user_calculations_over_time (
   profile_id INT NOT NULL,
   user_id INT NOT NULL,
@@ -194,6 +205,15 @@ CREATE TABLE user_calculations_over_time (
   raw_score INT NOT NULL,
   score FLOAT NOT NULL,
   PRIMARY KEY (profile_id, user_id, days_since_epoch)
+) ENGINE=MyISAM;
+
+CREATE TABLE group_calculations_over_time (
+  profile_id INT NOT NULL,
+  group_id INT NOT NULL,
+  days_since_epoch INT NOT NULL,
+  raw_score INT NOT NULL,
+  score FLOAT NOT NULL,
+  PRIMARY KEY (profile_id, group_id, days_since_epoch)
 ) ENGINE=MyISAM;
 
 CREATE TABLE user_segment_history (
