@@ -15,7 +15,6 @@ const FILTER_TYPES = [
   'event',
   'property',
   'signed_up_at',
-  'last_active',
 ];
 
 @observer
@@ -124,6 +123,14 @@ export default class Activation extends React.Component {
       segment,
     } = this.props;
 
+    const filterTypes = [
+      ...FILTER_TYPES,
+    ];
+
+    if (scope === 'group') {
+      filterTypes.push('count');
+    }
+
     return (
       <div className={styles.conditions}>
         <ExpressionTree
@@ -133,9 +140,9 @@ export default class Activation extends React.Component {
           expressionTree={segment.filter}
           options={{
             scope,
+            filterTypes,
             allowDelete: true,
             operandSteps: true,
-            filterTypes: FILTER_TYPES,
             listHeader: this.renderHeader,
           }}
         />

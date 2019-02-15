@@ -30,7 +30,6 @@ export default class IndexContainer extends React.Component {
 
   constructor (props) {
     super(props);
-
     const { scope } = props;
 
     this.state = {
@@ -80,7 +79,7 @@ export default class IndexContainer extends React.Component {
           };
         }
 
-        this._segment = new Segment(null, extend(DEFAULT_SEGMENT, segment));
+        this._segment = new Segment(null, extend({}, DEFAULT_SEGMENT, segment));
 
         this.setState({
           isCreate,
@@ -138,11 +137,16 @@ export default class IndexContainer extends React.Component {
   };
 
   handlePersist = () => {
+    const {
+      history,
+    } = this.props;
+
     this.setState({ loading: true });
 
     return this.persistActivation()
+      .then(() => this.loadActivations())
       .then(() => this.setState({ loading: false }))
-      .then(() => this.loadActivations());
+      .then(() => history.goBack());
   };
 
   handleDelete = () => {
