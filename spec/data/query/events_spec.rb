@@ -6,6 +6,208 @@ RSpec.describe Query::Events do
   # these tests have been ported from the legacy reporting layer
   # they're a bit of a mess, but they provide good coverage
   describe 'legacy accessors' do
+    describe '#find_event' do
+      let(:lookback) { 7 }
+
+      subject do
+        factory.events(
+          profile_id: profile.id,
+          event_id: event.id,
+          lookback: lookback,
+          timezone: 'UTC',
+          include: {
+            id: true,
+            name: true,
+            count: true,
+            user_count: true,
+            avg_times_per_user: true,
+            score: true,
+            avg_score: true
+          }
+        ).first&.symbolize_keys
+      end
+
+      context 'when the event does not exist' do
+        let(:event) { double(:event, id: 1) }
+
+        it 'is nil' do
+          expect(subject).to be_nil
+        end
+      end
+
+      context 'when the event exists' do
+        let!(:event) { fixtures.event(:page_view, id = 1) }
+
+        context 'when there are no users' do
+          it 'is event details' do
+            expect(subject).to eq(
+              id: 1,
+              name: 'page_view',
+              user_count: 0,
+              count: 0,
+              avg_times_per_user: 0.0,
+              avg_score: 0.0,
+              score: 0.0
+            )
+          end
+        end
+
+        context 'when there are users' do
+          let!(:user1) { fixtures.user('123') }
+          let!(:user2) { fixtures.user('456') }
+          let!(:user3) { fixtures.user('789') }
+
+          context 'when the users are inactive' do
+            it 'is event details' do
+              expect(subject).to eq(
+                id: 1,
+                name: 'page_view',
+                user_count: 0,
+                count: 0,
+                avg_times_per_user: 0.0,
+                avg_score: 0.0,
+                score: 0.0
+              )
+            end
+          end
+
+          context 'when the users are active' do
+            before do
+              user1
+                .events_by_day(page_view: [0, -1, -2, -3, -7, -8])
+                .events_all_time(page_view: 6)
+                .score(profile, score: 1.0)
+
+              user2
+                .events_by_day(page_view: [0])
+                .events_all_time(page_view: 1)
+                .score(profile, score: 0.5)
+
+              user3
+                .events_all_time(page_view: 2)
+                .score(profile, score: 0.0)
+            end
+
+            context 'when the users are not part of the profile' do
+              it 'is event details' do
+                expect(subject).to eq(
+                  id: 1,
+                  name: 'page_view',
+                  user_count: 0,
+                  count: 0,
+                  avg_times_per_user: 0.0,
+                  avg_score: 0.0,
+                  score: 0.0
+                )
+              end
+            end
+
+            context 'when the users are part of the profile' do
+              before do
+                user1.profiles(profile)
+                user2.profiles(profile)
+                user3.profiles(profile)
+              end
+
+              context 'when the lookback is one week' do
+                it 'is event details' do
+                  expect(subject).to eq(
+                    id: 1,
+                    name: 'page_view',
+                    user_count: 1,
+                    count: 4,
+                    avg_times_per_user: 4.0,
+                    avg_score: 1.0,
+                    score: 0.0
+                  )
+                end
+
+                context 'when the event is part of the scoring profile' do
+                  before { fixtures.profile(profile).weights(page_view: 10) }
+
+                  it 'includes the total score' do
+                    expect(subject).to eq(
+                      id: 1,
+                      name: 'page_view',
+                      user_count: 1,
+                      count: 4,
+                      avg_times_per_user: 4.0,
+                      avg_score: 1.0,
+                      score: 40.0
+                    )
+                  end
+                end
+
+                context 'when the lookback is today' do
+                  let(:lookback) { 0 }
+
+                  it 'is event details' do
+                    expect(subject).to eq(
+                      id: 1,
+                      name: 'page_view',
+                      user_count: 2,
+                      count: 2,
+                      avg_times_per_user: 1.0,
+                      avg_score: 0.75,
+                      score: 0.0
+                    )
+                  end
+
+                  context 'when a user is blacklisted' do
+                    before { user1.blacklist }
+
+                    it 'is omitted from results' do
+                      expect(subject).to eq(
+                        id: 1,
+                        name: 'page_view',
+                        user_count: 1,
+                        count: 1,
+                        avg_times_per_user: 1.0,
+                        avg_score: 0.5,
+                        score: 0.0
+                      )
+                    end
+                  end
+
+                  context 'when a user is part of a blacklisted group' do
+                    before { fixtures.group('acme').users(user1).blacklist }
+
+                    it 'is omitted from results' do
+                      expect(subject).to eq(
+                        id: 1,
+                        name: 'page_view',
+                        user_count: 1,
+                        count: 1,
+                        avg_times_per_user: 1.0,
+                        avg_score: 0.5,
+                        score: 0.0
+                      )
+                    end
+                  end
+                end
+
+                context 'when the lookback is unlimited' do
+                  let(:lookback) { -1 }
+
+                  it 'is event details' do
+                    expect(subject).to eq(
+                      id: 1,
+                      name: 'page_view',
+                      user_count: 3,
+                      count: 9,
+                      avg_times_per_user: 3.0,
+                      avg_score: 0.5,
+                      score: 0.0
+                    )
+                  end
+                end
+              end
+            end
+          end
+        end
+      end
+    end
+
     describe '#events_search' do
       let(:query) { '' }
       let(:lookback) { 7 }
