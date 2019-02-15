@@ -104,11 +104,13 @@ module Refreshers
         FROM (
           SELECT
             user_id,
-            SUM(IF(days_since_epoch >= ?, score, 0)) AS raw_score,
-            1 - EXP(SUM(IF(days_since_epoch >= ?, score, 0)) * ?) AS score,
-            1 - EXP(SUM(IF(days_since_epoch >= ? AND days_since_epoch < ?, score, 0)) * ?) AS score_yesterday,
-            1 - EXP(SUM(IF(days_since_epoch < ?, score, 0)) * ?) AS score_last_period
-          FROM user_event_scores_by_day
+            SUM(IF(days_since_epoch >= ?, count * weight, 0)) AS raw_score,
+            1 - EXP(SUM(IF(days_since_epoch >= ?, count * weight, 0)) * ?) AS score,
+            1 - EXP(SUM(IF(days_since_epoch >= ? AND days_since_epoch < ?, count * weight, 0)) * ?) AS score_yesterday,
+            1 - EXP(SUM(IF(days_since_epoch < ?, count * weight, 0)) * ?) AS score_last_period
+          FROM user_event_counts_by_day
+          INNER JOIN profile_users USING (user_id)
+          INNER JOIN event_weights USING (event_id, profile_id)
           WHERE days_since_epoch >= ?
             AND days_since_epoch < ?
             AND profile_id = ?
@@ -141,8 +143,10 @@ module Refreshers
             SELECT
               user_id,
               days_since_epoch,
-              SUM(score) AS score
-            FROM user_event_scores_by_day
+              SUM(count * weight) AS score
+            FROM user_event_counts_by_day
+            INNER JOIN profile_users USING (user_id)
+            INNER JOIN event_weights USING (event_id, profile_id)
             WHERE profile_id = ?
               AND days_since_epoch < ?
             GROUP BY 1, 2
