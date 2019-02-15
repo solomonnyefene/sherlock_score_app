@@ -27,7 +27,9 @@ const stores = {
 @lookup({ path, shouldUpdate })
 @observer
 class Users extends React.Component {
-  state = {};
+  state = {
+    loading: false,
+  };
   
   constructor (props) {
     super(props);
@@ -91,7 +93,7 @@ class Users extends React.Component {
 
   onCreateSegment = id => {
     this.onSelectSegment(id);
-    this.props.reload();
+    this.reloadData();
   };
 
   onDeleteSegment = () => {
@@ -100,7 +102,7 @@ class Users extends React.Component {
     segmentsStore.segments.deleteSegment(this.selectedSegmentId).then(() => {
       track('User segment deleted');
       this.onSelectSegment(null);
-      this.props.reload();
+      this.reloadData();
     });
   };
 
@@ -119,7 +121,15 @@ class Users extends React.Component {
     this.resetPagination = fn;
   };
 
+  reloadData = () => {
+    this.setState({ loading: true });
+
+     return this.props.reload()
+      .then(() => this.setState({ loading: false }));
+  };
+
   render() {
+    const { loading } = this.state;
     const { product } = this.props;
     const { total_users, total_active_users, segments } = this.props.lookup || {};
     const { by } = QueryString.parse(this.props.location.search);
@@ -129,6 +139,7 @@ class Users extends React.Component {
         scope="users"
         totalCount={total_users}
         totalActiveCount={total_active_users}
+        loading={loading}
         product={product}
         segments={segments}
         selectedSegmentId={this.selectedSegmentId}
