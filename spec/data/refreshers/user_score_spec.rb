@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe Refreshers::Score do
+RSpec.describe Refreshers::UserScore do
   let(:refresher) { described_class.new(score, connection) }
 
   let(:product) { create(:product) }

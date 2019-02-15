@@ -1,4 +1,4 @@
-# The score refresher is responsible for calculating and caching user scores
+# The user score refresher is responsible for calculating and caching user scores
 # given event counts and weights.
 #
 # The scoring algorithm works by looking at event counts over some lookback period. Counts
@@ -16,7 +16,7 @@
 # in `user_calculations_over_time`.
 #
 module Refreshers
-  class Score
+  class UserScore
     # FIXME: move required snippets
     include ReportingDB::Snippets
 
