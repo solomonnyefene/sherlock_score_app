@@ -178,8 +178,10 @@ module Refreshers
 
     def threshold
       @connection.query(%[
-        SELECT SUM(score) threshold
-        FROM user_event_scores_by_day
+        SELECT SUM(count * weight) threshold
+        FROM user_event_counts_by_day
+        INNER JOIN profile_users USING (user_id)
+        INNER JOIN event_weights USING (event_id, profile_id)
         WHERE days_since_epoch >= #{today} - ?
           AND days_since_epoch < #{today}
           AND user_id NOT IN (#{BLACKLISTED_USERS})
@@ -195,7 +197,9 @@ module Refreshers
     def quantile_count
       @connection.query(%[
         SELECT FLOOR(? * COUNT(DISTINCT user_id)) quantile_count
-        FROM user_event_scores_by_day
+        FROM user_event_counts_by_day
+        INNER JOIN profile_users USING (user_id)
+        INNER JOIN event_weights USING (event_id, profile_id)
         WHERE days_since_epoch >= #{today} - ?
           AND days_since_epoch < #{today}
           AND user_id NOT IN (#{BLACKLISTED_USERS})
