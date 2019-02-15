@@ -138,11 +138,16 @@ export default class IndexContainer extends React.Component {
   };
 
   handlePersist = () => {
+    const {
+      history,
+    } = this.props;
+
     this.setState({ loading: true });
 
     return this.persistActivation()
+      .then(() => this.loadActivations())
       .then(() => this.setState({ loading: false }))
-      .then(() => this.loadActivations());
+      .then(() => history.goBack());
   };
 
   handleDelete = () => {
