@@ -8,7 +8,20 @@ module Query
       avg_times_per_user
       score
       percentage_of_total_score
-      avg_score
+      avg_user_score
+    ].freeze
+
+    FIELDS_THAT_NEED_COUNTS = %i[
+      count
+      user_count
+      avg_times_per_user
+      group_count
+      score
+      percentage_of_total_score
+    ].freeze
+
+    FIELDS_THAT_NEED_USERS = %i[
+      avg_user_score
     ].freeze
 
     protected
@@ -65,10 +78,11 @@ module Query
           weight: false,
           count: false,
           user_count: false,
-          avg_times_per_user: false,
           group_count: false,
+          avg_times_per_user: false,
           score: false,
-          percentage_of_total_score: false
+          percentage_of_total_score: false,
+          avg_user_score: false
         }
       }
     end
@@ -117,7 +131,7 @@ module Query
         )
       end
 
-      select << 'IFNULL(user_metrics.avg_score, 0.0) AS avg_score' if include?(:avg_score)
+      select << 'IFNULL(user_metrics.avg_user_score, 0.0) AS avg_user_score' if include?(:avg_user_score)
 
       select
     end
@@ -134,7 +148,7 @@ module Query
         joins << 'LEFT JOIN event_weights ON event_weights.event_id = events.id AND event_weights.profile_id = ?'
       end
 
-      if include?(:count, :user_count, :avg_times_per_user, :group_count, :score, :percentage_of_total_score) || @options[:nonzero_count_only]
+      if include?(*FIELDS_THAT_NEED_COUNTS) || @options[:nonzero_count_only]
         @args << @options[:profile_id]
         joins << %(
           LEFT JOIN (
@@ -153,7 +167,7 @@ module Query
         )
       end
 
-      if include?(:avg_score)
+      if include?(*FIELDS_THAT_NEED_USERS)
         user_query = Users.new(
           profile_only: true,
           profile_id: @options[:profile_id],
@@ -162,7 +176,7 @@ module Query
           implicit_sort: false,
           include: {
             id: true,
-            score: include?(:avg_score)
+            score: include?(:avg_user_score)
           }
         )
 
@@ -172,7 +186,7 @@ module Query
           LEFT JOIN (
             SELECT
               event_id
-              #{include?(:avg_score) ? ', AVG(score) AS avg_score' : ''}
+              #{include?(:avg_user_score) ? ', AVG(score) AS avg_user_score' : ''}
             FROM (
               SELECT DISTINCT event_id, user_id
               FROM #{counts_table}

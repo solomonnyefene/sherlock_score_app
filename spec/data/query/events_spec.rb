@@ -22,7 +22,7 @@ RSpec.describe Query::Events do
             user_count: true,
             avg_times_per_user: true,
             score: true,
-            avg_score: true
+            avg_user_score: true
           }
         ).first&.symbolize_keys
       end
@@ -46,7 +46,7 @@ RSpec.describe Query::Events do
               user_count: 0,
               count: 0,
               avg_times_per_user: 0.0,
-              avg_score: 0.0,
+              avg_user_score: 0.0,
               score: 0.0
             )
           end
@@ -65,7 +65,7 @@ RSpec.describe Query::Events do
                 user_count: 0,
                 count: 0,
                 avg_times_per_user: 0.0,
-                avg_score: 0.0,
+                avg_user_score: 0.0,
                 score: 0.0
               )
             end
@@ -96,7 +96,7 @@ RSpec.describe Query::Events do
                   user_count: 0,
                   count: 0,
                   avg_times_per_user: 0.0,
-                  avg_score: 0.0,
+                  avg_user_score: 0.0,
                   score: 0.0
                 )
               end
@@ -117,7 +117,7 @@ RSpec.describe Query::Events do
                     user_count: 1,
                     count: 4,
                     avg_times_per_user: 4.0,
-                    avg_score: 1.0,
+                    avg_user_score: 1.0,
                     score: 0.0
                   )
                 end
@@ -132,7 +132,7 @@ RSpec.describe Query::Events do
                       user_count: 1,
                       count: 4,
                       avg_times_per_user: 4.0,
-                      avg_score: 1.0,
+                      avg_user_score: 1.0,
                       score: 40.0
                     )
                   end
@@ -148,7 +148,7 @@ RSpec.describe Query::Events do
                       user_count: 2,
                       count: 2,
                       avg_times_per_user: 1.0,
-                      avg_score: 0.75,
+                      avg_user_score: 0.75,
                       score: 0.0
                     )
                   end
@@ -163,7 +163,7 @@ RSpec.describe Query::Events do
                         user_count: 1,
                         count: 1,
                         avg_times_per_user: 1.0,
-                        avg_score: 0.5,
+                        avg_user_score: 0.5,
                         score: 0.0
                       )
                     end
@@ -179,7 +179,7 @@ RSpec.describe Query::Events do
                         user_count: 1,
                         count: 1,
                         avg_times_per_user: 1.0,
-                        avg_score: 0.5,
+                        avg_user_score: 0.5,
                         score: 0.0
                       )
                     end
@@ -196,7 +196,7 @@ RSpec.describe Query::Events do
                       user_count: 3,
                       count: 9,
                       avg_times_per_user: 3.0,
-                      avg_score: 0.5,
+                      avg_user_score: 0.5,
                       score: 0.0
                     )
                   end

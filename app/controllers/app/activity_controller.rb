@@ -33,13 +33,14 @@ module App
             user_count: true,
             avg_times_per_user: true,
             score: true,
-            avg_score: true
+            avg_user_score: true
           }
         ).map do |row|
           # FIXME
           row['total_events'] = row.delete('count')
           row['total_users'] = row.delete('user_count')
           row['total_score'] = row.delete('score')
+          row['avg_score'] = row.delete('avg_user_score')
           row
         end.first
 
