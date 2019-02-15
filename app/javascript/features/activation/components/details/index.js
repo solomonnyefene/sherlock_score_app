@@ -61,6 +61,8 @@ export default class AccountActivation extends React.Component {
       completed,
       percentage,
     } = this.getConditionsNumbers();
+
+    const hasConditions = total > 0;
     const showConditionsText = `${showConditions ? 'Hide' : 'Show'} conditions`;
 
     return (
@@ -99,12 +101,26 @@ export default class AccountActivation extends React.Component {
             }
           </div>
         )}
-        <div
-          className={styles.showConditions}
-          onClick={this.toggleShowMore}
-        >
-          {showConditionsText}
-        </div>
+        {
+          hasConditions && (
+            <div
+              className={styles.showConditions}
+              onClick={this.toggleShowMore}
+            >
+              {showConditionsText}
+            </div>
+          )
+        }
+        {
+          !hasConditions && (
+            <div
+              className={styles.showConditions}
+              onClick={this.props.onSettingsClick}
+            >
+              Set Activation criteria
+            </div>
+          )
+        }
       </div>
     );
   };

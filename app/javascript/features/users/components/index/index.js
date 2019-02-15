@@ -6,6 +6,7 @@ import { observer } from 'mobx-react';
 import MaterialIcon from 'material-icons-react';
 
 import Heading from 'components/layout/heading';
+import Loading from 'components/loading';
 import SegmentsMenu from 'components/segments_menu';
 import SegmentTitle from 'components/segment_title';
 import Card from 'components/card';
@@ -27,6 +28,7 @@ class Index extends React.Component {
     segments: PropTypes.array,
     selectedSegmentId: PropTypes.number,
     total: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+    loading: PropTypes.bool,
     onSelectSegment: PropTypes.func,
     onCreateSegment: PropTypes.func,
     onDeleteSegment: PropTypes.func,
@@ -193,12 +195,21 @@ class Index extends React.Component {
     } = this.state;
 
     const {
+      loading,
       segments,
       totalCount,
       totalActiveCount,
       selectedSegmentId,
       by,
     } = this.props;
+
+    if (loading) {
+      return (
+        <div className={styles.loadingContainer}>
+          <Loading />
+        </div>
+      );
+    }
 
     if (showFilters) {
       return this.renderEdit();
