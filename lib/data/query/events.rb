@@ -107,13 +107,13 @@ module Query
       select << 'events.id' if include?(:id)
       select << 'events.name' if include?(:name)
       select << 'IFNULL(event_weights.weight, 0.0) AS weight' if include?(:weight)
-      select << 'CAST(IFNULL(event_counts.count, 0) AS UNSIGNED) AS count' if include?(:count)
-      select << 'IFNULL(event_counts.user_count, 0) AS user_count' if include?(:user_count)
-      select << 'IFNULL(event_counts.group_count, 0) AS group_count' if include?(:group_count)
-      select << 'IFNULL(event_weights.weight * event_counts.count, 0.0) AS score' if include?(:score)
+      select << 'CAST(IFNULL(event_metrics.count, 0) AS UNSIGNED) AS count' if include?(:count)
+      select << 'IFNULL(event_metrics.user_count, 0) AS user_count' if include?(:user_count)
+      select << 'IFNULL(event_metrics.group_count, 0) AS group_count' if include?(:group_count)
+      select << 'IFNULL(event_weights.weight * event_metrics.count, 0.0) AS score' if include?(:score)
 
       if include?(:avg_times_per_user)
-        select << 'IFNULL(event_counts.count / event_counts.user_count, 0.0) AS avg_times_per_user'
+        select << 'IFNULL(event_metrics.count / event_metrics.user_count, 0.0) AS avg_times_per_user'
       end
 
       if include?(:percentage_of_total_score)
@@ -126,12 +126,15 @@ module Query
             INNER JOIN event_weights USING (profile_id, event_id)
             LEFT JOIN user_groups USING (user_id)
             WHERE profile_id = ?
-              #{counts_filter}
+              #{lookback_filter}
+              #{user_filter}
+              #{group_filter}
+              #{event_filter}
           ), 0.0) AS percentage_of_total_score
         )
       end
 
-      select << 'IFNULL(user_metrics.avg_user_score, 0.0) AS avg_user_score' if include?(:avg_user_score)
+      select << 'IFNULL(event_metrics.avg_user_score, 0.0) AS avg_user_score' if include?(:avg_user_score)
 
       select
     end
@@ -148,7 +151,16 @@ module Query
         joins << 'LEFT JOIN event_weights ON event_weights.event_id = events.id AND event_weights.profile_id = ?'
       end
 
-      if include?(*FIELDS_THAT_NEED_COUNTS) || @options[:nonzero_count_only]
+      if include?(*FIELDS_THAT_NEED_COUNTS) || include?(*FIELDS_THAT_NEED_USERS) || @options[:nonzero_count_only]
+        user_query = Users.new(
+          profile_id: @options[:profile_id],
+          respect_blacklist: false,
+          implicit_sort: false,
+          include: {
+            id: true,
+            score: include?(:avg_user_score)
+          }
+        )
         joins << %(
           LEFT JOIN (
             SELECT
@@ -156,6 +168,7 @@ module Query
               SUM(count) AS count
               #{include?(:user_count, :avg_times_per_user) ? ', COUNT(*) AS user_count' : ''}
               #{include?(:group_count) ? ', COUNT(DISTINCT group_id) AS group_count' : ''}
+              #{include?(:avg_user_score) ? ', AVG(user_list.score) AS avg_user_score' : ''}
             FROM (
               SELECT event_id, user_id, SUM(count) AS count
               FROM #{counts_table}
@@ -166,53 +179,17 @@ module Query
               GROUP BY 1, 2
             ) event_counts
             INNER JOIN profile_users USING (user_id)
+            LEFT JOIN (
+              #{@args.concat(user_query.args); user_query.sql}
+            ) user_list ON user_list.id = user_id
             LEFT JOIN user_groups USING (user_id)
             WHERE 1=1
               #{group_filter}
               AND profile_id = ?
             GROUP BY 1
-          ) event_counts ON event_counts.event_id = events.id
+          ) event_metrics ON event_metrics.event_id = events.id
         )
         @args << @options[:profile_id]
-      end
-
-      if include?(*FIELDS_THAT_NEED_USERS)
-        user_query = Users.new(
-          profile_only: true,
-          profile_id: @options[:profile_id],
-          respect_blacklist: @options[:respect_blacklist],
-          respect_user_blacklist: @options[:respect_user_blacklist],
-          implicit_sort: false,
-          include: {
-            id: true,
-            score: include?(:avg_user_score)
-          }
-        )
-
-        @args << @options[:profile_id]
-
-        joins << %(
-          LEFT JOIN (
-            SELECT
-              event_id
-              #{include?(:avg_user_score) ? ', AVG(user_list.score) AS avg_user_score' : ''}
-            FROM (
-              SELECT DISTINCT event_id, user_id
-              FROM #{counts_table}
-              INNER JOIN profile_users USING (user_id)
-              LEFT JOIN user_groups USING (user_id)
-              WHERE profile_id = ?
-                #{counts_filter}
-            ) users_for_event
-            INNER JOIN (
-              #{user_query.sql}
-            ) user_list ON user_list.id = users_for_event.user_id
-            GROUP BY 1
-          ) user_metrics ON user_metrics.event_id = events.id
-        )
-
-        @args.concat(user_query.args)
-
       end
 
       joins
@@ -226,7 +203,7 @@ module Query
 
       where << "events.id #{is_in(@options[:event_id])}" if @options[:event_id]
 
-      where << 'event_counts.count > 0' if @options[:nonzero_count_only]
+      where << 'event_metrics.count > 0' if @options[:nonzero_count_only]
 
       if @options[:matches]
         @args << @options[:matches]
@@ -256,15 +233,6 @@ module Query
 
     def counts_table
       all_time? ? 'user_event_counts_all_time' : 'user_event_counts_by_day'
-    end
-
-    def counts_filter
-      %(
-        #{lookback_filter}
-        #{user_filter}
-        #{group_filter}
-        #{event_filter}
-      )
     end
 
     def lookback_filter
