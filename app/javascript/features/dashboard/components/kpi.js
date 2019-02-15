@@ -1,21 +1,58 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import classnames from 'classnames';
-import { ResponsiveContainer, LineChart, XAxis, YAxis, Tooltip, Line } from 'recharts';
+import { ResponsiveContainer, LineChart, XAxis, YAxis, Tooltip, Line, CartesianGrid } from 'recharts';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import OutsideClickHandler from 'react-outside-click-handler';
+import minBy from 'lodash/minBy';
+import maxBy from 'lodash/maxBy';
+import moment from 'moment';
 
 import { round } from 'util/format';
 import { injectStores } from 'lib/stores';
 import Metric from 'components/metric';
 import IconToggle from 'components/icon_toggle';
+import Popup from 'components/popup';
 import theme from 'lib/ui_common/score_theme.scss';
 import styles from './kpi.scss';
 
 const RANGE_BUFFER = 0.1;
 const RANGE = [
-  dataMin => round(dataMin - (dataMin * RANGE_BUFFER), 0),
-  dataMax => round(dataMax + (dataMax * RANGE_BUFFER), 0)
+  dataMin => Math.floor(dataMin - dataMin * RANGE_BUFFER),
+  dataMax => Math.ceil(dataMax + dataMax * RANGE_BUFFER),
 ];
+const XAxisTick = ({ x, y, stroke, payload }) => {
+  return (
+    <g transform={`translate(${x},${y})`}>
+      <text
+        className={styles.label}
+        x={0}
+        y={0}
+        dy={16}
+        textAnchor="middle"
+      >
+        {moment(payload.value).format('ll')}
+      </text>
+    </g>
+  );
+}
 
+const YAxisTick = ({ x, y, stroke, payload, formatter }) => {
+  return (
+    <g transform={`translate(${x},${y})`}>
+      <text
+        className={styles.label}
+        x={0}
+        y={0}
+        dy={4}
+        dx={-20}
+        textAnchor="middle"
+      >
+        {formatter ? formatter(payload.value) : payload.value}
+      </text>
+    </g>
+  );
+}
 const stores = {
   scoresStore: 'scoresStore',
 };
@@ -44,58 +81,135 @@ export default class Kpi extends React.Component {
     }))
   };
 
-  state = {
-    activeKpi: 0
-  };
+  constructor(props) {
+    super(props);
+
+    this.state = {
+      activeKpi: props.activeKpi || 0,
+      hover: false,
+      open: false,
+    };
+  }
 
   handleChangeActiveKpi(activeKpi) {
     this.setState({ activeKpi });
   }
 
   render() {
-    const { className, kpis, scoresStore } = this.props;
-    const { activeKpi } = this.state;
+    const { className, kpis, scoresStore, modal } = this.props;
+    const { activeKpi, hover, open } = this.state;
     const { lookback } = scoresStore.currentScore;
 
     const kpi = kpis[activeKpi];
 
+    const minData = minBy(kpi.graph, kpi.dataKey);
+    const maxData = maxBy(kpi.graph, kpi.dataKey);
+    let ticks = kpi.ticks;
+
+    if (modal && minData && maxData && !kpi.ticks) {
+      const min = minData[kpi.dataKey];
+      const max = maxData[kpi.dataKey];
+      const initial = Math.floor(min - min * RANGE_BUFFER);
+      const final = Math.ceil(max + max * RANGE_BUFFER);
+
+      const delta = final - initial;
+      const round = num => Math.round(num * 10) / 10;
+      const tick = delta / 4;
+
+      ticks = [
+        initial,
+        round(initial + tick),
+        round(initial + tick * 2),
+        round(initial + tick * 3),
+        final,
+      ];
+    }
+
+    const chartMargins = modal ? { top: 5, right: 50, left: 20, bottom: 5 } : {};
+
     return (
-      <div className={classnames(styles.container, className)}> 
-        <div className={styles.title}>{kpi.title}</div>
-        <div className={styles.toggle}>
-          <IconToggle
-            icons={kpis}
-            active={activeKpi}
-            onClick={index => this.handleChangeActiveKpi(index)}
-          />
-        </div>
-        <div className={styles.metric}>
-          <Metric {...kpi} deltaLabel={HUMANIZE_DELTA[lookback]} />
-        </div>
-        { kpi.graph && <div className={styles.graph}>
-          <ResponsiveContainer
-            width="100%"
-            height={parseInt(styles.graphHeight)}
+      <React.Fragment>
+        <Popup open={open}>
+          <div className={styles.popupWrapper}>
+            <div className={styles.popupContainer}>
+              <OutsideClickHandler
+                onOutsideClick={() => this.setState({open: false})}
+              >
+                <Kpi {...this.props} activeKpi={activeKpi} modal />
+              </OutsideClickHandler>
+            </div>
+          </div>
+        </Popup>
+        <div className={classnames(styles.container, className, hover && styles.containerHover, modal && styles.containerExpanded)}>
+          <div className={styles.title}>{kpi.title}</div>
+          <div className={styles.toggle}>
+            <IconToggle
+              icons={kpis}
+              active={activeKpi}
+              onClick={index => this.handleChangeActiveKpi(index)}
+            />
+          </div>
+          <div className={styles.metric}>
+            <Metric {...kpi} deltaLabel={HUMANIZE_DELTA[lookback]} />
+          </div>
+          { kpi.graph && <div className={styles.graph}>
+            <ResponsiveContainer
+              width="100%"
+              height={parseInt(styles.graphHeight) * (modal ? 2 : 1)}
             >
-            <LineChart data={kpi.graph}>
-              <XAxis dataKey="Date" hide />
-              <YAxis dataKey={kpi.dataKey} hide domain={RANGE} />
-              <Tooltip formatter={kpi.formatter} />
-              <Line
-                dataKey={kpi.dataKey}
-                type="monotone"
-                strokeWidth={3}
-                stroke={theme.linkColor}
-                dot={false}
-                animationDuration={500}
-              />
-            </LineChart>
-          </ResponsiveContainer>
-        </div> }
-        <div className={styles.description}>
-          {kpi.description}
+              <LineChart data={kpi.graph} margin={chartMargins}>
+                { modal && (
+                  <CartesianGrid
+                    strokeDasharray="3 3"
+                    vertical={false}
+                    axisLine={false}
+                  /> 
+                )}
+                <XAxis
+                  dataKey="Date"
+                  hide={!modal}
+                  tick={<XAxisTick />}
+                  axisLine={false}
+                  tickLine={false}
+                  tickSize={15}
+                />
+                <YAxis
+                  dataKey={kpi.dataKey}
+                  hide={!modal}
+                  domain={kpi.range || RANGE}
+                  tick={<YAxisTick formatter={kpi.formatter} />}
+                  axisLine={false}
+                  tickLine={false}
+                  ticks={ticks}
+                  interval={0}
+                />
+                <Tooltip formatter={kpi.formatter} />
+                <Line
+                  dataKey={kpi.dataKey}
+                  type="monotone"
+                  strokeWidth={3}
+                  stroke={modal ? theme.carribbeanGreen : theme.linkColor}
+                  dot={false}
+                  animationDuration={500}
+                />
+              </LineChart>
+            </ResponsiveContainer>
+          </div> }
+          <div className={styles.description}>
+            {kpi.description}
+          </div>
+          {!modal && (
+            <div
+              className={styles.expand}
+              onMouseEnter={() => this.setState({hover: true})}
+              onMouseLeave={() => this.setState({hover: false})}
+              onClick={() => this.setState({open: true})}
+            >
+              <FontAwesomeIcon icon="expand" />
+            </div>
+          )}
         </div>
-      </div>
+      </React.Fragment>
     )
   }
 }

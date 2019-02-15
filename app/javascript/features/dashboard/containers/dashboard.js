@@ -35,6 +35,7 @@ class DashboardContainer extends Component {
       name={score.name}
       data={lookup}
       hasAccountMapping={hasAccountMapping}
+      scoreId={scoresStore.currentScoreId}
     />;
   }
 }
