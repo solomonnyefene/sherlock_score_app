@@ -176,6 +176,7 @@ module Query
       # FIXME: is the user_list subquery pruned by MySQL if not used?
       user_query = Users.new(
         profile_id: @options[:profile_id],
+        timezone: @options[:timezone],
         respect_blacklist: false,
         implicit_sort: false,
         include: {

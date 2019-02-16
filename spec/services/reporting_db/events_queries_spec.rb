@@ -30,7 +30,27 @@ RSpec.describe ReportingDB::EventsQueries do
     let(:lookback) { 7 }
     let(:options) { {} }
 
-    subject { db.events_by_type(events, profile_id: profile.id, lookback: lookback, **options).map(&:symbolize_keys) }
+    def round(f)
+      f.round(4)
+    end
+
+    subject do
+      db.events_by_type(events, profile_id: profile.id, lookback: lookback, **options).map do |row|
+        row = row.symbolize_keys
+
+        row.each do |key, value|
+          if value.is_a?(BigDecimal)
+            value = value.to_f
+          end
+          if value.is_a?(Float)
+            value = round(value)
+          end
+          row[key] = value
+        end
+
+        row
+      end
+    end
 
     context 'when there are no events' do
       it_behaves_like :no_results
@@ -51,7 +71,7 @@ RSpec.describe ReportingDB::EventsQueries do
               total_events: 0,
               avg_times_per_user: 0.0,
               avg_score: 0.0,
-              weight: nil,
+              weight: 0.0,
               total_score: 0,
               total_groups: 0,
               percentage_of_total_score: 0.0
@@ -63,7 +83,7 @@ RSpec.describe ReportingDB::EventsQueries do
               total_events: 0,
               avg_times_per_user: 0.0,
               avg_score: 0.0,
-              weight: nil,
+              weight: 0.0,
               total_score: 0,
               total_groups: 0,
               percentage_of_total_score: 0.0
@@ -75,7 +95,7 @@ RSpec.describe ReportingDB::EventsQueries do
               total_events: 0,
               avg_times_per_user: 0.0,
               avg_score: 0.0,
-              weight: nil,
+              weight: 0.0,
               total_score: 0,
               total_groups: 0,
               percentage_of_total_score: 0.0
@@ -100,7 +120,7 @@ RSpec.describe ReportingDB::EventsQueries do
                 total_events: 0,
                 avg_times_per_user: 0.0,
                 avg_score: 0.0,
-                weight: nil,
+                weight: 0.0,
                 total_score: 0,
                 total_groups: 0,
                 percentage_of_total_score: 0.0
@@ -112,7 +132,7 @@ RSpec.describe ReportingDB::EventsQueries do
                 total_events: 0,
                 avg_times_per_user: 0.0,
                 avg_score: 0.0,
-                weight: nil,
+                weight: 0.0,
                 total_score: 0,
                 total_groups: 0,
                 percentage_of_total_score: 0.0
@@ -124,7 +144,7 @@ RSpec.describe ReportingDB::EventsQueries do
                 total_events: 0,
                 avg_times_per_user: 0.0,
                 avg_score: 0.0,
-                weight: nil,
+                weight: 0.0,
                 total_score: 0,
                 total_groups: 0,
                 percentage_of_total_score: 0.0
@@ -189,7 +209,7 @@ RSpec.describe ReportingDB::EventsQueries do
                   total_events: 0,
                   avg_times_per_user: 0.0,
                   avg_score: 0.0,
-                  weight: nil,
+                  weight: 0.0,
                   total_score: 0,
                   total_groups: 0,
                   percentage_of_total_score: 0.0
@@ -252,7 +272,7 @@ RSpec.describe ReportingDB::EventsQueries do
                     total_events: 4,
                     avg_times_per_user: 4.0,
                     avg_score: 1.0,
-                    weight: nil,
+                    weight: 0.0,
                     total_score: 0,
                     total_groups: 1,
                     percentage_of_total_score: 0.0
@@ -284,7 +304,7 @@ RSpec.describe ReportingDB::EventsQueries do
                       total_events: 2,
                       avg_times_per_user: 1.0,
                       avg_score: 0.75,
-                      weight: nil,
+                      weight: 0.0,
                       total_score: 0,
                       total_groups: 1,
                       percentage_of_total_score: 0.0
@@ -333,7 +353,7 @@ RSpec.describe ReportingDB::EventsQueries do
                           total_events: 2,
                           avg_times_per_user: 1.0,
                           avg_score: 0.75,
-                          weight: nil,
+                          weight: 0.0,
                           total_score: 0,
                           total_groups: 1,
                           percentage_of_total_score: 0.0
@@ -406,7 +426,7 @@ RSpec.describe ReportingDB::EventsQueries do
                             total_events: 2,
                             avg_times_per_user: 1.0,
                             avg_score: 0.75,
-                            weight: nil,
+                            weight: 0.0,
                             total_score: 0,
                             total_groups: 1,
                             percentage_of_total_score: 0.0
@@ -475,7 +495,7 @@ RSpec.describe ReportingDB::EventsQueries do
                             total_events: 2,
                             avg_times_per_user: 1.0,
                             avg_score: 0.75,
-                            weight: nil,
+                            weight: 0.0,
                             total_score: 0,
                             total_groups: 1,
                             percentage_of_total_score: 0.0
@@ -531,7 +551,7 @@ RSpec.describe ReportingDB::EventsQueries do
                         total_events: 2,
                         avg_times_per_user: 1.0,
                         avg_score: 0.75,
-                        weight: nil,
+                        weight: 0.0,
                         total_score: 0,
                         total_groups: 1,
                         percentage_of_total_score: 0.0
@@ -552,7 +572,7 @@ RSpec.describe ReportingDB::EventsQueries do
                         total_events: 1,
                         avg_times_per_user: 1.0,
                         avg_score: 1.0,
-                        weight: nil,
+                        weight: 0.0,
                         total_score: 0,
                         total_groups: 1,
                         percentage_of_total_score: 0.0
@@ -597,7 +617,7 @@ RSpec.describe ReportingDB::EventsQueries do
                         total_events: 1,
                         avg_times_per_user: 1.0,
                         avg_score: 1.0,
-                        weight: nil,
+                        weight: 0.0,
                         total_score: 0,
                         total_groups: 1,
                         percentage_of_total_score: 0.0
@@ -643,7 +663,7 @@ RSpec.describe ReportingDB::EventsQueries do
                       total_events: 9,
                       avg_times_per_user: 3.0,
                       avg_score: 0.5,
-                      weight: nil,
+                      weight: 0.0,
                       total_score: 0,
                       total_groups: 2,
                       percentage_of_total_score: 0.0
@@ -658,7 +678,7 @@ RSpec.describe ReportingDB::EventsQueries do
                       weight: 20,
                       total_score: 120,
                       total_groups: 2,
-                      percentage_of_total_score: 120.0/190.0
+                      percentage_of_total_score: round(120.0/190.0)
                     },
                     {
                       id: 2,
@@ -670,7 +690,7 @@ RSpec.describe ReportingDB::EventsQueries do
                       weight: 5,
                       total_score: 70,
                       total_groups: 1,
-                      percentage_of_total_score: 70.0/190.0
+                      percentage_of_total_score: round(70.0/190.0)
                     }
                   ]
                 end
@@ -678,45 +698,43 @@ RSpec.describe ReportingDB::EventsQueries do
                 context 'when only considering active users' do
                   let(:options) { {active_users: true} }
 
-                  # note: user3 is inactive (score == 0)
-
                   it 'is a list of events' do
                     expect(subject).to eq [
                       {
                         id: 1,
                         name: 'page_view',
-                        total_users: 2,
-                        total_events: 7,
-                        avg_times_per_user: 3.5,
-                        avg_score: 0.75,
-                        weight: nil,
+                        total_users: 3,
+                        total_events: 9,
+                        avg_times_per_user: 3.0,
+                        avg_score: 0.5,
+                        weight: 0.0,
                         total_score: 0,
-                        total_groups: 1,
+                        total_groups: 2,
                         percentage_of_total_score: 0.0
                       },
                       {
                         id: 3,
                         name: 'ran_report',
-                        total_users: 2,
-                        total_events: 3,
-                        avg_times_per_user: 1.5,
-                        avg_score: 0.75,
+                        total_users: 3,
+                        total_events: 6,
+                        avg_times_per_user: 2.0,
+                        avg_score: 0.5,
                         weight: 20,
-                        total_score: 60,
-                        total_groups: 1,
-                        percentage_of_total_score: 60.0/110.0
+                        total_score: 120,
+                        total_groups: 2,
+                        percentage_of_total_score: round(120.0/190.0)
                       },
                       {
                         id: 2,
                         name: 'signed_up',
-                        total_users: 1,
-                        total_events: 10,
-                        avg_times_per_user: 10.0,
-                        avg_score: 0.5,
+                        total_users: 2,
+                        total_events: 14,
+                        avg_times_per_user: 7.0,
+                        avg_score: 0.25,
                         weight: 5,
-                        total_score: 50,
-                        total_groups: 0,
-                        percentage_of_total_score: 50.0/110.0
+                        total_score: 70,
+                        total_groups: 1,
+                        percentage_of_total_score: round(70.0/190.0)
                       }
                     ]
                   end
@@ -739,7 +757,7 @@ RSpec.describe ReportingDB::EventsQueries do
                         total_events: 7,
                         avg_times_per_user: 3.5,
                         avg_score: 0.75,
-                        weight: nil,
+                        weight: 0.0,
                         total_score: 0,
                         total_groups: 1,
                         percentage_of_total_score: 0.0
@@ -754,7 +772,7 @@ RSpec.describe ReportingDB::EventsQueries do
                         weight: 20,
                         total_score: 60,
                         total_groups: 1,
-                        percentage_of_total_score: 60.0/110.0
+                        percentage_of_total_score: round(60.0/110.0)
                       },
                       {
                         id: 2,
@@ -766,7 +784,7 @@ RSpec.describe ReportingDB::EventsQueries do
                         weight: 5,
                         total_score: 50,
                         total_groups: 0,
-                        percentage_of_total_score: 50.0/110.0
+                        percentage_of_total_score: round(50.0/110.0)
                       }
                     ]
                   end
@@ -786,7 +804,7 @@ RSpec.describe ReportingDB::EventsQueries do
                         total_events: 6,
                         avg_times_per_user: 6.0,
                         avg_score: 1.0,
-                        weight: nil,
+                        weight: 0.0,
                         total_score: 0,
                         total_groups: 1,
                         percentage_of_total_score: 0.0
@@ -843,7 +861,7 @@ RSpec.describe ReportingDB::EventsQueries do
                         total_events: 6,
                         avg_times_per_user: 6.0,
                         avg_score: 1.0,
-                        weight: nil,
+                        weight: 0.0,
                         total_score: 0,
                         total_groups: 1,
                         percentage_of_total_score: 0.0
@@ -910,7 +928,7 @@ RSpec.describe ReportingDB::EventsQueries do
                         total_events: 6,
                         avg_times_per_user: 6.0,
                         avg_score: 1.0,
-                        weight: nil,
+                        weight: 0.0,
                         total_score: 0,
                         total_groups: 1,
                         percentage_of_total_score: 0.0

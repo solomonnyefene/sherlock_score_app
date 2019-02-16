@@ -9,123 +9,58 @@ module ReportingDB
     end
 
     def events_by_type(type, profile_id:, lookback:, by: 'total_users', order: 'DESC', limit: 50, offset: 0, group_id: nil, group_segment: nil, user_id: nil, user_segment: nil, active_users: false)
-      table = case lookback.to_i
-              when -1
-                'user_event_counts_all_time'
-              when 0
-                %[
-                  (
-                    SELECT user_id, event_id, SUM(count) AS count
-                    FROM user_event_counts_by_day
-                    WHERE days_since_epoch = #{today}
-                    GROUP BY event_id, user_id
-                  )
-                ]
-              else
-                %[
-                  (
-                    SELECT user_id, event_id, SUM(count) AS count
-                    FROM user_event_counts_by_day
-                    WHERE days_since_epoch >= #{today} - #{escape(lookback)}
-                      AND days_since_epoch < #{today}
-                    GROUP BY event_id, user_id
-                  )
-                ]
-              end
+      # FIXME
+      if by == 'total_users'
+        by = 'user_count'
+      elsif by == 'total_events'
+        by = 'count'
+      elsif by == 'total_groups'
+        by = 'group_count'
+      elsif by == 'total_score'
+        by = 'score'
+      elsif by == 'avg_score'
+        by = 'avg_user_score'
+      end
 
-      user  = if user_id
-                "AND user_id = #{escape(user_id)}"
-              else
-                "AND user_id NOT IN (#{BLACKLISTED_USERS})"
-              end
-
-      group = if group_id
-                "AND group_id = #{escape(group_id)}"
-              elsif !user_id
-                "AND (group_id IS NULL OR group_id NOT IN (#{BLACKLISTED_GROUPS}))"
-              end
-
-      segment = if group_segment
-                  %[
-                    AND group_id IN (
-                      SELECT group_id
-                      FROM segment_current_groups
-                      WHERE segment_id = #{escape(group_segment)}
-                        AND profile_id = #{escape(profile_id)}
-                    )
-                  ]
-                elsif user_segment
-                  %[
-                    AND user_id IN (
-                      SELECT user_id
-                      FROM segment_current_users
-                      WHERE segment_id = #{escape(user_segment)}
-                        AND profile_id = #{escape(profile_id)}
-                    )
-                  ]
-                end
-
-      where = case type&.to_sym
-              when :scored
-                "events.id IN (SELECT event_id FROM event_weights WHERE profile_id = #{escape(profile_id)})"
-              when :nonscored
-                "events.id NOT IN (SELECT event_id FROM event_weights WHERE profile_id = #{escape(profile_id)})"
-              else
-                '1=1'
-              end
-
-      active = 'AND score > 0' if active_users
-
-      query(%[
-        SELECT
-          events.id,
-          name,
-          IFNULL(total_users, 0) AS total_users,
-          IFNULL(CAST(total_events AS UNSIGNED), 0) AS total_events,
-          IFNULL(avg_times_per_user, 0.0) AS avg_times_per_user,
-          IFNULL(avg_score, 0.0) AS avg_score,
-          weight,
-          IFNULL(weight * total_events, 0) AS total_score,
-          IFNULL(total_groups, 0) AS total_groups,
-          IFNULL(weight * total_events / (
-            SELECT SUM(count * weight)
-            FROM profile_users
-            INNER JOIN #{table} eut USING (user_id)
-            INNER JOIN event_weights USING (event_id, profile_id)
-            LEFT JOIN user_calculations USING (user_id, profile_id)
-            LEFT JOIN user_groups USING (user_id)
-            WHERE profile_id = ?
-              #{user}
-              #{group}
-              #{active}
-              #{segment}
-          ), 0.0) AS percentage_of_total_score
-        FROM events
-        LEFT JOIN (
-          SELECT
-            event_id AS id,
-            COUNT(DISTINCT group_id) AS total_groups,
-            COUNT(*) AS total_users,
-            SUM(count) AS total_events,
-            SUM(count) / COUNT(*) as avg_times_per_user,
-            AVG(score) AS avg_score
-          FROM profile_users
-          INNER JOIN #{table} eut USING (user_id)
-          LEFT JOIN user_calculations USING (user_id, profile_id)
-          LEFT JOIN user_groups USING (user_id)
-          WHERE profile_id = ?
-            #{user}
-            #{group}
-            #{active}
-            #{segment}
-          GROUP BY event_id
-        ) event_scores USING (id)
-        LEFT JOIN event_weights ON events.id = event_weights.event_id AND event_weights.profile_id = ?
-        WHERE #{where}
-        ORDER BY `#{escape(by)}` #{escape(order)}, id
-        LIMIT ?
-        OFFSET ?
-      ], profile_id, profile_id, profile_id, limit, offset).to_a
+      ::Query::Factory.new(self).events(
+        profile_id: profile_id,
+        lookback: lookback,
+        user_id: user_id,
+        group_id: group_id,
+        user_segment: user_segment,
+        group_segment: group_segment,
+        active_users: active_users,
+        profile_only: type&.to_sym == :scored,
+        non_profile_only: type&.to_sym == :nonscored,
+        respect_user_blacklist: user_id.nil?,
+        respect_group_blacklist: user_id.nil? && group_id.nil?,
+        timezone: @timezone,
+        include: {
+          id: true,
+          name: true,
+          weight: true,
+          count: true,
+          user_count: true,
+          group_count: true,
+          score: true,
+          avg_user_score: true,
+          avg_times_per_user: true,
+          percentage_of_total_score: true
+        },
+        order_by: by,
+        desc: order.casecmp('desc').zero?,
+        limit: limit,
+        offset: offset
+      ).map do |row|
+        # FIXME
+        row['total_events'] = row.delete('count')
+        row['total_users'] = row.delete('user_count')
+        row['total_groups'] = row.delete('group_count')
+        row['total_score'] = row.delete('score')
+        row['avg_score'] = row.delete('avg_user_score')
+        row['percentage_of_total_score'] /= 100.0
+        row
+      end
     end
   end
 end
