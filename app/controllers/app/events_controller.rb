@@ -11,35 +11,69 @@ module App
     def index
       authorize! :read, @score
 
-      @sort_params = sort_params
-      @lookback = params[:lookback] || DEFAULT_LOOKBACK
-      breakdown_params = {
-        profile_id: @score.id,
-        lookback: @lookback,
-        group_segment: params[:account_segment],
-        user_segment: params[:user_segment],
-        user_id: params[:user_id],
-        group_id: params[:account_id],
-        active_users: !!params[:active_users],
-        **@sort_params
-      }
-
-      # FIXME: this query hasn't been ported yet
-      ReportingDB::Connection.for_product(@score.product) do |db|
+      @score.product.query do |query|
         # FIXME: should call db.count_events when pagination is implemented
         @total = 0
-        @events = db.events_by_type(params[:scope] || :all, **breakdown_params)
+
+        # FIXME
+        by = sort_params[:by]
+        if by == 'total_users'
+          by = 'user_count'
+        elsif by == 'total_events'
+          by = 'count'
+        elsif by == 'total_groups'
+          by = 'group_count'
+        elsif by == 'total_score'
+          by = 'score'
+        elsif by == 'avg_score'
+          by = 'avg_user_score'
+        end
+
+        @events = query.events(
+          profile_id: @score.id,
+          lookback: params[:lookback] || DEFAULT_LOOKBACK,
+          user_id: params[:user_id],
+          group_id: params[:account_id],
+          user_segment: params[:user_segment],
+          group_segment: params[:account_segment],
+          active_users: !!params[:active_users],
+          profile_only: params[:scope] == 'scored',
+          non_profile_only: params[:scope] == 'nonscored',
+          respect_user_blacklist: params[:user_id].nil?,
+          respect_group_blacklist: params[:user_id].nil? && params[:group_id].nil?,
+          include: {
+            id: true,
+            name: true,
+            weight: true,
+            count: true,
+            user_count: true,
+            group_count: true,
+            score: true,
+            avg_user_score: true,
+            avg_times_per_user: true,
+            percentage_of_total_score: true
+          },
+          order_by: by,
+          desc: sort_params[:order].casecmp('desc').zero?,
+          limit: sort_params[:limit],
+          offset: sort_params[:offset]
+        ).map do |row|
+          # FIXME
+          row['total_events'] = row.delete('count')
+          row['total_users'] = row.delete('user_count')
+          row['total_groups'] = row.delete('group_count')
+          row['total_score'] = row.delete('score')
+          row['avg_score'] = row.delete('avg_user_score')
+          row['percentage_of_total_score'] /= 100.0
+          row
+        end
       end
     end
 
     private
 
-    def query_params
-      params.permit(:limit, :offset, :order, :by).to_h.symbolize_keys
-    end
-
     def sort_params
-      {
+      @sort_params ||= {
         by: params[:by] || DEFAULT_BY,
         order: params[:order] || DEFAULT_ORDER,
         limit: params[:limit] || DEFAULT_LIMIT,

@@ -26,9 +26,8 @@ module App
     def events
       authorize! :read, @product
 
-      # FIXME: this query hasn't been ported yet
-      ReportingDB::Connection.for_product(@product) do |db|
-        @events = db.events
+      @events = @product.query do |query|
+        query.events(include: { id: true, name: true, count: true }).all
       end
     end
 

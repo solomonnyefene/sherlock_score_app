@@ -21,6 +21,10 @@ module Query
       wrap(GroupSummary, options)
     end
 
+    def events(**options)
+      wrap(Events, options)
+    end
+
     def traits(**options)
       wrap(Traits, options)
     end
@@ -48,6 +52,10 @@ module Query
 
       def any?
         results.any?
+      end
+
+      def each_with_object(obj, &block)
+        results.each_with_object(obj, &block)
       end
 
       def pluck(field)

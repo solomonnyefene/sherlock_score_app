@@ -72,26 +72,4 @@ RSpec.describe ReportingDB::ParticleQueries do
       end
     end
   end
-
-  describe '#events' do
-    subject { db.events.map(&:symbolize_keys) }
-
-    context 'when there are no events' do
-      it_behaves_like :no_results
-    end
-
-    context 'when there are events' do
-      before do
-        fixtures.event(:page_view, id = 1)
-        fixtures.event(:signed_up, id = 2)
-      end
-
-      it 'is a list of events' do
-        expect(subject).to eq [
-          {id: 1, name: 'page_view', count: 0},
-          {id: 2, name: 'signed_up', count: 0}
-        ]
-      end
-    end
-  end
 end

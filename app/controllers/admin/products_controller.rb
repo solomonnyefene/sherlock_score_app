@@ -16,8 +16,12 @@ module Admin
       @updated_at = Time.now.iso8601 # FIXME: deprecated
       @has_data = @product.has_data?
 
+      @product.query do |query|
+        @events = query.events(include: { id: true, name: true }).all
+      end
+
+      # FIXME: this query hasn't been ported yet
       ReportingDB::Connection.for_product(@product) do |db|
-        @events = db.events
         @traits = db.traits
       end
     rescue Mysql2::Error => e
