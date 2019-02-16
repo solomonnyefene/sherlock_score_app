@@ -9,6 +9,8 @@ module Query
       score
       percentage_of_total_score
       avg_user_score
+      user_segment
+      group_segment
     ].freeze
 
     FIELDS_THAT_NEED_COUNTS = %i[
@@ -48,6 +50,10 @@ module Query
 
         # Only count events from the following group(s). The value can be a single group ID or array of group IDs
         group_id: nil,
+
+        # Only count events from users/groups that are part of the following segments (by ID)
+        user_segment: nil,
+        group_segment: nil,
 
         # Whether to omit blacklisted users/groups
         respect_blacklist: true, # takes precedence over the following two flags
@@ -130,6 +136,8 @@ module Query
               #{user_filter}
               #{group_filter}
               #{event_filter}
+              #{user_segment_filter}
+              #{group_segment_filter}
           ), 0.0) AS percentage_of_total_score
         )
       end
@@ -161,6 +169,9 @@ module Query
             score: include?(:avg_user_score)
           }
         )
+
+        # FIXME: is the user_list subquery pruned by MySQL if not used?
+
         joins << %(
           LEFT JOIN (
             SELECT
@@ -176,6 +187,7 @@ module Query
               WHERE profile_id = ? #{@args << @options[:profile_id]; ''}
                 #{lookback_filter}
                 #{user_filter}
+                #{user_segment_filter}
                 #{event_filter}
               GROUP BY 1, 2
             ) event_counts
@@ -185,6 +197,7 @@ module Query
             LEFT JOIN user_groups USING (user_id)
             WHERE 1=1
               #{group_filter}
+              #{group_segment_filter}
             GROUP BY 1
           ) event_metrics ON event_metrics.event_id = events.id
         )
@@ -264,6 +277,36 @@ module Query
       return unless @options[:event_id]
 
       "AND event_id #{is_in(@options[:event_id])}"
+    end
+
+    def user_segment_filter
+      return unless @options[:user_segment]
+
+      @args << @options[:user_segment]
+      @args << @options[:profile_id]
+      %(
+        AND user_id IN (
+          SELECT user_id
+          FROM segment_current_users
+          WHERE segment_id = ?
+            AND profile_id = ?
+        )
+      )
+    end
+
+    def group_segment_filter
+      return unless @options[:group_segment]
+
+      @args << @options[:group_segment]
+      @args << @options[:profile_id]
+      %(
+        AND group_id IN (
+          SELECT group_id
+          FROM segment_current_groups
+          WHERE segment_id = ?
+            AND profile_id = ?
+        )
+      )
     end
 
     def single_event?
