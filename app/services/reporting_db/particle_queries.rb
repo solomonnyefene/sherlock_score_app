@@ -15,16 +15,5 @@ module ReportingDB
     def has_group_traits?
       query('SELECT id FROM group_traits LIMIT 1').any?
     end
-
-    def events
-      ::Query::Factory.new(self).events(
-        lookback: -1, # include all time counts
-        include: {
-          id: true,
-          name: true,
-          count: true
-        }
-      ).all
-    end
   end
 end

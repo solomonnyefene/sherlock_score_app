@@ -39,7 +39,7 @@ module Query
         event_id: nil,
 
         # Lookback to use when counting events, or -1 to count over all time
-        lookback: nil,
+        lookback: -1,
 
         # Only count events from the following user(s). The value can be a single user ID or array of user IDs
         user_id: nil,
