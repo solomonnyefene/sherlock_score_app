@@ -123,23 +123,15 @@ module Query
       end
 
       if include?(:percentage_of_total_score)
-        @args << @options[:profile_id]
         select << %(
           IFNULL(count * weight * 100 / (
             SELECT SUM(count * weight)
-            FROM #{counts_table}
-            INNER JOIN profile_users USING (user_id)
-            INNER JOIN event_weights USING (profile_id, event_id)
-            LEFT JOIN user_groups USING (user_id)
+            FROM (#{event_metrics_source}) event_metrics_source
+            INNER JOIN event_weights USING (event_id)
             WHERE profile_id = ?
-              #{lookback_filter}
-              #{user_filter}
-              #{group_filter}
-              #{event_filter}
-              #{user_segment_filter}
-              #{group_segment_filter}
           ), 0.0) AS percentage_of_total_score
         )
+        @args << @options[:profile_id]
       end
 
       select << 'IFNULL(event_metrics.avg_user_score, 0.0) AS avg_user_score' if include?(:avg_user_score)
@@ -160,18 +152,6 @@ module Query
       end
 
       if include?(*FIELDS_THAT_NEED_COUNTS) || include?(*FIELDS_THAT_NEED_USERS) || @options[:nonzero_count_only]
-        user_query = Users.new(
-          profile_id: @options[:profile_id],
-          respect_blacklist: false,
-          implicit_sort: false,
-          include: {
-            id: true,
-            score: include?(:avg_user_score)
-          }
-        )
-
-        # FIXME: is the user_list subquery pruned by MySQL if not used?
-
         joins << %(
           LEFT JOIN (
             SELECT
@@ -179,31 +159,49 @@ module Query
               SUM(count) AS count
               #{include?(:user_count, :avg_times_per_user) ? ', COUNT(*) AS user_count' : ''}
               #{include?(:group_count) ? ', COUNT(DISTINCT group_id) AS group_count' : ''}
-              #{include?(:avg_user_score) ? ', AVG(user_list.score) AS avg_user_score' : ''}
-            FROM (
-              SELECT event_id, user_id, SUM(count) AS count
-              FROM #{counts_table}
-              INNER JOIN profile_users USING (user_id)
-              WHERE profile_id = ? #{@args << @options[:profile_id]; ''}
-                #{lookback_filter}
-                #{user_filter}
-                #{user_segment_filter}
-                #{event_filter}
-              GROUP BY 1, 2
-            ) event_counts
-            LEFT JOIN (
-              #{@args.concat(user_query.args); user_query.sql}
-            ) user_list ON user_list.id = user_id
-            LEFT JOIN user_groups USING (user_id)
-            WHERE 1=1
-              #{group_filter}
-              #{group_segment_filter}
+              #{include?(:avg_user_score) ? ', AVG(score) AS avg_user_score' : ''}
+            FROM (#{event_metrics_source}) event_metrics_source
             GROUP BY 1
           ) event_metrics ON event_metrics.event_id = events.id
         )
       end
 
       joins
+    end
+
+    def event_metrics_source
+      # FIXME: is the user_list subquery pruned by MySQL if not used?
+      user_query = Users.new(
+        profile_id: @options[:profile_id],
+        respect_blacklist: false,
+        implicit_sort: false,
+        include: {
+          id: true,
+          score: include?(:avg_user_score)
+        }
+      )
+
+      %(
+        SELECT *
+        FROM (
+          SELECT event_id, user_id, SUM(count) AS count
+          FROM #{counts_table}
+          INNER JOIN profile_users USING (user_id)
+          WHERE profile_id = ? #{@args << @options[:profile_id]; ''}
+            #{lookback_filter}
+            #{user_filter}
+            #{user_segment_filter}
+            #{event_filter}
+          GROUP BY 1, 2
+        ) event_counts
+        LEFT JOIN (
+          #{@args.concat(user_query.args); user_query.sql}
+        ) user_list ON user_list.id = user_id
+        LEFT JOIN user_groups USING (user_id)
+        WHERE 1=1
+          #{group_filter}
+          #{group_segment_filter}
+      )
     end
 
     def where
