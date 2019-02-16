@@ -45,7 +45,7 @@ export default class ConnectSegment extends Component {
 
     return (
       <div>
-        <Heading><Link to={`/scores/${scoresStore.currentScoreId}/destinations`}>Destinations</Link> / Connect to { readableName }</Heading>
+        <Heading><Link to={`/scores/${scoresStore.currentScoreId}/destinations`}>Connections</Link> / Connect to { readableName }</Heading>
         <div className={ styles.content }>
           <div className={ styles.card }>
             <span className={ styles.description }>
