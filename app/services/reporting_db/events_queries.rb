@@ -2,12 +2,6 @@ module ReportingDB
   module EventsQueries
     include Snippets
 
-    def count_events
-      # FIXME: should take filters into consideration
-      # when we use this for pagination
-      query('SELECT COUNT(*) FROM events').first.values.first.to_i
-    end
-
     def events_by_type(type, profile_id:, lookback:, by: 'total_users', order: 'DESC', limit: 50, offset: 0, group_id: nil, group_segment: nil, user_id: nil, user_segment: nil, active_users: false)
       # FIXME
       if by == 'total_users'
