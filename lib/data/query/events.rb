@@ -2,10 +2,6 @@ module Query
   class Events < ::Query::Query
     FIELDS_THAT_NEED_PROFILE = %i[
       weight
-      count
-      user_count
-      group_count
-      avg_times_per_user
       score
       percentage_of_total_score
       avg_user_score
@@ -191,8 +187,9 @@ module Query
         FROM (
           SELECT event_id, user_id, SUM(count) AS count
           FROM #{counts_table}
-          INNER JOIN profile_users USING (user_id)
-          WHERE profile_id = ? #{@args << @options[:profile_id]; ''}
+          #{@options[:profile_id] ? 'INNER JOIN profile_users USING (user_id)' : ''}
+          WHERE 1=1
+            #{profile_filter}
             #{lookback_filter}
             #{user_filter}
             #{user_segment_filter}
@@ -248,6 +245,13 @@ module Query
 
     def counts_table
       all_time? ? 'user_event_counts_all_time' : 'user_event_counts_by_day'
+    end
+
+    def profile_filter
+      return unless @options[:profile_id]
+
+      @args << @options[:profile_id]
+      'AND profile_id = ?'
     end
 
     def lookback_filter
