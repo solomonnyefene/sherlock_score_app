@@ -172,24 +172,22 @@ module Query
             FROM (
               SELECT event_id, user_id, SUM(count) AS count
               FROM #{counts_table}
-              WHERE 1=1
+              INNER JOIN profile_users USING (user_id)
+              WHERE profile_id = ? #{@args << @options[:profile_id]; ''}
                 #{lookback_filter}
                 #{user_filter}
                 #{event_filter}
               GROUP BY 1, 2
             ) event_counts
-            INNER JOIN profile_users USING (user_id)
             LEFT JOIN (
               #{@args.concat(user_query.args); user_query.sql}
             ) user_list ON user_list.id = user_id
             LEFT JOIN user_groups USING (user_id)
             WHERE 1=1
               #{group_filter}
-              AND profile_id = ?
             GROUP BY 1
           ) event_metrics ON event_metrics.event_id = events.id
         )
-        @args << @options[:profile_id]
       end
 
       joins
