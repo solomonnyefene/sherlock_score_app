@@ -24,7 +24,7 @@ module Query
         # users outside the profile are included but have NULL scores
         profile_only: false,
 
-        # Only include active users (with current score > 0)
+        # Only include active users (with current score > 0 and/or did scored events today)
         active: false,
 
         # Only include new users (that first did events today)

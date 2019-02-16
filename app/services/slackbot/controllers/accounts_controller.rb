@@ -3,6 +3,8 @@ module Slackbot
     class AccountsController < Slackbot::Controllers::Base
       LIST_LIMIT = 20
 
+      EVENT_LOOKBACK = 7
+
       def top
         if product && score
           results = product.query do |query|
@@ -76,7 +78,21 @@ module Slackbot
                 limit: 10
               ).all
 
-              render single_account(info, user_list)
+              activity = query.events(
+                profile_id: score.id,
+                lookback: EVENT_LOOKBACK,
+                group_id: info[:id],
+                include: {
+                  id: true,
+                  name: true,
+                  count: true
+                },
+                order_by: 'count',
+                desc: true,
+                limit: LIST_LIMIT
+              ).all
+
+              render account_card(info, activity, user_list)
             else
               render multiple_accounts(results)
             end
@@ -94,22 +110,6 @@ module Slackbot
 
       def user_query
         @user_query ||= message.args[1..-1].join(' ')
-      end
-
-      def single_account(info, user_list)
-        # FIXME: this query hasn't been ported yet
-        activity = ReportingDB::Connection.for_product(product) do |db|
-          db.events_by_type(:all, {
-            group_id: info[:id],
-            profile_id: score.id,
-            lookback: 7,
-            limit: 10,
-            by: 'total_events',
-            order: 'DESC'
-          })
-        end
-
-        account_card(info, activity, user_list)
       end
 
       def multiple_accounts(accounts)
