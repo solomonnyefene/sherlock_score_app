@@ -53,7 +53,7 @@ module Slackbot
 
         activity_info.reduce(header) do |memo, record|
           event_info = record.symbolize_keys
-          count = event_info[:total_events].to_i
+          count = event_info[:count].to_i
 
           memo += " - #{event_info[:name]}: #{count} #{'time'.pluralize(count)}\n"
         end
