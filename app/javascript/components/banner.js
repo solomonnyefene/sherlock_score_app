@@ -1,12 +1,12 @@
 import React from 'react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
 import styles from 'components/banner.scss';
 
 export default ({ title, subtitle, icon, color, onClick }) => (
-  <div className={styles.container} onClick={onClick}>
-    <div className={styles.stripe} style={{backgroundColor: color}} />
+  <div className={styles.container} onClick={onClick} style={{borderRightColor: color}}>
     <div className={styles.icon}>
-      {icon}
+      <FontAwesomeIcon icon={icon} />
     </div>
     <div className={styles.title}>
       {title}
@@ -14,6 +14,8 @@ export default ({ title, subtitle, icon, color, onClick }) => (
     <div className={styles.subtitle}>
       {subtitle}
     </div>
-    <div className={styles.arrow} />
+    <div className={styles.arrow}>
+      <FontAwesomeIcon icon={['far', 'angle-right']} />
+    </div>
   </div>
 );

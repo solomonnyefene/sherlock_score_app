@@ -2,6 +2,7 @@ import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import { observer } from 'mobx-react';
 import moment from 'moment';
+import { withRouter } from 'react-router-dom';
 
 import ActiveUsers from 'features/dashboard/containers/active_users';
 import Score from 'features/dashboard/containers/score';
@@ -13,11 +14,11 @@ import ConfigureAccounts from 'features/dashboard/containers/configure_accounts'
 import Heading from 'components/layout/heading';
 import Banner from 'components/banner';
 import { score } from 'util/format';
-import currentProductStore from 'features/current_product/store';
 
 import styles from 'features/dashboard/components/dashboard.scss';
 import theme from 'lib/ui_common/score_theme.scss';
 
+@withRouter
 @observer
 class Dashboard extends Component {
   static propTypes = {
@@ -72,14 +73,15 @@ class Dashboard extends Component {
               />
           }
         </div>
-        {/* <Banner
-          className={styles.banner}
-          title="Send account and user scores to Slack & other tools"
-          subtitle="Set up connections to see engagement scores in tools that you're already using"
-          onClick={() => {}}
-          icon=""
-          color={theme.carribbeanGreen}
-        /> */}
+        <div className={styles.banner}>
+          <Banner
+            title="Send account and user scores to Slack & other tools"
+            subtitle="Set up connections to see engagement scores in tools that you're already using"
+            onClick={() => this.props.history.push(`/scores/${this.props.scoreId}/destinations`)}
+            icon="code-branch"
+            color={theme.carribbeanGreen}
+          />
+        </div>
       </div>
     );
   }
