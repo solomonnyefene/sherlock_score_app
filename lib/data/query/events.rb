@@ -55,6 +55,9 @@ module Query
         user_segment: nil,
         group_segment: nil,
 
+        # Only count events from active users
+        active_users: nil,
+
         # Whether to omit blacklisted users/groups
         respect_blacklist: true, # takes precedence over the following two flags
         respect_user_blacklist: true,
@@ -96,7 +99,7 @@ module Query
     def check
       super
 
-      if include?(:count, :user_count, :avg_times_per_user, :group_count, :score, :percentage_of_total_score) || @options[:nonzero_count_only]
+      if include?(*FIELDS_THAT_NEED_COUNTS) || @options[:nonzero_count_only]
         raise 'missing count lookback' unless @options[:lookback]
 
         @options[:lookback] = @options[:lookback].to_i
@@ -177,7 +180,8 @@ module Query
         implicit_sort: false,
         include: {
           id: true,
-          score: include?(:avg_user_score)
+          score: include?(:avg_user_score),
+          active: @options[:active_users]
         }
       )
 
@@ -199,6 +203,7 @@ module Query
         ) user_list ON user_list.id = user_id
         LEFT JOIN user_groups USING (user_id)
         WHERE 1=1
+          #{@options[:active_users] ? 'AND active = 1' : ''}
           #{group_filter}
           #{group_segment_filter}
       )
