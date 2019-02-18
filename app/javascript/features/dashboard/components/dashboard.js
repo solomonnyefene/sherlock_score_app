@@ -39,6 +39,8 @@ class Dashboard extends Component {
       }));
     }
 
+    const integratedConnections = Boolean(data && data.integrated_connections);
+
     return (
       <div>
         <Heading>{name} dashboard</Heading>
@@ -74,13 +76,16 @@ class Dashboard extends Component {
           }
         </div>
         <div className={styles.banner}>
-          <Banner
-            title="Send account and user scores to Slack & other tools"
-            subtitle="Set up connections to see engagement scores in tools that you're already using"
-            onClick={() => this.props.history.push(`/scores/${this.props.scoreId}/destinations`)}
-            icon="code-branch"
-            color={theme.carribbeanGreen}
-          />
+          {
+            !integratedConnections
+            && <Banner
+              title="Send account and user scores to Slack & other tools"
+              subtitle="Set up connections to see engagement scores in tools that you're already using"
+              onClick={() => this.props.history.push(`/scores/${this.props.scoreId}/destinations`)}
+              icon="code-branch"
+              color={theme.carribbeanGreen}
+            />
+          }
         </div>
       </div>
     );

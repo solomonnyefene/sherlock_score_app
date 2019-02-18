@@ -32,6 +32,8 @@ module App
       @active_accounts = current_stats['active_groups'] || 0
       @active_accounts_previous = previous_stats['active_groups'] || 0
       @count = current_stats['active_users'] || 0
+
+      @integrated_connections = @score.product.connection_authorizations.count > 0
     end
   end
 end
