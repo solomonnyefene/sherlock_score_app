@@ -191,7 +191,7 @@ module Query
         select << 'CAST(IFNULL(recently_scored_events.count, 0) AS UNSIGNED) AS recently_scored_events'
       end
 
-      select << 'IFNULL(blacklisted_users.user_id, FALSE) AS blacklisted' if include?(:blacklisted)
+      select << '(blacklisted_users.user_id IS NOT NULL) AS blacklisted' if include?(:blacklisted)
 
       if include?(:activation_steps)
         select.concat(activation_steps.each_with_index.map { |step, i| "(#{step}) AS activation_step_#{i}" })
