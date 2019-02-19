@@ -82,7 +82,7 @@ module QueryMacros
   end
 
   def factory
-    @factory ||= ::Query::Factory.new(connection)
+    @factory ||= ::Query::Factory.new(connection, timezone: 'UTC')
   end
 
   def db

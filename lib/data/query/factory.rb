@@ -32,7 +32,7 @@ module Query
     end
 
     def misc
-      Misc.new(@connection)
+      Misc.new(@connection, **@defaults)
     end
 
     private

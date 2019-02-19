@@ -1,6 +1,5 @@
 module ReportingDB
   class Connection
-    include ActiveUsersQueries
     include SegmentsQueries
     include OverTimeQueries
 

@@ -1,6 +1,10 @@
 # A dumping ground for queries that don't belong anywhere else
 module Query
   class Misc
+    include Snippets
+
+    attr_reader :timezone
+
     PROFILE_TABLES = %w[
       event_weights
       profile_users
@@ -14,8 +18,9 @@ module Query
       user_calculations_over_time
     ].freeze
 
-    def initialize(connection)
+    def initialize(connection, timezone:, **_)
       @connection = connection
+      @timezone = ActiveSupport::TimeZone.new(timezone)
     end
 
     def delete_score(profile_id)
@@ -51,6 +56,15 @@ module Query
 
     def whitelist_group(group_id)
       @connection.query('DELETE FROM group_blacklist WHERE group_id = ?', group_id)
+    end
+
+    def count_all_users_within_lookback(lookback: 7)
+      @connection.query(%[
+        SELECT COUNT(DISTINCT user_id)
+        FROM user_event_counts_by_day
+        WHERE days_since_epoch >= #{today} - ?
+          AND days_since_epoch < #{today}
+      ], lookback).first.values.first
     end
   end
 end
