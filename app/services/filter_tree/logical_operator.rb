@@ -74,18 +74,18 @@ module FilterTree
               FROM user_groups
               INNER JOIN profile_users USING (user_id)
               WHERE profile_id = ?
-                AND user_id NOT IN (#{BLACKLISTED_USERS})
+                AND user_id NOT IN (#{blacklisted_users})
             )
           ]
         end
-        clauses << "group_id NOT IN (#{BLACKLISTED_GROUPS})"
+        clauses << "group_id NOT IN (#{blacklisted_groups})"
       else
         if profile_filter?
           @args << profile_id
           clauses << "user_id IN (SELECT user_id FROM profile_users WHERE profile_id = ?)"
         end
-        clauses << "user_id NOT IN (#{BLACKLISTED_USERS})"
-        clauses << "user_id NOT IN (#{BLACKLISTED_GROUP_USERS})"
+        clauses << "user_id NOT IN (#{blacklisted_users})"
+        clauses << "user_id NOT IN (#{blacklisted_group_users})"
       end
       "WHERE #{clauses.join(' AND ')}"
     end

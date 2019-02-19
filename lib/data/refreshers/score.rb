@@ -17,8 +17,9 @@
 #
 module Refreshers
   class Score
-    # FIXME: move required snippets
-    include ReportingDB::Snippets
+    include Query::Snippets
+
+    attr_reader :timezone
 
     QUANTILE = 0.9
 
@@ -35,7 +36,7 @@ module Refreshers
 
     def initialize(score, connection)
       @score = score
-      @timezone = score.product.timezone
+      @timezone = ActiveSupport::TimeZone.new(score.product.timezone)
       @connection = connection
     end
 
@@ -178,8 +179,8 @@ module Refreshers
         FROM user_event_scores_by_day
         WHERE days_since_epoch >= #{today} - ?
           AND days_since_epoch < #{today}
-          AND user_id NOT IN (#{BLACKLISTED_USERS})
-          AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
+          AND user_id NOT IN (#{blacklisted_users})
+          AND user_id NOT IN (#{blacklisted_group_users})
           AND profile_id = ?
         GROUP BY user_id
         ORDER BY 1
@@ -194,8 +195,8 @@ module Refreshers
         FROM user_event_scores_by_day
         WHERE days_since_epoch >= #{today} - ?
           AND days_since_epoch < #{today}
-          AND user_id NOT IN (#{BLACKLISTED_USERS})
-          AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
+          AND user_id NOT IN (#{blacklisted_users})
+          AND user_id NOT IN (#{blacklisted_group_users})
           AND profile_id = ?
       ], QUANTILE, @score.lookback, @score.id).first['quantile_count'].to_i
     end

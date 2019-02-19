@@ -40,7 +40,7 @@ module FilterTree
             GROUP BY user_id
           ) AS t
           INNER JOIN user_groups USING (user_id)
-          WHERE user_id NOT IN (#{BLACKLISTED_USERS})
+          WHERE user_id NOT IN (#{blacklisted_users})
           GROUP BY group_id
         ) AS t2
         WHERE days_ago #{where_sql}
