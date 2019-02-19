@@ -2,10 +2,11 @@ module Query
   class Query
     include Snippets
 
-    attr_reader :sql, :args
+    attr_reader :sql, :args, :timezone
 
     def initialize(options = {})
       @options = defaults.merge(options)
+      @timezone = @options[:timezone]
 
       check
 
@@ -71,12 +72,6 @@ module Query
 
     def options?(*options)
       options.any? { |option| @options[option] }
-    end
-
-    def timezone
-      raise 'a timezone is required' unless @options[:timezone]
-
-      @timezone ||= ActiveSupport::TimeZone.new(@options[:timezone])
     end
 
     def is_in(values)
