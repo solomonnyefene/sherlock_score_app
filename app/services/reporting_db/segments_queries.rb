@@ -1,7 +1,5 @@
 module ReportingDB
   module SegmentsQueries
-    include Snippets
-
     def segment_history(scope:, profile_id:, segment_id:, start_timestamp:, end_timestamp:, coalesce:, leeway: 0)
       raise ArgumentError, 'scope must be one of :user, :group' unless %i(user group).include?(scope)
 
