@@ -83,7 +83,7 @@ class Product < ApplicationRecord
 
       display_trait_scope = if account_id_mapping == GROUP_SCOPE_TRAIT
                               GROUP_SCOPE
-                            elsif has_group_traits && db.group_trait_exists?(display_trait)
+                            elsif has_group_traits && query.traits(scope: :group, name: display_trait, limit: 1).any?
                               GROUP_SCOPE
                             else
                               USER_SCOPE

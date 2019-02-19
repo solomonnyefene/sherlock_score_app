@@ -1,10 +1,8 @@
 module ReportingDB
   class Connection
     include ActiveUsersQueries
-    include ParticleQueries
     include SegmentsQueries
     include OverTimeQueries
-    include UtilQueries
 
     def self.for_product(product, &block)
       for_config(database: product.reporting_database, timezone: product.timezone, &block)
