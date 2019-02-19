@@ -12,39 +12,51 @@ module App
     def index
       authorize! :read, @score
 
-      @score.product.query do |query|
-        @account_list = query.groups(
-          profile_only: true,
-          profile_id: @score.id,
-          segment_id: @segment_id,
-          active: @active_groups,
-          include: {
-            id: true,
-            tracking_id: true,
-            name: true,
-            total_score: true,
-            total_users: true,
-            active_users: true,
-            active_user_percentage: true,
-            segments: true,
-            score: true,
-            score_yesterday: true,
-            score_last_period: true,
-            score_change: true,
-            activation_rate: true
-          },
-          **sort_params
-        ).all
+      account_columns = {
+        id: true,
+        tracking_id: true,
+        name: true,
+        total_score: true,
+        total_users: true,
+        active_users: true,
+        active_user_percentage: true,
+        segments: true,
+        score: true,
+        score_yesterday: true,
+        score_last_period: true,
+        score_change: true,
+        activation_rate: true
+      }
 
-        @total = query.group_summary(
+      @score.product.query do |query|
+        account_list = query.groups(
           profile_only: true,
           profile_id: @score.id,
           segment_id: @segment_id,
           active: @active_groups,
-          include: {
-            total_groups: true
-          }
-        ).pluck_first('total_groups')
+          include: account_columns,
+          **sort_params
+        )
+
+        respond_to do |format|
+          format.json do
+            @account_list = account_list.all
+
+            @total = query.group_summary(
+              profile_only: true,
+              profile_id: @score.id,
+              segment_id: @segment_id,
+              active: @active_groups,
+              include: {
+                total_groups: true
+              }
+            ).pluck_first('total_groups')
+          end
+
+          format.csv do
+            send_data account_list.csv(*account_columns.keys), filename: "accounts.csv"
+          end
+        end
       end
     end
 
@@ -186,10 +198,13 @@ module App
     end
 
     def sort_params
+      # don't limit results when exporting as CSV
+      limit = params[:limit] || (request.format.csv? ? nil : DEFAULT_LIMIT)
+
       @sort_params ||= {
         order_by: params[:by] || DEFAULT_BY,
         desc: (params[:order] || DEFAULT_ORDER).casecmp('desc').zero?,
-        limit: params[:limit] || DEFAULT_LIMIT,
+        limit: limit,
         offset: params[:offset] || DEFAULT_OFFSET
       }
     end
