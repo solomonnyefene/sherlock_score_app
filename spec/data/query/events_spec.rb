@@ -376,7 +376,7 @@ RSpec.describe Query::Events do
                   page_view: 6,
                   ran_report: 1
                 )
-                .score(profile, score: 1.0)
+                .score(profile, score: 1.0, last_seen: -1)
 
               user2
                 .events_by_day(
@@ -388,7 +388,7 @@ RSpec.describe Query::Events do
                   ran_report: 2,
                   signed_up: 10
                 )
-                .score(profile, score: 0.5)
+                .score(profile, score: 0.5, last_seen: 0)
 
               user3
                 .events_by_day(
@@ -400,7 +400,7 @@ RSpec.describe Query::Events do
                   ran_report: 3,
                   signed_up: 4
                 )
-                .score(profile, score: 0.0)
+                .score(profile, score: 0.0, last_seen: 0)
 
               user4
                 .events_all_time(page_view: 100, ran_report: 100)
