@@ -1,7 +1,3 @@
-class TestReportingDBConnection < ReportingDB::Connection
-  public_class_method :new
-end
-
 class TestConnection < ::Query::Connection
   public_class_method :new
 end
@@ -83,11 +79,6 @@ module QueryMacros
 
   def factory
     @factory ||= ::Query::Factory.new(connection, timezone: 'UTC')
-  end
-
-  def db
-    # FIXME: deprecated
-    @db ||= TestReportingDBConnection.new(connection, 'UTC')
   end
 end
 
