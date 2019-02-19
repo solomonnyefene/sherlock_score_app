@@ -1,4 +1,5 @@
-# A dumping ground for queries that don't belong anywhere else
+# A dumping ground for queries that either haven't been ported from the
+# legacy layer, or that don't belong anywhere else
 module Query
   class Misc
     include Snippets
@@ -20,7 +21,7 @@ module Query
 
     def initialize(connection, timezone:, **_)
       @connection = connection
-      @timezone = ActiveSupport::TimeZone.new(timezone)
+      @timezone = timezone
     end
 
     def delete_score(profile_id)
