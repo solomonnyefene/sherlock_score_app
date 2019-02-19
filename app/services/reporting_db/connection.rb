@@ -1,7 +1,5 @@
 module ReportingDB
   class Connection
-    include SegmentsQueries
-
     def self.for_product(product, &block)
       for_config(database: product.reporting_database, timezone: product.timezone, &block)
     end

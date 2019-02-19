@@ -6,12 +6,12 @@ class SlackDailySummaryWorker
 
     log_channel_count
 
-    ReportingDB::Connection.for_product(product) do |db|
+    product.query do |query|
       channels.each do |channel|
         log_channel(channel)
 
         entry_counts = segments.each_with_object({}) do |segment, memo|
-          history = segment.history(db, :yesterday)
+          history = segment.history(query, :yesterday)
           entry_count = history.count { |row| row[:event] == :entry }
           memo[segment.id] = entry_count
         end
