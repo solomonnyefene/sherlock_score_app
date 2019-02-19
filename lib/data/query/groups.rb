@@ -188,7 +188,7 @@ module Query
       select << "#{score_change} AS score_change" if include?(:score_change)
 
       if include?(:first_seen)
-        select << "IFNULL(#{tenure('created_at_trait.last_value')}, user_summary.first_seen) AS first_seen"
+        select << "IFNULL(#{tenure('created_at_trait.value')}, user_summary.first_seen) AS first_seen"
       end
       select << 'user_summary.last_seen' if include?(:last_seen)
       select << 'user_summary.last_seen_days_ago' if include?(:last_seen_days_ago)
@@ -451,7 +451,7 @@ module Query
     end
 
     def name_field
-      user_scoped_name? ? 'user_summary.name' : 'name_trait.last_value'
+      user_scoped_name? ? 'user_summary.name' : 'name_trait.value'
     end
 
     def score_change

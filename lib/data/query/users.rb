@@ -156,7 +156,7 @@ module Query
       select << 'user_calculations.score_last_period' if include?(:score_last_period)
       select << 'user_calculations.score_change' if include?(:score_change)
 
-      select << "#{tenure('created_at_trait.last_value')} AS first_seen" if include?(:first_seen)
+      select << "#{tenure('created_at_trait.value')} AS first_seen" if include?(:first_seen)
 
       if include?(:last_seen)
         select << %(
@@ -174,14 +174,14 @@ module Query
         select << "(#{today} - user_calculations.last_seen) AS last_seen_days_ago"
       end
 
-      select << 'name_trait.last_value AS name' if include?(:name)
-      select << 'email_trait.last_value AS email' if include?(:email)
+      select << 'name_trait.value AS name' if include?(:name)
+      select << 'email_trait.value AS email' if include?(:email)
 
       if include?(:display_name)
         select << %(
           COALESCE(
-            name_trait.last_value,
-            email_trait.last_value,
+            name_trait.value,
+            email_trait.value,
             users.tracking_id
           ) AS display_name
         )
@@ -413,8 +413,8 @@ module Query
 
       if @options[:matches]
         clauses = %w[
-          name_trait.last_value
-          email_trait.last_value
+          name_trait.value
+          email_trait.value
           users.tracking_id
         ].map do |field|
           @args << @options[:matches]
