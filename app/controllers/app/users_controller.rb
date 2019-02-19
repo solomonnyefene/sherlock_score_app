@@ -205,15 +205,21 @@ module App
     end
 
     def sort_params
-      # don't limit results when exporting as CSV
-      limit = params[:limit] || (request.format.csv? ? nil : DEFAULT_LIMIT)
+      @sort_params ||= begin
+        base = {
+          order_by: params[:by] || DEFAULT_BY,
+          desc: (params[:order] || DEFAULT_ORDER).casecmp('desc').zero?,
+        }
 
-      @sort_params ||= {
-        order_by: params[:by] || DEFAULT_BY,
-        desc: (params[:order] || DEFAULT_ORDER).casecmp('desc').zero?,
-        limit: limit,
-        offset: params[:offset] || DEFAULT_OFFSET
-      }
+        if request.format.csv?
+          base
+        else
+          base.merge(
+            limit: params[:limit] || DEFAULT_LIMIT,
+            offset: params[:offset] || DEFAULT_OFFSET
+          )
+        end
+      end
     end
   end
 end
