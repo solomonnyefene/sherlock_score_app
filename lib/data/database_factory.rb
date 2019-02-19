@@ -13,11 +13,13 @@ module DatabaseFactory
     end
   end
 
-  def self.set_config(connection, timezone)
-    connection.query(%[
-      INSERT INTO config (timezone, lowercase_identifiers)
-      VALUES (?, 1)
-    ], timezone)
+  def self.set_config(database, timezone)
+    ::Query::Connection.open(database) do |connection|
+      connection.query(%[
+        INSERT INTO config (timezone, lowercase_identifiers)
+        VALUES (?, 1)
+      ], timezone)
+    end
   end
 
   def self.schema

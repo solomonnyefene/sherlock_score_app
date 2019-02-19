@@ -9,10 +9,7 @@ module App
         render_error status: 403, messages: ['Unable to change timezone']
       end
 
-      # FIXME: this query hasn't been ported yet
-      ReportingDB::Connection.for_product(@product) do |db|
-        DatabaseFactory.set_config(db, params[:timezone])
-      end
+      DatabaseFactory.set_config(@product.reporting_database, params[:timezone])
 
       @product.update(params.permit(:timezone))
     end
