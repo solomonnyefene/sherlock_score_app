@@ -172,14 +172,11 @@ module App
             active_groups: true
           }
         ).first&.symbolize_keys
-      end
 
-      # FIXME: this query hasn't been ported yet
-      ReportingDB::Connection.for_product(@score.product) do |db|
         @segments = @score.segments
           .account
           .order(:id)
-          .enrich_with_reporting_db_segments(db.segment_account_info(@score.id))
+          .enrich_with_reporting_db_segments(query.misc.segment_account_info(@score.id))
       end
     end
 

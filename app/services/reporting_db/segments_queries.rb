@@ -2,32 +2,6 @@ module ReportingDB
   module SegmentsQueries
     include Snippets
 
-    def segment_account_info(profile_id)
-      # FIXME: omit groups where all of the users are blacklisted?
-      query(%[
-        SELECT
-          segment_id AS id,
-          COUNT(*) AS count
-        FROM segment_current_groups
-        WHERE group_id NOT IN (#{BLACKLISTED_GROUPS})
-          AND profile_id = ?
-        GROUP BY segment_id
-      ], profile_id).to_a.map { |segment| [segment['id'], segment] }.to_h
-    end
-
-    def segment_user_info(profile_id)
-      query(%[
-        SELECT
-          segment_id AS id,
-          COUNT(*) AS count
-        FROM segment_current_users
-        WHERE user_id NOT IN (#{BLACKLISTED_USERS})
-          AND user_id NOT IN (#{BLACKLISTED_GROUP_USERS})
-          AND profile_id = ?
-        GROUP BY segment_id
-      ], profile_id).to_a.map { |segment| [segment['id'], segment] }.to_h
-    end
-
     def segment_history(scope:, profile_id:, segment_id:, start_timestamp:, end_timestamp:, coalesce:, leeway: 0)
       raise ArgumentError, 'scope must be one of :user, :group' unless %i(user group).include?(scope)
 
