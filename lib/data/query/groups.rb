@@ -286,11 +286,11 @@ module Query
       end
 
       if (include?(:name) || @options[:matches]) && !user_scoped_name?
-        joins << trait_join(@options[:name_trait], as: :name_trait)
+        joins << trait_join(:group, @options[:name_trait], as: :name_trait)
       end
 
       if include?(:first_seen)
-        joins << trait_join('created_at', as: :created_at_trait)
+        joins << trait_join(:group, 'created_at', as: :created_at_trait)
       end
 
       if @options[:event_id]
@@ -470,11 +470,6 @@ module Query
       return unless @options[:group_id]
 
       "AND group_id #{is_in(@options[:group_id])}"
-    end
-
-    def trait_join(trait_name, as:)
-      @args << trait_name
-      "LEFT JOIN group_traits_with_values #{as} ON groups.id = #{as}.group_id AND #{as}.trait_name = ?"
     end
 
     def activation

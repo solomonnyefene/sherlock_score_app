@@ -93,6 +93,11 @@ module Query
       "IFNULL(AVG(#{value}), 0.0) AS #{as}"
     end
 
+    def trait_join(scope, trait_name, as:)
+      @args << trait_name
+      "LEFT JOIN #{scope}_traits_with_values #{as} ON #{scope}s.id = #{as}.#{scope}_id AND #{as}.trait_name = ?"
+    end
+
     private
 
     def includes

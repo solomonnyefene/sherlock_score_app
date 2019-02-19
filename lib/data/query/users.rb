@@ -257,14 +257,14 @@ module Query
       end
 
       if include?(:name, :display_name) || @options[:matches]
-        joins << trait_join(@options[:user_name_trait], as: :name_trait)
+        joins << trait_join(:user, @options[:user_name_trait], as: :name_trait)
       end
       if include?(:email, :display_name) || @options[:matches]
-        joins << trait_join('email', as: :email_trait)
+        joins << trait_join(:user, 'email', as: :email_trait)
       end
 
       if include?(:first_seen)
-        joins << trait_join('created_at', as: :created_at_trait)
+        joins << trait_join(:user, 'created_at', as: :created_at_trait)
       end
 
       if @options[:group_id] || include?(:group_id)
@@ -453,11 +453,6 @@ module Query
       return unless @options[:user_id]
 
       "AND user_id #{is_in(@options[:user_id])}"
-    end
-
-    def trait_join(trait_name, as:)
-      @args << trait_name
-      "LEFT JOIN user_traits_with_values #{as} ON users.id = #{as}.user_id AND #{as}.trait_name = ?"
     end
 
     def new?
