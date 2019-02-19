@@ -1,7 +1,13 @@
-class TestConnection < ::Query::Connection
-  public_class_method :new
-end
-
+# The following variables are available for use in tests:
+#
+# - connection: a Query::Connection instance
+# - factory: a Query::Factory instance
+# - fixtures: a Fixtures::Factory instance
+#
+# The following macros are used to setup the connection and ensure
+# that a) reporting tables exist before running the tests, and b)
+# the tables are truncated if (and only if) they're used
+#
 module QueryMacros
   TEST_DATABASE = ENV['MOCK_PRODUCT_DATABASE']
 
@@ -84,6 +90,17 @@ module QueryMacros
 
   def factory
     @factory ||= ::Query::Factory.new(connection, timezone: 'UTC')
+  end
+
+  private
+
+  # The connection's constructor is private to avoid leaks – application
+  # code is forced to use the .open(&block) helper which closes the connection
+  # automatically. We bypass the restriction here using a subclass to allow
+  # instantiation of the class for the duration of the test suite. The connection
+  # is closed in an after() hook
+  class TestConnection < ::Query::Connection
+    public_class_method :new
   end
 end
 
