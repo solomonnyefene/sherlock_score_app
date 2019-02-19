@@ -1,7 +1,6 @@
 module DatabaseFactory
-  def self.create(database, recreate: false)
+  def self.create(database)
     ::Query::Connection.open(nil) do |connection|
-      connection.query("DROP DATABASE IF EXISTS #{database}") if recreate
       connection.query("CREATE DATABASE #{database}")
       connection.query("USE #{database}")
 

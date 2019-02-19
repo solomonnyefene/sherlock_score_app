@@ -39,17 +39,22 @@ module QueryMacros
   def self.connection
     @used_connection = true
     @connection ||= begin
-
-      ::Query::Debugger.disable do
-        DatabaseFactory.create(TEST_DATABASE, recreate: true)
-      end
-
-      TestConnection.new(
+      connection = TestConnection.new(
         host: ENV['CLEARDB_HOST'],
         user: ENV['CLEARDB_USERNAME'],
         pass: ENV['CLEARDB_PASSWORD'],
-        database: TEST_DATABASE
+        database: nil
       )
+
+      ::Query::Debugger.disable do
+        connection.query("DROP DATABASE IF EXISTS #{TEST_DATABASE}")
+
+        DatabaseFactory.create(TEST_DATABASE)
+
+        connection.query("USE #{TEST_DATABASE}")
+      end
+
+      connection
     end
   end
 
