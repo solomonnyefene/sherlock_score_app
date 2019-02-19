@@ -12,43 +12,55 @@ module App
     def index
       authorize! :read, @score
 
-      @score.product.query do |query|
-        group_id = params[:account_id]
+      group_id = params[:account_id]
 
-        @user_list = query.users(
+      user_columns = {
+        id: true,
+        tracking_id: true,
+        score: true,
+        score_yesterday: true,
+        score_last_period: true,
+        score_change: true,
+        first_seen: true,
+        last_seen: true,
+        name: true,
+        email: true,
+        display_name: true,
+        activation_rate: true
+      }
+
+      @score.product.query do |query|
+        user_list = query.users(
           profile_only: true,
           profile_id: @score.id,
           segment_id: @segment_id,
           group_id: group_id,
           respect_group_blacklist: group_id.nil?,
           active: @active_users,
-          include: {
-            id: true,
-            tracking_id: true,
-            score: true,
-            score_yesterday: true,
-            score_last_period: true,
-            score_change: true,
-            first_seen: true,
-            last_seen: true,
-            name: true,
-            email: true,
-            display_name: true,
-            activation_rate: true
-          },
+          include: user_columns,
           **sort_params
-        ).all
+        )
 
-        @total = query.user_summary(
-          profile_only: true,
-          profile_id: @score.id,
-          segment_id: @segment_id,
-          group_id: group_id,
-          active: @active_users,
-          include: {
-            total_users: true
-          }
-        ).pluck_first('total_users')
+        respond_to do |format|
+          format.json do
+            @user_list = user_list.all
+
+            @total = query.user_summary(
+              profile_only: true,
+              profile_id: @score.id,
+              segment_id: @segment_id,
+              group_id: group_id,
+              active: @active_users,
+              include: {
+                total_users: true
+              }
+            ).pluck_first('total_users')
+          end
+
+          format.csv do
+            send_data user_list.csv(*user_columns.keys), filename: "users.csv"
+          end
+        end
       end
     end
 
@@ -193,12 +205,21 @@ module App
     end
 
     def sort_params
-      @sort_params ||= {
-        order_by: params[:by] || DEFAULT_BY,
-        desc: (params[:order] || DEFAULT_ORDER).casecmp('desc').zero?,
-        limit: params[:limit] || DEFAULT_LIMIT,
-        offset: params[:offset] || DEFAULT_OFFSET
-      }
+      @sort_params ||= begin
+        base = {
+          order_by: params[:by] || DEFAULT_BY,
+          desc: (params[:order] || DEFAULT_ORDER).casecmp('desc').zero?,
+        }
+
+        if request.format.csv?
+          base
+        else
+          base.merge(
+            limit: params[:limit] || DEFAULT_LIMIT,
+            offset: params[:offset] || DEFAULT_OFFSET
+          )
+        end
+      end
     end
   end
 end
