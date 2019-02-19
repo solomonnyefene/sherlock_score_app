@@ -36,7 +36,7 @@ module Refreshers
 
     def initialize(score, connection)
       @score = score
-      @timezone = ActiveSupport::TimeZone.new(score.product.timezone)
+      @timezone = score.product.timezone
       @connection = connection
     end
 

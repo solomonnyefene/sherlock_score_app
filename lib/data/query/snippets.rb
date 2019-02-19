@@ -44,8 +44,14 @@ module Query
     def today
       raise 'a timezone is required' unless timezone
 
+      tz = if timezone.is_a?(String)
+             ActiveSupport::TimeZone.new(timezone)
+           else
+             timezone
+           end
+
       # the number of days since epoch (1970-01-01) in the specified timezone
-      @today ||= Time.utc(*timezone.now.to_a).to_i / 86_400
+      @today ||= Time.utc(*tz.now.to_a).to_i / 86_400
     end
   end
 end
