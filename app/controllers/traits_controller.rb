@@ -3,8 +3,16 @@ class TraitsController < KmAuthenticatedController
   respond_to :json
 
   def index
-    ReportingDB::Connection.for_product(@product) do |db|
-      @traits = db.traits
+    @traits = @product.query do |query|
+      %w[user group].flat_map do |scope|
+        query.traits(
+          scope: scope,
+          include: { id: true, name: true }
+        ).map do |row|
+          row['scope'] = scope
+          row
+        end
+      end
     end
   end
 end

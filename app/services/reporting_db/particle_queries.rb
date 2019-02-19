@@ -8,18 +8,6 @@ module ReportingDB
       ).any?
     end
 
-    def traits
-      %w[user group].flat_map do |scope|
-        ::Query::Factory.new(self).traits(
-          scope: scope,
-          include: { id: true, name: true }
-        ).map do |row|
-          row['scope'] = scope
-          row
-        end
-      end
-    end
-
     def has_group_traits?
       ::Query::Factory.new(self).traits(
         scope: :group,
