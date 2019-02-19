@@ -18,11 +18,16 @@ module Admin
 
       @product.query do |query|
         @events = query.events(include: { id: true, name: true }).all
-      end
 
-      # FIXME: this query hasn't been ported yet
-      ReportingDB::Connection.for_product(@product) do |db|
-        @traits = db.traits
+        @traits = %w[user group].flat_map do |scope|
+          query.traits(
+            scope: scope,
+            include: { id: true, name: true }
+          ).map do |row|
+            row['scope'] = scope
+            row
+          end
+        end
       end
     rescue Mysql2::Error => e
       redirect_to admin_products_path,

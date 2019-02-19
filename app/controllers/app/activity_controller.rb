@@ -9,9 +9,8 @@ module App
 
       @id = params.require(:id)
 
-      # FIXME: these queries haven't been ported yet
-      ReportingDB::Connection.for_product(product) do |db|
-        over_time = db.over_time_for_event(event_id: @id, profile_id: @score.id)
+      product.query do |query|
+        over_time = query.misc.over_time_for_event(event_id: @id, profile_id: @score.id)
 
         @occurrences_over_time = over_time.map do |row|
           { weeks_ago: row['weeks_ago'], count: row['event_count'] }
@@ -19,9 +18,7 @@ module App
         @people_over_time = over_time.map do |row|
           { weeks_ago: row['weeks_ago'], count: row['person_count'] }
         end
-      end
 
-      product.query do |query|
         @event = query.events(
           profile_id: @score.id,
           event_id: @id,

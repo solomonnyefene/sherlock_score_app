@@ -59,7 +59,7 @@ module FilterTree
             INNER JOIN (
               #{event_counts_by_user}
             ) matching_users USING (user_id)
-            WHERE user_id NOT IN (#{BLACKLISTED_USERS})
+            WHERE user_id NOT IN (#{blacklisted_users})
             GROUP BY group_id
           ) matching_groups ON groups.id = matching_groups.group_id
           WHERE #{negate ? 'NOT' : ''} (
@@ -111,7 +111,7 @@ module FilterTree
         FROM #{event_counts_table}
         INNER JOIN user_groups USING (user_id)
         WHERE event_id = (SELECT id FROM events WHERE name = ?)
-          AND user_id NOT IN (#{BLACKLISTED_USERS})
+          AND user_id NOT IN (#{blacklisted_users})
           #{date_range_sql}
       ]
     end
