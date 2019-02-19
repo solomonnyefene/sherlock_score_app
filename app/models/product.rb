@@ -58,8 +58,12 @@ class Product < ApplicationRecord
   private
 
   def reporting_db_state
-    @reporting_db_state ||= ReportingDB::Connection.for_product(self) do |db|
-      has_group_traits = db.has_group_traits?
+    @reporting_db_state ||= ::Query::Connection.open(reporting_database) do |connection|
+      # note: we avoid using the above query() helper since it injects display_trait
+      # which is determined below
+      query = ::Query::Factory.new(connection, timezone: timezone)
+
+      has_group_traits = query.traits(scope: :group, limit: 1).any?
 
       id_trait = if !account_id_mapping.nil?
                    account_id_mapping
@@ -71,7 +75,7 @@ class Product < ApplicationRecord
 
       display_trait = if has_group_traits
                         account_display_name_mapping || DISPLAY_TRAIT_FALLBACKS.find do |trait|
-                          db.group_trait_exists?(trait)
+                          query.traits(scope: :group, name: trait, limit: 1).any?
                         end
                       else
                         account_display_name_mapping
@@ -89,7 +93,7 @@ class Product < ApplicationRecord
         id_trait: id_trait,
         display_trait: display_trait || NO_TRAIT,
         display_trait_scope: display_trait_scope,
-        has_data: has_group_traits || db.has_data?
+        has_data: has_group_traits || query.misc.has_data?
       }
     end
   end

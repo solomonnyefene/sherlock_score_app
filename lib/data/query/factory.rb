@@ -31,6 +31,10 @@ module Query
       wrap(Traits, options)
     end
 
+    def misc
+      Misc.new(@connection)
+    end
+
     private
 
     def wrap(klass, options)
