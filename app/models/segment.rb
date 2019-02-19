@@ -49,7 +49,7 @@ class Segment < ApplicationRecord
     )
   end
 
-  def history(db, timeframe, coalesce: true, leeway: 600)
+  def history(query, timeframe, coalesce: true, leeway: 600)
     scope = user_scoped? ? :user : :group
 
     now = ActiveSupport::TimeZone.new(product.timezone).now
@@ -62,7 +62,7 @@ class Segment < ApplicationRecord
                              raise NotImplementedError, "unsupported timeframe: #{timeframe}"
                            end
 
-    db.segment_history(
+    query.misc.segment_history(
       scope: scope,
       profile_id: score.id,
       segment_id: id,

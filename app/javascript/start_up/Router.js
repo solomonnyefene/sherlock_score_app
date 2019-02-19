@@ -7,6 +7,7 @@ import Users from 'features/users/containers/index';
 import UserDetails from 'features/users/containers/show/details';
 import Accounts from 'features/accounts/containers/index';
 import AccountDetails from 'features/accounts/containers/show/details';
+import Activation from 'features/activation/containers/index';
 import Activity from 'features/activity/containers/index';
 import ActivityDetails from 'features/activity/containers/show/details';
 import NewScore from 'features/score/containers/new';
@@ -68,6 +69,16 @@ class Router extends Component {
         />
         <Route
           exact
+          path="/scores/:id/users/activation"
+          render={() => (
+            <Activation
+              scope="user"
+              {...routeProps}
+            />
+          )}
+        />
+        <Route
+          exact
           path="/scores/:scoreId/users/:id"
           render={props => (
             <UserDetails
@@ -82,6 +93,16 @@ class Router extends Component {
           exact
           path="/scores/:id/accounts"
           render={() => <Accounts {...routeProps} />}
+        />
+        <Route
+          exact
+          path="/scores/:id/accounts/activation"
+          render={() => (
+            <Activation
+              scope="group"
+              {...routeProps}
+            />
+          )}
         />
         <Route
           exact

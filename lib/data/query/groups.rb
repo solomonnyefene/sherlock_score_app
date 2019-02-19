@@ -212,7 +212,7 @@ module Query
         select << 'CAST(IFNULL(recently_scored_events.count, 0) AS UNSIGNED) AS recently_scored_events'
       end
 
-      select << 'IFNULL(blacklisted_groups.group_id, FALSE) AS blacklisted' if include?(:blacklisted)
+      select << '(blacklisted_groups.group_id IS NOT NULL) AS blacklisted' if include?(:blacklisted)
 
       if include?(:activation_steps)
         select.concat(activation_steps.each_with_index.map { |step, i| "(#{step}) AS activation_step_#{i}" })
@@ -246,7 +246,7 @@ module Query
           respect_blacklist: @options[:respect_blacklist],
           respect_user_blacklist: @options[:respect_user_blacklist],
           respect_group_blacklist: false, # handled elsewhere
-          name_trait: @options[:name_trait],
+          user_name_trait: @options[:name_trait],
           timezone: @options[:timezone],
           activation_factory: @options[:activation_factory],
           group_by: :group_id,

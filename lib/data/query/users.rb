@@ -25,7 +25,7 @@ module Query
         # users outside the profile are included but have NULL scores
         profile_only: false,
 
-        # Only include active users (with current score > 0)
+        # Only include active users (with current score > 0 and/or did scored events today)
         active: false,
 
         # Only include new users (that first did events today)
@@ -74,7 +74,7 @@ module Query
         offset: nil,
 
         # The trait to use when determining the user's name
-        name_trait: 'name',
+        user_name_trait: 'name',
 
         # Match users with a tracking ID, name or email that matches this search term
         matches: nil,
@@ -208,7 +208,7 @@ module Query
         select << 'CAST(IFNULL(recently_scored_events.count, 0) AS UNSIGNED) AS recently_scored_events'
       end
 
-      select << 'IFNULL(blacklisted_users.user_id, FALSE) AS blacklisted' if include?(:blacklisted)
+      select << '(blacklisted_users.user_id IS NOT NULL) AS blacklisted' if include?(:blacklisted)
 
       if include?(:activation_steps)
         select.concat(activation_steps.each_with_index.map { |step, i| "(#{step}) AS activation_step_#{i}" })
@@ -257,7 +257,7 @@ module Query
       end
 
       if include?(:name, :display_name) || @options[:matches]
-        joins << trait_join(@options[:name_trait], as: :name_trait)
+        joins << trait_join(@options[:user_name_trait], as: :name_trait)
       end
       if include?(:email, :display_name) || @options[:matches]
         joins << trait_join('email', as: :email_trait)

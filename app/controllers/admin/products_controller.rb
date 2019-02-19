@@ -16,9 +16,18 @@ module Admin
       @updated_at = Time.now.iso8601 # FIXME: deprecated
       @has_data = @product.has_data?
 
-      ReportingDB::Connection.for_product(@product) do |db|
-        @events = db.events
-        @traits = db.traits
+      @product.query do |query|
+        @events = query.events(include: { id: true, name: true }).all
+
+        @traits = %w[user group].flat_map do |scope|
+          query.traits(
+            scope: scope,
+            include: { id: true, name: true }
+          ).map do |row|
+            row['scope'] = scope
+            row
+          end
+        end
       end
     rescue Mysql2::Error => e
       redirect_to admin_products_path,

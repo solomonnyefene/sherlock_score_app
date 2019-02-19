@@ -1,6 +1,6 @@
 module FilterTree
   class Filter
-    include ReportingDB::Snippets
+    include ::Query::Snippets
     include ActiveModel::Validations
     include ParamConversion
 

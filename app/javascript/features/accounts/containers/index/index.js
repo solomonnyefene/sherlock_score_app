@@ -6,9 +6,11 @@ import get from 'lodash/get';
 import find from 'lodash/find';
 import QueryString from 'query-string';
 import { injectStores } from 'lib/stores';
+import MaterialIcon from 'material-icons-react';
 
 import Stats from 'features/accounts/containers/index/stats';
 import Heading from 'components/layout/heading';
+import Loading from 'components/loading';
 import AccountSettings from 'features/account_settings/containers/account_settings';
 import Card from 'components/card';
 import styles from './index.scss';
@@ -47,6 +49,7 @@ class Accounts extends React.Component {
   static propTypes = {
     segmentsStore: MobxTypes.observableObject.isRequired,
     scoresStore: MobxTypes.observableObject.isRequired,
+    history: PropTypes.object.isRequired,
   };
 
   static contextTypes = {
@@ -64,6 +67,7 @@ class Accounts extends React.Component {
 
     this.state = {
       showSettings,
+      loading: false,
       showFilters: false,
       showCreateSegment: false,
     };
@@ -124,7 +128,7 @@ class Accounts extends React.Component {
     });
   };
 
-  onCreateSegment = id => {
+  onCreateSegment = (id, { name }) => {
     const { showCreateSegment } = this.state;
 
     track(`Account segment ${showCreateSegment ? 'created' : 'saved'}`, {
@@ -136,7 +140,7 @@ class Accounts extends React.Component {
     });
 
     this.onSelectSegment(id);
-    this.props.reload();
+    this.reloadData();
   };
 
   onCancelCreateSegment = () => {
@@ -149,7 +153,7 @@ class Accounts extends React.Component {
     segmentsStore.segments.deleteSegment(this.selectedSegmentId).then(() => {
       track('Account segment deleted');
       this.onSelectSegment(null);
-      this.props.reload();
+      this.reloadData();
     });
   };
 
@@ -213,6 +217,17 @@ class Accounts extends React.Component {
     return actions;
   };
 
+  handleAccountActivation = () => {
+    const {
+      history,
+      scoresStore: {
+        currentScoreId,
+      },
+    } = this.props;
+
+    history.push(`/scores/${currentScoreId}/accounts/activation`);
+  };
+
   registerResetFn = fn => {
     this.resetPagination = fn;
   };
@@ -248,8 +263,16 @@ class Accounts extends React.Component {
     return parseInt(query.segment);
   }
 
+  reloadData = () => {
+    this.setState({ loading: true });
+
+    return this.props.reload()
+      .then(() => this.setState({ loading: false }));
+  };
+
   renderContent() {
     const {
+      loading,
       showFilters,
       showCreateSegment,
     } = this.state;
@@ -259,6 +282,14 @@ class Accounts extends React.Component {
       total_groups,
       total_active_groups,
     } = this.props.lookup || {};
+
+    if (loading) {
+      return (
+        <div className={styles.loadingContainer}>
+          <Loading />
+        </div>
+      );
+    }
 
     if (showFilters) {
       return (
@@ -341,6 +372,17 @@ class Accounts extends React.Component {
               onClick={this.closeSettings}
             >
               Close
+            </a>
+          </div>
+        }
+        {(!showSettings && !needsMapping) &&
+          <div className={styles.settingsContainer}>
+            <a
+              className={styles.activationBtn}
+              onClick={this.handleAccountActivation}
+            >
+              Account activation
+              <MaterialIcon icon="settings" size={20} color="#ACACAC" />
             </a>
           </div>
         }

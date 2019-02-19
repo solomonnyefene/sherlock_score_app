@@ -62,11 +62,6 @@ module Query
       end
     end
 
-    def escape(val)
-      # FIXME: remove this once we're using prepared statements fully
-      @connection.escape(val.to_s)
-    end
-
     def close
       @connection.close
     end

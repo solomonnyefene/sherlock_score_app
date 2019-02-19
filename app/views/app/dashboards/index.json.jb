@@ -10,4 +10,5 @@
   active_accounts: @active_accounts,
   active_accounts_previous: @active_accounts_previous,
   segments: @segments,
+  integrated_connections: @integrated_connections,
 }

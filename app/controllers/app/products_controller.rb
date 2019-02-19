@@ -9,10 +9,7 @@ module App
         render_error status: 403, messages: ['Unable to change timezone']
       end
 
-      # FIXME: this query hasn't been ported yet
-      ReportingDB::Connection.for_product(@product) do |db|
-        DatabaseFactory.set_config(db, params[:timezone])
-      end
+      DatabaseFactory.set_config(@product.reporting_database, params[:timezone])
 
       @product.update(params.permit(:timezone))
     end
@@ -26,18 +23,24 @@ module App
     def events
       authorize! :read, @product
 
-      # FIXME: this query hasn't been ported yet
-      ReportingDB::Connection.for_product(@product) do |db|
-        @events = db.events
+      @events = @product.query do |query|
+        query.events(include: { id: true, name: true, count: true }).all
       end
     end
 
     def traits
       authorize! :read, @product
 
-      # FIXME: this query hasn't been ported yet
-      ReportingDB::Connection.for_product(@product) do |db|
-        @traits = db.traits
+      @traits = @product.query do |query|
+        %w[user group].flat_map do |scope|
+          query.traits(
+            scope: scope,
+            include: { id: true, name: true }
+          ).map do |row|
+            row['scope'] = scope
+            row
+          end
+        end
       end
     end
   end

@@ -99,8 +99,8 @@ Rails.application.routes.draw do
   namespace :queries do
     resources :scores, only: [], defaults: { format: :json } do
       namespace :blacklist do
-        resources :users, only: [:create, :index, :show, :destroy]
-        resources :accounts, only: [:create, :index, :show, :destroy], controller: 'groups'
+        resources :users, only: [:create, :destroy]
+        resources :accounts, only: [:create, :destroy], controller: 'groups'
       end
     end
   end

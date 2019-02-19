@@ -7,11 +7,10 @@ module Slackbot
         # Adds a check that the score belongs to the product since the score ID
         # here is provided over the wire
         if product && score && score.product_id == product.id
-          ReportingDB::Connection.for_product(product) do |db|
-
+          product.query do |query|
             # find segments with at least one new entrant yesterday
             segments = score.segments.select do |segment|
-              segment.history(db, :yesterday).any? { |row| row[:event] == :entry }
+              segment.history(query, :yesterday).any? { |row| row[:event] == :entry }
             end
 
             if segments.any?
@@ -64,12 +63,11 @@ module Slackbot
           return render_error
         end
 
-        ReportingDB::Connection.for_product(product) do |db|
-
+        product.query do |query|
           segments = score.segments
 
           entry_counts = segments.each_with_object({}) do |segment, memo|
-            history = segment.history(db, :yesterday)
+            history = segment.history(query, :yesterday)
             entry_count = history.count { |row| row[:event] == :entry }
             memo[segment.id] = entry_count
           end
@@ -151,9 +149,8 @@ module Slackbot
         # Adds a check that the segment belongs to the product since the
         # segment ID here is provided over the wire
         if product && score && segment && segment.score.product_id == product.id
-          # FIXME: this query has yet to be ported
-          history = ReportingDB::Connection.for_product(product) do |db|
-            segment.history(db, :yesterday)
+          history = product.query do |query|
+            segment.history(query, :yesterday)
           end
 
           entry_history = history.select { |row| row[:event] == :entry }

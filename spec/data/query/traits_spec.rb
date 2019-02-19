@@ -241,5 +241,98 @@ RSpec.describe Query::Traits do
         end
       end
     end
+
+    describe '#group_trait_exists?' do
+      subject do
+        factory.traits(
+          scope: :group,
+          name: trait_input,
+          limit: 1
+        ).any?
+      end
+
+      context 'when the trait does not exist' do
+        let(:trait_input) { 'foo' }
+
+        it 'is false' do
+          expect(subject).to be false
+        end
+      end
+
+      context 'when the trait exists' do
+        let!(:trait) { fixtures.group_trait('foo') }
+
+        let(:trait_input) { trait.name }
+
+        it 'is true' do
+          expect(subject).to be true
+        end
+      end
+    end
+
+    describe '#traits' do
+      subject do
+        %w[user group].flat_map do |scope|
+          factory.traits(
+            scope: scope,
+            include: { id: true, name: true }
+          ).map do |row|
+            row['scope'] = scope
+            row.symbolize_keys
+          end
+        end
+      end
+
+      context 'when there are no traits' do
+        it_behaves_like :no_results
+      end
+
+      context 'when there are traits' do
+        before do
+          fixtures.user_trait('foo', id = 1)
+          fixtures.user_trait('bar', id = 2)
+          fixtures.group_trait('abc', id = 1)
+        end
+
+        it 'is a list of traits' do
+          expect(subject).to eq [
+            {id: 1, name: 'foo', scope: 'user'},
+            {id: 2, name: 'bar', scope: 'user'},
+            {id: 1, name: 'abc', scope: 'group'},
+          ]
+        end
+      end
+    end
+
+    describe '#has_group_traits?' do
+      subject do
+        factory.traits(
+          scope: :group,
+          limit: 1
+        ).any?
+      end
+
+      context 'when there are no group traits' do
+        it 'is false' do
+          expect(subject).to be false
+        end
+      end
+
+      context 'when there are user traits only' do
+        before { fixtures.user_trait('foo') }
+
+        it 'is false' do
+          expect(subject).to be false
+        end
+      end
+
+      context 'when there are group traits' do
+        before { fixtures.group_trait('foo') }
+
+        it 'is true' do
+          expect(subject).to be true
+        end
+      end
+    end
   end
 end

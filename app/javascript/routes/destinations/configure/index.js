@@ -109,7 +109,7 @@ export default class ConfigureDestination extends Component {
 
     return (
       <div>
-        <Heading><Link to={`/scores/${scoresStore.currentScoreId}/destinations`}>Destinations</Link> / { provider.readableName }</Heading>
+        <Heading><Link to={`/scores/${scoresStore.currentScoreId}/destinations`}>Connections</Link> / { provider.readableName }</Heading>
         { showSuccess && <Notification.Success className={styles.success} message={`Congratulations! You are now connected with ${ provider.readableName }!`} /> }
         <div className={ styles.content }>
           <div className={ styles.card }>

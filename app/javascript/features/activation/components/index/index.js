@@ -1,0 +1,168 @@
+import React, { Fragment } from 'react';
+import PropTypes from 'prop-types';
+import { observer, PropTypes as MobxTypes } from 'mobx-react';
+import noop from 'lodash/noop';
+import capitalize from 'lodash/capitalize';
+import cx from 'classnames';
+
+import styles from './index.scss';
+import Heading from 'components/layout/heading';
+import ExpressionTree from 'features/filters/containers/expression_tree';
+import Help from 'features/activation/components/index/help';
+import { SCOPES } from 'features/filters/constants';
+
+const FILTER_TYPES = [
+  'event',
+  'property',
+  'signed_up_at',
+];
+
+@observer
+export default class Activation extends React.Component {
+  static propTypes = {
+    segment: MobxTypes.observableObject.isRequired,
+    scope: PropTypes.oneOf(SCOPES).isRequired,
+    isCreate: PropTypes.bool,
+    onSave: PropTypes.func,
+    onCancel: PropTypes.func,
+    onDelete: PropTypes.func,
+  };
+
+  static defaultProps = {
+    isCreate: false,
+    onSave: noop,
+    onCancel: noop,
+    onDelete: noop,
+  };
+
+  constructor (props) {
+    super(props);
+
+    const { scope } = props;
+
+    this.state = {
+      stepsChanged: false,
+      scopeName: scope === 'group' ? 'account' : scope,
+    };
+  }
+
+  handleUpdate = () => {
+    this.setState({
+      stepsChanged: true,
+    })
+  };
+
+  renderHeading = () => {
+    const {
+      scopeName,
+      stepsChanged,
+    } = this.state;
+
+    const {
+      isCreate,
+      onSave,
+      onCancel,
+      onDelete,
+    } = this.props;
+
+    const saveButtonClasses = cx(styles.button, {
+      [styles.save]: stepsChanged,
+      [styles.disabled]: !stepsChanged,
+    });
+
+    return (
+      <Heading>
+        {`${capitalize(scopeName)} activation settings`}
+        <div className={styles.buttonsContainer}>
+          {
+            !isCreate && (
+              <a
+                className={cx(styles.button, styles.delete)}
+                onClick={onDelete}
+              >
+                Delete activation
+              </a>
+            )
+          }
+          <a
+            className={cx(styles.button, styles.cancel)}
+            onClick={onCancel}
+          >
+            Cancel
+          </a>
+          <a
+            className={saveButtonClasses}
+            onClick={stepsChanged ? onSave : noop}
+          >
+            Save settings
+          </a>
+        </div>
+      </Heading>
+    );
+  };
+
+  renderHeader = () => {
+    const {
+      scopeName,
+    } = this.state;
+
+    return (
+      <p className={styles.message}>
+        {`What conditions should an ${scopeName} meet to be considered an`}
+        <span className={styles.bold}>
+          {` activated ${scopeName}`}
+        </span>
+        ?
+      </p>
+    );
+  };
+
+  renderConditions = () => {
+    const {
+      scope,
+      segment,
+    } = this.props;
+
+    const filterTypes = [
+      ...FILTER_TYPES,
+    ];
+
+    if (scope === 'group') {
+      filterTypes.push('count');
+    }
+
+    return (
+      <div className={styles.conditions}>
+        <ExpressionTree
+          editable
+          scope={scope}
+          onUpdate={this.handleUpdate}
+          expressionTree={segment.filter}
+          options={{
+            scope,
+            filterTypes,
+            allowDelete: true,
+            operandSteps: true,
+            listHeader: this.renderHeader,
+          }}
+        />
+      </div>
+    );
+  };
+
+  render () {
+    const {
+      scopeName,
+    } = this.state;
+
+    return (
+      <Fragment>
+        { this.renderHeading() }
+        <div className={styles.content}>
+          { this.renderConditions() }
+          <Help scope={scopeName} />
+        </div>
+      </Fragment>
+    );
+  };
+}

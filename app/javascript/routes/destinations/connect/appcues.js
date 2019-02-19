@@ -40,7 +40,7 @@ export default class ConnectAppcues extends Component {
 
     return (
       <div>
-        <Heading><Link to="/destinations">Destinations</Link> / Connect to { readableName }</Heading>
+        <Heading><Link to="/destinations">Connections</Link> / Connect to { readableName }</Heading>
         <div className={ styles.content }>
           <div className={ styles.card }>
             <span className={ styles.description }>
