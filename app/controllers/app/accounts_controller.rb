@@ -99,16 +99,13 @@ module App
               value: true
             }
           ).all
+
+          @score_over_time = query.misc.score_over_time_for_account(@score.id, group_id)
         end
       end
 
       if @account
         @segments = @score.segments.where(id: @account[:segments].to_s.split(','))
-
-        # FIXME: this query hasn't been ported yet
-        ReportingDB::Connection.for_product(@score.product) do |db|
-          @score_over_time = db.score_over_time_for_account(@score.id, group_id)
-        end
       else
         render_error(status: 404, messages: ['Account not found.'])
       end

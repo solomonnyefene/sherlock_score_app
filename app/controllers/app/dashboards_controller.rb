@@ -15,9 +15,8 @@ module App
         new_accounts: default_segments['✨ New accounts']&.id,
       }
 
-      # FIXME: this query hasn't been ported yet
-      ReportingDB::Connection.for_product(@score.product)  do |db|
-        @over_time = db.score_over_time(@score.id, lookback: @score.lookback) || []
+      @score.product.query do |query|
+        @over_time = query.misc.score_over_time(@score.id, lookback: @score.lookback) || []
       end
 
       current_stats = @over_time.first || {}

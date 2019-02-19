@@ -113,16 +113,13 @@ module App
               value: true
             }
           ).all
+
+          @score_over_time = query.misc.score_over_time_for_user(@score.id, user_id)
         end
       end
 
       if @user
         @segments = @score.segments.where(id: @user[:segments].to_s.split(','))
-
-        # FIXME: this query hasn't been ported yet
-        ReportingDB::Connection.for_product(@score.product) do |db|
-          @score_over_time = db.score_over_time_for_user(@score.id, user_id)
-        end
       else
         render_error(status: 404, messages: ['User not found.'])
       end
