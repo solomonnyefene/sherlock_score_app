@@ -108,11 +108,11 @@ RSpec.describe FilterTree::ScoreFilter do
 
           context 'when the users have a score' do
             before do
-              user1.score(profile.id, raw_score: 1200, score: 0.5)
-              user2.score(profile.id, raw_score: 1200, score: 0.75)
+              user1.calculations(profile.id, raw_score: 1200, score: 0.5)
+              user2.calculations(profile.id, raw_score: 1200, score: 0.75)
 
               # explicit score of zero:
-              user3.score(profile.id, raw_score: 0, score: 0.0)
+              user3.calculations(profile.id, raw_score: 0, score: 0.0)
 
               # user4 has an implicit score of zero (no row in user_calculations)
             end
@@ -372,18 +372,18 @@ RSpec.describe FilterTree::ScoreFilter do
             context 'when the users have a score' do
               before do
                 # group1:
-                user1.score(profile.id, raw_score: 1200, score: 0.25)
-                user2.score(profile.id, raw_score: 1200, score: 0.75)
+                user1.calculations(profile.id, raw_score: 1200, score: 0.25)
+                user2.calculations(profile.id, raw_score: 1200, score: 0.75)
                 # user3 has implicit score of zero
 
                 # group2 (explicit score of zero):
-                user4.score(profile.id, raw_score: 0, score: 0.0)
+                user4.calculations(profile.id, raw_score: 0, score: 0.0)
 
                 # group3 (implicit score of zero)
                 # user5 has implicit score of zero
 
                 # group4:
-                user6.score(profile.id, raw_score: 23, score: 0.75)
+                user6.calculations(profile.id, raw_score: 23, score: 0.75)
                 # user7 has implicit score of zero, and isn't part of the scoring profile
 
                 # group5 has no users

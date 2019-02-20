@@ -451,21 +451,21 @@ RSpec.describe FilterTree::CountFilter do
                 # group1
                 user1
                   .events_by_day({ visited_site => [-1, -3, -7] })
-                  .score(score.id, raw_score: 2000, score: 0.75, last_seen: -1)
+                  .calculations(score.id, raw_score: 2000, score: 0.75, last_seen: -1)
 
                 user2
                   .events_by_day({ visited_site => 0 }) # no score, but did a scored event today so considered active
-                  .score(score.id, score: 0.0, last_seen: 0)
+                  .calculations(score.id, score: 0.0, last_seen: 0)
 
                 # group2
                 user3
                   .events_by_day({ visited_site => [-1] })
-                  .score(score.id, raw_score: 2000, score: 0.75, last_seen: -1)
+                  .calculations(score.id, raw_score: 2000, score: 0.75, last_seen: -1)
 
                 # group3
                 user4
                   .events_by_day({ visited_site => -30, 'signed up' => -1 })
-                  .score(score.id, score: 0.0, last_seen: -30)
+                  .calculations(score.id, score: 0.0, last_seen: -30)
 
                 # group4 has no users
               end

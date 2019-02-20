@@ -308,7 +308,7 @@ RSpec.describe Query::Users do
         end
 
         context 'when the user did an event yesterday' do
-          before { user.events_by_day(page_view: -1).profiles(profile).score(profile, score: 0.5, last_seen: -1) }
+          before { user.events_by_day(page_view: -1).profiles(profile).calculations(profile, score: 0.5, last_seen: -1) }
 
           it "yesterday's date" do
             expect(subject).to eq((Time.now.utc - 1.day).to_date)
@@ -364,7 +364,7 @@ RSpec.describe Query::Users do
 
         context 'when the user has a score' do
           before do
-            user.score(profile, {
+            user.calculations(profile, {
               raw_score: 1400,
               score: 1.0,
               score_yesterday: 0.5,
@@ -444,8 +444,8 @@ RSpec.describe Query::Users do
 
         context 'when the users are active' do
           before do
-            user1.score(profile.id, raw_score: 1200, score: 0.5, score_yesterday: 0.25, score_last_period: 0.125, score_change: 0.25)
-            user2.score(profile.id, raw_score: 1000, score: 0.25, score_yesterday: 0.375, score_last_period: 0, score_change: -0.125)
+            user1.calculations(profile.id, raw_score: 1200, score: 0.5, score_yesterday: 0.25, score_last_period: 0.125, score_change: 0.25)
+            user2.calculations(profile.id, raw_score: 1000, score: 0.25, score_yesterday: 0.375, score_last_period: 0, score_change: -0.125)
           end
 
           it 'is a list of active users' do
@@ -585,11 +585,11 @@ RSpec.describe Query::Users do
           before do
             user1
               .events_by_day(page_view: [0, -1, -3, -8], signed_up: -3)
-              .score(profile.id, raw_score: 1200, score: 0.5, score_yesterday: 0.25, score_last_period: 0.125, score_change: 0.25)
+              .calculations(profile.id, raw_score: 1200, score: 0.5, score_yesterday: 0.25, score_last_period: 0.125, score_change: 0.25)
 
             user2
               .events_by_day(page_view: -1)
-              .score(profile.id, raw_score: 1000, score: 0.25, score_yesterday: 0.375, score_last_period: 0, score_change: -0.125)
+              .calculations(profile.id, raw_score: 1000, score: 0.25, score_yesterday: 0.375, score_last_period: 0, score_change: -0.125)
           end
 
           context 'when counting page views' do
@@ -713,7 +713,7 @@ RSpec.describe Query::Users do
                 fixtures
                   .user('foo')
                   .events_by_day(page_view: -1)
-                  .score(profile.id, raw_score: 900, score: 0.125, score_yesterday: 0.0, score_last_period: 0.0, score_change: 0.125)
+                  .calculations(profile.id, raw_score: 900, score: 0.125, score_yesterday: 0.0, score_last_period: 0.0, score_change: 0.125)
               end
 
               it 'is omitted from results' do
@@ -804,10 +804,10 @@ RSpec.describe Query::Users do
             profile.weights(page_view: 1, signed_up: 2)
 
             user1
-              .score(profile.id, raw_score: 1200, score: 0.5, score_yesterday: 0.25, score_last_period: 0.125, score_change: 0.25)
+              .calculations(profile.id, raw_score: 1200, score: 0.5, score_yesterday: 0.25, score_last_period: 0.125, score_change: 0.25)
 
             user2
-              .score(profile.id, raw_score: 1000, score: 0.25, score_yesterday: 0.375, score_last_period: 0, score_change: -0.125)
+              .calculations(profile.id, raw_score: 1000, score: 0.25, score_yesterday: 0.375, score_last_period: 0, score_change: -0.125)
 
             user2.segment(profile, 1).segment(profile, 2)
 
@@ -974,8 +974,8 @@ RSpec.describe Query::Users do
 
         context 'when the users are active' do
           before do
-            user1.score(profile.id, raw_score: 1200, score: 0.5, score_yesterday: 0.25, score_last_period: 0.125, score_change: 0.25)
-            user2.score(profile.id, raw_score: 1000, score: 0.25, score_yesterday: 0.375, score_last_period: 0, score_change: -0.125)
+            user1.calculations(profile.id, raw_score: 1200, score: 0.5, score_yesterday: 0.25, score_last_period: 0.125, score_change: 0.25)
+            user2.calculations(profile.id, raw_score: 1000, score: 0.25, score_yesterday: 0.375, score_last_period: 0, score_change: -0.125)
           end
 
           it 'is a list of users' do
@@ -1156,8 +1156,8 @@ RSpec.describe Query::Users do
 
         context 'when the users are active' do
           before do
-            user1.score(profile.id, raw_score: 1200, score: 0.5, score_yesterday: 0.25, score_last_period: 0.125, score_change: 0.25)
-            user2.score(profile.id, raw_score: 1000, score: 0.25, score_yesterday: 0.375, score_last_period: 0, score_change: -0.125)
+            user1.calculations(profile.id, raw_score: 1200, score: 0.5, score_yesterday: 0.25, score_last_period: 0.125, score_change: 0.25)
+            user2.calculations(profile.id, raw_score: 1000, score: 0.25, score_yesterday: 0.375, score_last_period: 0, score_change: -0.125)
           end
 
           it 'is a list of users' do
@@ -1411,7 +1411,7 @@ RSpec.describe Query::Users do
               user1
                 .traits(created_at: '2018-12-29T00:12:58Z', email: 'foo@acme.com')
                 .events_by_day(page_view: -3, logged_out: -1)
-                .score(profile.id,
+                .calculations(profile.id,
                   last_seen: -3,
                   raw_score: 1200,
                   score: 0.125,
@@ -1423,7 +1423,7 @@ RSpec.describe Query::Users do
               user2
                 .traits(email: 'bar@acme.com', name: 'Bar')
                 .events_by_day(page_view: -1, logged_out: 0)
-                .score(profile.id,
+                .calculations(profile.id,
                   last_seen: -1,
                   raw_score: 1000,
                   score: 0.5,
@@ -1707,8 +1707,8 @@ RSpec.describe Query::Users do
 
         context 'when the users are part of a scoring profile and active' do
           before do
-            user1.profiles(profile).score(profile, score: 0.25, score_change: 0.25)
-            user2.profiles(profile).score(profile, score: 0.5, score_change: 0.125)
+            user1.profiles(profile).calculations(profile, score: 0.25, score_change: 0.25)
+            user2.profiles(profile).calculations(profile, score: 0.5, score_change: 0.125)
           end
 
           let(:user1_row) do

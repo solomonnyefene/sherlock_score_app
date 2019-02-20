@@ -1,0 +1,71 @@
+# The user score refresher is responsible for calculating and caching user scores
+# given event counts and weights.
+#
+# The scoring algorithm works by looking at event counts over some lookback period. Counts
+# in the period are multipled by the customer's chosen event weights and summed to get a raw
+# score for each user.
+#
+# The raw score then undergoes:
+# - censoring, to reduce the impact of outliers
+# - normalization, so that scores take on a value between 0 and 1
+#
+# Scores are multipled by 100 before being displayed to the customer. For example, a cached
+# score of 0.75 is displayed as 75.
+#
+# User scores are cached in `user_calculations` and over time calculations are cached
+# in `user_calculations_over_time`.
+#
+module Refreshers
+  class UserScore < Refreshers::Score
+    def self.refresh(score)
+      return unless score
+
+      ::Query::Connection.open(score.product.reporting_database) do |connection|
+        connection.transaction { new(score, connection).refresh }
+      end
+    end
+
+    def refresh
+      @score.transaction do
+        cache_event_weights
+
+        roll_off_historical_counts
+
+        delete_stale_scores
+        calculate_scores
+
+        delete_stale_scores_over_time
+        calculate_scores_over_time
+      end
+    end
+
+    def scope
+      'user'
+    end
+
+    private
+
+    def cache_event_weights
+      @connection.query('DELETE FROM event_weights WHERE profile_id = ?', @score.id)
+
+      return unless @score.event_weights.present?
+
+      placeholders = Array.new(@score.event_weights.length) { '(?,?,?)' }.join(', ')
+
+      values = @score.event_weights.flat_map do |pair|
+        name = pair[:filter][:event]
+        row = @connection.query('SELECT id FROM events WHERE name = ?', name).first
+        raise "No reporting DB event named '#{name}'" unless row
+
+        [row['id'], pair[:weight], @score.id]
+      end
+
+      @connection.query("INSERT INTO event_weights(event_id, weight, profile_id) VALUES #{placeholders}", *values)
+    end
+
+    def roll_off_historical_counts
+      # FIXME: also roll off counts for user_event_counts_by_{week,month,year}
+      @connection.query('DELETE FROM user_event_counts_by_day WHERE days_since_epoch < ?', today - MAX_LOOKBACK)
+    end
+  end
+end

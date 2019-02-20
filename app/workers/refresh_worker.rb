@@ -8,7 +8,8 @@ class RefreshWorker
     return unless score&.account&.subscription&.in_good_standing?
 
     Refreshers::ProfileUsers.refresh(score)
-    Refreshers::Score.refresh(score)
+    Refreshers::UserScore.refresh(score)
+    Refreshers::GroupScore.refresh(score)
     Refreshers::Segment.refresh_all(score.segments)
 
     IntegrationRunnerWorker.perform_async(score_id)

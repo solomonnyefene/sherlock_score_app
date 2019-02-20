@@ -7,9 +7,11 @@ class GroupAssociationWorker
 
     Refreshers::UserGroups.refresh(product)
 
-    if options['refresh']
-      product.scores.pluck(:id).each do |score_id|
-        RefreshWorker.perform_async(score_id)
+    product.scores.each do |score|
+      if options['refresh']
+        RefreshWorker.perform_async(score.id)
+      else
+        Refreshers::GroupScore.refresh(score)
       end
     end
   end

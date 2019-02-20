@@ -531,19 +531,19 @@ RSpec.describe 'POST /webhooks/slack/action' do
           })
 
         user1
-          .score(score.id, raw_score: 900, score: 0.125, score_yesterday: 0.0, score_last_period: 0.375, score_change: 0.125)
+          .calculations(score.id, raw_score: 900, score: 0.125, score_yesterday: 0.0, score_last_period: 0.375, score_change: 0.125)
           .events_by_day({
             'visited site' => [0, -1, -2, -3, -90]
           })
 
         user2
-          .score(score.id, raw_score: 1200, score: 0.25, score_yesterday: 0.125, score_last_period: 0.25, score_change: -0.125)
+          .calculations(score.id, raw_score: 1200, score: 0.25, score_yesterday: 0.125, score_last_period: 0.25, score_change: -0.125)
           .events_by_day({
             'visited site' => -3
           })
 
         user3
-          .score(score.id, raw_score: 1200, score: 0.75, score_yesterday: 0.25, score_last_period: 0.0, score_change: 0.5)
+          .calculations(score.id, raw_score: 1200, score: 0.75, score_yesterday: 0.25, score_last_period: 0.0, score_change: 0.5)
           .events_by_day({
             'visited site' => -1
           })
@@ -669,7 +669,7 @@ RSpec.describe 'POST /webhooks/slack/action' do
         .user('alice@example.com', id = 1)
         .traits(email: 'alice@example.com')
         .profiles(score.id)
-        .score(score.id, score: 0.75, score_yesterday: 0.5, score_change: 0.25)
+        .calculations(score.id, score: 0.75, score_yesterday: 0.5, score_change: 0.25)
     end
 
     let!(:user2) do
@@ -677,7 +677,7 @@ RSpec.describe 'POST /webhooks/slack/action' do
         .user('bob@example.com', id = 2)
         .traits(name: 'Bob Foobar')
         .profiles(score.id)
-        .score(score.id, score: 0.5, score_yesterday: 0.125, score_change: 0.375)
+        .calculations(score.id, score: 0.5, score_yesterday: 0.125, score_change: 0.375)
     end
 
     let!(:group1) do
