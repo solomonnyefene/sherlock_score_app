@@ -251,7 +251,7 @@ module Query
     def joins
       joins = []
 
-      if include?(:score, :score_yesterday, :score_last_period, :score_change, :last_seen, :last_seen_days_ago)
+      if options?(:active) || include?(:score, :score_yesterday, :score_last_period, :score_change, :last_seen, :last_seen_days_ago)
         @args << @options[:profile_id]
         joins << %(
           LEFT JOIN group_calculations
@@ -260,7 +260,7 @@ module Query
         )
       end
 
-      if include?(*FIELDS_THAT_NEED_USERS) || options?(:active, :profile_only) || user_scoped_name?
+      if include?(*FIELDS_THAT_NEED_USERS) || options?(:profile_only) || user_scoped_name?
         user_summary = UserSummary.new(
           profile_only: @options[:profile_only],
           profile_id: @options[:profile_id],
@@ -276,7 +276,7 @@ module Query
             total_users: include?(:total_users),
             profile_users: include?(:profile_users) || options?(:profile_only, :new),
             new_users: include?(:new_users) || @options[:new],
-            active_users: include?(:active_users, :active_user_percentage) || @options[:active],
+            active_users: include?(:active_users, :active_user_percentage),
             active_users_yesterday: include?(:active_users_yesterday, :active_user_percentage_yesterday),
             name: user_scoped_name? && (include?(:name) || @options[:matches]),
             total_score: include?(:total_score),
@@ -432,9 +432,7 @@ module Query
         where << 'NOT IFNULL(blacklisted_groups.group_id, FALSE)'
       end
 
-      # FIXME: groups should be considered active if they have a score > 0 or were last seen today
-      where << 'user_summary.active_users > 0' if @options[:active]
-
+      where << "(#{active?})" if @options[:active]
       where << 'user_summary.profile_users > 0' if @options[:profile_only]
 
       if @options[:new]
@@ -485,6 +483,13 @@ module Query
       return unless @options[:group_id]
 
       "AND group_id #{is_in(@options[:group_id])}"
+    end
+
+    def active?
+      # a group is considered active if:
+      # - they have a non-zero score (i.e. did a scored event within the lookback period), OR
+      # - they've done a scored event today
+      "IFNULL(group_calculations.score > 0, FALSE) || group_calculations.last_seen = #{today}"
     end
 
     def activation
