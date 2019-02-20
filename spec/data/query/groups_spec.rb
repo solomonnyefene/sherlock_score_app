@@ -299,10 +299,10 @@ RSpec.describe Query::Groups do
 
                 context 'when the users are active' do
                   before do
-                    user1.score(profile, raw_score: 1400, score: 0.25, score_yesterday: 0.5, score_last_period: 0.0, score_change: -0.25)
-                    user2.score(profile, raw_score: 1200, score: 0.75, score_yesterday: 0.25, score_last_period: 0.25, score_change: 0.5)
-                    user3.score(profile, raw_score: 0, score: 0.0, score_yesterday: 0.0, score_last_period: 0.25, score_change: 0.0)
-                    user4.score(profile, raw_score: 1400, score: 0.125, score_yesterday: 0.0, score_last_period: 0.0, score_change: -0.125)
+                    user1.calculations(profile, raw_score: 1400, score: 0.25, score_yesterday: 0.5, score_last_period: 0.0, score_change: -0.25)
+                    user2.calculations(profile, raw_score: 1200, score: 0.75, score_yesterday: 0.25, score_last_period: 0.25, score_change: 0.5)
+                    user3.calculations(profile, raw_score: 0, score: 0.0, score_yesterday: 0.0, score_last_period: 0.25, score_change: 0.0)
+                    user4.calculations(profile, raw_score: 1400, score: 0.125, score_yesterday: 0.0, score_last_period: 0.0, score_change: -0.125)
 
                     group1
                       .segment(profile, 23)
@@ -619,10 +619,10 @@ RSpec.describe Query::Groups do
 
                 context 'when the users are active' do
                   before do
-                    user1.score(profile, score: 0.25)
-                    user2.score(profile, score: 0.75)
-                    user3.score(profile, score: 0.0)
-                    user4.score(profile, score: 0.125)
+                    user1.calculations(profile, score: 0.25)
+                    user2.calculations(profile, score: 0.75)
+                    user3.calculations(profile, score: 0.0)
+                    user4.calculations(profile, score: 0.125)
                   end
 
                   let(:group1_row) do
@@ -1009,19 +1009,19 @@ RSpec.describe Query::Groups do
             before do
               user1
                 .events_by_day(page_view: [0, -1, -3, -8], signed_up: 0)
-                .score(profile.id, raw_score: 1200, score: 0.5, score_yesterday: 0.25, score_last_period: 0.125, score_change: 0.25)
+                .calculations(profile.id, raw_score: 1200, score: 0.5, score_yesterday: 0.25, score_last_period: 0.125, score_change: 0.25)
 
               user2
                 .events_by_day(page_view: -1)
-                .score(profile.id, raw_score: 1000, score: 0.25, score_yesterday: 0.375, score_last_period: 0, score_change: -0.125)
+                .calculations(profile.id, raw_score: 1000, score: 0.25, score_yesterday: 0.375, score_last_period: 0, score_change: -0.125)
 
               user3
                 .events_by_day(page_view: [-1, -2, -3], signed_up: 0)
-                .score(profile.id, raw_score: 1000, score: 0.25, score_yesterday: 0.375, score_last_period: 0, score_change: -0.125)
+                .calculations(profile.id, raw_score: 1000, score: 0.25, score_yesterday: 0.375, score_last_period: 0, score_change: -0.125)
 
               user4
                 .events_by_day(signed_up: 0)
-                .score(profile.id, raw_score: 2000, score: 1.0, score_yesterday: 1.0, score_last_period: 1.0, score_change: 0.0)
+                .calculations(profile.id, raw_score: 2000, score: 1.0, score_yesterday: 1.0, score_last_period: 1.0, score_change: 0.0)
             end
 
             context 'when the users do not belong to the profile' do
@@ -1277,8 +1277,8 @@ RSpec.describe Query::Groups do
 
           context'when the users are active' do
             before do
-              user1.profiles(profile).score(profile, raw_score: 1000, score: 1.0)
-              user2.profiles(profile).score(profile, raw_score: 500, score: 0.5)
+              user1.profiles(profile).calculations(profile, raw_score: 1000, score: 1.0)
+              user2.profiles(profile).calculations(profile, raw_score: 500, score: 0.5)
             end
 
             it 'is the number of active users' do
@@ -1504,9 +1504,9 @@ RSpec.describe Query::Groups do
 
             context 'when the users are active' do
               before do
-                user1.events_by_day(page_view: -5).score(profile, score: 0.5, last_seen: -5)
+                user1.events_by_day(page_view: -5).calculations(profile, score: 0.5, last_seen: -5)
                 user2.events_by_day(page_view: -2) # not part of the profile!
-                user3.events_by_day(page_view: -3).score(profile, score: 0.5, last_seen: -3)
+                user3.events_by_day(page_view: -3).calculations(profile, score: 0.5, last_seen: -3)
 
                 profile.weights(page_view: 10)
               end
@@ -1556,28 +1556,28 @@ RSpec.describe Query::Groups do
           fixtures
             .user('foo@acme.com')
             .profiles(profile)
-            .score(profile, raw_score: 1400, score: 0.25, score_yesterday: 0.5, score_last_period: 0.0, score_change: -0.25)
+            .calculations(profile, raw_score: 1400, score: 0.25, score_yesterday: 0.5, score_last_period: 0.0, score_change: -0.25)
         end
 
         let!(:user2) do
           fixtures
             .user('bar@acme.com')
             .profiles(profile)
-            .score(profile, raw_score: 1200, score: 0.75, score_yesterday: 0.25, score_last_period: 0.25, score_change: 0.5)
+            .calculations(profile, raw_score: 1200, score: 0.75, score_yesterday: 0.25, score_last_period: 0.25, score_change: 0.5)
         end
 
         let!(:user3) do
           fixtures
             .user('qux@acme.com')
             .profiles(profile)
-            .score(profile, raw_score: 0, score: 0.0, score_yesterday: 0.0, score_last_period: 0.25, score_change: 0.0)
+            .calculations(profile, raw_score: 0, score: 0.0, score_yesterday: 0.0, score_last_period: 0.25, score_change: 0.0)
         end
 
         let!(:user4) do
           fixtures
             .user('abc@xyz.com')
             .profiles(profile)
-            .score(profile, raw_score: 1400, score: 0.125, score_yesterday: 0.0, score_last_period: 0.0, score_change: -0.125)
+            .calculations(profile, raw_score: 1400, score: 0.125, score_yesterday: 0.0, score_last_period: 0.0, score_change: -0.125)
         end
 
         context 'when there are no groups' do
@@ -1747,8 +1747,8 @@ RSpec.describe Query::Groups do
 
           context 'when the users are active' do
             before do
-              user1.score(profile.id, raw_score: 1200, score: 0.5, score_yesterday: 0.25, score_last_period: 0.125, score_change: 0.25)
-              user2.score(profile.id, raw_score: 1000, score: 0.25, score_yesterday: 0.375, score_last_period: 0, score_change: -0.125)
+              user1.calculations(profile.id, raw_score: 1200, score: 0.5, score_yesterday: 0.25, score_last_period: 0.125, score_change: 0.25)
+              user2.calculations(profile.id, raw_score: 1000, score: 0.25, score_yesterday: 0.375, score_last_period: 0, score_change: -0.125)
             end
 
             it 'is a list of groups' do
@@ -1923,28 +1923,28 @@ RSpec.describe Query::Groups do
           fixtures
             .user('foo@acme.com')
             .profiles(profile)
-            .score(profile, raw_score: 1400, score: 0.25, score_yesterday: 0.5, score_last_period: 0.0, score_change: -0.25)
+            .calculations(profile, raw_score: 1400, score: 0.25, score_yesterday: 0.5, score_last_period: 0.0, score_change: -0.25)
         end
 
         let!(:user2) do
           fixtures
             .user('bar@acme.com')
             .profiles(profile)
-            .score(profile, raw_score: 1200, score: 0.75, score_yesterday: 0.25, score_last_period: 0.25, score_change: 0.5)
+            .calculations(profile, raw_score: 1200, score: 0.75, score_yesterday: 0.25, score_last_period: 0.25, score_change: 0.5)
         end
 
         let!(:user3) do
           fixtures
             .user('qux@acme.com')
             .profiles(profile)
-            .score(profile, raw_score: 0, score: 0.0, score_yesterday: 0.0, score_last_period: 0.25, score_change: 0.0)
+            .calculations(profile, raw_score: 0, score: 0.0, score_yesterday: 0.0, score_last_period: 0.25, score_change: 0.0)
         end
 
         let!(:user4) do
           fixtures
             .user('abc@xyz.com')
             .profiles(profile)
-            .score(profile, raw_score: 1400, score: 0.125, score_yesterday: 0.0, score_last_period: 0.0, score_change: -0.125)
+            .calculations(profile, raw_score: 1400, score: 0.125, score_yesterday: 0.0, score_last_period: 0.0, score_change: -0.125)
         end
 
         context 'when there are no groups' do
@@ -2125,28 +2125,28 @@ RSpec.describe Query::Groups do
           fixtures
             .user('foo@acme.com')
             .profiles(profile)
-            .score(profile, raw_score: 1400, score: 0.25, score_yesterday: 0.5, score_last_period: 0.0, score_change: -0.25)
+            .calculations(profile, raw_score: 1400, score: 0.25, score_yesterday: 0.5, score_last_period: 0.0, score_change: -0.25)
         end
 
         let!(:user2) do
           fixtures
             .user('bar@acme.com')
             .profiles(profile)
-            .score(profile, raw_score: 1200, score: 0.75, score_yesterday: 0.25, score_last_period: 0.25, score_change: 0.5)
+            .calculations(profile, raw_score: 1200, score: 0.75, score_yesterday: 0.25, score_last_period: 0.25, score_change: 0.5)
         end
 
         let!(:user3) do
           fixtures
             .user('qux@acme.com')
             .profiles(profile)
-            .score(profile, raw_score: 0, score: 0.0, score_yesterday: 0.0, score_last_period: 0.25, score_change: 0.0)
+            .calculations(profile, raw_score: 0, score: 0.0, score_yesterday: 0.0, score_last_period: 0.25, score_change: 0.0)
         end
 
         let!(:user4) do
           fixtures
             .user('abc@xyz.com')
             .profiles(profile)
-            .score(profile, raw_score: 1400, score: 0.125, score_yesterday: 0.0, score_last_period: 0.0, score_change: -0.125)
+            .calculations(profile, raw_score: 1400, score: 0.125, score_yesterday: 0.0, score_last_period: 0.0, score_change: -0.125)
         end
 
         context 'when there are no groups' do

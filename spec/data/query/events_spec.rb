@@ -76,16 +76,16 @@ RSpec.describe Query::Events do
               user1
                 .events_by_day(page_view: [0, -1, -2, -3, -7, -8])
                 .events_all_time(page_view: 6)
-                .score(profile, score: 1.0)
+                .calculations(profile, score: 1.0)
 
               user2
                 .events_by_day(page_view: [0])
                 .events_all_time(page_view: 1)
-                .score(profile, score: 0.5)
+                .calculations(profile, score: 0.5)
 
               user3
                 .events_all_time(page_view: 2)
-                .score(profile, score: 0.0)
+                .calculations(profile, score: 0.0)
             end
 
             context 'when the users are not part of the profile' do
@@ -376,7 +376,7 @@ RSpec.describe Query::Events do
                   page_view: 6,
                   ran_report: 1
                 )
-                .score(profile, score: 1.0, last_seen: -1)
+                .calculations(profile, score: 1.0, last_seen: -1)
 
               user2
                 .events_by_day(
@@ -388,7 +388,7 @@ RSpec.describe Query::Events do
                   ran_report: 2,
                   signed_up: 10
                 )
-                .score(profile, score: 0.5, last_seen: 0)
+                .calculations(profile, score: 0.5, last_seen: 0)
 
               user3
                 .events_by_day(
@@ -400,7 +400,7 @@ RSpec.describe Query::Events do
                   ran_report: 3,
                   signed_up: 4
                 )
-                .score(profile, score: 0.0, last_seen: 0)
+                .calculations(profile, score: 0.0, last_seen: 0)
 
               user4
                 .events_all_time(page_view: 100, ran_report: 100)

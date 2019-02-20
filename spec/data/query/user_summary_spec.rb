@@ -65,17 +65,17 @@ RSpec.describe Query::UserSummary do
             user1
               .events_by_day(page_view: [-1, -3, -8], signed_up: 0)
               .events_all_time(page_view: 3, signed_up: 1, ran_report: 10)
-              .score(profile, score: 1.0, score_yesterday: 0.0)
+              .calculations(profile, score: 1.0, score_yesterday: 0.0)
 
             user2
               .events_by_day(ran_report: -8)
               .events_all_time(ran_report: 1)
-              .score(profile, score: 0.0, score_yesterday: 0.25)
+              .calculations(profile, score: 0.0, score_yesterday: 0.25)
 
             user3
               .events_by_day(page_view: 0)
               .events_all_time(page_view: 1)
-              .score(profile, score: 0.5, score_yesterday: 0.0)
+              .calculations(profile, score: 0.5, score_yesterday: 0.0)
 
             user4
               .events_by_day(page_view: [0, -1, -30])
@@ -258,8 +258,8 @@ RSpec.describe Query::UserSummary do
 
           context 'when some users are active' do
             before do
-              user1.score(profile.id, raw_score: 1200, score: 0.125, score_yesterday: 0.25, score_last_period: 0.125, score_change: -0.125)
-              user2.score(profile.id, raw_score: 1000, score: 0.5, score_yesterday: 0.375, score_last_period: 0, score_change: 0.125)
+              user1.calculations(profile.id, raw_score: 1200, score: 0.125, score_yesterday: 0.25, score_last_period: 0.125, score_change: -0.125)
+              user2.calculations(profile.id, raw_score: 1000, score: 0.5, score_yesterday: 0.375, score_last_period: 0, score_change: 0.125)
             end
 
             it 'is the number of users' do

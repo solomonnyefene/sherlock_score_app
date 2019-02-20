@@ -116,29 +116,29 @@ RSpec.describe Query::GroupSummary do
               before do
                 # group1:
                 user1
-                  .score(profile, score: 0.5, score_yesterday: 0.0, last_seen: 0)
+                  .calculations(profile, score: 0.5, score_yesterday: 0.0, last_seen: 0)
                   .events_by_day(page_view: [0, -1, -3])
                   .events_all_time(page_view: 10, ran_report: 10, signed_up: 10)
                 user2
-                  .score(profile, score: 0.25, score_yesterday: 0.125, last_seen: -1)
+                  .calculations(profile, score: 0.25, score_yesterday: 0.125, last_seen: -1)
                   .events_by_day(ran_report: -1)
                   .events_all_time(page_view: 10)
 
                 # group2:
                 user3
-                  .score(profile, score: 0.0, score_yesterday: 0.0)
+                  .calculations(profile, score: 0.0, score_yesterday: 0.0)
                   .events_by_day(page_view: -1, ran_report: -1, signed_up: -1, last_seen: -1)
                   .events_all_time(page_view: 1, ran_report: 1, signed_up: 1)
                 user4
-                  .score(profile, score: 0.0, score_yesterday: 0.125)
+                  .calculations(profile, score: 0.0, score_yesterday: 0.125)
 
                 # group3:
                 user5
-                  .score(profile, score: 0.125, score_yesterday: 1.0, last_seen: -1)
+                  .calculations(profile, score: 0.125, score_yesterday: 1.0, last_seen: -1)
                   .events_by_day(page_view: -1, signed_up: -1)
                   .events_all_time(page_view: 1, ran_report: 1, signed_up: 1)
                 user6
-                  .score(profile, score: 0.0, score_yesterday: 0.75, last_seen: 0)
+                  .calculations(profile, score: 0.0, score_yesterday: 0.75, last_seen: 0)
                   .events_by_day(page_view: -1, ran_report: -1, signed_up: [0, -8])
                   .events_all_time(page_view: 10, ran_report: 10, signed_up: 10)
               end
@@ -368,7 +368,7 @@ RSpec.describe Query::GroupSummary do
                 end
 
                 context 'when a group is active' do
-                  before { user3.score(profile, score: 0.5) } # => only group2 is active
+                  before { user3.calculations(profile, score: 0.5) } # => only group2 is active
 
                   it 'is the number of active groups' do
                     expect(subject).to eq 1

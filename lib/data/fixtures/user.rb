@@ -81,16 +81,16 @@ module Fixtures
       self
     end
 
-    def score(profile, score:, raw_score: 0, score_yesterday: 0.0, score_last_period: 0.0, score_change: 0.0, last_seen: nil)
+    def calculations(profile, **calculations)
+      if calculations[:last_seen]
+        # for convenience, let last_seen be a relative offset to today
+        calculations[:last_seen] += today
+      end
+
       @factory.insert(:user_calculations, {
         profile_id: @factory.profile(profile).id,
         user_id: @id,
-        last_seen: last_seen ? today + last_seen : last_seen,
-        raw_score: raw_score,
-        score: score,
-        score_yesterday: score_yesterday,
-        score_last_period: score_last_period,
-        score_change: score_change,
+        **calculations
       })
       self
     end
