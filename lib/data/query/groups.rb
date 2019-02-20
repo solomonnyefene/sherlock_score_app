@@ -432,7 +432,9 @@ module Query
         where << 'NOT IFNULL(blacklisted_groups.group_id, FALSE)'
       end
 
+      # FIXME: groups should be considered active if they have a score > 0 or were last seen today
       where << 'user_summary.active_users > 0' if @options[:active]
+
       where << 'user_summary.profile_users > 0' if @options[:profile_only]
 
       if @options[:new]
