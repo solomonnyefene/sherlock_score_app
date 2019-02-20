@@ -152,11 +152,11 @@ CREATE TABLE user_calculations (
   profile_id INT NOT NULL,
   user_id INT NOT NULL,
   last_seen INT DEFAULT NULL,
-  raw_score INT NOT NULL,
-  score FLOAT NOT NULL,
-  score_yesterday FLOAT NOT NULL,
-  score_last_period FLOAT NOT NULL,
-  score_change FLOAT NOT NULL,
+  raw_score INT DEFAULT NULL,
+  score FLOAT DEFAULT NULL,
+  score_yesterday FLOAT DEFAULT NULL,
+  score_last_period FLOAT DEFAULT NULL,
+  score_change FLOAT DEFAULT NULL,
   PRIMARY KEY (profile_id, user_id)
 ) ENGINE=MyISAM;
 
@@ -164,11 +164,11 @@ CREATE TABLE group_calculations (
   profile_id INT NOT NULL,
   group_id INT NOT NULL,
   last_seen INT DEFAULT NULL,
-  raw_score INT NOT NULL,
-  score FLOAT NOT NULL,
-  score_yesterday FLOAT NOT NULL,
-  score_last_period FLOAT NOT NULL,
-  score_change FLOAT NOT NULL,
+  raw_score INT DEFAULT NULL,
+  score FLOAT DEFAULT NULL,
+  score_yesterday FLOAT DEFAULT NULL,
+  score_last_period FLOAT DEFAULT NULL,
+  score_change FLOAT DEFAULT NULL,
   PRIMARY KEY (profile_id, group_id)
 ) ENGINE=MyISAM;
 
