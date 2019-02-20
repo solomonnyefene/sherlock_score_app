@@ -208,7 +208,7 @@ RSpec.describe Query::Misc do
 
         context 'when the user is active' do
           before do
-            user.score_over_time(profile,
+            user.calculations_over_time(profile,
               {days_ago: 0, raw_score: 1200, score: 0.1}, # today's data is not included
               {days_ago: -1, raw_score: 1000, score: 0.125 },
               {days_ago: -2, raw_score: 2000, score: 0.25 },
@@ -283,14 +283,14 @@ RSpec.describe Query::Misc do
 
           context 'when the users are active' do
             before do
-              user1.score_over_time(profile,
+              user1.calculations_over_time(profile,
                 {days_ago: 0, raw_score: 1200, score: 0.1}, # today's data is not included
                 {days_ago: -1, raw_score: 1000, score: 0.125 },
                 {days_ago: -2, raw_score: 2000, score: 0.25 },
                 {days_ago: -3, raw_score: 0, score: 0 },
               )
 
-              user2.score_over_time(profile,
+              user2.calculations_over_time(profile,
                 {days_ago: -1, raw_score: 3000, score: 0.375 },
                 {days_ago: -2, raw_score: 0, score: 0 },
                 {days_ago: -3, raw_score: 1000, score: 0.125 },
@@ -385,14 +385,14 @@ RSpec.describe Query::Misc do
 
       context 'when the users are active' do
         before do
-          user1.score_over_time(profile,
+          user1.calculations_over_time(profile,
             {days_ago: 0, raw_score: 1200, score: 0.1}, # today's data is not included
             {days_ago: -1, raw_score: 1000, score: 0.125 },
             {days_ago: -2, raw_score: 2000, score: 0.25 },
             {days_ago: -3, raw_score: 0, score: 0 },
           )
 
-          user2.score_over_time(profile,
+          user2.calculations_over_time(profile,
             {days_ago: -1, raw_score: 3000, score: 0.375 },
             {days_ago: -2, raw_score: 0, score: 0 },
             {days_ago: -3, raw_score: 1000, score: 0.125 },

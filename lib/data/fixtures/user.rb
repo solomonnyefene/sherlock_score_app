@@ -95,8 +95,8 @@ module Fixtures
       self
     end
 
-    def score_over_time(profile, *over_time)
-      rows = over_time.map do |row|
+    def calculations_over_time(profile, *calculations_by_day)
+      rows = calculations_by_day.map do |row|
         days_ago = row[:days_ago]
         unless days_ago.is_a?(Integer) && days_ago <= 0
           raise 'invalid score over time: expected relative days_ago (int <= 0)', ArgumentError
