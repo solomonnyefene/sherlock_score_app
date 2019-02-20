@@ -86,7 +86,7 @@ class Segment < ApplicationRecord
     end
   end
 
-  def self.create_defaults_for(score)
+  def self.defaults_for(score)
     [
       {
         name: '✨ New accounts',
@@ -573,12 +573,12 @@ class Segment < ApplicationRecord
           ]
         }
       }
-    ].each do |default|
-      create(
-        status: :completed,
-        status_changed_at: Time.current,
-        **default
-      )
+    ]
+  end
+
+  def self.create_defaults_for(score)
+    defaults_for(score).each do |default|
+      create(**default)
     end
   end
 
