@@ -222,7 +222,7 @@ module Query
         select << if activation
                     completed_steps = activation_steps.map { |step| "CAST(#{step} AS UNSIGNED)" }.join(' + ')
 
-                    "(#{completed_steps}) / #{activation_steps.length} AS activation_rate"
+                    "ROUND((#{completed_steps}) / #{activation_steps.length}, 2) AS activation_rate"
                   else
                     "0.0 AS activation_rate"
                   end
