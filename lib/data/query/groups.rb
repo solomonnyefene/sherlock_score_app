@@ -10,6 +10,8 @@ module Query
       event_count
       activation_steps
       activation_rate
+      last_seen
+      last_seen_days_ago
     ].freeze
 
     FIELDS_THAT_NEED_USERS = %i[
@@ -27,8 +29,6 @@ module Query
       total_score
       total_score_yesterday
       first_seen
-      last_seen
-      last_seen_days_ago
     ].freeze
 
     def defaults
@@ -190,8 +190,22 @@ module Query
       if include?(:first_seen)
         select << "IFNULL(#{tenure('created_at_trait.value')}, user_summary.first_seen) AS first_seen"
       end
-      select << 'user_summary.last_seen' if include?(:last_seen)
-      select << 'user_summary.last_seen_days_ago' if include?(:last_seen_days_ago)
+
+      if include?(:last_seen)
+        select << %(
+          DATE(
+            CONVERT_TZ(
+              FROM_UNIXTIME(group_calculations.last_seen * 86400),
+              @@global.time_zone,
+              '+00:00'
+            )
+          ) AS last_seen
+        )
+      end
+
+      if include?(:last_seen_days_ago)
+        select << "(#{today} - group_calculations.last_seen) AS last_seen_days_ago"
+      end
 
       select << 'group_segments.segments' if include?(:segments)
 
@@ -238,6 +252,15 @@ module Query
     def joins
       joins = []
 
+      if include?(:last_seen, :last_seen_days_ago)
+        @args << @options[:profile_id]
+        joins << %(
+          LEFT JOIN group_calculations
+            ON group_calculations.group_id = groups.id
+           AND group_calculations.profile_id = ?
+        )
+      end
+
       if include?(*FIELDS_THAT_NEED_USERS) || options?(:active, :profile_only) || user_scoped_name?
         user_summary = UserSummary.new(
           profile_only: @options[:profile_only],
@@ -262,9 +285,7 @@ module Query
             avg_score: include?(:score, :score_change),
             avg_score_yesterday: include?(:score_yesterday, :score_change),
             avg_score_last_period: include?(:score_last_period),
-            first_seen: include?(:first_seen),
-            last_seen: include?(:last_seen),
-            last_seen_days_ago: include?(:last_seen_days_ago)
+            first_seen: include?(:first_seen)
           }
         )
 

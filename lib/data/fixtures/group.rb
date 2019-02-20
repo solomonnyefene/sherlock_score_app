@@ -67,5 +67,12 @@ module Fixtures
       @factory.insert(:group_calculations_over_time, *rows)
       self
     end
+
+    private
+
+    def today
+      # the number of days since epoch (1970-01-01) in the specified timezone
+      @today ||= Time.utc(*@factory.timezone.now.to_a).to_i / 86_400
+    end
   end
 end
