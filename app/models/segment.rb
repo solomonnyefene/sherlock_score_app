@@ -322,6 +322,25 @@ class Segment < ApplicationRecord
         }
       },
       {
+        name: 'Activated accounts',
+        score_id: score.id,
+        product_id: score.product.id,
+        default: true,
+        scope: 'account',
+        filter_definition: {
+          type: 'and',
+          operands: [
+            {
+              negate: false,
+              score_id: score.id,
+              comparison_mode: 'equals',
+              comparison_string: 100,
+              type: 'activation_rate'
+            }
+          ]
+        }
+      },
+      {
         name: '✨ New users',
         score_id: score.id,
         product_id: score.product.id,
@@ -531,6 +550,25 @@ class Segment < ApplicationRecord
               },
               score_id: score.id,
               type: 'last_active'
+            }
+          ]
+        }
+      },
+      {
+        name: 'Activated users',
+        score_id: score.id,
+        product_id: score.product.id,
+        default: true,
+        scope: 'user',
+        filter_definition: {
+          type: 'and',
+          operands: [
+            {
+              negate: false,
+              score_id: score.id,
+              comparison_mode: 'equals',
+              comparison_string: 100,
+              type: 'activation_rate'
             }
           ]
         }
