@@ -24,6 +24,8 @@ class Segment < ApplicationRecord
   scope :default, -> { where(default: true) }
   scope :custom, -> { where(default: false) }
 
+  scope :with_activation_rate, -> { where('filter_definition LIKE "%activation_rate%"') }
+
   def config
     filter_definition.to_h.deep_symbolize_keys
   end
