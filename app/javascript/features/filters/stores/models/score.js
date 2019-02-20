@@ -5,7 +5,7 @@ import {
   DEFAULT_SCORE_FILTER_COMPARISON_MODE, DEFAULT_NUMERIC_COMPARISON_STRING,
   DEFAULT_COMPARISON_RANGE_MIN, DEFAULT_COMPARISON_RANGE_MAX,
 } from 'features/filters/constants/defaults';
-import { NUMERIC_MODES } from 'features/filters/constants/comparison_modes';
+import { NUMERIC_COMPARISON_MODES } from 'features/filters/constants/comparison_modes';
 import ScoresStore from 'features/score/stores/stores';
 
 class Score extends Model {
@@ -37,7 +37,7 @@ class Score extends Model {
   }
 
   @computed get hasValidComparisonMode () {
-    return !!find(NUMERIC_MODES, { key: this.comparisonMode });
+    return !!find(NUMERIC_COMPARISON_MODES, { key: this.comparisonMode });
   }
 
   @computed get hasValidComparisonString () {
@@ -73,7 +73,7 @@ class Score extends Model {
   }
 
   @computed get comparisonModeDefinition () {
-    return find(NUMERIC_MODES, { key: this.comparisonMode, });
+    return find(NUMERIC_COMPARISON_MODES, { key: this.comparisonMode, });
   }
 
   @computed get hasValidNegate () {
