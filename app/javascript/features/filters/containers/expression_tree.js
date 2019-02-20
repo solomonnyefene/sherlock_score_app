@@ -25,6 +25,7 @@ const TYPES = {
   last_active: Node,
   group_trait: Node,
   count: Node,
+  activation_rate: Node,
 };
 
 @injectStores(stores)

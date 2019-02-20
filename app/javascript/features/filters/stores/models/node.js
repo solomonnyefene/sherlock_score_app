@@ -7,6 +7,7 @@ import Score from './score';
 import Count from './count';
 import SignedUpAt from './signed_up_at';
 import LastActive from './last_active';
+import ActivationRate from './activation_rate';
 import { AND, OR, } from '../../constants';
 
 const FILTER_TYPES = {
@@ -18,6 +19,7 @@ const FILTER_TYPES = {
   last_active: LastActive,
   group_trait: Property,
   count: Count,
+  activation_rate: ActivationRate,
 };
 
 const VALID_NODE_TYPES = Object.keys(FILTER_TYPES).concat([AND, OR]);
