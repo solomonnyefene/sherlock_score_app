@@ -117,3 +117,10 @@ export const GROUPED_NUMERIC_COMPARISON_MODES = [
     options: NUMERIC_MODES.map(({ key, label }) => ({ value: key, label })),
   }
 ];
+
+export const ONLY_NUMERIC_COMPARISON_MODES = [
+  {
+    label: 'Numeric',
+    options: NUMERIC_MODES.map(({ key, label }) => ({ value: key, label })),
+  }
+];
