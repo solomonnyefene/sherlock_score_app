@@ -92,6 +92,7 @@ module Refreshers
         INSERT INTO user_calculations (
           profile_id,
           user_id,
+          last_seen,
           raw_score,
           score,
           score_yesterday,
@@ -105,17 +106,20 @@ module Refreshers
         FROM (
           SELECT
             user_id,
-            SUM(IF(days_since_epoch >= ?, score, 0)) AS raw_score,
-            1 - EXP(SUM(IF(days_since_epoch >= ?, score, 0)) * ?) AS score,
-            1 - EXP(SUM(IF(days_since_epoch >= ? AND days_since_epoch < ?, score, 0)) * ?) AS score_yesterday,
-            1 - EXP(SUM(IF(days_since_epoch < ?, score, 0)) * ?) AS score_last_period
-          FROM user_event_scores_by_day
+            MAX(days_since_epoch) last_seen,
+            SUM(IF(days_since_epoch >= ? AND days_since_epoch < ?, count * weight, 0)) AS raw_score,
+            1 - EXP(SUM(IF(days_since_epoch >= ? AND days_since_epoch < ?, count * weight, 0)) * ?) AS score,
+            1 - EXP(SUM(IF(days_since_epoch >= ? AND days_since_epoch < ?, count * weight, 0)) * ?) AS score_yesterday,
+            1 - EXP(SUM(IF(days_since_epoch < ?, count * weight, 0)) * ?) AS score_last_period
+          FROM user_event_counts_by_day
+          INNER JOIN profile_users USING (user_id)
+          INNER JOIN event_weights USING (profile_id, event_id)
           WHERE days_since_epoch >= ?
-            AND days_since_epoch < ?
+            AND days_since_epoch <= ?
             AND profile_id = ?
           GROUP BY 1
         ) calculations
-      ], @score.id, lookback_start, lookback_start, lambda, lookback_start - 1, today - 1,
+      ], @score.id, lookback_start, today, lookback_start, today, lambda, lookback_start - 1, today - 1,
         lambda, lookback_start, lambda, today - @score.lookback * 2, today, @score.id)
     end
 
@@ -142,8 +146,10 @@ module Refreshers
             SELECT
               user_id,
               days_since_epoch,
-              SUM(score) AS score
-            FROM user_event_scores_by_day
+              SUM(count * weight) AS score
+            FROM user_event_counts_by_day
+            INNER JOIN profile_users USING (user_id)
+            INNER JOIN event_weights USING (profile_id, event_id)
             WHERE profile_id = ?
               AND days_since_epoch < ?
             GROUP BY 1, 2
@@ -174,9 +180,11 @@ module Refreshers
     end
 
     def threshold
-      @connection.query(%[
-        SELECT SUM(score) threshold
-        FROM user_event_scores_by_day
+      @threshold ||= @connection.query(%[
+        SELECT SUM(count * weight) threshold
+        FROM user_event_counts_by_day
+        INNER JOIN profile_users USING (user_id)
+        INNER JOIN event_weights USING (profile_id, event_id)
         WHERE days_since_epoch >= #{today} - ?
           AND days_since_epoch < #{today}
           AND user_id NOT IN (#{blacklisted_users})
@@ -190,9 +198,11 @@ module Refreshers
     end
 
     def quantile_count
-      @connection.query(%[
+      @quantile_count ||= @connection.query(%[
         SELECT FLOOR(? * COUNT(DISTINCT user_id)) quantile_count
-        FROM user_event_scores_by_day
+        FROM user_event_counts_by_day
+        INNER JOIN profile_users USING (user_id)
+        INNER JOIN event_weights USING (profile_id, event_id)
         WHERE days_since_epoch >= #{today} - ?
           AND days_since_epoch < #{today}
           AND user_id NOT IN (#{blacklisted_users})

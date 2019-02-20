@@ -148,37 +148,10 @@ CREATE TABLE event_weights (
   INDEX (event_id)
 ) ENGINE=MyISAM;
 
-CREATE VIEW user_event_scores_by_day AS
-  SELECT
-    user_id,
-    profile_users.profile_id,
-    user_event_counts_by_day.event_id,
-    days_since_epoch,
-    count,
-    count * weight AS score
-  FROM profile_users
-    JOIN user_event_counts_by_day USING (user_id)
-    JOIN event_weights
-      ON profile_users.profile_id = event_weights.profile_id
-      AND user_event_counts_by_day.event_id = event_weights.event_id;
-
-CREATE VIEW user_traits_with_values AS
-  SELECT user_id, t.id AS trait_id, t.name AS trait_name, last_value_id,
-    tv.value AS last_value
-  FROM user_trait_values utv
-    JOIN user_traits t ON t.id = utv.trait_id
-    JOIN trait_values tv ON tv.id = last_value_id;
-
-CREATE VIEW group_traits_with_values AS
-  SELECT group_id, t.id AS trait_id, t.name AS trait_name, last_value_id,
-    tv.value AS last_value
-  FROM group_trait_values gtv
-    JOIN group_traits t ON t.id = gtv.trait_id
-    JOIN trait_values tv ON tv.id = last_value_id;
-
 CREATE TABLE user_calculations (
   profile_id INT NOT NULL,
   user_id INT NOT NULL,
+  last_seen INT DEFAULT NULL,
   raw_score INT NOT NULL,
   score FLOAT NOT NULL,
   score_yesterday FLOAT NOT NULL,

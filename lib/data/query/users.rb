@@ -7,6 +7,7 @@ module Query
       score_change
       active
       last_seen
+      last_seen_days_ago
       segments
       overall_scored_events
       recently_scored_events
@@ -94,6 +95,7 @@ module Query
           score_change: false,
           first_seen: false,
           last_seen: false,
+          last_seen_days_ago: false,
           name: false,
           email: false,
           display_name: false,
@@ -154,17 +156,32 @@ module Query
       select << 'user_calculations.score_last_period' if include?(:score_last_period)
       select << 'user_calculations.score_change' if include?(:score_change)
 
-      select << "#{tenure('created_at_trait.last_value')} AS first_seen" if include?(:first_seen)
-      select << 'last_seen' if include?(:last_seen)
+      select << "#{tenure('created_at_trait.value')} AS first_seen" if include?(:first_seen)
 
-      select << 'name_trait.last_value AS name' if include?(:name)
-      select << 'email_trait.last_value AS email' if include?(:email)
+      if include?(:last_seen)
+        select << %(
+          DATE(
+            CONVERT_TZ(
+              FROM_UNIXTIME(user_calculations.last_seen * 86400),
+              @@global.time_zone,
+              '+00:00'
+            )
+          ) AS last_seen
+        )
+      end
+
+      if include?(:last_seen_days_ago)
+        select << "(#{today} - user_calculations.last_seen) AS last_seen_days_ago"
+      end
+
+      select << 'name_trait.value AS name' if include?(:name)
+      select << 'email_trait.value AS email' if include?(:email)
 
       if include?(:display_name)
         select << %(
           COALESCE(
-            name_trait.last_value,
-            email_trait.last_value,
+            name_trait.value,
+            email_trait.value,
             users.tracking_id
           ) AS display_name
         )
@@ -226,7 +243,7 @@ module Query
         )
       end
 
-      if @options[:active] || include?(:score, :score_yesterday, :score_last_period, :score_change, :active)
+      if @options[:active] || include?(:score, :score_yesterday, :score_last_period, :score_change, :active, :last_seen, :last_seen_days_ago)
         @args << @options[:profile_id]
         joins << %(
           LEFT JOIN user_calculations
@@ -239,48 +256,15 @@ module Query
         joins << "LEFT JOIN (#{blacklisted_users}) blacklisted_users ON blacklisted_users.user_id = users.id"
       end
 
-      if @options[:active] || include?(:active)
-        @args << @options[:profile_id]
-        joins << %(
-          LEFT JOIN (
-             SELECT DISTINCT user_id
-             FROM user_event_scores_by_day
-             WHERE profile_id = ?
-               AND days_since_epoch = #{today}
-          ) users_active_today ON users_active_today.user_id = users.id
-        )
-      end
-
       if include?(:name, :display_name) || @options[:matches]
-        joins << trait_join(@options[:user_name_trait], as: :name_trait)
+        joins << trait_join(:user, @options[:user_name_trait], as: :name_trait)
       end
       if include?(:email, :display_name) || @options[:matches]
-        joins << trait_join('email', as: :email_trait)
+        joins << trait_join(:user, 'email', as: :email_trait)
       end
 
       if include?(:first_seen)
-        joins << trait_join('created_at', as: :created_at_trait)
-      end
-
-      if include?(:last_seen)
-        @args << @options[:profile_id]
-        joins << %(
-          LEFT JOIN (
-            SELECT
-              user_id,
-              DATE(
-                CONVERT_TZ(
-                  FROM_UNIXTIME(MAX(days_since_epoch) * 86400),
-                  @@global.time_zone,
-                  '+00:00'
-                )
-              ) AS last_seen
-            FROM user_event_scores_by_day
-            WHERE profile_id = ?
-              #{inline_user_filter}
-            GROUP BY 1
-          ) last_seen ON users.id = last_seen.user_id
-        )
+        joins << trait_join(:user, 'created_at', as: :created_at_trait)
       end
 
       if @options[:group_id] || include?(:group_id)
@@ -429,8 +413,8 @@ module Query
 
       if @options[:matches]
         clauses = %w[
-          name_trait.last_value
-          email_trait.last_value
+          name_trait.value
+          email_trait.value
           users.tracking_id
         ].map do |field|
           @args << @options[:matches]
@@ -471,11 +455,6 @@ module Query
       "AND user_id #{is_in(@options[:user_id])}"
     end
 
-    def trait_join(trait_name, as:)
-      @args << trait_name
-      "LEFT JOIN user_traits_with_values #{as} ON users.id = #{as}.user_id AND #{as}.trait_name = ?"
-    end
-
     def new?
       %(
         IFNULL(
@@ -489,7 +468,7 @@ module Query
       # a user is considered active if:
       # - they have a non-zero score (i.e. did a scored event within the lookback period), OR
       # - they've done a scored event today
-      'IFNULL(user_calculations.score > 0, FALSE) || users_active_today.user_id IS NOT NULL'
+      "IFNULL(user_calculations.score > 0, FALSE) || user_calculations.last_seen = #{today}"
     end
 
     def activation

@@ -308,20 +308,10 @@ RSpec.describe Query::Users do
         end
 
         context 'when the user did an event yesterday' do
-          before { user.events_by_day(page_view: -1) }
+          before { user.events_by_day(page_view: -1).profiles(profile).score(profile, score: 0.5, last_seen: -1) }
 
-          context 'when the event is not part of the scoring profile' do
-            it 'is nil' do
-              expect(subject).to be_nil
-            end
-          end
-
-          context 'when the event is part of the scoring profile' do
-            before { profile.weights(page_view: 10).users(user) }
-
-            it "yesterday's date" do
-              expect(subject).to eq (Time.now.utc - 1.day).to_date
-            end
+          it "yesterday's date" do
+            expect(subject).to eq((Time.now.utc - 1.day).to_date)
           end
         end
       end
@@ -1421,12 +1411,26 @@ RSpec.describe Query::Users do
               user1
                 .traits(created_at: '2018-12-29T00:12:58Z', email: 'foo@acme.com')
                 .events_by_day(page_view: -3, logged_out: -1)
-                .score(profile.id, raw_score: 1200, score: 0.125, score_yesterday: 0.25, score_last_period: 0.125, score_change: -0.125)
+                .score(profile.id,
+                  last_seen: -3,
+                  raw_score: 1200,
+                  score: 0.125,
+                  score_yesterday: 0.25,
+                  score_last_period: 0.125,
+                  score_change: -0.125,
+                )
 
               user2
                 .traits(email: 'bar@acme.com', name: 'Bar')
                 .events_by_day(page_view: -1, logged_out: 0)
-                .score(profile.id, raw_score: 1000, score: 0.5, score_yesterday: 0.375, score_last_period: 0, score_change: 0.125)
+                .score(profile.id,
+                  last_seen: -1,
+                  raw_score: 1000,
+                  score: 0.5,
+                  score_yesterday: 0.375,
+                  score_last_period: 0,
+                  score_change: 0.125
+                )
 
               fixtures.profile(profile).weights(page_view: 10)
             end

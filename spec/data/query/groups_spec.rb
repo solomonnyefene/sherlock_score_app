@@ -1504,23 +1504,15 @@ RSpec.describe Query::Groups do
 
             context 'when the users are active' do
               before do
-                user1.events_by_day(page_view: -5)
+                user1.events_by_day(page_view: -5).score(profile, score: 0.5, last_seen: -5)
                 user2.events_by_day(page_view: -2) # not part of the profile!
-                user3.events_by_day(page_view: -3)
+                user3.events_by_day(page_view: -3).score(profile, score: 0.5, last_seen: -3)
+
+                profile.weights(page_view: 10)
               end
 
-              context 'when the event is not part of the scoring profile' do
-                it 'is nil' do
-                  expect(subject).to be_nil
-                end
-              end
-
-              context 'when the event is part of the scoring profile' do
-                before { profile.weights(page_view: 10) }
-
-                it 'is the time the group was last active' do
-                  expect(subject).to eq Time.now.utc.to_date - 3.days
-                end
+              it 'is the time the group was last active' do
+                expect(subject).to eq Time.now.utc.to_date - 3.days
               end
             end
           end

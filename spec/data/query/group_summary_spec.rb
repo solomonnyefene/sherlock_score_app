@@ -116,29 +116,29 @@ RSpec.describe Query::GroupSummary do
               before do
                 # group1:
                 user1
-                  .score(profile, score: 0.5, score_yesterday: 0.0)
+                  .score(profile, score: 0.5, score_yesterday: 0.0, last_seen: 0)
                   .events_by_day(page_view: [0, -1, -3])
                   .events_all_time(page_view: 10, ran_report: 10, signed_up: 10)
                 user2
-                  .score(profile, score: 0.25, score_yesterday: 0.125)
+                  .score(profile, score: 0.25, score_yesterday: 0.125, last_seen: -1)
                   .events_by_day(ran_report: -1)
                   .events_all_time(page_view: 10)
 
                 # group2:
                 user3
                   .score(profile, score: 0.0, score_yesterday: 0.0)
-                  .events_by_day(page_view: -1, ran_report: -1, signed_up: -1)
+                  .events_by_day(page_view: -1, ran_report: -1, signed_up: -1, last_seen: -1)
                   .events_all_time(page_view: 1, ran_report: 1, signed_up: 1)
                 user4
                   .score(profile, score: 0.0, score_yesterday: 0.125)
 
                 # group3:
                 user5
-                  .score(profile, score: 0.125, score_yesterday: 1.0)
+                  .score(profile, score: 0.125, score_yesterday: 1.0, last_seen: -1)
                   .events_by_day(page_view: -1, signed_up: -1)
                   .events_all_time(page_view: 1, ran_report: 1, signed_up: 1)
                 user6
-                  .score(profile, score: 0.0, score_yesterday: 0.75)
+                  .score(profile, score: 0.0, score_yesterday: 0.75, last_seen: 0)
                   .events_by_day(page_view: -1, ran_report: -1, signed_up: [0, -8])
                   .events_all_time(page_view: 10, ran_report: 10, signed_up: 10)
               end
@@ -161,9 +161,9 @@ RSpec.describe Query::GroupSummary do
                     avg_score_yesterday: 0.375,                            # ((1+0.75)/2 + 0.125 + 0.125) / 3
                     avg_total_score: round(0.875/3.0),                     # (.75+0+.125)/3 -- group2 is included??
                     avg_total_score_yesterday: round(2.0/3.0),             # (1.75+.125+.125)/3
-                    avg_active_users: 1.5,                                 # (2+1)/2 -- group2 isn't included
+                    avg_active_users: 2,                                   # (2+2)/2 -- group2 isn't included
                     avg_active_users_yesterday: round(4.0/3.0),            # (2+1+1)/3
-                    avg_active_users_percentage: 0.75,                     # (1+0.5)/2 -- group2 isn't included
+                    avg_active_users_percentage: 1.0,                      # (1+1)/2 -- group2 isn't included
                     avg_active_users_percentage_yesterday: round(2.0/3.0), # (0.5+0.5+1)/3
                     avg_overall_adoption_rate: 1.0,
                     avg_adoption_rate: round(((2.0/3.0)+1)/2.0)
@@ -183,11 +183,7 @@ RSpec.describe Query::GroupSummary do
                   before { profile.weights(page_view: 1, signed_up: 10, ran_report: 100) }
 
                   it 'is group stats' do
-                    # user6 is now considered active despite having a score of zero, as they signed up today
-                    expect(subject).to eq expected_results.merge(
-                      avg_active_users: 2,
-                      avg_active_users_percentage: 1.0
-                    )
+                    expect(subject).to eq expected_results
                   end
 
                   context 'when limiting results to active groups' do

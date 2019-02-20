@@ -28,6 +28,7 @@ module Query
       total_score_yesterday
       first_seen
       last_seen
+      last_seen_days_ago
     ].freeze
 
     def defaults
@@ -112,6 +113,7 @@ module Query
           total_score_yesterday: false,
           first_seen: false,
           last_seen: false,
+          last_seen_days_ago: false,
           event_count: false,
           scoring_profile_events: false,
           overall_scored_events: false,
@@ -186,9 +188,10 @@ module Query
       select << "#{score_change} AS score_change" if include?(:score_change)
 
       if include?(:first_seen)
-        select << "IFNULL(#{tenure('created_at_trait.last_value')}, user_summary.first_seen) AS first_seen"
+        select << "IFNULL(#{tenure('created_at_trait.value')}, user_summary.first_seen) AS first_seen"
       end
       select << 'user_summary.last_seen' if include?(:last_seen)
+      select << 'user_summary.last_seen_days_ago' if include?(:last_seen_days_ago)
 
       select << 'group_segments.segments' if include?(:segments)
 
@@ -260,7 +263,8 @@ module Query
             avg_score_yesterday: include?(:score_yesterday, :score_change),
             avg_score_last_period: include?(:score_last_period),
             first_seen: include?(:first_seen),
-            last_seen: include?(:last_seen)
+            last_seen: include?(:last_seen),
+            last_seen_days_ago: include?(:last_seen_days_ago)
           }
         )
 
@@ -282,11 +286,11 @@ module Query
       end
 
       if (include?(:name) || @options[:matches]) && !user_scoped_name?
-        joins << trait_join(@options[:name_trait], as: :name_trait)
+        joins << trait_join(:group, @options[:name_trait], as: :name_trait)
       end
 
       if include?(:first_seen)
-        joins << trait_join('created_at', as: :created_at_trait)
+        joins << trait_join(:group, 'created_at', as: :created_at_trait)
       end
 
       if @options[:event_id]
@@ -447,7 +451,7 @@ module Query
     end
 
     def name_field
-      user_scoped_name? ? 'user_summary.name' : 'name_trait.last_value'
+      user_scoped_name? ? 'user_summary.name' : 'name_trait.value'
     end
 
     def score_change
@@ -466,11 +470,6 @@ module Query
       return unless @options[:group_id]
 
       "AND group_id #{is_in(@options[:group_id])}"
-    end
-
-    def trait_join(trait_name, as:)
-      @args << trait_name
-      "LEFT JOIN group_traits_with_values #{as} ON groups.id = #{as}.group_id AND #{as}.trait_name = ?"
     end
 
     def activation

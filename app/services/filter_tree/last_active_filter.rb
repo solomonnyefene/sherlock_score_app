@@ -26,64 +26,40 @@ module FilterTree
     end
 
     def account_sql
-      # FIXME: use the query layer here, but do it in a way that preserves the early_date_filter optimization
-      @args << score_id
-      %[
-        SELECT group_id
-        FROM (
-          SELECT group_id, MIN(days_ago) AS days_ago
-          FROM (
-            SELECT user_id, #{today} - MAX(days_since_epoch) AS days_ago
-            FROM user_event_scores_by_day
-            WHERE profile_id = ?
-              #{early_date_filter}
-            GROUP BY user_id
-          ) AS t
-          INNER JOIN user_groups USING (user_id)
-          WHERE user_id NOT IN (#{blacklisted_users})
-          GROUP BY group_id
-        ) AS t2
-        WHERE days_ago #{where_sql}
-      ]
+      query = ::Query::Groups.new(
+        profile_id: score_id,
+        respect_group_blacklist: false,
+        respect_user_blacklist: true,
+        timezone: timezone,
+        implicit_sort: false,
+        include: { id: true, last_seen_days_ago: true }
+      )
+
+      @args = query.args
+
+      %(
+        SELECT id AS group_id
+        FROM (#{query.sql}) group_list
+        WHERE last_seen_days_ago #{date_range&.to_sql || 'IS NOT NULL'}
+      )
     end
 
     def user_sql
-      # FIXME: use the query layer here, but do it in a way that preserves the early_date_filter optimization
-      @args << score_id
-      %[
-        SELECT user_id
-        FROM (
-          SELECT user_id, #{today} - MAX(days_since_epoch) AS days_ago
-          FROM user_event_scores_by_day
-          WHERE profile_id = ?
-            #{early_date_filter}
-          GROUP BY user_id
-        ) AS t
-        WHERE days_ago #{where_sql}
-      ]
-    end
+      query = ::Query::Users.new(
+        profile_id: score_id,
+        respect_blacklist: false,
+        timezone: timezone,
+        implicit_sort: false,
+        include: { id: true, last_seen_days_ago: true }
+      )
 
-    private
+      @args = query.args
 
-    def where_sql
-      return 'IS NOT NULL' if date_range.nil?
-
-      date_range.to_sql
-    end
-
-    def early_date_filter
-      return unless date_range.is_a?(FilterTree::Period::Preset)
-
-      # In some cases, we can apply weaker versions of the date range filter
-      # to the inner subquery for a performance boost. We want to include the
-      # specified date range, along with all days up until today, since we need
-      # to rule out users that were last active *later* than the specified date
-      # range
-      if date_range.preset == 'today'
-        "AND days_since_epoch = #{today}"
-      elsif date_range.preset == 'yesterday'
-        "AND days_since_epoch >= #{today - 1}"
-      end
+      %(
+        SELECT id AS user_id
+        FROM (#{query.sql}) user_list
+        WHERE last_seen_days_ago #{date_range&.to_sql || 'IS NOT NULL'}
+      )
     end
   end
 end
