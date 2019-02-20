@@ -3,15 +3,16 @@ import { find, omitBy, isNil, isInteger, isBoolean, isString, isEmpty, } from 'l
 
 import { Model, } from 'lib/stores';
 import {
-  DEFAULT_SCORE_FILTER_COMPARISON_MODE, DEFAULT_NUMERIC_COMPARISON_STRING,
+  DEFAULT_ACTIVATION_COMPARISON_STRING,
+  DEFAULT_ACTIVATION_FILTER_COMPARISON_MODE,
   DEFAULT_COMPARISON_RANGE_MIN, DEFAULT_COMPARISON_RANGE_MAX,
 } from 'features/filters/constants/defaults';
 import { NUMERIC_COMPARISON_MODES } from 'features/filters/constants/comparison_modes';
 
 class ActivationRate extends Model {
   @observable negate = false;
-  @observable comparisonMode = DEFAULT_SCORE_FILTER_COMPARISON_MODE;
-  @observable comparisonString = DEFAULT_NUMERIC_COMPARISON_STRING;
+  @observable comparisonMode = DEFAULT_ACTIVATION_FILTER_COMPARISON_MODE;
+  @observable comparisonString = DEFAULT_ACTIVATION_COMPARISON_STRING;
   @observable comparisonRangeMin;
   @observable comparisonRangeMax;
   @observable scoreId;
