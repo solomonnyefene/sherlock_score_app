@@ -24,6 +24,8 @@ class Segment < ApplicationRecord
   scope :default, -> { where(default: true) }
   scope :custom, -> { where(default: false) }
 
+  scope :with_activation_rate, -> { where('filter_definition LIKE "%activation_rate%"') }
+
   def config
     filter_definition.to_h.deep_symbolize_keys
   end
@@ -86,7 +88,7 @@ class Segment < ApplicationRecord
     end
   end
 
-  def self.create_defaults_for(score)
+  def self.defaults_for(score)
     [
       {
         name: '✨ New accounts',
@@ -322,6 +324,25 @@ class Segment < ApplicationRecord
         }
       },
       {
+        name: 'Activated accounts',
+        score_id: score.id,
+        product_id: score.product.id,
+        default: true,
+        scope: 'account',
+        filter_definition: {
+          type: 'and',
+          operands: [
+            {
+              negate: false,
+              score_id: score.id,
+              comparison_mode: 'equals',
+              comparison_string: 100,
+              type: 'activation_rate'
+            }
+          ]
+        }
+      },
+      {
         name: '✨ New users',
         score_id: score.id,
         product_id: score.product.id,
@@ -534,13 +555,32 @@ class Segment < ApplicationRecord
             }
           ]
         }
+      },
+      {
+        name: 'Activated users',
+        score_id: score.id,
+        product_id: score.product.id,
+        default: true,
+        scope: 'user',
+        filter_definition: {
+          type: 'and',
+          operands: [
+            {
+              negate: false,
+              score_id: score.id,
+              comparison_mode: 'equals',
+              comparison_string: 100,
+              type: 'activation_rate'
+            }
+          ]
+        }
       }
-    ].each do |default|
-      create(
-        status: :completed,
-        status_changed_at: Time.current,
-        **default
-      )
+    ]
+  end
+
+  def self.create_defaults_for(score)
+    defaults_for(score).each do |default|
+      create(**default)
     end
   end
 

@@ -3,6 +3,8 @@ module App
     load_resource :score, parent: true
     load_resource :activation
 
+    after_action :refresh_activation_segments, except: :index
+
     def index
       authorize! :read, @score
 
@@ -32,6 +34,12 @@ module App
     end
 
     private
+
+    def refresh_activation_segments
+      @score.segments.with_activation_rate.each do |segment|
+        SingleSegmentWorker.perform_async(segment.id)
+      end
+    end
 
     def create_params
       update_params.merge(score_id: @score.id)
