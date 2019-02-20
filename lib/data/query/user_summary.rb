@@ -52,6 +52,7 @@ module Query
           avg_unique_events: false,
           first_seen: false,
           last_seen: false,
+          last_seen_days_ago: false,
           avg_overall_adoption_rate: false,
           avg_adoption_rate: false,
         }
@@ -92,6 +93,7 @@ module Query
 
       select << 'MIN(user_list.first_seen) AS first_seen' if include?(:first_seen)
       select << 'MAX(user_list.last_seen) AS last_seen' if include?(:last_seen)
+      select << 'MIN(user_list.last_seen_days_ago) AS last_seen_days_ago' if include?(:last_seen_days_ago)
 
       if include?(:avg_overall_adoption_rate)
         select << %(
@@ -135,6 +137,7 @@ module Query
           name: include?(:name),
           first_seen: include?(:first_seen),
           last_seen: include?(:last_seen),
+          last_seen_days_ago: include?(:last_seen_days_ago),
           active: include?(:active_users, :avg_unique_events, :avg_adoption_rate, :avg_overall_adoption_rate),
           score: include?(:avg_score, :total_score),
           score_yesterday: include?(:active_users_yesterday, :avg_score_yesterday, :total_score_yesterday),

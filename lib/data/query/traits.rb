@@ -41,37 +41,31 @@ module Query
       raise "invalid scope: #{scope}" unless %i[user group].include?(scope)
     end
 
-    def scope
-      @scope ||= begin
-        scope = @options[:scope] ? @options[:scope].to_sym : nil
-        if scope == :account
-          scope = :group
-        end
-        scope
-      end
-    end
-
     def select
       select = []
 
-      select << 'trait_id AS id' if include?(:id)
+      select << "#{from}.id" if include?(:id)
 
-      select << 'user_id' if include?(:user_id)
-      select << 'group_id' if include?(:group_id)
+      select << 'user_id' if include?(:user_id) && scope == :user
+      select << 'group_id' if include?(:group_id) && scope == :group
 
-      select << 'trait_name AS name' if include?(:name)
-      select << 'last_value AS value' if include?(:value)
+      select << 'name' if include?(:name)
+      select << 'value' if include?(:value)
 
       select
     end
 
     def from
-      # FIXME: avoid using the views here
-      "#{scope}_traits_with_values"
+      "#{scope}_traits"
     end
 
     def joins
       joins = []
+
+      if include?(:user_id, :group_id, :value) || options?(:matches)
+        joins << "INNER JOIN #{scope}_trait_values ON #{scope}_trait_values.trait_id = #{from}.id"
+        joins << "INNER JOIN trait_values ON trait_values.id = last_value_id"
+      end
 
       joins
     end
@@ -81,7 +75,7 @@ module Query
 
       if @options[:name]
         @args << @options[:name]
-        where << 'trait_name = ?'
+        where << 'name = ?'
       end
 
       if @options[:id]
@@ -90,10 +84,22 @@ module Query
 
       if @options[:matches]
         @args << @options[:matches]
-        where << "LOWER(last_value) LIKE LOWER(CONCAT('%', ?, '%'))"
+        where << "LOWER(value) LIKE LOWER(CONCAT('%', ?, '%'))"
       end
 
       where
+    end
+
+    private
+
+    def scope
+      @scope ||= begin
+        scope = @options[:scope] ? @options[:scope].to_sym : nil
+        if scope == :account
+          scope = :group
+        end
+        scope
+      end
     end
   end
 end

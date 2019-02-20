@@ -1,3 +1,5 @@
+require 'csv'
+
 module Query
   class Factory
     def initialize(connection, **defaults)
@@ -29,53 +31,15 @@ module Query
       wrap(Traits, options)
     end
 
+    def misc
+      Misc.new(@connection, **@defaults)
+    end
+
     private
 
     def wrap(klass, options)
       query = klass.new(@defaults.merge(options))
-      Wrapper.new(@connection, query)
-    end
-
-    class Wrapper
-      def initialize(connection, query)
-        @connection = connection
-        @query = query
-      end
-
-      def all
-        results.to_a
-      end
-
-      def first
-        results.first
-      end
-
-      def any?
-        results.any?
-      end
-
-      def each_with_object(obj, &block)
-        results.each_with_object(obj, &block)
-      end
-
-      def pluck(field)
-        results.pluck(field)
-      end
-
-      def pluck_first(field)
-        row = first
-        row.nil? ? nil : row[field]
-      end
-
-      def map(&block)
-        results.map(&block)
-      end
-
-      private
-
-      def results
-        @connection.query(@query.sql, *@query.args)
-      end
+      Executor.new(@connection, query)
     end
   end
 end

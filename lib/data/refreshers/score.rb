@@ -11,8 +11,9 @@
 #
 module Refreshers
   class Score
-    # FIXME: move required snippets
-    include ReportingDB::Snippets
+    include Query::Snippets
+
+    attr_reader :timezone
 
     QUANTILE = 0.9
 
@@ -42,6 +43,7 @@ module Refreshers
         INSERT INTO #{scope}_calculations (
           profile_id,
           #{scope}_id,
+          last_seen,
           raw_score,
           score,
           score_yesterday,
@@ -55,8 +57,9 @@ module Refreshers
         FROM (
           SELECT
             #{scope}_id,
-            SUM(IF(days_since_epoch >= ?, count * weight, 0)) AS raw_score,
-            1 - EXP(SUM(IF(days_since_epoch >= ?, count * weight, 0)) * ?) AS score,
+            MAX(days_since_epoch) last_seen,
+            SUM(IF(days_since_epoch >= ? AND days_since_epoch < ?, count * weight, 0)) AS raw_score,
+            1 - EXP(SUM(IF(days_since_epoch >= ? AND days_since_epoch < ?, count * weight, 0)) * ?) AS score,
             1 - EXP(SUM(IF(days_since_epoch >= ? AND days_since_epoch < ?, count * weight, 0)) * ?) AS score_yesterday,
             1 - EXP(SUM(IF(days_since_epoch < ?, count * weight, 0)) * ?) AS score_last_period
           FROM user_event_counts_by_day
@@ -64,12 +67,12 @@ module Refreshers
           INNER JOIN event_weights USING (event_id, profile_id)
           LEFT JOIN user_groups USING (user_id)
           WHERE days_since_epoch >= ?
-            AND days_since_epoch < ?
+            AND days_since_epoch <= ?
             AND profile_id = ?
             AND #{scope}_id IS NOT NULL
           GROUP BY 1
         ) calculations
-      ], @score.id, lookback_start, lookback_start, lambda, lookback_start - 1, today - 1,
+      ], @score.id, lookback_start, today, lookback_start, today, lambda, lookback_start - 1, today - 1,
         lambda, lookback_start, lambda, today - @score.lookback * 2, today, @score.id)
     end
 
@@ -140,8 +143,8 @@ module Refreshers
         LEFT JOIN user_groups USING (user_id)
         WHERE days_since_epoch >= #{today} - ?
           AND days_since_epoch < #{today}
-          AND user_id NOT IN (#{BLACKLISTED_USERS})
-          AND (group_id IS NULL OR group_id NOT IN (#{BLACKLISTED_GROUPS}))
+          AND user_id NOT IN (#{blacklisted_users})
+          AND (group_id IS NULL OR group_id NOT IN (#{blacklisted_groups}))
           AND #{scope}_id IS NOT NULL
           AND profile_id = ?
         GROUP BY #{scope}_id
@@ -160,8 +163,8 @@ module Refreshers
         LEFT JOIN user_groups USING (user_id)
         WHERE days_since_epoch >= #{today} - ?
           AND days_since_epoch < #{today}
-          AND user_id NOT IN (#{BLACKLISTED_USERS})
-          AND (group_id IS NULL OR group_id NOT IN (#{BLACKLISTED_GROUPS}))
+          AND user_id NOT IN (#{blacklisted_users})
+          AND (group_id IS NULL OR group_id NOT IN (#{blacklisted_groups}))
           AND #{scope}_id IS NOT NULL
           AND profile_id = ?
       ], QUANTILE, @score.lookback, @score.id).first['quantile_count'].to_i

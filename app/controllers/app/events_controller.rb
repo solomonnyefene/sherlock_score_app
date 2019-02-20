@@ -12,7 +12,7 @@ module App
       authorize! :read, @score
 
       @score.product.query do |query|
-        # FIXME: should call db.count_events when pagination is implemented
+        # FIXME: implement pagination
         @total = 0
 
         # FIXME

@@ -1,23 +1,24 @@
 module DatabaseFactory
-  def self.create(database, recreate: false)
-    ::Query::Connection.open(nil) do |db|
-      db.query("DROP DATABASE IF EXISTS #{database}") if recreate
-      db.query("CREATE DATABASE #{database}")
-      db.query("USE #{database}")
+  def self.create(database)
+    ::Query::Connection.open(nil) do |connection|
+      connection.query("CREATE DATABASE #{database}")
+      connection.query("USE #{database}")
 
-      db.transaction do
+      connection.transaction do
         schema.split("\n\n").each do |command|
-          db.query(command)
+          connection.query(command)
         end
       end
     end
   end
 
-  def self.set_config(db, timezone)
-    db.query(%[
-      INSERT INTO config (timezone, lowercase_identifiers)
-      VALUES (?, 1)
-    ], timezone)
+  def self.set_config(database, timezone)
+    ::Query::Connection.open(database) do |connection|
+      connection.query(%[
+        INSERT INTO config (timezone, lowercase_identifiers)
+        VALUES (?, 1)
+      ], timezone)
+    end
   end
 
   def self.schema
