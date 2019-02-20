@@ -125,7 +125,7 @@ class ActivationRate extends Model {
   updateComparisonMode = comparisonMode => {
     this.update({
       comparisonMode,
-      comparisonString: DEFAULT_NUMERIC_COMPARISON_STRING,
+      comparisonString: DEFAULT_ACTIVATION_COMPARISON_STRING,
       comparisonRangeMin: DEFAULT_COMPARISON_RANGE_MIN,
       comparisonRangeMax: DEFAULT_COMPARISON_RANGE_MAX,
     });
