@@ -4,7 +4,7 @@ import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import { injectStores } from 'lib/stores';
 import { noop, } from 'lodash';
 import ComparisonEditor from 'features/filters/containers/edit/comparison_editor';
-import { GROUPED_NUMERIC_COMPARISON_MODES } from 'features/filters/constants/index';
+import { ONLY_NUMERIC_COMPARISON_MODES } from 'features/filters/constants/index';
 
 @observer
 class ScoreEditorContainer extends Component {
@@ -41,7 +41,7 @@ class ScoreEditorContainer extends Component {
         filter={filter}
         min={0}
         max={100}
-        options={GROUPED_NUMERIC_COMPARISON_MODES}
+        options={ONLY_NUMERIC_COMPARISON_MODES}
       />
     );
   }
