@@ -20,7 +20,6 @@ class ActivationRateEditorContainer extends Component {
 
   render () {
     const { filter } = this.props;
-    console.log('Aquy', filter)
 
     return (
       <ComparisonEditor

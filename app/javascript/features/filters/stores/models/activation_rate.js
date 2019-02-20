@@ -18,7 +18,6 @@ class ActivationRate extends Model {
 
   constructor (props) {
     super(null, props);
-    console.log('chego', props);
 
     this.update(props);
   }
