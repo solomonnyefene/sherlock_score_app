@@ -18,7 +18,7 @@ module Connections
     end
 
     def update_profiles
-      requests = users.slice(0, 1).map do |user|
+      users.each do |user|
         traits = Hash[
           "SherlockSegments_#{result['score_name'].titleize.gsub(/[[:space:]]/, '')}" => user['segments'].join(', '),
           "SherlockScore_#{result['score_name'].titleize.gsub(/[[:space:]]/, '')}" => (user['score'].to_f * 100).round(1)
