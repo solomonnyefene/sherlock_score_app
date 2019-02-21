@@ -16,7 +16,7 @@
   </script>
 <% end %>
 
-<% if ENV['RAILS_ENV'] != "production" || @admin_authenticated %>
+<% if ENV['RAILS_ENV'] != "production" || @admin_authenticated || ENV['RUNNING_ENV'] == "stage" %>
   <script type="text/javascript">
     var handler = {
       get(target, name) {
