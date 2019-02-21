@@ -8,8 +8,6 @@
   avg_active_users_percent_yesterday: @summary[:avg_active_users_percentage_yesterday].to_f,
   avg_score:                          @summary[:avg_score].to_f,
   avg_score_yesterday:                @summary[:avg_score_yesterday].to_f,
-  avg_total_score:                    @summary[:avg_total_score].to_f,
-  avg_total_score_yesterday:          @summary[:avg_total_score_yesterday].to_f,
   avg_overall_adoption_rate:          @summary[:avg_overall_adoption_rate].to_f,
   avg_adoption_rate:                  @summary[:avg_adoption_rate].to_f,
   all_total_accounts:                 @default_summary[:total_groups]&.to_i,
@@ -17,7 +15,6 @@
   all_avg_active_users:               @default_summary[:avg_active_users]&.to_f,
   all_avg_active_users_percent:       @default_summary[:avg_active_users_percentage]&.to_f,
   all_avg_score:                      @default_summary[:avg_score]&.to_f,
-  all_avg_total_score:                @default_summary[:avg_total_score]&.to_f,
   all_avg_overall_adoption_rate:      @default_summary[:avg_overall_adoption_rate]&.to_f,
   all_avg_adoption_rate:              @default_summary[:avg_adoption_rate]&.to_f,
 }

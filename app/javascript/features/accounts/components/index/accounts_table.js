@@ -32,13 +32,6 @@ const COLUMNS = [
     render: ({ score_change, score_last_period, score }) => ({ score_change, score_last_period, score })
   },
   {
-    id: 'total_score',
-    name: 'Total Score',
-    type: 'number',
-    width: 120,
-    render: ({ total_score }) => numeric(round((total_score || 0) * 100, 0))
-  },
-  {
     id: 'activation_rate',
     name: 'Activation',
     type: 'percent',

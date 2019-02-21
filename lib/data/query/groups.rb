@@ -26,8 +26,6 @@ module Query
       active_users_yesterday
       active_user_percentage
       active_user_percentage_yesterday
-      total_score
-      total_score_yesterday
       first_seen
     ].freeze
 
@@ -109,8 +107,6 @@ module Query
           score_yesterday: false,
           score_last_period: false,
           score_change: false,
-          total_score: false,
-          total_score_yesterday: false,
           first_seen: false,
           last_seen: false,
           last_seen_days_ago: false,
@@ -168,9 +164,6 @@ module Query
       select << 'CAST(IFNULL(user_summary.profile_users, 0) AS UNSIGNED) AS profile_users' if include?(:profile_users)
       select << 'CAST(IFNULL(user_summary.active_users, 0) AS UNSIGNED) AS active_users' if include?(:active_users)
       select << 'CAST(IFNULL(user_summary.active_users_yesterday, 0) AS UNSIGNED) AS active_users_yesterday' if include?(:active_users_yesterday)
-
-      select << 'IFNULL(user_summary.total_score, 0.0) AS total_score' if include?(:total_score)
-      select << 'IFNULL(user_summary.total_score_yesterday, 0.0) AS total_score_yesterday' if include?(:total_score_yesterday)
 
       if include?(:active_user_percentage)
         # FIXME: is this correct? or should it be compared to total_users?
@@ -279,8 +272,6 @@ module Query
             active_users: include?(:active_users, :active_user_percentage),
             active_users_yesterday: include?(:active_users_yesterday, :active_user_percentage_yesterday),
             name: user_scoped_name? && (include?(:name) || @options[:matches]),
-            total_score: include?(:total_score),
-            total_score_yesterday: include?(:total_score_yesterday),
             first_seen: include?(:first_seen)
           }
         )
