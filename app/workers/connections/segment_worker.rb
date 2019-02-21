@@ -62,7 +62,6 @@ module Connections
       {
         type: 'group',
         groupId: group['tracking_id'],
-        userId: group['most_recent_customer_id'],
         traits: custom_attributes_for(score_name, group)
       }
     end
