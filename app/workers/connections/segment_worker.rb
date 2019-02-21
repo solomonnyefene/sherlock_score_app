@@ -22,7 +22,7 @@ module Connections
     end
 
     def groups
-      result['groups'].select { |g| !g['score'].nil? }
+      result['groups']
     end
 
     def score_name
