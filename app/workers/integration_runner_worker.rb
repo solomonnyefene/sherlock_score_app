@@ -150,7 +150,6 @@ class IntegrationRunnerWorker
           id: true,
           tracking_id: true,
           name: true,
-          total_score: true,
           total_users: true,
           active_users: true,
           active_user_percentage: true,

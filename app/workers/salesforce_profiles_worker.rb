@@ -18,7 +18,6 @@ class SalesforceProfilesWorker
   private
 
   def update_profiles
-    log "Updating Salesforce profile permissions."
     responses = api.update_profiles
 
     results = responses.flat_map do |response|
@@ -26,9 +25,7 @@ class SalesforceProfilesWorker
     end
 
     results.each do |result|
-      if result['success'] == 'true'
-        log "Successfully update #{ result['fullName'] } profile."
-      else
+      if result['success'] != 'true'
         log "Failed to updated #{ result['fullName'] } profile."
       end
     end

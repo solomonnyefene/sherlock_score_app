@@ -14,8 +14,6 @@ class SalesforceAccountUpdateWorker
   def perform(params = {})
     @params = params.symbolize_keys
 
-    return logfmt(msg: 'No group tracking ID') if tracking_id.nil?
-
     logfmt(msg: 'Fetching accounts by group ID from Salesforce…')
     response = salesforce.accounts_by_group_id(tracking_id)
 
@@ -35,13 +33,6 @@ class SalesforceAccountUpdateWorker
         status: response.status,
         response: response.body.to_json,
       )
-    else
-      logfmt(
-        msg: 'Successfully fetched accounts by group ID',
-        tracking_id: tracking_id,
-        status: response.status,
-        response: response.body.to_json,
-      )
     end
 
     response.body['records'].each do |account|
@@ -53,14 +44,7 @@ class SalesforceAccountUpdateWorker
         score: score
       )
 
-      if response.success?
-        logfmt(
-          msg: 'Successfully updated Salesforce account.',
-          status: response.status,
-          body: response.body.to_json,
-          account: account.to_json
-        )
-      else
+      unless response.success?
         logfmt(
           level: :error,
           msg: 'Unable to update Salesforce account.',

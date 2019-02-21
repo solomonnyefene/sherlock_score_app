@@ -14,9 +14,8 @@ class SalesforceUserUpdateWorker
   def perform(params = {})
     @params = params.symbolize_keys
 
-    return logfmt(msg: 'No email') if email.nil?
+    return if email.nil?
 
-    logfmt(msg: 'Fetching users with given email…')
     response = salesforce.contacts_by_email(email)
 
     if !response.success?
@@ -35,32 +34,16 @@ class SalesforceUserUpdateWorker
         status: response.status,
         response: response.body.to_json,
       )
-    else
-      logfmt(
-        msg: 'Successfully fetched contacts by email',
-        email: email,
-        status: response.status,
-        response: response.body.to_json,
-      )
     end
 
     response.body['records'].each do |contact|
-      logfmt(msg: 'Updating contact…', contact: contact.to_json)
-
       response = api.update_contact(
         id: contact['Id'],
         segments: segments,
         score: score
       )
 
-      if response.success?
-        logfmt(
-          msg: 'Successfully updated Salesforce contact.',
-          status: response.status,
-          body: response.body.to_json,
-          contact: contact.to_json
-        )
-      else
+      unless response.success?
         logfmt(
           level: :error,
           msg: 'Unable to update Salesforce contact.',

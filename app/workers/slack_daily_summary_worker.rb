@@ -4,12 +4,8 @@ class SlackDailySummaryWorker
   def perform(result)
     @result = result
 
-    log_channel_count
-
     product.query do |query|
       channels.each do |channel|
-        log_channel(channel)
-
         entry_counts = segments.each_with_object({}) do |segment, memo|
           history = segment.history(query, :yesterday)
           entry_count = history.count { |row| row[:event] == :entry }
@@ -88,9 +84,7 @@ class SlackDailySummaryWorker
           attachments: attachments.to_json
         )
 
-        if response.success? && response.body[:ok]
-          log_success(channel)
-        else
+        unless response.success? && response.body[:ok]
           log_failure(channel, response)
         end
       end
@@ -139,31 +133,6 @@ class SlackDailySummaryWorker
 
   def channels
     @channels ||= config['channels'].to_a
-  end
-
-  def log_channel_count
-    log([
-      'msg="Fanning out to channels."',
-      "result=#{@result.to_json}",
-      "channels=#{channels.length}",
-      "connection_authorization_id=#{connection_authorization_id}",
-    ].join(' '), :info)
-  end
-
-  def log_channel(channel)
-    log([
-      'msg="Fanning out to channel."',
-      "channel=#{channel.to_json}",
-      "connection_authorization_id=#{connection_authorization_id}",
-    ].join(' '))
-  end
-
-  def log_success(channel)
-    log([
-      'msg="Slack message sent successfully."',
-      "channel=#{channel.to_json}",
-      "connection_authorization_id=#{connection_authorization_id}",
-    ].join(' '), :info)
   end
 
   def log_failure(channel, response)
