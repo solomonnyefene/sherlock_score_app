@@ -157,6 +157,8 @@ CREATE TABLE user_calculations (
   score_yesterday FLOAT DEFAULT NULL,
   score_last_period FLOAT DEFAULT NULL,
   score_change FLOAT DEFAULT NULL,
+  score_trend_slope FLOAT DEFAULT NULL,
+  score_trend_intercept FLOAT DEFAULT NULL,
   PRIMARY KEY (profile_id, user_id)
 ) ENGINE=MyISAM;
 
@@ -169,6 +171,8 @@ CREATE TABLE group_calculations (
   score_yesterday FLOAT DEFAULT NULL,
   score_last_period FLOAT DEFAULT NULL,
   score_change FLOAT DEFAULT NULL,
+  score_trend_slope FLOAT DEFAULT NULL,
+  score_trend_intercept FLOAT DEFAULT NULL,
   PRIMARY KEY (profile_id, group_id)
 ) ENGINE=MyISAM;
 
