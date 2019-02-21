@@ -15,6 +15,8 @@ module QueryMacros
     event_weights
     events
     group_blacklist
+    group_calculations
+    group_calculations_over_time
     group_segment_history
     group_trait_values
     group_traits

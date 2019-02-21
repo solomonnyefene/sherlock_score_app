@@ -973,20 +973,8 @@ RSpec.describe FilterTree::ScoreTrendFilter do
             group7.users(user13)
           end
 
-          context 'when the users are not part of the profile' do
-            it 'is a list of groups that have a score change >= 0' do
-              expect(subject).to eq [1, 2, 3, 4, 5, 6, 7]
-            end
-          end
-
           context 'when the users are part of the profile' do
             before { profile.users(user1, user2, user3, user4, user5, user6, user8, user9, user10, user11, user12, user13) }
-
-            context 'when the users have no score' do
-              it 'is a list of groups that have a score change >= 0' do
-                expect(subject).to eq [1, 2, 3, 4, 5, 6, 7]
-              end
-            end
 
             context 'when the users have a score' do
               before do
@@ -994,16 +982,19 @@ RSpec.describe FilterTree::ScoreTrendFilter do
                 user1.calculations(profile.id, raw_score: 1200, score: 0.5, score_yesterday: 0.25, score_change: 0.25)
                 user2.calculations(profile.id, raw_score: 1200, score: 1.0, score_yesterday: 0.25, score_change: 0.75)
                 user8.calculations(profile.id, raw_score: 1200, score: 0.0, score_yesterday: 0.25, score_change: -0.25)
+                group1.calculations(profile.id, score_change: 0.5)
                 # user3 has implicit score of zero
 
                 # group2 (explicit score change of zero):
                 user4.calculations(profile.id, raw_score: 0, score: 0.0, score_yesterday: 0.0, score_change: 0.0)
+                group2.calculations(profile.id, score_change: 0.0)
 
                 # group3 (implicit score of zero)
                 # user5 has implicit score of zero
 
                 # group4:
                 user6.calculations(profile.id, raw_score: 23, score: 1.0, score_yesterday: 0.25, score_change: 0.75)
+                group4.calculations(profile.id, score_change: 0.75)
                 # user7 has implicit score of zero, and isn't part of the scoring profile
 
                 # group5 has no users
@@ -1012,10 +1003,12 @@ RSpec.describe FilterTree::ScoreTrendFilter do
                 user9.calculations(profile.id, raw_score: 500, score: 0.25, score_yesterday: 0.5, score_change: -0.25)
                 user10.calculations(profile.id, raw_score: 500, score: 0.25, score_yesterday: 1.0, score_change: -0.75)
                 user11.calculations(profile.id, raw_score: 500, score: 0.25, score_yesterday: 0.0, score_change: 0.25)
+                group6.calculations(profile.id, score_change: -0.5)
                 # user12 has implicit score of zero
 
                 # group7:
                 user13.calculations(profile.id, raw_score: 100, score: 0.25, score_yesterday: 1.0, score_change: -0.75)
+                group7.calculations(profile.id, score_change: -0.75)
               end
 
               context 'when matching positive score changes' do
@@ -1044,22 +1037,6 @@ RSpec.describe FilterTree::ScoreTrendFilter do
 
                     it 'is a list of groups with a score change of 50' do
                       expect(subject).to eq [1]
-                    end
-
-                    context 'when a user is blacklisted' do
-                      before { user1.blacklist }
-
-                      it 'is omitted' do
-                        expect(subject).to be_empty
-                      end
-
-                      context 'when the value changes' do
-                        let(:value) { 75 }
-
-                        it 'is a list of groups with a score change of 75' do
-                          expect(subject).to eq [1, 4]
-                        end
-                      end
                     end
                   end
 
@@ -1261,22 +1238,6 @@ RSpec.describe FilterTree::ScoreTrendFilter do
 
                     it 'is a list of groups with a score change of 50' do
                       expect(subject).to eq [6]
-                    end
-
-                    context 'when a user is blacklisted' do
-                      before { user9.blacklist }
-
-                      it 'is omitted' do
-                        expect(subject).to be_empty
-                      end
-
-                      context 'when the value changes' do
-                        let(:value) { 75 }
-
-                        it 'is a list of groups with a score change of 75' do
-                          expect(subject).to eq [6, 7]
-                        end
-                      end
                     end
                   end
 

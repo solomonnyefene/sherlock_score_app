@@ -35,41 +35,25 @@ const getGraphData = (scoreKey, scoreOverTime, range, lastExport) => {
 };
 
 const METRICS = {
-  avgScore: {
-    name: 'avgScore',
+  score: {
+    name: 'score',
     title: 'Average score',
     graphTitle: 'Average score over time',
-    graphData: getGraphData.bind(null, 'avg_score'),
+    graphData: getGraphData.bind(null, 'score'),
     color: theme.carribbeanGreen,
     getMetricColor: (score) => PercentageColors(score),
     getMetric: (scoreOverTime) => {
       const scoreToday = find(scoreOverTime, { days_ago: 0 }) || {};
-      const score = scoreToday.avg_score || 0;
+      const score = scoreToday.score || 0;
 
       return round(score * 100, 1);
     },
     getMaxRange: () => 100
-  },
-  totalScore: {
-    name: 'totalScore',
-    title: 'Total score',
-    graphTitle: 'Total score over time',
-    graphData: getGraphData.bind(null, 'total_score'),
-    color: theme.blueDeFrance,
-    getMetric: (scoreOverTime) => {
-      const scoreToday = find(scoreOverTime, { days_ago: 0 }) || {};
-      const score = scoreToday.total_score || 0;
-
-      return round(score * 100, 1);
-    },
-    getPercentage: () => 0,
-    getMaxRange: (dataMax) => Math.ceil(dataMax * 1.1)
   }
 };
 
 const METRIC_OPTIONS = [
-  { key: 'avgScore', name: 'Average score' },
-  { key: 'totalScore', name: 'Total score' }
+  { key: 'score', name: 'Score' },
 ];
 
 const OPTIONS = [
@@ -80,7 +64,7 @@ const OPTIONS = [
 
 export default class GraphContainer extends React.Component {
   state = {
-    metric: 'avgScore',
+    metric: 'score',
     period: 30
   };
 

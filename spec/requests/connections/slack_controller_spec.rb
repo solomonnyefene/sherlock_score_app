@@ -547,6 +547,9 @@ RSpec.describe 'POST /webhooks/slack/action' do
           .events_by_day({
             'visited site' => -1
           })
+
+        group1.calculations(score.id, score: 0.1875, score_change: 0.0625)
+        group2.calculations(score.id, score: 0.75, score_change: 0.5)
       end
 
       context 'when one account matches the input query' do
@@ -685,6 +688,7 @@ RSpec.describe 'POST /webhooks/slack/action' do
         .group('acme', id = 10)
         .traits(name: 'ACME Inc.')
         .users(user1, user2)
+        .calculations(score.id, score: 0.625, score_change: 0.3125)
     end
 
     let(:timezone) { 'US/Pacific' }
