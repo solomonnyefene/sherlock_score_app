@@ -4,7 +4,7 @@ class RefreshAllUserGroupsWorker
   def perform
     Product.find_in_batches.each do |batch|
       batch.each do |product|
-        GroupAssociationWorker.perform_async(product.id)
+        RefreshUserGroupsWorker.perform_async(product.id)
       end
     end
   end

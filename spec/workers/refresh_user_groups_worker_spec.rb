@@ -1,8 +1,8 @@
 require 'rails_helper'
 require 'securerandom'
 
-RSpec.describe GroupAssociationWorker do
-  subject { GroupAssociationWorker.new }
+RSpec.describe RefreshUserGroupsWorker do
+  subject { RefreshUserGroupsWorker.new }
 
   describe 'perform' do
     context 'when a product has user-mapped group traits' do
