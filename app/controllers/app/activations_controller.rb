@@ -37,7 +37,7 @@ module App
 
     def refresh_activation_segments
       @score.segments.with_activation_rate.each do |segment|
-        SingleSegmentWorker.perform_async(segment.id)
+        RefreshSegmentWorker.perform_async(segment.id)
       end
     end
 

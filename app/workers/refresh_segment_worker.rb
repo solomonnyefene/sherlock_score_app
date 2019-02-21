@@ -1,4 +1,4 @@
-class SingleSegmentWorker
+class RefreshSegmentWorker
   include Sidekiq::Worker
 
   sidekiq_options queue: 'interactive', lock: :until_executed

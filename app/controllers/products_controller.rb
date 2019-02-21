@@ -10,7 +10,7 @@ class ProductsController < KmAuthenticatedController
       if updated_mapping?
         @product.scores.each(&:enqueue)
 
-        GroupAssociationWorker.perform_async(@product.id, { refresh: true })
+        RefreshUserGroupsWorker.perform_async(@product.id, { refresh: true })
       end
     else
       render_error status: 400, messages: @product.errors.full_messages
