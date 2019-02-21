@@ -363,5 +363,69 @@ RSpec.describe Refreshers::UserScore do
         end
       end
     end
+
+    context 'when calculate score trends' do
+      let(:lookback) { 30 }
+
+      let(:scores) do
+        [
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.3,
+          0.25,
+          0.25,
+          0.25,
+          0.75,
+          0.75,
+          0.75,
+          0.7,
+          0.7,
+          0.7,
+          0.7,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.15,
+          0.2,
+          0.9,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      end
+
+      before do
+        over_time_rows = Array.new(lookback) do |i|
+          {
+            profile_id: score.id,
+            user_id: 1,
+            days_since_epoch: today - lookback + i,
+            raw_score: 0,
+            score: scores[i],
+          }
+        end
+
+        fixtures.insert(:user_calculations_over_time, *over_time_rows)
+      end
+
+      it 'calculates trend slope and intercept' do
+        refresher.calculate_trend
+
+        result = fixtures.select(:user_calculations, :score_trend_slope, :score_trend_intercept).first
+
+        expect(result).to eq(
+          score_trend_slope: 0.0205673,
+          score_trend_intercept: -368.395
+        )
+      end
+    end
   end
 end

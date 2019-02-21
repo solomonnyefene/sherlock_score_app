@@ -36,6 +36,8 @@ module Refreshers
 
       delete_stale_scores_over_time
       calculate_scores_over_time
+
+      calculate_trend
     end
 
     def delete_stale_scores
@@ -122,6 +124,35 @@ module Refreshers
         ) calculations
       ], @score.id, today, lambda, @score.id, today, today, today,
         @score.lookback, MAX_LOOKBACK - @score.lookback)
+    end
+
+    def calculate_trend
+      @connection.query(%(
+        INSERT INTO #{scope}_calculations (profile_id, #{scope}_id, score_trend_slope, score_trend_intercept)
+          SELECT
+            ? profile_id,
+            #{scope}_id,
+            (n*sxy - sx*sy) / (n*sxx - sx*sx) AS score_trend_slope,
+            (sy*sxx - sx*sxy) / (n*sxx - sx*sx) AS score_trend_intercept
+          FROM (
+            SELECT
+              #{scope}_id,
+              COUNT(*) AS n,
+              SUM(days_since_epoch) AS sx,
+              SUM(score) AS sy,
+              SUM(days_since_epoch * days_since_epoch) AS sxx,
+              SUM(days_since_epoch * score) AS sxy,
+              SUM(score * score) AS syy
+            FROM #{scope}_calculations_over_time
+            WHERE profile_id = ?
+              AND days_since_epoch >= ?
+              AND days_since_epoch < #{today}
+            GROUP BY 1
+          ) aggs
+        ON DUPLICATE KEY UPDATE
+          score_trend_slope = VALUES(score_trend_slope),
+          score_trend_intercept = VALUES(score_trend_intercept)
+      ), @score.id, @score.id, lookback_start)
     end
 
     def lookback_start
