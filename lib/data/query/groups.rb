@@ -184,7 +184,7 @@ module Query
       select << 'IFNULL(group_calculations.score, 0.0) AS score' if include?(:score)
       select << 'IFNULL(group_calculations.score_yesterday, 0.0) AS score_yesterday' if include?(:score_yesterday)
       select << 'IFNULL(group_calculations.score_last_period, 0.0) AS score_last_period' if include?(:score_last_period)
-      select << 'IFNULL(group_calculations.score_change, 0.0) AS score_change' if include?(:score_last_period)
+      select << 'IFNULL(group_calculations.score_change, 0.0) AS score_change' if include?(:score_change)
 
       if include?(:first_seen)
         select << "IFNULL(#{tenure('created_at_trait.value')}, user_summary.first_seen) AS first_seen"

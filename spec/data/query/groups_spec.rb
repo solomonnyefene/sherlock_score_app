@@ -304,6 +304,9 @@ RSpec.describe Query::Groups do
                     user3.calculations(profile, raw_score: 0, score: 0.0, score_yesterday: 0.0, score_last_period: 0.25, score_change: 0.0)
                     user4.calculations(profile, raw_score: 1400, score: 0.125, score_yesterday: 0.0, score_last_period: 0.0, score_change: -0.125)
 
+                    group1.calculations(profile, score: 0.5, score_yesterday: 0.375, score_last_period: 0.25, score_change: 0.125)
+                    group2.calculations(profile, score: 0.125, score_yesterday: 0.0, score_last_period: 0.0, score_change: 0.125)
+
                     group1
                       .segment(profile, 23)
                       .segment(profile, 45)
@@ -315,10 +318,10 @@ RSpec.describe Query::Groups do
                     {
                       id: 1,
                       name: nil,
-                      score: 0.5,              # (0.25 + 0.75) / 2 -- user3+5 were inactive so aren't included
-                      score_yesterday: 0.375,  # (0.5 + 0.25) / 2 -- user3+5 were inactive so aren't included
-                      score_last_period: 0.25, # (0.25 + 0.25) / 2 -- user1 was inactive so isn't included
-                      score_change: 0.125,     # score - score_yesterday
+                      score: 0.5,
+                      score_yesterday: 0.375,
+                      score_last_period: 0.25,
+                      score_change: 0.125,
                       total_score: 1.0,
                       total_users: 4,
                       active_users: 2,
@@ -623,6 +626,9 @@ RSpec.describe Query::Groups do
                     user2.calculations(profile, score: 0.75)
                     user3.calculations(profile, score: 0.0)
                     user4.calculations(profile, score: 0.125)
+
+                    group1.calculations(profile, score: 0.5)
+                    group2.calculations(profile, score: 0.125)
                   end
 
                   let(:group1_row) do
@@ -631,7 +637,7 @@ RSpec.describe Query::Groups do
                       tracking_id: 'acme',
                       name: nil,
                       active_users: 2,
-                      score: 0.5 # (0.25 + 0.75) / 2 -- user3+5 were inactive so aren't included
+                      score: 0.5
                     }
                   end
 
@@ -1046,6 +1052,10 @@ RSpec.describe Query::Groups do
                   group1.users(user1, user2)
                   group2.users(user3)
                   group3.users(user4, user5)
+
+                  group1.calculations(profile, score: 0.375, score_yesterday: 0.3125, score_last_period: 0.125, score_change: 0.0625)
+                  group2.calculations(profile, score: 0.25, score_yesterday: 0.375, score_last_period: 0.0, score_change: -0.125)
+                  group3.calculations(profile, score: 1.0, score_yesterday: 1.0, score_last_period: 1.0, score_change: 0.0)
                 end
 
                 context 'when counting page views' do
@@ -1137,33 +1147,6 @@ RSpec.describe Query::Groups do
                     end
                   end
 
-                  context 'when a user is blacklisted' do
-                    before { user1.blacklist }
-
-                    it 'is omitted from results' do
-                      expect(subject).to eq [
-                        {
-                          id: 2,
-                          name: nil,
-                          event_count: 3,
-                          score: 0.25,
-                          score_yesterday: 0.375,
-                          score_last_period: 0,
-                          score_change: -0.125
-                        },
-                        {
-                          id: 1,
-                          name: nil,
-                          event_count: 1,
-                          score: 0.25,
-                          score_yesterday: 0.375,
-                          score_last_period: 0.0,
-                          score_change: -0.125
-                        }
-                      ]
-                    end
-                  end
-
                   context 'when a group is blacklisted group' do
                     let!(:group) { group1.blacklist }
 
@@ -1205,7 +1188,7 @@ RSpec.describe Query::Groups do
                         event_count: 1,
                         score: 0.25,
                         score_yesterday: 0.375,
-                        score_last_period: 0,
+                        score_last_period: 0.0,
                         score_change: -0.125
                       },
                       {
@@ -1566,6 +1549,9 @@ RSpec.describe Query::Groups do
             before do
               group1.users(user1, user2, user3)
               group2.users(user4)
+
+              group1.calculations(profile, score: 0.5, score_yesterday: 0.375, score_last_period: 0.25, score_change: 0.125)
+              group2.calculations(profile, score: 0.125, score_yesterday: 0.0, score_last_period: 0.0, score_change: 0.125)
             end
 
             context 'when the groups have no name' do
@@ -1574,10 +1560,10 @@ RSpec.describe Query::Groups do
                   {
                     id: 1,
                     name: nil,
-                    score: 0.5,              # (0.25 + 0.75) / 2 -- user3 was inactive so isn't included
-                    score_yesterday: 0.375,  # (0.5 + 0.25) / 2 -- user3 was inactive so isn't included
-                    score_last_period: 0.25, # (0.25 + 0.25) / 2 -- user1 was inactive so isn't included
-                    score_change: 0.125,     # score - score_yesterday
+                    score: 0.5,
+                    score_yesterday: 0.375,
+                    score_last_period: 0.25,
+                    score_change: 0.125,
                   },
                   {
                     id: 2,
@@ -1718,6 +1704,8 @@ RSpec.describe Query::Groups do
             before do
               user1.calculations(profile.id, raw_score: 1200, score: 0.5, score_yesterday: 0.25, score_last_period: 0.125, score_change: 0.25)
               user2.calculations(profile.id, raw_score: 1000, score: 0.25, score_yesterday: 0.375, score_last_period: 0, score_change: -0.125)
+
+              group1.calculations(profile.id, score: 0.375, score_yesterday: 0.3125, score_last_period: 0.125, score_change: 0.0625)
             end
 
             it 'is a list of groups' do
@@ -1932,6 +1920,9 @@ RSpec.describe Query::Groups do
             before do
               group1.users(user1, user2, user3)
               group2.users(user4)
+
+              group1.calculations(profile, score: 0.5, score_yesterday: 0.375, score_last_period: 0.25, score_change: 0.125)
+              group2.calculations(profile, score: 0.125, score_yesterday: 0.0, score_last_period: 0.0, score_change: 0.125)
             end
 
             context 'when the groups have no name' do
@@ -1940,10 +1931,10 @@ RSpec.describe Query::Groups do
                   {
                     id: 1,
                     name: nil,
-                    score: 0.5,              # (0.25 + 0.75) / 2 -- user3 was inactive so isn't included
-                    score_yesterday: 0.375,  # (0.5 + 0.25) / 2 -- user3 was inactive so isn't included
-                    score_last_period: 0.25, # (0.25 + 0.25) / 2 -- user1 was inactive so isn't included
-                    score_change: 0.125,     # score - score_yesterday
+                    score: 0.5,
+                    score_yesterday: 0.375,
+                    score_last_period: 0.25,
+                    score_change: 0.125,
                   },
                   {
                     id: 2,
@@ -2144,6 +2135,9 @@ RSpec.describe Query::Groups do
 
                 user1.traits(account_name: 'acme inc.')
                 user4.traits(account_name: 'XYZ corporation')
+
+                group1.calculations(profile, score: 0.5, score_yesterday: 0.375, score_last_period: 0.25, score_change: 0.125)
+                group2.calculations(profile, score: 0.125, score_yesterday: 0.0, score_last_period: 0.0, score_change: 0.125)
               end
 
               context 'when using a group-scoped trait' do
@@ -2152,10 +2146,10 @@ RSpec.describe Query::Groups do
                     {
                       id: 1,
                       name: 'ACME',
-                      score: 0.5,              # (0.25 + 0.75) / 2 -- user3 was inactive so isn't included
-                      score_yesterday: 0.375,  # (0.5 + 0.25) / 2 -- user3 was inactive so isn't included
-                      score_last_period: 0.25, # (0.25 + 0.25) / 2 -- user1 was inactive so isn't included
-                      score_change: 0.125,     # score - score_yesterday
+                      score: 0.5,
+                      score_yesterday: 0.375,
+                      score_last_period: 0.25,
+                      score_change: 0.125,
                     },
                     {
                       id: 2,

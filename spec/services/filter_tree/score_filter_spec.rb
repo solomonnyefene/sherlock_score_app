@@ -374,16 +374,19 @@ RSpec.describe FilterTree::ScoreFilter do
                 # group1:
                 user1.calculations(profile.id, raw_score: 1200, score: 0.25)
                 user2.calculations(profile.id, raw_score: 1200, score: 0.75)
+                group1.calculations(profile.id, score: 0.5)
                 # user3 has implicit score of zero
 
                 # group2 (explicit score of zero):
                 user4.calculations(profile.id, raw_score: 0, score: 0.0)
+                group2.calculations(profile.id, score: 0.0)
 
                 # group3 (implicit score of zero)
                 # user5 has implicit score of zero
 
                 # group4:
                 user6.calculations(profile.id, raw_score: 23, score: 0.75)
+                group4.calculations(profile.id, score: 0.75)
                 # user7 has implicit score of zero, and isn't part of the scoring profile
 
                 # group5 has no users
@@ -414,22 +417,6 @@ RSpec.describe FilterTree::ScoreFilter do
 
                   it 'is a list of groups with a score of 50' do
                     expect(subject).to eq [1]
-                  end
-
-                  context 'when a user is blacklisted' do
-                    before { user1.blacklist }
-
-                    it 'is omitted' do
-                      expect(subject).to be_empty
-                    end
-
-                    context 'when the value changes' do
-                      let(:value) { 75 }
-
-                      it 'is a list of groups with a score of 75' do
-                        expect(subject).to eq [1, 4]
-                      end
-                    end
                   end
                 end
 
