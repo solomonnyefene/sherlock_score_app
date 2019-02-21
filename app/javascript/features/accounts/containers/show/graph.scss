@@ -3,12 +3,8 @@
 .chartHeader {
   padding: 30px;
   font-weight: bold;
+  font-size: 18px;
   border-bottom: 1px solid $borderColor;
-  cursor: pointer;
-
-  & > svg {
-    margin-left: 10px;
-  }
 }
 
 .chartBody {
