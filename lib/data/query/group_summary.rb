@@ -57,7 +57,7 @@ module Query
 
       select << 'COUNT(*) AS total_groups' if include?(:total_groups)
 
-      select << count_where('active_users > 0', as: 'active_groups') if include?(:active_groups)
+      select << count_where('active', as: 'active_groups') if include?(:active_groups)
       select << count_where('active_users_yesterday > 0', as: 'active_groups_yesterday') if include?(:active_groups_yesterday)
 
       select << avg('score', where: 'score > 0', as: 'avg_score') if include?(:avg_score)
@@ -109,7 +109,8 @@ module Query
         implicit_sort: false,
         include: {
           id: include?(:total_groups),
-          active_users: include?(:active_groups, :avg_active_users),
+          active: include?(:active_groups),
+          active_users: include?(:avg_active_users),
           active_users_yesterday: include?(:active_groups_yesterday, :avg_active_users_yesterday),
           score: include?(:avg_score),
           score_yesterday: include?(:avg_score_yesterday),

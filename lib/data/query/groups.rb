@@ -3,6 +3,7 @@ module Query
     protected
 
     FIELDS_THAT_NEED_PROFILE = %i[
+      active
       score
       score_yesterday
       score_last_period
@@ -100,6 +101,7 @@ module Query
           profile_users: false,
           active_users: false,
           new_users: false,
+          active: false,
           active_users_yesterday: false,
           active_user_percentage: false,
           active_user_percentage_yesterday: false,
@@ -158,6 +160,8 @@ module Query
       select << 'groups.tracking_id' if include?(:tracking_id)
 
       select << "#{name_field} AS name" if include?(:name)
+
+      select << "(#{active?}) AS active" if include?(:active)
 
       select << 'CAST(IFNULL(user_summary.total_users, 0) AS UNSIGNED) AS total_users' if include?(:total_users)
       select << 'CAST(IFNULL(user_summary.new_users, 0) AS UNSIGNED) AS new_users' if include?(:new_users)
@@ -244,7 +248,7 @@ module Query
     def joins
       joins = []
 
-      if options?(:active) || include?(:score, :score_yesterday, :score_last_period, :score_change, :last_seen, :last_seen_days_ago)
+      if options?(:active) || include?(:active, :score, :score_yesterday, :score_last_period, :score_change, :last_seen, :last_seen_days_ago)
         @args << @options[:profile_id]
         joins << %(
           LEFT JOIN group_calculations
