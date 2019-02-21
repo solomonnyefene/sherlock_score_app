@@ -8,6 +8,8 @@ module Query
       score_yesterday
       score_last_period
       score_change
+      score_trend_slope
+      score_trend_intercept
       segments
       overall_scored_events
       recently_scored_events
@@ -36,6 +38,8 @@ module Query
       score_yesterday
       score_last_period
       score_change
+      score_trend_slope
+      score_trend_intercept
       last_seen
       last_seen_days_ago
     ].freeze
@@ -119,6 +123,8 @@ module Query
           score_yesterday: false,
           score_last_period: false,
           score_change: false,
+          score_trend_slope: false,
+          score_trend_intercept: false,
           first_seen: false,
           last_seen: false,
           last_seen_days_ago: false,
@@ -192,6 +198,9 @@ module Query
       select << 'IFNULL(group_calculations.score_yesterday, 0.0) AS score_yesterday' if include?(:score_yesterday)
       select << 'IFNULL(group_calculations.score_last_period, 0.0) AS score_last_period' if include?(:score_last_period)
       select << 'IFNULL(group_calculations.score_change, 0.0) AS score_change' if include?(:score_change)
+
+      select << 'group_calculations.score_trend_slope' if include?(:score_trend_slope)
+      select << 'group_calculations.score_trend_intercept' if include?(:score_trend_intercept)
 
       if include?(:first_seen)
         select << "IFNULL(#{tenure('created_at_trait.value')}, user_summary.first_seen) AS first_seen"

@@ -5,6 +5,8 @@ module Query
       score_yesterday
       score_last_period
       score_change
+      score_trend_slope
+      score_trend_intercept
       active
       last_seen
       last_seen_days_ago
@@ -22,6 +24,8 @@ module Query
       score_yesterday
       score_last_period
       score_change
+      score_trend_slope
+      score_trend_intercept
       active
       last_seen
       last_seen_days_ago
@@ -103,6 +107,8 @@ module Query
           score_yesterday: false,
           score_last_period: false,
           score_change: false,
+          score_trend_slope: false,
+          score_trend_intercept: false,
           first_seen: false,
           last_seen: false,
           last_seen_days_ago: false,
@@ -165,6 +171,9 @@ module Query
       select << 'user_calculations.score_yesterday' if include?(:score_yesterday)
       select << 'user_calculations.score_last_period' if include?(:score_last_period)
       select << 'user_calculations.score_change' if include?(:score_change)
+
+      select << 'user_calculations.score_trend_slope' if include?(:score_trend_slope)
+      select << 'user_calculations.score_trend_intercept' if include?(:score_trend_intercept)
 
       select << "#{tenure('created_at_trait.value')} AS first_seen" if include?(:first_seen)
 
