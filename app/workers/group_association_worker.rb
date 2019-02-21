@@ -11,7 +11,9 @@ class GroupAssociationWorker
       if options['refresh']
         RefreshWorker.perform_async(score.id)
       else
-        Refreshers::GroupScore.refresh(score)
+        score.transaction do
+          Refreshers::GroupScore.refresh(score)
+        end
       end
     end
   end

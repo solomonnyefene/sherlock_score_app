@@ -7,10 +7,12 @@ class RefreshWorker
     score = Score.find(score_id)
     return unless score&.account&.subscription&.in_good_standing?
 
-    Refreshers::ProfileUsers.refresh(score)
-    Refreshers::UserScore.refresh(score)
-    Refreshers::GroupScore.refresh(score)
-    Refreshers::Segment.refresh_all(score.segments)
+    score.transaction do
+      Refreshers::ProfileUsers.refresh(score)
+      Refreshers::UserScore.refresh(score)
+      Refreshers::GroupScore.refresh(score)
+      Refreshers::Segment.refresh_all(score.segments)
+    end
 
     IntegrationRunnerWorker.perform_async(score_id)
   end

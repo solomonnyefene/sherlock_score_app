@@ -8,16 +8,6 @@ module Refreshers
       end
     end
 
-    def refresh
-      @score.transaction do
-        delete_stale_scores
-        calculate_scores
-
-        delete_stale_scores_over_time
-        calculate_scores_over_time
-      end
-    end
-
     def scope
       'group'
     end
