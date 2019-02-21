@@ -4,6 +4,8 @@ module Providers
     INTEGRATION_NAME = 'Sherlock'.freeze
     INTEGRATON_VERSION = '1.0.0'.freeze
 
+    BATCH_SIZE = 100
+
     attr_reader :write_key
 
     def initialize(write_key)
@@ -11,11 +13,12 @@ module Providers
     end
 
     def batch(requests)
-      log 'Sending batch requests'
-      post('v1/batch', {
-        batch: requests,
-        context: context
-      })
+      requests.each_slice(BATCH_SIZE).each do |slice|
+        post('v1/batch', {
+          batch: slice,
+          context: context
+        })
+      end
     end
 
     private
