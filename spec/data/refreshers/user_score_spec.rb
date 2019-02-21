@@ -413,7 +413,10 @@ RSpec.describe Refreshers::UserScore do
           }
         end
 
-        fixtures.insert(:user_calculations_over_time, *over_time_rows)
+        # make sure the method still works with zero scores omitted
+        without_zeros = over_time_rows.select { |row| row[:score] > 0.0 }
+
+        fixtures.insert(:user_calculations_over_time, *without_zeros)
       end
 
       it 'calculates trend slope and intercept' do

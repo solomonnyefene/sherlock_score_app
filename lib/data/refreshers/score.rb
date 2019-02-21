@@ -127,36 +127,37 @@ module Refreshers
     end
 
     def calculate_trend
+      sx = Array.new(@score.lookback) { |i| lookback_start + i }.sum
+      sxx = Array.new(@score.lookback) { |i| (lookback_start + i) ** 2 }.sum
+
       @connection.query(%(
         INSERT INTO #{scope}_calculations (profile_id, #{scope}_id, score_trend_slope, score_trend_intercept)
           SELECT
             ? profile_id,
             #{scope}_id,
-            (n*sxy - sx*sy) / (n*sxx - sx*sx) AS score_trend_slope,
-            (sy*sxx - sx*sxy) / (n*sxx - sx*sx) AS score_trend_intercept
+            (?*sxy - ?*sy) / (?*? - ?*?) AS score_trend_slope,
+            (sy*? - ?*sxy) / (?*? - ?*?) AS score_trend_intercept
           FROM (
             SELECT
               #{scope}_id,
-              COUNT(*) AS n,
-              SUM(days_since_epoch) AS sx,
               SUM(score) AS sy,
-              SUM(days_since_epoch * days_since_epoch) AS sxx,
               SUM(days_since_epoch * score) AS sxy,
               SUM(score * score) AS syy
             FROM #{scope}_calculations_over_time
             WHERE profile_id = ?
               AND days_since_epoch >= ?
-              AND days_since_epoch < #{today}
+              AND days_since_epoch < ?
             GROUP BY 1
           ) aggs
         ON DUPLICATE KEY UPDATE
           score_trend_slope = VALUES(score_trend_slope),
           score_trend_intercept = VALUES(score_trend_intercept)
-      ), @score.id, @score.id, lookback_start)
+      ), @score.id, @score.lookback, sx, @score.lookback, sxx, sx, sx, sxx, sx, @score.lookback,
+        sxx, sx, sx, @score.id, lookback_start, today)
     end
 
     def lookback_start
-      today - @score.lookback
+      @lookback_start ||= today - @score.lookback
     end
 
     def lookback_days
