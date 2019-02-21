@@ -87,15 +87,11 @@ module Query
       @connection.query(%[
         SELECT
           #{today} - days_since_epoch - 1 AS days_ago,
-          AVG(IF(score > 0, score, NULL)) AS avg_score,
-          SUM(IF(score > 0, score, NULL)) AS total_score
-        FROM user_groups
-        INNER JOIN user_calculations_over_time USING (user_id)
+          score
+        FROM group_calculations_over_time
         WHERE profile_id = ?
           AND group_id = ?
-          AND user_id NOT IN (#{blacklisted_users})
           AND days_since_epoch < #{today}
-        GROUP BY 1
         ORDER BY 1
       ], profile_id, group_id).to_a
     end
