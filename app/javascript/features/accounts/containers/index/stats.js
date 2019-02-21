@@ -57,8 +57,6 @@ export default class StatsContainer extends React.Component {
       active_accounts_yesterday,
       avg_score,
       avg_score_yesterday,
-      avg_total_score,
-      avg_total_score_yesterday,
       avg_active_users,
       avg_active_users_yesterday,
       avg_active_users_percent,
@@ -68,7 +66,6 @@ export default class StatsContainer extends React.Component {
       all_total_accounts,
       all_active_accounts,
       all_avg_score,
-      all_avg_total_score,
       all_avg_active_users,
       all_avg_active_users_percent,
       all_avg_adoption_rate,
@@ -116,17 +113,7 @@ export default class StatsContainer extends React.Component {
           : last(colors),
         subtitle: segment && !isNil(all_avg_score) &&
           `vs ${this.toRound(all_avg_score)} all accounts average`
-      },
-      {
-        name: 'Average total score',
-        key: 'totalScore',
-        metric: this.toRound(avg_total_score),
-        current: avg_total_score,
-        previous: avg_total_score_yesterday,
-        color: theme.yellowSea,
-        subtitle: segment && !isNil(all_avg_total_score) &&
-          `vs ${this.toRound(all_avg_total_score)} all accounts average`
-      },
+      }
     ];
 
     const userMetrics = [

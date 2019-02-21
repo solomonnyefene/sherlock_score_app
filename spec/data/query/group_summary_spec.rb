@@ -28,8 +28,6 @@ RSpec.describe Query::GroupSummary do
             active_groups_yesterday: true,
             avg_score: true,
             avg_score_yesterday: true,
-            avg_total_score: true,
-            avg_total_score_yesterday: true,
             avg_active_users: true,
             avg_active_users_yesterday: true,
             avg_active_users_percentage: true,
@@ -57,8 +55,6 @@ RSpec.describe Query::GroupSummary do
           total_groups: 0,
           avg_score: 0.0,
           avg_score_yesterday: 0.0,
-          avg_total_score: 0.0,
-          avg_total_score_yesterday: 0.0,
           avg_active_users: 0.0,
           avg_active_users_yesterday: 0.0,
           avg_active_users_percentage: 0.0,
@@ -162,8 +158,6 @@ RSpec.describe Query::GroupSummary do
                     total_groups: 3,
                     avg_score: 0.25,                                       # ((0.5+0.25) / 2 + 0.125) / 2 -- group2 isn't included because there were not active users
                     avg_score_yesterday: 0.375,                            # ((1+0.75)/2 + 0.125 + 0.125) / 3
-                    avg_total_score: round(0.875/3.0),                     # (.75+0+.125)/3 -- group2 is included??
-                    avg_total_score_yesterday: round(2.0/3.0),             # (1.75+.125+.125)/3
                     avg_active_users: 2,                                   # (2+2)/2 -- group2 isn't included
                     avg_active_users_yesterday: round(4.0/3.0),            # (2+1+1)/3
                     avg_active_users_percentage: 1.0,                      # (1+1)/2 -- group2 isn't included
@@ -199,8 +193,6 @@ RSpec.describe Query::GroupSummary do
                         total_groups: 2,
                         avg_score: 0.25,
                         avg_score_yesterday: 0.5,
-                        avg_total_score: 0.4375,
-                        avg_total_score_yesterday: 0.9375,
                         avg_active_users: 2,
                         avg_active_users_yesterday: 1.5,
                         avg_active_users_percentage: 1.0,
@@ -221,8 +213,6 @@ RSpec.describe Query::GroupSummary do
                         total_groups: 2,
                         avg_score: 0.125,
                         avg_score_yesterday: 0.5,
-                        avg_total_score: 0.0625,
-                        avg_total_score_yesterday: 0.9375,
                         avg_active_users: 2.0,
                         avg_active_users_yesterday: 1.5,
                         avg_active_users_percentage: 1.0,
@@ -246,8 +236,6 @@ RSpec.describe Query::GroupSummary do
                         total_groups: 2,
                         avg_score: 0.125,
                         avg_score_yesterday: 0.5,
-                        avg_total_score: 0.0625,
-                        avg_total_score_yesterday: 0.9375,
                         avg_active_users: 2.0,
                         avg_active_users_yesterday: 1.5,
                         avg_active_users_percentage: 1.0,
@@ -273,8 +261,6 @@ RSpec.describe Query::GroupSummary do
                         total_groups: 2,
                         avg_score: 0.125,
                         avg_score_yesterday: 0.5,
-                        avg_total_score: 0.0625,
-                        avg_total_score_yesterday: 0.9375,
                         avg_active_users: 2.0,
                         avg_active_users_yesterday: 1.5,
                         avg_active_users_percentage: 1.0,

@@ -19,7 +19,7 @@ const COLUMNS = [
   },
   {
     id: 'score',
-    name: 'Avg Score',
+    name: 'Score',
     type: 'donut',
     width: 120,
     render: ({ score }) => round(score * 100, 1)
@@ -30,13 +30,6 @@ const COLUMNS = [
     type: 'scoreChange',
     width: 110,
     render: ({ score_change, score_last_period, score }) => ({ score_change, score_last_period, score })
-  },
-  {
-    id: 'total_score',
-    name: 'Total Score',
-    type: 'number',
-    width: 120,
-    render: ({ total_score }) => numeric(round((total_score || 0) * 100, 0))
   },
   {
     id: 'activation_rate',
