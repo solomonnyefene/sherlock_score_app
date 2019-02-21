@@ -51,7 +51,7 @@ module Query
           avg_score_last_period: false,
           avg_unique_events: false,
           first_seen: false,
-          last_seen: false
+          last_seen: false,
           avg_overall_adoption_rate: false,
           avg_adoption_rate: false,
         }
