@@ -8,6 +8,11 @@ class Subscription < ApplicationRecord
 
   scope :active, -> { where(status: :active) }
 
+  READABLE_STATUSES = {
+    active: :paid,
+    canceled: :cancelled
+  }.freeze
+
   def on_trial?
     status == 'trialing'
   end
@@ -26,5 +31,11 @@ class Subscription < ApplicationRecord
 
   def in_good_standing?
     !cancelled? && !paywalled?
+  end
+
+  def current_status
+    return :trial_expired if trial_ended?
+
+    READABLE_STATUSES[status&.to_sym] || :trial
   end
 end
