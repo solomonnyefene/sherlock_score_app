@@ -22,7 +22,19 @@ module SegmentTracker
     batch(track_event_requests(TRIAL_EXPIRED_EVENT, user_ids))
   end
 
+  def self.group_call(user_id, group_id, traits)
+    request(:post, 'v1/group',  track_group_calls(user_id, group_id, traits))
+  end
+
   private
+
+  def self.track_group_calls(user_id, group_id, traits)
+    {
+      userId: user_id,
+      groupId: group_id,
+      traits: traits
+    }
+  end
 
   def self.track_event_requests(event, user_ids)
     user_ids.map do |user_id|
