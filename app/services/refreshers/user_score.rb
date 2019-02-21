@@ -26,17 +26,11 @@ module Refreshers
     end
 
     def refresh
-      @score.transaction do
-        cache_event_weights
+      cache_event_weights
 
-        roll_off_historical_counts
+      roll_off_historical_counts
 
-        delete_stale_scores
-        calculate_scores
-
-        delete_stale_scores_over_time
-        calculate_scores_over_time
-      end
+      super
     end
 
     def scope

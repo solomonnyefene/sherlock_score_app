@@ -15,15 +15,13 @@ module Refreshers
     end
 
     def refresh
-      @score.transaction do
-        raise RuntimeError, "Score has invalid filter: #{@filter_tree.errors.full_messages.join(', ')}" if @filter_tree && !@filter_tree.valid?
+      raise RuntimeError, "Score has invalid filter: #{@filter_tree.errors.full_messages.join(', ')}" if @filter_tree && !@filter_tree.valid?
 
-        delete_profile_users
-        if @filter_tree
-          refresh_filtered_users
-        else
-          refresh_all_users
-        end
+      delete_profile_users
+      if @filter_tree
+        refresh_filtered_users
+      else
+        refresh_all_users
       end
     end
 
