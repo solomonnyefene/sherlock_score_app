@@ -31,4 +31,8 @@ export const NODE_TYPES = [
     key: 'count',
     label: 'Users',
   },
+  {
+    key: 'activation_rate',
+    label: 'Activation',
+  },
 ];
