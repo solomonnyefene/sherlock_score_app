@@ -14,8 +14,6 @@ class SalesforceAccountUpdateWorker
   def perform(params = {})
     @params = params.symbolize_keys
 
-    return logfmt(msg: 'No group tracking ID') if tracking_id.nil?
-
     logfmt(msg: 'Fetching accounts by group ID from Salesforce…')
     response = salesforce.accounts_by_group_id(tracking_id)
 
