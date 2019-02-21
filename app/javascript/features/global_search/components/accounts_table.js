@@ -24,7 +24,7 @@ export default ({ results, closeResults }) => {
     },
     {
       id: 'score',
-      name: 'Avg score',
+      name: 'Score',
       width: 125,
       render: ({ value }) => <Donut value={round(value * 100, 1)} />,
       accessor: row => row.score,

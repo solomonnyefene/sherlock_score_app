@@ -17,7 +17,7 @@ const COLUMNS = [
   },
   {
     id: 'score',
-    name: 'Avg Score',
+    name: 'Score',
     type: 'donut',
     width: 120,
     render: ({ score }) => round(score * 100, 1)

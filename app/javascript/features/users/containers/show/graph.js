@@ -86,7 +86,7 @@ export default class GraphContainer extends React.Component {
                   text={score ? score : '-'}
                   fillColor={donutColor}
                   textColor={donutColor}
-                  bottomLabel="Average score"
+                  bottomLabel="Score"
                   radius={70}
                   strokeWidth={10}
                   bottomTextColor={theme.lightTextColor}

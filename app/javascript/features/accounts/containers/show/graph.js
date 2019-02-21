@@ -37,8 +37,8 @@ const getGraphData = (scoreKey, scoreOverTime, range, lastExport) => {
 const METRICS = {
   score: {
     name: 'score',
-    title: 'Average score',
-    graphTitle: 'Average score over time',
+    title: 'Score',
+    graphTitle: 'Score over time',
     graphData: getGraphData.bind(null, 'score'),
     color: theme.carribbeanGreen,
     getMetricColor: (score) => PercentageColors(score),
@@ -106,14 +106,7 @@ export default class GraphContainer extends React.Component {
     return (
       <React.Fragment>
         <div className={styles.chartHeader}>
-          <MetricSelect
-            key={metric.name}
-            containerClass={styles.metricSelectContainer}
-            valueClass={styles.metricSelectValue}
-            options={METRIC_OPTIONS}
-            onChange={this.handleChangeMetric}
-            value={metric.name}
-          />
+          Score
         </div>
         <div className={styles.chartBody}>
           <div className={styles.chartMetrics}>
