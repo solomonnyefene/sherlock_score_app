@@ -13,7 +13,7 @@ module App
       authorize! :create, @segment
 
       if @segment.save
-        SingleSegmentWorker.perform_async(@segment.id)
+        RefreshSegmentWorker.perform_async(@segment.id)
       else
         render_error status: 400, messages: @segment.errors.full_messages
       end
@@ -23,7 +23,7 @@ module App
       authorize! :update, @segment
 
       if @segment.update(update_params)
-        SingleSegmentWorker.perform_async(@segment.id)
+        RefreshSegmentWorker.perform_async(@segment.id)
       else
         render_error status: 400, messages: @segment.errors.full_messages
       end
