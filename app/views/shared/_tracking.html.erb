@@ -20,13 +20,13 @@
   <script type="text/javascript">
     var handler = {
       get(target, name) {
-        return () => {
-          console.info(`Ignoring ${ name } analytics call because admin / local. 👻`);
+        return event => {
+          console.info(`Ignoring ${event} ${name} analytics call because admin / local. 👻`);
         };
       },
       set(target, name) {
-        return () => {
-          console.info(`Ignoring ${ name } analytics call because admin / local. 👻`);
+        return event => {
+          console.info(`Ignoring ${event} ${name} analytics call because admin / local. 👻`);
         };
       }
     };
