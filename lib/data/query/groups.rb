@@ -12,6 +12,8 @@ module Query
       overall_scored_events
       recently_scored_events
       scoring_profile_events
+      adoption_rate_recent
+      adoption_rate_overall
       event_count
       activation_steps
       activation_rate
@@ -116,6 +118,8 @@ module Query
           scoring_profile_events: false,
           overall_scored_events: false,
           recently_scored_events: false,
+          adoption_rate_recent: false,
+          adoption_rate_overall: false,
           segments: false,
           blacklisted: false,
 
@@ -142,7 +146,7 @@ module Query
         raise 'invalid name trait scope' unless %i[user group].include?(scope)
       end
 
-      if include?(:recently_scored_events)
+      if include?(:recently_scored_events, :adoption_rate_recent)
         raise 'an adoption rate lookback is required' unless @options[:adoption_lookback]
       end
 
@@ -220,6 +224,26 @@ module Query
 
       if include?(:recently_scored_events)
         select << 'CAST(IFNULL(recently_scored_events.count, 0) AS UNSIGNED) AS recently_scored_events'
+      end
+
+      if include?(:adoption_rate_recent)
+        @args << @options[:profile_id]
+        select << %(
+          IFNULL(
+            recently_scored_events.count / (SELECT COUNT(*) FROM event_weights WHERE profile_id = ?),
+            0.0
+          ) AS adoption_rate_recent
+        )
+      end
+
+      if include?(:adoption_rate_overall)
+        @args << @options[:profile_id]
+        select << %(
+          IFNULL(
+            overall_scored_events.count / (SELECT COUNT(*) FROM event_weights WHERE profile_id = ?),
+            0.0
+          ) AS adoption_rate_overall
+        )
       end
 
       select << '(blacklisted_groups.group_id IS NOT NULL) AS blacklisted' if include?(:blacklisted)
@@ -345,7 +369,7 @@ module Query
         end
       end
 
-      if include?(:overall_scored_events)
+      if include?(:overall_scored_events, :adoption_rate_overall)
         @args << @options[:profile_id]
         joins << %(
           LEFT JOIN (
@@ -361,7 +385,7 @@ module Query
         )
       end
 
-      if include?(:recently_scored_events)
+      if include?(:recently_scored_events, :adoption_rate_recent)
         @args << @options[:profile_id]
         @args << @options[:adoption_lookback]
         joins << %(
