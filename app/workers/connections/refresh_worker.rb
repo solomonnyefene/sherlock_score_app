@@ -136,7 +136,9 @@ module Connections
             email: true,
             group_id: true,
             segments: true,
-            activation_rate: true
+            activation_rate: true,
+            adoption_rate_overall: true,
+            adoption_rate_recent: true
           }
         ).all
       end
@@ -157,7 +159,9 @@ module Connections
             score_yesterday: true,
             score_last_period: true,
             score_change: true,
-            activation_rate: true
+            activation_rate: true,
+            adoption_rate_overall: true,
+            adoption_rate_recent: true
           }
         ).all
       end
