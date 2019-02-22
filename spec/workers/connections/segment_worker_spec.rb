@@ -28,6 +28,7 @@ RSpec.describe Connections::SegmentWorker do
           email: 'foo@bar.com',
           segments: %w[Foo Bar],
           score: 0.3125,
+          last_seen: '2019-01-19',
           adoption_rate_recent: 0.25,
           adoption_rate_overall: 0.75,
           activation_rate: 0.3
@@ -56,6 +57,7 @@ RSpec.describe Connections::SegmentWorker do
           tracking_id: '12',
           segments: %w[Foo Bar],
           score: 0.3125,
+          last_seen: '2019-01-19',
           adoption_rate_recent: 0.25,
           adoption_rate_overall: 0.75,
           activation_rate: 0.3
@@ -86,6 +88,7 @@ RSpec.describe Connections::SegmentWorker do
           traits: {
             'SherlockSegments_AllUsers' => 'Foo, Bar',
             'SherlockScore_AllUsers' => 31.3,
+            'Sherlock_AllUsers_LastActive' => '2019-01-19',
             'Sherlock_AllUsers_Activation' => 30.0,
             'Sherlock_AllUsers_Adoption_Recent' => 25.0,
             'Sherlock_AllUsers_Adoption_Ever' => 75.0,
@@ -101,6 +104,7 @@ RSpec.describe Connections::SegmentWorker do
           traits: {
             'SherlockSegments_AllUsers' => '',
             'SherlockScore_AllUsers' => 50.0,
+            'Sherlock_AllUsers_LastActive' => '',
             'Sherlock_AllUsers_Activation' => 0.0,
             'Sherlock_AllUsers_Adoption_Recent' => 0.0,
             'Sherlock_AllUsers_Adoption_Ever' => 0.0
@@ -115,6 +119,7 @@ RSpec.describe Connections::SegmentWorker do
           traits: {
             'SherlockSegments_AllUsers' => '',
             'SherlockScore_AllUsers' => 75.0,
+            'Sherlock_AllUsers_LastActive' => '',
             'Sherlock_AllUsers_Activation' => 0.0,
             'Sherlock_AllUsers_Adoption_Recent' => 0.0,
             'Sherlock_AllUsers_Adoption_Ever' => 0.0
@@ -129,6 +134,7 @@ RSpec.describe Connections::SegmentWorker do
           traits: {
             'SherlockSegments_AllUsers' => '',
             'SherlockScore_AllUsers' => 100.0,
+            'Sherlock_AllUsers_LastActive' => '',
             'Sherlock_AllUsers_Activation' => 0.0,
             'Sherlock_AllUsers_Adoption_Recent' => 0.0,
             'Sherlock_AllUsers_Adoption_Ever' => 0.0
@@ -146,6 +152,7 @@ RSpec.describe Connections::SegmentWorker do
           traits: {
             'SherlockSegments_AllUsers' => 'Foo, Bar',
             'SherlockScore_AllUsers' => 31.3,
+            'Sherlock_AllUsers_LastActive' => '2019-01-19',
             'Sherlock_AllUsers_Activation' => 30.0,
             'Sherlock_AllUsers_Adoption_Recent' => 25.0,
             'Sherlock_AllUsers_Adoption_Ever' => 75.0
@@ -157,6 +164,7 @@ RSpec.describe Connections::SegmentWorker do
           traits: {
             'SherlockSegments_AllUsers' => '',
             'SherlockScore_AllUsers' => 50.0,
+            'Sherlock_AllUsers_LastActive' => '',
             'Sherlock_AllUsers_Activation' => 0.0,
             'Sherlock_AllUsers_Adoption_Recent' => 0.0,
             'Sherlock_AllUsers_Adoption_Ever' => 0.0
@@ -168,6 +176,7 @@ RSpec.describe Connections::SegmentWorker do
           traits: {
             'SherlockSegments_AllUsers' => '',
             'SherlockScore_AllUsers' => 75.0,
+            'Sherlock_AllUsers_LastActive' => '',
             'Sherlock_AllUsers_Activation' => 0.0,
             'Sherlock_AllUsers_Adoption_Recent' => 0.0,
             'Sherlock_AllUsers_Adoption_Ever' => 0.0
@@ -179,6 +188,7 @@ RSpec.describe Connections::SegmentWorker do
           traits: {
             'SherlockSegments_AllUsers' => '',
             'SherlockScore_AllUsers' => 100.0,
+            'Sherlock_AllUsers_LastActive' => '',
             'Sherlock_AllUsers_Activation' => 0.0,
             'Sherlock_AllUsers_Adoption_Recent' => 0.0,
             'Sherlock_AllUsers_Adoption_Ever' => 0.0

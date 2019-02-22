@@ -6,6 +6,7 @@ module Connections
       {
         "SherlockSegments_#{score_name}" => subject['segments'].join(', '),
         "SherlockScore_#{score_name}" => percentage(subject['score']),
+        "Sherlock_#{score_name}_LastActive" => subject['last_seen'].to_s,
         "Sherlock_#{score_name}_Activation" => percentage(subject['activation_rate']),
         "Sherlock_#{score_name}_Adoption_Recent" => percentage(subject['adoption_rate_recent']),
         "Sherlock_#{score_name}_Adoption_Ever" => percentage(subject['adoption_rate_overall'])

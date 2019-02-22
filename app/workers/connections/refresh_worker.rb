@@ -138,7 +138,8 @@ module Connections
             segments: true,
             activation_rate: true,
             adoption_rate_overall: true,
-            adoption_rate_recent: true
+            adoption_rate_recent: true,
+            last_seen: true
           }
         ).all
       end
@@ -161,7 +162,8 @@ module Connections
             score_change: true,
             activation_rate: true,
             adoption_rate_overall: true,
-            adoption_rate_recent: true
+            adoption_rate_recent: true,
+            last_seen: true
           }
         ).all
       end
