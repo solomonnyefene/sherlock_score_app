@@ -1,6 +1,7 @@
 module Connections
   class IntercomFanoutWorker
     include Sidekiq::Worker
+    include Enrichment
 
     sidekiq_options queue: 'background'
 
@@ -15,7 +16,7 @@ module Connections
 
         IntercomUserUpdateWorker.perform_async(connection_authorization_id, {
           email: user['email'],
-          custom_attributes: custom_attributes_for(user),
+          custom_attributes: custom_attributes_for(score_name, user),
           companies: companies.any? ? companies : nil
         }.compact)
       end
@@ -33,7 +34,7 @@ module Connections
           memo.push({
             company_id: group['tracking_id'],
             name: group['name'],
-            custom_attributes: custom_attributes_for(group)
+            custom_attributes: custom_attributes_for(score_name, group)
           })
         end
       end
@@ -45,13 +46,6 @@ module Connections
       end
     end
 
-    def custom_attributes_for(subject)
-      {
-        "SherlockSegments_#{score_name}" => subject['segments'].join(', '),
-        "SherlockScore_#{score_name}" => (subject['score'].to_f * 100).round(1)
-      }
-    end
-
     def users
       @users ||= @result['users'].to_a
     end
@@ -61,7 +55,7 @@ module Connections
     end
 
     def score_name
-      @score_name ||= @result['score_name'].titleize.gsub(/[[:space:]]+/, '')
+      @score_name ||= @result['score_name']
     end
 
     def connection_authorization_id
