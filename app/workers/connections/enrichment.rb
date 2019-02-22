@@ -4,8 +4,8 @@ module Connections
       score_name = score_name.titleize.gsub(/[[:space:]]+/, '')
 
       {
-        "SherlockSegments_#{score_name}" => subject['segments'].join(', '),
-        "SherlockScore_#{score_name}" => percentage(subject['score']),
+        "Sherlock_#{score_name}_Segments" => subject['segments'].join(', '),
+        "Sherlock_#{score_name}_Score" => percentage(subject['score']),
         "Sherlock_#{score_name}_LastActive" => subject['last_seen'].to_s,
         "Sherlock_#{score_name}_Activation" => percentage(subject['activation_rate']),
         "Sherlock_#{score_name}_Adoption_Recent" => percentage(subject['adoption_rate_recent']),
