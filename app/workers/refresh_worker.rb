@@ -11,11 +11,5 @@ class RefreshWorker
     Refreshers::UserScore.refresh(score)
     Refreshers::GroupScore.refresh(score)
     Refreshers::Segment.refresh_all(score.segments)
-
-    unless ENV['RUNNING_ENV'] == 'prod'
-      # it's not sufficient using Rails.env.production? here since staging and production
-      # both have RAILS_ENV=production, and staging data is synced with production
-      Connections::RefreshWorker.perform_async(score_id)
-    end
   end
 end
