@@ -126,6 +126,7 @@ module Connections
         @all_users ||= @query.users(
           profile_only: true,
           profile_id: score.id,
+          adoption_lookback: score.lookback,
           include: {
             id: true,
             tracking_id: true,
@@ -148,6 +149,7 @@ module Connections
         @all_groups ||= @query.groups(
           profile_only: true,
           profile_id: score.id,
+          adoption_lookback: score.lookback,
           include: {
             id: true,
             tracking_id: true,
