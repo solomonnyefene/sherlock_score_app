@@ -2,7 +2,7 @@
 # with all required information. Querying for all data now prevents the underlying
 # data from changing between now and when the downstream worker runs.
 module Connections
-  class IntegrationRunnerWorker
+  class RefreshWorker
     include Sidekiq::Worker
 
     WORKER = {
