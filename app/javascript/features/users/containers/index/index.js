@@ -3,6 +3,7 @@ import { observer } from 'mobx-react';
 import { injectStores } from 'lib/stores';
 import { withRouter } from 'react-router-dom';
 import QueryString from 'query-string';
+import find from 'lodash/find';
 
 import Index from 'features/users/components/index';
 import lookup from 'decorators/simple_lookup';
@@ -20,6 +21,7 @@ const shouldUpdate = (prevProps, props) => (
 
 const stores = {
   segmentsStore: 'segmentsStore',
+  activationsStore: 'activationsStore',
 };
 
 @withRouter
@@ -44,6 +46,7 @@ class Users extends React.Component {
 
   componentDidMount () {
     analytics.track('User overview viewed');
+    this.props.activationsStore.activations.loadActivations();
   };
 
   get selectedSegmentId () {
@@ -130,9 +133,13 @@ class Users extends React.Component {
 
   render() {
     const { loading } = this.state;
-    const { product } = this.props;
+    const { product, activationsStore } = this.props;
     const { total_users, total_active_users, segments } = this.props.lookup || {};
     const { by } = QueryString.parse(this.props.location.search);
+
+    const hasActivation = Boolean(
+      find(activationsStore.activations.items, item => item.scope === 'user')
+    );
 
     return (
       <Index
@@ -148,6 +155,7 @@ class Users extends React.Component {
         onDeleteSegment={this.onDeleteSegment}
         onClickActivationSettings={this.onClickActivationSettings}
         by={by}
+        hasActivation={hasActivation}
       />
     );
   }
