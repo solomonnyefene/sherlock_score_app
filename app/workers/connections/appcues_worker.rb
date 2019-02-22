@@ -3,29 +3,16 @@ module Connections
     include Sidekiq::Worker
     include Enrichment
 
-    attr_reader :result, :api
-
     def perform(result)
-      @result = result
-      @api = Providers::Appcues.new(connection_authorization.credentials['access_token'])
+      connection_authorization = ConnectionAuthorization.find(result['connection_authorization_id'])
 
-      update_profiles
-    end
+      api = Providers::Appcues.new(connection_authorization.credentials['access_token'])
 
-    private
+      score_name = result['score_name']
 
-    def users
-      result['users']
-    end
-
-    def update_profiles
-      users.each do |user|
+      result['users'].each do |user|
         api.update_profile(user['tracking_id'], custom_attributes_for(score_name, user))
       end
-    end
-
-    def connection_authorization
-      @connection_authorization ||= ConnectionAuthorization.find(result['connection_authorization_id'])
     end
   end
 end
