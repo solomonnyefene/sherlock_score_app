@@ -11,37 +11,51 @@ export default ({
   segments,
   totalCount,
   totalActiveCount,
+  hasActivation = false,
   onAdd = () => {}
-}) => (
-  <div className={styles.container}>
-    <div className={styles.mainButtons}>
-      <FilterButton
-        id={null}
-        label={`All ${scope}`}
-        count={totalCount}
-        active={selectedSegmentId === null}
-        onClick={() => onSelectSegment(null)}
+}) => {
+  const prioritySegments = segments
+    ? segments.filter(segment => {
+      const hideActivation = !hasActivation && (
+        segment.name === 'Activated accounts'
+        || segment.name === 'Activated users'
+      );
+
+      return segment.default && !hideActivation;
+    })
+    : [];
+
+  return (
+    <div className={styles.container}>
+      <div className={styles.mainButtons}>
+        <FilterButton
+          id={null}
+          label={`All ${scope}`}
+          count={totalCount}
+          active={selectedSegmentId === null}
+          onClick={() => onSelectSegment(null)}
+        />
+        <FilterButton
+          id={null}
+          label={`All active ${scope}`}
+          count={totalActiveCount}
+          active={selectedSegmentId === -1}
+          onClick={() => onSelectSegment(-1)}
+        />
+      </div>
+      <FilterSection
+        filterOptions={prioritySegments}
+        sectionTitle={'Priority segments'}
+        onClick={id => onSelectSegment(id)}
+        selectedFilter={selectedSegmentId}
       />
-      <FilterButton
-        id={null}
-        label={`All active ${scope}`}
-        count={totalActiveCount}
-        active={selectedSegmentId === -1}
-        onClick={() => onSelectSegment(-1)}
+      <FilterSection
+        filterOptions={segments ? segments.filter(segment => !segment.default) : []}
+        sectionTitle={'Custom segments'}
+        onClick={id => onSelectSegment(id)}
+        selectedFilter={selectedSegmentId}
+        onAdd={onAdd}
       />
     </div>
-    <FilterSection
-      filterOptions={segments ? segments.filter(segment => segment.default) : []}
-      sectionTitle={'Priority segments'}
-      onClick={id => onSelectSegment(id)}
-      selectedFilter={selectedSegmentId}
-    />
-    <FilterSection
-      filterOptions={segments ? segments.filter(segment => !segment.default) : []}
-      sectionTitle={'Custom segments'}
-      onClick={id => onSelectSegment(id)}
-      selectedFilter={selectedSegmentId}
-      onAdd={onAdd}
-    />
-  </div>
-);
+  );
+};

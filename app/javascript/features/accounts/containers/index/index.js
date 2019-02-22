@@ -39,6 +39,7 @@ const shouldUpdate = (prevProps, props) => (
 const stores = {
   scoresStore: 'scoresStore',
   segmentsStore: 'segmentsStore',
+  activationsStore: 'activationsStore',
 };
 
 @withRouter
@@ -82,6 +83,7 @@ class Accounts extends React.Component {
 
   componentDidMount () {
     analytics.track('Account overview viewed');
+    this.props.activationsStore.activations.loadActivations();
   }
 
   closeSettings = () => {
@@ -353,13 +355,17 @@ class Accounts extends React.Component {
   }
 
   render() {
-    const { product } = this.props;
+    const { product, activationsStore } = this.props;
     const { segments, total_groups, total_active_groups } = this.props.lookup || {};
     const { showSettings } = this.state;
 
     const needsMapping = (
       !product.get('account_id_mapping') ||
       !product.get('account_display_name_mapping')
+    );
+
+    const hasActivation = Boolean(
+      find(activationsStore.activations.items, item => item.scope === 'account')
     );
 
     const heading = (
@@ -412,6 +418,7 @@ class Accounts extends React.Component {
               onSelectSegment={this.onSelectSegment}
               totalCount={total_groups}
               totalActiveCount={total_active_groups}
+              hasActivation={hasActivation}
               onAdd={this.onAddSegment}
             />
           </div>

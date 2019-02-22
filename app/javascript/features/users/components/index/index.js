@@ -33,11 +33,13 @@ class Index extends React.Component {
     onCreateSegment: PropTypes.func,
     onDeleteSegment: PropTypes.func,
     onClickActivationSettings: PropTypes.func,
+    hasActivation: PropTypes.bool,
   };
 
   state = {
     showFilters: false,
     showCreateSegment: false,
+    hasActivation: false,
   };
 
   resetState () {
@@ -252,6 +254,7 @@ class Index extends React.Component {
       totalActiveCount,
       segments,
       selectedSegmentId,
+      hasActivation,
     } = this.props;    
 
     return (
@@ -278,6 +281,7 @@ class Index extends React.Component {
               selectedSegmentId={selectedSegmentId}
               onSelectSegment={this.onSelectSegment}
               onAdd={this.onAddSegment}
+              hasActivation={hasActivation}
             />
           </div>
           <div className={styles.right}>
