@@ -2,11 +2,11 @@ import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import classnames from 'classnames';
 import Select from 'components/select';
+import unescape from 'unescape';
 
 import Avatar from 'components/avatar';
 import styles from './avatar_box.scss';
 import MenuDropdown from './menu_dropdown';
-
 
 class AvatarBox extends Component {
   static propTypes = {
@@ -32,7 +32,10 @@ class AvatarBox extends Component {
   };
 
   render() {
-    const { title, subtitle } = this.props;
+    let { title, subtitle } = this.props;
+    title = unescape(title);
+    subtitle = unescape(subtitle);
+
     const { primaryAction, menuActions } = this;
 
     const menu = !menuActions.length ? null : (

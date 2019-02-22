@@ -3,8 +3,13 @@ require 'rails_helper'
 RSpec.describe TrialExpiredWorker do
   describe '#perform' do
     let(:expiry) { 1.days.from_now }
-    let(:user_a) { create(:user, email: 'abc@bar.com') }
-    let(:user_b) { create(:user, email: 'xyz@bar.com') }
+    let(:user_a) { create(:user, email: 'abc@bar.com', company: 'Company A') }
+    let(:user_b) { create(:user, email: 'xyz@bar.com', company: 'Company B') }
+    let(:group) { user_a.products.first.id }
+    let(:group_traits) {{
+      'Account Name' => 'Company A',
+      'Account Status' => user_a.accounts.first.subscription.current_status
+    }}
     
     def create_account_with_users
       subscription = create(:subscription, status: :trialing, trial_end: expiry)
@@ -14,7 +19,10 @@ RSpec.describe TrialExpiredWorker do
       create(:accounts_user, account: account, user: user_b)
     end
 
-    before { allow(SegmentTracker).to receive(:trial_expired) }
+    before do
+      allow(SegmentTracker).to receive(:trial_expired)
+      allow(SegmentTracker).to receive(:group_call)
+    end
 
     context 'when no trials expired yesterday' do
       before do
@@ -24,6 +32,7 @@ RSpec.describe TrialExpiredWorker do
 
       it 'does not send events to Segment' do
         expect(SegmentTracker).to_not have_received(:trial_expired)
+        expect(SegmentTracker).to_not have_received(:group_call)
       end
     end
 
@@ -37,6 +46,7 @@ RSpec.describe TrialExpiredWorker do
 
       it 'sends events to Segment' do
         expect(SegmentTracker).to have_received(:trial_expired).with(['abc@bar.com', 'xyz@bar.com'])
+        expect(SegmentTracker).to have_received(:group_call).with('abc@bar.com', group, group_traits)
       end
     end
 
@@ -64,6 +74,7 @@ RSpec.describe TrialExpiredWorker do
 
       it 'sends events to Segment multiple times' do
         expect(SegmentTracker).to have_received(:trial_expired).twice
+        expect(SegmentTracker).to have_received(:group_call).twice
       end
     end
   end

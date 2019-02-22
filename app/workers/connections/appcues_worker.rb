@@ -1,6 +1,7 @@
 module Connections
   class AppcuesWorker
     include Sidekiq::Worker
+    include Enrichment
 
     attr_reader :result, :api
 
@@ -19,12 +20,7 @@ module Connections
 
     def update_profiles
       users.each do |user|
-        traits = Hash[
-          "SherlockSegments_#{result['score_name'].titleize.gsub(/[[:space:]]/, '')}" => user['segments'].join(', '),
-          "SherlockScore_#{result['score_name'].titleize.gsub(/[[:space:]]/, '')}" => (user['score'].to_f * 100).round(1)
-        ]
-
-        api.update_profile(user['tracking_id'], traits)
+        api.update_profile(user['tracking_id'], custom_attributes_for(score_name, user))
       end
     end
 
