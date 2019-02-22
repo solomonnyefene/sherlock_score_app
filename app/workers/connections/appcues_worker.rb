@@ -22,7 +22,7 @@ module Connections
       score_name = result['score_name']
 
       requests = users.slice(0, 1).map do |user|
-        api.update_profile(user['tracking_id'], custom_attributes_for(score_name, user))
+        api.update_profile(user['tracking_id'], custom_attributes_for(:user, score_name, user))
       end
     end
 

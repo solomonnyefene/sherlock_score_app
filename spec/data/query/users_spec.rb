@@ -1831,7 +1831,9 @@ RSpec.describe Query::Users do
           include: {
             scoring_profile_events: true,
             overall_scored_events: true,
-            recently_scored_events: true
+            recently_scored_events: true,
+            adoption_rate_overall: true,
+            adoption_rate_recent: true
           }
         ).first&.symbolize_keys
       end
@@ -1863,7 +1865,9 @@ RSpec.describe Query::Users do
               expect(subject).to eq(
                 scoring_profile_events: 0,
                 overall_scored_events: 0,
-                recently_scored_events: 0
+                recently_scored_events: 0,
+                adoption_rate_overall: 0.0,
+                adoption_rate_recent: 0.0
               )
             end
           end
@@ -1878,7 +1882,9 @@ RSpec.describe Query::Users do
                 expect(subject).to eq(
                   scoring_profile_events: 4,
                   overall_scored_events: 3,
-                  recently_scored_events: 2 # page_view + signed_up
+                  recently_scored_events: 2, # page_view + signed_up
+                  adoption_rate_overall: 0.75,
+                  adoption_rate_recent: 0.5
                 )
               end
             end
@@ -1890,7 +1896,9 @@ RSpec.describe Query::Users do
                 expect(subject).to eq(
                   scoring_profile_events: 4,
                   overall_scored_events: 3,
-                  recently_scored_events: 3 # page_view + signed_up + ran_report
+                  recently_scored_events: 3, # page_view + signed_up + ran_report
+                  adoption_rate_overall: 0.75,
+                  adoption_rate_recent: 0.75
                 )
               end
             end
@@ -1902,7 +1910,9 @@ RSpec.describe Query::Users do
                 expect(subject).to eq(
                   scoring_profile_events: 4,
                   overall_scored_events: 3,
-                  recently_scored_events: 1 # signed_up
+                  recently_scored_events: 1, # signed_up
+                  adoption_rate_overall: 0.75,
+                  adoption_rate_recent: 0.25
                 )
               end
 
@@ -1913,7 +1923,9 @@ RSpec.describe Query::Users do
                   expect(subject).to eq(
                     scoring_profile_events: 4,
                     overall_scored_events: 3,
-                    recently_scored_events: 1
+                    recently_scored_events: 1,
+                    adoption_rate_overall: 0.75,
+                    adoption_rate_recent: 0.25
                   )
                 end
               end
@@ -1925,7 +1937,9 @@ RSpec.describe Query::Users do
                   expect(subject).to eq(
                     scoring_profile_events: 4,
                     overall_scored_events: 3,
-                    recently_scored_events: 1
+                    recently_scored_events: 1,
+                    adoption_rate_overall: 0.75,
+                    adoption_rate_recent: 0.25
                   )
                 end
               end

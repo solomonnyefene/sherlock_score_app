@@ -11,7 +11,5 @@ class RefreshWorker
     Refreshers::UserScore.refresh(score)
     Refreshers::GroupScore.refresh(score)
     Refreshers::Segment.refresh_all(score.segments)
-
-    Connections::IntegrationRunnerWorker.perform_async(score_id)
   end
 end
