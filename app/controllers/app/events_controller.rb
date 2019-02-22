@@ -2,7 +2,6 @@ module App
   class EventsController < KmAuthenticatedController
     DEFAULT_BY = 'total_score'.freeze
     DEFAULT_ORDER = 'DESC'.freeze
-    DEFAULT_LIMIT = 50
     DEFAULT_OFFSET = 0
     DEFAULT_LOOKBACK = 7
 
@@ -76,7 +75,7 @@ module App
       @sort_params ||= {
         by: params[:by] || DEFAULT_BY,
         order: params[:order] || DEFAULT_ORDER,
-        limit: params[:limit] || DEFAULT_LIMIT,
+        limit: params[:limit],
         offset: params[:offset] || DEFAULT_OFFSET
       }
     end
