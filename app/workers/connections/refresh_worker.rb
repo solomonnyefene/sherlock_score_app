@@ -135,7 +135,8 @@ module Connections
             score_change: true,
             email: true,
             group_id: true,
-            segments: true
+            segments: true,
+            activation_rate: true
           }
         ).all
       end
@@ -155,7 +156,8 @@ module Connections
             score: true,
             score_yesterday: true,
             score_last_period: true,
-            score_change: true
+            score_change: true,
+            activation_rate: true
           }
         ).all
       end
