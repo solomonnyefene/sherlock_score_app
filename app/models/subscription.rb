@@ -34,7 +34,7 @@ class Subscription < ApplicationRecord
   end
 
   def current_status
-    return :trial_expired if trial_ended?
+    return :trial_expired if paywalled?
 
     READABLE_STATUSES[status&.to_sym] || :trial
   end
