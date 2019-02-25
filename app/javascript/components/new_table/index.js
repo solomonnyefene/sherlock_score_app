@@ -17,6 +17,7 @@ export default class Table extends React.Component {
     total : PropTypes.number,
     columns: PropTypes.array,
     sortable: PropTypes.bool,
+    fixedColumn: PropTypes.bool,
   };
 
   static defaultProps = {
@@ -73,7 +74,7 @@ export default class Table extends React.Component {
       loading,
       noDataText,
     } = this.props;
-
+    console.log(this.props)
     const empty = !loading && !data.length;
     const hideNoData = noDataText === null;
 
@@ -106,7 +107,7 @@ export default class Table extends React.Component {
         getTrGroupProps={() => ({ className: styles.trGroup })}
         getTrProps={() => ({ className: styles.tr })}
         getThProps={() => ({ className: styles.th })}
-        getTdProps={() => ({ className: styles.td })}
+        getTdProps={() => ({ className: this.props.fixedColumn ? styles.fixedTd : styles.td })}
         getLoadingProps={() => ({
           className: loading ? styles.loadingActive : styles.loading
         })}

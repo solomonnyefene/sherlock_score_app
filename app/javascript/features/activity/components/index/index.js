@@ -96,6 +96,7 @@ export default class ActivityIndexComponent extends React.Component {
           pageSize={data.length}
           showPagination={false}
           loading={!this.props.lookup}
+          fixedColumn={true}
           defaultSorted={[
             {
               id: 'users',
