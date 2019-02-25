@@ -18,7 +18,7 @@ import UsersTable from 'features/users/containers/index/users_table';
 import ActivityTable from 'components/activity_table/containers/activity_table';
 import NewContainer from 'features/segments/containers/new/new';
 import Edit from 'features/segments/containers/edit/edit';
-import ToggleMenu from 'components/toggle_menu'
+import ToggleMenu from 'components/toggle_menu';
 import { track } from 'util/track';
 
 import styles from './index.scss';
