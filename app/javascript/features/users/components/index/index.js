@@ -18,6 +18,7 @@ import UsersTable from 'features/users/containers/index/users_table';
 import ActivityTable from 'components/activity_table/containers/activity_table';
 import NewContainer from 'features/segments/containers/new/new';
 import Edit from 'features/segments/containers/edit/edit';
+import ToggleMenu from 'components/toggle_menu';
 import { track } from 'util/track';
 
 import styles from './index.scss';
@@ -40,6 +41,7 @@ class Index extends React.Component {
     showFilters: false,
     showCreateSegment: false,
     hasActivation: false,
+    menuOpen: true,
   };
 
   resetState () {
@@ -158,6 +160,10 @@ class Index extends React.Component {
     this.setState(prevState => ({ showFilters: !prevState.showFilters }))
   };
 
+  toggleMenu = () => {
+    this.setState(prevState => ({ menuOpen: !prevState.menuOpen }))
+  };
+
   renderEdit() {
     const {
       selectedSegmentId,
@@ -223,6 +229,7 @@ class Index extends React.Component {
 
     return (
       <React.Fragment>
+        <ToggleMenu toggleMenu={this.toggleMenu} menuOpen={this.state.menuOpen} />
         <SegmentTitle
           title={this.getSelectedSegmentName()}
           actions={this.getActions()}
@@ -272,7 +279,7 @@ class Index extends React.Component {
           </div>
         </Heading>
         <div className={styles.container}>
-          <div className={styles.left}>
+          <div className={this.state.menuOpen ? styles.left : styles.closedLeft}>
             <SegmentsMenu
               scope="users"
               totalCount={totalCount}
@@ -284,7 +291,7 @@ class Index extends React.Component {
               hasActivation={hasActivation}
             />
           </div>
-          <div className={styles.right}>
+          <div className={`${styles.right} ${this.state.menuOpen ? styles.openRight : styles.closedRight}`}>
             { this.renderContent() }
           </div>
         </div>
