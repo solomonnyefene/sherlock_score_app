@@ -3,7 +3,7 @@ import { library } from '@fortawesome/fontawesome-svg-core';
 //import { } from '@fortawesome/pro-light-svg-icons';
 
 import {
-  faAngleRight,
+  faAngleRight as faRegularAngleRight,
 } from '@fortawesome/pro-regular-svg-icons';
 
 import {
@@ -13,6 +13,8 @@ import {
   faUser,
   faCodeBranch,
   faExpand,
+  faAngleRight,
+  faAngleLeft,
 } from '@fortawesome/pro-solid-svg-icons';
 
 library.add(
@@ -20,7 +22,9 @@ library.add(
   faEquals,
   faPercentage,
   faUser,
-  faAngleRight,
+  faRegularAngleRight,
   faCodeBranch,
   faExpand,
+  faAngleRight,
+  faAngleLeft,
 );
