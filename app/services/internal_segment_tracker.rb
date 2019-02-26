@@ -1,5 +1,8 @@
-module SegmentTracker
+# Similar to Providers::Segment, except these events are to be
+# linked to our own internal key
+module InternalSegmentTracker
   API_URL = 'https://api.segment.io'.freeze
+  API_KEY = ENV['SEGMENT_WRITE_KEY'].freeze
 
   CONNECTED_TO_SEGMENT_EVENT = 'Connected to Segment'.freeze
   RECEIVED_DATA_EVENT = 'Received Data'.freeze
@@ -69,7 +72,7 @@ module SegmentTracker
   def self.connection
     @connection ||= Faraday.new(url: API_URL) do |conn|
       conn.request :json
-      conn.basic_auth(ENV['SEGMENT_WRITE_KEY'], '')
+      conn.basic_auth(API_KEY, '')
       conn.use FaradayMiddleware::Mashify
       conn.use Faraday::Response::ParseJson
       conn.adapter Faraday.default_adapter

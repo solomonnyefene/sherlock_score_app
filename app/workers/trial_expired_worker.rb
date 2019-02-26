@@ -15,8 +15,8 @@ class TrialExpiredWorker
       account = subscription.account
       account_name = User.owner_of_account(account.id).company
 
-      SegmentTracker.trial_expired(account.users.pluck(:email))
-      SegmentTracker.group_call(
+      InternalSegmentTracker.trial_expired(account.users.pluck(:email))
+      InternalSegmentTracker.group_call(
         account.users.first.email,
         account.products.first.id,
         expired_trial_group_traits(account_name, subscription.current_status)

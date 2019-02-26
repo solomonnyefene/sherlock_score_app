@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe SegmentTracker do
+RSpec.describe InternalSegmentTracker do
   let(:response) { double }
 
   before do

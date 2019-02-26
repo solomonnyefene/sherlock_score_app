@@ -37,6 +37,6 @@ class SlackbotWorker
   end
 
   def track
-    SegmentTracker.ran_slack_command(product&.account&.users.to_a)
+    InternalSegmentTracker.ran_slack_command(product&.account&.users.to_a)
   end
 end
