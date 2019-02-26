@@ -14,14 +14,14 @@ module Providers
 
     def update_contact(id:, segments:, score:)
       update_object('Contact', id, {
-        sherlock_segments__c: segments.join('\r\n'),
+        sherlock_segments__c: segments,
         sherlock_score__c: score,
       })
     end
 
     def update_account(id:, segments:, score:)
       update_object('Account', id, {
-        sherlock_segments__c: segments.join('\r\n'),
+        sherlock_segments__c: segments,
         sherlock_score__c: score,
       })
     end

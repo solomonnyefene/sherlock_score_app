@@ -68,7 +68,7 @@ module Connections
     end
 
     def segments
-      @segments ||= @params[:segments]
+      @segments ||= @params[:segments].join(', ')
     end
 
     def score
