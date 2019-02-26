@@ -99,7 +99,7 @@ module Connections
     end
 
     def slack
-      @slack ||= ::Providers::Slack::API.new(credentials)
+      @slack ||= ::Providers::Slack.new(credentials)
     end
 
     def score

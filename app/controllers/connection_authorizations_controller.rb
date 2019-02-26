@@ -18,7 +18,7 @@ class ConnectionAuthorizationsController < AuthenticatedController
 
   def slack_channels
     slack_connection_authorization = @product.connection_authorizations.where(integration: 'slack').first
-    slack = Providers::Slack::API.new(slack_connection_authorization.credentials)
+    slack = Providers::Slack.new(slack_connection_authorization.credentials)
     response = slack.fetch_channels
 
     render json: {

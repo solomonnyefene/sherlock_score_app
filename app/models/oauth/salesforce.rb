@@ -25,7 +25,7 @@ module Oauth
         }
       )
 
-      sf = Providers::Salesforce::Api.new(
+      sf = Providers::Salesforce.new(
         connection_authorization_id: connection_authorization.id,
         access_token: connection_authorization.credentials['access_token'],
         refresh_token: connection_authorization.credentials['refresh_token'],

@@ -34,7 +34,7 @@ module Connections
     end
 
     def api
-      @api ||= Providers::Salesforce::Api.new(
+      @api ||= Providers::Salesforce.new(
         connection_authorization_id: connection_authorization.id,
         access_token: connection_authorization.credentials['access_token'],
         refresh_token: connection_authorization.credentials['refresh_token'],
