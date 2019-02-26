@@ -206,7 +206,7 @@ module Providers
       request(:patch, path, params, headers)
     end
 
-    def request(method, path, params = {}, headers = {})
+    def request(method, path, params = {}, headers = {}, retries: 0)
       response = connection.send(method) do |request|
         request.path = path
         request.headers['Content-Type'] = headers[:content_type]
@@ -219,11 +219,13 @@ module Providers
       end
 
       if response.status == 401
+        raise 'cannot refresh access token' unless retries < 3
+
         # If a user just doesn't have permission we'll be stuck
         # a loop forever...
         log("Access token outdated, brah. Refreshing token and retrying request.")
         refresh_access_token
-        request(method, path, params, authorized_json_headers)
+        request(method, path, params, authorized_json_headers, retries: retries + 1)
       else
         response
       end
