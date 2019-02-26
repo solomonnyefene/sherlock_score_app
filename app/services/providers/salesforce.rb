@@ -206,7 +206,7 @@ module Providers
       request(:patch, path, params, headers)
     end
 
-    def request(method, path, params = {}, headers = {}, retries: 0)
+    def request(method, path, params = {}, headers = {}, retries = 0)
       response = connection.send(method) do |request|
         request.path = path
         request.headers['Content-Type'] = headers[:content_type]
@@ -225,7 +225,7 @@ module Providers
         # a loop forever...
         log("Access token outdated, brah. Refreshing token and retrying request.")
         refresh_access_token
-        request(method, path, params, authorized_json_headers, retries: retries + 1)
+        request(method, path, params, headers, retries + 1)
       else
         response
       end
