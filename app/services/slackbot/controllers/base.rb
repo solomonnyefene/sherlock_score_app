@@ -56,10 +56,6 @@ module Slackbot
       def slack
         @slack ||= ::Providers::Slack.new(credentials)
       end
-
-      def segmentio
-        @segmentio ||= Providers::Segment.new(ENV['SEGMENT_WRITE_KEY'])
-      end
     end
   end
 end

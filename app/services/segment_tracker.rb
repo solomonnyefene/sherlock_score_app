@@ -5,6 +5,7 @@ module SegmentTracker
   RECEIVED_DATA_EVENT = 'Received Data'.freeze
   CANCELED_EVENT = 'Canceled'.freeze
   TRIAL_EXPIRED_EVENT = 'Trial Expired'.freeze
+  RAN_SLACK_COMMAND_EVENT = 'Ran Slack Command'.freeze
 
   def self.connected_to_segment(user_ids)
     batch(track_event_requests(CONNECTED_TO_SEGMENT_EVENT, user_ids))
@@ -20,6 +21,10 @@ module SegmentTracker
 
   def self.trial_expired(user_ids)
     batch(track_event_requests(TRIAL_EXPIRED_EVENT, user_ids))
+  end
+
+  def self.ran_slack_command(user_ids)
+    batch(track_event_requests(RECEIVED_DATA_EVENT, user_ids))
   end
 
   def self.group_call(user_id, group_id, traits)
