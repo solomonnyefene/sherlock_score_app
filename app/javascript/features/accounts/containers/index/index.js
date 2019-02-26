@@ -24,6 +24,7 @@ import Dropdown from 'components/menu_dropdown';
 import ShowFiltersButton from 'components/show_filters_button';
 import NewContainer from 'features/segments/containers/new/new';
 import Edit from 'features/segments/containers/edit/edit';
+import ToggleMenu from 'components/toggle_menu';
 import { track } from 'util/track';
 
 const path = ({ scoresStore }) => {
@@ -39,6 +40,7 @@ const shouldUpdate = (prevProps, props) => (
 const stores = {
   scoresStore: 'scoresStore',
   segmentsStore: 'segmentsStore',
+  activationsStore: 'activationsStore',
 };
 
 @withRouter
@@ -70,6 +72,7 @@ class Accounts extends React.Component {
       loading: false,
       showFilters: false,
       showCreateSegment: false,
+      menuOpen: true,
     };
 
     if(!this.props.location.search || !QueryString.parse(this.props.location.search).segment) {
@@ -82,6 +85,7 @@ class Accounts extends React.Component {
 
   componentDidMount () {
     analytics.track('Account overview viewed');
+    this.props.activationsStore.activations.loadActivations();
   }
 
   closeSettings = () => {
@@ -102,6 +106,10 @@ class Accounts extends React.Component {
 
   onShowFiltersClick = () => {
     this.setState(prevState => ({ showFilters: !prevState.showFilters }))
+  };
+
+  toggleMenu = () => {
+    this.setState(prevState => ({ menuOpen: !prevState.menuOpen }))
   };
 
   onSelectSegment = id => {
@@ -323,6 +331,7 @@ class Accounts extends React.Component {
 
     return (
       <React.Fragment>
+        <ToggleMenu toggleMenu={this.toggleMenu} menuOpen={this.state.menuOpen} />
         <SegmentTitle
           title={this.getSelectedSegmentName()}
           actions={this.getActions()}
@@ -353,13 +362,17 @@ class Accounts extends React.Component {
   }
 
   render() {
-    const { product } = this.props;
+    const { product, activationsStore } = this.props;
     const { segments, total_groups, total_active_groups } = this.props.lookup || {};
     const { showSettings } = this.state;
 
     const needsMapping = (
       !product.get('account_id_mapping') ||
       !product.get('account_display_name_mapping')
+    );
+
+    const hasActivation = Boolean(
+      find(activationsStore.activations.items, item => item.scope === 'account')
     );
 
     const heading = (
@@ -404,7 +417,7 @@ class Accounts extends React.Component {
       <div>
         {heading}
         <div className={styles.container}>
-          <div className={styles.left}>
+          <div className={this.state.menuOpen ? styles.left : styles.closedLeft}>
             <SegmentsMenu
               scope="accounts"
               segments={segments}
@@ -412,10 +425,11 @@ class Accounts extends React.Component {
               onSelectSegment={this.onSelectSegment}
               totalCount={total_groups}
               totalActiveCount={total_active_groups}
+              hasActivation={hasActivation}
               onAdd={this.onAddSegment}
             />
           </div>
-          <div className={styles.right}>
+          <div className={`${styles.right} ${this.state.menuOpen ? styles.openRight : styles.closedRight}`}>
             {this.renderContent()}
           </div>
         </div>

@@ -2,7 +2,7 @@
 # with all required information. Querying for all data now prevents the underlying
 # data from changing between now and when the downstream worker runs.
 module Connections
-  class IntegrationRunnerWorker
+  class RefreshWorker
     include Sidekiq::Worker
 
     WORKER = {
@@ -126,6 +126,7 @@ module Connections
         @all_users ||= @query.users(
           profile_only: true,
           profile_id: score.id,
+          adoption_lookback: score.lookback,
           include: {
             id: true,
             tracking_id: true,
@@ -135,7 +136,11 @@ module Connections
             score_change: true,
             email: true,
             group_id: true,
-            segments: true
+            segments: true,
+            activation_rate: true,
+            adoption_rate_overall: true,
+            adoption_rate_recent: true,
+            last_seen: true
           }
         ).all
       end
@@ -144,6 +149,7 @@ module Connections
         @all_groups ||= @query.groups(
           profile_only: true,
           profile_id: score.id,
+          adoption_lookback: score.lookback,
           include: {
             id: true,
             tracking_id: true,
@@ -155,7 +161,11 @@ module Connections
             score: true,
             score_yesterday: true,
             score_last_period: true,
-            score_change: true
+            score_change: true,
+            activation_rate: true,
+            adoption_rate_overall: true,
+            adoption_rate_recent: true,
+            last_seen: true
           }
         ).all
       end

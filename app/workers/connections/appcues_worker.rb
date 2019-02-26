@@ -11,7 +11,7 @@ module Connections
       score_name = result['score_name']
 
       result['users'].each do |user|
-        api.update_profile(user['tracking_id'], custom_attributes_for(score_name, user))
+        api.update_profile(user['tracking_id'], custom_attributes_for(:user, score_name, user))
       end
     end
   end
