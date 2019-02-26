@@ -10,6 +10,8 @@ class ConnectionAuthorization < ApplicationRecord
   validates :product, presence: true
   validates :user, presence: true
 
+  scope :salesforce, -> { where(integration: 'salesforce') }
+
   def self.for_team_id(team_id)
     where('JSON_EXTRACT(metadata, "$.team_id") = ?', team_id)
   end
