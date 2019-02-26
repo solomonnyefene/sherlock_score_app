@@ -12,40 +12,25 @@ module Providers
       @urls = urls.transform_values { |x| x[6..-1] }
     end
 
-    def create_contact(email:, last_name:, segments:, score:)
-      url = urls['rest'].sub('{version}', '42.0') + 'sobjects/Contact'
-
-      # Construct the JSON string ourselves since Faraday and SF don't
-      # get along when it comes to \r\n
-      post(url, "{\"Email\":\"#{email}\",\"sherlock_segments__c\":\"#{segments.join('\r\n')}\",\"sherlock_score__c\":#{score}, \"LastName\": \"#{last_name}\"}", authorized_json_headers)
+    def update_contact(id:, segments:, score:)
+      update_object('Contact', id, {
+        sherlock_segments__c: segments.join('\r\n'),
+        sherlock_score__c: score,
+      })
     end
 
-    def update_contact(email:, segments:, score:)
-      contacts = query_contacts_by_email(email)
-      return if contacts.empty?
-
-      contacts.each do |contact|
-        url = urls['rest'].sub('{version}', '42.0') + 'sobjects/Contact/' + contact['Id']
-
-        # Construct the JSON string ourselves since Faraday and SF don't
-        # get along when it comes to \r\n
-        patch(url, "{\"sherlock_segments__c\":\"#{segments.join('\r\n')}\",\"sherlock_score__c\":#{score}}", authorized_json_headers)
-      end
-    end
-
-    def update_account(id:, score:)
-      url = urls['rest'].sub('{version}', '42.0') + 'sobjects/Account/' + id
-
-      # Construct the JSON string ourselves since Faraday and SF don't
-      # get along when it comes to \r\n
-      patch(url, "{\"sherlock_score__c\":#{score}}", authorized_json_headers)
+    def update_account(id:, segments:, score:)
+      update_object('Account', id, {
+        sherlock_segments__c: segments.join('\r\n'),
+        sherlock_score__c: score,
+      })
     end
 
     def has_custom_field_permissions
       url = urls['tooling_rest'].sub('{version}', '42.0') + 'sobjects/CustomField'
       permissions = get(url)
 
-      has_permissions = permissions.dig('objectDescribe', 'createable')
+      permissions.body.dig('objectDescribe', 'createable')
     end
 
     def create_fields
@@ -149,26 +134,32 @@ module Providers
       end
     end
 
+    def contacts_by_email(email)
+      query("SELECT Id FROM Contact WHERE Email = '#{email}'")
+    end
+
+    def accounts_by_group_id(group_id)
+      query("SELECT Id FROM Account WHERE AccountNumber = '#{group_id}'")
+    end
+
     private
 
     def profiles
-      url = urls['tooling_rest'].sub('{version}', '34.0') + 'query'
-      response = get(url, {
-        q: "SELECT Id, FullName FROM Profile"
-      }, authorized_json_headers)
+      response = query("SELECT Id, FullName FROM Profile", version: '34.0')
 
-      response['records']
+      response.body['records']
     end
 
-    def query_contacts_by_email(email)
-      url = urls['rest'].sub('{version}', '42.0') + 'query'
-      query = "SELECT id FROM Contact WHERE email = '#{email}'"
+    def update_object(type, id, **attributes)
+      url = urls['rest'].sub('{version}', '42.0') + "sobjects/#{type}/#{id}"
 
-      response = get(url, {
-        q: query
-      }, authorized_json_headers)
+      patch(url, attributes.to_json, authorized_json_headers)
+    end
 
-      response['records']
+    def query(soql, version: '42.0')
+      url = urls['rest'].sub('{version}', version) + 'query'
+
+      get(url, { q: soql }, authorized_json_headers)
     end
 
     def connection_authorization
@@ -234,7 +225,7 @@ module Providers
         refresh_access_token
         request(method, path, params, authorized_json_headers)
       else
-        response.body
+        response
       end
     rescue Faraday::ParsingError => e
       log("#{method.to_s.upcase} #{path}: #{e}", :error)

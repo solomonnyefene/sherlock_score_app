@@ -39,7 +39,7 @@ module Connections
       response.body['records'].each do |account|
         logfmt(msg: 'Updating account…', account: account.to_json)
 
-        response = api.update_account(
+        response = salesforce.update_account(
           id: account['Id'],
           segments: segments,
           score: score
@@ -80,10 +80,7 @@ module Connections
     end
 
     def salesforce
-      @salesforce ||= SalesforceRestApi.new(
-        url: connection_authorization.metadata['urls']['rest'],
-        access_token: connection_authorization.credentials['access_token'],
-      )
+      connection_authorization.salesforce_api
     end
 
     def default_log_params
