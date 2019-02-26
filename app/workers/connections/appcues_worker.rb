@@ -3,31 +3,31 @@ module Connections
     include Sidekiq::Worker
     include Enrichment
 
-    attr_reader :result, :api
-
     def perform(result)
-      @result = result
-      @api = Providers::Appcues.new(connection_authorization.credentials['access_token'])
+      connection_authorization = ConnectionAuthorization.find(result['connection_authorization_id'])
 
-      update_profiles
+      api = Providers::Appcues.new(connection_authorization.credentials['access_token'])
+
+      score_name = result['score_name']
+
+      result['users'].each do |user|
+        response = api.update_profile(user['tracking_id'], custom_attributes_for(:user, score_name, user))
+
+        if response.status != 200
+          log([
+            'msg="Appcues request failed"',
+            "status=#{response.status}",
+            "headers=#{response.headers.to_json}",
+            "body=#{response.body.to_json}"
+          ].join(' '))
+        end
+      end
     end
 
     private
 
-    def users
-      result['users']
-    end
-
-    def update_profiles
-      score_name = result['score_name']
-
-      requests = users.slice(0, 1).map do |user|
-        api.update_profile(user['tracking_id'], custom_attributes_for(:user, score_name, user))
-      end
-    end
-
-    def connection_authorization
-      @connection_authorization ||= ConnectionAuthorization.find(result['connection_authorization_id'])
+    def log(message, level = :error)
+      logger.send(level, "#{self.class}: #{message}")
     end
   end
 end
