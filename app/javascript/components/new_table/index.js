@@ -10,6 +10,7 @@ import styles from './index.scss';
 export default class Table extends React.Component {
   constructor(props) {
     super(props);
+    console.log(props)
   }
 
   static propTypes = {

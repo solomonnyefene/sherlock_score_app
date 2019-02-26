@@ -45,6 +45,7 @@ export default class Table extends Component {
 
   componentDidMount () {
     const { initialSortBy=null, initialSortDirection=null } = this.props;
+    console.log(this.props)
 
     this.setState({
       sortBy: initialSortBy,
