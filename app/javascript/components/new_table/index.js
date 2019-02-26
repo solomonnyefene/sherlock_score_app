@@ -97,6 +97,7 @@ export default class Table extends React.Component {
           return {
             className: classNames({
               [styles.theadTh]: true,
+              [styles.fixedTh]: this.props.fixedColumn,
               [styles.pointer]: state.sortable && column.sortable !== false,
               [styles.desc]: sort && sort.desc,
               [styles.asc]: sort && !sort.desc,

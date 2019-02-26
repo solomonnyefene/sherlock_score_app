@@ -24,6 +24,7 @@ $cellVerticalPadding: 5px;
 .thead {
   display: flex;
   flex: 1 0 auto;
+  height: 36px;
   flex-direction: column;
   border-top: 1px solid $borderColor;
   border-bottom: 1px solid $borderColor;
@@ -42,7 +43,8 @@ $cellVerticalPadding: 5px;
 
 .theadTh {
   position: relative;
-  padding: $headerVerticalPadding 0;
+  display: flex;
+  align-items: center;
 }
 
 .asc, .desc {
@@ -73,7 +75,9 @@ $cellVerticalPadding: 5px;
   flex: 1 0 auto;
   flex-direction: column;
   align-items: stretch;
-  // border-bottom: 1px solid $borderColor;
+  &:not(:last-child){
+    border-bottom: 1px solid $borderColor;
+  }
 }
 
 .tr {
@@ -85,7 +89,6 @@ $cellVerticalPadding: 5px;
   flex: 1 0 0;
   white-space: nowrap;
   text-overflow: ellipsis;
-  padding: $cellVerticalPadding 0;
   overflow: hidden;
 }
 
@@ -113,6 +116,7 @@ $cellVerticalPadding: 5px;
   font-size: 14px;
   border-right: 0;
   line-height: 45px;
+  padding: $cellVerticalPadding 0;
 }
 
 .loading {
@@ -151,10 +155,36 @@ $cellVerticalPadding: 5px;
   margin-left: 10px;
 }
 
+.stickyCell {
+  position: sticky;
+  left: 0;
+  z-index: 10;
+  box-shadow: 5px 1px 4px 0px $black15;
+}
+
+.stickyIndent {
+  text-indent: 15px;
+}
+
 .fixedTd {
   @extend .td;
+
+  &:first-child {
+    @extend .stickyCell;
+    background: $white;
+  }
   &:nth-child(2) {
-    background: linear-gradient(to right, rgba(206, 206, 206, 0.65) 0%, rgba(0, 0, 0, 0) 5%);
-    text-indent: 10px;
+    @extend .stickyIndent;
+  }
+}
+
+.fixedTh {
+  @extend .th;
+  &:first-child {
+    @extend .stickyCell;
+    background: $contrastBackground;
+  }
+  &:nth-child(2) {
+    @extend .stickyIndent;
   }
 }
