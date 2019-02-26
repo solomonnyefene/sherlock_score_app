@@ -39,7 +39,6 @@ module Oauth
         raise 'invalid_permissions'
       end
 
-      sf.create_fields
       Connections::SalesforceProfilesWorker.perform_async(connection_authorization.id)
     end
 

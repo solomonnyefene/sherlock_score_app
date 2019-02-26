@@ -12,6 +12,7 @@ module Connections
 
       return if connection_authorization.integration != 'salesforce'
 
+      api.create_fields
       update_profiles
     end
 
