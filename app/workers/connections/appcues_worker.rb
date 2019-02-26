@@ -11,8 +11,23 @@ module Connections
       score_name = result['score_name']
 
       result['users'].each do |user|
-        api.update_profile(user['tracking_id'], custom_attributes_for(:user, score_name, user))
+        response = api.update_profile(user['tracking_id'], custom_attributes_for(:user, score_name, user))
+
+        if response.status != 200
+          log([
+            'msg="Appcues request failed"',
+            "status=#{response.status}",
+            "headers=#{response.headers.to_json}",
+            "body=#{response.body.to_json}"
+          ].join(' '))
+        end
       end
+    end
+
+    private
+
+    def log(message, level = :error)
+      logger.send(level, "#{self.class}: #{message}")
     end
   end
 end
