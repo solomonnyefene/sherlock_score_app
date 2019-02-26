@@ -180,10 +180,10 @@ module Providers
         refresh_token: refresh_token
       })
 
-      connection_authorization.credentials = connection_authorization.credentials.merge({ access_token: response['access_token'] })
-      connection_authorization.save
+      @access_token = response.body['access_token']
 
-      @access_token = connection_authorization.credentials['access_token']
+      credentials = connection_authorization.credentials
+      connection_authorization.update(credentials: credentials.merge(access_token: @access_token))
     end
 
     def authorized_json_headers
