@@ -25,16 +25,10 @@ module Oauth
         }
       )
 
-      sf = Providers::Salesforce.new(
-        connection_authorization_id: connection_authorization.id,
-        access_token: connection_authorization.credentials['access_token'],
-        refresh_token: connection_authorization.credentials['refresh_token'],
-        urls: auth['info']['urls']
-      )
+      sf = connection_authorization.salesforce_api
 
       # Prep the fields and permissions
-      # TODO Move `update_profiles` to a worker?
-      if !sf.has_custom_field_permissions
+      unless sf.has_custom_field_permissions
         connection_authorization.destroy
         raise 'invalid_permissions'
       end
