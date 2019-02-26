@@ -51,7 +51,45 @@ module Providers
 
       def create_fields
         url = urls['metadata'].sub('{version}', '42.0')
-        body = ::Providers::Salesforce::SoapObjects::CreateFields.xml(access_token: access_token)
+
+        body = %(
+          <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+            <soapenv:Header>
+              <urn:SessionHeader soapenv:mustUnderstand="0" xmlns:urn="http://soap.sforce.com/2006/04/metadata">
+              <urn:sessionId>#{access_token}</urn:sessionId>
+              </urn:SessionHeader>
+            </soapenv:Header>
+            <soapenv:Body>
+              <createMetadata xmlns="http://soap.sforce.com/2006/04/metadata">
+                <metadata xsi:type="CustomField">
+                  <fullName>Contact.sherlock_segments__c</fullName>
+                  <label>Sherlock Segments</label>
+                  <type>TextArea</type>
+                </metadata>
+                <metadata xsi:type="CustomField">
+                  <fullName>Contact.sherlock_score__c</fullName>
+                  <label>Sherlock Score</label>
+                  <type>Number</type>
+                  <precision>4</precision>
+                  <scale>1</scale>
+                </metadata>
+                <metadata xsi:type="CustomField">
+                  <fullName>Account.sherlock_segments__c</fullName>
+                  <label>Sherlock Segments</label>
+                  <type>TextArea</type>
+                </metadata>
+                <metadata xsi:type="CustomField">
+                  <fullName>Account.sherlock_score__c</fullName>
+                  <label>Sherlock Score</label>
+                  <type>Number</type>
+                  <precision>4</precision>
+                  <scale>1</scale>
+                </metadata>
+              </createMetadata>
+            </soapenv:Body>
+          </soapenv:Envelope>
+        )
+
         post(url, body, {
           content_type: 'text/xml',
           soap_action: 'createMetadata'
@@ -60,10 +98,49 @@ module Providers
 
       def update_profiles
         url = urls['metadata'].sub('{version}', '42.0')
-        profiles.each_slice(10).map do |p|
-          body = ::Providers::Salesforce::SoapObjects::UpdateProfiles.xml(
-            access_token: access_token,
-            full_names: p.map { |x| x['FullName'] }
+        profiles.each_slice(10).map do |batch|
+          profile_metadata = batch.map do |profile|
+            %(
+              <metadata xsi:type="Profile">
+                <fullName>#{profile['FullName']}</fullName>
+                <custom>false</custom>
+                <fieldPermissions>
+                  <readable>true</readable>
+                  <editable>false</editable>
+                  <field>Account.sherlock_segments__c</field>
+                </fieldPermissions>
+                <fieldPermissions>
+                  <readable>true</readable>
+                  <editable>false</editable>
+                  <field>Account.sherlock_score__c</field>
+                </fieldPermissions>
+                <fieldPermissions>
+                  <readable>true</readable>
+                  <editable>false</editable>
+                  <field>Contact.sherlock_segments__c</field>
+                </fieldPermissions>
+                <fieldPermissions>
+                  <readable>true</readable>
+                  <editable>false</editable>
+                  <field>Contact.sherlock_score__c</field>
+                </fieldPermissions>
+              </metadata>
+            )
+          end
+
+          body = %(
+            <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+            <soapenv:Header>
+              <urn:SessionHeader soapenv:mustUnderstand="0" xmlns:urn="http://soap.sforce.com/2006/04/metadata">
+              <urn:sessionId>#{access_token}</urn:sessionId>
+              </urn:SessionHeader>
+            </soapenv:Header>
+            <soapenv:Body>
+              <updateMetadata xmlns="http://soap.sforce.com/2006/04/metadata">
+                #{profile_metadata.join('')}
+              </updateMetadata>
+            </soapenv:Body>
+            </soapenv:Envelope>
           )
 
           post(url, body, {
