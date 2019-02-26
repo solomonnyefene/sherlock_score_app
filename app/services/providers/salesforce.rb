@@ -244,9 +244,5 @@ module Providers
         conn.adapter Faraday.default_adapter
       end
     end
-
-    def update_connection_authorization(response)
-      connection_authorization.update(credentials: connection_authorization.credentials.merge({ access_token: response['access_token'] }))
-    end
   end
 end
