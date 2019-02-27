@@ -13,7 +13,5 @@ class RefreshWorker
       Refreshers::GroupScore.refresh(score)
       Refreshers::Segment.refresh_all(score.segments)
     end
-
-    IntegrationRunnerWorker.perform_async(score_id)
   end
 end

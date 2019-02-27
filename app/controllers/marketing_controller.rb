@@ -38,6 +38,6 @@ class MarketingController < ApplicationController
   end
 
   def track_events
-    SegmentTracker.connected_to_segment(users.map { |u| u.email })
+    InternalSegmentTracker.connected_to_segment(users.map { |u| u.email })
   end
 end

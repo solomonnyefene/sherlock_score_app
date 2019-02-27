@@ -29,11 +29,11 @@
     var groupId = '<%= current_product&.id %>';
     var groupTraits = {
       'Account Name': '<%= User.owner_of_account(current_account&.id)&.company %>',
-      'Account Status': '<%= current_account&.tracking_status %>'
+      'Account Status': '<%= current_account&.subscription&.current_status %>'
     };
 
     // TODO Remove console log after initial validation on production
-    console.info('Identifying group', groupId, groupTraits);
+    console.info('Identifying group2', groupId, groupTraits);
     analytics.group(groupId, groupTraits);
   </script>
 <% end %>

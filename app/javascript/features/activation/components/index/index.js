@@ -10,6 +10,7 @@ import Heading from 'components/layout/heading';
 import ExpressionTree from 'features/filters/containers/expression_tree';
 import Help from 'features/activation/components/index/help';
 import { SCOPES } from 'features/filters/constants';
+import { track } from 'util/track';
 
 const FILTER_TYPES = [
   'event',
@@ -47,9 +48,17 @@ export default class Activation extends React.Component {
   }
 
   handleUpdate = () => {
+    track('Activation criteria updated');
+  
     this.setState({
       stepsChanged: true,
     })
+  };
+
+  handleSave = () => {
+    track(`Activation criteria saved - ${this.state.scopeName}`);
+
+    this.props.onSave();
   };
 
   renderHeading = () => {
@@ -60,7 +69,6 @@ export default class Activation extends React.Component {
 
     const {
       isCreate,
-      onSave,
       onCancel,
       onDelete,
     } = this.props;
@@ -92,7 +100,7 @@ export default class Activation extends React.Component {
           </a>
           <a
             className={saveButtonClasses}
-            onClick={stepsChanged ? onSave : noop}
+            onClick={stepsChanged ? this.handleSave : noop}
           >
             Save settings
           </a>

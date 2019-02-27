@@ -12,7 +12,24 @@ class TrialExpiredWorker
     ]).each do |subscription|
       next unless subscription&.account&.users&.any?
 
-      SegmentTracker.trial_expired(subscription.account.users.pluck(:email))
+      account = subscription.account
+      account_name = User.owner_of_account(account.id).company
+
+      InternalSegmentTracker.trial_expired(account.users.pluck(:email))
+      InternalSegmentTracker.group_call(
+        account.users.first.email,
+        account.products.first.id,
+        expired_trial_group_traits(account_name, subscription.current_status)
+      )
     end
+  end
+
+  private
+
+  def expired_trial_group_traits(account_name, subscription_status)
+    {
+      'Account Name' => account_name,
+      'Account Status' => subscription_status
+    }
   end
 end

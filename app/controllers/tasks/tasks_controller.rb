@@ -8,6 +8,12 @@ module Tasks
       head :accepted
     end
 
+    def refresh_connections
+      RefreshAllConnectionsWorker.perform_async
+
+      head :accepted
+    end
+
     def refresh_user_groups
       RefreshAllUserGroupsWorker.perform_async
 

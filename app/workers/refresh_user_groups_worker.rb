@@ -1,4 +1,4 @@
-class GroupAssociationWorker
+class RefreshUserGroupsWorker
   include Sidekiq::Worker
 
   def perform(product_id, options = {})

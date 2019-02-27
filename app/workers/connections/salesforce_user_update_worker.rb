@@ -1,0 +1,97 @@
+module Connections
+  class SalesforceUserUpdateWorker
+    include Sidekiq::Worker
+    DEFAULT_LEVEL = :info
+
+    sidekiq_options queue: 'background'
+
+    attr_reader :params
+
+    # @param {hash}    params
+    # @param {integer} params.connection_authorization_id
+    # @param {?string} params.email
+    # @param {array}   params.segments
+    # @param {?number} params.score
+    def perform(params = {})
+      @params = params.symbolize_keys
+
+      return if email.nil?
+
+      response = salesforce.contacts_by_email(email)
+
+      if !response.success?
+        return logfmt(
+          level: :error,
+          msg: 'Error fetching users by email',
+          email: email,
+          status: response.status,
+          response: response.body.to_json,
+        )
+      elsif response.body['records'].empty?
+        return logfmt(
+          level: :error,
+          msg: 'No contacts found matching this email',
+          email: email,
+          status: response.status,
+          response: response.body.to_json,
+        )
+      end
+
+      response.body['records'].each do |contact|
+        response = salesforce.update_contact(
+          id: contact['Id'],
+          segments: segments,
+          score: score
+        )
+
+        unless response.success?
+          logfmt(
+            level: :error,
+            msg: 'Unable to update Salesforce contact.',
+            status: response.status,
+            body: response.body.to_json,
+            contact: contact.to_json
+          )
+        end
+      end
+    end
+
+    private
+
+    def connection_authorization_id
+      @connection_authorization_id ||= @params[:connection_authorization_id]
+    end
+
+    def email
+      @email ||= @params[:email]
+    end
+
+    def segments
+      @segments ||= @params[:segments].join(', ')
+    end
+
+    def score
+      @score ||= (@params[:score].to_f * 100).round(1)
+    end
+
+    def connection_authorization
+      @connection_authorization ||= ConnectionAuthorization.find(connection_authorization_id)
+    end
+
+    def salesforce
+      connection_authorization.salesforce_api
+    end
+
+    def default_log_params
+      { worker: self.class.name, params: @params.to_json }
+    end
+
+    def logfmt(level: DEFAULT_LEVEL, **pairs)
+      messages = default_log_params.merge(pairs).map do |key, value|
+        "#{key}=#{value.inspect}"
+      end
+
+      logger.send(level, messages.join(' '))
+    end
+  end
+end

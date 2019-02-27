@@ -14,7 +14,7 @@ namespace :segments do
 
           p "Creating segment '#{name}' for score #{score.id}"
           new_segment = Segment.create(**default)
-          SingleSegmentWorker.perform_async(new_segment.id)
+          RefreshSegmentWorker.perform_async(new_segment.id)
         end
 
         segments_by_name.each do |name, segment|

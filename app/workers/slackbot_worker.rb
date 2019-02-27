@@ -28,10 +28,6 @@ class SlackbotWorker
     @message ||= Slackbot::IncomingMessage::Base.from_message(request_params)
   end
 
-  def segmentio
-    @segmentio ||= Providers::Segment.new(ENV['SEGMENT_WRITE_KEY'])
-  end
-
   def connection_authorization
     @connection_authorization ||= ConnectionAuthorization.for_team_id(request_params[:team_id]).first
   end
@@ -41,14 +37,6 @@ class SlackbotWorker
   end
 
   def track
-    batched_events = product&.account&.users.to_a.map do |user|
-      {
-        type: 'track',
-        userId: user.email,
-        event: 'Ran Slack Command'
-      }
-    end
-
-    segmentio.batch(batched_events)
+    InternalSegmentTracker.ran_slack_command(product&.account&.users&.pluck('email').to_a)
   end
 end
