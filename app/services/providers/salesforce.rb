@@ -133,10 +133,14 @@ module Providers
           </soapenv:Envelope>
         )
 
-        post(url, body, {
+        response = post(url, body, {
           content_type: 'text/xml',
           soap_action: 'update'
         })
+
+        yield response if block_given?
+
+        response
       end
     end
 
