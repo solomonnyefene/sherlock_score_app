@@ -92,7 +92,7 @@ module Providers
         profile_metadata = batch.map do |profile|
           %(
             <metadata xsi:type="Profile">
-              <fullName>#{profile['FullName']}</fullName>
+              <fullName>#{profile['Name']}</fullName>
               <custom>false</custom>
               <fieldPermissions>
                 <readable>true</readable>
@@ -151,9 +151,7 @@ module Providers
     private
 
     def profiles
-      response = query("SELECT Id, FullName FROM Profile", version: '34.0')
-
-      response.body['records']
+      @profiles ||= query("SELECT Id, Name FROM Profile", version: '34.0').body['records']
     end
 
     def update_object(type, id, **attributes)
