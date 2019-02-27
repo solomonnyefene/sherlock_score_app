@@ -74,7 +74,7 @@ export default class Table extends React.Component {
       loading,
       noDataText,
     } = this.props;
-    console.log(this.props)
+
     const empty = !loading && !data.length;
     const hideNoData = noDataText === null;
 
