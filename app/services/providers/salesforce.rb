@@ -232,6 +232,7 @@ module Providers
         # a loop forever...
         log("Access token outdated, brah. Refreshing token and retrying request.")
         refresh_access_token
+        headers = headers.merge(authorization: "OAuth #{access_token}")
         request(method, path, params, headers, retries + 1)
       else
         response
