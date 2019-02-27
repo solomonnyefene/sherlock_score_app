@@ -1,7 +1,7 @@
 module Connections
   module Enrichment
     def custom_attributes_for(score_name, subject)
-      score_name = score_name.titleize.gsub(/[[:space:]]+/, '')
+      score_name = titleize(score_name)
 
       {
         "Sherlock_#{score_name}_Segments" => subject['segments'].join(', '),
@@ -14,6 +14,10 @@ module Connections
     end
 
     private
+
+    def titleize(score_name)
+      score_name.titleize.gsub(/[[:space:]]+/, '')
+    end
 
     def percentage(point)
       (point.to_f * 100).round(1)
