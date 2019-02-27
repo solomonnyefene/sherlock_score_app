@@ -18,19 +18,17 @@ const emoji = change => {
 }
 
 const ScoreChange = ({ cellData }) => {
-  const { score_change } = cellData || {};
-
-  if (!isNumber(score_change)) {
+  if (!isNumber(cellData)) {
     return null;
   }
 
   return (
     <div className={styles.container}>
-      <span className={score_change >= 0 ? styles.plus : styles.minus}>
-        {round(Math.abs(score_change) * 100, 1)}
+      <span className={cellData >= 0 ? styles.plus : styles.minus}>
+        {round(Math.abs(cellData) * 100, 1)}
       </span>
       <span className={styles.pts}>pts</span>
-      <span>{emoji(score_change)}</span>
+      <span>{emoji(cellData)}</span>
     </div>
   );
 }

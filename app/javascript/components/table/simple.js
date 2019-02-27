@@ -45,7 +45,6 @@ export default class Table extends Component {
 
   componentDidMount () {
     const { initialSortBy=null, initialSortDirection=null } = this.props;
-    console.log(this.props)
 
     this.setState({
       sortBy: initialSortBy,
@@ -109,7 +108,6 @@ export default class Table extends Component {
     const tableClasses = classNames(styles.table, {
       [styles.fixedColumn]: fixedColumn
     });
-
     if (loading) {
       return <LoadingTable rows={loaderRowCount} columns={loaderColumns || columns} fixedColumn={fixedColumn}/>
     }

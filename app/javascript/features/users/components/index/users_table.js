@@ -3,12 +3,15 @@ import PropTypes from 'prop-types';
 import { observer } from 'mobx-react';
 
 import Paginator from 'components/paginator';
-// import Table from 'components/table/simple';
 import Table from 'components/new_table';
 import { round, numeric, lastActive, tenure } from 'util/format';
 import LoadingTable from 'components/loading/table';
 import styles from './users_table.scss';
-import { NumberCell, Donut } from 'components/new_table/cells';
+import { NumberCell } from 'components/new_table/cells';
+import Percent from 'components/table/cells/percent.js';
+import ScoreChange from 'components/table/cells/score_change.js';
+import Donut from 'components/table/cells/donut.js';
+import Identity from 'components/table/cells/identity.js';
 
 const COLUMNS = [
   {
@@ -17,10 +20,7 @@ const COLUMNS = [
     type: 'identity',
     width: 280,
     accessor: row => row.display_name,
-    render: (cow) => {
-      console.log(cow)
-    return <div>{cow.row.display_name}</div>
-    }
+    render: ({ row }) => <Identity cellData={row._original} />
   },
   {
     id: 'score',
@@ -28,7 +28,7 @@ const COLUMNS = [
     type: 'donut',
     width: 120,
     accessor: row => row.score,
-    render: ({ row }) => <div>{round(row.score * 100, 1)}</div>
+    render: ({ row }) => <Donut cellData={round(row.score * 100, 1)} />
   },
   {
     id: 'score_change',
@@ -36,7 +36,7 @@ const COLUMNS = [
     type: 'scoreChange',
     width: 120,
     accessor: row => row.score_change,
-    render: ({ row }) => <div>{ row.score_change } {row.score_yesterday} {row.score}</div>
+    render: ({ row }) => <ScoreChange cellData={row.score_change}/>
       
   },
   {
@@ -45,7 +45,7 @@ const COLUMNS = [
     type: 'percent',
     width: 120,
     accessor: row => row.activation_rate,
-    render: ({ row }) => <div>{ round((row.activation_rate || 0) * 100, 1)}</div>
+    render: ({ row }) => <Percent cellData={round((row.activation_rate || 0) * 100, 1)}/>
   },
   {
     id: 'last_seen',

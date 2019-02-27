@@ -8,11 +8,6 @@ import Paginator from './components/paginator';
 import styles from './index.scss';
 
 export default class Table extends React.Component {
-  constructor(props) {
-    super(props);
-    console.log(props)
-  }
-
   static propTypes = {
     data: PropTypes.array,
     total : PropTypes.number,
