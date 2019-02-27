@@ -1,6 +1,6 @@
 module Connections
   module Enrichment
-    def custom_attributes_for(scope, score_name, subject)
+    def custom_attributes_for(score_name, subject)
       score_name = score_name.titleize.gsub(/[[:space:]]+/, '')
 
       {
