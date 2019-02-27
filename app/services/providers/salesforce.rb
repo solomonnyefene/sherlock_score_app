@@ -170,8 +170,7 @@ module Providers
       response = get(url, { q: soql }, authorized_json_headers)
 
       unless response.success?
-        error_message = response.body.dig(0, 'errorCode') || "An unknown error occurred: #{response.body.to_json}"
-        raise error_message
+        raise "Salesforce query error for ##{connection_authorization_id}: #{response.body.to_json}"
       end
 
       response
