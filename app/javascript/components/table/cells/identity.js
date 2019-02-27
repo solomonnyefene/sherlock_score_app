@@ -23,7 +23,7 @@ class Identity extends Component {
     const displayName = display_name || user.display_name;
 
     return (
-      <Link className={styles.identityLink} to={`/scores/${scoresStore.currentScoreId}/users/${id}`}>
+      <Link className={styles.link} to={`/scores/${scoresStore.currentScoreId}/users/${id}`}>
         <Avatar className={styles.avatar} email={email} />
         <div className={styles.email}>
           {displayName || name || email || trackingId || <i>No email trait</i>}

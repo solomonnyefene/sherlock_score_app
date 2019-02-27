@@ -4,10 +4,14 @@ import { observer } from 'mobx-react';
 import { noop } from 'lodash';
 
 import Paginator from 'components/paginator';
-import Table from 'components/table/simple';
+import Table from 'components/new_table';
 import { round, numeric } from 'util/format';
 import LoadingTable from 'components/loading/table';
 import styles from './accounts_table.scss';
+import Percent from 'components/table/cells/percent.js';
+import ScoreChange from 'components/table/cells/score_change.js';
+import Donut from 'components/table/cells/donut.js';
+import Company from 'components/table/cells/company.js';
 
 const COLUMNS = [
   {
@@ -15,48 +19,55 @@ const COLUMNS = [
     name: 'Company',
     type: 'company',
     width: 280,
-    render: ({ id, name }) => ({ id, name })
+    accessor: row => row.name,
+    render: ({ row }) => <Company cellData={row._original} />
   },
   {
     id: 'score',
     name: 'Score',
     type: 'donut',
     width: 120,
-    render: ({ score }) => round(score * 100, 1)
+    accessor: row => row.score,
+    render: ({ row }) => <Donut cellData={round(row.score * 100, 1)} />
   },
   {
     id: 'score_change',
     name: 'Change',
     type: 'scoreChange',
     width: 110,
-    render: ({ score_change, score_last_period, score }) => ({ score_change, score_last_period, score })
+    accessor: row => row.score_change,
+    render: ({ row }) => <ScoreChange cellData={row.score_change}/>  
   },
   {
     id: 'activation_rate',
     name: 'Activation',
     type: 'percent',
     width: 120,
-    render: ({ activation_rate }) => round((activation_rate || 0) * 100, 1)
+    accessor: row => row.activation_rate,
+    render: ({ row }) => <Percent cellData={round((row.activation_rate || 0) * 100, 1)} />
   },
   {
     id: 'active_users',
     name: 'Active Users',
     type: 'number',
     width: 120,
-    render: ({ active_users }) => numeric(round(active_users || 0, 0))
+    accessor: row => row.active_users,
+    render: ({ row }) => numeric(round(row.active_users || 0, 0))
   },
   {
     id: 'total_users',
     name: 'Total Users',
     type: 'number',
     width: 120,
-    render: ({ total_users }) => numeric(total_users)
+    accessor: row => row.total_users,
+    render: ({ row }) => numeric(row.total_users)
   },
   {
     id: 'active_user_percentage',
     name: '% Of Users Active',
     type: 'percent',
-    render: ({ active_user_percentage }) => round(active_user_percentage*100, 1)
+    accessor: row => row.active_user_percentage,
+    render: ({ row }) => round(row.active_user_percentage*100, 1)
   }
 ];
 
@@ -113,17 +124,14 @@ class AccountsTable extends React.Component {
           onSort={this.handleSort}
           initialSortBy="score"
           initialSortDirection="DESC"
+          defaultSorted={[
+            {
+              id: 'name',
+              desc: true,
+            },
+          ]}
           fixedColumn
         />
-        <div>
-          <Paginator
-            onPageChange={this.onPageChange}
-            total={total}
-            perPage={perPage}
-            totalPages={totalPages}
-            currentPage={currentPage}
-          />
-        </div>
       </div>
     );
   }
