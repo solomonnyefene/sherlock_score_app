@@ -32,8 +32,6 @@ module Oauth
         connection_authorization.destroy
         raise 'invalid_permissions'
       end
-
-      Connections::SalesforceProfilesWorker.perform_async(connection_authorization.id)
     end
 
     private

@@ -3,33 +3,35 @@ module Connections
     include Sidekiq::Worker
 
     def perform(result)
-      @result = result
+      result.symbolize_keys!
 
-      users.each do |user|
+      @connection_authorization = ConnectionAuthorization.find(result[:connection_authorization_id])
+
+      sync_fields
+
+      result[:users].each do |user|
         Connections::SalesforceUserUpdateWorker.perform_async(update_params_for(user))
       end
 
-      groups.each do |group|
+      result[:groups].each do |group|
         Connections::SalesforceAccountUpdateWorker.perform_async(update_params_for(group))
       end
     end
 
     private
 
+    def sync_fields
+      # FIXME: check responses
+      api.create_fields
+      api.update_profiles
+    end
+
     def update_params_for(record)
-      record.merge(connection_authorization_id: connection_authorization_id)
+      record.merge(connection_authorization_id: @connection_authorization.id)
     end
 
-    def users
-      @users ||= @result['users']
-    end
-
-    def groups
-      @groups ||= @result['groups']
-    end
-
-    def connection_authorization_id
-      @connection_authorization_id ||= @result['connection_authorization_id']
+    def api
+      @connection_authorization.salesforce_api
     end
   end
 end
