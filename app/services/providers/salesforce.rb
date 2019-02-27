@@ -34,6 +34,12 @@ module Providers
     end
 
     def create_fields
+      # XXX: we don't actually need profiles here, but we need to make a request to their REST API
+      # which properly responds with a 401 when the access token is outdated. We then refresh prior
+      # to making the request to create fields, which would have responded with a 500 if the access
+      # token was invalid
+      profiles
+
       url = urls['metadata'].sub('{version}', '42.0')
 
       body = %(
