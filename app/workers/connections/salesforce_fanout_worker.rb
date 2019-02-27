@@ -21,23 +21,24 @@ module Connections
     private
 
     def sync_fields
-      # we need to create the necessary Salesforce fields..
+      # We need to create the necessary Salesforce fields..
       response = api.create_fields
       unless response.success?
         raise "Failed to sync Salesforce fields for ##{@connection_authorization.id}: #{response.body.to_json}"
       end
 
-      # and then make them available to all Salesforce profiles
+      # Try to make the fields visibile in all Salesforce profiles. Not all Salesforce users are able to do
+      # this, so just warn rather than fail if this doesn't work
       api.update_profiles do |response|
-        unless response.success?
-          raise "Failed to update Salesforce profiles for ##{@connection_authorization.id}: #{response.body.to_json}"
-        end
-
-        results = response.body['Envelope']['Body']['updateMetadataResponse']['result']
-        results.each do |result|
-          unless result['success']
-            logger.warn("Failed to update Salesforce profile '#{result['fullName']}' for ##{@connection_authorization.id}")
+        if response.success?
+          results = response.body['Envelope']['Body']['updateMetadataResponse']['result']
+          results.each do |result|
+            if result['success'] == 'false'
+              logger.warn("Failed to update Salesforce profile '#{result['fullName']}' for ##{@connection_authorization.id}: #{result.to_json}")
+            end
           end
+        else
+          logger.warn("Failed to update Salesforce profiles for ##{@connection_authorization.id}: #{response.body.to_json}")
         end
       end
     end

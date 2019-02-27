@@ -34,11 +34,11 @@ module Providers
     end
 
     def create_fields
-      # XXX: we don't actually need profiles here, but we need to make a request to their REST API
+      # XXX: we don't actually need this, but we need to make a request to their REST API
       # which properly responds with a 401 when the access token is outdated. We then refresh prior
       # to making the request to create fields, which would have responded with a 500 if the access
       # token was invalid
-      profiles
+      contacts_by_email('integrations@sherlockscore.com')
 
       url = urls['metadata'].sub('{version}', '42.0')
 
@@ -92,7 +92,7 @@ module Providers
         profile_metadata = batch.map do |profile|
           %(
             <metadata xsi:type="Profile">
-              <fullName>#{profile['Name']}</fullName>
+              <fullName>#{profile['FullName']}</fullName>
               <custom>false</custom>
               <fieldPermissions>
                 <readable>true</readable>
@@ -155,7 +155,15 @@ module Providers
     private
 
     def profiles
-      @profiles ||= query("SELECT Id, Name FROM Profile", version: '34.0').body['records']
+      # note: not all Salesforce users have access to the FullName field here, and it's
+      # not possible to update profile by id; you can only update by fullName (!?)
+      response = query("SELECT Id, FullName FROM Profile", version: '34.0')
+      if response.success?
+        body['records']
+      else
+        log("Salesforce user can't access FullName field! unable to make Sherlock fields visible!", :warn)
+        []
+      end
     end
 
     def update_object(type, id, **attributes)
@@ -170,11 +178,13 @@ module Providers
       response = get(url, { q: soql }, authorized_json_headers)
 
       unless response.success?
-        raise "Salesforce query error for ##{connection_authorization_id}: #{response.body.to_json}"
+        log("query error for ##{connection_authorization_id}: #{response.body.to_json}", :warn)
       end
 
       response
     end
+
+    private
 
     def connection_authorization
       @connection_authorization ||= ConnectionAuthorization.find(connection_authorization_id)
