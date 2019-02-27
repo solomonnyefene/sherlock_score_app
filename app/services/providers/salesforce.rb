@@ -159,7 +159,14 @@ module Providers
     def query(soql, version: '42.0')
       url = urls['rest'].sub('{version}', version) + 'query'
 
-      get(url, { q: soql }, authorized_json_headers)
+      response = get(url, { q: soql }, authorized_json_headers)
+
+      unless response.success?
+        error_message = response.body.dig(0, 'errorCode') || "An unknown error occurred: #{response.body.to_json}"
+        raise error_message
+      end
+
+      response
     end
 
     def connection_authorization
