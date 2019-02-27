@@ -1,4 +1,4 @@
-module DatabaseFactory
+module ReportingDatabaseFactory
   def self.create(database)
     ::Query::Connection.open(nil) do |connection|
       connection.query("CREATE DATABASE #{database}")
@@ -26,6 +26,6 @@ module DatabaseFactory
   end
 
   def self.path_to_schema
-    File.join(File.dirname(File.expand_path(__FILE__)), 'schema.sql')
+    File.join(File.dirname(File.expand_path(__FILE__)), '..', '..', 'db', 'reporting-schema.sql')
   end
 end
