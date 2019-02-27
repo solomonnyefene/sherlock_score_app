@@ -257,7 +257,9 @@ module Providers
         conn.response :xml,  :content_type => /\bxml$/
         conn.response :json, :content_type => /\bjson$/
         conn.use FaradayMiddleware::Mashify
-        #conn.response :logger, ::Logger.new(STDOUT), bodies: true
+        if ENV.key?('REQUEST_DEBUG')
+          conn.response :logger, ::Logger.new(STDOUT), bodies: true
+        end
         conn.adapter Faraday.default_adapter
       end
     end
