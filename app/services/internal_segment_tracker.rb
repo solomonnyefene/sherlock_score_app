@@ -1,10 +1,14 @@
-module SegmentTracker
+# Similar to Providers::Segment, except these events are to be
+# linked to our own internal key
+module InternalSegmentTracker
   API_URL = 'https://api.segment.io'.freeze
+  API_KEY = ENV['SEGMENT_WRITE_KEY'].freeze
 
   CONNECTED_TO_SEGMENT_EVENT = 'Connected to Segment'.freeze
   RECEIVED_DATA_EVENT = 'Received Data'.freeze
   CANCELED_EVENT = 'Canceled'.freeze
   TRIAL_EXPIRED_EVENT = 'Trial Expired'.freeze
+  RAN_SLACK_COMMAND_EVENT = 'Ran Slack Command'.freeze
 
   def self.connected_to_segment(user_ids)
     batch(track_event_requests(CONNECTED_TO_SEGMENT_EVENT, user_ids))
@@ -20,6 +24,10 @@ module SegmentTracker
 
   def self.trial_expired(user_ids)
     batch(track_event_requests(TRIAL_EXPIRED_EVENT, user_ids))
+  end
+
+  def self.ran_slack_command(user_ids)
+    batch(track_event_requests(RECEIVED_DATA_EVENT, user_ids))
   end
 
   def self.group_call(user_id, group_id, traits)
@@ -64,7 +72,7 @@ module SegmentTracker
   def self.connection
     @connection ||= Faraday.new(url: API_URL) do |conn|
       conn.request :json
-      conn.basic_auth(ENV['SEGMENT_WRITE_KEY'], '')
+      conn.basic_auth(API_KEY, '')
       conn.use FaradayMiddleware::Mashify
       conn.use Faraday::Response::ParseJson
       conn.adapter Faraday.default_adapter

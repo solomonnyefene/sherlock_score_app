@@ -6,11 +6,11 @@ module Connections
       @result = result
 
       users.each do |user|
-        SalesforceUserUpdateWorker.perform_async(update_params_for(user))
+        Connections::SalesforceUserUpdateWorker.perform_async(update_params_for(user))
       end
 
       groups.each do |group|
-        SalesforceAccountUpdateWorker.perform_async(update_params_for(group))
+        Connections::SalesforceAccountUpdateWorker.perform_async(update_params_for(group))
       end
     end
 

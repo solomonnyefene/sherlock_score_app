@@ -2,7 +2,7 @@ require 'rails_helper'
 
 RSpec.describe 'POST /webhooks/slack/action' do
   let(:json) { Oj.load(response.body, symbol_keys: true) }
-  let(:slack) { Providers::Slack::API.new(payload: slack_event, credentials: credentials) }
+  let(:slack) { Providers::Slack.new(payload: slack_event, credentials: credentials) }
   let(:slack_event) { { foo: 'bar' } }
   let(:team_id) { '123abc' }
   let(:credentials) { { access_token: 'abc123' } }
@@ -28,7 +28,7 @@ RSpec.describe 'POST /webhooks/slack/action' do
   subject { post_action }
 
   before do
-    allow(Providers::Slack::API).to receive(:new).with(credentials.stringify_keys).and_return(slack)
+    allow(Providers::Slack).to receive(:new).with(credentials.stringify_keys).and_return(slack)
     allow(slack).to receive(:respond_with_url).and_return(success)
 
     stub_request(:post, 'https://api.segment.io/v1/batch')

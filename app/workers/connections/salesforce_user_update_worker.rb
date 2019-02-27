@@ -38,7 +38,7 @@ module Connections
       end
 
       response.body['records'].each do |contact|
-        response = api.update_contact(
+        response = salesforce.update_contact(
           id: contact['Id'],
           segments: segments,
           score: score
@@ -67,7 +67,7 @@ module Connections
     end
 
     def segments
-      @segments ||= @params[:segments]
+      @segments ||= @params[:segments].join(', ')
     end
 
     def score
@@ -79,10 +79,7 @@ module Connections
     end
 
     def salesforce
-      @salesforce ||= SalesforceRestApi.new(
-        url: connection_authorization.metadata['urls']['rest'],
-        access_token: connection_authorization.credentials['access_token'],
-      )
+      connection_authorization.salesforce_api
     end
 
     def default_log_params

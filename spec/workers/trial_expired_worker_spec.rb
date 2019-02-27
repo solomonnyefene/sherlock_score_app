@@ -20,8 +20,8 @@ RSpec.describe TrialExpiredWorker do
     end
 
     before do
-      allow(SegmentTracker).to receive(:trial_expired)
-      allow(SegmentTracker).to receive(:group_call)
+      allow(InternalSegmentTracker).to receive(:trial_expired)
+      allow(InternalSegmentTracker).to receive(:group_call)
     end
 
     context 'when no trials expired yesterday' do
@@ -31,8 +31,8 @@ RSpec.describe TrialExpiredWorker do
       end
 
       it 'does not send events to Segment' do
-        expect(SegmentTracker).to_not have_received(:trial_expired)
-        expect(SegmentTracker).to_not have_received(:group_call)
+        expect(InternalSegmentTracker).to_not have_received(:trial_expired)
+        expect(InternalSegmentTracker).to_not have_received(:group_call)
       end
     end
 
@@ -45,8 +45,8 @@ RSpec.describe TrialExpiredWorker do
       end
 
       it 'sends events to Segment' do
-        expect(SegmentTracker).to have_received(:trial_expired).with(['abc@bar.com', 'xyz@bar.com'])
-        expect(SegmentTracker).to have_received(:group_call).with('abc@bar.com', group, group_traits)
+        expect(InternalSegmentTracker).to have_received(:trial_expired).with(['abc@bar.com', 'xyz@bar.com'])
+        expect(InternalSegmentTracker).to have_received(:group_call).with('abc@bar.com', group, group_traits)
       end
     end
 
@@ -59,7 +59,7 @@ RSpec.describe TrialExpiredWorker do
       end
 
       it 'does not send events to Segment' do
-        expect(SegmentTracker).to_not have_received(:trial_expired)
+        expect(InternalSegmentTracker).to_not have_received(:trial_expired)
       end
     end
 
@@ -73,8 +73,8 @@ RSpec.describe TrialExpiredWorker do
       end
 
       it 'sends events to Segment multiple times' do
-        expect(SegmentTracker).to have_received(:trial_expired).twice
-        expect(SegmentTracker).to have_received(:group_call).twice
+        expect(InternalSegmentTracker).to have_received(:trial_expired).twice
+        expect(InternalSegmentTracker).to have_received(:group_call).twice
       end
     end
   end

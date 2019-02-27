@@ -18,7 +18,7 @@ class ReceivedDataWorker
     Account.where(received_data: false).each do |account|
       next unless account.products.to_a.any?(&:has_data?)
 
-      SegmentTracker.received_data(account.users.pluck(:email))
+      InternalSegmentTracker.received_data(account.users.pluck(:email))
 
       account.update(received_data: true, integrated_segment: true)
     end

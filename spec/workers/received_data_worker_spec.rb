@@ -18,7 +18,7 @@ RSpec.describe ReceivedDataWorker do
     before do
       allow_any_instance_of(Product).to receive(:has_data?).and_return(has_data)
 
-      allow(SegmentTracker).to receive(:received_data)
+      allow(InternalSegmentTracker).to receive(:received_data)
     end
 
     before { described_class.new.perform }
@@ -27,7 +27,7 @@ RSpec.describe ReceivedDataWorker do
       let(:has_data) { false }
 
       it 'does not send events to Segment' do
-        expect(SegmentTracker).to_not have_received(:received_data)
+        expect(InternalSegmentTracker).to_not have_received(:received_data)
       end
 
       it 'does not update the received_data flag' do
@@ -43,7 +43,7 @@ RSpec.describe ReceivedDataWorker do
       let(:has_data) { true }
 
       it 'sends events to Segment' do
-        expect(SegmentTracker).to have_received(:received_data).with(['abc@bar.com', 'xyz@bar.com'])
+        expect(InternalSegmentTracker).to have_received(:received_data).with(['abc@bar.com', 'xyz@bar.com'])
       end
 
       it 'sets the received_data flag' do
