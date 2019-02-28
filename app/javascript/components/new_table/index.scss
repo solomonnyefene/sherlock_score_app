@@ -29,6 +29,7 @@ $cellVerticalPadding: 5px;
   border-top: 1px solid $borderColor;
   border-bottom: 1px solid $borderColor;
   background: $contrastBackground;
+  padding-right: $tableHorizontalPadding;
 }
 
 .theadTr {
@@ -82,6 +83,8 @@ $cellVerticalPadding: 5px;
   flex: 1 0 auto;
   flex-direction: column;
   align-items: stretch;
+  padding-right: $tableHorizontalPadding;
+
   &:not(:last-child){
     border-bottom: 1px solid $borderColor;
   }
@@ -102,10 +105,6 @@ $cellVerticalPadding: 5px;
 .theadTh, .td {
   &:first-child {
     padding-left: $tableHorizontalPadding;
-  }
-
-  &:last-child {
-    padding-right: $tableHorizontalPadding;
   }
 }
 
@@ -170,7 +169,7 @@ $cellVerticalPadding: 5px;
 }
 
 .stickyIndent {
-  padding-left: 10px;
+  padding-left: 15px;
 }
 
 .fixedTd {
@@ -179,14 +178,14 @@ $cellVerticalPadding: 5px;
   &:first-child {
     @extend .stickyCell;
     background: $white;
+
+    &:hover {
+      z-index: 1000;
+    }
   }
 
   &:nth-child(2) {
     @extend .stickyIndent;
-  }
-
-  &:hover {
-    z-index: 1000;
   }
 }
 

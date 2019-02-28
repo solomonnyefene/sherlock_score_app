@@ -23,6 +23,7 @@ const COLUMNS = [
     name: 'Score',
     type: 'donut',
     centered: true,
+    width: 130,
     accessor: row => row.score,
     render: ({ row }) => <Donut value={round(row.score * 100, 1)} />
   },

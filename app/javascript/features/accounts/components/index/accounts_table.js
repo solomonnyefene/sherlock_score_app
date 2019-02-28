@@ -8,10 +8,7 @@ import Table from 'components/new_table';
 import { round, numeric } from 'util/format';
 import LoadingTable from 'components/loading/table';
 import styles from './accounts_table.scss';
-import Percent from 'components/table/cells/percent.js';
-import ScoreChange from 'components/table/cells/score_change.js';
-import Donut from 'components/table/cells/donut.js';
-import Company from 'components/table/cells/company.js';
+import { Company, Donut, ScoreChange, Percent } from 'components/new_table/cells';
 
 const COLUMNS = [
   {
@@ -20,28 +17,31 @@ const COLUMNS = [
     type: 'company',
     width: 280,
     accessor: row => row.name,
-    render: ({ row }) => <Company cellData={row._original} />
+    render: ({ row }) => <Company value={row._original} />
   },
   {
     id: 'score',
     name: 'Score',
     type: 'donut',
+    centered: true,
+    width: 130,
     accessor: row => row.score,
-    render: ({ row }) => <Donut cellData={round(row.score * 100, 1)} />
+    render: ({ row }) => <Donut value={round(row.score * 100, 1)} />
   },
   {
     id: 'score_change',
     name: 'Change',
     type: 'scoreChange',
     accessor: row => row.score_change,
-    render: ({ row }) => <ScoreChange cellData={row.score_change}/>  
+    render: ({ row }) => <ScoreChange value={row.score_change}/>  
   },
   {
     id: 'activation_rate',
     name: 'Activation',
     type: 'percent',
+    width: 150,
     accessor: row => row.activation_rate,
-    render: ({ row }) => <Percent cellData={round((row.activation_rate || 0) * 100, 1)} />
+    render: ({ row }) => <Percent value={round((row.activation_rate || 0) * 100, 1)} />
   },
   {
     id: 'active_users',
@@ -59,8 +59,9 @@ const COLUMNS = [
   },
   {
     id: 'active_user_percentage',
-    name: '% Of Users Active',
+    name: 'Active Users %',
     type: 'percent',
+    width: 150,
     accessor: row => row.active_user_percentage,
     render: ({ row }) => round(row.active_user_percentage*100, 1)
   }
@@ -124,6 +125,12 @@ class AccountsTable extends React.Component {
           ]}
           title={`${numeric(total)} total accounts`}
           fixedColumn
+          manual
+          page={currentPage}
+          pages={totalPages}
+          pageSize={Math.min(perPage, total)}
+          total={total}
+          onPageChange={this.onPageChange}
         />
       </div>
     );
