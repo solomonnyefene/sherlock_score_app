@@ -3,6 +3,8 @@ module Providers
     REVOKE_TOKEN = '//login.salesforce.com/services/oauth2/revoke'.freeze
     REFRESH_TOKEN = '//login.salesforce.com/services/oauth2/token'.freeze
 
+    UPDATE_BATCH_LIMIT = 10
+
     attr_reader :connection_authorization_id, :access_token, :refresh_token, :urls
 
     def initialize(connection_authorization_id:, access_token:, refresh_token:, urls:)
@@ -12,18 +14,12 @@ module Providers
       @urls = urls.transform_values { |x| x[6..-1] }
     end
 
-    def update_contact(id:, segments:, score:)
-      update_object('Contact', id, {
-        sherlock_segments__c: segments,
-        sherlock_score__c: score,
-      })
+    def update_contact(id, attributes)
+      update_object('Contact', id, custom_attributes(attributes))
     end
 
-    def update_account(id:, segments:, score:)
-      update_object('Account', id, {
-        sherlock_segments__c: segments,
-        sherlock_score__c: score,
-      })
+    def update_account(id, attributes)
+      update_object('Account', id, custom_attributes(attributes))
     end
 
     def has_custom_field_permissions
@@ -33,81 +29,84 @@ module Providers
       permissions.body.dig('objectDescribe', 'createable')
     end
 
-    def create_fields
+    def create_fields(fields)
+      # XXX: we don't actually need this, but we need to make a request to their REST API
+      # which properly responds with a 401 when the access token is outdated. We then refresh prior
+      # to making the request to create fields, which would have responded with a 500 if the access
+      # token was invalid
+      contacts_by_email('integrations@sherlockscore.com')
+
+      field_metadata = %w[Contact Account].flat_map do |object_type|
+        fields.map do |name, type|
+
+          type_metadata = if type == String
+                            '<type>TextArea</type>'
+                          elsif type == Float
+                            '<type>Number</type><precision>4</precision><scale>1</scale>'
+                          else
+                            raise "unsupported SF type: #{type}"
+                          end
+
+          %(
+            <metadata xsi:type="CustomField">
+              <fullName>#{object_type}.#{name.downcase}__c</fullName>
+              <label>#{name.gsub(/_/, ' ')}</label>
+              #{type_metadata}
+            </metadata>
+          )
+        end
+      end
+
       url = urls['metadata'].sub('{version}', '42.0')
 
-      body = %(
-        <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
-          <soapenv:Header>
-            <urn:SessionHeader soapenv:mustUnderstand="0" xmlns:urn="http://soap.sforce.com/2006/04/metadata">
-            <urn:sessionId>#{access_token}</urn:sessionId>
-            </urn:SessionHeader>
-          </soapenv:Header>
-          <soapenv:Body>
-            <createMetadata xmlns="http://soap.sforce.com/2006/04/metadata">
-              <metadata xsi:type="CustomField">
-                <fullName>Contact.sherlock_segments__c</fullName>
-                <label>Sherlock Segments</label>
-                <type>TextArea</type>
-              </metadata>
-              <metadata xsi:type="CustomField">
-                <fullName>Contact.sherlock_score__c</fullName>
-                <label>Sherlock Score</label>
-                <type>Number</type>
-                <precision>4</precision>
-                <scale>1</scale>
-              </metadata>
-              <metadata xsi:type="CustomField">
-                <fullName>Account.sherlock_segments__c</fullName>
-                <label>Sherlock Segments</label>
-                <type>TextArea</type>
-              </metadata>
-              <metadata xsi:type="CustomField">
-                <fullName>Account.sherlock_score__c</fullName>
-                <label>Sherlock Score</label>
-                <type>Number</type>
-                <precision>4</precision>
-                <scale>1</scale>
-              </metadata>
-            </createMetadata>
-          </soapenv:Body>
-        </soapenv:Envelope>
-      )
+      field_metadata.each_slice(UPDATE_BATCH_LIMIT).map do |batch|
+        body = %(
+          <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+            <soapenv:Header>
+              <urn:SessionHeader soapenv:mustUnderstand="0" xmlns:urn="http://soap.sforce.com/2006/04/metadata">
+              <urn:sessionId>#{access_token}</urn:sessionId>
+              </urn:SessionHeader>
+            </soapenv:Header>
+            <soapenv:Body>
+              <createMetadata xmlns="http://soap.sforce.com/2006/04/metadata">
+                #{batch.join("\n")}
+              </createMetadata>
+            </soapenv:Body>
+          </soapenv:Envelope>
+        )
 
-      post(url, body, {
-        content_type: 'text/xml',
-        soap_action: 'createMetadata'
-      })
+        response = post(url, body, {
+          content_type: 'text/xml',
+          soap_action: 'createMetadata'
+        })
+
+        yield response if block_given?
+
+        response
+      end
     end
 
-    def update_profiles
+    def update_profile_field_visibility(field_names)
       url = urls['metadata'].sub('{version}', '42.0')
-      profiles.each_slice(10).map do |batch|
+      profiles.each_slice(UPDATE_BATCH_LIMIT).map do |batch|
         profile_metadata = batch.map do |profile|
+          field_permissions = %w[Contact Account].flat_map do |object_type|
+            field_names.map do |name|
+              %(
+                <fieldPermissions>
+                  <readable>true</readable>
+                  <editable>false</editable>
+                  <field>#{object_type}.#{name.downcase}__c</field>
+                </fieldPermissions>
+              )
+            end
+          end
+
           %(
             <metadata xsi:type="Profile">
               <fullName>#{profile['FullName']}</fullName>
               <custom>false</custom>
-              <fieldPermissions>
-                <readable>true</readable>
-                <editable>false</editable>
-                <field>Account.sherlock_segments__c</field>
-              </fieldPermissions>
-              <fieldPermissions>
-                <readable>true</readable>
-                <editable>false</editable>
-                <field>Account.sherlock_score__c</field>
-              </fieldPermissions>
-              <fieldPermissions>
-                <readable>true</readable>
-                <editable>false</editable>
-                <field>Contact.sherlock_segments__c</field>
-              </fieldPermissions>
-              <fieldPermissions>
-                <readable>true</readable>
-                <editable>false</editable>
-                <field>Contact.sherlock_score__c</field>
-              </fieldPermissions>
+              #{field_permissions.join("\n")}
             </metadata>
           )
         end
@@ -127,10 +126,14 @@ module Providers
           </soapenv:Envelope>
         )
 
-        post(url, body, {
+        response = post(url, body, {
           content_type: 'text/xml',
           soap_action: 'update'
         })
+
+        yield response if block_given?
+
+        response
       end
     end
 
@@ -145,12 +148,18 @@ module Providers
     private
 
     def profiles
+      # note: not all Salesforce users have access to the FullName field here, and it's
+      # not possible to update profile by id; you can only update by fullName (!?)
       response = query("SELECT Id, FullName FROM Profile", version: '34.0')
-
-      response.body['records']
+      if response.success?
+        body['records']
+      else
+        log("Salesforce user can't access FullName field! unable to make Sherlock fields visible!", :warn)
+        []
+      end
     end
 
-    def update_object(type, id, **attributes)
+    def update_object(type, id, attributes)
       url = urls['rest'].sub('{version}', '42.0') + "sobjects/#{type}/#{id}"
 
       patch(url, attributes.to_json, authorized_json_headers)
@@ -162,11 +171,16 @@ module Providers
       response = get(url, { q: soql }, authorized_json_headers)
 
       unless response.success?
-        error_message = response.body.dig(0, 'errorCode') || "An unknown error occurred: #{response.body.to_json}"
-        raise error_message
+        log("query error for ##{connection_authorization_id}: #{response.body.to_json}", :warn)
       end
 
       response
+    end
+
+    private
+
+    def custom_attributes(attributes)
+      attributes.map { |k, v| ["#{k.downcase}__c", v] }.to_h
     end
 
     def connection_authorization
@@ -232,6 +246,7 @@ module Providers
         # a loop forever...
         log("Access token outdated, brah. Refreshing token and retrying request.")
         refresh_access_token
+        headers = headers.merge(authorization: "OAuth #{access_token}")
         request(method, path, params, headers, retries + 1)
       else
         response
@@ -249,7 +264,9 @@ module Providers
         conn.response :xml,  :content_type => /\bxml$/
         conn.response :json, :content_type => /\bjson$/
         conn.use FaradayMiddleware::Mashify
-        #conn.response :logger, ::Logger.new(STDOUT), bodies: true
+        if ENV.key?('REQUEST_DEBUG')
+          conn.response :logger, ::Logger.new(STDOUT), bodies: true
+        end
         conn.adapter Faraday.default_adapter
       end
     end
