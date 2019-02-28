@@ -115,13 +115,15 @@ const Donut = ({
       outerRadius={radius}
     />
   )
+  
+  const size = (radius * 2) + 10;
 
   if (!topLabel && bottomLabel) {
     const numY = radius * .85;
     const bottomY = radius * 1.2;
 
     return (
-      <PieChart width={radius*2} height={radius*2} {...props}>
+      <PieChart width={size} height={size} {...props}>
         {pie}
         {renderNum({ percent, text, showNum, radius, strokeWidth, textColor, y: numY })}
         {renderBottomLabel({ radius, bottomLabel, textColor: bottomTextColor || textColor, y: bottomY })}
@@ -130,7 +132,7 @@ const Donut = ({
   }
 
   return (
-    <PieChart width={radius*2} height={radius*2} {...props}>
+    <PieChart width={size} height={size} {...props}>
       {pie}
       {renderNum({ percent, text, showNum, radius, strokeWidth, textColor })}
       {topLabel !== null && renderTopLabel({ radius, topLabel, textColor: topTextColor || textColor })}

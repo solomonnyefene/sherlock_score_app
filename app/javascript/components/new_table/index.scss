@@ -47,6 +47,13 @@ $cellVerticalPadding: 5px;
   align-items: center;
 }
 
+.centeredTh {
+  & > div {
+    width: 100%;
+    text-align: center;
+  }
+}
+
 .asc, .desc {
   & div span::after {
     font-size: 8px;
@@ -159,11 +166,11 @@ $cellVerticalPadding: 5px;
   position: sticky;
   left: 0;
   z-index: 10;
-  box-shadow: 5px 1px 4px 0px $black15;
+  box-shadow: 5px 2px 15px 0px rgba(0, 0, 0, 0.15);
 }
 
 .stickyIndent {
-  text-indent: 15px;
+  padding-left: 10px;
 }
 
 .fixedTd {
@@ -173,8 +180,13 @@ $cellVerticalPadding: 5px;
     @extend .stickyCell;
     background: $white;
   }
+
   &:nth-child(2) {
     @extend .stickyIndent;
+  }
+
+  &:hover {
+    z-index: 1000;
   }
 }
 
