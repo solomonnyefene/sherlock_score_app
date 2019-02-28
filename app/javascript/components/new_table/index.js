@@ -4,7 +4,7 @@ import ReactTooltip from 'react-tooltip';
 import PropTypes from 'prop-types';
 import classNames from 'classnames';
 
-import Paginator from './components/paginator';
+import Paginator from 'components/new_table/components/paginator';
 import styles from './index.scss';
 
 export default class Table extends React.Component {

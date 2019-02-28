@@ -49,7 +49,6 @@ export default class ActivityIndexComponent extends React.Component {
           </Link>
         ),
         accessor: row => row.name,
-        width: 200,
       },
       {
         id: 'users',

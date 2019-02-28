@@ -117,6 +117,12 @@ class UsersTable extends React.Component {
           ]}
           title={`${numeric(total)} total users`}
           fixedColumn
+          manual
+          page={currentPage}
+          pages={totalPages}
+          pageSize={Math.min(perPage, total)}
+          total={total}
+          onPageChange={this.onPageChange}
         />
       </div>
     );
