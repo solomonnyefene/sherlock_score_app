@@ -240,15 +240,12 @@ export default class ActivityTable extends React.Component {
 
     return (
       <div className={styles.tableContainer}>
-        <div className={styles.tableTitle}>
-          <h5>Segment Adoption</h5>
-          <div className={styles.selectContainer}>
-            <Select
-              options={LOOKBACK_OPTIONS}
-              value={this.state.lookback}
-              onChange={this.onLookbackChange}
-            />
-          </div>
+        <div className={styles.selectContainer}>
+          <Select
+            options={LOOKBACK_OPTIONS}
+            value={this.state.lookback}
+            onChange={this.onLookbackChange}
+          />
         </div>
         <div className={styles.tableBody}>
           <Table
@@ -263,21 +260,13 @@ export default class ActivityTable extends React.Component {
                 desc: true,
               },
             ]}
+            title='Segment Adoption'
           />
           <div className={styles.unscoredToggle}>
             <a onClick={this.toggleShowUnscored}>
               {`${this.state.showUnscored ? 'Hide' : 'Show'} unscored events`}
             </a>
           </div>
-          {/* <div className={styles.footer}>
-            <Paginator
-              onPageChange={this.onPageChange}
-              total={total}
-              perPage={perPage}
-              totalPages={totalPages}
-              currentPage={currentPage}
-            />
-          </div> */}
         </div>
       </div>
     );

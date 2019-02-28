@@ -4,19 +4,16 @@ import ReactTooltip from 'react-tooltip';
 import PropTypes from 'prop-types';
 import classNames from 'classnames';
 
-import Paginator from './components/paginator';
+import Paginator from 'components/new_table/components/paginator';
 import styles from './index.scss';
 
 export default class Table extends React.Component {
-  constructor(props) {
-    super(props);
-  }
-
   static propTypes = {
     data: PropTypes.array,
     total : PropTypes.number,
     columns: PropTypes.array,
     sortable: PropTypes.bool,
+    fixedColumn: PropTypes.bool,
   };
 
   static defaultProps = {
@@ -72,60 +69,67 @@ export default class Table extends React.Component {
       columns,
       loading,
       noDataText,
+      title
     } = this.props;
 
     const empty = !loading && !data.length;
     const hideNoData = noDataText === null;
-
     return (
-      <ReactTable
-        defaultSortDesc
-        resizable={false}
-        multiSort={false}
-        loadingText={<span className="fa fa-circle-notch fa-spin"/>}
-        noDataText="No results found."
+      <Fragment>
+        {title && <div className={styles.tableTitle}>
+          <h5>{title}</h5>
+        </div>}
+        <ReactTable
+          defaultSortDesc
+          resizable={false}
+          multiSort={false}
+          loadingText={<span className="fa fa-circle-notch fa-spin"/>}
+          noDataText="No results found."
 
-        getProps={() => ({ className: styles.wrapper })}
-        getTableProps={() => ({ className: styles.table })}
-        getTheadProps={() => ({ className: styles.thead })}
-        getTheadTrProps={() => ({ className: styles.theadTr })}
-        getTheadThProps={(state, rowInfo, column) => {
-          const { sorted } = state;
-          const sort = sorted && sorted.find(col => col.id === column.id);
+          getProps={() => ({ className: styles.wrapper })}
+          getTableProps={() => ({ className: styles.table })}
+          getTheadProps={() => ({ className: styles.thead })}
+          getTheadTrProps={() => ({ className: styles.theadTr })}
+          getTheadThProps={(state, rowInfo, column) => {
+            const { sorted } = state;
+            const sort = sorted && sorted.find(col => col.id === column.id);
 
-          return {
+            return {
+              className: classNames({
+                [styles.theadTh]: true,
+                [styles.fixedTh]: this.props.fixedColumn,
+                [styles.centeredTh]: column.centered,
+                [styles.pointer]: state.sortable && column.sortable !== false,
+                [styles.desc]: sort && sort.desc,
+                [styles.asc]: sort && !sort.desc,
+              })
+            };
+          }}
+          getTbodyProps={() => ({ className: styles.tbody })}
+          getTrGroupProps={() => ({ className: styles.trGroup })}
+          getTrProps={() => ({ className: styles.tr })}
+          getThProps={() => ({ className: styles.th })}
+          getTdProps={() => ({ className: this.props.fixedColumn ? styles.fixedTd : styles.td })}
+          getLoadingProps={() => ({
+            className: loading ? styles.loadingActive : styles.loading
+          })}
+          getNoDataProps={() => ({
             className: classNames({
-              [styles.theadTh]: true,
-              [styles.pointer]: state.sortable && column.sortable !== false,
-              [styles.desc]: sort && sort.desc,
-              [styles.asc]: sort && !sort.desc,
+              [styles.noData]: !empty,
+              [styles.noDataActive]: empty,
+              [styles.hideNoData]: hideNoData
             })
-          };
-        }}
-        getTbodyProps={() => ({ className: styles.tbody })}
-        getTrGroupProps={() => ({ className: styles.trGroup })}
-        getTrProps={() => ({ className: styles.tr })}
-        getThProps={() => ({ className: styles.th })}
-        getTdProps={() => ({ className: styles.td })}
-        getLoadingProps={() => ({
-          className: loading ? styles.loadingActive : styles.loading
-        })}
-        getNoDataProps={() => ({
-          className: classNames({
-            [styles.noData]: !empty,
-            [styles.noDataActive]: empty,
-            [styles.hideNoData]: hideNoData
-          })
-        })}
+          })}
 
-        {...this.props}
+          {...this.props}
 
-        data={data}
-        total={total}
-        columns={this.mapColumns(columns)}
-        showPageSizeOptions={false}
-        PaginationComponent={Paginator}
-      />
+          data={data}
+          total={total}
+          columns={this.mapColumns(columns)}
+          showPageSizeOptions={false}
+          PaginationComponent={Paginator}
+        />
+      </Fragment>
     );
   }
 }

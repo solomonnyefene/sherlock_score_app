@@ -32,7 +32,11 @@ class Identity extends Component {
 
     return (
       <div className={styles.wrapper}>
-        <Link to={`/scores/${scoresStore.currentScoreId}/users/${id}`} onClick={onClick}>
+        <Link
+          to={`/scores/${scoresStore.currentScoreId}/users/${id}`}
+          onClick={onClick}
+          className={styles.link}
+        >
           <Avatar className={styles.avatar} email={email} />
           <div className={styles.email}>{name || email || trackingId || <i>No email trait</i>}</div>
         </Link>

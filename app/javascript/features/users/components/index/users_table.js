@@ -3,54 +3,59 @@ import PropTypes from 'prop-types';
 import { observer } from 'mobx-react';
 
 import Paginator from 'components/paginator';
-import Table from 'components/table/simple';
+import Table from 'components/new_table';
 import { round, numeric, lastActive, tenure } from 'util/format';
 import LoadingTable from 'components/loading/table';
 import styles from './users_table.scss';
+import { Identity, Donut, ScoreChange, Percent, NumberCell } from 'components/new_table/cells';
 
 const COLUMNS = [
   {
     id: 'display_name',
     name: 'User',
     type: 'identity',
-    width: 280
+    width: 280,
+    accessor: row => row.display_name,
+    render: ({ row }) => <Identity value={row._original} />
   },
   {
     id: 'score',
     name: 'Score',
     type: 'donut',
-    width: 120,
-    render: ({ score }) => round(score * 100, 1)
+    centered: true,
+    width: 130,
+    accessor: row => row.score,
+    render: ({ row }) => <Donut value={round(row.score * 100, 1)} />
   },
   {
     id: 'score_change',
     name: 'Change',
     type: 'scoreChange',
-    width: 120,
-    render: ({ score_change, score_yesterday, score }) => (
-      { score_change, score_yesterday, score }
-    )
+    accessor: row => row.score_change,
+    render: ({ row }) => <ScoreChange value={row.score_change}/>
+      
   },
   {
     id: 'activation_rate',
     name: 'Activation',
     type: 'percent',
-    width: 120,
-    render: ({ activation_rate }) => round((activation_rate || 0) * 100, 1)
+    width: 150,
+    accessor: row => row.activation_rate,
+    render: ({ row }) => <Percent value={round((row.activation_rate || 0) * 100, 1)}/>
   },
   {
     id: 'last_seen',
     name: 'Last Active',
     type: 'normal',
-    width: 120,
-    render: ({ last_seen }) => lastActive(last_seen)
+    accessor: row => row.last_seen,
+    render: ({ row }) => lastActive(row.last_seen)
   },
   {
     id: 'first_seen',
     name: 'Tenure',
     type: 'normal',
-    width: 120,
-    render: ({ first_seen }) => tenure(first_seen)
+    accessor: row => row.first_seen,
+    render: ({ row }) => tenure(row.first_seen)
   }
 ];
 
@@ -98,27 +103,28 @@ class UsersTable extends React.Component {
 
     return (
       <div>
-        <div className={styles.tableTitle}>
-          <h5>{numeric(total)} total users</h5>
-        </div>
         <Table
           columns={COLUMNS}
           data={users}
-          sortable={true}
+          sortable
           onSort={this.handleSort}
           initialSortBy="score"
           initialSortDirection="DESC"
+          defaultSorted={[
+            {
+              id: 'display_name',
+              desc: true,
+            },
+          ]}
+          title={`${numeric(total)} total users`}
           fixedColumn
+          manual
+          page={currentPage}
+          pages={totalPages}
+          pageSize={Math.min(perPage, total)}
+          total={total}
+          onPageChange={this.onPageChange}
         />
-        <div>
-          <Paginator
-            onPageChange={this.onPageChange}
-            total={total}
-            perPage={perPage}
-            totalPages={totalPages}
-            currentPage={currentPage}
-          />
-        </div>
       </div>
     );
   }
