@@ -151,12 +151,12 @@ module Providers
       # note: not all Salesforce users have access to the FullName field here, and it's
       # not possible to update profile by id; you can only update by fullName (!?)
       response = query("SELECT Id, FullName FROM Profile", version: '34.0')
-      if response.success?
-        body['records']
-      else
-        log("Salesforce user can't access FullName field! unable to make Sherlock fields visible!", :warn)
-        []
+
+      unless response.success?
+        raise "Salesforce user for ##{connection_authorization_id} does not have the necessary permissions: #{response.body.to_json}"
       end
+
+      body['records']
     end
 
     def update_object(type, id, attributes)
