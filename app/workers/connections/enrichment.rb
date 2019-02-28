@@ -13,6 +13,19 @@ module Connections
       }
     end
 
+    def custom_attribute_types_for(score_name)
+      score_name = titleize(score_name)
+
+      {
+        "Sherlock_#{score_name}_Segments" => String,
+        "Sherlock_#{score_name}_Score" => Float,
+        "Sherlock_#{score_name}_LastActive" => String,
+        "Sherlock_#{score_name}_Activation" => Float,
+        "Sherlock_#{score_name}_Adoption_Recent" => Float,
+        "Sherlock_#{score_name}_Adoption_Ever" => Float
+      }
+    end
+
     private
 
     def titleize(score_name)
