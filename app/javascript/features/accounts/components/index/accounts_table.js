@@ -26,7 +26,6 @@ const COLUMNS = [
     id: 'score',
     name: 'Score',
     type: 'donut',
-    width: 120,
     accessor: row => row.score,
     render: ({ row }) => <Donut cellData={round(row.score * 100, 1)} />
   },
@@ -34,7 +33,6 @@ const COLUMNS = [
     id: 'score_change',
     name: 'Change',
     type: 'scoreChange',
-    width: 110,
     accessor: row => row.score_change,
     render: ({ row }) => <ScoreChange cellData={row.score_change}/>  
   },
@@ -42,7 +40,6 @@ const COLUMNS = [
     id: 'activation_rate',
     name: 'Activation',
     type: 'percent',
-    width: 120,
     accessor: row => row.activation_rate,
     render: ({ row }) => <Percent cellData={round((row.activation_rate || 0) * 100, 1)} />
   },
@@ -50,7 +47,6 @@ const COLUMNS = [
     id: 'active_users',
     name: 'Active Users',
     type: 'number',
-    width: 120,
     accessor: row => row.active_users,
     render: ({ row }) => numeric(round(row.active_users || 0, 0))
   },
@@ -58,7 +54,6 @@ const COLUMNS = [
     id: 'total_users',
     name: 'Total Users',
     type: 'number',
-    width: 120,
     accessor: row => row.total_users,
     render: ({ row }) => numeric(row.total_users)
   },
@@ -114,13 +109,10 @@ class AccountsTable extends React.Component {
 
     return (
       <div>
-        <div className={styles.tableTitle}>
-          <h5>{numeric(total)} total accounts</h5>
-        </div>
         <Table
           columns={COLUMNS}
           data={accounts}
-          sortable={true}
+          sortable
           onSort={this.handleSort}
           initialSortBy="score"
           initialSortDirection="DESC"
@@ -130,6 +122,7 @@ class AccountsTable extends React.Component {
               desc: true,
             },
           ]}
+          title={`${numeric(total)} total accounts`}
           fixedColumn
         />
       </div>

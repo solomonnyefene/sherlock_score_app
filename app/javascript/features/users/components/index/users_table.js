@@ -109,13 +109,10 @@ class UsersTable extends React.Component {
 
     return (
       <div>
-        <div className={styles.tableTitle}>
-          <h5>{numeric(total)} total users</h5>
-        </div>
         <Table
           columns={COLUMNS}
           data={users}
-          sortable={true}
+          sortable
           onSort={this.handleSort}
           initialSortBy="score"
           initialSortDirection="DESC"
@@ -125,17 +122,9 @@ class UsersTable extends React.Component {
               desc: true,
             },
           ]}
+          title={`${numeric(total)} total users`}
           fixedColumn
         />
-        {/* <div>
-          <Paginator
-            onPageChange={this.onPageChange}
-            total={total}
-            perPage={perPage}
-            totalPages={totalPages}
-            currentPage={currentPage}
-          />
-        </div> */}
       </div>
     );
   }

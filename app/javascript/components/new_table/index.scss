@@ -188,3 +188,20 @@ $cellVerticalPadding: 5px;
     @extend .stickyIndent;
   }
 }
+
+.tableTitle {
+  display: flex;
+  padding: 22px 0 22px 20px;
+  h5 {
+    flex: 1;
+    
+    i {
+      font-weight: normal;
+      font-style: normal;
+      color: $lightTextColor;
+      font-size: 14px;
+      vertical-align: inherit;
+      margin-left: 10px;
+    }
+  }
+}
