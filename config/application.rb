@@ -26,7 +26,6 @@ module ScoreAppRails
     config.load_defaults 5.1
 
     config.autoload_paths << Rails.root.join('app/services/*')
-    config.eager_load_paths << Rails.root.join('lib/data')
 
     config.active_job.queue_adapter = :sidekiq
 

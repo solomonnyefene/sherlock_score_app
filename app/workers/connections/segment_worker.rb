@@ -16,7 +16,7 @@ module Connections
         {
           type: 'identify',
           userId: user['tracking_id'],
-          traits: custom_attributes_for(:user, score_name, user).merge('email' => user['email']).compact,
+          traits: custom_attributes_for(score_name, user).merge('email' => user['email']).compact,
           context: {
             active: false,
           }
@@ -27,7 +27,7 @@ module Connections
         {
           type: 'group',
           groupId: group['tracking_id'],
-          traits: custom_attributes_for(:group, score_name, group)
+          traits: custom_attributes_for(score_name, group)
         }
       end
 

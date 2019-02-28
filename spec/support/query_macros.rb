@@ -57,7 +57,7 @@ module QueryMacros
       ::Query::Debugger.disable do
         connection.query("DROP DATABASE IF EXISTS #{TEST_DATABASE}")
 
-        DatabaseFactory.create(TEST_DATABASE)
+        ReportingDatabaseFactory.create(TEST_DATABASE)
 
         connection.query("USE #{TEST_DATABASE}")
       end
