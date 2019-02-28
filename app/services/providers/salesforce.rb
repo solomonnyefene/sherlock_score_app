@@ -14,18 +14,12 @@ module Providers
       @urls = urls.transform_values { |x| x[6..-1] }
     end
 
-    def update_contact(id:, segments:, score:)
-      update_object('Contact', id, {
-        sherlock_segments__c: segments,
-        sherlock_score__c: score,
-      })
+    def update_contact(id, attributes)
+      update_object('Contact', id, custom_attributes(attributes))
     end
 
-    def update_account(id:, segments:, score:)
-      update_object('Account', id, {
-        sherlock_segments__c: segments,
-        sherlock_score__c: score,
-      })
+    def update_account(id, attributes)
+      update_object('Account', id, custom_attributes(attributes))
     end
 
     def has_custom_field_permissions
@@ -165,7 +159,7 @@ module Providers
       end
     end
 
-    def update_object(type, id, **attributes)
+    def update_object(type, id, attributes)
       url = urls['rest'].sub('{version}', '42.0') + "sobjects/#{type}/#{id}"
 
       patch(url, attributes.to_json, authorized_json_headers)
@@ -184,6 +178,10 @@ module Providers
     end
 
     private
+
+    def custom_attributes(attributes)
+      attributes.map { |k, v| ["#{k.downcase}__c", v] }.to_h
+    end
 
     def connection_authorization
       @connection_authorization ||= ConnectionAuthorization.find(connection_authorization_id)

@@ -8,9 +8,9 @@ module Connections
 
       @connection_authorization = ConnectionAuthorization.find(result[:connection_authorization_id])
 
-      score = Score.find(result[:score_id])
+      @score = Score.find(result[:score_id])
 
-      sync_fields(custom_attribute_types_for(score.name))
+      sync_fields(custom_attribute_types_for(@score.name))
 
       result[:users].each do |user|
         Connections::SalesforceUserUpdateWorker.perform_async(update_params_for(user))
@@ -48,7 +48,10 @@ module Connections
     end
 
     def update_params_for(record)
-      record.merge(connection_authorization_id: @connection_authorization.id)
+      record.merge(
+        connection_authorization_id: @connection_authorization.id,
+        score_name: @score.name
+      )
     end
 
     def api

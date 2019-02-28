@@ -1,17 +1,14 @@
 module Connections
   class SalesforceUserUpdateWorker
     include Sidekiq::Worker
+    include Enrichment
+
     DEFAULT_LEVEL = :info
 
     sidekiq_options queue: 'background'
 
     attr_reader :params
 
-    # @param {hash}    params
-    # @param {integer} params.connection_authorization_id
-    # @param {?string} params.email
-    # @param {array}   params.segments
-    # @param {?number} params.score
     def perform(params = {})
       @params = params.symbolize_keys
 
@@ -39,9 +36,8 @@ module Connections
 
       response.body['records'].each do |contact|
         response = salesforce.update_contact(
-          id: contact['Id'],
-          segments: segments,
-          score: score
+          contact['Id'],
+          custom_attributes_for(params['score_name'], params)
         )
 
         unless response.success?
@@ -64,14 +60,6 @@ module Connections
 
     def email
       @email ||= @params[:email]
-    end
-
-    def segments
-      @segments ||= @params[:segments].join(', ')
-    end
-
-    def score
-      @score ||= (@params[:score].to_f * 100).round(1)
     end
 
     def connection_authorization
