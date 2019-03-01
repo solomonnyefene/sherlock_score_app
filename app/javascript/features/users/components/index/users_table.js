@@ -7,7 +7,7 @@ import Table from 'components/new_table';
 import { round, numeric, lastActive, tenure } from 'util/format';
 import LoadingTable from 'components/loading/table';
 import styles from './users_table.scss';
-import { Identity, Donut, ScoreChange, Percent, NumberCell } from 'components/new_table/cells';
+import { Identity, Donut, ScoreChange, Percent } from 'components/new_table/cells';
 
 const COLUMNS = [
   {
@@ -33,6 +33,7 @@ const COLUMNS = [
     id: 'score_change',
     name: 'Change',
     type: 'scoreChange',
+    width: 130,
     show: true,
     accessor: row => row.score_change,
     render: ({ row }) => <ScoreChange value={row.score_change}/>
@@ -51,6 +52,7 @@ const COLUMNS = [
     id: 'last_seen',
     name: 'Last Active',
     type: 'normal',
+    width: 130,
     show: true,
     accessor: row => row.last_seen,
     render: ({ row }) => lastActive(row.last_seen)
@@ -59,6 +61,7 @@ const COLUMNS = [
     id: 'first_seen',
     name: 'Tenure',
     type: 'normal',
+    width: 130,
     show: true,
     accessor: row => row.first_seen,
     render: ({ row }) => tenure(row.first_seen)
@@ -75,7 +78,8 @@ class UsersTable extends React.Component {
     currentPage: PropTypes.number,
     isLoading: PropTypes.bool,
     handleSort: PropTypes.func,
-    handleOffset: PropTypes.func
+    handleOffset: PropTypes.func,
+    customTraits: PropTypes.array,
   };
 
   static defaultProps = {
@@ -100,17 +104,23 @@ class UsersTable extends React.Component {
       total,
       perPage,
       currentPage,
-      totalPages
+      totalPages,
+      customTraits,
     } = this.props;
 
     if (isLoading) {
       return <LoadingTable rows={users.length} columns={5} styles={styles} />;
     }
 
+    const columns = [
+      ...COLUMNS,
+      ...customTraits,
+    ];
+
     return (
       <div>
         <Table
-          columns={COLUMNS}
+          columns={columns}
           data={users}
           sortable
           onSort={this.handleSort}

@@ -2,6 +2,9 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import { withRouter } from 'react-router-dom';
+import map from 'lodash/map';
+import filter from 'lodash/filter';
+import startsWith from 'lodash/startsWith';
 
 import lookup from 'decorators/simple_lookup_with_pagination';
 import { injectStores } from 'lib/stores';
@@ -29,7 +32,8 @@ const defaults = () => ({
 });
 
 const stores = {
-  scoresStore: 'scoresStore'
+  traitsStore: 'traitsStore',
+  scoresStore: 'scoresStore',
 };
 
 @withRouter
@@ -49,8 +53,50 @@ class UsersTableContainer extends React.Component {
     handleOffset: PropTypes.func.isRequired
   };
 
+  componentDidMount () {
+    this.props.traitsStore.traits.loadTraits();
+  };
+
+  getCustomTraits = () => {
+    const {
+      traitsStore: {
+        traits: { items },
+      },
+    } = this.props;
+
+    const traits = filter(items, trait => {
+      const { name } = trait;
+
+      return name !== 'group id'
+        && name !== 'tracking id'
+        && !startsWith(name, 'sherlock_');
+    });
+
+    return map(traits, trait => {
+      const {
+        name,
+      } = trait;
+
+      const id = `user_trait_${name}`;
+
+      return {
+        id,
+        name: name,
+        type: 'normal',
+        show: false,
+        accessor: row => row[id],
+        render: ({ row }) => row[id],
+      };
+    });
+  };
+
   render () {
-    const { lookup, handleSort, handleOffset, offset } = this.props;
+    const {
+      lookup,
+      offset,
+      handleSort,
+      handleOffset,
+    } = this.props;
 
     let data = [];
     let currentPage = 1;
@@ -76,6 +122,7 @@ class UsersTableContainer extends React.Component {
         perPage={perPage}
         handleSort={handleSort}
         handleOffset={handleOffset}
+        customTraits={this.getCustomTraits()}
       />
     );
   }
