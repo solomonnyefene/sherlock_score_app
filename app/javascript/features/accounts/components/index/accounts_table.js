@@ -88,10 +88,12 @@ class AccountsTable extends React.Component {
     handleSort: PropTypes.func,
     handleOffset: PropTypes.func,
     customTraits: PropTypes.array,
+    onChangeColumnSelection: PropTypes.func,
   };
 
   static defaultProps = {
     handleSort: noop,
+    onChangeColumnSelection: noop,
     isLoading: false
   };
 
@@ -114,6 +116,7 @@ class AccountsTable extends React.Component {
       currentPage,
       totalPages,
       customTraits,
+      onChangeColumnSelection,
     } = this.props;
 
     if (isLoading) {
@@ -148,6 +151,7 @@ class AccountsTable extends React.Component {
           pageSize={Math.min(perPage, total)}
           total={total}
           onPageChange={this.onPageChange}
+          onChangeColumnSelection={onChangeColumnSelection}
           selectColumns={true}
         />
       </div>
