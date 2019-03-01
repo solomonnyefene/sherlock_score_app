@@ -34,6 +34,7 @@ const COLUMNS = [
     id: 'score_change',
     name: 'Change',
     type: 'scoreChange',
+    width: 130,
     show: true,
     accessor: row => row.score_change,
     render: ({ row }) => <ScoreChange value={row.score_change}/>  
@@ -51,6 +52,7 @@ const COLUMNS = [
     id: 'active_users',
     name: 'Active Users',
     type: 'number',
+    width: 130,
     show: true,
     accessor: row => row.active_users,
     render: ({ row }) => numeric(round(row.active_users || 0, 0))
@@ -59,6 +61,7 @@ const COLUMNS = [
     id: 'total_users',
     name: 'Total Users',
     type: 'number',
+    width: 130,
     show: true,
     accessor: row => row.total_users,
     render: ({ row }) => numeric(row.total_users)
@@ -83,7 +86,8 @@ class AccountsTable extends React.Component {
     currentPage: PropTypes.number,
     isLoading: PropTypes.bool,
     handleSort: PropTypes.func,
-    handleOffset: PropTypes.func
+    handleOffset: PropTypes.func,
+    customTraits: PropTypes.array,
   };
 
   static defaultProps = {
@@ -108,17 +112,23 @@ class AccountsTable extends React.Component {
       total,
       perPage,
       currentPage,
-      totalPages
+      totalPages,
+      customTraits,
     } = this.props;
 
     if (isLoading) {
       return <LoadingTable rows={accounts.length} columns={5} styles={styles} />;
     }
 
+    const columns = [
+      ...COLUMNS,
+      ...customTraits,
+    ];
+
     return (
       <div>
         <Table
-          columns={COLUMNS}
+          columns={columns}
           data={accounts}
           sortable
           onSort={this.handleSort}
