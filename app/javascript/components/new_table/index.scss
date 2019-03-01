@@ -202,7 +202,7 @@ $cellVerticalPadding: 5px;
 
 .tableTitle {
   display: flex;
-  padding: 22px 0 22px 20px;
+  padding: 22px 0 22px 0;
   h5 {
     flex: 1;
     
@@ -215,4 +215,11 @@ $cellVerticalPadding: 5px;
       margin-left: 10px;
     }
   }
+}
+
+.tableHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 20px;
 }

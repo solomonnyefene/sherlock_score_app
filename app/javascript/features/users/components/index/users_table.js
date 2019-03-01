@@ -7,7 +7,7 @@ import Table from 'components/new_table';
 import { round, numeric, lastActive, tenure } from 'util/format';
 import LoadingTable from 'components/loading/table';
 import styles from './users_table.scss';
-import { Identity, Donut, ScoreChange, Percent, NumberCell } from 'components/new_table/cells';
+import { Identity, Donut, ScoreChange, Percent } from 'components/new_table/cells';
 
 const COLUMNS = [
   {
@@ -15,6 +15,7 @@ const COLUMNS = [
     name: 'User',
     type: 'identity',
     width: 280,
+    show: true,
     accessor: row => row.display_name,
     render: ({ row }) => <Identity value={row._original} />
   },
@@ -24,6 +25,7 @@ const COLUMNS = [
     type: 'donut',
     centered: true,
     width: 130,
+    show: true,
     accessor: row => row.score,
     render: ({ row }) => <Donut value={round(row.score * 100, 1)} />
   },
@@ -31,6 +33,8 @@ const COLUMNS = [
     id: 'score_change',
     name: 'Change',
     type: 'scoreChange',
+    width: 130,
+    show: true,
     accessor: row => row.score_change,
     render: ({ row }) => <ScoreChange value={row.score_change}/>
       
@@ -40,6 +44,7 @@ const COLUMNS = [
     name: 'Activation',
     type: 'percent',
     width: 150,
+    show: true,
     accessor: row => row.activation_rate,
     render: ({ row }) => <Percent value={round((row.activation_rate || 0) * 100, 1)}/>
   },
@@ -47,6 +52,8 @@ const COLUMNS = [
     id: 'last_seen',
     name: 'Last Active',
     type: 'normal',
+    width: 130,
+    show: true,
     accessor: row => row.last_seen,
     render: ({ row }) => lastActive(row.last_seen)
   },
@@ -54,6 +61,8 @@ const COLUMNS = [
     id: 'first_seen',
     name: 'Tenure',
     type: 'normal',
+    width: 130,
+    show: true,
     accessor: row => row.first_seen,
     render: ({ row }) => tenure(row.first_seen)
   }
@@ -69,11 +78,14 @@ class UsersTable extends React.Component {
     currentPage: PropTypes.number,
     isLoading: PropTypes.bool,
     handleSort: PropTypes.func,
-    handleOffset: PropTypes.func
+    handleOffset: PropTypes.func,
+    onChangeColumnSelection: PropTypes.func,
+    customTraits: PropTypes.array,
   };
 
   static defaultProps = {
     handleSort: () => {},
+    onChangeColumnSelection: () => {},
     isLoading: false
   };
 
@@ -94,17 +106,24 @@ class UsersTable extends React.Component {
       total,
       perPage,
       currentPage,
-      totalPages
+      totalPages,
+      customTraits,
+      onChangeColumnSelection,
     } = this.props;
 
     if (isLoading) {
       return <LoadingTable rows={users.length} columns={5} styles={styles} />;
     }
 
+    const columns = [
+      ...COLUMNS,
+      ...customTraits,
+    ];
+
     return (
       <div>
         <Table
-          columns={COLUMNS}
+          columns={columns}
           data={users}
           sortable
           onSort={this.handleSort}
@@ -124,6 +143,8 @@ class UsersTable extends React.Component {
           pageSize={Math.min(perPage, total)}
           total={total}
           onPageChange={this.onPageChange}
+          onChangeColumnSelection={onChangeColumnSelection}
+          selectColumns={true}
         />
       </div>
     );

@@ -248,6 +248,12 @@ module Query
                   end
       end
 
+      if @options[:traits]
+        trait_selects = @options[:traits].each_with_index do |trait, i|
+          select << "user_trait_#{trait}.value AS user_trait_#{trait}"
+        end
+      end
+
       select
     end
 
@@ -395,6 +401,12 @@ module Query
               #{filter_tree.sql}
             ) activation_step_#{i} ON activation_step_#{i}.user_id = users.id
           )
+        end
+      end
+
+      if @options[:traits]
+        @options[:traits].each_with_index do |trait, i|
+          joins << trait_join(:user, trait, as: "user_trait_#{trait}")
         end
       end
 
