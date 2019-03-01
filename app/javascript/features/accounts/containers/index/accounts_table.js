@@ -85,7 +85,7 @@ class AccountsTableContainer extends React.Component {
         name,
       } = trait;
 
-      const id = `user_trait_${name}`;
+      const id = `group_trait_${name}`;
 
       return {
         id,
