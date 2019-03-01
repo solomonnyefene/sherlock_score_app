@@ -76,9 +76,13 @@ class UsersTableContainer extends React.Component {
     } = this.props;
 
     const traits = filter(items, trait => {
-      const { name } = trait;
+      const {
+        name,
+        scope,
+      } = trait;
 
-      return name !== 'group id'
+      return scope === 'user'
+        && name !== 'group id'
         && name !== 'tracking id'
         && !startsWith(name, 'sherlock_');
     });
