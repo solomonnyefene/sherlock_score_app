@@ -3,18 +3,29 @@ import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import { withRouter } from 'react-router-dom';
 import map from 'lodash/map';
+import isNil from 'lodash/isNil';
 import filter from 'lodash/filter';
+import replace from 'lodash/replace';
 import startsWith from 'lodash/startsWith';
 
 import lookup from 'decorators/simple_lookup_with_pagination';
 import { injectStores } from 'lib/stores';
 import UsersTable from 'features/users/components/index/users_table';
 
-const path = ({ scoresStore, order, by = 'score', limit, offset, segment, account }) => {
+const path = ({ scoresStore, order, by = 'score', limit, offset, segment, account, columns }) => {
   let url = `/app/scores/${scoresStore.currentScoreId}/`;
   url += account ? `accounts/${account}/users` : 'users';
   url += segment ? `?segment=${segment}&` : '?';
   url += `order=${order}&by=${by}&limit=${limit}&offset=${offset}`;
+
+  if (!isNil(columns)) {
+    const traits = map(columns, column => {
+      const name = replace(column.id, 'user_trait_', '');
+      return `&traits[]=${name}`;
+    });
+
+    url += traits.join('');
+  }
 
   return url;
 };
@@ -90,6 +101,19 @@ class UsersTableContainer extends React.Component {
     });
   };
 
+  onChangeColumnSelection = cols => {
+    const columns = filter(cols, col => {
+      return col.show && startsWith(col.id, 'user_trait_');
+    });
+
+    const props = {
+      columns,
+      ...this.props,
+    };
+
+    this.props.reload(props);
+  };
+
   render () {
     const {
       lookup,
@@ -123,6 +147,7 @@ class UsersTableContainer extends React.Component {
         handleSort={handleSort}
         handleOffset={handleOffset}
         customTraits={this.getCustomTraits()}
+        onChangeColumnSelection={this.onChangeColumnSelection}
       />
     );
   }

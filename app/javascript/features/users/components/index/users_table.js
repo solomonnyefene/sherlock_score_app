@@ -79,11 +79,13 @@ class UsersTable extends React.Component {
     isLoading: PropTypes.bool,
     handleSort: PropTypes.func,
     handleOffset: PropTypes.func,
+    onChangeColumnSelection: PropTypes.func,
     customTraits: PropTypes.array,
   };
 
   static defaultProps = {
     handleSort: () => {},
+    onChangeColumnSelection: () => {},
     isLoading: false
   };
 
@@ -106,6 +108,7 @@ class UsersTable extends React.Component {
       currentPage,
       totalPages,
       customTraits,
+      onChangeColumnSelection,
     } = this.props;
 
     if (isLoading) {
@@ -140,6 +143,7 @@ class UsersTable extends React.Component {
           pageSize={Math.min(perPage, total)}
           total={total}
           onPageChange={this.onPageChange}
+          onChangeColumnSelection={onChangeColumnSelection}
           selectColumns={true}
         />
       </div>
