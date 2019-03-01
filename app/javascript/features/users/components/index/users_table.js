@@ -130,7 +130,7 @@ class UsersTable extends React.Component {
           pageSize={Math.min(perPage, total)}
           total={total}
           onPageChange={this.onPageChange}
-          selectColumns={false}
+          selectColumns={true}
         />
       </div>
     );
