@@ -16,6 +16,7 @@ const COLUMNS = [
     name: 'Company',
     type: 'company',
     width: 280,
+    show: true,
     accessor: row => row.name,
     render: ({ row }) => <Company value={row._original} />
   },
@@ -25,6 +26,7 @@ const COLUMNS = [
     type: 'donut',
     centered: true,
     width: 130,
+    show: true,
     accessor: row => row.score,
     render: ({ row }) => <Donut value={round(row.score * 100, 1)} />
   },
@@ -32,6 +34,7 @@ const COLUMNS = [
     id: 'score_change',
     name: 'Change',
     type: 'scoreChange',
+    show: true,
     accessor: row => row.score_change,
     render: ({ row }) => <ScoreChange value={row.score_change}/>  
   },
@@ -40,6 +43,7 @@ const COLUMNS = [
     name: 'Activation',
     type: 'percent',
     width: 150,
+    show: true,
     accessor: row => row.activation_rate,
     render: ({ row }) => <Percent value={round((row.activation_rate || 0) * 100, 1)} />
   },
@@ -47,6 +51,7 @@ const COLUMNS = [
     id: 'active_users',
     name: 'Active Users',
     type: 'number',
+    show: true,
     accessor: row => row.active_users,
     render: ({ row }) => numeric(round(row.active_users || 0, 0))
   },
@@ -54,6 +59,7 @@ const COLUMNS = [
     id: 'total_users',
     name: 'Total Users',
     type: 'number',
+    show: true,
     accessor: row => row.total_users,
     render: ({ row }) => numeric(row.total_users)
   },
@@ -62,6 +68,7 @@ const COLUMNS = [
     name: 'Active Users %',
     type: 'percent',
     width: 150,
+    show: true,
     accessor: row => row.active_user_percentage,
     render: ({ row }) => round(row.active_user_percentage*100, 1)
   }
@@ -131,6 +138,7 @@ class AccountsTable extends React.Component {
           pageSize={Math.min(perPage, total)}
           total={total}
           onPageChange={this.onPageChange}
+          selectColumns={true}
         />
       </div>
     );

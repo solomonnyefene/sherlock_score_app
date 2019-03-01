@@ -6,6 +6,7 @@ import classNames from 'classnames';
 
 import Paginator from 'components/new_table/components/paginator';
 import styles from './index.scss';
+import ColumnSelector from 'components/new_table/components/column_selector';
 
 export default class Table extends React.Component {
   static propTypes = {
@@ -14,19 +15,37 @@ export default class Table extends React.Component {
     columns: PropTypes.array,
     sortable: PropTypes.bool,
     fixedColumn: PropTypes.bool,
+    selectColumns: PropTypes.bool
   };
 
   static defaultProps = {
     sortable: true,
   };
 
+  state = {
+    columns: this.props.columns,
+    columnsMapped: false
+  }
+
+  componentDidMount() {
+    this.setState({columns: this.mapColumns(this.state.columns)}, () => this.setState({columnsMapped: true}));
+  }
+
   mapColumns(columns) {
+    this.setState({columnsMapped: false});
     return columns.map(column => ({
       ...column,
       Cell: column.render,
       accessor: column.accessor,
-      Header: this.renderHeader(column),
+      Header: this.renderHeader(column)
     }));
+  }
+
+  toggleColumns = (selectedCol) => {
+    const cols = this.state.columns.map((col, index) => this.state.columns.indexOf(selectedCol) === index ? {...col, show: !col.show}: col);
+          this.setState({
+            columns: cols
+          });
   }
 
   renderHeader(column) {
@@ -66,19 +85,26 @@ export default class Table extends React.Component {
     const {
       data,
       total,
-      columns,
       loading,
       noDataText,
-      title
+      title,
+      selectColumns
     } = this.props;
 
     const empty = !loading && !data.length;
     const hideNoData = noDataText === null;
     return (
       <Fragment>
-        {title && <div className={styles.tableTitle}>
+        <div className={styles.tableHeader}>
+          {title && <div className={styles.tableTitle}>
           <h5>{title}</h5>
-        </div>}
+          </div>}
+          {selectColumns && <ColumnSelector 
+            options={this.state.columns}
+            onChange={option => this.toggleColumns(option)}
+            dropdownHeader='Account traits'
+          />}
+        </div>
         <ReactTable
           defaultSortDesc
           resizable={false}
@@ -125,7 +151,7 @@ export default class Table extends React.Component {
 
           data={data}
           total={total}
-          columns={this.mapColumns(columns)}
+          columns={this.state.columns}
           showPageSizeOptions={false}
           PaginationComponent={Paginator}
         />

@@ -15,6 +15,7 @@ const COLUMNS = [
     name: 'User',
     type: 'identity',
     width: 280,
+    show: true,
     accessor: row => row.display_name,
     render: ({ row }) => <Identity value={row._original} />
   },
@@ -24,6 +25,7 @@ const COLUMNS = [
     type: 'donut',
     centered: true,
     width: 130,
+    show: true,
     accessor: row => row.score,
     render: ({ row }) => <Donut value={round(row.score * 100, 1)} />
   },
@@ -31,6 +33,7 @@ const COLUMNS = [
     id: 'score_change',
     name: 'Change',
     type: 'scoreChange',
+    show: true,
     accessor: row => row.score_change,
     render: ({ row }) => <ScoreChange value={row.score_change}/>
       
@@ -40,6 +43,7 @@ const COLUMNS = [
     name: 'Activation',
     type: 'percent',
     width: 150,
+    show: true,
     accessor: row => row.activation_rate,
     render: ({ row }) => <Percent value={round((row.activation_rate || 0) * 100, 1)}/>
   },
@@ -47,6 +51,7 @@ const COLUMNS = [
     id: 'last_seen',
     name: 'Last Active',
     type: 'normal',
+    show: true,
     accessor: row => row.last_seen,
     render: ({ row }) => lastActive(row.last_seen)
   },
@@ -54,6 +59,7 @@ const COLUMNS = [
     id: 'first_seen',
     name: 'Tenure',
     type: 'normal',
+    show: true,
     accessor: row => row.first_seen,
     render: ({ row }) => tenure(row.first_seen)
   }
@@ -124,6 +130,7 @@ class UsersTable extends React.Component {
           pageSize={Math.min(perPage, total)}
           total={total}
           onPageChange={this.onPageChange}
+          selectColumns={false}
         />
       </div>
     );

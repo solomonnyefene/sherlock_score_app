@@ -1,4 +1,5 @@
 @import '../lib/ui_common/z_indices.scss';
+@import '../lib/ui_common/score_theme.scss';
 
 .container {
   position: relative;
@@ -30,6 +31,10 @@
         transform: rotate(180deg);
       }
     }
+  }
+
+  input[type=checkbox] {
+    margin: 0 5px;
   }
 
   .dropdown {
@@ -69,10 +74,17 @@
       overflow: hidden;
       margin: 12px 0;
       padding: 4px 0;
+      display: flex;
+      align-items: center;
     }
 
     .actions {
       border-top: 1px solid #dcdcdc;
     }
   }
+}
+
+.dropdownHeader {
+  font-weight: bold;
+  padding: 15px 0 0;
 }
