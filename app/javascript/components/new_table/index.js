@@ -3,6 +3,7 @@ import ReactTable, { ReactTableDefaults } from 'react-table';
 import ReactTooltip from 'react-tooltip';
 import PropTypes from 'prop-types';
 import classNames from 'classnames';
+import noop from 'lodash/noop';
 
 import Paginator from 'components/new_table/components/paginator';
 import styles from './index.scss';
@@ -15,11 +16,13 @@ export default class Table extends React.Component {
     columns: PropTypes.array,
     sortable: PropTypes.bool,
     fixedColumn: PropTypes.bool,
-    selectColumns: PropTypes.bool
+    selectColumns: PropTypes.bool,
+    onChangeColumnSelection: PropTypes.func,
   };
 
   static defaultProps = {
     sortable: true,
+    onChangeColumnSelection: noop,
   };
 
   state = {
@@ -28,7 +31,9 @@ export default class Table extends React.Component {
   }
 
   componentDidMount() {
-    this.setState({columns: this.mapColumns(this.state.columns)}, () => this.setState({columnsMapped: true}));
+    this.setState({
+      columns: this.mapColumns(this.state.columns)
+    }, () => this.setState({columnsMapped: true}));
   }
 
   mapColumns(columns) {
@@ -42,10 +47,16 @@ export default class Table extends React.Component {
   }
 
   toggleColumns = (selectedCol) => {
-    const cols = this.state.columns.map((col, index) => this.state.columns.indexOf(selectedCol) === index ? {...col, show: !col.show}: col);
-          this.setState({
-            columns: cols
-          });
+    const { columns } = this.state;
+
+    const cols = columns.map((col, index) => {
+      return columns.indexOf(selectedCol) === index 
+        ? { ...col, show: !col.show }
+        : col;
+    });
+
+    this.setState({ columns: cols });
+    this.props.onChangeColumnSelection(cols);
   }
 
   renderHeader(column) {
