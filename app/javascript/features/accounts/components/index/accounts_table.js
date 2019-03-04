@@ -152,6 +152,7 @@ class AccountsTable extends React.Component {
           total={total}
           onPageChange={this.onPageChange}
           onChangeColumnSelection={onChangeColumnSelection}
+          columnSelectionHeader="Account traits"
           selectColumns={true}
         />
       </div>

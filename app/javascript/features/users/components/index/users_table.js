@@ -144,6 +144,7 @@ class UsersTable extends React.Component {
           total={total}
           onPageChange={this.onPageChange}
           onChangeColumnSelection={onChangeColumnSelection}
+          columnSelectionHeader="User traits"
           selectColumns={true}
         />
       </div>
