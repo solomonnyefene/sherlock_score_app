@@ -16,7 +16,7 @@ module Connections
 
         IntercomUserUpdateWorker.perform_async(connection_authorization_id, {
           email: user['email'],
-          custom_attributes: custom_attributes_for(:user, score_name, user),
+          custom_attributes: custom_attributes_for(score_name, user),
           companies: companies.any? ? companies : nil
         }.compact)
       end
@@ -34,7 +34,7 @@ module Connections
           memo.push({
             company_id: group['tracking_id'],
             name: group['name'],
-            custom_attributes: custom_attributes_for(:group, score_name, group)
+            custom_attributes: custom_attributes_for(score_name, group)
           })
         end
       end

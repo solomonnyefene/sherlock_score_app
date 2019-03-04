@@ -34,6 +34,7 @@ module App
           segment_id: @segment_id,
           active: @active_groups,
           include: account_columns,
+          traits: params[:traits],
           **sort_params
         )
 

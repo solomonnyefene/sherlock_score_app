@@ -2,16 +2,30 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import { withRouter } from 'react-router-dom';
+import map from 'lodash/map';
+import isNil from 'lodash/isNil';
+import filter from 'lodash/filter';
+import replace from 'lodash/replace';
+import startsWith from 'lodash/startsWith';
 
 import lookup from 'decorators/simple_lookup_with_pagination';
 import { injectStores } from 'lib/stores';
 import UsersTable from 'features/users/components/index/users_table';
 
-const path = ({ scoresStore, order, by = 'score', limit, offset, segment, account }) => {
+const path = ({ scoresStore, order, by = 'score', limit, offset, segment, account, columns }) => {
   let url = `/app/scores/${scoresStore.currentScoreId}/`;
   url += account ? `accounts/${account}/users` : 'users';
   url += segment ? `?segment=${segment}&` : '?';
   url += `order=${order}&by=${by}&limit=${limit}&offset=${offset}`;
+
+  if (!isNil(columns)) {
+    const traits = map(columns, column => {
+      const name = replace(column.id, 'user_trait_', '');
+      return `&traits[]=${name}`;
+    });
+
+    url += traits.join('');
+  }
 
   return url;
 };
@@ -29,7 +43,8 @@ const defaults = () => ({
 });
 
 const stores = {
-  scoresStore: 'scoresStore'
+  traitsStore: 'traitsStore',
+  scoresStore: 'scoresStore',
 };
 
 @withRouter
@@ -49,8 +64,67 @@ class UsersTableContainer extends React.Component {
     handleOffset: PropTypes.func.isRequired
   };
 
+  componentDidMount () {
+    this.props.traitsStore.traits.loadTraits();
+  };
+
+  getCustomTraits = () => {
+    const {
+      traitsStore: {
+        traits: { items },
+      },
+    } = this.props;
+
+    const traits = filter(items, trait => {
+      const {
+        name,
+        scope,
+      } = trait;
+
+      return scope === 'user'
+        && name !== 'group id'
+        && name !== 'tracking id'
+        && !startsWith(name, 'sherlock_');
+    });
+
+    return map(traits, trait => {
+      const {
+        name,
+      } = trait;
+
+      const id = `user_trait_${name}`;
+
+      return {
+        id,
+        name: name,
+        type: 'normal',
+        show: false,
+        accessor: row => row[id],
+        render: ({ row }) => row[id],
+      };
+    });
+  };
+
+  onChangeColumnSelection = cols => {
+    const columns = filter(cols, col => {
+      return col.show && startsWith(col.id, 'user_trait_');
+    });
+
+    const props = {
+      columns,
+      ...this.props,
+    };
+
+    this.props.reload(props);
+  };
+
   render () {
-    const { lookup, handleSort, handleOffset, offset } = this.props;
+    const {
+      lookup,
+      offset,
+      handleSort,
+      handleOffset,
+    } = this.props;
 
     let data = [];
     let currentPage = 1;
@@ -76,6 +150,8 @@ class UsersTableContainer extends React.Component {
         perPage={perPage}
         handleSort={handleSort}
         handleOffset={handleOffset}
+        customTraits={this.getCustomTraits()}
+        onChangeColumnSelection={this.onChangeColumnSelection}
       />
     );
   }

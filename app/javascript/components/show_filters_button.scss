@@ -4,7 +4,9 @@
   cursor: pointer;
   font-size: 12px;
   line-height: 18px;
-
+  text-indent: 0;
+  text-align: center;
+  
   &.active {
     color: $white;
     background-color: $linkColor;

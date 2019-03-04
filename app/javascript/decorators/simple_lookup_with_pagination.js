@@ -42,8 +42,8 @@ const lookup = options => (
         }
       }
 
-      _performLookup () {
-        get(options.path({ ...this.props, ...this.state }), response => {
+      _performLookup (state) {
+        get(options.path(state || { ...this.props, ...this.state }), response => {
           this.setState({ lookup: response });
         });
       }
@@ -69,6 +69,7 @@ const lookup = options => (
             handleOrderBy={by => this._paginate({ by })}
             handleLimit={limit => this._paginate({ limit })}
             handleOffset={offset => this._paginate({ offset })}
+            reload={(state) => this._performLookup(state)}
           />
         );
       }

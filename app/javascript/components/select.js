@@ -30,9 +30,9 @@ export default class Select extends Component {
 
     this.state = {
       currentValue: props.options.find(o => o.key === props.value),
-      expanded: false
-    }
-  };
+      expanded: false,
+    };
+  }
 
   componentWillMount () {
     document.addEventListener('mousedown', this.handleClick, false);
@@ -61,16 +61,16 @@ export default class Select extends Component {
       currentValue: value,
       expanded: false
     });
-    onChange(value.key);
+    onChange(value.key || value);
   }
 
   onAction = () => {
-    this.props.onAction()
-    this.setState({ expanded: false })
+    this.props.onAction();
+    this.setState({ expanded: false });
   }
 
   render() {
-    const { options, containerClass, valueClass, action } = this.props;
+    const { options, containerClass, valueClass, action, dropdownLabel, checkable, dropdownHeader } = this.props;
     const { currentValue, expanded } = this.state;
 
     const dropdownClasses = classNames(styles.dropdown, {
@@ -89,10 +89,11 @@ export default class Select extends Component {
           className={valueClasses}
           onClick={() => this.setState({ expanded: !expanded })}
         >
-          <span>{ currentValue.name }</span>
+          <span>{ dropdownLabel || currentValue && currentValue.name }</span>
           <MaterialIcon icon="arrow_drop_down" size={22} />
         </div>
         <div className={dropdownClasses}>
+        {dropdownHeader && <div className={styles.dropdownHeader}>{dropdownHeader}</div>}
           <ul>
           {options.map((option, index) => (
             <li
@@ -100,6 +101,7 @@ export default class Select extends Component {
               key={index}
               onClick={() => this.valueChanged(option)}
             >
+              {checkable && <input type='checkbox' checked={option.show} readOnly/>}
               {option.name}
             </li>
           ))}
@@ -112,4 +114,4 @@ export default class Select extends Component {
       </div>
     );
   }
-};
+}

@@ -16,4 +16,8 @@ class Account < ApplicationRecord
   def tracking_status
     TRACKING_STATUSES[subscription&.status&.to_sym] || :trial
   end
+
+  def owner
+    User.owner_of_account(id)
+  end
 end

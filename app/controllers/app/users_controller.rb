@@ -38,6 +38,7 @@ module App
           respect_group_blacklist: group_id.nil?,
           active: @active_users,
           include: user_columns,
+          traits: params[:traits],
           **sort_params
         )
 

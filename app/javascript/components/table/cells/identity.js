@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import Avatar from 'components/avatar';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import { injectStores } from 'lib/stores';
-
+import { Link } from 'react-router-dom';
 import styles from './identity.scss';
 
 const stores = {
@@ -23,12 +23,12 @@ class Identity extends Component {
     const displayName = display_name || user.display_name;
 
     return (
-      <a href={`/scores/${scoresStore.currentScoreId}/users/${id}`}>
+      <Link className={styles.link} to={`/scores/${scoresStore.currentScoreId}/users/${id}`}>
         <Avatar className={styles.avatar} email={email} />
         <div className={styles.email}>
           {displayName || name || email || trackingId || <i>No email trait</i>}
         </div>
-      </a>
+      </Link>
     )
   }
 }

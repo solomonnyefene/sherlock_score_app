@@ -281,6 +281,12 @@ module Query
                   end
       end
 
+      if @options[:traits]
+        trait_selects = @options[:traits].each_with_index do |trait, i|
+          select << "group_trait_#{trait}.value AS group_trait_#{trait}"
+        end
+      end
+
       select
     end
 
@@ -434,6 +440,12 @@ module Query
               #{filter_tree.sql}
             ) activation_step_#{i} ON activation_step_#{i}.group_id = groups.id
           )
+        end
+      end
+
+      if @options[:traits]
+        @options[:traits].each_with_index do |trait, i|
+          joins << trait_join(:group, trait, as: "group_trait_#{trait}")
         end
       end
 

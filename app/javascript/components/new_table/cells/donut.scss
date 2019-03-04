@@ -1,23 +1,17 @@
 .container {
-  position: relative;
-  width: 100%;
-  height: 45px;
+  display: grid;
+  grid-template-columns: [text] 65px [donut] 35px;
+  grid-template-rows: [row] 45px;
 
   .number {
-    width: 35px;
-    padding-right: 12px;
-    display: inline-block;
+    grid-column-start: text;
     text-align: right;
-    vertical-align: middle;
+    align-self: center;
   }
 
   .donut {
-    display: inline-block;
-    vertical-align: middle;
-    line-height: 1;
-
-    text {
-      display: none;
-    }
+    grid-column-start: donut;
+    text-align: left;
+    align-self: center;
   }
 }

@@ -1,17 +1,14 @@
 module Connections
   class SalesforceAccountUpdateWorker
     include Sidekiq::Worker
+    include Enrichment
+
     DEFAULT_LEVEL = :info
 
     sidekiq_options queue: 'background'
 
     attr_reader :params
 
-    # @param {hash}    params
-    # @param {integer} params.connection_authorization_id
-    # @param {?string} params.tracking_id
-    # @param {array}   params.segments
-    # @param {?number} params.score
     def perform(params = {})
       @params = params.symbolize_keys
 
@@ -40,9 +37,8 @@ module Connections
         logfmt(msg: 'Updating account…', account: account.to_json)
 
         response = salesforce.update_account(
-          id: account['Id'],
-          segments: segments,
-          score: score
+          account['Id'],
+          custom_attributes_for(params['score_name'], params)
         )
 
         unless response.success?
@@ -65,14 +61,6 @@ module Connections
 
     def tracking_id
       @tracking_id ||= @params[:tracking_id]
-    end
-
-    def segments
-      @segments ||= @params[:segments].join(', ')
-    end
-
-    def score
-      @score ||= (@params[:score].to_f * 100).round(1)
     end
 
     def connection_authorization

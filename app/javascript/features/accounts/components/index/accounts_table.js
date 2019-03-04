@@ -4,10 +4,11 @@ import { observer } from 'mobx-react';
 import { noop } from 'lodash';
 
 import Paginator from 'components/paginator';
-import Table from 'components/table/simple';
+import Table from 'components/new_table';
 import { round, numeric } from 'util/format';
 import LoadingTable from 'components/loading/table';
 import styles from './accounts_table.scss';
+import { Company, Donut, ScoreChange, Percent } from 'components/new_table/cells';
 
 const COLUMNS = [
   {
@@ -15,48 +16,64 @@ const COLUMNS = [
     name: 'Company',
     type: 'company',
     width: 280,
-    render: ({ id, name }) => ({ id, name })
+    show: true,
+    accessor: row => row.name,
+    render: ({ row }) => <Company value={row._original} />
   },
   {
     id: 'score',
     name: 'Score',
     type: 'donut',
-    width: 120,
-    render: ({ score }) => round(score * 100, 1)
+    centered: true,
+    width: 130,
+    show: true,
+    accessor: row => row.score,
+    render: ({ row }) => <Donut value={round(row.score * 100, 1)} />
   },
   {
     id: 'score_change',
     name: 'Change',
     type: 'scoreChange',
-    width: 110,
-    render: ({ score_change, score_last_period, score }) => ({ score_change, score_last_period, score })
+    width: 130,
+    show: true,
+    accessor: row => row.score_change,
+    render: ({ row }) => <ScoreChange value={row.score_change}/>  
   },
   {
     id: 'activation_rate',
     name: 'Activation',
     type: 'percent',
-    width: 120,
-    render: ({ activation_rate }) => round((activation_rate || 0) * 100, 1)
+    width: 150,
+    show: true,
+    accessor: row => row.activation_rate,
+    render: ({ row }) => <Percent value={round((row.activation_rate || 0) * 100, 1)} />
   },
   {
     id: 'active_users',
     name: 'Active Users',
     type: 'number',
-    width: 120,
-    render: ({ active_users }) => numeric(round(active_users || 0, 0))
+    width: 130,
+    show: true,
+    accessor: row => row.active_users,
+    render: ({ row }) => numeric(round(row.active_users || 0, 0))
   },
   {
     id: 'total_users',
     name: 'Total Users',
     type: 'number',
-    width: 120,
-    render: ({ total_users }) => numeric(total_users)
+    width: 130,
+    show: true,
+    accessor: row => row.total_users,
+    render: ({ row }) => numeric(row.total_users)
   },
   {
     id: 'active_user_percentage',
-    name: '% Of Users Active',
+    name: 'Active Users %',
     type: 'percent',
-    render: ({ active_user_percentage }) => round(active_user_percentage*100, 1)
+    width: 150,
+    show: true,
+    accessor: row => row.active_user_percentage,
+    render: ({ row }) => round(row.active_user_percentage*100, 1)
   }
 ];
 
@@ -69,11 +86,14 @@ class AccountsTable extends React.Component {
     currentPage: PropTypes.number,
     isLoading: PropTypes.bool,
     handleSort: PropTypes.func,
-    handleOffset: PropTypes.func
+    handleOffset: PropTypes.func,
+    customTraits: PropTypes.array,
+    onChangeColumnSelection: PropTypes.func,
   };
 
   static defaultProps = {
     handleSort: noop,
+    onChangeColumnSelection: noop,
     isLoading: false
   };
 
@@ -94,36 +114,46 @@ class AccountsTable extends React.Component {
       total,
       perPage,
       currentPage,
-      totalPages
+      totalPages,
+      customTraits,
+      onChangeColumnSelection,
     } = this.props;
 
     if (isLoading) {
       return <LoadingTable rows={accounts.length} columns={5} styles={styles} />;
     }
 
+    const columns = [
+      ...COLUMNS,
+      ...customTraits,
+    ];
+
     return (
       <div>
-        <div className={styles.tableTitle}>
-          <h5>{numeric(total)} total accounts</h5>
-        </div>
         <Table
-          columns={COLUMNS}
+          columns={columns}
           data={accounts}
-          sortable={true}
+          sortable
           onSort={this.handleSort}
           initialSortBy="score"
           initialSortDirection="DESC"
+          defaultSorted={[
+            {
+              id: 'name',
+              desc: true,
+            },
+          ]}
+          title={`${numeric(total)} total accounts`}
           fixedColumn
+          manual
+          page={currentPage}
+          pages={totalPages}
+          pageSize={Math.min(perPage, total)}
+          total={total}
+          onPageChange={this.onPageChange}
+          onChangeColumnSelection={onChangeColumnSelection}
+          selectColumns={true}
         />
-        <div>
-          <Paginator
-            onPageChange={this.onPageChange}
-            total={total}
-            perPage={perPage}
-            totalPages={totalPages}
-            currentPage={currentPage}
-          />
-        </div>
       </div>
     );
   }

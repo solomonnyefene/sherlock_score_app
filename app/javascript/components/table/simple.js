@@ -108,7 +108,6 @@ export default class Table extends Component {
     const tableClasses = classNames(styles.table, {
       [styles.fixedColumn]: fixedColumn
     });
-
     if (loading) {
       return <LoadingTable rows={loaderRowCount} columns={loaderColumns || columns} fixedColumn={fixedColumn}/>
     }
