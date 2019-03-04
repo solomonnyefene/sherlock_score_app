@@ -97,18 +97,19 @@ class AccountsTableContainer extends React.Component {
 
     return map(traits, trait => {
       const {
+        id,
         name,
       } = trait;
 
-      const id = `group_trait_${name}`;
+      const row_id = `group_trait_${id}`;
 
       return {
-        id,
+        id: row_id,
         name: name,
         type: 'normal',
         show: false,
-        accessor: row => row[id],
-        render: ({ row }) => row[id],
+        accessor: row => row[row_id],
+        render: ({ row }) => row[row_id],
       };
     });
   };

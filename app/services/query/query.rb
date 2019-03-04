@@ -103,6 +103,16 @@ module Query
       )
     end
 
+    def trait_join_by_id(scope, trait_id, as:)
+      @args << trait_id.to_i
+      %(
+        LEFT JOIN #{scope}_trait_values #{as}_values
+          ON #{as}_values.trait_id = ?
+          AND #{as}_values.#{scope}_id = #{scope}s.id
+        LEFT JOIN trait_values #{as} ON #{as}.id = #{as}_values.last_value_id
+      )
+    end
+
     private
 
     def includes

@@ -154,6 +154,10 @@ module Query
         raise 'an activation factory is required' unless @options[:activation_factory]
       end
 
+      if @options[:traits]
+        raise 'invalid trait IDs' unless @options[:traits].all? { |t| t.to_i.positive? rescue false }
+      end
+
       order_by = @options[:order_by]
       raise 'invalid order by field' if order_by && order_by.to_s !~ /^[a-z_]+$/
     end
@@ -263,7 +267,7 @@ module Query
       end
 
       if @options[:traits]
-        trait_selects = @options[:traits].each_with_index do |trait, i|
+        @options[:traits].each do |trait|
           select << "group_trait_#{trait}.value AS group_trait_#{trait}"
         end
       end
@@ -425,8 +429,8 @@ module Query
       end
 
       if @options[:traits]
-        @options[:traits].each_with_index do |trait, i|
-          joins << trait_join(:group, trait, as: "group_trait_#{trait}")
+        @options[:traits].each do |trait|
+          joins << trait_join_by_id(:group, trait, as: "group_trait_#{trait}")
         end
       end
 
