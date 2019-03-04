@@ -63,10 +63,6 @@ GEM
     bcrypt (3.1.11)
     bootsnap (1.3.2)
       msgpack (~> 1.0)
-    bootstrap (4.1.3)
-      autoprefixer-rails (>= 6.0.3)
-      popper_js (>= 1.12.9, < 2)
-      sass (>= 3.5.2)
     builder (3.2.3)
     cancancan (2.0.0)
     coderay (1.1.2)
@@ -201,7 +197,6 @@ GEM
     omniauth-slack (2.3.0)
       omniauth-oauth2 (~> 1.3.1)
     orm_adapter (0.5.0)
-    popper_js (1.14.5)
     pretender (0.3.2)
       actionpack
     pry (0.11.2)
@@ -338,7 +333,6 @@ DEPENDENCIES
   anbt-sql-formatter
   api-ai-ruby
   bootsnap
-  bootstrap (~> 4.1.1)
   cancancan (~> 2.0.0)
   colorize
   database_cleaner

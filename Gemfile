@@ -6,7 +6,6 @@ gem 'mysql2', '~> 0.5.2'
 gem 'administrate'
 gem 'api-ai-ruby'
 gem 'bootsnap', require: false
-gem 'bootstrap', '~> 4.1.1'
 gem 'cancancan', '~> 2.0.0'
 gem 'devise', '~> 4.3.0'
 gem 'devise-encryptable', '~> 0.2.0'
