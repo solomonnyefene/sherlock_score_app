@@ -18,6 +18,7 @@ export default class Table extends React.Component {
     fixedColumn: PropTypes.bool,
     selectColumns: PropTypes.bool,
     onChangeColumnSelection: PropTypes.func,
+    columnSelectionHeader: PropTypes.string,
   };
 
   static defaultProps = {
@@ -99,7 +100,8 @@ export default class Table extends React.Component {
       loading,
       noDataText,
       title,
-      selectColumns
+      selectColumns,
+      columnSelectionHeader,
     } = this.props;
 
     const empty = !loading && !data.length;
@@ -110,10 +112,10 @@ export default class Table extends React.Component {
           {title && <div className={styles.tableTitle}>
           <h5>{title}</h5>
           </div>}
-          {selectColumns && <ColumnSelector 
+          {selectColumns && <ColumnSelector
             options={this.state.columns}
             onChange={option => this.toggleColumns(option)}
-            dropdownHeader='Account traits'
+            dropdownHeader={columnSelectionHeader}
           />}
         </div>
         <ReactTable
