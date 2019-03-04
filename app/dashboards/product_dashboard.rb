@@ -75,6 +75,6 @@ class ProductDashboard < Administrate::BaseDashboard
   # across all pages of the admin dashboard.
   #
   def display_resource(product)
-    "Product ##{product.id} (#{product.name || '?'})"
+    "Product ##{product.id} (#{product.name || product.account&.owner&.company || '?'})"
   end
 end
