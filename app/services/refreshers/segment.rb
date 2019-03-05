@@ -53,23 +53,21 @@ module Refreshers
     end
 
     def refresh
-      @segment.transaction do
-        raise RuntimeError, "Segment is invalid: #{@segment.errors.full_messages.join(', ')}" unless @segment.valid?
+      raise RuntimeError, "Segment is invalid: #{@segment.errors.full_messages.join(', ')}" unless @segment.valid?
 
-        last_refresh = @segment.refreshed_at || @segment.created_at
+      last_refresh = @segment.refreshed_at || @segment.created_at
 
-        delete_previous_subjects
-        archive_current_subjects
-        delete_current_subjects
-        refresh_current_subjects
+      delete_previous_subjects
+      archive_current_subjects
+      delete_current_subjects
+      refresh_current_subjects
 
-        this_refresh = Time.now
+      this_refresh = Time.now
 
-        @segment.update(refreshed_at: this_refresh)
+      @segment.update(refreshed_at: this_refresh)
 
-        truncate_history(this_refresh - MAX_HISTORY)
-        calculate_diffs(last_refresh, this_refresh)
-      end
+      truncate_history(this_refresh - MAX_HISTORY)
+      calculate_diffs(last_refresh, this_refresh)
     end
 
     private
