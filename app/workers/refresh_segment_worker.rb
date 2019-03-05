@@ -6,6 +6,12 @@ class RefreshSegmentWorker
   def perform(id)
     segment = Segment.find_by(id: id)
 
-    Refreshers::Segment.refresh(segment)
+    segment.transaction do
+      segment.product.query_connection do |connection|
+        connection.transaction do
+          Refreshers::Segment.new(segment, connection).refresh
+        end
+      end
+    end
   end
 end
