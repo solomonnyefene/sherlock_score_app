@@ -19,14 +19,6 @@ module Refreshers
 
     INSERT_BATCH_SIZE = 1_000
 
-    def self.refresh(product)
-      return unless product
-
-      ::Query::Connection.open(product.reporting_database) do |connection|
-        connection.transaction { new(product, connection).refresh }
-      end
-    end
-
     def initialize(product, connection)
       @product = product
       @connection = connection

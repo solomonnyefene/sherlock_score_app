@@ -20,28 +20,6 @@ module Refreshers
   class Segment
     MAX_HISTORY = 7.days
 
-    def self.refresh(segment)
-      return unless segment
-
-      refresh_all([segment])
-    end
-
-    def self.refresh_all(segments)
-      return if segments.empty?
-
-      product = segments.first.product
-
-      Query::Connection.open(product.reporting_database) do |connection|
-        connection.transaction do
-          segments.each do |segment|
-            raise ArgumentError, 'product mismatch' unless product.id == segment.product_id
-
-            new(segment, connection).refresh
-          end
-        end
-      end
-    end
-
     def initialize(segment, connection)
       @segment = segment
       @connection = connection
