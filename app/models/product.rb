@@ -43,22 +43,26 @@ class Product < ApplicationRecord
   def query(&_block)
     raise ArgumentError, 'No block was given' unless block_given?
 
-    ::Query::Connection.open(reporting_database) do |connection|
-      factory = ::Query::Factory.new(connection,
+    query_connection do |connection|
+      yield ::Query::Factory.new(connection,
         name_trait: display_trait,
         name_trait_scope: display_trait_scope,
         timezone: timezone,
         activation_factory: ActivationFactory.new(self)
       )
-
-      yield factory
     end
+  end
+
+  def query_connection(&block)
+    raise ArgumentError, 'No block was given' unless block_given?
+
+    ::Query::Connection.open(reporting_database, &block)
   end
 
   private
 
   def reporting_db_state
-    @reporting_db_state ||= ::Query::Connection.open(reporting_database) do |connection|
+    @reporting_db_state ||= query_connection do |connection|
       # note: we avoid using the above query() helper since it injects display_trait
       # which is determined below
       query = ::Query::Factory.new(connection, timezone: timezone)
