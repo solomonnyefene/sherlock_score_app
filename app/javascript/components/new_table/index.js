@@ -103,6 +103,21 @@ export default class Table extends React.Component {
       selectColumns,
     } = this.props;
 
+    if (!selectColumns) {
+      return null;
+    }
+
+    const isGroup = Boolean(columns[0].group);
+
+    if (!isGroup) {
+      return (
+        <ColumnSelector
+          options={columns}
+          onChange={option => this.toggleColumns(option)}
+        />
+      );
+    }
+
     const lists = [
       {
         header: 'Sherlock Traits',
@@ -119,13 +134,12 @@ export default class Table extends React.Component {
       },
     ];
 
-    return selectColumns
-      ? (
-        <ColumnSelector
-          lists={lists}
-          onChange={option => this.toggleColumns(option)}
-        />
-      ) : null;
+    return (
+      <ColumnSelector
+        lists={lists}
+        onChange={option => this.toggleColumns(option)}
+      />
+    );
   };
   
   render() {
