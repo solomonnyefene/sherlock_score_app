@@ -68,6 +68,7 @@ const COLUMNS = [
     type: 'number',
     width: 130,
     show: true,
+    group: 'sherlock',
     accessor: row => row.total_users,
     render: ({ row }) => numeric(row.total_users)
   },
