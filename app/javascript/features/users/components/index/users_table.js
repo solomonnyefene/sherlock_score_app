@@ -2,9 +2,8 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { observer } from 'mobx-react';
 
-import Paginator from 'components/paginator';
 import Table from 'components/new_table';
-import { round, numeric, lastActive, tenure } from 'util/format';
+import { round, numeric, lastActive, tenure, percentage } from 'util/format';
 import LoadingTable from 'components/loading/table';
 import styles from './users_table.scss';
 import { Identity, Donut, ScoreChange, Percent } from 'components/new_table/cells';
@@ -79,6 +78,7 @@ const COLUMNS = [
 class UsersTable extends React.Component {
   static propTypes = {
     users: PropTypes.array.isRequired,
+    lookback: PropTypes.number,
     total: PropTypes.number,
     perPage: PropTypes.number,
     currentPage: PropTypes.number,
@@ -105,6 +105,63 @@ class UsersTable extends React.Component {
     this.props.handleOffset((page - 1) * this.props.perPage);
   };
 
+  getRecentAdoptionTitle = () => {
+    const {
+      lookback,
+    } = this.props;
+
+    switch(lookback) {
+      case 1:
+        return 'Adoption - yesterday';
+      case 7:
+        return 'Adoption - last 7 days';
+      case 30:
+        return 'Adoption - last 30 days';
+      default:
+        return 'Adoption';
+    }
+  };
+
+  getColumns = () => {
+    return [
+      ...COLUMNS,
+      {
+        id: 'adoption',
+        name: this.getRecentAdoptionTitle(),
+        type: 'percent',
+        width: 150,
+        show: false,
+        group: 'sherlock',
+        accessor: row => row.adoption,
+        render: ({ row: { _original } }) => {
+          const {
+            recently_scored_events,
+            scoring_profile_events,
+          } = _original;
+    
+          return percentage(recently_scored_events / scoring_profile_events);
+        },
+      },
+      {
+        id: 'overall_adoption',
+        name: 'Adoption - All time',
+        type: 'percent',
+        width: 150,
+        show: false,
+        group: 'sherlock',
+        accessor: row => row.overall_adoption,
+        render: ({ row: { _original } }) => {
+          const {
+            overall_scored_events,
+            scoring_profile_events,
+          } = _original;
+    
+          return percentage(overall_scored_events / scoring_profile_events);
+        },
+      },
+    ];
+  };
+
   render () {
     const {
       users,
@@ -122,7 +179,7 @@ class UsersTable extends React.Component {
     }
 
     const columns = [
-      ...COLUMNS,
+      ...this.getColumns(),
       ...customTraits,
     ];
 
