@@ -20,6 +20,7 @@ export default class Table extends React.Component {
     selectColumns: PropTypes.bool,
     onChangeColumnSelection: PropTypes.func,
     columnSelectionHeader: PropTypes.string,
+    exportTable: PropTypes.func,
   };
 
   static defaultProps = {
@@ -29,7 +30,8 @@ export default class Table extends React.Component {
 
   state = {
     columns: this.props.columns,
-    columnsMapped: false
+    columnsMapped: false,
+    exportMenu: false,
   }
 
   componentDidMount() {
@@ -142,6 +144,14 @@ export default class Table extends React.Component {
       />
     );
   };
+
+  exportTable = current => {
+    this.setState({exportMenu: false});
+
+    const { columns } = this.state;
+    const filteredTable = current ? columns.filter(col => col.show) : columns;
+    this.props.exportTable(filteredTable);
+  }
   
   render() {
     const {
@@ -158,12 +168,28 @@ export default class Table extends React.Component {
     return (
       <Fragment>
         <div className={styles.tableHeader}>
-          {title && (
+          { title && (
             <div className={styles.tableTitle}>
               <h5>{title}</h5>
+              <button
+                className={styles.exportBtn}
+                onClick={() => this.setState({exportMenu: !this.state.exportMenu})}
+              >
+                Export
+              </button>
+              { this.state.exportMenu && (
+                <div className={styles.exportMenu}>
+                  <div onClick={() => this.exportTable(true)}>
+                    Export currently displayed columns
+                  </div>
+                  <div onClick={() => this.exportTable(false)}>
+                    Export all columns
+                  </div>
+                </div>
+              ) }
             </div>
-          )}
-          { this.renderColumnSelector() }
+          ) }
+          {this.renderColumnSelector()}
         </div>
         <ReactTable
           defaultSortDesc

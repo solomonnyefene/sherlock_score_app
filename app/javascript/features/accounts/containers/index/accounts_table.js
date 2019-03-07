@@ -75,7 +75,7 @@ class AccountsTableContainer extends React.Component {
 
   componentDidMount () {
     this.props.traitsStore.traits.loadTraits();
-  };
+  }
 
   getCustomTraits = () => {
     const {
@@ -134,6 +134,14 @@ class AccountsTableContainer extends React.Component {
     this.props.reload(props);
   };
 
+  exportTable = columns => {
+    const queryStr = columns.reduce((finalString, currentCol) => (
+      `${finalString}&columns[]=${currentCol.id}`
+    ), '');
+
+    window.location.href = `/endpoint?${queryStr}`;
+  }
+
   render () {
     const {
       lookup,
@@ -174,6 +182,7 @@ class AccountsTableContainer extends React.Component {
         handleOffset={handleOffset}
         customTraits={this.getCustomTraits()}
         onChangeColumnSelection={this.onChangeColumnSelection}
+        exportTable={this.exportTable}
       />
     );
   }

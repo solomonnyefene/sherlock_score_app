@@ -96,6 +96,7 @@ class AccountsTable extends React.Component {
     handleOffset: PropTypes.func,
     customTraits: PropTypes.array,
     onChangeColumnSelection: PropTypes.func,
+    exportTable: PropTypes.func,
   };
 
   static defaultProps = {
@@ -104,10 +105,10 @@ class AccountsTable extends React.Component {
     isLoading: false
   };
 
-  handleSort = ({ sortBy, sortDirection }) => {
+  handleSort = ([{ id, desc }]) => {
     const { handleSort } = this.props;
 
-    handleSort({ by: sortBy, order: sortDirection });
+    handleSort({ by: id, order: desc ? 'DESC' : 'ASC' });
   };
 
   onPageChange = (page) => {
@@ -167,6 +168,7 @@ class AccountsTable extends React.Component {
       totalPages,
       customTraits,
       onChangeColumnSelection,
+      exportTable,
     } = this.props;
 
     if (isLoading) {
@@ -185,7 +187,7 @@ class AccountsTable extends React.Component {
           columns={columns}
           data={accounts}
           sortable
-          onSort={this.handleSort}
+          onSortedChange={this.handleSort}
           initialSortBy="score"
           initialSortDirection="DESC"
           defaultSorted={[
@@ -203,6 +205,9 @@ class AccountsTable extends React.Component {
           total={total}
           onPageChange={this.onPageChange}
           onChangeColumnSelection={onChangeColumnSelection}
+          columnSelectionHeader="Account traits"
+          selectColumns={true}
+          exportTable={exportTable}
         />
       </div>
     );

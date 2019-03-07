@@ -87,6 +87,7 @@ class UsersTable extends React.Component {
     handleOffset: PropTypes.func,
     onChangeColumnSelection: PropTypes.func,
     customTraits: PropTypes.array,
+    exportTable: PropTypes.func,
   };
 
   static defaultProps = {
@@ -95,10 +96,10 @@ class UsersTable extends React.Component {
     isLoading: false
   };
 
-  handleSort = ({ sortBy, sortDirection }) => {
+  handleSort = ([{ id, desc }]) => {
     const { handleSort } = this.props;
 
-    handleSort({ by: sortBy, order: sortDirection });
+    handleSort({ by: id, order: desc ? 'DESC' : 'ASC' });
   };
 
   onPageChange = (page) => {
@@ -158,6 +159,7 @@ class UsersTable extends React.Component {
       totalPages,
       customTraits,
       onChangeColumnSelection,
+      exportTable,
     } = this.props;
 
     if (isLoading) {
@@ -176,7 +178,7 @@ class UsersTable extends React.Component {
           columns={columns}
           data={users}
           sortable
-          onSort={this.handleSort}
+          onSortedChange={this.handleSort}
           initialSortBy="score"
           initialSortDirection="DESC"
           defaultSorted={[
@@ -194,6 +196,9 @@ class UsersTable extends React.Component {
           total={total}
           onPageChange={this.onPageChange}
           onChangeColumnSelection={onChangeColumnSelection}
+          columnSelectionHeader="User traits"
+          selectColumns={true}
+          exportTable={exportTable}
         />
       </div>
     );
