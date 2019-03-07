@@ -4,6 +4,7 @@ import ReactTooltip from 'react-tooltip';
 import PropTypes from 'prop-types';
 import classNames from 'classnames';
 import noop from 'lodash/noop';
+import filter from 'lodash/filter';
 
 import Paginator from 'components/new_table/components/paginator';
 import styles from './index.scss';
@@ -92,6 +93,40 @@ export default class Table extends React.Component {
       </Fragment>
     );
   }
+
+  renderColumnSelector = () => {
+    const {
+      columns,
+    } = this.state;
+
+    const {
+      selectColumns,
+    } = this.props;
+
+    const lists = [
+      {
+        header: 'Sherlock Traits',
+        options: filter(columns, column => {
+          return column.group === 'sherlock'
+            && column.id !== 'score'
+            && column.id !== 'score_change'
+            && column.id !== 'display_name';
+        }),
+      },
+      {
+        header: 'Custom Traits',
+        options: filter(columns, { group: 'custom' }),
+      },
+    ];
+
+    return selectColumns
+      ? (
+        <ColumnSelector
+          lists={lists}
+          onChange={option => this.toggleColumns(option)}
+        />
+      ) : null;
+  };
   
   render() {
     const {
@@ -100,23 +135,20 @@ export default class Table extends React.Component {
       loading,
       noDataText,
       title,
-      selectColumns,
-      columnSelectionHeader,
     } = this.props;
 
     const empty = !loading && !data.length;
     const hideNoData = noDataText === null;
+
     return (
       <Fragment>
         <div className={styles.tableHeader}>
-          {title && <div className={styles.tableTitle}>
-          <h5>{title}</h5>
-          </div>}
-          {selectColumns && <ColumnSelector
-            options={this.state.columns}
-            onChange={option => this.toggleColumns(option)}
-            dropdownHeader={columnSelectionHeader}
-          />}
+          {title && (
+            <div className={styles.tableTitle}>
+              <h5>{title}</h5>
+            </div>
+          )}
+          { this.renderColumnSelector() }
         </div>
         <ReactTable
           defaultSortDesc
