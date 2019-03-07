@@ -135,11 +135,13 @@ class AccountsTableContainer extends React.Component {
   };
 
   exportTable = columns => {
+    const scoreId = this.props.scoresStore.currentScoreId;
+
     const queryStr = columns.reduce((finalString, currentCol) => (
       `${finalString}&columns[]=${currentCol.id}`
     ), '');
 
-    window.location.href = `/endpoint?${queryStr}`;
+    window.location.href = `/scores/${scoreId}/endpoint?${queryStr}`;
   }
 
   render () {
