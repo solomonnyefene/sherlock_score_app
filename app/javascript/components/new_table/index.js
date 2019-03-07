@@ -123,6 +123,7 @@ export default class Table extends React.Component {
         header: 'Sherlock Traits',
         options: filter(columns, column => {
           return column.group === 'sherlock'
+            && column.id !== 'name'
             && column.id !== 'score'
             && column.id !== 'score_change'
             && column.id !== 'display_name';
