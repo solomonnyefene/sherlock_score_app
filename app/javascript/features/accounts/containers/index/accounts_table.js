@@ -108,6 +108,7 @@ class AccountsTableContainer extends React.Component {
         name: name,
         type: 'normal',
         show: false,
+        group: 'custom',
         accessor: row => row[row_id],
         render: ({ row }) => row[row_id],
       };

@@ -17,6 +17,7 @@ const COLUMNS = [
     type: 'company',
     width: 280,
     show: true,
+    group: 'sherlock',
     accessor: row => row.name,
     render: ({ row }) => <Company value={row._original} />
   },
@@ -27,6 +28,7 @@ const COLUMNS = [
     centered: true,
     width: 130,
     show: true,
+    group: 'sherlock',
     accessor: row => row.score,
     render: ({ row }) => <Donut value={round(row.score * 100, 1)} />
   },
@@ -36,6 +38,7 @@ const COLUMNS = [
     type: 'scoreChange',
     width: 130,
     show: true,
+    group: 'sherlock',
     accessor: row => row.score_change,
     render: ({ row }) => <ScoreChange value={row.score_change}/>  
   },
@@ -45,6 +48,7 @@ const COLUMNS = [
     type: 'percent',
     width: 150,
     show: true,
+    group: 'sherlock',
     accessor: row => row.activation_rate,
     render: ({ row }) => <Percent value={round((row.activation_rate || 0) * 100, 1)} />
   },
@@ -54,6 +58,7 @@ const COLUMNS = [
     type: 'number',
     width: 130,
     show: true,
+    group: 'sherlock',
     accessor: row => row.active_users,
     render: ({ row }) => numeric(round(row.active_users || 0, 0))
   },
@@ -72,6 +77,7 @@ const COLUMNS = [
     type: 'percent',
     width: 150,
     show: true,
+    group: 'sherlock',
     accessor: row => row.active_user_percentage,
     render: ({ row }) => round(row.active_user_percentage*100, 1)
   }
@@ -131,6 +137,7 @@ class AccountsTable extends React.Component {
     return (
       <div>
         <Table
+          selectColumns
           columns={columns}
           data={accounts}
           sortable
@@ -152,8 +159,6 @@ class AccountsTable extends React.Component {
           total={total}
           onPageChange={this.onPageChange}
           onChangeColumnSelection={onChangeColumnSelection}
-          columnSelectionHeader="Account traits"
-          selectColumns={true}
         />
       </div>
     );
