@@ -1,24 +1,30 @@
 import PropTypes from 'prop-types';
-import React, { Component } from 'react';
-import { noop } from 'underscore';
+import React, { Component, Fragment } from 'react';
 import classNames from 'classnames';
+import map from 'lodash/map';
+import each from 'lodash/each';
+import find from 'lodash/find';
+import noop from 'lodash/noop';
 
 import MaterialIcon from 'material-icons-react';
 import styles from './select_multilist.scss';
 
 export default class SelectMultilist extends Component {
   static propTypes = {
-    options: PropTypes.array,
     action: PropTypes.string,
     onChange: PropTypes.func,
     onAction: PropTypes.func,
     valueClass: PropTypes.string,
-    containerClass: PropTypes.string
+    containerClass: PropTypes.string,
+    lists: PropTypes.arrayOf(PropTypes.objectOf({
+      header: PropTypes.string,
+      options: PropTypes.array,
+    })),
   };
 
   static defaultProps = {
     value: '',
-    options: [],
+    lists: [],
     action: null,
     onChange: noop,
     valueClass: '',
@@ -28,8 +34,19 @@ export default class SelectMultilist extends Component {
   constructor (props) {
     super(props);
 
+    const {
+      value,
+      lists,
+    } = props;
+
+    let currentValue = null;
+
+    each(lists, list => {
+      currentValue = find(list.options, option => option.key === value);
+    });
+
     this.state = {
-      currentValue: props.options.find(o => o.key === props.value),
+      currentValue,
       expanded: false,
     };
   }
@@ -61,6 +78,7 @@ export default class SelectMultilist extends Component {
       currentValue: value,
       expanded: false
     });
+
     onChange(value.key || value);
   }
 
@@ -69,15 +87,89 @@ export default class SelectMultilist extends Component {
     this.setState({ expanded: false });
   }
 
-  render() {
-    const { options, containerClass, valueClass, action, dropdownLabel, checkable, dropdownHeader } = this.props;
-    const { currentValue, expanded } = this.state;
+  renderLabel = () => {
+    const {
+      expanded,
+      currentValue,
+    } = this.state;
 
-    const dropdownClasses = classNames(styles.dropdown, {
+    const {
+      valueClass,
+      dropdownLabel,
+    } = this.props;
+
+    const valueClasses = classNames(styles.value, valueClass, {
       [styles.active]: expanded
     });
 
-    const valueClasses = classNames(styles.value, valueClass, {
+    return (
+      <div
+        className={valueClasses}
+        onClick={() => this.setState({ expanded: !expanded })}
+      >
+        <span>{ dropdownLabel || currentValue && currentValue.name }</span>
+        <MaterialIcon icon="arrow_drop_down" size={22} />
+      </div>
+    );
+  };
+
+  renderLists = () => {
+    const {
+      lists,
+      checkable,
+    } = this.props;
+
+    return map(lists, list => {
+      const {
+        header,
+        options,
+      } = list;
+
+      return (
+        <Fragment>
+          <div className={styles.dropdownHeader}>{header}</div>
+          <ul>
+            {map(options, (option, index) => (
+              <li
+                key={index}
+                className={styles.option}
+                onClick={() => this.valueChanged(option)}
+              >
+                {checkable && (
+                  <input type='checkbox' checked={option.show} readOnly/>
+                )}
+                { option.name }
+              </li>
+            ))}
+          </ul>
+        </Fragment>
+      );
+    });
+  };
+
+  renderAction = () => {
+    const {
+      action,
+    } = this.props;
+
+    return action
+      ? (
+        <div className={ styles.actions }>
+          <a onClick={this.onAction}>{ action }</a>
+        </div>
+      ) : null;
+  };
+
+  render() {
+    const {
+      expanded,
+    } = this.state;
+
+    const {
+      containerClass,
+    } = this.props;
+
+    const dropdownClasses = classNames(styles.dropdown, {
       [styles.active]: expanded
     });
 
@@ -85,31 +177,10 @@ export default class SelectMultilist extends Component {
 
     return (
       <div className={containerClasses} ref={ref => { this.ref = ref; }}>
-        <div
-          className={valueClasses}
-          onClick={() => this.setState({ expanded: !expanded })}
-        >
-          <span>{ dropdownLabel || currentValue && currentValue.name }</span>
-          <MaterialIcon icon="arrow_drop_down" size={22} />
-        </div>
+        { this.renderLabel() }
         <div className={dropdownClasses}>
-        {dropdownHeader && <div className={styles.dropdownHeader}>{dropdownHeader}</div>}
-          <ul>
-          {options.map((option, index) => (
-            <li
-              className={styles.option}
-              key={index}
-              onClick={() => this.valueChanged(option)}
-            >
-              {checkable && <input type='checkbox' checked={option.show} readOnly/>}
-              {option.name}
-            </li>
-          ))}
-          </ul>
-          { action &&
-            <div className={ styles.actions }>
-              <a onClick={this.onAction}>{ action }</a>
-            </div> }
+          { this.renderLists() }
+          { this.renderAction() }
         </div>
       </div>
     );
