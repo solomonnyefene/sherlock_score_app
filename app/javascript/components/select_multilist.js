@@ -4,9 +4,9 @@ import { noop } from 'underscore';
 import classNames from 'classnames';
 
 import MaterialIcon from 'material-icons-react';
-import styles from './select.scss';
+import styles from './select_multilist.scss';
 
-export default class Select extends Component {
+export default class SelectMultilist extends Component {
   static propTypes = {
     options: PropTypes.array,
     action: PropTypes.string,
