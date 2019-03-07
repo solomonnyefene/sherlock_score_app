@@ -23,6 +23,9 @@ module App
         score_change: true,
         first_seen: true,
         last_seen: true,
+        overall_scored_events: true,
+        recently_scored_events: true,
+        scoring_profile_events: true,
         name: true,
         email: true,
         display_name: true,
@@ -37,6 +40,7 @@ module App
           group_id: group_id,
           respect_group_blacklist: group_id.nil?,
           active: @active_users,
+          adoption_lookback: @score.lookback,
           include: user_columns,
           traits: params[:traits],
           **sort_params
