@@ -16,6 +16,7 @@ const COLUMNS = [
     type: 'identity',
     width: 280,
     show: true,
+    group: 'sherlock',
     accessor: row => row.display_name,
     render: ({ row }) => <Identity value={row._original} />
   },
@@ -26,6 +27,7 @@ const COLUMNS = [
     centered: true,
     width: 130,
     show: true,
+    group: 'sherlock',
     accessor: row => row.score,
     render: ({ row }) => <Donut value={round(row.score * 100, 1)} />
   },
@@ -35,6 +37,7 @@ const COLUMNS = [
     type: 'scoreChange',
     width: 130,
     show: true,
+    group: 'sherlock',
     accessor: row => row.score_change,
     render: ({ row }) => <ScoreChange value={row.score_change}/>
       
@@ -45,6 +48,7 @@ const COLUMNS = [
     type: 'percent',
     width: 150,
     show: true,
+    group: 'sherlock',
     accessor: row => row.activation_rate,
     render: ({ row }) => <Percent value={round((row.activation_rate || 0) * 100, 1)}/>
   },
@@ -54,6 +58,7 @@ const COLUMNS = [
     type: 'normal',
     width: 130,
     show: true,
+    group: 'sherlock',
     accessor: row => row.last_seen,
     render: ({ row }) => lastActive(row.last_seen)
   },
@@ -63,6 +68,7 @@ const COLUMNS = [
     type: 'normal',
     width: 130,
     show: true,
+    group: 'sherlock',
     accessor: row => row.first_seen,
     render: ({ row }) => tenure(row.first_seen)
   }
@@ -123,6 +129,7 @@ class UsersTable extends React.Component {
     return (
       <div>
         <Table
+          selectColumns
           columns={columns}
           data={users}
           sortable
@@ -144,8 +151,6 @@ class UsersTable extends React.Component {
           total={total}
           onPageChange={this.onPageChange}
           onChangeColumnSelection={onChangeColumnSelection}
-          columnSelectionHeader="User traits"
-          selectColumns={true}
         />
       </div>
     );
