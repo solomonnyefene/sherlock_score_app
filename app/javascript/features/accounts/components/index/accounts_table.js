@@ -79,7 +79,7 @@ const COLUMNS = [
     show: true,
     group: 'sherlock',
     accessor: row => row.active_user_percentage,
-    render: ({ row }) => round(row.active_user_percentage*100, 1)
+    render: ({ row }) => percentage(Number(row.active_user_percentage))
   }
 ];
 
