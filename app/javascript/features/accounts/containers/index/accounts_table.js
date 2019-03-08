@@ -140,7 +140,7 @@ class AccountsTableContainer extends React.Component {
     const queryStr = columns.reduce((finalString, currentCol) => (
       startsWith(currentCol.id, 'group_trait_')
       ? `${finalString}&traits[]=${currentCol.id.split('group_trait_')[1]}`
-      : finalString
+      : `${finalString}&column[]=${currentCol.id}`
     ), '');
 
     window.location.href = `/app/scores/${scoreId}/accounts.csv?${queryStr}`;

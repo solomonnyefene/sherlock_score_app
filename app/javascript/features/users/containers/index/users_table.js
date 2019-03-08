@@ -132,7 +132,7 @@ class UsersTableContainer extends React.Component {
     const queryStr = columns.reduce((finalString, currentCol) => (
       startsWith(currentCol.id, 'user_trait_')
       ? `${finalString}&traits[]=${currentCol.id.split('user_trait_')[1]}`
-      : finalString
+      : `${finalString}&column[]=${currentCol.id}`
     ), '');
 
     window.location.href = `/app/scores/${scoreId}/users.csv?${queryStr}`;
