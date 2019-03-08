@@ -76,7 +76,6 @@ export default class SelectMultilist extends Component {
 
     this.setState({
       currentValue: value,
-      expanded: false
     });
 
     onChange(value.key || value);
