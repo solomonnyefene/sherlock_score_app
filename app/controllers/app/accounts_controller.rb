@@ -1,12 +1,5 @@
 module App
-  class AccountsController < KmAuthenticatedController
-    DEFAULT_BY = 'score'.freeze
-    DEFAULT_ORDER = 'DESC'.freeze
-    DEFAULT_LIMIT = 50
-    DEFAULT_OFFSET = 0
-    DEFAULT_LOOKBACK = 7
-
-    load_resource :score, parent: true
+  class AccountsController < EntityController
     before_action :map_active_groups_segment, only: %i[index stats]
 
     def index
@@ -57,7 +50,9 @@ module App
           end
 
           format.csv do
-            send_data account_list.csv(*account_columns.keys), filename: "accounts.csv"
+            csv = generate_csv(:group, account_list, account_columns.keys, Array.wrap(params[:traits]), query)
+
+            send_data csv, filename: "accounts.csv"
           end
         end
       end
@@ -185,28 +180,6 @@ module App
     def map_active_groups_segment
       @segment_id = params[:segment] === '-1' ? nil : params[:segment]
       @active_groups = params[:segment] === '-1'
-    end
-
-    def query_params
-      params.permit(:limit, :offset, :order, :by).to_h.symbolize_keys
-    end
-
-    def sort_params
-      @sort_params ||= begin
-        base = {
-          order_by: params[:by] || DEFAULT_BY,
-          desc: (params[:order] || DEFAULT_ORDER).casecmp('desc').zero?,
-        }
-
-        if request.format.csv?
-          base
-        else
-          base.merge(
-            limit: params[:limit] || DEFAULT_LIMIT,
-            offset: params[:offset] || DEFAULT_OFFSET
-          )
-        end
-      end
     end
   end
 end
