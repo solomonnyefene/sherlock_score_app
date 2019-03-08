@@ -8,8 +8,9 @@ import filter from 'lodash/filter';
 import replace from 'lodash/replace';
 import startsWith from 'lodash/startsWith';
 
-import lookup from 'decorators/simple_lookup_with_pagination';
+import { date } from 'util/format';
 import { injectStores } from 'lib/stores';
+import lookup from 'decorators/simple_lookup_with_pagination';
 import AccountsTable from 'features/accounts/components/index/accounts_table';
 
 const path = ({ scoresStore, order, by = 'score', limit, offset, segment, columns }) => {
@@ -112,7 +113,10 @@ class AccountsTableContainer extends React.Component {
         show: false,
         group: 'custom',
         accessor: row => row[row_id],
-        render: ({ row }) => row[row_id],
+        render: ({ row }) => {
+          const data = row[row_id];
+          return name === 'created_at' ? date(data, 'L') : data;
+        },
       };
     });
   };

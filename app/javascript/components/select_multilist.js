@@ -124,6 +124,10 @@ export default class SelectMultilist extends Component {
         options,
       } = list;
 
+      if (!list.options || !list.options.length) {
+        return null;
+      }
+
       return (
         <Fragment key={index}>
           <div className={styles.dropdownHeader}>
