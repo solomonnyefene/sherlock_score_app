@@ -16,7 +16,7 @@ export default class SelectMultilist extends Component {
     onAction: PropTypes.func,
     valueClass: PropTypes.string,
     containerClass: PropTypes.string,
-    lists: PropTypes.arrayOf(PropTypes.objectOf({
+    lists: PropTypes.arrayOf(PropTypes.shape({
       header: PropTypes.string,
       options: PropTypes.array,
     })),
@@ -119,15 +119,17 @@ export default class SelectMultilist extends Component {
       checkable,
     } = this.props;
 
-    return map(lists, list => {
+    return map(lists, (list, index) => {
       const {
         header,
         options,
       } = list;
 
       return (
-        <Fragment>
-          <div className={styles.dropdownHeader}>{header}</div>
+        <Fragment key={index}>
+          <div className={styles.dropdownHeader}>
+              {header}
+          </div>
           <ul>
             {map(options, (option, index) => (
               <li

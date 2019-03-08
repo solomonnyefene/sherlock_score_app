@@ -24,7 +24,10 @@ module App
         score_yesterday: true,
         score_last_period: true,
         score_change: true,
-        activation_rate: true
+        activation_rate: true,
+        overall_scored_events: true,
+        recently_scored_events: true,
+        scoring_profile_events: true
       }
 
       @score.product.query do |query|
@@ -33,6 +36,7 @@ module App
           profile_id: @score.id,
           segment_id: @segment_id,
           active: @active_groups,
+          adoption_lookback: @score.lookback,
           include: account_columns,
           traits: params[:traits],
           **sort_params

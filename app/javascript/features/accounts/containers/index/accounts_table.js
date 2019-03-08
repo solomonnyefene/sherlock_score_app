@@ -134,6 +134,11 @@ class AccountsTableContainer extends React.Component {
       offset,
       handleSort,
       handleOffset,
+      scoresStore: {
+        currentScore: {
+          lookback,
+        },
+      },
     } = this.props;
 
     let data = [];
@@ -153,6 +158,7 @@ class AccountsTableContainer extends React.Component {
     return (
       <AccountsTable
         accounts={data}
+        lookback={lookback}
         isLoading={!lookup}
         total={total}
         currentPage={currentPage}

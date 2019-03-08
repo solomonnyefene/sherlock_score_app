@@ -126,6 +126,11 @@ class UsersTableContainer extends React.Component {
       offset,
       handleSort,
       handleOffset,
+      scoresStore: {
+        currentScore: {
+          lookback,
+        },
+      },
     } = this.props;
 
     let data = [];
@@ -145,6 +150,7 @@ class UsersTableContainer extends React.Component {
     return (
       <UsersTable
         users={data}
+        lookback={lookback}
         isLoading={!lookup}
         total={total}
         currentPage={currentPage}
