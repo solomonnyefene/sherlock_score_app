@@ -25,9 +25,8 @@ module App
         score_last_period: true,
         score_change: true,
         activation_rate: true,
-        overall_scored_events: true,
-        recently_scored_events: true,
-        scoring_profile_events: true
+        adoption_rate_recent: true,
+        adoption_rate_overall: true
       }
 
       @score.product.query do |query|

@@ -135,38 +135,24 @@ class AccountsTable extends React.Component {
     return [
       ...COLUMNS,
       {
-        id: 'adoption',
+        id: 'adoption_rate_recent',
         name: this.getRecentAdoptionTitle(),
         type: 'percent',
         width: 200,
         show: false,
         group: 'sherlock',
-        accessor: row => row.adoption,
-        render: ({ row: { _original } }) => {
-          const {
-            recently_scored_events,
-            scoring_profile_events,
-          } = _original;
-    
-          return percentage(recently_scored_events / scoring_profile_events);
-        },
+        accessor: row => row.adoption_rate_recent,
+        render: ({ row }) => percentage(Number(row.adoption_rate_recent)),
       },
       {
-        id: 'overall_adoption',
+        id: 'adoption_rate_overall',
         name: 'Adoption - All time',
         type: 'percent',
         width: 180,
         show: false,
         group: 'sherlock',
-        accessor: row => row.overall_adoption,
-        render: ({ row: { _original } }) => {
-          const {
-            overall_scored_events,
-            scoring_profile_events,
-          } = _original;
-    
-          return percentage(overall_scored_events / scoring_profile_events);
-        },
+        accessor: row => row.adoption_rate_overall,
+        render: ({ row }) => percentage(Number(row.adoption_rate_overall)),
       },
     ];
   };
