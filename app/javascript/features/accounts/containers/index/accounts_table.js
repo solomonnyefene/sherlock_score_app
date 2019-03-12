@@ -166,7 +166,12 @@ class AccountsTableContainer extends React.Component {
           lookback,
         },
       },
+      traitsStore,
     } = this.props;
+
+    if (traitsStore.traits.syncing) {
+      return null;
+    }
 
     let data = [];
     let currentPage = 1;
