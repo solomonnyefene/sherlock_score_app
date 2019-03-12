@@ -38,12 +38,12 @@ class Slack extends Component {
   }
 
   componentWillMount() {
-    fetch(`/products/${currentProductStore.id}/slack_channels/`, {
+    fetch(`/app/products/${currentProductStore.id}/slack/channels`, {
       credentials: 'same-origin'
     })
       .then(r => r.json())
-      .then(({ data: { slackChannels } }) => {
-        this.setState({ slackChannels })
+      .then(({ channels }) => {
+        this.setState({ slackChannels: channels })
       })
   }
 
