@@ -144,7 +144,7 @@ module Query
       end
 
       order_by = @options[:order_by]
-      raise 'invalid order by field' if order_by && order_by.to_s !~ /^[a-z_]+$/
+      raise 'invalid order by field' if order_by && order_by.to_s !~ /^[a-z0-9_]+$/
     end
 
     def select
