@@ -8,72 +8,6 @@ import LoadingTable from 'components/loading/table';
 import styles from './users_table.scss';
 import { Identity, Donut, ScoreChange, Percent } from 'components/new_table/cells';
 
-const COLUMNS = [
-  {
-    id: 'display_name',
-    name: 'User',
-    type: 'identity',
-    width: 280,
-    show: true,
-    group: 'sherlock',
-    accessor: row => row.display_name,
-    render: ({ row }) => <Identity value={row._original} />
-  },
-  {
-    id: 'score',
-    name: 'Score',
-    type: 'donut',
-    centered: true,
-    width: 130,
-    show: true,
-    group: 'sherlock',
-    accessor: row => row.score,
-    render: ({ row }) => <Donut value={round(row.score * 100, 1)} />
-  },
-  {
-    id: 'score_change',
-    name: 'Change',
-    type: 'scoreChange',
-    width: 130,
-    show: true,
-    group: 'sherlock',
-    accessor: row => row.score_change,
-    render: ({ row }) => <ScoreChange value={row.score_change}/>
-      
-  },
-  {
-    id: 'activation_rate',
-    name: 'Activation',
-    type: 'percent',
-    width: 150,
-    show: true,
-    group: 'sherlock',
-    accessor: row => row.activation_rate,
-    render: ({ row }) => <Percent value={round((row.activation_rate || 0) * 100, 1)}/>
-  },
-  {
-    id: 'last_seen',
-    name: 'Last Active',
-    type: 'normal',
-    width: 130,
-    show: true,
-    group: 'sherlock',
-    accessor: row => row.last_seen,
-    render: ({ row }) => lastActive(row.last_seen)
-  },
-  {
-    id: 'first_seen',
-    name: 'Tenure',
-    type: 'normal',
-    width: 130,
-    show: true,
-    group: 'sherlock',
-    accessor: row => row.first_seen,
-    render: ({ row }) => tenure(row.first_seen)
-  }
-];
-
-
 @observer
 class UsersTable extends React.Component {
   static propTypes = {
@@ -124,14 +58,77 @@ class UsersTable extends React.Component {
   };
 
   getColumns = () => {
+    const cols = JSON.parse(localStorage.getItem('user_traits'));
+
     return [
-      ...COLUMNS,
+      {
+        id: 'display_name',
+        name: 'User',
+        type: 'identity',
+        width: 280,
+        show: true,
+        group: 'sherlock',
+        accessor: row => row.display_name,
+        render: ({ row }) => <Identity value={row._original} />
+      },
+      {
+        id: 'score',
+        name: 'Score',
+        type: 'donut',
+        centered: true,
+        width: 130,
+        show: true,
+        group: 'sherlock',
+        accessor: row => row.score,
+        render: ({ row }) => <Donut value={round(row.score * 100, 1)} />
+      },
+      {
+        id: 'score_change',
+        name: 'Change',
+        type: 'scoreChange',
+        width: 130,
+        show: true,
+        group: 'sherlock',
+        accessor: row => row.score_change,
+        render: ({ row }) => <ScoreChange value={row.score_change}/>
+          
+      },
+      {
+        id: 'activation_rate',
+        name: 'Activation',
+        type: 'percent',
+        width: 150,
+        show: !cols || cols.indexOf('activation_rate') !== -1,
+        group: 'sherlock',
+        accessor: row => row.activation_rate,
+        render: ({ row }) => <Percent value={round((row.activation_rate || 0) * 100, 1)}/>
+      },
+      {
+        id: 'last_seen',
+        name: 'Last Active',
+        type: 'normal',
+        width: 130,
+        show: !cols || cols.indexOf('last_seen') !== -1,
+        group: 'sherlock',
+        accessor: row => row.last_seen,
+        render: ({ row }) => lastActive(row.last_seen)
+      },
+      {
+        id: 'first_seen',
+        name: 'Tenure',
+        type: 'normal',
+        width: 130,
+        show: !cols || cols.indexOf('first_seen') !== -1,
+        group: 'sherlock',
+        accessor: row => row.first_seen,
+        render: ({ row }) => tenure(row.first_seen)
+      },
       {
         id: 'adoption_rate_recent',
         name: this.getRecentAdoptionTitle(),
         type: 'percent',
         width: 200,
-        show: false,
+        show: cols && cols.indexOf('adoption_rate_recent') !== -1,
         group: 'sherlock',
         accessor: row => row.adoption_rate_recent,
         render: ({ row }) => percentage(Number(row.adoption_rate_recent)),
@@ -141,7 +138,7 @@ class UsersTable extends React.Component {
         name: 'Adoption - All time',
         type: 'percent',
         width: 180,
-        show: false,
+        show: cols && cols.indexOf('adoption_rate_recent') !== -1,
         group: 'sherlock',
         accessor: row => row.adoption_rate_overall,
         render: ({ row }) => percentage(Number(row.adoption_rate_overall)),

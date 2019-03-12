@@ -9,80 +9,6 @@ import LoadingTable from 'components/loading/table';
 import styles from './accounts_table.scss';
 import { Company, Donut, ScoreChange, Percent } from 'components/new_table/cells';
 
-const COLUMNS = [
-  {
-    id: 'name',
-    name: 'Company',
-    type: 'company',
-    width: 280,
-    show: true,
-    group: 'sherlock',
-    accessor: row => row.name,
-    render: ({ row }) => <Company value={row._original} />
-  },
-  {
-    id: 'score',
-    name: 'Score',
-    type: 'donut',
-    centered: true,
-    width: 130,
-    show: true,
-    group: 'sherlock',
-    accessor: row => row.score,
-    render: ({ row }) => <Donut value={round(row.score * 100, 1)} />
-  },
-  {
-    id: 'score_change',
-    name: 'Change',
-    type: 'scoreChange',
-    width: 130,
-    show: true,
-    group: 'sherlock',
-    accessor: row => row.score_change,
-    render: ({ row }) => <ScoreChange value={row.score_change}/>  
-  },
-  {
-    id: 'activation_rate',
-    name: 'Activation',
-    type: 'percent',
-    width: 150,
-    show: true,
-    group: 'sherlock',
-    accessor: row => row.activation_rate,
-    render: ({ row }) => <Percent value={round((row.activation_rate || 0) * 100, 1)} />
-  },
-  {
-    id: 'active_users',
-    name: 'Active Users',
-    type: 'number',
-    width: 130,
-    show: true,
-    group: 'sherlock',
-    accessor: row => row.active_users,
-    render: ({ row }) => numeric(round(row.active_users || 0, 0))
-  },
-  {
-    id: 'total_users',
-    name: 'Total Users',
-    type: 'number',
-    width: 130,
-    show: true,
-    group: 'sherlock',
-    accessor: row => row.total_users,
-    render: ({ row }) => numeric(row.total_users)
-  },
-  {
-    id: 'active_user_percentage',
-    name: 'Active Users %',
-    type: 'percent',
-    width: 150,
-    show: true,
-    group: 'sherlock',
-    accessor: row => row.active_user_percentage,
-    render: ({ row }) => percentage(Number(row.active_user_percentage))
-  }
-];
-
 @observer
 class AccountsTable extends React.Component {
   static propTypes = {
@@ -133,14 +59,86 @@ class AccountsTable extends React.Component {
   };
 
   getColumns = () => {
+    const cols = JSON.parse(localStorage.getItem('user_traits'));
+
     return [
-      ...COLUMNS,
+      {
+        id: 'name',
+        name: 'Company',
+        type: 'company',
+        width: 280,
+        show: true,
+        group: 'sherlock',
+        accessor: row => row.name,
+        render: ({ row }) => <Company value={row._original} />
+      },
+      {
+        id: 'score',
+        name: 'Score',
+        type: 'donut',
+        centered: true,
+        width: 130,
+        show: true,
+        group: 'sherlock',
+        accessor: row => row.score,
+        render: ({ row }) => <Donut value={round(row.score * 100, 1)} />
+      },
+      {
+        id: 'score_change',
+        name: 'Change',
+        type: 'scoreChange',
+        width: 130,
+        show: true,
+        group: 'sherlock',
+        accessor: row => row.score_change,
+        render: ({ row }) => <ScoreChange value={row.score_change}/>  
+      },
+      {
+        id: 'activation_rate',
+        name: 'Activation',
+        type: 'percent',
+        width: 150,
+        show: !cols || cols.indexOf('activation_rate') !== -1,
+        group: 'sherlock',
+        accessor: row => row.activation_rate,
+        render: ({ row }) => <Percent value={round((row.activation_rate || 0) * 100, 1)} />
+      },
+      {
+        id: 'active_users',
+        name: 'Active Users',
+        type: 'number',
+        width: 130,
+        show: !cols || cols.indexOf('active_users') !== -1,
+        group: 'sherlock',
+        accessor: row => row.active_users,
+        render: ({ row }) => numeric(round(row.active_users || 0, 0))
+      },
+      {
+        id: 'total_users',
+        name: 'Total Users',
+        type: 'number',
+        width: 130,
+        show: !cols || cols.indexOf('total_users') !== -1,
+        group: 'sherlock',
+        accessor: row => row.total_users,
+        render: ({ row }) => numeric(row.total_users)
+      },
+      {
+        id: 'active_user_percentage',
+        name: 'Active Users %',
+        type: 'percent',
+        width: 150,
+        show: !cols || cols.indexOf('active_user_percentage') !== -1,
+        group: 'sherlock',
+        accessor: row => row.active_user_percentage,
+        render: ({ row }) => percentage(Number(row.active_user_percentage))
+      },
       {
         id: 'adoption_rate_recent',
         name: this.getRecentAdoptionTitle(),
         type: 'percent',
         width: 200,
-        show: false,
+        show: cols && cols.indexOf('adoption_rate_recent') !== -1,
         group: 'sherlock',
         accessor: row => row.adoption_rate_recent,
         render: ({ row }) => percentage(Number(row.adoption_rate_recent)),
@@ -150,7 +148,7 @@ class AccountsTable extends React.Component {
         name: 'Adoption - All time',
         type: 'percent',
         width: 180,
-        show: false,
+        show: cols && cols.indexOf('adoption_rate_overall') !== -1,
         group: 'sherlock',
         accessor: row => row.adoption_rate_overall,
         render: ({ row }) => percentage(Number(row.adoption_rate_overall)),
