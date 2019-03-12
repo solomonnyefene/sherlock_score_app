@@ -180,10 +180,10 @@ export default class Table extends React.Component {
               { this.state.exportMenu && (
                 <div className={styles.exportMenu}>
                   <div onClick={() => this.exportTable(true)}>
-                    Export currently displayed columns
+                    Export currently displayed custom traits
                   </div>
                   <div onClick={() => this.exportTable(false)}>
-                    Export all columns
+                    Export all custom traits
                   </div>
                 </div>
               ) }
