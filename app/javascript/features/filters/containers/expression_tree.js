@@ -50,6 +50,7 @@ class ExpressionTree extends Component {
       })),
     }),
     onUpdate: PropTypes.func,
+    operandsLimit: PropTypes.number,
   };
 
   static defaultProps = {
@@ -79,10 +80,9 @@ class ExpressionTree extends Component {
 
   render() {
     const {
-      editable, expressionTree, options, eventsStore, traitsStore, scope, onUpdate,
+      editable, expressionTree, options, eventsStore, traitsStore, scope, onUpdate, operandsLimit
     } = this.props;
     const Editor = TYPES[expressionTree.type];
-
     if (!eventsStore.events.items.length || !traitsStore.traits.items.length) {
       return <p>Missing events or traits.</p>;
     }
@@ -98,6 +98,7 @@ class ExpressionTree extends Component {
         operands={expressionTree.operands}
         list={expressionTree}
         node={expressionTree}
+        operandsLimit={operandsLimit}
         options={options}
         scope={scope}
         onUpdate={onUpdate}

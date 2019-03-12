@@ -18,6 +18,8 @@ const FILTER_TYPES = [
   'signed_up_at',
 ];
 
+const ACTIVATION_STEPS_LIMIT = 8;
+
 @observer
 export default class Activation extends React.Component {
   static propTypes = {
@@ -144,6 +146,7 @@ export default class Activation extends React.Component {
         <ExpressionTree
           editable
           scope={scope}
+          operandsLimit={ACTIVATION_STEPS_LIMIT}
           onUpdate={this.handleUpdate}
           expressionTree={segment.filter}
           options={{

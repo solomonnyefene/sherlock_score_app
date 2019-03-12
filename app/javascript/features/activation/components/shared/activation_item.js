@@ -24,7 +24,7 @@ const ActivationItem = ({ condition }) => {
         { title }
       </div>
     </div>
-  )
+  );
 };
 
 ActivationItem.propTypes = {
