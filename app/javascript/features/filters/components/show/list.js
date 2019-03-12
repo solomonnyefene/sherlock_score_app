@@ -131,7 +131,7 @@ class List extends Component {
         <AddCondition
           editable={editable}
           list={list}
-          disabled={disabled || (operandsLimit && operands.length === operandsLimit)}
+          disabled={disabled || (operandsLimit && operands.length >= operandsLimit)}
           options={options}
           scope={scope}
           onAdd={onUpdate}
