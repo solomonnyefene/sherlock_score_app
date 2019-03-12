@@ -66,6 +66,8 @@ Rails.application.routes.draw do
         get :traits
         get :scores
       end
+
+      get '/slack/channels', to: 'slack#channels'
     end
 
     resources :scores, only: [:show, :create, :update, :destroy] do
