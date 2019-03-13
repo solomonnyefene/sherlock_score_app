@@ -11,11 +11,9 @@ class RefreshUserGroupsWorker
       if options['refresh']
         RefreshWorker.perform_async(score.id)
       else
-        score.transaction do
-          score.product.query_connection do |connection|
-            connection.transaction do
-              Refreshers::GroupScore.new(score, connection).refresh
-            end
+        score.product.query_connection do |connection|
+          connection.transaction do
+            Refreshers::GroupScore.new(score, connection).refresh
           end
         end
       end
