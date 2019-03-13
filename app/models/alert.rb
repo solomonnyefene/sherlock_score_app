@@ -1,4 +1,9 @@
 class Alert < ApplicationRecord
+  VALID_TYPES = %w[segment custom score activation_rate]
+  VALID_CHANNELS = %w[slack]
+  VALID_FREQUENCIES = %w[realtime daily]
+  VALID_SCOPES = %w[user account]
+
   self.inheritance_column = nil # disable single table inheritance; allow a "type" column
 
   belongs_to :product
@@ -11,10 +16,10 @@ class Alert < ApplicationRecord
 
   validates_presence_of :name
 
-  validates_inclusion_of :type, in: %w[segment custom score activation_rate]
-  validates_inclusion_of :channel, in: %w[slack]
-  validates_inclusion_of :frequency, in: %w[realtime daily]
-  validates_inclusion_of :scope, in: %w[user account]
+  validates :type, inclusion: { in: VALID_TYPES, message: "must be one of #{VALID_TYPES.map(&:inspect).join(', ')}" }
+  validates :channel, inclusion: { in: VALID_CHANNELS, message: "must be one of #{VALID_CHANNELS.map(&:inspect).join(', ')}" }
+  validates :frequency, inclusion: { in: VALID_FREQUENCIES, message: "must be one of #{VALID_FREQUENCIES.map(&:inspect).join(', ')}" }
+  validates :scope, inclusion: { in: VALID_SCOPES, message: "must be one of #{VALID_SCOPES.map(&:inspect).join(', ')}" }
 
   validates_presence_of :segment, if: :segment_alert?
   validates_presence_of :activation, if: :activation_rate_alert?

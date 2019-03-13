@@ -38,7 +38,19 @@ module App
     end
 
     def update_params
-      params.permit(:name, :scope)
+      params.permit(
+        :score_id,
+        :connection_authorization_id,
+        :segment_id,
+        :activation_id,
+        :name,
+        :live,
+        :type,
+        :channel,
+        :frequency,
+        :scope,
+        :filter_definition
+      )
     end
   end
 end
