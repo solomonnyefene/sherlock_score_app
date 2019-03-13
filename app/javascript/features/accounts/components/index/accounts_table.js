@@ -59,7 +59,7 @@ class AccountsTable extends React.Component {
   };
 
   getColumns = () => {
-    const cols = JSON.parse(localStorage.getItem('user_traits'));
+    const cols = JSON.parse(localStorage.getItem('account_traits'));
 
     return [
       {

@@ -5,21 +5,21 @@ module App
     def index
       authorize! :read, @score
 
+      mask = Array.wrap(params[:column]).map { |col| [col.to_sym, true] }.to_h
+
       account_columns = {
         id: true,
         tracking_id: true,
         name: true,
-        total_users: true,
-        active_users: true,
-        active_user_percentage: true,
-        segments: true,
-        score: true,
-        score_yesterday: true,
-        score_last_period: true,
-        score_change: true,
-        activation_rate: true,
-        adoption_rate_recent: true,
-        adoption_rate_overall: true
+        total_users: mask.include?(:total_users),
+        active_users: mask.include?(:active_users),
+        active_user_percentage: mask.include?(:active_user_percentage),
+        segments: mask.include?(:segments),
+        score: mask.include?(:score),
+        score_change: mask.include?(:score_change),
+        activation_rate: mask.include?(:activation_rate),
+        adoption_rate_recent: mask.include?(:adoption_rate_recent),
+        adoption_rate_overall: mask.include?(:adoption_rate_overall)
       }
 
       @score.product.query do |query|
