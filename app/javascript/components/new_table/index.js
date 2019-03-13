@@ -1,9 +1,10 @@
 import React, { Fragment } from 'react';
-import ReactTable, { ReactTableDefaults } from 'react-table';
+import ReactTable from 'react-table';
 import ReactTooltip from 'react-tooltip';
 import PropTypes from 'prop-types';
 import classNames from 'classnames';
 import noop from 'lodash/noop';
+import filter from 'lodash/filter';
 
 import Paginator from 'components/new_table/components/paginator';
 import styles from './index.scss';
@@ -18,6 +19,8 @@ export default class Table extends React.Component {
     fixedColumn: PropTypes.bool,
     selectColumns: PropTypes.bool,
     onChangeColumnSelection: PropTypes.func,
+    columnSelectionHeader: PropTypes.string,
+    exportTable: PropTypes.func,
   };
 
   static defaultProps = {
@@ -27,7 +30,8 @@ export default class Table extends React.Component {
 
   state = {
     columns: this.props.columns,
-    columnsMapped: false
+    columnsMapped: false,
+    exportMenu: false,
   }
 
   componentDidMount() {
@@ -91,6 +95,63 @@ export default class Table extends React.Component {
       </Fragment>
     );
   }
+
+  renderColumnSelector = () => {
+    const {
+      columns,
+    } = this.state;
+
+    const {
+      selectColumns,
+    } = this.props;
+
+    if (!selectColumns) {
+      return null;
+    }
+
+    const isGroup = Boolean(columns[0].group);
+
+    if (!isGroup) {
+      return (
+        <ColumnSelector
+          options={columns}
+          onChange={option => this.toggleColumns(option)}
+        />
+      );
+    }
+
+    const lists = [
+      {
+        header: 'Sherlock Traits',
+        options: filter(columns, column => {
+          return column.group === 'sherlock'
+            && column.id !== 'name'
+            && column.id !== 'score'
+            && column.id !== 'score_change'
+            && column.id !== 'display_name';
+        }),
+      },
+      {
+        header: 'Custom Traits',
+        options: filter(columns, { group: 'custom' }),
+      },
+    ];
+
+    return (
+      <ColumnSelector
+        lists={lists}
+        onChange={option => this.toggleColumns(option)}
+      />
+    );
+  };
+
+  exportTable = current => {
+    this.setState({exportMenu: false});
+
+    const { columns } = this.state;
+    const filteredTable = current ? columns.filter(col => col.show) : columns;
+    this.props.exportTable(filteredTable);
+  }
   
   render() {
     const {
@@ -99,22 +160,36 @@ export default class Table extends React.Component {
       loading,
       noDataText,
       title,
-      selectColumns
     } = this.props;
 
     const empty = !loading && !data.length;
     const hideNoData = noDataText === null;
+
     return (
       <Fragment>
         <div className={styles.tableHeader}>
-          {title && <div className={styles.tableTitle}>
-          <h5>{title}</h5>
-          </div>}
-          {selectColumns && <ColumnSelector 
-            options={this.state.columns}
-            onChange={option => this.toggleColumns(option)}
-            dropdownHeader='Account traits'
-          />}
+          { title && (
+            <div className={styles.tableTitle}>
+              <h5>{title}</h5>
+              <button
+                className={styles.exportBtn}
+                onClick={() => this.setState({exportMenu: !this.state.exportMenu})}
+              >
+                Export
+              </button>
+              { this.state.exportMenu && (
+                <div className={styles.exportMenu}>
+                  <div onClick={() => this.exportTable(true)}>
+                    Export currently displayed custom traits
+                  </div>
+                  <div onClick={() => this.exportTable(false)}>
+                    Export all custom traits
+                  </div>
+                </div>
+              ) }
+            </div>
+          ) }
+          {this.renderColumnSelector()}
         </div>
         <ReactTable
           defaultSortDesc

@@ -8,11 +8,12 @@ import filter from 'lodash/filter';
 import replace from 'lodash/replace';
 import startsWith from 'lodash/startsWith';
 
-import lookup from 'decorators/simple_lookup_with_pagination';
+import { date } from 'util/format';
 import { injectStores } from 'lib/stores';
+import lookup from 'decorators/simple_lookup_with_pagination';
 import AccountsTable from 'features/accounts/components/index/accounts_table';
 
-const path = ({ scoresStore, order, by = 'score', limit, offset, segment, columns }) => {
+const path = ({ scoresStore, order, by = 'score', limit, offset, segment }) => {
   const scoreId = scoresStore.currentScoreId;
   let url = `/app/scores/${scoreId}/accounts?order=${order}&by=${by}&limit=${limit}&offset=${offset}`;
 
@@ -20,15 +21,20 @@ const path = ({ scoresStore, order, by = 'score', limit, offset, segment, column
     url += `&segment=${segment}`;
   }
 
-  if (!isNil(columns)) {
-    const traits = map(columns, column => {
-      const name = replace(column.id, 'group_trait_', '');
-      return `&traits[]=${name}`;
-    });
+  let cols = JSON.parse(localStorage.getItem('account_traits'));
 
-    url += traits.join('');
+  if (isNil(cols)) {
+    cols = ["name", "score", "score_change", "activation_rate", "active_users", "total_users", "active_user_percentage"];
   }
-  
+
+  const traits = cols.reduce((finalString, currentCol) => (
+    startsWith(currentCol, 'group_trait_')
+    ? `${finalString}&traits[]=${currentCol.split('group_trait_')[1]}`
+    : `${finalString}&column[]=${currentCol}`
+  ), '');
+
+  url += traits;
+
   return url;
 };
 
@@ -74,7 +80,7 @@ class AccountsTableContainer extends React.Component {
 
   componentDidMount () {
     this.props.traitsStore.traits.loadTraits();
-  };
+  }
 
   getCustomTraits = () => {
     const {
@@ -95,36 +101,61 @@ class AccountsTableContainer extends React.Component {
         && !startsWith(name, 'sherlock_');
     });
 
+    const shownCols = JSON.parse(localStorage.getItem('account_traits'));
+
     return map(traits, trait => {
       const {
+        id,
         name,
       } = trait;
 
-      const id = `group_trait_${name}`;
+      const row_id = `group_trait_${id}`;
+      const width = name.length > 10 ? 180 : 130;
 
       return {
-        id,
+        width,
+        id: row_id,
         name: name,
         type: 'normal',
-        show: false,
-        accessor: row => row[id],
-        render: ({ row }) => row[id],
+        show: shownCols && shownCols.indexOf(row_id) !== -1,
+        group: 'custom',
+        accessor: row => row[row_id],
+        render: ({ row }) => {
+          const data = row[row_id];
+          return name === 'created_at' ? date(data, 'L') : data;
+        },
       };
     });
   };
+
+  saveColumns = cols => {
+    const columns = map(filter(cols, col => {
+      return col.show;
+    }), col => col.id);
+
+    localStorage.setItem('account_traits', JSON.stringify(columns));
+  }
 
   onChangeColumnSelection = cols => {
     const columns = filter(cols, col => {
       return col.show && startsWith(col.id, 'group_trait_');
     });
 
-    const props = {
-      columns,
-      ...this.props,
-    };
-
-    this.props.reload(props);
+    this.saveColumns(cols);
+    this.props.reload();
   };
+
+  exportTable = columns => {
+    const scoreId = this.props.scoresStore.currentScoreId;
+
+    const queryStr = columns.reduce((finalString, currentCol) => (
+      startsWith(currentCol.id, 'group_trait_')
+      ? `${finalString}&traits[]=${currentCol.id.split('group_trait_')[1]}`
+      : `${finalString}&column[]=${currentCol.id}`
+    ), '');
+
+    window.location.href = `/app/scores/${scoreId}/accounts.csv?${queryStr}`;
+  }
 
   render () {
     const {
@@ -132,7 +163,17 @@ class AccountsTableContainer extends React.Component {
       offset,
       handleSort,
       handleOffset,
+      scoresStore: {
+        currentScore: {
+          lookback,
+        },
+      },
+      traitsStore,
     } = this.props;
+
+    if (traitsStore.traits.syncing) {
+      return null;
+    }
 
     let data = [];
     let currentPage = 1;
@@ -151,6 +192,7 @@ class AccountsTableContainer extends React.Component {
     return (
       <AccountsTable
         accounts={data}
+        lookback={lookback}
         isLoading={!lookup}
         total={total}
         currentPage={currentPage}
@@ -160,6 +202,7 @@ class AccountsTableContainer extends React.Component {
         handleOffset={handleOffset}
         customTraits={this.getCustomTraits()}
         onChangeColumnSelection={this.onChangeColumnSelection}
+        exportTable={this.exportTable}
       />
     );
   }

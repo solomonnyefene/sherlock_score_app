@@ -1,12 +1,5 @@
 module App
-  class UsersController < KmAuthenticatedController
-    DEFAULT_BY = 'score'.freeze
-    DEFAULT_ORDER = 'DESC'.freeze
-    DEFAULT_LIMIT = 50
-    DEFAULT_OFFSET = 0
-    DEFAULT_LOOKBACK = 7
-
-    load_resource :score, parent: true
+  class UsersController < EntityController
     before_action :map_active_users_segment, only: %i[index stats]
 
     def index
@@ -14,19 +7,21 @@ module App
 
       group_id = params[:account_id]
 
+      mask = Array.wrap(params[:column]).map { |col| [col.to_sym, true] }.to_h
+
       user_columns = {
         id: true,
         tracking_id: true,
-        score: true,
-        score_yesterday: true,
-        score_last_period: true,
-        score_change: true,
-        first_seen: true,
-        last_seen: true,
         name: true,
         email: true,
         display_name: true,
-        activation_rate: true
+        score: true,
+        score_change: true,
+        first_seen: mask.include?(:first_seen),
+        last_seen: mask.include?(:last_seen),
+        adoption_rate_recent: mask.include?(:adoption_rate_recent),
+        adoption_rate_overall: mask.include?(:adoption_rate_overall),
+        activation_rate: mask.include?(:activation_rate)
       }
 
       @score.product.query do |query|
@@ -37,6 +32,7 @@ module App
           group_id: group_id,
           respect_group_blacklist: group_id.nil?,
           active: @active_users,
+          adoption_lookback: @score.lookback,
           include: user_columns,
           traits: params[:traits],
           **sort_params
@@ -59,7 +55,9 @@ module App
           end
 
           format.csv do
-            send_data user_list.csv(*user_columns.keys), filename: "users.csv"
+            csv = generate_csv(:user, user_list, user_columns.keys, Array.wrap(params[:traits]), query)
+
+            send_data csv, filename: "users.csv"
           end
         end
       end
@@ -193,28 +191,6 @@ module App
     def map_active_users_segment
       @segment_id = params[:segment] == '-1' ? nil : params[:segment]
       @active_users = params[:segment] == '-1'
-    end
-
-    def query_params
-      params.permit(:limit, :offset, :order, :by).to_h.symbolize_keys
-    end
-
-    def sort_params
-      @sort_params ||= begin
-        base = {
-          order_by: params[:by] || DEFAULT_BY,
-          desc: (params[:order] || DEFAULT_ORDER).casecmp('desc').zero?,
-        }
-
-        if request.format.csv?
-          base
-        else
-          base.merge(
-            limit: params[:limit] || DEFAULT_LIMIT,
-            offset: params[:offset] || DEFAULT_OFFSET
-          )
-        end
-      end
     end
   end
 end
