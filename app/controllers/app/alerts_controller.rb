@@ -1,0 +1,44 @@
+module App
+  class AlertsController < KmAuthenticatedController
+    load_resource :product, parent: true
+    load_resource :alert
+
+    def index
+      authorize! :read, @product
+
+      @alerts = @product.alerts
+    end
+
+    def create
+      authorize! :create, @alert
+
+      if @alert.invalid?
+        render_error status: 400, messages: @alert.errors.full_messages
+      else
+        @alert.save
+      end
+    end
+
+    def update
+      authorize! :update, @alert
+
+      @alert.update(update_params)
+    end
+
+    def destroy
+      authorize! :destroy, @alert
+
+      @alert.destroy
+    end
+
+    private
+
+    def create_params
+      update_params.merge(product_id: @product.id)
+    end
+
+    def update_params
+      params.permit(:name, :scope)
+    end
+  end
+end
