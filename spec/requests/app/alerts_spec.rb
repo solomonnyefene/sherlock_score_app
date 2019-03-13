@@ -1,0 +1,128 @@
+require 'rails_helper'
+
+RSpec.describe '/app/products/:product_id/alerts' do
+  let(:json) { Oj.load(response.body, symbol_keys: true) }
+
+  let!(:visited_site) { fixtures.event('visited site', 1) }
+
+  let!(:user) { create(:user, :registered) }
+  let(:product) { user.products.first }
+  let(:score) { create(:score, product: product) }
+  let(:segment) { create(:segment, product: product, score: score, scope: 'user') }
+  let(:activation) { create(:activation, score: score) }
+  let(:connection_authorization) { create(:connection_authorization, product: product, integration: 'slack') }
+
+  let(:prefix) { "/app/products/#{product.id}" }
+
+  let!(:alert) do
+    create(:alert,
+      product: product,
+      score: score,
+      connection_authorization: connection_authorization,
+      segment: segment,
+      name: 'My Alert',
+      type: 'segment',
+      scope: 'user',
+      slack_channel_id: '12345'
+    )
+  end
+
+  context 'when signed in' do
+    before { sign_in(user) }
+
+    context 'index' do
+      it 'renders' do
+        get "#{prefix}/alerts"
+
+        expect(response.status).to eq 200
+        expect(json).to_not be_empty
+        expect(json[0]).to eq(
+          id: alert.id,
+          product_id: product.id,
+          score_id: score.id,
+          segment_id: segment.id,
+          activation_id: nil,
+          connection_authorization_id: connection_authorization.id,
+          name: 'My Alert',
+          live: false,
+          type: 'segment',
+          channel: 'slack',
+          slack_channel_id: '12345',
+          frequency: 'realtime',
+          scope: 'user',
+          filter_definition: nil
+        )
+      end
+    end
+
+    context 'create' do
+      let(:params) do
+        {
+          score_id: score.id,
+          connection_authorization_id: connection_authorization.id,
+          segment_id: segment.id,
+          type: 'segment',
+          name: 'Best alert',
+          scope: 'user',
+          channel: 'slack',
+          slack_channel_id: '12345',
+          frequency: 'realtime'
+        }
+      end
+
+      it 'renders' do
+        post "#{prefix}/alerts", params: params
+
+        expect(response.status).to eq 200
+        expect(Alert.find_by(id: json[:id])).to_not be_nil
+      end
+
+      context 'when there is a scope mismatch' do
+        it 'is a bad request' do
+          post "#{prefix}/alerts", params: params.merge(scope: 'account')
+
+          expect(response.status).to eq 400
+          expect(json).to eq(status: 400, messages: ['Scope does not match segment scope'])
+        end
+      end
+    end
+
+    context 'update' do
+      it 'renders' do
+        put "#{prefix}/alerts/#{alert.id}", params: { name: 'Cool alert', live: true }
+
+        expect(response.status).to eq 200
+        expect(alert.reload.name).to eq 'Cool alert'
+        expect(alert.reload.live).to be true
+      end
+
+      context 'when adding a filter definition' do
+        it 'works' do
+          put "#{prefix}/alerts/#{alert.id}", params: { filter_definition: { type: 'event', event: 'visited site' } }
+
+          expect(response.status).to eq 200
+          expect(alert.reload.filter_definition&.symbolize_keys).to eq(type: 'event', event: 'visited site')
+        end
+      end
+    end
+
+    context 'delete' do
+      it 'renders' do
+        delete "#{prefix}/alerts/#{alert.id}"
+
+        expect(response.status).to eq 200
+        expect { alert.reload }.to raise_error ActiveRecord::RecordNotFound
+      end
+    end
+  end
+
+  context 'when not signed in' do
+    context 'index' do
+      it 'renders an error' do
+        get "#{prefix}/alerts"
+
+        expect(response.status).to eq 401
+      end
+    end
+  end
+end

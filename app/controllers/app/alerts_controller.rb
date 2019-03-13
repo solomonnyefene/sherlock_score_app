@@ -1,0 +1,63 @@
+module App
+  class AlertsController < KmAuthenticatedController
+    load_resource :product, parent: true
+    load_resource :alert
+
+    def index
+      authorize! :read, @product
+
+      @alerts = @product.alerts
+    end
+
+    def create
+      authorize! :create, @alert
+
+      if @alert.invalid?
+        render_error status: 400, messages: @alert.errors.full_messages
+      else
+        @alert.save
+      end
+    end
+
+    def update
+      authorize! :update, @alert
+
+      @alert.update(update_params)
+    end
+
+    def destroy
+      authorize! :destroy, @alert
+
+      @alert.destroy
+    end
+
+    private
+
+    def create_params
+      update_params.merge(product_id: @product.id)
+    end
+
+    def update_params
+      whitelisted_params = params.permit(
+        :score_id,
+        :connection_authorization_id,
+        :segment_id,
+        :activation_id,
+        :name,
+        :live,
+        :type,
+        :channel,
+        :slack_channel_id,
+        :frequency,
+        :scope
+      )
+
+      if params[:filter_definition]
+        # bypass key whitelisting, as the filter trees are nested recursively
+        whitelisted_params.merge!(filter_definition: params.require(:filter_definition).permit!)
+      end
+
+      whitelisted_params
+    end
+  end
+end

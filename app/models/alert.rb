@@ -1,0 +1,95 @@
+class Alert < ApplicationRecord
+  VALID_TYPES = %w[segment custom score activation_rate]
+  VALID_CHANNELS = %w[slack]
+  VALID_FREQUENCIES = %w[realtime daily]
+  VALID_SCOPES = %w[user account]
+
+  self.inheritance_column = nil # disable single table inheritance; allow a "type" column
+
+  belongs_to :product
+  belongs_to :score # for now, all alert types are scoped to a score, so make it non-optional
+  belongs_to :segment, optional: true
+  belongs_to :connection_authorization, optional: true
+  belongs_to :activation, optional: true
+
+  delegate :account, to: :product
+
+  validates_presence_of :name
+
+  validates :type, inclusion: { in: VALID_TYPES, message: "must be one of #{VALID_TYPES.map(&:inspect).join(', ')}" }
+  validates :channel, inclusion: { in: VALID_CHANNELS, message: "must be one of #{VALID_CHANNELS.map(&:inspect).join(', ')}" }
+  validates :frequency, inclusion: { in: VALID_FREQUENCIES, message: "must be one of #{VALID_FREQUENCIES.map(&:inspect).join(', ')}" }
+  validates :scope, inclusion: { in: VALID_SCOPES, message: "must be one of #{VALID_SCOPES.map(&:inspect).join(', ')}" }
+
+  validates_presence_of :segment, if: :segment_alert?
+  validates_presence_of :activation, if: :activation_rate_alert?
+  validates_presence_of :filter_definition, if: :custom_alert?
+
+  validate :valid_slack_authorization, if: :slack_channel?
+  validates_presence_of :slack_channel_id, if: :slack_channel?
+
+  validate :filter_conforms_to_spec, if: :filter_definition
+
+  validate :valid_scope
+
+  validate :valid_parent_references
+
+  def filter_tree
+    @filter_tree ||= FilterTree::Filter.from_type(
+      **filter_definition.deep_symbolize_keys,
+      timezone: product.timezone,
+      profile_id: score_id,
+      scope: scope
+    )
+  end
+
+  private
+
+  def custom_alert?
+    type == 'custom'
+  end
+
+  def segment_alert?
+    type == 'segment'
+  end
+
+  def activation_rate_alert?
+    type == 'activation_rate'
+  end
+
+  def filter_conforms_to_spec
+    if !filter_definition.is_a?(Hash)
+      errors.add(:filter_definition, "is not a JSON object")
+    elsif filter_tree.invalid?
+      filter_tree.errors.full_messages.each do |message|
+        errors.add(:filter_definition, "is invalid: #{message}")
+      end
+    end
+  end
+
+  def slack_channel?
+    channel == 'slack'
+  end
+
+  def valid_slack_authorization
+    if connection_authorization&.integration != "slack"
+      errors.add(:connection_authorization_id, "is not a valid Slack authorization")
+    end
+  end
+
+  def valid_scope
+    if segment_alert? && segment&.scope != scope
+      errors.add(:scope, "does not match segment scope")
+    elsif activation_rate_alert? && activation&.scope != scope
+      errors.add(:scope, "does not match activation scope")
+    end
+  end
+
+  def valid_parent_references
+    # FIXME: we need these parent validations in other models
+    errors.add(:score, "is invalid") if score && score.product.id != product_id
+    errors.add(:segment, "is invalid") if segment && (segment.product.id != product_id || segment.score.id != score_id)
+    errors.add(:activation, "is invalid") if activation && (activation.product.id != product_id || activation.score.id != score_id)
+    errors.add(:connection_authorization, "is invalid") if connection_authorization && connection_authorization.product.id != product_id
+  end
+end
