@@ -33,6 +33,10 @@ class Ability
     can :crud, Connection do |connection|
       can_crud?(user, connection.account)
     end
+
+    can :crud, Alert do |alert|
+      can_crud?(user, alert.account)
+    end
   end
 
   private

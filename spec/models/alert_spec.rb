@@ -161,6 +161,15 @@ RSpec.describe Alert do
           expect(subject.errors.full_messages).to eq ["Scope does not match segment scope"]
         end
       end
+
+      context 'when the segment is not part of the product' do
+        let(:params) { valid_params.merge(product: create(:product)) }
+
+        it 'is invalid' do
+          expect(subject).to be_invalid
+          expect(subject.errors.full_messages).to eq ["Score is invalid", "Segment is invalid", "Connection authorization is invalid"]
+        end
+      end
     end
 
     context 'when type is activation' do
@@ -212,6 +221,15 @@ RSpec.describe Alert do
         it 'is invalid' do
           expect(subject).to be_invalid
           expect(subject.errors.full_messages).to eq ["Scope does not match activation scope"]
+        end
+      end
+
+      context 'when the activation is not part of the product' do
+        let(:params) { valid_params.merge(product: create(:product)) }
+
+        it 'is invalid' do
+          expect(subject).to be_invalid
+          expect(subject.errors.full_messages).to eq ["Score is invalid", "Activation is invalid", "Connection authorization is invalid"]
         end
       end
     end

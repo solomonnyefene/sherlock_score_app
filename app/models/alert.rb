@@ -24,6 +24,8 @@ class Alert < ApplicationRecord
   validate :valid_slack_authorization, if: :slack_channel?
   validate :valid_scope
 
+  validate :valid_parent_references
+
   def filter_tree
     @filter_tree ||= FilterTree::Filter.from_type(
       **filter_definition.deep_symbolize_keys,
@@ -73,5 +75,13 @@ class Alert < ApplicationRecord
     elsif activation_rate_alert? && activation&.scope != scope
       errors.add(:scope, "does not match activation scope")
     end
+  end
+
+  def valid_parent_references
+    # FIXME: we need these parent validations in other models
+    errors.add(:score, "is invalid") if score && score.product.id != product_id
+    errors.add(:segment, "is invalid") if segment && (segment.product.id != product_id || segment.score.id != score_id)
+    errors.add(:activation, "is invalid") if activation && (activation.product.id != product_id || activation.score.id != score_id)
+    errors.add(:connection_authorization, "is invalid") if connection_authorization && connection_authorization.product.id != product_id
   end
 end
