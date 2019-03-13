@@ -33,7 +33,10 @@ module App
 
       raise "no Slack channels available: #{response.body}" unless channels.present?
 
-      render json: { channels: channels.map { |c| c.to_hash.slice('id', 'name') } }
+      render json: {
+        connection_authorization_id: slack_auth.id,
+        channels: channels.map { |c| c.to_hash.slice('id', 'name') }
+      }
     end
   end
 end
