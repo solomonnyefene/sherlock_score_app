@@ -1,32 +1,77 @@
 class Alert < ApplicationRecord
+  self.inheritance_column = nil # disable single table inheritance; allow a "type" column
+
   belongs_to :product
-  belongs_to :score
-  belongs_to :segment
-  belongs_to :connection_authorization
-  belongs_to :activation
+  belongs_to :score # for now, all alert types are scoped to a score, so make it non-optional
+  belongs_to :segment, optional: true
+  belongs_to :connection_authorization, optional: true
+  belongs_to :activation, optional: true
 
   delegate :account, to: :product
 
-  validates_presence_of :product
   validates_presence_of :name
 
-  # FIXME: are these needed?
-  validates_presence_of :type
-  validates_presence_of :channel
-  validates_presence_of :frequency
-  validates_presence_of :scope
+  validates_inclusion_of :type, in: %w[segment custom score activation_rate]
+  validates_inclusion_of :channel, in: %w[slack]
+  validates_inclusion_of :frequency, in: %w[realtime daily]
+  validates_inclusion_of :scope, in: %w[user account]
 
-  validates_inclusion_of :type, in: %w(segment custom score activation_rate)
-  validates_inclusion_of :channel, in: %w(slack)
-  validates_inclusion_of :frequency, in: %w(realtime daily)
-  validates_inclusion_of :scope, in: %w(user account)
+  validates_presence_of :segment, if: :segment_alert?
+  validates_presence_of :activation, if: :activation_rate_alert?
+  validates_presence_of :filter_definition, if: :custom_alert?
 
-  # FIXME: validate:
-  # - filter_definition is either null or a valid filter
-  # - if channel is slack, a connection_authorization_id is present, and the auth exists and has integration==slack
-  # - if type is score, the score_id is present and score exists
-  # - if type is segment, the segment_id is present and the segment exists
-  # - if type is activation_rate, the activation_id is present and the activation exists
-  # - if type is custom, a filter_definition is present
-  # - scope matches the linked segment or activation (if applicable)
+  validate :filter_conforms_to_spec, if: :filter_definition
+  validate :valid_slack_authorization, if: :slack_channel?
+  validate :valid_scope
+
+  def filter_tree
+    @filter_tree ||= FilterTree::Filter.from_type(
+      **filter_definition.deep_symbolize_keys,
+      timezone: product.timezone,
+      profile_id: score_id,
+      scope: scope
+    )
+  end
+
+  private
+
+  def custom_alert?
+    type == 'custom'
+  end
+
+  def segment_alert?
+    type == 'segment'
+  end
+
+  def activation_rate_alert?
+    type == 'activation_rate'
+  end
+
+  def filter_conforms_to_spec
+    if !filter_definition.is_a?(Hash)
+      errors.add(:filter_definition, "is not a JSON object")
+    elsif filter_tree.invalid?
+      filter_tree.errors.full_messages.each do |message|
+        errors.add(:filter_definition, "is invalid: #{message}")
+      end
+    end
+  end
+
+  def slack_channel?
+    channel == 'slack'
+  end
+
+  def valid_slack_authorization
+    if connection_authorization&.integration != "slack"
+      errors.add(:connection_authorization_id, "is not a valid Slack authorization")
+    end
+  end
+
+  def valid_scope
+    if segment_alert? && segment&.scope != scope
+      errors.add(:scope, "does not match segment scope")
+    elsif activation_rate_alert? && activation&.scope != scope
+      errors.add(:scope, "does not match activation scope")
+    end
+  end
 end
