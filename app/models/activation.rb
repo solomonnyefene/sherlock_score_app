@@ -6,6 +6,8 @@ class Activation < ApplicationRecord
 
   belongs_to :score
 
+  has_many :alerts, :dependent => :destroy
+
   delegate :product, to: :score
   delegate :account, to: :product
 

@@ -7,6 +7,8 @@ class Segment < ApplicationRecord
   belongs_to :score
   belongs_to :created_by_user, class_name: 'User', optional: :default?
 
+  has_many :alerts, :dependent => :destroy
+
   delegate :account, to: :product
 
   attribute :kind, :string, default: 'custom'

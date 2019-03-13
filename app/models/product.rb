@@ -12,6 +12,7 @@ class Product < ApplicationRecord
   has_many :connection_authorizations, :dependent => :destroy
   has_many :connections, :dependent => :destroy
   has_many :segments, :dependent => :destroy
+  has_many :alerts, :dependent => :destroy
 
   validates :account_id, presence: true
   validates :km_product_id, presence: true
