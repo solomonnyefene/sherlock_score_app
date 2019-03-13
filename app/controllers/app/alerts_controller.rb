@@ -38,7 +38,7 @@ module App
     end
 
     def update_params
-      params.permit(
+      whitelisted_params = params.permit(
         :score_id,
         :connection_authorization_id,
         :segment_id,
@@ -49,9 +49,15 @@ module App
         :channel,
         :slack_channel_id,
         :frequency,
-        :scope,
-        :filter_definition
+        :scope
       )
+
+      if params[:filter_definition]
+        # bypass key whitelisting, as the filter trees are nested recursively
+        whitelisted_params.merge!(filter_definition: params.require(:filter_definition).permit!)
+      end
+
+      whitelisted_params
     end
   end
 end

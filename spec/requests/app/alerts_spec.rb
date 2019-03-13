@@ -95,6 +95,15 @@ RSpec.describe '/app/products/:product_id/alerts' do
         expect(alert.reload.name).to eq 'Cool alert'
         expect(alert.reload.live).to be true
       end
+
+      context 'when adding a filter definition' do
+        it 'works' do
+          put "#{prefix}/alerts/#{alert.id}", params: { filter_definition: { type: 'event', event: 'visited site' } }
+
+          expect(response.status).to eq 200
+          expect(alert.reload.filter_definition&.symbolize_keys).to eq(type: 'event', event: 'visited site')
+        end
+      end
     end
 
     context 'delete' do
