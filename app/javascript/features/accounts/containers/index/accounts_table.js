@@ -21,18 +21,20 @@ const path = ({ scoresStore, order, by = 'score', limit, offset, segment }) => {
     url += `&segment=${segment}`;
   }
 
-  const cols = JSON.parse(localStorage.getItem('account_traits'));
+  let cols = JSON.parse(localStorage.getItem('account_traits'));
 
-  if (!isNil(cols)) {
-    const traits = cols.reduce((finalString, currentCol) => (
-      startsWith(currentCol, 'group_trait_')
-      ? `${finalString}&traits[]=${currentCol.split('group_trait_')[1]}`
-      : `${finalString}&column[]=${currentCol}`
-    ), '');
-
-    url += traits;
+  if (isNil(cols)) {
+    cols = ["name", "score", "score_change", "activation_rate", "active_users", "total_users", "active_user_percentage"];
   }
-  
+
+  const traits = cols.reduce((finalString, currentCol) => (
+    startsWith(currentCol, 'group_trait_')
+    ? `${finalString}&traits[]=${currentCol.split('group_trait_')[1]}`
+    : `${finalString}&column[]=${currentCol}`
+  ), '');
+
+  url += traits;
+
   return url;
 };
 
