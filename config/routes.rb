@@ -68,6 +68,8 @@ Rails.application.routes.draw do
       end
 
       get '/slack/channels', to: 'slack#channels'
+
+      resources :alerts, only: [:index, :create, :update, :destroy]
     end
 
     resources :scores, only: [:show, :create, :update, :destroy] do
@@ -88,7 +90,6 @@ Rails.application.routes.draw do
       resources :previews, only: :index
       resources :segments, only: [:index, :create, :update, :destroy]
       resources :activations, only: [:index, :create, :update, :destroy]
-      resources :alerts, only: [:index, :create, :update, :destroy]
       resources :dashboards, only: :index
 
       get '/accounts-stats', to: 'accounts#stats'
