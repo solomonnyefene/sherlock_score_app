@@ -5,11 +5,9 @@ import { activationsPath } from 'features/activation/routes/helpers';
 
 class Activations extends Collection {
   constructor(config = {}) {
-    const path = activationsPath();
-
     const endpoints = {
-      load: path,
-      mutate: path,
+      load: activationsPath,
+      mutate: activationsPath,
     };
 
     super(Object.assign(config, { endpoints, }));
