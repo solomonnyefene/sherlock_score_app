@@ -7,21 +7,21 @@ module App
 
       group_id = params[:account_id]
 
+      mask = Array.wrap(params[:column]).map { |col| [col.to_sym, true] }.to_h
+
       user_columns = {
         id: true,
         tracking_id: true,
-        score: true,
-        score_yesterday: true,
-        score_last_period: true,
-        score_change: true,
-        first_seen: true,
-        last_seen: true,
-        adoption_rate_recent: true,
-        adoption_rate_overall: true,
         name: true,
         email: true,
-        display_name: true,
-        activation_rate: true
+        display_name: mask.include?(:display_name),
+        score: mask.include?(:score),
+        score_change: mask.include?(:score_change),
+        first_seen: mask.include?(:first_seen),
+        last_seen: mask.include?(:last_seen),
+        adoption_rate_recent: mask.include?(:adoption_rate_recent),
+        adoption_rate_overall: mask.include?(:adoption_rate_overall),
+        activation_rate: mask.include?(:activation_rate)
       }
 
       @score.product.query do |query|
