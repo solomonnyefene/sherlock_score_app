@@ -16,19 +16,6 @@ class ConnectionAuthorizationsController < AuthenticatedController
     connection_authorization.save!
   end
 
-  def slack_channels
-    slack_connection_authorization = @product.connection_authorizations.where(integration: 'slack').first
-    slack = Providers::Slack.new(slack_connection_authorization.credentials)
-    response = slack.fetch_channels
-
-    render json: {
-      success: true,
-      data: {
-        slackChannels: response.body['channels']
-      }
-    }
-  end
-
   private
 
   def update_mapping_params

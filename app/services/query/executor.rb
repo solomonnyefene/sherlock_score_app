@@ -17,6 +17,10 @@ module Query
       results.any?
     end
 
+    def each(&block)
+      results.each(&block)
+    end
+
     def each_with_object(obj, &block)
       results.each_with_object(obj, &block)
     end
@@ -32,17 +36,6 @@ module Query
 
     def map(&block)
       results.map(&block)
-    end
-
-    def csv(*columns)
-      columns.map!(&:to_s)
-
-      CSV.generate(headers: true) do |csv|
-        csv << columns
-        results.each do |row|
-          csv << row.values_at(*columns)
-        end
-      end
     end
 
     private

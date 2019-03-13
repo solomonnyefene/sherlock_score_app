@@ -46,6 +46,7 @@ class List extends Component {
     errors: PropTypes.arrayOf(PropTypes.string),
     scope: PropTypes.oneOf(SCOPES),
     onUpdate: PropTypes.func,
+    operandsLimit: PropTypes.number,
   };
 
   static defaultProps = {
@@ -119,7 +120,7 @@ class List extends Component {
 
   render() {
     const {
-      list, editable, isNested, errors, disabled, options, scope, onUpdate,
+      list, editable, isNested, errors, disabled, options, scope, onUpdate, operands, operandsLimit
     } = this.props;
 
     return (
@@ -130,7 +131,7 @@ class List extends Component {
         <AddCondition
           editable={editable}
           list={list}
-          disabled={disabled}
+          disabled={disabled || (operandsLimit && operands.length >= operandsLimit)}
           options={options}
           scope={scope}
           onAdd={onUpdate}

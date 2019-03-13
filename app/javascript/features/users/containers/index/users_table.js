@@ -8,24 +8,30 @@ import filter from 'lodash/filter';
 import replace from 'lodash/replace';
 import startsWith from 'lodash/startsWith';
 
-import lookup from 'decorators/simple_lookup_with_pagination';
+import { date } from 'util/format';
 import { injectStores } from 'lib/stores';
+import lookup from 'decorators/simple_lookup_with_pagination';
 import UsersTable from 'features/users/components/index/users_table';
 
-const path = ({ scoresStore, order, by = 'score', limit, offset, segment, account, columns }) => {
+const path = ({ scoresStore, order, by = 'score', limit, offset, segment, account }) => {
   let url = `/app/scores/${scoresStore.currentScoreId}/`;
   url += account ? `accounts/${account}/users` : 'users';
   url += segment ? `?segment=${segment}&` : '?';
   url += `order=${order}&by=${by}&limit=${limit}&offset=${offset}`;
 
-  if (!isNil(columns)) {
-    const traits = map(columns, column => {
-      const name = replace(column.id, 'user_trait_', '');
-      return `&traits[]=${name}`;
-    });
+  let cols = JSON.parse(localStorage.getItem('user_traits'));
 
-    url += traits.join('');
+  if (isNil(cols)) {
+    cols = ["display_name", "score", "score_change", "activation_rate", "first_seen", "last_seen"];
   }
+
+  const traits = cols.reduce((finalString, currentCol) => (
+    startsWith(currentCol, 'user_trait_')
+    ? `${finalString}&traits[]=${currentCol.split('user_trait_')[1]}`
+    : `${finalString}&column[]=${currentCol}`
+  ), '');
+
+  url += traits;
 
   return url;
 };
@@ -64,9 +70,11 @@ class UsersTableContainer extends React.Component {
     handleOffset: PropTypes.func.isRequired
   };
 
-  componentDidMount () {
+  constructor (props) {
+    super(props);
+
     this.props.traitsStore.traits.loadTraits();
-  };
+  }
 
   getCustomTraits = () => {
     const {
@@ -87,6 +95,8 @@ class UsersTableContainer extends React.Component {
         && !startsWith(name, 'sherlock_');
     });
 
+    const shownCols = JSON.parse(localStorage.getItem('user_traits'));
+
     return map(traits, trait => {
       const {
         id,
@@ -94,30 +104,52 @@ class UsersTableContainer extends React.Component {
       } = trait;
 
       const row_id = `user_trait_${id}`;
+      const width = name.length > 10 ? 180 : 130;
 
       return {
+        width,
         id: row_id,
         name: name,
         type: 'normal',
-        show: false,
+        show: shownCols && shownCols.indexOf(row_id) !== -1,
+        group: 'custom',
         accessor: row => row[row_id],
-        render: ({ row }) => row[row_id],
+        render: ({ row }) => {
+          const data = row[row_id];
+          return name === 'created_at' ? date(data, 'L') : data;
+        },
       };
     });
   };
+
+  saveColumns = cols => {
+    const columns = map(filter(cols, col => {
+      return col.show;
+    }), col => col.id);
+
+    localStorage.setItem('user_traits', JSON.stringify(columns));
+  }
 
   onChangeColumnSelection = cols => {
     const columns = filter(cols, col => {
       return col.show && startsWith(col.id, 'user_trait_');
     });
 
-    const props = {
-      columns,
-      ...this.props,
-    };
-
-    this.props.reload(props);
+    this.saveColumns(cols);
+    this.props.reload();
   };
+
+  exportTable = columns => {
+    const scoreId = this.props.scoresStore.currentScoreId;
+
+    const queryStr = columns.reduce((finalString, currentCol) => (
+      startsWith(currentCol.id, 'user_trait_')
+      ? `${finalString}&traits[]=${currentCol.id.split('user_trait_')[1]}`
+      : `${finalString}&column[]=${currentCol.id}`
+    ), '');
+
+    window.location.href = `/app/scores/${scoreId}/users.csv?${queryStr}`;
+  }
 
   render () {
     const {
@@ -125,7 +157,17 @@ class UsersTableContainer extends React.Component {
       offset,
       handleSort,
       handleOffset,
+      scoresStore: {
+        currentScore: {
+          lookback,
+        },
+      },
+      traitsStore,
     } = this.props;
+
+    if (traitsStore.traits.syncing) {
+      return null;
+    }
 
     let data = [];
     let currentPage = 1;
@@ -144,6 +186,7 @@ class UsersTableContainer extends React.Component {
     return (
       <UsersTable
         users={data}
+        lookback={lookback}
         isLoading={!lookup}
         total={total}
         currentPage={currentPage}
@@ -153,6 +196,7 @@ class UsersTableContainer extends React.Component {
         handleOffset={handleOffset}
         customTraits={this.getCustomTraits()}
         onChangeColumnSelection={this.onChangeColumnSelection}
+        exportTable={this.exportTable}
       />
     );
   }

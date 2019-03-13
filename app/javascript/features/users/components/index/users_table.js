@@ -2,77 +2,17 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { observer } from 'mobx-react';
 
-import Paginator from 'components/paginator';
 import Table from 'components/new_table';
-import { round, numeric, lastActive, tenure } from 'util/format';
+import { round, numeric, lastActive, tenure, percentage } from 'util/format';
 import LoadingTable from 'components/loading/table';
 import styles from './users_table.scss';
 import { Identity, Donut, ScoreChange, Percent } from 'components/new_table/cells';
-
-const COLUMNS = [
-  {
-    id: 'display_name',
-    name: 'User',
-    type: 'identity',
-    width: 280,
-    show: true,
-    accessor: row => row.display_name,
-    render: ({ row }) => <Identity value={row._original} />
-  },
-  {
-    id: 'score',
-    name: 'Score',
-    type: 'donut',
-    centered: true,
-    width: 130,
-    show: true,
-    accessor: row => row.score,
-    render: ({ row }) => <Donut value={round(row.score * 100, 1)} />
-  },
-  {
-    id: 'score_change',
-    name: 'Change',
-    type: 'scoreChange',
-    width: 130,
-    show: true,
-    accessor: row => row.score_change,
-    render: ({ row }) => <ScoreChange value={row.score_change}/>
-      
-  },
-  {
-    id: 'activation_rate',
-    name: 'Activation',
-    type: 'percent',
-    width: 150,
-    show: true,
-    accessor: row => row.activation_rate,
-    render: ({ row }) => <Percent value={round((row.activation_rate || 0) * 100, 1)}/>
-  },
-  {
-    id: 'last_seen',
-    name: 'Last Active',
-    type: 'normal',
-    width: 130,
-    show: true,
-    accessor: row => row.last_seen,
-    render: ({ row }) => lastActive(row.last_seen)
-  },
-  {
-    id: 'first_seen',
-    name: 'Tenure',
-    type: 'normal',
-    width: 130,
-    show: true,
-    accessor: row => row.first_seen,
-    render: ({ row }) => tenure(row.first_seen)
-  }
-];
-
 
 @observer
 class UsersTable extends React.Component {
   static propTypes = {
     users: PropTypes.array.isRequired,
+    lookback: PropTypes.number,
     total: PropTypes.number,
     perPage: PropTypes.number,
     currentPage: PropTypes.number,
@@ -81,6 +21,7 @@ class UsersTable extends React.Component {
     handleOffset: PropTypes.func,
     onChangeColumnSelection: PropTypes.func,
     customTraits: PropTypes.array,
+    exportTable: PropTypes.func,
   };
 
   static defaultProps = {
@@ -89,14 +30,120 @@ class UsersTable extends React.Component {
     isLoading: false
   };
 
-  handleSort = ({ sortBy, sortDirection }) => {
+  handleSort = ([{ id, desc }]) => {
     const { handleSort } = this.props;
 
-    handleSort({ by: sortBy, order: sortDirection });
+    handleSort({ by: id, order: desc ? 'DESC' : 'ASC' });
   };
 
   onPageChange = (page) => {
     this.props.handleOffset((page - 1) * this.props.perPage);
+  };
+
+  getRecentAdoptionTitle = () => {
+    const {
+      lookback,
+    } = this.props;
+
+    switch(lookback) {
+      case 1:
+        return 'Adoption - yesterday';
+      case 7:
+        return 'Adoption - last 7 days';
+      case 30:
+        return 'Adoption - last 30 days';
+      default:
+        return 'Adoption';
+    }
+  };
+
+  getColumns = () => {
+    const cols = JSON.parse(localStorage.getItem('user_traits'));
+
+    return [
+      {
+        id: 'display_name',
+        name: 'User',
+        type: 'identity',
+        width: 280,
+        show: true,
+        group: 'sherlock',
+        accessor: row => row.display_name,
+        render: ({ row }) => <Identity value={row._original} />
+      },
+      {
+        id: 'score',
+        name: 'Score',
+        type: 'donut',
+        centered: true,
+        width: 130,
+        show: true,
+        group: 'sherlock',
+        accessor: row => row.score,
+        render: ({ row }) => <Donut value={round(row.score * 100, 1)} />
+      },
+      {
+        id: 'score_change',
+        name: 'Change',
+        type: 'scoreChange',
+        width: 130,
+        show: true,
+        group: 'sherlock',
+        accessor: row => row.score_change,
+        render: ({ row }) => <ScoreChange value={row.score_change}/>
+          
+      },
+      {
+        id: 'activation_rate',
+        name: 'Activation',
+        type: 'percent',
+        width: 150,
+        show: !cols || cols.indexOf('activation_rate') !== -1,
+        group: 'sherlock',
+        accessor: row => row.activation_rate,
+        render: ({ row }) => <Percent value={round((row.activation_rate || 0) * 100, 1)}/>
+      },
+      {
+        id: 'last_seen',
+        name: 'Last Active',
+        type: 'normal',
+        width: 130,
+        show: !cols || cols.indexOf('last_seen') !== -1,
+        group: 'sherlock',
+        accessor: row => row.last_seen,
+        render: ({ row }) => lastActive(row.last_seen)
+      },
+      {
+        id: 'first_seen',
+        name: 'Tenure',
+        type: 'normal',
+        width: 130,
+        show: !cols || cols.indexOf('first_seen') !== -1,
+        group: 'sherlock',
+        accessor: row => row.first_seen,
+        render: ({ row }) => tenure(row.first_seen)
+      },
+      {
+        id: 'adoption_rate_recent',
+        name: this.getRecentAdoptionTitle(),
+        type: 'percent',
+        width: 200,
+        show: cols && cols.indexOf('adoption_rate_recent') !== -1,
+        group: 'sherlock',
+        accessor: row => row.adoption_rate_recent,
+        render: ({ row }) => percentage(Number(row.adoption_rate_recent)),
+      },
+      {
+        id: 'adoption_rate_overall',
+        name: 'Adoption - All time',
+        type: 'percent',
+        width: 180,
+        show: cols && cols.indexOf('adoption_rate_overall') !== -1,
+        group: 'sherlock',
+        accessor: row => row.adoption_rate_overall,
+        render: ({ row }) => percentage(Number(row.adoption_rate_overall)),
+      },
+    ];
   };
 
   render () {
@@ -109,6 +156,7 @@ class UsersTable extends React.Component {
       totalPages,
       customTraits,
       onChangeColumnSelection,
+      exportTable,
     } = this.props;
 
     if (isLoading) {
@@ -116,17 +164,18 @@ class UsersTable extends React.Component {
     }
 
     const columns = [
-      ...COLUMNS,
+      ...this.getColumns(),
       ...customTraits,
     ];
 
     return (
       <div>
         <Table
+          selectColumns
           columns={columns}
           data={users}
           sortable
-          onSort={this.handleSort}
+          onSortedChange={this.handleSort}
           initialSortBy="score"
           initialSortDirection="DESC"
           defaultSorted={[
@@ -146,6 +195,7 @@ class UsersTable extends React.Component {
           onChangeColumnSelection={onChangeColumnSelection}
           columnSelectionHeader="User traits"
           selectColumns={true}
+          exportTable={exportTable}
         />
       </div>
     );

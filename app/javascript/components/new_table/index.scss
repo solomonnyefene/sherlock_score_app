@@ -203,6 +203,7 @@ $cellVerticalPadding: 5px;
 .tableTitle {
   display: flex;
   padding: 22px 0 22px 0;
+  align-items: center;
   h5 {
     flex: 1;
     
@@ -222,4 +223,35 @@ $cellVerticalPadding: 5px;
   justify-content: space-between;
   align-items: center;
   padding: 0 20px;
+}
+
+.exportBtn {
+  border: 1px solid $borderColor;
+  margin-left: 20px;
+  background: $white;
+  padding: 8px 15px;
+  border-radius: 1px;
+  font-family: Lato, sans-serif;
+  color: $grayMidnight;
+  cursor: pointer;
+  &:hover {
+    background: $black05;
+  }
+}
+
+.exportMenu {
+  background: $white;
+  padding: 15px;
+  position: absolute;
+  box-shadow: 0 0 2px 1px $borderColor;
+  margin-left: 160px;
+  margin-top: 60px;
+  z-index: 1000;
+
+  & > div {
+    cursor: pointer;
+    &:first-child {
+    padding-bottom: 15px;
+  }
+  }
 }

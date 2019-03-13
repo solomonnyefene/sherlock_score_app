@@ -21,6 +21,7 @@ class ListContainer extends Component {
       })),
     }).isRequired,
     onUpdate: PropTypes.func,
+    operandsLimit: PropTypes.number,
   };
 
   static defaultProps = {
@@ -36,8 +37,7 @@ class ListContainer extends Component {
   };
 
   render() {
-    const { editable, list, options, scope, onUpdate, } = this.props;
-
+    const { editable, list, options, scope, onUpdate, operandsLimit} = this.props;
     return (
       <List
         editable={editable}
@@ -47,6 +47,7 @@ class ListContainer extends Component {
         onChange={this.onChange}
         isNested={list.isNested}
         errors={list.errorMessages}
+        operandsLimit={operandsLimit}
         options={options}
         scope={scope}
         onUpdate={onUpdate}
