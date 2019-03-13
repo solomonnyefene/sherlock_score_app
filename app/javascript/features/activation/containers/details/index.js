@@ -68,7 +68,7 @@ export default class DetailsContainer extends React.Component {
           }
         };
 
-        this._segment = new Segment(null, extend(DEFAULT_SEGMENT, segment));
+        this._segment = new Segment(null, extend({}, DEFAULT_SEGMENT, segment));
 
         this.setState({
           loading: false,
