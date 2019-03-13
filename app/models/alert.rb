@@ -25,8 +25,11 @@ class Alert < ApplicationRecord
   validates_presence_of :activation, if: :activation_rate_alert?
   validates_presence_of :filter_definition, if: :custom_alert?
 
-  validate :filter_conforms_to_spec, if: :filter_definition
   validate :valid_slack_authorization, if: :slack_channel?
+  validates_presence_of :slack_channel_id, if: :slack_channel?
+
+  validate :filter_conforms_to_spec, if: :filter_definition
+
   validate :valid_scope
 
   validate :valid_parent_references

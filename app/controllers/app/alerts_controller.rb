@@ -47,6 +47,7 @@ module App
         :live,
         :type,
         :channel,
+        :slack_channel_id,
         :frequency,
         :scope,
         :filter_definition

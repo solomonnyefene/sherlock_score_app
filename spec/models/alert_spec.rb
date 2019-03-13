@@ -37,6 +37,7 @@ RSpec.describe Alert do
           name: 'Custom alert',
           type: 'custom',
           channel: 'slack',
+          slack_channel_id: '12345',
           frequency: 'realtime',
           scope: 'user',
           filter_definition: valid_filter_definition,
@@ -122,6 +123,7 @@ RSpec.describe Alert do
           name: 'Segment alert',
           type: 'segment',
           channel: 'slack',
+          slack_channel_id: '12345',
           frequency: 'realtime',
           scope: 'user'
         }
@@ -184,6 +186,7 @@ RSpec.describe Alert do
           name: 'Activation rate alert',
           type: 'activation_rate',
           channel: 'slack',
+          slack_channel_id: '12345',
           frequency: 'realtime',
           scope: 'user'
         }

@@ -17,6 +17,8 @@ class CreateAlerts < ActiveRecord::Migration[5.1]
       t.column :scope, "ENUM('user', 'account')", null: false
       t.json :filter_definition
 
+      t.string :slack_channel_id
+
       t.timestamps null: false
       t.datetime :refreshed_at
       t.datetime :delivered_at

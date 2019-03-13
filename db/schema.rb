@@ -56,6 +56,7 @@ ActiveRecord::Schema.define(version: 20190313023818) do
     t.string "frequency", limit: 8, null: false
     t.string "scope", limit: 7, null: false
     t.json "filter_definition"
+    t.string "slack_channel_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.datetime "refreshed_at"

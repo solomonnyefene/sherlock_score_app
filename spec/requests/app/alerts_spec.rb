@@ -10,7 +10,7 @@ RSpec.describe '/app/products/:product_id/alerts' do
   let(:score) { create(:score, product: product) }
   let(:segment) { create(:segment, product: product, score: score, scope: 'user') }
   let(:activation) { create(:activation, score: score) }
-  let(:connection_authorization) { create(:connection_authorization, product: product, integration: 'slack')}
+  let(:connection_authorization) { create(:connection_authorization, product: product, integration: 'slack') }
 
   let(:prefix) { "/app/products/#{product.id}" }
 
@@ -22,7 +22,8 @@ RSpec.describe '/app/products/:product_id/alerts' do
       segment: segment,
       name: 'My Alert',
       type: 'segment',
-      scope: 'user'
+      scope: 'user',
+      slack_channel_id: '12345'
     )
   end
 
@@ -46,6 +47,7 @@ RSpec.describe '/app/products/:product_id/alerts' do
           live: false,
           type: 'segment',
           channel: 'slack',
+          slack_channel_id: '12345',
           frequency: 'realtime',
           scope: 'user',
           filter_definition: nil
@@ -63,6 +65,7 @@ RSpec.describe '/app/products/:product_id/alerts' do
           name: 'Best alert',
           scope: 'user',
           channel: 'slack',
+          slack_channel_id: '12345',
           frequency: 'realtime'
         }
       end

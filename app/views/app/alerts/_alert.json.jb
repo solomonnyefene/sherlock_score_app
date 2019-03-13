@@ -9,6 +9,7 @@
   live: alert.live,
   type: alert.type,
   channel: alert.channel,
+  slack_channel_id: alert.slack_channel_id,
   frequency: alert.frequency,
   scope: alert.scope,
   filter_definition: alert.filter_definition
