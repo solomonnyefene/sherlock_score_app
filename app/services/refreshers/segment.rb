@@ -20,28 +20,6 @@ module Refreshers
   class Segment
     MAX_HISTORY = 7.days
 
-    def self.refresh(segment)
-      return unless segment
-
-      refresh_all([segment])
-    end
-
-    def self.refresh_all(segments)
-      return if segments.empty?
-
-      product = segments.first.product
-
-      Query::Connection.open(product.reporting_database) do |connection|
-        connection.transaction do
-          segments.each do |segment|
-            raise ArgumentError, 'product mismatch' unless product.id == segment.product_id
-
-            new(segment, connection).refresh
-          end
-        end
-      end
-    end
-
     def initialize(segment, connection)
       @segment = segment
       @connection = connection
@@ -53,23 +31,21 @@ module Refreshers
     end
 
     def refresh
-      @segment.transaction do
-        raise RuntimeError, "Segment is invalid: #{@segment.errors.full_messages.join(', ')}" unless @segment.valid?
+      raise RuntimeError, "Segment is invalid: #{@segment.errors.full_messages.join(', ')}" unless @segment.valid?
 
-        last_refresh = @segment.refreshed_at || @segment.created_at
+      last_refresh = @segment.refreshed_at || @segment.created_at
 
-        delete_previous_subjects
-        archive_current_subjects
-        delete_current_subjects
-        refresh_current_subjects
+      delete_previous_subjects
+      archive_current_subjects
+      delete_current_subjects
+      refresh_current_subjects
 
-        this_refresh = Time.now
+      this_refresh = Time.now
 
-        @segment.update(refreshed_at: this_refresh)
+      @segment.update(refreshed_at: this_refresh)
 
-        truncate_history(this_refresh - MAX_HISTORY)
-        calculate_diffs(last_refresh, this_refresh)
-      end
+      truncate_history(this_refresh - MAX_HISTORY)
+      calculate_diffs(last_refresh, this_refresh)
     end
 
     private

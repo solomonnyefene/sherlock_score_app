@@ -30,6 +30,14 @@ module Refreshers
       raise NotImplementedError
     end
 
+    def refresh
+      delete_stale_scores
+      calculate_scores
+
+      delete_stale_scores_over_time
+      calculate_scores_over_time
+    end
+
     def delete_stale_scores
       @connection.query("DELETE FROM #{scope}_calculations WHERE profile_id = ?", @score.id)
     end

@@ -7,9 +7,20 @@ class RefreshWorker
     score = Score.find(score_id)
     return unless score&.account&.subscription&.in_good_standing?
 
-    Refreshers::ProfileUsers.refresh(score)
-    Refreshers::UserScore.refresh(score)
-    Refreshers::GroupScore.refresh(score)
-    Refreshers::Segment.refresh_all(score.segments)
+    score.transaction do
+      score.product.query_connection do |connection|
+        connection.transaction do
+          Refreshers::ProfileUsers.new(score, connection).refresh
+          Refreshers::UserScore.new(score, connection).refresh
+          Refreshers::GroupScore.new(score, connection).refresh
+
+          score.segments.each do |segment|
+            segment.transaction do
+              Refreshers::Segment.new(segment, connection).refresh
+            end
+          end
+        end
+      end
+    end
   end
 end
