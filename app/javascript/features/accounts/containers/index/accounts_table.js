@@ -15,6 +15,11 @@ import AccountsTable from 'features/accounts/components/index/accounts_table';
 
 const path = ({ scoresStore, order, by = 'score', limit, offset, segment }) => {
   const scoreId = scoresStore.currentScoreId;
+  const selectedTraits = localStorage.getItem('account_traits');
+  if(selectedTraits.indexOf(by) === -1){
+    by = 'score';
+  }
+  
   let url = `/app/scores/${scoreId}/accounts?order=${order}&by=${by}&limit=${limit}&offset=${offset}`;
 
   if (!isNil(segment)) {
@@ -24,7 +29,7 @@ const path = ({ scoresStore, order, by = 'score', limit, offset, segment }) => {
   let cols = JSON.parse(localStorage.getItem('account_traits'));
 
   if (isNil(cols)) {
-    cols = ["name", "score", "score_change", "activation_rate", "active_users", "total_users", "active_user_percentage"];
+    cols = ['name', 'score', 'score_change', 'activation_rate', 'active_users', 'total_users', 'active_user_percentage'];
   }
 
   const traits = cols.reduce((finalString, currentCol) => (
