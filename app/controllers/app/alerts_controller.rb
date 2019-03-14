@@ -9,6 +9,10 @@ module App
       @alerts = @product.alerts
     end
 
+    def show
+      authorize! :read, @alert
+    end
+
     def create
       authorize! :create, @alert
 

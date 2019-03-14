@@ -69,7 +69,7 @@ Rails.application.routes.draw do
 
       get '/slack/channels', to: 'slack#channels'
 
-      resources :alerts, only: [:index, :create, :update, :destroy]
+      resources :alerts
     end
 
     resources :scores, only: [:show, :create, :update, :destroy] do

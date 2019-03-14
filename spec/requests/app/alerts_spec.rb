@@ -55,6 +55,30 @@ RSpec.describe '/app/products/:product_id/alerts' do
       end
     end
 
+    context 'read' do
+      it 'renders' do
+        get "#{prefix}/alerts/#{alert.id}"
+
+        expect(response.status).to eq 200
+        expect(json).to eq(
+          id: alert.id,
+          product_id: product.id,
+          score_id: score.id,
+          segment_id: segment.id,
+          activation_id: nil,
+          connection_authorization_id: connection_authorization.id,
+          name: 'My Alert',
+          live: false,
+          type: 'segment',
+          channel: 'slack',
+          slack_channel_id: '12345',
+          frequency: 'realtime',
+          scope: 'user',
+          filter_definition: nil
+        )
+      end
+    end
+
     context 'create' do
       let(:params) do
         {
