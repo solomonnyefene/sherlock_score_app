@@ -17,6 +17,11 @@ const path = ({ scoresStore, order, by = 'score', limit, offset, segment, accoun
   let url = `/app/scores/${scoresStore.currentScoreId}/`;
   url += account ? `accounts/${account}/users` : 'users';
   url += segment ? `?segment=${segment}&` : '?';
+  const selectedTraits = localStorage.getItem('user_traits');
+  if(selectedTraits.indexOf(by) === -1) {
+    by = 'score';
+  }
+  
   url += `order=${order}&by=${by}&limit=${limit}&offset=${offset}`;
 
   let cols = JSON.parse(localStorage.getItem('user_traits'));
