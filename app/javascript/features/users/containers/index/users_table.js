@@ -22,7 +22,7 @@ const path = ({ scoresStore, order, by = 'score', limit, offset, segment, accoun
   let cols = JSON.parse(localStorage.getItem('user_traits'));
 
   if (isNil(cols)) {
-    cols = ["display_name", "score", "score_change", "activation_rate", "first_seen", "last_seen"];
+    cols = ['display_name', 'score', 'score_change', 'activation_rate', 'first_seen', 'last_seen'];
   }
 
   const traits = cols.reduce((finalString, currentCol) => (
@@ -38,7 +38,8 @@ const path = ({ scoresStore, order, by = 'score', limit, offset, segment, accoun
 
 const shouldUpdate = (prevProps, props) => (
   (prevProps.currentScore.id !== props.currentScore.id) ||
-  (prevProps.segment !== props.segment)
+  (prevProps.segment !== props.segment) ||
+  (prevProps.account !== props.account)
 );
 
 const defaults = () => ({
