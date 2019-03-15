@@ -43,7 +43,8 @@ const path = ({ scoresStore, order, by = 'score', limit, offset, segment, accoun
 
 const shouldUpdate = (prevProps, props) => (
   (prevProps.currentScore.id !== props.currentScore.id) ||
-  (prevProps.segment !== props.segment)
+  (prevProps.segment !== props.segment) ||
+  (prevProps.account !== props.account)
 );
 
 const defaults = () => ({
