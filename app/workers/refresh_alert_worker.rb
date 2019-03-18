@@ -7,6 +7,14 @@ class RefreshAlertWorker
     alert = Alert.find_by(id: id)
     return unless alert&.account&.subscription&.in_good_standing?
 
-    # TODO
+    alert.transaction do
+      alert.product.query_connection do |connection|
+        connection.transaction do
+          Refreshers::Alert.new(alert, connection).refresh
+
+          Alerts::DeliveryManager.new(alert, connection).deliver
+        end
+      end
+    end
   end
 end
