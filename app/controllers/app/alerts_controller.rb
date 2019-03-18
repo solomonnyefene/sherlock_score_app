@@ -20,6 +20,8 @@ module App
         render_error status: 400, messages: @alert.errors.full_messages
       else
         @alert.save
+
+        RefreshAlertWorker.perform_async(@alert.id)
       end
     end
 
@@ -27,6 +29,8 @@ module App
       authorize! :update, @alert
 
       @alert.update(update_params)
+
+      RefreshAlertWorker.perform_async(@alert.id)
     end
 
     def destroy
