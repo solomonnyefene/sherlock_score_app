@@ -127,7 +127,7 @@ RSpec.describe '/app/products/:product_id/alerts' do
         expect(alert.reload.name).to eq 'Cool alert'
         expect(alert.reload.live).to be true
         expect(alert.reload.refreshed_at).to be_nil
-        expect(alert.reload.delivered_at).to be_nil
+        expect(alert.reload.delivered_at).to_not be_nil
       end
 
       context 'when adding a filter definition' do

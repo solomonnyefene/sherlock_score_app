@@ -68,8 +68,7 @@ module App
       whitelisted_params.merge(
         # this effectively resets the alert, indicating to the alerts worker that the next run is
         # the first (with this particular configuration)
-        refreshed_at: nil,
-        delivered_at: nil
+        refreshed_at: nil
       )
     end
   end
