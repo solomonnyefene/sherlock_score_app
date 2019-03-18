@@ -61,7 +61,10 @@ module App
         whitelisted_params.merge!(filter_definition: params.require(:filter_definition).permit!)
       end
 
-      whitelisted_params
+      whitelisted_params.merge(
+        # this effectively resets the alert, indicating to the delivery worker that the next run is the first
+        delivered_at: nil
+      )
     end
   end
 end

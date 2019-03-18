@@ -23,7 +23,8 @@ RSpec.describe '/app/products/:product_id/alerts' do
       name: 'My Alert',
       type: 'segment',
       scope: 'user',
-      slack_channel_id: '12345'
+      slack_channel_id: '12345',
+      delivered_at: Time.now
     )
   end
 
@@ -118,6 +119,7 @@ RSpec.describe '/app/products/:product_id/alerts' do
         expect(response.status).to eq 200
         expect(alert.reload.name).to eq 'Cool alert'
         expect(alert.reload.live).to be true
+        expect(alert.reload.delivered_at).to be_nil
       end
 
       context 'when adding a filter definition' do
