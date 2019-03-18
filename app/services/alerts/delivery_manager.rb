@@ -73,6 +73,8 @@ module Alerts
         # TODO: send using the Slack API
         raise NotImplementedError
 
+        # TODO: avoid sending more than N messages at a time. Maybe send a sentinel message on the Nth and then bail?
+
         # TODO: decide on a failure mode
         # - to prevent double sends, retry iff an error occurred when sending the first message
         # - to guarantee that all alerts are sent (but risk double sends), always retry on error
