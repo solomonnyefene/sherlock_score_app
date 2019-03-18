@@ -15,7 +15,7 @@ import AccountsTable from 'features/accounts/components/index/accounts_table';
 
 const path = ({ scoresStore, order, by = 'score', limit, offset, segment }) => {
   const scoreId = scoresStore.currentScoreId;
-  const selectedTraits = localStorage.getItem('account_traits');
+  const selectedTraits = JSON.parse(localStorage.getItem('account_traits')) || [];
   if(selectedTraits.indexOf(by) === -1){
     by = 'score';
   }
