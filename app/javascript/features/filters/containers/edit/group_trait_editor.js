@@ -54,6 +54,8 @@ class GroupTraitEditorContainer extends Component {
         onChangeNegate={curriedUpdate('negate')}
       >
         <ComparisonEditor
+          max={null}
+          min={null}
           getSuggestions={this.search}
           filter={filter}
         />
