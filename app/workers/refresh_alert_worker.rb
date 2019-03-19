@@ -15,8 +15,10 @@ class RefreshAlertWorker
       end
 
       formatter = Alerts::FormatterFactory.create(alert.channel, alert.frequency)
+      sender = Alerts::SenderFactory.create(alert)
 
-      Alerts::DeliveryManager.new(alert, connection, formatter, now: now).deliver
+      manager = Alerts::DeliveryManager.new(alert, connection, formatter, sender, now: now)
+      manager.deliver
     end
   end
 end

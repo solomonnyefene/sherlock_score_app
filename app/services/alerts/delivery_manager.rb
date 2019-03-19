@@ -1,9 +1,10 @@
 module Alerts
   class DeliveryManager
-    def initialize(alert, connection, formatter, now: nil)
+    def initialize(alert, connection, formatter, sender, now: nil)
       @alert = alert
       @connection = connection
       @formatter = formatter
+      @sender = sender
 
       @now = now || Time.now
     end
@@ -13,9 +14,9 @@ module Alerts
 
       subjects = enrich_alert_subjects(alert_subjects)
 
-      messages = formatter.format_messages(subjects)
+      messages = @formatter.format_messages(subjects)
 
-      deliver_messages(messages)
+      @sender.send_messages(messages)
 
       @alert.update(delivered_at: @now)
 
@@ -47,20 +48,6 @@ module Alerts
 
       # TODO: run a query to select traits/calculations that'll be in the message
       raise NotImplementedError
-    end
-
-    def deliver_messages(messages)
-      slack_api = Providers::Slack.new(alert.connection_authorization.credentials)
-
-      messages.each do |message|
-        # TODO: send using the Slack API
-        raise NotImplementedError
-
-        # TODO: avoid sending more than N messages at a time. Maybe send a sentinel message on the Nth and then bail?
-
-        # TODO: don't suppress exceptions; we want to retry if sending fails. It's more important to ensure all
-        #       alerts are sent rather than preventing double sends
-      end
     end
   end
 end
