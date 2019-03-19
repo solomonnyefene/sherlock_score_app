@@ -64,6 +64,10 @@ class Alert < ApplicationRecord
       filter_tree.errors.full_messages.each do |message|
         errors.add(:filter_definition, "is invalid: #{message}")
       end
+    elsif !filter_tree.is_a?(FilterTree::LogicalOperator)
+      # the top-level filter tree node *must* be a LogicalOperator (And/Or), as this
+      # class is responsible for profile user and user/group blacklist masking
+      errors.add(:filter_definition, 'is invalid: root node must be a logical operator')
     end
   end
 

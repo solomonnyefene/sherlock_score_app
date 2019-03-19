@@ -18,7 +18,14 @@ RSpec.describe Alert do
   describe 'validations' do
     before { fixtures.event('visited site') }
 
-    let(:valid_filter_definition) { {type: 'event', event: 'visited site'} }
+    let(:valid_filter_definition) do
+      {
+        type: 'and',
+        operands: [
+          {type: 'event', event: 'visited site'}
+        ]
+      }
+    end
 
     it { expect(subject).to validate_presence_of(:name) }
     it { expect(subject).to validate_inclusion_of(:type).in_array %w[segment custom score activation_rate] }
@@ -68,6 +75,15 @@ RSpec.describe Alert do
           it 'is invalid' do
             expect(subject).to be_invalid
             expect(subject.errors.full_messages.first).to start_with "Filter definition is invalid: Type must be one of "
+          end
+        end
+
+        context 'when the root of the filter tree is not a logical operator' do
+          let(:params) { valid_params.merge(filter_definition: valid_filter_definition[:operands].first) }
+
+          it 'is invalid' do
+            expect(subject).to be_invalid
+            expect(subject.errors.full_messages.first).to eq 'Filter definition is invalid: root node must be a logical operator'
           end
         end
 
