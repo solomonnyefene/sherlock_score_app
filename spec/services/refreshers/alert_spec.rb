@@ -328,4 +328,72 @@ RSpec.describe Refreshers::Alert do
       end
     end
   end
+
+  context 'when the alert type = custom' do
+    let(:scope) { 'user' }
+
+    let(:filter) do
+      {
+        type: 'and',
+        operands: [
+          {
+            type: 'event',
+            event: 'visited_site'
+          }
+        ]
+      }
+    end
+
+    let!(:alert) do
+      create(
+        :alert,
+        name: 'Best alert',
+        product: product,
+        score: score,
+        type: 'custom',
+        scope: scope,
+        frequency: 'realtime',
+        channel: 'slack',
+        connection_authorization: connection_authorization,
+        slack_channel_id: '12345',
+        refreshed_at: refreshed_at,
+        filter_definition: filter
+      )
+    end
+
+    let(:refreshed_at) { now - 1.day }
+
+    context 'when people match the filter' do
+      before do
+        user1.events_all_time(visited_site: 1)
+        user2.events_all_time(visited_site: 2)
+      end
+
+      context 'when there were subjects previously' do
+        before do
+          fixtures.insert(
+            :alert_current_subjects,
+            { alert_id: alert.id, subject_id: 1 },
+            { alert_id: alert.id, subject_id: 3 }
+          )
+        end
+
+        it 'populates current and previous subjects' do
+          subject
+
+          expect(alert_current_subjects).to eq [[alert.id, 1], [alert.id, 2]]
+          expect(alert_previous_subjects).to eq [[alert.id, 1], [alert.id, 3]]
+        end
+
+        it 'adds entries to the history table' do
+          subject
+
+          expect(alert_history).to eq [
+            { alert_id: alert.id, subject_id: 2, event: 'entry', start_timestamp: refreshed_at.to_i, end_timestamp: now.to_i },
+            { alert_id: alert.id, subject_id: 3, event: 'exit', start_timestamp: refreshed_at.to_i, end_timestamp: now.to_i }
+          ]
+        end
+      end
+    end
+  end
 end
