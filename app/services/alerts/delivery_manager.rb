@@ -1,12 +1,9 @@
-# The alerts delivery manager is responsible for formatting and sending alerts.
-#
-# For now there is only one possible alerts destination: Slack.
-#
 module Alerts
   class DeliveryManager
-    def initialize(alert, connection, now: nil)
+    def initialize(alert, connection, formatter, now: nil)
       @alert = alert
       @connection = connection
+      @formatter = formatter
 
       @now = now || Time.now
     end
@@ -14,14 +11,15 @@ module Alerts
     def deliver
       return unless should_deliver?
 
-      subjects = enriched_alert_subjects
+      subjects = enrich_alert_subjects(alert_subjects)
 
-      messages = build_messages(subjects)
+      messages = formatter.format_messages(subjects)
 
       deliver_messages(messages)
 
       @alert.update(delivered_at: @now)
 
+      # return the # of messages that were delivered
       messages.length
     end
 
@@ -32,8 +30,10 @@ module Alerts
       when 'realtime'
         true
       when 'daily'
-        # TODO: deliver iff delivered_at was nil/yesterday, and it's the right time in the customer's TZ
+        # TODO: deliver iff delivered_at was nil/yesterday AND it's past 8am (in the customer's TZ)
         raise NotImplementedError
+      else
+        raise "unsupported alert frequency: #{alert.frequency.inspect}"
       end
     end
 
@@ -42,27 +42,10 @@ module Alerts
       raise NotImplementedError
     end
 
-    def enriched_alert_subjects
+    def enrich_alert_subjects(subjects)
+      return [] if subjects.empty?
+
       # TODO: run a query to select traits/calculations that'll be in the message
-      raise NotImplementedError
-    end
-
-    def build_messages(subjects)
-      case alert.frequency
-      when 'realtime'
-        build_realtime_messages(subjects)
-      when 'daily'
-        [build_daily_summary_message(subjects)]
-      end
-    end
-
-    def build_realtime_messages(subjects)
-      subjects.map do |subject|
-        raise NotImplementedError
-      end
-    end
-
-    def build_daily_summary_message(subjects)
       raise NotImplementedError
     end
 
@@ -75,9 +58,8 @@ module Alerts
 
         # TODO: avoid sending more than N messages at a time. Maybe send a sentinel message on the Nth and then bail?
 
-        # TODO: decide on a failure mode
-        # - to prevent double sends, retry iff an error occurred when sending the first message
-        # - to guarantee that all alerts are sent (but risk double sends), always retry on error
+        # TODO: don't suppress exceptions; we want to retry if sending fails. It's more important to ensure all
+        #       alerts are sent rather than preventing double sends
       end
     end
   end
