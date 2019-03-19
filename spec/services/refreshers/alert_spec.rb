@@ -6,6 +6,7 @@ RSpec.describe Refreshers::Alert do
   let(:refresher) { described_class.new(alert, connection, now: now) }
 
   let!(:visited_site) { fixtures.event(:visited_site) }
+  let!(:ran_report) { fixtures.event(:ran_report) }
 
   let(:product) { create(:product) }
   let(:score) { create(:score, product: product) }
@@ -59,9 +60,12 @@ RSpec.describe Refreshers::Alert do
         channel: 'slack',
         connection_authorization: connection_authorization,
         slack_channel_id: '12345',
-        refreshed_at: refreshed_at
+        refreshed_at: refreshed_at,
+        filter_definition: custom_filter
       )
     end
+
+    let(:custom_filter) { nil }
 
     let(:other_alert) { alert.id + 1 }
 
@@ -142,6 +146,29 @@ RSpec.describe Refreshers::Alert do
           before { user1.blacklist }
 
           it 'is omitted from the list' do
+            subject
+
+            expect(alert_current_subjects).to eq [[alert.id, 2]]
+            expect(alert_previous_subjects).to eq [[alert.id, 2]]
+          end
+        end
+
+        context 'when a second, custom filter is attached' do
+          let(:custom_filter) do
+            {
+              type: 'and',
+              operands: [
+                {
+                  type: 'event',
+                  event: 'ran_report'
+                }
+              ]
+            }
+          end
+
+          before { user2.events_all_time(ran_report: 1) }
+
+          it 'is applied' do
             subject
 
             expect(alert_current_subjects).to eq [[alert.id, 2]]
