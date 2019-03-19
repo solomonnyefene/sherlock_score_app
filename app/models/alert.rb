@@ -23,7 +23,8 @@ class Alert < ApplicationRecord
 
   validates_presence_of :segment, if: :segment_alert?
   validates_presence_of :activation, if: :activation_rate_alert?
-  validates_presence_of :filter_definition, if: :custom_alert?
+
+  validates_presence_of :filter_definition, unless: :segment_alert?
 
   validate :valid_slack_authorization, if: :slack_channel?
   validates_presence_of :slack_channel_id, if: :slack_channel?
@@ -44,10 +45,6 @@ class Alert < ApplicationRecord
   end
 
   private
-
-  def custom_alert?
-    type == 'custom'
-  end
 
   def segment_alert?
     type == 'segment'

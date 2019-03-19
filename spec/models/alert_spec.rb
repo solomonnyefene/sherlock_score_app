@@ -47,7 +47,7 @@ RSpec.describe Alert do
           slack_channel_id: '12345',
           frequency: 'realtime',
           scope: 'user',
-          filter_definition: valid_filter_definition,
+          filter_definition: valid_filter_definition
         }
       end
 
@@ -204,7 +204,8 @@ RSpec.describe Alert do
           channel: 'slack',
           slack_channel_id: '12345',
           frequency: 'realtime',
-          scope: 'user'
+          scope: 'user',
+          filter_definition: valid_filter_definition
         }
       end
 
