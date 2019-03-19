@@ -37,10 +37,8 @@ module Refreshers
 
     def refresh_current_subjects
       @connection.query(%[
-        INSERT IGNORE INTO alert_current_subjects (alert_id, subject_id)
-        SELECT ?, subject_id
-        FROM (#{subjects_sql}) subjects
-      ], @alert.id, *subjects_args)
+        INSERT IGNORE INTO alert_current_subjects (alert_id, subject_id) #{subjects_sql}
+      ], *subjects_args)
     end
 
     def subjects_sql
