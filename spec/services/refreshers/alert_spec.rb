@@ -215,5 +215,117 @@ RSpec.describe Refreshers::Alert do
         end
       end
     end
+
+    context 'when it is not the first run' do
+      let(:refreshed_at) { now - 1.day }
+
+      context 'when nobody matches the segment filter' do
+        context 'when the tables are empty to begin with' do
+          it 'is a noop' do
+            subject
+
+            expect(alert_current_subjects).to be_empty
+            expect(alert_previous_subjects).to be_empty
+            expect(alert_history).to be_empty
+          end
+
+          it 'updates the refreshed_at timestamp' do
+            subject
+
+            expect(alert.reload.refreshed_at).to eq now.change(usec: 0)
+          end
+        end
+
+        context 'when there were existing subjects' do
+          before do
+            fixtures.insert(
+              :alert_current_subjects,
+              { alert_id: alert.id, subject_id: 1 },   # moved to previous
+              { alert_id: other_alert, subject_id: 2 } # retained
+            )
+
+            fixtures.insert(
+              :alert_previous_subjects,
+              { alert_id: alert.id, subject_id: 2 },   # cleared
+              { alert_id: other_alert, subject_id: 1 } # retained
+            )
+
+            fixtures.insert(
+              :alert_history,
+              { alert_id: alert.id, subject_id: 1, event: 'entry', start_timestamp: 1000, end_timestamp: 2000 },                               # cleared, since it's past MAX_HISTORY
+              { alert_id: alert.id, subject_id: 1, event: 'entry', start_timestamp: refreshed_at.to_i, end_timestamp: refreshed_at.to_i + 1 }, # retained
+              { alert_id: other_alert, subject_id: 1, event: 'entry', start_timestamp: 2000, end_timestamp: 3000 }                             # retained
+            )
+          end
+
+          it 'calculates diffs' do
+            subject
+
+            expect(alert_current_subjects).to eq [[other_alert, 2]]
+            expect(alert_previous_subjects).to eq [[alert.id, 1], [other_alert, 1]]
+
+            expect(alert_history).to eq [
+              { alert_id: alert.id, subject_id: 1, event: 'entry', start_timestamp: refreshed_at.to_i, end_timestamp: refreshed_at.to_i + 1 },
+
+              # new entry:
+              { alert_id: alert.id, subject_id: 1, event: 'exit', start_timestamp: refreshed_at.to_i, end_timestamp: now.to_i },
+
+              { alert_id: other_alert, subject_id: 1, event: 'entry', start_timestamp: 2000, end_timestamp: 3000 }
+            ]
+          end
+        end
+      end
+
+      context 'when people match the segment filter' do
+        before do
+          user1.events_all_time(visited_site: 1)
+          user2.events_all_time(visited_site: 2)
+        end
+
+        context 'when there were no subjects previously' do
+          it 'populates current and previous subjects' do
+            subject
+
+            expect(alert_current_subjects).to eq [[alert.id, 1], [alert.id, 2]]
+            expect(alert_previous_subjects).to eq []
+          end
+
+          it 'adds entries to the history table' do
+            subject
+
+            expect(alert_history).to eq [
+              { alert_id: alert.id, subject_id: 1, event: 'entry', start_timestamp: refreshed_at.to_i, end_timestamp: now.to_i },
+              { alert_id: alert.id, subject_id: 2, event: 'entry', start_timestamp: refreshed_at.to_i, end_timestamp: now.to_i },
+            ]
+          end
+        end
+
+        context 'when there were subjects previously' do
+          before do
+            fixtures.insert(
+              :alert_current_subjects,
+              { alert_id: alert.id, subject_id: 1 },
+              { alert_id: alert.id, subject_id: 3 }
+            )
+          end
+
+          it 'populates current and previous subjects' do
+            subject
+
+            expect(alert_current_subjects).to eq [[alert.id, 1], [alert.id, 2]]
+            expect(alert_previous_subjects).to eq [[alert.id, 1], [alert.id, 3]]
+          end
+
+          it 'adds entries to the history table' do
+            subject
+
+            expect(alert_history).to eq [
+              { alert_id: alert.id, subject_id: 2, event: 'entry', start_timestamp: refreshed_at.to_i, end_timestamp: now.to_i },
+              { alert_id: alert.id, subject_id: 3, event: 'exit', start_timestamp: refreshed_at.to_i, end_timestamp: now.to_i }
+            ]
+          end
+        end
+      end
+    end
   end
 end
