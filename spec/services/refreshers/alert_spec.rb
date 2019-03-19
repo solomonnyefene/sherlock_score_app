@@ -1,0 +1,154 @@
+require 'rails_helper'
+
+RSpec.describe Refreshers::Alert do
+  let(:now) { Time.now }
+
+  let(:refresher) { described_class.new(alert, connection, now: now) }
+
+  let!(:visited_site) { fixtures.event(:visited_site) }
+
+  let(:product) { create(:product) }
+  let(:score) { create(:score, product: product) }
+
+  let(:connection_authorization) { create(:connection_authorization, product: product, integration: 'slack') }
+
+  def select_subjects(table)
+    fixtures.select(table, :alert_id, :subject_id).map do |row|
+      [row[:alert_id], row[:subject_id]]
+    end
+  end
+
+  let(:alert_current_subjects) { select_subjects(:alert_current_subjects) }
+  let(:alert_previous_subjects) { select_subjects(:alert_previous_subjects) }
+
+  let(:alert_history) { fixtures.select(:alert_history, :alert_id, :start_timestamp, :end_timestamp, :event, :subject_id) }
+
+  subject { refresher.refresh }
+
+  let!(:user1) { fixtures.user('123', 1).profiles(score.id) }
+  let!(:user2) { fixtures.user('456', 2).profiles(score.id) }
+  let!(:user3) { fixtures.user('789', 3).profiles(score.id) }
+
+  context 'when the alert type = segment' do
+    let(:segment) { create(:segment, score: score, product: product, filter_definition: segment_filter, scope: scope) }
+
+    let(:scope) { 'user' }
+
+    let(:segment_filter) do
+      {
+        type: 'and',
+        operands: [
+          {
+            type: 'event',
+            event: 'visited_site'
+          }
+        ]
+      }
+    end
+
+    let!(:alert) do
+      create(
+        :alert,
+        name: 'Best alert',
+        product: product,
+        score: score,
+        type: 'segment',
+        segment: segment,
+        scope: scope,
+        frequency: 'realtime',
+        channel: 'slack',
+        connection_authorization: connection_authorization,
+        slack_channel_id: '12345',
+        refreshed_at: refreshed_at
+      )
+    end
+
+    let(:other_alert) { alert.id + 1 }
+
+    context 'when it is the first run' do
+      let(:refreshed_at) { nil }
+
+      context 'when nobody matches the segment filter' do
+        context 'when the tables are empty to begin with' do
+          it 'is a noop' do
+            subject
+
+            expect(alert_current_subjects).to be_empty
+            expect(alert_previous_subjects).to be_empty
+            expect(alert_history).to be_empty
+          end
+
+          it 'sets the refreshed_at timestamp' do
+            subject
+
+            expect(alert.reload.refreshed_at).to eq now.change(usec: 0)
+          end
+        end
+
+        context 'when there were existing subjects, e.g. from some prior configuration' do
+          before do
+            fixtures.insert(
+              :alert_current_subjects,
+              { alert_id: alert.id, subject_id: 1 },   # cleared
+              { alert_id: other_alert, subject_id: 2 } # retained
+            )
+
+            fixtures.insert(
+              :alert_previous_subjects,
+              { alert_id: alert.id, subject_id: 1 },   # cleared
+              { alert_id: alert.id, subject_id: 2 },   # cleared
+              { alert_id: other_alert, subject_id: 1 } # retained
+            )
+
+            fixtures.insert(
+              :alert_history,
+              { alert_id: alert.id, subject_id: 1, event: 'entry', start_timestamp: 1000, end_timestamp: 2000 },   # cleared
+              { alert_id: other_alert, subject_id: 1, event: 'entry', start_timestamp: 2000, end_timestamp: 3000 } # retained
+            )
+          end
+
+          it 'clears out previous subjects from the alert' do
+            subject
+
+            expect(alert_current_subjects).to eq [[other_alert, 2]]
+            expect(alert_previous_subjects).to eq [[other_alert, 1]]
+            expect(alert_history).to eq [
+              { alert_id: other_alert, subject_id: 1, event: 'entry', start_timestamp: 2000, end_timestamp: 3000 }
+            ]
+          end
+        end
+      end
+
+      context 'when people match the segment filter' do
+        before do
+          user1.events_all_time(visited_site: 1)
+          user2.events_all_time(visited_site: 2)
+        end
+
+        it 'populates current and previous subjects' do
+          subject
+
+          expect(alert_current_subjects).to eq [[alert.id, 1], [alert.id, 2]]
+          expect(alert_previous_subjects).to eq [[alert.id, 1], [alert.id, 2]]
+        end
+
+        it 'does not add entries to the history table' do
+          subject
+
+          expect(alert_history).to be_empty
+        end
+
+        context 'when a user is blacklisted' do
+          before { user1.blacklist }
+
+          it 'is omitted from the list' do
+            subject
+
+            expect(alert_current_subjects).to eq [[alert.id, 2]]
+            expect(alert_previous_subjects).to eq [[alert.id, 2]]
+          end
+        end
+      end
+    end
+  end
+end

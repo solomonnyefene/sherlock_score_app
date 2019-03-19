@@ -36,6 +36,8 @@ class Alert < ApplicationRecord
   validate :valid_parent_references
 
   def filter_tree
+    return if filter_definition.nil?
+
     @filter_tree ||= FilterTree::Filter.from_type(
       **filter_definition.deep_symbolize_keys,
       timezone: product.timezone,
