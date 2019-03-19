@@ -148,6 +148,44 @@ RSpec.describe Refreshers::Alert do
             expect(alert_previous_subjects).to eq [[alert.id, 2]]
           end
         end
+
+        context 'when the segment is account scoped' do
+          let(:scope) { 'account' }
+
+          before do
+            fixtures.group('abc', 4).users(user1)
+            fixtures.group('xyz', 5).users(user2)
+          end
+
+          it 'populates current and previous subjects' do
+            subject
+
+            expect(alert_current_subjects).to eq [[alert.id, 4], [alert.id, 5]]
+            expect(alert_previous_subjects).to eq [[alert.id, 4], [alert.id, 5]]
+          end
+
+          context 'when a user is blacklisted' do
+            before { user1.blacklist }
+
+            it 'is omitted from the list' do
+              subject
+
+              expect(alert_current_subjects).to eq [[alert.id, 5]]
+              expect(alert_previous_subjects).to eq [[alert.id, 5]]
+            end
+          end
+
+          context 'when a group is blacklisted' do
+            before { fixtures.group('xyz').blacklist }
+
+            it 'is omitted from the list' do
+              subject
+
+              expect(alert_current_subjects).to eq [[alert.id, 4]]
+              expect(alert_previous_subjects).to eq [[alert.id, 4]]
+            end
+          end
+        end
       end
     end
   end
