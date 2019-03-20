@@ -1,16 +1,11 @@
 module Alerts
   module FormatterFactory
-    FORMATTERS = {
-      slack: {
-        realtime: SlackRealtimeFormatter,
-        daily: SlackDailyFormatter
-      }.freeze
-    }.freeze
-
     def self.create(alert)
-      FORMATTERS[alert.channel.to_sym][alert.frequency.to_sym].new
-    rescue NoMethodError
-      raise "no formatter for channel=#{alert.channel.inspect} and frequency=#{alert.frequency.inspect}"
+      if alert.channel == 'slack'
+        SlackFormatter.new(alert)
+      else
+        raise "no formatter for channel=#{alert.channel.inspect}"
+      end
     end
   end
 end

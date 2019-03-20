@@ -14,7 +14,7 @@ RSpec.describe Alerts::FormatterFactory do
         score: score,
         type: 'custom',
         scope: 'user',
-        frequency: frequency,
+        frequency: 'realtime',
         channel: channel,
         connection_authorization: connection_authorization,
         slack_channel_id: '12345',
@@ -27,20 +27,8 @@ RSpec.describe Alerts::FormatterFactory do
     context 'when channel is slack' do
       let(:channel) { 'slack' }
 
-      context 'when frequency is realtime' do
-        let(:frequency) { 'realtime' }
-
-        it 'is a realtime formatter' do
-          expect(subject).to be_a Alerts::SlackRealtimeFormatter
-        end
-      end
-
-      context 'when frequency is daily' do
-        let(:frequency) { 'daily' }
-
-        it 'is a daily summary formatter' do
-          expect(subject).to be_a Alerts::SlackDailyFormatter
-        end
+      it 'is a slack formatter' do
+        expect(subject).to be_a Alerts::SlackFormatter
       end
     end
   end
