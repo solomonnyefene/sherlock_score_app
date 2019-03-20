@@ -1,13 +1,13 @@
 module Alerts
   module SenderFactory
-    SENDERS = {
-      slack: SlackSender
-    }.freeze
-
     def self.create(alert)
-      SENDERS[alert.channel.to_sym].new(alert)
-    rescue NoMethodError
-      raise "no sender for channel=#{alert.channel.inspect}"
+      if alert.channel == 'slack'
+        api = Providers::Slack.new(alert.connection_authorization.credentials)
+        channel = alert.slack_channel_id
+        SlackSender.new(api, channel)
+      else
+        raise "no sender for channel=#{alert.channel.inspect}"
+      end
     end
   end
 end

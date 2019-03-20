@@ -1,7 +1,8 @@
 module Alerts
   class SlackSender
-    def initialize(alert)
-      @api = Providers::Slack.new(alert.connection_authorization.credentials)
+    def initialize(api, channel)
+      @api = api
+      @channel = channel
     end
 
     def send_messages(messages)

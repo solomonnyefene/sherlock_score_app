@@ -31,6 +31,7 @@ RSpec.describe Alerts::SenderFactory do
       it 'is a slack sender' do
         expect(subject).to be_a Alerts::SlackSender
         expect(subject.instance_variable_get(:@api).credentials).to eq credentials
+        expect(subject.instance_variable_get(:@channel)).to eq '12345'
       end
     end
   end
