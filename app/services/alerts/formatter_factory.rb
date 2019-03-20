@@ -3,14 +3,14 @@ module Alerts
     FORMATTERS = {
       slack: {
         realtime: SlackRealtimeFormatter,
-        daily: SlackDailySummaryFormatter
+        daily: SlackDailyFormatter
       }.freeze
     }.freeze
 
-    def self.create(channel, frequency)
-      FORMATTERS[channel.to_sym][frequency.to_sym].new
+    def self.create(alert)
+      FORMATTERS[alert.channel.to_sym][alert.frequency.to_sym].new
     rescue NoMethodError
-      raise "no formatter for channel=#{channel.inspect} and frequency=#{frequency.inspect}"
+      raise "no formatter for channel=#{alert.channel.inspect} and frequency=#{alert.frequency.inspect}"
     end
   end
 end

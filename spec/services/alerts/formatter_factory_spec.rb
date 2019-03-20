@@ -2,7 +2,27 @@ require 'rails_helper'
 
 RSpec.describe Alerts::FormatterFactory do
   describe '.create' do
-    subject { described_class.create(channel, frequency) }
+    let(:product) { create(:product) }
+    let(:score) { create(:score, product: product) }
+    let(:connection_authorization) { create(:connection_authorization, product: product, integration: 'slack') }
+
+    let(:alert) do
+      create(
+        :alert,
+        name: 'Best alert',
+        product: product,
+        score: score,
+        type: 'custom',
+        scope: 'user',
+        frequency: frequency,
+        channel: channel,
+        connection_authorization: connection_authorization,
+        slack_channel_id: '12345',
+        filter_definition: { type: 'and', operands: [{ type: 'event', event: 'visited_site' }] }
+      )
+    end
+
+    subject { described_class.create(alert) }
 
     context 'when channel is slack' do
       let(:channel) { 'slack' }
@@ -19,25 +39,8 @@ RSpec.describe Alerts::FormatterFactory do
         let(:frequency) { 'daily' }
 
         it 'is a daily summary formatter' do
-          expect(subject).to be_a Alerts::SlackDailySummaryFormatter
+          expect(subject).to be_a Alerts::SlackDailyFormatter
         end
-      end
-
-      context 'when frequency is something unsupported' do
-        let(:frequency) { 'foo' }
-
-        it 'is an error' do
-          expect { subject }.to raise_error RuntimeError, 'no formatter for channel="slack" and frequency="foo"'
-        end
-      end
-    end
-
-    context 'when channel is something unsupported' do
-      let(:channel) { 'foo' }
-      let(:frequency) { 'realtime' }
-
-      it 'is an error' do
-        expect { subject }.to raise_error RuntimeError, 'no formatter for channel="foo" and frequency="realtime"'
       end
     end
   end

@@ -1,5 +1,5 @@
 module Alerts
-  class SlackDailySummaryFormatter < SlackFormatter
+  class SlackDailyFormatter < SlackFormatter
     def format_messages(subjects)
       return [] if subjects.empty?
 

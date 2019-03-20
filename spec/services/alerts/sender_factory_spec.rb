@@ -7,7 +7,7 @@ RSpec.describe Alerts::SenderFactory do
     let(:credentials) { { 'access_token' => 'foo' } }
     let(:connection_authorization) { create(:connection_authorization, product: product, integration: 'slack', credentials: credentials) }
 
-    let!(:alert) do
+    let(:alert) do
       create(
         :alert,
         name: 'Best alert',
