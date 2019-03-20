@@ -5,7 +5,7 @@ class RefreshAlertWorker
 
   def perform(id)
     alert = Alert.find_by(id: id)
-    return unless alert&.account&.subscription&.in_good_standing?
+    return unless alert.live && alert&.account&.subscription&.in_good_standing?
 
     alert.product.query_connection do |connection|
       now = Time.now

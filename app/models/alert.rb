@@ -35,6 +35,8 @@ class Alert < ApplicationRecord
 
   validate :valid_parent_references
 
+  scope :live, -> { where(live: true) }
+
   def filter_tree
     return if filter_definition.nil?
 
