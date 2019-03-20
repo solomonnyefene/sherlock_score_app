@@ -1,0 +1,69 @@
+@import '../lib/ui_common/z_indices.scss';
+@import '../lib/ui_common/score_theme.scss';
+
+.container {
+  display: flex;
+
+  input.title {
+    font-size: 20px;
+    font-weight: 800;
+    font-weight: bold;
+    font-family: Lato, sans-serif;
+    border: none;
+    padding: 7px 0 7px 7px;
+    color: $lightTextColor;
+    background: transparent;
+    transition: background 300ms ease-in-out;
+
+    &:focus {
+      background: $white;
+    }
+  }
+
+  .extraContainer {
+    display: flex;
+  }
+
+  .edit {
+    display: flex;
+    align-items: center;
+    font-size: 14px;
+    font-weight: normal;
+    line-height: 18px;
+    margin-left: 5px;
+    cursor: pointer;
+    color: $lightTextColor;
+    opacity: 1;
+
+    i {
+      width: 18px;
+      height: 18px;
+    }
+  }
+
+  .bagdesContainer {
+    margin-left: 10px;
+
+    .badge {
+      height: 15px;
+      font-size: 12px;
+      font-weight: normal;
+      padding: 5px 10px;
+      margin-left: 10px;
+      border: 1px solid black;
+      border-radius: 3px;
+
+      &.active {
+        color: $white;
+        border-color: $primaryButton;
+        background-color: $primaryButton;
+      }
+
+      &.inactive {
+        color: $darkTextColor;
+        border-color: $darkTextColor;
+        background-color: $black05;
+      }
+    }
+  }
+}
