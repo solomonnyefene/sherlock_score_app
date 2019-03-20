@@ -149,6 +149,7 @@ class Router extends Component {
           render={props => <ConfigureDestination {...props} {...routeProps} />}
         />
         <Route
+          exact
           path="/alerts"
           render={() => <Alerts {...routeProps} />}
         />
