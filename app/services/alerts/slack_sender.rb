@@ -6,12 +6,19 @@ module Alerts
     end
 
     def send_messages(messages)
-      raise NotImplementedError
+      messages.each do |message|
+        response = @api.send_message({
+          channel: @channel,
+          text: message[:text],
+          attachments: message[:attachments]&.to_json
+        }.compact)
 
-      # TODO: avoid sending more than N messages at a time. Maybe send a sentinel message on the Nth and then bail?
+        unless response.success? && response.body[:ok]
+          raise "failed to send message to Slack: #{response.body.to_json}"
+        end
 
-      # TODO: don't suppress exceptions; we want to retry if sending fails. It's more important to ensure all
-      # alerts are sent rather than preventing double sends
+        # TODO: avoid sending more than N messages at a time.. send a sentinel message on the Nth and break?
+      end
     end
   end
 end
