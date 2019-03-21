@@ -47,7 +47,7 @@ module FilterTree
         @interval ||= if last_x_days?
                         last_n_days(last_x_days_value, timezone)
                       elsif score_lookback?
-                        last_n_days(score.lookback, timezone)
+                        last_n_days(score.lookback, timezone, include_today: true)
                       else
                         date_range_for(preset_id, timezone)
                       end

@@ -178,16 +178,16 @@ RSpec.describe FilterTree::LastActiveFilter do
                   context 'when the lookback is one day' do
                     let(:lookback) { 1 }
 
-                    it 'is a list of users that were last active yesterday' do
-                      expect(subject).to eq [1]
+                    it 'is a list of users that were last active yesterday or today' do
+                      expect(subject).to eq [1, 3]
                     end
                   end
 
                   context 'when the lookback is one week' do
                     let(:lookback) { 7 }
 
-                    it 'is a list of users that were last active in the past week' do
-                      expect(subject).to eq [1, 2]
+                    it 'is a list of users that were last active in the past week (including today)' do
+                      expect(subject).to eq [1, 2, 3]
                     end
                   end
                 end
