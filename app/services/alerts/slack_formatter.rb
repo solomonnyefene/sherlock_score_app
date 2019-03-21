@@ -21,11 +21,11 @@ module Alerts
     def format_realtime_messages(subjects)
       case @alert.type
       when 'segment'
-        segment_name = @alert.segment.name
+        segment = @alert.segment
 
         subjects.map do |subject|
           {
-            text: "#{subject_link(subject)} entered segment *#{segment_name}*"
+            text: "#{subject_link(subject)} entered #{segment.scope} segment *#{segment.name}*"
           }
         end
       else

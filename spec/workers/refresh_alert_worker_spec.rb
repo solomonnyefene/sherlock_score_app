@@ -105,7 +105,7 @@ RSpec.describe RefreshAlertWorker do
             before do
               expect(slack_api).to receive(:send_message).with(
                 channel: '12345',
-                text: "<#{app_root}/scores/#{score.id}/users/1|Foo> entered segment *Good segment*"
+                text: "<#{app_root}/scores/#{score.id}/users/1|Foo> entered user segment *Good segment*"
               ).and_return(success_response)
             end
 
@@ -128,7 +128,7 @@ RSpec.describe RefreshAlertWorker do
             it 'sends an alert to Slack' do
               expect(slack_api).to receive(:send_message).with(
                 channel: '12345',
-                text: "<#{app_root}/scores/#{score.id}/accounts/23|XYZ corp> entered segment *Good segment*"
+                text: "<#{app_root}/scores/#{score.id}/accounts/23|XYZ corp> entered account segment *Good segment*"
               ).and_return(success_response)
 
               subject

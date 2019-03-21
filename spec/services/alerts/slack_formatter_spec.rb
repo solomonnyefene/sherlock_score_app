@@ -69,10 +69,10 @@ RSpec.describe Alerts::SlackFormatter do
         it 'formats the messages' do
           expect(subject).to eq [
             {
-              text: "<https://app.sherlockscore.com/scores/#{score.id}/users/23|Foo> entered segment *Best segment*"
+              text: "<https://app.sherlockscore.com/scores/#{score.id}/users/23|Foo> entered user segment *Best segment*"
             },
             {
-              text: "<https://app.sherlockscore.com/scores/#{score.id}/users/45|Bar> entered segment *Best segment*"
+              text: "<https://app.sherlockscore.com/scores/#{score.id}/users/45|Bar> entered user segment *Best segment*"
             },
           ]
         end
@@ -97,10 +97,10 @@ RSpec.describe Alerts::SlackFormatter do
         it 'formats the messages' do
           expect(subject).to eq [
             {
-              text: "<https://app.sherlockscore.com/scores/#{score.id}/accounts/23|Foo> entered segment *Best segment*"
+              text: "<https://app.sherlockscore.com/scores/#{score.id}/accounts/23|Foo> entered account segment *Best segment*"
             },
             {
-              text: "<https://app.sherlockscore.com/scores/#{score.id}/accounts/45|1234> entered segment *Best segment*"
+              text: "<https://app.sherlockscore.com/scores/#{score.id}/accounts/45|1234> entered account segment *Best segment*"
             },
           ]
         end
