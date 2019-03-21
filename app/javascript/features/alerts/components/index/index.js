@@ -1,18 +1,12 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import find from 'lodash/find';
-import isFunction from 'lodash/isFunction';
 import { observer } from 'mobx-react';
 
-import Heading from 'components/layout/heading';
-import Loading from 'components/loading';
-import SegmentTitle from 'components/segment_title';
 import Card from 'components/card';
-import Dropdown from 'components/menu_dropdown';
-import ShowFiltersButton from 'components/show_filters_button';
+import Loading from 'components/loading';
+import PageTitle from 'components/page_title';
+import PageHeader from 'components/page_header';
 import UsersTable from 'features/users/containers/index/users_table';
-import NewContainer from 'features/segments/containers/new/new';
-import Edit from 'features/segments/containers/edit/edit';
 
 import styles from './index.scss';
 
@@ -37,24 +31,19 @@ class Index extends React.Component {
     menuOpen: true,
   };
 
-  resetState () {
-    this.setState({
-      showFilters: false,
-      showCreateSegment: false,
-    });
-  }
+  renderHeader = () => {
+    const title = (
+      <PageTitle text="Alerts" />
+    );
+
+    return (
+      <PageHeader title={title} />
+    );
+  };
 
   renderContent() {
     const {
-      showFilters,
-      showCreateSegment,
-    } = this.state;
-
-    const {
       loading,
-      segments,
-      totalCount,
-      totalActiveCount,
       selectedSegmentId,
       by,
     } = this.props;
@@ -67,30 +56,18 @@ class Index extends React.Component {
       );
     }
 
-    if (showFilters) {
-      return this.renderEdit();
-    }
-
-    if (showCreateSegment) {
-      return this.renderCreateSegment();
-    }
-
     return (
-      <React.Fragment>
-        <Card className={styles.tableCard}>
-          <UsersTable segment={selectedSegmentId} by={by} />
-        </Card>
-      </React.Fragment>
+      <Card className={styles.tableCard}>
+        <UsersTable segment={selectedSegmentId} by={by} />
+      </Card>
     );
   }
 
   render() {
     return (
-      <div>
-        <Heading>
-          Alerts
-        </Heading>
-        <div className={styles.container}>
+      <div className={styles.container}>
+        { this.renderHeader() }
+        <div className={styles.content}>
             { this.renderContent() }
         </div>
       </div>
