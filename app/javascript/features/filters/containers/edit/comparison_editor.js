@@ -2,7 +2,8 @@ import React, { Component, } from 'react';
 import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import { injectStores } from 'lib/stores';
-import { find, } from 'lodash';
+import find from 'lodash/find';
+import isNil from 'lodash/isNil';
 import ComparisonEditor from 'features/filters/components/edit/comparison_editor';
 import { NUMERIC_MODES, GROUPED_COMPARISON_MODES } from 'features/filters/constants/index';
 
@@ -51,7 +52,9 @@ class ComparisonEditorContainer extends Component {
   _handleChangeComparisonString = ({ target: { value } }) => {
     const { filter, min, max, } = this.props;
     const isNumeric = !!find(NUMERIC_MODES, { key: filter.comparisonMode })
-    const bounded = isNumeric ? this._bound(value, min, max) : value;
+    const bounded = (isNumeric && !isNil(min) && !isNil(max))
+      ? this._bound(value, min, max)
+      : value;
     const comparisonString = `${bounded}`;
 
     filter.update({ comparisonString });
