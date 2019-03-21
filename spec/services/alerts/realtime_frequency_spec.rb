@@ -57,7 +57,7 @@ RSpec.describe Alerts::RealtimeFrequency do
         {alert_id: alert.id, start_timestamp: 1_450_000_000, end_timestamp: 1_550_000_000, event: :entry, subject_id: 2},
 
         # included (single events)
-        {alert_id: alert.id, start_timestamp: 1_400_000_000, end_timestamp: 1_500_000_000, event: :entry, subject_id: 10},
+        {alert_id: alert.id, start_timestamp: 1_401_000_000, end_timestamp: 1_500_000_000, event: :entry, subject_id: 10},
         {alert_id: alert.id, start_timestamp: 1_401_000_000, end_timestamp: 1_500_000_000, event: :exit, subject_id: 20},
 
         # included (two events):
