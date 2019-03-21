@@ -15,6 +15,8 @@ module App
         active_users: mask.include?(:active_users),
         active_user_percentage: mask.include?(:active_user_percentage),
         segments: mask.include?(:segments),
+        first_seen: mask.include?(:first_seen),
+        last_seen: mask.include?(:last_seen),
         score: true,
         score_change: true,
         activation_rate: mask.include?(:activation_rate),
