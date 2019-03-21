@@ -16,7 +16,7 @@ class RefreshAlertWorker
         Refreshers::Alert.new(alert, connection, now).refresh
       end
 
-      formatter = Alerts::SlackFormatter.new(alert)
+      formatter = Alerts::SlackFormatter.new(alert, ENV['APP_ROOT'])
 
       slack_api = Providers::Slack.new(alert.connection_authorization.credentials)
       sender = Alerts::SlackSender.new(slack_api, alert.slack_channel_id)
