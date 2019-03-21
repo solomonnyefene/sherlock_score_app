@@ -31,16 +31,22 @@ class ComparisonEditorContainer extends Component {
   };
 
   static defaultProps = {
-    min: 0,
-    max: 100,
     options: GROUPED_COMPARISON_MODES,
   };
 
   _bound (value, min, max) {
     const coerced = parseInt(value, 10) || 0;
-    const bounded = Math.min(max, coerced);
 
-    return Math.max(min, bounded);
+    let bounded = coerced;
+    if(!isNil(min)) {
+      bounded = Math.min(max, coerced);
+    }
+
+    if(!isNil(max)) {
+      bounded = Math.max(min, bounded)
+    }
+
+    return bounded;
   }
 
   _handleChangeComparisonMode = ({ value }) => {
@@ -52,9 +58,7 @@ class ComparisonEditorContainer extends Component {
   _handleChangeComparisonString = ({ target: { value } }) => {
     const { filter, min, max, } = this.props;
     const isNumeric = !!find(NUMERIC_MODES, { key: filter.comparisonMode })
-    const bounded = (isNumeric && !isNil(min) && !isNil(max))
-      ? this._bound(value, min, max)
-      : value;
+    const bounded = isNumeric ? this._bound(value, min, max) : value;
     const comparisonString = `${bounded}`;
 
     filter.update({ comparisonString });
