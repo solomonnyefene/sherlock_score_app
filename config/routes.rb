@@ -53,6 +53,7 @@ Rails.application.routes.draw do
     get '/refresh-scores', to: 'tasks#refresh_scores'
     get '/refresh-connections', to: 'tasks#refresh_connections'
     get '/refresh-user-groups', to: 'tasks#refresh_user_groups'
+    get '/refresh-alerts', to: 'tasks#refresh_alerts'
     get '/received-data', to: 'tasks#received_data'
     get '/trial-expired', to: 'tasks#trial_expired'
   end

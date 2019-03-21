@@ -23,7 +23,9 @@ RSpec.describe '/app/products/:product_id/alerts' do
       name: 'My Alert',
       type: 'segment',
       scope: 'user',
-      slack_channel_id: '12345'
+      slack_channel_id: '12345',
+      refreshed_at: Time.now,
+      delivered_at: Time.now
     )
   end
 
@@ -98,7 +100,13 @@ RSpec.describe '/app/products/:product_id/alerts' do
         post "#{prefix}/alerts", params: params
 
         expect(response.status).to eq 200
-        expect(Alert.find_by(id: json[:id])).to_not be_nil
+
+        alert = Alert.find_by(id: json[:id])
+
+        expect(alert).to_not be_nil
+        expect(alert.name).to eq 'Best alert'
+        expect(alert.reload.refreshed_at).to be_nil
+        expect(alert.reload.delivered_at).to be_nil
       end
 
       context 'when there is a scope mismatch' do
@@ -118,14 +126,36 @@ RSpec.describe '/app/products/:product_id/alerts' do
         expect(response.status).to eq 200
         expect(alert.reload.name).to eq 'Cool alert'
         expect(alert.reload.live).to be true
+        expect(alert.reload.refreshed_at).to be_nil
+        expect(alert.reload.delivered_at).to_not be_nil
       end
 
       context 'when adding a filter definition' do
-        it 'works' do
-          put "#{prefix}/alerts/#{alert.id}", params: { filter_definition: { type: 'event', event: 'visited site' } }
+        before do
+          put "#{prefix}/alerts/#{alert.id}", params: { name: 'Cool alert', filter_definition: filter }
+        end
 
-          expect(response.status).to eq 200
-          expect(alert.reload.filter_definition&.symbolize_keys).to eq(type: 'event', event: 'visited site')
+        context 'when the filter is valid' do
+          let(:filter) do
+            { type: 'and', operands: [{ type: 'event', event: 'visited_site' }] }
+          end
+
+          it 'works' do
+            expect(response.status).to eq 200
+            expect(alert.reload.filter_definition&.deep_symbolize_keys).to eq filter
+          end
+        end
+
+        context 'when the filter is invalid' do
+          let(:filter) do
+            { type: 'event', event: 'visited_site' }
+          end
+
+          it 'fails' do
+            expect(response.status).to eq 400
+            expect(json).to eq(status: 400, messages: ['Filter definition is invalid: root node must be a logical operator'])
+            expect(alert.reload.name).to eq 'My Alert'
+          end
         end
       end
     end

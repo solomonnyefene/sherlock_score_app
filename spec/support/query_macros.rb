@@ -12,6 +12,9 @@ module QueryMacros
   TEST_DATABASE = ENV['MOCK_PRODUCT_DATABASE']
 
   TRUNCATE_STATEMENT = %w[
+    alert_history
+    alert_current_subjects
+    alert_previous_subjects
     event_weights
     events
     group_blacklist

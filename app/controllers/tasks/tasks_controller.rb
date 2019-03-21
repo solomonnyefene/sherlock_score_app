@@ -20,6 +20,12 @@ module Tasks
       head :accepted
     end
 
+    def refresh_alerts
+      RefreshAllAlertsWorker.perform_async
+
+      head :accepted
+    end
+
     def received_data
       ReceivedDataWorker.perform_async
 
