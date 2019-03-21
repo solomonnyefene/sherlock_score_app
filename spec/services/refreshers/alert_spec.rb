@@ -3,7 +3,7 @@ require 'rails_helper'
 RSpec.describe Refreshers::Alert do
   let(:now) { Time.now }
 
-  let(:refresher) { described_class.new(alert, connection, now: now) }
+  let(:refresher) { described_class.new(alert, connection, now) }
 
   let!(:visited_site) { fixtures.event(:visited_site) }
   let!(:ran_report) { fixtures.event(:ran_report) }
