@@ -12,7 +12,7 @@ module Alerts
     end
 
     def deliver
-      return unless @frequency.deliver?
+      return 0 unless @frequency.deliver?
 
       subjects = enrich_alert_subjects(@frequency.subjects)
 

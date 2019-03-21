@@ -31,7 +31,16 @@ class RefreshAlertWorker
                     raise "unsupported frequency: #{alert.frequency.inspect}"
                   end
 
-      Alerts::DeliveryManager.new(alert, connection, frequency, formatter, sender).deliver
+      manager = Alerts::DeliveryManager.new(alert, connection, frequency, formatter, sender)
+
+      messages_delivered = manager.deliver
+
+      if alert.type == 'segment' && messages_delivered.positive?
+        # Segments refresh less often than alerts. This is to avoid a situation where a customer
+        # gets an alert saying a user/account has entered a segment, only to login and not see them
+        # in the segment
+        RefreshSegmentWorker.perform_async(alert.segment)
+      end
 
       alert.update(delivered_at: now)
     end
