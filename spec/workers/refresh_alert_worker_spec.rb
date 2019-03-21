@@ -101,21 +101,38 @@ RSpec.describe RefreshAlertWorker do
         context 'when it is not the first run' do
           let(:refreshed_at) { now - 1 }
 
-          before do
-            expect(slack_api).to receive(:send_message).with(
-              channel: '12345',
-              text: "<#{app_root}/scores/#{score.id}/users/1|Foo> entered segment *Good segment*"
-            ).and_return(success_response)
+          context 'when the segment is user scoped' do
+            before do
+              expect(slack_api).to receive(:send_message).with(
+                channel: '12345',
+                text: "<#{app_root}/scores/#{score.id}/users/1|Foo> entered segment *Good segment*"
+              ).and_return(success_response)
+            end
+
+            it 'sends an alert to Slack' do
+              subject
+            end
+
+            it 'updates the delivered_at timestamp' do
+              subject
+
+              expect(alert.reload.delivered_at).to eq Time.at(now)
+            end
           end
 
-          it 'sends an alert to Slack' do
-            subject
-          end
+          context 'when the segment is account scoped' do
+            let(:scope) { 'account' }
 
-          it 'updates the delivered_at timestamp' do
-            subject
+            before { fixtures.group('xyz', 23).traits(name: 'XYZ corp').users(user1) }
 
-            expect(alert.reload.delivered_at).to eq Time.at(now)
+            it 'sends an alert to Slack' do
+              expect(slack_api).to receive(:send_message).with(
+                channel: '12345',
+                text: "<#{app_root}/scores/#{score.id}/accounts/23|XYZ corp> entered segment *Good segment*"
+              ).and_return(success_response)
+
+              subject
+            end
           end
         end
       end

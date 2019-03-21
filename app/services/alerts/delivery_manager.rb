@@ -2,6 +2,9 @@ module Alerts
   class DeliveryManager
     def initialize(alert, connection, frequency, formatter, sender)
       @alert = alert
+      @score = alert.score
+      @product = alert.product
+
       @connection = connection
       @frequency = frequency
       @formatter = formatter
@@ -35,6 +38,7 @@ module Alerts
 
     def enriched_users(ids)
       query.users(
+        profile_id: @score.id,
         user_id: ids,
         include: {
           id: true,
@@ -46,6 +50,7 @@ module Alerts
 
     def enriched_groups(ids)
       query.groups(
+        profile_id: @score.id,
         group_id: ids,
         include: {
           id: true,
@@ -56,7 +61,13 @@ module Alerts
     end
 
     def query
-      ::Query::Factory.new(@connection, timezone: @alert.product.timezone)
+      ::Query::Factory.new(
+        @connection,
+        name_trait: @product.display_trait,
+        name_trait_scope: @product.display_trait_scope,
+        timezone: @product.timezone,
+        activation_factory: ActivationFactory.new(@score)
+      )
     end
   end
 end
