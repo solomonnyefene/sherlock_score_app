@@ -22,7 +22,7 @@ module Alerts
         FROM alert_history
         WHERE alert_id = ?
           AND event = 'entry'
-          AND start_timestamp > ?
+          AND start_timestamp >= ?
           AND end_timestamp <= ?
         ORDER BY 1
       ), @alert.id, start.to_i, @now.to_i)

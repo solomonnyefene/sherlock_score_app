@@ -99,7 +99,7 @@ RSpec.describe RefreshAlertWorker do
         end
 
         context 'when it is not the first run' do
-          let(:refreshed_at) { now - 1 }
+          let(:refreshed_at) { now }
 
           context 'when the segment is user scoped' do
             before do
