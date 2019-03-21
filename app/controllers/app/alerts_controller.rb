@@ -30,6 +30,10 @@ module App
 
       @alert.update(update_params)
 
+      if @alert.invalid?
+        render_error status: 400, messages: @alert.errors.full_messages
+      end
+
       RefreshAlertWorker.perform_async(@alert.id)
     end
 
