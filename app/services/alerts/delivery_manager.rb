@@ -1,24 +1,21 @@
 module Alerts
   class DeliveryManager
-    def initialize(alert, connection, formatter, sender, now: nil)
+    def initialize(alert, connection, frequency, formatter, sender)
       @alert = alert
       @connection = connection
+      @frequency = frequency
       @formatter = formatter
       @sender = sender
-
-      @now = now || Time.now
     end
 
     def deliver
-      return unless should_deliver?
+      return unless @frequency.deliver?
 
-      subjects = enrich_alert_subjects(alert_subjects)
+      subjects = enrich_alert_subjects(@frequency.subjects)
 
       messages = @formatter.format_messages(subjects)
 
       @sender.send_messages(messages)
-
-      @alert.update(delivered_at: @now)
 
       # return the # of messages that were delivered
       messages.length
@@ -26,28 +23,36 @@ module Alerts
 
     private
 
-    def should_deliver?
-      case alert.frequency
-      when 'realtime'
-        true
-      when 'daily'
-        # TODO: deliver iff delivered_at was nil/yesterday AND it's past 8am (in the customer's TZ)
-        raise NotImplementedError
-      else
-        raise "unsupported alert frequency: #{alert.frequency.inspect}"
-      end
-    end
-
-    def alert_subjects
-      # TODO: select entries from the history table, between: [alert.delivered_at || alert.refreshed_at, @now]
-      raise NotImplementedError
-    end
-
     def enrich_alert_subjects(subjects)
       return [] if subjects.empty?
 
-      # TODO: run a query to select traits/calculations that'll be in the message
-      raise NotImplementedError
+      if @alert.scope == 'user'
+        enriched_users(subjects)
+      else
+        enriched_groups(subjects)
+      end
+    end
+
+    def enriched_users(ids)
+      query.users(
+        user_id: ids,
+        include: {
+          id: true,
+          tracking_id: true,
+          display_name: true
+        },
+      ).map(&:symbolize_keys)
+    end
+
+    def enriched_groups(ids)
+      query.groups(
+        group_id: ids,
+        include: {
+          id: true,
+          tracking_id: true,
+          name: true
+        },
+      ).map(&:symbolize_keys)
     end
   end
 end
