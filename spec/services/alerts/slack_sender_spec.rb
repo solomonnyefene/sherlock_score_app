@@ -1,18 +1,5 @@
 require 'rails_helper'
 
-class MockResponse
-  attr_reader :body
-
-  def initialize(success, body)
-    @success = success
-    @body = body
-  end
-
-  def success?
-    @success
-  end
-end
-
 RSpec.describe Alerts::SlackSender do
   describe '#send_messages' do
     let(:api) { double(:api) }
@@ -33,8 +20,8 @@ RSpec.describe Alerts::SlackSender do
       end
     end
 
-    let(:success_response) { MockResponse.new(true, {ok: true})}
-    let(:error_response) { MockResponse.new(true, {ok: false})}
+    let(:success_response) { mock_faraday_response(true, {ok: true})}
+    let(:error_response) { mock_faraday_response(true, {ok: false})}
 
     context 'when there is a message to send' do
       let(:messages) { [{text: 'Test message'}] }
