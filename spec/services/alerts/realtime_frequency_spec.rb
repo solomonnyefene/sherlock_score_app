@@ -28,7 +28,7 @@ RSpec.describe Alerts::RealtimeFrequency do
 
   let(:now) { 1_500_000_000 }
 
-  let(:frequency) { described_class.new(alert, connection, now) }
+  let(:frequency) { described_class.new(alert, connection, Time.at(now)) }
 
   describe '#deliver?' do
     subject { frequency.deliver? }
