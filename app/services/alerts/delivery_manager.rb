@@ -54,5 +54,9 @@ module Alerts
         },
       ).map(&:symbolize_keys)
     end
+
+    def query
+      ::Query::Factory.new(@connection, timezone: @alert.product.timezone)
+    end
   end
 end

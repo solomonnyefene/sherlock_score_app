@@ -1,0 +1,124 @@
+require 'rails_helper'
+
+RSpec.describe RefreshAlertWorker do
+  let(:app_root) { ENV['APP_ROOT'] }
+
+  let(:account) { create(:account) }
+  let!(:subscription) { create(:subscription, account: account) }
+  let(:product) { create(:product, account: account) }
+  let(:score) { create(:score, product: product) }
+  let(:credentials) { { 'access_token' => 'foo' } }
+  let(:connection_authorization) { create(:connection_authorization, product: product, integration: 'slack', credentials: credentials) }
+
+  let!(:visited_site) { fixtures.event(:visited_site) }
+
+  let(:segment) do
+    create(
+      :segment,
+      product: product,
+      score: score,
+      scope: scope,
+      name: 'Good segment',
+      filter_definition: { type: 'and', operands: [{ type: 'event', event: 'visited_site' }] }
+    )
+  end
+
+  let(:alert) do
+    create(
+      :alert,
+      name: 'Best alert',
+      product: product,
+      score: score,
+      type: 'segment',
+      segment: segment,
+      scope: scope,
+      frequency: 'realtime',
+      channel: 'slack',
+      live: live,
+      connection_authorization: connection_authorization,
+      slack_channel_id: '12345',
+      refreshed_at: refreshed_at.nil? ? nil : Time.at(refreshed_at),
+      delivered_at: delivered_at.nil? ? nil : Time.at(delivered_at)
+    )
+  end
+
+  let(:refreshed_at) { nil }
+  let(:delivered_at) { nil }
+  let(:live) { false }
+
+  let(:slack_api_class) { class_double('Providers::Slack').as_stubbed_const }
+  let(:slack_api) { double(:slack_api) }
+
+  before { allow(slack_api_class).to receive(:new).with(credentials).and_return(slack_api) }
+
+  let(:scope) { 'user' }
+
+  let!(:user1) { fixtures.user('123', 1).profiles(score.id).traits(name: 'Foo') }
+  let!(:user2) { fixtures.user('456', 2).profiles(score.id).traits(email: 'bar@gmail.com') }
+  let!(:user3) { fixtures.user('789', 3).profiles(score.id) }
+
+  let(:success_response) { mock_faraday_response(true, {ok: true})}
+
+  describe '#perform' do
+    let(:now) { 1_500_000_000 }
+
+    subject do
+      Timecop.freeze(Time.at(now)) do
+        described_class.new.perform(alert.id)
+      end
+    end
+
+    context 'when the alert is not live' do
+      it 'is a noop' do
+        expect(slack_api).to_not receive(:send_message)
+
+        subject
+      end
+    end
+
+    context 'when the alert is live' do
+      let(:live) { true }
+
+      context 'when no users match the segment' do
+        it 'is a noop' do
+          expect(slack_api).to_not receive(:send_message)
+
+          subject
+        end
+      end
+
+      context 'when a user matches the segment' do
+        before { user1.events_all_time(visited_site: 1) }
+
+        context 'when it is the first run' do
+          it 'is a noop' do
+            expect(slack_api).to_not receive(:send_message)
+
+            subject
+          end
+        end
+
+        context 'when it is not the first run' do
+          let(:refreshed_at) { now - 1 }
+
+          before do
+            expect(slack_api).to receive(:send_message).with(
+              channel: '12345',
+              text: "<#{app_root}/scores/#{score.id}/users/1|Foo> entered segment *Good segment*"
+            ).and_return(success_response)
+          end
+
+          it 'sends an alert to Slack' do
+            subject
+          end
+
+          it 'updates the delivered_at timestamp' do
+            subject
+
+            expect(alert.reload.delivered_at).to eq Time.at(now)
+          end
+        end
+      end
+    end
+  end
+end

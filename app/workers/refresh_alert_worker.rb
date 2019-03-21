@@ -5,6 +5,7 @@ class RefreshAlertWorker
 
   def perform(id)
     alert = Alert.find_by(id: id)
+
     return unless alert.live && alert&.account&.subscription&.in_good_standing?
 
     raise "unsupported channel: #{alert.channel.inspect}" unless alert.channel == 'slack'
@@ -32,7 +33,7 @@ class RefreshAlertWorker
 
       Alerts::DeliveryManager.new(alert, connection, frequency, formatter, sender).deliver
 
-      @alert.update(delivered_at: @now)
+      alert.update(delivered_at: now)
     end
   end
 end
