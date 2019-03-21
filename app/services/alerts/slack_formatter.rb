@@ -40,7 +40,7 @@ module Alerts
     def subject_link(subject)
       url = "#{@app_root}/scores/#{@alert.score_id}/#{@alert.scope}s/#{subject[:id]}"
 
-      name = subject[:display_name] || subject[:name] || subject[:tracking_id]
+      name = subject[:display_name] || subject[:name] || subject[:email] || subject[:tracking_id]
 
       "<#{url}|#{name}>"
     end
