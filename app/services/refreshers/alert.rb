@@ -2,11 +2,10 @@ module Refreshers
   class Alert
     MAX_HISTORY = 7.days
 
-    def initialize(alert, connection, now: nil)
+    def initialize(alert, connection, now)
       @alert = alert
       @connection = connection
-
-      @now = now || Time.now
+      @now = now
     end
 
     def refresh
