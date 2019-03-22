@@ -43,7 +43,6 @@ module Alerts
         include: {
           id: true,
           tracking_id: true,
-          display_name: true,
           name: true,
           email: true
         },

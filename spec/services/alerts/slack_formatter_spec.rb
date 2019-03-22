@@ -57,11 +57,11 @@ RSpec.describe Alerts::SlackFormatter do
           [
             {
               id: 23,
-              display_name: 'Foo',
+              name: 'Foo',
             },
             {
               id: 45,
-              display_name: 'Bar',
+              name: 'Bar',
             },
           ]
         end
@@ -86,10 +86,19 @@ RSpec.describe Alerts::SlackFormatter do
             {
               id: 23,
               name: 'Foo',
+              tracking_id: '1',
             },
             {
               id: 45,
-              tracking_id: '1234',
+              name: '',
+              email: 'foo@bar.com',
+              tracking_id: '2',
+            },
+            {
+              id: 67,
+              name: '',
+              email: '',
+              tracking_id: '3',
             },
           ]
         end
@@ -100,7 +109,10 @@ RSpec.describe Alerts::SlackFormatter do
               text: "<https://app.sherlockscore.com/scores/#{score.id}/accounts/23|Foo> entered account segment *Best segment*"
             },
             {
-              text: "<https://app.sherlockscore.com/scores/#{score.id}/accounts/45|1234> entered account segment *Best segment*"
+              text: "<https://app.sherlockscore.com/scores/#{score.id}/accounts/45|foo@bar.com> entered account segment *Best segment*"
+            },
+            {
+              text: "<https://app.sherlockscore.com/scores/#{score.id}/accounts/67|3> entered account segment *Best segment*"
             },
           ]
         end
