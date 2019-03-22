@@ -4,6 +4,7 @@ import cx from 'classnames';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
 import styles from './activation_item.scss';
+import xIcon from '../../../../../assets/images/x.svg';
 
 const ActivationItem = ({ condition }) => {
   const {
@@ -13,12 +14,17 @@ const ActivationItem = ({ condition }) => {
 
   const checkClasses = cx(styles.check, {
     [styles.completed]: completed,
+    [styles.incomplete]: !completed,
   });
+
+  const iconElement = completed
+    ? <FontAwesomeIcon icon="check-circle" />
+    : <img src={xIcon} />;
 
   return (
     <div className={styles.activationItem}>
       <div className={checkClasses}>
-        <FontAwesomeIcon icon={completed ? 'check-circle' : 'circle'} />
+        { iconElement }
       </div>
       <div className={styles.title}>
         { title }
