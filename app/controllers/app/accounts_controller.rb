@@ -124,13 +124,13 @@ module App
           include: {
             total_groups: true,
             active_groups: true,
-            active_groups_yesterday: true,
+            active_groups_last_period: true,
             avg_score: true,
-            avg_score_yesterday: true,
+            avg_score_last_period: true,
             avg_active_users: true,
-            avg_active_users_yesterday: true,
+            avg_active_users_last_period: true,
             avg_active_users_percentage: true,
-            avg_active_users_percentage_yesterday: true,
+            avg_active_users_percentage_last_period: true,
             avg_adoption_rate: true,
             avg_overall_adoption_rate: true
           }
