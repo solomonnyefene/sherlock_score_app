@@ -27,8 +27,10 @@ module Query
       new_users
       active_users
       active_users_yesterday
+      active_users_last_period
       active_user_percentage
       active_user_percentage_yesterday
+      active_user_percentage_last_period
       first_seen
     ].freeze
 
@@ -105,8 +107,10 @@ module Query
           new_users: false,
           active: false,
           active_users_yesterday: false,
+          active_users_last_period: false,
           active_user_percentage: false,
           active_user_percentage_yesterday: false,
+          active_user_percentage_last_period: false,
           score: false,
           score_yesterday: false,
           score_last_period: false,
@@ -176,6 +180,7 @@ module Query
       select << 'CAST(IFNULL(user_summary.profile_users, 0) AS UNSIGNED) AS profile_users' if include?(:profile_users)
       select << 'CAST(IFNULL(user_summary.active_users, 0) AS UNSIGNED) AS active_users' if include?(:active_users)
       select << 'CAST(IFNULL(user_summary.active_users_yesterday, 0) AS UNSIGNED) AS active_users_yesterday' if include?(:active_users_yesterday)
+      select << 'CAST(IFNULL(user_summary.active_users_last_period, 0) AS UNSIGNED) AS active_users_last_period' if include?(:active_users_last_period)
 
       if include?(:active_user_percentage)
         # FIXME: is this correct? or should it be compared to total_users?
@@ -184,6 +189,10 @@ module Query
       if include?(:active_user_percentage_yesterday)
         # FIXME: is this correct? or should it be compared to total_users?
         select << "IFNULL(user_summary.active_users_yesterday / user_summary.profile_users, 0.0) AS active_user_percentage_yesterday"
+      end
+      if include?(:active_user_percentage_last_period)
+        # FIXME: is this correct? or should it be compared to total_users?
+        select << "IFNULL(user_summary.active_users_last_period / user_summary.profile_users, 0.0) AS active_user_percentage_last_period"
       end
 
       select << 'IFNULL(group_calculations.score, 0.0) AS score' if include?(:score)
@@ -309,6 +318,7 @@ module Query
             new_users: include?(:new_users) || @options[:new],
             active_users: include?(:active_users, :active_user_percentage),
             active_users_yesterday: include?(:active_users_yesterday, :active_user_percentage_yesterday),
+            active_users_last_period: include?(:active_users_last_period, :active_user_percentage_last_period),
             name: user_scoped_name? && (include?(:name) || @options[:matches]),
             first_seen: include?(:first_seen)
           }
