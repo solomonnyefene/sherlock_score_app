@@ -8,7 +8,9 @@ module App
 
     EXPORT_HEADER_MAP = {
       first_seen: 'tenure',
-      last_seen: 'last_active'
+      last_seen: 'last_active',
+      group_name: 'account_name',
+      group_id: 'account_id'
     }.freeze
 
     load_resource :score, parent: true
