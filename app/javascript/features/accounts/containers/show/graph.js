@@ -78,13 +78,13 @@ export default class GraphContainer extends React.Component {
   };
 
   render() {
-    const { scoreOverTime } = this.props;
+    const { lookback, scoreOverTime } = this.props;
     const metric = METRICS[this.state.metric];
 
     let graphData;
     let score;
     let percentage;
-    let yesterday;
+    let last_period;
     let donutColor = metric.color;
 
     if (scoreOverTime) {
@@ -96,12 +96,14 @@ export default class GraphContainer extends React.Component {
         this.context.lastExport
       );
       
-      yesterday = graphData[graphData.length - 2].score;
+      last_period = graphData[graphData.length - lookback - 1].score;
 
       if (metric.getMetricColor) {
         donutColor = metric.getMetricColor(score);
       }
     }
+
+    const period = lookback > 1 ? `${lookback} days ago` : 'yesterday';
 
     return (
       <React.Fragment>
@@ -124,7 +126,7 @@ export default class GraphContainer extends React.Component {
                 />
               </div>
               <div className={styles.numberWrapper}>
-                <Delta current={score} previous={yesterday} />
+                <Delta current={score} previous={last_period} period={period} />
               </div>
             </div>
           </div>

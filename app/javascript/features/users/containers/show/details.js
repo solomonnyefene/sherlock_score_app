@@ -116,7 +116,7 @@ export default class UserDetails extends Component {
         </div>
         <div className={styles.right}>
           <Card className={styles.chartCard}>
-            <Graph scoreOverTime={scoreOverTime} score={score} />
+            <Graph scoreOverTime={scoreOverTime} score={score} lookback={this.props.scoresStore.currentScore.lookback} />
           </Card>
           <Card className={styles.tableCard}>
             <ActivityTable id={id} scope="users" />

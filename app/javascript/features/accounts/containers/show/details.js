@@ -117,6 +117,7 @@ export default class AccountDetails extends Component {
             <Graph
               id={id}
               scoreOverTime={scoreOverTime}
+              lookback={this.props.scoresStore.currentScore.lookback}
             />
           </Card>
           <Card className={styles.tableCard}>
