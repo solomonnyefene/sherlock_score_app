@@ -143,6 +143,15 @@ class UsersTable extends React.Component {
         accessor: row => row.adoption_rate_overall,
         render: ({ row }) => percentage(Number(row.adoption_rate_overall)),
       },
+      {
+        id: 'group_name',
+        name: 'Account',
+        type: 'normal',
+        width: 180,
+        show: cols && cols.indexOf('group_name') !== -1,
+        group: 'sherlock',
+        accessor: row => row.group_name
+      },
     ];
   };
 
