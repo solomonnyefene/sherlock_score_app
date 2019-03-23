@@ -164,6 +164,33 @@ RSpec.describe Query::Users do
         ]
       end
     end
+
+    context 'when the group name is group-scoped' do
+      let(:scope) { 'group' }
+
+      before do
+        fixtures.group('abc').users(user1).traits(account_name: 'Foo Inc')
+        # user2 isn't part of a group
+        fixtures.group('xyz').users(user3)
+      end
+
+      it 'loads the group name from group traits' do
+        expect(subject).to eq [
+          {
+            id: 1,
+            group_name: 'Foo Inc'
+          },
+          {
+            id: 2,
+            group_name: nil
+          },
+          {
+            id: 3,
+            group_name: nil
+          },
+        ]
+      end
+    end
   end
 
   # these tests have been ported from the legacy reporting layer

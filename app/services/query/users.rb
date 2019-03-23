@@ -314,7 +314,7 @@ module Query
         joins << trait_join(:user, 'created_at', as: :created_at_trait)
       end
 
-      if @options[:group_id] || include?(:group_id)
+      if @options[:group_id] || include?(:group_id) || (include?(:group_name) && @options[:name_trait_scope] == :group)
         joins << 'LEFT JOIN user_groups ON user_groups.user_id = users.id'
       end
 
@@ -322,7 +322,13 @@ module Query
         if @options[:name_trait_scope] == :user
           joins << trait_join(:user, @options[:name_trait], as: :group_name)
         else
-          raise NotImplementedError
+          @args << @options[:name_trait]
+          joins << %(
+            LEFT JOIN group_trait_values group_name_values
+              ON group_name_values.trait_id = (SELECT id FROM group_traits WHERE name = ?)
+              AND group_name_values.group_id = user_groups.group_id
+            LEFT JOIN trait_values group_name ON group_name.id = group_name_values.last_value_id
+          )
         end
       end
 
