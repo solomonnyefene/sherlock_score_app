@@ -141,6 +141,7 @@ module Query
       end
 
       if include?(:name)
+        raise 'missing name trait' unless @options[:name_trait]
         raise 'missing name trait scope' unless @options[:name_trait_scope]
         scope = @options[:name_trait_scope] = @options[:name_trait_scope].to_sym
         raise 'invalid name trait scope' unless %i[user group].include?(scope)

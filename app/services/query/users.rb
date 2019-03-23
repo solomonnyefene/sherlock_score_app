@@ -78,6 +78,10 @@ module Query
         # The trait to use when determining the user's name
         user_name_trait: 'name',
 
+        # The trait to use when determining the group's name
+        name_trait: nil,
+        name_trait_scope: nil, # user/group
+
         # Match users with a tracking ID, name or email that matches this search term
         matches: nil,
 
@@ -102,6 +106,7 @@ module Query
           email: false,
           display_name: false,
           group_id: false,
+          group_name: false,
           segments: false,
           scoring_profile_events: false,
           overall_scored_events: false,
@@ -137,6 +142,13 @@ module Query
 
       if include?(:activation_steps, :activation_rate)
         raise 'an activation factory is required' unless @options[:activation_factory]
+      end
+
+      if include?(:group_name)
+        raise 'missing name trait' unless @options[:name_trait]
+        raise 'missing name trait scope' unless @options[:name_trait_scope]
+        scope = @options[:name_trait_scope] = @options[:name_trait_scope].to_sym
+        raise 'invalid name trait scope' unless %i[user group].include?(scope)
       end
 
       if @options[:traits]
@@ -196,6 +208,7 @@ module Query
       end
 
       select << 'user_groups.group_id' if include?(:group_id)
+      select << 'group_name.value AS group_name' if include?(:group_name)
 
       select << 'user_segments.segments' if include?(:segments)
 
@@ -301,8 +314,22 @@ module Query
         joins << trait_join(:user, 'created_at', as: :created_at_trait)
       end
 
-      if @options[:group_id] || include?(:group_id)
+      if @options[:group_id] || include?(:group_id) || (include?(:group_name) && @options[:name_trait_scope] == :group)
         joins << 'LEFT JOIN user_groups ON user_groups.user_id = users.id'
+      end
+
+      if include?(:group_name)
+        if @options[:name_trait_scope] == :user
+          joins << trait_join(:user, @options[:name_trait], as: :group_name)
+        else
+          @args << @options[:name_trait]
+          joins << %(
+            LEFT JOIN group_trait_values group_name_values
+              ON group_name_values.trait_id = (SELECT id FROM group_traits WHERE name = ?)
+              AND group_name_values.group_id = user_groups.group_id
+            LEFT JOIN trait_values group_name ON group_name.id = group_name_values.last_value_id
+          )
+        end
       end
 
       if include?(:segments)
