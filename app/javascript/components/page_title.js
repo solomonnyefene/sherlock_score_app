@@ -15,6 +15,7 @@ class PageTitle extends Component {
     onEnter: PropTypes.func,
     onChange: PropTypes.func,
     editable: PropTypes.bool,
+    small: PropTypes.bool,
     badges: PropTypes.arrayOf(PropTypes.shape({
       text: PropTypes.string.isRequired,
       type: PropTypes.oneOf(BADGE_TYPES),
@@ -27,6 +28,7 @@ class PageTitle extends Component {
     onEnter: noop,
     onChange: noop,
     editable: false,
+    small: false,
     badges: [],
   };
 
@@ -85,13 +87,22 @@ class PageTitle extends Component {
 
     const {
       text,
+      small,
       editable,
     } = this.props;
+
+    const style = {
+      width,
+    };
+
+    if (small) {
+      style.fontSize = '16px';
+    }
 
     return (
       <input
         value={text}
-        style={{ width }}
+        style={style}
         className={styles.title}
         ref={this.inputRef}
         disabled={!editable}
