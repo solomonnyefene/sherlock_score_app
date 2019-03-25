@@ -13,25 +13,8 @@ class Alerts extends Collection {
   }
 
   @action.bound
-  loadEvents() {
+  loadAlerts() {
     return this.load();
-  }
-
-  findByName (name) {
-    return this.items.find(alert => alert.name === name);
-  }
-
-  getEvent (id) {
-    return this.get(id);
-  }
-
-  getUnweighted (weighted) {
-    return this.items.filter(alert => !weighted.includes(alert));
-  }
-
-  @computed
-  get alphabetize () {
-    return orderBy(this.items, alert => alert.name.toLowerCase(), 'asc');
   }
 }
 
