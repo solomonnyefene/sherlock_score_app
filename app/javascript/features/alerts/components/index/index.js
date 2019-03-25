@@ -2,13 +2,47 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { observer } from 'mobx-react';
 
+import styles from './index.scss';
 import Card from 'components/card';
-import Loading from 'components/loading';
+import Button from 'components/button';
 import PageTitle from 'components/page_title';
 import PageHeader from 'components/page_header';
-import UsersTable from 'features/users/containers/index/users_table';
+import AlertsTable from 'features/alerts/containers/index/alerts_table';
 
-import styles from './index.scss';
+const DATA = [
+  {
+    name: 'New user enterprise accounts',
+    status: 'live',
+    channel: {
+      type: 'slack',
+      label: '#salesalert',
+    },
+    trigger: {
+      type: 'segment',
+      label: 'New user',
+    },
+    frequency: {
+      type: 'realtime',
+      label: 'Real-time',
+    },
+  },
+  {
+    name: 'Low score paid accounts',
+    status: 'paused',
+    channel: {
+      type: 'slack',
+      label: '#salesalert',
+    },
+    trigger: {
+      type: 'segment',
+      label: 'New user',
+    },
+    frequency: {
+      type: 'realtime',
+      label: 'Real-time',
+    },
+  },
+];
 
 @observer
 class Index extends React.Component {
@@ -31,34 +65,45 @@ class Index extends React.Component {
     menuOpen: true,
   };
 
+  renderNewAlertButton = () => {
+    return (
+      <Button
+        children="+ New alert"
+        className={styles.newAlertButton}
+      />
+    );
+  };
+
   renderHeader = () => {
+    const actions = [
+      this.renderNewAlertButton(),
+    ];
+
     const title = (
-      <PageTitle text="Alerts" />
+      <PageTitle
+        text="Alerts"
+      />
     );
 
     return (
-      <PageHeader title={title} />
+      <PageHeader
+        title={title}
+        actions={actions}
+      />
     );
   };
 
   renderContent() {
     const {
       loading,
-      selectedSegmentId,
-      by,
     } = this.props;
-
-    if (loading) {
-      return (
-        <div className={styles.loadingContainer}>
-          <Loading />
-        </div>
-      );
-    }
 
     return (
       <Card className={styles.tableCard}>
-        <UsersTable segment={selectedSegmentId} by={by} />
+        <AlertsTable
+          data={DATA}
+          loading={loading}
+        />
       </Card>
     );
   }

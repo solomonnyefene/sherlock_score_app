@@ -1,3 +1,5 @@
+@import "../../../../lib/ui_common/score_theme.scss";
+
 .container {
   margin: 30px;
 }
@@ -10,11 +12,8 @@
   margin: 0;
 }
 
-.loadingContainer {
-  padding-top: 20px;
-
-  img {
-    margin: 0 auto;
-    display: block;
-  }
+.newAlertButton {
+  padding: 20px;
+  color: black;
+  background-color: $passive;
 }
