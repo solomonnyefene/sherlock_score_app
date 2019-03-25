@@ -11,6 +11,7 @@ import AlertsTable from 'features/alerts/containers/index/alerts_table';
 
 const DATA = [
   {
+    id: 1,
     name: 'New user enterprise accounts',
     status: 'live',
     channel: {
@@ -27,6 +28,7 @@ const DATA = [
     },
   },
   {
+    id: 2,
     name: 'Low score paid accounts',
     status: 'paused',
     channel: {

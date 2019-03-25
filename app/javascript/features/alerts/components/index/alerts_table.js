@@ -2,6 +2,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { observer } from 'mobx-react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import noop from 'lodash/noop';
 import upperFirst from 'lodash/upperFirst';
 
 import styles from './alerts_table.scss';
@@ -23,101 +24,111 @@ const getIcon = type => {
   }
 }
 
-const COLUMNS = [
-  {
-    id: 'name',
-    name: 'Name',
-    type: 'title',
-    width: 400,
-    show: true,
-    accessor: row => row.name,
-    render: ({ row: { _original } }) => {
-      const { name, status } = _original;
-
-      const badges = [
-        {
-          text: upperFirst(status),
-          type: `${status === 'live' ? '' : 'in'}active`,
-        },
-      ];
-
-      return (
-        <PageTitle
-          small
-          text={name}
-          badges={badges}
-        />
-      );
-    },
-  },
-  {
-    id: 'channel',
-    name: 'Channel',
-    type: 'icontext',
-    width: 200,
-    show: true,
-    accessor: row => row.name,
-    render: ({ row: { _original } }) => {
-      const { channel: { type, label } } = _original;
-      const icon = <FontAwesomeIcon icon={getIcon(type)} />;
-
-      return (
-        <IconText
-          text={label}
-          icon={icon}
-        />
-      );
-    },
-  },
-  {
-    id: 'trigger',
-    name: 'Trigger',
-    type: 'icontext',
-    width: 200,
-    show: true,
-    accessor: row => row.trigger.label,
-    render: ({ row: { _original } }) => {
-      const { trigger: { type, label } } = _original;
-      const icon = <FontAwesomeIcon icon={getIcon(type)} />;
-
-      return (
-        <IconText
-          text={label}
-          icon={icon}
-        />
-      );
-    },
-  },
-  {
-    id: 'frequency',
-    name: 'Frequency',
-    type: 'icontext',
-    width: 200,
-    show: true,
-    accessor: row => row.frequency.label,
-    render: ({ row: { _original } }) => {
-      const { frequency: { type, label } } = _original;
-      const icon = <FontAwesomeIcon icon={getIcon(type)} />;
-
-      return (
-        <IconText
-          text={label}
-          icon={icon}
-        />
-      );
-    },
-  },
-];
-
 @observer
 class AlertsTable extends React.Component {
   static propTypes = {
     alerts: PropTypes.array.isRequired,
+    onClickItem: PropTypes.func,
     loading: PropTypes.bool,
   };
 
   static defaultProps = {
-    loading: false
+    loading: false,
+    onClickItem: noop,
+  };
+
+  getColumns = () => {
+    const {
+      onClickItem,
+    } = this.props;
+
+    return [
+      {
+        id: 'name',
+        name: 'Name',
+        type: 'title',
+        width: 400,
+        show: true,
+        accessor: row => row.name,
+        render: ({ row: { _original } }) => {
+          const { id, name, status } = _original;
+    
+          const badges = [
+            {
+              text: upperFirst(status),
+              type: `${status === 'live' ? '' : 'in'}active`,
+            },
+          ];
+    
+          return (
+            <div onClick={() => onClickItem(id)}>
+              <PageTitle
+                small
+                text={name}
+                badges={badges}
+              />
+            </div>
+          );
+        },
+      },
+      {
+        id: 'channel',
+        name: 'Channel',
+        type: 'icontext',
+        width: 200,
+        show: true,
+        accessor: row => row.name,
+        render: ({ row: { _original } }) => {
+          const { channel: { type, label } } = _original;
+          const icon = <FontAwesomeIcon icon={getIcon(type)} />;
+    
+          return (
+            <IconText
+              text={label}
+              icon={icon}
+            />
+          );
+        },
+      },
+      {
+        id: 'trigger',
+        name: 'Trigger',
+        type: 'icontext',
+        width: 200,
+        show: true,
+        accessor: row => row.trigger.label,
+        render: ({ row: { _original } }) => {
+          const { trigger: { type, label } } = _original;
+          const icon = <FontAwesomeIcon icon={getIcon(type)} />;
+    
+          return (
+            <IconText
+              text={label}
+              icon={icon}
+            />
+          );
+        },
+      },
+      {
+        id: 'frequency',
+        name: 'Frequency',
+        type: 'icontext',
+        width: 200,
+        show: true,
+        accessor: row => row.frequency.label,
+        render: ({ row: { _original } }) => {
+          const { frequency: { type, label } } = _original;
+          const icon = <FontAwesomeIcon icon={getIcon(type)} />;
+    
+          return (
+            <IconText
+              text={label}
+              icon={icon}
+            />
+          );
+        },
+      },
+    ];
   };
 
   render () {
@@ -143,7 +154,7 @@ class AlertsTable extends React.Component {
         <Table
           data={alerts}
           total={length}
-          columns={COLUMNS}
+          columns={this.getColumns()}
           sortable={false}
           showPagination={false}
           pageSize={length}

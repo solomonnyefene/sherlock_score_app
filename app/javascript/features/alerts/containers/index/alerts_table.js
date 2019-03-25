@@ -18,6 +18,10 @@ class AlertsTableContainer extends React.Component {
     loading: false,
   };
 
+  onClickItem = id => {
+    this.props.history.push(`/alerts/${id}`);
+  }
+
   render () {
     const {
       data,
@@ -28,6 +32,7 @@ class AlertsTableContainer extends React.Component {
       <AlertsTable
         alerts={data}
         loading={loading}
+        onClickItem={this.onClickItem}
       />
     );
   }
