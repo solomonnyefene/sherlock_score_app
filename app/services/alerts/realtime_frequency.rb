@@ -15,8 +15,6 @@ module Alerts
 
       raise RuntimeError if start.nil?
 
-      # FIXME: add leeway to the start timestamp?
-
       results = @connection.query(%(
         SELECT DISTINCT subject_id
         FROM alert_history

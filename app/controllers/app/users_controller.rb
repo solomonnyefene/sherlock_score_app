@@ -17,6 +17,8 @@ module App
         display_name: true,
         score: true,
         score_change: true,
+        group_name: mask.include?(:group_name),
+        group_id: mask.include?(:group_name), # not a typo; this is so we can turn the name into a link
         first_seen: mask.include?(:first_seen),
         last_seen: mask.include?(:last_seen),
         adoption_rate_recent: mask.include?(:adoption_rate_recent),

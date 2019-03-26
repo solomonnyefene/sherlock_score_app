@@ -17,18 +17,16 @@ const path = ({ scoresStore, order, by = 'score', limit, offset, segment, accoun
   let url = `/app/scores/${scoresStore.currentScoreId}/`;
   url += account ? `accounts/${account}/users` : 'users';
   url += segment ? `?segment=${segment}&` : '?';
-  const selectedTraits = JSON.parse(localStorage.getItem('user_traits')) || [];
-  if(selectedTraits.indexOf(by) === -1) {
-    by = 'score';
-  }
-  
-  url += `order=${order}&by=${by}&limit=${limit}&offset=${offset}`;
 
   let cols = JSON.parse(localStorage.getItem('user_traits'));
-
   if (isNil(cols)) {
     cols = ['display_name', 'score', 'score_change', 'activation_rate', 'first_seen', 'last_seen'];
   }
+  if (cols.indexOf(by) === -1) {
+    by = 'score';
+  }
+
+  url += `order=${order}&by=${by}&limit=${limit}&offset=${offset}`;
 
   const traits = cols.reduce((finalString, currentCol) => (
     startsWith(currentCol, 'user_trait_')
