@@ -51,12 +51,12 @@ class AlertsTable extends React.Component {
         show: true,
         accessor: row => row.name,
         render: ({ row: { _original } }) => {
-          const { id, name, status } = _original;
+          const { id, name, live } = _original;
     
           const badges = [
             {
-              text: upperFirst(status),
-              type: `${status === 'live' ? '' : 'in'}active`,
+              text: live ? 'Live' : 'Paused',
+              type: `${live ? '' : 'in'}active`,
             },
           ];
     
