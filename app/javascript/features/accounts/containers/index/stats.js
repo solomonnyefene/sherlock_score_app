@@ -91,7 +91,7 @@ export default class StatsContainer extends React.Component {
         color: theme.darkTextColor,
         subtitle: segment && !isNil(all_active_accounts) &&
           `of ${this.toNumeric(all_active_accounts)} active accounts`,
-        deltaLabel
+        deltaLabel,
       },
       {
         name: 'Total accounts',
@@ -116,7 +116,7 @@ export default class StatsContainer extends React.Component {
           : last(colors),
         subtitle: segment && !isNil(all_avg_score) &&
           `vs ${this.toRound(all_avg_score)} all accounts average`,
-        deltaLabel
+        deltaLabel,
       }
     ];
 
@@ -132,7 +132,7 @@ export default class StatsContainer extends React.Component {
           `vs ${
             this.toPercentage(all_avg_active_users_percent)
           } all accounts average`,
-        deltaLabel
+        deltaLabel,
       },
       {
         name: 'Average number of active users',
@@ -143,7 +143,7 @@ export default class StatsContainer extends React.Component {
         color: theme.deepLilac,
         subtitle: segment && !isNil(all_avg_active_users) &&
           `vs ${this.toRoundNum(all_avg_active_users)} all accounts average`,
-        deltaLabel
+        deltaLabel,
       },
       {
         name: `Average ${lookback}-day adoption`,

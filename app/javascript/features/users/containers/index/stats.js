@@ -78,7 +78,7 @@ export default class StatsContainer extends React.Component {
         color: theme.darkTextColor,
         subtitle: segment && !isNil(all_active_users) &&
           `vs ${this.toNumeric(all_active_users)} all active users`,
-        deltaLabel
+        deltaLabel,
       },
       {
         name: 'Total users',
@@ -103,7 +103,7 @@ export default class StatsContainer extends React.Component {
           : last(colors),
         subtitle: segment && !isNil(all_avg_score) &&
           `vs ${this.toRound(all_avg_score)} all users average`,
-        deltaLabel
+        deltaLabel,
       },
     ];
 
