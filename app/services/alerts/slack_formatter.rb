@@ -35,7 +35,21 @@ module Alerts
     end
 
     def format_daily_message(subjects)
-      raise NotImplementedError
+      return [] if subjects.empty?
+
+      case @alert.type
+      when 'segment'
+        segment = @alert.segment
+
+        [
+          {
+            text: "#{subjects.length} #{segment.scope.pluralize(subjects.length)} entered segment *#{segment.name}*",
+            attachments: [subject_list_card(subjects)]
+          }
+        ]
+      else
+        raise "unsupported alert type: #{@alert.type}"
+      end
     end
 
     def user_card(subject)
@@ -65,6 +79,10 @@ module Alerts
       end
 
       attachment(lines)
+    end
+
+    def subject_list_card(subjects)
+      attachment(subjects.map { |subject| subject_link(subject) })
     end
 
     def score(value)

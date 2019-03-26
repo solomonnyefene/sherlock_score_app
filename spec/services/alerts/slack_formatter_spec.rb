@@ -196,5 +196,105 @@ RSpec.describe Alerts::SlackFormatter do
         end
       end
     end
+
+    context 'when the frequency is daily' do
+      let(:frequency) { 'daily' }
+
+      context 'when the alert is type = segment' do
+        context 'when messages is empty' do
+          let(:messages) { [] }
+
+          it 'is empty' do
+            expect(subject).to eq []
+          end
+        end
+
+        context 'when the segment is user scoped' do
+          let(:scope) { 'user' }
+
+          let(:messages) do
+            [
+              {
+                id: 45,
+                name: 'Bar',
+                score: 0.375,
+                score_change: 0.25
+              }
+            ]
+          end
+
+          it 'formats the messages' do
+            expect(subject).to eq [
+              {
+                text: "1 user entered segment *Best segment*",
+                attachments: [
+                  {
+                    fallback: 'Upgrade your Slack client to use messages like these.',
+                    color: '#3686E6',
+                    text: "<https://app.sherlockscore.com/scores/#{score.id}/users/45|Bar>",
+                    mrkdwn: true,
+                    mrkdwn_in: %w[text],
+                  }
+                ]
+              }
+            ]
+          end
+        end
+
+        context 'when the segment is account scoped' do
+          let(:scope) { 'account' }
+
+          let(:messages) do
+            [
+              {
+                id: 23,
+                name: 'Foo',
+                score: 0.25,
+                active_users: 3,
+                total_users: 5
+              },
+              {
+                id: 45,
+                name: '',
+                tracking_id: '2',
+                score: 0.375,
+                score_change: 0.125,
+                active_users: 1,
+                total_users: 2
+              },
+              {
+                id: 67,
+                name: 'Bar',
+                score: 0.5,
+                score_change: -0.125,
+                active_users: 4,
+                total_users: 6
+              }
+            ]
+          end
+
+          it 'formats the messages' do
+            expect(subject).to eq [
+              {
+                text: "3 accounts entered segment *Best segment*",
+                attachments: [
+                  {
+                    fallback: 'Upgrade your Slack client to use messages like these.',
+                    color: '#3686E6',
+                    text: [
+                      "<https://app.sherlockscore.com/scores/#{score.id}/accounts/23|Foo>",
+                      "<https://app.sherlockscore.com/scores/#{score.id}/accounts/45|2>",
+                      "<https://app.sherlockscore.com/scores/#{score.id}/accounts/67|Bar>"
+                    ].join("\n"),
+                    mrkdwn: true,
+                    mrkdwn_in: %w[text],
+                  }
+                ]
+              }
+            ]
+          end
+        end
+      end
+    end
   end
 end
