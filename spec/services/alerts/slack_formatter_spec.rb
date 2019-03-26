@@ -57,11 +57,17 @@ RSpec.describe Alerts::SlackFormatter do
           [
             {
               id: 23,
-              name: 'Foo',
+              name: '',
+              score: 0.25,
+              email: 'foo@example.com',
+              group_name: 'Example',
+              group_id: 123
             },
             {
               id: 45,
               name: 'Bar',
+              score: 0.375,
+              score_change: 0.25
             },
           ]
         end
@@ -69,10 +75,32 @@ RSpec.describe Alerts::SlackFormatter do
         it 'formats the messages' do
           expect(subject).to eq [
             {
-              text: "<https://app.sherlockscore.com/scores/#{score.id}/users/23|Foo> entered user segment *Best segment*"
+              text: "<https://app.sherlockscore.com/scores/#{score.id}/users/23|foo@example.com> entered segment *Best segment*",
+              attachments: [
+                {
+                  fallback: 'Upgrade your Slack client to use messages like these.',
+                  color: '#3686E6',
+                  text: [
+                    '*User score:* 25.0 (0.0)',
+                    '*Email address:* foo@example.com',
+                    "*Account name:* <https://app.sherlockscore.com/scores/#{score.id}/accounts/123|Example>"
+                  ].join("\n"),
+                  mrkdwn: true,
+                  mrkdwn_in: %w[text],
+                }
+              ]
             },
             {
-              text: "<https://app.sherlockscore.com/scores/#{score.id}/users/45|Bar> entered user segment *Best segment*"
+              text: "<https://app.sherlockscore.com/scores/#{score.id}/users/45|Bar> entered segment *Best segment*",
+              attachments: [
+                {
+                  fallback: 'Upgrade your Slack client to use messages like these.',
+                  color: '#3686E6',
+                  text: '*User score:* 37.5 (+25.0)',
+                  mrkdwn: true,
+                  mrkdwn_in: %w[text],
+                }
+              ]
             },
           ]
         end
@@ -86,19 +114,26 @@ RSpec.describe Alerts::SlackFormatter do
             {
               id: 23,
               name: 'Foo',
-              tracking_id: '1',
+              score: 0.25,
+              active_users: 3,
+              total_users: 5
             },
             {
               id: 45,
               name: '',
-              email: 'foo@bar.com',
               tracking_id: '2',
+              score: 0.375,
+              score_change: 0.125,
+              active_users: 1,
+              total_users: 2
             },
             {
               id: 67,
-              name: '',
-              email: '',
-              tracking_id: '3',
+              name: 'Bar',
+              score: 0.5,
+              score_change: -0.125,
+              active_users: 4,
+              total_users: 6
             },
           ]
         end
@@ -106,13 +141,52 @@ RSpec.describe Alerts::SlackFormatter do
         it 'formats the messages' do
           expect(subject).to eq [
             {
-              text: "<https://app.sherlockscore.com/scores/#{score.id}/accounts/23|Foo> entered account segment *Best segment*"
+              text: "<https://app.sherlockscore.com/scores/#{score.id}/accounts/23|Foo> entered segment *Best segment*",
+              attachments: [
+                {
+                  fallback: 'Upgrade your Slack client to use messages like these.',
+                  color: '#3686E6',
+                  text: [
+                    '*Account score:* 25.0 (0.0)',
+                    '*Active users:* 3',
+                    '*Total users:* 5'
+                  ].join("\n"),
+                  mrkdwn: true,
+                  mrkdwn_in: %w[text],
+                }
+              ]
             },
             {
-              text: "<https://app.sherlockscore.com/scores/#{score.id}/accounts/45|foo@bar.com> entered account segment *Best segment*"
+              text: "<https://app.sherlockscore.com/scores/#{score.id}/accounts/45|2> entered segment *Best segment*",
+              attachments: [
+                {
+                  fallback: 'Upgrade your Slack client to use messages like these.',
+                  color: '#3686E6',
+                  text: [
+                    '*Account score:* 37.5 (+12.5)',
+                    '*Active users:* 1',
+                    '*Total users:* 2'
+                  ].join("\n"),
+                  mrkdwn: true,
+                  mrkdwn_in: %w[text],
+                }
+              ]
             },
             {
-              text: "<https://app.sherlockscore.com/scores/#{score.id}/accounts/67|3> entered account segment *Best segment*"
+              text: "<https://app.sherlockscore.com/scores/#{score.id}/accounts/67|Bar> entered segment *Best segment*",
+              attachments: [
+                {
+                  fallback: 'Upgrade your Slack client to use messages like these.',
+                  color: '#3686E6',
+                  text: [
+                    '*Account score:* 50.0 (-12.5)',
+                    '*Active users:* 4',
+                    '*Total users:* 6'
+                  ].join("\n"),
+                  mrkdwn: true,
+                  mrkdwn_in: %w[text],
+                }
+              ]
             },
           ]
         end
