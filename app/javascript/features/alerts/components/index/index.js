@@ -1,6 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { observer } from 'mobx-react';
+import map from 'lodash/map';
 
 import styles from './index.scss';
 import Card from 'components/card';
@@ -49,22 +50,50 @@ const DATA = [
 @observer
 class Index extends React.Component {
   static propTypes = {
-    segments: PropTypes.array,
-    selectedSegmentId: PropTypes.number,
-    total: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+    alerts: PropTypes.array,
     loading: PropTypes.bool,
-    onSelectSegment: PropTypes.func,
-    onCreateSegment: PropTypes.func,
-    onDeleteSegment: PropTypes.func,
-    onClickActivationSettings: PropTypes.func,
-    hasActivation: PropTypes.bool,
   };
 
   state = {
-    showFilters: false,
-    showCreateSegment: false,
-    hasActivation: false,
-    menuOpen: true,
+    alerts: [],
+    loading: false,
+  };
+
+  mapAlerts = () => {
+    const {
+      alerts,
+    } = this.props;
+
+    return map(alerts, alert => {
+      const {
+        id,
+        name,
+        live,
+        type,
+        channel,
+        frequency,
+        segment_id,
+        slack_channel_id,
+      } = alert;
+
+      return {
+        id,
+        name,
+        live,
+        channel: {
+          type: channel,
+          label: channel === 'slack' ? `#${slack_channel_id}` : '',
+        },
+        trigger: {
+          type,
+          label: segment_id,
+        },
+        frequency: {
+          type: frequency,
+          label: frequency,
+        },
+      };
+    });
   };
 
   renderNewAlertButton = () => {
@@ -100,10 +129,12 @@ class Index extends React.Component {
       loading,
     } = this.props;
 
+    const alerts = this.mapAlerts();
+
     return (
       <Card className={styles.tableCard}>
         <AlertsTable
-          data={DATA}
+          data={alerts}
           loading={loading}
         />
       </Card>
