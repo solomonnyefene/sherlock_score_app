@@ -44,7 +44,11 @@ module Alerts
           id: true,
           tracking_id: true,
           name: true,
-          email: true
+          email: true,
+          group_name: true,
+          group_id: true,
+          score: true,
+          score_change: true
         },
       ).map(&:symbolize_keys)
     end
@@ -56,7 +60,11 @@ module Alerts
         include: {
           id: true,
           tracking_id: true,
-          name: true
+          name: true,
+          score: true,
+          score_change: true,
+          total_users: true,
+          active_users: true
         },
       ).map(&:symbolize_keys)
     end

@@ -88,7 +88,7 @@ RSpec.describe RefreshAlertWorker do
       end
 
       context 'when a user matches the segment' do
-        before { user1.events_all_time(visited_site: 1) }
+        before { user1.events_all_time(visited_site: 1).calculations(score.id, score: 0.5, score_change: 0.25) }
 
         context 'when it is the first run' do
           it 'is a noop' do
@@ -105,7 +105,16 @@ RSpec.describe RefreshAlertWorker do
             before do
               expect(slack_api).to receive(:send_message).with(
                 channel: '12345',
-                text: "<#{app_root}/scores/#{score.id}/users/1|Foo> entered user segment *Good segment*"
+                text: "<#{app_root}/scores/#{score.id}/users/1|Foo> entered segment *Good segment*",
+                attachments: [
+                  {
+                    fallback: 'Upgrade your Slack client to use messages like these.',
+                    color: '#3686E6',
+                    text: '*User score:* 50.0 (+25.0)',
+                    mrkdwn: true,
+                    mrkdwn_in: %w[text],
+                  }
+                ].to_json
               ).and_return(success_response)
             end
 
@@ -123,12 +132,25 @@ RSpec.describe RefreshAlertWorker do
           context 'when the segment is account scoped' do
             let(:scope) { 'account' }
 
-            before { fixtures.group('xyz', 23).traits(name: 'XYZ corp').users(user1) }
+            before { fixtures.group('xyz', 23).traits(name: 'XYZ corp').users(user1).calculations(score.id, score: 0.375) }
 
             it 'sends an alert to Slack' do
               expect(slack_api).to receive(:send_message).with(
                 channel: '12345',
-                text: "<#{app_root}/scores/#{score.id}/accounts/23|XYZ corp> entered account segment *Good segment*"
+                text: "<#{app_root}/scores/#{score.id}/accounts/23|XYZ corp> entered segment *Good segment*",
+                attachments: [
+                  {
+                    fallback: 'Upgrade your Slack client to use messages like these.',
+                    color: '#3686E6',
+                    text: [
+                      '*Account score:* 37.5 (0.0)',
+                      '*Active users:* 1',
+                      '*Total users:* 1'
+                    ].join("\n"),
+                    mrkdwn: true,
+                    mrkdwn_in: %w[text],
+                  }
+                ].to_json
               ).and_return(success_response)
 
               subject
