@@ -87,7 +87,7 @@ export default class StatsContainer extends React.Component {
         color: theme.darkTextColor,
         subtitle: segment && !isNil(all_total_users) &&
           `vs ${this.toNumeric(all_total_users)} all users`
-      }
+      },
     ];
 
     const scoreMetrics = [
