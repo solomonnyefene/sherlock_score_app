@@ -138,11 +138,10 @@ module App
           adoption_lookback: @score.lookback,
           include: {
             total_users: true,
-            new_users: true,
             active_users: true,
-            active_users_yesterday: true,
+            active_users_last_period: true,
             avg_score: true,
-            avg_score_yesterday: true,
+            avg_score_last_period: true,
             avg_unique_events: true,
             avg_overall_adoption_rate: true,
             avg_adoption_rate: true

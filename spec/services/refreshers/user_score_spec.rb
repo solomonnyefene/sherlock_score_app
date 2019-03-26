@@ -220,7 +220,7 @@ RSpec.describe Refreshers::UserScore do
               score_last_period: round(normalize(raw_score_last_period_for_nth_user(n))),
               score_change: round(
                 normalize(raw_score_today_for_nth_user(n)) -
-                  normalize(raw_score_yesterday_for_nth_user(n))
+                  normalize(raw_score_last_period_for_nth_user(n))
               )
             }
           end

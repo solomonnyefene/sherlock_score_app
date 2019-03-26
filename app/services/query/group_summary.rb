@@ -40,12 +40,16 @@ module Query
           total_groups: true,
           active_groups: true,
           active_groups_yesterday: true,
+          active_groups_last_period: true,
           avg_score: true,
           avg_score_yesterday: true,
+          avg_score_last_period: true,
           avg_active_users: true,
           avg_active_users_yesterday: true,
+          avg_active_users_last_period: true,
           avg_active_users_percentage: true,
           avg_active_users_percentage_yesterday: true,
+          avg_active_users_percentage_last_period: true,
           avg_overall_adoption_rate: true,
           avg_adoption_rate: true
         }
@@ -59,18 +63,24 @@ module Query
 
       select << count_where('active', as: 'active_groups') if include?(:active_groups)
       select << count_where('active_users_yesterday > 0', as: 'active_groups_yesterday') if include?(:active_groups_yesterday)
+      select << count_where('active_users_last_period > 0', as: 'active_groups_last_period') if include?(:active_groups_last_period)
 
       select << avg('score', where: 'score > 0', as: 'avg_score') if include?(:avg_score)
       select << avg('score_yesterday', where: 'score_yesterday > 0', as: 'avg_score_yesterday') if include?(:avg_score_yesterday)
+      select << avg('score_last_period', where: 'score_last_period > 0', as: 'avg_score_last_period') if include?(:avg_score_last_period)
 
       select << avg('active_users', where: 'active_users > 0', as: 'avg_active_users') if include?(:avg_active_users)
       select << avg('active_users_yesterday', where: 'active_users_yesterday > 0', as: 'avg_active_users_yesterday') if include?(:avg_active_users_yesterday)
+      select << avg('active_users_last_period', where: 'active_users_last_period > 0', as: 'avg_active_users_last_period') if include?(:avg_active_users_last_period)
 
       if include?(:avg_active_users_percentage)
         select << avg('active_user_percentage', where: 'active_users > 0', as: 'avg_active_users_percentage')
       end
       if include?(:avg_active_users_percentage_yesterday)
         select << avg('active_user_percentage_yesterday', where: 'active_users_yesterday > 0', as: 'avg_active_users_percentage_yesterday')
+      end
+      if include?(:avg_active_users_percentage_last_period)
+        select << avg('active_user_percentage_last_period', where: 'active_users_last_period > 0', as: 'avg_active_users_percentage_last_period')
       end
 
       if include?(:avg_overall_adoption_rate)
@@ -112,10 +122,13 @@ module Query
           active: include?(:active_groups),
           active_users: include?(:avg_active_users),
           active_users_yesterday: include?(:active_groups_yesterday, :avg_active_users_yesterday),
+          active_users_last_period: include?(:active_groups_last_period, :avg_active_users_last_period),
           score: include?(:avg_score),
           score_yesterday: include?(:avg_score_yesterday),
+          score_last_period: include?(:avg_score_last_period),
           active_user_percentage: include?(:avg_active_users_percentage),
           active_user_percentage_yesterday: include?(:avg_active_users_percentage_yesterday),
+          active_user_percentage_last_period: include?(:avg_active_users_percentage_last_period),
           overall_scored_events: include?(:avg_overall_adoption_rate),
           recently_scored_events: include?(:avg_adoption_rate),
           scoring_profile_events: include?(:avg_adoption_rate, :avg_overall_adoption_rate)

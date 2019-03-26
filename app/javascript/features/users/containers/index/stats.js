@@ -46,11 +46,10 @@ export default class StatsContainer extends React.Component {
   
     const {
       total_users,
-      total_users_yesterday,
       active_users,
-      active_users_yesterday,
+      active_users_last_period,
       avg_score,
-      avg_score_yesterday,
+      avg_score_last_period,
       avg_adoption_rate,
       avg_overall_adoption_rate,
       all_total_users,
@@ -67,23 +66,24 @@ export default class StatsContainer extends React.Component {
       }
     } = this.props;
 
+    const deltaLabel = lookback > 1 ? `${lookback} days ago` : 'yesterday';
+
     const userMetrics = [
       {
         name: 'Active users',
         key: 'activeUsers',
         metric: this.toNumeric(active_users),
         current: active_users,
-        previous: active_users_yesterday,
+        previous: active_users_last_period,
         color: theme.darkTextColor,
         subtitle: segment && !isNil(all_active_users) &&
-          `vs ${this.toNumeric(all_active_users)} all active users`
+          `vs ${this.toNumeric(all_active_users)} all active users`,
+        deltaLabel,
       },
       {
         name: 'Total users',
         key: 'numUsers',
         metric: this.toNumeric(total_users),
-        current: total_users,
-        previous: total_users_yesterday,
         color: theme.darkTextColor,
         subtitle: segment && !isNil(all_total_users) &&
           `vs ${this.toNumeric(all_total_users)} all users`
@@ -97,12 +97,13 @@ export default class StatsContainer extends React.Component {
         metric: this.toRound(avg_score),
         percentage: avg_score,
         current: avg_score,
-        previous: avg_score_yesterday,
+        previous: avg_score_last_period,
         color: avg_score
           ? PercentageColors(avg_score * 100)
           : last(colors),
         subtitle: segment && !isNil(all_avg_score) &&
-          `vs ${this.toRound(all_avg_score)} all users average`
+          `vs ${this.toRound(all_avg_score)} all users average`,
+        deltaLabel,
       },
     ];
 

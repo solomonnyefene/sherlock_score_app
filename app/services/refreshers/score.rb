@@ -61,7 +61,7 @@ module Refreshers
         SELECT
           ?,
           calculations.*,
-          score - score_yesterday AS score_change
+          score - score_last_period AS score_change
         FROM (
           SELECT
             #{scope}_id,

@@ -50,7 +50,8 @@ export default class UserDetails extends Component {
   };
 
   render () {
-    const { id } = this.props
+    const { id, scoresStore } = this.props;
+    const { currentScore: { lookback } } = scoresStore;
 
     const {
       email,
@@ -109,14 +110,18 @@ export default class UserDetails extends Component {
               scoringProfileEvents={scoring_profile_events}
               overallScoredEvents={overall_scored_events}
               recentlyScoredEvents={recently_scored_events}
-              lookback={this.props.scoresStore.currentScore.lookback}
+              lookback={lookback}
             />
             <Segments scoreId={scoreId} segments={segments} label="user" />
           </Card>
         </div>
         <div className={styles.right}>
           <Card className={styles.chartCard}>
-            <Graph scoreOverTime={scoreOverTime} score={score} />
+            <Graph
+              scoreOverTime={scoreOverTime}
+              score={score}
+              lookback={lookback}
+            />
           </Card>
           <Card className={styles.tableCard}>
             <ActivityTable id={id} scope="users" />
