@@ -39,8 +39,6 @@ RSpec.describe Alerts::RealtimeFrequency do
   end
 
   describe '#subjects' do
-    let(:start_timestamp) { 1_400_000_000 }
-
     subject { frequency.subjects }
 
     let(:other_alert) { alert.id + 1 }
@@ -88,7 +86,7 @@ RSpec.describe Alerts::RealtimeFrequency do
     end
 
     context 'when alerts have not been delivered yet' do
-      let(:refreshed_at) { start_timestamp }
+      let(:refreshed_at) { 1_400_000_000 }
 
       it 'is a list of subjects that entered since the last refresh' do
         expect(subject).to eq [10, 30, 40, 50, 60, 70, 80]
@@ -96,10 +94,10 @@ RSpec.describe Alerts::RealtimeFrequency do
     end
 
     context 'when alerts have been delivered' do
-      let(:delivered_at) { start_timestamp }
+      let(:delivered_at) { 1_417_000_000 }
 
       it 'is a list of subjects that entered since the last delivery' do
-        expect(subject).to eq [10, 30, 40, 50, 60, 70, 80]
+        expect(subject).to eq [80]
       end
     end
   end
