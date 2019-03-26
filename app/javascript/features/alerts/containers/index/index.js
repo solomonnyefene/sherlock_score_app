@@ -2,7 +2,6 @@ import React from 'react';
 import { observer } from 'mobx-react';
 import { injectStores } from 'lib/stores';
 import { withRouter } from 'react-router-dom';
-import QueryString from 'query-string';
 
 import Index from '../../components/index';
 import lookup from 'decorators/simple_lookup';
@@ -50,20 +49,18 @@ class Alerts extends React.Component {
   };
 
   render() {
-    const { loading } = this.state;
-    const { total_alerts, total_active_alerts } = this.props.lookup || {};
-    const { by } = QueryString.parse(this.props.location.search);
+    const {
+      loading,
+    } = this.state;
+
+    const {
+      lookup,
+    } = this.props;
 
     return (
       <Index
-        scope="alerts"
-        totalCount={total_alerts}
-        totalActiveCount={total_active_alerts}
+        alerts={lookup}
         loading={loading}
-        selectedSegmentId={this.selectedSegmentId}
-        onSelectAlert={this.onSelectAlert}
-        onClickActivationSettings={this.onClickActivationSettings}
-        by={by}
       />
     );
   }
