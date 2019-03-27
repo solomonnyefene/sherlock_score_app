@@ -39,7 +39,7 @@ RSpec.describe RefreshAlertWorker do
       slack_channel_id: '12345',
       refreshed_at: refreshed_at.nil? ? nil : Time.at(refreshed_at),
       delivered_at: delivered_at.nil? ? nil : Time.at(delivered_at),
-      updated_at: updated_at.nil? ? nil : Time.at(updated_at)
+      created_at: created_at.nil? ? nil : Time.at(created_at)
     )
   end
 
@@ -47,7 +47,7 @@ RSpec.describe RefreshAlertWorker do
 
   let(:refreshed_at) { nil }
   let(:delivered_at) { nil }
-  let(:updated_at) { nil }
+  let(:created_at) { nil }
   let(:live) { false }
 
   let(:slack_api_class) { class_double('Providers::Slack').as_stubbed_const }
@@ -191,7 +191,7 @@ RSpec.describe RefreshAlertWorker do
 
           context 'when it is a daily summary' do
             let(:now) { 1_553_680_000 } # 2019-03-27T09:46:40Z
-            let(:updated_at) { now - 48.hours }
+            let(:created_at) { now - 48.hours }
 
             let(:frequency) { 'daily' }
 

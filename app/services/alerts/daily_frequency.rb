@@ -11,15 +11,15 @@ module Alerts
     end
 
     def deliver?
-      !delivered_today? && !updated_today? && @now.hour >= DELIVER_AFTER_HOUR
+      !delivered_today? && !created_today? && @now.hour >= DELIVER_AFTER_HOUR
     end
 
     def delivered_today?
       @timezone.at(@alert.delivered_at.to_i) >= @now.beginning_of_day
     end
 
-    def updated_today?
-      @timezone.at(@alert.updated_at.to_i) >= @now.beginning_of_day
+    def created_today?
+      @timezone.at(@alert.created_at.to_i) >= @now.beginning_of_day
     end
 
     def subjects

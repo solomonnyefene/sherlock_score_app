@@ -20,13 +20,13 @@ RSpec.describe Alerts::DailyFrequency do
       filter_definition: { type: 'and', operands: [{ type: 'event', event: 'visited_site' }] },
       refreshed_at: refreshed_at.nil? ? nil : Time.at(refreshed_at),
       delivered_at: delivered_at.nil? ? nil : Time.at(delivered_at),
-      updated_at: updated_at.nil? ? nil : Time.at(updated_at),
+      created_at: created_at.nil? ? nil : Time.at(created_at),
     )
   end
 
   let(:refreshed_at) { nil }
   let(:delivered_at) { nil }
-  let(:updated_at) { now - 48.hours }
+  let(:created_at) { now - 48.hours }
 
   let(:now) { 1_553_400_000 } # 2019-03-24T04:00:00Z
 
@@ -50,7 +50,7 @@ RSpec.describe Alerts::DailyFrequency do
       end
 
       context 'when the alert was updated today' do
-        let(:updated_at) { now - 1.hour }
+        let(:created_at) { now - 1.hour }
 
         it 'is false' do
           expect(subject).to be false
@@ -86,7 +86,7 @@ RSpec.describe Alerts::DailyFrequency do
       end
 
       context 'when the alert was updated today' do
-        let(:updated_at) { now - 1.hour }
+        let(:created_at) { now - 1.hour }
 
         it 'is false' do
           expect(subject).to be false
@@ -122,7 +122,7 @@ RSpec.describe Alerts::DailyFrequency do
       end
 
       context 'when the alert was updated today' do
-        let(:updated_at) { now - 1.hour }
+        let(:created_at) { now - 1.hour }
 
         it 'is false' do
           expect(subject).to be false
