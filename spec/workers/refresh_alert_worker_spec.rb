@@ -32,18 +32,22 @@ RSpec.describe RefreshAlertWorker do
       type: 'segment',
       segment: segment,
       scope: scope,
-      frequency: 'realtime',
+      frequency: frequency,
       channel: 'slack',
       live: live,
       connection_authorization: connection_authorization,
       slack_channel_id: '12345',
       refreshed_at: refreshed_at.nil? ? nil : Time.at(refreshed_at),
-      delivered_at: delivered_at.nil? ? nil : Time.at(delivered_at)
+      delivered_at: delivered_at.nil? ? nil : Time.at(delivered_at),
+      updated_at: updated_at.nil? ? nil : Time.at(updated_at)
     )
   end
 
+  let(:frequency) { 'realtime' }
+
   let(:refreshed_at) { nil }
   let(:delivered_at) { nil }
+  let(:updated_at) { nil }
   let(:live) { false }
 
   let(:slack_api_class) { class_double('Providers::Slack').as_stubbed_const }
@@ -85,6 +89,28 @@ RSpec.describe RefreshAlertWorker do
 
           subject
         end
+
+        it 'does not update the delivered_at timestamp' do
+          subject
+
+          expect(alert.reload.delivered_at).to eq nil
+        end
+
+        context 'when it is a daily summary alert' do
+          let(:frequency) { 'daily' }
+
+          it 'is a noop' do
+            expect(slack_api).to_not receive(:send_message)
+
+            subject
+          end
+
+          it 'does not update the delivered_at timestamp' do
+            subject
+
+            expect(alert.reload.delivered_at).to eq nil
+          end
+        end
       end
 
       context 'when a user matches the segment' do
@@ -95,6 +121,12 @@ RSpec.describe RefreshAlertWorker do
             expect(slack_api).to_not receive(:send_message)
 
             subject
+          end
+
+          it 'does not update the delivered_at timestamp' do
+            subject
+
+            expect(alert.reload.delivered_at).to eq nil
           end
         end
 
@@ -154,6 +186,39 @@ RSpec.describe RefreshAlertWorker do
               ).and_return(success_response)
 
               subject
+            end
+          end
+
+          context 'when it is a daily summary' do
+            let(:now) { 1_553_680_000 } # 2019-03-27T09:46:40Z
+            let(:updated_at) { now - 48.hours }
+
+            let(:frequency) { 'daily' }
+
+            before do
+              expect(slack_api).to receive(:send_message).with(
+                channel: '12345',
+                text: '1 user entered segment *Good segment*',
+                attachments: [
+                  {
+                    fallback: 'Upgrade your Slack client to use messages like these.',
+                    color: '#3686E6',
+                    text: "<#{app_root}/scores/#{score.id}/users/1|Foo>",
+                    mrkdwn: true,
+                    mrkdwn_in: %w[text],
+                  }
+                ].to_json
+              ).and_return(success_response)
+            end
+
+            it 'sends an alert to Slack' do
+              subject
+            end
+
+            it 'updates the delivered_at timestamp' do
+              subject
+
+              expect(alert.reload.delivered_at).to eq Time.at(now)
             end
           end
         end

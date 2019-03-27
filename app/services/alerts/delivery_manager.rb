@@ -18,7 +18,11 @@ module Alerts
 
       messages = @formatter.format_messages(subjects)
 
-      @sender.send_messages(messages)
+      messages.each do |message|
+        @sender.send_message(message)
+
+        # TODO: avoid sending more than N messages at a time.. send a sentinel message on the Nth and break?
+      end
 
       # return the # of messages that were delivered
       messages.length

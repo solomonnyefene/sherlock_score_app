@@ -8,23 +8,13 @@ RSpec.describe Alerts::SlackSender do
 
     let(:sender) { described_class.new(api, channel) }
 
-    subject { sender.send_messages(messages) }
-
-    context 'when there are no messages to send' do
-      let(:messages) { [] }
-
-      before { expect(api).to_not receive(:send_message) }
-
-      it 'does not send messages' do
-        subject
-      end
-    end
+    subject { sender.send_message(message) }
 
     let(:success_response) { mock_faraday_response(true, {ok: true})}
     let(:error_response) { mock_faraday_response(true, {ok: false})}
 
     context 'when there is a message to send' do
-      let(:messages) { [{text: 'Test message'}] }
+      let(:message) { {text: 'Test message'} }
 
       before do
         expect(api).to receive(:send_message).with(
@@ -51,7 +41,7 @@ RSpec.describe Alerts::SlackSender do
     end
 
     context 'when the message has attachments' do
-      let(:messages) { [{text: 'Test message', attachments: [{text: 'A1'}]}] }
+      let(:message) { {text: 'Test message', attachments: [{text: 'A1'}]} }
 
       before do
         expect(api).to receive(:send_message).with(

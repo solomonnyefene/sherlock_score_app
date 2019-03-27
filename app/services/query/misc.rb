@@ -205,37 +205,5 @@ module Query
         results.map { |row| { event: row['event'].to_sym, id: row['id'] } }
       end
     end
-
-    def alert_history(alert_id:, start_timestamp:, end_timestamp:, coalesce:, leeway: 0)
-      actual_start = start_timestamp - leeway
-      actual_end = end_timestamp + leeway
-
-      results = @connection.query(%[
-        SELECT event, subject_id
-        FROM alert_history
-        WHERE alert_id = ?
-          AND start_timestamp BETWEEN ? AND ?
-          AND end_timestamp BETWEEN ? AND ?
-        ORDER BY start_timestamp, subject_id
-      ], alert_id, actual_start, actual_end, actual_start, actual_end)
-
-      if coalesce
-        last_event_by_id = {}
-        results.each do |row|
-          subject_id = row['subject_id']
-          event = row['event'].to_sym
-
-          if (last_event = last_event_by_id[subject_id]) && last_event != event
-            last_event_by_id.delete(subject_id)
-          else
-            last_event_by_id[subject_id] = event
-          end
-        end
-
-        last_event_by_id.map { |k, v| { event: v, subject_id: k } }.sort_by { |row| row[:subject_id] }
-      else
-        results.map { |row| { event: row['event'].to_sym, subject_id: row['subject_id'] } }
-      end
-    end
   end
 end
