@@ -19,12 +19,14 @@ RSpec.describe Alerts::DailyFrequency do
       slack_channel_id: '12345',
       filter_definition: { type: 'and', operands: [{ type: 'event', event: 'visited_site' }] },
       refreshed_at: refreshed_at.nil? ? nil : Time.at(refreshed_at),
-      delivered_at: delivered_at.nil? ? nil : Time.at(delivered_at)
+      delivered_at: delivered_at.nil? ? nil : Time.at(delivered_at),
+      updated_at: updated_at.nil? ? nil : Time.at(updated_at),
     )
   end
 
   let(:refreshed_at) { nil }
   let(:delivered_at) { nil }
+  let(:updated_at) { now - 48.hours }
 
   let(:now) { 1_553_400_000 } # 2019-03-24T04:00:00Z
 
@@ -42,6 +44,14 @@ RSpec.describe Alerts::DailyFrequency do
       # do not deliver, since it's 4am in UTC
 
       context 'when the message has never been delivered' do
+        it 'is false' do
+          expect(subject).to be false
+        end
+      end
+
+      context 'when the alert was updated today' do
+        let(:updated_at) { now - 1.hour }
+
         it 'is false' do
           expect(subject).to be false
         end
@@ -75,6 +85,14 @@ RSpec.describe Alerts::DailyFrequency do
         end
       end
 
+      context 'when the alert was updated today' do
+        let(:updated_at) { now - 1.hour }
+
+        it 'is false' do
+          expect(subject).to be false
+        end
+      end
+
       context 'when the message was delivered 8 hours earlier' do
         let(:delivered_at) { eight_hours_earlier }
 
@@ -100,6 +118,14 @@ RSpec.describe Alerts::DailyFrequency do
       context 'when the message has never been delivered' do
         it 'is true' do
           expect(subject).to be true
+        end
+      end
+
+      context 'when the alert was updated today' do
+        let(:updated_at) { now - 1.hour }
+
+        it 'is false' do
+          expect(subject).to be false
         end
       end
 
