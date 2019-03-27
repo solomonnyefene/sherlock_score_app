@@ -121,4 +121,66 @@ RSpec.describe Alerts::DailyFrequency do
       end
     end
   end
+
+  describe '#subjects' do
+    subject { frequency.subjects }
+
+    let(:other_alert) { alert.id + 1 }
+
+    before do
+      fixtures.insert(:alert_history,
+        # excluded (because it's history for another alert):
+        {alert_id: other_alert, start_timestamp: 1_553_200_000, end_timestamp: 1_553_210_000, event: :entry, subject_id: 1},
+        {alert_id: other_alert, start_timestamp: 1_553_210_000, end_timestamp: 1_553_220_000, event: :entry, subject_id: 2},
+        {alert_id: other_alert, start_timestamp: 1_553_220_000, end_timestamp: 1_553_230_000, event: :exit, subject_id: 3},
+
+        # excluded (because it's not recent (~24h) history):
+        {alert_id: alert.id, start_timestamp: 1_553_270_400, end_timestamp: 1_553_270_500, event: :exit, subject_id: 1},
+        {alert_id: alert.id, start_timestamp: 1_553_270_500, end_timestamp: 1_553_270_600, event: :entry, subject_id: 2},
+
+        # included (single events)
+        {alert_id: alert.id, start_timestamp: 1_553_371_200, end_timestamp: 1_553_371_300, event: :entry, subject_id: 10},
+        {alert_id: alert.id, start_timestamp: 1_553_371_300, end_timestamp: 1_553_371_400, event: :exit, subject_id: 20},
+
+        # included (two events):
+        {alert_id: alert.id, start_timestamp: 1_553_371_400, end_timestamp: 1_553_371_500, event: :entry, subject_id: 30},
+        {alert_id: alert.id, start_timestamp: 1_553_371_500, end_timestamp: 1_553_371_600, event: :exit, subject_id: 30},
+        {alert_id: alert.id, start_timestamp: 1_553_371_600, end_timestamp: 1_553_371_700, event: :exit, subject_id: 40},
+        {alert_id: alert.id, start_timestamp: 1_553_371_700, end_timestamp: 1_553_371_800, event: :entry, subject_id: 40},
+
+        # included (three events):
+        {alert_id: alert.id, start_timestamp: 1_553_371_800, end_timestamp: 1_553_371_900, event: :entry, subject_id: 50},
+        {alert_id: alert.id, start_timestamp: 1_553_371_900, end_timestamp: 1_553_372_000, event: :exit, subject_id: 50},
+        {alert_id: alert.id, start_timestamp: 1_553_372_000, end_timestamp: 1_553_372_100, event: :entry, subject_id: 50},
+        {alert_id: alert.id, start_timestamp: 1_553_372_100, end_timestamp: 1_553_372_200, event: :exit, subject_id: 60},
+        {alert_id: alert.id, start_timestamp: 1_553_372_200, end_timestamp: 1_553_372_300, event: :entry, subject_id: 60},
+        {alert_id: alert.id, start_timestamp: 1_553_372_300, end_timestamp: 1_553_372_400, event: :exit, subject_id: 60},
+
+        # included (four events):
+        {alert_id: alert.id, start_timestamp: 1_553_372_400, end_timestamp: 1_553_372_500, event: :entry, subject_id: 70},
+        {alert_id: alert.id, start_timestamp: 1_553_372_500, end_timestamp: 1_553_372_600, event: :exit, subject_id: 70},
+        {alert_id: alert.id, start_timestamp: 1_553_372_600, end_timestamp: 1_553_372_700, event: :entry, subject_id: 70},
+        {alert_id: alert.id, start_timestamp: 1_553_372_700, end_timestamp: 1_553_372_800, event: :exit, subject_id: 70},
+
+        {alert_id: alert.id, start_timestamp: 1_553_372_800, end_timestamp: 1_553_372_900, event: :exit, subject_id: 80},
+        {alert_id: alert.id, start_timestamp: 1_553_372_900, end_timestamp: 1_553_373_000, event: :entry, subject_id: 80},
+        {alert_id: alert.id, start_timestamp: 1_553_373_000, end_timestamp: 1_553_373_100, event: :exit, subject_id: 80},
+        {alert_id: alert.id, start_timestamp: 1_553_373_100, end_timestamp: 1_553_373_200, event: :entry, subject_id: 80},
+      )
+    end
+
+    context 'when alerts have not been delivered yet' do
+      it 'is a list of subjects that entered and did not exit afterwards' do
+        expect(subject).to eq [10, 40, 50, 80]
+      end
+    end
+
+    context 'when alerts have been delivered' do
+      let(:delivered_at) { 1_553_371_800 }
+
+      it 'is a list of subjects that entered since the last delivery' do
+        expect(subject).to eq [50, 80]
+      end
+    end
+  end
 end
