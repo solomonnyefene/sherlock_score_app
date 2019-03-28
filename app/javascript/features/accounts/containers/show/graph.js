@@ -95,8 +95,9 @@ export default class GraphContainer extends React.Component {
         this.state.period,
         this.context.lastExport
       );
-      
-      last_period = graphData[graphData.length - lookback - 1].score;
+
+      const lastPeriodIndex = graphData.length - lookback - 1;
+      last_period = graphData[lastPeriodIndex] && graphData[lastPeriodIndex].score;
 
       if (metric.getMetricColor) {
         donutColor = metric.getMetricColor(score);
