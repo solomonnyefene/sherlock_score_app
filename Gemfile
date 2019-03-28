@@ -7,7 +7,7 @@ gem 'administrate'
 gem 'api-ai-ruby'
 gem 'bootsnap', require: false
 gem 'cancancan', '~> 2.0.0'
-gem 'devise', '~> 4.3.0'
+gem 'devise', '~> 4.6.0'
 gem 'devise-encryptable', '~> 0.2.0'
 gem 'devise-argon2', '~> 1.0.2'
 gem 'devise_invitable', '~> 1.7.0'
