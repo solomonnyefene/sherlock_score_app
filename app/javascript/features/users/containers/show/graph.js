@@ -69,7 +69,8 @@ export default class GraphContainer extends React.Component {
       score = last(mappedGraphData).score;
       donutColor = PercentageColors(score);
 
-      last_period = mappedGraphData[mappedGraphData.length - lookback - 1].score;
+      const lastPeriodIndex = mappedGraphData.length - lookback - 1;
+      last_period = mappedGraphData[lastPeriodIndex] && mappedGraphData[lastPeriodIndex].score;
     }
 
     const period = lookback > 1 ? `${lookback} days ago` : 'yesterday';
