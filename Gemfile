@@ -26,21 +26,16 @@ gem 'omniauth-slack', '~> 2.3.0'
 gem 'omniauth-intercom', '~> 0.1.9'
 gem 'omniauth-salesforce'
 gem 'pretender'
-gem 'pry', '~> 0.11.2'
 gem 'puma', '~> 3.7'
 gem 'sass-rails', '~> 5.0'
 gem 'sentry-raven'
 gem 'sidekiq'
 gem 'sidekiq-unique-jobs'
 gem 'stripe'
-gem 'timecop'
-gem 'webmock', '~> 3.1.0'
 gem 'webpacker', '~> 3.0'
 gem 'webpacker-react', '~> 0.3.2'
 
 group :development do
-  gem 'anbt-sql-formatter'
-  gem 'colorize'
   gem 'letter_opener'
   gem 'listen', '>= 3.0.5', '< 3.2'
   gem 'spring'
@@ -48,11 +43,16 @@ group :development do
 end
 
 group :development, :test do
+  gem 'anbt-sql-formatter'
+  gem 'colorize'
   gem 'factory_bot_rails', '~> 4.8.2'
+  gem 'pry', '~> 0.11.2'
   gem 'rspec-rails', '~> 3.7.1'
 end
 
 group :test do
   gem 'database_cleaner'
   gem 'shoulda-matchers', '~> 3.1.2'
+  gem 'timecop'
+  gem 'webmock', '~> 3.1.0'
 end
