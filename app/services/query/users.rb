@@ -544,7 +544,15 @@ module Query
     end
 
     def display_name
-      'COALESCE(name_trait.value, email_trait.value, users.tracking_id)'
+      %(
+        IF(
+          name_trait.value IS NOT NULL AND name_trait.value != "",
+          name_trait.value,
+          IF(
+            email_trait.value IS NOT NULL AND email_trait.value != "",
+            email_trait.value,
+            users.tracking_id))
+      )
     end
 
     def activation
