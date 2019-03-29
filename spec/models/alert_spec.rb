@@ -10,9 +10,9 @@ RSpec.describe Alert do
   describe 'associations' do
     it { expect(subject).to belong_to :product }
     it { expect(subject).to belong_to :score }
-    it { expect(subject).to belong_to :segment }
-    it { expect(subject).to belong_to :connection_authorization }
-    it { expect(subject).to belong_to :activation }
+    it { expect(subject).to belong_to(:segment).optional }
+    it { expect(subject).to belong_to(:connection_authorization).optional }
+    it { expect(subject).to belong_to(:activation).optional }
   end
 
   describe 'validations' do
@@ -28,10 +28,11 @@ RSpec.describe Alert do
     end
 
     it { expect(subject).to validate_presence_of(:name) }
-    it { expect(subject).to validate_inclusion_of(:type).in_array %w[segment custom score activation_rate] }
-    it { expect(subject).to validate_inclusion_of(:channel).in_array %w[slack] }
-    it { expect(subject).to validate_inclusion_of(:frequency).in_array %w[realtime daily] }
-    it { expect(subject).to validate_inclusion_of(:scope).in_array %w[user account] }
+
+    it { expect(subject).to validate_inclusion_of(:type).in_array(%w[segment custom score activation_rate]).with_message('must be one of "segment", "custom", "score", "activation_rate"') }
+    it { expect(subject).to validate_inclusion_of(:channel).in_array(%w[slack]).with_message('must be one of "slack"') }
+    it { expect(subject).to validate_inclusion_of(:frequency).in_array(%w[realtime daily]).with_message('must be one of "realtime", "daily"') }
+    it { expect(subject).to validate_inclusion_of(:scope).in_array(%w[user account]).with_message('must be one of "user", "account"') }
 
     context 'when type is custom' do
       subject { Alert.create(params) }
