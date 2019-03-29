@@ -193,6 +193,15 @@ RSpec.describe Alert do
     context 'when type is activation' do
       subject { Alert.create(params) }
 
+      let(:valid_filter_definition) do
+        {
+          type: 'and',
+          operands: [
+            {type: 'activation_rate'}
+          ]
+        }
+      end
+
       let(:valid_params) do
         {
           product: product,
@@ -209,7 +218,7 @@ RSpec.describe Alert do
         }
       end
 
-      context 'when the filter is valid' do
+      context 'when the alert is valid' do
         let(:params) { valid_params }
 
         it 'is valid' do
@@ -217,7 +226,7 @@ RSpec.describe Alert do
         end
       end
 
-      context 'when a activation is missing' do
+      context 'when the activation is missing' do
         let(:params) { valid_params.merge(activation: nil) }
 
         it 'is invalid' do
@@ -226,7 +235,7 @@ RSpec.describe Alert do
         end
       end
 
-      context 'when a activation does not exist' do
+      context 'when the activation does not exist' do
         let(:params) { valid_params.merge(activation: nil, activation_id: 9999) }
 
         it 'is invalid' do
@@ -241,6 +250,42 @@ RSpec.describe Alert do
         it 'is invalid' do
           expect(subject).to be_invalid
           expect(subject.errors.full_messages).to eq ["Scope does not match activation scope"]
+        end
+      end
+
+      context 'when the filter definition is missing' do
+        let(:params) { valid_params.merge(filter_definition: nil) }
+
+        it 'is invalid' do
+          expect(subject).to be_invalid
+          expect(subject.errors.full_messages).to eq ["Filter definition can't be blank"]
+        end
+      end
+
+      context 'when the filter is not a logical operator' do
+        let(:params) { valid_params.merge(filter_definition: {type: 'event', event: 'visited site'}) }
+
+        it 'is invalid' do
+          expect(subject).to be_invalid
+          expect(subject.errors.full_messages).to eq ["Filter definition is invalid: root node must be a logical operator"]
+        end
+      end
+
+      context 'when the filter is not a conjunction' do
+        let(:params) { valid_params.merge(filter_definition: {type: 'or', operands: [{type: 'event', event: 'visited site'}]}) }
+
+        it 'is invalid' do
+          expect(subject).to be_invalid
+          expect(subject.errors.full_messages).to eq ["Filter definition is invalid: root node must be a conjunction for the activation_rate alert type"]
+        end
+      end
+
+      context 'when the filter does not have an activation_rate filter as the first operand' do
+        let(:params) { valid_params.merge(filter_definition: {type: 'and', operands: [{type: 'event', event: 'visited site'}]}) }
+
+        it 'is invalid' do
+          expect(subject).to be_invalid
+          expect(subject.errors.full_messages).to eq ["Filter definition is invalid: root node must have an activation rate filter as the first operand"]
         end
       end
 
