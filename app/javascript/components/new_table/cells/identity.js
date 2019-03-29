@@ -20,7 +20,7 @@ class Identity extends Component {
 
   render () {
     const { value, scoresStore, onClick } = this.props;
-    let id, trackingId, name
+    let id, trackingId, name, displayName, displayNameWithGroup;
     let email = value
 
     if (typeof value === 'object') {
@@ -28,6 +28,8 @@ class Identity extends Component {
       email = value.email
       name = value.name
       trackingId = value.tracking_id
+      displayName = value.display_name_with_group;
+      displayNameWithGroup = value.display_name_with_group;
     }
 
     return (
@@ -38,7 +40,7 @@ class Identity extends Component {
           className={styles.link}
         >
           <Avatar className={styles.avatar} email={email} />
-          <div className={styles.email}>{name || email || trackingId || <i>No email trait</i>}</div>
+          <div className={styles.email}>{displayNameWithGroup || displayName || name || email || trackingId || <i>No email trait</i>}</div>
         </Link>
       </div>
     )
