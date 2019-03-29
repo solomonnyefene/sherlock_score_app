@@ -49,7 +49,10 @@ module Slackbot
                 score: true,
                 score_yesterday: true,
                 score_last_period: true,
-                score_change: true
+                score_change: true,
+                first_seen: true,
+                last_seen: true,
+                segments: true
               },
               order_by: 'score',
               desc: true,
@@ -92,7 +95,7 @@ module Slackbot
                 limit: LIST_LIMIT
               ).all
 
-              render account_card(info, activity, user_list)
+              render single_account(info, activity, user_list)
             else
               render multiple_accounts(results)
             end
@@ -110,6 +113,12 @@ module Slackbot
 
       def user_query
         @user_query ||= message.args[1..-1].join(' ')
+      end
+
+      def single_account(info, activity, user_list)
+        info[:segments] = score.segments.where(id: info[:segments].to_s.split(',')).pluck(:name).join(', ')
+
+        account_card(info, activity, user_list)
       end
 
       def multiple_accounts(accounts)

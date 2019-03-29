@@ -48,6 +48,9 @@ module Slackbot
               include: {
                 id: true,
                 tracking_id: true,
+                display_name: true,
+                group_name: true,
+                group_id: true,
                 score: true,
                 score_yesterday: true,
                 score_last_period: true,
@@ -99,15 +102,9 @@ module Slackbot
       end
 
       def single_user(info, activity)
-        segments = score.segments.where(id: info[:segments].to_s.split(','))
+        info[:segments] = score.segments.where(id: info[:segments].to_s.split(',')).pluck(:name).join(', ')
 
-        trait_info = {
-          last_seen: info[:last_seen],
-          tenure: info[:first_seen],
-          segments: segments.pluck(:name).join(', ')
-        }
-
-        user_card(info, activity, trait_info)
+        user_card(info, activity)
       end
 
       def multiple_users(users)

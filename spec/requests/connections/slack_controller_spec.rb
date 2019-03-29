@@ -354,12 +354,11 @@ RSpec.describe 'POST /webhooks/slack/action' do
                 thumb_url: 'https://www.gravatar.com/avatar/c160f8cc69a4f0bf2b0362752353d060',
                 text: [
                   'Score: *0.0* (0.0)',
+                  'Last active: _Unknown_',
+                  'Tenure: _Unknown_',
+                  'Segments: _None_',
                   '',
-                  'Segments: No segments.',
-                  'Tenure: Unknown ¯\\_(ツ)_/¯',
-                  'Last active: Unknown ¯\\_(ツ)_/¯',
-                  '',
-                  '*Activity* _(last 7 days)_',
+                  '*Top activity* _(last 7 days)_',
                   ' - visited site: 1 time',
                   ''
                 ].join("\n")
@@ -396,12 +395,11 @@ RSpec.describe 'POST /webhooks/slack/action' do
                   thumb_url: 'https://www.gravatar.com/avatar/c160f8cc69a4f0bf2b0362752353d060',
                   text: [
                     'Score: *0.0* (0.0)',
-                    '',
-                    'Segments: Foobar',
+                    'Last active: _Unknown_',
                     'Tenure: 2 days',
-                    'Last active: Unknown ¯\\_(ツ)_/¯',
+                    'Segments: Foobar',
                     '',
-                    '*Activity* _(last 7 days)_',
+                    '*Top activity* _(last 7 days)_',
                     ' - visited site: 1 time',
                     ''
                   ].join("\n")
@@ -568,6 +566,9 @@ RSpec.describe 'POST /webhooks/slack/action' do
                   title: 'Watson Media LTD',
                   text: [
                     'Score: *18.8* (+6.3)',
+                    'Last active: _Unknown_',
+                    'Tenure: _Unknown_',
+                    'Segments: _None_',
                     '',
                     '*Top users*',
                     '<http://localhost:3000/scores/1/users/2|456> *25.0* (-12.5)',
@@ -583,6 +584,50 @@ RSpec.describe 'POST /webhooks/slack/action' do
                 }
               ]
             })
+          end
+        end
+
+        context 'when the account has segments, tenure, etc.' do
+          let!(:segment) { create(:segment, score: score, product: product, scope: 'account', name: 'Foobar') }
+
+          before do
+            group1
+              .traits(created_at: (Time.now.utc - 2.day).iso8601)
+              .segment(score.id, segment.id)
+          end
+
+          it 'responds with the detail view' do
+            Sidekiq::Testing.inline! do
+              subject
+
+              expect(slack).to have_received(:respond_with_url).with(response_url, {
+                text: 'Ultimately the truth will reveal itself. I believe this is the result for which you search:',
+                attachments: [
+                  {
+                    fallback: 'Upgrade your Slack client to use messages like these.',
+                    color: '#E3E4E6',
+                    title: 'Watson Media LTD',
+                    text: [
+                      'Score: *18.8* (+6.3)',
+                      'Last active: _Unknown_',
+                      'Tenure: 2 days',
+                      'Segments: Foobar',
+                      '',
+                      '*Top users*',
+                      '<http://localhost:3000/scores/1/users/2|456> *25.0* (-12.5)',
+                      '<http://localhost:3000/scores/1/users/1|123> *12.5* (+12.5)',
+                      '',
+                      '',
+                      '*Top activity* _(last 7 days)_',
+                      ' - visited site: 4 times',
+                      ''
+                    ].join("\n"),
+                    mrkdwn: true,
+                    mrkdwn_in: ['text']
+                  }
+                ]
+              })
+            end
           end
         end
 
