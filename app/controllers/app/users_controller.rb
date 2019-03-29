@@ -15,6 +15,7 @@ module App
         name: true,
         email: true,
         display_name: true,
+        display_name_with_group: mask.include?(:display_name_with_group),
         score: true,
         score_change: true,
         group_name: mask.include?(:group_name),
