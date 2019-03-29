@@ -11,7 +11,7 @@ RSpec.describe Connection, type: :model do
     it { expect(subject).to validate_presence_of :connection_authorization_id }
     it { expect(subject).to validate_presence_of :score_id }
     it { expect(subject).to validate_presence_of :product_id }
-    it { expect(subject).to validate_inclusion_of(:integration).in_array(Connection::VALID_INTEGRATIONS) }
+    it { expect(subject).to validate_inclusion_of(:integration).in_array(Connection::VALID_INTEGRATIONS).with_message('must be one of "appcues", "facebook", "intercom", "salesforce", "segment", "slack"') }
   end
 
   context 'scopes' do

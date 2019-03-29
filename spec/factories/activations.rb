@@ -1,7 +1,7 @@
 FactoryBot.define do
   factory :activation do
     score
-    scope 'user'
+    scope { 'user' }
     steps do
       [
         {

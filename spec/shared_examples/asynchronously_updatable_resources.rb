@@ -16,7 +16,7 @@ RSpec.shared_examples_for :asynchronously_updatable_resources do
   after { Timecop.return }
 
   context 'validations' do
-    it { expect(subject).to validate_inclusion_of(:status).in_array(described_class::ASYNC_STATUSES) }
+    it { expect(subject).to validate_inclusion_of(:status).in_array(described_class::ASYNC_STATUSES).with_message('must be one of "enqueued", "in_progress", "completed", "cancelled", "errored"') }
     it { expect(subject).to validate_presence_of(:status_changed_at) }
   end
 
