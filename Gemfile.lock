@@ -388,4 +388,4 @@ DEPENDENCIES
   webpacker-react (~> 0.3.2)
 
 BUNDLED WITH
-   1.16.1
+   2.0.1
