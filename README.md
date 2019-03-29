@@ -23,7 +23,7 @@ $ export PATH="/usr/local/opt/ruby@2.4/bin:/usr/local/lib/ruby/gems/2.4.0/bin:$P
 Install dependencies:
 
 ```console
-$ gem install bundler -v 2.0.1
+$ gem install bundler -v 1.16.1
 $ bundle install
 $ yarn
 ```
