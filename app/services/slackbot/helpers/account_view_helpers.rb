@@ -30,6 +30,12 @@ module Slackbot
 
         lines << "Score: #{bold(to_score(info[:score]))} #{change(info[:score_change])}"
 
+        lines << "Activation rate: #{percentage(info[:activation_rate])}"
+
+        lines << "Adoption rate - ever: #{percentage(info[:adoption_rate_overall])}"
+        adoption_period = info[:lookback] == 1 ? 'day' : "#{info[:lookback]} days"
+        lines << "Adoption rate - last #{adoption_period}: #{percentage(info[:adoption_rate_recent])}"
+
         if info[:last_seen] == 0
           lines << "Last active: today"
         elsif info[:last_seen]

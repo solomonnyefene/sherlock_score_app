@@ -46,6 +46,12 @@ module Slackbot
 
           messages << "Score: #{score_text(score: info[:score], score_change: info[:score_change])}"
 
+          messages << "Activation rate: #{percentage(info[:activation_rate])}"
+
+          messages << "Adoption rate - ever: #{percentage(info[:adoption_rate_overall])}"
+          adoption_period = info[:lookback] == 1 ? 'day' : "#{info[:lookback]} days"
+          messages << "Adoption rate - last #{adoption_period}: #{percentage(info[:adoption_rate_recent])}"
+
           if info[:last_seen] == 0
             messages << "Last active: today"
           elsif info[:last_seen]

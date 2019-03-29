@@ -305,6 +305,8 @@ RSpec.describe 'POST /webhooks/slack/action' do
       }
     end
 
+    before { fixtures.profile(score.id).weights('visited site': 1) }
+
     before do
       create(:connection, {
         connection_authorization: auth,
@@ -354,6 +356,9 @@ RSpec.describe 'POST /webhooks/slack/action' do
                 thumb_url: 'https://www.gravatar.com/avatar/c160f8cc69a4f0bf2b0362752353d060',
                 text: [
                   'Score: *0.0* (0.0)',
+                  'Activation rate: 0.0%',
+                  'Adoption rate - ever: 0.0%',
+                  "Adoption rate - last #{score.lookback} days: 100.0%",
                   'Last active: _Unknown_',
                   'Tenure: _Unknown_',
                   'Segments: _None_',
@@ -372,11 +377,9 @@ RSpec.describe 'POST /webhooks/slack/action' do
         let!(:segment) { create(:segment, score: score, product: product, scope: 'user', name: 'Foobar') }
 
         before do
-          profile = fixtures.profile(score.id)
-
           user
             .traits(created_at: (Time.now.utc - 2.day).iso8601)
-            .segment(profile, segment.id)
+            .segment(score.id, segment.id)
         end
 
         it 'responds with the user card' do
@@ -395,6 +398,9 @@ RSpec.describe 'POST /webhooks/slack/action' do
                   thumb_url: 'https://www.gravatar.com/avatar/c160f8cc69a4f0bf2b0362752353d060',
                   text: [
                     'Score: *0.0* (0.0)',
+                    'Activation rate: 0.0%',
+                    'Adoption rate - ever: 0.0%',
+                    "Adoption rate - last #{score.lookback} days: 100.0%",
                     'Last active: _Unknown_',
                     'Tenure: 2 days',
                     'Segments: Foobar',
@@ -491,6 +497,8 @@ RSpec.describe 'POST /webhooks/slack/action' do
       }
     end
 
+    before { fixtures.profile(score.id).weights('visited site': 1) }
+
     before do
       create(:connection, {
         connection_authorization: auth,
@@ -566,6 +574,9 @@ RSpec.describe 'POST /webhooks/slack/action' do
                   title: 'Watson Media LTD',
                   text: [
                     'Score: *18.8* (+6.3)',
+                    'Activation rate: 0.0%',
+                    'Adoption rate - ever: 0.0%',
+                    "Adoption rate - last #{score.lookback} days: 100.0%",
                     'Last active: _Unknown_',
                     'Tenure: _Unknown_',
                     'Segments: _None_',
@@ -609,6 +620,9 @@ RSpec.describe 'POST /webhooks/slack/action' do
                     title: 'Watson Media LTD',
                     text: [
                       'Score: *18.8* (+6.3)',
+                      'Activation rate: 0.0%',
+                      'Adoption rate - ever: 0.0%',
+                      "Adoption rate - last #{score.lookback} days: 100.0%",
                       'Last active: _Unknown_',
                       'Tenure: 2 days',
                       'Segments: Foobar',

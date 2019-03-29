@@ -45,6 +45,7 @@ module Slackbot
               profile_id: score.id,
               matches: user_query,
               respect_blacklist: false,
+              adoption_lookback: score.lookback,
               include: {
                 id: true,
                 tracking_id: true,
@@ -58,7 +59,10 @@ module Slackbot
                 email: true,
                 segments: true,
                 first_seen: true,
-                last_seen: true
+                last_seen: true,
+                adoption_rate_recent: true,
+                adoption_rate_overall: true,
+                activation_rate: true
               },
               order_by: 'score',
               desc: true,
@@ -103,6 +107,7 @@ module Slackbot
 
       def single_user(info, activity)
         info[:segments] = score.segments.where(id: info[:segments].to_s.split(',')).pluck(:name).join(', ')
+        info[:lookback] = score.lookback
 
         user_card(info, activity)
       end
