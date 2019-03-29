@@ -69,6 +69,12 @@ class Alert < ApplicationRecord
       # the top-level filter tree node *must* be a LogicalOperator (And/Or), as this
       # class is responsible for profile user and user/group blacklist masking
       errors.add(:filter_definition, 'is invalid: root node must be a logical operator')
+    elsif (type == 'activation_rate' || type == 'score') && filter_tree.type != 'and'
+      errors.add(:filter_definition, "is invalid: root node must be a conjunction for the #{type} alert type")
+    elsif type == 'activation_rate' && !filter_tree.operands.first.is_a?(FilterTree::ActivationRateFilter)
+      errors.add(:filter_definition, 'is invalid: root node must have an activation rate filter as the first operand')
+    elsif type == 'score' && !(filter_tree.operands.first.is_a?(FilterTree::ScoreTrendFilter) || filter_tree.operands.first.is_a?(FilterTree::ScoreFilter))
+      errors.add(:filter_definition, 'is invalid: root node must have a score or score trend filter as the first operand')
     end
   end
 
