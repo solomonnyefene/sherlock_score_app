@@ -13,7 +13,7 @@
   filter: grayscale(1);
   transition: 500ms ease;
 
-  &.selected {
+  &:hover, &.selected {
     border-color: $newBlue;
     filter: none;
     color: $newBlue;

@@ -1,7 +1,9 @@
 import React from 'react';
 import classNames from 'classnames';
-import styles from './sidebar.scss';
+import map from 'lodash/map';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+
+import styles from './sidebar.scss';
 
 const SideBarItem = ({ checked, name }) => (
   <div key={name} className={styles.menuItem}>
@@ -20,11 +22,11 @@ export default class Sidebar extends React.Component {
   render() {
     return (
       <div className={styles.menu}>
-        <SideBarItem name="Channel" checked />
-        <SideBarItem name="Trigger" />
-        <SideBarItem name="Frequency" />
+        {map(this.props.items, item => (
+          <SideBarItem key={item.name} name={item.name} checked={item.done} />
+        ))}
       </div>
-    )
+    );
   }
 }
   

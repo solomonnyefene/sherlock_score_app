@@ -5,12 +5,12 @@ import styles from './big_button_list.scss';
 
 export default class BigButtonList extends React.Component {
   state = {
-    selected: 0,
+    selected: null,
   };
 
   onSelect(index) {
     this.setState({ selected: index });
-    // this.props.onSelect(index);
+    this.props.onSelect(index);
   }
 
   render() {

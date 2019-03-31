@@ -1,15 +1,17 @@
 import React from 'react';
+import classnames from 'classnames';
+
 import styles from './step.scss';
 
 export default class Step extends React.Component {
   render() {
-    const { number, title, sections } = this.props;
+    const { number, title, sections, done } = this.props;
 
     return (
       <div className={styles.container}>
         <div className={styles.titleSection}>
           <div className={styles.stepNumber}>
-            <div className={styles.numberWrapper}>
+            <div className={classnames(styles.numberWrapper, done && styles.done)}>
               {number}
             </div>
           </div>

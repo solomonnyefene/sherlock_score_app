@@ -2,6 +2,7 @@
 
 .container {
   border: 1px solid $borderColor;
+  margin-bottom: 30px;
 }
 
 .titleSection {
@@ -19,11 +20,15 @@
   width: 30px;
   height: 30px;
   border-radius: 30px;
-  background: #033793;
-  color: white;
   font-size: 16px;
   text-align: center;
   line-height: 30px;
+  background: $lightTextColor;
+  color: $white;
+
+  &.done {
+    background: #033793;
+  }
 }
 
 .title {
