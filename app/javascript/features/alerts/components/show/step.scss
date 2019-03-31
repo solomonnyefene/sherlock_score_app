@@ -1,0 +1,47 @@
+@import "../../../../lib/ui_common/score_theme.scss";
+
+.container {
+  border: 1px solid $borderColor;
+}
+
+.titleSection {
+  border-bottom: 1px solid $borderColor;
+  display: flex;
+  background: white;
+  padding: 20px 10px;
+}
+
+.stepNumber {
+  padding: 0 10px;
+}
+
+.numberWrapper {
+  width: 30px;
+  height: 30px;
+  border-radius: 30px;
+  background: #033793;
+  color: white;
+  font-size: 16px;
+  text-align: center;
+  line-height: 30px;
+}
+
+.title {
+  flex: 1;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 30px;
+}
+
+.content {
+  background: white;
+}
+
+.section {
+  padding: 35px;
+}
+
+.sectionTitle {
+  font-size: 16px;
+  font-weight: 600;
+}

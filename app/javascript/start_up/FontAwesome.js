@@ -25,6 +25,7 @@ import {
   faCog,
   faCalendarAlt,
   faAdjust,
+  faCheck,
 } from '@fortawesome/pro-solid-svg-icons';
 
 import { faSlack } from '@fortawesome/free-brands-svg-icons'; 
@@ -51,4 +52,5 @@ library.add(
   faCalendarAlt,
   faSlack,
   faAdjust,
+  faCheck,
 );

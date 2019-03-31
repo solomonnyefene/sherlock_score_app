@@ -1,0 +1,25 @@
+@import '../lib/ui_common/score_theme.scss';
+
+.container {
+  display: grid;
+  text-align: center;
+  padding: 20px;
+  border: 1px solid $borderColor;
+  border-radius: 5px;
+  filter: grayscale(1);
+}
+
+.selected {
+  border-color: $newBlue;
+  filter: none;
+}
+
+.icon {
+  img {
+    width: 100px;
+  }
+}
+
+.title {
+
+}
