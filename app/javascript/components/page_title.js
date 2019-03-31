@@ -2,12 +2,12 @@ import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import classnames from 'classnames';
 import noop from 'lodash/noop';
+import AutosizeInput from 'react-input-autosize';
 
 import Icon from 'components/core/icon';
 import styles from './page_title.scss';
 
-const BASE_WIDTH = 250;
-const BADGE_TYPES = ['active', 'inactive'];
+const BADGE_TYPES = ['active', 'inactive', 'inverted'];
 
 class PageTitle extends Component {
   static propTypes = {
@@ -35,23 +35,15 @@ class PageTitle extends Component {
   constructor (props) {
     super(props);
 
-    this.state = {
-      width: BASE_WIDTH,
-    };
+    this.state = { text: this.props.text };
 
-    this.updateWidth(props.text);
     this.inputRef = React.createRef();    
   }
 
   onKeyPress = e => {
-    const {
-      text,
-      onEnter,
-    } = this.props;
-
     if (e.key === 'Enter') {
       e.target.blur();
-      onEnter(text);
+      this.props.onEnter(this.state.text);
     }
   };
 
@@ -59,40 +51,20 @@ class PageTitle extends Component {
     this.inputRef.current.focus();
   };
 
-  updateWidth = text => {
-    const newWidth = text.length * 10.5;
-    const width = newWidth > BASE_WIDTH ? newWidth : BASE_WIDTH;
-    
-    this.setState(prevState => {
-      return {
-        ...prevState,
-        width,
-      };
-    });
-  };
-
   updateValue = text => {
-    const {
-      onChange,
-    } = this.props;
-
-    this.updateWidth(text);
-    onChange(text);
+    this.setState({ text });
   };
 
   renderInput = () => {
-    const {
-      width,
-    } = this.state;
+    const { text } = this.state;
 
     const {
-      text,
       small,
       editable,
     } = this.props;
 
     const style = {
-      width,
+      fontSize: parseInt(styles.inputFontSize)
     };
 
     if (small) {
@@ -100,14 +72,15 @@ class PageTitle extends Component {
     }
 
     return (
-      <input
+      <AutosizeInput
         value={text}
         style={style}
         className={styles.title}
         ref={this.inputRef}
         disabled={!editable}
-        onKeyPress={this.onKeyPress}
-        onChange={e => this.updateValue(e.target.value)}
+        placeholder={this.props.placeholder}
+        // onKeyPress={this.onKeyPress}
+        onChange={event => this.updateValue(event.target.value)}
       />
     );
   };
@@ -124,7 +97,7 @@ class PageTitle extends Component {
     return (
       <div
         className={styles.edit}
-        onClick={this.onClickEdit}  
+        onClick={this.onClickEdit}
       >
         <Icon icon={Icon.EDIT} />
       </div>
@@ -140,10 +113,7 @@ class PageTitle extends Component {
 
     const badgeStyle = classnames(
       styles.badge,
-      {
-        [styles.active]: type === 'active',
-        [styles.inactive]: type === 'inactive',
-      }
+      styles[type],
     );
 
     return (

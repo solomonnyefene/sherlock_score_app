@@ -14,20 +14,21 @@ import BigButton from 'components/big_button';
 class AlertDetails extends React.Component {
   render() {
     const title = (
-      <PageTitle text="Alerts" badges={[{text: 'Live'}]}/>
+      <PageTitle placeholder="Name your alert" badges={[{text: 'Draft', type: 'inverted'}]} editable />
     );
 
     const actions = [
       <Button
+        key="save"
         children="Save and exit"
         className={styles.saveButton}
       />
-    ]
+    ];
 
     return (
       <div className={styles.container}>
         <div>
-          <PageHeader title={title}  actions={actions}/>
+          <PageHeader title={title} actions={actions}/>
         </div>
         <div className={styles.content}>
           <div className={styles.sidebar}>

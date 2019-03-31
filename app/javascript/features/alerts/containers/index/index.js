@@ -34,7 +34,7 @@ class Alerts extends React.Component {
 
   componentDidMount () {
     this.fetchData();
-    analytics.track('User overview viewed');
+    analytics.track('Alerts list viewed');
   }
 
   fetchData = () => {
