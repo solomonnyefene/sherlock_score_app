@@ -1,14 +1,28 @@
 import React from 'react';
 import { observer, PropTypes as MobxTypes } from 'mobx-react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+
 import Sidebar from '../../components/show/sidebar'
 import Step from '../../components/show/step'
 import PageTitle from 'components/page_title';
 import PageHeader from 'components/page_header';
 import Button from 'components/button';
+import BigButtonList from 'components/big_button_list';
 import SlackLogo from '../../assets/slack.svg';
 
 import styles from './details.scss';
-import BigButton from 'components/big_button';
+
+const CHANNELS = [
+  {
+    title: 'Slack',
+    icon: <img src={SlackLogo} />,
+    subtitle: 'Sent to a Slack channel'
+  }, {
+    title: 'Email',
+    icon: <FontAwesomeIcon icon="envelope" />,
+    subtitle: 'Sent to email address(es)'
+  }
+];
 
 @observer
 class AlertDetails extends React.Component {
@@ -37,7 +51,7 @@ class AlertDetails extends React.Component {
           <div className={styles.steps}>
             <Step number={1} title="Channel" sections={[{
               title: 'Where would you like to receive the alert?',
-              content: <div><BigButton title="Slack" icon={<img src={SlackLogo} />} /></div> 
+              content: <BigButtonList buttons={CHANNELS}/>
             }, {
               title: 'Select a Slack channel',
               content: <div />
