@@ -96,57 +96,28 @@ class Index extends React.Component {
     });
   };
 
-  renderNewAlertButton = () => {
-    return (
-      <Button
-        children="+ New alert"
-        className={styles.newAlertButton}
-      />
-    );
-  };
-
-  renderHeader = () => {
-    const actions = [
-      this.renderNewAlertButton(),
-    ];
-
-    const title = (
-      <PageTitle
-        text="Alerts"
-      />
-    );
-
-    return (
-      <PageHeader
-        title={title}
-        actions={actions}
-      />
-    );
-  };
-
-  renderContent() {
-    const {
-      loading,
-    } = this.props;
-
-    const alerts = this.mapAlerts();
-
-    return (
-      <Card className={styles.tableCard}>
-        <AlertsTable
-          data={alerts}
-          loading={loading}
-        />
-      </Card>
-    );
-  }
-
   render() {
+    const { loading } = this.props;
+
     return (
       <div className={styles.container}>
-        { this.renderHeader() }
+        <PageHeader
+          title={
+            <PageTitle text="Alerts" />
+          }
+          actions={[
+            <Button className={styles.newAlertButton}>
+              + New alert
+            </Button>
+          ]}
+        />
         <div className={styles.content}>
-            { this.renderContent() }
+          <Card className={styles.tableCard}>
+            <AlertsTable
+              data={this.mapAlerts()}
+              loading={loading}
+            />
+          </Card>
         </div>
       </div>
     );
