@@ -16,7 +16,7 @@ $ brew install ruby yarn redis mysql@5.7
 Install dependencies:
 
 ```console
-$ gem install bundler -v 1.16.1 && bundle install
+$ bundle install
 $ yarn
 ```
 
