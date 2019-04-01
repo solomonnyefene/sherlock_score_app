@@ -2,6 +2,12 @@ module Alerts
   class DailyFrequency < RealtimeFrequency
     DELIVER_AFTER_HOUR = 9 # am
 
+    # this is to handle the fact that we only have _ranges_ over which we know a subject
+    # entered or exited, where the range size is ~equal to the alerts refresh interval. Alerts
+    # aren't refreshed exactly on the hour at midnight so add some leeway to the end of the
+    # daily range to account for this
+    LEEWAY = 5.minutes
+
     def initialize(alert, connection, now)
       super
 
@@ -17,8 +23,8 @@ module Alerts
 
     def bounding_timestamps
       [
-        @alert.delivered_at || @now.yesterday.beginning_of_day,
-        @now
+        @now.yesterday.beginning_of_day,
+        @now.beginning_of_day + LEEWAY
       ]
     end
 
