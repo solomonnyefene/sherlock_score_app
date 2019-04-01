@@ -161,10 +161,12 @@ RSpec.describe Alerts::DailyFrequency do
         {alert_id: other_alert, start_timestamp: 1_553_220_000, end_timestamp: 1_553_230_000, event: :exit, subject_id: 3},
 
         # excluded (because it's not recent (~24h) history):
-        {alert_id: alert.id, start_timestamp: 1_553_270_400, end_timestamp: 1_553_270_500, event: :exit, subject_id: 1},
-        {alert_id: alert.id, start_timestamp: 1_553_270_500, end_timestamp: 1_553_270_600, event: :entry, subject_id: 2},
+        {alert_id: alert.id, start_timestamp: 1_553_270_400, end_timestamp: 1_553_270_500, event: :exit, subject_id: 4},
+        {alert_id: alert.id, start_timestamp: 1_553_270_500, end_timestamp: 1_553_270_600, event: :entry, subject_id: 5},
+        {alert_id: alert.id, start_timestamp: 1_553_299_199, end_timestamp: 1_553_299_200, event: :entry, subject_id: 6},
 
         # included (single events)
+        {alert_id: alert.id, start_timestamp: 1_553_299_200, end_timestamp: 1_553_299_201, event: :entry, subject_id: 7},
         {alert_id: alert.id, start_timestamp: 1_553_371_200, end_timestamp: 1_553_371_300, event: :entry, subject_id: 10},
         {alert_id: alert.id, start_timestamp: 1_553_371_300, end_timestamp: 1_553_371_400, event: :exit, subject_id: 20},
 
@@ -195,18 +197,11 @@ RSpec.describe Alerts::DailyFrequency do
       )
     end
 
-    context 'when alerts have not been delivered yet' do
-      it 'is a list of subjects that entered and did not exit afterwards' do
-        expect(subject).to eq [10, 40, 50, 80]
-      end
-    end
+    # it's currently 2019-03-24T04:00:00Z (1_553_400_000) in UTC, so the previous calendar day is
+    # 2019-03-23T00:00:00Z (1_553_299_200) inclusive to 2019-03-24T00:00:00Z (1_553_385_600) exclusive
 
-    context 'when alerts have been delivered' do
-      let(:delivered_at) { 1_553_371_800 }
-
-      it 'is a list of subjects that entered since the last delivery' do
-        expect(subject).to eq [50, 80]
-      end
+    it 'is a list of subjects that entered on the previous calendar day' do
+      expect(subject).to eq [7, 10, 30, 40, 50, 60, 70, 80]
     end
   end
 end
