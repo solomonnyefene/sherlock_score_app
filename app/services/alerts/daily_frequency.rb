@@ -27,23 +27,17 @@ module Alerts
       start_time = @alert.delivered_at || @now.yesterday.beginning_of_day
       end_time = @now
 
-      results = @connection.query(%[
-        SELECT start_timestamp, event, subject_id
+      results = @connection.query(%(
+        SELECT DISTINCT subject_id
         FROM alert_history
         WHERE alert_id = ?
+          AND event = 'entry'
           AND start_timestamp >= ?
           AND end_timestamp <= ?
-        ORDER BY start_timestamp, subject_id
-      ], @alert.id, start_time.to_i, end_time.to_i)
+        ORDER BY 1
+      ), @alert.id, start_time.to_i, end_time.to_i)
 
-      last_event_by_subject = {}
-      results.each do |row|
-        subject = row['subject_id']
-        event = row['event'].to_sym
-        last_event_by_subject[subject] = event
-      end
-
-      last_event_by_subject.select { |_, v| v == :entry }.map { |k, _| k }
+      results.map { |row| row['subject_id'] }
     end
   end
 end

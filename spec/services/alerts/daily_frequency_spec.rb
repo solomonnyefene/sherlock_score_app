@@ -197,7 +197,7 @@ RSpec.describe Alerts::DailyFrequency do
 
     context 'when alerts have not been delivered yet' do
       it 'is a list of subjects that entered and did not exit afterwards' do
-        expect(subject).to eq [10, 40, 50, 80]
+        expect(subject).to eq [10, 30, 40, 50, 60, 70, 80]
       end
     end
 
@@ -205,7 +205,7 @@ RSpec.describe Alerts::DailyFrequency do
       let(:delivered_at) { 1_553_371_800 }
 
       it 'is a list of subjects that entered since the last delivery' do
-        expect(subject).to eq [50, 80]
+        expect(subject).to eq [50, 60, 70, 80]
       end
     end
   end
