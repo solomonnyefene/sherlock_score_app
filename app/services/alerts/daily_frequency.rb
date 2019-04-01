@@ -1,6 +1,6 @@
 module Alerts
   class DailyFrequency < RealtimeFrequency
-    DELIVER_AFTER_HOUR = 8 # am
+    DELIVER_AFTER_HOUR = 9 # am
 
     def initialize(alert, connection, now)
       super
