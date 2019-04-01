@@ -35,7 +35,7 @@ class PageTitle extends Component {
   constructor (props) {
     super(props);
 
-    this.state = { text: this.props.text };
+    this.state = { text: props.text };
 
     this.inputRef = React.createRef();    
   }
@@ -79,7 +79,7 @@ class PageTitle extends Component {
         ref={this.inputRef}
         disabled={!editable}
         placeholder={this.props.placeholder}
-        // onKeyPress={this.onKeyPress}
+        onKeyPress={this.onKeyPress}
         onChange={event => this.updateValue(event.target.value)}
       />
     );
