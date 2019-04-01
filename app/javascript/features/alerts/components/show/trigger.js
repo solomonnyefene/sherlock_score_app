@@ -1,10 +1,13 @@
 import React from 'react';
 import map from 'lodash/map';
 import isNil from 'lodash/isNil';
+import { observer } from 'mobx-react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import Select from 'react-select';
+
+import { injectStores } from 'lib/stores';
 import BigButtonList from 'components/big_button_list';
 import Step from './step';
-
 import SlackLogo from '../../assets/slack.svg';
 import styles from './trigger.scss';
 
@@ -143,9 +146,16 @@ const TRIGGERS = [
 
 const BUTTONS = map(TRIGGERS, 'button');
 
-export default class Trigger extends React.Component {
+const stores = {
+  scoresStore: 'scoresStore',
+};
+
+@injectStores(stores)
+@observer
+class Trigger extends React.Component {
   state = {
     selected: null,
+    score: null,
   };
 
   onSelect = index => {
@@ -154,25 +164,51 @@ export default class Trigger extends React.Component {
 
   isStepDone = () => (
     !isNil(this.state.selected) &&
+    !isNil(this.state.score) &&
     TRIGGERS[this.state.selected].isDone.call(this)
   );
 
   handleProgressUpdate() {
-    const channel = TRIGGERS[this.state.selected];
+    const trigger = TRIGGERS[this.state.selected];
+
+    if (!trigger) {
+      return {
+        done: false,
+      };
+    }
 
     this.props.onProgressUpdate({
-      channel: channel.key,
-      done: channel.isDone.call(this),
-      data: channel.getData.call(this),
+      trigger: trigger.key,
+      done: this.isStepDone(),
+      data: trigger.getData.call(this),
     });
   }
 
   render() {
+    const { scores } = this.props.scoresStore;
+    const mappedScoreProfiles = scores.items.map(score => ({
+      value: score.id,
+      label: score.name,
+    }));
+
     const sections = [
       {
         title: 'Where would you like to be alerted about?',
         content: <BigButtonList buttons={BUTTONS} onSelect={this.onSelect} />,
       },
+      {
+        title: 'In which score profile?',
+        content: (
+          <Select
+            options={mappedScoreProfiles}
+            onChange={score => (
+              this.setState({score}, this.handleProgressUpdate)
+            )}
+            value={this.state.score}
+            className={styles.select}
+          />
+        )
+      }
     ];
 
     if(!isNil(this.state.selected)) {
@@ -189,3 +225,5 @@ export default class Trigger extends React.Component {
     );
   }
 }
+
+export default Trigger;
