@@ -44,6 +44,11 @@
 
 .section {
   padding: 32px;
+  padding-top: 0;
+}
+
+.section:first-child {
+  padding-top: 32px;
 }
 
 .sectionTitle {

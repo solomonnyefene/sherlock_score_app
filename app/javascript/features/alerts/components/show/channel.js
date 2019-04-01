@@ -2,9 +2,12 @@ import React from 'react';
 import map from 'lodash/map';
 import isNil from 'lodash/isNil';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import Select from 'react-select';
+import CreatableSelect from 'react-select/lib/Creatable';
+
+import currentProductStore from 'features/current_product/store';
 import BigButtonList from 'components/big_button_list';
 import Step from './step';
-
 import SlackLogo from '../../assets/slack.svg';
 import styles from './channel.scss';
 
@@ -12,14 +15,31 @@ const CHANNELS = [
   {
     key: 'slack',
     getSection: function() {
+      const mappedChannels = this.state.slackChannels.map(channel => ({
+        label: `#${channel.name}`,
+        value: channel.id,
+      }));
+
       return {
         title: 'Select a Slack channel',
-        content: <div />,
+        content:
+          mappedChannels.length ?
+          (
+            <Select
+              options={mappedChannels}
+              onChange={slackChannel => (
+                this.setState({slackChannel}, this.handleProgressUpdate)
+              )}
+              value={this.state.slackChannel}
+              className={styles.select}
+            />
+          ) :
+          <FontAwesomeIcon icon="spinner" spin />,
       };
     },
     getData: function() {
       return {
-        slackChannel: this.state.slackChannel,
+        slackChannel: this.state.slackChannel && this.state.slackChannel.value,
       };
     },
     button: {
@@ -28,7 +48,7 @@ const CHANNELS = [
       subtitle: 'Sent to a Slack channel',
     },
     isDone: function() {
-      return Boolean(this.state.slackChannel);
+      return Boolean(this.state.slackChannel && this.state.slackChannel.value);
     },
   },
   {
@@ -37,21 +57,72 @@ const CHANNELS = [
       return {
         title: 'Enter the email address',
         content: (
-          <input
-            className={styles.emailInput}
-            onChange={event => {
-              this.setState(
-                { email: event.target.value },
-                this.handleProgressUpdate
-              );
+          <CreatableSelect
+            components={{
+              DropdownIndicator: null,
             }}
+            inputValue={this.state.email}
+            isClearable
+            isMulti
+            menuIsOpen={false}
+            onChange={emails => (
+              this.setState({emails}, this.handleProgressUpdate)
+            )}
+            onInputChange={email => (
+              this.setState({email}, this.handleProgressUpdate)
+            )}
+            onKeyDown={event => {
+              const { email, emails } = this.state;
+
+              if (!email || !email.match(/^\S+@\S+$/)) {
+                return;
+              }
+
+              switch (event.key) {
+                case 'Enter':
+                case 'Tab':
+                case ',':
+                case ';':
+                  this.setState({
+                    email: '',
+                    emails: [
+                      ...emails,
+                      {
+                        value: email,
+                        label: email,
+                      },
+                    ],
+                  }, this.handleProgressUpdate);
+                  event.preventDefault();
+              }
+            }}
+            onBlur={() => {
+              const { email, emails } = this.state;
+
+              if (!email || !email.match(/^\S+@\S+$/)) {
+                return;
+              }
+
+              this.setState({
+                email: '',
+                emails: [
+                  ...emails,
+                  {
+                    value: email,
+                    label: email,
+                  },
+                ],
+              }, this.handleProgressUpdate);
+            }}
+            placeholder="Enter the email addressses separated by commas"
+            value={this.state.emails}
           />
         )
       };
     },
     getData: function() {
       return {
-        email: this.state.email,
+        emails: this.state.emails,
       };
     },
     button: {
@@ -60,7 +131,7 @@ const CHANNELS = [
       subtitle: 'Sent to email address(es)',
     },
     isDone: function() {
-      return Boolean(this.state.email);
+      return Boolean(this.state.emails.length);
     },
   },
 ];
@@ -70,11 +141,22 @@ const BUTTONS = map(CHANNELS, 'button');
 export default class Channel extends React.Component {
   state = {
     selected: null,
-    slackChannels: [{name: '#Channel'}],
-    slackChannel: 'test'
+    slackChannels: [],
+    slackChannel: null,
+    email: '',
+    emails: [],
   };
 
-  //TODO component will mount loads slack channel list
+  componentWillMount() {
+    fetch(`/app/products/${currentProductStore.id}/slack/channels`, {
+      credentials: 'same-origin'
+    })
+      .then(r => r.json())
+      .then(({ channels }) => {
+        this.setState({ slackChannels: channels })
+      })
+  }
+
   onSelect = index => {
     this.setState({ selected: index }, this.handleProgressUpdate);
   };

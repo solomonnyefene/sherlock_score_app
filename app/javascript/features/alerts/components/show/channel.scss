@@ -8,3 +8,11 @@
   padding: 6px;
   width: 60%;
 }
+
+.select {
+  max-width: 500px;
+
+  &> div > div > div:first-child {
+    overflow: visible;
+  }
+}
