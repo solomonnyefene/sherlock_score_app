@@ -103,7 +103,13 @@ module Refreshers
             ? - days_ago AS days_since_epoch,
             SUM(IF(? - days_since_epoch - days_ago BETWEEN 1 AND ?, score, 0)) AS raw_score,
             1 - EXP(SUM(IF(? - days_since_epoch - days_ago BETWEEN 1 AND ?, score, 0)) * ?) AS score,
-            IF(SUM(score) > 0, 1, 0) AS active
+            SUM(
+              IF(
+                (days_ago = 0 AND days_since_epoch = ?) OR (? - days_since_epoch - days_ago BETWEEN 1 AND ?),
+                score,
+                0
+              )
+            ) > 0 AS active
           FROM (#{lookback_days}) lookback_days
           INNER JOIN (
             SELECT
@@ -115,15 +121,14 @@ module Refreshers
             INNER JOIN event_weights USING (event_id, profile_id)
             LEFT JOIN user_groups USING (user_id)
             WHERE profile_id = ?
-              AND days_since_epoch < ?
               AND #{scope}_id IS NOT NULL
             GROUP BY 1, 2
           ) scores ON ? - days_since_epoch - days_ago BETWEEN 0 AND ?
           WHERE days_ago <= ?
           GROUP BY 1, 2
         ) calculations
-      ], @score.id, today, today, @score.lookback, today, @score.lookback, lambda, @score.id, today, today,
-        @score.lookback, MAX_LOOKBACK - @score.lookback)
+      ], @score.id, today, today, @score.lookback, today, @score.lookback, lambda, today, today,
+        @score.lookback, @score.id, today, @score.lookback, MAX_LOOKBACK - @score.lookback - 1)
     end
 
     def lookback_start
