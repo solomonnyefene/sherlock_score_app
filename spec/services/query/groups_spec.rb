@@ -512,10 +512,6 @@ RSpec.describe Query::Groups do
         let!(:group2) { fixtures.group('xyz', id = 2) }
         let!(:group3) { fixtures.group('abc', id = 3) }
 
-        context 'when there are no users' do
-          # FIXME
-        end
-
         context 'when there are users' do
           let!(:user1) { fixtures.user('123', id = 1) }
           let!(:user2) { fixtures.user('456', id = 2) }
@@ -523,10 +519,6 @@ RSpec.describe Query::Groups do
           let!(:user4) { fixtures.user('000', id = 4) }
           let!(:user5) { fixtures.user('023', id = 5) }
           let!(:user6) { fixtures.user('045', id = 6) }
-
-          context 'when the users do not belong to groups' do
-            # FIXME
-          end
 
           context 'when the users belong to groups' do
             before do
@@ -536,10 +528,6 @@ RSpec.describe Query::Groups do
             end
 
             context 'when the users are inactive' do
-              context 'when the users do not belong to the profile' do
-                # FIXME
-              end
-
               context 'when users belong to the profile' do
                 before do
                   user1.profiles(profile)
@@ -1728,7 +1716,7 @@ RSpec.describe Query::Groups do
                   score_change: 0.0625,
                   total_users: 2,
                   active_users: 2,
-                  active_user_percentage: 1.0, # FIXME: not really a percentage though is it
+                  active_user_percentage: 1.0,
                   segments: nil
                 },
                 {
@@ -1768,7 +1756,7 @@ RSpec.describe Query::Groups do
                     score_change: 0.0625,
                     total_users: 2,
                     active_users: 2,
-                    active_user_percentage: 1.0, # FIXME: not really a percentage though is it
+                    active_user_percentage: 1.0,
                     segments: nil
                   },
                   {

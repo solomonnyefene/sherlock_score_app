@@ -183,16 +183,14 @@ module Query
       select << 'CAST(IFNULL(user_summary.active_users_yesterday, 0) AS UNSIGNED) AS active_users_yesterday' if include?(:active_users_yesterday)
       select << 'CAST(IFNULL(user_summary.active_users_last_period, 0) AS UNSIGNED) AS active_users_last_period' if include?(:active_users_last_period)
 
+      # FIXME: are these correct? or should they be compared to total_users?
       if include?(:active_user_percentage)
-        # FIXME: is this correct? or should it be compared to total_users?
         select << "IFNULL(user_summary.active_users / user_summary.profile_users, 0.0) AS active_user_percentage"
       end
       if include?(:active_user_percentage_yesterday)
-        # FIXME: is this correct? or should it be compared to total_users?
         select << "IFNULL(user_summary.active_users_yesterday / user_summary.profile_users, 0.0) AS active_user_percentage_yesterday"
       end
       if include?(:active_user_percentage_last_period)
-        # FIXME: is this correct? or should it be compared to total_users?
         select << "IFNULL(user_summary.active_users_last_period / user_summary.profile_users, 0.0) AS active_user_percentage_last_period"
       end
 

@@ -432,7 +432,6 @@ RSpec.describe Query::Users do
 
         context 'when the user has no score' do
           it 'is user details' do
-            # FIXME: should scores be coerced to zero?
             expect(subject).to eq(
               id: user.id,
               tracking_id: '12345',
