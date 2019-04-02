@@ -118,12 +118,11 @@ module Refreshers
               AND days_since_epoch < ?
               AND #{scope}_id IS NOT NULL
             GROUP BY 1, 2
-          ) scores ON ? - days_since_epoch >= days_ago AND ? - days_since_epoch - days_ago < ?
+          ) scores ON ? - days_since_epoch - days_ago BETWEEN 0 AND ?
           WHERE days_ago <= ?
           GROUP BY 1, 2
         ) calculations
-      ], @score.id, today, lambda, @score.id, today, today, today,
-        @score.lookback, MAX_LOOKBACK - @score.lookback)
+      ], @score.id, today, lambda, @score.id, today, today, @score.lookback - 1, MAX_LOOKBACK - @score.lookback)
     end
 
     def lookback_start
