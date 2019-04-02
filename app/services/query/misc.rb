@@ -69,39 +69,33 @@ module Query
     end
 
     def score_over_time_for_user(profile_id, user_id)
-      # FIXME: check for off-by-one error
       @connection.query(%[
         SELECT
-          #{today} - days_since_epoch - 1 AS days_ago,
+          #{today} - days_since_epoch AS days_ago,
           score
         FROM user_calculations_over_time
         WHERE profile_id = ?
           AND user_id = ?
-          AND days_since_epoch < #{today}
         ORDER BY 1
       ], profile_id, user_id).to_a
     end
 
     def score_over_time_for_account(profile_id, group_id)
-      # FIXME: check for off-by-one error
       @connection.query(%[
         SELECT
-          #{today} - days_since_epoch - 1 AS days_ago,
+          #{today} - days_since_epoch AS days_ago,
           score
         FROM group_calculations_over_time
         WHERE profile_id = ?
           AND group_id = ?
-          AND days_since_epoch < #{today}
         ORDER BY 1
       ], profile_id, group_id).to_a
     end
 
     def score_over_time(profile_id, **_options)
-      # FIXME: check for off-by-one error
-      # FIXME: should the average score only consider active users? i.e. AVG(IF(score > 0, score, NULL))
       @connection.query(%[
         SELECT
-          #{today} - days_since_epoch - 1 AS days_ago,
+          #{today} - days_since_epoch AS days_ago,
           AVG(score) AS avg_score,
           CAST(SUM(raw_score) AS UNSIGNED) AS total_score,
           CAST(SUM(active) AS UNSIGNED) AS active_users,
@@ -111,7 +105,6 @@ module Query
         WHERE profile_id = ?
           AND user_id NOT IN (#{blacklisted_users})
           AND (group_id IS NULL OR group_id NOT IN (#{blacklisted_groups}))
-          AND days_since_epoch < #{today}
         GROUP BY days_ago
         ORDER BY days_ago
       ], profile_id).to_a
