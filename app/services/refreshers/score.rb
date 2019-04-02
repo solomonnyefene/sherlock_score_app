@@ -101,8 +101,8 @@ module Refreshers
           SELECT
             #{scope}_id,
             ? - days_ago AS days_since_epoch,
-            SUM(score) AS raw_score,
-            1 - EXP(SUM(score) * ?) AS score,
+            SUM(IF(? - days_since_epoch - days_ago BETWEEN 0 AND ?, score, 0)) AS raw_score,
+            1 - EXP(SUM(IF(? - days_since_epoch - days_ago BETWEEN 0 AND ?, score, 0)) * ?) AS score,
             IF(SUM(score), 1, 0) AS active
           FROM (#{lookback_days}) lookback_days
           INNER JOIN (
@@ -122,7 +122,8 @@ module Refreshers
           WHERE days_ago <= ?
           GROUP BY 1, 2
         ) calculations
-      ], @score.id, today, lambda, @score.id, today, today, @score.lookback - 1, MAX_LOOKBACK - @score.lookback)
+      ], @score.id, today, today, @score.lookback - 1, today, @score.lookback - 1, lambda, @score.id, today, today,
+        @score.lookback - 1, MAX_LOOKBACK - @score.lookback)
     end
 
     def lookback_start
