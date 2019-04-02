@@ -92,7 +92,7 @@ module Query
       ], profile_id, group_id).to_a
     end
 
-    def score_over_time(profile_id, **_options)
+    def score_over_time(profile_id)
       @connection.query(%[
         SELECT
           #{today} - days_since_epoch AS days_ago,
