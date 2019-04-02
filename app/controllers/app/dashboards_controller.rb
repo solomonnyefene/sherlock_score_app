@@ -16,7 +16,7 @@ module App
       }
 
       @score.product.query do |query|
-        @over_time = query.misc.score_over_time(@score.id, lookback: @score.lookback) || []
+        @over_time = query.misc.score_over_time(@score.id)
       end
 
       current_stats = @over_time.first || {}

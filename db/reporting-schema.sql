@@ -178,6 +178,7 @@ CREATE TABLE user_calculations_over_time (
   days_since_epoch INT NOT NULL,
   raw_score INT NOT NULL,
   score FLOAT NOT NULL,
+  active BOOLEAN DEFAULT FALSE,
   PRIMARY KEY (profile_id, user_id, days_since_epoch)
 ) ENGINE=MyISAM;
 
@@ -187,6 +188,7 @@ CREATE TABLE group_calculations_over_time (
   days_since_epoch INT NOT NULL,
   raw_score INT NOT NULL,
   score FLOAT NOT NULL,
+  active BOOLEAN DEFAULT FALSE,
   PRIMARY KEY (profile_id, group_id, days_since_epoch)
 ) ENGINE=MyISAM;
 
