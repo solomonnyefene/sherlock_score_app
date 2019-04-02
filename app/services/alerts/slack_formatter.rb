@@ -60,15 +60,15 @@ module Alerts
     end
 
     def activation_rate_banner
-      raise RuntimeError unless @alert.filter_tree&.operands&.first&.is_a?(FilterTree::ActivationRateFilter)
+      filter = @alert.filter_tree&.operands&.first
 
-      filter = @alert.filter_tree.operands.first
+      raise RuntimeError unless filter.is_a?(FilterTree::ActivationRateFilter)
 
       case filter.comparison_mode
       when 'greater_than_or_equal_to', 'equals'
         "reached #{filter.comparison_string}% activation"
       else
-        raise RuntimeError
+        raise NotImplementedError, "can't format alert #{@alert.id}"
       end
     end
 
