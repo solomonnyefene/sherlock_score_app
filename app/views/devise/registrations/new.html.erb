@@ -1,3 +1,5 @@
+<%= javascript_pack_tag 'signup' %>
+
 <div class="devise-sign-up">
   <div class="left-panel">
     <div class="overlay">
@@ -40,7 +42,7 @@
       </div>
 
       <div class="actions">
-        <%= f.submit "Continue" %>
+        <%= f.submit("Continue", data: { disable_with: "Signing up..." }) %>
       </div>
     <% end %>
   </div>
