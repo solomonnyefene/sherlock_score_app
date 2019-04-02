@@ -128,7 +128,7 @@ module Refreshers
           GROUP BY 1, 2
         ) calculations
       ], @score.id, today, today, @score.lookback, today, @score.lookback, lambda, today, today,
-        @score.lookback, @score.id, today, @score.lookback, MAX_LOOKBACK - @score.lookback - 1)
+        @score.lookback, @score.id, today, @score.lookback, MAX_LOOKBACK - @score.lookback)
     end
 
     def lookback_start
