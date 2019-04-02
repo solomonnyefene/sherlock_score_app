@@ -9,6 +9,15 @@ const dotenvFiles = [
 
 dotenvFiles.forEach(path => dotenv.config({ path }));
 
+environment.plugins.prepend(
+  'Provide',
+  new webpack.ProvidePlugin({
+    $: 'jquery',
+    jQuery: 'jquery',
+    jquery: 'jquery',
+  })
+);
+
 environment.plugins.append(
   'Environment',
   new webpack.EnvironmentPlugin(
