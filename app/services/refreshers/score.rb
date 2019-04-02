@@ -91,7 +91,8 @@ module Refreshers
           #{scope}_id,
           days_since_epoch,
           raw_score,
-          score
+          score,
+          active
         )
         SELECT
           ?,
@@ -101,7 +102,8 @@ module Refreshers
             #{scope}_id,
             ? - days_ago AS days_since_epoch,
             SUM(score) AS raw_score,
-            1 - EXP(SUM(score) * ?) AS score
+            1 - EXP(SUM(score) * ?) AS score,
+            IF(SUM(score), 1, 0) AS active
           FROM (#{lookback_days}) lookback_days
           INNER JOIN (
             SELECT
