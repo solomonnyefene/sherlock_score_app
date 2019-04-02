@@ -16,21 +16,29 @@ RSpec.describe Alerts::SlackFormatter do
     )
   end
 
+  let(:activation) { create(:activation, score: score) }
+
   let(:alert) do
     create(
       :alert,
       name: 'Best alert',
       product: product,
       score: score,
-      type: 'segment',
+      type: type,
       segment: segment,
+      activation: activation,
       scope: scope,
       frequency: frequency,
       channel: 'slack',
       connection_authorization: connection_authorization,
-      slack_channel_id: '12345'
+      slack_channel_id: '12345',
+      filter_definition: filter_definition
     )
   end
+
+  let(:type) { 'segment' }
+
+  let(:filter_definition) { nil }
 
   let(:scope) { 'user' }
 
@@ -186,6 +194,88 @@ RSpec.describe Alerts::SlackFormatter do
                       '*Active users:* 4',
                       '*Total users:* 6'
                     ].join("\n"),
+                    mrkdwn: true,
+                    mrkdwn_in: %w[text],
+                  }
+                ]
+              },
+            ]
+          end
+        end
+      end
+
+      context 'when the alert is type = activation_rate' do
+        let(:type) { 'activation_rate' }
+
+        let(:filter_definition) do
+          {
+            type: 'and',
+            operands: [
+              {
+                type: 'activation_rate',
+                profile_id: score.id,
+                comparison_mode: 'greater_than_or_equal_to',
+                comparison_string: '100'
+              }
+            ]
+          }
+        end
+
+        context 'when messages is empty' do
+          let(:messages) { [] }
+
+          it 'is empty' do
+            expect(subject).to eq []
+          end
+        end
+
+        context 'when the segment is user scoped' do
+          let(:scope) { 'user' }
+
+          let(:messages) do
+            [
+              {
+                id: 23,
+                name: '',
+                score: 0.25,
+                email: 'foo@example.com',
+                group_name: 'Example',
+                group_id: 123
+              },
+              {
+                id: 45,
+                name: 'Bar',
+                score: 0.375,
+                score_change: 0.25
+              },
+            ]
+          end
+
+          it 'formats the messages' do
+            expect(subject).to eq [
+              {
+                text: "<https://app.sherlockscore.com/scores/#{score.id}/users/23|foo@example.com> reached 100% activation",
+                attachments: [
+                  {
+                    fallback: 'Upgrade your Slack client to use messages like these.',
+                    color: '#3686E6',
+                    text: [
+                      '*User score:* 25.0 (0.0)',
+                      '*Email address:* foo@example.com',
+                      "*Account name:* <https://app.sherlockscore.com/scores/#{score.id}/accounts/123|Example>"
+                    ].join("\n"),
+                    mrkdwn: true,
+                    mrkdwn_in: %w[text],
+                  }
+                ]
+              },
+              {
+                text: "<https://app.sherlockscore.com/scores/#{score.id}/users/45|Bar> reached 100% activation",
+                attachments: [
+                  {
+                    fallback: 'Upgrade your Slack client to use messages like these.',
+                    color: '#3686E6',
+                    text: '*User score:* 37.5 (+25.0)',
                     mrkdwn: true,
                     mrkdwn_in: %w[text],
                   }
