@@ -3,12 +3,12 @@
 .container {
   border: 1px solid $borderColor;
   margin-bottom: 30px;
+  background: white;
 }
 
 .titleSection {
   border-bottom: 1px solid $borderColor;
   display: flex;
-  background: white;
   padding: 20px 10px;
 }
 
@@ -27,7 +27,7 @@
   color: $white;
 
   &.done {
-    background: #033793;
+    background: $newBlue;
   }
 }
 
@@ -38,16 +38,12 @@
   line-height: 30px;
 }
 
-.content {
-  background: white;
-}
-
 .section {
   padding: 32px;
   padding-top: 0;
 }
 
-.section:first-child {
+.container > section:first-of-type {
   padding-top: 32px;
 }
 
