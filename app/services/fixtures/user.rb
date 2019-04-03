@@ -107,7 +107,8 @@ module Fixtures
           user_id: @id,
           days_since_epoch: today + row[:days_ago],
           raw_score: row[:raw_score] || 0,
-          score: row[:score] || 0
+          score: row[:score] || 0,
+          active: row[:active] || false
         }
       end
 

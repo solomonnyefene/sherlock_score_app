@@ -21,6 +21,62 @@ RSpec.describe FilterTree::ScoreTrendFilter do
         end
       end
 
+      context 'when compare_to is absent' do
+        subject do
+          described_class.new(
+            type: 'score_trend',
+            score_id: 1,
+            timezone: 'UTC',
+            comparisonMode: 'equals',
+            comparisonString: '100'
+          )
+        end
+
+        it 'is valid' do
+          expect(subject).to be_valid
+        end
+      end
+
+      context 'when compare_to is an invalid value' do
+        subject do
+          described_class.new(
+            type: 'score_trend',
+            score_id: 1,
+            compare_to: 99,
+            timezone: 'UTC',
+            comparisonMode: 'equals',
+            comparisonString: '100'
+          )
+        end
+
+        it 'is invalid' do
+          expect(subject).to be_invalid
+        end
+
+        it 'includes a descriptive error message' do
+          subject.valid?
+
+          expect(subject.errors.full_messages).to include "Compare to must be one of 1, 7, 30"
+        end
+      end
+
+      context 'when compare_to is a valid value' do
+        subject do
+          described_class.new(
+            type: 'score_trend',
+            score_id: 1,
+            compare_to: 7,
+            timezone: 'UTC',
+            comparisonMode: 'equals',
+            comparisonString: '100'
+          )
+        end
+
+        it 'is valid' do
+          expect(subject).to be_valid
+        end
+      end
+
       context 'when score id is absent' do
         subject do
           described_class.new(
@@ -508,17 +564,73 @@ RSpec.describe FilterTree::ScoreTrendFilter do
           context 'when the users have a score' do
             before do
               # positive score change
-              user1.calculations(profile.id, raw_score: 1200, score: 0.75, score_yesterday: 0.25, score_change: 0.5)
-              user2.calculations(profile.id, raw_score: 1800, score: 1.0, score_yesterday: 0.25, score_change: 0.75)
+              user1.calculations(profile.id, score: 0.75, score_change: 0.5)
+              user2.calculations(profile.id, score: 1.0, score_change: 0.75)
 
               # explicit score of zero
-              user3.calculations(profile.id, raw_score: 0, score: 0.0, score_yesterday: 0.0, score_change: 0.0)
+              user3.calculations(profile.id, score: 0.0, score_change: 0.0)
 
-              # user4 has an implicit score of zero (no row in user_calculations)
+              # user4 has an implicit score of zero (no row in user_calculations*)
 
               # negative score change
-              user6.calculations(profile.id, raw_score: 600, score: 0.25, score_yesterday: 0.75, score_change: -0.5)
-              user7.calculations(profile.id, raw_score: 600, score: 0.25, score_yesterday: 1.0, score_change: -0.75)
+              user6.calculations(profile.id, score: 0.25, score_change: -0.5)
+              user7.calculations(profile.id, score: 0.25, score_change: -0.75)
+
+              user1.calculations_over_time(profile.id,
+                {days_ago: 0, score: 0.75},
+                {days_ago: -1, score: 0.1},
+                {days_ago: -2, score: 0.2},
+                {days_ago: -3, score: 0.3},
+                {days_ago: -4, score: 0.4},
+                {days_ago: -5, score: 0.5},
+                {days_ago: -6, score: 0.6},
+                {days_ago: -7, score: 0.25},
+                {days_ago: -8, score: 0.7}
+              )
+              user2.calculations_over_time(profile.id,
+                {days_ago: 0, score: 1.0},
+                {days_ago: -1, score: 0.1},
+                {days_ago: -2, score: 0.2},
+                {days_ago: -3, score: 0.3},
+                {days_ago: -4, score: 0.4},
+                {days_ago: -5, score: 0.5},
+                {days_ago: -6, score: 0.6},
+                {days_ago: -7, score: 0.25},
+                {days_ago: -8, score: 0.7}
+              )
+              user3.calculations_over_time(profile.id,
+                {days_ago: 0, score: 0.0},
+                {days_ago: -1, score: 0.1},
+                {days_ago: -2, score: 0.2},
+                {days_ago: -3, score: 0.3},
+                {days_ago: -4, score: 0.4},
+                {days_ago: -5, score: 0.5},
+                {days_ago: -6, score: 0.6},
+                {days_ago: -7, score: 0.0},
+                {days_ago: -8, score: 0.7}
+              )
+              user6.calculations_over_time(profile.id,
+                {days_ago: 0, score: 0.25},
+                {days_ago: -1, score: 0.1},
+                {days_ago: -2, score: 0.2},
+                {days_ago: -3, score: 0.3},
+                {days_ago: -4, score: 0.4},
+                {days_ago: -5, score: 0.5},
+                {days_ago: -6, score: 0.6},
+                {days_ago: -7, score: 0.75},
+                {days_ago: -8, score: 0.7}
+              )
+              user7.calculations_over_time(profile.id,
+                {days_ago: 0, score: 0.25},
+                {days_ago: -1, score: 0.1},
+                {days_ago: -2, score: 0.2},
+                {days_ago: -3, score: 0.3},
+                {days_ago: -4, score: 0.4},
+                {days_ago: -5, score: 0.5},
+                {days_ago: -6, score: 0.6},
+                {days_ago: -7, score: 1.0},
+                {days_ago: -8, score: 0.7}
+              )
             end
 
             context 'when matching positive score changes' do
@@ -629,7 +741,8 @@ RSpec.describe FilterTree::ScoreTrendFilter do
                 let(:options) do
                   {
                     comparisonMode: 'less_than',
-                    comparisonString: value
+                    comparisonString: value,
+                    compareTo: 7 # days ago
                   }
                 end
 
@@ -830,7 +943,8 @@ RSpec.describe FilterTree::ScoreTrendFilter do
                 let(:options) do
                   {
                     comparisonMode: 'less_than',
-                    comparisonString: value
+                    comparisonString: value,
+                    compareTo: 7 # days ago
                   }
                 end
 
@@ -979,36 +1093,79 @@ RSpec.describe FilterTree::ScoreTrendFilter do
             context 'when the users have a score' do
               before do
                 # group1:
-                user1.calculations(profile.id, raw_score: 1200, score: 0.5, score_yesterday: 0.25, score_change: 0.25)
-                user2.calculations(profile.id, raw_score: 1200, score: 1.0, score_yesterday: 0.25, score_change: 0.75)
-                user8.calculations(profile.id, raw_score: 1200, score: 0.0, score_yesterday: 0.25, score_change: -0.25)
-                group1.calculations(profile.id, score_change: 0.5)
-                # user3 has implicit score of zero
+                group1.calculations(profile.id, score: 0.75, score_change: 0.5)
 
                 # group2 (explicit score change of zero):
-                user4.calculations(profile.id, raw_score: 0, score: 0.0, score_yesterday: 0.0, score_change: 0.0)
-                group2.calculations(profile.id, score_change: 0.0)
+                group2.calculations(profile.id, score: 1.0, score_change: 0.0)
 
                 # group3 (implicit score of zero)
-                # user5 has implicit score of zero
 
                 # group4:
-                user6.calculations(profile.id, raw_score: 23, score: 1.0, score_yesterday: 0.25, score_change: 0.75)
-                group4.calculations(profile.id, score_change: 0.75)
-                # user7 has implicit score of zero, and isn't part of the scoring profile
+                group4.calculations(profile.id, score: 0.75, score_change: 0.75)
 
                 # group5 has no users
 
                 # group6:
-                user9.calculations(profile.id, raw_score: 500, score: 0.25, score_yesterday: 0.5, score_change: -0.25)
-                user10.calculations(profile.id, raw_score: 500, score: 0.25, score_yesterday: 1.0, score_change: -0.75)
-                user11.calculations(profile.id, raw_score: 500, score: 0.25, score_yesterday: 0.0, score_change: 0.25)
-                group6.calculations(profile.id, score_change: -0.5)
-                # user12 has implicit score of zero
+                group6.calculations(profile.id, score: 0.25, score_change: -0.5)
 
                 # group7:
-                user13.calculations(profile.id, raw_score: 100, score: 0.25, score_yesterday: 1.0, score_change: -0.75)
-                group7.calculations(profile.id, score_change: -0.75)
+                group7.calculations(profile.id, score: 0.25, score_change: -0.75)
+
+                group1.calculations_over_time(profile.id,
+                  {days_ago: 0, score: 0.75},
+                  {days_ago: -1, score: 0.1},
+                  {days_ago: -2, score: 0.2},
+                  {days_ago: -3, score: 0.3},
+                  {days_ago: -4, score: 0.4},
+                  {days_ago: -5, score: 0.5},
+                  {days_ago: -6, score: 0.6},
+                  {days_ago: -7, score: 0.25},
+                  {days_ago: -8, score: 0.7}
+                )
+                group2.calculations_over_time(profile.id,
+                  {days_ago: 0, score: 1.0},
+                  {days_ago: -1, score: 0.1},
+                  {days_ago: -2, score: 0.2},
+                  {days_ago: -3, score: 0.3},
+                  {days_ago: -4, score: 0.4},
+                  {days_ago: -5, score: 0.5},
+                  {days_ago: -6, score: 0.6},
+                  {days_ago: -7, score: 1.0},
+                  {days_ago: -8, score: 0.7}
+                )
+                group4.calculations_over_time(profile.id,
+                  {days_ago: 0, score: 0.75},
+                  {days_ago: -1, score: 0.1},
+                  {days_ago: -2, score: 0.2},
+                  {days_ago: -3, score: 0.3},
+                  {days_ago: -4, score: 0.4},
+                  {days_ago: -5, score: 0.5},
+                  {days_ago: -6, score: 0.6},
+                  {days_ago: -7, score: 0.0},
+                  {days_ago: -8, score: 0.7}
+                )
+                group6.calculations_over_time(profile.id,
+                  {days_ago: 0, score: 0.25},
+                  {days_ago: -1, score: 0.1},
+                  {days_ago: -2, score: 0.2},
+                  {days_ago: -3, score: 0.3},
+                  {days_ago: -4, score: 0.4},
+                  {days_ago: -5, score: 0.5},
+                  {days_ago: -6, score: 0.6},
+                  {days_ago: -7, score: 0.75},
+                  {days_ago: -8, score: 0.7}
+                )
+                group7.calculations_over_time(profile.id,
+                  {days_ago: 0, score: 0.25},
+                  {days_ago: -1, score: 0.1},
+                  {days_ago: -2, score: 0.2},
+                  {days_ago: -3, score: 0.3},
+                  {days_ago: -4, score: 0.4},
+                  {days_ago: -5, score: 0.5},
+                  {days_ago: -6, score: 0.6},
+                  {days_ago: -7, score: 1.0},
+                  {days_ago: -8, score: 0.7}
+                )
               end
 
               context 'when matching positive score changes' do
