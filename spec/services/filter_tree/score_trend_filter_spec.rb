@@ -21,6 +21,62 @@ RSpec.describe FilterTree::ScoreTrendFilter do
         end
       end
 
+      context 'when compare_to is absent' do
+        subject do
+          described_class.new(
+            type: 'score_trend',
+            score_id: 1,
+            timezone: 'UTC',
+            comparisonMode: 'equals',
+            comparisonString: '100'
+          )
+        end
+
+        it 'is valid' do
+          expect(subject).to be_invalid
+        end
+      end
+
+      context 'when compare_to is an invalid value' do
+        subject do
+          described_class.new(
+            type: 'score_trend',
+            score_id: 1,
+            compare_to: 99,
+            timezone: 'UTC',
+            comparisonMode: 'equals',
+            comparisonString: '100'
+          )
+        end
+
+        it 'is invalid' do
+          expect(subject).to be_invalid
+        end
+
+        it 'includes a descriptive error message' do
+          subject.valid?
+
+          expect(subject.errors.full_messages).to include "Compare to must be one of 1, 7, 30"
+        end
+      end
+
+      context 'when compare_to is a valid value' do
+        subject do
+          described_class.new(
+            type: 'score_trend',
+            score_id: 1,
+            compare_to: 7,
+            timezone: 'UTC',
+            comparisonMode: 'equals',
+            comparisonString: '100'
+          )
+        end
+
+        it 'is valid' do
+          expect(subject).to be_valid
+        end
+      end
+
       context 'when score id is absent' do
         subject do
           described_class.new(
