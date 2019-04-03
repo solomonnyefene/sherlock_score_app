@@ -1,5 +1,5 @@
 import React from 'react';
-import { useStateful, useArray } from 'react-hanger';
+import { useStateful } from 'react-hanger';
 import CreatableSelect from 'react-select/lib/Creatable';
 
 import { Section, SectionTitle, SectionContent } from 'features/alerts/components/show/step';

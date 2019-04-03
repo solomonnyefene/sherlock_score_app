@@ -12,21 +12,22 @@ import {
   SectionTitle,
   SectionContent,
 } from 'features/alerts/components/show/step';
+import Segment from './segment';
 import styles from './index.scss';
 
 const Trigger = ({ stepData, stepProgress, scoresStore }) => {
-  const isFlowDone = () => {
-    switch(stepData.value.key) {
+  const isFlowDone = (flow = stepData.value.key) => {
+    switch(flow) {
       case 'score':
-        return true;
+        return false;
       case 'new_users':
-        return true;
+        return false;
       case 'activation':
-        return true;
+        return false;
       case 'segment':
-        return true;
+        return stepData.value.segment;
       case 'custom':
-        return true;
+        return false;
       default:
         return false;
     }
@@ -38,10 +39,7 @@ const Trigger = ({ stepData, stepProgress, scoresStore }) => {
       key: newFlow,
     };
     stepData.setValue(newStepData);
-    
-    if(isFlowDone() && newStepData.scoreProfile) {
-      stepProgress.setTrue();
-    }
+    stepProgress.setValue(isFlowDone(newFlow) && newStepData.scoreProfile);
   };
 
   const updateScoreProfile = newScoreProfile => {
@@ -53,6 +51,12 @@ const Trigger = ({ stepData, stepProgress, scoresStore }) => {
     stepData.setValue(newStepData);
 
     if(isFlowDone()) {
+      stepProgress.setTrue();
+    }
+  };
+
+  const checkScoreProfile = () => {
+    if(stepData.value.scoreProfile) {
       stepProgress.setTrue();
     }
   };
@@ -128,7 +132,7 @@ const Trigger = ({ stepData, stepProgress, scoresStore }) => {
             />
           }
         >
-          Entering a segment
+          <Segment stepData={stepData} completeStep={() => checkScoreProfile()} />
         </StepFlow>
         <StepFlow
           flow="custom"
