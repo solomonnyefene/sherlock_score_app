@@ -741,7 +741,8 @@ RSpec.describe FilterTree::ScoreTrendFilter do
                 let(:options) do
                   {
                     comparisonMode: 'less_than',
-                    comparisonString: value
+                    comparisonString: value,
+                    compareTo: 7 # days ago
                   }
                 end
 
@@ -942,7 +943,8 @@ RSpec.describe FilterTree::ScoreTrendFilter do
                 let(:options) do
                   {
                     comparisonMode: 'less_than',
-                    comparisonString: value
+                    comparisonString: value,
+                    compareTo: 7 # days ago
                   }
                 end
 
