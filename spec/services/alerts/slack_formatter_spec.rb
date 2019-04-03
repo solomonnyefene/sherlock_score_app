@@ -204,6 +204,54 @@ RSpec.describe Alerts::SlackFormatter do
         end
       end
 
+      context 'when the alert is type = custom' do
+        let(:type) { 'custom' }
+
+        let(:filter_definition) do
+          {
+            type: 'and',
+            operands: [
+              {
+                type: 'activation_rate',
+                profile_id: score.id
+              }
+            ]
+          }
+        end
+
+        context 'when the segment is user scoped' do
+          let(:scope) { 'user' }
+
+          let(:messages) do
+            [
+              {
+                id: 45,
+                name: 'Bar',
+                score: 0.375,
+                score_change: 0.25
+              }
+            ]
+          end
+
+          it 'formats the messages' do
+            expect(subject).to eq [
+              {
+                text: "<https://app.sherlockscore.com/scores/#{score.id}/users/45|Bar> triggered alert *Best alert*",
+                attachments: [
+                  {
+                    fallback: 'Upgrade your Slack client to use messages like these.',
+                    color: '#3686E6',
+                    text: '*User score:* 37.5 (+25.0)',
+                    mrkdwn: true,
+                    mrkdwn_in: %w[text],
+                  }
+                ]
+              }
+            ]
+          end
+        end
+      end
+
       context 'when the alert is type = activation_rate' do
         let(:type) { 'activation_rate' }
 

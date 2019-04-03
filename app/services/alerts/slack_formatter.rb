@@ -68,7 +68,7 @@ module Alerts
       when 'greater_than_or_equal_to'
         "reached *#{filter.comparison_string}% activation*"
       else
-        raise NotImplementedError, "can't format alert #{@alert.id}"
+        raise RuntimeError, "can't format alert #{@alert.id}"
       end
     end
 
@@ -99,7 +99,7 @@ module Alerts
     end
 
     def custom_banner
-      raise NotImplementedError
+      "triggered alert *#{@alert.name}*"
     end
 
     concerning :SlackMessageFormatting do
