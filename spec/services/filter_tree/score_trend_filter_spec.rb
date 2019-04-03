@@ -508,17 +508,17 @@ RSpec.describe FilterTree::ScoreTrendFilter do
           context 'when the users have a score' do
             before do
               # positive score change
-              user1.calculations(profile.id, raw_score: 1200, score: 0.75, score_yesterday: 0.25, score_change: 0.5)
-              user2.calculations(profile.id, raw_score: 1800, score: 1.0, score_yesterday: 0.25, score_change: 0.75)
+              user1.calculations(profile.id, raw_score: 1200, score: 0.75, score_change: 0.5)
+              user2.calculations(profile.id, raw_score: 1800, score: 1.0, score_change: 0.75)
 
               # explicit score of zero
-              user3.calculations(profile.id, raw_score: 0, score: 0.0, score_yesterday: 0.0, score_change: 0.0)
+              user3.calculations(profile.id, raw_score: 0, score: 0.0, score_change: 0.0)
 
               # user4 has an implicit score of zero (no row in user_calculations)
 
               # negative score change
-              user6.calculations(profile.id, raw_score: 600, score: 0.25, score_yesterday: 0.75, score_change: -0.5)
-              user7.calculations(profile.id, raw_score: 600, score: 0.25, score_yesterday: 1.0, score_change: -0.75)
+              user6.calculations(profile.id, raw_score: 600, score: 0.25, score_change: -0.5)
+              user7.calculations(profile.id, raw_score: 600, score: 0.25, score_change: -0.75)
             end
 
             context 'when matching positive score changes' do
@@ -979,35 +979,35 @@ RSpec.describe FilterTree::ScoreTrendFilter do
             context 'when the users have a score' do
               before do
                 # group1:
-                user1.calculations(profile.id, raw_score: 1200, score: 0.5, score_yesterday: 0.25, score_change: 0.25)
-                user2.calculations(profile.id, raw_score: 1200, score: 1.0, score_yesterday: 0.25, score_change: 0.75)
-                user8.calculations(profile.id, raw_score: 1200, score: 0.0, score_yesterday: 0.25, score_change: -0.25)
+                user1.calculations(profile.id, raw_score: 1200, score: 0.5, score_change: 0.25)
+                user2.calculations(profile.id, raw_score: 1200, score: 1.0, score_change: 0.75)
+                user8.calculations(profile.id, raw_score: 1200, score: 0.0, score_change: -0.25)
                 group1.calculations(profile.id, score_change: 0.5)
                 # user3 has implicit score of zero
 
                 # group2 (explicit score change of zero):
-                user4.calculations(profile.id, raw_score: 0, score: 0.0, score_yesterday: 0.0, score_change: 0.0)
+                user4.calculations(profile.id, raw_score: 0, score: 0.0, score_change: 0.0)
                 group2.calculations(profile.id, score_change: 0.0)
 
                 # group3 (implicit score of zero)
                 # user5 has implicit score of zero
 
                 # group4:
-                user6.calculations(profile.id, raw_score: 23, score: 1.0, score_yesterday: 0.25, score_change: 0.75)
+                user6.calculations(profile.id, raw_score: 23, score: 1.0, score_change: 0.75)
                 group4.calculations(profile.id, score_change: 0.75)
                 # user7 has implicit score of zero, and isn't part of the scoring profile
 
                 # group5 has no users
 
                 # group6:
-                user9.calculations(profile.id, raw_score: 500, score: 0.25, score_yesterday: 0.5, score_change: -0.25)
-                user10.calculations(profile.id, raw_score: 500, score: 0.25, score_yesterday: 1.0, score_change: -0.75)
-                user11.calculations(profile.id, raw_score: 500, score: 0.25, score_yesterday: 0.0, score_change: 0.25)
+                user9.calculations(profile.id, raw_score: 500, score: 0.25, score_change: -0.25)
+                user10.calculations(profile.id, raw_score: 500, score: 0.25, score_change: -0.75)
+                user11.calculations(profile.id, raw_score: 500, score: 0.25, score_change: 0.25)
                 group6.calculations(profile.id, score_change: -0.5)
                 # user12 has implicit score of zero
 
                 # group7:
-                user13.calculations(profile.id, raw_score: 100, score: 0.25, score_yesterday: 1.0, score_change: -0.75)
+                user13.calculations(profile.id, raw_score: 100, score: 0.25, score_change: -0.75)
                 group7.calculations(profile.id, score_change: -0.75)
               end
 
