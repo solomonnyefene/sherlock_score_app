@@ -93,21 +93,37 @@ module Query
     end
 
     def score_over_time(profile_id)
+      # FIXME: a group should not be considered active if all of its (active) users are blacklisted
+
       @connection.query(%[
         SELECT
           #{today} - days_since_epoch AS days_ago,
-          AVG(score) AS avg_score,
-          CAST(SUM(raw_score) AS UNSIGNED) AS total_score,
-          CAST(SUM(active) AS UNSIGNED) AS active_users,
-          COUNT(DISTINCT CASE WHEN active THEN group_id ELSE NULL END) AS active_groups
-        FROM user_calculations_over_time
-        LEFT JOIN user_groups USING (user_id)
-        WHERE profile_id = ?
-          AND user_id NOT IN (#{blacklisted_users})
-          AND (group_id IS NULL OR group_id NOT IN (#{blacklisted_groups}))
-        GROUP BY days_ago
-        ORDER BY days_ago
-      ], profile_id).to_a
+          users.avg_score,
+          users.total_score,
+          users.active_users,
+          groups.active_groups
+        FROM (
+          SELECT
+            days_since_epoch,
+            AVG(score) AS avg_score,
+            CAST(SUM(raw_score) AS UNSIGNED) AS total_score,
+            CAST(SUM(active) AS UNSIGNED) AS active_users
+          FROM user_calculations_over_time
+          WHERE profile_id = ?
+            AND user_id NOT IN (#{blacklisted_users})
+            AND user_id NOT IN (#{blacklisted_group_users})
+          GROUP BY 1
+        ) users LEFT JOIN (
+          SELECT
+            days_since_epoch,
+            CAST(SUM(active) AS UNSIGNED) AS active_groups
+          FROM group_calculations_over_time
+          WHERE profile_id = ?
+            AND group_id NOT IN (#{blacklisted_groups})
+          GROUP BY 1
+        ) groups USING (days_since_epoch)
+        ORDER BY 1
+      ], profile_id, profile_id).to_a
     end
 
     def over_time_for_event(event_id:, profile_id:)

@@ -356,6 +356,12 @@ RSpec.describe Query::Misc do
           )
 
           group1.users(user1, user2)
+
+          group1.calculations_over_time(profile,
+            {days_ago: 0, active: true },
+            {days_ago: -1, active: true },
+            {days_ago: -2, active: true },
+          )
         end
 
         it 'is the score over time' do
@@ -387,7 +393,7 @@ RSpec.describe Query::Misc do
         context 'when a user is blacklisted' do
           before { user1.blacklist }
 
-          it 'is omitted from the results' do
+          xit 'is omitted from the results' do
             expect(subject).to eq [
               {
                 days_ago: 0,
