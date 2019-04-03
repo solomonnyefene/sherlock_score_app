@@ -33,7 +33,7 @@ RSpec.describe FilterTree::ScoreTrendFilter do
         end
 
         it 'is valid' do
-          expect(subject).to be_invalid
+          expect(subject).to be_valid
         end
       end
 
