@@ -5,6 +5,9 @@ module Query
       score_yesterday
       score_last_period
       score_change
+      score_change_1d
+      score_change_7d
+      score_change_30d
       active
       last_seen
       last_seen_days_ago
@@ -24,6 +27,9 @@ module Query
       score_yesterday
       score_last_period
       score_change
+      score_change_1d
+      score_change_7d
+      score_change_30d
       active
       last_seen
       last_seen_days_ago
@@ -126,6 +132,11 @@ module Query
           adoption_rate_recent: false,
           new: false,
 
+          # Score change when compared to the score at certain points in time (1. 7 or 30 days ago)
+          score_change_1d: false,
+          score_change_7d: false,
+          score_change_30d: false,
+
           # A boolean column for each activation step (e.g. activation_step_0, activation_step_1, ..., activation_step_N)
           # indicating whether the user has completed the step
           activation_steps: false,
@@ -186,6 +197,16 @@ module Query
       select << 'user_calculations.score_yesterday' if include?(:score_yesterday)
       select << 'user_calculations.score_last_period' if include?(:score_last_period)
       select << 'user_calculations.score_change' if include?(:score_change)
+
+      if include?(:score_change_1d)
+        select << 'IFNULL(user_calculations.score, 0.0) - IFNULL(calculations_1d_ago.score, 0.0) AS score_change_1d'
+      end
+      if include?(:score_change_7d)
+        select << 'IFNULL(user_calculations.score, 0.0) - IFNULL(calculations_7d_ago.score, 0.0) AS score_change_7d'
+      end
+      if include?(:score_change_30d)
+        select << 'IFNULL(user_calculations.score, 0.0) - IFNULL(calculations_30d_ago.score, 0.0) AS score_change_30d'
+      end
 
       select << "#{tenure('created_at_trait.value')} AS first_seen" if include?(:first_seen)
 
@@ -316,6 +337,16 @@ module Query
 
       if (@options[:respect_blacklist] && @options[:respect_user_blacklist]) || include?(:blacklisted)
         joins << "LEFT JOIN (#{blacklisted_users}) blacklisted_users ON blacklisted_users.user_id = users.id"
+      end
+
+      if include?(:score_change_1d)
+        joins << calculations_over_time_join(:user, 1, as: :calculations_1d_ago)
+      end
+      if include?(:score_change_7d)
+        joins << calculations_over_time_join(:user, 7, as: :calculations_7d_ago)
+      end
+      if include?(:score_change_30d)
+        joins << calculations_over_time_join(:user, 30, as: :calculations_30d_ago)
       end
 
       if include?(:name, :display_name, :display_name_with_group) || @options[:matches]

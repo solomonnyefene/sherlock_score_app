@@ -8,6 +8,9 @@ module Query
       score_yesterday
       score_last_period
       score_change
+      score_change_1d
+      score_change_7d
+      score_change_30d
       segments
       overall_scored_events
       recently_scored_events
@@ -39,6 +42,9 @@ module Query
       score_yesterday
       score_last_period
       score_change
+      score_change_1d
+      score_change_7d
+      score_change_30d
       active
       last_seen
       last_seen_days_ago
@@ -137,6 +143,11 @@ module Query
           segments: false,
           blacklisted: false,
 
+          # Score change when compared to the score at certain points in time (1. 7 or 30 days ago)
+          score_change_1d: false,
+          score_change_7d: false,
+          score_change_30d: false,
+
           # A boolean column for each activation step (e.g. activation_step_0, activation_step_1, ..., activation_step_N)
           # indicating whether the group has completed the step
           activation_steps: false,
@@ -208,6 +219,16 @@ module Query
       select << 'IFNULL(group_calculations.score_yesterday, 0.0) AS score_yesterday' if include?(:score_yesterday)
       select << 'IFNULL(group_calculations.score_last_period, 0.0) AS score_last_period' if include?(:score_last_period)
       select << 'IFNULL(group_calculations.score_change, 0.0) AS score_change' if include?(:score_change)
+
+      if include?(:score_change_1d)
+        select << 'IFNULL(group_calculations.score, 0.0) - IFNULL(calculations_1d_ago.score, 0.0) AS score_change_1d'
+      end
+      if include?(:score_change_7d)
+        select << 'IFNULL(group_calculations.score, 0.0) - IFNULL(calculations_7d_ago.score, 0.0) AS score_change_7d'
+      end
+      if include?(:score_change_30d)
+        select << 'IFNULL(group_calculations.score, 0.0) - IFNULL(calculations_30d_ago.score, 0.0) AS score_change_30d'
+      end
 
       if include?(:first_seen)
         select << "IFNULL(#{tenure('created_at_trait.value')}, user_summary.first_seen) AS first_seen"
@@ -348,6 +369,16 @@ module Query
             GROUP BY 1
           ) group_segments ON group_segments.group_id = groups.id
         )
+      end
+
+      if include?(:score_change_1d)
+        joins << calculations_over_time_join(:group, 1, as: :calculations_1d_ago)
+      end
+      if include?(:score_change_7d)
+        joins << calculations_over_time_join(:group, 7, as: :calculations_7d_ago)
+      end
+      if include?(:score_change_30d)
+        joins << calculations_over_time_join(:group, 30, as: :calculations_30d_ago)
       end
 
       if (include?(:name) || @options[:matches]) && !user_scoped_name?
