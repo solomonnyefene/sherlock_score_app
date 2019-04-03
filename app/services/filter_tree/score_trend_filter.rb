@@ -28,17 +28,11 @@ module FilterTree
         respect_group_blacklist: false,
         respect_user_blacklist: true,
         implicit_sort: false,
-        include: { id: true, score_change: true }
+        timezone: timezone,
+        include: { id: true }.merge(score_change.to_sym => true)
       )
 
-      @args = query.args
-
-      %(
-        SELECT id AS group_id
-        FROM (#{query.sql}) group_list
-        WHERE IFNULL(score_change, 0.0) #{negate ? '<=' : '>='} 0
-          AND (ABS(IFNULL(score_change, 0.0)) * 100) #{comparison_sql || '>= 0'}
-      )
+      matching_subjects(:group, query)
     end
 
     def user_sql
@@ -46,17 +40,28 @@ module FilterTree
         profile_id: score_id,
         respect_blacklist: false,
         implicit_sort: false,
-        include: { id: true, score_change: true }
+        timezone: timezone,
+        include: { id: true }.merge(score_change.to_sym => true)
       )
 
+      matching_subjects(:user, query)
+    end
+
+    private
+
+    def matching_subjects(scope, query)
       @args = query.args
 
       %(
-        SELECT id AS user_id
-        FROM (#{query.sql}) user_list
-        WHERE IFNULL(score_change, 0.0) #{negate ? '<=' : '>='} 0
-          AND (ABS(IFNULL(score_change, 0.0)) * 100) #{comparison_sql || '>= 0'}
+        SELECT id AS #{scope}_id
+        FROM (#{query.sql}) subjects
+        WHERE IFNULL(#{score_change}, 0.0) #{negate ? '<=' : '>='} 0
+          AND (ABS(IFNULL(#{score_change}, 0.0)) * 100) #{comparison_sql || '>= 0'}
       )
+    end
+
+    def score_change
+      'score_change'
     end
   end
 end
