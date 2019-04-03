@@ -19,6 +19,16 @@ module Query
       activation_rate
     ].freeze
 
+    FIELDS_THAT_NEED_CALCULATIONS = %i[
+      score
+      score_yesterday
+      score_last_period
+      score_change
+      active
+      last_seen
+      last_seen_days_ago
+    ].freeze
+
     protected
 
     def defaults
@@ -295,7 +305,7 @@ module Query
         )
       end
 
-      if @options[:active] || include?(:score, :score_yesterday, :score_last_period, :score_change, :active, :last_seen, :last_seen_days_ago)
+      if @options[:active] || include?(*FIELDS_THAT_NEED_CALCULATIONS)
         @args << @options[:profile_id]
         joins << %(
           LEFT JOIN user_calculations

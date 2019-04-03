@@ -34,6 +34,16 @@ module Query
       first_seen
     ].freeze
 
+    FIELDS_THAT_NEED_CALCULATIONS = %i[
+      score
+      score_yesterday
+      score_last_period
+      score_change
+      active
+      last_seen
+      last_seen_days_ago
+    ].freeze
+
     def defaults
       {
         # Whether to filter out groups that aren't part of the profile. A group is part of the
@@ -290,7 +300,7 @@ module Query
     def joins
       joins = []
 
-      if options?(:active) || include?(:active, :score, :score_yesterday, :score_last_period, :score_change, :last_seen, :last_seen_days_ago)
+      if options?(:active) || include?(*FIELDS_THAT_NEED_CALCULATIONS)
         @args << @options[:profile_id]
         joins << %(
           LEFT JOIN group_calculations
