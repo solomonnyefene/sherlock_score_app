@@ -11,9 +11,7 @@ module Alerts
     end
 
     def subjects
-      start = @alert.delivered_at || @alert.refreshed_at
-
-      raise RuntimeError if start.nil?
+      start_time, end_time = bounding_timestamps
 
       results = @connection.query(%(
         SELECT DISTINCT subject_id
@@ -23,9 +21,18 @@ module Alerts
           AND start_timestamp >= ?
           AND end_timestamp <= ?
         ORDER BY 1
-      ), @alert.id, start.to_i, @now.to_i)
+      ), @alert.id, start_time.to_i, end_time.to_i)
 
       results.map { |row| row['subject_id'] }
+    end
+
+    protected
+
+    def bounding_timestamps
+      [
+        @alert.delivered_at || @alert.refreshed_at || @now,
+        @now
+      ]
     end
   end
 end

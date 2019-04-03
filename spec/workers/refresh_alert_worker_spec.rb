@@ -66,10 +66,12 @@ RSpec.describe RefreshAlertWorker do
   describe '#perform' do
     let(:now) { 1_500_000_000 }
 
+    def refresh
+      described_class.new.perform(alert.id)
+    end
+
     subject do
-      Timecop.freeze(Time.at(now)) do
-        described_class.new.perform(alert.id)
-      end
+      Timecop.freeze(Time.at(now)) { refresh }
     end
 
     context 'when the alert is not live' do
@@ -191,7 +193,14 @@ RSpec.describe RefreshAlertWorker do
 
           context 'when it is a daily summary' do
             let(:now) { 1_553_680_000 } # 2019-03-27T09:46:40Z
-            let(:created_at) { now - 48.hours }
+
+            # mimic the user doing an event (and joining the segment) yesterday
+            before do
+              Timecop.freeze(Time.at(now - 1.day)) do
+                user1.events_all_time(visited_site: 1)
+                refresh
+              end
+            end
 
             let(:frequency) { 'daily' }
 

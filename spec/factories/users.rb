@@ -1,7 +1,7 @@
 FactoryBot.define do
   factory :user do
     email
-    password 'password123'
+    password { 'password123' }
 
     trait :registered do
       after :create do |user|
