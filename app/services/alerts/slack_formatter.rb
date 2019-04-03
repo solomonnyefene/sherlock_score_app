@@ -65,8 +65,8 @@ module Alerts
       raise RuntimeError unless filter.is_a?(FilterTree::ActivationRateFilter)
 
       case filter.comparison_mode
-      when 'greater_than_or_equal_to', 'equals'
-        "reached #{filter.comparison_string}% activation"
+      when 'greater_than_or_equal_to'
+        "reached *#{filter.comparison_string}% activation*"
       else
         raise NotImplementedError, "can't format alert #{@alert.id}"
       end

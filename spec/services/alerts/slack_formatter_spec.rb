@@ -254,7 +254,7 @@ RSpec.describe Alerts::SlackFormatter do
           it 'formats the messages' do
             expect(subject).to eq [
               {
-                text: "<https://app.sherlockscore.com/scores/#{score.id}/users/23|foo@example.com> reached 100% activation",
+                text: "<https://app.sherlockscore.com/scores/#{score.id}/users/23|foo@example.com> reached *100% activation*",
                 attachments: [
                   {
                     fallback: 'Upgrade your Slack client to use messages like these.',
@@ -270,7 +270,7 @@ RSpec.describe Alerts::SlackFormatter do
                 ]
               },
               {
-                text: "<https://app.sherlockscore.com/scores/#{score.id}/users/45|Bar> reached 100% activation",
+                text: "<https://app.sherlockscore.com/scores/#{score.id}/users/45|Bar> reached *100% activation*",
                 attachments: [
                   {
                     fallback: 'Upgrade your Slack client to use messages like these.',
