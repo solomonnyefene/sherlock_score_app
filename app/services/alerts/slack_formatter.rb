@@ -3,38 +3,99 @@ module Alerts
     def initialize(alert, app_root)
       @alert = alert
       @app_root = app_root
-
-      @segment = alert.segment
     end
 
     def format_messages(subjects)
       return [] if subjects.empty?
 
-      send "format_#{@alert.frequency}_#{@alert.type}", subjects
-    rescue NoMethodError
-      raise NotImplementedError, "can't format message(s) for type=#{@alert.type} frequency=#{@alert.frequency}"
+      case @alert.frequency
+      when 'realtime'
+        format_realtime_messages(subjects)
+      when 'daily'
+        format_daily_message(subjects)
+      else
+        raise "unsupported alert frequency: #{@alert.frequency.inspect}"
+      end
     end
 
     private
 
-    def format_realtime_segment(subjects)
+    def format_realtime_messages(subjects)
       subjects.map do |subject|
         {
-          text: "#{subject_link(subject)} entered segment *#{@segment.name}*",
+          text: "#{subject_link(subject)} #{banner}",
           attachments: [
-            @segment.scope == 'user' ? user_attachment(subject) : account_attachment(subject)
+            @alert.scope == 'user' ? user_attachment(subject) : account_attachment(subject)
           ]
         }
       end
     end
 
-    def format_daily_segment(subjects)
+    def format_daily_message(subjects)
       [
         {
-          text: "#{subjects.length} #{@segment.scope.pluralize(subjects.length)} entered segment *#{@segment.name}*",
+          text: "#{subjects.length} #{@alert.scope.pluralize(subjects.length)} #{banner}",
           attachments: [subject_list_attachment(subjects)]
         }
       ]
+    end
+
+    def banner
+      @banner ||= case @alert.type
+                  when 'segment'
+                    segment_banner
+                  when 'activation_rate'
+                    activation_rate_banner
+                  when 'score'
+                    score_banner
+                  when 'custom'
+                    custom_banner
+                  else
+                    raise "unsupported alert type: #{@alert.type.inspect}"
+                  end
+    end
+
+    def segment_banner
+      "entered segment *#{@alert.segment.name}*"
+    end
+
+    def activation_rate_banner
+      filter = @alert.filter_tree&.operands&.first
+
+      raise RuntimeError unless filter&.is_a?(FilterTree::ActivationRateFilter)
+      raise RuntimeError unless filter.comparison_mode == 'greater_than_or_equal_to'
+
+      "reached *#{filter.comparison_string}% activation*"
+    end
+
+    def score_banner
+      filter = @alert.filter_tree&.operands&.first
+
+      score = filter&.comparison_string
+
+      case filter
+      when FilterTree::ScoreFilter
+        case filter.comparison_mode
+        when 'greater_than_or_equal_to'
+          "rose to *#{score}*"
+        when 'less_than_or_equal_to'
+          "dropped to *#{score}*"
+        else
+          raise RuntimeError
+        end
+      when FilterTree::ScoreTrendFilter
+        raise RuntimeError unless filter.comparison_mode == 'greater_than_or_equal_to'
+
+        days = filter.compare_to || @alert.score.lookback
+
+        "#{filter.negate ? 'de' : 'in'}creased by *#{score}* vs *#{days} day#{days > 1 ? 's' : ''} ago*"
+      else
+        raise RuntimeError
+      end
+    end
+
+    def custom_banner
+      "triggered alert *#{@alert.name}*"
     end
 
     concerning :SlackMessageFormatting do
