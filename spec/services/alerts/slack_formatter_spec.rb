@@ -285,6 +285,170 @@ RSpec.describe Alerts::SlackFormatter do
           end
         end
       end
+
+      context 'when the alert is type = score' do
+        let(:type) { 'score' }
+
+        let(:filter_definition) do
+          {
+            type: 'and',
+            operands: [
+              {
+                type: filter_type,
+                profile_id: score.id,
+                score_id: score.id,
+                comparison_mode: comparison_mode,
+                comparison_string: '20'
+              }.merge(filter_options)
+            ]
+          }
+        end
+
+        let(:filter_options) { {} }
+
+        context 'when the filter is a score filter' do
+          let(:filter_type) { 'score' }
+
+          context 'when the segment is user scoped' do
+            let(:scope) { 'user' }
+
+            let(:messages) do
+              [
+                {
+                  id: 45,
+                  name: 'Bar',
+                  score: 0.375,
+                  score_change: 0.25
+                }
+              ]
+            end
+
+            context 'when the comparison mode is greater_than_or_equal_to' do
+              let(:comparison_mode) { 'greater_than_or_equal_to' }
+
+              it 'formats the messages' do
+                expect(subject).to eq [
+                  {
+                    text: "<https://app.sherlockscore.com/scores/#{score.id}/users/45|Bar> rose to *20*",
+                    attachments: [
+                      {
+                        fallback: 'Upgrade your Slack client to use messages like these.',
+                        color: '#3686E6',
+                        text: '*User score:* 37.5 (+25.0)',
+                        mrkdwn: true,
+                        mrkdwn_in: %w[text],
+                      }
+                    ]
+                  }
+                ]
+              end
+            end
+
+            context 'when the comparison mode is less_than_or_equal_to' do
+              let(:comparison_mode) { 'less_than_or_equal_to' }
+
+              it 'formats the messages' do
+                expect(subject).to eq [
+                  {
+                    text: "<https://app.sherlockscore.com/scores/#{score.id}/users/45|Bar> dropped to *20*",
+                    attachments: [
+                      {
+                        fallback: 'Upgrade your Slack client to use messages like these.',
+                        color: '#3686E6',
+                        text: '*User score:* 37.5 (+25.0)',
+                        mrkdwn: true,
+                        mrkdwn_in: %w[text],
+                      }
+                    ]
+                  }
+                ]
+              end
+            end
+          end
+        end
+        
+        context 'when the filter is a score_trend filter' do
+          let(:filter_type) { 'score_trend' }
+
+          context 'when the segment is user scoped' do
+            let(:scope) { 'user' }
+
+            let(:messages) do
+              [
+                {
+                  id: 45,
+                  name: 'Bar',
+                  score: 0.375,
+                  score_change: 0.25
+                }
+              ]
+            end
+
+            context 'when the comparison mode is greater_than_or_equal_to' do
+              let(:comparison_mode) { 'greater_than_or_equal_to' }
+
+              it 'formats the messages' do
+                expect(subject).to eq [
+                  {
+                    text: "<https://app.sherlockscore.com/scores/#{score.id}/users/45|Bar> increased by *20* vs *7 days ago*",
+                    attachments: [
+                      {
+                        fallback: 'Upgrade your Slack client to use messages like these.',
+                        color: '#3686E6',
+                        text: '*User score:* 37.5 (+25.0)',
+                        mrkdwn: true,
+                        mrkdwn_in: %w[text],
+                      }
+                    ]
+                  }
+                ]
+              end
+
+              context 'when the filter is negated' do
+                let(:filter_options) { {negate: true} }
+
+                it 'formats the messages' do
+                  expect(subject).to eq [
+                    {
+                      text: "<https://app.sherlockscore.com/scores/#{score.id}/users/45|Bar> decreased by *20* vs *7 days ago*",
+                      attachments: [
+                        {
+                          fallback: 'Upgrade your Slack client to use messages like these.',
+                          color: '#3686E6',
+                          text: '*User score:* 37.5 (+25.0)',
+                          mrkdwn: true,
+                          mrkdwn_in: %w[text],
+                        }
+                      ]
+                    }
+                  ]
+                end
+              end
+
+              context 'when the filter has a custom comparison point' do
+                let(:filter_options) { {compare_to: 1} }
+
+                it 'formats the messages' do
+                  expect(subject).to eq [
+                    {
+                      text: "<https://app.sherlockscore.com/scores/#{score.id}/users/45|Bar> increased by *20* vs *1 day ago*",
+                      attachments: [
+                        {
+                          fallback: 'Upgrade your Slack client to use messages like these.',
+                          color: '#3686E6',
+                          text: '*User score:* 37.5 (+25.0)',
+                          mrkdwn: true,
+                          mrkdwn_in: %w[text],
+                        }
+                      ]
+                    }
+                  ]
+                end
+              end
+            end
+          end
+        end
+      end
     end
 
     context 'when the frequency is daily' do

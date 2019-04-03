@@ -73,7 +73,29 @@ module Alerts
     end
 
     def score_banner
-      raise NotImplementedError
+      filter = @alert.filter_tree&.operands&.first
+
+      score = filter&.comparison_string
+
+      case filter
+      when FilterTree::ScoreFilter
+        case filter.comparison_mode
+        when 'greater_than_or_equal_to'
+          "rose to *#{score}*"
+        when 'less_than_or_equal_to'
+          "dropped to *#{score}*"
+        else
+          raise RuntimeError
+        end
+      when FilterTree::ScoreTrendFilter
+        raise RuntimeError unless filter.comparison_mode == 'greater_than_or_equal_to'
+
+        days = filter.compare_to || @alert.score.lookback
+
+        "#{filter.negate ? 'de' : 'in'}creased by *#{score}* vs *#{days} day#{days > 1 ? 's' : ''} ago*"
+      else
+        raise RuntimeError
+      end
     end
 
     def custom_banner
