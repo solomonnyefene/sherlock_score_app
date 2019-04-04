@@ -20,6 +20,7 @@ const shouldUpdate = (prevProps, props) => (
 
 const stores = {
   alertsStore: 'alertsStore',
+  segmentsStore: 'segmentsStore',
 };
 
 @withRouter
@@ -32,6 +33,7 @@ class Alerts extends React.Component {
 
     this.state = {
       loading: false,
+      segments: [],
       slackChannels: [],
     };
   }
@@ -44,11 +46,14 @@ class Alerts extends React.Component {
   fetchData = () => {
     const {
       alertsStore,
+      segmentsStore,
     } = this.props;
 
     this.setState({ loading: true });
 
     return alertsStore.alerts.loadAlerts()
+      .then(() => segmentsStore.segments.loadSegments())
+      .then(segments => this.setState({ segments }))
       .then(() => fetch(slackChannelsPath()))
       .then(response => response.json())
       .then(({ channels }) => {
@@ -62,6 +67,7 @@ class Alerts extends React.Component {
 
   mapAlerts = () => {
     const {
+      segments,
       slackChannels,
     } = this.state;
 
@@ -70,13 +76,20 @@ class Alerts extends React.Component {
     } = this.props;
 
     return map(lookup, alert => {
-      const id = alert.slack_channel_id;
-      const channel = find(slackChannels, { id });
+      const {
+        segment_id: segmentId,
+        slack_channel_id: slackId,
+      } = alert;
 
-      const channelName = (channel && channel.name) || id;
+      const segment = find(segments, { id: segmentId });
+      const channel = find(slackChannels, { id: slackId });
+
+      const segmentName = (segment && segment.name) || segmentId;
+      const channelName = (channel && channel.name) || slackId;
 
       return {
         ...alert,
+        segment_name: segmentName,
         slack_channel_name: channelName,
       };
     });
