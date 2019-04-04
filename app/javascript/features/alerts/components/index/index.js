@@ -73,7 +73,7 @@ class Index extends React.Component {
         channel,
         frequency,
         segment_id,
-        slack_channel_id,
+        slack_channel_name,
       } = alert;
 
       return {
@@ -82,7 +82,7 @@ class Index extends React.Component {
         live,
         channel: {
           type: channel,
-          label: channel === 'slack' ? `#${slack_channel_id}` : '',
+          label: channel === 'slack' ? `#${slack_channel_name}` : '',
         },
         trigger: {
           type,
