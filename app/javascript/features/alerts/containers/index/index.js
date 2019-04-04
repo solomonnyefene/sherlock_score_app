@@ -2,10 +2,13 @@ import React from 'react';
 import { observer } from 'mobx-react';
 import { injectStores } from 'lib/stores';
 import { withRouter } from 'react-router-dom';
+import map from 'lodash/map';
+import find from 'lodash/find';
 
 import Index from '../../components/index';
 import lookup from 'decorators/simple_lookup';
 import { alertsPath } from 'features/alerts/routes/helpers';
+import { slackChannelsPath } from 'features/alerts/routes/helpers';
 
 const path = () => {
   return alertsPath();
@@ -28,7 +31,8 @@ class Alerts extends React.Component {
     super(props);
 
     this.state = {
-      loading: false
+      loading: false,
+      slackChannels: [],
     };
   }
 
@@ -45,7 +49,37 @@ class Alerts extends React.Component {
     this.setState({ loading: true });
 
     return alertsStore.alerts.loadAlerts()
-      .then(() => this.setState({ loading: false }));
+      .then(() => fetch(slackChannelsPath()))
+      .then(response => response.json())
+      .then(({ channels }) => {
+        this.setState({
+          loading: false,
+          slackChannels: channels,
+        });
+      })
+      .catch();
+  };
+
+  mapAlerts = () => {
+    const {
+      slackChannels,
+    } = this.state;
+
+    const {
+      lookup,
+    } = this.props;
+
+    return map(lookup, alert => {
+      const id = alert.slack_channel_id;
+      const channel = find(slackChannels, { id });
+
+      const channelName = (channel && channel.name) || id;
+
+      return {
+        ...alert,
+        slack_channel_name: channelName,
+      };
+    });
   };
 
   render() {
@@ -53,13 +87,11 @@ class Alerts extends React.Component {
       loading,
     } = this.state;
 
-    const {
-      lookup,
-    } = this.props;
+    const alerts = this.mapAlerts();
 
     return (
       <Index
-        alerts={lookup}
+        alerts={alerts}
         loading={loading}
       />
     );
