@@ -8,6 +8,7 @@ $inputFontSize: 20;
 
 .container {
   display: flex;
+  align-items: center;
 
   .title input {
     font-size: $inputFontSize * 1px;
