@@ -1,7 +1,6 @@
 import React from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import Select from 'react-select';
-import { observer } from 'mobx-react';
 
 import { injectStores } from 'lib/stores';
 import {
@@ -155,4 +154,4 @@ const stores = {
   scoresStore: 'scoresStore',
 };
 
-export default injectStores(stores)(observer(Trigger));
+export default injectStores(stores)(Trigger);
