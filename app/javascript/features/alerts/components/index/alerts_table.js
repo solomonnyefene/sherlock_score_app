@@ -3,7 +3,6 @@ import PropTypes from 'prop-types';
 import { observer } from 'mobx-react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import noop from 'lodash/noop';
-import upperFirst from 'lodash/upperFirst';
 
 import styles from './alerts_table.scss';
 import { numeric } from 'util/format';
@@ -61,7 +60,10 @@ class AlertsTable extends React.Component {
           ];
     
           return (
-            <div onClick={() => onClickItem(id)}>
+            <div
+              className={styles.titleContainer}
+              onClick={() => onClickItem(id)}
+            >
               <PageTitle
                 small
                 text={name}
