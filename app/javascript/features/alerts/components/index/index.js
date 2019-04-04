@@ -72,7 +72,7 @@ class Index extends React.Component {
         type,
         channel,
         frequency,
-        segment_id,
+        segment_name,
         slack_channel_name,
       } = alert;
 
@@ -86,7 +86,7 @@ class Index extends React.Component {
         },
         trigger: {
           type,
-          label: segment_id,
+          label: segment_name,
         },
         frequency: {
           type: frequency,
