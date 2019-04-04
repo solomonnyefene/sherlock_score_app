@@ -28,7 +28,21 @@
   cursor: pointer;
 }
 
+.image {
+  width: 20px;
+}
+
 .header {
   border-bottom: 1px solid $borderColor;
   padding: 20px 25px;
+}
+
+:export {
+  realtimeColor: $newBlue;
+  dailyColor: $mandy;
+  scoreColor: $blueDeFrance;
+  new_usersColor: $newBlue;
+  activationColor: $carribbeanGreen;
+  segmentColor: $lemon;
+  cogColor: $grayMidnight;
 }
