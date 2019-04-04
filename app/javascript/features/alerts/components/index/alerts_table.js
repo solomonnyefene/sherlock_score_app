@@ -10,6 +10,7 @@ import Table from 'components/new_table';
 import PageTitle from 'components/page_title';
 import LoadingTable from 'components/loading/table';
 import { IconText } from 'components/new_table/cells';
+import SlackLogo from 'features/alerts/assets/slack.svg';
 
 
 const getIcon = type => {
@@ -82,7 +83,7 @@ class AlertsTable extends React.Component {
         accessor: row => row.name,
         render: ({ row: { _original } }) => {
           const { channel: { type, label } } = _original;
-          const icon = <FontAwesomeIcon icon={getIcon(type)} />;
+          const icon = <img src={SlackLogo} />;
     
           return (
             <IconText
