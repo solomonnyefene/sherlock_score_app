@@ -14,7 +14,7 @@ export const Step = (
 ) => {
   const directChildren = isArray(children) ? children : [children];
   const switchNodeIndex = directChildren
-    .findIndex(node => node.type.name === 'StepFlowSwitch');
+    .findIndex(node => node.type === StepFlowSwitch);
 
   const switchNode = directChildren[switchNodeIndex].props.children;
   const nodesBeforeSwitch = directChildren.slice(0, switchNodeIndex);
