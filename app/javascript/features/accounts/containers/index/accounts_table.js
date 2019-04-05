@@ -13,30 +13,46 @@ import { injectStores } from 'lib/stores';
 import lookup from 'decorators/simple_lookup_with_pagination';
 import AccountsTable from 'features/accounts/components/index/accounts_table';
 
-const path = ({ scoresStore, order, by = 'score', limit, offset, segment }) => {
-  const scoreId = scoresStore.currentScoreId;
 
-  let cols = JSON.parse(localStorage.getItem('account_traits'));
-  if (isNil(cols)) {
-    cols = ['name', 'score', 'score_change', 'activation_rate', 'active_users', 'total_users', 'active_user_percentage'];
-  }
-  if (cols.indexOf(by) === -1) {
+const defaultColumns = ['name', 'score', 'score_change', 'activation_rate', 'active_users', 'total_users', 'active_user_percentage'];
+
+const path = ({ scoresStore, order, by = 'score', limit, offset, segment, columns, format }) => {
+  let url = `/app/scores/${scoresStore.currentScoreId}/accounts`;
+  url += format ? `.${format}` : '';
+
+  columns = columns || JSON.parse(localStorage.getItem('account_traits')) || defaultColumns;
+  if (columns.indexOf(by) === -1) {
     by = 'score';
   }
 
-  let url = `/app/scores/${scoreId}/accounts?order=${order}&by=${by}&limit=${limit}&offset=${offset}`;
-
-  if (!isNil(segment)) {
-    url += `&segment=${segment}`;
+  const query = [];
+  if (segment) {
+    query.push(`segment=${segment}`);
+  }
+  if (order) {
+    query.push(`order=${order}`)
+  }
+  if (by) {
+    query.push(`by=${by}`)
+  }
+  if (limit) {
+    query.push(`limit=${limit}`)
+  }
+  if (offset) {
+    query.push(`offset=${offset}`)
   }
 
-  const traits = cols.reduce((finalString, currentCol) => (
-    startsWith(currentCol, 'group_trait_')
-    ? `${finalString}&traits[]=${currentCol.split('group_trait_')[1]}`
-    : `${finalString}&column[]=${currentCol}`
-  ), '');
+  columns.forEach((column) => {
+    if (startsWith(column, 'group_trait_')) {
+      query.push(`traits[]=${column.split('group_trait_')[1]}`);
+    } else {
+      query.push(`column[]=${column}`);
+    }
+  });
 
-  url += traits;
+  if (query.length) {
+    url += `?${query.join('&')}`
+  }
 
   return url;
 };
@@ -149,15 +165,15 @@ class AccountsTableContainer extends React.Component {
   };
 
   exportTable = columns => {
-    const scoreId = this.props.scoresStore.currentScoreId;
+    const { scoresStore, segment, account } = this.props;
 
-    const queryStr = columns.reduce((finalString, currentCol) => (
-      startsWith(currentCol.id, 'group_trait_')
-      ? `${finalString}&traits[]=${currentCol.id.split('group_trait_')[1]}`
-      : `${finalString}&column[]=${currentCol.id}`
-    ), '');
-
-    window.location.href = `/app/scores/${scoreId}/accounts.csv?${queryStr}`;
+    window.location.href = path({
+      scoresStore,
+      segment,
+      account,
+      columns: columns.map(col => col.id),
+      format: 'csv'
+    });
   }
 
   render () {
