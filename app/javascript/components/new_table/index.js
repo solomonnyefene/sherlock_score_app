@@ -60,7 +60,7 @@ export default class Table extends React.Component {
     });
 
     this.setState({ columns: cols });
-    this.props.onChangeColumnSelection(cols);
+    this.props.onChangeColumnSelection(cols, selectedCol);
   }
 
   renderHeader(column) {

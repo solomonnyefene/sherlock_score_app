@@ -154,7 +154,7 @@ class UsersTableContainer extends React.Component {
     localStorage.setItem('user_traits', JSON.stringify(columns));
   }
 
-  onChangeColumnSelection = cols => {
+  onChangeColumnSelection = (cols, selectedCol) => {
     const columns = filter(cols, col => {
       return col.show && startsWith(col.id, 'user_trait_');
     });

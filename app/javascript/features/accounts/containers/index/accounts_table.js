@@ -156,7 +156,7 @@ class AccountsTableContainer extends React.Component {
     localStorage.setItem('account_traits', JSON.stringify(columns));
   }
 
-  onChangeColumnSelection = cols => {
+  onChangeColumnSelection = (cols, selectedCol) => {
     const columns = filter(cols, col => {
       return col.show && startsWith(col.id, 'group_trait_');
     });
