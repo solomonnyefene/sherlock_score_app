@@ -145,12 +145,12 @@ export default class Table extends React.Component {
     );
   };
 
-  exportTable = current => {
+  exportTable = currentOnly => {
     this.setState({exportMenu: false});
 
     const { columns } = this.state;
-    const filteredTable = current ? columns.filter(col => col.show) : columns;
-    this.props.exportTable(filteredTable);
+    const filteredTable = currentOnly ? columns.filter(col => col.show) : columns;
+    this.props.exportTable(filteredTable, currentOnly);
   }
   
   render() {

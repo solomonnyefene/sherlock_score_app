@@ -9,6 +9,7 @@ import replace from 'lodash/replace';
 import startsWith from 'lodash/startsWith';
 
 import { date } from 'util/format';
+import { track } from 'util/track';
 import { injectStores } from 'lib/stores';
 import lookup from 'decorators/simple_lookup_with_pagination';
 import AccountsTable from 'features/accounts/components/index/accounts_table';
@@ -164,8 +165,12 @@ class AccountsTableContainer extends React.Component {
     this.props.reload();
   };
 
-  exportTable = columns => {
+  exportTable = (columns, currentOnly) => {
     const { scoresStore, segment, account } = this.props;
+
+    track('Data export - account', {
+      'Export type': currentOnly ? 'Selected traits' : 'All traits'
+    })
 
     window.location.href = path({
       scoresStore,
