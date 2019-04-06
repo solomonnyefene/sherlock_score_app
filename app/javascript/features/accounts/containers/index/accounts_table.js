@@ -161,6 +161,10 @@ class AccountsTableContainer extends React.Component {
       return col.show && startsWith(col.id, 'group_trait_');
     });
 
+    if (!selectedCol.show) {
+      track('Column selected - account');
+    }
+
     this.saveColumns(cols);
     this.props.reload();
   };

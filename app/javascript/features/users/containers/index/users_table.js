@@ -159,6 +159,10 @@ class UsersTableContainer extends React.Component {
       return col.show && startsWith(col.id, 'user_trait_');
     });
 
+    if (!selectedCol.show) {
+      track('Column selected - user');
+    }
+
     this.saveColumns(cols);
     this.props.reload();
   };
