@@ -59,7 +59,7 @@ module App
 
           format.csv do
             csv = generate_csv(
-              :group,
+              :user,
               user_list,
               user_columns.select { |_, include| include }.keys,
               Array.wrap(params[:traits]),
