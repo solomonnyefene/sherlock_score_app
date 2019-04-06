@@ -9,6 +9,7 @@ import replace from 'lodash/replace';
 import startsWith from 'lodash/startsWith';
 
 import { date } from 'util/format';
+import { track } from 'util/track';
 import { injectStores } from 'lib/stores';
 import lookup from 'decorators/simple_lookup_with_pagination';
 import UsersTable from 'features/users/components/index/users_table';
@@ -164,6 +165,10 @@ class UsersTableContainer extends React.Component {
 
   exportTable = (columns, currentOnly) => {
     const { scoresStore, segment, account } = this.props;
+
+    track('Data export - user', {
+      'Export type': currentOnly ? 'Selected traits' : 'All traits'
+    })
 
     window.location.href = path({
       scoresStore,
