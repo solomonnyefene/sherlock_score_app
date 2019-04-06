@@ -164,7 +164,7 @@ class AccountsTableContainer extends React.Component {
     this.props.reload();
   };
 
-  exportTable = columns => {
+  exportTable = (columns, currentOnly) => {
     const { scoresStore, segment, account } = this.props;
 
     window.location.href = path({
