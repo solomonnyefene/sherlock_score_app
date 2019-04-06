@@ -5,7 +5,20 @@ class HomeController < KmAuthenticatedController
     @subscription = @account.subscription
 
     @updated_at = Time.now.iso8601 # FIXME: deprecated
-    @has_data = @product.has_data?
+
+    received_data_at = @account.received_data_at
+
+    @has_data = if received_data_at.nil?
+                  false
+                else
+                  # if we have received data, ignore it until after midnight on the day it's
+                  # first detected. We don't include data from today when building scores, so
+                  # if the customer has access to the app immediately, the scores are all zero
+                  # and the app is mostly useless
+                  timezone = ActiveSupport::TimeZone.new(@product.timezone)
+                  received_data_at = timezone.at(received_data_at.to_i)
+                  received_data_at.to_date < timezone.now.to_date
+                end
 
     @admin_authenticated = current_user != true_user
     @timezones = timezones
