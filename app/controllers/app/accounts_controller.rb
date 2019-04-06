@@ -52,7 +52,13 @@ module App
           end
 
           format.csv do
-            csv = generate_csv(:group, account_list, account_columns.keys, Array.wrap(params[:traits]), query)
+            csv = generate_csv(
+              :group,
+              account_list,
+              account_columns.select { |_, include| include }.keys,
+              Array.wrap(params[:traits]),
+              query
+            )
 
             send_data csv, filename: "accounts.csv"
           end

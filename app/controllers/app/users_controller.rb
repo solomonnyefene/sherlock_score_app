@@ -58,7 +58,13 @@ module App
           end
 
           format.csv do
-            csv = generate_csv(:user, user_list, user_columns.keys, Array.wrap(params[:traits]), query)
+            csv = generate_csv(
+              :group,
+              user_list,
+              user_columns.select { |_, include| include }.keys,
+              Array.wrap(params[:traits]),
+              query
+            )
 
             send_data csv, filename: "users.csv"
           end
