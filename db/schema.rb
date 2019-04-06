@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20190313023818) do
+ActiveRecord::Schema.define(version: 20190406011052) do
 
   create_table "accounts", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4" do |t|
     t.integer "km_account_id", null: false
@@ -22,6 +22,7 @@ ActiveRecord::Schema.define(version: 20190313023818) do
     t.integer "custom_segments_allowed", default: 10, null: false
     t.boolean "integrated_segment"
     t.boolean "received_data", default: false, null: false
+    t.datetime "received_data_at"
     t.index ["km_account_id"], name: "index_accounts_on_km_account_id"
   end
 
