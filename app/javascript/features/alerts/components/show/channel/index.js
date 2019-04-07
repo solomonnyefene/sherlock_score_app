@@ -50,6 +50,7 @@ export default ({ stepData, stepProgress }) => {
           title="Email"
           description="Sent to email addresses"
           icon={<FontAwesomeIcon icon="envelope" />}
+          comingSoon
         >
           <Email stepData={stepData} stepProgress={stepProgress} />
         </StepFlow>

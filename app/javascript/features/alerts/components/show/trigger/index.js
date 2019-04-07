@@ -86,42 +86,6 @@ const Trigger = ({ stepData, stepProgress, scoresStore }) => {
       </Section>
       <StepFlowSwitch>
         <StepFlow
-          flow="score"
-          title="Score changes"
-          icon={
-            <FontAwesomeIcon
-              style={{color: styles.scoreColor, transform: 'rotate(-20deg)'}}
-              icon="circle-notch"
-            />
-          }
-        >
-          Score
-        </StepFlow>
-        <StepFlow
-          flow="new_users"
-          title="New users"
-          icon={
-            <FontAwesomeIcon
-              icon="user-plus"
-              style={{color: styles.userColor}}
-            />
-          }
-        >
-          New users
-        </StepFlow>
-        <StepFlow
-          flow="activation"
-          title="Activation changes"
-          icon={
-            <FontAwesomeIcon
-              icon="check-circle"
-              style={{color: styles.activationColor}}
-            />
-          }
-        >
-          Activation changes
-        </StepFlow>
-        <StepFlow
           flow="segment"
           title="Entering a segment"
           icon={
@@ -134,6 +98,45 @@ const Trigger = ({ stepData, stepProgress, scoresStore }) => {
           <Segment stepData={stepData} completeStep={() => checkScoreProfile()} />
         </StepFlow>
         <StepFlow
+          flow="score"
+          title="Score changes"
+          icon={
+            <FontAwesomeIcon
+              style={{color: styles.scoreColor, transform: 'rotate(-20deg)'}}
+              icon="circle-notch"
+            />
+          }
+          comingSoon
+        >
+          Score
+        </StepFlow>
+        <StepFlow
+          flow="new_users"
+          title="New users"
+          icon={
+            <FontAwesomeIcon
+              icon="user-plus"
+              style={{color: styles.userColor}}
+            />
+          }
+          comingSoon
+        >
+          New users
+        </StepFlow>
+        <StepFlow
+          flow="activation"
+          title="Activation changes"
+          icon={
+            <FontAwesomeIcon
+              icon="check-circle"
+              style={{color: styles.activationColor}}
+            />
+          }
+          comingSoon
+        >
+          Activation changes
+        </StepFlow>
+        <StepFlow
           flow="custom"
           title="Custom alert"
           icon={
@@ -142,6 +145,7 @@ const Trigger = ({ stepData, stepProgress, scoresStore }) => {
               style={{color: styles.cogColor}}
             />
           }
+          comingSoon
         >
           Custom alert
         </StepFlow>
