@@ -10,19 +10,9 @@ export default ({ stepData, stepProgress }) => {
       ...stepData.value,
       key: newFlow,
     };
+
     stepData.setValue(newStepData);
-    
-    // switch(newFlow) {
-    //   case 'slack':
-    //     stepProgress.setValue(
-    //       Boolean(newStepData.slackChannel)
-    //     );
-    //     break;
-    //   case 'email':
-    //     stepProgress.setValue(
-    //       Boolean(newStepData.emails && newStepData.emails.length)
-    //     );
-    // }
+    stepProgress.setTrue();
   };
 
   return (
