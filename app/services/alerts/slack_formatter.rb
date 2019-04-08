@@ -77,9 +77,9 @@ module Alerts
       when FilterTree::ScoreFilter
         case filter.comparison_mode
         when 'greater_than_or_equal_to'
-          "rose to *#{score}*"
+          "rose to ⬆*#{score}*"
         when 'less_than_or_equal_to'
-          "dropped to *#{score}*"
+          "dropped to ⬇*#{score}*"
         else
           raise RuntimeError
         end
@@ -88,7 +88,9 @@ module Alerts
 
         days = filter.compare_to || @alert.score.lookback
 
-        "#{filter.negate ? 'de' : 'in'}creased by *#{score}* vs *#{days} day#{days > 1 ? 's' : ''} ago*"
+        prefix = filter.negate ? "decreased by ⬇" : "increased by ⬆"
+
+        "#{prefix}*#{score}* vs *#{days} day#{days > 1 ? 's' : ''} ago*"
       else
         raise RuntimeError
       end
@@ -100,7 +102,7 @@ module Alerts
 
     concerning :SlackMessageFormatting do
       def user_attachment(subject)
-        lines = ["*User score:* #{score(subject[:score])} #{score_change(subject[:score_change])}"]
+        lines = ["*User score:* #{score_summary(subject)}"]
 
         if subject[:email]
           lines << "*Email address:* #{subject[:email]}"
@@ -115,7 +117,7 @@ module Alerts
       end
 
       def account_attachment(subject)
-        lines = ["*Account score:* #{score(subject[:score])} #{score_change(subject[:score_change])}"]
+        lines = ["*Account score:* #{score_summary(subject)}"]
 
         if subject[:active_users]
           lines << "*Active users:* #{subject[:active_users]}"
@@ -129,7 +131,15 @@ module Alerts
       end
 
       def subject_list_attachment(subjects)
-        attachment(subjects.map(&method(:subject_link)))
+        lines = subjects.map do |subject|
+          "#{subject_link(subject)}'s score: #{score_summary(subject)}"
+        end
+
+        attachment(lines)
+      end
+
+      def score_summary(subject)
+        "#{score(subject[:score])} #{score_change(subject[:score_change])}"
       end
 
       def score(value)
@@ -137,7 +147,7 @@ module Alerts
       end
 
       def score_change(value)
-        "(#{value.to_f > 0 ? '+' : ''}#{score(value)})"
+        "(#{value.to_f >= 0.0 ? '⬆︎' : '⬇︎'}#{score(value.to_f.abs)} vs #{@alert.score.lookback}d ago)"
       end
 
       def attachment(lines)
