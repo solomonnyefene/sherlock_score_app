@@ -11,42 +11,22 @@ import PageTitle from 'components/page_title';
 import PageHeader from 'components/page_header';
 import AlertsTable from 'features/alerts/containers/index/alerts_table';
 
-const DATA = [
-  {
-    id: 1,
-    name: 'New user enterprise accounts',
-    status: 'live',
-    channel: {
-      type: 'slack',
-      label: '#salesalert',
-    },
-    trigger: {
-      type: 'segment',
-      label: 'New user',
-    },
-    frequency: {
-      type: 'realtime',
-      label: 'Real-time',
-    },
-  },
-  {
-    id: 2,
-    name: 'Low score paid accounts',
-    status: 'paused',
-    channel: {
-      type: 'slack',
-      label: '#salesalert',
-    },
-    trigger: {
-      type: 'segment',
-      label: 'New user',
-    },
-    frequency: {
-      type: 'realtime',
-      label: 'Real-time',
-    },
-  },
-];
+const getTriggerLabel = type => {
+  switch (type) {
+    case 'segment':
+      return 'Entering a segment';
+    case 'score':
+      return 'Score changes';
+    case 'new_users':
+      return 'New users';
+    case 'activation':
+      return 'Activation changes';
+    case 'custom':
+      return 'Custom';
+    default:
+      return '';
+  }
+};
 
 @withRouter
 @observer
@@ -74,7 +54,6 @@ class Index extends React.Component {
         type,
         channel,
         frequency,
-        segment_name,
         slack_channel_name,
       } = alert;
 
@@ -88,7 +67,7 @@ class Index extends React.Component {
         },
         trigger: {
           type,
-          label: segment_name,
+          label: getTriggerLabel(type),
         },
         frequency: {
           type: frequency,
