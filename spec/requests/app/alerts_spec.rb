@@ -168,6 +168,30 @@ RSpec.describe '/app/products/:product_id/alerts' do
         expect { alert.reload }.to raise_error ActiveRecord::RecordNotFound
       end
     end
+
+    context 'preview' do
+      let(:params) do
+        {
+          score_id: score.id,
+          connection_authorization_id: connection_authorization.id,
+          segment_id: segment.id,
+          type: 'segment',
+          name: 'Best alert',
+          scope: 'user',
+          channel: 'slack',
+          slack_channel_id: '12345',
+          frequency: 'realtime'
+        }
+      end
+
+      it 'renders' do
+        post "#{prefix}/alerts/preview", params: params
+
+        expect(response.status).to eq 200
+
+        p json
+      end
+    end
   end
 
   context 'when not signed in' do

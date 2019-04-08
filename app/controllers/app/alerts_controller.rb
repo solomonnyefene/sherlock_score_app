@@ -25,6 +25,20 @@ module App
       end
     end
 
+    def preview
+      alert = Alert.new(**create_params.to_h.symbolize_keys)
+
+      authorize! :create, alert
+
+      if alert.invalid?
+        render_error status: 400, messages: alert.errors.full_messages
+      else
+        formatter = Alerts::SlackFormatter.new(alert, ENV['APP_ROOT'])
+
+        raise NotImplementedError
+      end
+    end
+
     def update
       authorize! :update, @alert
 
