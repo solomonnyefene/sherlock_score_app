@@ -77,9 +77,9 @@ module Alerts
       when FilterTree::ScoreFilter
         case filter.comparison_mode
         when 'greater_than_or_equal_to'
-          "rose to *#{score}*"
+          "rose to ⬆*#{score}*"
         when 'less_than_or_equal_to'
-          "dropped to *#{score}*"
+          "dropped to ⬇*#{score}*"
         else
           raise RuntimeError
         end
@@ -88,7 +88,9 @@ module Alerts
 
         days = filter.compare_to || @alert.score.lookback
 
-        "#{filter.negate ? 'de' : 'in'}creased by *#{score}* vs *#{days} day#{days > 1 ? 's' : ''} ago*"
+        prefix = filter.negate ? "decreased by ⬇" : "increased by ⬆"
+
+        "#{prefix}*#{score}* vs *#{days} day#{days > 1 ? 's' : ''} ago*"
       else
         raise RuntimeError
       end

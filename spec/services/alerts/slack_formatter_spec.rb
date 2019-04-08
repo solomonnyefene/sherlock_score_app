@@ -377,7 +377,7 @@ RSpec.describe Alerts::SlackFormatter do
               it 'formats the messages' do
                 expect(subject).to eq [
                   {
-                    text: "<https://app.sherlockscore.com/scores/#{score.id}/users/45|Bar> rose to *20*",
+                    text: "<https://app.sherlockscore.com/scores/#{score.id}/users/45|Bar> rose to ⬆*20*",
                     attachments: [
                       {
                         fallback: 'Upgrade your Slack client to use messages like these.',
@@ -398,7 +398,7 @@ RSpec.describe Alerts::SlackFormatter do
               it 'formats the messages' do
                 expect(subject).to eq [
                   {
-                    text: "<https://app.sherlockscore.com/scores/#{score.id}/users/45|Bar> dropped to *20*",
+                    text: "<https://app.sherlockscore.com/scores/#{score.id}/users/45|Bar> dropped to ⬇*20*",
                     attachments: [
                       {
                         fallback: 'Upgrade your Slack client to use messages like these.',
@@ -438,7 +438,7 @@ RSpec.describe Alerts::SlackFormatter do
               it 'formats the messages' do
                 expect(subject).to eq [
                   {
-                    text: "<https://app.sherlockscore.com/scores/#{score.id}/users/45|Bar> increased by *20* vs *7 days ago*",
+                    text: "<https://app.sherlockscore.com/scores/#{score.id}/users/45|Bar> increased by ⬆*20* vs *7 days ago*",
                     attachments: [
                       {
                         fallback: 'Upgrade your Slack client to use messages like these.',
@@ -458,7 +458,7 @@ RSpec.describe Alerts::SlackFormatter do
                 it 'formats the messages' do
                   expect(subject).to eq [
                     {
-                      text: "<https://app.sherlockscore.com/scores/#{score.id}/users/45|Bar> decreased by *20* vs *7 days ago*",
+                      text: "<https://app.sherlockscore.com/scores/#{score.id}/users/45|Bar> decreased by ⬇*20* vs *7 days ago*",
                       attachments: [
                         {
                           fallback: 'Upgrade your Slack client to use messages like these.',
@@ -479,7 +479,7 @@ RSpec.describe Alerts::SlackFormatter do
                 it 'formats the messages' do
                   expect(subject).to eq [
                     {
-                      text: "<https://app.sherlockscore.com/scores/#{score.id}/users/45|Bar> increased by *20* vs *1 day ago*",
+                      text: "<https://app.sherlockscore.com/scores/#{score.id}/users/45|Bar> increased by ⬆*20* vs *1 day ago*",
                       attachments: [
                         {
                           fallback: 'Upgrade your Slack client to use messages like these.',
