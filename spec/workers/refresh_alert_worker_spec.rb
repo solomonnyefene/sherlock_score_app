@@ -144,7 +144,7 @@ RSpec.describe RefreshAlertWorker do
                   {
                     fallback: 'Upgrade your Slack client to use messages like these.',
                     color: '#3686E6',
-                    text: '*User score:* 50.0 (+25.0)',
+                    text: '*User score:* 50.0 (⬆︎25.0 vs 7d ago)',
                     mrkdwn: true,
                     mrkdwn_in: %w[text],
                   }
@@ -177,7 +177,7 @@ RSpec.describe RefreshAlertWorker do
                     fallback: 'Upgrade your Slack client to use messages like these.',
                     color: '#3686E6',
                     text: [
-                      '*Account score:* 37.5 (0.0)',
+                      '*Account score:* 37.5 (⬆︎0.0 vs 7d ago)',
                       '*Active users:* 1',
                       '*Total users:* 1'
                     ].join("\n"),
@@ -212,7 +212,7 @@ RSpec.describe RefreshAlertWorker do
                   {
                     fallback: 'Upgrade your Slack client to use messages like these.',
                     color: '#3686E6',
-                    text: "<#{app_root}/scores/#{score.id}/users/1|Foo>",
+                    text: "<#{app_root}/scores/#{score.id}/users/1|Foo> 50.0 (⬆︎25.0 vs 7d ago)",
                     mrkdwn: true,
                     mrkdwn_in: %w[text],
                   }

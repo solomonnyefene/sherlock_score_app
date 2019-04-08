@@ -92,7 +92,7 @@ RSpec.describe Alerts::SlackFormatter do
                     fallback: 'Upgrade your Slack client to use messages like these.',
                     color: '#3686E6',
                     text: [
-                      '*User score:* 25.0 (0.0)',
+                      '*User score:* 25.0 (⬆︎0.0 vs 7d ago)',
                       '*Email address:* foo@example.com',
                       "*Account name:* <https://app.sherlockscore.com/scores/#{score.id}/accounts/123|Example>"
                     ].join("\n"),
@@ -107,7 +107,7 @@ RSpec.describe Alerts::SlackFormatter do
                   {
                     fallback: 'Upgrade your Slack client to use messages like these.',
                     color: '#3686E6',
-                    text: '*User score:* 37.5 (+25.0)',
+                    text: '*User score:* 37.5 (⬆︎25.0 vs 7d ago)',
                     mrkdwn: true,
                     mrkdwn_in: %w[text],
                   }
@@ -158,7 +158,7 @@ RSpec.describe Alerts::SlackFormatter do
                     fallback: 'Upgrade your Slack client to use messages like these.',
                     color: '#3686E6',
                     text: [
-                      '*Account score:* 25.0 (0.0)',
+                      '*Account score:* 25.0 (⬆︎0.0 vs 7d ago)',
                       '*Active users:* 3',
                       '*Total users:* 5'
                     ].join("\n"),
@@ -174,7 +174,7 @@ RSpec.describe Alerts::SlackFormatter do
                     fallback: 'Upgrade your Slack client to use messages like these.',
                     color: '#3686E6',
                     text: [
-                      '*Account score:* 37.5 (+12.5)',
+                      '*Account score:* 37.5 (⬆︎12.5 vs 7d ago)',
                       '*Active users:* 1',
                       '*Total users:* 2'
                     ].join("\n"),
@@ -190,7 +190,7 @@ RSpec.describe Alerts::SlackFormatter do
                     fallback: 'Upgrade your Slack client to use messages like these.',
                     color: '#3686E6',
                     text: [
-                      '*Account score:* 50.0 (-12.5)',
+                      '*Account score:* 50.0 (⬇︎12.5 vs 7d ago)',
                       '*Active users:* 4',
                       '*Total users:* 6'
                     ].join("\n"),
@@ -241,7 +241,7 @@ RSpec.describe Alerts::SlackFormatter do
                   {
                     fallback: 'Upgrade your Slack client to use messages like these.',
                     color: '#3686E6',
-                    text: '*User score:* 37.5 (+25.0)',
+                    text: '*User score:* 37.5 (⬆︎25.0 vs 7d ago)',
                     mrkdwn: true,
                     mrkdwn_in: %w[text],
                   }
@@ -308,7 +308,7 @@ RSpec.describe Alerts::SlackFormatter do
                     fallback: 'Upgrade your Slack client to use messages like these.',
                     color: '#3686E6',
                     text: [
-                      '*User score:* 25.0 (0.0)',
+                      '*User score:* 25.0 (⬆︎0.0 vs 7d ago)',
                       '*Email address:* foo@example.com',
                       "*Account name:* <https://app.sherlockscore.com/scores/#{score.id}/accounts/123|Example>"
                     ].join("\n"),
@@ -323,7 +323,7 @@ RSpec.describe Alerts::SlackFormatter do
                   {
                     fallback: 'Upgrade your Slack client to use messages like these.',
                     color: '#3686E6',
-                    text: '*User score:* 37.5 (+25.0)',
+                    text: '*User score:* 37.5 (⬆︎25.0 vs 7d ago)',
                     mrkdwn: true,
                     mrkdwn_in: %w[text],
                   }
@@ -382,7 +382,7 @@ RSpec.describe Alerts::SlackFormatter do
                       {
                         fallback: 'Upgrade your Slack client to use messages like these.',
                         color: '#3686E6',
-                        text: '*User score:* 37.5 (+25.0)',
+                        text: '*User score:* 37.5 (⬆︎25.0 vs 7d ago)',
                         mrkdwn: true,
                         mrkdwn_in: %w[text],
                       }
@@ -403,7 +403,7 @@ RSpec.describe Alerts::SlackFormatter do
                       {
                         fallback: 'Upgrade your Slack client to use messages like these.',
                         color: '#3686E6',
-                        text: '*User score:* 37.5 (+25.0)',
+                        text: '*User score:* 37.5 (⬆︎25.0 vs 7d ago)',
                         mrkdwn: true,
                         mrkdwn_in: %w[text],
                       }
@@ -443,7 +443,7 @@ RSpec.describe Alerts::SlackFormatter do
                       {
                         fallback: 'Upgrade your Slack client to use messages like these.',
                         color: '#3686E6',
-                        text: '*User score:* 37.5 (+25.0)',
+                        text: '*User score:* 37.5 (⬆︎25.0 vs 7d ago)',
                         mrkdwn: true,
                         mrkdwn_in: %w[text],
                       }
@@ -463,7 +463,7 @@ RSpec.describe Alerts::SlackFormatter do
                         {
                           fallback: 'Upgrade your Slack client to use messages like these.',
                           color: '#3686E6',
-                          text: '*User score:* 37.5 (+25.0)',
+                          text: '*User score:* 37.5 (⬆︎25.0 vs 7d ago)',
                           mrkdwn: true,
                           mrkdwn_in: %w[text],
                         }
@@ -484,7 +484,7 @@ RSpec.describe Alerts::SlackFormatter do
                         {
                           fallback: 'Upgrade your Slack client to use messages like these.',
                           color: '#3686E6',
-                          text: '*User score:* 37.5 (+25.0)',
+                          text: '*User score:* 37.5 (⬆︎25.0 vs 7d ago)',
                           mrkdwn: true,
                           mrkdwn_in: %w[text],
                         }
@@ -533,7 +533,7 @@ RSpec.describe Alerts::SlackFormatter do
                   {
                     fallback: 'Upgrade your Slack client to use messages like these.',
                     color: '#3686E6',
-                    text: "<https://app.sherlockscore.com/scores/#{score.id}/users/45|Bar>",
+                    text: "<https://app.sherlockscore.com/scores/#{score.id}/users/45|Bar> 37.5 (⬆︎25.0 vs 7d ago)",
                     mrkdwn: true,
                     mrkdwn_in: %w[text],
                   }
@@ -584,9 +584,9 @@ RSpec.describe Alerts::SlackFormatter do
                     fallback: 'Upgrade your Slack client to use messages like these.',
                     color: '#3686E6',
                     text: [
-                      "<https://app.sherlockscore.com/scores/#{score.id}/accounts/23|Foo>",
-                      "<https://app.sherlockscore.com/scores/#{score.id}/accounts/45|2>",
-                      "<https://app.sherlockscore.com/scores/#{score.id}/accounts/67|Bar>"
+                      "<https://app.sherlockscore.com/scores/#{score.id}/accounts/23|Foo> 25.0 (⬆︎0.0 vs 7d ago)",
+                      "<https://app.sherlockscore.com/scores/#{score.id}/accounts/45|2> 37.5 (⬆︎12.5 vs 7d ago)",
+                      "<https://app.sherlockscore.com/scores/#{score.id}/accounts/67|Bar> 50.0 (⬇︎12.5 vs 7d ago)"
                     ].join("\n"),
                     mrkdwn: true,
                     mrkdwn_in: %w[text],
