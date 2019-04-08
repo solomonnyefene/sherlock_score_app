@@ -212,7 +212,7 @@ RSpec.describe RefreshAlertWorker do
                   {
                     fallback: 'Upgrade your Slack client to use messages like these.',
                     color: '#3686E6',
-                    text: "<#{app_root}/scores/#{score.id}/users/1|Foo> 50.0 (⬆︎25.0 vs 7d ago)",
+                    text: "<#{app_root}/scores/#{score.id}/users/1|Foo>'s score: 50.0 (⬆︎25.0 vs 7d ago)",
                     mrkdwn: true,
                     mrkdwn_in: %w[text],
                   }

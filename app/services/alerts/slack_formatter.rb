@@ -132,7 +132,7 @@ module Alerts
 
       def subject_list_attachment(subjects)
         lines = subjects.map do |subject|
-          "#{subject_link(subject)} #{score_summary(subject)}"
+          "#{subject_link(subject)}'s score: #{score_summary(subject)}"
         end
 
         attachment(lines)

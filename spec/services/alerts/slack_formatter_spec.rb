@@ -533,7 +533,7 @@ RSpec.describe Alerts::SlackFormatter do
                   {
                     fallback: 'Upgrade your Slack client to use messages like these.',
                     color: '#3686E6',
-                    text: "<https://app.sherlockscore.com/scores/#{score.id}/users/45|Bar> 37.5 (⬆︎25.0 vs 7d ago)",
+                    text: "<https://app.sherlockscore.com/scores/#{score.id}/users/45|Bar>'s score: 37.5 (⬆︎25.0 vs 7d ago)",
                     mrkdwn: true,
                     mrkdwn_in: %w[text],
                   }
@@ -584,9 +584,9 @@ RSpec.describe Alerts::SlackFormatter do
                     fallback: 'Upgrade your Slack client to use messages like these.',
                     color: '#3686E6',
                     text: [
-                      "<https://app.sherlockscore.com/scores/#{score.id}/accounts/23|Foo> 25.0 (⬆︎0.0 vs 7d ago)",
-                      "<https://app.sherlockscore.com/scores/#{score.id}/accounts/45|2> 37.5 (⬆︎12.5 vs 7d ago)",
-                      "<https://app.sherlockscore.com/scores/#{score.id}/accounts/67|Bar> 50.0 (⬇︎12.5 vs 7d ago)"
+                      "<https://app.sherlockscore.com/scores/#{score.id}/accounts/23|Foo>'s score: 25.0 (⬆︎0.0 vs 7d ago)",
+                      "<https://app.sherlockscore.com/scores/#{score.id}/accounts/45|2>'s score: 37.5 (⬆︎12.5 vs 7d ago)",
+                      "<https://app.sherlockscore.com/scores/#{score.id}/accounts/67|Bar>'s score: 50.0 (⬇︎12.5 vs 7d ago)"
                     ].join("\n"),
                     mrkdwn: true,
                     mrkdwn_in: %w[text],
