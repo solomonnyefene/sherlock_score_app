@@ -4,12 +4,14 @@ import CreatableSelect from 'react-select/lib/Creatable';
 import { observer } from 'mobx-react';
 import Select from 'react-select';
 import pick from 'lodash/pick';
+import capitalize from 'lodash/capitalize';
 
 import { injectStores } from 'lib/stores';
 import { Section, SectionTitle, SectionContent } from 'features/alerts/components/show/step';
 import styles from './segment.scss';
 
 const Segment = ({ stepData, completeStep, segmentsStore, scoresStore }) => {
+  const segment = stepData.value.segment;
   const segments = useArray([]);
 
   useEffect(() => {
@@ -33,22 +35,31 @@ const Segment = ({ stepData, completeStep, segmentsStore, scoresStore }) => {
 
   const filteredSegments = segments.value
     .filter(({ score_id }) => score_id === scoresStore.currentScoreId)
-    .map(segment => ({ ...segment, value: segment.id, label: segment.name }));
-  const userSegments = filteredSegments
-    .filter(({ scope }) => scope === 'user')
-    .map(segment => ({ ...segment, group: 'User segments' }));
-  const groupSegments = filteredSegments
-    .filter(({ scope }) => scope === 'account')
-    .map(segment => ({ ...segment, group: 'Account segments' }));
+    .map(segment => ({
+      ...segment,
+      value: segment.id,
+      label: segment.name,
+      group: `${capitalize(segment.scope)} segments`,
+    }));
+
+  if(segment && segment.value && !segment.label) {
+    const newSegment = filteredSegments.find(
+      ({value}) => value === segment.value,
+    );
+
+    if(newSegment) {
+      setSegment(newSegment);
+    }
+  }
 
   const options = [
     {
       label: 'User segments',
-      options: userSegments,
+      options: filteredSegments.filter(({ scope }) => scope === 'user'),
     },
     {
       label: 'Account segments',
-      options: groupSegments,
+      options: filteredSegments.filter(({ scope }) => scope === 'account'),
     },
   ];
 

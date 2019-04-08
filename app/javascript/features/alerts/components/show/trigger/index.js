@@ -44,7 +44,6 @@ const Trigger = ({ stepData, stepProgress, scoresStore }) => {
   const updateScoreProfile = newScoreProfile => {
     const newStepData = {
       ...stepData.value,
-      key: 'segment', // TEMPORARY
       scoreProfile: newScoreProfile,
     };
     stepData.setValue(newStepData);
@@ -72,6 +71,7 @@ const Trigger = ({ stepData, stepProgress, scoresStore }) => {
       description="What would you like to be alerted about?"
       onFlowChange={updateProgress}
       done={stepProgress.value}
+      initialFlow={stepData.value.key}
     >
       <Section>
         <SectionTitle>In which score profile?</SectionTitle>
@@ -88,6 +88,7 @@ const Trigger = ({ stepData, stepProgress, scoresStore }) => {
         <StepFlow
           flow="segment"
           title="Entering a segment"
+          description="Users or accounts"
           icon={
             <FontAwesomeIcon
               icon="door-open"

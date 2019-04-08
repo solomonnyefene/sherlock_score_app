@@ -103,10 +103,10 @@ class Index extends React.Component {
       <div className={styles.container}>
         <PageHeader
           title={
-            <PageTitle text="Alerts" />
+            <PageTitle value="Alerts" />
           }
           actions={[
-            <Button className={styles.newAlertButton}>
+            <Button className={styles.newAlertButton} key="new">
               + New alert
             </Button>
           ]}

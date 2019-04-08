@@ -49,11 +49,22 @@ const ChannelSelector = ({ stepData, stepProgress }) => {
       ...stepData.value,
       key: 'slack',
       slackChannel: newSlackChannel,
+      connectionAuthorizationId: response.connection_authorization_id,
     };
 
     stepData.setValue(newStepProgress);
     stepProgress.setValue(true);
   };
+
+  if(slackChannel && slackChannel.value && !slackChannel.label) {
+    const channel = mappedChannels.find(
+      ({value}) => value === slackChannel.value
+    );
+
+    if(channel) {
+      setSlackChannel(channel);
+    }
+  }
 
   return (
     <Section>

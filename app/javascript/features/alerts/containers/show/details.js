@@ -1,88 +1,51 @@
-import React from 'react';
+import React, { Suspense, useEffect } from 'react';
 import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import { useStateful, useBoolean } from 'react-hanger';
+import useFetch from 'fetch-suspense';
 
+import Details from 'features/alerts/components/show/details'
 import Sidebar from 'features/alerts/components/show/sidebar'
-import PageTitle from 'components/page_title';
 import PageHeader from 'components/page_header';
-import Button from 'components/button';
+import Button from 'components/button_with_icon';
 import Channel from 'features/alerts/components/show/channel';
 import Trigger from 'features/alerts/components/show/trigger';
 import Frequency from 'features/alerts/components/show/frequency';
+import { alertsPath } from 'features/alerts/routes/helpers';
+import { post, put } from 'util/request_helpers';
 
-import styles from './details.scss';
+const AlertNotFound = () => (
+  <div>Alert not found</div>
+);
 
-const STEPS = [
-  {
-    key: 'channel',
-    name: 'Channel',
-  },
-  {
-    key: 'trigger',
-    name: 'Trigger',
-  },
-  {
-    key: 'frequency',
-    name: 'Frequency',
-  },
-];
+const Page = (props) => {
+  let response;
+  try {
+    response = useFetch(alertsPath(props.id));
+  } catch (fetchError) {
+    if (fetchError instanceof Promise) {
+      throw fetchError;
+    }
 
-export default () => {
-  const steps = {
-    channel: useStateful({}),
-    trigger: useStateful({}),
-    frequency: useStateful({}),
+    return <AlertNotFound />;
+  }
+
+  return <Details {...props} alert={response} />;
+};
+
+export default ({ id, history }) => {
+  const isCreate = id === 'new';
+  
+  const saveAlert = newAlert => {
+    const method = newAlert.id ? put : post;
+    
+    method(alertsPath(newAlert.id), newAlert);
   };
 
-  const stepProgress = {
-    channel: useBoolean(false),
-    trigger: useBoolean(false),
-    frequency: useBoolean(false),
-  };
-
-  const sidebarItems = STEPS.map(step => (
-    { ...step, done: stepProgress[step.key].value }
-  ));
-
-  return (
-    <div className={styles.container}>
-      <div>
-        <PageHeader
-          title={
-            <PageTitle
-              placeholder="Name your alert"
-              badges={[{text: 'Draft', type: 'inverted'}]}
-              editable
-            />
-          }
-          actions={[
-            <Button
-              key="save"
-              children="Save and exit"
-              className={styles.saveButton}
-            />
-          ]}
-        />
-      </div>
-      <div className={styles.content}>
-        <div className={styles.sidebar}>
-          <Sidebar items={sidebarItems} />
-        </div>
-        <div className={styles.steps}>
-          <Channel
-            stepData={steps.channel}
-            stepProgress={stepProgress.channel}
-          />
-          <Trigger
-            stepData={steps.trigger}
-            stepProgress={stepProgress.trigger}
-          />
-          <Frequency
-            stepData={steps.trigger}
-            stepProgress={stepProgress.frequency}
-          />
-        </div>
-      </div>
-    </div>
+  return isCreate ? (
+    <Details id={id} saveAlert={saveAlert} />
+  ) : (
+    <Suspense fallback="Loading...">
+      <Page id={id} saveAlert={saveAlert} />
+    </Suspense>
   );
 };

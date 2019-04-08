@@ -20,7 +20,7 @@ class AlertsTableContainer extends React.Component {
 
   onClickItem = id => {
     this.props.history.push(`/alerts/${id}`);
-  }
+  };
 
   render () {
     const {

@@ -10,7 +10,7 @@ import BigButtonList from 'components/big_button_list';
 import styles from './step.scss';
 
 export const Step = (
-  { children, description, title, number, onFlowChange, done }
+  { children, description, title, number, onFlowChange, done, initialFlow }
 ) => {
   const directChildren = isArray(children) ? children : [children];
   const switchNodeIndex = directChildren
@@ -21,12 +21,23 @@ export const Step = (
   const nodesAfterSwitch = directChildren.slice(switchNodeIndex + 1);
 
   const buttons = switchNode.map(
-    ({props: {title, description, icon}}) => ({ title, description, icon })
+    ({props: {title, description, icon, comingSoon}}) => ({
+      title,
+      description: comingSoon ? 'Coming Soon' : description,
+      icon,
+      disabled: comingSoon,
+    })
   );
 
-  const selectedFlow = useStateful();
+  const flowToIndex = switchNode.reduce(
+    (finalObj, currentSwitch, index) => (
+      { ...finalObj, [currentSwitch.props.flow]: index }
+    ),
+    {},
+  );
+  const selectedFlow = useStateful(flowToIndex[initialFlow]);
   const flow = switchNode[selectedFlow.value];
-
+  
   return (
     <StepBox>
       <StepBoxHeader title={title} number={number} done={done} />
@@ -39,6 +50,7 @@ export const Step = (
               selectedFlow.setValue(newFlowIndex);
               onFlowChange(switchNode[newFlowIndex].props.flow || newFlowIndex);
             }}
+            initialIndex={flowToIndex[initialFlow]}
           />
         </SectionContent>
       </Section>

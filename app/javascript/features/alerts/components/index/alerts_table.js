@@ -106,7 +106,7 @@ class AlertsTable extends React.Component {
             >
               <PageTitle
                 small
-                text={name}
+                value={name}
                 badges={badges}
               />
             </div>

@@ -1,6 +1,7 @@
 @import '../lib/ui_common/score_theme.scss';
 
 .button {
+  position: relative;
   display: inline-block;
   background: $primaryButton;
   color: $primaryButtonText;
@@ -9,6 +10,31 @@
   padding: 10px 20px;
   font-size: 14px;
   cursor: pointer;
+
+  .tooltipBtn {
+    position: absolute;
+    top: 0;
+    left: 10px;
+    width: 85%;
+    height: 100%;
+    background: transparent;
+    
+    &:hover {
+      background-color: transparent;
+    }
+  
+    &:not([href]) {
+      cursor: default;
+    }
+
+    &::before {
+      top: 60px;
+    }
+
+    &::after {
+      bottom: -5px;
+    }
+  }
 }
 
 .disabled {

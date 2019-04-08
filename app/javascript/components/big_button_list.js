@@ -4,9 +4,13 @@ import BigButton from 'components/big_button';
 import styles from './big_button_list.scss';
 
 export default class BigButtonList extends React.Component {
-  state = {
-    selected: null,
-  };
+  constructor(props) {
+    super(props);
+
+    this.state = {
+      selected: props.initialIndex,
+    };
+  }
 
   onSelect(index) {
     this.setState({ selected: index });

@@ -22,6 +22,7 @@ export default ({ stepData, stepProgress }) => {
       description="How often would you like to be alerted?"
       onFlowChange={updateProgress}
       done={stepProgress.value}
+      initialFlow={stepData.value.key}
     >
       <StepFlowSwitch>
         <StepFlow
@@ -34,9 +35,7 @@ export default ({ stepData, stepProgress }) => {
               icon="bolt"
             />
           }
-        >
-          Real-time
-        </StepFlow>
+        />
         <StepFlow
           flow="daily"
           title="Daily summary"
@@ -47,9 +46,7 @@ export default ({ stepData, stepProgress }) => {
               icon="calendar-alt"
             />
           }
-        >
-          Daily summary
-        </StepFlow>
+        />
       </StepFlowSwitch>
     </Step>
   );

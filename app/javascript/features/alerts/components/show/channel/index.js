@@ -35,6 +35,7 @@ export default ({ stepData, stepProgress }) => {
       description="Where would you like to receive the alert?"
       onFlowChange={updateProgress}
       done={stepProgress.value}
+      initialFlow={stepData.value.key}
     >
       <StepFlowSwitch>
         <StepFlow

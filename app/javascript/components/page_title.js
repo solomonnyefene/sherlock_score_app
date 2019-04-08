@@ -11,7 +11,7 @@ const BADGE_TYPES = ['active', 'inactive', 'inverted'];
 
 class PageTitle extends Component {
   static propTypes = {
-    text: PropTypes.string,
+    value: PropTypes.string,
     onEnter: PropTypes.func,
     onChange: PropTypes.func,
     editable: PropTypes.bool,
@@ -24,7 +24,7 @@ class PageTitle extends Component {
   };
 
   static defaultProps = {
-    text: '',
+    value: '',
     onEnter: noop,
     onChange: noop,
     editable: false,
@@ -35,15 +35,14 @@ class PageTitle extends Component {
   constructor (props) {
     super(props);
 
-    this.state = { text: props.text };
-
     this.inputRef = React.createRef();    
   }
 
   onKeyPress = e => {
     if (e.key === 'Enter') {
       e.target.blur();
-      this.props.onEnter(this.state.text);
+      this.props.onEnter(this.props.value);
+      e.preventDefault();
     }
   };
 
@@ -52,15 +51,14 @@ class PageTitle extends Component {
   };
 
   updateValue = text => {
-    this.setState({ text });
+    this.props.onChange(text);
   };
 
   renderInput = () => {
-    const { text } = this.state;
-
     const {
       small,
       editable,
+      value,
     } = this.props;
 
     const style = {
@@ -73,7 +71,7 @@ class PageTitle extends Component {
 
     return (
       <AutosizeInput
-        value={text}
+        value={value}
         style={style}
         className={styles.title}
         ref={this.inputRef}

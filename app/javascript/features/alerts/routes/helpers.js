@@ -1,7 +1,7 @@
 import currentProductStore from 'features/current_product/store';
 
-export const alertsPath = () => (
-  `/app/products/${currentProductStore.id}/alerts`
+export const alertsPath = (id = '') => (
+  `/app/products/${currentProductStore.id}/alerts/${id}`
 );
 
 export const slackChannelsPath = () => (
