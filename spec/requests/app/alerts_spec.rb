@@ -3,6 +3,8 @@ require 'rails_helper'
 RSpec.describe '/app/products/:product_id/alerts' do
   let(:json) { Oj.load(response.body, symbol_keys: true) }
 
+  let(:app_root) { ENV['APP_ROOT'] }
+
   let!(:visited_site) { fixtures.event('visited site', 1) }
 
   let!(:user) { create(:user, :registered) }
@@ -189,7 +191,20 @@ RSpec.describe '/app/products/:product_id/alerts' do
 
         expect(response.status).to eq 200
 
-        p json
+        expect(json).to eq(
+          message: {
+            text: "<#{app_root}/scores/#{score.id}/users/1|Example> entered segment *My Custom Segment*",
+            attachments: [
+              {
+                fallback: "Upgrade your Slack client to use messages like these.",
+                color: "#3686E6",
+                text: "*User score:* 23.5 (⬆11.1 vs 7d ago)",
+                mrkdwn: true,
+                mrkdwn_in: %w[text]
+              }
+            ]
+          }
+        )
       end
     end
   end

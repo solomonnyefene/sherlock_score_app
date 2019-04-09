@@ -3,6 +3,15 @@ module App
     load_resource :product, parent: true
     load_resource :alert
 
+    EXAMPLE_SUBJECTS = [
+      {
+        id: 1,
+        name: 'Example',
+        score: 0.235,
+        score_change: 0.111
+      }
+    ].freeze
+
     def index
       authorize! :read, @product
 
@@ -35,7 +44,9 @@ module App
       else
         formatter = Alerts::SlackFormatter.new(alert, ENV['APP_ROOT'])
 
-        raise NotImplementedError
+        messages = formatter.format_messages(EXAMPLE_SUBJECTS)
+
+        render json: { message: messages.first }, status: :ok
       end
     end
 
