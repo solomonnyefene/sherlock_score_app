@@ -2,6 +2,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { observer } from 'mobx-react';
 import map from 'lodash/map';
+import { withRouter } from 'react-router-dom';
 
 import styles from './index.scss';
 import Card from 'components/card';
@@ -47,6 +48,7 @@ const DATA = [
   },
 ];
 
+@withRouter
 @observer
 class Index extends React.Component {
   static propTypes = {
@@ -96,6 +98,10 @@ class Index extends React.Component {
     });
   };
 
+  onClickNewAlert = () => {
+    this.props.history.push('/alerts/new');
+  }
+
   render() {
     const { loading } = this.props;
 
@@ -106,7 +112,7 @@ class Index extends React.Component {
             <PageTitle value="Alerts" />
           }
           actions={[
-            <Button className={styles.newAlertButton} key="new">
+            <Button className={styles.newAlertButton} key="new" onClick={this.onClickNewAlert}>
               + New alert
             </Button>
           ]}
