@@ -3,7 +3,7 @@ import React, { Component } from 'react';
 import classNames from 'classnames';
 import styles from './icon.scss';
 
-const ICONS = {
+export const ICONS = {
   ADD:                   'fa-plus',
   ARCHIVE:               'fa-archive',
   ARROWS:                'fa-arrows',
@@ -72,7 +72,8 @@ const ICONS = {
   TRASH:                 'fa-trash-o trash',
   TROPHY:                'fa-trophy',
   USER:                  'fa-user',
-  WARNING:               'fa-warning'
+  WARNING:               'fa-warning',
+  PLAY_CIRCLE:           'fa-play-circle'
 };
 
 class Icon extends Component {
