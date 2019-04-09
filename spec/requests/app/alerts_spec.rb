@@ -9,7 +9,7 @@ RSpec.describe '/app/products/:product_id/alerts' do
 
   let!(:user) { create(:user, :registered) }
   let(:product) { user.products.first }
-  let(:score) { create(:score, product: product) }
+  let(:score) { create(:score, name: 'My score', product: product) }
   let(:segment) { create(:segment, product: product, score: score, scope: 'user') }
   let(:activation) { create(:activation, score: score) }
   let(:connection_authorization) { create(:connection_authorization, product: product, integration: 'slack') }
@@ -193,7 +193,7 @@ RSpec.describe '/app/products/:product_id/alerts' do
 
         expect(json).to eq(
           message: {
-            text: "<#{app_root}/scores/#{score.id}/users/1|Example> entered segment *My Custom Segment*",
+            text: "<#{app_root}/scores/#{score.id}/users/1|Example> entered segment *My Custom Segment* (My score)",
             attachments: [
               {
                 fallback: "Upgrade your Slack client to use messages like these.",

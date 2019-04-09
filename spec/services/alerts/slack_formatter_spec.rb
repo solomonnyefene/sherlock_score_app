@@ -2,7 +2,7 @@ require 'rails_helper'
 
 RSpec.describe Alerts::SlackFormatter do
   let(:product) { create(:product) }
-  let(:score) { create(:score, product: product) }
+  let(:score) { create(:score, name: 'Best score', product: product) }
   let(:connection_authorization) { create(:connection_authorization, product: product, integration: 'slack') }
 
   let(:segment) do
@@ -86,7 +86,7 @@ RSpec.describe Alerts::SlackFormatter do
           it 'formats the messages' do
             expect(subject).to eq [
               {
-                text: "<https://app.sherlockscore.com/scores/#{score.id}/users/23|foo@example.com> entered segment *Best segment*",
+                text: "<https://app.sherlockscore.com/scores/#{score.id}/users/23|foo@example.com> entered segment *Best segment* (Best score)",
                 attachments: [
                   {
                     fallback: 'Upgrade your Slack client to use messages like these.',
@@ -102,7 +102,7 @@ RSpec.describe Alerts::SlackFormatter do
                 ]
               },
               {
-                text: "<https://app.sherlockscore.com/scores/#{score.id}/users/45|Bar> entered segment *Best segment*",
+                text: "<https://app.sherlockscore.com/scores/#{score.id}/users/45|Bar> entered segment *Best segment* (Best score)",
                 attachments: [
                   {
                     fallback: 'Upgrade your Slack client to use messages like these.',
@@ -152,7 +152,7 @@ RSpec.describe Alerts::SlackFormatter do
           it 'formats the messages' do
             expect(subject).to eq [
               {
-                text: "<https://app.sherlockscore.com/scores/#{score.id}/accounts/23|Foo> entered segment *Best segment*",
+                text: "<https://app.sherlockscore.com/scores/#{score.id}/accounts/23|Foo> entered segment *Best segment* (Best score)",
                 attachments: [
                   {
                     fallback: 'Upgrade your Slack client to use messages like these.',
@@ -168,7 +168,7 @@ RSpec.describe Alerts::SlackFormatter do
                 ]
               },
               {
-                text: "<https://app.sherlockscore.com/scores/#{score.id}/accounts/45|2> entered segment *Best segment*",
+                text: "<https://app.sherlockscore.com/scores/#{score.id}/accounts/45|2> entered segment *Best segment* (Best score)",
                 attachments: [
                   {
                     fallback: 'Upgrade your Slack client to use messages like these.',
@@ -184,7 +184,7 @@ RSpec.describe Alerts::SlackFormatter do
                 ]
               },
               {
-                text: "<https://app.sherlockscore.com/scores/#{score.id}/accounts/67|Bar> entered segment *Best segment*",
+                text: "<https://app.sherlockscore.com/scores/#{score.id}/accounts/67|Bar> entered segment *Best segment* (Best score)",
                 attachments: [
                   {
                     fallback: 'Upgrade your Slack client to use messages like these.',
@@ -528,7 +528,7 @@ RSpec.describe Alerts::SlackFormatter do
           it 'formats the messages' do
             expect(subject).to eq [
               {
-                text: "1 user entered segment *Best segment*",
+                text: "1 user entered segment *Best segment* (Best score)",
                 attachments: [
                   {
                     fallback: 'Upgrade your Slack client to use messages like these.',
@@ -578,7 +578,7 @@ RSpec.describe Alerts::SlackFormatter do
           it 'formats the messages' do
             expect(subject).to eq [
               {
-                text: "3 accounts entered segment *Best segment*",
+                text: "3 accounts entered segment *Best segment* (Best score)",
                 attachments: [
                   {
                     fallback: 'Upgrade your Slack client to use messages like these.',

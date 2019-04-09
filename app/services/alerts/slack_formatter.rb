@@ -56,7 +56,7 @@ module Alerts
     end
 
     def segment_banner
-      "entered segment *#{@alert.segment.name}*"
+      "entered segment *#{@alert.segment.name}* (#{@alert.score.name})"
     end
 
     def activation_rate_banner
