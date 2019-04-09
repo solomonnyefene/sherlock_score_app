@@ -1,9 +1,9 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { observer } from 'mobx-react';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import noop from 'lodash/noop';
 import upperFirst from 'lodash/upperFirst'
+import { getIcon } from '../../util'
 
 import styles from './alerts_table.scss';
 import { numeric } from 'util/format';
@@ -11,27 +11,6 @@ import Table from 'components/new_table';
 import PageTitle from 'components/page_title';
 import LoadingTable from 'components/loading/table';
 import { IconText } from 'components/new_table/cells';
-import SlackLogo from 'features/alerts/assets/slack.svg';
-
-
-const getIcon = type => {
-  switch (type) {
-    case 'score':
-      return ['fas', 'circle-notch'];
-    case 'new_users':
-      return ['fas', 'user-plus'];
-    case 'activation':
-      return ['fas', 'check-circle'];
-    case 'segment':
-      return ['fas', 'door-open'];
-    case 'email':
-      return ['fas', 'envelope'];
-    case 'realtime':
-      return ['fas', 'bolt'];
-    case 'daily':
-      return ['fas', 'calendar-alt'];
-  }
-};
 
 const getFrequencyText = type => {
   switch (type) {
@@ -53,27 +32,6 @@ class AlertsTable extends React.Component {
   static defaultProps = {
     loading: false,
     onClickItem: noop,
-  };
-
-  getChannelIcon = type => {
-    switch (type) {
-      case 'slack':
-        return (
-          <div className={styles.image}>
-            <img src={SlackLogo} />
-          </div>
-        );
-      case 'email':
-        return (
-          <FontAwesomeIcon
-            icon={getIcon(type)}
-            style={{
-              fontSize: '18px',
-              marginTop: '2px',
-            }}
-          />
-        );
-    }
   };
 
   getColumns = () => {
@@ -122,12 +80,11 @@ class AlertsTable extends React.Component {
         accessor: row => row.name,
         render: ({ row: { _original } }) => {
           const { channel: { type, label } } = _original;
-          const icon = this.getChannelIcon(type);
-    
+
           return (
             <IconText
               text={label}
-              icon={icon}
+              icon={getIcon.channel(type)}
             />
           );
         },
@@ -141,21 +98,11 @@ class AlertsTable extends React.Component {
         accessor: row => row.trigger.label,
         render: ({ row: { _original } }) => {
           const { trigger: { type, label } } = _original;
-          const icon = (
-            <FontAwesomeIcon
-              icon={getIcon(type)}
-              style={{
-                fontSize: '18px',
-                marginTop: '2px',
-                color: styles[`${type}Color`],
-              }}
-            />
-          );
     
           return (
             <IconText
               text={label}
-              icon={icon}
+              icon={<getIcon.Component type={type} />}
             />
           );
         },
@@ -169,21 +116,11 @@ class AlertsTable extends React.Component {
         accessor: row => row.frequency.label,
         render: ({ row: { _original } }) => {
           const { frequency: { type } } = _original;
-          const icon = (
-            <FontAwesomeIcon
-              icon={getIcon(type)}
-              style={{
-                fontSize: '18px',
-                marginTop: '2px',
-                color: styles[`${type}Color`],
-              }}
-            />
-          );
     
           return (
             <IconText
               text={getFrequencyText(type)}
-              icon={icon}
+              icon={<getIcon.Component type={type} />}
             />
           );
         },
