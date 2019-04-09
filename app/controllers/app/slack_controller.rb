@@ -5,6 +5,8 @@ module App
     RESET_CONNECTION_ON = %w[account_inactive].freeze
 
     def channels
+      authorize! :read, @product
+
       slack_auth = @product.connection_authorizations.where(integration: 'slack').first
 
       unless slack_auth
