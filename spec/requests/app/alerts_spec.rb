@@ -198,7 +198,7 @@ RSpec.describe '/app/products/:product_id/alerts' do
               {
                 fallback: "Upgrade your Slack client to use messages like these.",
                 color: "#3686E6",
-                text: "*User score:* 23.5 (⬆11.1 vs 7d ago)",
+                text: "*User score:* 23.5 (⬆︎11.1 vs 7d ago)",
                 mrkdwn: true,
                 mrkdwn_in: %w[text]
               }
