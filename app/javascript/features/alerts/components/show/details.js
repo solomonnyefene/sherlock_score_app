@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { useStateful, useBoolean, useInput } from 'react-hanger';
+
+import { faPlayCircle, faPauseCircle } from 'start_up/FontAwesome';
 import some from 'lodash/some';
 import ErrorNotification from 'components/notification/error'
 import { ICONS } from 'components/core/icon'
@@ -103,7 +105,7 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert }) => {
     };
 
     if(detailsValidate(obj, setError)) {
-      return
+      return;
     }
 
     if(!isNewAlert) {
@@ -125,13 +127,13 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert }) => {
   const LiveButton = () => !isLive ?
     <Button
       key="live"
-      iconProps={ {icon: ICONS.PLAY_CIRCLE} }
+      icon={faPlayCircle}
       text="Set Live"
       onClick={onClickLiveButton}
     /> : <Button
       key="pause"
       className={styles.pauseButton}
-      iconProps={{icon: ICONS.PAUSE_CIRCLE}}
+      icon={faPauseCircle}
       text="Pause"
       onClick={onClickLiveButton}
     /> 

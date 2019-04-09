@@ -27,9 +27,10 @@ import {
   faAdjust,
   faCheck,
   faDoorOpen,
+  faPlayCircle,
 } from '@fortawesome/pro-solid-svg-icons';
 
-import { faSlack } from '@fortawesome/free-brands-svg-icons'; 
+import { faSlack } from '@fortawesome/free-brands-svg-icons';
 
 library.add(
   faBuilding,
@@ -56,3 +57,30 @@ library.add(
   faCheck,
   faDoorOpen,
 );
+
+export {
+  faBuilding,
+  faEquals,
+  faPercentage,
+  faUser,
+  faRegularAngleRight,
+  faCodeBranch,
+  faExpand,
+  faAngleRight,
+  faAngleLeft,
+  faPauseCircle,
+  faBolt,
+  faLongArrowAltDown,
+  faLongArrowAltUp,
+  faCheckCircle,
+  faEnvelope,
+  faCircle,
+  faUserPlus,
+  faCog,
+  faCalendarAlt,
+  faSlack,
+  faAdjust,
+  faCheck,
+  faDoorOpen,
+  faPlayCircle,
+};

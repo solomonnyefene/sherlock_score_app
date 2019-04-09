@@ -73,7 +73,6 @@ export const ICONS = {
   TROPHY:                'fa-trophy',
   USER:                  'fa-user',
   WARNING:               'fa-warning',
-  PLAY_CIRCLE:           'fa-play-circle'
 };
 
 class Icon extends Component {
