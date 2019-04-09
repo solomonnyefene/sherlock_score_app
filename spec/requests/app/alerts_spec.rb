@@ -3,11 +3,13 @@ require 'rails_helper'
 RSpec.describe '/app/products/:product_id/alerts' do
   let(:json) { Oj.load(response.body, symbol_keys: true) }
 
+  let(:app_root) { ENV['APP_ROOT'] }
+
   let!(:visited_site) { fixtures.event('visited site', 1) }
 
   let!(:user) { create(:user, :registered) }
   let(:product) { user.products.first }
-  let(:score) { create(:score, product: product) }
+  let(:score) { create(:score, name: 'My score', product: product) }
   let(:segment) { create(:segment, product: product, score: score, scope: 'user') }
   let(:activation) { create(:activation, score: score) }
   let(:connection_authorization) { create(:connection_authorization, product: product, integration: 'slack') }
@@ -23,7 +25,9 @@ RSpec.describe '/app/products/:product_id/alerts' do
       name: 'My Alert',
       type: 'segment',
       scope: 'user',
-      slack_channel_id: '12345'
+      slack_channel_id: '12345',
+      refreshed_at: Time.now,
+      delivered_at: Time.now
     )
   end
 
@@ -98,7 +102,13 @@ RSpec.describe '/app/products/:product_id/alerts' do
         post "#{prefix}/alerts", params: params
 
         expect(response.status).to eq 200
-        expect(Alert.find_by(id: json[:id])).to_not be_nil
+
+        alert = Alert.find_by(id: json[:id])
+
+        expect(alert).to_not be_nil
+        expect(alert.name).to eq 'Best alert'
+        expect(alert.reload.refreshed_at).to be_nil
+        expect(alert.reload.delivered_at).to be_nil
       end
 
       context 'when there is a scope mismatch' do
@@ -118,14 +128,36 @@ RSpec.describe '/app/products/:product_id/alerts' do
         expect(response.status).to eq 200
         expect(alert.reload.name).to eq 'Cool alert'
         expect(alert.reload.live).to be true
+        expect(alert.reload.refreshed_at).to be_nil
+        expect(alert.reload.delivered_at).to_not be_nil
       end
 
       context 'when adding a filter definition' do
-        it 'works' do
-          put "#{prefix}/alerts/#{alert.id}", params: { filter_definition: { type: 'event', event: 'visited site' } }
+        before do
+          put "#{prefix}/alerts/#{alert.id}", params: { name: 'Cool alert', filter_definition: filter }
+        end
 
-          expect(response.status).to eq 200
-          expect(alert.reload.filter_definition&.symbolize_keys).to eq(type: 'event', event: 'visited site')
+        context 'when the filter is valid' do
+          let(:filter) do
+            { type: 'and', operands: [{ type: 'event', event: 'visited_site' }] }
+          end
+
+          it 'works' do
+            expect(response.status).to eq 200
+            expect(alert.reload.filter_definition&.deep_symbolize_keys).to eq filter
+          end
+        end
+
+        context 'when the filter is invalid' do
+          let(:filter) do
+            { type: 'event', event: 'visited_site' }
+          end
+
+          it 'fails' do
+            expect(response.status).to eq 400
+            expect(json).to eq(status: 400, messages: ['Filter definition is invalid: root node must be a logical operator'])
+            expect(alert.reload.name).to eq 'My Alert'
+          end
         end
       end
     end
@@ -136,6 +168,43 @@ RSpec.describe '/app/products/:product_id/alerts' do
 
         expect(response.status).to eq 200
         expect { alert.reload }.to raise_error ActiveRecord::RecordNotFound
+      end
+    end
+
+    context 'preview' do
+      let(:params) do
+        {
+          score_id: score.id,
+          connection_authorization_id: connection_authorization.id,
+          segment_id: segment.id,
+          type: 'segment',
+          name: 'Best alert',
+          scope: 'user',
+          channel: 'slack',
+          slack_channel_id: '12345',
+          frequency: 'realtime'
+        }
+      end
+
+      it 'renders' do
+        post "#{prefix}/alerts/preview", params: params
+
+        expect(response.status).to eq 200
+
+        expect(json).to eq(
+          message: {
+            text: "<#{app_root}/scores/#{score.id}/users/1|Example> entered segment *My Custom Segment* (My score)",
+            attachments: [
+              {
+                fallback: "Upgrade your Slack client to use messages like these.",
+                color: "#3686E6",
+                text: "*User score:* 23.5 (⬆︎11.1 vs 7d ago)",
+                mrkdwn: true,
+                mrkdwn_in: %w[text]
+              }
+            ]
+          }
+        )
       end
     end
   end

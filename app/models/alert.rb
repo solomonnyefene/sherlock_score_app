@@ -23,7 +23,8 @@ class Alert < ApplicationRecord
 
   validates_presence_of :segment, if: :segment_alert?
   validates_presence_of :activation, if: :activation_rate_alert?
-  validates_presence_of :filter_definition, if: :custom_alert?
+
+  validates_presence_of :filter_definition, unless: :segment_alert?
 
   validate :valid_slack_authorization, if: :slack_channel?
   validates_presence_of :slack_channel_id, if: :slack_channel?
@@ -34,7 +35,11 @@ class Alert < ApplicationRecord
 
   validate :valid_parent_references
 
+  scope :live, -> { where(live: true) }
+
   def filter_tree
+    return if filter_definition.nil?
+
     @filter_tree ||= FilterTree::Filter.from_type(
       **filter_definition.deep_symbolize_keys,
       timezone: product.timezone,
@@ -44,10 +49,6 @@ class Alert < ApplicationRecord
   end
 
   private
-
-  def custom_alert?
-    type == 'custom'
-  end
 
   def segment_alert?
     type == 'segment'
@@ -64,6 +65,16 @@ class Alert < ApplicationRecord
       filter_tree.errors.full_messages.each do |message|
         errors.add(:filter_definition, "is invalid: #{message}")
       end
+    elsif !filter_tree.is_a?(FilterTree::LogicalOperator)
+      # the top-level filter tree node *must* be a LogicalOperator (And/Or), as this
+      # class is responsible for profile user and user/group blacklist masking
+      errors.add(:filter_definition, 'is invalid: root node must be a logical operator')
+    elsif (type == 'activation_rate' || type == 'score') && filter_tree.type != 'and'
+      errors.add(:filter_definition, "is invalid: root node must be a conjunction for the #{type} alert type")
+    elsif type == 'activation_rate' && !filter_tree.operands.first.is_a?(FilterTree::ActivationRateFilter)
+      errors.add(:filter_definition, 'is invalid: root node must have an activation rate filter as the first operand')
+    elsif type == 'score' && !(filter_tree.operands.first.is_a?(FilterTree::ScoreTrendFilter) || filter_tree.operands.first.is_a?(FilterTree::ScoreFilter))
+      errors.add(:filter_definition, 'is invalid: root node must have a score or score trend filter as the first operand')
     end
   end
 

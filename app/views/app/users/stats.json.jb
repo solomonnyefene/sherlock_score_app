@@ -1,10 +1,9 @@
 {
   total_users:                     @summary[:total_users].to_i,
-  total_users_yesterday:           @summary[:total_users].to_i - @summary[:new_users].to_i,
   active_users:                    @summary[:active_users].to_i,
-  active_users_yesterday:          @summary[:active_users_yesterday].to_i,
+  active_users_last_period:        @summary[:active_users_last_period].to_i,
   avg_score:                       @summary[:avg_score].to_f,
-  avg_score_yesterday:             @summary[:avg_score_yesterday].to_f,
+  avg_score_last_period:           @summary[:avg_score_last_period].to_f,
   avg_overall_adoption_rate:       @summary[:avg_overall_adoption_rate].to_f,
   avg_adoption_rate:               @summary[:avg_adoption_rate].to_f,
   all_avg_score:                   @default_summary[:avg_score]&.to_f,

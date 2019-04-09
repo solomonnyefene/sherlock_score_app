@@ -5,6 +5,9 @@ module Query
       score_yesterday
       score_last_period
       score_change
+      score_change_1d
+      score_change_7d
+      score_change_30d
       active
       last_seen
       last_seen_days_ago
@@ -17,6 +20,19 @@ module Query
       segment_id
       activation_steps
       activation_rate
+    ].freeze
+
+    FIELDS_THAT_NEED_CALCULATIONS = %i[
+      score
+      score_yesterday
+      score_last_period
+      score_change
+      score_change_1d
+      score_change_7d
+      score_change_30d
+      active
+      last_seen
+      last_seen_days_ago
     ].freeze
 
     protected
@@ -78,6 +94,10 @@ module Query
         # The trait to use when determining the user's name
         user_name_trait: 'name',
 
+        # The trait to use when determining the group's name
+        name_trait: nil,
+        name_trait_scope: nil, # user/group
+
         # Match users with a tracking ID, name or email that matches this search term
         matches: nil,
 
@@ -102,6 +122,8 @@ module Query
           email: false,
           display_name: false,
           group_id: false,
+          group_name: false,
+          display_name_with_group: false,
           segments: false,
           scoring_profile_events: false,
           overall_scored_events: false,
@@ -109,6 +131,11 @@ module Query
           adoption_rate_overall: false,
           adoption_rate_recent: false,
           new: false,
+
+          # Score change when compared to the score at certain points in time (1. 7 or 30 days ago)
+          score_change_1d: false,
+          score_change_7d: false,
+          score_change_30d: false,
 
           # A boolean column for each activation step (e.g. activation_step_0, activation_step_1, ..., activation_step_N)
           # indicating whether the user has completed the step
@@ -139,6 +166,13 @@ module Query
         raise 'an activation factory is required' unless @options[:activation_factory]
       end
 
+      if include?(:group_name, :display_name_with_group)
+        raise 'missing name trait' unless @options[:name_trait]
+        raise 'missing name trait scope' unless @options[:name_trait_scope]
+        scope = @options[:name_trait_scope] = @options[:name_trait_scope].to_sym
+        raise 'invalid name trait scope' unless %i[user group].include?(scope)
+      end
+
       if @options[:traits]
         raise 'invalid trait IDs' unless @options[:traits].all? { |t| t.to_i.positive? rescue false }
       end
@@ -164,6 +198,16 @@ module Query
       select << 'user_calculations.score_last_period' if include?(:score_last_period)
       select << 'user_calculations.score_change' if include?(:score_change)
 
+      if include?(:score_change_1d)
+        select << 'IFNULL(user_calculations.score, 0.0) - IFNULL(calculations_1d_ago.score, 0.0) AS score_change_1d'
+      end
+      if include?(:score_change_7d)
+        select << 'IFNULL(user_calculations.score, 0.0) - IFNULL(calculations_7d_ago.score, 0.0) AS score_change_7d'
+      end
+      if include?(:score_change_30d)
+        select << 'IFNULL(user_calculations.score, 0.0) - IFNULL(calculations_30d_ago.score, 0.0) AS score_change_30d'
+      end
+
       select << "#{tenure('created_at_trait.value')} AS first_seen" if include?(:first_seen)
 
       if include?(:last_seen)
@@ -186,16 +230,21 @@ module Query
       select << 'email_trait.value AS email' if include?(:email)
 
       if include?(:display_name)
-        select << %(
-          COALESCE(
-            name_trait.value,
-            email_trait.value,
-            users.tracking_id
-          ) AS display_name
-        )
+        select << "#{display_name} AS display_name"
       end
 
       select << 'user_groups.group_id' if include?(:group_id)
+      select << 'group_name.value AS group_name' if include?(:group_name)
+
+      if include?(:display_name_with_group)
+        select << %(
+          IF(
+            group_name.value IS NULL OR group_name.value = "",
+            #{display_name},
+            CONCAT(#{display_name}, " (", group_name.value, ")")
+          ) AS display_name_with_group
+        )
+      end
 
       select << 'user_segments.segments' if include?(:segments)
 
@@ -277,7 +326,7 @@ module Query
         )
       end
 
-      if @options[:active] || include?(:score, :score_yesterday, :score_last_period, :score_change, :active, :last_seen, :last_seen_days_ago)
+      if @options[:active] || include?(*FIELDS_THAT_NEED_CALCULATIONS)
         @args << @options[:profile_id]
         joins << %(
           LEFT JOIN user_calculations
@@ -290,10 +339,20 @@ module Query
         joins << "LEFT JOIN (#{blacklisted_users}) blacklisted_users ON blacklisted_users.user_id = users.id"
       end
 
-      if include?(:name, :display_name) || @options[:matches]
+      if include?(:score_change_1d)
+        joins << calculations_over_time_join(:user, 1, as: :calculations_1d_ago)
+      end
+      if include?(:score_change_7d)
+        joins << calculations_over_time_join(:user, 7, as: :calculations_7d_ago)
+      end
+      if include?(:score_change_30d)
+        joins << calculations_over_time_join(:user, 30, as: :calculations_30d_ago)
+      end
+
+      if include?(:name, :display_name, :display_name_with_group) || @options[:matches]
         joins << trait_join(:user, @options[:user_name_trait], as: :name_trait)
       end
-      if include?(:email, :display_name) || @options[:matches]
+      if include?(:email, :display_name, :display_name_with_group) || @options[:matches]
         joins << trait_join(:user, 'email', as: :email_trait)
       end
 
@@ -301,8 +360,22 @@ module Query
         joins << trait_join(:user, 'created_at', as: :created_at_trait)
       end
 
-      if @options[:group_id] || include?(:group_id)
+      if @options[:group_id] || include?(:group_id) || (include?(:group_name, :display_name_with_group) && @options[:name_trait_scope] == :group)
         joins << 'LEFT JOIN user_groups ON user_groups.user_id = users.id'
+      end
+
+      if include?(:group_name, :display_name_with_group)
+        if @options[:name_trait_scope] == :user
+          joins << trait_join(:user, @options[:name_trait], as: :group_name)
+        else
+          @args << @options[:name_trait]
+          joins << %(
+            LEFT JOIN group_trait_values group_name_values
+              ON group_name_values.trait_id = (SELECT id FROM group_traits WHERE name = ?)
+              AND group_name_values.group_id = user_groups.group_id
+            LEFT JOIN trait_values group_name ON group_name.id = group_name_values.last_value_id
+          )
+        end
       end
 
       if include?(:segments)
@@ -472,7 +545,7 @@ module Query
 
       field = @options[:order_by]
       if field
-        field = "LOWER(#{field})" if field == 'display_name'
+        field = "LOWER(#{field})" if field == 'display_name' || field == 'display_name_with_group'
 
         order << "#{field} #{@options[:desc] ? 'DESC' : ''}"
       end
@@ -509,6 +582,18 @@ module Query
       # - they have a non-zero score (i.e. did a scored event within the lookback period), OR
       # - they've done a scored event today
       "IFNULL(user_calculations.score > 0, FALSE) || user_calculations.last_seen = #{today}"
+    end
+
+    def display_name
+      %(
+        IF(
+          name_trait.value IS NOT NULL AND name_trait.value != "",
+          name_trait.value,
+          IF(
+            email_trait.value IS NOT NULL AND email_trait.value != "",
+            email_trait.value,
+            users.tracking_id))
+      )
     end
 
     def activation

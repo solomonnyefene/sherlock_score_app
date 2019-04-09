@@ -16,10 +16,10 @@ const path = ({ scoresStore, view }) => {
   const scope = account ? 'accounts' : 'users';
 
   if (url) {
-    return `/app/scores/${scoreId}/${scope}?${url}&limit=${listSize}`;
+    return `/app/scores/${scoreId}/${scope}?${url}&limit=${listSize}&column[]=display_name_with_group`;
   }
 
-  return `/app/scores/${scoreId}/${scope}?segment=${segmentId}&limit=${listSize}`;
+  return `/app/scores/${scoreId}/${scope}?segment=${segmentId}&limit=${listSize}&column[]=display_name_with_group`;
 };
 
 const shouldUpdate = (prevProps, props) => (

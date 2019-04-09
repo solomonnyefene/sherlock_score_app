@@ -21,12 +21,13 @@ class Identity extends Component {
     const name = user.name;
     const trackingId = user.tracking_id;
     const displayName = display_name || user.display_name;
+    const displayNameWithGroup = user.display_name_with_group;
 
     return (
       <Link className={styles.link} to={`/scores/${scoresStore.currentScoreId}/users/${id}`}>
         <Avatar className={styles.avatar} email={email} />
         <div className={styles.email}>
-          {displayName || name || email || trackingId || <i>No email trait</i>}
+          {displayNameWithGroup || displayName || name || email || trackingId || <i>No email trait</i>}
         </div>
       </Link>
     )

@@ -1,0 +1,602 @@
+require 'rails_helper'
+
+RSpec.describe Alerts::SlackFormatter do
+  let(:product) { create(:product) }
+  let(:score) { create(:score, name: 'Best score', product: product) }
+  let(:connection_authorization) { create(:connection_authorization, product: product, integration: 'slack') }
+
+  let(:segment) do
+    create(
+      :segment,
+      product: product,
+      score: score,
+      scope: scope,
+      name: 'Best segment',
+      filter_definition: { type: 'and', operands: [{ type: 'event', event: 'visited_site' }] }
+    )
+  end
+
+  let(:activation) { create(:activation, score: score) }
+
+  let(:alert) do
+    create(
+      :alert,
+      name: 'Best alert',
+      product: product,
+      score: score,
+      type: type,
+      segment: segment,
+      activation: activation,
+      scope: scope,
+      frequency: frequency,
+      channel: 'slack',
+      connection_authorization: connection_authorization,
+      slack_channel_id: '12345',
+      filter_definition: filter_definition
+    )
+  end
+
+  let(:type) { 'segment' }
+
+  let(:filter_definition) { nil }
+
+  let(:scope) { 'user' }
+
+  let(:app_root) { 'https://app.sherlockscore.com' }
+
+  let(:formatter) { described_class.new(alert, app_root) }
+
+  describe '#format_messages' do
+    subject { formatter.format_messages(messages) }
+
+    context 'when the frequency is realtime' do
+      let(:frequency) { 'realtime' }
+
+      context 'when the alert is type = segment' do
+        context 'when messages is empty' do
+          let(:messages) { [] }
+
+          it 'is empty' do
+            expect(subject).to eq []
+          end
+        end
+
+        context 'when the segment is user scoped' do
+          let(:scope) { 'user' }
+
+          let(:messages) do
+            [
+              {
+                id: 23,
+                name: '',
+                score: 0.25,
+                email: 'foo@example.com',
+                group_name: 'Example',
+                group_id: 123
+              },
+              {
+                id: 45,
+                name: 'Bar',
+                score: 0.375,
+                score_change: 0.25
+              },
+            ]
+          end
+
+          it 'formats the messages' do
+            expect(subject).to eq [
+              {
+                text: "<https://app.sherlockscore.com/scores/#{score.id}/users/23|foo@example.com> entered segment *Best segment* (Best score)",
+                attachments: [
+                  {
+                    fallback: 'Upgrade your Slack client to use messages like these.',
+                    color: '#3686E6',
+                    text: [
+                      '*User score:* 25.0 (⬆︎0.0 vs 7d ago)',
+                      '*Email address:* foo@example.com',
+                      "*Account name:* <https://app.sherlockscore.com/scores/#{score.id}/accounts/123|Example>"
+                    ].join("\n"),
+                    mrkdwn: true,
+                    mrkdwn_in: %w[text],
+                  }
+                ]
+              },
+              {
+                text: "<https://app.sherlockscore.com/scores/#{score.id}/users/45|Bar> entered segment *Best segment* (Best score)",
+                attachments: [
+                  {
+                    fallback: 'Upgrade your Slack client to use messages like these.',
+                    color: '#3686E6',
+                    text: '*User score:* 37.5 (⬆︎25.0 vs 7d ago)',
+                    mrkdwn: true,
+                    mrkdwn_in: %w[text],
+                  }
+                ]
+              },
+            ]
+          end
+        end
+
+        context 'when the segment is account scoped' do
+          let(:scope) { 'account' }
+
+          let(:messages) do
+            [
+              {
+                id: 23,
+                name: 'Foo',
+                score: 0.25,
+                active_users: 3,
+                total_users: 5
+              },
+              {
+                id: 45,
+                name: '',
+                tracking_id: '2',
+                score: 0.375,
+                score_change: 0.125,
+                active_users: 1,
+                total_users: 2
+              },
+              {
+                id: 67,
+                name: 'Bar',
+                score: 0.5,
+                score_change: -0.125,
+                active_users: 4,
+                total_users: 6
+              },
+            ]
+          end
+
+          it 'formats the messages' do
+            expect(subject).to eq [
+              {
+                text: "<https://app.sherlockscore.com/scores/#{score.id}/accounts/23|Foo> entered segment *Best segment* (Best score)",
+                attachments: [
+                  {
+                    fallback: 'Upgrade your Slack client to use messages like these.',
+                    color: '#3686E6',
+                    text: [
+                      '*Account score:* 25.0 (⬆︎0.0 vs 7d ago)',
+                      '*Active users:* 3',
+                      '*Total users:* 5'
+                    ].join("\n"),
+                    mrkdwn: true,
+                    mrkdwn_in: %w[text],
+                  }
+                ]
+              },
+              {
+                text: "<https://app.sherlockscore.com/scores/#{score.id}/accounts/45|2> entered segment *Best segment* (Best score)",
+                attachments: [
+                  {
+                    fallback: 'Upgrade your Slack client to use messages like these.',
+                    color: '#3686E6',
+                    text: [
+                      '*Account score:* 37.5 (⬆︎12.5 vs 7d ago)',
+                      '*Active users:* 1',
+                      '*Total users:* 2'
+                    ].join("\n"),
+                    mrkdwn: true,
+                    mrkdwn_in: %w[text],
+                  }
+                ]
+              },
+              {
+                text: "<https://app.sherlockscore.com/scores/#{score.id}/accounts/67|Bar> entered segment *Best segment* (Best score)",
+                attachments: [
+                  {
+                    fallback: 'Upgrade your Slack client to use messages like these.',
+                    color: '#3686E6',
+                    text: [
+                      '*Account score:* 50.0 (⬇︎12.5 vs 7d ago)',
+                      '*Active users:* 4',
+                      '*Total users:* 6'
+                    ].join("\n"),
+                    mrkdwn: true,
+                    mrkdwn_in: %w[text],
+                  }
+                ]
+              },
+            ]
+          end
+        end
+      end
+
+      context 'when the alert is type = custom' do
+        let(:type) { 'custom' }
+
+        let(:filter_definition) do
+          {
+            type: 'and',
+            operands: [
+              {
+                type: 'activation_rate',
+                profile_id: score.id
+              }
+            ]
+          }
+        end
+
+        context 'when the segment is user scoped' do
+          let(:scope) { 'user' }
+
+          let(:messages) do
+            [
+              {
+                id: 45,
+                name: 'Bar',
+                score: 0.375,
+                score_change: 0.25
+              }
+            ]
+          end
+
+          it 'formats the messages' do
+            expect(subject).to eq [
+              {
+                text: "<https://app.sherlockscore.com/scores/#{score.id}/users/45|Bar> triggered alert *Best alert*",
+                attachments: [
+                  {
+                    fallback: 'Upgrade your Slack client to use messages like these.',
+                    color: '#3686E6',
+                    text: '*User score:* 37.5 (⬆︎25.0 vs 7d ago)',
+                    mrkdwn: true,
+                    mrkdwn_in: %w[text],
+                  }
+                ]
+              }
+            ]
+          end
+        end
+      end
+
+      context 'when the alert is type = activation_rate' do
+        let(:type) { 'activation_rate' }
+
+        let(:filter_definition) do
+          {
+            type: 'and',
+            operands: [
+              {
+                type: 'activation_rate',
+                profile_id: score.id,
+                comparison_mode: 'greater_than_or_equal_to',
+                comparison_string: '100'
+              }
+            ]
+          }
+        end
+
+        context 'when messages is empty' do
+          let(:messages) { [] }
+
+          it 'is empty' do
+            expect(subject).to eq []
+          end
+        end
+
+        context 'when the segment is user scoped' do
+          let(:scope) { 'user' }
+
+          let(:messages) do
+            [
+              {
+                id: 23,
+                name: '',
+                score: 0.25,
+                email: 'foo@example.com',
+                group_name: 'Example',
+                group_id: 123
+              },
+              {
+                id: 45,
+                name: 'Bar',
+                score: 0.375,
+                score_change: 0.25
+              },
+            ]
+          end
+
+          it 'formats the messages' do
+            expect(subject).to eq [
+              {
+                text: "<https://app.sherlockscore.com/scores/#{score.id}/users/23|foo@example.com> reached *100% activation*",
+                attachments: [
+                  {
+                    fallback: 'Upgrade your Slack client to use messages like these.',
+                    color: '#3686E6',
+                    text: [
+                      '*User score:* 25.0 (⬆︎0.0 vs 7d ago)',
+                      '*Email address:* foo@example.com',
+                      "*Account name:* <https://app.sherlockscore.com/scores/#{score.id}/accounts/123|Example>"
+                    ].join("\n"),
+                    mrkdwn: true,
+                    mrkdwn_in: %w[text],
+                  }
+                ]
+              },
+              {
+                text: "<https://app.sherlockscore.com/scores/#{score.id}/users/45|Bar> reached *100% activation*",
+                attachments: [
+                  {
+                    fallback: 'Upgrade your Slack client to use messages like these.',
+                    color: '#3686E6',
+                    text: '*User score:* 37.5 (⬆︎25.0 vs 7d ago)',
+                    mrkdwn: true,
+                    mrkdwn_in: %w[text],
+                  }
+                ]
+              },
+            ]
+          end
+        end
+      end
+
+      context 'when the alert is type = score' do
+        let(:type) { 'score' }
+
+        let(:filter_definition) do
+          {
+            type: 'and',
+            operands: [
+              {
+                type: filter_type,
+                profile_id: score.id,
+                score_id: score.id,
+                comparison_mode: comparison_mode,
+                comparison_string: '20'
+              }.merge(filter_options)
+            ]
+          }
+        end
+
+        let(:filter_options) { {} }
+
+        context 'when the filter is a score filter' do
+          let(:filter_type) { 'score' }
+
+          context 'when the segment is user scoped' do
+            let(:scope) { 'user' }
+
+            let(:messages) do
+              [
+                {
+                  id: 45,
+                  name: 'Bar',
+                  score: 0.375,
+                  score_change: 0.25
+                }
+              ]
+            end
+
+            context 'when the comparison mode is greater_than_or_equal_to' do
+              let(:comparison_mode) { 'greater_than_or_equal_to' }
+
+              it 'formats the messages' do
+                expect(subject).to eq [
+                  {
+                    text: "<https://app.sherlockscore.com/scores/#{score.id}/users/45|Bar> rose to ⬆*20*",
+                    attachments: [
+                      {
+                        fallback: 'Upgrade your Slack client to use messages like these.',
+                        color: '#3686E6',
+                        text: '*User score:* 37.5 (⬆︎25.0 vs 7d ago)',
+                        mrkdwn: true,
+                        mrkdwn_in: %w[text],
+                      }
+                    ]
+                  }
+                ]
+              end
+            end
+
+            context 'when the comparison mode is less_than_or_equal_to' do
+              let(:comparison_mode) { 'less_than_or_equal_to' }
+
+              it 'formats the messages' do
+                expect(subject).to eq [
+                  {
+                    text: "<https://app.sherlockscore.com/scores/#{score.id}/users/45|Bar> dropped to ⬇*20*",
+                    attachments: [
+                      {
+                        fallback: 'Upgrade your Slack client to use messages like these.',
+                        color: '#3686E6',
+                        text: '*User score:* 37.5 (⬆︎25.0 vs 7d ago)',
+                        mrkdwn: true,
+                        mrkdwn_in: %w[text],
+                      }
+                    ]
+                  }
+                ]
+              end
+            end
+          end
+        end
+        
+        context 'when the filter is a score_trend filter' do
+          let(:filter_type) { 'score_trend' }
+
+          context 'when the segment is user scoped' do
+            let(:scope) { 'user' }
+
+            let(:messages) do
+              [
+                {
+                  id: 45,
+                  name: 'Bar',
+                  score: 0.375,
+                  score_change: 0.25
+                }
+              ]
+            end
+
+            context 'when the comparison mode is greater_than_or_equal_to' do
+              let(:comparison_mode) { 'greater_than_or_equal_to' }
+
+              it 'formats the messages' do
+                expect(subject).to eq [
+                  {
+                    text: "<https://app.sherlockscore.com/scores/#{score.id}/users/45|Bar> increased by ⬆*20* vs *7 days ago*",
+                    attachments: [
+                      {
+                        fallback: 'Upgrade your Slack client to use messages like these.',
+                        color: '#3686E6',
+                        text: '*User score:* 37.5 (⬆︎25.0 vs 7d ago)',
+                        mrkdwn: true,
+                        mrkdwn_in: %w[text],
+                      }
+                    ]
+                  }
+                ]
+              end
+
+              context 'when the filter is negated' do
+                let(:filter_options) { {negate: true} }
+
+                it 'formats the messages' do
+                  expect(subject).to eq [
+                    {
+                      text: "<https://app.sherlockscore.com/scores/#{score.id}/users/45|Bar> decreased by ⬇*20* vs *7 days ago*",
+                      attachments: [
+                        {
+                          fallback: 'Upgrade your Slack client to use messages like these.',
+                          color: '#3686E6',
+                          text: '*User score:* 37.5 (⬆︎25.0 vs 7d ago)',
+                          mrkdwn: true,
+                          mrkdwn_in: %w[text],
+                        }
+                      ]
+                    }
+                  ]
+                end
+              end
+
+              context 'when the filter has a custom comparison point' do
+                let(:filter_options) { {compare_to: 1} }
+
+                it 'formats the messages' do
+                  expect(subject).to eq [
+                    {
+                      text: "<https://app.sherlockscore.com/scores/#{score.id}/users/45|Bar> increased by ⬆*20* vs *1 day ago*",
+                      attachments: [
+                        {
+                          fallback: 'Upgrade your Slack client to use messages like these.',
+                          color: '#3686E6',
+                          text: '*User score:* 37.5 (⬆︎25.0 vs 7d ago)',
+                          mrkdwn: true,
+                          mrkdwn_in: %w[text],
+                        }
+                      ]
+                    }
+                  ]
+                end
+              end
+            end
+          end
+        end
+      end
+    end
+
+    context 'when the frequency is daily' do
+      let(:frequency) { 'daily' }
+
+      context 'when the alert is type = segment' do
+        context 'when messages is empty' do
+          let(:messages) { [] }
+
+          it 'is empty' do
+            expect(subject).to eq []
+          end
+        end
+
+        context 'when the segment is user scoped' do
+          let(:scope) { 'user' }
+
+          let(:messages) do
+            [
+              {
+                id: 45,
+                name: 'Bar',
+                score: 0.375,
+                score_change: 0.25
+              }
+            ]
+          end
+
+          it 'formats the messages' do
+            expect(subject).to eq [
+              {
+                text: "1 user entered segment *Best segment* (Best score)",
+                attachments: [
+                  {
+                    fallback: 'Upgrade your Slack client to use messages like these.',
+                    color: '#3686E6',
+                    text: "<https://app.sherlockscore.com/scores/#{score.id}/users/45|Bar>'s score: 37.5 (⬆︎25.0 vs 7d ago)",
+                    mrkdwn: true,
+                    mrkdwn_in: %w[text],
+                  }
+                ]
+              }
+            ]
+          end
+        end
+
+        context 'when the segment is account scoped' do
+          let(:scope) { 'account' }
+
+          let(:messages) do
+            [
+              {
+                id: 23,
+                name: 'Foo',
+                score: 0.25,
+                active_users: 3,
+                total_users: 5
+              },
+              {
+                id: 45,
+                name: '',
+                tracking_id: '2',
+                score: 0.375,
+                score_change: 0.125,
+                active_users: 1,
+                total_users: 2
+              },
+              {
+                id: 67,
+                name: 'Bar',
+                score: 0.5,
+                score_change: -0.125,
+                active_users: 4,
+                total_users: 6
+              }
+            ]
+          end
+
+          it 'formats the messages' do
+            expect(subject).to eq [
+              {
+                text: "3 accounts entered segment *Best segment* (Best score)",
+                attachments: [
+                  {
+                    fallback: 'Upgrade your Slack client to use messages like these.',
+                    color: '#3686E6',
+                    text: [
+                      "<https://app.sherlockscore.com/scores/#{score.id}/accounts/23|Foo>'s score: 25.0 (⬆︎0.0 vs 7d ago)",
+                      "<https://app.sherlockscore.com/scores/#{score.id}/accounts/45|2>'s score: 37.5 (⬆︎12.5 vs 7d ago)",
+                      "<https://app.sherlockscore.com/scores/#{score.id}/accounts/67|Bar>'s score: 50.0 (⬇︎12.5 vs 7d ago)"
+                    ].join("\n"),
+                    mrkdwn: true,
+                    mrkdwn_in: %w[text],
+                  }
+                ]
+              }
+            ]
+          end
+        end
+      end
+    end
+  end
+end

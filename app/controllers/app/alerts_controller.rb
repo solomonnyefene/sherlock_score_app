@@ -3,6 +3,15 @@ module App
     load_resource :product, parent: true
     load_resource :alert
 
+    EXAMPLE_SUBJECTS = [
+      {
+        id: 1,
+        name: 'Example',
+        score: 0.235,
+        score_change: 0.111
+      }
+    ].freeze
+
     def index
       authorize! :read, @product
 
@@ -20,6 +29,24 @@ module App
         render_error status: 400, messages: @alert.errors.full_messages
       else
         @alert.save
+
+        RefreshAlertWorker.perform_async(@alert.id)
+      end
+    end
+
+    def preview
+      alert = Alert.new(**create_params.to_h.symbolize_keys)
+
+      authorize! :create, alert
+
+      if alert.invalid?
+        render_error status: 400, messages: alert.errors.full_messages
+      else
+        formatter = Alerts::SlackFormatter.new(alert, ENV['APP_ROOT'])
+
+        messages = formatter.format_messages(EXAMPLE_SUBJECTS)
+
+        render json: { message: messages.first }, status: :ok
       end
     end
 
@@ -27,6 +54,12 @@ module App
       authorize! :update, @alert
 
       @alert.update(update_params)
+
+      if @alert.invalid?
+        render_error status: 400, messages: @alert.errors.full_messages
+      end
+
+      RefreshAlertWorker.perform_async(@alert.id)
     end
 
     def destroy
@@ -61,7 +94,11 @@ module App
         whitelisted_params.merge!(filter_definition: params.require(:filter_definition).permit!)
       end
 
-      whitelisted_params
+      whitelisted_params.merge(
+        # this effectively resets the alert, indicating to the alerts worker that the next run is
+        # the first (with this particular configuration)
+        refreshed_at: nil
+      )
     end
   end
 end

@@ -46,7 +46,8 @@ export default class AccountDetails extends Component {
   }
 
   render () {
-    const { id } = this.props;
+    const { id, scoresStore } = this.props;
+    const { currentScore: { lookback } } = scoresStore;
 
     const {
       name,
@@ -104,7 +105,7 @@ export default class AccountDetails extends Component {
               scoringProfileEvents={scoring_profile_events}
               overallScoredEvents={overall_scored_events}
               recentlyScoredEvents={recently_scored_events}
-              lookback={this.props.scoresStore.currentScore.lookback}
+              lookback={lookback}
             />
             <Segments
               id={scoreId}
@@ -117,6 +118,7 @@ export default class AccountDetails extends Component {
             <Graph
               id={id}
               scoreOverTime={scoreOverTime}
+              lookback={lookback}
             />
           </Card>
           <Card className={styles.tableCard}>

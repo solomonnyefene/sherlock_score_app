@@ -5,7 +5,7 @@ module Slackbot
     module UserViewHelpers
       include ActionView::Helpers::DateHelper
 
-      def user_card(user_info, activity_info, trait_info)
+      def user_card(user_info, activity_info)
         username = user_info[:email] || user_info[:tracking_id]
         {
           text: "Ultimately the truth will reveal itself. I believe this is the result for which you search:",
@@ -16,8 +16,7 @@ module Slackbot
               thumb_url: gravatar_for(username),
               title: username,
               text: [
-                "Score: #{score_text(score: user_info[:score], score_change: user_info[:score_change])}",
-                user_trait_text(trait_info),
+                user_trait_text(user_info),
                 event_activity_text(activity_info)
               ].join("\n\n"),
               mrkdwn: true,
@@ -32,7 +31,7 @@ module Slackbot
 
         lookback = score&.lookback || 7
         lookback_days = italics("(last #{lookback} days)")
-        header = "#{bold('Activity')} #{lookback_days}\n"
+        header = "#{bold('Top activity')} #{lookback_days}\n"
 
         info.reduce(header) do |memo, (event, count)|
           memo += " - #{event}: #{count} #{'time'.pluralize(count)}\n"
@@ -45,24 +44,32 @@ module Slackbot
         Time.use_zone(product.timezone) do
           messages = []
 
-          if info[:segments].present?
-            messages << "Segments: #{info[:segments]}"
-          else
-            messages << "Segments: No segments."
-          end
+          messages << "Score: #{score_text(score: info[:score], score_change: info[:score_change])}"
 
-          if info[:tenure]
-            messages << "Tenure: #{time_ago_in_words(Time.at(info[:tenure] / 1000))}"
-          else
-            messages << "Tenure: Unknown ¯\\_(ツ)_/¯"
-          end
+          messages << "Activation rate: #{percentage(info[:activation_rate])}"
+
+          messages << "Adoption rate - ever: #{percentage(info[:adoption_rate_overall])}"
+          adoption_period = info[:lookback] == 1 ? 'day' : "#{info[:lookback]} days"
+          messages << "Adoption rate - last #{adoption_period}: #{percentage(info[:adoption_rate_recent])}"
 
           if info[:last_seen] == 0
             messages << "Last active: today"
           elsif info[:last_seen]
             messages << "Last active: #{time_ago_in_words(info[:last_seen])} ago"
           else
-            messages << "Last active: Unknown ¯\\_(ツ)_/¯"
+            messages << "Last active: #{italics('Unknown')}"
+          end
+
+          if info[:first_seen]
+            messages << "Tenure: #{time_ago_in_words(Time.at(info[:first_seen] / 1000))}"
+          else
+            messages << "Tenure: #{italics('Unknown')}"
+          end
+
+          if info[:segments].present?
+            messages << "Segments: #{info[:segments]}"
+          else
+            messages << "Segments: #{italics('None')}"
           end
 
           messages.join("\n")

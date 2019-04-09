@@ -9,34 +9,52 @@ import replace from 'lodash/replace';
 import startsWith from 'lodash/startsWith';
 
 import { date } from 'util/format';
+import { track } from 'util/track';
 import { injectStores } from 'lib/stores';
 import lookup from 'decorators/simple_lookup_with_pagination';
 import UsersTable from 'features/users/components/index/users_table';
 
-const path = ({ scoresStore, order, by = 'score', limit, offset, segment, account }) => {
+const defaultColumns = ['display_name', 'score', 'score_change', 'activation_rate', 'first_seen', 'last_seen'];
+
+const path = ({ scoresStore, order, by = 'score', limit, offset, segment, account, columns, format }) => {
   let url = `/app/scores/${scoresStore.currentScoreId}/`;
+
   url += account ? `accounts/${account}/users` : 'users';
-  url += segment ? `?segment=${segment}&` : '?';
-  const selectedTraits = JSON.parse(localStorage.getItem('user_traits')) || [];
-  if(selectedTraits.indexOf(by) === -1) {
+  url += format ? `.${format}` : '';
+
+  columns = columns || JSON.parse(localStorage.getItem('user_traits')) || defaultColumns;
+  if (columns.indexOf(by) === -1) {
     by = 'score';
   }
-  
-  url += `order=${order}&by=${by}&limit=${limit}&offset=${offset}`;
 
-  let cols = JSON.parse(localStorage.getItem('user_traits'));
-
-  if (isNil(cols)) {
-    cols = ['display_name', 'score', 'score_change', 'activation_rate', 'first_seen', 'last_seen'];
+  const query = [];
+  if (segment) {
+    query.push(`segment=${segment}`);
+  }
+  if (order) {
+    query.push(`order=${order}`)
+  }
+  if (by) {
+    query.push(`by=${by}`)
+  }
+  if (limit) {
+    query.push(`limit=${limit}`)
+  }
+  if (offset) {
+    query.push(`offset=${offset}`)
   }
 
-  const traits = cols.reduce((finalString, currentCol) => (
-    startsWith(currentCol, 'user_trait_')
-    ? `${finalString}&traits[]=${currentCol.split('user_trait_')[1]}`
-    : `${finalString}&column[]=${currentCol}`
-  ), '');
+  columns.forEach((column) => {
+    if (startsWith(column, 'user_trait_')) {
+      query.push(`traits[]=${column.split('user_trait_')[1]}`);
+    } else {
+      query.push(`column[]=${column}`);
+    }
+  });
 
-  url += traits;
+  if (query.length) {
+    url += `?${query.join('&')}`
+  }
 
   return url;
 };
@@ -136,25 +154,33 @@ class UsersTableContainer extends React.Component {
     localStorage.setItem('user_traits', JSON.stringify(columns));
   }
 
-  onChangeColumnSelection = cols => {
+  onChangeColumnSelection = (cols, selectedCol) => {
     const columns = filter(cols, col => {
       return col.show && startsWith(col.id, 'user_trait_');
     });
+
+    if (!selectedCol.show) {
+      track('Column selected - user');
+    }
 
     this.saveColumns(cols);
     this.props.reload();
   };
 
-  exportTable = columns => {
-    const scoreId = this.props.scoresStore.currentScoreId;
+  exportTable = (columns, currentOnly) => {
+    const { scoresStore, segment, account } = this.props;
 
-    const queryStr = columns.reduce((finalString, currentCol) => (
-      startsWith(currentCol.id, 'user_trait_')
-      ? `${finalString}&traits[]=${currentCol.id.split('user_trait_')[1]}`
-      : `${finalString}&column[]=${currentCol.id}`
-    ), '');
+    track('Data export - user', {
+      'Export type': currentOnly ? 'Selected traits' : 'All traits'
+    })
 
-    window.location.href = `/app/scores/${scoreId}/users.csv?${queryStr}`;
+    window.location.href = path({
+      scoresStore,
+      segment,
+      account,
+      columns: columns.map(col => col.id),
+      format: 'csv'
+    });
   }
 
   render () {

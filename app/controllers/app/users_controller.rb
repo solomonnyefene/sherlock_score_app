@@ -15,8 +15,11 @@ module App
         name: true,
         email: true,
         display_name: true,
+        display_name_with_group: mask.include?(:display_name_with_group),
         score: true,
         score_change: true,
+        group_name: mask.include?(:group_name),
+        group_id: mask.include?(:group_name), # not a typo; this is so we can turn the name into a link
         first_seen: mask.include?(:first_seen),
         last_seen: mask.include?(:last_seen),
         adoption_rate_recent: mask.include?(:adoption_rate_recent),
@@ -55,7 +58,13 @@ module App
           end
 
           format.csv do
-            csv = generate_csv(:user, user_list, user_columns.keys, Array.wrap(params[:traits]), query)
+            csv = generate_csv(
+              :user,
+              user_list,
+              user_columns.select { |_, include| include }.keys,
+              Array.wrap(params[:traits]),
+              query
+            )
 
             send_data csv, filename: "users.csv"
           end
@@ -136,11 +145,10 @@ module App
           adoption_lookback: @score.lookback,
           include: {
             total_users: true,
-            new_users: true,
             active_users: true,
-            active_users_yesterday: true,
+            active_users_last_period: true,
             avg_score: true,
-            avg_score_yesterday: true,
+            avg_score_last_period: true,
             avg_unique_events: true,
             avg_overall_adoption_rate: true,
             avg_adoption_rate: true
