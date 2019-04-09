@@ -2,12 +2,15 @@
 
 .button {
   position: relative;
-  display: inline-block;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
   background: $primaryButton;
   color: $primaryButtonText;
   border: none;
   border-radius: 3px;
   padding: 10px 20px;
+  min-width: 125px;
   font-size: 14px;
   cursor: pointer;
 
@@ -35,6 +38,12 @@
       bottom: -5px;
     }
   }
+}
+
+.icon {
+  margin-right: 10px;
+  width: 22px !important;
+  height: 22px !important;
 }
 
 .disabled {
