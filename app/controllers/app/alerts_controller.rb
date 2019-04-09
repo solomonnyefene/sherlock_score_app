@@ -3,6 +3,15 @@ module App
     load_resource :product, parent: true
     load_resource :alert
 
+    EXAMPLE_SUBJECTS = [
+      {
+        id: 1,
+        name: 'Example',
+        score: 0.235,
+        score_change: 0.111
+      }
+    ].freeze
+
     def index
       authorize! :read, @product
 
@@ -22,6 +31,22 @@ module App
         @alert.save
 
         RefreshAlertWorker.perform_async(@alert.id)
+      end
+    end
+
+    def preview
+      alert = Alert.new(**create_params.to_h.symbolize_keys)
+
+      authorize! :create, alert
+
+      if alert.invalid?
+        render_error status: 400, messages: alert.errors.full_messages
+      else
+        formatter = Alerts::SlackFormatter.new(alert, ENV['APP_ROOT'])
+
+        messages = formatter.format_messages(EXAMPLE_SUBJECTS)
+
+        render json: { message: messages.first }, status: :ok
       end
     end
 
