@@ -38,7 +38,7 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert }) => {
     ({id}) => id === alert.score_id
   ) || {};
 
-  const [isLived, setLive] = useState(alert.live)
+  const [isLive, setLive] = useState(alert.live)
 
   const steps = {
     channel: useStateful({
@@ -116,12 +116,13 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert }) => {
 
   const onClickLiveButton = async () => {
     await save({
-      live: !isLived,
+      live: !isLive,
     });
-    setLive(!isLived)
+
+    setLive(!isLive);
   }
 
-  const LiveButton = () => isLived ?
+  const LiveButton = () => !isLive ?
     <Button
       key="live"
       iconProps={ {icon: ICONS.PLAY_CIRCLE} }
@@ -139,7 +140,7 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert }) => {
     if(isNewAlert) {
       return { text: 'Draft', type: 'inverted'}
     }
-    return isLived ? { text: 'Live', type: 'active' } : { text: 'Paused', type: 'inactive' }
+    return isLive ? { text: 'Live', type: 'active' } : { text: 'Paused', type: 'inactive' }
   }
   
   return (
