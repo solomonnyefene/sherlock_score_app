@@ -1,8 +1,8 @@
-import React, { useEffect } from 'react';
-import { observer, PropTypes as MobxTypes } from 'mobx-react';
+import React, { useState } from 'react';
 import { useStateful, useBoolean, useInput } from 'react-hanger';
 import some from 'lodash/some';
-
+import ErrorNotification from 'components/notification/error'
+import { ICONS } from 'components/core/icon'
 import { injectStores } from 'lib/stores';
 import Sidebar from 'features/alerts/components/show/sidebar'
 import PageTitle from 'components/page_title';
@@ -11,8 +11,8 @@ import Button from 'components/button_with_icon';
 import Channel from 'features/alerts/components/show/channel';
 import Trigger from 'features/alerts/components/show/trigger';
 import Frequency from 'features/alerts/components/show/frequency';
-
 import styles from './details.scss';
+import detailsValidate from './details.validate';
 
 const STEPS = [
   {
@@ -30,12 +30,15 @@ const STEPS = [
 ];
 
 const Details = ({ id, alert = {}, scoresStore, saveAlert }) => {
+  const [hasError, setError] = useState(false)
   const alertTitle = useInput(alert.name);
-  const newAlert = id === 'new';
+  const isNewAlert = id === 'new';
 
   const initialScoreProfile = scoresStore.scores.items.find(
     ({id}) => id === alert.score_id
   ) || {};
+
+  const [isLived, setLive] = useState(alert.live)
 
   const steps = {
     channel: useStateful({
@@ -60,9 +63,9 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert }) => {
   };
 
   const stepProgress = {
-    channel: useBoolean(!newAlert),
-    trigger: useBoolean(!newAlert),
-    frequency: useBoolean(!newAlert),
+    channel: useBoolean(!isNewAlert),
+    trigger: useBoolean(!isNewAlert),
+    frequency: useBoolean(!isNewAlert),
   };
 
   const sidebarItems = STEPS.map(step => (
@@ -79,15 +82,15 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert }) => {
     saveError = 'Give your alert a name';
   }
 
-  const save = () => {
-    const trigger = steps.trigger.value;
+  const save = (updated) => {
+    const trigger = steps.trigger.value; 
     const channel = steps.channel.value;
     const frequency = steps.frequency.value;
 
     const obj = {
       score_id: trigger.scoreProfile.value,
       name: alertTitle.value,
-      live: true,
+      live: isNewAlert ? true : updated.live,
       type: trigger.key,
       channel: channel.key,
       frequency: frequency.key,
@@ -99,26 +102,61 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert }) => {
       slack_channel_id: channel.slackChannel.value,
     };
 
-    if(!newAlert) {
+    if(detailsValidate(obj, setError)) {
+      return
+    }
+
+    if(!isNewAlert) {
       obj.id = id;
     }
 
-    saveAlert(obj);
+
+    return saveAlert(obj, !updated);
   };
 
+  const onClickLiveButton = async () => {
+    await save({
+      live: !isLived,
+    });
+    setLive(!isLived)
+  }
+
+  const LiveButton = () => isLived ?
+    <Button
+      key="live"
+      iconProps={ {icon: ICONS.PLAY_CIRCLE} }
+      text="Set Live"
+      onClick={onClickLiveButton}
+    /> : <Button
+      key="pause"
+      className={styles.pauseButton}
+      iconProps={{icon: ICONS.PAUSE_CIRCLE}}
+      text="Pause"
+      onClick={onClickLiveButton}
+    /> 
+
+  const pageTitleBadge = () => {
+    if(isNewAlert) {
+      return { text: 'Draft', type: 'inverted'}
+    }
+    return isLived ? { text: 'Live', type: 'active' } : { text: 'Paused', type: 'inactive' }
+  }
+  
   return (
     <div className={styles.container}>
+      { hasError && <ErrorNotification className='' message={hasError} />}
       <div>
         <PageHeader
           title={
             <PageTitle
               placeholder="Name your alert"
-              badges={[{text: 'Draft', type: 'inverted'}]}
+              badges={[pageTitleBadge()]}
               editable
               {...alertTitle.bind}
             />
           }
           actions={[
+            !isNewAlert && <LiveButton />,
             <Button
               key="save"
               children="Save and exit"

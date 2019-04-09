@@ -1,15 +1,7 @@
 import React, { Suspense, useEffect } from 'react';
-import { observer, PropTypes as MobxTypes } from 'mobx-react';
-import { useStateful, useBoolean } from 'react-hanger';
 import useFetch from 'fetch-suspense';
 
 import Details from 'features/alerts/components/show/details'
-import Sidebar from 'features/alerts/components/show/sidebar'
-import PageHeader from 'components/page_header';
-import Button from 'components/button_with_icon';
-import Channel from 'features/alerts/components/show/channel';
-import Trigger from 'features/alerts/components/show/trigger';
-import Frequency from 'features/alerts/components/show/frequency';
 import { alertsPath } from 'features/alerts/routes/helpers';
 import { post, put } from 'util/request_helpers';
 
@@ -35,10 +27,18 @@ const Page = (props) => {
 export default ({ id, history }) => {
   const isCreate = id === 'new';
   
-  const saveAlert = newAlert => {
+  const saveAlert = async (newAlert, redirect) => {
     const method = newAlert.id ? put : post;
     
-    method(alertsPath(newAlert.id), newAlert);
+    const promise = method(alertsPath(newAlert.id), newAlert);
+
+    if (redirect) {
+      await promise
+      history.push('/alerts')
+    }
+
+    return promise;
+    
   };
 
   return isCreate ? (
