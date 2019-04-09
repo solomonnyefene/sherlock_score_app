@@ -9,8 +9,12 @@ const ButtonWithIcon = ({children, className, disabled, tooltip, iconProps, text
   const classes = classnames(styles.button, className, {
     [styles.disabled]: disabled,
   });
+  const style = {
+    justifyContent: iconProps ? 'flex-start' : 'center',
+  }
+
   return (
-    <button className={classes} {...props}>
+    <button style={style} className={classes} {...props}>
       { iconProps && <Icon className={styles.icon} {...iconProps} /> }
       { text ? <span>{text}</span> : children }
       { tooltip && (
