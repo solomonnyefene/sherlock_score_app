@@ -71,12 +71,13 @@ class App extends Component {
       const [, id,] = history.location.pathname.match(/^\/scores\/(\d+)/) || [];
       const urlId = parseInt(id, 10);
       const fallbackId = scores[0].id;
-
       if (scores.find(score => score.id === urlId)) {
         scoresStore.currentScoreId = urlId;
       } else {
         scoresStore.currentScoreId = fallbackId;
-        history.push(`/scores/${fallbackId}/dashboard`);
+        if(history.location.pathname.startsWith('/score')) {
+          history.push(`/scores/${fallbackId}/dashboard`);
+        }
       }
     }
   }
@@ -148,4 +149,4 @@ class App extends Component {
   }
 }
 
-export default App
+export default App;

@@ -1,0 +1,19 @@
+@import "../../../../lib/ui_common/score_theme.scss";
+
+.container {
+  margin: 30px;
+}
+
+.content {
+  margin-top: 30px;
+}
+
+.tableCard {
+  margin: 0;
+}
+
+.newAlertButton {
+  padding: 20px;
+  color: black;
+  background-color: $passive;
+}

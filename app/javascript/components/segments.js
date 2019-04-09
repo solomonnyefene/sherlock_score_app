@@ -74,6 +74,6 @@ class Segments extends Component {
       </div>
     );
   }
-};
+}
 
 export default Segments;

@@ -159,6 +159,7 @@ export default class Table extends React.Component {
       total,
       loading,
       noDataText,
+      exportTable,
       title,
     } = this.props;
 
@@ -171,13 +172,15 @@ export default class Table extends React.Component {
           { title && (
             <div className={styles.tableTitle}>
               <h5>{title}</h5>
-              <button
-                className={styles.exportBtn}
-                onClick={() => this.setState({exportMenu: !this.state.exportMenu})}
-              >
-                Export
-              </button>
-              { this.state.exportMenu && (
+              { exportTable && (
+                <button
+                  className={styles.exportBtn}
+                  onClick={() => this.setState({exportMenu: !this.state.exportMenu})}
+                >
+                  Export
+                </button>
+              )}
+              { exportTable && this.state.exportMenu && (
                 <div className={styles.exportMenu}>
                   <div onClick={() => this.exportTable(true)}>
                     Export currently displayed custom traits
@@ -186,9 +189,9 @@ export default class Table extends React.Component {
                     Export all custom traits
                   </div>
                 </div>
-              ) }
+              )}
             </div>
-          ) }
+          )}
           {this.renderColumnSelector()}
         </div>
         <ReactTable
