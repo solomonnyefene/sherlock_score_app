@@ -85,7 +85,7 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert }) => {
     saveError = 'Give your alert a name';
   }
 
-  const save = (setLive) => {
+  const save = (toggleLive) => {
     const trigger = steps.trigger.value; 
     const channel = steps.channel.value;
     const frequency = steps.frequency.value;
@@ -93,7 +93,7 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert }) => {
     const obj = { 
       score_id: trigger.scoreProfile.value,
       name: alertTitle.value,
-      live: isNewAlert || (isNil(setLive) ? alert.live : setLive),
+      live: isNewAlert || (isNil(toggleLive) ? isLive : toggleLive),
       type: trigger.key,
       channel: channel.key,
       frequency: frequency.key,
@@ -113,9 +113,7 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert }) => {
       obj.id = id;
     }
 
-    alert.live = obj.live;
-
-    return saveAlert(obj, isNewAlert || isNil(setLive));
+    return saveAlert(obj, isNewAlert || isNil(toggleLive));
   };
 
   const onClickLiveButton = async () => {
