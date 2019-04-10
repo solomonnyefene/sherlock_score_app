@@ -27,7 +27,7 @@ const Page = (props) => {
 export default ({ id, history }) => {
   const isCreate = id === 'new';
   
-  const saveAlert = async (newAlert, redirect) => {
+  const saveAlert = async (newAlert, redirect = true) => {
     const method = newAlert.id ? put : post;
     
     const promise = method(alertsPath(newAlert.id), newAlert);

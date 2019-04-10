@@ -15,6 +15,7 @@ class PageTitle extends Component {
     onEnter: PropTypes.func,
     onChange: PropTypes.func,
     editable: PropTypes.bool,
+    clickable: PropTypes.bool,
     small: PropTypes.bool,
     badges: PropTypes.arrayOf(PropTypes.shape({
       text: PropTypes.string.isRequired,
@@ -28,6 +29,7 @@ class PageTitle extends Component {
     onEnter: noop,
     onChange: noop,
     editable: false,
+    clickable: false,
     small: false,
     badges: [],
   };
@@ -58,22 +60,24 @@ class PageTitle extends Component {
     const {
       small,
       editable,
+      clickable,
       value,
     } = this.props;
 
     const style = {
-      fontSize: parseInt(styles.inputFontSize)
+      fontSize: parseInt(styles.inputFontSize),
     };
 
-    if (small) {
-      style.fontSize = '16px';
-    }
+    const inputClasses = classnames(styles.title, {
+      [styles.small]: small,
+      [styles.clickable]: clickable,
+    });
 
     return (
       <AutosizeInput
         value={value}
         style={style}
-        className={styles.title}
+        className={inputClasses}
         ref={this.inputRef}
         disabled={!editable}
         placeholder={this.props.placeholder}

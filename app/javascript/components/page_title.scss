@@ -26,6 +26,18 @@ $inputFontSize: 20;
     }
   }
 
+  .title.small {
+    input {
+      font-size: 16px;
+    }
+  }
+
+  .title.clickable {
+    input {
+      cursor: pointer;
+    }
+  }
+
   .extraContainer {
     line-height: 20px;
   }
