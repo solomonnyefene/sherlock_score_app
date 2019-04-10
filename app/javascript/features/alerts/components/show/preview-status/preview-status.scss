@@ -1,0 +1,115 @@
+@import "../../../../../lib/ui_common/score_theme.scss";
+
+.sections {
+  display: flex;
+  justify-content: space-between;
+  height: 100%;
+  margin: -32px;
+
+  > div {
+    padding: 32px;
+
+    &:first-child {
+      flex: 0 1 60%;
+      position: relative;
+
+      &::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        right: 0;
+        height: 100%;
+        width: 1px;
+        border-right: 1px solid #dddddd;
+      }
+    }
+
+    &:last-child {
+      flex: 0 1 40%;
+    }
+  }
+}
+
+.boxPreview {
+  display: flex;
+  justify-content: space-between;
+
+  > div {
+    &:first-child {
+      flex: 0 1 44px;
+    }
+    &:last-child {
+      flex: 1;
+    }
+  }
+}
+
+.boxTitle {
+  margin-bottom: 12px;
+
+  > span {
+    text-transform: uppercase;
+    color: $lightTextColor;
+    margin-left: 10px;
+
+    > time {
+      margin-left: 10px;
+    }
+  }
+}
+
+.boxLog {
+  display: inline-block;
+  border-radius: 20%;
+  position: relative;
+  padding-left: 15px;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 3.5px;
+    border-radius: 10px;
+    background-color: #2a84ed
+  }
+
+  > div {
+    margin-bottom: 10px;
+  }
+}
+
+.boxLogContainer {
+  display: flex;
+  flex-flow: column nowrap;
+  align-items: center;
+  height: 100%;
+
+  > div {
+    margin-bottom: 10px;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+}
+
+.boxStatus {
+  margin-bottom: 10px;
+}
+
+.image {
+  width: 44px;
+  height: 44px;
+  margin-right: 10px;
+
+  > img {
+    width: 100%;
+  }
+}
+
+.text {
+  font-size: 14px;
+  margin: 15px 0;
+}
