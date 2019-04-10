@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useStateful, useBoolean, useInput } from 'react-hanger';
+import isNil from 'lodash/isNil';
 
 import { faPlayCircle, faPauseCircle } from 'start_up/FontAwesome';
 import some from 'lodash/some';
@@ -84,15 +85,15 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert }) => {
     saveError = 'Give your alert a name';
   }
 
-  const save = (updated) => {
+  const save = (setLive) => {
     const trigger = steps.trigger.value; 
     const channel = steps.channel.value;
     const frequency = steps.frequency.value;
 
-    const obj = {
+    const obj = { 
       score_id: trigger.scoreProfile.value,
       name: alertTitle.value,
-      live: isNewAlert ? true : updated.live,
+      live: isNewAlert || (isNil(setLive) ? alert.live : setLive),
       type: trigger.key,
       channel: channel.key,
       frequency: frequency.key,
@@ -112,14 +113,11 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert }) => {
       obj.id = id;
     }
 
-
-    return saveAlert(obj, !updated);
+    return saveAlert(obj);
   };
 
   const onClickLiveButton = async () => {
-    await save({
-      live: !isLive,
-    });
+    await save(!isLive);
 
     setLive(!isLive);
   }
