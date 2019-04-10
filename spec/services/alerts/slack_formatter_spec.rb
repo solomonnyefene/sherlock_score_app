@@ -32,13 +32,17 @@ RSpec.describe Alerts::SlackFormatter do
       channel: 'slack',
       connection_authorization: connection_authorization,
       slack_channel_id: '12345',
-      filter_definition: filter_definition
+      custom_filter: custom_filter,
+      activation_filter: activation_filter,
+      score_filter: score_filter,
     )
   end
 
   let(:type) { 'segment' }
 
-  let(:filter_definition) { nil }
+  let(:custom_filter) { nil }
+  let(:activation_filter) { nil }
+  let(:score_filter) { nil }
 
   let(:scope) { 'user' }
 
@@ -207,7 +211,7 @@ RSpec.describe Alerts::SlackFormatter do
       context 'when the alert is type = custom' do
         let(:type) { 'custom' }
 
-        let(:filter_definition) do
+        let(:custom_filter) do
           {
             type: 'and',
             operands: [
@@ -255,17 +259,12 @@ RSpec.describe Alerts::SlackFormatter do
       context 'when the alert is type = activation_rate' do
         let(:type) { 'activation_rate' }
 
-        let(:filter_definition) do
+        let(:activation_filter) do
           {
-            type: 'and',
-            operands: [
-              {
-                type: 'activation_rate',
-                profile_id: score.id,
-                comparison_mode: 'greater_than_or_equal_to',
-                comparison_string: '100'
-              }
-            ]
+            type: 'activation_rate',
+            profile_id: score.id,
+            comparison_mode: 'greater_than_or_equal_to',
+            comparison_string: '100'
           }
         end
 
@@ -337,19 +336,14 @@ RSpec.describe Alerts::SlackFormatter do
       context 'when the alert is type = score' do
         let(:type) { 'score' }
 
-        let(:filter_definition) do
+        let(:score_filter) do
           {
-            type: 'and',
-            operands: [
-              {
-                type: filter_type,
-                profile_id: score.id,
-                score_id: score.id,
-                comparison_mode: comparison_mode,
-                comparison_string: '20'
-              }.merge(filter_options)
-            ]
-          }
+            type: filter_type,
+            profile_id: score.id,
+            score_id: score.id,
+            comparison_mode: comparison_mode,
+            comparison_string: '20'
+          }.merge(filter_options)
         end
 
         let(:filter_options) { {} }

@@ -56,7 +56,9 @@ RSpec.describe '/app/products/:product_id/alerts' do
           slack_channel_id: '12345',
           frequency: 'realtime',
           scope: 'user',
-          filter_definition: nil
+          custom_filter: nil,
+          activation_filter: nil,
+          score_filter: nil
         )
       end
     end
@@ -80,7 +82,9 @@ RSpec.describe '/app/products/:product_id/alerts' do
           slack_channel_id: '12345',
           frequency: 'realtime',
           scope: 'user',
-          filter_definition: nil
+          custom_filter: nil,
+          activation_filter: nil,
+          score_filter: nil
         )
       end
     end
@@ -136,7 +140,7 @@ RSpec.describe '/app/products/:product_id/alerts' do
 
       context 'when adding a filter definition' do
         before do
-          put "#{prefix}/alerts/#{alert.id}", params: { name: 'Cool alert', filter_definition: filter }
+          put "#{prefix}/alerts/#{alert.id}", params: { name: 'Cool alert', custom_filter: filter }
         end
 
         context 'when the filter is valid' do
@@ -146,7 +150,7 @@ RSpec.describe '/app/products/:product_id/alerts' do
 
           it 'works' do
             expect(response.status).to eq 200
-            expect(alert.reload.filter_definition&.deep_symbolize_keys).to eq filter
+            expect(alert.reload.custom_filter&.deep_symbolize_keys).to eq filter
           end
         end
 
@@ -157,7 +161,7 @@ RSpec.describe '/app/products/:product_id/alerts' do
 
           it 'fails' do
             expect(response.status).to eq 400
-            expect(json).to eq(status: 400, messages: ['Filter definition is invalid: root node must be a logical operator'])
+            expect(json).to eq(status: 400, messages: ['Custom filter is invalid: root node must be a logical operator (and/or)'])
             expect(alert.reload.name).to eq 'My Alert'
           end
         end

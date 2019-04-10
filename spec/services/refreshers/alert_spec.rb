@@ -61,7 +61,7 @@ RSpec.describe Refreshers::Alert do
         connection_authorization: connection_authorization,
         slack_channel_id: '12345',
         refreshed_at: refreshed_at,
-        filter_definition: custom_filter
+        custom_filter: custom_filter
       )
     end
 
@@ -357,7 +357,7 @@ RSpec.describe Refreshers::Alert do
         connection_authorization: connection_authorization,
         slack_channel_id: '12345',
         refreshed_at: refreshed_at,
-        filter_definition: filter
+        custom_filter: filter
       )
     end
 

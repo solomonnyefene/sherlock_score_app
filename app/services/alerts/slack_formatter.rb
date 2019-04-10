@@ -45,7 +45,7 @@ module Alerts
                   when 'segment'
                     segment_banner
                   when 'activation_rate'
-                    activation_rate_banner
+                    activation_banner
                   when 'score'
                     score_banner
                   when 'custom'
@@ -59,8 +59,8 @@ module Alerts
       "entered segment *#{@alert.segment.name}* (#{@alert.score.name})"
     end
 
-    def activation_rate_banner
-      filter = @alert.activation_rate_filter
+    def activation_banner
+      filter = @alert.parsed_activation_filter
 
       # FIXME: move this validation into the model
       raise RuntimeError unless filter.comparison_mode == 'greater_than_or_equal_to'
@@ -69,7 +69,7 @@ module Alerts
     end
 
     def score_banner
-      filter = @alert.score_filter
+      filter = @alert.parsed_score_filter
 
       score = filter.comparison_string
 

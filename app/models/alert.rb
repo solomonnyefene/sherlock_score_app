@@ -4,8 +4,6 @@ class Alert < ApplicationRecord
   VALID_FREQUENCIES = %w[realtime daily]
   VALID_SCOPES = %w[user account]
 
-  TYPE_REQUIRING_FILTER = %w[custom score activation_rate]
-
   VALID_NEW_USER_ACTIONS = %w[signed_up joined_account]
 
   self.inheritance_column = nil # disable single table inheritance; allow a "type" column
@@ -26,10 +24,15 @@ class Alert < ApplicationRecord
   validates :scope, inclusion: { in: VALID_SCOPES, message: "must be one of #{VALID_SCOPES.map(&:inspect).join(', ')}" }
 
   validates_presence_of :segment, if: :segment_alert?
-  validates_presence_of :activation, if: :activation_rate_alert?
+  validates_presence_of :activation, if: :activation_alert?
 
-  validates_presence_of :filter_definition, if: :require_filter_definition?
-  validate :valid_filter_definition, if: :filter_definition
+  validates_presence_of :custom_filter, if: :custom_alert?
+  validates_presence_of :score_filter, if: :score_alert?
+  validates_presence_of :activation_filter, if: :activation_alert?
+
+  validate :valid_custom_filter, if: :custom_filter
+  validate :valid_score_filter, if: :score_filter
+  validate :valid_activation_filter, if: :activation_filter
 
   validates_presence_of :new_user_action, if: :new_user_alert?
   validates :new_user_action, inclusion: { in: VALID_NEW_USER_ACTIONS, message: "must be one of #{VALID_NEW_USER_ACTIONS.map(&:inspect).join(', ')}" }, allow_nil: true
@@ -48,7 +51,10 @@ class Alert < ApplicationRecord
        filters = []
 
        filters << segment.filter_tree if segment_alert?
-       filters << parsed_filter_definition if filter_definition.present?
+       filters << parse_filter(score_filter) if score_alert?
+       filters << parse_filter(activation_filter) if activation_alert?
+
+       filters << parse_filter(custom_filter) if custom_filter
 
        raise RuntimeError if filters.empty? # sanity check
 
@@ -56,16 +62,16 @@ class Alert < ApplicationRecord
     end
   end
 
-  def activation_rate_filter
-    raise 'not an activation rate alert' unless activation_rate_alert?
+  def parsed_activation_filter
+    raise 'not an activation rate alert' unless activation_alert?
 
-    filters.last.operands.first
+    parse_filter(activation_filter)
   end
 
-  def score_filter
+  def parsed_score_filter
     raise 'not a score alert' unless score_alert?
 
-    filters.last.operands.first
+    parse_filter(score_filter)
   end
 
   private
@@ -78,7 +84,7 @@ class Alert < ApplicationRecord
     type == 'score'
   end
 
-  def activation_rate_alert?
+  def activation_alert?
     type == 'activation_rate'
   end
 
@@ -90,35 +96,15 @@ class Alert < ApplicationRecord
     type == 'new_account_alert'
   end
 
-  def require_filter_definition?
-    TYPE_REQUIRING_FILTER.include?(type)
+  def custom_alert?
+    type == 'custom'
   end
 
-  def valid_filter_definition
-    if !filter_definition.is_a?(Hash)
-      errors.add(:filter_definition, "is not a JSON object")
-    else
-      filter_tree = parsed_filter_definition
-
-      if filter_tree.invalid?
-        filter_tree.errors.full_messages.each do |message|
-          errors.add(:filter_definition, "is invalid: #{message}")
-        end
-      elsif !filter_tree.is_a?(FilterTree::LogicalOperator)
-        # the top-level filter tree node *must* be a LogicalOperator (And/Or), as this
-        # class is responsible for profile user and user/group blacklist masking
-        errors.add(:filter_definition, 'is invalid: root node must be a logical operator')
-      elsif (type == 'activation_rate' || type == 'score') && filter_tree.type != 'and'
-        errors.add(:filter_definition, "is invalid: root node must be a conjunction for the #{type} alert type")
-      elsif type == 'activation_rate' && !filter_tree.operands.first.is_a?(FilterTree::ActivationRateFilter)
-        errors.add(:filter_definition, 'is invalid: root node must have an activation rate filter as the first operand')
-      elsif type == 'score' && !(filter_tree.operands.first.is_a?(FilterTree::ScoreTrendFilter) || filter_tree.operands.first.is_a?(FilterTree::ScoreFilter))
-        errors.add(:filter_definition, 'is invalid: root node must have a score or score trend filter as the first operand')
-      end
-    end
+  def slack_channel?
+    channel == 'slack'
   end
 
-  def parsed_filter_definition
+  def parse_filter(filter_definition)
     return if filter_definition.nil?
 
     FilterTree::Filter.from_type(
@@ -129,33 +115,80 @@ class Alert < ApplicationRecord
     )
   end
 
-  def slack_channel?
-    channel == 'slack'
-  end
+  concerning :Validation do
+    def check_filter(field, filter_definition)
+      unless filter_definition.is_a?(Hash)
+        errors.add(field, "is not a JSON object")
+        return
+      end
 
-  def valid_slack_authorization
-    if connection_authorization&.integration != "slack"
-      errors.add(:connection_authorization_id, "is not a valid Slack authorization")
+      filter = parse_filter(filter_definition)
+
+      if filter.invalid?
+        filter.errors.full_messages.each do |message|
+          errors.add(field, "is invalid: #{message}")
+        end
+      end
+
+      filter if filter.valid?
     end
-  end
 
-  def valid_scope
-    if segment_alert? && segment&.scope != scope
-      errors.add(:scope, 'does not match segment scope')
-    elsif activation_rate_alert? && activation&.scope != scope
-      errors.add(:scope, 'does not match activation scope')
-    elsif new_user_alert? && scope != 'user'
-      errors.add(:scope, 'must be "user" for the new_user alert type')
-    elsif new_account_alert? && scope != 'account'
-      errors.add(:scope, 'must be "account" for the new_account alert type')
+    def valid_custom_filter
+      filter = check_filter(:custom_filter, custom_filter)
+
+      return unless filter.present?
+
+      unless filter.is_a?(FilterTree::LogicalOperator)
+        # the top-level filter tree node *must* be a LogicalOperator (And/Or), as this
+        # class is responsible for profile user and user/group blacklist masking
+        errors.add(:custom_filter, 'is invalid: root node must be a logical operator (and/or)')
+      end
     end
-  end
 
-  def valid_parent_references
-    # FIXME: we need these parent validations in other models
-    errors.add(:score, "is invalid") if score && score.product.id != product_id
-    errors.add(:segment, "is invalid") if segment && (segment.product.id != product_id || segment.score.id != score_id)
-    errors.add(:activation, "is invalid") if activation && (activation.product.id != product_id || activation.score.id != score_id)
-    errors.add(:connection_authorization, "is invalid") if connection_authorization && connection_authorization.product.id != product_id
+    def valid_score_filter
+      filter = check_filter(:score_filter, score_filter)
+
+      return unless filter.present?
+
+      if !filter.is_a?(FilterTree::ScoreTrendFilter) && !filter.is_a?(FilterTree::ScoreFilter)
+        errors.add(:score_filter, 'is invalid: type must be "score" or "score_trend"')
+      end
+    end
+
+    def valid_activation_filter
+      filter = check_filter(:activation_filter, activation_filter)
+
+      return unless filter.present?
+
+      unless filter.is_a?(FilterTree::ActivationRateFilter)
+        errors.add(:activation_filter, 'is invalid: type must be "activation_rate"')
+      end
+    end
+
+    def valid_slack_authorization
+      if connection_authorization&.integration != "slack"
+        errors.add(:connection_authorization_id, "is not a valid Slack authorization")
+      end
+    end
+
+    def valid_scope
+      if segment_alert? && segment&.scope != scope
+        errors.add(:scope, 'does not match segment scope')
+      elsif activation_alert? && activation&.scope != scope
+        errors.add(:scope, 'does not match activation scope')
+      elsif new_user_alert? && scope != 'user'
+        errors.add(:scope, 'must be "user" for the new_user alert type')
+      elsif new_account_alert? && scope != 'account'
+        errors.add(:scope, 'must be "account" for the new_account alert type')
+      end
+    end
+
+    def valid_parent_references
+      # FIXME: we need these parent validations in other models
+      errors.add(:score, "is invalid") if score && score.product.id != product_id
+      errors.add(:segment, "is invalid") if segment && (segment.product.id != product_id || segment.score.id != score_id)
+      errors.add(:activation, "is invalid") if activation && (activation.product.id != product_id || activation.score.id != score_id)
+      errors.add(:connection_authorization, "is invalid") if connection_authorization && connection_authorization.product.id != product_id
+    end
   end
 end
