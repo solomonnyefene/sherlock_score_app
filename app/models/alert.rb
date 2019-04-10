@@ -6,10 +6,12 @@ class Alert < ApplicationRecord
 
   VALID_NEW_USER_ACTIONS = %w[signed_up joined_account]
 
+  TYPE_REQUIRES_SCORE = %w[segment custom score activation_rate]
+
   self.inheritance_column = nil # disable single table inheritance; allow a "type" column
 
   belongs_to :product
-  belongs_to :score # for now, all alert types are scoped to a score, so make it non-optional
+  belongs_to :score, optional: true
   belongs_to :segment, optional: true
   belongs_to :connection_authorization, optional: true
   belongs_to :activation, optional: true
@@ -22,6 +24,8 @@ class Alert < ApplicationRecord
   validates :channel, inclusion: { in: VALID_CHANNELS, message: "must be one of #{VALID_CHANNELS.map(&:inspect).join(', ')}" }
   validates :frequency, inclusion: { in: VALID_FREQUENCIES, message: "must be one of #{VALID_FREQUENCIES.map(&:inspect).join(', ')}" }
   validates :scope, inclusion: { in: VALID_SCOPES, message: "must be one of #{VALID_SCOPES.map(&:inspect).join(', ')}" }
+
+  validates_presence_of :score, if: :requires_score?
 
   validates_presence_of :segment, if: :segment_alert?
   validates_presence_of :activation, if: :activation_alert?
@@ -137,6 +141,10 @@ class Alert < ApplicationRecord
   end
 
   concerning :Validation do
+    def requires_score?
+      TYPE_REQUIRES_SCORE.include?(type)
+    end
+
     def check_filter(field, filter_definition)
       unless filter_definition.is_a?(Hash)
         errors.add(field, "is not a JSON object")

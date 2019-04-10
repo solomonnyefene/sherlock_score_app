@@ -9,7 +9,7 @@ RSpec.describe Alert do
 
   describe 'associations' do
     it { expect(subject).to belong_to :product }
-    it { expect(subject).to belong_to :score }
+    it { expect(subject).to belong_to(:score).optional }
     it { expect(subject).to belong_to(:segment).optional }
     it { expect(subject).to belong_to(:connection_authorization).optional }
     it { expect(subject).to belong_to(:activation).optional }
@@ -128,6 +128,24 @@ RSpec.describe Alert do
           expect(subject.errors.full_messages).to eq ['Connection authorization is not a valid Slack authorization']
         end
       end
+
+      context 'when the score is missing' do
+        let(:params) { valid_params.merge(score: nil) }
+
+        it 'is invalid' do
+          expect(subject).to be_invalid
+          expect(subject.errors.full_messages).to include "Score can't be blank"
+        end
+      end
+
+      context 'when the score does not exist' do
+        let(:params) { valid_params.merge(score_id: 9999) }
+
+        it 'is invalid' do
+          expect(subject).to be_invalid
+          expect(subject.errors.full_messages).to include "Score can't be blank"
+        end
+      end
     end
 
     context 'when type is segment' do
@@ -189,6 +207,24 @@ RSpec.describe Alert do
         it 'is invalid' do
           expect(subject).to be_invalid
           expect(subject.errors.full_messages).to eq ["Score is invalid", "Segment is invalid", "Connection authorization is invalid"]
+        end
+      end
+
+      context 'when the score is missing' do
+        let(:params) { valid_params.merge(score: nil) }
+
+        it 'is invalid' do
+          expect(subject).to be_invalid
+          expect(subject.errors.full_messages).to include "Score can't be blank"
+        end
+      end
+
+      context 'when the score does not exist' do
+        let(:params) { valid_params.merge(score_id: 9999) }
+
+        it 'is invalid' do
+          expect(subject).to be_invalid
+          expect(subject.errors.full_messages).to include "Score can't be blank"
         end
       end
     end
@@ -277,6 +313,24 @@ RSpec.describe Alert do
           expect(subject.errors.full_messages).to eq ["Score is invalid", "Activation is invalid", "Connection authorization is invalid"]
         end
       end
+
+      context 'when the score is missing' do
+        let(:params) { valid_params.merge(score: nil) }
+
+        it 'is invalid' do
+          expect(subject).to be_invalid
+          expect(subject.errors.full_messages).to include "Score can't be blank"
+        end
+      end
+
+      context 'when the score does not exist' do
+        let(:params) { valid_params.merge(score_id: 9999) }
+
+        it 'is invalid' do
+          expect(subject).to be_invalid
+          expect(subject.errors.full_messages).to include "Score can't be blank"
+        end
+      end
     end
 
     context 'when type is score' do
@@ -328,16 +382,16 @@ RSpec.describe Alert do
 
         it 'is invalid' do
           expect(subject).to be_invalid
-          expect(subject.errors.full_messages).to include "Score must exist"
+          expect(subject.errors.full_messages).to include "Score can't be blank"
         end
       end
 
       context 'when the score does not exist' do
-        let(:params) { valid_params.merge(activation: nil, score_id: 9999) }
+        let(:params) { valid_params.merge(score_id: 9999) }
 
         it 'is invalid' do
           expect(subject).to be_invalid
-          expect(subject.errors.full_messages).to include "Score must exist"
+          expect(subject.errors.full_messages).to include "Score can't be blank"
         end
       end
 
