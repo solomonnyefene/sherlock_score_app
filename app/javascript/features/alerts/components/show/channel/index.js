@@ -1,13 +1,15 @@
 import React from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-
+import { getIcon } from '../../../util'
 import { Step, StepFlowSwitch, StepFlow } from 'features/alerts/components/show/step';
 import Slack from './slack.js';
 import Email from './email.js';
 import SlackLogo from 'features/alerts/assets/slack.svg';
 import styles from './index.scss';
+import { IconText } from 'components/new_table/cells';
+import channelService from './channel.service';
 
-export default ({ stepData, stepProgress }) => {
+export default ({ stepData, stepProgress, isEdit }) => {
   const updateProgress = newFlow => {
     const newStepData = {
       ...stepData.value,
@@ -28,6 +30,22 @@ export default ({ stepData, stepProgress }) => {
     }
   };
 
+  if (!isEdit) {
+    channelService[stepData.value.key](stepData, stepProgress)
+  }
+
+  const label = {
+    slack: `Slack to ${((stepData.value || {}).slackChannel || {}).label}`,
+    email: 'email to'
+  }
+
+  const preview = <div>
+    <IconText
+      text={label[stepData.value.key]}
+      icon={getIcon.channel(stepData.value.key)}
+    />
+  </div>
+
   return (
     <Step
       number={1}
@@ -35,7 +53,9 @@ export default ({ stepData, stepProgress }) => {
       description="Where would you like to receive the alert?"
       onFlowChange={updateProgress}
       done={stepProgress.value}
+      isEdit={isEdit}
       initialFlow={stepData.value.key}
+      preview={preview}
     >
       <StepFlowSwitch>
         <StepFlow

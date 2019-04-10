@@ -14,7 +14,7 @@ import {
 import Segment from './segment';
 import styles from './index.scss';
 
-const Trigger = ({ stepData, stepProgress, scoresStore }) => {
+const Trigger = ({ stepData, stepProgress, scoresStore, isEdit }) => {
   const isFlowDone = (flow = stepData.value.key) => {
     switch(flow) {
       case 'score':
@@ -64,6 +64,8 @@ const Trigger = ({ stepData, stepProgress, scoresStore }) => {
     label: score.name,
   }));
 
+  const preview = <div>qweqwe</div>
+
   return (
     <Step
       number={2}
@@ -72,6 +74,8 @@ const Trigger = ({ stepData, stepProgress, scoresStore }) => {
       onFlowChange={updateProgress}
       done={stepProgress.value}
       initialFlow={stepData.value.key}
+      isEdit={isEdit}
+      preview={preview}
     >
       <Section>
         <SectionTitle>In which score profile?</SectionTitle>

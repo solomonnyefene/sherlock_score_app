@@ -1,12 +1,10 @@
 import React, { Suspense } from 'react';
-import { useStateful } from 'react-hanger';
-import useFetch from 'fetch-suspense';
 import Select from 'react-select';
 
 import { Section, SectionTitle, SectionContent } from 'features/alerts/components/show/step';
-import { slackChannelsPath } from 'features/alerts/routes/helpers';
 import AddToSlackButton from 'features/alerts/assets/add-to-slack.svg';
 import styles from './slack.scss';
+import channelService from './channel.service';
 
 const Loading = () => (
   <Section>
@@ -26,44 +24,10 @@ const MissingSlackIntegration = () => (
 );
 
 const ChannelSelector = ({ stepData, stepProgress }) => {
-  const slackChannel = stepData.value.slackChannel;
+  const slack = channelService[stepData.value.key](stepData, stepProgress)
 
-  let response;
-  try {
-    response = useFetch(slackChannelsPath());
-  } catch (fetchError) {
-    if (fetchError instanceof Promise) {
-      throw fetchError;
-    }
-
-    return <MissingSlackIntegration />;
-  }
-  
-  const mappedChannels = response.channels.map(channel => ({
-    label: `#${channel.name}`,
-    value: channel.id,
-  }));
-
-  const setSlackChannel = newSlackChannel => {
-    const newStepProgress = {
-      ...stepData.value,
-      key: 'slack',
-      slackChannel: newSlackChannel,
-      connectionAuthorizationId: response.connection_authorization_id,
-    };
-
-    stepData.setValue(newStepProgress);
-    stepProgress.setValue(true);
-  };
-
-  if(slackChannel && slackChannel.value && !slackChannel.label) {
-    const channel = mappedChannels.find(
-      ({value}) => value === slackChannel.value
-    );
-
-    if(channel) {
-      setSlackChannel(channel);
-    }
+  if (!slack) {
+    return <MissingSlackIntegration />
   }
 
   return (
@@ -71,10 +35,10 @@ const ChannelSelector = ({ stepData, stepProgress }) => {
       <SectionTitle>Select a Slack channel</SectionTitle>
       <SectionContent>
         <Select
-          options={mappedChannels}
+          options={slack.mappedChannels}
           className={styles.select}
-          value={slackChannel}
-          onChange={setSlackChannel}
+          value={slack.slackChannel}
+          onChange={slack.setSlackChannel}
         />
       </SectionContent>
     </Section>

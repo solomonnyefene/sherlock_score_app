@@ -16,6 +16,7 @@ import Trigger from 'features/alerts/components/show/trigger';
 import Frequency from 'features/alerts/components/show/frequency';
 import styles from './details.scss';
 import detailsValidate from './details.validate';
+import PreviewStatus from './preview-status/preview-status';
 
 const STEPS = [
   {
@@ -33,9 +34,10 @@ const STEPS = [
 ];
 
 const Details = ({ id, alert = {}, scoresStore, saveAlert }) => {
-  const [hasError, setError] = useState(false)
-  const alertTitle = useInput(alert.name);
   const isNewAlert = id === 'new';
+  const [hasError, setError] = useState(false)
+  const [isEdit, setIsEdit] = useState(isNewAlert)
+  const alertTitle = useInput(alert.name);
 
   const initialScoreProfile = scoresStore.scores.items.find(
     ({id}) => id === alert.score_id
@@ -112,6 +114,7 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert }) => {
     if(!isNewAlert) {
       obj.id = id;
     }
+    const redirectToIndex = isNewAlert || !updated
 
     return saveAlert(obj, isNewAlert || isNil(toggleLive));
   };
@@ -120,6 +123,10 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert }) => {
     await save(!isLive.value);
 
     isLive.setValue(!isLive.value);
+  }
+
+  const onClickEditButton = () => {
+    setIsEdit(!isEdit)
   }
 
   const LiveButton = () => !isLive.value ?
@@ -135,6 +142,26 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert }) => {
       text="Pause"
       onClick={onClickLiveButton}
     />;
+
+  const SaveButton = () =>
+    isEdit ? (
+      <Button
+        key="save"
+        children={isNewAlert ? "Save and exit" : "Save changes"}
+        className={styles.saveButton}
+        disabled={saveDisabled}
+        onClick={onSave}
+        tooltip={saveError}
+      />
+    ) : (
+      <Button
+        key="edit"
+        className={styles.outlineButton}
+        text="Edit alert"
+        onClick={onClickEditButton}
+      />
+    );
+
 
   const pageTitleBadge = () => {
     if(isNewAlert) {
@@ -157,15 +184,8 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert }) => {
             />
           }
           actions={[
-            !isNewAlert && <LiveButton key="set_live" />,
-            <Button
-              key="save"
-              children="Save and exit"
-              className={styles.saveButton}
-              disabled={saveDisabled}
-              onClick={() => save()}
-              tooltip={saveError}
-            />
+            !isNewAlert && !isEdit && <LiveButton />,
+            <SaveButton />
           ]}
         />
       </div>
@@ -175,17 +195,24 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert }) => {
         </div>
         <div className={styles.steps}>
           <Channel
+            isEdit={isEdit}
             stepData={steps.channel}
             stepProgress={stepProgress.channel}
           />
           <Trigger
+            isEdit={isEdit}
             stepData={steps.trigger}
             stepProgress={stepProgress.trigger}
           />
           <Frequency
+            isEdit={isEdit}
             stepData={steps.frequency}
             stepProgress={stepProgress.frequency}
           />
+
+          {
+            !isEdit && <PreviewStatus onSave={onSave} />
+          }
         </div>
       </div>
     </div>
