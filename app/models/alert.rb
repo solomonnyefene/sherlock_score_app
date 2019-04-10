@@ -156,7 +156,6 @@ class Alert < ApplicationRecord
   def signed_up_in_period(period)
     {
       type: 'signed_up_at',
-      score_id: score_id,
       date_range: { type: 'preset', preset: period }
     }
   end
