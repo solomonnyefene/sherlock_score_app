@@ -29,7 +29,7 @@ class Alert < ApplicationRecord
   validates_presence_of :activation, if: :activation_rate_alert?
 
   validates_presence_of :filter_definition, if: :require_filter_definition?
-  validate :filter_definition_conforms_to_spec, if: :filter_definition
+  validate :valid_filter_definition, if: :filter_definition
 
   validates_presence_of :new_user_action, if: :new_user_alert?
   validates :new_user_action, inclusion: { in: VALID_NEW_USER_ACTIONS, message: "must be one of #{VALID_NEW_USER_ACTIONS.map(&:inspect).join(', ')}" }, allow_nil: true
@@ -43,21 +43,39 @@ class Alert < ApplicationRecord
 
   scope :live, -> { where(live: true) }
 
-  def filter_tree
-    @filter_tree ||= parsed_filter_definition
+  def filters
+    @filters ||= begin
+       filters = []
+
+       filters << segment.filter_tree if segment_alert?
+       filters << parsed_filter_definition if filter_definition.present?
+
+       raise RuntimeError if filters.empty? # sanity check
+
+       filters
+    end
   end
 
-  def filters
-    @filters ||= [
-      segment&.filter_tree,
-      parsed_filter_definition
-    ].compact
+  def activation_rate_filter
+    raise 'not an activation rate alert' unless activation_rate_alert?
+
+    filters.last.operands.first
+  end
+
+  def score_filter
+    raise 'not a score alert' unless score_alert?
+
+    filters.last.operands.first
   end
 
   private
 
   def segment_alert?
     type == 'segment'
+  end
+
+  def score_alert?
+    type == 'score'
   end
 
   def activation_rate_alert?
@@ -72,23 +90,27 @@ class Alert < ApplicationRecord
     TYPE_REQUIRING_FILTER.include?(type)
   end
 
-  def filter_definition_conforms_to_spec
+  def valid_filter_definition
     if !filter_definition.is_a?(Hash)
       errors.add(:filter_definition, "is not a JSON object")
-    elsif filter_tree.invalid?
-      filter_tree.errors.full_messages.each do |message|
-        errors.add(:filter_definition, "is invalid: #{message}")
+    else
+      filter_tree = parsed_filter_definition
+
+      if filter_tree.invalid?
+        filter_tree.errors.full_messages.each do |message|
+          errors.add(:filter_definition, "is invalid: #{message}")
+        end
+      elsif !filter_tree.is_a?(FilterTree::LogicalOperator)
+        # the top-level filter tree node *must* be a LogicalOperator (And/Or), as this
+        # class is responsible for profile user and user/group blacklist masking
+        errors.add(:filter_definition, 'is invalid: root node must be a logical operator')
+      elsif (type == 'activation_rate' || type == 'score') && filter_tree.type != 'and'
+        errors.add(:filter_definition, "is invalid: root node must be a conjunction for the #{type} alert type")
+      elsif type == 'activation_rate' && !filter_tree.operands.first.is_a?(FilterTree::ActivationRateFilter)
+        errors.add(:filter_definition, 'is invalid: root node must have an activation rate filter as the first operand')
+      elsif type == 'score' && !(filter_tree.operands.first.is_a?(FilterTree::ScoreTrendFilter) || filter_tree.operands.first.is_a?(FilterTree::ScoreFilter))
+        errors.add(:filter_definition, 'is invalid: root node must have a score or score trend filter as the first operand')
       end
-    elsif !filter_tree.is_a?(FilterTree::LogicalOperator)
-      # the top-level filter tree node *must* be a LogicalOperator (And/Or), as this
-      # class is responsible for profile user and user/group blacklist masking
-      errors.add(:filter_definition, 'is invalid: root node must be a logical operator')
-    elsif (type == 'activation_rate' || type == 'score') && filter_tree.type != 'and'
-      errors.add(:filter_definition, "is invalid: root node must be a conjunction for the #{type} alert type")
-    elsif type == 'activation_rate' && !filter_tree.operands.first.is_a?(FilterTree::ActivationRateFilter)
-      errors.add(:filter_definition, 'is invalid: root node must have an activation rate filter as the first operand')
-    elsif type == 'score' && !(filter_tree.operands.first.is_a?(FilterTree::ScoreTrendFilter) || filter_tree.operands.first.is_a?(FilterTree::ScoreFilter))
-      errors.add(:filter_definition, 'is invalid: root node must have a score or score trend filter as the first operand')
     end
   end
 

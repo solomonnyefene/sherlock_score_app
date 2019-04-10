@@ -60,18 +60,18 @@ module Alerts
     end
 
     def activation_rate_banner
-      filter = @alert.filter_tree&.operands&.first
+      filter = @alert.activation_rate_filter
 
-      raise RuntimeError unless filter&.is_a?(FilterTree::ActivationRateFilter)
+      # FIXME: move this validation into the model
       raise RuntimeError unless filter.comparison_mode == 'greater_than_or_equal_to'
 
       "reached *#{filter.comparison_string}% activation*"
     end
 
     def score_banner
-      filter = @alert.filter_tree&.operands&.first
+      filter = @alert.score_filter
 
-      score = filter&.comparison_string
+      score = filter.comparison_string
 
       case filter
       when FilterTree::ScoreFilter
@@ -81,9 +81,12 @@ module Alerts
         when 'less_than_or_equal_to'
           "dropped to ⬇*#{score}*"
         else
+          # FIXME: move this validation into the model
           raise RuntimeError
         end
       when FilterTree::ScoreTrendFilter
+
+        # FIXME: move this validation into the model
         raise RuntimeError unless filter.comparison_mode == 'greater_than_or_equal_to'
 
         days = filter.compare_to || @alert.score.lookback
@@ -92,6 +95,8 @@ module Alerts
 
         "#{prefix}*#{score}* vs *#{days} day#{days > 1 ? 's' : ''} ago*"
       else
+
+        # FIXME: move this validation into the model
         raise RuntimeError
       end
     end
