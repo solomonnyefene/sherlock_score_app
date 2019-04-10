@@ -3,12 +3,26 @@ module App
     load_resource :product, parent: true
     load_resource :alert
 
-    EXAMPLE_SUBJECTS = [
+    EXAMPLE_USERS = [
       {
         id: 1,
-        name: 'Example',
+        name: 'Example user',
         score: 0.235,
-        score_change: 0.111
+        score_change: 0.111,
+        email: 'abc@example.com',
+        group_name: 'Example account',
+        group_id: 2
+      }
+    ].freeze
+
+    EXAMPLE_ACCOUNTS = [
+      {
+        id: 1,
+        name: 'Example account',
+        score: 0.235,
+        score_change: 0.111,
+        total_users: 5,
+        active_users: 3
       }
     ].freeze
 
@@ -44,7 +58,9 @@ module App
       else
         formatter = Alerts::SlackFormatter.new(alert, ENV['APP_ROOT'])
 
-        messages = formatter.format_messages(EXAMPLE_SUBJECTS)
+        subjects = alert.scope == 'user' ? EXAMPLE_USERS : EXAMPLE_ACCOUNTS
+
+        messages = formatter.format_messages(subjects)
 
         render json: { message: messages.first }, status: :ok
       end
