@@ -422,5 +422,83 @@ RSpec.describe Alert do
         end
       end
     end
+
+    context 'when type is new_user' do
+      subject { Alert.create(params) }
+
+      let(:valid_params) do
+        {
+          product: product,
+          connection_authorization: connection_authorization,
+          name: 'New user alert',
+          type: 'new_user',
+          new_user_action: 'signed_up',
+          channel: 'slack',
+          slack_channel_id: '12345',
+          frequency: 'realtime',
+          scope: 'user'
+        }
+      end
+
+      context 'when the alert is valid' do
+        let(:params) { valid_params }
+
+        it 'is valid' do
+          expect(subject).to be_valid
+        end
+      end
+
+      context 'when the scope is invalid' do
+        let(:params) { valid_params.merge(scope: 'account') }
+
+        it 'is invalid' do
+          expect(subject).to be_invalid
+          expect(subject.errors.full_messages).to eq ['Scope must be "user" for the new_user alert type']
+        end
+      end
+
+      context 'when new_user_action is missing' do
+        let(:params) { valid_params.merge(new_user_action: nil) }
+
+        it 'is invalid' do
+          expect(subject).to be_invalid
+          expect(subject.errors.full_messages).to eq ["New user action can't be blank"]
+        end
+      end
+    end
+
+    context 'when type is new_account' do
+      subject { Alert.create(params) }
+
+      let(:valid_params) do
+        {
+          product: product,
+          connection_authorization: connection_authorization,
+          name: 'New account alert',
+          type: 'new_account',
+          channel: 'slack',
+          slack_channel_id: '12345',
+          frequency: 'realtime',
+          scope: 'account'
+        }
+      end
+
+      context 'when the alert is valid' do
+        let(:params) { valid_params }
+
+        it 'is valid' do
+          expect(subject).to be_valid
+        end
+      end
+
+      context 'when the scope is invalid' do
+        let(:params) { valid_params.merge(scope: 'user') }
+
+        it 'is invalid' do
+          expect(subject).to be_invalid
+          expect(subject.errors.full_messages).to eq ['Scope must be "account" for the new_account alert type']
+        end
+      end
+    end
   end
 end

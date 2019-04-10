@@ -106,11 +106,11 @@ class Alert < ApplicationRecord
   end
 
   def new_user_alert?
-    type == 'new_user_alert'
+    type == 'new_user'
   end
 
   def new_account_alert?
-    type == 'new_account_alert'
+    type == 'new_account'
   end
 
   def custom_alert?
@@ -201,14 +201,15 @@ class Alert < ApplicationRecord
     end
 
     def valid_scope
-      if segment_alert? && segment&.scope != scope
-        errors.add(:scope, 'does not match segment scope')
-      elsif activation_alert? && activation&.scope != scope
-        errors.add(:scope, 'does not match activation scope')
-      elsif new_user_alert? && scope != 'user'
-        errors.add(:scope, 'must be "user" for the new_user alert type')
-      elsif new_account_alert? && scope != 'account'
-        errors.add(:scope, 'must be "account" for the new_account alert type')
+      case type
+      when 'segment'
+        errors.add(:scope, 'does not match segment scope') if segment&.scope != scope
+      when 'activation_rate'
+        errors.add(:scope, 'does not match activation scope') if activation&.scope != scope
+      when 'new_user'
+        errors.add(:scope, 'must be "user" for the new_user alert type') unless scope == 'user'
+      when 'new_account'
+        errors.add(:scope, 'must be "account" for the new_account alert type') unless scope == 'account'
       end
     end
 
