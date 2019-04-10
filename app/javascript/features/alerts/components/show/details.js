@@ -114,7 +114,6 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert }) => {
     if(!isNewAlert) {
       obj.id = id;
     }
-    const redirectToIndex = isNewAlert || !updated
 
     return saveAlert(obj, isNewAlert || isNil(toggleLive));
   };
