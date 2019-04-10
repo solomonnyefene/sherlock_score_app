@@ -113,7 +113,9 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert }) => {
       obj.id = id;
     }
 
-    return saveAlert(obj);
+    alert.live = obj.live;
+
+    return saveAlert(obj, isNewAlert || isNil(setLive));
   };
 
   const onClickLiveButton = async () => {
