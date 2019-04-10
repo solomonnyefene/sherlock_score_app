@@ -6,6 +6,8 @@ class Alert < ApplicationRecord
 
   TYPE_REQUIRING_FILTER = %w[custom score activation_rate]
 
+  VALID_NEW_USER_ACTIONS = %w[signed_up joined_account]
+
   self.inheritance_column = nil # disable single table inheritance; allow a "type" column
 
   belongs_to :product
@@ -27,6 +29,9 @@ class Alert < ApplicationRecord
   validates_presence_of :activation, if: :activation_rate_alert?
 
   validates_presence_of :filter_definition, if: :require_filter_definition?
+
+  validates_presence_of :new_user_action, if: :new_user_alert?
+  validates :new_user_action, inclusion: { in: VALID_NEW_USER_ACTIONS, message: "must be one of #{VALID_NEW_USER_ACTIONS.map(&:inspect).join(', ')}" }, allow_nil: true
 
   validate :valid_slack_authorization, if: :slack_channel?
   validates_presence_of :slack_channel_id, if: :slack_channel?
@@ -58,6 +63,10 @@ class Alert < ApplicationRecord
 
   def activation_rate_alert?
     type == 'activation_rate'
+  end
+
+  def new_user_alert?
+    type == 'new_user_alert'
   end
 
   def require_filter_definition?

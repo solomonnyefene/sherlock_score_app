@@ -34,6 +34,8 @@ RSpec.describe Alert do
     it { expect(subject).to validate_inclusion_of(:frequency).in_array(%w[realtime daily]).with_message('must be one of "realtime", "daily"') }
     it { expect(subject).to validate_inclusion_of(:scope).in_array(%w[user account]).with_message('must be one of "user", "account"') }
 
+    it { expect(subject).to validate_inclusion_of(:new_user_action).in_array(%w[signed_up joined_account]).with_message('must be one of "signed_up", "joined_account"') }
+
     context 'when type is custom' do
       subject { Alert.create(params) }
 
