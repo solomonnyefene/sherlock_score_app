@@ -150,7 +150,7 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert }) => {
         children={isNewAlert ? "Save and exit" : "Save changes"}
         className={styles.saveButton}
         disabled={saveDisabled}
-        onClick={onSave}
+        onClick={save}
         tooltip={saveError}
       />
     ) : (
@@ -211,7 +211,7 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert }) => {
           />
 
           {
-            !isEdit && <PreviewStatus onSave={onSave} />
+            !isEdit && <PreviewStatus onSave={save} />
           }
         </div>
       </div>
