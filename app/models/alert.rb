@@ -62,9 +62,9 @@ class Alert < ApplicationRecord
                   when 'score'
                     parse_filter(score_filter)
                   when 'new_user'
-                    new_user_filter
+                    parse_filter(new_user_filter)
                   when 'new_account'
-                    new_account_filter
+                    parse_filter(new_account_filter)
                   end
 
        # "custom" alerts use the custom_filter, but other alert types can also populate the
@@ -135,9 +135,9 @@ class Alert < ApplicationRecord
   def new_user_filter
     case new_user_action
     when 'signed_up'
-      parse_filter(**signed_up_in_period('today'))
+      signed_up_in_period('today')
     when 'joined_account'
-      parse_filter(
+      {
         type: 'and',
         operands: [
           signed_up_in_period('last_7_days'),
@@ -145,12 +145,12 @@ class Alert < ApplicationRecord
             type: 'account_member'
           }
         ]
-      )
+      }
     end
   end
 
   def new_account_filter
-    parse_filter(**signed_up_in_period('today'))
+    signed_up_in_period('today')
   end
 
   def signed_up_in_period(period)
