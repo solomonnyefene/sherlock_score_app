@@ -50,11 +50,24 @@ class Alert < ApplicationRecord
     @filters ||= begin
        filters = []
 
-       filters << segment.filter_tree if segment_alert?
-       filters << parse_filter(score_filter) if score_alert?
-       filters << parse_filter(activation_filter) if activation_alert?
+       filters << case type
+                  when 'segment'
+                    segment.filter_tree
+                  when 'activation_rate'
+                    parse_filter(activation_filter)
+                  when 'score'
+                    parse_filter(score_filter)
+                  when 'new_user'
+                    new_user_filter
+                  when 'new_account'
+                    new_account_filter
+                  end
 
+       # "custom" alerts use the custom_filter, but other alert types can also populate the
+       # custom_filter field as an extra filter
        filters << parse_filter(custom_filter) if custom_filter
+
+       filters.compact!
 
        raise RuntimeError if filters.empty? # sanity check
 
@@ -113,6 +126,14 @@ class Alert < ApplicationRecord
       profile_id: score_id,
       scope: scope
     )
+  end
+
+  def new_user_filter
+    raise NotImplementedError
+  end
+
+  def new_account_filter
+    raise NotImplementedError
   end
 
   concerning :Validation do
