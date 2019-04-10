@@ -1,5 +1,5 @@
-@import '../lib/ui_common/z_indices.scss';
-@import '../lib/ui_common/score_theme.scss';
+@import "../lib/ui_common/z_indices.scss";
+@import "../lib/ui_common/score_theme.scss";
 
 $inputFontSize: 20;
 :export {
@@ -55,33 +55,33 @@ $inputFontSize: 20;
   .bagdesContainer {
     display: inline;
     margin-left: 4px;
+  }
+}
 
-    .badge {
-      font-size: 10px;
-      line-height: 20px;
-      font-weight: normal;
-      padding: 4px 10px;
-      margin-left: 4px;
-      border: 1px solid black;
-      border-radius: 3px;
+.badge {
+  font-size: 10px;
+  line-height: 20px;
+  font-weight: normal;
+  padding: 4px 10px;
+  margin-left: 4px;
+  border: 1px solid black;
+  border-radius: 3px;
 
-      &.active {
-        color: $white;
-        border-color: $primaryButton;
-        background-color: $primaryButton;
-      }
+  &.active {
+    color: $white;
+    border-color: $primaryButton;
+    background-color: $primaryButton;
+  }
 
-      &.inactive {
-        color: $darkTextColor;
-        border-color: $darkTextColor;
-        background-color: $black05;
-      }
+  &.inactive {
+    color: $darkTextColor;
+    border-color: $darkTextColor;
+    background-color: $black05;
+  }
 
-      &.inverted {
-        color: $white;
-        border-color: $grayMidnight;
-        background-color: $grayMidnight;
-      }
-    }
+  &.inverted {
+    color: $white;
+    border-color: $grayMidnight;
+    background-color: $grayMidnight;
   }
 }
