@@ -133,11 +133,32 @@ class Alert < ApplicationRecord
   end
 
   def new_user_filter
-    raise NotImplementedError
+    case new_user_action
+    when 'signed_up'
+      parse_filter(**signed_up_in_period('today'))
+    when 'joined_account'
+      parse_filter(
+        type: 'and',
+        operands: [
+          signed_up_in_period('last_7_days'),
+          {
+            type: 'account_member'
+          }
+        ]
+      )
+    end
   end
 
   def new_account_filter
-    raise NotImplementedError
+    parse_filter(**signed_up_in_period('today'))
+  end
+
+  def signed_up_in_period(period)
+    {
+      type: 'signed_up_at',
+      score_id: score_id,
+      date_range: { type: 'preset', preset: period }
+    }
   end
 
   concerning :Validation do
