@@ -43,9 +43,9 @@ module Refreshers
     end
 
     def subjects_sql
-      raise RuntimeError if filter_trees.empty?
+      raise RuntimeError if @alert.filters.empty?
 
-      semijoins = filter_trees.map { |filter_tree| "id IN (#{filter_tree.sql})" }
+      semijoins = @alert.filters.map { |filter_tree| "id IN (#{filter_tree.sql})" }
 
       %(
         SELECT ?, id subject_id
@@ -55,14 +55,7 @@ module Refreshers
     end
 
     def subjects_args
-      [@alert.id] + filter_trees.flat_map(&:args)
-    end
-
-    def filter_trees
-      [
-        @alert.segment&.filter_tree,
-        @alert.filter_tree
-      ].compact
+      [@alert.id] + @alert.filters.flat_map(&:args)
     end
 
     def archive_current_subjects

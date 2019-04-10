@@ -29,14 +29,13 @@ class Alert < ApplicationRecord
   validates_presence_of :activation, if: :activation_rate_alert?
 
   validates_presence_of :filter_definition, if: :require_filter_definition?
+  validate :filter_definition_conforms_to_spec, if: :filter_definition
 
   validates_presence_of :new_user_action, if: :new_user_alert?
   validates :new_user_action, inclusion: { in: VALID_NEW_USER_ACTIONS, message: "must be one of #{VALID_NEW_USER_ACTIONS.map(&:inspect).join(', ')}" }, allow_nil: true
 
   validate :valid_slack_authorization, if: :slack_channel?
   validates_presence_of :slack_channel_id, if: :slack_channel?
-
-  validate :filter_conforms_to_spec, if: :filter_definition
 
   validate :valid_scope
 
@@ -45,14 +44,14 @@ class Alert < ApplicationRecord
   scope :live, -> { where(live: true) }
 
   def filter_tree
-    return if filter_definition.nil?
+    @filter_tree ||= parsed_filter_definition
+  end
 
-    @filter_tree ||= FilterTree::Filter.from_type(
-      **filter_definition.deep_symbolize_keys,
-      timezone: product.timezone,
-      profile_id: score_id,
-      scope: scope
-    )
+  def filters
+    @filters ||= [
+      segment&.filter_tree,
+      parsed_filter_definition
+    ].compact
   end
 
   private
@@ -73,7 +72,7 @@ class Alert < ApplicationRecord
     TYPE_REQUIRING_FILTER.include?(type)
   end
 
-  def filter_conforms_to_spec
+  def filter_definition_conforms_to_spec
     if !filter_definition.is_a?(Hash)
       errors.add(:filter_definition, "is not a JSON object")
     elsif filter_tree.invalid?
@@ -91,6 +90,17 @@ class Alert < ApplicationRecord
     elsif type == 'score' && !(filter_tree.operands.first.is_a?(FilterTree::ScoreTrendFilter) || filter_tree.operands.first.is_a?(FilterTree::ScoreFilter))
       errors.add(:filter_definition, 'is invalid: root node must have a score or score trend filter as the first operand')
     end
+  end
+
+  def parsed_filter_definition
+    return if filter_definition.nil?
+
+    FilterTree::Filter.from_type(
+      **filter_definition.deep_symbolize_keys,
+      timezone: product.timezone,
+      profile_id: score_id,
+      scope: scope
+    )
   end
 
   def slack_channel?
