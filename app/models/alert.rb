@@ -86,6 +86,10 @@ class Alert < ApplicationRecord
     type == 'new_user_alert'
   end
 
+  def new_account_alert?
+    type == 'new_account_alert'
+  end
+
   def require_filter_definition?
     TYPE_REQUIRING_FILTER.include?(type)
   end
@@ -137,9 +141,13 @@ class Alert < ApplicationRecord
 
   def valid_scope
     if segment_alert? && segment&.scope != scope
-      errors.add(:scope, "does not match segment scope")
+      errors.add(:scope, 'does not match segment scope')
     elsif activation_rate_alert? && activation&.scope != scope
-      errors.add(:scope, "does not match activation scope")
+      errors.add(:scope, 'does not match activation scope')
+    elsif new_user_alert? && scope != 'user'
+      errors.add(:scope, 'must be "user" for the new_user alert type')
+    elsif new_account_alert? && scope != 'account'
+      errors.add(:scope, 'must be "account" for the new_account alert type')
     end
   end
 
