@@ -1,51 +1,92 @@
-import React, { Suspense, useEffect } from 'react';
-import useFetch from 'fetch-suspense';
+import React from 'react';
 
 import Details from 'features/alerts/components/show/details'
 import { alertsPath } from 'features/alerts/routes/helpers';
-import { post, put } from 'util/request_helpers';
+import { post, put, get } from 'util/request_helpers';
 
 const AlertNotFound = () => (
   <div>Alert not found</div>
 );
 
-const Page = (props) => {
-  let response;
-  try {
-    response = useFetch(alertsPath(props.id));
-  } catch (fetchError) {
-    if (fetchError instanceof Promise) {
-      throw fetchError;
-    }
+class DetailsContainer extends React.Component {
+  constructor(props) {
+    super(props);
 
-    return <AlertNotFound />;
+    this.state = {
+      alert: {},
+      error: false,
+      loading: false,
+    }
   }
 
-  return <Details {...props} alert={response} />;
-};
+  componentDidMount() {
+    this.getAlert();
+  }
 
-export default ({ id, history }) => {
-  const isCreate = id === 'new';
-  
-  const saveAlert = async (newAlert, redirect = true) => {
-    const method = newAlert.id ? put : post;
-    
-    const promise = method(alertsPath(newAlert.id), newAlert);
+  getAlert = () => {
+    const {
+      id,
+    } = this.props;
 
-    if (redirect) {
-      await promise
-      history.push('/alerts')
-    }
+    this.setState({ loading: true });
 
-    return promise;
-    
+    return get(alertsPath(id))
+      .then(alert => {
+        this.setState({
+          alert,
+          loading: false,
+        })
+      })
+      .catch(fetchError => {
+        if (fetchError instanceof Promise) {
+          throw fetchError;
+        }
+
+        this.setState({
+          error: true,
+          loading: false,
+        });
+      });
   };
 
-  return isCreate ? (
-    <Details id={id} saveAlert={saveAlert} />
-  ) : (
-    <Suspense fallback="Loading...">
-      <Page id={id} saveAlert={saveAlert} />
-    </Suspense>
-  );
+  render() {
+    const {
+      alert,
+      error,
+      loading,
+    } = this.state;
+
+    const {
+      id,
+      history,
+    } = this.props;
+
+    const isCreate = id === 'new';
+
+    const saveAlert = async (newAlert, redirect = true) => {
+      const method = newAlert.id ? put : post;
+      const promise = method(alertsPath(newAlert.id), newAlert);
+
+      if (redirect) {
+        await promise;
+        history.push('/alerts');
+      }
+
+      return promise;
+    };
+
+    if (error) {
+      return <AlertNotFound />;
+    }
+
+    if (isCreate) {
+      return <Details id={id} saveAlert={saveAlert} />;
+    }
+
+    return loading
+      ? 'Loading...'
+      : <Details id={id} alert={alert} saveAlert={saveAlert} />;
+  }
 };
+
+export default DetailsContainer;

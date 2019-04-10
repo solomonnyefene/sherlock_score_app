@@ -41,7 +41,7 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert }) => {
     ({id}) => id === alert.score_id
   ) || {};
 
-  const [isLive, setLive] = useState(alert.live)
+  const isLive = useBoolean(alert.live || isNewAlert);
 
   const steps = {
     channel: useStateful({
@@ -85,7 +85,7 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert }) => {
     saveError = 'Give your alert a name';
   }
 
-  const save = (setLive) => {
+  const save = (toggleLive) => {
     const trigger = steps.trigger.value; 
     const channel = steps.channel.value;
     const frequency = steps.frequency.value;
@@ -93,7 +93,7 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert }) => {
     const obj = { 
       score_id: trigger.scoreProfile.value,
       name: alertTitle.value,
-      live: isNewAlert || (isNil(setLive) ? alert.live : setLive),
+      live: isNil(toggleLive) ? isLive.value : toggleLive,
       type: trigger.key,
       channel: channel.key,
       frequency: frequency.key,
@@ -113,16 +113,16 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert }) => {
       obj.id = id;
     }
 
-    return saveAlert(obj);
+    return saveAlert(obj, isNewAlert || isNil(toggleLive));
   };
 
   const onClickLiveButton = async () => {
-    await save(!isLive);
+    await save(!isLive.value);
 
-    setLive(!isLive);
+    isLive.setValue(!isLive.value);
   }
 
-  const LiveButton = () => !isLive ?
+  const LiveButton = () => !isLive.value ?
     <Button
       key="live"
       icon={faPlayCircle}
@@ -134,14 +134,14 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert }) => {
       icon={faPauseCircle}
       text="Pause"
       onClick={onClickLiveButton}
-    /> 
+    />;
 
   const pageTitleBadge = () => {
     if(isNewAlert) {
       return { text: 'Draft', type: 'inverted'}
     }
-    return isLive ? { text: 'Live', type: 'active' } : { text: 'Paused', type: 'inactive' }
-  }
+    return isLive.value ? { text: 'Live', type: 'active' } : { text: 'Paused', type: 'inactive' }
+  };
   
   return (
     <div className={styles.container}>
@@ -157,7 +157,7 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert }) => {
             />
           }
           actions={[
-            !isNewAlert && <LiveButton />,
+            !isNewAlert && <LiveButton key="set_live" />,
             <Button
               key="save"
               children="Save and exit"
