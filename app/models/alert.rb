@@ -1,8 +1,10 @@
 class Alert < ApplicationRecord
-  VALID_TYPES = %w[segment custom score activation_rate]
+  VALID_TYPES = %w[segment custom score activation_rate new_user new_account]
   VALID_CHANNELS = %w[slack]
   VALID_FREQUENCIES = %w[realtime daily]
   VALID_SCOPES = %w[user account]
+
+  TYPE_REQUIRING_FILTER = %w[custom score activation_rate]
 
   self.inheritance_column = nil # disable single table inheritance; allow a "type" column
 
@@ -24,7 +26,7 @@ class Alert < ApplicationRecord
   validates_presence_of :segment, if: :segment_alert?
   validates_presence_of :activation, if: :activation_rate_alert?
 
-  validates_presence_of :filter_definition, unless: :segment_alert?
+  validates_presence_of :filter_definition, if: :require_filter_definition?
 
   validate :valid_slack_authorization, if: :slack_channel?
   validates_presence_of :slack_channel_id, if: :slack_channel?
@@ -56,6 +58,10 @@ class Alert < ApplicationRecord
 
   def activation_rate_alert?
     type == 'activation_rate'
+  end
+
+  def require_filter_definition?
+    TYPE_REQUIRING_FILTER.include?(type)
   end
 
   def filter_conforms_to_spec

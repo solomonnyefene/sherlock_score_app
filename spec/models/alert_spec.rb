@@ -29,7 +29,7 @@ RSpec.describe Alert do
 
     it { expect(subject).to validate_presence_of(:name) }
 
-    it { expect(subject).to validate_inclusion_of(:type).in_array(%w[segment custom score activation_rate]).with_message('must be one of "segment", "custom", "score", "activation_rate"') }
+    it { expect(subject).to validate_inclusion_of(:type).in_array(%w[segment custom score activation_rate new_user new_account]).with_message('must be one of "segment", "custom", "score", "activation_rate", "new_user", "new_account"') }
     it { expect(subject).to validate_inclusion_of(:channel).in_array(%w[slack]).with_message('must be one of "slack"') }
     it { expect(subject).to validate_inclusion_of(:frequency).in_array(%w[realtime daily]).with_message('must be one of "realtime", "daily"') }
     it { expect(subject).to validate_inclusion_of(:scope).in_array(%w[user account]).with_message('must be one of "user", "account"') }
