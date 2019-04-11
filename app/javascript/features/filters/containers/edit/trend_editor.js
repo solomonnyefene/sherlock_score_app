@@ -16,13 +16,21 @@ class TrendEditorContainer extends Component {
     filter.update({ negate: value });
   };
 
+  _handleChangeCompareTo = ({ value }) => {
+    const { filter } = this.props;
+
+    filter.update({ compareTo: value });
+  };
+
   render () {
     const { filter } = this.props;
 
     return (
       <TrendEditor
         negate={filter.negate}
+        compareTo={filter.compareTo}
         onChangeNegate={this._handleChangeNegate}
+        onChangeCompareTo={this._handleChangeCompareTo}
       >
         <ScoreEditor filter={filter} min={0} max={100} />
       </TrendEditor>
