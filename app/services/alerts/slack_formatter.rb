@@ -23,7 +23,7 @@ module Alerts
     def format_realtime_messages(subjects)
       subjects.map do |subject|
         {
-          text: "#{subject_link(subject)} #{banner}",
+          text: "#{subject_link(subject)} #{banner(:realtime)}",
           attachments: [
             @alert.scope == 'user' ? user_attachment(subject) : account_attachment(subject)
           ]
@@ -31,21 +31,18 @@ module Alerts
       end
     end
 
-    def match_new?
-      @alert.type == 'new_user' || @alert.type == 'new_account'
-    end
-
     def format_daily_message(subjects)
-      qualifier = match_new? ? ' new' : ''
+      qualifier = @alert.type == 'new_user' || @alert.type == 'new_account' ? ' new' : ''
+
       [
         {
-          text: "#{subjects.length}#{qualifier} #{@alert.scope.pluralize(subjects.length)} #{banner}",
+          text: "#{subjects.length}#{qualifier} #{@alert.scope.pluralize(subjects.length)} #{banner(:daily)}",
           attachments: [subject_list_attachment(subjects)]
         }
       ]
     end
 
-    def banner
+    def banner(frequency)
       @banner ||= case @alert.type
                   when 'segment'
                     segment_banner
@@ -56,14 +53,25 @@ module Alerts
                   when 'custom'
                     custom_banner
                   when 'new_account'
-                    new_account_banner
+                    new_account_banner(frequency)
+                  when 'new_user'
+                    new_user_banner(frequency)
                   else
                     raise "unsupported alert type: #{@alert.type.inspect}"
                   end
     end
 
-    def new_account_banner
-      "signed up#{@alert.frequency == 'realtime' ? ' as a new account' : ''}"
+    def new_account_banner(frequency)
+      frequency == :realtime ? 'signed up as a new account' : 'signed up'
+    end
+
+    def new_user_banner(frequency)
+      case @alert.new_user_action
+      when 'signed_up'
+        frequency == :realtime ? 'signed up as a new user' : 'signed up'
+      when 'joined_account'
+        frequency == :realtime ? 'joined an account' : 'joined accounts'
+      end
     end
 
     def segment_banner
@@ -148,7 +156,7 @@ module Alerts
 
       def subject_list_attachment(subjects)
         lines = subjects.map do |subject|
-          if match_new?
+          if @alert.type == 'new_user' || @alert.type == 'new_account'
             subject_link(subject)
           else
             "#{subject_link(subject)}'s score: #{score_summary(subject)}"

@@ -29,6 +29,7 @@ RSpec.describe Alerts::SlackFormatter do
       activation: activation,
       scope: scope,
       frequency: frequency,
+      new_user_action: new_user_action,
       channel: 'slack',
       connection_authorization: connection_authorization,
       slack_channel_id: '12345',
@@ -43,6 +44,8 @@ RSpec.describe Alerts::SlackFormatter do
   let(:custom_filter) { nil }
   let(:activation_filter) { nil }
   let(:score_filter) { nil }
+
+  let(:new_user_action) { nil }
 
   let(:scope) { 'user' }
 
@@ -554,6 +557,65 @@ RSpec.describe Alerts::SlackFormatter do
           ]
         end
       end
+
+      context 'when the alert is type = new_user' do
+        let(:type) { 'new_user' }
+        let(:scope) { 'user' }
+
+        let(:messages) do
+          [
+            {
+              id: 23,
+              name: 'Foo',
+              score: 0.25,
+              active_users: 3,
+              total_users: 5
+            },
+            {
+              id: 45,
+              name: '',
+              tracking_id: '2',
+              score: 0.375,
+              score_change: 0.125,
+              active_users: 1,
+              total_users: 2
+            }
+          ]
+        end
+
+        context 'when the action is signed_up' do
+          let(:new_user_action) { 'signed_up' }
+
+          it 'formats the messages' do
+            expect(subject).to eq [
+              {
+                text: "<https://app.sherlockscore.com/scores/#{score.id}/users/23|Foo> signed up as a new user",
+                attachments: [
+                  {
+                    fallback: 'Upgrade your Slack client to use messages like these.',
+                    color: '#3686E6',
+                    text: '*User score:* 25.0 (⬆︎0.0 vs 7d ago)',
+                    mrkdwn: true,
+                    mrkdwn_in: %w[text],
+                  }
+                ]
+              },
+              {
+                text: "<https://app.sherlockscore.com/scores/#{score.id}/users/45|2> signed up as a new user",
+                attachments: [
+                  {
+                    fallback: 'Upgrade your Slack client to use messages like these.',
+                    color: '#3686E6',
+                    text: '*User score:* 37.5 (⬆︎12.5 vs 7d ago)',
+                    mrkdwn: true,
+                    mrkdwn_in: %w[text],
+                  }
+                ]
+              },
+            ]
+          end
+        end
+      end
     end
 
     context 'when the frequency is daily' do
@@ -698,6 +760,52 @@ RSpec.describe Alerts::SlackFormatter do
               ]
             }
           ]
+        end
+      end
+
+      context 'when the alert is type = new_user' do
+        let(:type) { 'new_user' }
+        let(:scope) { 'user' }
+
+        let(:messages) do
+          [
+            {
+              id: 23,
+              name: 'Foo',
+              score: 0.25
+            },
+            {
+              id: 45,
+              name: '',
+              tracking_id: '2',
+              score: 0.375,
+              score_change: 0.125
+            }
+          ]
+        end
+
+        context 'when matching users that signed up' do
+          let(:new_user_action) { 'signed_up' }
+
+          it 'formats the messages' do
+            expect(subject).to eq [
+              {
+                text: "2 new users signed up",
+                attachments: [
+                  {
+                    fallback: 'Upgrade your Slack client to use messages like these.',
+                    color: '#3686E6',
+                    text: [
+                      "<https://app.sherlockscore.com/scores/#{score.id}/users/23|Foo>",
+                      "<https://app.sherlockscore.com/scores/#{score.id}/users/45|2>"
+                    ].join("\n"),
+                    mrkdwn: true,
+                    mrkdwn_in: %w[text],
+                  }
+                ]
+              }
+            ]
+          end
         end
       end
     end
