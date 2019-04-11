@@ -64,6 +64,7 @@ class AlertsTable extends React.Component {
             >
               <PageTitle
                 small
+                clickable
                 value={name}
                 badges={badges}
               />
