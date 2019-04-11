@@ -50,9 +50,15 @@ module Alerts
                     score_banner
                   when 'custom'
                     custom_banner
+                  when 'new_account'
+                    new_account_banner
                   else
                     raise "unsupported alert type: #{@alert.type.inspect}"
                   end
+    end
+
+    def new_account_banner
+      "signed up#{@alert.frequency == 'realtime' ? ' as a new account' : ''}"
     end
 
     def segment_banner
