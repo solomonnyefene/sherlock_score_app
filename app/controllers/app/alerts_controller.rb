@@ -3,6 +3,8 @@ module App
     load_resource :product, parent: true
     load_resource :alert
 
+    FILTER_FIELDS = %i[custom_filter score_filter activation_filter].freeze
+
     EXAMPLE_USERS = [
       {
         id: 1,
@@ -105,9 +107,11 @@ module App
         :scope
       )
 
-      if params[:filter_definition]
-        # bypass key whitelisting, as the filter trees are nested recursively
-        whitelisted_params.merge!(filter_definition: params.require(:filter_definition).permit!)
+      FILTER_FIELDS.each do |field|
+        if params[field]
+          # bypass key whitelisting, as filters are nested recursively
+          whitelisted_params.merge!({ field => params.require(field).permit! })
+        end
       end
 
       whitelisted_params.merge(

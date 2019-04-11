@@ -23,7 +23,7 @@ module Alerts
     def format_realtime_messages(subjects)
       subjects.map do |subject|
         {
-          text: "#{subject_link(subject)} #{banner}",
+          text: "#{subject_link(subject)} #{banner(:realtime)}",
           attachments: [
             @alert.scope == 'user' ? user_attachment(subject) : account_attachment(subject)
           ]
@@ -32,46 +32,65 @@ module Alerts
     end
 
     def format_daily_message(subjects)
+      qualifier = @alert.type == 'new_user' || @alert.type == 'new_account' ? ' new' : ''
+
       [
         {
-          text: "#{subjects.length} #{@alert.scope.pluralize(subjects.length)} #{banner}",
+          text: "#{subjects.length}#{qualifier} #{@alert.scope.pluralize(subjects.length)} #{banner(:daily)}",
           attachments: [subject_list_attachment(subjects)]
         }
       ]
     end
 
-    def banner
+    def banner(frequency)
       @banner ||= case @alert.type
                   when 'segment'
                     segment_banner
                   when 'activation_rate'
-                    activation_rate_banner
+                    activation_banner
                   when 'score'
                     score_banner
                   when 'custom'
                     custom_banner
+                  when 'new_account'
+                    new_account_banner(frequency)
+                  when 'new_user'
+                    new_user_banner(frequency)
                   else
                     raise "unsupported alert type: #{@alert.type.inspect}"
                   end
+    end
+
+    def new_account_banner(frequency)
+      frequency == :realtime ? 'signed up as a new account' : 'signed up'
+    end
+
+    def new_user_banner(frequency)
+      case @alert.new_user_action
+      when 'signed_up'
+        frequency == :realtime ? 'signed up as a new user' : 'signed up'
+      when 'joined_account'
+        frequency == :realtime ? 'joined an account' : 'joined accounts'
+      end
     end
 
     def segment_banner
       "entered segment *#{@alert.segment.name}* (#{@alert.score.name})"
     end
 
-    def activation_rate_banner
-      filter = @alert.filter_tree&.operands&.first
+    def activation_banner
+      filter = @alert.parsed_activation_filter
 
-      raise RuntimeError unless filter&.is_a?(FilterTree::ActivationRateFilter)
+      # FIXME: move this validation into the model
       raise RuntimeError unless filter.comparison_mode == 'greater_than_or_equal_to'
 
       "reached *#{filter.comparison_string}% activation*"
     end
 
     def score_banner
-      filter = @alert.filter_tree&.operands&.first
+      filter = @alert.parsed_score_filter
 
-      score = filter&.comparison_string
+      score = filter.comparison_string
 
       case filter
       when FilterTree::ScoreFilter
@@ -81,9 +100,12 @@ module Alerts
         when 'less_than_or_equal_to'
           "dropped to ⬇*#{score}*"
         else
+          # FIXME: move this validation into the model
           raise RuntimeError
         end
       when FilterTree::ScoreTrendFilter
+
+        # FIXME: move this validation into the model
         raise RuntimeError unless filter.comparison_mode == 'greater_than_or_equal_to'
 
         days = filter.compare_to || @alert.score.lookback
@@ -92,6 +114,8 @@ module Alerts
 
         "#{prefix}*#{score}* vs *#{days} day#{days > 1 ? 's' : ''} ago*"
       else
+
+        # FIXME: move this validation into the model
         raise RuntimeError
       end
     end
@@ -132,7 +156,17 @@ module Alerts
 
       def subject_list_attachment(subjects)
         lines = subjects.map do |subject|
-          "#{subject_link(subject)}'s score: #{score_summary(subject)}"
+          if @alert.type == 'new_user'
+            if @alert.new_user_action == 'joined_account'
+              "#{subject_link(subject)} joined #{subject_group_link(subject)}"
+            else
+              subject_link(subject)
+            end
+          elsif @alert.type == 'new_account'
+            subject_link(subject)
+          else
+            "#{subject_link(subject)}'s score: #{score_summary(subject)}"
+          end
         end
 
         attachment(lines)
@@ -164,6 +198,14 @@ module Alerts
         url = "#{@app_root}/scores/#{@alert.score_id}/#{@alert.scope}s/#{subject[:id]}"
 
         "<#{url}|#{display_name(subject)}>"
+      end
+
+      def subject_group_link(subject)
+        return '_unknown_' unless subject[:group_id] && subject[:group_name]
+
+        url = "#{@app_root}/scores/#{@alert.score_id}/accounts/#{subject[:group_id]}"
+
+        "<#{url}|#{subject[:group_name]}>"
       end
 
       def display_name(subject)
