@@ -6,7 +6,7 @@ RSpec.describe RefreshAlertWorker do
   let(:account) { create(:account) }
   let!(:subscription) { create(:subscription, account: account) }
   let(:product) { create(:product, account: account) }
-  let(:score) { create(:score, product: product) }
+  let(:score) { create(:score, name: 'My score', product: product) }
   let(:credentials) { { 'access_token' => 'foo' } }
   let(:connection_authorization) { create(:connection_authorization, product: product, integration: 'slack', credentials: credentials) }
 
@@ -139,12 +139,12 @@ RSpec.describe RefreshAlertWorker do
             before do
               expect(slack_api).to receive(:send_message).with(
                 channel: '12345',
-                text: "<#{app_root}/scores/#{score.id}/users/1|Foo> entered segment *Good segment*",
+                text: "<#{app_root}/scores/#{score.id}/users/1|Foo> entered segment *Good segment* (My score)",
                 attachments: [
                   {
                     fallback: 'Upgrade your Slack client to use messages like these.',
                     color: '#3686E6',
-                    text: '*User score:* 50.0 (+25.0)',
+                    text: '*User score:* 50.0 (⬆︎25.0 vs 7d ago)',
                     mrkdwn: true,
                     mrkdwn_in: %w[text],
                   }
@@ -171,13 +171,13 @@ RSpec.describe RefreshAlertWorker do
             it 'sends an alert to Slack' do
               expect(slack_api).to receive(:send_message).with(
                 channel: '12345',
-                text: "<#{app_root}/scores/#{score.id}/accounts/23|XYZ corp> entered segment *Good segment*",
+                text: "<#{app_root}/scores/#{score.id}/accounts/23|XYZ corp> entered segment *Good segment* (My score)",
                 attachments: [
                   {
                     fallback: 'Upgrade your Slack client to use messages like these.',
                     color: '#3686E6',
                     text: [
-                      '*Account score:* 37.5 (0.0)',
+                      '*Account score:* 37.5 (⬆︎0.0 vs 7d ago)',
                       '*Active users:* 1',
                       '*Total users:* 1'
                     ].join("\n"),
@@ -207,12 +207,12 @@ RSpec.describe RefreshAlertWorker do
             before do
               expect(slack_api).to receive(:send_message).with(
                 channel: '12345',
-                text: '1 user entered segment *Good segment*',
+                text: '1 user entered segment *Good segment* (My score)',
                 attachments: [
                   {
                     fallback: 'Upgrade your Slack client to use messages like these.',
                     color: '#3686E6',
-                    text: "<#{app_root}/scores/#{score.id}/users/1|Foo>",
+                    text: "<#{app_root}/scores/#{score.id}/users/1|Foo>'s score: 50.0 (⬆︎25.0 vs 7d ago)",
                     mrkdwn: true,
                     mrkdwn_in: %w[text],
                   }

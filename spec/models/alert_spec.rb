@@ -9,7 +9,7 @@ RSpec.describe Alert do
 
   describe 'associations' do
     it { expect(subject).to belong_to :product }
-    it { expect(subject).to belong_to :score }
+    it { expect(subject).to belong_to(:score).optional }
     it { expect(subject).to belong_to(:segment).optional }
     it { expect(subject).to belong_to(:connection_authorization).optional }
     it { expect(subject).to belong_to(:activation).optional }
@@ -18,7 +18,7 @@ RSpec.describe Alert do
   describe 'validations' do
     before { fixtures.event('visited site') }
 
-    let(:valid_filter_definition) do
+    let(:custom_filter) do
       {
         type: 'and',
         operands: [
@@ -29,10 +29,12 @@ RSpec.describe Alert do
 
     it { expect(subject).to validate_presence_of(:name) }
 
-    it { expect(subject).to validate_inclusion_of(:type).in_array(%w[segment custom score activation_rate]).with_message('must be one of "segment", "custom", "score", "activation_rate"') }
+    it { expect(subject).to validate_inclusion_of(:type).in_array(%w[segment custom score activation_rate new_user new_account]).with_message('must be one of "segment", "custom", "score", "activation_rate", "new_user", "new_account"') }
     it { expect(subject).to validate_inclusion_of(:channel).in_array(%w[slack]).with_message('must be one of "slack"') }
     it { expect(subject).to validate_inclusion_of(:frequency).in_array(%w[realtime daily]).with_message('must be one of "realtime", "daily"') }
     it { expect(subject).to validate_inclusion_of(:scope).in_array(%w[user account]).with_message('must be one of "user", "account"') }
+
+    it { expect(subject).to validate_inclusion_of(:new_user_action).in_array(%w[signed_up joined_account]).with_message('must be one of "signed_up", "joined_account"') }
 
     context 'when type is custom' do
       subject { Alert.create(params) }
@@ -48,7 +50,7 @@ RSpec.describe Alert do
           slack_channel_id: '12345',
           frequency: 'realtime',
           scope: 'user',
-          filter_definition: valid_filter_definition
+          custom_filter: custom_filter
         }
       end
 
@@ -61,39 +63,39 @@ RSpec.describe Alert do
       end
 
       context 'when a filter is not present' do
-        let(:params) { valid_params.merge(filter_definition: nil) }
+        let(:params) { valid_params.merge(custom_filter: nil) }
 
         it 'is invalid' do
           expect(subject).to be_invalid
-          expect(subject.errors.full_messages).to eq ["Filter definition can't be blank"]
+          expect(subject.errors.full_messages).to eq ["Custom filter can't be blank"]
         end
       end
 
       context 'when a filter is present' do
         context 'when the filter is not a valid filter tree' do
-          let(:params) { valid_params.merge(filter_definition: {type: 'hmm'}) }
+          let(:params) { valid_params.merge(custom_filter: {type: 'hmm'}) }
 
           it 'is invalid' do
             expect(subject).to be_invalid
-            expect(subject.errors.full_messages.first).to start_with "Filter definition is invalid: Type must be one of "
+            expect(subject.errors.full_messages.first).to start_with "Custom filter is invalid: Type must be one of "
           end
         end
 
         context 'when the root of the filter tree is not a logical operator' do
-          let(:params) { valid_params.merge(filter_definition: valid_filter_definition[:operands].first) }
+          let(:params) { valid_params.merge(custom_filter: custom_filter[:operands].first) }
 
           it 'is invalid' do
             expect(subject).to be_invalid
-            expect(subject.errors.full_messages.first).to eq 'Filter definition is invalid: root node must be a logical operator'
+            expect(subject.errors.full_messages.first).to eq 'Custom filter is invalid: root node must be a logical operator (and/or)'
           end
         end
 
         context 'when the filter is invalid JSON' do
-          let(:params) { valid_params.merge(filter_definition: '{{') }
+          let(:params) { valid_params.merge(custom_filter: '{{') }
 
           it 'is invalid' do
             expect(subject).to be_invalid
-            expect(subject.errors.full_messages).to eq ['Filter definition is not a JSON object']
+            expect(subject.errors.full_messages).to eq ['Custom filter is not a JSON object']
           end
         end
       end
@@ -124,6 +126,24 @@ RSpec.describe Alert do
         it 'is invalid' do
           expect(subject).to be_invalid
           expect(subject.errors.full_messages).to eq ['Connection authorization is not a valid Slack authorization']
+        end
+      end
+
+      context 'when the score is missing' do
+        let(:params) { valid_params.merge(score: nil) }
+
+        it 'is invalid' do
+          expect(subject).to be_invalid
+          expect(subject.errors.full_messages).to include "Score can't be blank"
+        end
+      end
+
+      context 'when the score does not exist' do
+        let(:params) { valid_params.merge(score_id: 9999) }
+
+        it 'is invalid' do
+          expect(subject).to be_invalid
+          expect(subject.errors.full_messages).to include "Score can't be blank"
         end
       end
     end
@@ -189,18 +209,31 @@ RSpec.describe Alert do
           expect(subject.errors.full_messages).to eq ["Score is invalid", "Segment is invalid", "Connection authorization is invalid"]
         end
       end
+
+      context 'when the score is missing' do
+        let(:params) { valid_params.merge(score: nil) }
+
+        it 'is invalid' do
+          expect(subject).to be_invalid
+          expect(subject.errors.full_messages).to include "Score can't be blank"
+        end
+      end
+
+      context 'when the score does not exist' do
+        let(:params) { valid_params.merge(score_id: 9999) }
+
+        it 'is invalid' do
+          expect(subject).to be_invalid
+          expect(subject.errors.full_messages).to include "Score can't be blank"
+        end
+      end
     end
 
     context 'when type is activation' do
       subject { Alert.create(params) }
 
-      let(:valid_filter_definition) do
-        {
-          type: 'and',
-          operands: [
-            {type: 'activation_rate'}
-          ]
-        }
+      let(:activation_filter) do
+        {type: 'activation_rate'}
       end
 
       let(:valid_params) do
@@ -215,7 +248,7 @@ RSpec.describe Alert do
           slack_channel_id: '12345',
           frequency: 'realtime',
           scope: 'user',
-          filter_definition: valid_filter_definition
+          activation_filter: activation_filter
         }
       end
 
@@ -254,39 +287,21 @@ RSpec.describe Alert do
         end
       end
 
-      context 'when the filter definition is missing' do
-        let(:params) { valid_params.merge(filter_definition: nil) }
+      context 'when the activation filter is missing' do
+        let(:params) { valid_params.merge(activation_filter: nil) }
 
         it 'is invalid' do
           expect(subject).to be_invalid
-          expect(subject.errors.full_messages).to eq ["Filter definition can't be blank"]
+          expect(subject.errors.full_messages).to eq ["Activation filter can't be blank"]
         end
       end
 
-      context 'when the filter is not a logical operator' do
-        let(:params) { valid_params.merge(filter_definition: {type: 'event', event: 'visited site'}) }
+      context 'when the activation filter is not the correct type' do
+        let(:params) { valid_params.merge(activation_filter: {type: 'event', event: 'visited site'}) }
 
         it 'is invalid' do
           expect(subject).to be_invalid
-          expect(subject.errors.full_messages).to eq ["Filter definition is invalid: root node must be a logical operator"]
-        end
-      end
-
-      context 'when the filter is not a conjunction' do
-        let(:params) { valid_params.merge(filter_definition: {type: 'or', operands: [{type: 'event', event: 'visited site'}]}) }
-
-        it 'is invalid' do
-          expect(subject).to be_invalid
-          expect(subject.errors.full_messages).to eq ["Filter definition is invalid: root node must be a conjunction for the activation_rate alert type"]
-        end
-      end
-
-      context 'when the filter does not have an activation_rate filter as the first operand' do
-        let(:params) { valid_params.merge(filter_definition: {type: 'and', operands: [{type: 'event', event: 'visited site'}]}) }
-
-        it 'is invalid' do
-          expect(subject).to be_invalid
-          expect(subject.errors.full_messages).to eq ["Filter definition is invalid: root node must have an activation rate filter as the first operand"]
+          expect(subject.errors.full_messages).to eq ['Activation filter is invalid: type must be "activation_rate"']
         end
       end
 
@@ -298,18 +313,31 @@ RSpec.describe Alert do
           expect(subject.errors.full_messages).to eq ["Score is invalid", "Activation is invalid", "Connection authorization is invalid"]
         end
       end
+
+      context 'when the score is missing' do
+        let(:params) { valid_params.merge(score: nil) }
+
+        it 'is invalid' do
+          expect(subject).to be_invalid
+          expect(subject.errors.full_messages).to include "Score can't be blank"
+        end
+      end
+
+      context 'when the score does not exist' do
+        let(:params) { valid_params.merge(score_id: 9999) }
+
+        it 'is invalid' do
+          expect(subject).to be_invalid
+          expect(subject.errors.full_messages).to include "Score can't be blank"
+        end
+      end
     end
 
     context 'when type is score' do
       subject { Alert.create(params) }
 
-      let(:valid_filter_definition) do
-        {
-          type: 'and',
-          operands: [
-            {type: filter_type, score_id: score.id, comparisonMode: 'greater_than', comparisonString: '10'}
-          ]
-        }
+      let(:score_filter) do
+        {type: filter_type, score_id: score.id, comparisonMode: 'greater_than', comparisonString: '10'}
       end
 
       let(:filter_type) { 'score' }
@@ -325,7 +353,7 @@ RSpec.describe Alert do
           slack_channel_id: '12345',
           frequency: 'realtime',
           scope: 'user',
-          filter_definition: valid_filter_definition
+          score_filter: score_filter
         }
       end
 
@@ -354,61 +382,121 @@ RSpec.describe Alert do
 
         it 'is invalid' do
           expect(subject).to be_invalid
-          expect(subject.errors.full_messages).to include "Score must exist"
+          expect(subject.errors.full_messages).to include "Score can't be blank"
         end
       end
 
       context 'when the score does not exist' do
-        let(:params) { valid_params.merge(activation: nil, score_id: 9999) }
+        let(:params) { valid_params.merge(score_id: 9999) }
 
         it 'is invalid' do
           expect(subject).to be_invalid
-          expect(subject.errors.full_messages).to include "Score must exist"
+          expect(subject.errors.full_messages).to include "Score can't be blank"
         end
       end
 
-      context 'when the filter definition is missing' do
-        let(:params) { valid_params.merge(filter_definition: nil) }
+      context 'when the score filter is missing' do
+        let(:params) { valid_params.merge(score_filter: nil) }
 
         it 'is invalid' do
           expect(subject).to be_invalid
-          expect(subject.errors.full_messages).to eq ["Filter definition can't be blank"]
+          expect(subject.errors.full_messages).to eq ["Score filter can't be blank"]
         end
       end
 
-      context 'when the filter is not a logical operator' do
-        let(:params) { valid_params.merge(filter_definition: {type: 'event', event: 'visited site'}) }
+      context 'when the score filter is an incorrect type' do
+        let(:params) { valid_params.merge(score_filter: {type: 'event', event: 'visited site'}) }
 
         it 'is invalid' do
           expect(subject).to be_invalid
-          expect(subject.errors.full_messages).to eq ["Filter definition is invalid: root node must be a logical operator"]
+          expect(subject.errors.full_messages).to eq ['Score filter is invalid: type must be "score" or "score_trend"']
         end
       end
 
-      context 'when the filter is not a conjunction' do
-        let(:params) { valid_params.merge(filter_definition: {type: 'or', operands: [{type: 'event', event: 'visited site'}]}) }
-
-        it 'is invalid' do
-          expect(subject).to be_invalid
-          expect(subject.errors.full_messages).to eq ["Filter definition is invalid: root node must be a conjunction for the score alert type"]
-        end
-      end
-
-      context 'when the filter does not have an score/score_trend filter as the first operand' do
-        let(:params) { valid_params.merge(filter_definition: {type: 'and', operands: [{type: 'event', event: 'visited site'}]}) }
-
-        it 'is invalid' do
-          expect(subject).to be_invalid
-          expect(subject.errors.full_messages).to eq ["Filter definition is invalid: root node must have a score or score trend filter as the first operand"]
-        end
-      end
-
-      context 'when the activation is not part of the product' do
+      context 'when the score is not part of the product' do
         let(:params) { valid_params.merge(score: create(:score)) }
 
         it 'is invalid' do
           expect(subject).to be_invalid
           expect(subject.errors.full_messages).to eq ["Score is invalid"]
+        end
+      end
+    end
+
+    context 'when type is new_user' do
+      subject { Alert.create(params) }
+
+      let(:valid_params) do
+        {
+          product: product,
+          connection_authorization: connection_authorization,
+          name: 'New user alert',
+          type: 'new_user',
+          new_user_action: 'signed_up',
+          channel: 'slack',
+          slack_channel_id: '12345',
+          frequency: 'realtime',
+          scope: 'user'
+        }
+      end
+
+      context 'when the alert is valid' do
+        let(:params) { valid_params }
+
+        it 'is valid' do
+          expect(subject).to be_valid
+        end
+      end
+
+      context 'when the scope is invalid' do
+        let(:params) { valid_params.merge(scope: 'account') }
+
+        it 'is invalid' do
+          expect(subject).to be_invalid
+          expect(subject.errors.full_messages).to eq ['Scope must be "user" for the new_user alert type']
+        end
+      end
+
+      context 'when new_user_action is missing' do
+        let(:params) { valid_params.merge(new_user_action: nil) }
+
+        it 'is invalid' do
+          expect(subject).to be_invalid
+          expect(subject.errors.full_messages).to eq ["New user action can't be blank"]
+        end
+      end
+    end
+
+    context 'when type is new_account' do
+      subject { Alert.create(params) }
+
+      let(:valid_params) do
+        {
+          product: product,
+          connection_authorization: connection_authorization,
+          name: 'New account alert',
+          type: 'new_account',
+          channel: 'slack',
+          slack_channel_id: '12345',
+          frequency: 'realtime',
+          scope: 'account'
+        }
+      end
+
+      context 'when the alert is valid' do
+        let(:params) { valid_params }
+
+        it 'is valid' do
+          expect(subject).to be_valid
+        end
+      end
+
+      context 'when the scope is invalid' do
+        let(:params) { valid_params.merge(scope: 'user') }
+
+        it 'is invalid' do
+          expect(subject).to be_invalid
+          expect(subject.errors.full_messages).to eq ['Scope must be "account" for the new_account alert type']
         end
       end
     end

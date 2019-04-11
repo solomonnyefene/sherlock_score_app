@@ -3,6 +3,31 @@ module App
     load_resource :product, parent: true
     load_resource :alert
 
+    FILTER_FIELDS = %i[custom_filter score_filter activation_filter].freeze
+
+    EXAMPLE_USERS = [
+      {
+        id: 1,
+        name: 'Example user',
+        score: 0.235,
+        score_change: 0.111,
+        email: 'abc@example.com',
+        group_name: 'Example account',
+        group_id: 2
+      }
+    ].freeze
+
+    EXAMPLE_ACCOUNTS = [
+      {
+        id: 1,
+        name: 'Example account',
+        score: 0.235,
+        score_change: 0.111,
+        total_users: 5,
+        active_users: 3
+      }
+    ].freeze
+
     def index
       authorize! :read, @product
 
@@ -22,6 +47,24 @@ module App
         @alert.save
 
         RefreshAlertWorker.perform_async(@alert.id)
+      end
+    end
+
+    def preview
+      alert = Alert.new(**create_params.to_h.symbolize_keys)
+
+      authorize! :create, alert
+
+      if alert.invalid?
+        render_error status: 400, messages: alert.errors.full_messages
+      else
+        formatter = Alerts::SlackFormatter.new(alert, ENV['APP_ROOT'])
+
+        subjects = alert.scope == 'user' ? EXAMPLE_USERS : EXAMPLE_ACCOUNTS
+
+        messages = formatter.format_messages(subjects)
+
+        render json: { message: messages.first }, status: :ok
       end
     end
 
@@ -64,9 +107,11 @@ module App
         :scope
       )
 
-      if params[:filter_definition]
-        # bypass key whitelisting, as the filter trees are nested recursively
-        whitelisted_params.merge!(filter_definition: params.require(:filter_definition).permit!)
+      FILTER_FIELDS.each do |field|
+        if params[field]
+          # bypass key whitelisting, as filters are nested recursively
+          whitelisted_params.merge!({ field => params.require(field).permit! })
+        end
       end
 
       whitelisted_params.merge(

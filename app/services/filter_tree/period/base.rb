@@ -5,7 +5,7 @@ module FilterTree
 
       TYPES = %w(before after between on preset).freeze
       PRESETS = %w(today yesterday this_month_to_date ever score_lookback).freeze
-      LAST_X_DAYS = /\Alast_(\d+)_days\z/i
+      LAST_X_DAYS = /\Alast_(\d+)_days/i
       ALL_PRESETS = PRESETS + [LAST_X_DAYS]
       REQUIRES_DATE = %w(before after between on).freeze
       DATE_WITHOUT_TIME = /\A\d{4}-\d{2}-\d{2}\z/

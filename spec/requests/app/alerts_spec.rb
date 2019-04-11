@@ -3,12 +3,14 @@ require 'rails_helper'
 RSpec.describe '/app/products/:product_id/alerts' do
   let(:json) { Oj.load(response.body, symbol_keys: true) }
 
+  let(:app_root) { ENV['APP_ROOT'] }
+
   let!(:visited_site) { fixtures.event('visited site', 1) }
 
   let!(:user) { create(:user, :registered) }
   let(:product) { user.products.first }
-  let(:score) { create(:score, product: product) }
-  let(:segment) { create(:segment, product: product, score: score, scope: 'user') }
+  let(:score) { create(:score, name: 'My score', product: product) }
+  let(:segment) { create(:segment, product: product, score: score, scope: scope) }
   let(:activation) { create(:activation, score: score) }
   let(:connection_authorization) { create(:connection_authorization, product: product, integration: 'slack') }
 
@@ -22,12 +24,14 @@ RSpec.describe '/app/products/:product_id/alerts' do
       segment: segment,
       name: 'My Alert',
       type: 'segment',
-      scope: 'user',
+      scope: scope,
       slack_channel_id: '12345',
       refreshed_at: Time.now,
       delivered_at: Time.now
     )
   end
+
+  let(:scope) { 'user' }
 
   context 'when signed in' do
     before { sign_in(user) }
@@ -52,7 +56,9 @@ RSpec.describe '/app/products/:product_id/alerts' do
           slack_channel_id: '12345',
           frequency: 'realtime',
           scope: 'user',
-          filter_definition: nil
+          custom_filter: nil,
+          activation_filter: nil,
+          score_filter: nil
         )
       end
     end
@@ -76,7 +82,9 @@ RSpec.describe '/app/products/:product_id/alerts' do
           slack_channel_id: '12345',
           frequency: 'realtime',
           scope: 'user',
-          filter_definition: nil
+          custom_filter: nil,
+          activation_filter: nil,
+          score_filter: nil
         )
       end
     end
@@ -132,7 +140,7 @@ RSpec.describe '/app/products/:product_id/alerts' do
 
       context 'when adding a filter definition' do
         before do
-          put "#{prefix}/alerts/#{alert.id}", params: { name: 'Cool alert', filter_definition: filter }
+          put "#{prefix}/alerts/#{alert.id}", params: { name: 'Cool alert', custom_filter: filter }
         end
 
         context 'when the filter is valid' do
@@ -142,7 +150,7 @@ RSpec.describe '/app/products/:product_id/alerts' do
 
           it 'works' do
             expect(response.status).to eq 200
-            expect(alert.reload.filter_definition&.deep_symbolize_keys).to eq filter
+            expect(alert.reload.custom_filter&.deep_symbolize_keys).to eq filter
           end
         end
 
@@ -153,7 +161,7 @@ RSpec.describe '/app/products/:product_id/alerts' do
 
           it 'fails' do
             expect(response.status).to eq 400
-            expect(json).to eq(status: 400, messages: ['Filter definition is invalid: root node must be a logical operator'])
+            expect(json).to eq(status: 400, messages: ['Custom filter is invalid: root node must be a logical operator (and/or)'])
             expect(alert.reload.name).to eq 'My Alert'
           end
         end
@@ -166,6 +174,80 @@ RSpec.describe '/app/products/:product_id/alerts' do
 
         expect(response.status).to eq 200
         expect { alert.reload }.to raise_error ActiveRecord::RecordNotFound
+      end
+    end
+
+    context 'preview' do
+      let(:params) do
+        {
+          score_id: score.id,
+          connection_authorization_id: connection_authorization.id,
+          segment_id: segment.id,
+          type: 'segment',
+          name: 'Best alert',
+          scope: scope,
+          channel: 'slack',
+          slack_channel_id: '12345',
+          frequency: 'realtime'
+        }
+      end
+
+      context 'when the alert is user-scoped' do
+        let(:scope) { 'user' }
+
+        it 'renders' do
+          post "#{prefix}/alerts/preview", params: params
+
+          expect(response.status).to eq 200
+
+          expect(json).to eq(
+            message: {
+              text: "<#{app_root}/scores/#{score.id}/users/1|Example user> entered segment *My Custom Segment* (My score)",
+              attachments: [
+                {
+                  fallback: 'Upgrade your Slack client to use messages like these.',
+                  color: '#3686E6',
+                  text: [
+                    '*User score:* 23.5 (⬆︎11.1 vs 7d ago)',
+                    '*Email address:* abc@example.com',
+                    "*Account name:* <#{app_root}/scores/#{score.id}/accounts/2|Example account>"
+                  ].join("\n"),
+                  mrkdwn: true,
+                  mrkdwn_in: %w[text]
+                }
+              ]
+            }
+          )
+        end
+      end
+
+      context 'when the alert is account-scoped' do
+        let(:scope) { 'account' }
+
+        it 'renders' do
+          post "#{prefix}/alerts/preview", params: params
+
+          expect(response.status).to eq 200
+
+          expect(json).to eq(
+            message: {
+              text: "<#{app_root}/scores/#{score.id}/accounts/1|Example account> entered segment *My Custom Segment* (My score)",
+              attachments: [
+                {
+                  fallback: 'Upgrade your Slack client to use messages like these.',
+                  color: '#3686E6',
+                  text: [
+                    '*Account score:* 23.5 (⬆︎11.1 vs 7d ago)',
+                    '*Active users:* 3',
+                    '*Total users:* 5',
+                  ].join("\n"),
+                  mrkdwn: true,
+                  mrkdwn_in: %w[text]
+                }
+              ]
+            }
+          )
+        end
       end
     end
   end

@@ -25,9 +25,12 @@ module FilterTree
       group_trait: 'FilterTree::GroupTraitFilter',
       count: 'FilterTree::CountFilter',
       activation_rate: 'FilterTree::ActivationRateFilter',
+      account_member: 'FilterTree::AccountMemberFilter'
     }.freeze
 
-    FILTER_TYPES = FILTERS.keys.map(&:to_s).freeze
+    INTERNAL_FILTER_TYPES = %w[account_member].freeze
+
+    FILTER_TYPES = (FILTERS.keys.map(&:to_s) - INTERNAL_FILTER_TYPES).freeze
 
     attr_reader :scope, :type, :date_range_input, :negate, :profile_id, :timezone
 

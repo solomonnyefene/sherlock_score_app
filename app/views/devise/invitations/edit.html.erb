@@ -69,14 +69,10 @@
           createdAt: '<%= user&.created_at&.iso8601 %>'
         };
 
-        // TODO Remove console log after initial validation on production
-        console.log('Identifying user', email, userTraits);
         analytics.identify(email, userTraits);
 
         if(groupId) {
           var groupTraits = { 'Account Name': companyName };
-          // TODO Remove console log after initial validation on production
-          console.log('Identifying group', groupId, groupTraits);
           analytics.group(groupId, groupTraits);
         } else {
           console.log('Unable to get group id.');

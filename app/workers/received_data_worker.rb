@@ -20,7 +20,11 @@ class ReceivedDataWorker
 
       InternalSegmentTracker.received_data(account.users.pluck(:email))
 
-      account.update(received_data: true, integrated_segment: true)
+      account.update(
+        received_data: true,
+        received_data_at: Time.now,
+        integrated_segment: true
+      )
     end
   end
 end

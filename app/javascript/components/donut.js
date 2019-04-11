@@ -93,6 +93,7 @@ const Donut = ({
   percent,
   text,
   radius = 125,
+  padding = 0,
   strokeWidth = 20,
   showNum = true,
   fillColor = null,
@@ -115,8 +116,8 @@ const Donut = ({
       outerRadius={radius}
     />
   )
-  
-  const size = (radius * 2) + 10;
+
+  const size = (radius * 2) + padding;
 
   if (!topLabel && bottomLabel) {
     const numY = radius * .85;
