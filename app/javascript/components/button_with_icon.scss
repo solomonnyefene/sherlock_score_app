@@ -4,13 +4,12 @@
   position: relative;
   display: flex;
   align-items: center;
-  background: $primaryButton;
-  color: $primaryButtonText;
   border: none;
   border-radius: 3px;
   padding: 10px 20px;
   min-width: 125px;
   font-size: 14px;
+  min-height: 45px;
   cursor: pointer;
 
   .tooltipBtn {
@@ -48,4 +47,31 @@
 .disabled {
   cursor: not-allowed;
   background: $disabledPrimaryButton;
+}
+
+
+.primary {
+  color: black;
+  background-color: $passive;
+}
+
+.second {
+  background: $primaryButton;
+  color: $primaryButtonText;
+}
+
+.outline {
+  background-color: $white;
+  color: $lightTextColor;
+  border: 1px solid $lightTextColor;
+}
+
+.normal {
+  background-color: inherit;
+  color: $lightTextColor;
+  min-width: auto;
+
+  &:hover {
+    text-decoration: underline;
+  }
 }

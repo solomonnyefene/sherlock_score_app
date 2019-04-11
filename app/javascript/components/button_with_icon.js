@@ -5,10 +5,19 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import TooltipButton from 'components/core/tooltip_button';
 import styles from 'components/button_with_icon.scss';
 
-const ButtonWithIcon = ({children, className, disabled, tooltip, icon, text, ...props}) => {
+export const VARIENTY_BUTTON = {
+  outline: 'outline',
+  primary: 'primary',
+  second: 'second',
+  danger: 'danger',
+}
+
+const ButtonWithIcon = ({children, className, disabled, tooltip, icon, text, varienty, ...props}) => {
   const classes = classnames(styles.button, className, {
     [styles.disabled]: disabled,
+    [styles[varienty]]: true
   });
+
   const style = {
     justifyContent: icon ? 'flex-start' : 'center',
   }
