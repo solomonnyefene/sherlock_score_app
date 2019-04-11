@@ -29,6 +29,7 @@ RSpec.describe Refreshers::Alert do
   let!(:user1) { fixtures.user('123', 1).profiles(score.id) }
   let!(:user2) { fixtures.user('456', 2).profiles(score.id) }
   let!(:user3) { fixtures.user('789', 3).profiles(score.id) }
+  let!(:user4) { fixtures.user('012', 4).profiles(score.id) }
 
   context 'when the alert type = segment' do
     let(:segment) { create(:segment, score: score, product: product, filter_definition: segment_filter, scope: scope) }
@@ -391,6 +392,133 @@ RSpec.describe Refreshers::Alert do
           expect(alert_history).to eq [
             { alert_id: alert.id, subject_id: 2, event: 'entry', start_timestamp: refreshed_at.to_i, end_timestamp: now.to_i },
             { alert_id: alert.id, subject_id: 3, event: 'exit', start_timestamp: refreshed_at.to_i, end_timestamp: now.to_i }
+          ]
+        end
+      end
+    end
+  end
+
+  context 'when the alert type = new_user' do
+    let(:scope) { 'user' }
+
+    let!(:alert) do
+      create(
+        :alert,
+        name: 'New user alert',
+        product: product,
+        type: 'new_user',
+        scope: 'user',
+        new_user_action: new_user_action,
+        frequency: 'realtime',
+        channel: 'slack',
+        connection_authorization: connection_authorization,
+        slack_channel_id: '12345',
+        refreshed_at: refreshed_at
+      )
+    end
+
+    let(:new_user_action) { 'signed_up' }
+
+    let(:refreshed_at) { now - 1.day }
+
+    context 'when people match the filter' do
+      let(:today) { Time.now.utc.iso8601 }
+
+      before do
+        user1.traits(created_at: today)
+        user3.traits(created_at: today)
+      end
+
+      context 'when there were subjects previously' do
+        before do
+          fixtures.insert(
+            :alert_current_subjects,
+            { alert_id: alert.id, subject_id: 1 },
+            { alert_id: alert.id, subject_id: 2 }
+          )
+        end
+
+        it 'populates current and previous subjects' do
+          subject
+
+          expect(alert_current_subjects).to eq [[alert.id, 1], [alert.id, 3]]
+          expect(alert_previous_subjects).to eq [[alert.id, 1], [alert.id, 2]]
+        end
+
+        it 'adds entries to the history table' do
+          subject
+
+          expect(alert_history).to eq [
+            { alert_id: alert.id, subject_id: 3, event: 'entry', start_timestamp: refreshed_at.to_i, end_timestamp: now.to_i },
+            { alert_id: alert.id, subject_id: 2, event: 'exit', start_timestamp: refreshed_at.to_i, end_timestamp: now.to_i },
+          ]
+        end
+      end
+    end
+  end
+
+  context 'when the alert type = new_account' do
+    let(:scope) { 'user' }
+
+    let!(:alert) do
+      create(
+        :alert,
+        name: 'New account alert',
+        product: product,
+        type: 'new_account',
+        scope: 'account',
+        frequency: 'realtime',
+        channel: 'slack',
+        connection_authorization: connection_authorization,
+        slack_channel_id: '12345',
+        refreshed_at: refreshed_at
+      )
+    end
+
+    let(:refreshed_at) { now - 1.day }
+
+    context 'when accounts match the filter' do
+      let(:today) { Time.now.utc.iso8601 }
+      let(:yesterday) { (Time.now.utc - 1.day).iso8601 }
+
+      let!(:group1) { fixtures.group('abc', 1).users(user1) }
+      let!(:group2) { fixtures.group('def', 2).users(user2, user3) }
+      let!(:group3) { fixtures.group('xyz', 3).users(user4) }
+
+      before do
+        # group1 has an explicit created_at trait
+        group1.traits(created_at: today)
+
+        # group2 has no explicit trait, but one of its users signed up yesterday, hence assume it was created yesterday
+        user2.traits(created_at: yesterday)
+        user3.traits(created_at: today)
+
+        # group3 has no explicit trait, but its only user was created today, hence assume it was created today
+        user4.traits(created_at: today)
+      end
+
+      context 'when there were subjects previously' do
+        before do
+          fixtures.insert(
+            :alert_current_subjects,
+            { alert_id: alert.id, subject_id: 1 },
+            { alert_id: alert.id, subject_id: 2 }
+          )
+        end
+
+        it 'populates current and previous subjects' do
+          subject
+
+          expect(alert_current_subjects).to eq [[alert.id, 1], [alert.id, 3]]
+          expect(alert_previous_subjects).to eq [[alert.id, 1], [alert.id, 2]]
+        end
+
+        it 'adds entries to the history table' do
+          subject
+
+          expect(alert_history).to eq [
+            { alert_id: alert.id, subject_id: 3, event: 'entry', start_timestamp: refreshed_at.to_i, end_timestamp: now.to_i },
+            { alert_id: alert.id, subject_id: 2, event: 'exit', start_timestamp: refreshed_at.to_i, end_timestamp: now.to_i },
           ]
         end
       end
