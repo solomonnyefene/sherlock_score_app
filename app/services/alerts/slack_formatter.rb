@@ -31,10 +31,15 @@ module Alerts
       end
     end
 
+    def match_new?
+      @alert.type == 'new_user' || @alert.type == 'new_account'
+    end
+
     def format_daily_message(subjects)
+      qualifier = match_new? ? ' new' : ''
       [
         {
-          text: "#{subjects.length} #{@alert.scope.pluralize(subjects.length)} #{banner}",
+          text: "#{subjects.length}#{qualifier} #{@alert.scope.pluralize(subjects.length)} #{banner}",
           attachments: [subject_list_attachment(subjects)]
         }
       ]
@@ -143,7 +148,11 @@ module Alerts
 
       def subject_list_attachment(subjects)
         lines = subjects.map do |subject|
-          "#{subject_link(subject)}'s score: #{score_summary(subject)}"
+          if match_new?
+            subject_link(subject)
+          else
+            "#{subject_link(subject)}'s score: #{score_summary(subject)}"
+          end
         end
 
         attachment(lines)

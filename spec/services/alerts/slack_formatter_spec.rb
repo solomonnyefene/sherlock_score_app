@@ -683,14 +683,14 @@ RSpec.describe Alerts::SlackFormatter do
         it 'formats the messages' do
           expect(subject).to eq [
             {
-              text: "2 accounts signed up",
+              text: "2 new accounts signed up",
               attachments: [
                 {
                   fallback: 'Upgrade your Slack client to use messages like these.',
                   color: '#3686E6',
                   text: [
-                    "<https://app.sherlockscore.com/scores/#{score.id}/accounts/23|Foo>'s score: 25.0 (⬆︎0.0 vs 7d ago)",
-                    "<https://app.sherlockscore.com/scores/#{score.id}/accounts/45|2>'s score: 37.5 (⬆︎12.5 vs 7d ago)",
+                    "<https://app.sherlockscore.com/scores/#{score.id}/accounts/23|Foo>",
+                    "<https://app.sherlockscore.com/scores/#{score.id}/accounts/45|2>"
                   ].join("\n"),
                   mrkdwn: true,
                   mrkdwn_in: %w[text],
