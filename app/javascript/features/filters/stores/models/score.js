@@ -10,6 +10,7 @@ import ScoresStore from 'features/score/stores/stores';
 
 class Score extends Model {
   @observable negate = false;
+  @observable compareTo = null;
   @observable comparisonMode = DEFAULT_SCORE_FILTER_COMPARISON_MODE;
   @observable comparisonString = DEFAULT_NUMERIC_COMPARISON_STRING;
   @observable comparisonRangeMin;
@@ -29,6 +30,7 @@ class Score extends Model {
   @computed get isValid () {
     return (
       this.hasValidNegate &&
+      this.hasValidCompareTo &&
       this.hasValidComparisonMode &&
       this.hasValidComparisonString &&
       this.hasValidComparisonRange &&
@@ -80,6 +82,10 @@ class Score extends Model {
     return isBoolean(this.negate);
   }
 
+  @computed get hasValidCompareTo () {
+    return this.compareTo === null || this.compareTo === 1 || this.compareTo === 7 || this.compareTo === 30;
+  }
+
   @computed get hasValidScoreId () {
     return isInteger(this.scoreId);
   }
@@ -107,6 +113,7 @@ class Score extends Model {
       negate: this.negate,
       comparison_mode: this.comparisonMode,
       score_id: this.scoreId,
+      compare_to: this.compareTo
     };
 
     if (this.requiresComparisonString) {
