@@ -62,7 +62,7 @@ RSpec.describe FilterTree::Period::Base do
 
         it 'is invalid' do
           expect(subject.errors.full_messages).to eq(
-            ['Preset must be one of "today", "yesterday", "this_month_to_date", "ever", "score_lookback", /\Alast_(\d+)_days\z/i']
+            ['Preset must be one of "today", "yesterday", "this_month_to_date", "ever", "score_lookback", /\Alast_(\d+)_days/i']
           )
         end
       end

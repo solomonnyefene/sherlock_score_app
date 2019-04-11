@@ -140,7 +140,7 @@ class Alert < ApplicationRecord
       {
         type: 'and',
         operands: [
-          signed_up_in_period('last_7_days'),
+          signed_up_in_period('last_7_days_including_today'),
           {
             type: 'account_member'
           }

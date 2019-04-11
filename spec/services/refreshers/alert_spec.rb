@@ -453,6 +453,29 @@ RSpec.describe Refreshers::Alert do
             { alert_id: alert.id, subject_id: 2, event: 'exit', start_timestamp: refreshed_at.to_i, end_timestamp: now.to_i },
           ]
         end
+
+        context 'when matching new users that joined an account' do
+          let(:new_user_action) { 'joined_account' }
+
+          before { fixtures.group('xyz').users(user3) }
+
+          it 'populates current and previous subjects' do
+            subject
+
+            expect(alert_current_subjects).to eq [[alert.id, 3]]
+            expect(alert_previous_subjects).to eq [[alert.id, 1], [alert.id, 2]]
+          end
+
+          it 'adds entries to the history table' do
+            subject
+
+            expect(alert_history).to eq [
+              { alert_id: alert.id, subject_id: 3, event: 'entry', start_timestamp: refreshed_at.to_i, end_timestamp: now.to_i },
+              { alert_id: alert.id, subject_id: 1, event: 'exit', start_timestamp: refreshed_at.to_i, end_timestamp: now.to_i },
+              { alert_id: alert.id, subject_id: 2, event: 'exit', start_timestamp: refreshed_at.to_i, end_timestamp: now.to_i },
+            ]
+          end
+        end
       end
     end
   end
