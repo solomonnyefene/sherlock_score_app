@@ -156,7 +156,13 @@ module Alerts
 
       def subject_list_attachment(subjects)
         lines = subjects.map do |subject|
-          if @alert.type == 'new_user' || @alert.type == 'new_account'
+          if @alert.type == 'new_user'
+            if @alert.new_user_action == 'joined_account'
+              "#{subject_link(subject)} joined #{subject_group_link(subject)}"
+            else
+              subject_link(subject)
+            end
+          elsif @alert.type == 'new_account'
             subject_link(subject)
           else
             "#{subject_link(subject)}'s score: #{score_summary(subject)}"
@@ -192,6 +198,14 @@ module Alerts
         url = "#{@app_root}/scores/#{@alert.score_id}/#{@alert.scope}s/#{subject[:id]}"
 
         "<#{url}|#{display_name(subject)}>"
+      end
+
+      def subject_group_link(subject)
+        return '_unknown_' unless subject[:group_id] && subject[:group_name]
+
+        url = "#{@app_root}/scores/#{@alert.score_id}/accounts/#{subject[:group_id]}"
+
+        "<#{url}|#{subject[:group_name]}>"
       end
 
       def display_name(subject)

@@ -615,6 +615,39 @@ RSpec.describe Alerts::SlackFormatter do
             ]
           end
         end
+
+        context 'when the action is joined_at' do
+          let(:new_user_action) { 'joined_account' }
+
+          it 'formats the messages' do
+            expect(subject).to eq [
+              {
+                text: "<https://app.sherlockscore.com/scores/#{score.id}/users/23|Foo> joined an account",
+                attachments: [
+                  {
+                    fallback: 'Upgrade your Slack client to use messages like these.',
+                    color: '#3686E6',
+                    text: '*User score:* 25.0 (⬆︎0.0 vs 7d ago)',
+                    mrkdwn: true,
+                    mrkdwn_in: %w[text],
+                  }
+                ]
+              },
+              {
+                text: "<https://app.sherlockscore.com/scores/#{score.id}/users/45|2> joined an account",
+                attachments: [
+                  {
+                    fallback: 'Upgrade your Slack client to use messages like these.',
+                    color: '#3686E6',
+                    text: '*User score:* 37.5 (⬆︎12.5 vs 7d ago)',
+                    mrkdwn: true,
+                    mrkdwn_in: %w[text],
+                  }
+                ]
+              },
+            ]
+          end
+        end
       end
     end
 
@@ -772,7 +805,9 @@ RSpec.describe Alerts::SlackFormatter do
             {
               id: 23,
               name: 'Foo',
-              score: 0.25
+              score: 0.25,
+              group_id: 88,
+              group_name: 'ACME'
             },
             {
               id: 45,
@@ -798,6 +833,30 @@ RSpec.describe Alerts::SlackFormatter do
                     text: [
                       "<https://app.sherlockscore.com/scores/#{score.id}/users/23|Foo>",
                       "<https://app.sherlockscore.com/scores/#{score.id}/users/45|2>"
+                    ].join("\n"),
+                    mrkdwn: true,
+                    mrkdwn_in: %w[text],
+                  }
+                ]
+              }
+            ]
+          end
+        end
+
+        context 'when matching users that joined an account' do
+          let(:new_user_action) { 'joined_account' }
+
+          it 'formats the messages' do
+            expect(subject).to eq [
+              {
+                text: "2 new users joined accounts",
+                attachments: [
+                  {
+                    fallback: 'Upgrade your Slack client to use messages like these.',
+                    color: '#3686E6',
+                    text: [
+                      "<https://app.sherlockscore.com/scores/#{score.id}/users/23|Foo> joined <https://app.sherlockscore.com/scores/#{score.id}/accounts/88|ACME>",
+                      "<https://app.sherlockscore.com/scores/#{score.id}/users/45|2> joined _unknown_"
                     ].join("\n"),
                     mrkdwn: true,
                     mrkdwn_in: %w[text],
