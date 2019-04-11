@@ -6,8 +6,6 @@
     'Account Status': '<%= @account&.tracking_status %>'
   };
 
-  // TODO Remove console log after initial validation on production
-  console.info('Identifying group (connect page)', groupId, groupTraits);
   if(groupId) {
     analytics.group(groupId, groupTraits);
   } else {

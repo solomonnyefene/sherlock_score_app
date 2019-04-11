@@ -10,9 +10,6 @@
       email: '<%= current_user&.email %>',
       created_at: '<%= current_user&.created_at&.iso8601 %>'
     };
-
-    // TODO Remove console log after initial validation on production
-    console.log('Intercom settings', window.intercomSettings);
   </script>
 <% end %>
 
@@ -39,9 +36,6 @@
     analytics.load('M5SQtfDNxT7xrpuaLP729MzkS1j6p6Zk');
     
     (function(){var w=window;var ic=w.Intercom;if(typeof ic==="function"){ic('reattach_activator');ic('update',intercomSettings);}else{var d=document;var i=function(){i.c(arguments)};i.q=[];i.c=function(args){i.q.push(args)};w.Intercom=i;function l(){var s=d.createElement('script');s.type='text/javascript';s.async=true;s.src='https://widget.intercom.io/widget/svl3ww4u';var x=d.getElementsByTagName('script')[0];x.parentNode.insertBefore(s,x);}if(w.attachEvent){w.attachEvent('onload',l);}else{w.addEventListener('load',l,false);}}})();
-    // TODO Remove console log after initial validation on production
-    console.log('Intercom loaded.');
-
     window['_fs_debug'] = false;
     window['_fs_host'] = 'fullstory.com';
     window['_fs_org'] = 'BDP89';
