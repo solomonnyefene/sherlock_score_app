@@ -67,7 +67,7 @@ export default ({ onSave }) => {
               <Button
                 key="save"
                 children={"Save and exit"}
-                className={detailsStyles.saveButton}
+                varienty="primary"
                 onClick={onSave}
               />
             </SectionContent>

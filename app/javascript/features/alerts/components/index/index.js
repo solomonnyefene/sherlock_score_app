@@ -6,7 +6,7 @@ import { withRouter } from 'react-router-dom';
 
 import styles from './index.scss';
 import Card from 'components/card';
-import Button from 'components/button';
+import Button from 'components/button_with_icon';
 import PageTitle from 'components/page_title';
 import PageHeader from 'components/page_header';
 import AlertsTable from 'features/alerts/containers/index/alerts_table';
@@ -91,7 +91,7 @@ class Index extends React.Component {
             <PageTitle value="Alerts" />
           }
           actions={[
-            <Button className={styles.newAlertButton} key="new" onClick={this.onClickNewAlert}>
+            <Button varienty="primary" key="new" onClick={this.onClickNewAlert}>
               + New alert
             </Button>
           ]}

@@ -2,10 +2,9 @@ import React, { useState } from 'react';
 import { useStateful, useBoolean, useInput } from 'react-hanger';
 import isNil from 'lodash/isNil';
 
-import { faPlayCircle, faPauseCircle } from 'start_up/FontAwesome';
+import { faPlayCircle, faPauseCircle,  } from 'start_up/FontAwesome';
 import some from 'lodash/some';
 import ErrorNotification from 'components/notification/error'
-import { ICONS } from 'components/core/icon'
 import { injectStores } from 'lib/stores';
 import Sidebar from 'features/alerts/components/show/sidebar'
 import PageTitle from 'components/page_title';
@@ -33,10 +32,9 @@ const STEPS = [
   },
 ];
 
-const Details = ({ id, alert = {}, scoresStore, saveAlert }) => {
+const Details = ({ id, alert = {}, scoresStore, saveAlert, isEdit = false, history }) => {
   const isNewAlert = id === 'new';
   const [hasError, setError] = useState(false)
-  const [isEdit, setIsEdit] = useState(isNewAlert)
   const alertTitle = useInput(alert.name);
 
   const initialScoreProfile = scoresStore.scores.items.find(
@@ -125,18 +123,33 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert }) => {
   }
 
   const onClickEditButton = () => {
-    setIsEdit(!isEdit)
+    history.push(`/alerts/${id}/edit`)
   }
 
-  const LiveButton = () => !isLive.value ?
+  const ReturnButton = () => isEdit ?
+    <Button
+      key="cancel"
+      text="Cancel"
+      varienty="normal"
+      onClick={() => history.push(isNewAlert ? `/alerts/` : `/alerts/${id}`)}
+    /> : <Button
+      key="back"
+      varienty="normal"
+      text="Back"
+      onClick={() => history.push('/alerts/')}
+    />
+
+
+  const LiveButton = () => !isLive ?
     <Button
       key="live"
+      varienty="second"
       icon={faPlayCircle}
       text="Set Live"
       onClick={onClickLiveButton}
     /> : <Button
       key="pause"
-      className={styles.pauseButton}
+      varienty="outline"
       icon={faPauseCircle}
       text="Pause"
       onClick={onClickLiveButton}
@@ -147,7 +160,7 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert }) => {
       <Button
         key="save"
         children={isNewAlert ? "Save and exit" : "Save changes"}
-        className={styles.saveButton}
+        varienty="primary"
         disabled={saveDisabled}
         onClick={save}
         tooltip={saveError}
@@ -155,7 +168,7 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert }) => {
     ) : (
       <Button
         key="edit"
-        className={styles.outlineButton}
+        varienty="outline"
         text="Edit alert"
         onClick={onClickEditButton}
       />
@@ -183,6 +196,7 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert }) => {
             />
           }
           actions={[
+            <ReturnButton />,
             !isNewAlert && !isEdit && <LiveButton />,
             <SaveButton />
           ]}
