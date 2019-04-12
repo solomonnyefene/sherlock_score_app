@@ -79,10 +79,19 @@ class Index extends React.Component {
 
   onClickNewAlert = () => {
     this.props.history.push('/alerts/new');
-  }
+  };
+
+  renderNewButton = () => (
+    <Button varienty="primary" key="new" onClick={this.onClickNewAlert}>
+      + New alert
+    </Button>
+  );
 
   render() {
-    const { loading } = this.props;
+    const {
+      alerts,
+      loading,
+    } = this.props;
 
     return (
       <div className={styles.container}>
@@ -91,17 +100,27 @@ class Index extends React.Component {
             <PageTitle value="Alerts" />
           }
           actions={[
-            <Button varienty="primary" key="new" onClick={this.onClickNewAlert}>
-              + New alert
-            </Button>
+            this.renderNewButton(),
           ]}
         />
         <div className={styles.content}>
           <Card className={styles.tableCard}>
-            <AlertsTable
-              data={this.mapAlerts()}
-              loading={loading}
-            />
+            {alerts.length ? (
+              <AlertsTable
+                data={this.mapAlerts()}
+                loading={loading}
+              />
+            ) : (
+              <div className={styles.emptyContainer}>
+                <div className={styles.title}>
+                  You don't have any alerts yet
+                </div>
+                <div className={styles.subtitle}>
+                  Get real-time and daily notifications on key events
+                </div>
+                { this.renderNewButton() }
+              </div>
+            )}
           </Card>
         </div>
       </div>
