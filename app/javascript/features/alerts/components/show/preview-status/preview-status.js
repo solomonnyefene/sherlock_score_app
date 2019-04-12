@@ -1,4 +1,7 @@
 import React from "react";
+import size from 'lodash/size';
+import every from 'lodash/every';
+
 import {
   StepBox,
   StepBoxHeader,
@@ -7,33 +10,85 @@ import {
   SectionContent
 } from "features/alerts/components/show/step";
 import styles from "./preview-status.scss";
-import detailsStyles from "../details.scss";
 import { Badge, BADGE_TYPES } from "components/page_title";
 import Button from "components/button_with_icon";
 import SlackMessagePreview from "./slack-preview";
 import useFecth, { method } from "util/hooks/useFecth";
 import { alertsPreviewPath } from "./../../../routes/helpers";
 
-export default ({ onSave, alert, isEdit, isNewAlert }) => {
+export default ({ alert, onSave, stepData, stepProgress }) => {
+  let isError;
+  let isLoading;
+  let slackMessage;
+
   const slackMessageData = {};
-  const [slackMessage, isLoading, isError] = useFecth(
-    {
-      method: method.POST,
-      payload: alert,
-      url: alertsPreviewPath()
-    },
-    slackMessageData
-  );
+  const showPreview = every(stepProgress, { value: true })
+    && every(stepData, step => Boolean(step && step.value && step.value.key));
+
+  console.log(stepData);
+
+  if (showPreview) {
+    const {
+      channel: {
+        value: {
+          key: channel,
+          slackChannel: {
+            value: slack_channel_id,
+          },
+          connectionAuthorizationId: connection_authorization_id,
+        },
+      },
+      frequency: {
+        value: {
+          key: frequency,
+        },
+      },
+      trigger: {
+        value: {
+          key: type,
+          segment: {
+            scope,
+            score_id,
+            id: segment_id,
+          },
+        },
+      },
+    } = stepData;
+
+    const payload = size(alert) > 0
+      ? alert
+      : {
+        name: 'preview alert',
+        type,
+        scope,
+        channel,
+        score_id,
+        frequency,
+        segment_id,
+        slack_channel_id,
+        filter_definition: null,
+        connection_authorization_id,
+      };
+
+    [slackMessage, isLoading, isError] = useFecth(
+      {
+        payload,
+        method: method.POST,
+        url: alertsPreviewPath()
+      },
+      slackMessageData
+    );
+  }
 
   return (
     <StepBox>
       <StepBoxHeader
         title="Preview & Status"
         number={4}
-        done={!isNewAlert || !isEdit}
+        done={showPreview}
       />
       <Section>
-        {isEdit ? (
+        {!showPreview ? (
           <SectionTitle>
             Almost there! Finish configuring your alert.
           </SectionTitle>
