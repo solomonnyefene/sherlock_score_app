@@ -1,3 +1,4 @@
+import Actions from './actions';
 import Blank from './blank';
 import Bold from './bold';
 import Company from './company';
@@ -15,6 +16,7 @@ import ScoreChange from './score_change';
 import AccountLink from './account_link';
 
 export {
+  Actions,
   Blank,
   Bold,
   Company,
