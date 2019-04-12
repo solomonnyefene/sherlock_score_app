@@ -10,9 +10,21 @@ import styles from "./preview-status.scss";
 import detailsStyles from "../details.scss";
 import { Badge, BADGE_TYPES } from "components/page_title";
 import Button from "components/button_with_icon";
-import AddToSlackButton from "features/alerts/assets/slack.svg";
+import SlackMessagePreview from "./slack-preview";
+import useFecth, { method } from "util/hooks/useFecth";
+import { alertsPreviewPath } from "./../../../routes/helpers";
 
-export default ({ onSave }) => {
+export default ({ onSave, alert }) => {
+  const slackMessageData = {};
+  const [slackMessage, isLoading, isError] = useFecth(
+    {
+      method: method.POST,
+      payload: alert,
+      url: alertsPreviewPath(),
+    },
+    slackMessageData
+  );
+
   return (
     <StepBox>
       <StepBoxHeader title="Preview & Status" number={4} done={true} />
@@ -21,32 +33,11 @@ export default ({ onSave }) => {
           <div>
             <SectionTitle>Slack Preview</SectionTitle>
             <SectionContent>
-              <div className={styles.boxPreview}>
-                <div>
-                  <figure className={styles.image}>
-                    <img src={AddToSlackButton} />
-                  </figure>
-                </div>
-                <div>
-                  <div className={styles.boxTitle}>
-                    <strong>Sherlock</strong>
-                    <span>
-                      BOT <time>8:10AM</time>
-                    </span>
-                  </div>
-                  <div className={styles.boxStatus}>
-                    <a href="#">[account names]</a>'s score
-                  </div>
-                  <div className={styles.boxLog}>
-                    {[1, 2, 3].map(e => (
-                      <div>
-                        <strong>Account score:</strong>{" "}
-                        <span>[account score]</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
+              {isLoading && <div>Loading...</div>}
+              {isError && <div>Error</div>}
+              {slackMessage && slackMessage.message && (
+                <SlackMessagePreview message={slackMessage.message} />
+              )}
             </SectionContent>
           </div>
           <div>

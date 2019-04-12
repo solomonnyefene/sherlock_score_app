@@ -224,7 +224,7 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, isEdit = false, histo
           />
 
           {
-            !isEdit && <PreviewStatus onSave={save} />
+            !isEdit && <PreviewStatus onSave={save} alert={alert} />
           }
         </div>
       </div>
