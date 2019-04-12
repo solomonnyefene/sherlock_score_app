@@ -11,7 +11,7 @@ export const BADGE_TYPES =
 {
   active: 'active',
   inactive: 'inactive',
-  inverted: 'inverted'
+  inverted: 'inverted',
 }
 
 

@@ -16,6 +16,24 @@ import SlackMessagePreview from "./slack-preview";
 import useFecth, { method } from "util/hooks/useFecth";
 import { alertsPreviewPath } from "./../../../routes/helpers";
 
+const renderBadge = alert => {
+  const type = size(alert) > 0
+    ? alert.live ? 'active' : 'inactive'
+    : 'inverted';
+
+  const text = size(alert) > 0
+    ? alert.live ? 'Live' : 'Paused'
+    : 'Draft';
+
+  return (
+    <Badge
+      text={text}
+      type={BADGE_TYPES[type]}
+      style={{ marginLeft: 10 }}
+    />
+  );
+};
+
 export default ({ alert, onSave, stepData, stepProgress }) => {
   let isError;
   let isLoading;
@@ -24,8 +42,6 @@ export default ({ alert, onSave, stepData, stepProgress }) => {
   const slackMessageData = {};
   const showPreview = every(stepProgress, { value: true })
     && every(stepData, step => Boolean(step && step.value && step.value.key));
-
-  console.log(stepData);
 
   if (showPreview) {
     const {
@@ -109,15 +125,11 @@ export default ({ alert, onSave, stepData, stepProgress }) => {
               <SectionContent>
                 <small>
                   <strong>This alert is currently</strong>
-                  <Badge
-                    style={{ marginLeft: 10 }}
-                    text="Live"
-                    type={BADGE_TYPES.active}
-                  />
+                  { renderBadge(alert) }
                 </small>
                 <p className={styles.text}>
                   When you save it, the alert will be updated to reflect your
-                  chnages.
+                  changes.
                 </p>
                 <Button
                   key="save"
