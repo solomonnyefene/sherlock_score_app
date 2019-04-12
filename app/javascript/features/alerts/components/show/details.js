@@ -93,7 +93,7 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, isEdit = false, histo
     const obj = { 
       score_id: trigger.scoreProfile.value,
       name: alertTitle.value,
-      live: isNil(toggleLive) ? isLive.value : toggleLive,
+      live: isNewAlert || (isNil(toggleLive) ? alert.live : toggleLive),
       type: trigger.key,
       channel: channel.key,
       frequency: frequency.key,
