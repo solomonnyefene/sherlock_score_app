@@ -1,8 +1,10 @@
 import React from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import Select from 'react-select';
-
+import { getIcon } from '../../../util';
+import triggerService from './trigger.service';
 import { injectStores } from 'lib/stores';
+import { IconText } from 'components/new_table/cells';
 import {
   Step,
   StepFlowSwitch,
@@ -64,7 +66,20 @@ const Trigger = ({ stepData, stepProgress, scoresStore, isEdit }) => {
     label: score.name,
   }));
 
-  const preview = <div>qweqwe</div>
+  if (!isEdit) {
+    triggerService[stepData.value.key](stepData, stepProgress)
+  }
+
+  const label = {
+    segment: `Entering a segment`,
+  }
+
+  const preview = <div>
+    <IconText
+      text={label[stepData.value.key]}
+      icon={<getIcon.Component type={stepData.value.key} />}
+    />
+  </div>
 
   return (
     <Step

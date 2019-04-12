@@ -250,10 +250,7 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit =
             stepData={steps.frequency}
             stepProgress={stepProgress.frequency}
           />
-
-          {
-            !isEdit && <PreviewStatus onSave={save} alert={alert} />
-          }
+          <PreviewStatus onSave={save} alert={alert} isNewAlert={isNewAlert} isEdit={isEdit} />
         </div>
       </div>
     </div>

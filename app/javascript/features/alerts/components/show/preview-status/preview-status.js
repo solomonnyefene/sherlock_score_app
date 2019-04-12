@@ -14,56 +14,66 @@ import SlackMessagePreview from "./slack-preview";
 import useFecth, { method } from "util/hooks/useFecth";
 import { alertsPreviewPath } from "./../../../routes/helpers";
 
-export default ({ onSave, alert }) => {
+export default ({ onSave, alert, isEdit, isNewAlert }) => {
   const slackMessageData = {};
   const [slackMessage, isLoading, isError] = useFecth(
     {
       method: method.POST,
       payload: alert,
-      url: alertsPreviewPath(),
+      url: alertsPreviewPath()
     },
     slackMessageData
   );
 
   return (
     <StepBox>
-      <StepBoxHeader title="Preview & Status" number={4} done={true} />
+      <StepBoxHeader
+        title="Preview & Status"
+        number={4}
+        done={!isNewAlert || !isEdit}
+      />
       <Section>
-        <div className={styles.sections}>
-          <div>
-            <SectionTitle>Slack Preview</SectionTitle>
-            <SectionContent>
-              {isLoading && <div>Loading...</div>}
-              {isError && <div>Error</div>}
-              {slackMessage && slackMessage.message && (
-                <SlackMessagePreview message={slackMessage.message} />
-              )}
-            </SectionContent>
-          </div>
-          <div>
-            <SectionTitle>Status</SectionTitle>
-            <SectionContent>
-              <small>
-                <strong>This alert is currently</strong>
-                <Badge
-                  style={{ marginLeft: 10 }}
-                  text="Live"
-                  type={BADGE_TYPES.active}
+        {isEdit ? (
+          <SectionTitle>
+            Almost there! Finish configuring your alert.
+          </SectionTitle>
+        ) : (
+          <div className={styles.sections}>
+            <div>
+              <SectionTitle>Slack Preview</SectionTitle>
+              <SectionContent>
+                {isLoading && <div>Loading...</div>}
+                {isError && <div>Error</div>}
+                {slackMessage && slackMessage.message && (
+                  <SlackMessagePreview message={slackMessage.message} />
+                )}
+              </SectionContent>
+            </div>
+            <div>
+              <SectionTitle>Status</SectionTitle>
+              <SectionContent>
+                <small>
+                  <strong>This alert is currently</strong>
+                  <Badge
+                    style={{ marginLeft: 10 }}
+                    text="Live"
+                    type={BADGE_TYPES.active}
+                  />
+                </small>
+                <p className={styles.text}>
+                  When you save it, the alert will be updated to reflect your
+                  chnages.
+                </p>
+                <Button
+                  key="save"
+                  children={"Save and exit"}
+                  varienty="primary"
+                  onClick={() => onSave()}
                 />
-              </small>
-              <p className={styles.text}>
-                When you save it, the alert will be updated to reflect your
-                chnages.
-              </p>
-              <Button
-                key="save"
-                children={"Save and exit"}
-                varienty="primary"
-                onClick={() => onSave()}
-              />
-            </SectionContent>
+              </SectionContent>
+            </div>
           </div>
-        </div>
+        )}
       </Section>
     </StepBox>
   );
