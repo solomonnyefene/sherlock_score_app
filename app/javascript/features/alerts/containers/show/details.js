@@ -2,7 +2,7 @@ import React from 'react';
 
 import Details from 'features/alerts/components/show/details'
 import { alertsPath } from 'features/alerts/routes/helpers';
-import { post, put, get } from 'util/request_helpers';
+import { post, put, destroy } from 'util/request_helpers';
 
 const AlertNotFound = () => (
   <div>Alert not found</div>
@@ -49,12 +49,23 @@ class DetailsContainer extends React.Component {
       });
   };
 
-  render() {
-    const {
-      alert,
-      error,
-      loading,
-    } = this.state;
+  deleteAlert = async id => {
+    await destroy(alertsPath(id));
+    history.push('/alerts')
+  };
+
+  render () {
+    if (id === "new") {
+      return (
+        <Details
+          id={id}
+          isEdit
+          saveAlert={saveAlert}
+          deleteAlert={deleteAlert}
+          history={history}
+        />
+      );
+    }
 
     const {
       id,

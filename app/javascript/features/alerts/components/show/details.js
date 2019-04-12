@@ -2,13 +2,14 @@ import React, { useState } from 'react';
 import { useStateful, useBoolean, useInput } from 'react-hanger';
 import isNil from 'lodash/isNil';
 
-import { faPlayCircle, faPauseCircle,  } from 'start_up/FontAwesome';
+import { faPlayCircle, faPauseCircle, faChevronDown } from 'start_up/FontAwesome';
 import some from 'lodash/some';
 import ErrorNotification from 'components/notification/error'
 import { injectStores } from 'lib/stores';
 import Sidebar from 'features/alerts/components/show/sidebar'
 import PageTitle from 'components/page_title';
 import PageHeader from 'components/page_header';
+import Dropdown from 'components/menu_dropdown';
 import Button from 'components/button_with_icon';
 import Channel from 'features/alerts/components/show/channel';
 import Trigger from 'features/alerts/components/show/trigger';
@@ -32,7 +33,7 @@ const STEPS = [
   },
 ];
 
-const Details = ({ id, alert = {}, scoresStore, saveAlert, isEdit = false, history }) => {
+const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit = false, history }) => {
   const isNewAlert = id === 'new';
   const [hasError, setError] = useState(false)
   const alertTitle = useInput(alert.name);
@@ -124,7 +125,7 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, isEdit = false, histo
 
   const onClickEditButton = () => {
     history.push(`/alerts/${id}/edit`)
-  }
+  };
 
   const ReturnButton = () => isEdit ?
     <Button
@@ -137,8 +138,34 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, isEdit = false, histo
       varienty="normal"
       text="Back"
       onClick={() => history.push('/alerts/')}
-    />
+    />;
 
+  const MoreActionsButton = () => {
+    const moreActions = [{
+      id: 'act_1',
+      label: 'Delete',
+      onPress: () => deleteAlert(id),
+    }];
+
+    const renderButton = () => (
+      <Button
+        key="more"
+        varienty="outline"
+        icon={faChevronDown}
+        text="More"
+      />
+    );
+
+    return (
+      <Dropdown
+        openLeft
+        key='dropdown'
+        leftOffset='-120px'
+        options={moreActions}
+        buttonComponent={renderButton()}
+      />
+    );
+  };
 
   const LiveButton = () => !isLive ?
     <Button
@@ -196,9 +223,10 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, isEdit = false, histo
             />
           }
           actions={[
-            <ReturnButton key="returnButton" />,
-            !isNewAlert && !isEdit && <LiveButton key="liveButton" />,
-            <SaveButton key="saveButton" />
+            <ReturnButton />,
+            !isNewAlert && <MoreActionsButton />,
+            !isNewAlert && !isEdit && <LiveButton />,
+            <SaveButton />,
           ]}
         />
       </div>
