@@ -162,7 +162,7 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, isEdit = false, histo
         children={isNewAlert ? "Save and exit" : "Save changes"}
         varienty="primary"
         disabled={saveDisabled}
-        onClick={save}
+        onClick={() => save()}
         tooltip={saveError}
       />
     ) : (

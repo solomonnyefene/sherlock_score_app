@@ -59,7 +59,7 @@ export default ({ onSave, alert }) => {
                 key="save"
                 children={"Save and exit"}
                 varienty="primary"
-                onClick={onSave}
+                onClick={() => onSave()}
               />
             </SectionContent>
           </div>
