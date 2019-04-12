@@ -176,6 +176,10 @@ class AlertsTable extends React.Component {
     return { className: styles.td };
   };
 
+  getTableStyling = () => {
+    return { className: styles.table };
+  };
+
   render () {
     const {
       alerts,
@@ -205,6 +209,7 @@ class AlertsTable extends React.Component {
           pageSize={length}
           title={`${numeric(length)} alerts`}
           getTdProps={this.getCellStyling}
+          getTableProps={this.getTableStyling}
         />
       </div>
     );
