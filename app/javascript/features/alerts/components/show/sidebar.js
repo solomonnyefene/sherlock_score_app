@@ -34,7 +34,7 @@ export default class Sidebar extends React.Component {
         {showHelp && (
           <div className={styles.helpContainer}>
             <a
-              href=""
+              href="http://support.sherlockscore.com/sherlock-alerts/setting-up-sherlock-alerts"
               target="_blank"
               className={styles.help}
             >
