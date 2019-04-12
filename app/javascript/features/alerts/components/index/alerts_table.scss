@@ -1,5 +1,8 @@
 @import '../../../../lib/ui_common/score_theme.scss';
 
+$cellVerticalPadding: 5px;
+$tableHorizontalPadding: 20px;
+
 .tableTitle {
   display: flex;
   padding: 22px 0 22px 34px;
@@ -31,4 +34,21 @@
 .header {
   border-bottom: 1px solid $borderColor;
   padding: 20px 25px;
+}
+
+.td {
+  flex: 1 0 0;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: $darkTextColor;
+  font-size: 14px;
+  border-right: 0;
+  line-height: 45px;
+  padding: $cellVerticalPadding 0;
+}
+
+.theadTh, .td {
+  &:first-child {
+    padding-left: $tableHorizontalPadding;
+  }
 }
