@@ -1,8 +1,9 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { observer } from 'mobx-react';
-import map from 'lodash/map';
 import { withRouter } from 'react-router-dom';
+import map from 'lodash/map';
+import noop from 'lodash/noop';
 
 import styles from './index.scss';
 import Card from 'components/card';
@@ -34,11 +35,15 @@ class Index extends React.Component {
   static propTypes = {
     alerts: PropTypes.array,
     loading: PropTypes.bool,
+    toggleLive: PropTypes.func,
+    deleteAlert: PropTypes.func,
   };
 
   state = {
     alerts: [],
     loading: false,
+    toggleLive: noop,
+    deleteAlert: noop,
   };
 
   mapAlerts = () => {
@@ -91,6 +96,8 @@ class Index extends React.Component {
     const {
       alerts,
       loading,
+      toggleLive,
+      deleteAlert,
     } = this.props;
 
     return (
@@ -107,8 +114,10 @@ class Index extends React.Component {
           <Card className={styles.tableCard}>
             {alerts.length ? (
               <AlertsTable
-                data={this.mapAlerts()}
                 loading={loading}
+                data={this.mapAlerts()}
+                toggleLive={toggleLive}
+                deleteAlert={deleteAlert}
               />
             ) : (
               <div className={styles.emptyContainer}>
