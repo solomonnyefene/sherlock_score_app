@@ -149,7 +149,7 @@ class PageTitle extends Component {
 
     return (
       <div className={styles.bagdesContainer}>
-        { badges.map(props => <Badge {...props} />) }
+        { badges.map((props, index) => <Badge key={index} {...props} />) }
       </div>
     );
   };
