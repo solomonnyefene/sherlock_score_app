@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Fragment } from 'react';
 import classNames from 'classnames';
 import map from 'lodash/map';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -20,12 +20,29 @@ const SideBarItem = ({ checked, name }) => (
 
 export default class Sidebar extends React.Component {
   render() {
+    const {
+      showHelp,
+    } = this.props;
+
     return (
-      <div className={styles.menu}>
-        {map(this.props.items, item => (
-          <SideBarItem key={item.name} name={item.name} checked={item.done} />
-        ))}
-      </div>
+      <Fragment>
+        <div className={styles.menu}>
+          {map(this.props.items, item => (
+            <SideBarItem key={item.name} name={item.name} checked={item.done} />
+          ))}
+        </div>
+        {showHelp && (
+          <div className={styles.helpContainer}>
+            <a
+              href=""
+              target="_blank"
+              className={styles.help}
+            >
+              Questions about alerts?
+            </a>
+          </div>
+        )}
+      </Fragment>
     );
   }
 }

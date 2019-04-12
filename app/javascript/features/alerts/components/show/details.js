@@ -204,7 +204,7 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, isEdit = false, histo
       </div>
       <div className={styles.content}>
         <div className={styles.sidebar}>
-          <Sidebar items={sidebarItems} />
+          <Sidebar showHelp items={sidebarItems} />
         </div>
         <div className={styles.steps}>
           <Channel
