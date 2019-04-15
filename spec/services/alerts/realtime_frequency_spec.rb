@@ -17,7 +17,7 @@ RSpec.describe Alerts::RealtimeFrequency do
       channel: 'slack',
       connection_authorization: connection_authorization,
       slack_channel_id: '12345',
-      filter_definition: { type: 'and', operands: [{ type: 'event', event: 'visited_site' }] },
+      custom_filter: { type: 'and', operands: [{ type: 'event', event: 'visited_site' }] },
       refreshed_at: refreshed_at.nil? ? nil : Time.at(refreshed_at),
       delivered_at: delivered_at.nil? ? nil : Time.at(delivered_at)
     )

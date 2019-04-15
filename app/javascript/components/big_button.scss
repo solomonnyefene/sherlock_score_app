@@ -1,0 +1,50 @@
+@import '../lib/ui_common/score_theme.scss';
+
+.container {
+  cursor: pointer;
+  display: inline-block;
+  vertical-align: top;
+  text-align: center;
+  padding: 30px 0;
+  margin-right: 20px;
+  width: 270px;
+  border: 1px solid $borderColor;
+  border-radius: 5px;
+  filter: grayscale(1);
+  transition: 500ms ease;
+
+  &:not(.disabled):hover, &:not(.disabled).selected {
+    border-color: $newBlue;
+    filter: none;
+    color: $newBlue;
+  }
+
+  &.disabled {
+    cursor: default;
+    opacity: 0.4;
+  }
+}
+
+.icon {
+  height: 50px;
+  font-size: 50px;
+
+  img {
+    width: 50px;
+  }
+}
+
+.title {
+  font-size: 16px;
+  font-weight: 600;
+  color: $darkTextColor;
+  margin-top: 10px;
+}
+
+.subtitle {
+  height: 14px;
+  overflow: visible;
+  font-size: 14px;
+  color: $lightTextColor;
+  margin-top: 10px;
+}

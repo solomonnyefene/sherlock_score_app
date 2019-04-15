@@ -1,7 +1,6 @@
 FactoryBot.define do
   factory :alert do
     product
-    score
     name { 'Segment alert' }
     type { 'segment' }
     channel { 'slack' }

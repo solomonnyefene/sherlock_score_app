@@ -1,0 +1,15 @@
+@import '../../../lib/ui_common/score_theme.scss';
+
+.image {
+  width: 20px;
+}
+
+:export {
+  realtimeColor: $newBlue;
+  dailyColor: $mandy;
+  scoreColor: $blueDeFrance;
+  new_usersColor: $newBlue;
+  activationColor: $carribbeanGreen;
+  segmentColor: $lemon;
+  cogColor: $grayMidnight;
+}

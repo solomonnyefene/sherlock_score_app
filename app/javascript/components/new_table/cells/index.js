@@ -4,6 +4,7 @@ import Company from './company';
 import Dash from './dash';
 import Donut from './donut';
 import Event from './event';
+import IconText from './icon_text';
 import Identity from './identity';
 import Normal from './normal';
 import NumberCell from './number';
@@ -20,6 +21,7 @@ export {
   Dash,
   Donut,
   Event,
+  IconText,
   Identity,
   Normal,
   NumberCell,

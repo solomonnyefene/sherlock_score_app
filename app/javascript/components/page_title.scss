@@ -1,0 +1,87 @@
+@import '../lib/ui_common/z_indices.scss';
+@import '../lib/ui_common/score_theme.scss';
+
+$inputFontSize: 20;
+:export {
+  inputFontSize: $inputFontSize;
+}
+
+.container {
+  display: flex;
+  align-items: center;
+
+  .title input {
+    font-size: $inputFontSize * 1px;
+    font-weight: 800;
+    font-weight: bold;
+    font-family: Lato, sans-serif;
+    border: none;
+    // padding: 7px 0 7px 7px;
+    color: $darkTextColor;
+    background: transparent;
+    transition: background 300ms ease-in-out;
+
+    &:focus {
+      background: $white;
+    }
+  }
+
+  .title.small {
+    input {
+      font-size: 16px;
+    }
+  }
+
+  .title.clickable {
+    input {
+      cursor: pointer;
+    }
+  }
+
+  .extraContainer {
+    line-height: 20px;
+  }
+
+  .edit {
+    display: none;
+    font-weight: normal;
+    margin-left: 5px;
+    cursor: pointer;
+    color: $lightTextColor;
+    opacity: 1;
+    font-size: 20px;
+  }
+
+  .bagdesContainer {
+    display: inline;
+    margin-left: 4px;
+
+    .badge {
+      font-size: 10px;
+      line-height: 20px;
+      font-weight: normal;
+      padding: 4px 10px;
+      margin-left: 4px;
+      border: 1px solid black;
+      border-radius: 3px;
+
+      &.active {
+        color: $white;
+        border-color: $primaryButton;
+        background-color: $primaryButton;
+      }
+
+      &.inactive {
+        color: $darkTextColor;
+        border-color: $darkTextColor;
+        background-color: $black05;
+      }
+
+      &.inverted {
+        color: $white;
+        border-color: $grayMidnight;
+        background-color: $grayMidnight;
+      }
+    }
+  }
+}
