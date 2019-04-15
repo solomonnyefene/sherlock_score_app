@@ -144,6 +144,7 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit =
     const moreActions = [{
       id: 'act_1',
       label: 'Delete',
+      key: 'delete-action',
       onPress: () => deleteAlert(id),
     }];
 
