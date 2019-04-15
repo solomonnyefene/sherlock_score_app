@@ -223,10 +223,10 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit =
             />
           }
           actions={[
-            <ReturnButton />,
-            !isNewAlert && <MoreActionsButton />,
-            !isNewAlert && !isEdit && <LiveButton />,
-            <SaveButton />,
+            <ReturnButton key="return-button" />,
+            !isNewAlert && <MoreActionsButton key="more-actions-button" />,
+            !isNewAlert && !isEdit && <LiveButton key="live-button" />,
+            <SaveButton key="save-button" />,
           ]}
         />
       </div>
