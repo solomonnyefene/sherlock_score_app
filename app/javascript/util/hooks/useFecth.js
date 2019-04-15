@@ -3,10 +3,11 @@ import to from "../to";
 import * as request from "../request_helpers";
 
 export const method = {
-  POST: "post"
+  POST: "post",
+  GET: "get",
 };
 
-export default ({ method, payload, url }, initialData) => {
+export default ({ method, payload = '', url }, initialData = {}) => {
   const [data, setData] = useState(initialData);
   const [isLoading, setIsLoading] = useState(false);
   const [isError, setIsError] = useState(false);
