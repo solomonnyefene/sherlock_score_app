@@ -4,7 +4,9 @@ import * as request from "../request_helpers";
 
 export const method = {
   POST: "post",
-  GET: "get"
+  GET: "get",
+  PUT: "put",
+  DELETE: "destroy"
 };
 
 export default ({ method, payload = undefined, url }, initialData = {}) => {
