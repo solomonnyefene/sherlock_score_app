@@ -168,7 +168,7 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit =
     );
   };
 
-  const LiveButton = () => !isLive ?
+  const LiveButton = () => !isLive.value ?
     <Button
       key="live"
       varienty="second"

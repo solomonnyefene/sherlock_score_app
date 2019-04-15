@@ -9,6 +9,11 @@ import isEmpty from "lodash/isEmpty";
 const AlertNotFound = () => <div>Alert not found</div>;
 
 export default ({ id, history, location }) => {
+  const [alert, isLoading, isError, doUpdate] = useFetch({
+    method: method.GET,
+    url: alertsPath(id)
+  });
+
   const deleteAlert = async id => {
     await destroy(alertsPath(id));
     history.push("/alerts");
@@ -23,7 +28,7 @@ export default ({ id, history, location }) => {
       history.push("/alerts");
     }
 
-    return promise;
+    return promise.then(doUpdate);
   };
 
   if (id === "new") {
@@ -37,11 +42,6 @@ export default ({ id, history, location }) => {
       />
     );
   }
-
-  const [alert, isLoading, isError] = useFetch({
-    method: method.GET,
-    url: alertsPath(id)
-  });
 
   if (isLoading) {
     return "Loading...";

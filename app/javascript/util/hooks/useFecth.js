@@ -11,9 +11,9 @@ export default ({ method, payload = undefined, url }, initialData = {}) => {
   const [data, setData] = useState(initialData);
   const [isLoading, setIsLoading] = useState(false);
   const [isError, setIsError] = useState(false);
+  const [isUpdated, setUpdated] = useState(false);
 
   const didUnmount = () => {
-    // TODO: it's necessary?
     return;
   }
 
@@ -35,7 +35,12 @@ export default ({ method, payload = undefined, url }, initialData = {}) => {
     return didUnmount
   };
 
-  useEffect(didUpdate, []);
+  const doUpdate = (args) => {
+    setUpdated(!isUpdated);
+    return args
+  }
 
-  return [data, isLoading, isError];
+  useEffect(didUpdate, [isUpdated]);
+
+  return [data, isLoading, isError, doUpdate];
 };
