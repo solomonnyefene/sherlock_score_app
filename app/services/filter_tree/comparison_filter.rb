@@ -61,6 +61,12 @@ module FilterTree
       ).compact.with_indifferent_access
     end
 
+    protected
+
+    def coerce(expr)
+      "LOWER(#{expr})"
+    end
+
     private
 
     def ranged?
