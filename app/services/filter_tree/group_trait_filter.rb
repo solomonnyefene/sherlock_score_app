@@ -33,7 +33,7 @@ module FilterTree
         WHERE group_id IN (
           SELECT group_id
           FROM (#{query.sql}) trait_list
-          WHERE LOWER(value) #{comparison_sql || 'IS NOT NULL'}
+          WHERE #{coerce('value')} #{comparison_sql || 'IS NOT NULL'}
         )
       )
 

@@ -641,7 +641,7 @@ RSpec.describe FilterTree::TraitFilter do
           context 'when using numeric traits' do
             before do
               user1.traits(foo: '3')
-              user2.traits(foo: '1')
+              user2.traits(foo: '10')
             end
 
             context 'when the comparison mode is "in_range"' do
@@ -655,7 +655,7 @@ RSpec.describe FilterTree::TraitFilter do
 
               context 'when all user traits are in the range' do
                 let(:min) { 1 }
-                let(:max) { 3 }
+                let(:max) { 10 }
 
                 it 'is a list of all users' do
                   expect(subject).to eq [1, 2]
@@ -671,24 +671,41 @@ RSpec.describe FilterTree::TraitFilter do
               end
 
               context 'when some user traits are in the range' do
-                let(:min) { 1 }
-                let(:max) { 1 }
+                let(:min) { 3 }
+                let(:max) { 3 }
 
                 it 'is a list of users with a matching trait' do
-                  expect(subject).to eq [2]
+                  expect(subject).to eq [1]
                 end
 
                 context 'when negating the match' do
                   let(:negate) { true }
 
                   it 'is all other users' do
-                    expect(subject).to eq [1, 3]
+                    expect(subject).to eq [2, 3]
+                  end
+                end
+
+                context 'when a lexicographic comparison would give incorrect results' do
+                  let(:min) { 2 }
+                  let(:max) { 4 }
+
+                  it 'is a list of users with a matching trait' do
+                    expect(subject).to eq [1]
+                  end
+
+                  context 'when negating the match' do
+                    let(:negate) { true }
+
+                    it 'is all other users' do
+                      expect(subject).to eq [2, 3]
+                    end
                   end
                 end
               end
 
               context 'when no user traits are in the range' do
-                let(:min) { 4 }
+                let(:min) { 20 }
                 let(:max) { 10000 }
 
                 it_behaves_like :no_results
@@ -712,7 +729,7 @@ RSpec.describe FilterTree::TraitFilter do
               end
 
               context 'when all user traits are greater than' do
-                let(:value) { '0' }
+                let(:value) { '2' }
 
                 it 'is a list of all users' do
                   expect(subject).to eq [1, 2]
@@ -728,23 +745,23 @@ RSpec.describe FilterTree::TraitFilter do
               end
 
               context 'when some user traits are greater than' do
-                let(:value) { '1' }
+                let(:value) { '4' }
 
                 it 'is a list of users with a matching trait' do
-                  expect(subject).to eq [1]
+                  expect(subject).to eq [2]
                 end
 
                 context 'when negating the match' do
                   let(:negate) { true }
 
                   it 'is all other users' do
-                    expect(subject).to eq [2, 3]
+                    expect(subject).to eq [1, 3]
                   end
                 end
               end
 
               context 'when no user traits are greater than' do
-                let(:value) { '3' }
+                let(:value) { '10' }
 
                 it_behaves_like :no_results
 
@@ -783,23 +800,23 @@ RSpec.describe FilterTree::TraitFilter do
               end
 
               context 'when some user traits are greater than or equal to' do
-                let(:value) { '3' }
+                let(:value) { '5' }
 
                 it 'is a list of users with a matching trait' do
-                  expect(subject).to eq [1]
+                  expect(subject).to eq [2]
                 end
 
                 context 'when negating the match' do
                   let(:negate) { true }
 
                   it 'is all other users' do
-                    expect(subject).to eq [2, 3]
+                    expect(subject).to eq [1, 3]
                   end
                 end
               end
 
               context 'when no user traits are greater than or equal to' do
-                let(:value) { '4' }
+                let(:value) { '11' }
 
                 it_behaves_like :no_results
 
@@ -822,7 +839,7 @@ RSpec.describe FilterTree::TraitFilter do
               end
 
               context 'when all user traits are less than' do
-                let(:value) { '4' }
+                let(:value) { '11' }
 
                 it 'is a list of all users' do
                   expect(subject).to eq [1, 2]
@@ -838,17 +855,17 @@ RSpec.describe FilterTree::TraitFilter do
               end
 
               context 'when some user traits are less than' do
-                let(:value) { '2' }
+                let(:value) { '4' }
 
                 it 'is a list of users with a matching trait' do
-                  expect(subject).to eq [2]
+                  expect(subject).to eq [1]
                 end
 
                 context 'when negating the match' do
                   let(:negate) { true }
 
                   it 'is all other users' do
-                    expect(subject).to eq [1, 3]
+                    expect(subject).to eq [2, 3]
                   end
                 end
               end
@@ -877,7 +894,7 @@ RSpec.describe FilterTree::TraitFilter do
               end
 
               context 'when all user traits are less than or equal to' do
-                let(:value) { '3' }
+                let(:value) { '10' }
 
                 it 'is a list of all users' do
                   expect(subject).to eq [1, 2]
@@ -893,17 +910,17 @@ RSpec.describe FilterTree::TraitFilter do
               end
 
               context 'when some user traits are less than or equal to' do
-                let(:value) { '1' }
+                let(:value) { '3' }
 
                 it 'is a list of users with a matching trait' do
-                  expect(subject).to eq [2]
+                  expect(subject).to eq [1]
                 end
 
                 context 'when negating the match' do
                   let(:negate) { true }
 
                   it 'is all other users' do
-                    expect(subject).to eq [1, 3]
+                    expect(subject).to eq [2, 3]
                   end
                 end
               end
