@@ -24,7 +24,7 @@ import styles from './tooltip_button.scss';
  */
 const TooltipButton = ({
   size='small', theme='gray', placement='above', shape='circle',
-  title, children, additionalClassNames, element = 'button', ...passedProps
+  title, children, additionalClassNames, element = 'span', ...passedProps
 }) => {
 
   const classes = classNames(
