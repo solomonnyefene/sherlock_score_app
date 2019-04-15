@@ -31,7 +31,7 @@ module FilterTree
       matches = %(
         SELECT #{scope}_id
         FROM (#{query.sql}) trait_list
-        WHERE LOWER(value) #{comparison_sql || 'IS NOT NULL'}
+        WHERE #{coerce('value')} #{comparison_sql || 'IS NOT NULL'}
       )
 
       if negate
