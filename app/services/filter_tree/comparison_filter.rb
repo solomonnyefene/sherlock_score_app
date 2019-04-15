@@ -84,7 +84,7 @@ module FilterTree
 
       if OPERATORS.key?(mode)
         @args << comparison_string
-        "#{OPERATORS[mode]} ?"
+        "#{OPERATORS[mode]} #{placeholder}"
       elsif LIKE_VALUES.key?(mode)
         # FIXME: what if the comparison string contains a % character?
         @args << comparison_string
@@ -95,8 +95,12 @@ module FilterTree
       elsif comparison_mode == 'in_range'
         @args << min
         @args << max
-        "BETWEEN ? AND ?"
+        "BETWEEN #{placeholder} AND #{placeholder}"
       end
+    end
+
+    def placeholder
+      coerce('?')
     end
   end
 end
