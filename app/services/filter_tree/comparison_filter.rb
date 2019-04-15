@@ -17,6 +17,15 @@ module FilterTree
 
     MODES_WITHOUT_COMPARISON_STRING = %w(any_value empty in_range).freeze
 
+    POSSIBLY_NUMERIC_MODES = %w(
+      equals
+      greater_than
+      less_than
+      greater_than_or_equal_to
+      less_than_or_equal_to
+      in_range
+    ).freeze
+
     OPERATORS = {
       equals: '=',
       greater_than: '>',
@@ -64,7 +73,15 @@ module FilterTree
     protected
 
     def coerce(expr)
-      "LOWER(#{expr})"
+      if POSSIBLY_NUMERIC_MODES.include?(comparison_mode) && input_values.all?(&method(:numeric?))
+        # this is a MySQL hack to convert a string to some numeric type. There's a `CAST(expr AS type)`
+        # available (https://dev.mysql.com/doc/refman/5.5/en/cast-functions.html#function_cast) but
+        # no FLOAT type, only SIGNED and DECIMAL. This particular expression appears to give better
+        # results when comparing FLOAT values
+        "((#{expr})+0)"
+      else
+        "LOWER(#{expr})"
+      end
     end
 
     private
@@ -101,6 +118,20 @@ module FilterTree
 
     def placeholder
       coerce('?')
+    end
+
+    def input_values
+      if ranged?
+        [min, max]
+      elsif comparison_string_required?
+        [comparison_string]
+      else
+        []
+      end
+    end
+
+    def numeric?(value)
+      value.to_s =~ /^\d+(\.\d+)?$/
     end
   end
 end
