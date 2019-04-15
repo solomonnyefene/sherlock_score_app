@@ -55,7 +55,13 @@ export default ({ id, history, location }) => {
 
   if (isNewAlert) {
     return (
-      <Details id={id} saveAlert={saveAlert} isEdit={true} history={history} />
+      <Details
+        id={id}
+        saveAlert={saveAlert}
+        deleteAlert={deleteAlert}
+        isEdit={true}
+        history={history}
+      />
     );
   }
 
@@ -66,6 +72,7 @@ export default ({ id, history, location }) => {
           id={id}
           alert={alert}
           saveAlert={saveAlert}
+          deleteAlert={deleteAlert}
           isEdit={location.pathname.match(/edit/)}
           history={history}
         />
