@@ -1,19 +1,26 @@
-import { slackChannelsPath } from 'features/alerts/routes/helpers';
-import useFetch from 'fetch-suspense';
-import { noop } from 'lodash/noop';
+import { slackChannelsPath } from "features/alerts/routes/helpers";
+import useFecth, { method } from "util/hooks/useFecth";
+import { noop } from "lodash/noop";
 
 const slack = (stepData, stepProgress) => {
   const slackChannel = stepData.value.slackChannel;
+  const [response, isLoading, isError] = useFecth({
+    method: method.GET,
+    url: slackChannelsPath()
+  });
 
-  let response;
-  try {
-    response = useFetch(slackChannelsPath());
-  } catch (fetchError) {
-    if (fetchError instanceof Promise) {
-      throw fetchError;
-    }
+  if (isError || isLoading || !response) {
+    return {
+      isError,
+      isLoading,
+      isEmpty: true
+    };
+  }
 
-    return false;
+  if (!response.hasOwnProperty('channels')) {
+    return {
+      isError: true
+    };
   }
 
   const mappedChannels = response.channels.map(channel => ({
@@ -50,8 +57,7 @@ const slack = (stepData, stepProgress) => {
   };
 };
 
-
 export default {
   slack,
   email: noop
-}
+};

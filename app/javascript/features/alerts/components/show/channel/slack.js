@@ -16,7 +16,7 @@ const MissingSlackIntegration = () => (
   <Section>
     <SectionTitle>Add Sherlock to your Slack workspace</SectionTitle>
     <SectionContent>
-      <a href="https://google.com">
+      <a href="/destinations/auth/slack">
         <img src={AddToSlackButton} className={styles.addToSlackButton} />
       </a>
     </SectionContent>
@@ -26,8 +26,12 @@ const MissingSlackIntegration = () => (
 const ChannelSelector = ({ stepData, stepProgress }) => {
   const slack = channelService[stepData.value.key](stepData, stepProgress)
 
-  if (!slack) {
+  if (slack.isError) {
     return <MissingSlackIntegration />
+  }
+
+  if (slack.isLoading || slack.isEmpty) {
+    return 'Loading...'
   }
 
   return (

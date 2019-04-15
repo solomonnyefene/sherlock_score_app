@@ -9,7 +9,7 @@ export const method = {
   DELETE: "destroy"
 };
 
-export default ({ method, payload = undefined, url }, initialData = {}) => {
+export default ({ method, payload = undefined, url }, initialData = undefined) => {
   const [data, setData] = useState(initialData);
   const [isLoading, setIsLoading] = useState(false);
   const [isError, setIsError] = useState(false);

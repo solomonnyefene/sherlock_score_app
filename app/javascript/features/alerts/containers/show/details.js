@@ -9,6 +9,7 @@ import isEmpty from "lodash/isEmpty";
 const AlertNotFound = () => <div>Alert not found</div>;
 
 export default ({ id, history, location }) => {
+
   const [alert, isLoading, isError, doUpdate] = useFetch({
     method: method.GET,
     url: alertsPath(id)
