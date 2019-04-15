@@ -4,15 +4,20 @@ import * as request from "../request_helpers";
 
 export const method = {
   POST: "post",
-  GET: "get",
+  GET: "get"
 };
 
-export default ({ method, payload = '', url }, initialData = {}) => {
+export default ({ method, payload = undefined, url }, initialData = {}) => {
   const [data, setData] = useState(initialData);
   const [isLoading, setIsLoading] = useState(false);
   const [isError, setIsError] = useState(false);
 
-  useEffect(() => {
+  const didUnmount = () => {
+    // TODO: it's necessary?
+    return;
+  }
+
+  const didUpdate = () => {
     const fetchData = async () => {
       setIsError(false);
       setIsLoading(true);
@@ -27,7 +32,10 @@ export default ({ method, payload = '', url }, initialData = {}) => {
     };
 
     fetchData();
-  }, []);
+    return didUnmount
+  };
+
+  useEffect(didUpdate, []);
 
   return [data, isLoading, isError];
 };
