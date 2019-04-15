@@ -7,15 +7,18 @@ user engagement.
 
 ## Setup
 
-Install homebrew dependencies:
+Install Ruby 2.6.x using either [rvm](https://rvm.io), [rbenv](https://github.com/rbenv/rbenv) or homebrew, e.g.
 
 ```console
-$ brew install ruby yarn redis mysql@5.7
+$ brew install ruby
+$ export PATH=/usr/local/lib/ruby/gems/2.6.0/bin:/usr/local/opt/ruby/bin:$PATH
 ```
 
 Install dependencies:
 
 ```console
+$ brew install yarn redis mysql@5.7
+$ gem install bundler -v 1.17.2
 $ bundle install
 $ yarn
 ```
