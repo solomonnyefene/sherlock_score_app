@@ -48,7 +48,35 @@ module Providers
       }, form_headers)
     end
 
+    def marketing_im(user:, blocks:)
+      response = open_im(user)
+
+      raise "failed to open Slack IM with user #{user}: #{response&.body&.to_json}" unless response&.success?
+
+      send_message(
+        channel: response.body.channel.id,
+        blocks: blocks.map(&method(:markdown_block)).to_json
+      )
+    end
+
     private
+
+    def open_im(user_id)
+      post("#{API_URL}/api/im.open", {
+        user: user_id,
+        token: credentials['access_token']
+      }, form_headers)
+    end
+
+    def markdown_block(text)
+      {
+        type: 'section',
+        text: {
+          type: 'mrkdwn',
+          text: text
+        }
+      }
+    end
 
     def post_params
       { token: credentials['access_token'] }
