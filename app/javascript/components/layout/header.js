@@ -2,13 +2,13 @@ import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import { Link, NavLink, withRouter } from 'react-router-dom';
-import GlobalSearch from 'features/global_search/containers/index';
-import SettingsDropdown from 'views/settings_dropdown';
-import ScoreSelector from 'features/score/containers/score_selector';
+
 import style from './header.scss';
-import logo from './logo.png';
+import logo from '../../../assets/images/sherlock.png';
+import SettingsDropdown from 'views/settings_dropdown';
+import GlobalSearch from 'features/global_search/containers/index';
+import ScoreSelector from 'features/score/containers/score_selector';
 import { injectStores } from 'lib/stores';
-import { segmentsPath } from 'features/segments/routes/helpers';
 
 const stores = {
   scoresStore: 'scoresStore'
@@ -36,36 +36,40 @@ class Header extends Component {
 
     return (
       <header className={style.header}>
-        <nav className={style.primary}>
-          <ul>
+        <nav className={style.container}>
+          <Link to={`/scores/${id}/dashboard`}>
+            <img src={logo} className={style.logo} />
+          </Link>
+          <ScoreSelector />
+          {links.map(({ name, to }) => (
+            <li key={name} className={style.navItem}>
+              <NavLink exact to={to} activeClassName={style.active}>
+                {name}
+              </NavLink>
+            </li>
+          ))}
+          <SettingsDropdown />
+          {/* <ul>
             <li className={style.logo}>
-              <Link to={`/scores/${id}/dashboard`}>
-                <img src={logo} height={33} />
-              </Link>
+              
             </li>
             <li className={style.settings}>
-              <SettingsDropdown />
+              
             </li>
             <li className={style.destinations}>
               <Link to={`/scores/${id}/destinations`}>Connections</Link>
             </li>
-          </ul>
+          </ul> */}
         </nav>
-        <nav className={style.secondary}>
-          <ScoreSelector />
+        {/* <nav className={style.secondary}>
+          
           <ul className={style.list}>
-            {links.map(({ name, to }) => (
-              <li key={name} className={style.navItem}>
-                <NavLink exact to={to} activeClassName={style.active}>
-                  {name}
-                </NavLink>
-              </li>
-            ))}
+            
             <li className={style.search}>
               <GlobalSearch product={product} />
             </li>
           </ul>
-        </nav>
+        </nav> */}
       </header>
     );
   }
