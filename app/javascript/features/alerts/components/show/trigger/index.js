@@ -18,7 +18,6 @@ import styles from "./index.scss";
 
 const Trigger = ({ stepData, stepProgress, scoresStore, isEdit }) => {
   const isFlowDone = (flow = stepData.value.key) => {
-    debugger
     switch (flow) {
       case "score":
         return false;
