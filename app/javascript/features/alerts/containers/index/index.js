@@ -6,6 +6,7 @@ import map from 'lodash/map';
 import find from 'lodash/find';
 
 import Index from '../../components/index';
+import { put, destroy } from 'util/request_helpers';
 import lookup from 'decorators/simple_lookup';
 import { alertsPath } from 'features/alerts/routes/helpers';
 import { slackChannelsPath } from 'features/alerts/routes/helpers';
@@ -60,6 +61,16 @@ class Alerts extends React.Component {
       .catch();
   };
 
+  toggleLive = (id, live) => {
+    return put(alertsPath(id), { live })
+      .then(() => this.props.reload());
+  };
+
+  deleteAlert = id => {
+    return destroy(alertsPath(id))
+      .then(() => this.props.reload());
+  };
+
   mapAlerts = () => {
     const {
       slackChannels,
@@ -95,6 +106,8 @@ class Alerts extends React.Component {
       <Index
         alerts={alerts}
         loading={loading}
+        toggleLive={this.toggleLive}
+        deleteAlert={this.deleteAlert}
       />
     );
   }

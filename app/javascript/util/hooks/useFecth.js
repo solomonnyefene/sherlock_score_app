@@ -1,0 +1,48 @@
+import { useState, useEffect } from "react";
+import to from "../to";
+import * as request from "../request_helpers";
+
+export const method = {
+  POST: "post",
+  GET: "get",
+  PUT: "put",
+  DELETE: "destroy"
+};
+
+export default ({ method, payload = undefined, url }, initialData = undefined) => {
+  const [data, setData] = useState(initialData);
+  const [isLoading, setIsLoading] = useState(false);
+  const [isError, setIsError] = useState(false);
+  const [isUpdated, setUpdated] = useState(false);
+
+  const didUnmount = () => {
+    return;
+  }
+
+  const didUpdate = () => {
+    const fetchData = async () => {
+      setIsError(false);
+      setIsLoading(true);
+
+      const [data, err] = await to(request[method](url, payload));
+
+      if (err) {
+        setIsError(true);
+      }
+      setData(data);
+      setIsLoading(false);
+    };
+
+    fetchData();
+    return didUnmount
+  };
+
+  const doUpdate = (args) => {
+    setUpdated(!isUpdated);
+    return args
+  }
+
+  useEffect(didUpdate, [isUpdated]);
+
+  return [data, isLoading, isError, doUpdate];
+};

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Fragment } from 'react';
 import PropTypes from 'prop-types';
 import pick from 'lodash/pick';
 import isArray from 'lodash/isArray';
@@ -10,7 +10,7 @@ import BigButtonList from 'components/big_button_list';
 import styles from './step.scss';
 
 export const Step = (
-  { children, description, title, number, onFlowChange, done, initialFlow }
+  { children, description, title, number, onFlowChange, done, initialFlow, isEdit, preview }
 ) => {
   const directChildren = isArray(children) ? children : [children];
   const switchNodeIndex = directChildren
@@ -40,23 +40,27 @@ export const Step = (
   
   return (
     <StepBox>
-      <StepBoxHeader title={title} number={number} done={done} />
-      <Section>
-        <SectionTitle>{description}</SectionTitle>
-        <SectionContent>
-          <BigButtonList
-            buttons={buttons}
-            onSelect={newFlowIndex => {
-              selectedFlow.setValue(newFlowIndex);
-              onFlowChange(switchNode[newFlowIndex].props.flow || newFlowIndex);
-            }}
-            initialIndex={flowToIndex[initialFlow]}
-          />
-        </SectionContent>
-      </Section>
-      {nodesBeforeSwitch}
-      {flow}
-      {nodesAfterSwitch}
+      <StepBoxHeader title={title} number={number} done={done} isEdit={isEdit} preview={preview} />
+      {
+        isEdit && (<Fragment>
+          <Section>
+            <SectionTitle>{description}</SectionTitle>
+            <SectionContent>
+              <BigButtonList
+                buttons={buttons}
+                onSelect={newFlowIndex => {
+                  selectedFlow.setValue(newFlowIndex);
+                  onFlowChange(switchNode[newFlowIndex].props.flow || newFlowIndex);
+                }}
+                initialIndex={flowToIndex[initialFlow]}
+              />
+            </SectionContent>
+          </Section>
+          {nodesBeforeSwitch}
+          {flow}
+          {nodesAfterSwitch}
+        </Fragment>)
+      }
     </StepBox>
   );
 };
@@ -65,16 +69,21 @@ export const StepBox = props => (
   <div className={styles.container} {...props} />
 );
 
-export const StepBoxHeader = ({ done, number, title }) => (
+export const StepBoxHeader = ({ done, number, title, isEdit, preview }) => (
   <div className={styles.titleSection}>
     <div className={styles.stepNumber}>
       <div className={classnames(styles.numberWrapper, done && styles.done)}>
         {number}
       </div>
+      <div className={styles.title}>
+        {title}
+      </div>
     </div>
-    <div className={styles.title}>
-      {title}
-    </div>
+    {
+      !isEdit && (
+        preview
+      )
+    }
   </div>
 );
 

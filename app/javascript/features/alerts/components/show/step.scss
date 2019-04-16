@@ -9,11 +9,14 @@
 .titleSection {
   border-bottom: 1px solid $borderColor;
   display: flex;
+  align-items: center;
   padding: 20px 10px;
 }
 
 .stepNumber {
+  flex: 0 1 40%;
   padding: 0 10px;
+  display: flex;
 }
 
 .numberWrapper {
@@ -36,6 +39,7 @@
   font-size: 18px;
   font-weight: 600;
   line-height: 30px;
+  padding-left: 10px;
 }
 
 .section {

@@ -165,6 +165,17 @@ class Router extends Component {
           )}
         />
         <Route
+          path="/alerts/:id/edit"
+          render={props => (
+            <AlertDetails
+              id={props.match.params.id}
+              updateKey={props.match.params.id}
+              {...props}
+              {...routeProps}
+            />
+          )}
+        />
+        <Route
           path="/settings"
           component={() => <Settings product={product} />}
         />
@@ -172,6 +183,8 @@ class Router extends Component {
           path="/my-account"
           component={() => <MyAccount product={product} />}
         />
+        {/* TODO: Make page */}
+        <Route path="*" component={()=> <div>Page not found</div>} />
       </Switch>
     );
   }

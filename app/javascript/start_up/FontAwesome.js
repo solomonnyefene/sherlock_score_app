@@ -28,6 +28,10 @@ import {
   faCheck,
   faDoorOpen,
   faPlayCircle,
+  faChevronDown,
+  faTimes,
+  faExclamation,
+  faTimesCircle,
 } from '@fortawesome/pro-solid-svg-icons';
 
 import { faSlack } from '@fortawesome/free-brands-svg-icons';
@@ -56,6 +60,7 @@ library.add(
   faAdjust,
   faCheck,
   faDoorOpen,
+  faChevronDown,
 );
 
 export {
@@ -83,4 +88,8 @@ export {
   faCheck,
   faDoorOpen,
   faPlayCircle,
+  faChevronDown,
+  faTimes,
+  faExclamation,
+  faTimesCircle,
 };

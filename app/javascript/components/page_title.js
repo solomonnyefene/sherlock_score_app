@@ -7,7 +7,37 @@ import AutosizeInput from 'react-input-autosize';
 import Icon from 'components/core/icon';
 import styles from './page_title.scss';
 
-const BADGE_TYPES = ['active', 'inactive', 'inverted'];
+export const BADGE_TYPES =
+{
+  active: 'active',
+  inactive: 'inactive',
+  inverted: 'inverted',
+}
+
+
+
+export const Badge = props => {
+  const {
+    text,
+    type,
+    style,
+  } = props;
+
+  const badgeStyle = classnames(
+    styles.badge,
+    styles[type],
+  );
+
+  return (
+    <span
+      key={text}
+      style={style}
+      className={badgeStyle}
+    >
+      { text }
+    </span>
+  );
+};
 
 class PageTitle extends Component {
   static propTypes = {
@@ -19,7 +49,7 @@ class PageTitle extends Component {
     small: PropTypes.bool,
     badges: PropTypes.arrayOf(PropTypes.shape({
       text: PropTypes.string.isRequired,
-      type: PropTypes.oneOf(BADGE_TYPES),
+      type: PropTypes.oneOf(Object.keys(BADGE_TYPES)),
       style: PropTypes.object,
     })),
   };
@@ -106,28 +136,7 @@ class PageTitle extends Component {
     );
   };
 
-  renderBadge = badge => {
-    const {
-      text,
-      type,
-      style,
-    } = badge;
-
-    const badgeStyle = classnames(
-      styles.badge,
-      styles[type],
-    );
-
-    return (
-      <span
-        key={text}
-        style={style}
-        className={badgeStyle}
-      >
-        { text }
-      </span>
-    );
-  };
+  
 
   renderBadges = () => {
     const {
@@ -140,7 +149,7 @@ class PageTitle extends Component {
 
     return (
       <div className={styles.bagdesContainer}>
-        { badges.map(this.renderBadge) }
+        { badges.map((props, index) => <Badge key={index} {...props} />) }
       </div>
     );
   };

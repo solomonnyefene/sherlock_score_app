@@ -1,10 +1,10 @@
 import nonValid from "lib/nonValid";
 
-export default (objToValid, setError) => {
+export default (objToValid, alert) => {
   const schemaValidateError = [
     {
       key: "name",
-      message: "Please enter name alert"
+      message: "Please name your alert"
     },
     {
       key: "channel",
@@ -12,7 +12,7 @@ export default (objToValid, setError) => {
     },
     {
       key: "slack_channel_id",
-      message: "Please select a slack channel"
+      message: "Please select a Slack channel"
     },
     {
       key: "type",
@@ -24,7 +24,7 @@ export default (objToValid, setError) => {
     },
     {
       key: "segment_id",
-      message: "Please select for which segment"
+      message: "Please select a segment"
     },
     {
       key: "frequency",
@@ -34,8 +34,7 @@ export default (objToValid, setError) => {
 
   const itemError = nonValid(objToValid, schemaValidateError);
   if (itemError) {
-    setError(itemError.message);
-    setTimeout(setError, 3000);
+    alert(itemError.message)
     return true;
   }
   return;

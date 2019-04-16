@@ -10,7 +10,7 @@ import { numeric } from 'util/format';
 import Table from 'components/new_table';
 import PageTitle from 'components/page_title';
 import LoadingTable from 'components/loading/table';
-import { IconText } from 'components/new_table/cells';
+import { IconText, Actions } from 'components/new_table/cells';
 
 const getFrequencyText = type => {
   switch (type) {
@@ -25,18 +25,27 @@ const getFrequencyText = type => {
 class AlertsTable extends React.Component {
   static propTypes = {
     alerts: PropTypes.array.isRequired,
-    onClickItem: PropTypes.func,
     loading: PropTypes.bool,
+    onClickItem: PropTypes.func,
+    onClickViewItem: PropTypes.func,
+    onClickToggleLive: PropTypes.func,
+    onClickDeleteItem: PropTypes.func,
   };
 
   static defaultProps = {
     loading: false,
     onClickItem: noop,
+    onClickViewItem: noop,
+    onClickToggleLive: noop,
+    onClickDeleteItem: noop,
   };
 
   getColumns = () => {
     const {
       onClickItem,
+      onClickViewItem,
+      onClickToggleLive,
+      onClickDeleteItem,
     } = this.props;
 
     return [
@@ -126,7 +135,49 @@ class AlertsTable extends React.Component {
           );
         },
       },
+      {
+        id: 'actions',
+        name: '',
+        type: 'input',
+        width: '100%',
+        show: true,
+        sortable: false,
+        accessor: row => row.id,
+        render: ({ row: { _original } }) => {
+          const { id, live } = _original;
+
+          const actions = [
+            {
+              key: 'act1',
+              label: 'View',
+              onPress: () => onClickViewItem(id),
+            },
+            {
+              key: 'act2',
+              label: live ? 'Pause alert' : 'Set alert live',
+              onPress: () => onClickToggleLive(id, !live),
+            },
+            {
+              key: 'act3',
+              label: 'Delete',
+              onPress: () => onClickDeleteItem(id),
+            },
+          ];
+    
+          return (
+            <Actions actions={actions} />
+          );
+        },
+      },
     ];
+  };
+
+  getCellStyling = () => {
+    return { className: styles.td };
+  };
+
+  getTableStyling = () => {
+    return { className: styles.table };
   };
 
   render () {
@@ -157,6 +208,8 @@ class AlertsTable extends React.Component {
           showPagination={false}
           pageSize={length}
           title={`${numeric(length)} alerts`}
+          getTdProps={this.getCellStyling}
+          getTableProps={this.getTableStyling}
         />
       </div>
     );
