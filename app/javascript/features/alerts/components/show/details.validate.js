@@ -4,7 +4,7 @@ export default (objToValid, alert) => {
   const schemaValidateError = [
     {
       key: "name",
-      message: "Please enter name alert"
+      message: "Please name your alert"
     },
     {
       key: "channel",
@@ -12,7 +12,7 @@ export default (objToValid, alert) => {
     },
     {
       key: "slack_channel_id",
-      message: "Please select a slack channel"
+      message: "Please select a Slack channel"
     },
     {
       key: "type",
@@ -24,7 +24,7 @@ export default (objToValid, alert) => {
     },
     {
       key: "segment_id",
-      message: "Please select for which segment"
+      message: "Please select a segment"
     },
     {
       key: "frequency",
