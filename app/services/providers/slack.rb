@@ -90,7 +90,9 @@ module Providers
         conn.use Faraday::Response::ParseJson
         conn.adapter Faraday.default_adapter
 
-        #conn.response :logger, ::Logger.new(STDOUT), bodies: true
+        if ENV.key?('REQUEST_DEBUG')
+          conn.response :logger, ::Logger.new(STDOUT), bodies: true
+        end
       end
     end
   end
