@@ -46,14 +46,14 @@ module Providers
       }, form_headers)
     end
 
-    def marketing_im(user:, blocks:)
+    def marketing_im(user:, messages:)
       response = open_im(user)
 
       raise "failed to open Slack IM with user #{user}: #{response&.body&.to_json}" unless response&.success?
 
       send_message(
         channel: response.body.channel.id,
-        blocks: blocks.map(&method(:markdown_block)).to_json
+        blocks: messages.map(&method(:markdown_block)).to_json
       )
     end
 
