@@ -44,12 +44,6 @@
   height: 22px !important;
 }
 
-.disabled {
-  cursor: not-allowed;
-  background: $disabledPrimaryButton;
-}
-
-
 .primary {
   color: black;
   background-color: $passive;
@@ -74,4 +68,8 @@
   &:hover {
     text-decoration: underline;
   }
+}
+
+.disabled {
+  background: $disabledPrimaryButton;
 }
