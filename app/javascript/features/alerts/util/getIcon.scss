@@ -1,15 +1,47 @@
-@import '../../../lib/ui_common/score_theme.scss';
+@import "../../../lib/ui_common/score_theme.scss";
 
 .image {
   width: 20px;
 }
 
-:export {
-  realtimeColor: $newBlue;
-  dailyColor: $mandy;
-  scoreColor: $blueDeFrance;
-  new_usersColor: $newBlue;
-  activationColor: $carribbeanGreen;
-  segmentColor: $lemon;
-  cogColor: $grayMidnight;
+.sm {
+  font-size: 18px;
+  margin-top: 2px;
+}
+
+.md {
+  font-size: 24px;
+}
+
+.lg {
+  font-size: 50px;
+}
+
+.realtime {
+  color: $newBlue;
+}
+
+.daily {
+  color: $mandy;
+}
+
+.score {
+  color: $blueDeFrance;
+  transform: rotate(-20deg);
+}
+
+.new_users {
+  color: $newBlue;
+}
+
+.activation {
+  color: $carribbeanGreen;
+}
+
+.segment {
+  color: $lemon;
+}
+
+.custom {
+  color: $grayMidnight;
 }
