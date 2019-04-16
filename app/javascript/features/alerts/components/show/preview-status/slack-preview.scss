@@ -1,4 +1,5 @@
 .slackMessagePreview {
+  user-select: none;
   display: flex;
 
   .messageGutter {
@@ -36,12 +37,7 @@
       .timestamp {
         color: #9e9ea6;
         font-size: 12px;
-        cursor: pointer;
         margin-left: 7px;
-
-        &:hover {
-          text-decoration: underline;
-        }
       }
     }
 

@@ -1,32 +1,25 @@
 import React, { Component } from "react";
 import classnames from "classnames";
-import _ from "lodash";
-import Remarkable from "remarkable";
+import last from "lodash/last";
 import styles from "./slack-preview.scss";
 import Logo from "./logo-sherlock.png";
 
 // https://api.slack.com/docs/message-formatting
 
-const normalizeLink = text =>
-  text.replace(/<(.*?)>/, link =>
-    link
-      .split("|")
-      .reduce((prev, next, index) => {
-        if (index === 0) return prev.concat(`(${next})`);
-        if (index === 1) return `[${next}]`.concat(prev);
-      }, "")
-      .replace(/<|>/g, "")
-  );
+const renderMd = text => text
+  .replace(/<([^\|]*)\|([^>]*)>/g, (_, href, title) => `<a>${title}</a>`)
+  .replace(/\*([^\*]*)\*/g, (_, title) => `<strong>${title}</strong>`)
+  .replace(/\n/g, '<br />');
 
 const BotLabel = ({ isBot, className }) =>
   isBot && <span className={className}>BOT</span>;
 
-const Message = ({ text, md }) =>
+const Message = ({ text }) =>
   text && (
     <div
       className={styles.message}
       dangerouslySetInnerHTML={{
-        __html: md.render(normalizeLink(text))
+        __html: renderMd(text)
       }}
     />
   );
@@ -40,11 +33,6 @@ const user = {
 };
 
 export default ({ message, className }) => {
-  const md = new Remarkable({
-    breaks: true,
-    linkify: true
-  });
-
   const renderAttachmentAuthorIcon = attachment => {
     if (
       !attachment.hasOwnProperty("author_icon") ||
@@ -76,21 +64,17 @@ export default ({ message, className }) => {
     }
   };
 
-  const chunkFields = fields => {
-    const chunks = [];
-    for (let i = 0; i < fields.length; ) {
-      const field = fields[i];
-      const nextField = fields[i + 1];
-      if (field.short && nextField && nextField.short) {
-        chunks.push([field, nextField]);
-        i += 2;
-      } else {
-        chunks.push([field]);
-        ++i;
+  const chunkFields = fields => fields.reduce((chunkArray, currentField) => {
+      const lastChunk = last(chunkArray);
+      if(!lastChunk || lastChunk.length > 1) {
+        return [...chunkArray, [currentField]];
       }
-    }
-    return chunks;
-  };
+
+      if(lastChunk[0].short && currentField.short) {
+        return [...chunkArray.slice(-1), [...lastChunk, currentField]];
+      }
+    }, []
+  );
 
   const renderFieldChunk = chunk => {
     return chunk.map((field, index) => {
@@ -164,7 +148,7 @@ export default ({ message, className }) => {
           <div
             className={styles.pretext}
             dangerouslySetInnerHTML={{
-              __html: md.render(attachment.pretext || "")
+              __html: renderMd(attachment.pretext || "")
             }}
           />
           <div className={styles.attachmentContainer}>
@@ -193,7 +177,7 @@ export default ({ message, className }) => {
               <div
                 className={styles.text}
                 dangerouslySetInnerHTML={{
-                  __html: md.render(normalizeLink(attachment.text) || "")
+                  __html: renderMd(attachment.text || "")
                 }}
               />
               {renderFields(attachment)}
@@ -217,7 +201,7 @@ export default ({ message, className }) => {
           <span className={styles.timestamp}>4:00 PM</span>
         </div>
         <div className={styles.body}>
-          <Message text={message.text} md={md} />
+          <Message text={message.text} />
           {renderAttachments()}
         </div>
       </div>
