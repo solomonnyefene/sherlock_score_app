@@ -4,6 +4,7 @@ import Failure from "./error";
 import classnames from "classnames";
 import styles from "./index.scss";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { useAlert } from 'react-alert'
 import {
   faTimes,
   faCheck,
@@ -36,5 +37,6 @@ const AlertTemplate = ({ options, message, close }) => {
 export default {
   Success,
   Failure,
-  AlertTemplate
+  AlertTemplate,
+  useNotification: useAlert,
 };

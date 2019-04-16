@@ -1,10 +1,9 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { useStateful, useBoolean, useInput } from 'react-hanger';
 import isNil from 'lodash/isNil';
-
+import Notification from 'components/notification'
 import { faPlayCircle, faPauseCircle, faChevronDown } from 'start_up/FontAwesome';
 import some from 'lodash/some';
-import ErrorNotification from 'components/notification/error'
 import { injectStores } from 'lib/stores';
 import Sidebar from 'features/alerts/components/show/sidebar'
 import PageTitle from 'components/page_title';
@@ -34,8 +33,8 @@ const STEPS = [
 ];
 
 const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit = false, history }) => {
+  const notification = Notification.useNotification();
   const isNewAlert = id === 'new';
-  const [hasError, setError] = useState(false)
   const alertTitle = useInput(alert.name);
 
   const initialScoreProfile = scoresStore.scores.items.find(
@@ -106,7 +105,7 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit =
       slack_channel_id: channel.slackChannel.value,
     };
 
-    if(detailsValidate(obj, setError)) {
+    if(detailsValidate(obj, notification.error)) {
       return;
     }
 
@@ -114,7 +113,10 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit =
       obj.id = id;
     }
 
-    return saveAlert(obj, isNewAlert || isNil(toggleLive));
+    return saveAlert(obj, isNewAlert || isNil(toggleLive)).then(res => {
+      notification.success('Success save')
+      return res;
+    });
   };
 
   const onClickLiveButton = async () => {
@@ -212,7 +214,6 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit =
   
   return (
     <div className={styles.container}>
-      { hasError && <ErrorNotification className='' message={hasError} />}
       <div>
         <PageHeader
           title={

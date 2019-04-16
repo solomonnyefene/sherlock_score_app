@@ -1,6 +1,6 @@
 import nonValid from "lib/nonValid";
 
-export default (objToValid, setError) => {
+export default (objToValid, alert) => {
   const schemaValidateError = [
     {
       key: "name",
@@ -34,8 +34,7 @@ export default (objToValid, setError) => {
 
   const itemError = nonValid(objToValid, schemaValidateError);
   if (itemError) {
-    setError(itemError.message);
-    setTimeout(setError, 3000);
+    alert(itemError.message)
     return true;
   }
   return;
