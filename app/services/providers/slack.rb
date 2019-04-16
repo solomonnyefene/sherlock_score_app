@@ -40,6 +40,14 @@ module Providers
       }, form_headers)
     end
 
+    def fetch_users
+      post("#{API_URL}/api/users.list", {
+        exclude_members: true,
+        exclude_archived: true,
+        token: credentials['access_token']
+      }, form_headers)
+    end
+
     private
 
     def post_params
