@@ -202,7 +202,7 @@ RSpec.describe '/app/products/:product_id/alerts' do
 
           expect(json).to eq(
             message: {
-              text: "<#{app_root}/scores/#{score.id}/users/1|Example user> entered segment *My Custom Segment* (My score)",
+              text: "<#{app_root}/scores/#{score.id}/users/1|Example user 1> entered segment *My Custom Segment* (My score)",
               attachments: [
                 {
                   fallback: 'Upgrade your Slack client to use messages like these.',
@@ -231,7 +231,7 @@ RSpec.describe '/app/products/:product_id/alerts' do
 
           expect(json).to eq(
             message: {
-              text: "<#{app_root}/scores/#{score.id}/accounts/1|Example account> entered segment *My Custom Segment* (My score)",
+              text: "<#{app_root}/scores/#{score.id}/accounts/1|Example account 1> entered segment *My Custom Segment* (My score)",
               attachments: [
                 {
                   fallback: 'Upgrade your Slack client to use messages like these.',
