@@ -1,7 +1,8 @@
-import React from 'react'
+import React from "react";
 import SlackLogo from "features/alerts/assets/slack.svg";
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import styles from "./getIcon.scss";
+import classNames from "classnames";
 
 const All = type => {
   switch (type) {
@@ -19,17 +20,15 @@ const All = type => {
       return ["fas", "bolt"];
     case "daily":
       return ["fas", "calendar-alt"];
+    case "custom":
+      return ["fas", "cog"];
   }
 };
 
-const Component = ({ type }) => (
+const Component = ({ type, size }) => (
   <FontAwesomeIcon
     icon={All(type)}
-    style={{
-      fontSize: "18px",
-      marginTop: "2px",
-      color: styles[`${type}Color`]
-    }}
+    className={classNames(styles[size], styles[type])}
   />
 );
 
@@ -57,5 +56,5 @@ const channel = type => {
 export default {
   channel,
   All,
-  Component,
+  Component
 };

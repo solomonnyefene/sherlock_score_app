@@ -1,33 +1,34 @@
-import React from 'react';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import Select from 'react-select';
-import { getIcon } from '../../../util';
-import triggerService from './trigger.service';
-import { injectStores } from 'lib/stores';
-import { IconText } from 'components/new_table/cells';
+import React from "react";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import Select from "react-select";
+import { getIcon } from "../../../util";
+import triggerService from "./trigger.service";
+import { injectStores } from "lib/stores";
+import { IconText } from "components/new_table/cells";
 import {
   Step,
   StepFlowSwitch,
   StepFlow,
   Section,
   SectionTitle,
-  SectionContent,
-} from 'features/alerts/components/show/step';
-import Segment from './segment';
-import styles from './index.scss';
+  SectionContent
+} from "features/alerts/components/show/step";
+import Segment from "./segment";
+import styles from "./index.scss";
 
 const Trigger = ({ stepData, stepProgress, scoresStore, isEdit }) => {
   const isFlowDone = (flow = stepData.value.key) => {
-    switch(flow) {
-      case 'score':
+    debugger
+    switch (flow) {
+      case "score":
         return false;
-      case 'new_users':
+      case "new_users":
         return false;
-      case 'activation':
+      case "activation":
         return false;
-      case 'segment':
+      case "segment":
         return stepData.value.segment;
-      case 'custom':
+      case "custom":
         return false;
       default:
         return false;
@@ -37,7 +38,7 @@ const Trigger = ({ stepData, stepProgress, scoresStore, isEdit }) => {
   const updateProgress = newFlow => {
     const newStepData = {
       ...stepData.value,
-      key: newFlow,
+      key: newFlow
     };
     stepData.setValue(newStepData);
     stepProgress.setValue(isFlowDone(newFlow) && newStepData.scoreProfile);
@@ -46,40 +47,86 @@ const Trigger = ({ stepData, stepProgress, scoresStore, isEdit }) => {
   const updateScoreProfile = newScoreProfile => {
     const newStepData = {
       ...stepData.value,
-      scoreProfile: newScoreProfile,
+      scoreProfile: newScoreProfile
     };
     stepData.setValue(newStepData);
 
-    if(isFlowDone()) {
+    if (isFlowDone()) {
       stepProgress.setTrue();
     }
   };
 
   const checkScoreProfile = () => {
-    if(stepData.value.scoreProfile) {
+    if (stepData.value.scoreProfile) {
       stepProgress.setTrue();
     }
   };
 
   const mappedScoreProfiles = scoresStore.scores.items.map(score => ({
     value: score.id,
-    label: score.name,
+    label: score.name
   }));
 
   if (!isEdit) {
-    triggerService[stepData.value.key](stepData, stepProgress)
+    triggerService[stepData.value.key](stepData, stepProgress);
   }
 
   const label = {
-    segment: `Entering a segment`,
-  }
+    segment: `Entering a segment`
+  };
 
-  const preview = <div>
-    <IconText
-      text={label[stepData.value.key]}
-      icon={<getIcon.Component type={stepData.value.key} />}
-    />
-  </div>
+  const preview = (
+    <div>
+      <IconText
+        text={label[stepData.value.key]}
+        icon={<getIcon.Component type={stepData.value.key} />}
+      />
+    </div>
+  );
+
+  const stepFlowSwitch = [
+    {
+      flow: "segment",
+      title: "Entering a segment",
+      description: "Users or accounts",
+      icon: <getIcon.Component type="segment" size="lg" />,
+      children: (
+        <Segment stepData={stepData} completeStep={() => checkScoreProfile()} />
+      )
+    },
+    {
+      flow: "score",
+      title: "Score changes",
+      description: "Users or accounts",
+      icon: <getIcon.Component type="score" size="lg" />,
+      children: "Score",
+      comingSoon: true
+    },
+    {
+      flow: "new_users",
+      title: "New users",
+      description: "Users or accounts",
+      icon: <getIcon.Component type="new_users" size="lg" />,
+      children: "New users",
+      comingSoon: true
+    },
+    {
+      flow: "activation",
+      title: "Activation changes",
+      description: "Users or accounts",
+      icon: <getIcon.Component type="activation" size="lg" />,
+      children: "Activation changes",
+      comingSoon: true
+    },
+    {
+      flow: "custom",
+      title: "Custom alert",
+      description: "Users or accounts",
+      icon: <getIcon.Component type="custom" size="lg" />,
+      children: "Custom alert",
+      comingSoon: true
+    }
+  ];
 
   return (
     <Step
@@ -104,78 +151,16 @@ const Trigger = ({ stepData, stepProgress, scoresStore, isEdit }) => {
         </SectionContent>
       </Section>
       <StepFlowSwitch>
-        <StepFlow
-          flow="segment"
-          title="Entering a segment"
-          description="Users or accounts"
-          icon={
-            <FontAwesomeIcon
-              icon="door-open"
-              style={{color: styles.segmentColor}}
-            />
-          }
-        >
-          <Segment stepData={stepData} completeStep={() => checkScoreProfile()} />
-        </StepFlow>
-        <StepFlow
-          flow="score"
-          title="Score changes"
-          icon={
-            <FontAwesomeIcon
-              style={{color: styles.scoreColor, transform: 'rotate(-20deg)'}}
-              icon="circle-notch"
-            />
-          }
-          comingSoon
-        >
-          Score
-        </StepFlow>
-        <StepFlow
-          flow="new_users"
-          title="New users"
-          icon={
-            <FontAwesomeIcon
-              icon="user-plus"
-              style={{color: styles.userColor}}
-            />
-          }
-          comingSoon
-        >
-          New users
-        </StepFlow>
-        <StepFlow
-          flow="activation"
-          title="Activation changes"
-          icon={
-            <FontAwesomeIcon
-              icon="check-circle"
-              style={{color: styles.activationColor}}
-            />
-          }
-          comingSoon
-        >
-          Activation changes
-        </StepFlow>
-        <StepFlow
-          flow="custom"
-          title="Custom alert"
-          icon={
-            <FontAwesomeIcon
-              icon="cog"
-              style={{color: styles.cogColor}}
-            />
-          }
-          comingSoon
-        >
-          Custom alert
-        </StepFlow>
+        {stepFlowSwitch.map((props, index) => (
+          <StepFlow {...props} key={index} />
+        ))}
       </StepFlowSwitch>
     </Step>
   );
 };
 
 const stores = {
-  scoresStore: 'scoresStore',
+  scoresStore: "scoresStore"
 };
 
 export default injectStores(stores)(Trigger);
