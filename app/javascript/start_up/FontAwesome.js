@@ -29,6 +29,9 @@ import {
   faDoorOpen,
   faPlayCircle,
   faChevronDown,
+  faTimes,
+  faExclamation,
+  faTimesCircle,
 } from '@fortawesome/pro-solid-svg-icons';
 
 import { faSlack } from '@fortawesome/free-brands-svg-icons';
@@ -86,4 +89,7 @@ export {
   faDoorOpen,
   faPlayCircle,
   faChevronDown,
+  faTimes,
+  faExclamation,
+  faTimesCircle,
 };

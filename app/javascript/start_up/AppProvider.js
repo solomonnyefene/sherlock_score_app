@@ -1,7 +1,9 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import { StripeProvider } from 'react-stripe-elements';
+import { positions, Provider as AlertProvider } from "react-alert";
 import StoreProvider from './providers/store';
+import Notification from 'components/notification'
 
 class AppProvider extends Component {
   static propTypes = {
@@ -47,10 +49,17 @@ class AppProvider extends Component {
     const { children } = this.props;
     const { stripe } = this.state;
 
+    const options = {
+      timeout: 3000,
+      position: positions.BOTTOM_CENTER
+    };
+
     return (
       <StoreProvider>
         <StripeProvider stripe={stripe}>
-          {children}
+          <AlertProvider template={Notification.AlertTemplate} {...options}>
+            {children}
+          </AlertProvider>
         </StripeProvider>
       </StoreProvider>
     );

@@ -1,0 +1,43 @@
+@import "../../lib/ui_common/score_theme.scss";
+
+.box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 250px;
+  margin: 25px;
+  margin-bottom: 32px;
+  font-size: 16px;
+  padding: 16px;
+  border-radius: 4px;
+  background-color: $blueMidnight;
+  color: $lightTextColor;
+
+  > div {
+    display: flex;
+  }
+
+  .icon {
+    margin-right: 10px;
+  }
+}
+
+.success {
+  color: $success;
+}
+
+.error {
+  color: $danger;
+}
+
+.info {
+  color: $info;
+}
+
+.button {
+  border: 0;
+  background: inherit;
+  color: $black15;
+  cursor: pointer;
+  margin-left: 5px;
+}
