@@ -8,24 +8,58 @@ module App
     EXAMPLE_USERS = [
       {
         id: 1,
-        name: 'Example user',
+        name: 'Example user 1',
         score: 0.235,
         score_change: 0.111,
         email: 'abc@example.com',
         group_name: 'Example account',
         group_id: 2
-      }
+      },
+      {
+        id: 2,
+        name: 'Example user 2',
+        score: 0.375,
+        score_change: 0.03,
+        email: 'def@example.com',
+        group_name: 'Example account',
+        group_id: 2
+      },
+      {
+        id: 3,
+        name: 'Example user 3',
+        score: 0.45,
+        score_change: -0.5,
+        email: 'xyz@example.com',
+        group_name: 'Example account',
+        group_id: 2
+      },
     ].freeze
 
     EXAMPLE_ACCOUNTS = [
       {
         id: 1,
-        name: 'Example account',
+        name: 'Example account 1',
         score: 0.235,
         score_change: 0.111,
         total_users: 5,
         active_users: 3
-      }
+      },
+      {
+        id: 2,
+        name: 'Example account 2',
+        score: 0.375,
+        score_change: 0.03,
+        total_users: 18,
+        active_users: 12
+      },
+      {
+        id: 3,
+        name: 'Example account 3',
+        score: 0.45,
+        score_change: -0.5,
+        total_users: 1,
+        active_users: 1
+      },
     ].freeze
 
     def index
