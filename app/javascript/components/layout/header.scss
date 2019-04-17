@@ -24,6 +24,20 @@ $headerHeight: 65px;
 
   .links {
     flex: 1;
+    height: 100%;
+    display: flex;
+    align-items: center;
+
+    .link {
+      font-size: 12px;
+      font-weight: normal;
+      text-transform: uppercase;
+      margin-right: 30px;
+
+      .active {
+        color: $white;
+      }
+    }
   }
 
   // li.navItem {

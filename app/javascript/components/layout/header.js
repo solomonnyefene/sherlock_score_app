@@ -19,19 +19,39 @@ const stores = {
 @observer
 class Header extends Component {
   static propTypes = {
+    history: PropTypes.object.isRequired,
     product: PropTypes.object.isRequired,
     scoresStore: MobxTypes.observableObject.isRequired,
-    history: PropTypes.object.isRequired,
   };
 
   render () {
-    const { scoresStore, product } = this.props;
+    const {
+      scoresStore,
+      history: {
+        location: {
+          pathname
+        },
+      },
+    } = this.props;
+    // const links = [
+    //   { name: 'Dashboard', to: `/scores/${id}/dashboard` },
+    //   { name: 'Users', to: `/scores/${id}/users` },
+    //   { name: 'Accounts', to: `/scores/${id}/accounts` },
+    //   { name: 'Activity', to: `/scores/${id}/activity` },
+    // ];
+
     const id = scoresStore.currentScoreId;
+    const profilesActive = Boolean(pathname.match(/\/scores/));
+
     const links = [
-      { name: 'Dashboard', to: `/scores/${id}/dashboard` },
-      { name: 'Users', to: `/scores/${id}/users` },
-      { name: 'Accounts', to: `/scores/${id}/accounts` },
-      { name: 'Activity', to: `/scores/${id}/activity` },
+      {
+        name: 'Alerts',
+        to: '/alerts',
+      },
+      {
+        name: 'Connections',
+        to: '/destinations',
+      },
     ];
 
     return (
@@ -41,27 +61,19 @@ class Header extends Component {
             <img src={logo} className={style.logo} />
           </Link>
           <div className={style.links}>
-            <ScoreSelector />
-            {/* {links.map(({ name, to }) => (
-              <li key={name} className={style.navItem}>
+            <ScoreSelector active={profilesActive} />
+            {links.map(({ name, to }) => (
+              <div
+                key={`link-to-${name}`}
+                className={style.link}
+              >
                 <NavLink exact to={to} activeClassName={style.active}>
                   {name}
                 </NavLink>
-              </li>
-            ))} */}
+              </div>
+            ))}
           </div>
           <SettingsDropdown />
-          {/* <ul>
-            <li className={style.logo}>
-              
-            </li>
-            <li className={style.settings}>
-              
-            </li>
-            <li className={style.destinations}>
-              <Link to={`/scores/${id}/destinations`}>Connections</Link>
-            </li>
-          </ul> */}
         </nav>
         {/* <nav className={style.secondary}>
           
