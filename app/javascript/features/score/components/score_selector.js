@@ -1,6 +1,7 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import { observer } from 'mobx-react';
+import classnames from 'classnames';
 import { noop } from 'lodash';
 
 import Select from 'components/select';
@@ -15,11 +16,13 @@ class ScoreSelector extends Component {
     currentName: PropTypes.string.isRequired,
     editLink: PropTypes.string.isRequired,
     onNew: PropTypes.func,
+    active: PropTypes.bool,
   };
 
   static defaultProps = {
     onChange: noop,
     onNew: noop,
+    active: true,
   };
 
   render () {
@@ -28,14 +31,19 @@ class ScoreSelector extends Component {
       options,
       onNew,
       onChange,
+      active,
     } = this.props;
 
     if (!options.length) {
       return null;
     }
 
+    const labelClassnames = classnames(styles.selectLabel, {
+      [styles.active]: active,
+    });
+
     const label = (
-      <span className={styles.selectLabel}>
+      <span className={labelClassnames}>
         Score Profiles
       </span>
     );
