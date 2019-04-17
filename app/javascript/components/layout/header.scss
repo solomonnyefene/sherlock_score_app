@@ -13,6 +13,10 @@ $headerHeight: 65px;
     height: 100%;
     padding: 0 $spacing;
 
+    & > a {
+      min-width: $headerHeight;
+    }
+
     img.logo {
       height: $headerHeight;
     }
