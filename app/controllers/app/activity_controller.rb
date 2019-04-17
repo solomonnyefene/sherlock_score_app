@@ -52,7 +52,7 @@ module App
             score_change: true,
             name: true,
             email: true,
-            display_name: true,
+            display_name_with_group: true,
             event_count: true
           }
         ).map do |row|

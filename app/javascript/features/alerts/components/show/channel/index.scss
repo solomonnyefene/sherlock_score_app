@@ -1,0 +1,18 @@
+@import "lib/ui_common/score_theme.scss";
+
+.emailInput {
+  font-size: 14px;
+  border: 1px solid $borderColor;
+  border-radius: 4px;
+  color: $darkTextColor;
+  padding: 6px;
+  width: 60%;
+}
+
+.select {
+  max-width: 500px;
+
+  &> div > div > div:first-child {
+    overflow: visible;
+  }
+}

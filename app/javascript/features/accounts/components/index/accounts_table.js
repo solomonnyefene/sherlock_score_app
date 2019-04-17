@@ -4,7 +4,7 @@ import { observer } from 'mobx-react';
 import { noop } from 'lodash';
 
 import Table from 'components/new_table';
-import { round, numeric, percentage } from 'util/format';
+import { round, numeric, lastActive, tenure, percentage } from 'util/format';
 import LoadingTable from 'components/loading/table';
 import styles from './accounts_table.scss';
 import { Company, Donut, ScoreChange, Percent } from 'components/new_table/cells';
@@ -132,6 +132,26 @@ class AccountsTable extends React.Component {
         group: 'sherlock',
         accessor: row => row.active_user_percentage,
         render: ({ row }) => percentage(Number(row.active_user_percentage))
+      },
+      {
+        id: 'last_seen',
+        name: 'Last Active',
+        type: 'normal',
+        width: 130,
+        show: cols && cols.indexOf('last_seen') !== -1,
+        group: 'sherlock',
+        accessor: row => row.last_seen,
+        render: ({ row }) => lastActive(row.last_seen)
+      },
+      {
+        id: 'first_seen',
+        name: 'Tenure',
+        type: 'normal',
+        width: 130,
+        show: cols && cols.indexOf('first_seen') !== -1,
+        group: 'sherlock',
+        accessor: row => row.first_seen,
+        render: ({ row }) => tenure(row.first_seen)
       },
       {
         id: 'adoption_rate_recent',

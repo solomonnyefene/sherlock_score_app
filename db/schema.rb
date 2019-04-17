@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20190206220009) do
+ActiveRecord::Schema.define(version: 20190410035206) do
 
   create_table "accounts", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4" do |t|
     t.integer "km_account_id", null: false
@@ -22,6 +22,7 @@ ActiveRecord::Schema.define(version: 20190206220009) do
     t.integer "custom_segments_allowed", default: 10, null: false
     t.boolean "integrated_segment"
     t.boolean "received_data", default: false, null: false
+    t.datetime "received_data_at"
     t.index ["km_account_id"], name: "index_accounts_on_km_account_id"
   end
 
@@ -41,6 +42,35 @@ ActiveRecord::Schema.define(version: 20190206220009) do
     t.json "steps", null: false
     t.index ["score_id", "scope"], name: "index_activations_on_score_id_and_scope", unique: true
     t.index ["score_id"], name: "index_activations_on_score_id"
+  end
+
+  create_table "alerts", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4" do |t|
+    t.bigint "product_id", null: false
+    t.bigint "score_id"
+    t.bigint "segment_id"
+    t.bigint "connection_authorization_id"
+    t.bigint "activation_id"
+    t.string "name", null: false
+    t.boolean "live", default: false, null: false
+    t.string "type", limit: 15, null: false
+    t.string "channel", limit: 5, null: false
+    t.string "frequency", limit: 8, null: false
+    t.string "scope", limit: 7, null: false
+    t.json "activation_filter"
+    t.json "score_filter"
+    t.json "custom_filter"
+    t.string "new_user_action", limit: 14
+    t.string "slack_channel_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.datetime "refreshed_at"
+    t.datetime "delivered_at"
+    t.index ["activation_id"], name: "index_alerts_on_activation_id"
+    t.index ["connection_authorization_id"], name: "index_alerts_on_connection_authorization_id"
+    t.index ["live", "frequency"], name: "index_alerts_on_live_and_frequency"
+    t.index ["product_id"], name: "index_alerts_on_product_id"
+    t.index ["score_id"], name: "index_alerts_on_score_id"
+    t.index ["segment_id"], name: "index_alerts_on_segment_id"
   end
 
   create_table "connection_authorizations", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4" do |t|

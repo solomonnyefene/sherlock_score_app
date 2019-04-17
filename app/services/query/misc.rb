@@ -69,52 +69,61 @@ module Query
     end
 
     def score_over_time_for_user(profile_id, user_id)
-      # FIXME: check for off-by-one error
       @connection.query(%[
         SELECT
-          #{today} - days_since_epoch - 1 AS days_ago,
+          #{today} - days_since_epoch AS days_ago,
           score
         FROM user_calculations_over_time
         WHERE profile_id = ?
           AND user_id = ?
-          AND days_since_epoch < #{today}
         ORDER BY 1
       ], profile_id, user_id).to_a
     end
 
     def score_over_time_for_account(profile_id, group_id)
-      # FIXME: check for off-by-one error
       @connection.query(%[
         SELECT
-          #{today} - days_since_epoch - 1 AS days_ago,
+          #{today} - days_since_epoch AS days_ago,
           score
         FROM group_calculations_over_time
         WHERE profile_id = ?
           AND group_id = ?
-          AND days_since_epoch < #{today}
         ORDER BY 1
       ], profile_id, group_id).to_a
     end
 
-    def score_over_time(profile_id, **_options)
-      # FIXME: check for off-by-one error
-      # FIXME: should the average score only consider active users? i.e. AVG(IF(score > 0, score, NULL))
+    def score_over_time(profile_id)
+      # FIXME: a group should not be considered active if all of its (active) users are blacklisted
+
       @connection.query(%[
         SELECT
-          #{today} - days_since_epoch - 1 AS days_ago,
-          AVG(score) AS avg_score,
-          CAST(SUM(raw_score) AS UNSIGNED) AS total_score,
-          CAST(SUM(IF(raw_score > 0, 1, 0)) AS UNSIGNED) AS active_users,
-          COUNT(DISTINCT CASE WHEN raw_score > 0 THEN group_id ELSE NULL END) AS active_groups
-        FROM user_calculations_over_time
-        LEFT JOIN user_groups USING (user_id)
-        WHERE profile_id = ?
-          AND user_id NOT IN (#{blacklisted_users})
-          AND (group_id IS NULL OR group_id NOT IN (#{blacklisted_groups}))
-          AND days_since_epoch < #{today}
-        GROUP BY days_ago
-        ORDER BY days_ago
-      ], profile_id).to_a
+          #{today} - days_since_epoch AS days_ago,
+          users.avg_score,
+          users.total_score,
+          users.active_users,
+          groups.active_groups
+        FROM (
+          SELECT
+            days_since_epoch,
+            AVG(score) AS avg_score,
+            CAST(SUM(raw_score) AS UNSIGNED) AS total_score,
+            CAST(SUM(active) AS UNSIGNED) AS active_users
+          FROM user_calculations_over_time
+          WHERE profile_id = ?
+            AND user_id NOT IN (#{blacklisted_users})
+            AND user_id NOT IN (#{blacklisted_group_users})
+          GROUP BY 1
+        ) users LEFT JOIN (
+          SELECT
+            days_since_epoch,
+            CAST(SUM(active) AS UNSIGNED) AS active_groups
+          FROM group_calculations_over_time
+          WHERE profile_id = ?
+            AND group_id NOT IN (#{blacklisted_groups})
+          GROUP BY 1
+        ) groups USING (days_since_epoch)
+        ORDER BY 1
+      ], profile_id, profile_id).to_a
     end
 
     def over_time_for_event(event_id:, profile_id:)

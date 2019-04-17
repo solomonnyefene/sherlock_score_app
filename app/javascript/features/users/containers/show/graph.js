@@ -52,10 +52,10 @@ export default class GraphContainer extends React.Component {
   };
 
   render() {
-    const { scoreOverTime } = this.props;
+    const { lookback, scoreOverTime } = this.props;
 
     let score;
-    let yesterday;
+    let last_period;
     let donutColor = colors[0];
     let mappedGraphData;
   
@@ -69,8 +69,11 @@ export default class GraphContainer extends React.Component {
       score = last(mappedGraphData).score;
       donutColor = PercentageColors(score);
 
-      yesterday = mappedGraphData[mappedGraphData.length - 2].score;
+      const lastPeriodIndex = mappedGraphData.length - lookback - 1;
+      last_period = mappedGraphData[lastPeriodIndex] && mappedGraphData[lastPeriodIndex].score;
     }
+
+    const period = lookback > 1 ? `${lookback} days ago` : 'yesterday';
 
     return (
       <React.Fragment>
@@ -93,7 +96,7 @@ export default class GraphContainer extends React.Component {
                 />
               </div>
               <div className={styles.numberWrapper}>
-                <Delta current={score} previous={yesterday} />
+                <Delta current={score} previous={last_period} period={period} />
               </div>
             </div>
           </div>

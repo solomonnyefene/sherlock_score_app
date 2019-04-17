@@ -124,6 +124,89 @@ RSpec.describe Query::Users do
     end
   end
 
+  describe 'group_name' do
+    let!(:user1) { fixtures.user('123', 1).traits(name: 'John', account_name: 'foo') }
+    let!(:user2) { fixtures.user('456', 2).traits(name: 'abc@xyz.com') }
+    let!(:user3) { fixtures.user('789', 3).traits(account_name: 'bar') }
+
+    let(:product) { create(:product) }
+    let!(:score) { create(:score, product: product, id: profile.id) }
+
+    subject do
+      factory.users(
+        name_trait: 'account_name',
+        name_trait_scope: scope,
+        respect_blacklist: false,
+        include: {
+          id: true,
+          group_name: true,
+          display_name: true,
+          display_name_with_group: true
+        }
+      ).map(&:symbolize_keys)
+    end
+
+    context 'when the group name is user-scoped' do
+      let(:scope) { 'user' }
+
+      it 'loads the group name from user traits' do
+        expect(subject).to eq [
+          {
+            id: 1,
+            group_name: 'foo',
+            display_name: 'John',
+            display_name_with_group: 'John (foo)'
+          },
+          {
+            id: 2,
+            group_name: nil,
+            display_name: 'abc@xyz.com',
+            display_name_with_group: 'abc@xyz.com'
+          },
+          {
+            id: 3,
+            group_name: 'bar',
+            display_name: '789',
+            display_name_with_group: '789 (bar)'
+          },
+        ]
+      end
+    end
+
+    context 'when the group name is group-scoped' do
+      let(:scope) { 'group' }
+
+      before do
+        fixtures.group('abc').users(user1).traits(account_name: 'Foo Inc')
+        # user2 isn't part of a group
+        fixtures.group('xyz').users(user3)
+      end
+
+      it 'loads the group name from group traits' do
+        expect(subject).to eq [
+          {
+            id: 1,
+            group_name: 'Foo Inc',
+            display_name: 'John',
+            display_name_with_group: 'John (Foo Inc)'
+          },
+          {
+            id: 2,
+            group_name: nil,
+            display_name: 'abc@xyz.com',
+            display_name_with_group: 'abc@xyz.com'
+          },
+          {
+            id: 3,
+            group_name: nil,
+            display_name: '789',
+            display_name_with_group: '789'
+          },
+        ]
+      end
+    end
+  end
+
   # these tests have been ported from the legacy reporting layer
   # they're a bit of a mess, but they provide good coverage
   describe 'legacy accessors' do
@@ -349,7 +432,6 @@ RSpec.describe Query::Users do
 
         context 'when the user has no score' do
           it 'is user details' do
-            # FIXME: should scores be coerced to zero?
             expect(subject).to eq(
               id: user.id,
               tracking_id: '12345',

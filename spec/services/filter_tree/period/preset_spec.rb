@@ -53,7 +53,7 @@ RSpec.describe FilterTree::Period::Preset do
         subject.valid?
 
         expect(subject.errors.full_messages).to eq(
-          ['Preset must be one of "today", "yesterday", "this_month_to_date", "ever", "score_lookback", /\Alast_(\d+)_days\z/i']
+          ['Preset must be one of "today", "yesterday", "this_month_to_date", "ever", "score_lookback", /\Alast_(\d+)_days/i']
         )
       end
     end
@@ -193,7 +193,7 @@ RSpec.describe FilterTree::Period::Preset do
         let(:lookback) { 1 }
 
         it 'is the proper date' do
-          expect(subject.end_date.iso8601).to eq '2017-01-14T23:59:59-08:00'
+          expect(subject.end_date.iso8601).to eq '2017-01-15T23:59:59-08:00'
         end
       end
 
@@ -201,7 +201,7 @@ RSpec.describe FilterTree::Period::Preset do
         let(:lookback) { 7 }
 
         it 'is the proper date' do
-          expect(subject.end_date.iso8601).to eq '2017-01-14T23:59:59-08:00'
+          expect(subject.end_date.iso8601).to eq '2017-01-15T23:59:59-08:00'
         end
       end
     end
@@ -254,7 +254,7 @@ RSpec.describe FilterTree::Period::Preset do
         let(:lookback) { 1 }
 
         it 'returns the proper SQL' do
-          expect(subject.to_sql).to eq 'BETWEEN 1 AND 1'
+          expect(subject.to_sql).to eq 'BETWEEN 0 AND 1'
         end
       end
 
@@ -262,7 +262,7 @@ RSpec.describe FilterTree::Period::Preset do
         let(:lookback) { 7 }
 
         it 'returns the proper SQL' do
-          expect(subject.to_sql).to eq 'BETWEEN 1 AND 7'
+          expect(subject.to_sql).to eq 'BETWEEN 0 AND 7'
         end
       end
     end

@@ -10,7 +10,10 @@
   line-height: 42px;
   color: $darkTextColor;
   font-weight: bold;
-  text-indent: 40px;
+}
+
+.title {
+  margin-left: 40px;
 }
 
 .actionContainer {

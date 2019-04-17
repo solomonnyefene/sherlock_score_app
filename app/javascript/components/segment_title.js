@@ -5,7 +5,7 @@ import styles from './segment_title.scss';
 
 export default ({ title, actions }) => (
   <div className={styles.titleBar}>
-    <div>{title}</div>
+    <div className={styles.title}>{title}</div>
     {actions && isArray(actions)
       ? (
         <div className={styles.actionContainer}>

@@ -6,7 +6,7 @@ import Table from 'components/new_table';
 import { round, numeric, lastActive, tenure, percentage } from 'util/format';
 import LoadingTable from 'components/loading/table';
 import styles from './users_table.scss';
-import { Identity, Donut, ScoreChange, Percent } from 'components/new_table/cells';
+import { Identity, Donut, ScoreChange, Percent, AccountLink } from 'components/new_table/cells';
 
 @observer
 class UsersTable extends React.Component {
@@ -142,6 +142,16 @@ class UsersTable extends React.Component {
         group: 'sherlock',
         accessor: row => row.adoption_rate_overall,
         render: ({ row }) => percentage(Number(row.adoption_rate_overall)),
+      },
+      {
+        id: 'group_name',
+        name: 'Account',
+        type: 'accountLink',
+        width: 180,
+        show: cols && cols.indexOf('group_name') !== -1,
+        group: 'sherlock',
+        accessor: row => row.group_name,
+        render: ({ row }) => <AccountLink name={row.group_name} id={row._original.group_id} />
       },
     ];
   };

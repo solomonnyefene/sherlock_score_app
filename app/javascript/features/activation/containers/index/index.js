@@ -19,8 +19,8 @@ const stores = {
 };
 
 @withRouter
-@observer
 @injectStores(stores)
+@observer
 export default class IndexContainer extends React.Component {
   static propTypes = {
     history: PropTypes.object.isRequired,

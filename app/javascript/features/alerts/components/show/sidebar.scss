@@ -1,0 +1,47 @@
+@import "../../../../lib/ui_common/score_theme.scss";
+
+.menu {
+  border: 1px solid $borderColor;
+}
+
+.menuItem {
+  background: white;
+  border-bottom: 1px solid $borderColor;
+  padding: 20px;
+  display: flex;
+}
+
+.checkWrapper {
+  padding: 0 10px;
+}
+
+.check {
+  width: 20px;
+  height: 20px;
+  border-radius: 20px;
+  background: #ccc;
+  color: $white;
+  font-size: 12px;
+  text-align: center;
+  line-height: 20px;
+}
+
+.checked {
+  background: #033793;
+}
+
+.title {
+  flex: 1;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.helpContainer {
+  margin-top: 20px;
+
+  .help {
+    color: #033793;
+    font-weight: bold;
+  }
+}

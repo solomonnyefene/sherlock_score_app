@@ -1,0 +1,225 @@
+module Alerts
+  class SlackFormatter
+    def initialize(alert, app_root)
+      @alert = alert
+      @app_root = app_root
+    end
+
+    def format_messages(subjects)
+      return [] if subjects.empty?
+
+      case @alert.frequency
+      when 'realtime'
+        format_realtime_messages(subjects)
+      when 'daily'
+        format_daily_message(subjects)
+      else
+        raise "unsupported alert frequency: #{@alert.frequency.inspect}"
+      end
+    end
+
+    private
+
+    def format_realtime_messages(subjects)
+      subjects.map do |subject|
+        {
+          text: "#{subject_link(subject)} #{banner(:realtime)}",
+          attachments: [
+            @alert.scope == 'user' ? user_attachment(subject) : account_attachment(subject)
+          ]
+        }
+      end
+    end
+
+    def format_daily_message(subjects)
+      qualifier = @alert.type == 'new_user' || @alert.type == 'new_account' ? ' new' : ''
+
+      [
+        {
+          text: "#{subjects.length}#{qualifier} #{@alert.scope.pluralize(subjects.length)} #{banner(:daily)}",
+          attachments: [subject_list_attachment(subjects)]
+        }
+      ]
+    end
+
+    def banner(frequency)
+      @banner ||= case @alert.type
+                  when 'segment'
+                    segment_banner
+                  when 'activation_rate'
+                    activation_banner
+                  when 'score'
+                    score_banner
+                  when 'custom'
+                    custom_banner
+                  when 'new_account'
+                    new_account_banner(frequency)
+                  when 'new_user'
+                    new_user_banner(frequency)
+                  else
+                    raise "unsupported alert type: #{@alert.type.inspect}"
+                  end
+    end
+
+    def new_account_banner(frequency)
+      frequency == :realtime ? 'signed up as a new account' : 'signed up'
+    end
+
+    def new_user_banner(frequency)
+      case @alert.new_user_action
+      when 'signed_up'
+        frequency == :realtime ? 'signed up as a new user' : 'signed up'
+      when 'joined_account'
+        frequency == :realtime ? 'joined an account' : 'joined accounts'
+      end
+    end
+
+    def segment_banner
+      "entered segment *#{@alert.segment.name}* (#{@alert.score.name})"
+    end
+
+    def activation_banner
+      filter = @alert.parsed_activation_filter
+
+      # FIXME: move this validation into the model
+      raise RuntimeError unless filter.comparison_mode == 'greater_than_or_equal_to'
+
+      "reached *#{filter.comparison_string}% activation*"
+    end
+
+    def score_banner
+      filter = @alert.parsed_score_filter
+
+      score = filter.comparison_string
+
+      case filter
+      when FilterTree::ScoreFilter
+        case filter.comparison_mode
+        when 'greater_than_or_equal_to'
+          "rose to ⬆*#{score}*"
+        when 'less_than_or_equal_to'
+          "dropped to ⬇*#{score}*"
+        else
+          # FIXME: move this validation into the model
+          raise RuntimeError
+        end
+      when FilterTree::ScoreTrendFilter
+
+        # FIXME: move this validation into the model
+        raise RuntimeError unless filter.comparison_mode == 'greater_than_or_equal_to'
+
+        days = filter.compare_to || @alert.score.lookback
+
+        prefix = filter.negate ? "decreased by ⬇" : "increased by ⬆"
+
+        "#{prefix}*#{score}* vs *#{days} day#{days > 1 ? 's' : ''} ago*"
+      else
+
+        # FIXME: move this validation into the model
+        raise RuntimeError
+      end
+    end
+
+    def custom_banner
+      "triggered alert *#{@alert.name}*"
+    end
+
+    concerning :SlackMessageFormatting do
+      def user_attachment(subject)
+        lines = ["*User score:* #{score_summary(subject)}"]
+
+        if subject[:email]
+          lines << "*Email address:* #{subject[:email]}"
+        end
+
+        if subject[:group_name] && subject[:group_id]
+          url = "#{@app_root}/scores/#{@alert.score_id}/accounts/#{subject[:group_id]}"
+          lines << "*Account name:* <#{url}|#{subject[:group_name]}>"
+        end
+
+        attachment(lines)
+      end
+
+      def account_attachment(subject)
+        lines = ["*Account score:* #{score_summary(subject)}"]
+
+        if subject[:active_users]
+          lines << "*Active users:* #{subject[:active_users]}"
+        end
+
+        if subject[:total_users]
+          lines << "*Total users:* #{subject[:total_users]}"
+        end
+
+        attachment(lines)
+      end
+
+      def subject_list_attachment(subjects)
+        lines = subjects.map do |subject|
+          if @alert.type == 'new_user'
+            if @alert.new_user_action == 'joined_account'
+              "#{subject_link(subject)} joined #{subject_group_link(subject)}"
+            else
+              subject_link(subject)
+            end
+          elsif @alert.type == 'new_account'
+            subject_link(subject)
+          else
+            "#{subject_link(subject)}'s score: #{score_summary(subject)}"
+          end
+        end
+
+        attachment(lines)
+      end
+
+      def score_summary(subject)
+        "#{score(subject[:score])} #{score_change(subject[:score_change])}"
+      end
+
+      def score(value)
+        (value.to_f * 100).round(1)
+      end
+
+      def score_change(value)
+        "(#{value.to_f >= 0.0 ? '⬆︎' : '⬇︎'}#{score(value.to_f.abs)} vs #{@alert.score.lookback}d ago)"
+      end
+
+      def attachment(lines)
+        {
+          fallback: 'Upgrade your Slack client to use messages like these.',
+          color: '#3686E6',
+          text: lines.join("\n"),
+          mrkdwn: true,
+          mrkdwn_in: %w[text],
+        }
+      end
+
+      def subject_link(subject)
+        url = "#{@app_root}/scores/#{@alert.score_id}/#{@alert.scope}s/#{subject[:id]}"
+
+        "<#{url}|#{display_name(subject)}>"
+      end
+
+      def subject_group_link(subject)
+        return '_unknown_' unless subject[:group_id] && subject[:group_name]
+
+        url = "#{@app_root}/scores/#{@alert.score_id}/accounts/#{subject[:group_id]}"
+
+        "<#{url}|#{subject[:group_name]}>"
+      end
+
+      def display_name(subject)
+        name = subject[:name]
+        email = subject[:email]
+
+        if name.present?
+          name
+        elsif email.present?
+          email
+        else
+          subject[:tracking_id]
+        end
+      end
+    end
+  end
+end

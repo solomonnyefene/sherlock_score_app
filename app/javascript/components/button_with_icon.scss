@@ -1,17 +1,75 @@
 @import '../lib/ui_common/score_theme.scss';
 
 .button {
-  display: inline-block;
-  background: $primaryButton;
-  color: $primaryButtonText;
+  position: relative;
+  display: flex;
+  align-items: center;
   border: none;
   border-radius: 3px;
   padding: 10px 20px;
+  min-width: 125px;
   font-size: 14px;
+  min-height: 45px;
   cursor: pointer;
+
+  .tooltipBtn {
+    position: absolute;
+    top: 0;
+    left: 10px;
+    width: 85%;
+    height: 100%;
+    background: transparent;
+    
+    &:hover {
+      background-color: transparent;
+    }
+  
+    &:not([href]) {
+      cursor: default;
+    }
+
+    &::before {
+      top: 60px;
+    }
+
+    &::after {
+      bottom: -5px;
+    }
+  }
+}
+
+.icon {
+  margin-right: 10px;
+  width: 22px !important;
+  height: 22px !important;
+}
+
+.primary {
+  color: black;
+  background-color: $passive;
+}
+
+.second {
+  background: $primaryButton;
+  color: $primaryButtonText;
+}
+
+.outline {
+  background-color: $white;
+  color: $lightTextColor;
+  border: 1px solid $lightTextColor;
+}
+
+.normal {
+  background-color: inherit;
+  color: $lightTextColor;
+  min-width: auto;
+
+  &:hover {
+    text-decoration: underline;
+  }
 }
 
 .disabled {
-  cursor: not-allowed;
   background: $disabledPrimaryButton;
 }

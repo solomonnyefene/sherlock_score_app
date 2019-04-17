@@ -3,6 +3,7 @@ class ConnectionAuthorization < ApplicationRecord
   belongs_to :user
 
   has_many :connections, :dependent => :destroy
+  has_many :alerts, :dependent => :destroy
 
   delegate :account, to: :product
 

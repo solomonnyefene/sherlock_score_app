@@ -113,6 +113,17 @@ module Query
       )
     end
 
+    def calculations_over_time_join(scope, lookback, as:)
+      @args << @options[:profile_id]
+      @args << lookback
+      %(
+        LEFT JOIN #{scope}_calculations_over_time #{as}
+          ON #{as}.profile_id = ?
+         AND #{as}.#{scope}_id = #{scope}s.id
+         AND #{as}.days_since_epoch = #{today} - ?
+      )
+    end
+
     private
 
     def includes

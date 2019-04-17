@@ -57,6 +57,10 @@ module Slackbot
         "(#{prefix}#{to_score(value)})"
       end
 
+      def percentage(value)
+        "#{(value.to_f * 100).round(1)}%"
+      end
+
       def to_score(value)
         (value.to_f * 100).round(1)
       end

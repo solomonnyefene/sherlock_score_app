@@ -44,6 +44,7 @@ module Query
           profile_users: false,
           active_users: false,
           active_users_yesterday: false,
+          active_users_last_period: false,
           avg_score: false,
           avg_score_yesterday: false,
           avg_score_last_period: false,
@@ -76,6 +77,7 @@ module Query
 
       select << count_where('active', as: 'active_users') if include?(:active_users)
       select << count_where('score_yesterday > 0', as: 'active_users_yesterday') if include?(:active_users_yesterday)
+      select << count_where('score_last_period > 0', as: 'active_users_last_period') if include?(:active_users_last_period)
 
       select << 'MIN(name) AS name' if include?(:name)
 
@@ -133,7 +135,7 @@ module Query
           active: include?(:active_users, :avg_unique_events, :avg_adoption_rate, :avg_overall_adoption_rate),
           score: include?(:avg_score),
           score_yesterday: include?(:active_users_yesterday, :avg_score_yesterday),
-          score_last_period: include?(:avg_score_last_period),
+          score_last_period: include?(:active_users_last_period, :avg_score_last_period),
           new: include?(:new_users),
           overall_scored_events: include?(:avg_unique_events, :avg_overall_adoption_rate),
           recently_scored_events: include?(:avg_adoption_rate),

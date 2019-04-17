@@ -95,6 +95,10 @@ module Query
         arg.to_s
       elsif arg.nil?
         'NULL'
+      elsif arg.is_a?(TrueClass)
+        'TRUE'
+      elsif arg.is_a?(FalseClass)
+        'FALSE'
       else
         "\"#{arg.sub('"', '\"')}\""
       end

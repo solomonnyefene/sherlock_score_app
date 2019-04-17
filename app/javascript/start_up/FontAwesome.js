@@ -3,7 +3,7 @@ import { library } from '@fortawesome/fontawesome-svg-core';
 //import { } from '@fortawesome/pro-light-svg-icons';
 
 import {
-  faAngleRight as faRegularAngleRight,
+  faAngleRight as faRegularAngleRight, faPauseCircle
 } from '@fortawesome/pro-regular-svg-icons';
 
 import {
@@ -15,7 +15,26 @@ import {
   faExpand,
   faAngleRight,
   faAngleLeft,
+  faBolt,
+  faLongArrowAltDown,
+  faLongArrowAltUp,
+  faCheckCircle,
+  faEnvelope,
+  faCircle,
+  faUserPlus,
+  faCog,
+  faCalendarAlt,
+  faAdjust,
+  faCheck,
+  faDoorOpen,
+  faPlayCircle,
+  faChevronDown,
+  faTimes,
+  faExclamation,
+  faTimesCircle,
 } from '@fortawesome/pro-solid-svg-icons';
+
+import { faSlack } from '@fortawesome/free-brands-svg-icons';
 
 library.add(
   faBuilding,
@@ -27,4 +46,50 @@ library.add(
   faExpand,
   faAngleRight,
   faAngleLeft,
+  faPauseCircle,
+  faBolt,
+  faLongArrowAltDown,
+  faLongArrowAltUp,
+  faCheckCircle,
+  faEnvelope,
+  faCircle,
+  faUserPlus,
+  faCog,
+  faCalendarAlt,
+  faSlack,
+  faAdjust,
+  faCheck,
+  faDoorOpen,
+  faChevronDown,
 );
+
+export {
+  faBuilding,
+  faEquals,
+  faPercentage,
+  faUser,
+  faRegularAngleRight,
+  faCodeBranch,
+  faExpand,
+  faAngleRight,
+  faAngleLeft,
+  faPauseCircle,
+  faBolt,
+  faLongArrowAltDown,
+  faLongArrowAltUp,
+  faCheckCircle,
+  faEnvelope,
+  faCircle,
+  faUserPlus,
+  faCog,
+  faCalendarAlt,
+  faSlack,
+  faAdjust,
+  faCheck,
+  faDoorOpen,
+  faPlayCircle,
+  faChevronDown,
+  faTimes,
+  faExclamation,
+  faTimesCircle,
+};

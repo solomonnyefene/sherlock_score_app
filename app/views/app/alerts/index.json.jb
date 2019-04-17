@@ -1,0 +1,1 @@
+render partial: 'app/alerts/alert', collection: @alerts, as: :alert

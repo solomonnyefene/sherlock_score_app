@@ -10,6 +10,9 @@ module Query
       score_change
       score_trend_slope
       score_trend_intercept
+      score_change_1d
+      score_change_7d
+      score_change_30d
       segments
       overall_scored_events
       recently_scored_events
@@ -29,19 +32,24 @@ module Query
       new_users
       active_users
       active_users_yesterday
+      active_users_last_period
       active_user_percentage
       active_user_percentage_yesterday
+      active_user_percentage_last_period
       first_seen
     ].freeze
 
     FIELDS_THAT_NEED_CALCULATIONS = %i[
-      active
       score
       score_yesterday
       score_last_period
       score_change
       score_trend_slope
       score_trend_intercept
+      score_change_1d
+      score_change_7d
+      score_change_30d
+      active
       last_seen
       last_seen_days_ago
     ].freeze
@@ -119,8 +127,10 @@ module Query
           new_users: false,
           active: false,
           active_users_yesterday: false,
+          active_users_last_period: false,
           active_user_percentage: false,
           active_user_percentage_yesterday: false,
+          active_user_percentage_last_period: false,
           score: false,
           score_yesterday: false,
           score_last_period: false,
@@ -138,6 +148,11 @@ module Query
           adoption_rate_overall: false,
           segments: false,
           blacklisted: false,
+
+          # Score change when compared to the score at certain points in time (1. 7 or 30 days ago)
+          score_change_1d: false,
+          score_change_7d: false,
+          score_change_30d: false,
 
           # A boolean column for each activation step (e.g. activation_step_0, activation_step_1, ..., activation_step_N)
           # indicating whether the group has completed the step
@@ -157,6 +172,7 @@ module Query
       end
 
       if include?(:name)
+        raise 'missing name trait' unless @options[:name_trait]
         raise 'missing name trait scope' unless @options[:name_trait_scope]
         scope = @options[:name_trait_scope] = @options[:name_trait_scope].to_sym
         raise 'invalid name trait scope' unless %i[user group].include?(scope)
@@ -192,14 +208,17 @@ module Query
       select << 'CAST(IFNULL(user_summary.profile_users, 0) AS UNSIGNED) AS profile_users' if include?(:profile_users)
       select << 'CAST(IFNULL(user_summary.active_users, 0) AS UNSIGNED) AS active_users' if include?(:active_users)
       select << 'CAST(IFNULL(user_summary.active_users_yesterday, 0) AS UNSIGNED) AS active_users_yesterday' if include?(:active_users_yesterday)
+      select << 'CAST(IFNULL(user_summary.active_users_last_period, 0) AS UNSIGNED) AS active_users_last_period' if include?(:active_users_last_period)
 
+      # FIXME: are these correct? or should they be compared to total_users?
       if include?(:active_user_percentage)
-        # FIXME: is this correct? or should it be compared to total_users?
         select << "IFNULL(user_summary.active_users / user_summary.profile_users, 0.0) AS active_user_percentage"
       end
       if include?(:active_user_percentage_yesterday)
-        # FIXME: is this correct? or should it be compared to total_users?
         select << "IFNULL(user_summary.active_users_yesterday / user_summary.profile_users, 0.0) AS active_user_percentage_yesterday"
+      end
+      if include?(:active_user_percentage_last_period)
+        select << "IFNULL(user_summary.active_users_last_period / user_summary.profile_users, 0.0) AS active_user_percentage_last_period"
       end
 
       select << 'IFNULL(group_calculations.score, 0.0) AS score' if include?(:score)
@@ -209,6 +228,16 @@ module Query
 
       select << 'group_calculations.score_trend_slope' if include?(:score_trend_slope)
       select << 'group_calculations.score_trend_intercept' if include?(:score_trend_intercept)
+
+      if include?(:score_change_1d)
+        select << 'IFNULL(group_calculations.score, 0.0) - IFNULL(calculations_1d_ago.score, 0.0) AS score_change_1d'
+      end
+      if include?(:score_change_7d)
+        select << 'IFNULL(group_calculations.score, 0.0) - IFNULL(calculations_7d_ago.score, 0.0) AS score_change_7d'
+      end
+      if include?(:score_change_30d)
+        select << 'IFNULL(group_calculations.score, 0.0) - IFNULL(calculations_30d_ago.score, 0.0) AS score_change_30d'
+      end
 
       if include?(:first_seen)
         select << "IFNULL(#{tenure('created_at_trait.value')}, user_summary.first_seen) AS first_seen"
@@ -328,6 +357,7 @@ module Query
             new_users: include?(:new_users) || @options[:new],
             active_users: include?(:active_users, :active_user_percentage),
             active_users_yesterday: include?(:active_users_yesterday, :active_user_percentage_yesterday),
+            active_users_last_period: include?(:active_users_last_period, :active_user_percentage_last_period),
             name: user_scoped_name? && (include?(:name) || @options[:matches]),
             first_seen: include?(:first_seen)
           }
@@ -348,6 +378,16 @@ module Query
             GROUP BY 1
           ) group_segments ON group_segments.group_id = groups.id
         )
+      end
+
+      if include?(:score_change_1d)
+        joins << calculations_over_time_join(:group, 1, as: :calculations_1d_ago)
+      end
+      if include?(:score_change_7d)
+        joins << calculations_over_time_join(:group, 7, as: :calculations_7d_ago)
+      end
+      if include?(:score_change_30d)
+        joins << calculations_over_time_join(:group, 30, as: :calculations_30d_ago)
       end
 
       if (include?(:name) || @options[:matches]) && !user_scoped_name?

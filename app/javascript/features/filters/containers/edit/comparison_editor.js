@@ -2,7 +2,8 @@ import React, { Component, } from 'react';
 import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import { injectStores } from 'lib/stores';
-import { find, } from 'lodash';
+import find from 'lodash/find';
+import isNil from 'lodash/isNil';
 import ComparisonEditor from 'features/filters/components/edit/comparison_editor';
 import { NUMERIC_MODES, GROUPED_COMPARISON_MODES } from 'features/filters/constants/index';
 
@@ -30,16 +31,22 @@ class ComparisonEditorContainer extends Component {
   };
 
   static defaultProps = {
-    min: 0,
-    max: 100,
     options: GROUPED_COMPARISON_MODES,
   };
 
   _bound (value, min, max) {
     const coerced = parseInt(value, 10) || 0;
-    const bounded = Math.min(max, coerced);
 
-    return Math.max(min, bounded);
+    let bounded = coerced;
+    if(!isNil(min)) {
+      bounded = Math.min(max, coerced);
+    }
+
+    if(!isNil(max)) {
+      bounded = Math.max(min, bounded)
+    }
+
+    return bounded;
   }
 
   _handleChangeComparisonMode = ({ value }) => {

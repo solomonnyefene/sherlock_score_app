@@ -15,6 +15,8 @@ module App
         active_users: mask.include?(:active_users),
         active_user_percentage: mask.include?(:active_user_percentage),
         segments: mask.include?(:segments),
+        first_seen: mask.include?(:first_seen),
+        last_seen: mask.include?(:last_seen),
         score: true,
         score_change: true,
         activation_rate: mask.include?(:activation_rate),
@@ -50,7 +52,13 @@ module App
           end
 
           format.csv do
-            csv = generate_csv(:group, account_list, account_columns.keys, Array.wrap(params[:traits]), query)
+            csv = generate_csv(
+              :group,
+              account_list,
+              account_columns.select { |_, include| include }.keys,
+              Array.wrap(params[:traits]),
+              query
+            )
 
             send_data csv, filename: "accounts.csv"
           end
@@ -122,13 +130,13 @@ module App
           include: {
             total_groups: true,
             active_groups: true,
-            active_groups_yesterday: true,
+            active_groups_last_period: true,
             avg_score: true,
-            avg_score_yesterday: true,
+            avg_score_last_period: true,
             avg_active_users: true,
-            avg_active_users_yesterday: true,
+            avg_active_users_last_period: true,
             avg_active_users_percentage: true,
-            avg_active_users_percentage_yesterday: true,
+            avg_active_users_percentage_last_period: true,
             avg_adoption_rate: true,
             avg_overall_adoption_rate: true
           }

@@ -1,0 +1,18 @@
+{
+  id: alert.id,
+  product_id: alert.product_id,
+  score_id: alert.score_id,
+  segment_id: alert.segment_id,
+  activation_id: alert.activation_id,
+  connection_authorization_id: alert.connection_authorization_id,
+  name: alert.name,
+  live: alert.live,
+  type: alert.type,
+  channel: alert.channel,
+  slack_channel_id: alert.slack_channel_id,
+  frequency: alert.frequency,
+  scope: alert.scope,
+  custom_filter: alert.custom_filter,
+  activation_filter: alert.activation_filter,
+  score_filter: alert.score_filter
+}

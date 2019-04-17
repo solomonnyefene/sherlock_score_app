@@ -220,7 +220,7 @@ RSpec.describe Refreshers::UserScore do
               score_last_period: round(normalize(raw_score_last_period_for_nth_user(n))),
               score_change: round(
                 normalize(raw_score_today_for_nth_user(n)) -
-                  normalize(raw_score_yesterday_for_nth_user(n))
+                  normalize(raw_score_last_period_for_nth_user(n))
               )
             }
           end
@@ -233,13 +233,13 @@ RSpec.describe Refreshers::UserScore do
             (over_time_lookback..today).map do |day|
 
               raw_score = 0
-              if day >= today - 1
+              if day >= today
                 raw_score += n * 5 * 1 # did visited site 5 times yesterday
               end
-              if day >= today - lookback && day < today
+              if day >= today - lookback + 1 && day < today + 1
                 raw_score += n * 1 * 10 # did ran report 1 time, lookback days ago
               end
-              if day < today - 1
+              if day >= today - lookback && day < today
                 raw_score += n * 1 # did visited site 1 day before the lookback
               end
 

@@ -158,12 +158,12 @@ class PlansTab extends Component {
     return post(`/accounts/${account.id}/customer`, params);
   }
 
-  _createSubscription () {
+  _createSubscription (coupon) {
     const { planId } = this.state;
     const { account } = this.context;
 
     if (planId) {
-      post(`/accounts/${account.id}/subscription`, { plan_id: planId }, ({ status }) => {
+      post(`/accounts/${account.id}/subscription`, { plan_id: planId, coupon: coupon }, ({ status }) => {
         if (status === 200) {
           analytics.track('Upgraded to paid', {
             'Plan name': planId,
@@ -198,12 +198,12 @@ class PlansTab extends Component {
     this.setState({ showModal: false, planId: null });
   }
 
-  _handleSubmit (cardToken) {
+  _handleSubmit (cardToken, coupon) {
     if (cardToken.error) {
       this._renderError();
     } else {
       this._createCustomer(cardToken).then(
-        () => this._createSubscription(),
+        () => this._createSubscription(coupon),
         () => this._renderError()
       );
     }
@@ -221,7 +221,7 @@ class PlansTab extends Component {
     return (
       <StripeModal
         onClose={() => this._hideModal()}
-        onSubmit={cardToken => this._handleSubmit(cardToken)}
+        onSubmit={(cardToken, coupon) => this._handleSubmit(cardToken, coupon)}
       />
     );
   }

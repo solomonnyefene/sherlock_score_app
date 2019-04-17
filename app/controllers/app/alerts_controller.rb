@@ -1,0 +1,158 @@
+module App
+  class AlertsController < KmAuthenticatedController
+    load_resource :product, parent: true
+    load_resource :alert
+
+    FILTER_FIELDS = %i[custom_filter score_filter activation_filter].freeze
+
+    EXAMPLE_USERS = [
+      {
+        id: 1,
+        name: 'Example user 1',
+        score: 0.235,
+        score_change: 0.111,
+        email: 'abc@example.com',
+        group_name: 'Example account',
+        group_id: 2
+      },
+      {
+        id: 2,
+        name: 'Example user 2',
+        score: 0.375,
+        score_change: 0.03,
+        email: 'def@example.com',
+        group_name: 'Example account',
+        group_id: 2
+      },
+      {
+        id: 3,
+        name: 'Example user 3',
+        score: 0.45,
+        score_change: -0.5,
+        email: 'xyz@example.com',
+        group_name: 'Example account',
+        group_id: 2
+      },
+    ].freeze
+
+    EXAMPLE_ACCOUNTS = [
+      {
+        id: 1,
+        name: 'Example account 1',
+        score: 0.235,
+        score_change: 0.111,
+        total_users: 5,
+        active_users: 3
+      },
+      {
+        id: 2,
+        name: 'Example account 2',
+        score: 0.375,
+        score_change: 0.03,
+        total_users: 18,
+        active_users: 12
+      },
+      {
+        id: 3,
+        name: 'Example account 3',
+        score: 0.45,
+        score_change: -0.5,
+        total_users: 1,
+        active_users: 1
+      },
+    ].freeze
+
+    def index
+      authorize! :read, @product
+
+      @alerts = @product.alerts
+    end
+
+    def show
+      authorize! :read, @alert
+    end
+
+    def create
+      authorize! :create, @alert
+
+      if @alert.invalid?
+        render_error status: 400, messages: @alert.errors.full_messages
+      else
+        @alert.save
+
+        RefreshAlertWorker.perform_async(@alert.id)
+      end
+    end
+
+    def preview
+      alert = Alert.new(**create_params.to_h.symbolize_keys)
+
+      authorize! :create, alert
+
+      if alert.invalid?
+        render_error status: 400, messages: alert.errors.full_messages
+      else
+        formatter = Alerts::SlackFormatter.new(alert, ENV['APP_ROOT'])
+
+        subjects = alert.scope == 'user' ? EXAMPLE_USERS : EXAMPLE_ACCOUNTS
+
+        messages = formatter.format_messages(subjects)
+
+        render json: { message: messages.first }, status: :ok
+      end
+    end
+
+    def update
+      authorize! :update, @alert
+
+      @alert.update(update_params)
+
+      if @alert.invalid?
+        render_error status: 400, messages: @alert.errors.full_messages
+      end
+
+      RefreshAlertWorker.perform_async(@alert.id)
+    end
+
+    def destroy
+      authorize! :destroy, @alert
+
+      @alert.destroy
+    end
+
+    private
+
+    def create_params
+      update_params.merge(product_id: @product.id)
+    end
+
+    def update_params
+      whitelisted_params = params.permit(
+        :score_id,
+        :connection_authorization_id,
+        :segment_id,
+        :activation_id,
+        :name,
+        :live,
+        :type,
+        :channel,
+        :slack_channel_id,
+        :frequency,
+        :scope
+      )
+
+      FILTER_FIELDS.each do |field|
+        if params[field]
+          # bypass key whitelisting, as filters are nested recursively
+          whitelisted_params.merge!({ field => params.require(field).permit! })
+        end
+      end
+
+      whitelisted_params.merge(
+        # this effectively resets the alert, indicating to the alerts worker that the next run is
+        # the first (with this particular configuration)
+        refreshed_at: nil
+      )
+    end
+  end
+end

@@ -43,13 +43,20 @@ module Slackbot
               profile_id: score.id,
               respect_blacklist: false,
               matches: user_query,
+              adoption_lookback: score.lookback,
               include: {
                 id: true,
                 name: true,
                 score: true,
                 score_yesterday: true,
                 score_last_period: true,
-                score_change: true
+                score_change: true,
+                adoption_rate_recent: true,
+                adoption_rate_overall: true,
+                activation_rate: true,
+                first_seen: true,
+                last_seen: true,
+                segments: true
               },
               order_by: 'score',
               desc: true,
@@ -92,7 +99,7 @@ module Slackbot
                 limit: LIST_LIMIT
               ).all
 
-              render account_card(info, activity, user_list)
+              render single_account(info, activity, user_list)
             else
               render multiple_accounts(results)
             end
@@ -110,6 +117,13 @@ module Slackbot
 
       def user_query
         @user_query ||= message.args[1..-1].join(' ')
+      end
+
+      def single_account(info, activity, user_list)
+        info[:segments] = score.segments.where(id: info[:segments].to_s.split(',')).pluck(:name).join(', ')
+        info[:lookback] = score.lookback
+
+        account_card(info, activity, user_list)
       end
 
       def multiple_accounts(accounts)
