@@ -1,32 +1,19 @@
 @import '../../../lib/ui_common/score_theme.scss';
 
 .score {
-  border-right: 1px solid $borderColor;
-  padding: 8px 25px;
-  padding-right: 13px;
+  height: 100%;
   display: flex;
-  flex-direction: row;
   align-items: center;
-  justify-content: center;
 }
 
-.select {
-  background: $contrastBackground;
-  padding: 0 10px 0 20px;
-  line-height: 36px;
-  border: none;
-  border-radius: 5px;
-  cursor: pointer;
-  font-size: 14px;
-  font-weight: bold;
-
-  select {
-    color: $darkTextColor;
-    font-weight: bold;
-  }
+.selectLabel {
+  color: $white;
+  font-size: 12px;
+  font-weight: normal;
+  text-transform: uppercase;
 }
 
-i {
-  margin-left: 12px;
-  vertical-align: middle;
+.selectContainer {
+  width: auto;
+  margin: 0 30px;
 }

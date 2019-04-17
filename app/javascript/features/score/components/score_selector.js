@@ -2,10 +2,8 @@ import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import { observer } from 'mobx-react';
 import { noop } from 'lodash';
-import { Link } from 'react-router-dom';
-import Select from 'components/select';
-import MaterialIcon from 'material-icons-react';
 
+import Select from 'components/select';
 import styles from 'features/score/components/score_selector.scss';
 
 @observer
@@ -25,26 +23,36 @@ class ScoreSelector extends Component {
   };
 
   render () {
-    const { options, onChange, value, onNew, editLink, currentName } = this.props;
+    const {
+      value,
+      options,
+      onNew,
+      onChange,
+    } = this.props;
 
     if (!options.length) {
       return null;
     }
 
+    const label = (
+      <span className={styles.selectLabel}>
+        Score Profiles
+      </span>
+    );
+
     return (
       <div className={styles.score}>
         <Select
-          key={currentName}
-          valueClass={styles.select}
-          options={options}
-          onChange={onChange}
+          key="Score Profiles"
+          action="+ New Score Profile"
           value={value}
-          action="+ New score profile"
+          options={options}
           onAction={onNew}
+          onChange={onChange}
+          dropdownLabel={label}
+          containerClass={styles.selectContainer}
+          showDropdownArrow={false}
         />
-        <Link to={editLink}>
-          <MaterialIcon icon="settings" size={20} color="#ACACAC" />
-        </Link>
       </div>
     );
   }
