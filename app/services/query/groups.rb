@@ -8,6 +8,10 @@ module Query
       score_yesterday
       score_last_period
       score_change
+      score_trend_slope_7d
+      score_trend_slope_30d
+      score_trend_intercept_7d
+      score_trend_intercept_30d
       score_change_1d
       score_change_7d
       score_change_30d
@@ -42,6 +46,10 @@ module Query
       score_yesterday
       score_last_period
       score_change
+      score_trend_slope_7d
+      score_trend_slope_30d
+      score_trend_intercept_7d
+      score_trend_intercept_30d
       score_change_1d
       score_change_7d
       score_change_30d
@@ -131,6 +139,10 @@ module Query
           score_yesterday: false,
           score_last_period: false,
           score_change: false,
+          score_trend_slope_7d: false,
+          score_trend_slope_30d: false,
+          score_trend_intercept_7d: false,
+          score_trend_intercept_30d: false,
           first_seen: false,
           last_seen: false,
           last_seen_days_ago: false,
@@ -219,6 +231,11 @@ module Query
       select << 'IFNULL(group_calculations.score_yesterday, 0.0) AS score_yesterday' if include?(:score_yesterday)
       select << 'IFNULL(group_calculations.score_last_period, 0.0) AS score_last_period' if include?(:score_last_period)
       select << 'IFNULL(group_calculations.score_change, 0.0) AS score_change' if include?(:score_change)
+
+      select << 'group_calculations.score_trend_slope_7d' if include?(:score_trend_slope_7d)
+      select << 'group_calculations.score_trend_slope_30d' if include?(:score_trend_slope_30d)
+      select << 'group_calculations.score_trend_intercept_7d' if include?(:score_trend_intercept_7d)
+      select << 'group_calculations.score_trend_intercept_30d' if include?(:score_trend_intercept_30d)
 
       if include?(:score_change_1d)
         select << 'IFNULL(group_calculations.score, 0.0) - IFNULL(calculations_1d_ago.score, 0.0) AS score_change_1d'
