@@ -426,7 +426,7 @@ RSpec.describe Refreshers::UserScore do
 
         expect(result).to eq(
           score_trend_slope: 0.0205673,
-          score_trend_intercept: -368.395
+          score_trend_intercept: -369.526
         )
       end
     end
