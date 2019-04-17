@@ -20,6 +20,8 @@ module Refreshers
     # Maximum lookback in days. Note that this value cannot be increased without changes to the pipeline
     MAX_LOOKBACK = 90
 
+    TREND_LOOKBACKS = [7, 30].freeze
+
     def initialize(score, connection)
       @score = score
       @timezone = score.product.timezone
@@ -36,6 +38,8 @@ module Refreshers
 
       delete_stale_scores_over_time
       calculate_scores_over_time
+
+      TREND_LOOKBACKS.each(&method(:calculate_trend))
     end
 
     def delete_stale_scores
@@ -47,6 +51,8 @@ module Refreshers
     end
 
     def calculate_scores
+      lookback_start = today - @score.lookback
+
       @connection.query(%[
         INSERT INTO #{scope}_calculations (
           profile_id,
@@ -131,8 +137,41 @@ module Refreshers
         @score.lookback, @score.id, today, @score.lookback, MAX_LOOKBACK - @score.lookback)
     end
 
-    def lookback_start
-      today - @score.lookback
+    def calculate_trend(lookback)
+      lookback_start = today - lookback
+
+      sx = Array.new(lookback) { |i| lookback_start + i }.sum
+      sxx = Array.new(lookback) { |i| (lookback_start + i) ** 2 }.sum
+
+      @connection.query(%(
+        INSERT INTO #{scope}_calculations (
+          profile_id,
+          #{scope}_id,
+          score_trend_slope_#{lookback}d,
+          score_trend_intercept_#{lookback}d
+        )
+          SELECT
+            ? profile_id,
+            #{scope}_id,
+            (?*sxy - ?*sy) / (?*? - ?*?) AS score_trend_slope_#{lookback}d,
+            (sy*? - ?*sxy) / (?*? - ?*?) AS score_trend_intercept_#{lookback}d
+          FROM (
+            SELECT
+              #{scope}_id,
+              SUM(score) AS sy,
+              SUM(days_since_epoch * score) AS sxy,
+              SUM(score * score) AS syy
+            FROM #{scope}_calculations_over_time
+            WHERE profile_id = ?
+              AND days_since_epoch >= ?
+              AND days_since_epoch < ?
+            GROUP BY 1
+          ) aggs
+        ON DUPLICATE KEY UPDATE
+          score_trend_slope_#{lookback}d = VALUES(score_trend_slope_#{lookback}d),
+          score_trend_intercept_#{lookback}d = VALUES(score_trend_intercept_#{lookback}d)
+      ), @score.id, lookback, sx, lookback, sxx, sx, sx, sxx, sx, lookback,
+        sxx, sx, sx, @score.id, lookback_start, today)
     end
 
     def lookback_days
