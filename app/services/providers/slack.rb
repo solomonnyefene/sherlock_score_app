@@ -40,7 +40,41 @@ module Providers
       }, form_headers)
     end
 
+    def fetch_users
+      post("#{API_URL}/api/users.list", {
+        token: credentials['access_token']
+      }, form_headers)
+    end
+
+    def marketing_im(user:, messages:)
+      response = open_im(user)
+
+      raise "failed to open Slack IM with user #{user}: #{response&.body&.to_json}" unless response&.success?
+
+      send_message(
+        channel: response.body.channel.id,
+        blocks: messages.map(&method(:markdown_block)).to_json
+      )
+    end
+
     private
+
+    def open_im(user_id)
+      post("#{API_URL}/api/im.open", {
+        user: user_id,
+        token: credentials['access_token']
+      }, form_headers)
+    end
+
+    def markdown_block(text)
+      {
+        type: 'section',
+        text: {
+          type: 'mrkdwn',
+          text: text
+        }
+      }
+    end
 
     def post_params
       { token: credentials['access_token'] }
@@ -82,7 +116,9 @@ module Providers
         conn.use Faraday::Response::ParseJson
         conn.adapter Faraday.default_adapter
 
-        #conn.response :logger, ::Logger.new(STDOUT), bodies: true
+        if ENV.key?('REQUEST_DEBUG')
+          conn.response :logger, ::Logger.new(STDOUT), bodies: true
+        end
       end
     end
   end
