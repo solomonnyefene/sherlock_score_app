@@ -40,14 +40,16 @@ class Header extends Component {
           <Link to={`/scores/${id}/dashboard`}>
             <img src={logo} className={style.logo} />
           </Link>
-          <ScoreSelector />
-          {links.map(({ name, to }) => (
-            <li key={name} className={style.navItem}>
-              <NavLink exact to={to} activeClassName={style.active}>
-                {name}
-              </NavLink>
-            </li>
-          ))}
+          <div className={style.links}>
+            <ScoreSelector />
+            {/* {links.map(({ name, to }) => (
+              <li key={name} className={style.navItem}>
+                <NavLink exact to={to} activeClassName={style.active}>
+                  {name}
+                </NavLink>
+              </li>
+            ))} */}
+          </div>
           <SettingsDropdown />
           {/* <ul>
             <li className={style.logo}>
