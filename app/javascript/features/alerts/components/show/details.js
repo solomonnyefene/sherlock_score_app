@@ -114,7 +114,7 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit =
     }
 
     return saveAlert(obj, isNewAlert || isNil(toggleLive)).then(res => {
-      notification.success('Success save')
+      notification.success('Saved');
       return res;
     });
   };

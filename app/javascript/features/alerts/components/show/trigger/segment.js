@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { useStateful, useArray } from 'react-hanger';
+import { useStateful, useArray, usePrevious } from 'react-hanger';
 import CreatableSelect from 'react-select/lib/Creatable';
 import { observer } from 'mobx-react';
 import Select from 'react-select';
@@ -11,16 +11,8 @@ import { Section, SectionTitle, SectionContent } from 'features/alerts/component
 import styles from './segment.scss';
 
 const Segment = ({ stepData, completeStep, segmentsStore, scoresStore }) => {
-  const segment = stepData.value.segment;
+  const { segment, scoreProfile } = stepData.value;
   const segments = useArray([]);
-
-  useEffect(() => {
-    segmentsStore.segments
-      .loadSegments()
-      .then(data => segments.setValue(data.map(
-        segment => pick(segment, ['id', 'name', 'scope', 'score_id', 'default'])
-      )));
-  }, []);
 
   const setSegment = newSegment => {
     const newStepData = {
@@ -30,11 +22,44 @@ const Segment = ({ stepData, completeStep, segmentsStore, scoresStore }) => {
     };
 
     stepData.setValue(newStepData);
-    completeStep();
+    completeStep(true);
   };
 
+  const clearSegment = () => {
+    const newStepData = {
+      ...stepData.value,
+      key: 'segment',
+      segment: {},
+    };
+
+    stepData.setValue(newStepData);
+    completeStep(false);
+  };
+
+  const previousState = usePrevious(stepData.value);
+  useEffect(() => {
+    const newScoreProfileId = scoreProfile && scoreProfile.value;
+    const oldScoreProfileId = previousState && previousState.scoreProfile &&
+      previousState.scoreProfile.value;
+
+    if (!newScoreProfileId || newScoreProfileId === oldScoreProfileId) {
+      return;
+    }
+
+    if (oldScoreProfileId) {
+      clearSegment();
+    }
+
+    segments.setValue([]);
+
+    segmentsStore.segments
+      .loadSegments(newScoreProfileId)
+      .then(data => segments.setValue(data.map(
+        segment => pick(segment, ['id', 'name', 'scope', 'score_id', 'default'])
+      )));
+  }, [stepData.value]);
+
   const filteredSegments = segments.value
-    .filter(({ score_id }) => score_id === scoresStore.currentScoreId)
     .map(segment => ({
       ...segment,
       value: segment.id,
@@ -42,9 +67,11 @@ const Segment = ({ stepData, completeStep, segmentsStore, scoresStore }) => {
       group: `${capitalize(segment.scope)} segments`,
     }));
 
-  if(segment && segment.value && !segment.label) {
+  if(segment && segment.value && !segment.label && scoreProfile) {
     const newSegment = filteredSegments.find(
-      ({value}) => value === segment.value,
+      ({value, score_id}) => (
+        value === segment.value && score_id === scoreProfile.value
+      )
     );
 
     if(newSegment) {
@@ -62,6 +89,10 @@ const Segment = ({ stepData, completeStep, segmentsStore, scoresStore }) => {
       options: filteredSegments.filter(({ scope }) => scope === 'account'),
     },
   ];
+
+  if (!scoreProfile) {
+    return null;
+  }
 
   return (
     <Section>

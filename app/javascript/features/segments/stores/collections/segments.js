@@ -35,8 +35,8 @@ class Segments extends Collection {
   }
 
   @action.bound
-  loadSegments () {
-    return this.load({ scoreId: scoresStore.currentScoreId });
+  loadSegments (scoreId) {
+    return this.load({ scoreId: scoreId || scoresStore.currentScoreId });
   }
 
   getSegment (id) {

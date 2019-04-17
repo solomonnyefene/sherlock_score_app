@@ -1,5 +1,4 @@
 import React from "react";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Select from "react-select";
 import { getIcon } from "../../../util";
 import triggerService from "./trigger.service";
@@ -14,6 +13,7 @@ import {
   SectionContent
 } from "features/alerts/components/show/step";
 import Segment from "./segment";
+import Custom from './custom'
 import styles from "./index.scss";
 
 const Trigger = ({ stepData, stepProgress, scoresStore, isEdit }) => {
@@ -122,7 +122,7 @@ const Trigger = ({ stepData, stepProgress, scoresStore, isEdit }) => {
       title: "Custom alert",
       description: "Users or accounts",
       icon: <getIcon.Component type="custom" size="lg" />,
-      children: "Custom alert",
+      children: <Custom stepData={stepData} completeStep={() => checkScoreProfile()} />,
       comingSoon: true
     }
   ];
