@@ -422,11 +422,11 @@ RSpec.describe Refreshers::UserScore do
       it 'calculates trend slope and intercept' do
         refresher.calculate_trend(score.lookback)
 
-        result = fixtures.select(:user_calculations, :score_trend_slope, :score_trend_intercept).first
+        result = fixtures.select(:user_calculations, :score_trend_slope_30d, :score_trend_intercept_30d).first
 
         expect(result).to eq(
-          score_trend_slope: 0.0205673,
-          score_trend_intercept: -369.526
+          score_trend_slope_30d: 0.0205673,
+          score_trend_intercept_30d: -369.526
         )
       end
     end

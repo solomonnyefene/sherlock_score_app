@@ -20,6 +20,8 @@ module Refreshers
     # Maximum lookback in days. Note that this value cannot be increased without changes to the pipeline
     MAX_LOOKBACK = 90
 
+    TREND_LOOKBACKS = [7, 30].freeze
+
     def initialize(score, connection)
       @score = score
       @timezone = score.product.timezone
@@ -37,7 +39,7 @@ module Refreshers
       delete_stale_scores_over_time
       calculate_scores_over_time
 
-      calculate_trend(@score.lookback)
+      TREND_LOOKBACKS.each(&method(:calculate_trend))
     end
 
     def delete_stale_scores
@@ -142,12 +144,17 @@ module Refreshers
       sxx = Array.new(lookback) { |i| (lookback_start + i) ** 2 }.sum
 
       @connection.query(%(
-        INSERT INTO #{scope}_calculations (profile_id, #{scope}_id, score_trend_slope, score_trend_intercept)
+        INSERT INTO #{scope}_calculations (
+          profile_id,
+          #{scope}_id,
+          score_trend_slope_#{lookback}d,
+          score_trend_intercept_#{lookback}d
+        )
           SELECT
             ? profile_id,
             #{scope}_id,
-            (?*sxy - ?*sy) / (?*? - ?*?) AS score_trend_slope,
-            (sy*? - ?*sxy) / (?*? - ?*?) AS score_trend_intercept
+            (?*sxy - ?*sy) / (?*? - ?*?) AS score_trend_slope_#{lookback}d,
+            (sy*? - ?*sxy) / (?*? - ?*?) AS score_trend_intercept_#{lookback}d
           FROM (
             SELECT
               #{scope}_id,
@@ -161,8 +168,8 @@ module Refreshers
             GROUP BY 1
           ) aggs
         ON DUPLICATE KEY UPDATE
-          score_trend_slope = VALUES(score_trend_slope),
-          score_trend_intercept = VALUES(score_trend_intercept)
+          score_trend_slope_#{lookback}d = VALUES(score_trend_slope_#{lookback}d),
+          score_trend_intercept_#{lookback}d = VALUES(score_trend_intercept_#{lookback}d)
       ), @score.id, lookback, sx, lookback, sxx, sx, sx, sxx, sx, lookback,
         sxx, sx, sx, @score.id, lookback_start, today)
     end
