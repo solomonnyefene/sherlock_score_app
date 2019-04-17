@@ -85,6 +85,10 @@ Rails.application.routes.draw do
 
       resources :users, only: [:index, :show] do
         resources :events, only: :index
+
+        member do
+          get :insights
+        end
       end
 
       resources :events, only: :index
