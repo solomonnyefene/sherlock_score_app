@@ -122,7 +122,8 @@ const Trigger = ({ stepData, stepProgress, scoresStore, isEdit }) => {
       title: "Custom alert",
       description: "Users or accounts",
       icon: <getIcon.Component type="custom" size="lg" />,
-      children: <Custom stepData={stepData} completeStep={() => checkScoreProfile()} />
+      children: <Custom stepData={stepData} completeStep={() => checkScoreProfile()} />,
+      comingSoon: true
     }
   ];
 

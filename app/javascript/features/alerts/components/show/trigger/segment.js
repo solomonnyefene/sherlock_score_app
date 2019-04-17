@@ -38,13 +38,10 @@ const Segment = ({ stepData, completeStep, segmentsStore, scoresStore }) => {
 
   const previousState = usePrevious(stepData.value);
   useEffect(() => {
-    console.log('Running onUpdateScoreProfile');
     const newScoreProfileId = scoreProfile && scoreProfile.value;
     const oldScoreProfileId = previousState && previousState.scoreProfile &&
       previousState.scoreProfile.value;
 
-    console.log('newScoreProfileId', newScoreProfileId);
-    console.log('oldScoreProfileId', oldScoreProfileId);
     if (!newScoreProfileId || newScoreProfileId === oldScoreProfileId) {
       return;
     }
