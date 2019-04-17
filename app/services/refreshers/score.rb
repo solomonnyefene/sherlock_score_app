@@ -37,7 +37,7 @@ module Refreshers
       delete_stale_scores_over_time
       calculate_scores_over_time
 
-      calculate_trend
+      calculate_trend(@score.lookback)
     end
 
     def delete_stale_scores
@@ -49,6 +49,8 @@ module Refreshers
     end
 
     def calculate_scores
+      lookback_start = today - @score.lookback
+
       @connection.query(%[
         INSERT INTO #{scope}_calculations (
           profile_id,
@@ -133,9 +135,11 @@ module Refreshers
         @score.lookback, @score.id, today, @score.lookback, MAX_LOOKBACK - @score.lookback)
     end
 
-    def calculate_trend
-      sx = Array.new(@score.lookback) { |i| lookback_start + i }.sum
-      sxx = Array.new(@score.lookback) { |i| (lookback_start + i) ** 2 }.sum
+    def calculate_trend(lookback)
+      lookback_start = today - lookback
+
+      sx = Array.new(lookback) { |i| lookback_start + i }.sum
+      sxx = Array.new(lookback) { |i| (lookback_start + i) ** 2 }.sum
 
       @connection.query(%(
         INSERT INTO #{scope}_calculations (profile_id, #{scope}_id, score_trend_slope, score_trend_intercept)
@@ -159,12 +163,8 @@ module Refreshers
         ON DUPLICATE KEY UPDATE
           score_trend_slope = VALUES(score_trend_slope),
           score_trend_intercept = VALUES(score_trend_intercept)
-      ), @score.id, @score.lookback, sx, @score.lookback, sxx, sx, sx, sxx, sx, @score.lookback,
+      ), @score.id, lookback, sx, lookback, sxx, sx, sx, sxx, sx, lookback,
         sxx, sx, sx, @score.id, lookback_start, today)
-    end
-
-    def lookback_start
-      @lookback_start ||= today - @score.lookback
     end
 
     def lookback_days

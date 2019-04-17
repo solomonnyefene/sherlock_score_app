@@ -420,7 +420,7 @@ RSpec.describe Refreshers::UserScore do
       end
 
       it 'calculates trend slope and intercept' do
-        refresher.calculate_trend
+        refresher.calculate_trend(score.lookback)
 
         result = fixtures.select(:user_calculations, :score_trend_slope, :score_trend_intercept).first
 
