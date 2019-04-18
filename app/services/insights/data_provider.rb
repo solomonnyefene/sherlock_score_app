@@ -22,5 +22,17 @@ module Insights
         end
       end
     end
+
+    protected
+
+    def debug_block(name, &_block)
+      puts "#{name}:"
+      pp yield
+      puts
+    end
+
+    def debug_method(name)
+      debug_block("data_provider.#{name}", &method(name))
+    end
   end
 end
