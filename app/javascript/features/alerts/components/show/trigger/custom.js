@@ -19,6 +19,27 @@ import { injectStores } from "lib/stores";
 import { observer } from "mobx-react";
 import Notification from "components/notification";
 import to from "util/to";
+import isValid from 'lib/isValid';
+
+export const mapToRequest = (trigger) => {
+  const custom = {
+    scope: trigger.scopeTypes.value,
+    custom_filter: trigger.filterDefinition.value,
+  };
+
+  const customSchemaValidate = [
+    {
+      key: "scope",
+      message: "Please select a scope type"
+    },
+    {
+      key: "custom_filter",
+      message: "Please select a filter definition"
+    }
+  ];
+
+  return isValid(customSchemaValidate, custom);
+};
 
 const stores = {
   activationsStore: "activationsStore"

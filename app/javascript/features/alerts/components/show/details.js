@@ -11,7 +11,8 @@ import PageHeader from 'components/page_header';
 import Dropdown from 'components/menu_dropdown';
 import Button from 'components/button_with_icon';
 import Channel from 'features/alerts/components/show/channel';
-import Trigger from 'features/alerts/components/show/trigger';
+import Trigger from 'features/alerts/components/show/trigger/trigger.view';
+import * as Triggers from 'features/alerts/components/show/trigger/index';
 import Frequency from 'features/alerts/components/show/frequency';
 import styles from './details.scss';
 import PreviewStatus from './preview-status/preview-status';
@@ -86,74 +87,27 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit =
     saveError = 'Give your alert a name';
   }
 
-  const normalizeTriggerSegment = (trigger, base) => {
-    const _segment = {
-      ...base,
-      scope: trigger.segment.scope,
-      score_id: trigger.scoreProfile.value,
-      segment_id: trigger.segment.value
-    };
-
-    const schemaValidate = [
+  const normalizeTrigger = trigger => {
+    const baseSchemaValidate = [
       {
         key: "score_id",
         message: "Please select a score profile"
       },
       {
-        key: "segment_id",
-        message: "Please select a segment"
-      },
-    ];
-
-    return isValid(schemaValidate, _segment);
-  }
-
-  const normalizeTriggerCustom = (trigger, base) => {
-    const _custom = {
-      ...base,
-      scope: trigger.scopeTypes.value,
-      custom_filter: trigger.filterDefinition.value
-    };
-
-    const customSchemaValidate = [
-      {
-        key: "scope",
-        message: "Please select a scope type"
-      },
-      {
-        key: "custom_filter",
-        message: "Please select a filter definition"
-      }
-    ];
-
-    return isValid(customSchemaValidate, _custom);
-  };
-
-
-  const normalizeTrigger = trigger => {
-    const baseSchemaValidate = [
-      {
         key: "type",
         message: "Please select a trigger"
-      }
+      },
     ];
 
     const base = {
       score_id: trigger.scoreProfile.value,
-      type: trigger.key
+      type: trigger.key,
     };
 
-    const _base = isValid(baseSchemaValidate, base);
-
-    if (trigger.key === "segment") {
-      return normalizeTriggerSegment(trigger, _base);
-    }
-
-    if (trigger.key === "custom") {
-      return normalizeTriggerCustom(trigger, _base);
-    }
-
-    // TODO: Add others triggers
+    return {
+      ...isValid(baseSchemaValidate, base),
+      ...Triggers[trigger.key].mapToRequest(trigger),
+    };
   };
 
   const normalizeChannel = channel => {
@@ -194,10 +148,13 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit =
 
   const normalizeDefault = () => {
     const _alert = {
-      id: isNewAlert ? undefined : id,
       name: alertTitle.value,
-      live: isNewAlert || (isNil(toggleLive) ? alert.live : toggleLive)
+      live: isLive.value,
       //activation_id
+    };
+
+    if (!isNewAlert) {
+      _alert.id = id;
     }
 
     const schemaValidate = [
