@@ -1,8 +1,7 @@
 module Insights
   class Generator
-    def initialize(data_provider, subject=nil)
+    def initialize(data_provider)
       @data_provider = data_provider
-      @subject = subject
     end
 
     def generate
