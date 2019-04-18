@@ -55,7 +55,12 @@ const Trigger = ({ stepData, stepProgress, scoresStore, isEdit }) => {
     }
   };
 
-  const checkScoreProfile = () => {
+  const handleStepCompleted = (forceFalse) => {
+    if (forceFalse) {
+      stepProgress.setFalse();
+      return;
+    }
+
     if (stepData.value.scoreProfile) {
       stepProgress.setTrue();
     }
@@ -90,7 +95,7 @@ const Trigger = ({ stepData, stepProgress, scoresStore, isEdit }) => {
       description: "Users or accounts",
       icon: <getIcon.Component type="segment" size="lg" />,
       children: (
-        <Segment stepData={stepData} completeStep={() => checkScoreProfile()} />
+        <Segment stepData={stepData} completeStep={handleStepCompleted} />
       )
     },
     {
@@ -122,7 +127,7 @@ const Trigger = ({ stepData, stepProgress, scoresStore, isEdit }) => {
       title: "Custom alert",
       description: "Users or accounts",
       icon: <getIcon.Component type="custom" size="lg" />,
-      children: <Custom stepData={stepData} completeStep={() => checkScoreProfile()} />,
+      children: <Custom stepData={stepData} completeStep={handleStepCompleted} />,
     }
   ];
 

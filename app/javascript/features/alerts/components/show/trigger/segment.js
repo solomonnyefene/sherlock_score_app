@@ -22,7 +22,7 @@ const Segment = ({ stepData, completeStep, segmentsStore, scoresStore }) => {
     };
 
     stepData.setValue(newStepData);
-    completeStep(true);
+    completeStep();
   };
 
   const clearSegment = () => {
@@ -33,7 +33,7 @@ const Segment = ({ stepData, completeStep, segmentsStore, scoresStore }) => {
     };
 
     stepData.setValue(newStepData);
-    completeStep(false);
+    completeStep(true);
   };
 
   const previousState = usePrevious(stepData.value);

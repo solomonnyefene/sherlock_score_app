@@ -72,7 +72,7 @@ export default ({ alert, onSave, stepData, stepProgress }) => {
             scope,
             score_id,
             id: segment_id,
-          },
+          } = {},
         },
       },
     } = stepData;
