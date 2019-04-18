@@ -5,7 +5,7 @@ module Insights
     end
 
     def generate
-      "TODO: insights for #{@subject}"
+      raise NotImplementedError
     end
   end
 end
