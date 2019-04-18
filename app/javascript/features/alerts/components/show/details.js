@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useStateful, useBoolean, useInput } from 'react-hanger';
 import isNil from 'lodash/isNil';
 import Notification from 'components/notification'
@@ -14,8 +14,9 @@ import Channel from 'features/alerts/components/show/channel';
 import Trigger from 'features/alerts/components/show/trigger';
 import Frequency from 'features/alerts/components/show/frequency';
 import styles from './details.scss';
-import detailsValidate from './details.validate';
 import PreviewStatus from './preview-status/preview-status';
+import genericNotification from 'util/genericNotification';
+import isValid from 'lib/isValid';
 
 const STEPS = [
   {
@@ -85,38 +86,145 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit =
     saveError = 'Give your alert a name';
   }
 
-  const save = (toggleLive) => {
-    const trigger = steps.trigger.value; 
-    const channel = steps.channel.value;
-    const frequency = steps.frequency.value;
-
-    const obj = { 
-      score_id: trigger.scoreProfile.value,
-      name: alertTitle.value,
-      live: isNewAlert || (isNil(toggleLive) ? alert.live : toggleLive),
-      type: trigger.key,
-      channel: channel.key,
-      frequency: frequency.key,
+  const normalizeTriggerSegment = (trigger, base) => {
+    const _segment = {
+      ...base,
       scope: trigger.segment.scope,
-      //filter_definition,
-      segment_id: trigger.segment.value,
-      //activation_id,
-      connection_authorization_id: channel.connectionAuthorizationId,
-      slack_channel_id: channel.slackChannel.value,
+      score_id: trigger.scoreProfile.value,
+      segment_id: trigger.segment.value
     };
 
-    if(detailsValidate(obj, notification.error)) {
-      return;
+    const schemaValidate = [
+      {
+        key: "score_id",
+        message: "Please select a score profile"
+      },
+      {
+        key: "segment_id",
+        message: "Please select a segment"
+      },
+    ];
+
+    return isValid(schemaValidate, _segment);
+  }
+
+  const normalizeTriggerCustom = (trigger, base) => {
+    const _custom = {
+      ...base,
+      scope: trigger.scopeTypes.value,
+      custom_filter: trigger.filterDefinition.value
+    };
+
+    const customSchemaValidate = [
+      {
+        key: "scope",
+        message: "Please select a scope type"
+      },
+      {
+        key: "custom_filter",
+        message: "Please select a filter definition"
+      }
+    ];
+
+    return isValid(customSchemaValidate, _custom);
+  };
+
+
+  const normalizeTrigger = trigger => {
+    const baseSchemaValidate = [
+      {
+        key: "type",
+        message: "Please select a trigger"
+      }
+    ];
+
+    const base = {
+      score_id: trigger.scoreProfile.value,
+      type: trigger.key
+    };
+
+    const _base = isValid(baseSchemaValidate, base);
+
+    if (trigger.key === "segment") {
+      return normalizeTriggerSegment(trigger, _base);
     }
 
-    if(!isNewAlert) {
-      obj.id = id;
+    if (trigger.key === "custom") {
+      return normalizeTriggerCustom(trigger, _base);
     }
 
-    return saveAlert(obj, isNewAlert || isNil(toggleLive)).then(res => {
-      notification.success('Saved');
-      return res;
-    });
+    // TODO: Add others triggers
+  };
+
+  const normalizeChannel = channel => {
+    const _channel = {
+      connection_authorization_id: channel.connectionAuthorizationId,
+      slack_channel_id: channel.slackChannel.value,
+      channel: channel.key
+    };
+
+    const schemaValidate = [
+      {
+        key: "channel",
+        message: "Please select a channel"
+      },
+      {
+        key: "slack_channel_id",
+        message: "Please select a Slack channel"
+      },
+    ]
+
+    return isValid(schemaValidate, _channel);
+  };
+
+  const normalizeFrequency = frequency => {
+    const _frequency = {
+      frequency: frequency.key,
+    }
+
+    const schemaValidate = [
+      {
+        key: "frequency",
+        message: "Please select a frequency"
+      }
+    ];
+
+    return isValid(schemaValidate, _frequency);
+  }
+
+  const normalizeDefault = () => {
+    const _alert = {
+      id: isNewAlert ? undefined : id,
+      name: alertTitle.value,
+      live: isNewAlert || (isNil(toggleLive) ? alert.live : toggleLive)
+      //activation_id
+    }
+
+    const schemaValidate = [
+      {
+        key: "name",
+        message: "Please name your alert"
+      },
+    ];
+
+    return isValid(schemaValidate, _alert)
+  }
+
+  const save = toggleLive => {
+    try {
+      const alertToSave = {
+        ...normalizeDefault(),
+        ...normalizeChannel(steps.channel.value),
+        ...normalizeTrigger(steps.trigger.value),
+        ...normalizeFrequency(steps.frequency.value),
+      };
+
+      return saveAlert(alertToSave, isNewAlert || isNil(toggleLive))
+        .then(genericNotification.success(notification))
+        .catch(genericNotification.error(notification));
+    } catch (error) {
+      notification.error(error.message)
+    }
   };
 
   const onClickLiveButton = async () => {
