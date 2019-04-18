@@ -23,6 +23,18 @@ module Insights
       end
     end
 
+    def weighted_events
+      @weighted_events ||= events
+                             .map { |id, e| {id: id, **e} }
+                             .select { |e| e[:weight].positive? }
+                             .sort_by { |e| -e[:weight] }
+    end
+
+    def debug
+      debug_method(:events)
+      debug_method(:weighted_events)
+    end
+
     protected
 
     def debug_block(name, &_block)

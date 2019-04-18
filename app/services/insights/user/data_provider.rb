@@ -44,14 +44,7 @@ module Insights
       end
 
       def debug
-        debug_method(:events)
-
-        debug_block('Scored events by weight') do
-          events
-            .select { |_, event| event[:weight].positive? }
-            .map { |(_, e)| [e[:weight], e[:name]] }
-            .sort_by { |e| -e.first }
-        end
+        super
 
         debug_method(:calculations)
       end
