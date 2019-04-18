@@ -25,6 +25,14 @@ module Insights
         blacklisted
       ].freeze
 
+      CALCULATIONS_OVER_TIME = %i[
+        id
+        days_since_epoch
+        raw_score
+        score
+        active
+      ].freeze
+
       def initialize(score, user_id)
         super(score)
 
@@ -50,6 +58,16 @@ module Insights
       end
 
       private
+
+      def calculations_over_time
+        @calculations_over_time ||= @product.query do |query|
+          query.users_over_time(
+            profile_id: @score.id,
+            user_id: @user_id,
+            include: CALCULATIONS_OVER_TIME.map { |key| [key, true] }.to_h
+          ).map(&:symbolize_keys)
+        end
+      end
 
       def calculations
         @calculations ||= @product.query do |query|

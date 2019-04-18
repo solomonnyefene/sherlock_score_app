@@ -11,6 +11,10 @@ module Query
       wrap(Users, options)
     end
 
+    def users_over_time(**options)
+      wrap(UsersOverTime, options)
+    end
+
     def user_summary(**options)
       wrap(UserSummary, options)
     end
