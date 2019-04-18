@@ -6,6 +6,7 @@ import Segment from "features/segments/stores/models/segment";
 import find from "lodash/find";
 import isNil from "lodash/isNil";
 import { toJS } from 'mobx';
+import { useStateful, useOnMount } from 'react-hanger';
 import {
   Section,
   SectionTitle,
@@ -17,25 +18,30 @@ import styles from "./custom.scss";
 import ConditionActivate from "features/activation/components/index";
 import { injectStores } from "lib/stores";
 import { observer } from "mobx-react";
-import Notification from "components/notification";
 import to from "util/to";
 import isValid from 'lib/isValid';
 
 export const mapToRequest = (trigger) => {
+  const scope = trigger.custom.scope.value;
+
   const custom = {
-    scope: trigger.scopeTypes.value,
-    custom_filter: trigger.filterDefinition.value,
+    scope: scope === 'user' ? scope : 'account',
+    custom_filter: {
+      type: trigger.custom[scope].type.value,
+      operands: trigger.custom[scope].operands,
+    },
   };
 
   const customSchemaValidate = [
     {
-      key: "scope",
-      message: "Please select a scope type"
+      key: 'scope',
+      message: 'Please select a scope type',
     },
     {
-      key: "custom_filter",
-      message: "Please select a filter definition"
-    }
+      key: 'custom_filter',
+      message: 'Missing conditions for custom alert',
+      validate: filter => !filter.operands.length,
+    },
   ];
 
   return isValid(customSchemaValidate, custom);
@@ -45,97 +51,85 @@ const stores = {
   activationsStore: "activationsStore"
 };
 
-const createSegment = (activation, scope) => {
+const createSegment = (operands, scope, type) => {
+  console.log(operands, scope, type);
+
   const segment = {
     scope,
-    name: "Null segment",
+    name: '',
     filter_definition: {
-      type: "and",
-      operands: activation ? toJS(activation.steps) : []
-    }
+      type,
+      operands: operands ? toJS(operands) : [],
+    },
   };
 
   return new Segment(null, extend({}, DEFAULT_SEGMENT, segment));
 };
 
-const loadSegment = async (activationsStore, scope) => {
-  const activations = await activationsStore.activations.loadActivations();
+const Custom = ({ stepData, completeStep, activationsStore }) => {
+  const filterScope = stepData.value.custom.scope;
+  const filterType = stepData.value.custom[filterScope.value].type;
+  
+  const scope = filterScope.value;
+  const type = filterType.value;
+  const operands = stepData.value.custom[scope].operands;
+  const segment = createSegment(operands, scope, type)
 
-  const activation = find(
-    activations,
-    _activation => _activation.scope === scope
-  );
-
-  const isCreate = isNil(activation);
-
-  return !isCreate && activation && createSegment(activation, scope);
-};
-
-const CustomComponent = ({ stepData, completeStep, activationsStore }) => {
-  const [state, setState] = useState();
-  const notification = Notification.useNotification();
-  const _scope = "user";
-
-  const didUpdated = () => {
-    const onInit = async () => {
-      const [segment, err] = await to(loadSegment(activationsStore, _scope));
-
-      if (err) {
-        notification.error("Error to load segment");
-        return;
-      }
-
-      setState({
-        segment
-      });
-    };
-
-    onInit();
-  };
-
-  useEffect(didUpdated, []);
-
-  const optionsScopeType = SCOPES.map(scope => ({
-    value: scope === "group" ? "account" : scope,
-    label: scope === "group" ? "account" : scope
+  const scopeOptions = SCOPES.map(scopeName => ({
+    value: scopeName,
+    label: scopeName === 'group' ? 'account' : scopeName,
   }));
 
-  const optionsFilterDefinition = LIST_TYPES.map(type => ({
+  const typeOptions = LIST_TYPES.map(type => ({
     ...type,
-    value: type.key
+    value: type.key,
   }));
 
-  const setFilterDefinition = filterDefinition => {
+  const setType = newType => {
     stepData.setValue({
       ...stepData.value,
-      key: "custom",
-      filterDefinition
+      key: 'custom',
+      custom: {
+        ...stepData.value.custom,
+        [scope]: {
+          ...stepData.value.custom[scope],
+          type: newType,
+        },
+      },
     });
 
     completeStep();
   };
 
-  const setScopeType = scopeTypes => {
-    // TODO: added dialog
+  const setScope = newScope => {
     stepData.setValue({
       ...stepData.value,
-      key: "custom",
-      scopeTypes
+      key: 'custom',
+      custom: {
+        ...stepData.value.custom,
+        scope: newScope,
+      }
     });
 
     completeStep();
   };
 
-  const onSaveConditionActivate = () => {
-    debugger;
-  };
+  const onUpdateFilter = () => {
+    const newOperands = segment.filter.toObject.operands;
 
-  const onCancelConditionActivate = () => {
-    debugger;
-  };
+    stepData.setValue({
+      ...stepData.value,
+      key: 'custom',
+      custom: {
+        ...stepData.value.custom,
+        [scope]: {
+          ...stepData.value.custom[scope],
+          operands: newOperands,
+        },
+      },
+    });
 
-  const onDeleteConditionActivate = () => {
-    debugger;
+    completeStep();
   };
 
   return (
@@ -145,41 +139,29 @@ const CustomComponent = ({ stepData, completeStep, activationsStore }) => {
         <div className={styles.line}>
           <span>Any </span>
           <Select
-            options={optionsScopeType}
-            value={stepData.value.scopeTypes}
-            onChange={setScopeType}
+            options={scopeOptions}
+            value={filterScope}
+            onChange={setScope}
+            placeholder={null}
           />
           <span> matches </span>
           <Select
-            options={optionsFilterDefinition}
-            value={stepData.value.filterDefinition}
-            onChange={setFilterDefinition}
+            options={typeOptions}
+            value={filterType}
+            onChange={setType}
+            placeholder={null}
           />
           <span> conditions</span>
         </div>
-        {state && state.segment && (
-          <ConditionActivate
-            scope={_scope}
-            segment={state.segment}
-            isCreate={false}
-            onSave={onSaveConditionActivate}
-            onCancel={onCancelConditionActivate}
-            onDelete={onDeleteConditionActivate}
-            lite={true}
-          />
-        )}
+        <ConditionActivate
+          scope={scope}
+          segment={segment}
+          onUpdate={onUpdateFilter}
+          lite
+        />
       </SectionContent>
     </Section>
   );
 };
 
-export default compose(
-  injectStores(stores),
-  observer
-)(({ stepData, completeStep, activationsStore }) => (
-  <CustomComponent
-    stepData={stepData}
-    completeStep={completeStep}
-    activationsStore={activationsStore}
-  />
-));
+export default Custom;

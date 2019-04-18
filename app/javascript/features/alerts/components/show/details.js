@@ -45,6 +45,9 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit =
 
   const isLive = useBoolean(alert.live || isNewAlert);
 
+  const scope = alert.scope || 'user';
+  const filterType = (alert.custom_filter && alert.custom_filter.type) || 'and';
+  const operands = alert.custom_filter && alert.custom_filter.operands;
   const steps = {
     channel: useStateful({
       key: alert.channel,
@@ -60,6 +63,26 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit =
       scoreProfile: {
         value: alert.score_id,
         label: initialScoreProfile.name,
+      },
+      custom: {
+        scope: {
+          value: scope === 'user' ? 'user' : 'group',
+          label: scope === 'user' ? 'user' : 'account',
+        },
+        user: {
+          operands: (scope === 'user' && operands) || [],
+          type: {
+            value: filterType,
+            label: filterType === 'and' ? 'all' : 'any',
+          },
+        },
+        group: {
+          operands: (scope === 'account' && operands) || [],
+          type: {
+            value: filterType,
+            label: filterType === 'and' ? 'all' : 'any',
+          },
+        },
       },
     }),
     frequency: useStateful({

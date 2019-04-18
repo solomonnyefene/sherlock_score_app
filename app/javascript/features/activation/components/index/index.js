@@ -29,6 +29,7 @@ export default class Activation extends React.Component {
     onSave: PropTypes.func,
     onCancel: PropTypes.func,
     onDelete: PropTypes.func,
+    onUpdate: PropTypes.func,
   };
 
   static defaultProps = {
@@ -36,6 +37,7 @@ export default class Activation extends React.Component {
     onSave: noop,
     onCancel: noop,
     onDelete: noop,
+    onUpdate: noop,
   };
 
   constructor (props) {
@@ -54,7 +56,9 @@ export default class Activation extends React.Component {
   
     this.setState({
       stepsChanged: true,
-    })
+    });
+
+    this.props.onUpdate();
   };
 
   handleSave = () => {

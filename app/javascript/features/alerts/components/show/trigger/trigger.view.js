@@ -72,11 +72,12 @@ const Trigger = ({ stepData, stepProgress, scoresStore, isEdit }) => {
   }));
 
   if (!isEdit) {
-    triggerService[stepData.value.key](stepData, stepProgress);
+    // triggerService[stepData.value.key](stepData, stepProgress);
   }
 
   const label = {
-    segment: `Entering a segment`
+    segment: 'Entering a segment',
+    custom: 'Custom alert',
   };
 
   const preview = (

@@ -4,7 +4,9 @@ export default (schemaError, objToValid) => {
   }
 
   const itemError = schemaError.find(
-    item => objToValid[item.key] === undefined
+    item => item.validate ?
+      item.validate(objToValid[item.key]) :
+      objToValid[item.key] === undefined
   );
 
   if (itemError) {
