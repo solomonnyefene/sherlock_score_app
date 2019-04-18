@@ -36,7 +36,7 @@ module Insights
       end
 
       def exists?
-        !calculations.nil?
+        !calculations[:id].nil?
       end
 
       def blacklisted?
@@ -66,7 +66,7 @@ module Insights
             respect_blacklist: false,
             adoption_lookback: @score.lookback,
             include: CALCULATIONS.map { |key| [key, true] }.to_h,
-          ).first&.symbolize_keys
+          ).first&.symbolize_keys || {}
         end
       end
     end
