@@ -10,6 +10,12 @@ module Insights
 
       private
 
+      def lookback_days
+        lookback = @data_provider.lookback
+
+        "#{lookback} day#{lookback > 1 ? 's' : ''}"
+      end
+
       def user
         @data_provider
       end

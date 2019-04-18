@@ -5,6 +5,10 @@ module Insights
       @product = score.product
     end
 
+    def lookback
+      @score.lookback
+    end
+
     def events
       @events ||= @product.query do |query|
         query.events(

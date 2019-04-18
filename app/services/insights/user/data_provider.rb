@@ -18,7 +18,7 @@ module Insights
         last_seen
         group_id
         group_name
-        scoring_profile_events
+        overall_scored_events
         recently_scored_events
         adoption_rate_overall
         adoption_rate_recent
