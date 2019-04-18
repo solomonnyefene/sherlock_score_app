@@ -62,6 +62,12 @@ export default ({ alert, onSave, stepData, stepProgress }) => {
       trigger: {
         value: {
           key: type,
+          filterDefinition: {
+            key: custom_filter,
+          },
+          scopeTypes: {
+            value: scopeCustom,
+          },
           segment: {
             scope,
             score_id,
@@ -76,13 +82,13 @@ export default ({ alert, onSave, stepData, stepProgress }) => {
       : {
         name: 'preview alert',
         type,
-        scope,
+        scope: scope || scopeCustom,
         channel,
         score_id,
         frequency,
         segment_id,
         slack_channel_id,
-        filter_definition: null,
+        custom_filter,
         connection_authorization_id,
       };
 

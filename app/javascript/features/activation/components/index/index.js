@@ -115,8 +115,9 @@ export default class Activation extends React.Component {
     const {
       scopeName,
     } = this.state;
+    const { lite } = this.props
 
-    return (
+    return !lite && (
       <p className={styles.message}>
         {`What conditions should an ${scopeName} meet to be considered an`}
         <span className={styles.bold}>
@@ -166,12 +167,14 @@ export default class Activation extends React.Component {
       scopeName,
     } = this.state;
 
+    const { lite } = this.props
+
     return (
       <Fragment>
-        { this.renderHeading() }
+        {!lite && this.renderHeading() }
         <div className={styles.content}>
           { this.renderConditions() }
-          <Help scope={scopeName} />
+          {!lite && <Help scope={scopeName} />}
         </div>
       </Fragment>
     );
