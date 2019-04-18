@@ -14,6 +14,7 @@ module Query
         include: {
           id: true,
           days_since_epoch: true,
+          days_ago: false,
           raw_score: false,
           score: false,
           active: false
@@ -31,6 +32,7 @@ module Query
       select = []
       select << 'user_calculations_over_time.user_id AS id' if include?(:user_id)
       select << 'user_calculations_over_time.days_since_epoch' if include?(:days_since_epoch)
+      select << "#{today} - user_calculations_over_time.days_since_epoch AS days_ago" if include?(:days_ago)
       select << 'user_calculations_over_time.raw_score' if include?(:raw_score)
       select << 'user_calculations_over_time.score' if include?(:score)
       select << 'user_calculations_over_time.active' if include?(:active)
@@ -65,7 +67,7 @@ module Query
         order << 'user_calculations_over_time.user_id'
       end
 
-      if include?(:days_since_epoch)
+      if include?(:days_since_epoch, :days_ago)
         order << 'user_calculations_over_time.days_since_epoch'
       end
 

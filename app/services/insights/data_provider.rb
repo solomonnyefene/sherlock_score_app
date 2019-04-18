@@ -3,6 +3,8 @@ module Insights
     def initialize(score)
       @score = score
       @product = score.product
+      @timezone = ActiveSupport::TimeZone.new(@product.timezone)
+      @now = @timezone.now
     end
 
     def lookback

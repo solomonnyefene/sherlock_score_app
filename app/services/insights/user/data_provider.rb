@@ -26,8 +26,7 @@ module Insights
       ].freeze
 
       CALCULATIONS_OVER_TIME = %i[
-        id
-        days_since_epoch
+        days_ago
         raw_score
         score
         active
@@ -43,6 +42,12 @@ module Insights
         define_method(key) { calculations[key] }
       end
 
+      CALCULATIONS_OVER_TIME.each do |key|
+        define_method("#{key}_over_time") do
+          calculations_over_time.map { |row| row.slice(:date, key) }
+        end
+      end
+
       def exists?
         !calculations[:id].nil?
       end
@@ -54,6 +59,7 @@ module Insights
       def debug
         super
 
+        debug_method(:score_over_time)
         debug_method(:calculations)
       end
 
@@ -65,7 +71,10 @@ module Insights
             profile_id: @score.id,
             user_id: @user_id,
             include: CALCULATIONS_OVER_TIME.map { |key| [key, true] }.to_h
-          ).map(&:symbolize_keys)
+          ).map(&:symbolize_keys).map do |row|
+            row[:date] = @now.to_date - row.delete(:days_ago)
+            row
+          end
         end
       end
 
