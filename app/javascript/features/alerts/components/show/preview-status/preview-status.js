@@ -64,10 +64,10 @@ export default ({ alert, onSave, stepData, stepProgress }) => {
           key: type,
           filterDefinition: {
             key: custom_filter,
-          },
+          } = {},
           scopeTypes: {
             value: scopeCustom,
-          },
+          } = {},
           segment: {
             scope,
             score_id,
