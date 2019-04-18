@@ -13,25 +13,15 @@ import {
   SectionContent
 } from "features/alerts/components/show/step";
 import Segment from "./segment";
-import Custom from './custom'
+import * as Triggers from './';
+import Custom from './custom';
 import styles from "./trigger.view.scss";
 
 const Trigger = ({ stepData, stepProgress, scoresStore, isEdit }) => {
   const isFlowDone = (flow = stepData.value.key) => {
-    switch (flow) {
-      case "score":
-        return false;
-      case "new_users":
-        return false;
-      case "activation":
-        return false;
-      case "segment":
-        return stepData.value.segment;
-      case "custom":
-        return false;
-      default:
-        return false;
-    }
+    return Triggers[flow] &&
+      Triggers[flow].isDone &&
+      Triggers[flow].isDone(stepData.value);
   };
 
   const updateProgress = newFlow => {
@@ -100,6 +90,13 @@ const Trigger = ({ stepData, stepProgress, scoresStore, isEdit }) => {
       )
     },
     {
+      flow: "custom",
+      title: "Custom alert",
+      description: "Users or accounts",
+      icon: <getIcon.Component type="custom" size="lg" />,
+      children: <Custom stepData={stepData} completeStep={handleStepCompleted} />,
+    },
+    {
       flow: "score",
       title: "Score changes",
       description: "Users or accounts",
@@ -123,13 +120,6 @@ const Trigger = ({ stepData, stepProgress, scoresStore, isEdit }) => {
       children: "Activation changes",
       comingSoon: true
     },
-    {
-      flow: "custom",
-      title: "Custom alert",
-      description: "Users or accounts",
-      icon: <getIcon.Component type="custom" size="lg" />,
-      children: <Custom stepData={stepData} completeStep={handleStepCompleted} />,
-    }
   ];
 
   return (

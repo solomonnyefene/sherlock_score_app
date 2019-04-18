@@ -1,12 +1,6 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import Select from "react-select";
-import compose from "lib/compose";
-import extend from "lodash/extend";
 import Segment from "features/segments/stores/models/segment";
-import find from "lodash/find";
-import isNil from "lodash/isNil";
-import { toJS } from 'mobx';
-import { useStateful, useOnMount } from 'react-hanger';
 import {
   Section,
   SectionTitle,
@@ -16,16 +10,13 @@ import { DEFAULT_SEGMENT } from "features/segments/constants/defaults";
 import { SCOPES, LIST_TYPES } from "features/filters/constants";
 import styles from "./custom.scss";
 import ConditionActivate from "features/activation/components/index";
-import { injectStores } from "lib/stores";
-import { observer } from "mobx-react";
-import to from "util/to";
 import isValid from 'lib/isValid';
 
 export const mapToRequest = (trigger) => {
   const scope = trigger.custom.scope.value;
 
   const custom = {
-    scope: scope === 'user' ? scope : 'account',
+    scope: scope === 'user' ? 'user' : 'account',
     custom_filter: {
       type: trigger.custom[scope].type.value,
       operands: trigger.custom[scope].operands,
@@ -47,23 +38,19 @@ export const mapToRequest = (trigger) => {
   return isValid(customSchemaValidate, custom);
 };
 
-const stores = {
-  activationsStore: "activationsStore"
+export const isDone = trigger => {
+  const scope = trigger.custom.scope.value;
+  return Boolean(trigger.custom[scope].operands.length);
 };
 
 const createSegment = (operands, scope, type) => {
-  console.log(operands, scope, type);
-
   const segment = {
     scope,
     name: '',
-    filter_definition: {
-      type,
-      operands: operands ? toJS(operands) : [],
-    },
+    filter_definition: { type, operands },
   };
 
-  return new Segment(null, extend({}, DEFAULT_SEGMENT, segment));
+  return new Segment(null, { ...DEFAULT_SEGMENT, ...segment });
 };
 
 const Custom = ({ stepData, completeStep, activationsStore }) => {
@@ -97,8 +84,6 @@ const Custom = ({ stepData, completeStep, activationsStore }) => {
         },
       },
     });
-
-    completeStep();
   };
 
   const setScope = newScope => {
@@ -111,7 +96,7 @@ const Custom = ({ stepData, completeStep, activationsStore }) => {
       }
     });
 
-    completeStep();
+    completeStep(!stepData.value.custom[newScope.value].operands.length);
   };
 
   const onUpdateFilter = () => {
@@ -129,7 +114,7 @@ const Custom = ({ stepData, completeStep, activationsStore }) => {
       },
     });
 
-    completeStep();
+    completeStep(!newOperands.length);
   };
 
   return (

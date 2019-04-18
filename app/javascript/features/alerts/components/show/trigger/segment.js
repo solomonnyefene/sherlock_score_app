@@ -28,6 +28,8 @@ export const mapToRequest = (trigger) => {
   return isValid(schemaValidate, segment);
 };
 
+export const isDone = trigger => trigger.segment.value;
+
 const Segment = ({ stepData, completeStep, segmentsStore, scoresStore }) => {
   const { segment, scoreProfile } = stepData.value;
   const segments = useArray([]);
