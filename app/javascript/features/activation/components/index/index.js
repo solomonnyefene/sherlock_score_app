@@ -29,6 +29,7 @@ export default class Activation extends React.Component {
     onSave: PropTypes.func,
     onCancel: PropTypes.func,
     onDelete: PropTypes.func,
+    onUpdate: PropTypes.func,
   };
 
   static defaultProps = {
@@ -36,6 +37,7 @@ export default class Activation extends React.Component {
     onSave: noop,
     onCancel: noop,
     onDelete: noop,
+    onUpdate: noop,
   };
 
   constructor (props) {
@@ -54,7 +56,9 @@ export default class Activation extends React.Component {
   
     this.setState({
       stepsChanged: true,
-    })
+    });
+
+    this.props.onUpdate();
   };
 
   handleSave = () => {
@@ -115,8 +119,9 @@ export default class Activation extends React.Component {
     const {
       scopeName,
     } = this.state;
+    const { lite } = this.props
 
-    return (
+    return !lite && (
       <p className={styles.message}>
         {`What conditions should an ${scopeName} meet to be considered an`}
         <span className={styles.bold}>
@@ -166,12 +171,14 @@ export default class Activation extends React.Component {
       scopeName,
     } = this.state;
 
+    const { lite } = this.props
+
     return (
       <Fragment>
-        { this.renderHeading() }
+        {!lite && this.renderHeading() }
         <div className={styles.content}>
           { this.renderConditions() }
-          <Help scope={scopeName} />
+          {!lite && <Help scope={scopeName} />}
         </div>
       </Fragment>
     );
