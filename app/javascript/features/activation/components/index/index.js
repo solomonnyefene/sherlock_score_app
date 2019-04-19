@@ -144,6 +144,8 @@ export default class Activation extends React.Component {
 
     if (scope === 'group') {
       filterTypes.push('count');
+    } else {
+      filterTypes.push('group_trait');
     }
 
     return (
