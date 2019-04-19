@@ -24,12 +24,12 @@ module Insights
           ].join(' ')
 
           if !user.done_scored_events_recently?
-            parts << format_p(overall_rate, "however they haven't done any scored events recently.")
+            parts << format_p(overall_rate, "however they haven't done any scored events recently (last #{lookback_days}).")
           elsif user.adoption_rate_has_dropped?
             parts << format_p(
               overall_rate,
               "but only #{percentage(user.adoption_rate_recent)} recently",
-              "because they haven't done the following events:"
+              "because they haven't done the following events in the last #{lookback_days}:"
             )
             parts << format_event_list(user.scored_events_adopted_but_not_done_recently)
           end
