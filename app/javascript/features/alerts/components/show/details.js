@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useStateful, useBoolean, useInput } from 'react-hanger';
 import isNil from 'lodash/isNil';
 import Notification from 'components/notification'
@@ -11,11 +11,13 @@ import PageHeader from 'components/page_header';
 import Dropdown from 'components/menu_dropdown';
 import Button from 'components/button_with_icon';
 import Channel from 'features/alerts/components/show/channel';
-import Trigger from 'features/alerts/components/show/trigger';
+import Trigger from 'features/alerts/components/show/trigger/trigger.view';
+import * as Triggers from 'features/alerts/components/show/trigger/index';
 import Frequency from 'features/alerts/components/show/frequency';
 import styles from './details.scss';
-import detailsValidate from './details.validate';
 import PreviewStatus from './preview-status/preview-status';
+import genericNotification from 'util/genericNotification';
+import isValid from 'lib/isValid';
 
 const STEPS = [
   {
@@ -43,6 +45,9 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit =
 
   const isLive = useBoolean(alert.live || isNewAlert);
 
+  const scope = alert.scope || 'user';
+  const filterType = (alert.custom_filter && alert.custom_filter.type) || 'and';
+  const operands = alert.custom_filter && alert.custom_filter.operands;
   const steps = {
     channel: useStateful({
       key: alert.channel,
@@ -58,6 +63,26 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit =
       scoreProfile: {
         value: alert.score_id,
         label: initialScoreProfile.name,
+      },
+      custom: {
+        scope: {
+          value: scope === 'user' ? 'user' : 'group',
+          label: scope === 'user' ? 'user' : 'account',
+        },
+        user: {
+          operands: (scope === 'user' && operands) || [],
+          type: {
+            value: filterType,
+            label: filterType === 'and' ? 'all' : 'any',
+          },
+        },
+        group: {
+          operands: (scope === 'account' && operands) || [],
+          type: {
+            value: filterType,
+            label: filterType === 'and' ? 'all' : 'any',
+          },
+        },
       },
     }),
     frequency: useStateful({
@@ -85,42 +110,105 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit =
     saveError = 'Give your alert a name';
   }
 
-  const save = (toggleLive) => {
-    const trigger = steps.trigger.value; 
-    const channel = steps.channel.value;
-    const frequency = steps.frequency.value;
+  const normalizeTrigger = trigger => {
+    const baseSchemaValidate = [
+      {
+        key: "score_id",
+        message: "Please select a score profile"
+      },
+      {
+        key: "type",
+        message: "Please select a trigger"
+      },
+    ];
 
-    const obj = { 
+    const base = {
       score_id: trigger.scoreProfile.value,
-      name: alertTitle.value,
-      live: isNewAlert || (isNil(toggleLive) ? alert.live : toggleLive),
       type: trigger.key,
-      channel: channel.key,
-      frequency: frequency.key,
-      scope: trigger.segment.scope,
-      //filter_definition,
-      segment_id: trigger.segment.value,
-      //activation_id,
-      connection_authorization_id: channel.connectionAuthorizationId,
-      slack_channel_id: channel.slackChannel.value,
     };
 
-    if(detailsValidate(obj, notification.error)) {
-      return;
+    return {
+      ...isValid(baseSchemaValidate, base),
+      ...Triggers[trigger.key].mapToRequest(trigger),
+    };
+  };
+
+  const normalizeChannel = channel => {
+    const _channel = {
+      connection_authorization_id: channel.connectionAuthorizationId,
+      slack_channel_id: channel.slackChannel.value,
+      channel: channel.key
+    };
+
+    const schemaValidate = [
+      {
+        key: "channel",
+        message: "Please select a channel"
+      },
+      {
+        key: "slack_channel_id",
+        message: "Please select a Slack channel"
+      },
+    ]
+
+    return isValid(schemaValidate, _channel);
+  };
+
+  const normalizeFrequency = frequency => {
+    const _frequency = {
+      frequency: frequency.key,
     }
 
-    if(!isNewAlert) {
-      obj.id = id;
+    const schemaValidate = [
+      {
+        key: "frequency",
+        message: "Please select a frequency"
+      }
+    ];
+
+    return isValid(schemaValidate, _frequency);
+  }
+
+  const normalizeDefault = (toggleLive) => {
+    const _alert = {
+      name: alertTitle.value,
+      live: toggleLive ? !isLive.value : isLive.value,
+      //activation_id
+    };
+
+    if (!isNewAlert) {
+      _alert.id = id;
     }
 
-    return saveAlert(obj, isNewAlert || isNil(toggleLive)).then(res => {
-      notification.success('Saved');
-      return res;
-    });
+    const schemaValidate = [
+      {
+        key: "name",
+        message: "Please name your alert"
+      },
+    ];
+
+    return isValid(schemaValidate, _alert)
+  }
+
+  const save = toggleLive => {
+    try {
+      const alertToSave = {
+        ...normalizeDefault(toggleLive),
+        ...normalizeChannel(steps.channel.value),
+        ...normalizeTrigger(steps.trigger.value),
+        ...normalizeFrequency(steps.frequency.value),
+      };
+
+      return saveAlert(alertToSave, isNewAlert || isNil(toggleLive))
+        .then(genericNotification.success(notification))
+        .catch(genericNotification.error(notification));
+    } catch (error) {
+      notification.error(error.message)
+    }
   };
 
   const onClickLiveButton = async () => {
-    await save(!isLive.value);
+    await save(true);
 
     isLive.setValue(!isLive.value);
   }

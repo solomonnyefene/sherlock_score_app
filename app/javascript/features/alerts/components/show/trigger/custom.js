@@ -1,25 +1,120 @@
 import React from "react";
 import Select from "react-select";
+import Segment from "features/segments/stores/models/segment";
 import {
   Section,
   SectionTitle,
   SectionContent
 } from "features/alerts/components/show/step";
-import { SCOPES, LIST_TYPES } from 'features/filters/constants';
+import { DEFAULT_SEGMENT } from "features/segments/constants/defaults";
+import { SCOPES, LIST_TYPES } from "features/filters/constants";
 import styles from "./custom.scss";
+import ConditionActivate from "features/activation/components/index";
+import isValid from 'lib/isValid';
 
-export default ({ stepData, completeStep }) => {
+export const mapToRequest = (trigger) => {
+  const scope = trigger.custom.scope.value;
 
-  const optionsAccount = SCOPES.map(scope => ({value: scope, label: scope === 'group' ? 'account' : scope }))
+  const custom = {
+    scope: scope === 'user' ? 'user' : 'account',
+    custom_filter: {
+      type: trigger.custom[scope].type.value,
+      operands: trigger.custom[scope].operands,
+    },
+  };
 
-  const optionsTypes = LIST_TYPES.map(type => ({...type, value: type.key}))
+  const customSchemaValidate = [
+    {
+      key: 'scope',
+      message: 'Please select a scope type',
+    },
+    {
+      key: 'custom_filter',
+      message: 'Missing conditions for custom alert',
+      validate: filter => !filter.operands.length,
+    },
+  ];
 
-  const setSegment = newCustom => {
+  return isValid(customSchemaValidate, custom);
+};
 
-    // TODO
-    console.log(newCustom);
+export const isDone = trigger => {
+  const scope = trigger.custom.scope.value;
+  return Boolean(trigger.custom[scope].operands.length);
+};
 
-    completeStep();
+const createSegment = (operands, scope, type) => {
+  const segment = {
+    scope,
+    name: '',
+    filter_definition: { type, operands },
+  };
+
+  return new Segment(null, { ...DEFAULT_SEGMENT, ...segment });
+};
+
+const Custom = ({ stepData, completeStep, activationsStore }) => {
+  const filterScope = stepData.value.custom.scope;
+  const filterType = stepData.value.custom[filterScope.value].type;
+  
+  const scope = filterScope.value;
+  const type = filterType.value;
+  const operands = stepData.value.custom[scope].operands;
+  const segment = createSegment(operands, scope, type)
+
+  const scopeOptions = SCOPES.map(scopeName => ({
+    value: scopeName,
+    label: scopeName === 'group' ? 'account' : scopeName,
+  }));
+
+  const typeOptions = LIST_TYPES.map(type => ({
+    ...type,
+    value: type.key,
+  }));
+
+  const setType = newType => {
+    stepData.setValue({
+      ...stepData.value,
+      key: 'custom',
+      custom: {
+        ...stepData.value.custom,
+        [scope]: {
+          ...stepData.value.custom[scope],
+          type: newType,
+        },
+      },
+    });
+  };
+
+  const setScope = newScope => {
+    stepData.setValue({
+      ...stepData.value,
+      key: 'custom',
+      custom: {
+        ...stepData.value.custom,
+        scope: newScope,
+      }
+    });
+
+    completeStep(!stepData.value.custom[newScope.value].operands.length);
+  };
+
+  const onUpdateFilter = () => {
+    const newOperands = segment.filter.toObject.operands;
+
+    stepData.setValue({
+      ...stepData.value,
+      key: 'custom',
+      custom: {
+        ...stepData.value.custom,
+        [scope]: {
+          ...stepData.value.custom[scope],
+          operands: newOperands,
+        },
+      },
+    });
+
+    completeStep(!newOperands.length);
   };
 
   return (
@@ -29,20 +124,29 @@ export default ({ stepData, completeStep }) => {
         <div className={styles.line}>
           <span>Any </span>
           <Select
-            options={optionsAccount}
-            value={stepData.value.segment}
-            onChange={setSegment}
+            options={scopeOptions}
+            value={filterScope}
+            onChange={setScope}
+            placeholder={null}
           />
           <span> matches </span>
           <Select
-            options={optionsTypes}
-            value={stepData.value.segment}
-            onChange={setSegment}
+            options={typeOptions}
+            value={filterType}
+            onChange={setType}
+            placeholder={null}
           />
           <span> conditions</span>
         </div>
-        <div>+ conditions</div>
+        <ConditionActivate
+          scope={scope}
+          segment={segment}
+          onUpdate={onUpdateFilter}
+          lite
+        />
       </SectionContent>
     </Section>
   );
 };
+
+export default Custom;

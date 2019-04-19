@@ -45,7 +45,7 @@ export default ({ id, history, location }) => {
   }
 
   if (isLoading) {
-    return "Loading...";
+    return null;
   }
 
   if (isError) {

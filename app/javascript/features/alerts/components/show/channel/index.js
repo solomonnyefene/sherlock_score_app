@@ -34,10 +34,12 @@ export default ({ stepData, stepProgress, isEdit }) => {
     channelService[stepData.value.key](stepData, stepProgress)
   }
 
+  const { slackChannel } = stepData.value;
+  const channel = slackChannel && slackChannel.label;
   const label = {
-    slack: `Slack to ${((stepData.value || {}).slackChannel || {}).label}`,
+    slack: `Slack ${channel ? `to ${channel}` : ''}`,
     email: 'email to'
-  }
+  };
 
   const preview = <div>
     <IconText

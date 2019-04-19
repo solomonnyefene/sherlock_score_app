@@ -7,8 +7,28 @@ import pick from 'lodash/pick';
 import capitalize from 'lodash/capitalize';
 
 import { injectStores } from 'lib/stores';
+import isValid from 'lib/isValid';
 import { Section, SectionTitle, SectionContent } from 'features/alerts/components/show/step';
 import styles from './segment.scss';
+
+export const mapToRequest = (trigger) => {
+  const segment = {
+    scope: trigger.segment.scope,
+    score_id: trigger.scoreProfile.value,
+    segment_id: trigger.segment.value,
+  };
+
+  const schemaValidate = [
+    {
+      key: "segment_id",
+      message: "Please select a segment"
+    },
+  ];
+
+  return isValid(schemaValidate, segment);
+};
+
+export const isDone = trigger => trigger.segment.value;
 
 const Segment = ({ stepData, completeStep, segmentsStore, scoresStore }) => {
   const { segment, scoreProfile } = stepData.value;
@@ -22,7 +42,7 @@ const Segment = ({ stepData, completeStep, segmentsStore, scoresStore }) => {
     };
 
     stepData.setValue(newStepData);
-    completeStep(true);
+    completeStep();
   };
 
   const clearSegment = () => {
@@ -33,7 +53,7 @@ const Segment = ({ stepData, completeStep, segmentsStore, scoresStore }) => {
     };
 
     stepData.setValue(newStepData);
-    completeStep(false);
+    completeStep(true);
   };
 
   const previousState = usePrevious(stepData.value);

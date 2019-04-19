@@ -9,10 +9,7 @@ export default ({ selected, onSelect, title, description, icon, disabled }) => (
       [styles.selected]: selected,
       [styles.disabled]: disabled
     })}
-    onClick={e => {
-      if (disabled) return;
-      onSelect(e);
-    }}
+    onClick={e => !disabled && onSelect(e)}
   >
     <div className={styles.icon}>{icon}</div>
     <p className={styles.title}>{title}</p>

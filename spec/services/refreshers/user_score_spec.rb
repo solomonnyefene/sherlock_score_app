@@ -424,10 +424,8 @@ RSpec.describe Refreshers::UserScore do
 
         result = fixtures.select(:user_calculations, :score_trend_slope_30d, :score_trend_intercept_30d).first
 
-        expect(result).to eq(
-          score_trend_slope_30d: 0.0205673,
-          score_trend_intercept_30d: -369.526
-        )
+        expect(result[:score_trend_slope_30d].round(2)).to eq 0.02
+        expect(result[:score_trend_intercept_30d].round).to eq -370
       end
     end
   end
