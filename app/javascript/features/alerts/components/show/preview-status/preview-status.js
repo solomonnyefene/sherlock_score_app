@@ -62,33 +62,53 @@ export default ({ alert, onSave, stepData, stepProgress }) => {
       trigger: {
         value: {
           key: type,
-          filterDefinition: {
-            key: custom_filter,
+          scoreProfile: {
+            value: customScoreId,
           } = {},
-          scopeTypes: {
-            value: scopeCustom,
+          custom: {
+            scope: {
+              value: customScope
+            } = {},
+            user: customUserFilter,
+            group: customGroupFilter
           } = {},
           segment: {
-            scope,
-            score_id,
+            scope: segmentScope,
+            score_id: segmentScoreId,
             id: segment_id,
           } = {},
         },
       },
     } = stepData;
 
+    let customFilter = null;
+    if (type === 'custom') {
+      customFilter = customScope === 'user' ? customUserFilter : customGroupFilter;
+    }
+    if (customFilter && customFilter.type && customFilter.type.value) {
+      customFilter = {
+        type: customFilter.type.value,
+        operands: customFilter.operands
+      };
+    }
+
+    let scope = segmentScope || customScope;
+    if (scope === 'group') {
+      scope = 'account';
+    }
+
     const payload = size(alert) > 0
       ? alert
       : {
         name: 'preview alert',
         type,
-        scope: scope || scopeCustom,
+        scope,
         channel,
-        score_id,
+        score_id: segmentScoreId || customScoreId,
         frequency,
         segment_id,
         slack_channel_id,
-        custom_filter,
+        custom_filter: customFilter,
         connection_authorization_id,
       };
 
