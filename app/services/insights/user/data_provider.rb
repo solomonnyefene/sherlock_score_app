@@ -19,7 +19,9 @@ module Insights
         group_id
         group_name
         overall_scored_events
+        overall_scored_event_ids
         recently_scored_events
+        recently_scored_event_ids
         adoption_rate_overall
         adoption_rate_recent
         blacklisted

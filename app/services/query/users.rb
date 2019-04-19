@@ -17,7 +17,9 @@ module Query
       last_seen_days_ago
       segments
       overall_scored_events
+      overall_scored_event_ids
       recently_scored_events
+      recently_scored_event_ids
       scoring_profile_events
       adoption_rate_overall
       adoption_rate_recent
@@ -139,7 +141,9 @@ module Query
           segments: false,
           scoring_profile_events: false,
           overall_scored_events: false,
+          overall_scored_event_ids: false,
           recently_scored_events: false,
+          recently_scored_event_ids: false,
           adoption_rate_overall: false,
           adoption_rate_recent: false,
           new: false,
@@ -170,7 +174,7 @@ module Query
         raise 'a profile ID is required' unless @options[:profile_id]
       end
 
-      if include?(:recently_scored_events, :adoption_rate_recent)
+      if include?(:recently_scored_events, :recently_scored_event_ids, :adoption_rate_recent)
         raise 'an adoption rate lookback is required' unless @options[:adoption_lookback]
       end
 
@@ -277,9 +281,15 @@ module Query
       if include?(:overall_scored_events)
         select << 'CAST(IFNULL(overall_scored_events.count, 0) AS UNSIGNED) AS overall_scored_events'
       end
+      if include?(:overall_scored_event_ids)
+        select << 'overall_scored_events.event_ids AS overall_scored_event_ids'
+      end
 
       if include?(:recently_scored_events)
         select << 'CAST(IFNULL(recently_scored_events.count, 0) AS UNSIGNED) AS recently_scored_events'
+      end
+      if include?(:recently_scored_event_ids)
+        select << 'recently_scored_events.event_ids AS recently_scored_event_ids'
       end
 
       if include?(:adoption_rate_recent)
@@ -437,11 +447,14 @@ module Query
         end
       end
 
-      if include?(:overall_scored_events, :adoption_rate_overall)
+      if include?(:overall_scored_events, :overall_scored_event_ids, :adoption_rate_overall)
         @args << @options[:profile_id]
         joins << %(
           LEFT JOIN (
-            SELECT user_id, COUNT(*) AS count
+            SELECT
+              user_id,
+              #{include?(:overall_scored_event_ids) ? 'GROUP_CONCAT(event_id) AS event_ids,' : ''}
+              COUNT(*) AS count
             FROM user_event_counts_all_time
             INNER JOIN event_weights USING (event_id)
             WHERE profile_id = ?
@@ -451,12 +464,15 @@ module Query
         )
       end
 
-      if include?(:recently_scored_events, :adoption_rate_recent)
+      if include?(:recently_scored_events, :recently_scored_event_ids, :adoption_rate_recent)
         @args << @options[:profile_id]
         @args << @options[:adoption_lookback]
         joins << %(
           LEFT JOIN (
-            SELECT user_id, COUNT(DISTINCT event_id) AS count
+            SELECT
+              user_id,
+              #{include?(:recently_scored_event_ids) ? 'GROUP_CONCAT(DISTINCT event_id) AS event_ids,' : ''}
+              COUNT(DISTINCT event_id) AS count
             FROM user_event_counts_by_day
             INNER JOIN event_weights USING (event_id)
             WHERE profile_id = ?
