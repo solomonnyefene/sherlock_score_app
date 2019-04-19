@@ -40,7 +40,13 @@ export const Step = (
   
   return (
     <StepBox>
-      <StepBoxHeader title={title} number={number} done={done} isEdit={isEdit} preview={preview} />
+      <StepBoxHeader
+        title={title}
+        number={number}
+        done={done}
+        isEdit={isEdit}
+        preview={preview}
+      />
       {
         isEdit && (<Fragment>
           <Section>
@@ -49,8 +55,12 @@ export const Step = (
               <BigButtonList
                 buttons={buttons}
                 onSelect={newFlowIndex => {
+                  const { flow, comingSoon } = switchNode[newFlowIndex].props;
+                  if (comingSoon) {
+                    return;
+                  }
                   selectedFlow.setValue(newFlowIndex);
-                  onFlowChange(switchNode[newFlowIndex].props.flow || newFlowIndex);
+                  onFlowChange(flow || newFlowIndex);
                 }}
                 initialIndex={flowToIndex[initialFlow]}
               />
