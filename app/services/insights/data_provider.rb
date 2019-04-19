@@ -11,50 +11,60 @@ module Insights
       @score.lookback
     end
 
-    def events
-      @events ||= @product.query do |query|
-        query.events(
-          profile_id: @score.id,
-          include: {
-            id: true,
-            name: true,
-            weight: true
-          }
-        ).each_with_object({}) do |row, acc|
-          acc[row['id']] = {
-            name: row['name'],
-            weight: row['weight'].to_i
-          }
+    concerning :Events do
+      def events
+        @events ||= @product.query do |query|
+          query.events(
+            profile_id: @score.id,
+            include: {
+              id: true,
+              name: true,
+              weight: true
+            }
+          ).each_with_object({}) do |row, acc|
+            acc[row['id']] = {
+              name: row['name'],
+              weight: row['weight'].to_i
+            }
+          end
         end
+      end
+
+      def scored_events
+        @scored_events ||= events
+                             .map { |id, e| {id: id, **e} }
+                             .select { |e| e[:weight].positive? }
+                             .sort_by { |e| -e[:weight] }
+      end
+
+      def scored_event_ids
+        scored_events.map { |e| e[:id] }
       end
     end
 
-    def scored_events
-      @scored_events ||= events
-                           .map { |id, e| {id: id, **e} }
-                           .select { |e| e[:weight].positive? }
-                           .sort_by { |e| -e[:weight] }
+    concerning :DataPrep do
+      def parse_id_list(list)
+        list&.split(',').to_a.map(&:to_i)
+      end
     end
 
-    def scored_event_ids
-      scored_events.map { |e| e[:id] }
-    end
+    concerning :Debugging do
+      def debug
+        debug_method(:events)
+        debug_method(:scored_events)
+      end
 
-    def debug
-      debug_method(:events)
-      debug_method(:scored_events)
-    end
+      protected
 
-    protected
+      def debug_block(name, &_block)
+        puts "#{name}:"
+        pp yield
+        puts
+      end
 
-    def debug_block(name, &_block)
-      puts "#{name}:"
-      pp yield
-      puts
-    end
-
-    def debug_method(name)
-      debug_block("data_provider.#{name}", &method(name))
+      def debug_method(name)
+        debug_block("data_provider.#{name}", &method(name))
+      end
     end
   end
 end
