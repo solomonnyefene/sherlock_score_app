@@ -40,40 +40,6 @@ module Insights
         parts.join("\n")
       end
 
-      def format_event_list(ids)
-        format_unordered_list(ids.map(&method(:format_event)))
-      end
-
-      def format_event(id)
-        "[event id=#{id}]#{escape(event_name(id))}[/event]"
-      end
-
-      def event_name(id)
-        @data_provider.events[id][:name]
-      end
-
-      def format_list_item(item)
-        "[li]#{item}[/li]"
-      end
-
-      def format_p(*contents)
-        "[p]#{contents.join(' ')}[/p]"
-      end
-
-      def format_unordered_list(items)
-        "[ul]\n#{items.map { |item| "  #{format_list_item(item)}\n" }.join("")}[/ul]"
-      end
-
-      def lookback_days
-        lookback = @data_provider.lookback
-
-        "#{lookback} day#{lookback > 1 ? 's' : ''}"
-      end
-
-      def escape(str)
-        str # FIXME
-      end
-
       def user
         @data_provider
       end
