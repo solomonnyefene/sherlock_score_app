@@ -169,10 +169,10 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit =
     return isValid(schemaValidate, _frequency);
   }
 
-  const normalizeDefault = () => {
+  const normalizeDefault = (toggleLive) => {
     const _alert = {
       name: alertTitle.value,
-      live: isLive.value,
+      live: toggleLive ? !isLive.value : isLive.value,
       //activation_id
     };
 
@@ -193,7 +193,7 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit =
   const save = toggleLive => {
     try {
       const alertToSave = {
-        ...normalizeDefault(),
+        ...normalizeDefault(toggleLive),
         ...normalizeChannel(steps.channel.value),
         ...normalizeTrigger(steps.trigger.value),
         ...normalizeFrequency(steps.frequency.value),
@@ -208,7 +208,7 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit =
   };
 
   const onClickLiveButton = async () => {
-    await save(!isLive.value);
+    await save(true);
 
     isLive.setValue(!isLive.value);
   }
