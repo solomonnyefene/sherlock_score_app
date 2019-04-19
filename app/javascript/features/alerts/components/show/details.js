@@ -342,6 +342,7 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit =
           />
           <PreviewStatus
             alert={alert}
+            alertTitle={alertTitle}
             onSave={save}
             stepData={steps}
             stepProgress={stepProgress}

@@ -34,7 +34,7 @@ const renderBadge = alert => {
   );
 };
 
-export default ({ alert, onSave, stepData, stepProgress }) => {
+export default ({ alert, alertTitle, onSave, stepData, stepProgress }) => {
   let isError;
   let isLoading;
   let slackMessage;
@@ -100,7 +100,7 @@ export default ({ alert, onSave, stepData, stepProgress }) => {
     const payload = size(alert) > 0
       ? alert
       : {
-        name: 'preview alert',
+        name: alertTitle.value || 'preview alert',
         type,
         scope,
         channel,
