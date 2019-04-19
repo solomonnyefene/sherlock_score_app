@@ -58,6 +58,28 @@ module Insights
         calculations[:blacklisted] == 1
       end
 
+      concerning :AdoptionRate do
+        def done_scored_events?
+          overall_scored_events > 0
+        end
+
+        def done_scored_events_recently?
+          recently_scored_events > 0
+        end
+
+        def scored_events_never_adopted
+          scored_event_ids - overall_scored_event_ids
+        end
+
+        def scored_events_adopted_but_not_done_recently
+          overall_scored_event_ids - recently_scored_event_ids
+        end
+
+        def adoption_rate_has_dropped?
+          recently_scored_events < overall_scored_events
+        end
+      end
+
       def debug
         super
 
@@ -82,14 +104,23 @@ module Insights
 
       def calculations
         @calculations ||= @product.query do |query|
-          query.users(
+          result = query.users(
             profile_id: @score.id,
             user_id: @user_id,
             respect_blacklist: false,
             adoption_lookback: @score.lookback,
             include: CALCULATIONS.map { |key| [key, true] }.to_h,
           ).first&.symbolize_keys || {}
+
+          result[:overall_scored_event_ids] = parse_id_list(result[:overall_scored_event_ids])
+          result[:recently_scored_event_ids] = parse_id_list(result[:recently_scored_event_ids])
+
+          result
         end
+      end
+
+      def parse_id_list(list)
+        list&.split(',').to_a.map(&:to_i)
       end
     end
   end
