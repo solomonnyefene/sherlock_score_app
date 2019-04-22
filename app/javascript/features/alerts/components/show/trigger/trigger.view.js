@@ -31,7 +31,7 @@ const Trigger = ({ stepData, stepProgress, scoresStore, isEdit }) => {
       key: newFlow
     };
     stepData.setValue(newStepData);
-    stepProgress.setValue(isFlowDone(newFlow) && newStepData.scoreProfile);
+    stepProgress.setValue(isFlowDone(newFlow) && !!newStepData.scoreProfile);
   };
 
   const updateScoreProfile = newScoreProfile => {

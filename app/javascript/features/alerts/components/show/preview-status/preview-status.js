@@ -1,6 +1,7 @@
 import React from "react";
 import size from "lodash/size";
 import every from "lodash/every";
+import * as Triggers from 'features/alerts/components/show/trigger/index';
 
 import {
   StepBox,
@@ -37,52 +38,20 @@ export default class PreviewStatus extends React.Component {
   };
 
   getPayloadTrigger(trigger) {
-    if (trigger.key === "custom") {
-      const {
-        key,
-        scoreProfile: { value: score_id },
-        custom: {
-          scope: { value: scope },
-          user: {
-            operands,
-            type: { value: type }
-          }
-        }
-      } = trigger;
+    const base = {
+      score_id: trigger.scoreProfile.value,
+      type: trigger.key,
+    };
 
-      return {
-        type: key,
-        scope,
-        score_id,
-        custom_filter: {
-          operands,
-          type
-        }
-      };
-    }
-
-    if (trigger.key === "segment") {
-      const {
-        key,
-        segment: { scope, score_id, id: segment_id } = {}
-      } = trigger;
-
-      return {
-        type: key,
-        scope,
-        score_id,
-        segment_id
-      };
+    return {
+      ...base,
+      ...Triggers[trigger.key].mapToRequest(trigger),
     }
   }
 
   getPayload() {
-    const { alert, stepData, alertTitle } = this.props;
+    const { alert, stepData, alertTitle = {} } = this.props;
     const { nonFirstLoad } = this.state;
-
-    if (!nonFirstLoad || size(alert) > 0) {
-      return alert;
-    }
 
     const {
       channel: {
@@ -98,7 +67,7 @@ export default class PreviewStatus extends React.Component {
     } = stepData;
 
     const prePayload = {
-      name: alertTitle || "preview alert",
+      name: alertTitle.value || "preview alert",
       channel,
       frequency,
       slack_channel_id,
@@ -106,7 +75,12 @@ export default class PreviewStatus extends React.Component {
       ...this.getPayloadTrigger(stepData.trigger.value)
     };
 
-    return prePayload;
+
+    if (nonFirstLoad) {
+      return prePayload;
+    }
+
+    return size(alert) > 0 ? alert : prePayload;
   }
 
   hasPreview() {
