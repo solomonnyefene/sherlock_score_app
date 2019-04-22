@@ -33,12 +33,6 @@ class Header extends Component {
         },
       },
     } = this.props;
-    // const links = [
-    //   { name: 'Dashboard', to: `/scores/${id}/dashboard` },
-    //   { name: 'Users', to: `/scores/${id}/users` },
-    //   { name: 'Accounts', to: `/scores/${id}/accounts` },
-    //   { name: 'Activity', to: `/scores/${id}/activity` },
-    // ];
 
     const id = scoresStore.currentScoreId;
     const profilesActive = Boolean(pathname.match(/\/scores/));
@@ -75,15 +69,6 @@ class Header extends Component {
           </div>
           <SettingsDropdown />
         </nav>
-        {/* <nav className={style.secondary}>
-          
-          <ul className={style.list}>
-            
-            <li className={style.search}>
-              <GlobalSearch product={product} />
-            </li>
-          </ul>
-        </nav> */}
       </header>
     );
   }
