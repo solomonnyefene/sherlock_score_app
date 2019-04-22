@@ -37,10 +37,10 @@ export default class PreviewStatus extends React.Component {
   };
 
   getPayloadTrigger(trigger) {
-    debugger;
     if (trigger.key === "custom") {
       const {
         key,
+        scoreProfile: { value: score_id },
         custom: {
           scope: { value: scope },
           user: {
@@ -49,8 +49,6 @@ export default class PreviewStatus extends React.Component {
           }
         }
       } = trigger;
-      // TODO: need more information
-      const score_id = 0
 
       return {
         type: key,
@@ -79,7 +77,7 @@ export default class PreviewStatus extends React.Component {
   }
 
   getPayload() {
-    const { alert, stepData } = this.props;
+    const { alert, stepData, alertTitle } = this.props;
     const { nonFirstLoad } = this.state;
 
     if (!nonFirstLoad || size(alert) > 0) {
@@ -100,7 +98,7 @@ export default class PreviewStatus extends React.Component {
     } = stepData;
 
     const prePayload = {
-      name: "preview alert",
+      name: alertTitle || "preview alert",
       channel,
       frequency,
       slack_channel_id,
