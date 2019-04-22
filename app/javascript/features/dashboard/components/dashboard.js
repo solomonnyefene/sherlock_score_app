@@ -11,8 +11,11 @@ import TopAccounts from 'features/dashboard/containers/top_accounts';
 import RedHotUsers from 'features/dashboard/containers/red_hot_users';
 import RedHotAccounts from 'features/dashboard/containers/red_hot_accounts';
 import ConfigureAccounts from 'features/dashboard/containers/configure_accounts';
-import Heading from 'components/layout/heading';
+import GlobalSearch from 'features/global_search/containers/index';
+import PageTitle from 'components/page_title';
+import PageHeader from 'components/page_header';
 import Banner from 'components/banner';
+import Button from 'components/button_with_icon';
 import { score } from 'util/format';
 
 import styles from 'features/dashboard/components/dashboard.scss';
@@ -23,6 +26,35 @@ import theme from 'lib/ui_common/score_theme.scss';
 class Dashboard extends Component {
   static propTypes = {
     name: PropTypes.string.isRequired,
+  };
+
+  getHeaderActions = () => {
+    const {
+      product,
+    } = this.props;
+
+    return [
+      <GlobalSearch key="dashboard-global-search" product={product} />,
+      (
+        <Button
+          varienty="outline"
+          key="dashboard-edit-score"
+          onClick={this.handleEditClick}
+          className={styles.configureProfile}
+        >
+          Configure profile
+        </Button>
+      ),
+    ];
+  };
+
+  handleEditClick = () => {
+    const {
+      scoreId,
+      history,
+    } = this.props;
+
+    return history.push(`/scores/${scoreId}/edit`);
   };
 
   render () {
@@ -43,7 +75,11 @@ class Dashboard extends Component {
 
     return (
       <div>
-        <Heading>{name} dashboard</Heading>
+        <PageHeader
+          box
+          actions={this.getHeaderActions()}
+          title={<PageTitle value={`${name} dashboard`} />}
+        />
         <div className={styles.container}>
           <h4 className={styles.kpiTitle}>Main KPIs</h4>
           <ActiveUsers
