@@ -90,11 +90,6 @@ PageHeader.propTypes = {
       );
     }
   },
-  navigation: PropTypes.arrayOf(PropTypes.shape({
-    label: PropTypes.string.isRequired,
-    to: PropTypes.string.isRequired,
-    active: PropTypes.bool,
-  })),
 };
 
 PageHeader.defaultProps = {
