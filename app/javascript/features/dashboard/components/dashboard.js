@@ -58,7 +58,12 @@ class Dashboard extends Component {
   };
 
   render () {
-    const { name, data, hasAccountMapping } = this.props;
+    const {
+      name,
+      data,
+      scoreId,
+      hasAccountMapping,
+    } = this.props;
     
     let graph;
     if (data && data.over_time) {
@@ -77,8 +82,10 @@ class Dashboard extends Component {
       <div>
         <PageHeader
           box
+          showNavigation
+          scoreId={scoreId}
+          title={<PageTitle value={`${name} profile`} />}
           actions={this.getHeaderActions()}
-          title={<PageTitle value={`${name} dashboard`} />}
         />
         <div className={styles.container}>
           <h4 className={styles.kpiTitle}>Main KPIs</h4>
