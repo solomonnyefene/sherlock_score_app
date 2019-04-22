@@ -220,6 +220,8 @@ const Score = ({ stepData, completeStep }) => {
     });
   }
 
+  const isTrend = scoreType === 'increase' || scoreType === 'decrease';
+
   return (
     <Section>
       <SectionTitle>Get an alert when...</SectionTitle>
@@ -239,18 +241,21 @@ const Score = ({ stepData, completeStep }) => {
             onChange={setScoreType}
             placeholder={null}
           />
-          <span> at least</span>
+          { isTrend && <span> at least</span> }
           <input
             type="number"
             onChange={setAmount}
             value={scoreObj.amount.toString()}
           />
-          <Select
-            options={COMPARE_TO_OPTIONS}
-            value={compareToObj}
-            onChange={setScoreCompare}
-            placeholder={null}
-          />
+          { isTrend && (
+            <Select
+              options={COMPARE_TO_OPTIONS}
+              value={compareToObj}
+              onChange={setScoreCompare}
+              placeholder={null}
+            />
+          )}
+          { !isTrend && <span> points</span> }
         </div>
         { !segment && (
           <div>
