@@ -13,7 +13,6 @@ import styles from "./preview-status.scss";
 import { Badge, BADGE_TYPES } from "components/page_title";
 import Button from "components/button_with_icon";
 import SlackMessagePreview from "./slack-preview";
-import useFecth, { method } from "util/hooks/useFecth";
 import { alertsPreviewPath } from "./../../../routes/helpers";
 import { post } from "util/request_helpers";
 import equal from "deep-equal";
@@ -37,9 +36,55 @@ export default class PreviewStatus extends React.Component {
     nonFirstLoad: undefined
   };
 
+  getPayloadTrigger(trigger) {
+    debugger;
+    if (trigger.key === "custom") {
+      const {
+        key,
+        custom: {
+          scope: { value: scope },
+          user: {
+            operands,
+            type: { value: type }
+          }
+        }
+      } = trigger;
+      // TODO: need more information
+      const score_id = 0
+
+      return {
+        type: key,
+        scope,
+        score_id,
+        custom_filter: {
+          operands,
+          type
+        }
+      };
+    }
+
+    if (trigger.key === "segment") {
+      const {
+        key,
+        segment: { scope, score_id, id: segment_id } = {}
+      } = trigger;
+
+      return {
+        type: key,
+        scope,
+        score_id,
+        segment_id
+      };
+    }
+  }
+
   getPayload() {
     const { alert, stepData } = this.props;
     const { nonFirstLoad } = this.state;
+
+    if (!nonFirstLoad || size(alert) > 0) {
+      return alert;
+    }
 
     const {
       channel: {
@@ -51,35 +96,19 @@ export default class PreviewStatus extends React.Component {
       },
       frequency: {
         value: { key: frequency }
-      },
-      trigger: {
-        value: {
-          key: type,
-          filterDefinition: { key: custom_filter } = {},
-          scopeTypes: { value: scopeCustom } = {},
-          segment: { scope, score_id, id: segment_id } = {}
-        }
       }
     } = stepData;
 
     const prePayload = {
       name: "preview alert",
-      type,
-      scope: scope || scopeCustom,
       channel,
-      score_id,
       frequency,
-      segment_id,
       slack_channel_id,
-      custom_filter,
-      connection_authorization_id
+      connection_authorization_id,
+      ...this.getPayloadTrigger(stepData.trigger.value)
     };
 
-    if (nonFirstLoad) {
-      return prePayload;
-    }
-
-    return size(alert) > 0 ? alert : prePayload;
+    return prePayload;
   }
 
   hasPreview() {
@@ -98,6 +127,7 @@ export default class PreviewStatus extends React.Component {
 
   async loadPreview() {
     const showPreview = this.hasPreview();
+    this.setNonFirstLoad();
 
     if (showPreview) {
       this.setState(state => ({
@@ -120,14 +150,13 @@ export default class PreviewStatus extends React.Component {
         isLoading: false,
         slackMessage
       }));
-      this.setNonFirstLoad();
     }
   }
 
   setNonFirstLoad() {
     setTimeout(() => {
       this.setState(state => ({ ...state, nonFirstLoad: true }));
-    }, 300);
+    }, 400);
   }
 
   componentDidMount() {
@@ -137,7 +166,7 @@ export default class PreviewStatus extends React.Component {
   componentDidUpdate(nextProps) {
     const { nonFirstLoad } = this.state;
     const { stepData } = this.props;
-    const nonEqual = !equal(nextProps.stepData, stepData)
+    const nonEqual = !equal(nextProps.stepData, stepData);
 
     if (nonFirstLoad && nonEqual) {
       this.loadPreview();
