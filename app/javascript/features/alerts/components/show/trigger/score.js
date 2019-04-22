@@ -48,9 +48,10 @@ export const mapToRequest = (trigger) => {
     score_filter: {
       ...filters[score.type.value],
       comparison_string: score.amount,
+      score_id: trigger.scoreProfile.value,
     },
     custom_filter: (!score.operands || !score.operands.length) ? null : {
-      type: score.filter_type,
+      type: score.filterType.value,
       operands: score.operands,
     },
   };
@@ -77,27 +78,6 @@ const createSegment = (operands, scope, type) => {
 };
 
 const Score = ({ stepData, completeStep }) => {
-  const schema = {
-    key: 'score',
-    score: {
-      scope: 'user/account',
-      user: {
-        type: 'increase/decrease/rise/drop',
-        amount: 10,
-        compare: 'if increase or decrease, can be null, 1, 7 or 30',
-        filterType: 'any/all',
-        operands: 'null or []',
-      },
-      account: {
-        type: 'increase/decrease/rise/drop',
-        amount: 10,
-        compare: 'if increase or decrease, can be null, 1, 7 or 30',
-        filterType: 'any/all',
-        operands: 'null or []',
-      },
-    },
-  };
-
   const scopeObj = stepData.value.score.scope;
   const scoreObj = stepData.value.score[scopeObj.value];
   const scoreTypeObj = scoreObj.type;
