@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { Fragment, useState } from 'react';
 import { useStateful, useBoolean, useInput } from 'react-hanger';
 import isNil from 'lodash/isNil';
 import keyBy from 'lodash/keyBy';
@@ -412,26 +412,24 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit =
   };
   
   return (
-    <div className={styles.container}>
-      <div>
-        <PageHeader
-          title={
-            <PageTitle
-              placeholder="Name your alert"
-              badges={[pageTitleBadge()]}
-              editable
-              {...alertTitle.bind}
-            />
-          }
-          actions={[
-            <ReturnButton key="return-button" />,
-            !isNewAlert && <MoreActionsButton key="more-actions-button" />,
-            !isNewAlert && !isEdit && <LiveButton key="live-button" />,
-            <SaveButton key="save-button" />,
-          ]}
-        />
-      </div>
-      <div className={styles.content}>
+    <Fragment>
+      <PageHeader
+        title={
+          <PageTitle
+            placeholder="Name your alert"
+            badges={[pageTitleBadge()]}
+            editable
+            {...alertTitle.bind}
+          />
+        }
+        actions={[
+          <ReturnButton key="return-button" />,
+          !isNewAlert && <MoreActionsButton key="more-actions-button" />,
+          !isNewAlert && !isEdit && <LiveButton key="live-button" />,
+          <SaveButton key="save-button" />,
+        ]}
+      />
+      <div className={styles.container}>
         <div className={styles.sidebar}>
           <Sidebar showHelp items={sidebarItems} />
         </div>
@@ -460,7 +458,7 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit =
           />
         </div>
       </div>
-    </div>
+    </Fragment>
   );
 };
 
