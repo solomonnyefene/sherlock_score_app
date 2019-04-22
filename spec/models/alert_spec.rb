@@ -233,7 +233,7 @@ RSpec.describe Alert do
       subject { Alert.create(params) }
 
       let(:activation_filter) do
-        {type: 'activation_rate'}
+        {type: 'activation_rate', comparisonMode: 'greater_than_or_equal_to', comparisonString: '100'}
       end
 
       let(:valid_params) do
@@ -337,7 +337,7 @@ RSpec.describe Alert do
       subject { Alert.create(params) }
 
       let(:score_filter) do
-        {type: filter_type, score_id: score.id, comparisonMode: 'greater_than', comparisonString: '10'}
+        {type: filter_type, score_id: score.id, comparisonMode: 'greater_than_or_equal_to', comparisonString: '10'}
       end
 
       let(:filter_type) { 'score' }
