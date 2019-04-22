@@ -15,6 +15,7 @@ import {
 import Segment from "./segment";
 import * as Triggers from './';
 import Custom from './custom';
+import Score from './score';
 import styles from "./trigger.view.scss";
 
 const Trigger = ({ stepData, stepProgress, scoresStore, isEdit }) => {
@@ -68,6 +69,7 @@ const Trigger = ({ stepData, stepProgress, scoresStore, isEdit }) => {
   const label = {
     segment: 'Entering a segment',
     custom: 'Custom alert',
+    score: 'Score changes',
   };
 
   const preview = (
@@ -101,8 +103,7 @@ const Trigger = ({ stepData, stepProgress, scoresStore, isEdit }) => {
       title: "Score changes",
       description: "Users or accounts",
       icon: <getIcon.Component type="score" size="lg" />,
-      children: "Score",
-      comingSoon: true
+      children: <Score stepData={stepData} completeStep={handleStepCompleted} />,
     },
     {
       flow: "new_users",

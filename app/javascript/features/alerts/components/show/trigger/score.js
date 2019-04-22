@@ -1,0 +1,308 @@
+import React from "react";
+import Select from "react-select";
+import isNil from "lodash/isNil";
+import Segment from "features/segments/stores/models/segment";
+import {
+  Section,
+  SectionTitle,
+  SectionContent
+} from "features/alerts/components/show/step";
+import { DEFAULT_SEGMENT } from "features/segments/constants/defaults";
+import { SCOPES, LIST_TYPES } from "features/filters/constants";
+import styles from "./score.scss";
+import ConditionActivate from "features/activation/components/index";
+import isValid from 'lib/isValid';
+import { COMPARE_TO_OPTIONS } from "features/filters/components/edit/trend_editor";
+
+export const mapToRequest = (trigger) => {
+  const scope = trigger.score.scope.value;
+  const score = trigger.score[scope];
+
+  const filters = {
+    increase: {
+      type: 'score_trend',
+      negate: false,
+      comparison_mode: 'greater_than',
+      compare_to: score.compare.value,
+    },
+    decrease: {
+      type: 'score_trend',
+      negate: true,
+      comparison_mode: 'greater_than',
+      compare_to: score.compare.value,
+    },
+    rise: {
+      type: 'score',
+      negate: false,
+      comparison_mode: 'greater_than',
+    },
+    drop: {
+      type: 'score',
+      negate: false,
+      comparison_mode: 'less_than',
+    },
+  };
+
+  const triggerObj = {
+    scope: scope === 'user' ? 'user' : 'account',
+    score_filter: {
+      ...filters[score.type.value],
+      comparison_string: score.amount,
+    },
+    custom_filter: (!score.operands || !score.operands.length) ? null : {
+      type: score.filter_type,
+      operands: score.operands,
+    },
+  };
+
+  // TODO validate
+
+  return triggerObj;
+};
+
+export const isDone = trigger => {
+  const scope = trigger.score.scope.value;
+  const score = trigger.score[scope];
+  return Boolean(score && score.type && !isNil(score.amount));
+};
+
+const createSegment = (operands, scope, type) => {
+  const segment = {
+    scope,
+    name: '',
+    filter_definition: { type, operands },
+  };
+
+  return new Segment(null, { ...DEFAULT_SEGMENT, ...segment });
+};
+
+const Score = ({ stepData, completeStep }) => {
+  const schema = {
+    key: 'score',
+    score: {
+      scope: 'user/account',
+      user: {
+        type: 'increase/decrease/rise/drop',
+        amount: 10,
+        compare: 'if increase or decrease, can be null, 1, 7 or 30',
+        filterType: 'any/all',
+        operands: 'null or []',
+      },
+      account: {
+        type: 'increase/decrease/rise/drop',
+        amount: 10,
+        compare: 'if increase or decrease, can be null, 1, 7 or 30',
+        filterType: 'any/all',
+        operands: 'null or []',
+      },
+    },
+  };
+
+  const scopeObj = stepData.value.score.scope;
+  const scoreObj = stepData.value.score[scopeObj.value];
+  const scoreTypeObj = scoreObj.type;
+  const filterTypeObj = scoreObj.filterType;
+  const compareToObj = scoreObj.compare;
+  
+  const scope = scopeObj.value;
+  const scoreType = scoreTypeObj.value;
+  const filterType = filterTypeObj.value;
+  const compare = compareToObj.value;
+  const operands = stepData.value.score[scope].operands;
+
+  let segment;
+  if (operands) {
+    segment = createSegment(operands, scope, filterType);
+  }
+
+  const toggleFilter = () => {
+    stepData.setValue({
+      ...stepData.value,
+      key: 'score',
+      score: {
+        ...stepData.value.score,
+        [scope]: {
+          ...stepData.value.score[scope],
+          operands: operands ? null : [],
+        },
+      },
+    });
+  };
+
+  const scopeOptions = SCOPES.map(scopeName => ({
+    value: scopeName,
+    label: scopeName === 'group' ? 'account' : scopeName,
+  }));
+
+  const setScope = newScope => {
+    stepData.setValue({
+      ...stepData.value,
+      key: 'score',
+      score: {
+        ...stepData.value.score,
+        scope: newScope,
+      }
+    });
+  };
+
+  const scoreTypeOptions = [
+    {
+      value: 'increase',
+      label: 'increases by',
+    }, {
+      value: 'decrease',
+      label: 'decreases by',
+    }, {
+      value: 'rise',
+      label: 'rises above',
+    }, {
+      value: 'drop',
+      label: 'drops below',
+    },
+  ];
+
+  const setScoreType = newType => {
+    stepData.setValue({
+      ...stepData.value,
+      key: 'score',
+      score: {
+        ...stepData.value.score,
+        [scope]: {
+          ...stepData.value.score[scope],
+          type: newType,
+        },
+      },
+    });
+  };
+
+  const filterTypeOptions = LIST_TYPES.map(type => ({
+    ...type,
+    value: type.key,
+  }));
+  
+  const setFilterType = newType => {
+    stepData.setValue({
+      ...stepData.value,
+      key: 'score',
+      score: {
+        ...stepData.value.score,
+        [scope]: {
+          ...stepData.value.score[scope],
+          filterType: newType,
+        },
+      },
+    });
+  };
+
+  const onUpdateFilter = () => {
+    const newOperands = segment.filter.toObject.operands;
+
+    stepData.setValue({
+      ...stepData.value,
+      key: 'score',
+      score: {
+        ...stepData.value.score,
+        [scope]: {
+          ...stepData.value.score[scope],
+          operands: newOperands,
+        },
+      },
+    });
+  };
+
+  const setScoreCompare = newCompare => {
+    stepData.setValue({
+      ...stepData.value,
+      key: 'score',
+      score: {
+        ...stepData.value.score,
+        [scope]: {
+          ...stepData.value.score[scope],
+          compare: newCompare,
+        },
+      },
+    });
+  };
+
+  const setAmount = event => {
+    const value = event.target.value;
+
+    stepData.setValue({
+      ...stepData.value,
+      key: 'score',
+      score: {
+        ...stepData.value.score,
+        [scope]: {
+          ...stepData.value.score[scope],
+          amount: parseInt(value),
+        },
+      },
+    });
+  }
+
+  return (
+    <Section>
+      <SectionTitle>Get an alert when...</SectionTitle>
+      <SectionContent>
+        <div className={styles.line}>
+          <span>Any </span>
+          <Select
+            options={scopeOptions}
+            value={scopeObj}
+            onChange={setScope}
+            placeholder={null}
+          />
+          <span> score </span>
+          <Select
+            options={scoreTypeOptions}
+            value={scoreTypeObj}
+            onChange={setScoreType}
+            placeholder={null}
+          />
+          <span> at least</span>
+          <input
+            type="number"
+            onChange={setAmount}
+            value={scoreObj.amount.toString()}
+          />
+          <Select
+            options={COMPARE_TO_OPTIONS}
+            value={compareToObj}
+            onChange={setScoreCompare}
+            placeholder={null}
+          />
+        </div>
+        { !segment && (
+          <div>
+            <a onClick={toggleFilter}>+ add filter</a>
+          </div>
+        )}
+        { segment && (
+          <div className={styles.filterBox}>
+            <div>
+              <a onClick={toggleFilter}>close</a>
+            </div>
+            <div className={styles.line}>
+              <span>If the {scope} matches </span>
+              <Select
+                options={filterTypeOptions}
+                value={filterTypeObj}
+                onChange={setFilterType}
+                placeholder={null}
+              />
+              <span> conditions</span>
+            </div>
+            <ConditionActivate
+              scope={scope}
+              segment={segment}
+              onUpdate={onUpdateFilter}
+              lite
+            />
+          </div>
+        )}
+      </SectionContent>
+    </Section>
+  );
+};
+
+export default Score;
