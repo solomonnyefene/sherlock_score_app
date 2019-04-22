@@ -13,6 +13,9 @@ import styles from "./score.scss";
 import ConditionActivate from "features/activation/components/index";
 import isValid from 'lib/isValid';
 import { COMPARE_TO_OPTIONS } from "features/filters/components/edit/trend_editor";
+import Input from 'components/input'
+import { faTimes } from 'start_up/FontAwesome'
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 export const mapToRequest = (trigger) => {
   const scope = trigger.score.scope.value;
@@ -242,7 +245,8 @@ const Score = ({ stepData, completeStep }) => {
             placeholder={null}
           />
           { isTrend && <span> at least</span> }
-          <input
+          <Input
+            className={styles.inputNumber}
             type="number"
             onChange={setAmount}
             value={scoreObj.amount.toString()}
@@ -259,13 +263,17 @@ const Score = ({ stepData, completeStep }) => {
         </div>
         { !segment && (
           <div>
-            <a onClick={toggleFilter}>+ add filter</a>
+            <a className={styles.link} onClick={toggleFilter}>+ add filter</a>
           </div>
         )}
         { segment && (
           <div className={styles.filterBox}>
-            <div>
-              <a onClick={toggleFilter}>close</a>
+            <div className={styles.close}>
+              <a onClick={toggleFilter}>
+                <FontAwesomeIcon
+                  icon={faTimes}
+                />
+              </a>
             </div>
             <div className={styles.line}>
               <span>If the {scope} matches </span>
