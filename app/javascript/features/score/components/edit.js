@@ -7,6 +7,7 @@ import Tabs from 'components/tabs';
 import Notice from 'components/core/notice';
 import PageTitle from 'components/page_title';
 import PageHeader from 'components/page_header';
+import Button from 'components/button_with_icon';
 import EventsAndWeights from 'features/score/components/events_and_weights';
 import Lookback from 'features/score/containers/lookback';
 import GlobalFilter from 'features/score/containers/global_filter';
@@ -39,37 +40,77 @@ class Edit extends Component {
     onChange({ name });
   };
 
-  _handleCancel = e => {
-    const { onCancel, loading } = this.props;
-    e.preventDefault();
+  handleCancel = () => {
+    const {
+      loading,
+      onCancel,
+    } = this.props;
 
-    if (!loading) {
-      onCancel();
-    }
+    return !loading && onCancel();
   };
 
-  _handleSave = e => {
-    const { onSave, loading, onDelete } = this.props;
-    e.preventDefault();
+  handleSave = () => {
+    const {
+      onSave,
+      loading,
+      onDelete,
+    } = this.props;
 
-    if (!onDelete) { // new score profile
-      analytics.track('Score profile created');
-    } else {
-      analytics.track('Score saved');
-    }
+    analytics.track(onDelete ? 'Score saved' : 'Score profile created');
 
-    if (!loading) {
-      onSave();
-    }
+    return !loading && onSave();
   };
 
-  _handleDelete = e => {
-    const { onDelete, loading } = this.props;
-    e.preventDefault();
+  handleDelete = () => {
+    const {
+      loading,
+      onDelete,
+    } = this.props;
 
-    if (!loading) {
-      onDelete();
+    return !loading && onDelete();
+  };
+
+  getHeaderActions = () => {
+    const {
+      onCancel,
+      onDelete,
+    } = this.props;
+
+    const actions = [(
+      <Button
+        varienty="primary"
+        key="edit-score-save"
+        onClick={this.handleSave}
+      >
+        Save profile
+      </Button>
+    )];
+
+    if (onCancel) {
+      actions.unshift(
+        <Button
+          varienty="outline"
+          key="edit-score-cancel"
+          onClick={this.handleEditClick}
+        >
+          Cancel
+        </Button>
+      );
     }
+
+    if (onDelete) {
+      actions.unshift(
+        <Button
+          varienty="danger"
+          key="edit-score-delete"
+          onClick={this.handleDelete}
+        >
+          Delete
+        </Button>
+      );
+    }
+
+    return actions;
   };
 
   renderHeader = () => {
@@ -81,6 +122,7 @@ class Edit extends Component {
       <PageHeader
         box
         className={style.pageHeader}
+        actions={this.getHeaderActions()}
         title={
           <PageTitle
             editable
@@ -88,19 +130,9 @@ class Edit extends Component {
             placeholder="New score profile"
           />
         }
-        // actions={this.getHeaderActions()}
       />
     );
   };
-
-  _renderButton (text, handler, styles) {
-    const { loading, onCancel } = this.props;
-    const classes = loading ?
-      cx(StyleSheet.button, styles, style.disabled) :
-      cx(StyleSheet.button, styles);
-
-    return <a href="#" onClick={handler} className={classes}>{text}</a>;
-  }
 
   render () {
     const { name, error, loading, product, score, onCancel, onDelete } = this.props;
@@ -124,14 +156,6 @@ class Edit extends Component {
     return (
       <Fragment>
         { this.renderHeader() }
-        {/* <div className={style.header}>
-          <EditableText text={name} onChange={this._onChangeName} />
-          <div className={style.buttonContainer}>
-            {onDelete && this._renderButton('Delete', this._handleDelete, style.delete)}
-            {onCancel && this._renderButton('Cancel', this._handleCancel, [style.button, style.cancel])}
-            {this._renderButton('Save Score', this._handleSave, [style.button, style.save])}
-          </div>
-        </div> */}
         <div className={style.container}>
           {error && <Notice type="error" message={error} />}
           <div className={style.sliders}>
@@ -144,7 +168,7 @@ class Edit extends Component {
         </div>
       </Fragment>
     );
-  }
+  };
 }
 
 export default Edit;
