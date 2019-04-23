@@ -2,10 +2,11 @@ import React, { Fragment, Component } from 'react';
 import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import cx from 'classnames';
-import { Link } from 'react-router-dom';
-import EditableText from 'components/editable_text';
+
 import Tabs from 'components/tabs';
 import Notice from 'components/core/notice';
+import PageTitle from 'components/page_title';
+import PageHeader from 'components/page_header';
 import EventsAndWeights from 'features/score/components/events_and_weights';
 import Lookback from 'features/score/containers/lookback';
 import GlobalFilter from 'features/score/containers/global_filter';
@@ -71,6 +72,27 @@ class Edit extends Component {
     }
   };
 
+  renderHeader = () => {
+    const {
+      name,
+    } = this.props;
+
+    return (
+      <PageHeader
+        box
+        className={style.pageHeader}
+        title={
+          <PageTitle
+            editable
+            value={name}
+            placeholder="New score profile"
+          />
+        }
+        // actions={this.getHeaderActions()}
+      />
+    );
+  };
+
   _renderButton (text, handler, styles) {
     const { loading, onCancel } = this.props;
     const classes = loading ?
@@ -101,14 +123,15 @@ class Edit extends Component {
 
     return (
       <Fragment>
-        <div className={style.header}>
+        { this.renderHeader() }
+        {/* <div className={style.header}>
           <EditableText text={name} onChange={this._onChangeName} />
           <div className={style.buttonContainer}>
             {onDelete && this._renderButton('Delete', this._handleDelete, style.delete)}
             {onCancel && this._renderButton('Cancel', this._handleCancel, [style.button, style.cancel])}
             {this._renderButton('Save Score', this._handleSave, [style.button, style.save])}
           </div>
-        </div>
+        </div> */}
         <div className={style.container}>
           {error && <Notice type="error" message={error} />}
           <div className={style.sliders}>
