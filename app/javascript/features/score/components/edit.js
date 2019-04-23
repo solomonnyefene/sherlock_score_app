@@ -7,6 +7,8 @@ import Notice from 'components/core/notice';
 import PageTitle from 'components/page_title';
 import PageHeader from 'components/page_header';
 import Button from 'components/button_with_icon';
+import UserActivation from 'features/activation/containers/index/user_activation';
+import AccountActivation from 'features/activation/containers/index/account_activation';
 import EventsAndWeights from 'features/score/components/events_and_weights';
 import GlobalFilter from 'features/score/containers/global_filter';
 import Loading from 'components/loading';
@@ -137,18 +139,34 @@ class Edit extends Component {
   renderTabs = () => {
     const {
       score,
+      registerActivationPersist,
     } = this.props;
 
     const tabs = [
       {
         key: 'config',
         name: 'Score',
-        render: () => <EventsAndWeights score={score} />
+        render: () => <EventsAndWeights score={score} />,
+      },
+      {
+        key: 'account_activation',
+        name: 'Account Activation',
+        render: () => (
+          <AccountActivation registerSave={registerActivationPersist} />
+        ),
+      },
+      {
+        key: 'user_activation',
+        name: 'User Activation',
+        render: () => (
+          <UserActivation registerSave={registerActivationPersist} />
+        ),
       },
       {
         key: 'filter',
-        name: 'Filter users',
-        render: () => <GlobalFilter score={score} />
+        side: 'right',
+        name: 'Filter',
+        render: () => <GlobalFilter score={score} />,
       },
     ];
 
