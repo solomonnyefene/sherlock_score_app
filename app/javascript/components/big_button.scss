@@ -10,13 +10,18 @@
   width: 270px;
   border: 1px solid $borderColor;
   border-radius: 5px;
-  filter: grayscale(1);
-  transition: 500ms ease;
+  transition: all 500ms ease;
+  background: #f9f9fc;
 
-  &:not(.disabled):hover, &:not(.disabled).selected {
+  &:not(.selected):not(:hover) svg path,
+  &:hover.disabled svg path {
+    fill: #ccd9d9 !important;
+  }
+
+  &:not(.disabled):hover,
+  &:not(.disabled).selected {
     border-color: $newBlue;
-    filter: none;
-    color: $newBlue;
+    background: white;
   }
 
   &.disabled {
