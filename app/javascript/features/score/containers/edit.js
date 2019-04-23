@@ -1,10 +1,10 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
-import { noop } from 'lodash';
-import { toJS } from 'mobx';
 import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import { withRouter } from 'react-router-dom';
 import { injectStores } from 'lib/stores';
+import { noop } from 'lodash';
+
 import Edit from 'features/score/components/edit';
 
 const GENERAL_ERROR = 'There was a problem updating your score.';
