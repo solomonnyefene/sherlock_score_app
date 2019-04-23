@@ -2,7 +2,6 @@ import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import { observer } from 'mobx-react';
 import { noop } from 'lodash';
-import classNames from 'classnames';
 
 import Select from 'components/core/select';
 import TooltipButton from 'components/core/tooltip_button';
