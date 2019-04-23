@@ -26,6 +26,10 @@ module Tasks
       perform_async Tracking::TrialExpiredWorker
     end
 
+    def group_traits
+      perform_async Tracking::GroupTraitsWorker
+    end
+
     private
 
     def perform_async(worker)
