@@ -133,9 +133,16 @@ class Users extends React.Component {
 
   render() {
     const { loading } = this.state;
-    const { product, activationsStore } = this.props;
     const { total_users, total_active_users, segments } = this.props.lookup || {};
     const { by } = QueryString.parse(this.props.location.search);
+
+    const {
+      product,
+      activationsStore,
+      scoresStore: {
+        currentScoreId,
+      }
+    } = this.props;
 
     const hasActivation = Boolean(
       find(activationsStore.activations.items, item => item.scope === 'user')
@@ -156,6 +163,7 @@ class Users extends React.Component {
         onClickActivationSettings={this.onClickActivationSettings}
         by={by}
         hasActivation={hasActivation}
+        scoreId={currentScoreId}
       />
     );
   }

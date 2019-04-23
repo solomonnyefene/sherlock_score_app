@@ -1,11 +1,9 @@
-import React from 'react';
+import React, { Fragment } from 'react';
 import PropTypes from 'prop-types';
 import find from 'lodash/find';
 import isFunction from 'lodash/isFunction';
 import { observer } from 'mobx-react';
-import MaterialIcon from 'material-icons-react';
 
-import Heading from 'components/layout/heading';
 import Loading from 'components/loading';
 import SegmentsMenu from 'components/segments_menu';
 import SegmentTitle from 'components/segment_title';
@@ -18,6 +16,10 @@ import UsersTable from 'features/users/containers/index/users_table';
 import ActivityTable from 'components/activity_table/containers/activity_table';
 import NewContainer from 'features/segments/containers/new/new';
 import Edit from 'features/segments/containers/edit/edit';
+import GlobalSearch from 'features/global_search/containers/index';
+import Button from 'components/button_with_icon';
+import PageTitle from 'components/page_title';
+import PageHeader from 'components/page_header';
 import ToggleMenu from 'components/toggle_menu';
 import { track } from 'util/track';
 
@@ -97,6 +99,26 @@ class Index extends React.Component {
     }
 
     return actions;
+  };
+
+  getHeaderActions = () => {
+    const {
+      product,
+    } = this.props;
+
+    return [
+      <GlobalSearch key="users-global-search" product={product} />,
+      (
+        <Button
+          varienty="outline"
+          key="users-edit-score"
+          onClick={this.handleEditClick}
+          className={styles.configureProfile}
+        >
+          Configure profile
+        </Button>
+      ),
+    ];
   };
 
   getSelectedSegmentName = () => {
@@ -262,22 +284,18 @@ class Index extends React.Component {
       segments,
       selectedSegmentId,
       hasActivation,
+      scoreId,
     } = this.props;    
 
     return (
-      <div>
-        <Heading>
-          Users
-          <div className={styles.settingsContainer}>
-            <a
-              className={styles.activationBtn}
-              onClick={this.props.onClickActivationSettings}
-            >
-              User activation
-              <MaterialIcon icon="settings" size={20} color="#ACACAC" />
-            </a>
-          </div>
-        </Heading>
+      <Fragment>
+        <PageHeader
+          box
+          showNavigation
+          scoreId={scoreId}
+          title={<PageTitle value="Users" />}
+          actions={this.getHeaderActions()}
+        />
         <div className={styles.container}>
           <div className={this.state.menuOpen ? styles.left : styles.closedLeft}>
             <SegmentsMenu
@@ -295,7 +313,7 @@ class Index extends React.Component {
             { this.renderContent() }
           </div>
         </div>
-      </div>
+      </Fragment>
     )
   }
 }
