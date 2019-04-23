@@ -40,6 +40,12 @@ export default class IndexContainer extends React.Component {
   };
 
   componentDidMount() {
+    const {
+      scope,
+      registerSave,
+    } = this.props;
+
+    registerSave(this.persistActivation, scope);
     this.handleScopeChange();
   }
 
@@ -154,7 +160,9 @@ export default class IndexContainer extends React.Component {
       },
     } = this.props;
 
-    return activations.delete(activationId);
+    return activationId
+      ? activations.delete(activationId)
+      : new Promise(resolve => resolve());
   };
 
   handlePersist = () => {
