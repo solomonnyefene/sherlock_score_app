@@ -8,7 +8,6 @@ import PageTitle from 'components/page_title';
 import PageHeader from 'components/page_header';
 import Button from 'components/button_with_icon';
 import EventsAndWeights from 'features/score/components/events_and_weights';
-import Lookback from 'features/score/containers/lookback';
 import GlobalFilter from 'features/score/containers/global_filter';
 import Loading from 'components/loading';
 
@@ -179,10 +178,6 @@ class Edit extends Component {
           {error && <Notice type="error" message={error} />}
           <div className={style.sliders}>
             { this.renderTabs() }
-            <Lookback
-              score={score}
-              tooltip="This defines how many days of event activity will be included in your scores."
-            />
           </div>
         </div>
       </Fragment>
