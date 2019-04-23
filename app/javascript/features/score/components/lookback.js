@@ -33,11 +33,11 @@ class Lookback extends Component {
     return (
       <div className={styles.container}>
         <Select
-          options={options}
-          containerClass={styles.lookbackContainer}
-          className={classNames(styles.lookback, 'select-container')}
-          onChange={({ key }) => onChange(key)}
           value={value}
+          options={options}
+          className="select-container"
+          containerClass={styles.lookbackContainer}
+          onChange={({ key }) => onChange(key)}
         />
         <span className={styles.label}>day engagement score</span>
         { tooltip && (
