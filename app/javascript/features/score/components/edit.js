@@ -91,6 +91,7 @@ class Edit extends Component {
           varienty="outline"
           key="edit-score-cancel"
           onClick={this.handleEditClick}
+          className={style.cancelButton}
         >
           Cancel
         </Button>
@@ -103,6 +104,7 @@ class Edit extends Component {
           varienty="danger"
           key="edit-score-delete"
           onClick={this.handleDelete}
+          className={style.deleteButton}
         >
           Delete
         </Button>
