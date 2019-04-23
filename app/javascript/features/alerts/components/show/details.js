@@ -58,10 +58,19 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit =
     value: 'increase',
     label: 'increases by',  
   };
+  
   let scoreType = { ...defaultScoreType };
   const defaultScoreCompare = optionsByValue[null];
   let compareOption = { ...defaultScoreCompare };
   const scoreAmount = alert.score_filter && alert.score_filter.comparison_string;
+  const ActivationAmount = alert.activation_filter && alert.activation_filter.comparison_string;
+
+  const getScore = _scope => ({
+    scope: {
+      value: _scope === "user" ? "user" : "group",
+      label: _scope === "user" ? "user" : "account"
+    }
+  });
 
   switch (innerScoreType) {
     case 'score_trend':
@@ -113,6 +122,25 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit =
         value: alert.score_id,
         label: initialScoreProfile.name,
       },
+      activation: {
+        ...getScore(scope),
+        user: {
+          amount: (scope === 'user' && ActivationAmount) || 0,
+          operands: (scope === 'user' && scoreOperands) || null,
+          filterType: {
+            value: filterType,
+            label: filterType === 'and' ? 'all' : 'any',
+          },
+        },
+        group: {
+          amount: (scope !== 'user' && ActivationAmount) || 0,
+          operands: (scope !== 'user' && scoreOperands) || null,
+          filterType: {
+            value: filterType,
+            label: filterType === 'and' ? 'all' : 'any',
+          },
+        },
+      },
       custom: {
         scope: {
           value: isCustom && scope !== 'user' ? 'group' : 'user',
@@ -152,10 +180,7 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit =
         },
       },
       score: {
-        scope: {
-          value: scope === 'user' ? 'user' : 'group',
-          label: scope === 'user' ? 'user' : 'account',
-        },
+        ...getScore(scope),
         user: {
           type: (scope === 'user' && scoreType) || defaultScoreType,
           amount: (scope === 'user' && scoreAmount) || 0,

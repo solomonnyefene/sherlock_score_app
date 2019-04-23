@@ -1,7 +1,6 @@
 import React from "react";
 import Select from "react-select";
 import { getIcon } from "../../../util";
-import triggerService from "./trigger.service";
 import { injectStores } from "lib/stores";
 import { IconText } from "components/new_table/cells";
 import {
@@ -18,6 +17,7 @@ import Custom from './custom';
 import Score from './score';
 import NewUsers from './new_users';
 import styles from "./trigger.view.scss";
+import Activation from "./activation";
 
 const Trigger = ({ stepData, stepProgress, scoresStore, isEdit }) => {
   const isFlowDone = (flow = stepData.value.key) => {
@@ -63,14 +63,11 @@ const Trigger = ({ stepData, stepProgress, scoresStore, isEdit }) => {
     label: score.name
   }));
 
-  if (!isEdit) {
-    // triggerService[stepData.value.key](stepData, stepProgress);
-  }
-
   const label = {
     segment: 'Entering a segment',
     custom: 'Custom alert',
     score: 'Score changes',
+    activation: 'Activation changes',
   };
 
   const preview = (
@@ -113,8 +110,7 @@ const Trigger = ({ stepData, stepProgress, scoresStore, isEdit }) => {
       flow: "activation",
       title: "Activation changes",
       icon: <getIcon.Component type="activation" size="lg" />,
-      children: "Activation changes",
-      comingSoon: true,
+      children: <Activation stepData={stepData} completeStep={handleStepCompleted}/>,
     },
   ];
 
