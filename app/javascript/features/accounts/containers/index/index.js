@@ -6,10 +6,12 @@ import get from 'lodash/get';
 import find from 'lodash/find';
 import QueryString from 'query-string';
 import { injectStores } from 'lib/stores';
-import MaterialIcon from 'material-icons-react';
 
 import Stats from 'features/accounts/containers/index/stats';
-import Heading from 'components/layout/heading';
+import GlobalSearch from 'features/global_search/containers/index';
+import PageTitle from 'components/page_title';
+import PageHeader from 'components/page_header';
+import Button from 'components/button_with_icon';
 import Loading from 'components/loading';
 import AccountSettings from 'features/account_settings/containers/account_settings';
 import Card from 'components/card';
@@ -225,6 +227,26 @@ class Accounts extends React.Component {
     return actions;
   };
 
+  getHeaderActions = () => {
+    const {
+      product,
+    } = this.props;
+
+    return [
+      <GlobalSearch key="accounts-global-search" product={product} />,
+      (
+        <Button
+          varienty="outline"
+          key="accounts-edit-score"
+          onClick={this.handleEditClick}
+          className={styles.configureProfile}
+        >
+          Configure profile
+        </Button>
+      ),
+    ];
+  };
+
   handleAccountActivation = () => {
     const {
       history,
@@ -362,9 +384,16 @@ class Accounts extends React.Component {
   }
 
   render() {
-    const { product, activationsStore } = this.props;
     const { segments, total_groups, total_active_groups } = this.props.lookup || {};
     const { showSettings } = this.state;
+
+    const {
+      product,
+      activationsStore,
+      scoresStore: {
+        currentScoreId,
+      },
+    } = this.props;
 
     const needsMapping = (
       !product.get('account_id_mapping') ||
@@ -375,10 +404,8 @@ class Accounts extends React.Component {
       find(activationsStore.activations.items, item => item.scope === 'account')
     );
 
-    const heading = (
-      <Heading>
-        Accounts
-        {(showSettings || needsMapping) &&
+    const headerActions = (showSettings || needsMapping)
+      ? [(
           <div className={styles.settingsContainer}>
             <a
               className={styles.settingsBtn}
@@ -387,19 +414,17 @@ class Accounts extends React.Component {
               Close
             </a>
           </div>
-        }
-        {(!showSettings && !needsMapping) &&
-          <div className={styles.settingsContainer}>
-            <a
-              className={styles.activationBtn}
-              onClick={this.handleAccountActivation}
-            >
-              Account activation
-              <MaterialIcon icon="settings" size={20} color="#ACACAC" />
-            </a>
-          </div>
-        }
-      </Heading>
+      )]
+      : this.getHeaderActions();
+
+    const heading = (
+      <PageHeader
+        box
+        showNavigation
+        scoreId={currentScoreId}
+        title={<PageTitle value="Accounts" />}
+        actions={headerActions}
+      />
     );
 
     if (showSettings || needsMapping) {
