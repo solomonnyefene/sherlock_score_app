@@ -134,8 +134,11 @@ class Edit extends Component {
     );
   };
 
-  render () {
-    const { name, error, loading, product, score, onCancel, onDelete } = this.props;
+  renderTabs = () => {
+    const {
+      score,
+    } = this.props;
+
     const tabs = [
       {
         key: 'config',
@@ -149,8 +152,23 @@ class Edit extends Component {
       },
     ];
 
+    return <Tabs tabs={tabs} />;
+  };
+
+  render () {
+    const {
+      score,
+      error,
+      loading,
+    } = this.props;
+    
+
     if (loading) {
-      return <div className={style.loadingContainer}><Loading /></div>;
+      return (
+        <div className={style.loadingContainer}>
+          <Loading />
+        </div>
+      );
     }
 
     return (
@@ -159,7 +177,7 @@ class Edit extends Component {
         <div className={style.container}>
           {error && <Notice type="error" message={error} />}
           <div className={style.sliders}>
-            <Tabs tabs={tabs} />
+            { this.renderTabs() }
             <Lookback
               score={score}
               tooltip="This defines how many days of event activity will be included in your scores."
