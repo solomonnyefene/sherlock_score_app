@@ -47,7 +47,7 @@ class Lookback extends Component {
               placement="below-left"
               title={tooltip}
             >
-              ?
+              <div className={styles.tooltipContent}>?</div>
             </TooltipButton>
           </span>
         )}
