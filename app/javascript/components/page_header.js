@@ -11,6 +11,7 @@ const PageHeader = props => {
     box,
     title,
     actions,
+    className,
     scoreId,
     showNavigation,
   } = props;
@@ -34,9 +35,13 @@ const PageHeader = props => {
     },
   ];
 
-  const containerClasses = classnames(styles.container, {
-    [styles.box]: box,
-  });
+  const containerClasses = classnames(
+    styles.container,
+    className,
+    {
+      [styles.box]: box,
+    }
+  );
 
   return (
     <div className={containerClasses}>
@@ -71,6 +76,7 @@ PageHeader.propTypes = {
   ]).isRequired,
   box: PropTypes.bool,
   actions: PropTypes.arrayOf(PropTypes.node),
+  className: PropTypes.string,
   showNavigation: PropTypes.bool,
   scoreId: (props, propName, componentName) => {
     const {
@@ -95,6 +101,7 @@ PageHeader.propTypes = {
 PageHeader.defaultProps = {
   box: false,
   actions: [],
+  className: '',
   showNavigation: false,
 };
 
