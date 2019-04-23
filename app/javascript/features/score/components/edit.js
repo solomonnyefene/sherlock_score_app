@@ -141,7 +141,7 @@ class Edit extends Component {
     const tabs = [
       {
         key: 'config',
-        name: 'Configure score',
+        name: 'Score',
         render: () => <EventsAndWeights score={score} />
       },
       {
