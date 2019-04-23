@@ -27,13 +27,13 @@ module Tasks
     end
 
     def received_data
-      ReceivedDataWorker.perform_async
+      Tracking::ReceivedDataWorker.perform_async
 
       head :accepted
     end
 
     def trial_expired
-      TrialExpiredWorker.perform_async
+      Tracking::TrialExpiredWorker.perform_async
 
       head :accepted
     end
