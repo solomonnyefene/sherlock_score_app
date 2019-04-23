@@ -86,7 +86,6 @@ const Trigger = ({ stepData, stepProgress, scoresStore, isEdit }) => {
     {
       flow: "segment",
       title: "Entering a segment",
-      description: "Users or accounts",
       icon: <getIcon.Component type="segment" size="lg" />,
       children: (
         <Segment stepData={stepData} completeStep={handleStepCompleted} />
@@ -95,31 +94,27 @@ const Trigger = ({ stepData, stepProgress, scoresStore, isEdit }) => {
     {
       flow: "custom",
       title: "Custom alert",
-      description: "Users or accounts",
       icon: <getIcon.Component type="custom" size="lg" />,
       children: <Custom stepData={stepData} completeStep={handleStepCompleted} />,
     },
     {
       flow: "score",
       title: "Score changes",
-      description: "Users or accounts",
       icon: <getIcon.Component type="score" size="lg" />,
       children: <Score stepData={stepData} completeStep={handleStepCompleted} />,
     },
     {
       flow: "new_users",
       title: "New users",
-      description: "Users or accounts",
       icon: <getIcon.Component type="new_users" size="lg" />,
       children: <NewUsers stepData={stepData} completeStep={handleStepCompleted} />,
     },
     {
       flow: "activation",
       title: "Activation changes",
-      description: "Users or accounts",
       icon: <getIcon.Component type="activation" size="lg" />,
       children: "Activation changes",
-      comingSoon: true
+      comingSoon: true,
     },
   ];
 
