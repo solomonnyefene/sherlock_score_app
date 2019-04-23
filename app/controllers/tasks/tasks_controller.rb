@@ -3,37 +3,33 @@ module Tasks
     http_basic_authenticate_with :name => ENV.fetch('TASKS_AUTH_KEY', SecureRandom.hex), :password => ''
 
     def refresh_scores
-      RefreshAllScoresWorker.perform_async
-
-      head :accepted
+      perform_async RefreshAllScoresWorker
     end
 
     def refresh_connections
-      RefreshAllConnectionsWorker.perform_async
-
-      head :accepted
+      perform_async RefreshAllConnectionsWorker
     end
 
     def refresh_user_groups
-      RefreshAllUserGroupsWorker.perform_async
-
-      head :accepted
+      perform_async RefreshAllUserGroupsWorker
     end
 
     def refresh_alerts
-      RefreshAllAlertsWorker.perform_async
-
-      head :accepted
+      perform_async RefreshAllAlertsWorker
     end
 
     def received_data
-      Tracking::ReceivedDataWorker.perform_async
-
-      head :accepted
+      perform_async Tracking::ReceivedDataWorker
     end
 
     def trial_expired
-      Tracking::TrialExpiredWorker.perform_async
+      perform_async Tracking::TrialExpiredWorker
+    end
+
+    private
+
+    def perform_async(worker)
+      worker.perform_async
 
       head :accepted
     end
