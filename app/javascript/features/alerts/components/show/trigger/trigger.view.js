@@ -16,6 +16,7 @@ import Segment from "./segment";
 import * as Triggers from './';
 import Custom from './custom';
 import Score from './score';
+import NewUsers from './new_users';
 import styles from "./trigger.view.scss";
 
 const Trigger = ({ stepData, stepProgress, scoresStore, isEdit }) => {
@@ -110,8 +111,7 @@ const Trigger = ({ stepData, stepProgress, scoresStore, isEdit }) => {
       title: "New users",
       description: "Users or accounts",
       icon: <getIcon.Component type="new_users" size="lg" />,
-      children: "New users",
-      comingSoon: true
+      children: <NewUsers stepData={stepData} completeStep={handleStepCompleted} />,
     },
     {
       flow: "activation",

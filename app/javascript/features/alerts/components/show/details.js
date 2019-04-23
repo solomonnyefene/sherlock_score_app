@@ -92,6 +92,11 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit =
         label: 'increases by',  
       };
   }
+
+  const isCustom = alert.type === 'custom';
+  const isNewUser = alert.type === 'new_user';
+  const isNewAccount = alert.type === 'new_account';
+
   const steps = {
     channel: useStateful({
       key: alert.channel,
@@ -100,7 +105,7 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit =
       },
     }),
     trigger: useStateful({
-      key: alert.type,
+      key: isNewAccount || isNewUser ? 'new_users' : alert.type,
       segment: {
         value: alert.segment_id,
       },
@@ -110,8 +115,8 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit =
       },
       custom: {
         scope: {
-          value: scope === 'user' ? 'user' : 'group',
-          label: scope === 'user' ? 'user' : 'account',
+          value: isCustom && scope !== 'user' ? 'group' : 'user',
+          label: isCustom && scope !== 'user' ? 'account' : 'user',
         },
         user: {
           operands: (scope === 'user' && operands) || [],
@@ -123,6 +128,24 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit =
         group: {
           operands: (scope === 'account' && operands) || [],
           type: {
+            value: filterType,
+            label: filterType === 'and' ? 'all' : 'any',
+          },
+        },
+      },
+      new_users: {
+        scope: isNewAccount ? 'group' : 'user',
+        user: {
+          type: alert.new_user_action || 'signed_up',
+          operands: (scope === 'user' && scoreOperands) || null,
+          filterType: {
+            value: filterType,
+            label: filterType === 'and' ? 'all' : 'any',
+          },
+        },
+        group: {
+          operands: (scope === 'user' && scoreOperands) || null,
+          filterType: {
             value: filterType,
             label: filterType === 'and' ? 'all' : 'any',
           },
