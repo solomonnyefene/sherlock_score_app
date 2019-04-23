@@ -1,7 +1,6 @@
 import React, { Fragment, Component } from 'react';
 import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
-import cx from 'classnames';
 
 import Tabs from 'components/tabs';
 import Notice from 'components/core/notice';
