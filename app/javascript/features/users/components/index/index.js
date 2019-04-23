@@ -104,6 +104,7 @@ class Index extends React.Component {
   getHeaderActions = () => {
     const {
       product,
+      onEditClick,
     } = this.props;
 
     return [
@@ -112,7 +113,7 @@ class Index extends React.Component {
         <Button
           varienty="outline"
           key="users-edit-score"
-          onClick={this.handleEditClick}
+          onClick={onEditClick}
           className={styles.configureProfile}
         >
           Configure profile

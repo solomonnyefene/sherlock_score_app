@@ -247,6 +247,17 @@ class Accounts extends React.Component {
     ];
   };
 
+  handleEditClick = () => {
+    const {
+      history,
+      scoresStore: {
+        currentScoreId,
+      },
+    } = this.props;
+
+    return history.push(`/scores/${currentScoreId}/edit`);
+  };
+
   handleAccountActivation = () => {
     const {
       history,

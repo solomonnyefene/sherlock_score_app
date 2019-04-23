@@ -120,6 +120,17 @@ class Users extends React.Component {
     history.push(`/scores/${currentScoreId}/users/activation`);
   };
 
+  onEditClick = () => {
+    const {
+      history,
+      scoresStore: {
+        currentScoreId,
+      },
+    } = this.props;
+
+    return history.push(`/scores/${currentScoreId}/edit`);
+  };
+
   registerResetFn = fn => {
     this.resetPagination = fn;
   };
@@ -141,7 +152,7 @@ class Users extends React.Component {
       activationsStore,
       scoresStore: {
         currentScoreId,
-      }
+      },
     } = this.props;
 
     const hasActivation = Boolean(
@@ -161,6 +172,7 @@ class Users extends React.Component {
         onCreateSegment={this.onCreateSegment}
         onDeleteSegment={this.onDeleteSegment}
         onClickActivationSettings={this.onClickActivationSettings}
+        onEditClick={this.onEditClick}
         by={by}
         hasActivation={hasActivation}
         scoreId={currentScoreId}
