@@ -157,7 +157,6 @@ class Edit extends Component {
 
   render () {
     const {
-      score,
       error,
       loading,
     } = this.props;
