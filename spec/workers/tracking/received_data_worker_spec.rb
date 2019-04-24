@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe ReceivedDataWorker do
+RSpec.describe Tracking::ReceivedDataWorker do
   let(:account) { create(:account, integrated_segment: false) }
   let(:product_a) { create(:product, account: account) }
   let(:product_b) { create(:product, account: account) }

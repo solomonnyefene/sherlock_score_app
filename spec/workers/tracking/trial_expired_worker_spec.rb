@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe TrialExpiredWorker do
+RSpec.describe Tracking::TrialExpiredWorker do
   describe '#perform' do
     let(:expiry) { 1.days.from_now }
     let(:user_a) { create(:user, email: 'abc@bar.com', company: 'Company A') }
