@@ -25,24 +25,24 @@ export const mapToRequest = (trigger) => {
     increase: {
       type: 'score_trend',
       negate: false,
-      comparison_mode: 'greater_than',
+      comparison_mode: 'greater_than_or_equal_to',
       compare_to: score.compare.value,
     },
     decrease: {
       type: 'score_trend',
       negate: true,
-      comparison_mode: 'greater_than',
+      comparison_mode: 'greater_than_or_equal_to',
       compare_to: score.compare.value,
     },
     rise: {
       type: 'score',
       negate: false,
-      comparison_mode: 'greater_than',
+      comparison_mode: 'greater_than_or_equal_to',
     },
     drop: {
       type: 'score',
       negate: false,
-      comparison_mode: 'less_than',
+      comparison_mode: 'greater_than_or_equal_to',
     },
   };
 
