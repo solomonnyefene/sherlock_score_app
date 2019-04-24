@@ -48,15 +48,6 @@ const createSegment = (operands, scope, type) => {
 };
 
 const NewUsers = ({ stepData, completeStep }) => {
-  const schema = {
-    newUser: {
-      user: { operands: [], type: null },
-      account: { operands: [], type: null },
-      scope: '',
-      type: ''
-    }
-  }
-
   const { new_users } = stepData.value;
   const scope = new_users.scope;
   const userType = new_users.user.type;
@@ -69,54 +60,40 @@ const NewUsers = ({ stepData, completeStep }) => {
     segment = createSegment(operands, scope, filterType);
   }
 
-  const toggleFilter = () => {
-    stepData.setValue({
-      ...stepData.value,
-      key: 'new_users',
-      new_users: {
-        ...stepData.value.new_users,
-        [scope]: {
-          ...stepData.value.new_users[scope],
-          operands: operands ? null : [],
-        },
-      },
-    });
-  };
+  const setNewStepData = newStepData => stepData.setValue({
+    ...stepData.value,
+    key: 'new_users',
+    new_users: {
+      ...stepData.value.new_users,
+      ...newStepData
+    },
+  });
+
+  const toggleFilter = () => setNewStepData({
+    [scope]: {
+      ...stepData.value.new_users[scope],
+      operands: operands ? null : [],
+    },
+  });
 
   const filterTypeOptions = LIST_TYPES.map(type => ({
     ...type,
     value: type.key,
   }));
 
-  const setFilterType = newType => {
-    stepData.setValue({
-      ...stepData.value,
-      key: 'new_users',
-      new_users: {
-        ...stepData.value.new_users,
-        [scope]: {
-          ...stepData.value.new_users[scope],
-          filterType: newType,
-        },
-      },
-    });
-  };
+  const setFilterType = newType => setNewStepData({
+    [scope]: {
+      ...stepData.value.new_users[scope],
+      filterType: newType,
+    },
+  });
 
-  const onUpdateFilter = () => {
-    const newOperands = segment.filter.toObject.operands;
-
-    stepData.setValue({
-      ...stepData.value,
-      key: 'new_users',
-      new_users: {
-        ...stepData.value.new_users,
-        [scope]: {
-          ...stepData.value.new_users[scope],
-          operands: newOperands,
-        },
-      },
-    });
-  };
+  const onUpdateFilter = () => setNewStepData({
+    [scope]: {
+      ...stepData.value.new_users[scope],
+      operands: segment.filter.toObject.operands,
+    },
+  });
 
   const USER_INDEX = 0;
   const GROUP_INDEX = 1;
@@ -126,14 +103,7 @@ const NewUsers = ({ stepData, completeStep }) => {
       newScope = 'group';
     }
 
-    stepData.setValue({
-      ...stepData.value,
-      key: 'new_users',
-      new_users: {
-        ...stepData.value.new_users,
-        scope: newScope,
-      },
-    });
+    setNewStepData({ scope: newScope });
   };
   const scopeButtons = [{
     title: 'a new user...'
@@ -149,18 +119,14 @@ const NewUsers = ({ stepData, completeStep }) => {
       newType = 'joined_account';
     }
 
-    stepData.setValue({
-      ...stepData.value,
-      key: 'new_users',
-      new_users: {
-        ...stepData.value.new_users,
-        [scope]: {
-          ...stepData.value.new_users[scope],
-          type: newType,
-        },
+    setNewStepData({
+      [scope]: {
+        ...stepData.value.new_users[scope],
+        type: newType,
       },
     });
   };
+
   const secondSectionButtons = [{
     title: 'is created'
   }];
