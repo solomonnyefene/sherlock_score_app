@@ -1,5 +1,5 @@
 import React, { Component } from 'react';
-import icon from 'components/icon.png';
+import icon from '../../../../assets/images/sherlock_bug.png';
 import LoadingDots from 'components/loading_dots';
 
 import styles from 'features/score/components/updating.scss';
