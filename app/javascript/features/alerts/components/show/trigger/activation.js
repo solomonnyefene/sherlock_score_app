@@ -1,4 +1,4 @@
-import React from "react";
+import React, { Fragment } from "react";
 import Select from "react-select";
 import isNil from "lodash/isNil";
 import Segment from "features/segments/stores/models/segment";
@@ -31,14 +31,10 @@ export const mapToRequest = trigger => {
     activation_id: activation.id,
     activation_filter: {
       comparison_string: activation.amount,
+      type: 'activation_rate',
+      operands: activation.operands,
+      comparison_mode: 'greater_than_or_equal_to'
     },
-    custom_filter:
-      !activation.operands || !activation.operands.length
-        ? null
-        : {
-            type: activation.filterType.value,
-            operands: activation.operands
-          }
   };
 
   // TODO validate
@@ -103,6 +99,7 @@ const Activation = ({ stepData, completeStep }) => {
     const sameScoreId = Boolean(
       score_id === stepData.value.activation.score_id
     );
+
     if (sameScoreId) {
       return;
     }
@@ -117,8 +114,8 @@ const Activation = ({ stepData, completeStep }) => {
     }
 
     updateActivations(activations);
-    completeStep();
   };
+
   fetchActivations();
 
   const toggleFilter = () => {
@@ -149,6 +146,8 @@ const Activation = ({ stepData, completeStep }) => {
         scope: newScope
       }
     });
+
+    completeStep(!(stepData.value.activation[newScope.value].operands || []).length)
   };
 
   const filterTypeOptions = LIST_TYPES.map(type => ({
@@ -184,6 +183,8 @@ const Activation = ({ stepData, completeStep }) => {
         }
       }
     });
+
+    completeStep(!newOperands.length);
   };
 
   const setAmount = event => {
@@ -202,18 +203,17 @@ const Activation = ({ stepData, completeStep }) => {
     });
   };
 
-  const RedirectToCreateActivations = () =>
-    score_id && (
-      <div>
-        <a href={activationsCreate(score_id)}>
-          Activation is required, please create here
-        </a>
-      </div>
-    );
+  const RedirectToCreateActivations = () => (
+    <div>
+      <a href={activationsCreate(score_id)}>
+        Activation is required, please create here
+      </a>
+    </div>
+  );
 
-  return activationObj.id === "toCreate" ? (
-    <RedirectToCreateActivations />
-  ) : (
+  const createActivation = activationObj.id === "toCreate";
+
+  return (
     <Section>
       <SectionTitle>Get an alert when...</SectionTitle>
       <SectionContent>
@@ -225,21 +225,27 @@ const Activation = ({ stepData, completeStep }) => {
             onChange={setScope}
             placeholder={null}
           />
-          <span> activation rate reaches </span>
-          <Input
-            type="number"
-            className={styles.inputNumber}
-            onChange={setAmount}
-            format="###%"
-            value={activationObj.amount.toString()}
-          />
+          {createActivation ? (
+            <RedirectToCreateActivations />
+          ) : (
+            <Fragment>
+              <span> activation rate reaches </span>
+              <Input
+                type="number"
+                className={styles.inputNumber}
+                onChange={setAmount}
+                format="###%"
+                value={activationObj.amount.toString()}
+              />
 
-          {!segment && (
-            <span>
-              <a className={styles.link} onClick={toggleFilter}>
-                + add filter
-              </a>
-            </span>
+              {!segment && (
+                <span>
+                  <a className={styles.link} onClick={toggleFilter}>
+                    + add filter
+                  </a>
+                </span>
+              )}
+            </Fragment>
           )}
         </div>
         {segment && (
