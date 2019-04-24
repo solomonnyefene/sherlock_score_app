@@ -290,6 +290,7 @@ const Score = ({ stepData, completeStep }) => {
               segment={segment}
               onUpdate={onUpdateFilter}
               lite
+              noEvents
             />
           </div>
         )}

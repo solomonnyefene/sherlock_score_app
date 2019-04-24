@@ -143,6 +143,7 @@ const Custom = ({ stepData, completeStep }) => {
           segment={segment}
           onUpdate={onUpdateFilter}
           lite
+          noEvents
         />
       </SectionContent>
     </Section>
