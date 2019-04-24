@@ -207,13 +207,16 @@ const Activation = ({ stepData, completeStep }) => {
     });
   };
 
-  const RedirectToCreateActivations = () => (
-    <div>
-      <a href={activationsCreate(score_id)}>
-        Activation is required, please create here
-      </a>
-    </div>
-  );
+  const RedirectToCreateActivations = () => {
+    completeStep(true)
+    return (
+      <div>
+        <a href={activationsCreate(score_id)}>
+          Activation is required, please create here
+        </a>
+      </div>
+    );
+  }
 
   const createActivation = activationObj.id === "toCreate";
 
@@ -229,9 +232,7 @@ const Activation = ({ stepData, completeStep }) => {
             onChange={setScope}
             placeholder={null}
           />
-          {createActivation ? (
-            <RedirectToCreateActivations />
-          ) : (
+          {!createActivation && (
             <Fragment>
               <span> activation rate reaches </span>
               <Input
@@ -252,6 +253,7 @@ const Activation = ({ stepData, completeStep }) => {
             </Fragment>
           )}
         </div>
+        {createActivation && <RedirectToCreateActivations />}
         {segment && (
           <div className={styles.filterBox}>
             <div className={styles.close}>
