@@ -162,21 +162,12 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit =
         },
       },
       new_users: {
-        scope: isNewAccount ? 'group' : 'user',
-        user: {
-          type: alert.new_user_action || 'signed_up',
-          operands: (scope === 'user' && scoreOperands) || null,
-          filterType: {
-            value: filterType,
-            label: filterType === 'and' ? 'all' : 'any',
-          },
-        },
-        group: {
-          operands: (scope === 'user' && scoreOperands) || null,
-          filterType: {
-            value: filterType,
-            label: filterType === 'and' ? 'all' : 'any',
-          },
+        scope: 'user',
+        type: alert.new_user_action || 'signed_up',
+        operands: (scope === 'user' && scoreOperands) || null,
+        filterType: {
+          value: filterType,
+          label: filterType === 'and' ? 'all' : 'any',
         },
       },
       score: {

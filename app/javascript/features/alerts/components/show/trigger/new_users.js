@@ -8,22 +8,21 @@ import {
   SectionContent
 } from "features/alerts/components/show/step";
 import { DEFAULT_SEGMENT } from "features/segments/constants/defaults";
-import { SCOPES, LIST_TYPES } from "features/filters/constants";
+import { LIST_TYPES } from "features/filters/constants";
 import styles from "./new_users.scss";
 import ConditionActivate from "features/activation/components/index";
 import isValid from 'lib/isValid';
-import { COMPARE_TO_OPTIONS } from "features/filters/components/edit/trend_editor";
 import BigButtonList from "components/big_button_list";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faTimes } from 'start_up/FontAwesome';
 
 export const mapToRequest = (trigger) => {
   const scope = trigger.new_users.scope;
-  const new_users = trigger.new_users[scope];
+  const new_users = trigger.new_users;
   const { operands } = new_users;
 
   const triggerObj = {
-    scope: scope === 'user' ? 'user' : 'account',
+    scope: 'user',
     type: scope === 'user' ? 'new_user' : 'new_account',
     new_user_action: new_users.type,
     custom_filter: (!operands || !operands.length) ? null : {
@@ -50,10 +49,10 @@ const createSegment = (operands, scope, type) => {
 const NewUsers = ({ stepData, completeStep }) => {
   const { new_users } = stepData.value;
   const scope = new_users.scope;
-  const userType = new_users.user.type;
-  const filterTypeObj = new_users[scope].filterType;
+  const userType = new_users.type;
+  const filterTypeObj = new_users.filterType;
   const filterType = filterTypeObj.value;
-  const operands = new_users[scope].operands;
+  const operands = new_users.operands;
 
   let segment;
   if (operands) {
@@ -65,15 +64,12 @@ const NewUsers = ({ stepData, completeStep }) => {
     key: 'new_users',
     new_users: {
       ...stepData.value.new_users,
-      ...newStepData
+      ...newStepData,
     },
   });
 
   const toggleFilter = () => setNewStepData({
-    [scope]: {
-      ...stepData.value.new_users[scope],
       operands: operands ? null : [],
-    },
   });
 
   const filterTypeOptions = LIST_TYPES.map(type => ({
@@ -82,79 +78,37 @@ const NewUsers = ({ stepData, completeStep }) => {
   }));
 
   const setFilterType = newType => setNewStepData({
-    [scope]: {
-      ...stepData.value.new_users[scope],
+      ...stepData.value.new_users,
       filterType: newType,
-    },
   });
 
   const onUpdateFilter = () => setNewStepData({
-    [scope]: {
-      ...stepData.value.new_users[scope],
       operands: segment.filter.toObject.operands,
-    },
   });
-
-  const USER_INDEX = 0;
-  const GROUP_INDEX = 1;
-  const setScope = index => {
-    let newScope = 'user';
-    if (USER_INDEX !== index) {
-      newScope = 'group';
-    }
-
-    setNewStepData({ scope: newScope });
-  };
-  const scopeButtons = [{
-    title: 'a new user...'
-  }, {
-    title: 'a new account...'
-  }];
-
-  const CREATED_INDEX = 0;
-  const JOINED_INDEX = 1;
-  const setType = index => {
-    let newType = 'signed_up';
-    if (index !== CREATED_INDEX) {
-      newType = 'joined_account';
-    }
-
+  const SIGNED_UP = 'signed_up';
+  const JOINED_ACCOUNT = 'joined_account';
+  const setType = type =>
     setNewStepData({
-      [scope]: {
-        ...stepData.value.new_users[scope],
-        type: newType,
-      },
+      type,
     });
-  };
-
-  const secondSectionButtons = [{
-    title: 'is created'
-  }];
-
-  if (scope === 'user') {
-    secondSectionButtons.push({
-      title: 'joins an account'
-    });
-  }
 
   return (
     <Section>
-      <SectionTitle>Get an alert when...</SectionTitle>
+      <SectionTitle>Get an alert when user.</SectionTitle>
       <SectionContent>
         <BigButtonList
-          buttons={scopeButtons}
-          onSelect={setScope}
-          selected={scope === 'user' ? USER_INDEX : GROUP_INDEX}
-          controlled
-        />
-        <BigButtonList
           className={styles.secondRow}
-          buttons={secondSectionButtons}
+          buttons={[{
+            title: 'is created',
+            value: SIGNED_UP,
+          }, {
+            title: 'joins an account',
+            value: JOINED_ACCOUNT
+          }]}
           onSelect={setType}
-          selected={
-            (scope === 'user' && userType !== 'signed_up') ?
-            JOINED_INDEX :
-            CREATED_INDEX
+          selected={ userType !== 'signed_up' ?
+            JOINED_ACCOUNT :
+            SIGNED_UP
           }
           controlled
         />
@@ -173,7 +127,7 @@ const NewUsers = ({ stepData, completeStep }) => {
               </a>
             </div>
             <div className={styles.line}>
-              <span>If the {scope} matches </span>
+              <span>If the user matches </span>
               <Select
                 options={filterTypeOptions}
                 value={filterTypeObj}
