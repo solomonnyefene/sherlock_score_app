@@ -10,7 +10,7 @@ const All = type => {
       return ["fas", "circle-notch"];
     case "new_users":
       return ["fas", "user-plus"];
-    case "activation":
+    case "activation_rate":
       return ["fas", "check-circle"];
     case "segment":
       return ["fas", "door-open"];

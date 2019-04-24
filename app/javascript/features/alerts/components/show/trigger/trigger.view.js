@@ -18,6 +18,7 @@ import Score from './score';
 import NewUsers from './new_users';
 import styles from "./trigger.view.scss";
 import Activation from "./activation";
+import { LABEL_TRIGGER_TYPES } from 'features/alerts/constants';
 
 const Trigger = ({ stepData, stepProgress, scoresStore, isEdit }) => {
   const isFlowDone = (flow = stepData.value.key) => {
@@ -63,17 +64,10 @@ const Trigger = ({ stepData, stepProgress, scoresStore, isEdit }) => {
     label: score.name
   }));
 
-  const label = {
-    segment: 'Entering a segment',
-    custom: 'Custom alert',
-    score: 'Score changes',
-    activation: 'Activation changes',
-  };
-
   const preview = (
     <div>
       <IconText
-        text={label[stepData.value.key]}
+        text={LABEL_TRIGGER_TYPES[stepData.value.key]}
         icon={<getIcon.Component type={stepData.value.key} />}
       />
     </div>
@@ -107,9 +101,9 @@ const Trigger = ({ stepData, stepProgress, scoresStore, isEdit }) => {
       children: <NewUsers stepData={stepData} completeStep={handleStepCompleted} />,
     },
     {
-      flow: "activation",
+      flow: "activation_rate",
       title: "Activation changes",
-      icon: <getIcon.Component type="activation" size="lg" />,
+      icon: <getIcon.Component type="activation_rate" size="lg" />,
       children: <Activation stepData={stepData} completeStep={handleStepCompleted}/>,
     },
   ];
