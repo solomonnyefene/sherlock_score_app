@@ -37,12 +37,12 @@ export const mapToRequest = (trigger) => {
     rise: {
       type: 'score',
       negate: false,
-      comparison_mode: 'greater_than_or_equal_to',
+      comparison_mode: 'greater_than',
     },
     drop: {
       type: 'score',
       negate: false,
-      comparison_mode: 'greater_than_or_equal_to',
+      comparison_mode: 'less_than',
     },
   };
 
