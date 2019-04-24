@@ -90,7 +90,9 @@ const Trigger = ({ stepData, stepProgress, scoresStore, isEdit }) => {
       flow: "activation_rate",
       title: "Activation changes",
       icon: <getIcon.Component type="activation_rate" size="lg" />,
-      children: <Activation stepData={stepData} />,
+      children: (
+        <Activation stepData={stepData} completeStep={handleStepCompleted} />
+      ),
     },
     {
       flow: "segment",
