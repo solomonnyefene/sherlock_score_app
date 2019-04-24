@@ -4,7 +4,7 @@ namespace :slack_announcement do
     ANNOUNCEMENTS = [
       [
         ">>>“I am the most incurably lazy devil that ever stood in shoe leather.”\n― Sherlock Holmes, _A Study in Scarlet_",
-        "Feeling Lazy? Lucky for you, Alerts are here! <https://app.sherlockscore.com/alerts|Set them up now> and get information delivered to you right in Slack. :sparkles:"
+        "Feeling lazy? Lucky for you, Alerts are here! <https://app.sherlockscore.com/alerts|Set them up now> and get information delivered to you right in Slack. :sparkles:"
       ],
       [
         ">>>“My mind rebels at stagnation, give me problems, give me work!”\n― Sherlock Holmes, _The Sign of Four_",
