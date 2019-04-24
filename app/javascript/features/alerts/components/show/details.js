@@ -74,13 +74,15 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit =
 
   switch (innerScoreType) {
     case 'score_trend':
-      scoreType = alert.score_filter.negate ? {
-        value: 'increase',
-        label: 'increases by',  
-      } : {
-        value: 'decrease',
-        label: 'decreases by',  
-      };
+      scoreType = alert.score_filter.negate ?
+        {
+          value: 'decrease',
+          label: 'decreases by',
+        } :
+        {
+          value: 'increase',
+          label: 'increases by',  
+        };
 
       compareOption = optionsByValue[alert.score_filter.compare_to || null];
       break;
