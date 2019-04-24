@@ -19,6 +19,9 @@ namespace :slack_announcement do
     slack_users do |slack, account, member|
       member_id = member['id']
 
+      # FIXME !!!!!!!!
+      next unless account.id == 19
+
       Rails.logger.debug("Sending announcement to #{member_id} from account #{account.id}")
 
       loop do
