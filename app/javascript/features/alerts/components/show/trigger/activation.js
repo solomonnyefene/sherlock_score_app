@@ -61,9 +61,8 @@ const createSegment = (operands, scope, type) => {
   return new Segment(null, { ...DEFAULT_SEGMENT, ...segment });
 };
 
-const Activation = ({ stepData, completeStep }) => {
+const Activation = ({ stepData }) => {
   const score_id = stepData.value.scoreProfile.value;
-  completeStep()
   const scopeObj = stepData.value.activation.scope;
   const scope = scopeObj.value;
   const activationObj = stepData.value.activation[scope];
@@ -208,7 +207,6 @@ const Activation = ({ stepData, completeStep }) => {
   };
 
   const RedirectToCreateActivations = () => {
-    completeStep(true)
     return (
       <div>
         <a href={activationsCreate(score_id)}>

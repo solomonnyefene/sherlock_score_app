@@ -75,36 +75,38 @@ const Trigger = ({ stepData, stepProgress, scoresStore, isEdit }) => {
 
   const stepFlowSwitch = [
     {
-      flow: "segment",
-      title: "Entering a segment",
-      icon: <getIcon.Component type="segment" size="lg" />,
-      children: (
-        <Segment stepData={stepData} completeStep={handleStepCompleted} />
-      )
-    },
-    {
-      flow: "custom",
-      title: "Custom alert",
-      icon: <getIcon.Component type="custom" size="lg" />,
-      children: <Custom stepData={stepData} completeStep={handleStepCompleted} />,
-    },
-    {
       flow: "score",
       title: "Score changes",
       icon: <getIcon.Component type="score" size="lg" />,
-      children: <Score stepData={stepData} completeStep={handleStepCompleted} />,
+      children: <Score stepData={stepData} />,
     },
     {
       flow: "new_users",
       title: "New users",
       icon: <getIcon.Component type="new_users" size="lg" />,
-      children: <NewUsers stepData={stepData} completeStep={handleStepCompleted} />,
+      children: <NewUsers stepData={stepData} />,
     },
     {
       flow: "activation_rate",
       title: "Activation changes",
       icon: <getIcon.Component type="activation_rate" size="lg" />,
-      children: <Activation stepData={stepData} completeStep={handleStepCompleted}/>,
+      children: <Activation stepData={stepData} />,
+    },
+    {
+      flow: "segment",
+      title: "Entering a segment",
+      icon: <getIcon.Component type="segment" size="lg" />,
+      children: (
+        <Segment stepData={stepData} completeStep={handleStepCompleted} />
+      ),
+    },
+    {
+      flow: "custom",
+      title: "Custom alert",
+      icon: <getIcon.Component type="custom" size="lg" />,
+      children: (
+        <Custom stepData={stepData} completeStep={handleStepCompleted} />
+      ),
     },
   ];
 

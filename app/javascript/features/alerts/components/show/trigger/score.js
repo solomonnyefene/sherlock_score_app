@@ -80,7 +80,7 @@ const createSegment = (operands, scope, type) => {
   return new Segment(null, { ...DEFAULT_SEGMENT, ...segment });
 };
 
-const Score = ({ stepData, completeStep }) => {
+const Score = ({ stepData }) => {
   const scopeObj = stepData.value.score.scope;
   const scoreObj = stepData.value.score[scopeObj.value];
   const scoreTypeObj = scoreObj.type;

@@ -46,7 +46,7 @@ const createSegment = (operands, scope, type) => {
   return new Segment(null, { ...DEFAULT_SEGMENT, ...segment });
 };
 
-const NewUsers = ({ stepData, completeStep }) => {
+const NewUsers = ({ stepData }) => {
   const { new_users } = stepData.value;
   const scope = new_users.scope;
   const userType = new_users.type;
