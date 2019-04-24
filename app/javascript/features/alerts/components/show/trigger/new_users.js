@@ -99,10 +99,10 @@ const NewUsers = ({ stepData, completeStep }) => {
         <BigButtonList
           className={styles.secondRow}
           buttons={[{
-            title: 'is created',
+            title: 'Creates a new account',
             value: SIGNED_UP,
           }, {
-            title: 'joins an account',
+            title: 'Joins an existing account',
             value: JOINED_ACCOUNT
           }]}
           onSelect={setType}
