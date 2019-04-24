@@ -31,10 +31,10 @@ export const mapToRequest = trigger => {
     activation_id: activation.id,
     activation_filter: {
       comparison_string: activation.amount,
-      type: 'activation_rate',
+      type: "activation_rate",
       operands: activation.operands,
-      comparison_mode: 'greater_than_or_equal_to'
-    },
+      comparison_mode: "greater_than_or_equal_to"
+    }
   };
 
   // TODO validate
@@ -81,6 +81,12 @@ const Activation = ({ stepData, completeStep }) => {
       _activation => _activation.scope === scopeObj.label
     );
 
+    const id = (activation || {}).id || "toCreate";
+
+    if (id === activationObj.id) {
+      return;
+    }
+
     stepData.setValue({
       ...stepData.value,
       activation: {
@@ -89,7 +95,7 @@ const Activation = ({ stepData, completeStep }) => {
         score_id,
         [scope]: {
           ...stepData.value.activation[scope],
-          id: (activation || {}).id || "toCreate"
+          id
         }
       }
     });
@@ -101,15 +107,14 @@ const Activation = ({ stepData, completeStep }) => {
     );
 
     if (sameScoreId) {
-      return;
-    }
-
-    if (stepData.value.activation.activations) {
-      updateActivations(stepData.value.activation.activations);
+      return (stepData.value.activation.activations || []).length
+        ? updateActivations(stepData.value.activation.activations)
+        : false;
     }
 
     const [activations, err] = await to(get(getActivationsByScoreId(score_id)));
     if (err) {
+      // TODO: Notify
       return;
     }
 
@@ -147,7 +152,10 @@ const Activation = ({ stepData, completeStep }) => {
       }
     });
 
-    completeStep(!(stepData.value.activation[newScope.value].operands || []).length)
+    fetchActivations();
+    completeStep(
+      !(stepData.value.activation[newScope.value].operands || []).length
+    );
   };
 
   const filterTypeOptions = LIST_TYPES.map(type => ({
