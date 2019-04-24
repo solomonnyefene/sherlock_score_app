@@ -32,9 +32,12 @@ export const mapToRequest = trigger => {
     activation_filter: {
       comparison_string: activation.amount,
       type: "activation_rate",
-      operands: activation.operands,
       comparison_mode: "greater_than_or_equal_to"
-    }
+    },
+    custom_filter: (!activation.operands || !activation.operands.length) ? null : {
+      type: activation.filterType.value,
+      operands: activation.operands,
+    },
   };
 
   // TODO validate
@@ -60,9 +63,7 @@ const createSegment = (operands, scope, type) => {
 
 const Activation = ({ stepData, completeStep }) => {
   const score_id = stepData.value.scoreProfile.value;
-  if (!Boolean(score_id)) {
-    return "";
-  }
+  completeStep()
   const scopeObj = stepData.value.activation.scope;
   const scope = scopeObj.value;
   const activationObj = stepData.value.activation[scope];
@@ -153,9 +154,6 @@ const Activation = ({ stepData, completeStep }) => {
     });
 
     fetchActivations();
-    completeStep(
-      !(stepData.value.activation[newScope.value].operands || []).length
-    );
   };
 
   const filterTypeOptions = LIST_TYPES.map(type => ({
@@ -191,8 +189,6 @@ const Activation = ({ stepData, completeStep }) => {
         }
       }
     });
-
-    completeStep(!newOperands.length);
   };
 
   const setAmount = event => {
@@ -241,7 +237,7 @@ const Activation = ({ stepData, completeStep }) => {
               <Input
                 type="number"
                 className={styles.inputNumber}
-                onChange={setAmount}
+                onBlur={setAmount}
                 format="###%"
                 value={activationObj.amount.toString()}
               />
