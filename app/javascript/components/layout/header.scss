@@ -27,16 +27,24 @@ $headerHeight: 65px;
     height: 100%;
     display: flex;
     align-items: center;
+  }
 
-    .link {
-      font-size: 12px;
-      font-weight: normal;
-      text-transform: uppercase;
-      margin-right: 30px;
+  .link {
+    font-size: 12px;
+    font-weight: normal;
+    text-transform: uppercase;
+    margin-right: 30px;
 
-      .active {
-        color: $white;
-      }
+    .active {
+      color: $white;
     }
+  }
+
+  // empty_header.js
+  .content {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
   }
 }
