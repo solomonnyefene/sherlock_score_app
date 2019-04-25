@@ -369,12 +369,12 @@ RSpec.describe Alerts::SlackFormatter do
             end
 
             context 'when the comparison mode is greater_than_or_equal_to' do
-              let(:comparison_mode) { 'greater_than_or_equal_to' }
+              let(:comparison_mode) { 'greater_than' }
 
               it 'formats the messages' do
                 expect(subject).to eq [
                   {
-                    text: "<https://app.sherlockscore.com/scores/#{score.id}/users/45|Bar> rose to ⬆*20*",
+                    text: "<https://app.sherlockscore.com/scores/#{score.id}/users/45|Bar> rose above ⬆*20*",
                     attachments: [
                       {
                         fallback: 'Upgrade your Slack client to use messages like these.',
@@ -390,12 +390,12 @@ RSpec.describe Alerts::SlackFormatter do
             end
 
             context 'when the comparison mode is less_than_or_equal_to' do
-              let(:comparison_mode) { 'less_than_or_equal_to' }
+              let(:comparison_mode) { 'less_than' }
 
               it 'formats the messages' do
                 expect(subject).to eq [
                   {
-                    text: "<https://app.sherlockscore.com/scores/#{score.id}/users/45|Bar> dropped to ⬇*20*",
+                    text: "<https://app.sherlockscore.com/scores/#{score.id}/users/45|Bar> dropped below ⬇*20*",
                     attachments: [
                       {
                         fallback: 'Upgrade your Slack client to use messages like these.',

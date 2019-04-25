@@ -11,7 +11,7 @@ const NEGATE_OPTIONS = [
   { value: true, label: 'Score has decreased by' },
 ];
 
-const COMPARE_TO_OPTIONS = [
+export const COMPARE_TO_OPTIONS = [
   { value: null, label: 'vs last scoring period' },
   { value: 1, label: 'vs 1 day ago' },
   { value: 7, label: 'vs 7 days ago' },

@@ -6,6 +6,7 @@ RSpec.describe '/app/products/:product_id/alerts' do
   let(:app_root) { ENV['APP_ROOT'] }
 
   let!(:visited_site) { fixtures.event('visited site', 1) }
+  let!(:ran_report) { fixtures.event('ran report', 2) }
 
   let!(:user) { create(:user, :registered) }
   let(:product) { user.products.first }
@@ -27,7 +28,16 @@ RSpec.describe '/app/products/:product_id/alerts' do
       scope: scope,
       slack_channel_id: '12345',
       refreshed_at: Time.now,
-      delivered_at: Time.now
+      delivered_at: Time.now,
+      custom_filter: {
+        type: 'and',
+        operands: [
+          {
+            type: 'event',
+            event: 'visited site'
+          }
+        ]
+      }
     )
   end
 
@@ -56,7 +66,15 @@ RSpec.describe '/app/products/:product_id/alerts' do
           slack_channel_id: '12345',
           frequency: 'realtime',
           scope: 'user',
-          custom_filter: nil,
+          custom_filter: {
+            type: 'and',
+            operands: [
+              {
+                type: 'event',
+                event: 'visited site'
+              }
+            ]
+          },
           activation_filter: nil,
           score_filter: nil
         )
@@ -82,7 +100,15 @@ RSpec.describe '/app/products/:product_id/alerts' do
           slack_channel_id: '12345',
           frequency: 'realtime',
           scope: 'user',
-          custom_filter: nil,
+          custom_filter: {
+            type: 'and',
+            operands: [
+              {
+                type: 'event',
+                event: 'visited site'
+              }
+            ]
+          },
           activation_filter: nil,
           score_filter: nil
         )
@@ -136,16 +162,22 @@ RSpec.describe '/app/products/:product_id/alerts' do
         expect(alert.reload.live).to be true
         expect(alert.reload.refreshed_at).to be_nil
         expect(alert.reload.delivered_at).to_not be_nil
+
+        # not updated:
+        expect(alert.reload.custom_filter&.deep_symbolize_keys).to eq(
+          type: 'and',
+          operands: [{ type: 'event', event: 'visited site' }]
+        )
       end
 
-      context 'when adding a filter definition' do
+      context 'when updating a filter definition' do
         before do
           put "#{prefix}/alerts/#{alert.id}", params: { name: 'Cool alert', custom_filter: filter }
         end
 
         context 'when the filter is valid' do
           let(:filter) do
-            { type: 'and', operands: [{ type: 'event', event: 'visited_site' }] }
+            { type: 'and', operands: [{ type: 'event', event: 'ran report' }] }
           end
 
           it 'works' do
@@ -154,9 +186,18 @@ RSpec.describe '/app/products/:product_id/alerts' do
           end
         end
 
+        context 'when the filter is nil' do
+          let(:filter) { nil }
+
+          it 'removes the custom filter' do
+            expect(response.status).to eq 200
+            expect(alert.reload.custom_filter).to be_nil
+          end
+        end
+
         context 'when the filter is invalid' do
           let(:filter) do
-            { type: 'event', event: 'visited_site' }
+            { type: 'event', event: 'ran report' }
           end
 
           it 'fails' do

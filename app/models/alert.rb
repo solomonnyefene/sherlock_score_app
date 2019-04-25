@@ -201,6 +201,12 @@ class Alert < ApplicationRecord
 
       if !filter.is_a?(FilterTree::ScoreTrendFilter) && !filter.is_a?(FilterTree::ScoreFilter)
         errors.add(:score_filter, 'is invalid: type must be "score" or "score_trend"')
+      elsif filter.is_a?(FilterTree::ScoreTrendFilter) && filter.comparison_mode != 'greater_than_or_equal_to'
+        errors.add(:score_filter, 'is invalid: score_trend comparison mode must be greater_than_or_equal_to')
+      elsif filter.is_a?(FilterTree::ScoreFilter) &&
+          filter.comparison_mode != 'greater_than' &&
+          filter.comparison_mode != 'less_than'
+        errors.add(:score_filter, 'is invalid: score comparison mode must be greater_than or less_than')
       end
     end
 
@@ -209,8 +215,10 @@ class Alert < ApplicationRecord
 
       return unless filter.present?
 
-      unless filter.is_a?(FilterTree::ActivationRateFilter)
+      if !filter.is_a?(FilterTree::ActivationRateFilter)
         errors.add(:activation_filter, 'is invalid: type must be "activation_rate"')
+      elsif filter.comparison_mode != 'greater_than_or_equal_to'
+        errors.add(:activation_filter, 'is invalid: activation comparison mode must be greater_than_or_equal_to')
       end
     end
 

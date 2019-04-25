@@ -43,16 +43,40 @@ export default class Activation extends React.Component {
   constructor (props) {
     super(props);
 
-    const { scope } = props;
-
     this.state = {
+      scopeName: '',
       stepsChanged: false,
-      scopeName: scope === 'group' ? 'account' : scope,
     };
   }
 
+  componentDidMount() {
+    this.handleScopeChange();
+  }
+
+  componentDidUpdate (prevProps) {
+    const {
+      scope,
+    } = this.props;
+
+    if (prevProps.scope !== scope) {
+      this.handleScopeChange();
+    }
+  }
+
+  handleScopeChange = () => {
+    const {
+      scope,
+    } = this.props;
+
+    this.setState({
+      scopeName: scope === 'group' ? 'account' : scope,
+    });
+  };
+
   handleUpdate = () => {
-    track('Activation criteria updated');
+    if (!this.props.noEvents) {
+      track('Activation criteria updated');
+    }
   
     this.setState({
       stepsChanged: true,
@@ -62,57 +86,11 @@ export default class Activation extends React.Component {
   };
 
   handleSave = () => {
-    track(`Activation criteria saved - ${this.state.scopeName}`);
+    if (!this.props.noEvents) {
+      track(`Activation criteria saved - ${this.state.scopeName}`);
+    }
 
     this.props.onSave();
-  };
-
-  renderHeading = () => {
-    const {
-      scopeName,
-      stepsChanged,
-    } = this.state;
-
-    const {
-      isCreate,
-      onCancel,
-      onDelete,
-    } = this.props;
-
-    const saveButtonClasses = cx(styles.button, {
-      [styles.save]: stepsChanged,
-      [styles.disabled]: !stepsChanged,
-    });
-
-    return (
-      <Heading>
-        {`${capitalize(scopeName)} activation settings`}
-        <div className={styles.buttonsContainer}>
-          {
-            !isCreate && (
-              <a
-                className={cx(styles.button, styles.delete)}
-                onClick={onDelete}
-              >
-                Delete activation
-              </a>
-            )
-          }
-          <a
-            className={cx(styles.button, styles.cancel)}
-            onClick={onCancel}
-          >
-            Cancel
-          </a>
-          <a
-            className={saveButtonClasses}
-            onClick={stepsChanged ? this.handleSave : noop}
-          >
-            Save settings
-          </a>
-        </div>
-      </Heading>
-    );
   };
 
   renderHeader = () => {
@@ -144,6 +122,8 @@ export default class Activation extends React.Component {
 
     if (scope === 'group') {
       filterTypes.push('count');
+    } else {
+      filterTypes.push('group_trait');
     }
 
     return (
@@ -174,13 +154,10 @@ export default class Activation extends React.Component {
     const { lite } = this.props
 
     return (
-      <Fragment>
-        {!lite && this.renderHeading() }
-        <div className={styles.content}>
-          { this.renderConditions() }
-          {!lite && <Help scope={scopeName} />}
-        </div>
-      </Fragment>
+      <div className={styles.content}>
+        { this.renderConditions() }
+        {!lite && <Help scope={scopeName} />}
+      </div>
     );
   };
 }

@@ -1,5 +1,5 @@
 import React from "react";
-import SlackLogo from "features/alerts/assets/slack.svg";
+import SlackLogo from "features/alerts/assets/slack";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import styles from "./getIcon.scss";
 import classNames from "classnames";
@@ -8,9 +8,9 @@ const All = type => {
   switch (type) {
     case "score":
       return ["fas", "circle-notch"];
-    case "new_users":
+    case "new_user":
       return ["fas", "user-plus"];
-    case "activation":
+    case "activation_rate":
       return ["fas", "check-circle"];
     case "segment":
       return ["fas", "door-open"];
@@ -37,7 +37,7 @@ const channel = type => {
     case "slack":
       return (
         <div className={styles.image}>
-          <img src={SlackLogo} />
+          <SlackLogo />
         </div>
       );
     case "email":

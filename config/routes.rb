@@ -56,6 +56,7 @@ Rails.application.routes.draw do
     get '/refresh-alerts', to: 'tasks#refresh_alerts'
     get '/received-data', to: 'tasks#received_data'
     get '/trial-expired', to: 'tasks#trial_expired'
+    get '/group-traits', to: 'tasks#group_traits'
   end
 
   namespace :app, defaults: { format: :json } do

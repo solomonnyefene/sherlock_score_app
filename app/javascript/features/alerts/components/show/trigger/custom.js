@@ -53,7 +53,7 @@ const createSegment = (operands, scope, type) => {
   return new Segment(null, { ...DEFAULT_SEGMENT, ...segment });
 };
 
-const Custom = ({ stepData, completeStep, activationsStore }) => {
+const Custom = ({ stepData, completeStep }) => {
   const filterScope = stepData.value.custom.scope;
   const filterType = stepData.value.custom[filterScope.value].type;
   
@@ -128,6 +128,7 @@ const Custom = ({ stepData, completeStep, activationsStore }) => {
             value={filterScope}
             onChange={setScope}
             placeholder={null}
+            className={styles.selectScope}
           />
           <span> matches </span>
           <Select
@@ -135,6 +136,7 @@ const Custom = ({ stepData, completeStep, activationsStore }) => {
             value={filterType}
             onChange={setType}
             placeholder={null}
+            className={styles.selectScoreCondition}
           />
           <span> conditions</span>
         </div>
@@ -143,6 +145,7 @@ const Custom = ({ stepData, completeStep, activationsStore }) => {
           segment={segment}
           onUpdate={onUpdateFilter}
           lite
+          noEvents
         />
       </SectionContent>
     </Section>

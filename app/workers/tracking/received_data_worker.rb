@@ -9,22 +9,24 @@
 # We only check accounts with received_data = false (the default), so that the
 # "Received Data" event is sent once (per user in the account).
 #
-class ReceivedDataWorker
-  include Sidekiq::Worker
+module Tracking
+  class ReceivedDataWorker
+    include Sidekiq::Worker
 
-  sidekiq_options queue: 'background'
+    sidekiq_options queue: 'background'
 
-  def perform
-    Account.where(received_data: false).each do |account|
-      next unless account.products.to_a.any?(&:has_data?)
+    def perform
+      Account.where(received_data: false).each do |account|
+        next unless account.products.to_a.any?(&:has_data?)
 
-      InternalSegmentTracker.received_data(account.users.pluck(:email))
+        InternalSegmentTracker.received_data(account.users.pluck(:email))
 
-      account.update(
-        received_data: true,
-        received_data_at: Time.now,
-        integrated_segment: true
-      )
+        account.update(
+          received_data: true,
+          received_data_at: Time.now,
+          integrated_segment: true
+        )
+      end
     end
   end
 end

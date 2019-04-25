@@ -31,17 +31,18 @@ module InternalSegmentTracker
   end
 
   def self.group_call(user_id, group_id, traits)
-    request(:post, 'v1/group',  track_group_calls(user_id, group_id, traits))
+    request(:post, 'v1/group',  group_requests(group_id, traits, user_id))
   end
 
   private
 
-  def self.track_group_calls(user_id, group_id, traits)
+  def self.group_requests(group_id, traits, user_id = nil)
     {
+      type: 'group',
       userId: user_id,
-      groupId: group_id,
+      groupId: group_id.to_s,
       traits: traits
-    }
+    }.compact
   end
 
   def self.track_event_requests(event, user_ids)

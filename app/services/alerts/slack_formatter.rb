@@ -79,44 +79,26 @@ module Alerts
     end
 
     def activation_banner
-      filter = @alert.parsed_activation_filter
-
-      # FIXME: move this validation into the model
-      raise RuntimeError unless filter.comparison_mode == 'greater_than_or_equal_to'
-
-      "reached *#{filter.comparison_string}% activation*"
+      "reached *#{@alert.parsed_activation_filter.comparison_string}% activation*"
     end
 
     def score_banner
       filter = @alert.parsed_score_filter
 
-      score = filter.comparison_string
-
       case filter
       when FilterTree::ScoreFilter
         case filter.comparison_mode
-        when 'greater_than_or_equal_to'
-          "rose to ⬆*#{score}*"
-        when 'less_than_or_equal_to'
-          "dropped to ⬇*#{score}*"
-        else
-          # FIXME: move this validation into the model
-          raise RuntimeError
+        when 'greater_than'
+          "rose above ⬆*#{filter.comparison_string}*"
+        when 'less_than'
+          "dropped below ⬇*#{filter.comparison_string}*"
         end
       when FilterTree::ScoreTrendFilter
-
-        # FIXME: move this validation into the model
-        raise RuntimeError unless filter.comparison_mode == 'greater_than_or_equal_to'
-
         days = filter.compare_to || @alert.score.lookback
 
         prefix = filter.negate ? "decreased by ⬇" : "increased by ⬆"
 
-        "#{prefix}*#{score}* vs *#{days} day#{days > 1 ? 's' : ''} ago*"
-      else
-
-        # FIXME: move this validation into the model
-        raise RuntimeError
+        "#{prefix}*#{filter.comparison_string}* vs *#{days} day#{days > 1 ? 's' : ''} ago*"
       end
     end
 

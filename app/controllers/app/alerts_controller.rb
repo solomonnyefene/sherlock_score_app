@@ -138,13 +138,18 @@ module App
         :channel,
         :slack_channel_id,
         :frequency,
-        :scope
+        :scope,
+        :new_user_action
       )
 
       FILTER_FIELDS.each do |field|
-        if params[field]
-          # bypass key whitelisting, as filters are nested recursively
-          whitelisted_params.merge!({ field => params.require(field).permit! })
+        if params.key?(field)
+          if params[field].nil?
+            whitelisted_params.merge!({ field => nil })
+          else
+            # bypass key whitelisting, as filters are nested recursively
+            whitelisted_params.merge!({ field => params.require(field).permit! })
+          end
         end
       end
 

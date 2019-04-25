@@ -1,18 +1,15 @@
 import React from 'react';
-import style from './header.scss';
-import logo from './logo.png';
 
-const EmptyHeader = ({ product }) => (
+import style from './header.scss';
+import logo from '../../../assets/images/sherlock.png';
+
+const EmptyHeader = () => (
   <header className={style.header}>
-    <nav className={style.primary}>
-      <ul>
-        <li className={style.logo}>
-          <img src={logo} height={33} />
-        </li>
-        <li className={style.destinations}>
-          <a href="/logout">Log out</a>
-        </li>
-      </ul>
+    <nav className={style.container}>
+      <div className={style.content}>
+        <img src={logo} className={style.logo} />
+        <a href="/logout" className={style.link}>Log out</a>
+      </div>
     </nav>
   </header>
 );

@@ -1,7 +1,9 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
-import { observer, } from 'mobx-react';
+import { observer, PropTypes as MobxTypes, } from 'mobx-react';
+
 import EmptyState from 'components/empty_state';
+import Lookback from 'features/score/containers/lookback';
 import WeightItem from 'features/score/components/weight_item';
 
 import styles from './weight_list.scss';
@@ -12,12 +14,17 @@ const EMPTY_DESCRIPTION = 'Don\'t worry about getting it perfect - you can chang
 @observer
 class WeightList extends Component {
   static propTypes = {
+    score: MobxTypes.observableObject.isRequired,
     eventWeights: PropTypes.array.isRequired,
     onChange: PropTypes.func.isRequired,
   };
 
   render () {
-    const { eventWeights, onChange } = this.props;
+    const {
+      score,
+      onChange,
+      eventWeights,
+    } = this.props;
 
     if (!eventWeights.length) {
       return (
@@ -33,6 +40,12 @@ class WeightList extends Component {
 
     return (
       <div className={styles.container}>
+        <div className={styles.lookback}>
+          <Lookback
+            score={score}
+            tooltip="This defines how many days of event activity will be included in your scores."
+          />
+        </div>
         <ul className={styles.list}>
           {eventWeights.map(pair =>
             <li key={pair.eventId} className={styles.item}>
