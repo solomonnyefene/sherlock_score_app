@@ -74,15 +74,13 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit =
 
   switch (innerScoreType) {
     case 'score_trend':
-      scoreType = alert.score_filter.negate ?
-        {
-          value: 'decrease',
-          label: 'decreases by',
-        } :
-        {
-          value: 'increase',
-          label: 'increases by',  
-        };
+      scoreType = alert.score_filter.negate ? {
+        value: 'increase',
+        label: 'increases by',  
+      } : {
+        value: 'decrease',
+        label: 'decreases by',  
+      };
 
       compareOption = optionsByValue[alert.score_filter.compare_to || null];
       break;
@@ -111,14 +109,16 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit =
   const steps = {
     channel: useStateful({
       key: alert.channel,
+      connectionAuthorizationId: alert.connection_authorization_id,
       slackChannel: {
         value: alert.slack_channel_id,
       },
     }),
     trigger: useStateful({
-      key: isNewAccount || isNewUser ? 'new_users' : alert.type,
+      key: isNewAccount || isNewUser ? 'new_user' : alert.type,
       segment: {
         value: alert.segment_id,
+        scope,
       },
       scoreProfile: {
         value: alert.score_id,
@@ -163,10 +163,11 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit =
           },
         },
       },
-      new_users: {
+      new_user: {
         scope: 'user',
         type: alert.new_user_action || 'signed_up',
         operands: (scope === 'user' && scoreOperands) || null,
+        new_user_action: 'signed_up',
         filterType: {
           value: filterType,
           label: filterType === 'and' ? 'all' : 'any',

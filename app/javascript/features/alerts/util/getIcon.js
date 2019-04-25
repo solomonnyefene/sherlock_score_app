@@ -8,7 +8,7 @@ const All = type => {
   switch (type) {
     case "score":
       return ["fas", "circle-notch"];
-    case "new_users":
+    case "new_user":
       return ["fas", "user-plus"];
     case "activation_rate":
       return ["fas", "check-circle"];

@@ -236,6 +236,7 @@ const Score = ({ stepData }) => {
             value={scopeObj}
             onChange={setScope}
             placeholder={null}
+            className={styles.selectScope}
           />
           <span> score </span>
           <Select
@@ -243,6 +244,7 @@ const Score = ({ stepData }) => {
             value={scoreTypeObj}
             onChange={setScoreType}
             placeholder={null}
+            className={styles.selectScoreType}
           />
           { isTrend && <span> at least</span> }
           <Input
@@ -257,6 +259,7 @@ const Score = ({ stepData }) => {
               value={compareToObj}
               onChange={setScoreCompare}
               placeholder={null}
+              className={styles.selectScoreCompare}
             />
           )}
           { !isTrend && <span> points</span> }
@@ -278,6 +281,7 @@ const Score = ({ stepData }) => {
             <div className={styles.line}>
               <span>If the {scope} matches </span>
               <Select
+                className={styles.selectScoreCondition}
                 options={filterTypeOptions}
                 value={filterTypeObj}
                 onChange={setFilterType}

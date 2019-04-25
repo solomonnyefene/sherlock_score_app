@@ -239,6 +239,7 @@ const Activation = ({ stepData, completeStep }) => {
             value={scopeObj}
             onChange={setScope}
             placeholder={null}
+            className={styles.selectScope}
           />
           {!createActivation && (
             <Fragment>
@@ -262,7 +263,7 @@ const Activation = ({ stepData, completeStep }) => {
           )}
         </div>
         {createActivation && <RedirectToCreateActivations />}
-        {segment && (
+        {segment && !createActivation && (
           <div className={styles.filterBox}>
             <div className={styles.close}>
               <a onClick={toggleFilter}>
@@ -276,6 +277,7 @@ const Activation = ({ stepData, completeStep }) => {
                 value={filterTypeObj}
                 onChange={setFilterType}
                 placeholder={null}
+                className={styles.selectScoreCondition}
               />
               <span> conditions</span>
             </div>
