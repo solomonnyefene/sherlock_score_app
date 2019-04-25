@@ -63,3 +63,17 @@
     display: block;
   }
 }
+
+.pageHeader {
+  padding: 0 48px;
+  border-bottom: 1px solid $borderColor;
+}
+
+.cancelButton {
+  color: $darkTextColor;
+}
+
+.deleteButton {
+  color: $mandy;
+  border: 1px solid $mandy;
+}

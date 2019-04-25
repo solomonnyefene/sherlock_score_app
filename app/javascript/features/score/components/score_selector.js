@@ -1,11 +1,10 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import { observer } from 'mobx-react';
+import classnames from 'classnames';
 import { noop } from 'lodash';
-import { Link } from 'react-router-dom';
-import Select from 'components/select';
-import MaterialIcon from 'material-icons-react';
 
+import Select from 'components/select';
 import styles from 'features/score/components/score_selector.scss';
 
 @observer
@@ -17,34 +16,51 @@ class ScoreSelector extends Component {
     currentName: PropTypes.string.isRequired,
     editLink: PropTypes.string.isRequired,
     onNew: PropTypes.func,
+    active: PropTypes.bool,
   };
 
   static defaultProps = {
     onChange: noop,
     onNew: noop,
+    active: true,
   };
 
   render () {
-    const { options, onChange, value, onNew, editLink, currentName } = this.props;
+    const {
+      value,
+      options,
+      onNew,
+      onChange,
+      active,
+    } = this.props;
 
     if (!options.length) {
       return null;
     }
 
+    const labelClassnames = classnames(styles.selectLabel, {
+      [styles.active]: active,
+    });
+
+    const label = (
+      <span className={labelClassnames}>
+        Score Profiles
+      </span>
+    );
+
     return (
       <div className={styles.score}>
         <Select
-          key={currentName}
-          valueClass={styles.select}
-          options={options}
-          onChange={onChange}
+          key="Score Profiles"
+          action="+ New Score Profile"
           value={value}
-          action="+ New score profile"
+          options={options}
           onAction={onNew}
+          onChange={onChange}
+          dropdownLabel={label}
+          containerClass={styles.selectContainer}
+          showDropdownArrow={false}
         />
-        <Link to={editLink}>
-          <MaterialIcon icon="settings" size={20} color="#ACACAC" />
-        </Link>
       </div>
     );
   }

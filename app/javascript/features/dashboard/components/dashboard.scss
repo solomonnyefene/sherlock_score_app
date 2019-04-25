@@ -1,3 +1,5 @@
+@import "../../../lib/ui_common/score_theme.scss";
+
 .container {
   display: grid;
   grid-template-columns: repeat(12, 1fr);
@@ -56,6 +58,11 @@
   grid-row-start: accounts;
   grid-row-end: red-hot-end;
   margin-bottom: 25px;
+}
+
+.configureProfile {
+  min-height: initial;
+  color: $darkTextColor;
 }
 
 .banner {

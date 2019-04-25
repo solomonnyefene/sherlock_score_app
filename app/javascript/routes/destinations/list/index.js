@@ -2,7 +2,8 @@ import React from 'react'
 import zipObject from 'lodash/zipObject'
 import qs from 'qs'
 
-import Heading from 'components/layout/heading'
+import PageTitle from 'components/page_title';
+import PageHeader from 'components/page_header';
 import Destination from './destination'
 import allProviders from '../providers'
 import styles from './index.scss'
@@ -58,7 +59,10 @@ class Destinations extends React.Component {
 
     return (
       <div>
-        <Heading>Connections</Heading>
+        <PageHeader
+          box
+          title={<PageTitle value="Connections" />}
+        />
         { error && <Notification.Failure className={styles.error} message={ERROR_MESSAGES[error]} /> }
         <div className={ styles.content }>
           <div className={ styles.destinations }>

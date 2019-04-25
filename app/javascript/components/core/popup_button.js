@@ -106,7 +106,11 @@ class PopupButton extends Component {
           <div className={styles.buttonContent}>
             {title}
             {icon && (
-              <Icon className={classNames(popupIconClasses)} icon='arrow_drop_down' />
+              <Icon
+                color="white"
+                icon='arrow_drop_down'
+                className={classNames(popupIconClasses)} 
+              />
             )}
           </div>
         </ButtonClass>

@@ -64,10 +64,9 @@
     }
 
     .option {
-      color: #767c8c;
-      font-size: 16px;
+      color: $black;
+      font-size: 14px;
       line-height: 14px;
-      padding: 0 10px;
       white-space: nowrap;
       text-overflow: ellipsis;
       text-decoration: none;
@@ -79,7 +78,13 @@
     }
 
     .actions {
+      font-size: 14px;
+      padding: 16px 0;
       border-top: 1px solid #dcdcdc;
+
+      & > a {
+        color: $darkerBlue;
+      }
     }
   }
 }

@@ -42,7 +42,7 @@ class Event extends Component {
         <div className={styles.content}>
           <MaterialIcon
             size={14}
-            color={weighted && '#5ec29f'}
+            color={weighted && '#033793'}
             icon={weighted ? 'check' : 'add'}
           />
           {name}

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Fragment } from 'react';
 import PropTypes from 'prop-types';
 import { observer } from 'mobx-react';
 import { withRouter } from 'react-router-dom';
@@ -85,8 +85,9 @@ class Index extends React.Component {
     } = this.props;
 
     return (
-      <div className={styles.container}>
+      <Fragment>
         <PageHeader
+          box
           title={
             <PageTitle value="Alerts" />
           }
@@ -94,7 +95,7 @@ class Index extends React.Component {
             this.renderNewButton(),
           ]}
         />
-        <div className={styles.content}>
+        <div className={styles.container}>
           <Card className={styles.tableCard}>
             {alerts.length ? (
               <AlertsTable
@@ -116,7 +117,7 @@ class Index extends React.Component {
             )}
           </Card>
         </div>
-      </div>
+      </Fragment>
     );
   }
 }

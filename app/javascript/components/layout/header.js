@@ -2,13 +2,13 @@ import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import { Link, NavLink, withRouter } from 'react-router-dom';
-import GlobalSearch from 'features/global_search/containers/index';
-import SettingsDropdown from 'views/settings_dropdown';
-import ScoreSelector from 'features/score/containers/score_selector';
+
 import style from './header.scss';
-import logo from './logo.png';
+import logo from '../../../assets/images/sherlock.png';
+import SettingsDropdown from 'views/settings_dropdown';
+import GlobalSearch from 'features/global_search/containers/index';
+import ScoreSelector from 'features/score/containers/score_selector';
 import { injectStores } from 'lib/stores';
-import { segmentsPath } from 'features/segments/routes/helpers';
 
 const stores = {
   scoresStore: 'scoresStore'
@@ -19,52 +19,55 @@ const stores = {
 @observer
 class Header extends Component {
   static propTypes = {
+    history: PropTypes.object.isRequired,
     product: PropTypes.object.isRequired,
     scoresStore: MobxTypes.observableObject.isRequired,
-    history: PropTypes.object.isRequired,
   };
 
   render () {
-    const { scoresStore, product } = this.props;
+    const {
+      scoresStore,
+      history: {
+        location: {
+          pathname
+        },
+      },
+    } = this.props;
+
     const id = scoresStore.currentScoreId;
+    const profilesActive = !pathname.match(/\/alerts/) && !pathname.includes('/destinations');
+
     const links = [
-      { name: 'Dashboard', to: `/scores/${id}/dashboard` },
-      { name: 'Users', to: `/scores/${id}/users` },
-      { name: 'Accounts', to: `/scores/${id}/accounts` },
-      { name: 'Activity', to: `/scores/${id}/activity` },
+      {
+        name: 'Alerts',
+        to: '/alerts',
+      },
+      {
+        name: 'Connections',
+        to: `/scores/${id}/destinations`,
+      },
     ];
 
     return (
       <header className={style.header}>
-        <nav className={style.primary}>
-          <ul>
-            <li className={style.logo}>
-              <Link to={`/scores/${id}/dashboard`}>
-                <img src={logo} height={33} />
-              </Link>
-            </li>
-            <li className={style.settings}>
-              <SettingsDropdown />
-            </li>
-            <li className={style.destinations}>
-              <Link to={`/scores/${id}/destinations`}>Connections</Link>
-            </li>
-          </ul>
-        </nav>
-        <nav className={style.secondary}>
-          <ScoreSelector />
-          <ul className={style.list}>
+        <nav className={style.container}>
+          <Link to={`/scores/${id}/dashboard`}>
+            <img src={logo} className={style.logo} />
+          </Link>
+          <div className={style.links}>
+            <ScoreSelector active={profilesActive} />
             {links.map(({ name, to }) => (
-              <li key={name} className={style.navItem}>
+              <div
+                key={`link-to-${name}`}
+                className={style.link}
+              >
                 <NavLink exact to={to} activeClassName={style.active}>
                   {name}
                 </NavLink>
-              </li>
+              </div>
             ))}
-            <li className={style.search}>
-              <GlobalSearch product={product} />
-            </li>
-          </ul>
+          </div>
+          <SettingsDropdown />
         </nav>
       </header>
     );

@@ -29,35 +29,43 @@ class SettingsDropdown extends Component {
   render () {
     const { user: { email, name } } = this.context;
 
+    const popupProps = {
+      style: {
+        width: 'auto',
+        margin: '0 -75px',
+      },
+    };
+
     return (
-      <PopupButton
-        className={styles.dropdown}
-        title={this._renderTitle()}
-        ref={component => this._popup = component}
-        buttonProps={{ theme: 'link' }}
-        width={styles.popup}
-      >
-        <div className={styles.popupContainer}>
-          <div className={styles.user}>
-            <p className={styles.name}>{name}</p>
-            <p className={styles.email}>{email}</p>
+      <div className={styles.container}>
+        <PopupButton
+          title={this._renderTitle()}
+          ref={component => this._popup = component}
+          buttonProps={{ theme: 'link' }}
+          popupProps={popupProps}
+        >
+          <div className={styles.popupContainer}>
+            <div className={styles.user}>
+              <p className={styles.name}>{name}</p>
+              <p className={styles.email}>{email}</p>
+            </div>
+            <ul className={styles.links}>
+              <li className={styles.link}>
+                <Link to="/my-account">My account</Link>
+              </li>
+              <li className={styles.link}>
+                <a target="_blank" href="https://intercom.help/sherlockscore">Support Docs</a>
+              </li>
+              <li className={styles.link}>
+                <Link to="/settings">Settings</Link>
+              </li>
+              <li className={styles.link}>
+                <a href="/logout">Log out</a>
+              </li>
+            </ul>
           </div>
-          <ul className={styles.links}>
-            <li className={styles.link}>
-              <Link to="/my-account">My account</Link>
-            </li>
-            <li className={styles.link}>
-              <a target="_blank" href="https://intercom.help/sherlockscore">Support Docs</a>
-            </li>
-            <li className={styles.link}>
-              <Link to="/settings">Settings</Link>
-            </li>
-            <li className={styles.link}>
-              <a href="/logout">Log out</a>
-            </li>
-          </ul>
-        </div>
-      </PopupButton>
+        </PopupButton>
+      </div>
     );
   }
 }

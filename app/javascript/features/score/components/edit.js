@@ -1,13 +1,15 @@
 import React, { Fragment, Component } from 'react';
 import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
-import cx from 'classnames';
-import { Link } from 'react-router-dom';
-import EditableText from 'components/editable_text';
+
 import Tabs from 'components/tabs';
 import Notice from 'components/core/notice';
+import PageTitle from 'components/page_title';
+import PageHeader from 'components/page_header';
+import Button from 'components/button_with_icon';
+import UserActivation from 'features/activation/containers/index/user_activation';
+import AccountActivation from 'features/activation/containers/index/account_activation';
 import EventsAndWeights from 'features/score/components/events_and_weights';
-import Lookback from 'features/score/containers/lookback';
 import GlobalFilter from 'features/score/containers/global_filter';
 import Loading from 'components/loading';
 
@@ -38,90 +40,180 @@ class Edit extends Component {
     onChange({ name });
   };
 
-  _handleCancel = e => {
-    const { onCancel, loading } = this.props;
-    e.preventDefault();
+  handleCancel = () => {
+    const {
+      loading,
+      onCancel,
+    } = this.props;
 
-    if (!loading) {
-      onCancel();
+    return !loading && onCancel();
+  };
+
+  handleSave = () => {
+    const {
+      onSave,
+      loading,
+      onDelete,
+    } = this.props;
+
+    analytics.track(onDelete ? 'Score saved' : 'Score profile created');
+
+    return !loading && onSave();
+  };
+
+  handleDelete = () => {
+    const {
+      loading,
+      onDelete,
+    } = this.props;
+
+    return !loading && onDelete();
+  };
+
+  getActiveIndex = scope => {
+    switch (scope) {
+      case 'account':
+        return 1;
+      case 'user':
+        return 2;
+      default:
+        return 0;
     }
   };
 
-  _handleSave = e => {
-    const { onSave, loading, onDelete } = this.props;
-    e.preventDefault();
+  getHeaderActions = () => {
+    const {
+      onCancel,
+      onDelete,
+    } = this.props;
 
-    if (!onDelete) { // new score profile
-      analytics.track('Score profile created');
-    } else {
-      analytics.track('Score saved');
+    const actions = [(
+      <Button
+        varienty="primary"
+        key="edit-score-save"
+        onClick={this.handleSave}
+      >
+        Save profile
+      </Button>
+    )];
+
+    if (onCancel) {
+      actions.unshift(
+        <Button
+          varienty="outline"
+          key="edit-score-cancel"
+          onClick={this.handleCancel}
+          className={style.cancelButton}
+        >
+          Cancel
+        </Button>
+      );
     }
 
-    if (!loading) {
-      onSave();
+    if (onDelete) {
+      actions.unshift(
+        <Button
+          varienty="danger"
+          key="edit-score-delete"
+          onClick={this.handleDelete}
+          className={style.deleteButton}
+        >
+          Delete
+        </Button>
+      );
     }
+
+    return actions;
   };
 
-  _handleDelete = e => {
-    const { onDelete, loading } = this.props;
-    e.preventDefault();
+  renderHeader = () => {
+    const {
+      name,
+    } = this.props;
 
-    if (!loading) {
-      onDelete();
-    }
+    return (
+      <PageHeader
+        box
+        className={style.pageHeader}
+        actions={this.getHeaderActions()}
+        title={
+          <PageTitle
+            editable
+            value={`${name} profile`}
+            placeholder="New score profile"
+          />
+        }
+      />
+    );
   };
 
-  _renderButton (text, handler, styles) {
-    const { loading, onCancel } = this.props;
-    const classes = loading ?
-      cx(StyleSheet.button, styles, style.disabled) :
-      cx(StyleSheet.button, styles);
+  renderTabs = () => {
+    const {
+      score,
+      openActivationTab,
+      registerActivationPersist,
+    } = this.props;
 
-    return <a href="#" onClick={handler} className={classes}>{text}</a>;
-  }
+    const activeIndex = this.getActiveIndex(openActivationTab);
 
-  render () {
-    const { name, error, loading, product, score, onCancel, onDelete } = this.props;
     const tabs = [
       {
         key: 'config',
-        name: 'Configure score',
-        render: () => <EventsAndWeights score={score} />
+        name: 'Score',
+        render: () => <EventsAndWeights score={score} />,
+      },
+      {
+        key: 'account_activation',
+        name: 'Account Activation',
+        render: () => (
+          <AccountActivation registerSave={registerActivationPersist} />
+        ),
+      },
+      {
+        key: 'user_activation',
+        name: 'User Activation',
+        render: () => (
+          <UserActivation registerSave={registerActivationPersist} />
+        ),
       },
       {
         key: 'filter',
-        name: 'Filter users',
-        render: () => <GlobalFilter score={score} />
+        side: 'right',
+        name: 'Filter',
+        render: () => <GlobalFilter score={score} />,
       },
     ];
 
+    return <Tabs tabs={tabs} activeIndex={activeIndex} />;
+  };
+
+  render () {
+    const {
+      error,
+      loading,
+    } = this.props;
+    
+
     if (loading) {
-      return <div className={style.loadingContainer}><Loading /></div>;
+      return (
+        <div className={style.loadingContainer}>
+          <Loading />
+        </div>
+      );
     }
 
     return (
       <Fragment>
-        <div className={style.header}>
-          <EditableText text={name} onChange={this._onChangeName} />
-          <div className={style.buttonContainer}>
-            {onDelete && this._renderButton('Delete', this._handleDelete, style.delete)}
-            {onCancel && this._renderButton('Cancel', this._handleCancel, [style.button, style.cancel])}
-            {this._renderButton('Save Score', this._handleSave, [style.button, style.save])}
-          </div>
-        </div>
+        { this.renderHeader() }
         <div className={style.container}>
           {error && <Notice type="error" message={error} />}
           <div className={style.sliders}>
-            <Tabs tabs={tabs} />
-            <Lookback
-              score={score}
-              tooltip="This defines how many days of event activity will be included in your scores."
-            />
+            { this.renderTabs() }
           </div>
         </div>
       </Fragment>
     );
-  }
+  };
 }
 
 export default Edit;
