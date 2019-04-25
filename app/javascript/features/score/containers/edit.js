@@ -149,6 +149,14 @@ class EditContainer extends Component {
       return null;
     }
 
+    const {
+      location: {
+        state: {
+          openActivationTab = null,
+        } = {},
+      },
+    } = history;
+
     return (
       <Edit
         name={score.name}
@@ -160,6 +168,7 @@ class EditContainer extends Component {
         error={error}
         score={score}
         product={product}
+        openActivationTab={openActivationTab}
         registerActivationPersist={this.registerActivationPersist}
       />
     );

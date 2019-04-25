@@ -70,6 +70,17 @@ class Edit extends Component {
     return !loading && onDelete();
   };
 
+  getActiveIndex = scope => {
+    switch (scope) {
+      case 'account':
+        return 1;
+      case 'user':
+        return 2;
+      default:
+        return 0;
+    }
+  };
+
   getHeaderActions = () => {
     const {
       onCancel,
@@ -139,8 +150,11 @@ class Edit extends Component {
   renderTabs = () => {
     const {
       score,
+      openActivationTab,
       registerActivationPersist,
     } = this.props;
+
+    const activeIndex = this.getActiveIndex(openActivationTab);
 
     const tabs = [
       {
@@ -170,7 +184,7 @@ class Edit extends Component {
       },
     ];
 
-    return <Tabs tabs={tabs} />;
+    return <Tabs tabs={tabs} activeIndex={activeIndex} />;
   };
 
   render () {
