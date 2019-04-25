@@ -1,6 +1,6 @@
-import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
+
 import WeightList from 'features/score/components/weight_list';
 import { track } from 'util/track';
 
@@ -31,6 +31,7 @@ class WeightListContainer extends Component {
 
     return (
       <WeightList
+        score={score}
         eventWeights={eventWeights}
         onChange={attrs => this.handleChange(attrs)}
       />

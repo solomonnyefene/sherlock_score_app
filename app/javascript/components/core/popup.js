@@ -100,7 +100,7 @@ class Popup extends Component {
   }
 
   render () {
-    const { children, align } = this.props;
+    const { children, align, style = {} } = this.props;
     let { className } = this.props;
 
     if (align === 'right') {
@@ -114,7 +114,11 @@ class Popup extends Component {
     }
 
     return (
-      <div className={className} ref="popup">
+      <div
+        ref="popup"
+        style={style}
+        className={className}
+      >
         <div className="popup--children">
           {children}
         </div>
