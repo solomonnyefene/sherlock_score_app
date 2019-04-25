@@ -125,13 +125,19 @@ export default class DetailsContainer extends React.Component {
 
   handleActivation = () => {
     const {
+      scopeName,
+    } = this.state;
+
+    const {
       history,
       scoresStore: {
         currentScoreId,
       },
     } = this.props;
 
-    history.push(`/scores/${currentScoreId}/edit`);
+    history.push(`/scores/${currentScoreId}/edit`, {
+      openActivationTab: scopeName,
+    });
   };
 
   render() {
