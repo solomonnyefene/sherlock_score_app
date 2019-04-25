@@ -50,7 +50,7 @@ export default class PreviewStatus extends React.Component {
   }
 
   getPayload() {
-    const { alert, stepData, alertTitle = {} } = this.props;
+    const { alert = {}, stepData, alertTitle = {} } = this.props;
     const { nonFirstLoad } = this.state;
 
     const {
@@ -67,6 +67,7 @@ export default class PreviewStatus extends React.Component {
     } = stepData;
 
     const prePayload = {
+      ...alert,
       name: alertTitle.value || "preview alert",
       channel,
       frequency,
@@ -75,12 +76,7 @@ export default class PreviewStatus extends React.Component {
       ...this.getPayloadTrigger(stepData.trigger.value)
     };
 
-
-    if (nonFirstLoad) {
-      return prePayload;
-    }
-
-    return size(alert) > 0 ? alert : prePayload;
+    return prePayload;
   }
 
   hasPreview() {

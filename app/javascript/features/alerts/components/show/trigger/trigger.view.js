@@ -15,7 +15,7 @@ import Segment from "./segment";
 import * as Triggers from './';
 import Custom from './custom';
 import Score from './score';
-import NewUsers from './new_users';
+import NewUsers from './new_user';
 import styles from "./trigger.view.scss";
 import Activation from "./activation";
 import { LABEL_TRIGGER_TYPES } from 'features/alerts/constants';
@@ -81,9 +81,9 @@ const Trigger = ({ stepData, stepProgress, scoresStore, isEdit }) => {
       children: <Score stepData={stepData} />,
     },
     {
-      flow: "new_users",
+      flow: "new_user",
       title: "New users",
-      icon: <getIcon.Component type="new_users" size="lg" />,
+      icon: <getIcon.Component type="new_user" size="lg" />,
       children: <NewUsers stepData={stepData} />,
     },
     {

@@ -9,7 +9,7 @@ import {
 } from "features/alerts/components/show/step";
 import { DEFAULT_SEGMENT } from "features/segments/constants/defaults";
 import { LIST_TYPES } from "features/filters/constants";
-import styles from "./new_users.scss";
+import styles from "./new_user.scss";
 import ConditionActivate from "features/activation/components/index";
 import isValid from 'lib/isValid';
 import BigButtonList from "components/big_button_list";
@@ -17,17 +17,15 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faTimes } from 'start_up/FontAwesome';
 
 export const mapToRequest = (trigger) => {
-  const scope = trigger.new_users.scope;
-  const new_users = trigger.new_users;
-  const { operands } = new_users;
+  const new_user = trigger.new_user;
+  const { operands } = new_user;
 
   const triggerObj = {
     scope: 'user',
-    type: scope === 'user' ? 'new_user' : 'new_account',
-    new_user_action: new_users.type,
+    new_user_action: new_user.type,
     custom_filter: (!operands || !operands.length) ? null : {
-      type: new_users.filterType.value,
-      operands: operands,
+      type: new_user.filterType.value,
+      operands,
     },
   };
 
@@ -47,12 +45,12 @@ const createSegment = (operands, scope, type) => {
 };
 
 const NewUsers = ({ stepData }) => {
-  const { new_users } = stepData.value;
-  const scope = new_users.scope;
-  const userType = new_users.type;
-  const filterTypeObj = new_users.filterType;
+  const { new_user } = stepData.value;
+  const scope = new_user.scope;
+  const userType = new_user.type;
+  const filterTypeObj = new_user.filterType;
   const filterType = filterTypeObj.value;
-  const operands = new_users.operands;
+  const operands = new_user.operands;
 
   let segment;
   if (operands) {
@@ -61,9 +59,9 @@ const NewUsers = ({ stepData }) => {
 
   const setNewStepData = newStepData => stepData.setValue({
     ...stepData.value,
-    key: 'new_users',
-    new_users: {
-      ...stepData.value.new_users,
+    key: 'new_user',
+    new_user: {
+      ...stepData.value.new_user,
       ...newStepData,
     },
   });
@@ -78,7 +76,7 @@ const NewUsers = ({ stepData }) => {
   }));
 
   const setFilterType = newType => setNewStepData({
-      ...stepData.value.new_users,
+      ...stepData.value.new_user,
       filterType: newType,
   });
 
