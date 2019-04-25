@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useStateful, useBoolean, useInput } from 'react-hanger';
 import isNil from 'lodash/isNil';
+import keyBy from 'lodash/keyBy';
 import Notification from 'components/notification'
 import { faPlayCircle, faPauseCircle, faChevronDown } from 'start_up/FontAwesome';
 import some from 'lodash/some';
@@ -18,6 +19,7 @@ import styles from './details.scss';
 import PreviewStatus from './preview-status/preview-status';
 import genericNotification from 'util/genericNotification';
 import isValid from 'lib/isValid';
+import { COMPARE_TO_OPTIONS } from "features/filters/components/edit/trend_editor";
 
 const STEPS = [
   {
@@ -48,6 +50,64 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit =
   const scope = alert.scope || 'user';
   const filterType = (alert.custom_filter && alert.custom_filter.type) || 'and';
   const operands = alert.custom_filter && alert.custom_filter.operands;
+  const scoreOperands = (alert.score_filter && operands) || null;
+  const innerScoreType = alert.score_filter && alert.score_filter.type;
+  const optionsByValue = keyBy(COMPARE_TO_OPTIONS, 'value');
+
+  const defaultScoreType = {
+    value: 'increase',
+    label: 'increases by',  
+  };
+  
+  let scoreType = { ...defaultScoreType };
+  const defaultScoreCompare = optionsByValue[null];
+  let compareOption = { ...defaultScoreCompare };
+  const scoreAmount = alert.score_filter && alert.score_filter.comparison_string;
+  const ActivationAmount = alert.activation_filter && alert.activation_filter.comparison_string;
+
+  const getScore = _scope => ({
+    scope: {
+      value: _scope === "user" ? "user" : "group",
+      label: _scope === "user" ? "user" : "account"
+    }
+  });
+
+  switch (innerScoreType) {
+    case 'score_trend':
+      scoreType = alert.score_filter.negate ?
+        {
+          value: 'decrease',
+          label: 'decreases by',
+        } :
+        {
+          value: 'increase',
+          label: 'increases by',  
+        };
+
+      compareOption = optionsByValue[alert.score_filter.compare_to || null];
+      break;
+
+    case 'score':
+      scoreType = alert.score_filter.comparison_mode === 'greater_than' ? {
+        value: 'rise',
+        label: 'rises above',
+      } : {
+        value: 'drop',
+        label: 'drops below',
+      };
+      break;
+
+    default:
+      scoreType = {
+        value: 'increase',
+        label: 'increases by',  
+      };
+  }
+
+  const isCustom = alert.type === 'custom';
+  const isNewUser = alert.type === 'new_user';
+  const isNewAccount = alert.type === 'new_account';
+
   const steps = {
     channel: useStateful({
       key: alert.channel,
@@ -56,7 +116,7 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit =
       },
     }),
     trigger: useStateful({
-      key: alert.type,
+      key: isNewAccount || isNewUser ? 'new_users' : alert.type,
       segment: {
         value: alert.segment_id,
       },
@@ -64,10 +124,29 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit =
         value: alert.score_id,
         label: initialScoreProfile.name,
       },
+      activation: {
+        ...getScore(scope),
+        user: {
+          amount: (scope === 'user' && ActivationAmount) || 0,
+          operands: (scope === 'user' && scoreOperands) || null,
+          filterType: {
+            value: filterType,
+            label: filterType === 'and' ? 'all' : 'any',
+          },
+        },
+        group: {
+          amount: (scope !== 'user' && ActivationAmount) || 0,
+          operands: (scope !== 'user' && scoreOperands) || null,
+          filterType: {
+            value: filterType,
+            label: filterType === 'and' ? 'all' : 'any',
+          },
+        },
+      },
       custom: {
         scope: {
-          value: scope === 'user' ? 'user' : 'group',
-          label: scope === 'user' ? 'user' : 'account',
+          value: isCustom && scope !== 'user' ? 'group' : 'user',
+          label: isCustom && scope !== 'user' ? 'account' : 'user',
         },
         user: {
           operands: (scope === 'user' && operands) || [],
@@ -79,6 +158,38 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit =
         group: {
           operands: (scope === 'account' && operands) || [],
           type: {
+            value: filterType,
+            label: filterType === 'and' ? 'all' : 'any',
+          },
+        },
+      },
+      new_users: {
+        scope: 'user',
+        type: alert.new_user_action || 'signed_up',
+        operands: (scope === 'user' && scoreOperands) || null,
+        filterType: {
+          value: filterType,
+          label: filterType === 'and' ? 'all' : 'any',
+        },
+      },
+      score: {
+        ...getScore(scope),
+        user: {
+          type: (scope === 'user' && scoreType) || defaultScoreType,
+          amount: (scope === 'user' && scoreAmount) || 0,
+          operands: (scope === 'user' && scoreOperands) || null,
+          compare: (scope === 'user' && compareOption) || defaultScoreCompare,
+          filterType: {
+            value: filterType,
+            label: filterType === 'and' ? 'all' : 'any',
+          },
+        },
+        group: {
+          type: (scope !== 'user' && scoreType) || defaultScoreType,
+          amount: (scope !== 'user' && scoreAmount) || 0,
+          operands: (scope !== 'user' && scoreOperands) || null,
+          compare: (scope === 'user' && compareOption) || defaultScoreCompare,
+          filterType: {
             value: filterType,
             label: filterType === 'and' ? 'all' : 'any',
           },

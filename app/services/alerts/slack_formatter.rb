@@ -88,10 +88,10 @@ module Alerts
       case filter
       when FilterTree::ScoreFilter
         case filter.comparison_mode
-        when 'greater_than_or_equal_to'
-          "rose to ⬆*#{filter.comparison_string}*"
-        when 'less_than_or_equal_to'
-          "dropped to ⬇*#{filter.comparison_string}*"
+        when 'greater_than'
+          "rose above ⬆*#{filter.comparison_string}*"
+        when 'less_than'
+          "dropped below ⬇*#{filter.comparison_string}*"
         end
       when FilterTree::ScoreTrendFilter
         days = filter.compare_to || @alert.score.lookback

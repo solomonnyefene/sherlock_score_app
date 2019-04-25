@@ -9,7 +9,7 @@ export const method = {
   DELETE: "destroy"
 };
 
-export default ({ method, payload = undefined, url }, initialData = undefined) => {
+export default ({ method, payload = undefined, url, condition = () => true }, initialData = undefined) => {
   const [data, setData] = useState(initialData);
   const [isLoading, setIsLoading] = useState(false);
   const [isError, setIsError] = useState(false);
@@ -33,7 +33,9 @@ export default ({ method, payload = undefined, url }, initialData = undefined) =
       setIsLoading(false);
     };
 
-    fetchData();
+    if (condition()) {
+      fetchData();
+    }
     return didUnmount
   };
 

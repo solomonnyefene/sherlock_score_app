@@ -4,7 +4,7 @@ import { getIcon } from '../../../util'
 import { Step, StepFlowSwitch, StepFlow } from 'features/alerts/components/show/step';
 import Slack from './slack.js';
 import Email from './email.js';
-import SlackLogo from 'features/alerts/assets/slack.svg';
+import SlackLogo from 'features/alerts/assets/slack';
 import styles from './index.scss';
 import { IconText } from 'components/new_table/cells';
 import channelService from './channel.service';
@@ -64,7 +64,7 @@ export default ({ stepData, stepProgress, isEdit }) => {
           flow="slack"
           title="Slack"
           description="Sent to a Slack channel"
-          icon={<img src={SlackLogo} />}
+          icon={<SlackLogo />}
         >
           <Slack stepData={stepData} stepProgress={stepProgress} />
         </StepFlow>

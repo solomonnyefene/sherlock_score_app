@@ -23,7 +23,7 @@ export const Step = (
   const buttons = switchNode.map(
     ({props: {title, description, icon, comingSoon}}) => ({
       title,
-      description: comingSoon ? 'Coming Soon' : description,
+      description,
       icon,
       disabled: comingSoon,
     })

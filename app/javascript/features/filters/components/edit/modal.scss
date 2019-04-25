@@ -36,6 +36,8 @@
   }
 
   .footer {
+    display: flex;
+
     .secondary {
       margin-right: 5px;
       background-color: $secondaryButton;

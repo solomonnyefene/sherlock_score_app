@@ -52,7 +52,9 @@ export default class Activation extends React.Component {
   }
 
   handleUpdate = () => {
-    track('Activation criteria updated');
+    if (!this.props.noEvents) {
+      track('Activation criteria updated');
+    }
   
     this.setState({
       stepsChanged: true,
@@ -62,7 +64,9 @@ export default class Activation extends React.Component {
   };
 
   handleSave = () => {
-    track(`Activation criteria saved - ${this.state.scopeName}`);
+    if (!this.props.noEvents) {
+      track(`Activation criteria saved - ${this.state.scopeName}`);
+    }
 
     this.props.onSave();
   };

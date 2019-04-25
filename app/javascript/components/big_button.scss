@@ -10,13 +10,18 @@
   width: 270px;
   border: 1px solid $borderColor;
   border-radius: 5px;
-  filter: grayscale(1);
-  transition: 500ms ease;
+  transition: all 500ms ease;
+  background: #f9f9fc;
 
-  &:not(.disabled):hover, &:not(.disabled).selected {
+  &:not(.selected):not(:hover) svg path,
+  &:hover.disabled svg path {
+    fill: #ccd9d9 !important;
+  }
+
+  &:not(.disabled):hover,
+  &:not(.disabled).selected {
     border-color: $newBlue;
-    filter: none;
-    color: $newBlue;
+    background: white;
   }
 
   &.disabled {
@@ -28,8 +33,9 @@
 .icon {
   height: 50px;
   font-size: 50px;
+  margin-bottom: 10px;
 
-  img {
+  svg {
     width: 50px;
   }
 }
@@ -38,7 +44,6 @@
   font-size: 16px;
   font-weight: 600;
   color: $darkTextColor;
-  margin-top: 10px;
 }
 
 .subtitle {
