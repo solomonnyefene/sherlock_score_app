@@ -11,8 +11,10 @@ class Tabs extends Component {
     tabs: PropTypes.array.isRequired
   };
 
-  constructor ({ tabs: [activeTab = {}] }) {
+  constructor ({ tabs, activeIndex }) {
     super();
+
+    const activeTab = (activeIndex ? tabs[activeIndex] : tabs[0]) || {};
 
     this.state = {
       activeTab: activeTab.key
