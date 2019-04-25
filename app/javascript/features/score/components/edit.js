@@ -139,7 +139,7 @@ class Edit extends Component {
         title={
           <PageTitle
             editable
-            value={name}
+            value={`${name} profile`}
             placeholder="New score profile"
           />
         }
