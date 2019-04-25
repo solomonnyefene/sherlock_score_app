@@ -135,17 +135,17 @@ class Router extends Component {
         />
         <Route
           exact
-          path="/destinations"
+          path="/scores/:id/destinations"
           render={props => <Destinations {...props} {...routeProps} />}
         />
         <Route
           exact
-          path="/destinations/:provider/connect"
+          path="/scores/:id/destinations/:provider/connect"
           component={ConnectDestination}
         />
         <Route
           exact
-          path="/destinations/:provider/configure"
+          path="/scores/:id/destinations/:provider/configure"
           render={props => <ConfigureDestination {...props} {...routeProps} />}
         />
         <Route
