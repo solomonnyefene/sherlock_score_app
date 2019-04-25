@@ -102,7 +102,7 @@ class Edit extends Component {
         <Button
           varienty="outline"
           key="edit-score-cancel"
-          onClick={this.handleEditClick}
+          onClick={this.handleCancel}
           className={style.cancelButton}
         >
           Cancel
