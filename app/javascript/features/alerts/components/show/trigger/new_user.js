@@ -131,6 +131,7 @@ const NewUsers = ({ stepData }) => {
                 value={filterTypeObj}
                 onChange={setFilterType}
                 placeholder={null}
+                className={styles.selectScoreCondition}
               />
               <span> conditions</span>
             </div>

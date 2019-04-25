@@ -281,6 +281,7 @@ const Score = ({ stepData }) => {
             <div className={styles.line}>
               <span>If the {scope} matches </span>
               <Select
+                className={styles.selectScoreCondition}
                 options={filterTypeOptions}
                 value={filterTypeObj}
                 onChange={setFilterType}

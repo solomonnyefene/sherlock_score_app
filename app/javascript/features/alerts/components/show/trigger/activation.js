@@ -270,6 +270,7 @@ const Activation = ({ stepData, completeStep }) => {
                 value={filterTypeObj}
                 onChange={setFilterType}
                 placeholder={null}
+                className={styles.selectScoreCondition}
               />
               <span> conditions</span>
             </div>

@@ -9,7 +9,6 @@
 
   > div {
     margin: 0 10px;
-    min-width: 150px;
   }
 }
 
@@ -56,4 +55,8 @@
 
 .inputNumber {
   margin-left: 10px;
+}
+
+.selectScoreCondition > div {
+  width: 80px;
 }
