@@ -35,7 +35,7 @@ class Header extends Component {
     } = this.props;
 
     const id = scoresStore.currentScoreId;
-    const profilesActive = Boolean(pathname.match(/\/scores/));
+    const profilesActive = !pathname.match(/\/alerts/) && !pathname.includes('/destinations');
 
     const links = [
       {
@@ -44,7 +44,7 @@ class Header extends Component {
       },
       {
         name: 'Connections',
-        to: '/destinations',
+        to: `/scores/${id}/destinations`,
       },
     ];
 
