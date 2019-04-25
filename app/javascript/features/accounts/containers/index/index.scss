@@ -133,7 +133,6 @@
     width: calc(100% - 25vw);
     float: left;
     position: relative;
-    background: $appBackground;
     z-index: 10;
   }
   
@@ -153,4 +152,9 @@
     margin: 0 auto;
     display: block;
   }
+}
+
+.configureProfile {
+  min-height: initial;
+  color: $darkTextColor;
 }

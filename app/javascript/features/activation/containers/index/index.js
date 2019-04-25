@@ -30,28 +30,55 @@ export default class IndexContainer extends React.Component {
 
   constructor (props) {
     super(props);
-    const { scope } = props;
 
     this.state = {
       loading: true,
       isCreate: false,
+      scopeName: '',
       activationId: null,
-      scopeName: scope === 'group' ? 'account' : scope,
     };
-
-    this.loadActivations();
   };
 
-  loadActivations = () => {
+  componentDidMount() {
     const {
-      scopeName,
-    } = this.state;
+      scope,
+      registerSave,
+    } = this.props;
 
+    registerSave(this.persistActivation, scope);
+    this.handleScopeChange();
+  }
+
+  componentDidUpdate (prevProps) {
+    const {
+      scope,
+    } = this.props;
+
+    if (prevProps.scope !== scope) {
+      this.handleScopeChange();
+    }
+  }
+
+  handleScopeChange = () => {
+    const {
+      scope,
+    } = this.props;
+
+    const scopeName = scope === 'group' ? 'account' : scope;
+
+    this.setState({
+      scopeName,
+    });
+
+    this.loadActivations(scopeName);
+  };
+
+  loadActivations = scopeName => {
     const {
       activationsStore,
     } = this.props;
 
-    return activationsStore
+    activationsStore
       .activations
       .loadActivations()
       .then(response => {
@@ -133,10 +160,16 @@ export default class IndexContainer extends React.Component {
       },
     } = this.props;
 
-    return activations.delete(activationId);
+    return activationId
+      ? activations.delete(activationId)
+      : new Promise(resolve => resolve());
   };
 
   handlePersist = () => {
+    const {
+      scopeName,
+    } = this.state;
+
     const {
       history,
     } = this.props;
@@ -144,7 +177,7 @@ export default class IndexContainer extends React.Component {
     this.setState({ loading: true });
 
     return this.persistActivation()
-      .then(() => this.loadActivations())
+      .then(() => this.loadActivations(scopeName))
       .then(() => this.setState({ loading: false }))
       .then(() => history.goBack());
   };

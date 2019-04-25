@@ -40,7 +40,7 @@ module InternalSegmentTracker
     {
       type: 'group',
       userId: user_id,
-      groupId: group_id,
+      groupId: group_id.to_s,
       traits: traits
     }.compact
   end

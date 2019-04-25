@@ -13,7 +13,8 @@ export default class Select extends Component {
     onChange: PropTypes.func,
     onAction: PropTypes.func,
     valueClass: PropTypes.string,
-    containerClass: PropTypes.string
+    containerClass: PropTypes.string,
+    showDropdownArrow: PropTypes.bool,
   };
 
   static defaultProps = {
@@ -22,7 +23,8 @@ export default class Select extends Component {
     action: null,
     onChange: noop,
     valueClass: '',
-    containerClass: ''
+    containerClass: '',
+    showDropdownArrow: true,
   };
 
   constructor (props) {
@@ -55,12 +57,15 @@ export default class Select extends Component {
   };
 
   valueChanged (value) {
-    const { onChange } = this.props;
+    const {
+      onChange,
+    } = this.props;
 
     this.setState({
+      expanded: false,
       currentValue: value,
-      expanded: false
     });
+
     onChange(value.key || value);
   }
 
@@ -70,7 +75,17 @@ export default class Select extends Component {
   }
 
   render() {
-    const { options, containerClass, valueClass, action, dropdownLabel, checkable, dropdownHeader } = this.props;
+    const {
+      action,
+      options,
+      checkable,
+      valueClass,
+      containerClass,
+      dropdownLabel,
+      dropdownHeader,
+      showDropdownArrow,
+    } = this.props;
+
     const { currentValue, expanded } = this.state;
 
     const dropdownClasses = classNames(styles.dropdown, {
@@ -90,7 +105,7 @@ export default class Select extends Component {
           onClick={() => this.setState({ expanded: !expanded })}
         >
           <span>{ dropdownLabel || currentValue && currentValue.name }</span>
-          <MaterialIcon icon="arrow_drop_down" size={22} />
+          { showDropdownArrow && <MaterialIcon icon="arrow_drop_down" size={22} /> }
         </div>
         <div className={dropdownClasses}>
         {dropdownHeader && <div className={styles.dropdownHeader}>{dropdownHeader}</div>}

@@ -3,14 +3,14 @@
 @import '../../lib/ui_common/z_indices.scss';
 
 // Sizes
-$_minimalSize: 14px;
+$_minimalSize: 10px;
 $_smallSize: 24px;
 $_largeSize: 40px;
 
 $_arrowSize: 5px;
 $_arrowOffset: -$_arrowSize * 2;
 
-.button {
+.tooltipButton {
   position: relative;
   border: 0;
   outline: none;

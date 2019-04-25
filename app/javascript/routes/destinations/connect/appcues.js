@@ -33,14 +33,17 @@ export default class ConnectAppcues extends Component {
   render() {
     const { accountId } = this.state
     const {
-      provider
+      provider,
+      scoresStore: {
+        currentScoreId,
+      },
     } = this.props
 
     const { readableName, description } = allProviders.find(p => p.name === provider)
 
     return (
       <div>
-        <Heading><Link to="/destinations">Connections</Link> / Connect to { readableName }</Heading>
+        <Heading><Link to={`/scores/${currentScoreId}/destinations`}>Connections</Link> / Connect to { readableName }</Heading>
         <div className={ styles.content }>
           <div className={ styles.card }>
             <span className={ styles.description }>

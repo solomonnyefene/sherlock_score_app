@@ -1,11 +1,9 @@
 @import '../lib/ui_common/score_theme.scss';
 
-.dropdown {
-  height: 50px;
-
-  :global(.popup-container.blue.min) {
-    margin: -20px 0 0 -60px;
-  }
+.container {
+  height: 66px;
+  display: flex;
+  align-items: center;
 }
 
 .button {
@@ -14,10 +12,10 @@
   }
 
   .buttonName {
+    color: $white;
     vertical-align: top;
     padding-top: 10px;
     display: inline-block;
-    color: $darkTextColor;
   }
 }
 

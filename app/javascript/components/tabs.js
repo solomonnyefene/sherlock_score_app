@@ -2,6 +2,7 @@ import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import { findWhere } from 'underscore';
 import classNames from 'classnames';
+import remove from 'lodash/remove';
 
 import styles from './tabs.scss';
 
@@ -10,8 +11,10 @@ class Tabs extends Component {
     tabs: PropTypes.array.isRequired
   };
 
-  constructor ({ tabs: [activeTab = {}] }) {
+  constructor ({ tabs, activeIndex }) {
     super();
+
+    const activeTab = (activeIndex ? tabs[activeIndex] : tabs[0]) || {};
 
     this.state = {
       activeTab: activeTab.key
@@ -40,14 +43,26 @@ class Tabs extends Component {
     );
   }
 
+  renderTabs = tabs => {
+    return Boolean(tabs.length) && (
+      <span>
+        {tabs.map(tab => this._renderTab(tab))}
+      </span>
+    )
+  };
+
   render () {
     const { tabs } = this.props;
     const activeTab = this._getActiveTab();
 
+    const leftTabs = [...tabs];
+    const rightTabs = remove(leftTabs, { side: 'right' });
+
     return (
       <div>
         <div className={styles.tabs}>
-          {tabs.map(tab => this._renderTab(tab))}
+          { this.renderTabs(leftTabs) }
+          { this.renderTabs(rightTabs) }
         </div>
         <div>
           {activeTab.render()}

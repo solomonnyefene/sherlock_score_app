@@ -2,7 +2,7 @@
 
 .container {
   position: relative;
-  background: $blueSherlock;
+  background: #EFEFEF;
   text-align: center;
 }
 
@@ -12,7 +12,12 @@
   word-break: break-word;
 
   h1 {
+    color: $black;
     line-height: 26px;
+  }
+
+  h2 {
+    color: $black;
   }
 }
 
@@ -29,5 +34,5 @@
   position: absolute;
   right: -15px;
   top: 15px;
-  color: white;
+  color: $black;
 }

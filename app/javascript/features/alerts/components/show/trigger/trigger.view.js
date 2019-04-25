@@ -1,7 +1,6 @@
 import React from "react";
 import Select from "react-select";
 import { getIcon } from "../../../util";
-import triggerService from "./trigger.service";
 import { injectStores } from "lib/stores";
 import { IconText } from "components/new_table/cells";
 import {
@@ -15,7 +14,11 @@ import {
 import Segment from "./segment";
 import * as Triggers from './';
 import Custom from './custom';
+import Score from './score';
+import NewUsers from './new_users';
 import styles from "./trigger.view.scss";
+import Activation from "./activation";
+import { LABEL_TRIGGER_TYPES } from 'features/alerts/constants';
 
 const Trigger = ({ stepData, stepProgress, scoresStore, isEdit }) => {
   const isFlowDone = (flow = stepData.value.key) => {
@@ -30,7 +33,7 @@ const Trigger = ({ stepData, stepProgress, scoresStore, isEdit }) => {
       key: newFlow
     };
     stepData.setValue(newStepData);
-    stepProgress.setValue(isFlowDone(newFlow) && newStepData.scoreProfile);
+    stepProgress.setValue(isFlowDone(newFlow) && !!newStepData.scoreProfile);
   };
 
   const updateScoreProfile = newScoreProfile => {
@@ -61,19 +64,10 @@ const Trigger = ({ stepData, stepProgress, scoresStore, isEdit }) => {
     label: score.name
   }));
 
-  if (!isEdit) {
-    // triggerService[stepData.value.key](stepData, stepProgress);
-  }
-
-  const label = {
-    segment: 'Entering a segment',
-    custom: 'Custom alert',
-  };
-
   const preview = (
     <div>
       <IconText
-        text={label[stepData.value.key]}
+        text={LABEL_TRIGGER_TYPES[stepData.value.key]}
         icon={<getIcon.Component type={stepData.value.key} />}
       />
     </div>
@@ -81,44 +75,40 @@ const Trigger = ({ stepData, stepProgress, scoresStore, isEdit }) => {
 
   const stepFlowSwitch = [
     {
-      flow: "segment",
-      title: "Entering a segment",
-      description: "Users or accounts",
-      icon: <getIcon.Component type="segment" size="lg" />,
-      children: (
-        <Segment stepData={stepData} completeStep={handleStepCompleted} />
-      )
-    },
-    {
-      flow: "custom",
-      title: "Custom alert",
-      description: "Users or accounts",
-      icon: <getIcon.Component type="custom" size="lg" />,
-      children: <Custom stepData={stepData} completeStep={handleStepCompleted} />,
-    },
-    {
       flow: "score",
       title: "Score changes",
-      description: "Users or accounts",
       icon: <getIcon.Component type="score" size="lg" />,
-      children: "Score",
-      comingSoon: true
+      children: <Score stepData={stepData} />,
     },
     {
       flow: "new_users",
       title: "New users",
-      description: "Users or accounts",
       icon: <getIcon.Component type="new_users" size="lg" />,
-      children: "New users",
-      comingSoon: true
+      children: <NewUsers stepData={stepData} />,
     },
     {
-      flow: "activation",
+      flow: "activation_rate",
       title: "Activation changes",
-      description: "Users or accounts",
-      icon: <getIcon.Component type="activation" size="lg" />,
-      children: "Activation changes",
-      comingSoon: true
+      icon: <getIcon.Component type="activation_rate" size="lg" />,
+      children: (
+        <Activation stepData={stepData} completeStep={handleStepCompleted} />
+      ),
+    },
+    {
+      flow: "segment",
+      title: "Entering a segment",
+      icon: <getIcon.Component type="segment" size="lg" />,
+      children: (
+        <Segment stepData={stepData} completeStep={handleStepCompleted} />
+      ),
+    },
+    {
+      flow: "custom",
+      title: "Custom alert",
+      icon: <getIcon.Component type="custom" size="lg" />,
+      children: (
+        <Custom stepData={stepData} completeStep={handleStepCompleted} />
+      ),
     },
   ];
 

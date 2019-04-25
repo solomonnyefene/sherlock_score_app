@@ -1,22 +1,24 @@
 @import '../lib/ui_common/score_theme.scss';
 
 .tabs {
-  text-align: left;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
   text-transform: uppercase;
   font-size: 14px;
-  padding: 20px 25px;
-  margin-bottom: 45px;
+  padding: 15px 0;
+  margin-bottom: 40px;
   border-bottom: 1px solid $borderColor;
 
   a {
     color: $lightTextColor;
-    margin-right: 15px;
+    margin: 15px;
     cursor: pointer;
   }
 
   a.active {
-    color: $linkColor;
-    padding-bottom: 15px;
-    border-bottom: 5px solid $linkColor;
+    color: $newBlue;
+    padding-bottom: 10px;
+    border-bottom: 5px solid $newBlue;
   }
 }

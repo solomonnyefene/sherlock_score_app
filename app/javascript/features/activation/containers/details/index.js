@@ -135,7 +135,9 @@ export default class DetailsContainer extends React.Component {
       },
     } = this.props;
 
-    history.push(`/scores/${currentScoreId}/${scopeName}s/activation`);
+    history.push(`/scores/${currentScoreId}/edit`, {
+      openActivationTab: scopeName,
+    });
   };
 
   render() {

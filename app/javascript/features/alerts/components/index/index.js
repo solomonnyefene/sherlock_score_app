@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Fragment } from 'react';
 import PropTypes from 'prop-types';
 import { observer } from 'mobx-react';
 import { withRouter } from 'react-router-dom';
@@ -11,23 +11,7 @@ import Button from 'components/button_with_icon';
 import PageTitle from 'components/page_title';
 import PageHeader from 'components/page_header';
 import AlertsTable from 'features/alerts/containers/index/alerts_table';
-
-const getTriggerLabel = type => {
-  switch (type) {
-    case 'segment':
-      return 'Entering a segment';
-    case 'score':
-      return 'Score changes';
-    case 'new_users':
-      return 'New users';
-    case 'activation':
-      return 'Activation changes';
-    case 'custom':
-      return 'Custom';
-    default:
-      return '';
-  }
-};
+import { LABEL_TRIGGER_TYPES } from 'features/alerts/constants';
 
 @withRouter
 @observer
@@ -72,7 +56,7 @@ class Index extends React.Component {
         },
         trigger: {
           type,
-          label: getTriggerLabel(type),
+          label: LABEL_TRIGGER_TYPES[type],
         },
         frequency: {
           type: frequency,
@@ -101,8 +85,9 @@ class Index extends React.Component {
     } = this.props;
 
     return (
-      <div className={styles.container}>
+      <Fragment>
         <PageHeader
+          box
           title={
             <PageTitle value="Alerts" />
           }
@@ -110,7 +95,7 @@ class Index extends React.Component {
             this.renderNewButton(),
           ]}
         />
-        <div className={styles.content}>
+        <div className={styles.container}>
           <Card className={styles.tableCard}>
             {alerts.length ? (
               <AlertsTable
@@ -132,7 +117,7 @@ class Index extends React.Component {
             )}
           </Card>
         </div>
-      </div>
+      </Fragment>
     );
   }
 }

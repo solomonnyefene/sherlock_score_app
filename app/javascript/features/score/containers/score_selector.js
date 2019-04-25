@@ -32,7 +32,11 @@ class ScoreSelectorContainer extends Component {
   };
 
   render () {
-    const { scoresStore, history } = this.props;
+    const {
+      active,
+      scoresStore,
+    } = this.props;
+
     const scores = scoresStore.scores.items;
     const score = scoresStore.currentScore;
     const options = scores.map(score => ({ key: score.id, name: score.name }));
@@ -46,6 +50,7 @@ class ScoreSelectorContainer extends Component {
 
     return (
       <ScoreSelector
+        active={active}
         options={options}
         onChange={newId => this._handleChange(newId)}
         value={score.id}

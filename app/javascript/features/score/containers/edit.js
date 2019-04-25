@@ -1,10 +1,12 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
-import { noop } from 'lodash';
-import { toJS } from 'mobx';
 import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import { withRouter } from 'react-router-dom';
 import { injectStores } from 'lib/stores';
+import noop from 'lodash/noop';
+import forOwn from 'lodash/forOwn';
+import isFunction from 'lodash/isFunction';
+
 import Edit from 'features/score/components/edit';
 
 const GENERAL_ERROR = 'There was a problem updating your score.';
@@ -31,6 +33,7 @@ class EditContainer extends Component {
   state = {
     loading: false,
     error: null,
+    activationPersistance: {},
   };
 
   componentDidMount () {
@@ -52,6 +55,15 @@ class EditContainer extends Component {
       })
     });
   }
+
+  registerActivationPersist = (fn, key) => {
+    this.setState(({ activationPersistance }) => ({
+      activationPersistance: {
+        ...activationPersistance,
+        [key]: fn,
+      },
+    }));
+  };
 
   _handleCancel = () => {
     this._handleChange(score => score.load());
@@ -76,19 +88,34 @@ class EditContainer extends Component {
   };
 
   _handleSave = () => {
-    this._handleChange(score => {
-      score.cullUnweighted();
+    const {
+      activationPersistance,
+    } = this.state;
 
-      if (score.isValid) {
-        return score.update({
-          name: score.name,
-          config: score.config,
-          filter: score.globalFilter ? score.globalFilter.toObject : score.filter
-        });
-      } else {
-        return Promise.reject(score.errorMessage);
+    const promises = [];
+
+    forOwn(activationPersistance, fn => {
+      if (isFunction(fn)) {
+        promises.push(fn());
       }
     });
+
+    return Promise.all(promises)
+      .then(() => {
+        this._handleChange(score => {
+          score.cullUnweighted();
+    
+          if (score.isValid) {
+            return score.update({
+              name: score.name,
+              config: score.config,
+              filter: score.globalFilter ? score.globalFilter.toObject : score.filter
+            });
+          } else {
+            return Promise.reject(score.errorMessage);
+          }
+        });
+      });
   };
 
   _handleChange = callback => {
@@ -122,6 +149,14 @@ class EditContainer extends Component {
       return null;
     }
 
+    const {
+      location: {
+        state: {
+          openActivationTab = null,
+        } = {},
+      },
+    } = history;
+
     return (
       <Edit
         name={score.name}
@@ -133,6 +168,8 @@ class EditContainer extends Component {
         error={error}
         score={score}
         product={product}
+        openActivationTab={openActivationTab}
+        registerActivationPersist={this.registerActivationPersist}
       />
     );
   }
