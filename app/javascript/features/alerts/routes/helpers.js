@@ -5,7 +5,7 @@ export const alertsPath = (id = '') => (
 );
 
 export const activationsCreate = (score_id) =>
-  `/scores/${score_id}/users/activation`;
+  `/scores/${score_id}/edit`;
 
 export const alertsPreviewPath = () => (
   `/app/products/${currentProductStore.id}/alerts/preview`

@@ -1,5 +1,7 @@
 import React, { Fragment } from "react";
+import { Link } from 'react-router-dom';
 import Select from "react-select";
+import safeGet from 'lodash/get';
 import isNil from "lodash/isNil";
 import Segment from "features/segments/stores/models/segment";
 import {
@@ -210,11 +212,16 @@ const Activation = ({ stepData, completeStep }) => {
   const RedirectToCreateActivations = () => {
     completeStep(true);
 
+    const scope = safeGet(stepData.value, 'activation.scope.label', null);
+
     return (
       <div>
-        <a href={activationsCreate(score_id)}>
+        <Link to={{
+          pathname: activationsCreate(score_id),
+          state: { openActivationTab: scope },
+        }}>
           Activation is required, please create here
-        </a>
+        </Link>
       </div>
     );
   }
