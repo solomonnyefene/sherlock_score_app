@@ -80,6 +80,9 @@ export default class ActivityIndexContainer extends React.Component {
     const {
       scoresStore: {
         currentScoreId,
+        currentScore: {
+          name,
+        },
       },
     } = this.props;
 
@@ -89,7 +92,7 @@ export default class ActivityIndexContainer extends React.Component {
           box
           showNavigation
           scoreId={currentScoreId}
-          title={<PageTitle value="Activity" />}
+          title={<PageTitle value={`${name} profile`} />}
           actions={this.getHeaderActions()}
         />
         <div className={styles.container}>

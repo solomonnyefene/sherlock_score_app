@@ -286,6 +286,7 @@ class Index extends React.Component {
       selectedSegmentId,
       hasActivation,
       scoreId,
+      scoreName,
     } = this.props;    
 
     return (
@@ -294,7 +295,7 @@ class Index extends React.Component {
           box
           showNavigation
           scoreId={scoreId}
-          title={<PageTitle value="Users" />}
+          title={<PageTitle value={`${scoreName} profile`} />}
           actions={this.getHeaderActions()}
         />
         <div className={styles.container}>

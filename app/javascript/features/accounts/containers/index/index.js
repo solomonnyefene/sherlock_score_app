@@ -403,6 +403,9 @@ class Accounts extends React.Component {
       activationsStore,
       scoresStore: {
         currentScoreId,
+        currentScore: {
+          name,
+        },
       },
     } = this.props;
 
@@ -433,7 +436,7 @@ class Accounts extends React.Component {
         box
         showNavigation
         scoreId={currentScoreId}
-        title={<PageTitle value="Accounts" />}
+        title={<PageTitle value={`${name} profile`} />}
         actions={headerActions}
       />
     );

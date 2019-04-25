@@ -152,6 +152,9 @@ class Users extends React.Component {
       activationsStore,
       scoresStore: {
         currentScoreId,
+        currentScore: {
+          name,
+        },
       },
     } = this.props;
 
@@ -176,6 +179,7 @@ class Users extends React.Component {
         by={by}
         hasActivation={hasActivation}
         scoreId={currentScoreId}
+        scoreName={name}
       />
     );
   }
