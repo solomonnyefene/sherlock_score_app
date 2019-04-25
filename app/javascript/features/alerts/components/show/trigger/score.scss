@@ -5,7 +5,6 @@
 
   > div {
     margin: 0 10px;
-    min-width: 150px;
   }
 }
 
@@ -52,7 +51,20 @@
 }
 
 .inputNumber {
-  margin-left: 10px;
+  margin: 0 10px;
   width: 50px;
   text-align: center;
+}
+
+.selectScope > div {
+  width: 120px;
+  margin: 0;
+}
+
+.selectScoreCompare > div {
+  width: 210px;
+}
+
+.selectScoreType > div {
+  width: 150px;
 }

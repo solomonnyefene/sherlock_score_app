@@ -232,6 +232,7 @@ const Activation = ({ stepData, completeStep }) => {
             value={scopeObj}
             onChange={setScope}
             placeholder={null}
+            className={styles.selectScope}
           />
           {!createActivation && (
             <Fragment>
