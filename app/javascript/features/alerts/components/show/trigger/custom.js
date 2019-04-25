@@ -128,6 +128,7 @@ const Custom = ({ stepData, completeStep }) => {
             value={filterScope}
             onChange={setScope}
             placeholder={null}
+            className={styles.selectScope}
           />
           <span> matches </span>
           <Select
@@ -135,6 +136,7 @@ const Custom = ({ stepData, completeStep }) => {
             value={filterType}
             onChange={setType}
             placeholder={null}
+            className={styles.selectScoreCondition}
           />
           <span> conditions</span>
         </div>

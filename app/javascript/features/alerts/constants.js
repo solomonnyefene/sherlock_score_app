@@ -3,5 +3,5 @@ export const LABEL_TRIGGER_TYPES = {
   custom: "Custom alert",
   score: "Score changes",
   activation_rate: "Activation changes",
-  new_users: "New users",
+  new_user: "New users",
 };
