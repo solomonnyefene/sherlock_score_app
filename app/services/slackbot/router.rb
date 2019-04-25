@@ -37,10 +37,6 @@ module Slackbot
       elsif command.args.first == 'account'
         { controller: 'Slackbot::Controllers::AccountsController', action: 'show' }
 
-      # /sherlock segment
-      elsif command.args == %w[segment]
-        { controller: 'Slackbot::Controllers::HelpController', action: 'segments_topic' }
-
       # /sherlock top users
       elsif command.args == %w[top users]
         { controller: 'Slackbot::Controllers::UsersController', action: 'top' }
@@ -48,14 +44,6 @@ module Slackbot
       # /sherlock top accounts
       elsif command.args == %w[top accounts]
         { controller: 'Slackbot::Controllers::AccountsController', action: 'top' }
-
-      # /sherlock segments new
-      elsif command.args == %w[segments new]
-        { controller: 'Slackbot::Controllers::SegmentEntrantsController', action: 'index' }
-
-      # /sherlock segments summary
-      elsif command.args == %w[segments summary]
-        { controller: 'Slackbot::Controllers::SegmentEntrantsController', action: 'summary' }
 
       else
         default
@@ -65,10 +53,6 @@ module Slackbot
     def self.match_webhooks(message)
       if message.callback_id == 'help_topic'
         { controller: 'Slackbot::Controllers::HelpController', action: 'topic' }
-      elsif message.callback_id == 'segment_entrants_index'
-        { controller: 'Slackbot::Controllers::SegmentEntrantsController', action: 'index' }
-      elsif message.callback_id == 'segment_entrants_show'
-        { controller: 'Slackbot::Controllers::SegmentEntrantsController', action: 'show' }
       else
         default
       end

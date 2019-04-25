@@ -10,8 +10,7 @@ module Slackbot
               name: 'topic',
               options: [
                 { text: 'Users', value: 'users' },
-                { text: 'Accounts', value: 'accounts' },
-                { text: 'Segments', value: 'segments' },
+                { text: 'Accounts', value: 'accounts' }
               ]
             )
           ]
@@ -24,8 +23,6 @@ module Slackbot
           users_topic
         when :accounts
           accounts_topic
-        when :segments
-          segments_topic
         else
           topics
         end
@@ -40,12 +37,6 @@ module Slackbot
       def accounts_topic
         render(
           text: 'See your top accounts by running `/sherlock top accounts`, or search for an individual account using part of their account name by running `/sherlock account watson media ltd`.',
-        )
-      end
-
-      def segments_topic
-        render(
-          text: 'See new segment entrants by running `/sherlock segments new`.',
         )
       end
 
