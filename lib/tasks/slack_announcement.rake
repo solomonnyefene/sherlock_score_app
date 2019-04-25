@@ -4,15 +4,15 @@ namespace :slack_announcement do
     ANNOUNCEMENTS = [
       [
         ">>>“I am the most incurably lazy devil that ever stood in shoe leather.”\n― Sherlock Holmes, _A Study in Scarlet_",
-        "Feeling lazy? Lucky for you, Alerts are here! <https://app.sherlockscore.com/alerts|Set them up now> and get information delivered to you right in Slack. :sparkles:"
+        "Feeling lazy? Lucky for you, Alerts are here! <https://www.sherlockscore.com/product-engagement-alerts/|Learn how to get product engagement insights delivered to you right in Slack> :sparkles:"
       ],
       [
         ">>>“My mind rebels at stagnation, give me problems, give me work!”\n― Sherlock Holmes, _The Sign of Four_",
-        "<https://app.sherlockscore.com/alerts|Set up Sherlock Alerts> and get to work! :muscle: These realtime insights come to you in Slack so you can focus on the business of doing business."
+        "<https://www.sherlockscore.com/product-engagement-alerts/|Learn how Sherlock Alerts can help you get to work!> :muscle: These realtime insights come to you in Slack so you can focus on the business of doing business."
       ],
       [
         ">>>“How often have I said to you that when you have eliminated the impossible, whatever remains, however improbable, must be the truth?”\n― Sherlock Holmes, _The Sign of Four_",
-        "Get to the truth of the matter with our newest feature, Sherlock Alerts. <https://app.sherlockscore.com/alerts|Set up these fully customizable alerts> to get realtime insights delivered to your team right here in Slack. It’s elementary!"
+        "Get to the truth of the matter with our newest feature, Sherlock Alerts. <https://www.sherlockscore.com/product-engagement-alerts/|Learn more about these fully customizable alerts,> which will send realtime product engagement insights to your team right here in Slack. It’s elementary!"
       ],
     ]
 
