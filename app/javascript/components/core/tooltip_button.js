@@ -28,7 +28,7 @@ const TooltipButton = ({
 }) => {
 
   const classes = classNames(
-    styles.button,
+    styles.tooltipButton,
     styles[shape],
     styles[size],
     styles[theme],

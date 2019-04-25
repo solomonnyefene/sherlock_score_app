@@ -1,10 +1,9 @@
 @import '../../../lib/ui_common/score_theme';
 
 .container {
-  padding: 10px 0;
   flex: 1;
+  padding: 10px 0;
   transition: transform 100ms ease-in-out;
-  overflow: scroll;
 }
 
 .searchbox {
@@ -58,14 +57,14 @@
     }
 
     .weighted {
-      background-color: $primaryButton;
+      background-color: $newBlue;
     }
   }
 }
 
 .weighted {
-  color: $primaryButton;
-  border: 1px solid $primaryButton;
+  color: $newBlue;
+  border: 1px solid $newBlue;
 }
 
 .disabled {

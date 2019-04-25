@@ -29,11 +29,6 @@ module Fixtures
       self
     end
 
-    def previous_segment(profile, segment_id)
-      @factory.insert(:segment_previous_groups, {group_id: @id, segment_id: segment_id, profile_id: @factory.profile(profile).id})
-      self
-    end
-
     def calculations(profile, **calculations)
       if calculations[:last_seen]
         # for convenience, let last_seen be a relative offset to today

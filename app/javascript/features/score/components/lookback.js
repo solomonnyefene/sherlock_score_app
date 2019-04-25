@@ -2,7 +2,6 @@ import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import { observer } from 'mobx-react';
 import { noop } from 'lodash';
-import classNames from 'classnames';
 
 import Select from 'components/core/select';
 import TooltipButton from 'components/core/tooltip_button';
@@ -33,11 +32,11 @@ class Lookback extends Component {
     return (
       <div className={styles.container}>
         <Select
-          options={options}
-          containerClass={styles.lookbackContainer}
-          className={classNames(styles.lookback, 'select-container')}
-          onChange={({ key }) => onChange(key)}
           value={value}
+          options={options}
+          className="select-container"
+          containerClass={styles.lookbackContainer}
+          onChange={({ key }) => onChange(key)}
         />
         <span className={styles.label}>day engagement score</span>
         { tooltip && (
@@ -48,7 +47,7 @@ class Lookback extends Component {
               placement="below-left"
               title={tooltip}
             >
-              ?
+              <div className={styles.tooltipContent}>?</div>
             </TooltipButton>
           </span>
         )}

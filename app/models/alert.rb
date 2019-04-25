@@ -204,9 +204,9 @@ class Alert < ApplicationRecord
       elsif filter.is_a?(FilterTree::ScoreTrendFilter) && filter.comparison_mode != 'greater_than_or_equal_to'
         errors.add(:score_filter, 'is invalid: score_trend comparison mode must be greater_than_or_equal_to')
       elsif filter.is_a?(FilterTree::ScoreFilter) &&
-          filter.comparison_mode != 'greater_than_or_equal_to' &&
-          filter.comparison_mode != 'less_than_or_equal_to'
-        errors.add(:score_filter, 'is invalid: score comparison mode must be greater_than_or_equal_to')
+          filter.comparison_mode != 'greater_than' &&
+          filter.comparison_mode != 'less_than'
+        errors.add(:score_filter, 'is invalid: score comparison mode must be greater_than or less_than')
       end
     end
 

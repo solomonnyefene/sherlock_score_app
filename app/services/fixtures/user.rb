@@ -71,11 +71,6 @@ module Fixtures
       self
     end
 
-    def previous_segment(profile, segment_id)
-      @factory.insert(:segment_previous_users, {user_id: @id, segment_id: segment_id, profile_id: @factory.profile(profile).id})
-      self
-    end
-
     def group(group)
       @factory.insert(:user_groups, {user_id: @id, group_id: @factory.group(group).id})
       self

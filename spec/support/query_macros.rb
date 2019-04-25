@@ -20,15 +20,12 @@ module QueryMacros
     group_blacklist
     group_calculations
     group_calculations_over_time
-    group_segment_history
     group_trait_values
     group_traits
     groups
     profile_users
     segment_current_groups
     segment_current_users
-    segment_previous_groups
-    segment_previous_users
     trait_values
     user_blacklist
     user_calculations
@@ -36,7 +33,6 @@ module QueryMacros
     user_event_counts_all_time
     user_event_counts_by_day
     user_groups
-    user_segment_history
     user_trait_values
     user_traits
     users

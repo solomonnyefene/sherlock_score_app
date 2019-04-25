@@ -53,30 +53,6 @@ class Segment < ApplicationRecord
     )
   end
 
-  def history(query, timeframe, coalesce: true, leeway: 600)
-    scope = user_scoped? ? :user : :group
-
-    now = ActiveSupport::TimeZone.new(product.timezone).now
-    start_time, end_time = if timeframe == :yesterday
-                             [
-                               now.yesterday.beginning_of_day,
-                               now.beginning_of_day
-                             ]
-                           else
-                             raise NotImplementedError, "unsupported timeframe: #{timeframe}"
-                           end
-
-    query.misc.segment_history(
-      scope: scope,
-      profile_id: score.id,
-      segment_id: id,
-      start_timestamp: start_time.to_i,
-      end_timestamp: end_time.to_i,
-      coalesce: coalesce,
-      leeway: leeway
-    )
-  end
-
   def self.enrich_with_reporting_db_segments(reporting_db_segments)
     all.map do |app_segment|
       reporting_db_segment = reporting_db_segments[app_segment.id]

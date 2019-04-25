@@ -1,6 +1,11 @@
 import React from 'react';
+import { injectStores } from 'lib/stores';
+import { withRouter } from 'react-router-dom';
 
-import Heading from 'components/layout/heading';
+import GlobalSearch from 'features/global_search/containers/index';
+import PageTitle from 'components/page_title';
+import PageHeader from 'components/page_header';
+import Button from 'components/button_with_icon';
 import Select from 'components/km_select';
 import Index from 'features/activity/components/index/index';
 import styles from './index.scss';
@@ -20,11 +25,47 @@ const SCOPE_OPTIONS = [
   { name: 'Non-scored events', key: 'nonscored' },
 ];
 
+const stores = {
+  scoresStore: 'scoresStore',
+};
 
+@withRouter
+@injectStores(stores)
 export default class ActivityIndexContainer extends React.Component {
   state = {
     scope: 'scored',
     lookback: 7
+  };
+
+  getHeaderActions = () => {
+    const {
+      product,
+    } = this.props;
+
+    return [
+      <GlobalSearch key="activity-global-search" product={product} />,
+      (
+        <Button
+          varienty="outline"
+          key="activity-edit-score"
+          onClick={this.handleEditClick}
+          className={styles.configureProfile}
+        >
+          Configure profile
+        </Button>
+      ),
+    ];
+  };
+
+  handleEditClick = () => {
+    const {
+      history,
+      scoresStore: {
+        currentScoreId,
+      },
+    } = this.props;
+
+    return history.push(`/scores/${currentScoreId}/edit`);
   };
 
   onLookbackChange = ({ key }) => {
@@ -36,9 +77,24 @@ export default class ActivityIndexContainer extends React.Component {
   };
 
   render() {
+    const {
+      scoresStore: {
+        currentScoreId,
+        currentScore: {
+          name,
+        },
+      },
+    } = this.props;
+
     return (
       <div>
-        <Heading>Activity</Heading>
+        <PageHeader
+          box
+          showNavigation
+          scoreId={currentScoreId}
+          title={<PageTitle value={`${name} profile`} />}
+          actions={this.getHeaderActions()}
+        />
         <div className={styles.container}>
           <div className={styles.tableContainer}>
             <h1 className={styles.selectContainer}>

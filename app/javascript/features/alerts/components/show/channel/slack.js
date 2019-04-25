@@ -8,7 +8,10 @@ import channelService from './channel.service';
 
 const Loading = () => (
   <Section>
-    <SectionTitle>Loading...</SectionTitle>
+    <SectionTitle>Select a Slack channel</SectionTitle>
+    <SectionContent>
+      <Select className={styles.select} placeholder="Loading..." />
+    </SectionContent>
   </Section>
 );
 
@@ -27,11 +30,11 @@ const ChannelSelector = ({ stepData, stepProgress }) => {
   const slack = channelService[stepData.value.key](stepData, stepProgress)
 
   if (slack.isError) {
-    return <MissingSlackIntegration />
+    return <MissingSlackIntegration />;
   }
 
   if (slack.isLoading || slack.isEmpty) {
-    return 'Loading...'
+    return <Loading />;
   }
 
   return (

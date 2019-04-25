@@ -3,9 +3,9 @@ const success = notification => res => {
   return res;
 };
 
-const error = notification => res => {
-  notification.error("Error unknown, please try again!");
-  return res;
+const error = notification => err => {
+  notification.error(err.message || "Error unknown, please try again!");
+  return err;
 };
 
 export default {
