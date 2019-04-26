@@ -51,7 +51,7 @@ class Event extends Component {
             data-for={name}
             className={cx(styles.badge, { [styles.weighted]: weighted })}
           >
-            { numeral(count).format('0 a') }
+            { numeral(count).format('0a') }
           </div>
           <ReactTooltip
             id={name}
