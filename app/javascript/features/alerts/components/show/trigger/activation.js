@@ -50,12 +50,12 @@ export const mapToRequest = trigger => {
     {
       key: 'activation_filter',
       message: 'Please input amount comparison',
-      validate: filter => filter && (filter.comparison_string !== undefined)
+      validate: (filter = {}) => isNaN(filter.comparison_string) || !isNumber(filter.comparison_string)
     },
     {
       key: 'custom_filter',
       message: 'Missing conditions for filter alert',
-      validate: filter => filter && !(filter.operands || []).length,
+      validate: (filter = { operands: []}) => filter !== null && !filter.operands.length,
     },
   ];
 

@@ -2,6 +2,8 @@ import React from "react";
 import Select from "react-select";
 import isNil from "lodash/isNil";
 import Segment from "features/segments/stores/models/segment";
+import isNumber from 'lodash/isNumber'
+import isEmpty from 'lodash/isEmpty'
 import {
   Section,
   SectionTitle,
@@ -67,12 +69,12 @@ export const mapToRequest = (trigger) => {
     {
       key: 'score_filter',
       message: 'Please input amount comparison',
-      validate: filter => filter && (filter.comparison_string !== undefined)
+      validate: (filter = {}) => isNaN(filter.comparison_string) || !isNumber(filter.comparison_string)
     },
     {
       key: 'custom_filter',
       message: 'Missing conditions for custom alert',
-      validate: filter => !filter.operands.length,
+      validate: (filter = { operands: []}) => filter !== null && !filter.operands.length,
     },
   ];
 
