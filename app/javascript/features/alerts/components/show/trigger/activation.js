@@ -42,9 +42,24 @@ export const mapToRequest = trigger => {
     },
   };
 
-  // TODO validate
+  const customSchemaValidate = [
+    {
+      key: 'activation_id',
+      message: 'Please create a activation',
+    },
+    {
+      key: 'activation_filter',
+      message: 'Please input amount comparison',
+      validate: filter => filter && (filter.comparison_string !== undefined)
+    },
+    {
+      key: 'custom_filter',
+      message: 'Missing conditions for filter alert',
+      validate: filter => filter && !(filter.operands || []).length,
+    },
+  ];
 
-  return triggerObj;
+  return isValid(customSchemaValidate, triggerObj);
 };
 
 export const isDone = trigger => {

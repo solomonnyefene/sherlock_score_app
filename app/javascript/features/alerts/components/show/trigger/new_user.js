@@ -29,7 +29,23 @@ export const mapToRequest = (trigger) => {
     },
   };
 
-  return triggerObj;
+  const customSchemaValidate = [
+    {
+      key: 'scope',
+      message: 'Please select a scope type',
+    },
+    {
+      key: 'new_user_action',
+      message: 'Please select action',
+    },
+    {
+      key: 'custom_filter',
+      message: 'Missing conditions for custom alert',
+      validate: filter => !filter.operands.length,
+    },
+  ];
+
+  return isValid(customSchemaValidate, triggerObj);
 };
 
 export const isDone = () => true;

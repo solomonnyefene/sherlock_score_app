@@ -59,9 +59,24 @@ export const mapToRequest = (trigger) => {
     },
   };
 
-  // TODO validate
+  const scoreSchemaValidate = [
+    {
+      key: 'scope',
+      message: 'Please select a scope type',
+    },
+    {
+      key: 'score_filter',
+      message: 'Please input amount comparison',
+      validate: filter => filter && (filter.comparison_string !== undefined)
+    },
+    {
+      key: 'custom_filter',
+      message: 'Missing conditions for custom alert',
+      validate: filter => !filter.operands.length,
+    },
+  ];
 
-  return triggerObj;
+  return isValid(scoreSchemaValidate, triggerObj);
 };
 
 export const isDone = trigger => {
