@@ -53,6 +53,7 @@ module Query
           last_seen: false,
           avg_overall_adoption_rate: false,
           avg_adoption_rate: false,
+          avg_activation_rate: false,
         }
       }
     end
@@ -107,6 +108,8 @@ module Query
         )
       end
 
+      select << avg('activation_rate', as: 'avg_activation_rate') if include?(:avg_activation_rate)
+
       select
     end
 
@@ -139,7 +142,8 @@ module Query
           new: include?(:new_users),
           overall_scored_events: include?(:avg_unique_events, :avg_overall_adoption_rate),
           recently_scored_events: include?(:avg_adoption_rate),
-          scoring_profile_events: include?(:avg_adoption_rate, :avg_overall_adoption_rate)
+          scoring_profile_events: include?(:avg_adoption_rate, :avg_overall_adoption_rate),
+          activation_rate: include?(:avg_activation_rate)
         }
       )
 
