@@ -18,11 +18,11 @@ import { alertsPreviewPath } from "./../../../routes/helpers";
 import { post } from "util/request_helpers";
 import equal from "deep-equal";
 
-const renderBadge = alert => {
+const renderBadge = (alert, isLive) => {
   const type =
-    size(alert) > 0 ? (alert.live ? "active" : "inactive") : "inverted";
+    size(alert) > 0 ? (isLive.value ? "active" : "inactive") : "inverted";
 
-  const text = size(alert) > 0 ? (alert.live ? "Live" : "Paused") : "Draft";
+  const text = size(alert) > 0 ? (isLive.value ? "Live" : "Paused") : "Draft";
 
   return (
     <Badge text={text} type={BADGE_TYPES[type]} style={{ marginLeft: 10 }} />
@@ -142,7 +142,7 @@ export default class PreviewStatus extends React.Component {
   }
 
   render() {
-    const { alert, onSave } = this.props;
+    const { alert, isLive, SaveButton } = this.props;
     const { slackMessage } = this.state;
     const showPreview = this.hasPreview();
 
@@ -169,18 +169,14 @@ export default class PreviewStatus extends React.Component {
                 <SectionContent>
                   <small>
                     <strong>This alert is currently</strong>
-                    {renderBadge(alert)}
+                    {renderBadge(alert, isLive)}
                   </small>
                   <p className={styles.text}>
                     When you save it, the alert will be updated to reflect your
                     changes.
                   </p>
-                  <Button
-                    key="save"
-                    children={"Save and exit"}
-                    varienty="primary"
-                    onClick={() => onSave()}
-                  />
+
+                  <SaveButton />
                 </SectionContent>
               </div>
             </div>
