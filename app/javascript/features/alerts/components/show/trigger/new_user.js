@@ -41,7 +41,7 @@ export const mapToRequest = (trigger) => {
     {
       key: 'custom_filter',
       message: 'Missing conditions for custom alert',
-      validate: filter => !filter.operands.length,
+      validate: (filter = { operands: []}) => filter !== null && !filter.operands.length,
     },
   ];
 
