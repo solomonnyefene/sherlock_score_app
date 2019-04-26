@@ -100,6 +100,8 @@ module Query
         )
       end
 
+      select << avg('activation_rate', as: 'avg_activation_rate') if include?(:avg_activation_rate)
+
       select
     end
 
@@ -131,7 +133,8 @@ module Query
           active_user_percentage_last_period: include?(:avg_active_users_percentage_last_period),
           overall_scored_events: include?(:avg_overall_adoption_rate),
           recently_scored_events: include?(:avg_adoption_rate),
-          scoring_profile_events: include?(:avg_adoption_rate, :avg_overall_adoption_rate)
+          scoring_profile_events: include?(:avg_adoption_rate, :avg_overall_adoption_rate),
+          activation_rate: include?(:avg_activation_rate)
         }
       )
 

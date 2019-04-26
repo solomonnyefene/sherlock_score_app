@@ -89,7 +89,11 @@ module Query
     end
 
     def avg(value, where: nil, as:)
-      value = "IF(#{where}, #{value}, NULL)" if where
+      value = if where
+                "IF(#{where}, #{value}, NULL)"
+              else
+                value
+              end
       "IFNULL(AVG(#{value}), 0.0) AS #{as}"
     end
 

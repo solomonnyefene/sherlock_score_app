@@ -10,6 +10,7 @@
   avg_score_last_period:              @summary[:avg_score_last_period].to_f,
   avg_overall_adoption_rate:          @summary[:avg_overall_adoption_rate].to_f,
   avg_adoption_rate:                  @summary[:avg_adoption_rate].to_f,
+  avg_activation_rate:                @summary[:avg_activation_rate].to_f,
   all_total_accounts:                 @default_summary[:total_groups]&.to_i,
   all_active_accounts:                @default_summary[:active_groups]&.to_i,
   all_avg_active_users:               @default_summary[:avg_active_users]&.to_f,
@@ -17,4 +18,5 @@
   all_avg_score:                      @default_summary[:avg_score]&.to_f,
   all_avg_overall_adoption_rate:      @default_summary[:avg_overall_adoption_rate]&.to_f,
   all_avg_adoption_rate:              @default_summary[:avg_adoption_rate]&.to_f,
+  all_avg_activation_rate:            @default_summary[:avg_activation_rate]&.to_f,
 }
