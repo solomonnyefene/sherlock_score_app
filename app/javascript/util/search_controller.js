@@ -1,5 +1,4 @@
 import _ from 'underscore';
-import { Events } from 'backbone';
 import { escape } from 'util/regexp';
 import { createClass } from 'util/classify';
 
@@ -31,7 +30,6 @@ const SearchController = createClass({
     }
 
     this._searchText = search;
-    this.trigger('change', this._arrangedItems);
   },
 
   getArrangedItems () {
@@ -85,7 +83,5 @@ const SearchController = createClass({
             .value();
   }
 });
-
-_.extend(SearchController.prototype, Events);
 
 export default SearchController;
