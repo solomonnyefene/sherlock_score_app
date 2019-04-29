@@ -1,6 +1,5 @@
 import React, { Component } from 'react';
-import { each, contains, isArray, toArray, isUndefined, isFunction, rest } from 'underscore';
-import Tooltip from 'shell/tooltip';
+import { contains, isArray, toArray, isUndefined, isFunction, rest } from 'underscore';
 import classNames from 'classnames';
 
 const DEFAULT_PROMISE_STATE_NAME = {
@@ -14,21 +13,6 @@ class ButtonGroup extends Component {
     buttonSize: 'small',
     inline: false
   };
-
-  componentDidMount () {
-    const { options } = this.props;
-
-    each(options, ({ key, tooltip }) => {
-      if (tooltip) {
-        const ref = new Tooltip('top', {
-          target: this.refs[key],
-          body: tooltip
-        });
-
-        ref.getContainer().css({ width: '20em' });
-      }
-    });
-  }
 
   _isSelected (key) {
     const { selected } = this.props;

@@ -1,8 +1,6 @@
-import $ from 'jquery';
 import React from 'react'
 import ReactDOM from 'react-dom'
 import { BrowserRouter } from 'react-router-dom';
-import FocusStack, { ROUTE_CHANGE } from 'focus_stack/focus_stack';
 import App from 'start_up/App';
 import AppProvider from 'start_up/AppProvider';
 import ScrollToTop from 'start_up/ScrollToTop';
@@ -32,12 +30,6 @@ document.addEventListener('DOMContentLoaded', () => {
     window.Raven.config(DSN).install();
   }
 
-  $.ajaxSetup({
-    headers: {
-      'X-CSRF-Token': $('meta[name="csrf-token"]').attr('content')
-    }
-  });
-
   ReactDOM.render(
     <AppProvider
       stripeApiKey={stripeApiKey}
@@ -46,7 +38,7 @@ document.addEventListener('DOMContentLoaded', () => {
       account={accountJSON}
       subscription={subscriptionJSON}
     >
-      <BrowserRouter onChange={() => $(window).trigger(ROUTE_CHANGE)}>
+      <BrowserRouter>
         <ScrollToTop>
           <App
             product={product}
