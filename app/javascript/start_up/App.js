@@ -2,7 +2,6 @@ import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import { withRouter } from 'react-router-dom';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
-import FocusStack from 'focus_stack/focus_stack';
 import Header from 'components/layout/header';
 import Footer from 'components/layout/footer';
 import Paywall from 'views/paywall';
@@ -63,7 +62,6 @@ class App extends Component {
       history,
     } = this.props;
 
-    this._focusStack = new FocusStack();
     currentProductStore.id = product.id;
     scoresStore.scores.replace(scores);
 

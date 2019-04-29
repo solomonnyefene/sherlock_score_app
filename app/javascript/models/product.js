@@ -1,7 +1,6 @@
 import _ from 'underscore';
 import BaseModel from './base_model';
 import Property from 'models/property';
-import DeferredUtil from 'util/deferred';
 
 const Product = BaseModel.extend({
   urlRoot: '/products',
