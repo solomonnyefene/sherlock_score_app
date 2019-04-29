@@ -146,6 +146,8 @@ module Alerts
             end
           elsif @alert.type == 'new_account'
             subject_link(subject)
+          elsif @alert.type == 'activation_rate'
+            "#{subject_link(subject)}'s activation: #{activation(subject[:activation_rate])}"
           else
             "#{subject_link(subject)}'s score: #{score_summary(subject)}"
           end
@@ -164,6 +166,10 @@ module Alerts
 
       def score_change(value)
         "(#{value.to_f >= 0.0 ? '⬆︎' : '⬇︎'}#{score(value.to_f.abs)} vs #{@alert.score.lookback}d ago)"
+      end
+
+      def activation(value)
+        "#{(value.to_f * 100).round}%"
       end
 
       def attachment(lines)
