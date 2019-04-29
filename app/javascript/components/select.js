@@ -139,7 +139,9 @@ export default class Select extends Component {
             </div> }
           { actions && actions.map((_action, index) => 
               <div key={index} className={ styles.actions }>
-                <Link onClick={_ => this.setState({ expanded: false })} {..._action} />
+              {
+                _action.href ? (<a {..._action} />) : (<Link onClick={_ => this.setState({ expanded: false })} {..._action} />)
+              }
               </div>
               )
           }

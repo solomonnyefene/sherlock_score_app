@@ -1,7 +1,5 @@
 import PropTypes from "prop-types";
 import React, { Component } from "react";
-import { Link } from "react-router-dom";
-import PopupButton from "components/core/popup_button";
 import Avatar from "components/avatar";
 import Select from "components/select";
 
@@ -34,13 +32,6 @@ class SettingsDropdown extends Component {
       user: { email, name }
     } = this.context;
 
-    const popupProps = {
-      style: {
-        width: "auto",
-        margin: "0 -75px"
-      }
-    };
-
     const Profile = () => (
       <div className={styles.user}>
         <p className={styles.name}>{name}</p>
@@ -56,7 +47,7 @@ class SettingsDropdown extends Component {
       {
         children: "Support Docs",
         target: "_blank",
-        to: "https://intercom.help/sherlockscore"
+        href: 'https://intercom.help/sherlockscore',
       },
       {
         children: "Settings",
