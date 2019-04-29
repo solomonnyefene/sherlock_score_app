@@ -1,4 +1,4 @@
-import React, { Component } from 'react';
+import React, { Fragment, Component } from 'react';
 import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import isUndefined from 'lodash/isUndefined';
@@ -7,6 +7,8 @@ import styles from './details.scss';
 import DetailAvatarBox from 'components/detail_avatar_box';
 import Card from 'components/card';
 import TabbedView from 'components/tabbed_view';
+import PageTitle from 'components/page_title';
+import PageHeader from 'components/page_header';
 
 import Graph from './graph';
 import Segments from 'components/segments';
@@ -47,7 +49,12 @@ export default class AccountDetails extends Component {
 
   render () {
     const { id, scoresStore } = this.props;
-    const { currentScore: { lookback } } = scoresStore;
+    const {
+      currentScore: {
+        lookback,
+        name: scoreName,
+      },
+    } = scoresStore;
 
     const {
       name,
@@ -77,62 +84,70 @@ export default class AccountDetails extends Component {
     }
 
     return (
-      <div className={styles.wrapper}>
-        <div className={styles.left}>
-          <Card>
-            <DetailAvatarBox
-              scope="account"
-              id={id}
-              scoreId={scoreId}
-              excluded={excluded}
-              email={email}
-              size={75}
-              className={styles.center}
-              title={nameLabel}
-            />
-            <Activation
-              scope="group"
-              activationRate={activation_rate}
-              activationSteps={activation_steps}
-            />
-            <Traits
-              id={scoreId}
-              firstSeen={first_seen}
-              lastSeen={last_seen}
-              traits={traits}
-              totaPeopleCount={total_people_count}
-              totalActivePeopleCount={total_active_people_count}
-              scoringProfileEvents={scoring_profile_events}
-              overallScoredEvents={overall_scored_events}
-              recentlyScoredEvents={recently_scored_events}
-              lookback={lookback}
-            />
-            <Segments
-              id={scoreId}
-              segments={segments}
-            />
-          </Card>
+      <Fragment>
+        <PageHeader
+          box
+          showNavigation
+          scoreId={scoreId}
+          title={<PageTitle value={`${scoreName} profile`} />}
+        />
+        <div className={styles.wrapper}>
+          <div className={styles.left}>
+            <Card>
+              <DetailAvatarBox
+                scope="account"
+                id={id}
+                scoreId={scoreId}
+                excluded={excluded}
+                email={email}
+                size={75}
+                className={styles.center}
+                title={nameLabel}
+              />
+              <Activation
+                scope="group"
+                activationRate={activation_rate}
+                activationSteps={activation_steps}
+              />
+              <Traits
+                id={scoreId}
+                firstSeen={first_seen}
+                lastSeen={last_seen}
+                traits={traits}
+                totaPeopleCount={total_people_count}
+                totalActivePeopleCount={total_active_people_count}
+                scoringProfileEvents={scoring_profile_events}
+                overallScoredEvents={overall_scored_events}
+                recentlyScoredEvents={recently_scored_events}
+                lookback={lookback}
+              />
+              <Segments
+                id={scoreId}
+                segments={segments}
+              />
+            </Card>
+          </div>
+          <div className={styles.right}>
+            <Card className={styles.chartCard}>
+              <Graph
+                id={id}
+                scoreOverTime={scoreOverTime}
+                lookback={lookback}
+              />
+            </Card>
+            <Card className={styles.tableCard}>
+              <TabbedView>
+                <TabbedView.View tab="users" label="Users">
+                  <UsersTable account={id} />
+                </TabbedView.View>
+                <TabbedView.View tab="activity" label="Activity breakdown">
+                  <ActivityTable id={id} scope="accounts" />
+                </TabbedView.View>
+              </TabbedView>
+            </Card>
+          </div>
         </div>
-        <div className={styles.right}>
-          <Card className={styles.chartCard}>
-            <Graph
-              id={id}
-              scoreOverTime={scoreOverTime}
-              lookback={lookback}
-            />
-          </Card>
-          <Card className={styles.tableCard}>
-            <TabbedView>
-              <TabbedView.View tab="users" label="Users">
-                <UsersTable account={id} />
-              </TabbedView.View>
-              <TabbedView.View tab="activity" label="Activity breakdown">
-                <ActivityTable id={id} scope="accounts" />
-              </TabbedView.View>
-            </TabbedView>
-          </Card>
-        </div>
-      </div>
+      </Fragment>
     )
   }
 }
