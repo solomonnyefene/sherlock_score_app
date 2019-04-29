@@ -290,13 +290,15 @@ RSpec.describe Alerts::SlackFormatter do
                 score: 0.25,
                 email: 'foo@example.com',
                 group_name: 'Example',
-                group_id: 123
+                group_id: 123,
+                activation_rate: 1.0
               },
               {
                 id: 45,
                 name: 'Bar',
                 score: 0.375,
-                score_change: 0.25
+                score_change: 0.25,
+                activation_rate: 0.75
               },
             ]
           end
@@ -310,6 +312,7 @@ RSpec.describe Alerts::SlackFormatter do
                     fallback: 'Upgrade your Slack client to use messages like these.',
                     color: '#3686E6',
                     text: [
+                      '*Activation:* 100%',
                       '*User score:* 25.0 (⬆︎0.0 vs 7d ago)',
                       '*Email address:* foo@example.com',
                       "*Account name:* <https://app.sherlockscore.com/scores/#{score.id}/accounts/123|Example>"
@@ -325,7 +328,10 @@ RSpec.describe Alerts::SlackFormatter do
                   {
                     fallback: 'Upgrade your Slack client to use messages like these.',
                     color: '#3686E6',
-                    text: '*User score:* 37.5 (⬆︎25.0 vs 7d ago)',
+                    text: [
+                      '*Activation:* 75%',
+                      '*User score:* 37.5 (⬆︎25.0 vs 7d ago)'
+                    ].join("\n"),
                     mrkdwn: true,
                     mrkdwn_in: %w[text],
                   }

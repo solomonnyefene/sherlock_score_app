@@ -108,7 +108,13 @@ module Alerts
 
     concerning :SlackMessageFormatting do
       def user_attachment(subject)
-        lines = ["*User score:* #{score_summary(subject)}"]
+        lines = []
+
+        if @alert.type == 'activation_rate'
+          lines << "*Activation:* #{activation(subject[:activation_rate])}"
+        end
+
+        lines << "*User score:* #{score_summary(subject)}"
 
         if subject[:email]
           lines << "*Email address:* #{subject[:email]}"
@@ -123,7 +129,13 @@ module Alerts
       end
 
       def account_attachment(subject)
-        lines = ["*Account score:* #{score_summary(subject)}"]
+        lines = []
+
+        if @alert.type == 'activation_rate'
+          lines << "*Activation:* #{activation(subject[:activation_rate])}"
+        end
+
+        lines << "*Account score:* #{score_summary(subject)}"
 
         if subject[:active_users]
           lines << "*Active users:* #{subject[:active_users]}"
