@@ -16,6 +16,7 @@ const FILTER_TYPES = [
   'event',
   'property',
   'signed_up_at',
+  'last_active'
 ];
 
 const ACTIVATION_STEPS_LIMIT = 8;
