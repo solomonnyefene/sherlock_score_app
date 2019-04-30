@@ -34,7 +34,7 @@ class Edit extends Component {
     error: '',
   };
 
-  _onChangeName = name => {
+  onChangeName = name => {
     const { onChange } = this.props;
 
     onChange({ name });
@@ -139,8 +139,9 @@ class Edit extends Component {
         title={
           <PageTitle
             editable
-            value={`${name} profile`}
+            value={name}
             placeholder="New score profile"
+            onChange={this.onChangeName}
           />
         }
       />
