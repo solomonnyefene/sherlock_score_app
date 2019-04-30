@@ -108,7 +108,13 @@ module Alerts
 
     concerning :SlackMessageFormatting do
       def user_attachment(subject)
-        lines = ["*User score:* #{score_summary(subject)}"]
+        lines = []
+
+        if @alert.type == 'activation_rate'
+          lines << "*Activation:* #{activation(subject[:activation_rate])}"
+        end
+
+        lines << "*User score:* #{score_summary(subject)}"
 
         if subject[:email]
           lines << "*Email address:* #{subject[:email]}"
@@ -123,7 +129,13 @@ module Alerts
       end
 
       def account_attachment(subject)
-        lines = ["*Account score:* #{score_summary(subject)}"]
+        lines = []
+
+        if @alert.type == 'activation_rate'
+          lines << "*Activation:* #{activation(subject[:activation_rate])}"
+        end
+
+        lines << "*Account score:* #{score_summary(subject)}"
 
         if subject[:active_users]
           lines << "*Active users:* #{subject[:active_users]}"
@@ -146,6 +158,8 @@ module Alerts
             end
           elsif @alert.type == 'new_account'
             subject_link(subject)
+          elsif @alert.type == 'activation_rate'
+            "#{subject_link(subject)}'s activation: #{activation(subject[:activation_rate])}"
           else
             "#{subject_link(subject)}'s score: #{score_summary(subject)}"
           end
@@ -164,6 +178,10 @@ module Alerts
 
       def score_change(value)
         "(#{value.to_f >= 0.0 ? '⬆︎' : '⬇︎'}#{score(value.to_f.abs)} vs #{@alert.score.lookback}d ago)"
+      end
+
+      def activation(value)
+        "#{(value.to_f * 100).round}%"
       end
 
       def attachment(lines)

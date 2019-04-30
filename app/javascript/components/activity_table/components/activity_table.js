@@ -118,30 +118,18 @@ export default class ActivityTable extends React.Component {
   }
 
   getColumns() {
-    const {
-      comparisonBase,
-      comparisonBaseName,
-    } = this.state;
-
-    const {
-      scope,
-      scoreId,
-      segmentId,
-    } = this.props;
-
-    const {
-      options,
-      defaultSegment,
-    } = this.getAdoptionComparisonOptions();
-
     const scopeName = titleize(this.getScopeName());
+    const { options, defaultSegment } = this.getAdoptionComparisonOptions();
 
     return [
       {
         id: 'name',
         name: 'Event',
         render: ({ row: { id, name, _original } }) => (
-          <Link value={name} to={`/scores/${scoreId}/activity/${id || _original.id}`}>
+          <Link
+            value={name}
+            to={`/scores/${this.props.scoreId}/activity/${id || _original.id}`}
+          >
             {titleize(name)}
           </Link>
         ),
@@ -156,12 +144,12 @@ export default class ActivityTable extends React.Component {
           <NumberCell
             value={
               value
-              ? `${this.getAdoption(value, segmentId)} %`
+              ? `${this.getAdoption(value, this.props.segmentId)} %`
               : null
             }
           />
         ),
-        accessor: row => row[`total_${scope}s`],
+        accessor: row => row[`total_${this.props.scope}s`],
       },
       {
         id: 'comparison',
@@ -169,7 +157,7 @@ export default class ActivityTable extends React.Component {
         sortable: false,
         header: (
           <ComparisonBase
-            scope={scope}
+            scope={this.props.scope}
             options={options}
             lookback={this.state.lookback}
             segmentId={defaultSegment}
@@ -179,6 +167,9 @@ export default class ActivityTable extends React.Component {
           />
         ),
         render: ({ row: { id, name, total_users, total_groups, _original } }) => {
+          const { comparisonBase, comparisonBaseName } = this.state;
+          const { scope, scoreId, segmentId } = this.props;
+
           const eventId = id || _original.id;
           const eventName = name || _original.name;
           const totalUsers = total_users || _original.total_users;
@@ -195,7 +186,7 @@ export default class ActivityTable extends React.Component {
               value={adoption}
               name={titleize(eventName)}
               baseComparison={baseAdoption}
-              baseComparisonName={comparisonBaseName}
+              baseComparisonName={this.state.comparisonBaseName}
               segmentName={this.getSegmentName(segmentId)}
             />
           );
