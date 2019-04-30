@@ -10,9 +10,6 @@ namespace :slack_announcement do
     slack_users do |_, auth, member|
       member_id = member['id']
 
-      # these peeps already received theirs
-      next if member['tz'] == 'America/Los_Angeles'
-
       tz = ActiveSupport::TimeZone.new(member['tz'])
       now = tz.now
 
@@ -24,7 +21,8 @@ namespace :slack_announcement do
         timestamp += 1.day
       end
 
-      SlackAnnouncementWorker.schedule(timestamp, auth.id, member_id, ANNOUNCEMENTS.sample)
+      # the announcement has already been made
+      # SlackAnnouncementWorker.schedule(timestamp, auth.id, member_id, ANNOUNCEMENTS.sample)
     end
   end
 
