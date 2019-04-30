@@ -1,5 +1,10 @@
 <%= javascript_pack_tag 'signup' %>
 
+<!-- track conversions -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-746643940"></script>
+<script> window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'AW-746643940'); </script>
+<script> function gtag_report_conversion() { alert('reporting conversion..'); gtag('event', 'conversion', { 'send_to': 'AW-746643940/xfqWCMLy35oBEOTDg-QC' }); } </script>
+
 <div class="devise-sign-up">
   <div class="left-panel">
     <div class="overlay">
@@ -18,7 +23,7 @@
     <h1>Start your trial of Sherlock</h1>
     <h2>Try us free for 17 days. No credit card required.</h2>
 
-    <%= form_for(resource, as: resource_name, url: registration_path(resource_name)) do |f| %>
+    <%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { onsubmit: 'gtag_report_conversion()' }) do |f| %>
       <%#= devise_error_messages! %>
 
       <div class="field">
