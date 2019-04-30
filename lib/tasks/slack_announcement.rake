@@ -7,21 +7,24 @@ namespace :slack_announcement do
       ">“How often have I said to you that when you have eliminated the impossible, whatever remains, however improbable, must be the truth?”\n>― Sherlock Holmes, _The Sign of Four_\nGet to the truth of the matter with our newest feature, Sherlock Alerts. <https://www.sherlockscore.com/product-engagement-alerts/|Learn more about these fully customizable alerts,> which will send realtime product engagement insights to your team right here in Slack. It’s elementary!"
     ]
 
-    slack_users do |slack, account, member|
+    slack_users do |_, auth, member|
       member_id = member['id']
 
-      Rails.logger.debug("Sending announcement to #{member_id} from account #{account.id}")
+      # these peeps already received theirs
+      next if member['tz'] == 'America/Los_Angeles'
 
-      loop do
-        begin
-          slack.marketing_im(user: member_id, messages: ANNOUNCEMENTS.sample)
-          break
-        rescue Exception => e
-          Rails.logger.warn("Failed to send announcement (#{e}). Trying again in 3 seconds..")
-          sleep 3
-          next
-        end
+      tz = ActiveSupport::TimeZone.new(member['tz'])
+      now = tz.now
+
+      Rails.logger.debug("User has timezone #{member['tz']}, where it's currently #{now}")
+
+      # deliver at 2:21pm
+      timestamp = tz.now.change(hour: 14, min: 21)
+      if timestamp < now
+        timestamp += 1.day
       end
+
+      SlackAnnouncementWorker.schedule(timestamp, auth.id, member_id, ANNOUNCEMENTS.sample)
     end
   end
 
@@ -60,9 +63,9 @@ namespace :slack_announcement do
 
         next unless email && User.find_by(email: email)
 
-        Rails.logger.debug("Found Slack user registered with our app (#{email})")
+        Rails.logger.debug("Found Slack user registered with our app (#{member['id']} => #{email})")
 
-        yield slack, account, member
+        yield account, auth, member
       end
     end
   end
