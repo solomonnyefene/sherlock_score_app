@@ -7,7 +7,7 @@ import Email from './email.js';
 import SlackLogo from 'features/alerts/assets/slack';
 import styles from './index.scss';
 import { IconText } from 'components/new_table/cells';
-import channelService from './channel.service';
+import channelService from './channel_service';
 
 export default ({ stepData, stepProgress, isEdit }) => {
   const updateProgress = newFlow => {

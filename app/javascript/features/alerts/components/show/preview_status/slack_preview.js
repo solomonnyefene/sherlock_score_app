@@ -1,8 +1,8 @@
 import React, { Component } from "react";
 import classnames from "classnames";
 import last from "lodash/last";
-import styles from "./slack-preview.scss";
-import Logo from "./logo-sherlock.png";
+import styles from "./slack_preview.scss";
+import Logo from "./logo_sherlock.png";
 
 // https://api.slack.com/docs/message-formatting
 

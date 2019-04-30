@@ -11,7 +11,7 @@ import { DEFAULT_SEGMENT } from "features/segments/constants/defaults";
 import { LIST_TYPES } from "features/filters/constants";
 import styles from "./new_user.scss";
 import ConditionActivate from "features/activation/components/index";
-import isValid from 'lib/isValid';
+import isValid from 'lib/is_valid';
 import BigButtonList from "components/big_button_list";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faTimes } from 'start_up/FontAwesome';

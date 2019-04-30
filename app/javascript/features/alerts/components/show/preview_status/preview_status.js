@@ -11,9 +11,9 @@ import {
   SectionTitle,
   SectionContent
 } from "features/alerts/components/show/step";
-import styles from "./preview-status.scss";
+import styles from "./preview_status.scss";
 import { Badge, BADGE_TYPES } from "components/page_title";
-import SlackMessagePreview from "./slack-preview";
+import SlackMessagePreview from "./slack_preview";
 import { alertsPreviewPath } from "./../../../routes/helpers";
 import { post } from "util/request_helpers";
 import equal from "deep-equal";
