@@ -45,7 +45,7 @@ module Tracking
           InternalSegmentTracker.group_requests(product.id, group_traits)
 
           InternalSegmentTracker.group_call(
-            account.users.first.email,
+            account.users.first&.email,
             # to further confuse things, in our Segment account, accounts/groups are identified by their product ID...
             product.id,
             group_traits
