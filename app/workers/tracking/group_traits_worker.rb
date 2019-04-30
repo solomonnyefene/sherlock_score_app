@@ -17,7 +17,7 @@ module Tracking
 
     def perform
       Account.find_in_batches.each do |batch|
-        group_calls = batch.map do |account|
+        batch.each do |account|
           subscription = account.subscription
           next unless subscription&.in_good_standing?
 
@@ -42,11 +42,15 @@ module Tracking
             'Active connections' => product.connection_authorizations.count,
           }
 
-          # to further confuse things, in our Segment account, accounts/groups are identified by their product ID...
           InternalSegmentTracker.group_requests(product.id, group_traits)
-        end
 
-        InternalSegmentTracker.batch(group_calls.compact)
+          InternalSegmentTracker.group_call(
+            account.users.first.email,
+            # to further confuse things, in our Segment account, accounts/groups are identified by their product ID...
+            product.id,
+            group_traits
+          )
+        end
       end
     end
   end
