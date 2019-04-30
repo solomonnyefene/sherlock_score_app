@@ -52,11 +52,13 @@ export default class StatsContainer extends React.Component {
       avg_score_last_period,
       avg_adoption_rate,
       avg_overall_adoption_rate,
+      avg_activation_rate,
       all_total_users,
       all_active_users,
       all_avg_score,
       all_avg_adoption_rate,
       all_avg_overall_adoption_rate,
+      all_avg_activation_rate,
     } = (this.props.lookup || {});
 
     const {
@@ -123,6 +125,14 @@ export default class StatsContainer extends React.Component {
         percentage: avg_overall_adoption_rate,
         subtitle: segment && !isNil(all_avg_overall_adoption_rate) &&
           `vs ${percentage(all_avg_overall_adoption_rate)} all users average`
+      },
+      {
+        name: 'Average Activation rate',
+        key: 'activationRate',
+        metric: percentage(avg_activation_rate),
+        percentage: avg_activation_rate,
+        subtitle: segment && !isNil(all_avg_activation_rate) &&
+          `vs ${percentage(all_avg_activation_rate)} all users average`
       },
     ]
 
