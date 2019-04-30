@@ -52,7 +52,8 @@ module Alerts
           group_name: true,
           group_id: true,
           score: true,
-          score_change: true
+          score_change: true,
+          activation_rate: true
         },
       ).map(&:symbolize_keys)
     end
@@ -68,7 +69,8 @@ module Alerts
           score: true,
           score_change: true,
           total_users: true,
-          active_users: true
+          active_users: true,
+          activation_rate: true
         },
       ).map(&:symbolize_keys)
     end

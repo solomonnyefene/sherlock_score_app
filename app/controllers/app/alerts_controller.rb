@@ -13,7 +13,8 @@ module App
         score_change: 0.111,
         email: 'abc@example.com',
         group_name: 'Example account',
-        group_id: 2
+        group_id: 2,
+        activation_rate: 1.0
       },
       {
         id: 2,
@@ -22,7 +23,8 @@ module App
         score_change: 0.03,
         email: 'def@example.com',
         group_name: 'Example account',
-        group_id: 2
+        group_id: 2,
+        activation_rate: 1.0
       },
       {
         id: 3,
@@ -31,7 +33,8 @@ module App
         score_change: -0.5,
         email: 'xyz@example.com',
         group_name: 'Example account',
-        group_id: 2
+        group_id: 2,
+        activation_rate: 1.0
       },
     ].freeze
 
@@ -42,7 +45,8 @@ module App
         score: 0.235,
         score_change: 0.111,
         total_users: 5,
-        active_users: 3
+        active_users: 3,
+        activation_rate: 1.0
       },
       {
         id: 2,
@@ -50,7 +54,8 @@ module App
         score: 0.375,
         score_change: 0.03,
         total_users: 18,
-        active_users: 12
+        active_users: 12,
+        activation_rate: 1.0
       },
       {
         id: 3,
@@ -58,7 +63,8 @@ module App
         score: 0.45,
         score_change: -0.5,
         total_users: 1,
-        active_users: 1
+        active_users: 1,
+        activation_rate: 1.0
       },
     ].freeze
 
