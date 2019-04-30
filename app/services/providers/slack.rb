@@ -66,16 +66,6 @@ module Providers
       }, form_headers)
     end
 
-    def markdown_block(text)
-      {
-        type: 'section',
-        text: {
-          type: 'mrkdwn',
-          text: text
-        }
-      }
-    end
-
     def post_params
       { token: credentials['access_token'] }
     end
