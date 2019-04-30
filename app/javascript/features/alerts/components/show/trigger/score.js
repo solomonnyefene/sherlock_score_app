@@ -13,7 +13,7 @@ import { DEFAULT_SEGMENT } from "features/segments/constants/defaults";
 import { SCOPES, LIST_TYPES } from "features/filters/constants";
 import styles from "./score.scss";
 import ConditionActivate from "features/activation/components/index";
-import isValid from 'lib/isValid';
+import isValid from 'lib/is_valid';
 import { COMPARE_TO_OPTIONS } from "features/filters/components/edit/trend_editor";
 import Input from 'components/input'
 import { faTimes } from 'start_up/FontAwesome'

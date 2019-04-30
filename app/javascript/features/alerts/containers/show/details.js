@@ -2,7 +2,7 @@ import React, { Suspense } from "react";
 
 import Details from "features/alerts/components/show/details";
 import { alertsPath } from "features/alerts/routes/helpers";
-import useFetch, { method } from "util/hooks/useFecth";
+import useFetch, { method } from "util/hooks/use_fecth";
 import { post, put, destroy } from "util/request_helpers";
 import isEmpty from "lodash/isEmpty";
 

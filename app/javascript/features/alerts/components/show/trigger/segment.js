@@ -7,7 +7,7 @@ import pick from 'lodash/pick';
 import capitalize from 'lodash/capitalize';
 
 import { injectStores } from 'lib/stores';
-import isValid from 'lib/isValid';
+import isValid from 'lib/is_valid';
 import { Section, SectionTitle, SectionContent } from 'features/alerts/components/show/step';
 import styles from './segment.scss';
 

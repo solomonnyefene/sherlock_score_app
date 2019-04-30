@@ -1,5 +1,5 @@
 import { slackChannelsPath } from "features/alerts/routes/helpers";
-import useFecth, { method } from "util/hooks/useFecth";
+import useFecth, { method } from "util/hooks/use_fecth";
 import { noop } from "lodash/noop";
 
 const slack = (stepData, stepProgress) => {
