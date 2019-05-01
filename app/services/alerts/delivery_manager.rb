@@ -25,7 +25,7 @@ module Alerts
             @sender.send_message(message)
             break
           rescue RuntimeError => err
-            raise if retries >= 10
+            raise if retries >= 5
             Rails.logger.debug("retrying failed Slack send after error: #{err}")
             sleep 3
             retries += 1
