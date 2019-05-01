@@ -90,9 +90,9 @@ module App
         ).first&.symbolize_keys || {}
 
         @over_time = if params[:user_id]
-                       query.misc.event_over_time_by_user(params[:id], params[:user_id])
+                       query.misc.event_over_time_by_user(@score.id, params[:id], params[:user_id])
                      elsif params[:account_id]
-                       raise NotImplementedError
+                       query.misc.event_over_time_by_group(@score.id, params[:id], params[:account_id])
                      end
       end
     end
