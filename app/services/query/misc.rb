@@ -80,12 +80,28 @@ module Query
       @connection.query(%[
         SELECT
           #{today} - days_since_epoch AS days_ago,
-          score
-        FROM group_calculations_over_time
-        WHERE profile_id = ?
-          AND group_id = ?
+          users.active_users,
+          groups.score
+        FROM (
+          SELECT
+            days_since_epoch,
+            CAST(SUM(active) AS UNSIGNED) AS active_users
+          FROM user_calculations_over_time
+          INNER JOIN user_groups USING (user_id)
+          WHERE profile_id = ?
+            AND group_id = ?
+            AND user_id NOT IN (#{blacklisted_users})
+          GROUP BY 1
+        ) users LEFT JOIN (
+          SELECT
+            days_since_epoch,
+            score
+          FROM group_calculations_over_time
+          WHERE profile_id = ?
+            AND group_id = ?
+        ) groups USING (days_since_epoch)
         ORDER BY 1
-      ], profile_id, group_id).to_a
+      ], profile_id, group_id, profile_id, group_id).to_a
     end
 
     def score_over_time(profile_id)

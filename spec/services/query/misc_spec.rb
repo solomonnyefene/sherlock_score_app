@@ -283,6 +283,24 @@ RSpec.describe Query::Misc do
                 {days_ago: -1, score: 0 },
                 {days_ago: -2, score: 0.125 },
               )
+
+              user1.calculations_over_time(profile,
+                {days_ago: 0, active: true },
+                {days_ago: -1, active: true },
+                {days_ago: -2, active: false },
+              )
+
+              user2.calculations_over_time(profile,
+                {days_ago: 0, active: true },
+                {days_ago: -1, active: false },
+                {days_ago: -2, active: false },
+              )
+
+              user3.calculations_over_time(profile,
+                {days_ago: 0, active: true },
+                {days_ago: -1, active: true },
+                {days_ago: -2, active: true },
+              )
             end
 
             it 'is the account score over time' do
@@ -290,14 +308,17 @@ RSpec.describe Query::Misc do
                 {
                   days_ago: 0,
                   score: 0.375,
+                  active_users: 3
                 },
                 {
                   days_ago: 1,
                   score: 0.0,
+                  active_users: 2
                 },
                 {
                   days_ago: 2,
                   score: 0.125,
+                  active_users: 1
                 }
               ]
             end
@@ -310,14 +331,17 @@ RSpec.describe Query::Misc do
                   {
                     days_ago: 0,
                     score: 0.375,
+                    active_users: 3
                   },
                   {
                     days_ago: 1,
                     score: 0.0,
+                    active_users: 2
                   },
                   {
                     days_ago: 2,
                     score: 0.125,
+                    active_users: 1
                   }
                 ]
               end
