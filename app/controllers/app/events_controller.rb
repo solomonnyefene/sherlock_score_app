@@ -69,6 +69,12 @@ module App
       end
     end
 
+    def show
+      authorize! :read, @score
+
+      head :ok
+    end
+
     private
 
     def sort_params
