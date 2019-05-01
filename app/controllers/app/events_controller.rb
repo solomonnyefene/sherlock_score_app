@@ -88,6 +88,12 @@ module App
             score: true
           }
         ).first&.symbolize_keys || {}
+
+        @over_time = if params[:user_id]
+                       query.misc.event_over_time_by_user(params[:id], params[:user_id])
+                     elsif params[:account_id]
+                       raise NotImplementedError
+                     end
       end
     end
 

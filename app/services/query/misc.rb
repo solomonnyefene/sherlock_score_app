@@ -166,6 +166,20 @@ module Query
       ], event_id, profile_id).to_a
     end
 
+    def event_over_time_by_user(event_id, user_id)
+      @connection.query(%[
+        SELECT
+          #{today} - days_since_epoch AS days_ago,
+          CAST(SUM(count) AS UNSIGNED) AS count
+        FROM user_event_counts_by_day
+        WHERE event_id = ?
+          AND user_id = ?
+          AND days_since_epoch <= #{today}
+        GROUP BY 1
+        ORDER BY 1
+      ], event_id, user_id).to_a
+    end
+
     def segment_account_info(profile_id)
       # FIXME: omit groups where all of the users are blacklisted?
       @connection.query(%[

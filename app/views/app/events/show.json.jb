@@ -4,5 +4,5 @@
   weight: @event[:weight],
   count: @event[:count],
   score: @event[:score],
-  percentage_of_total_score: @event[:percentage_of_total_score]
+  over_time: @over_time
 }
