@@ -72,7 +72,23 @@ module App
     def show
       authorize! :read, @score
 
-      head :ok
+      @score.product.query do |query|
+        @event = query.events(
+          profile_id: @score.id,
+          event_id: params[:id],
+          user_id: params[:user_id],
+          group_id: params[:account_id],
+          respect_user_blacklist: params[:user_id].nil?,
+          respect_group_blacklist: params[:user_id].nil? && params[:group_id].nil?,
+          include: {
+            id: true,
+            name: true,
+            weight: true,
+            count: true,
+            score: true
+          }
+        ).first&.symbolize_keys || {}
+      end
     end
 
     private
