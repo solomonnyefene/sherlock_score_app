@@ -25,6 +25,7 @@ const ACTIVATION_STEPS_LIMIT = 8;
 export default class Activation extends React.Component {
   static propTypes = {
     segment: MobxTypes.observableObject.isRequired,
+    disableFilterTypes: PropTypes.array,
     scope: PropTypes.oneOf(SCOPES).isRequired,
     isCreate: PropTypes.bool,
     onSave: PropTypes.func,
@@ -39,6 +40,7 @@ export default class Activation extends React.Component {
     onCancel: noop,
     onDelete: noop,
     onUpdate: noop,
+    disableFilterTypes: [],
   };
 
   constructor (props) {
@@ -115,6 +117,7 @@ export default class Activation extends React.Component {
     const {
       scope,
       segment,
+      disableFilterTypes,
     } = this.props;
 
     const filterTypes = [
@@ -127,6 +130,8 @@ export default class Activation extends React.Component {
       filterTypes.push('group_trait');
     }
 
+    const filterTypesFiltred = filterTypes.filter(filter => !disableFilterTypes.find(_filter => _filter === filter))
+
     return (
       <div className={styles.conditions}>
         <ExpressionTree
@@ -137,7 +142,7 @@ export default class Activation extends React.Component {
           expressionTree={segment.filter}
           options={{
             scope,
-            filterTypes,
+            filterTypes: filterTypesFiltred,
             allowDelete: true,
             operandSteps: true,
             listHeader: this.renderHeader,
