@@ -1,4 +1,4 @@
-import React, { Component, } from 'react';
+import React, { Component, Fragment } from 'react';
 import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import { noop, isFunction } from 'lodash';
@@ -7,6 +7,7 @@ import Node from 'features/filters/components/show/node';
 import { deepCamelizeKeys, } from 'util/object';
 import { DEFAULT_SCOPE, SCOPES, } from 'features/filters/constants';
 import Filter from 'features/filters/stores/models/filter';
+import Dialog from 'components/dialog';
 
 const CONFIRMATION = 'Are you sure you want to remove this condition?';
 
@@ -32,11 +33,16 @@ class NodeContainer extends Component {
     onUpdate: noop,
   };
 
+  state = {
+    hasConfirmationToRemove: false,
+  }
+
   _onRemove = () => {
     const { node, onUpdate } = this.props;
+    const { hasConfirmationToRemove } = this.state
     const list = node.parentNode;
 
-    if (confirm(CONFIRMATION)) {
+    if (hasConfirmationToRemove) {
       list.removeOperand(node);
     }
 
@@ -54,6 +60,7 @@ class NodeContainer extends Component {
 
   render() {
     const { editable, node, options, scope, } = this.props;
+    const { hasConfirmationToRemove } = this.state;
     const hasDate = node.filter.requiresDateRange;
     const text = <Humanize type="operand" value={node} scope={scope} />;
     const dateRangeText = hasDate ?
@@ -62,19 +69,29 @@ class NodeContainer extends Component {
     const clone = Filter.parse(node.toObject);
 
     return (
-      <Node
-        editable={editable}
-        node={node}
-        clone={clone}
-        text={text}
-        dateRangeText={dateRangeText}
-        onRemove={this._onRemove}
-        onSave={this._onSave}
-        errors={node.errorMessages}
-        showDateRange={node.requiresDateRange}
-        options={options}
-        scope={scope}
-      />
+      <Fragment>
+        <Dialog title="Confirm" message={CONFIRMATION} opened={hasConfirmationToRemove} onConfirm={() => {
+          this._onRemove()
+        }} onClose={() => {
+          this.setState({ hasConfirmationToRemove: false })
+        }} />
+        <Node
+          editable={editable}
+          node={node}
+          clone={clone}
+          text={text}
+          dateRangeText={dateRangeText}
+          onRemove={e => {
+            this.setState({ hasConfirmationToRemove: true })
+          }}
+          onSave={this._onSave}
+          errors={node.errorMessages}
+          showDateRange={node.requiresDateRange}
+          options={options}
+          scope={scope}
+        />
+      </Fragment>
+      
     );
   }
 }
