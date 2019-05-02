@@ -12,6 +12,7 @@ import PageTitle from 'components/page_title';
 import PageHeader from 'components/page_header';
 import AlertsTable from 'features/alerts/containers/index/alerts_table';
 import { LABEL_TRIGGER_TYPES } from 'features/alerts/constants';
+import { track } from 'util/track';
 
 @withRouter
 @observer
@@ -67,6 +68,7 @@ class Index extends React.Component {
   };
 
   onClickNewAlert = () => {
+    track('Alert created');
     this.props.history.push('/alerts/new');
   };
 
