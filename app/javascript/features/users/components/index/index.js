@@ -44,14 +44,22 @@ class Index extends React.Component {
     showCreateSegment: false,
     hasActivation: false,
     menuOpen: true,
+    nameSegment: undefined
   };
 
   resetState () {
     this.setState({
       showFilters: false,
       showCreateSegment: false,
+      nameSegment: undefined
     });
   };
+
+  onChangeName = (value) => {
+    this.setState({
+      nameSegment: value
+    })
+  }
 
   getActions = () => {
     const {
@@ -70,10 +78,18 @@ class Index extends React.Component {
 
     if (segment) {
       actions.push(
+        // showFilters && (
+        //   <Button
+        //     children="Save Segment"
+        //     varienty="primary"
+        //     key="save-segment"
+        //     onClick={}
+        //   />
+        // ),
         <ShowFiltersButton
           standalone
-          key='show-filters'
-          label={showFilters ? 'Close filters' : 'Show filters'}
+          key="show-filters"
+          label={showFilters ? "Close filters" : "Show filters"}
           active={showFilters}
           onClick={this.onShowFiltersClick}
         />
@@ -128,12 +144,19 @@ class Index extends React.Component {
       selectedSegmentId,
     } = this.props;
 
+    const { nameSegment } = this.state
+
     if (selectedSegmentId === null) {
       return 'All users';
     } else if (selectedSegmentId === -1) {
       return 'All active users';
     } else {
       const segment = find(segments, { id: selectedSegmentId });
+
+      if (typeof nameSegment === 'string') {
+        return nameSegment
+      }
+
       return segment ? segment.name : '-';
     }
   };
@@ -192,16 +215,21 @@ class Index extends React.Component {
       selectedSegmentId,
     } = this.props;
 
+    const { showFilters, nameSegment } = this.state
+
     return (
       <Edit
         simplified
         id={`${selectedSegmentId}`}
         product={this.props.product}
         onSave={this.onCreateSegment}
+        nameSegment={nameSegment}
         titleComponent={
           <SegmentTitle
             title={this.getSelectedSegmentName()}
+            isEditable={showFilters}
             actions={this.getActions()}
+            onChangeName={this.onChangeName}
           />
         }
       />
