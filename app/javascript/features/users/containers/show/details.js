@@ -70,7 +70,7 @@ export default class UserDetails extends Component {
     } = this.props;
 
     return [
-      <GlobalSearch key="users-global-search" product={product} />,
+      <GlobalSearch key="user-global-search" product={product} />,
       (
         <Button
           varienty="outline"
