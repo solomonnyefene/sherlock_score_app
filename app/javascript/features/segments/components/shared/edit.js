@@ -30,6 +30,7 @@ class Edit extends Component {
     segment: MobxTypes.observableObject.isRequired,
     error: PropTypes.string,
     editable: PropTypes.bool,
+    nameSegment: PropTypes.string,
   };
 
   static defaultProps = {
@@ -56,11 +57,9 @@ class Edit extends Component {
   }
 
   handleUpdate () {
-    if (!this.state.filterUpdated) {
-      return;
+    if (this.state.filterUpdated || this.props.nameSegment) {
+      this.handleSave();
     }
-
-    this.handleSave();
   }
 
   handleFilterChange () {
@@ -134,6 +133,7 @@ class Edit extends Component {
     const {
       simplified,
       editable,
+      nameSegment,
     } = this.props;
 
     return editable && simplified
@@ -141,7 +141,7 @@ class Edit extends Component {
       <div className={styles.persistContainer}>
         <div
           onClick={this.handleUpdate.bind(this)}
-          className={`${styles.persistButton} ${filterUpdated && styles.active}`}
+          className={`${styles.persistButton} ${(filterUpdated || nameSegment) && styles.active}`}
         >
           Save Segment
         </div>

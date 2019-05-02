@@ -33,6 +33,7 @@ class EditContainer extends Component {
     scoresStore: MobxTypes.observableObject.isRequired,
     eventsStore: MobxTypes.observableObject.isRequired,
     traitsStore: MobxTypes.observableObject.isRequired,
+    nameSegment: PropTypes.string
   };
 
   static defaultProps = {
@@ -100,6 +101,7 @@ class EditContainer extends Component {
       onSave,
       scoresStore,
       segmentsStore,
+      nameSegment
     } = this.props;
 
     const segment = segmentsStore.segments.get(id);
@@ -107,7 +109,7 @@ class EditContainer extends Component {
     if (segment.isValid) {
       this._load(() => (
         segment.update({
-          name: segment.name,
+          name: nameSegment || segment.name,
           filter_definition: segment.filter.toObject,
           scope: segment.scope,
         }, { scoreId: scoresStore.currentScoreId })
@@ -151,6 +153,7 @@ class EditContainer extends Component {
       simplified,
       segmentsStore,
       titleComponent,
+      nameSegment,
     } = this.props;
 
     const segment = segmentsStore.segments.get(id);
@@ -178,6 +181,7 @@ class EditContainer extends Component {
         simplified={simplified}
         titleComponent={titleComponent}
         editable={!segment.default}
+        nameSegment={nameSegment}
       />
     );
   }
