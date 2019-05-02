@@ -18,7 +18,8 @@ import styles from './details.scss';
 import PreviewStatus from './preview_status/preview_status';
 import genericNotification from 'util/generic_notification';
 import isValid from 'lib/is_valid';
-import loadSteps from './helpers/load_steps'
+import loadSteps from './helpers/load_steps';
+import { track } from 'util/track';
 
 const STEPS = [
   {
@@ -43,6 +44,13 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit =
   const isLive = useBoolean(alert.live || isNewAlert);
 
   const steps = loadSteps(alert, scoresStore)
+
+  const getBodyTrack = () => ({
+    'Alert name': alertTitle.value,
+    'Delivery type': steps.channel.value.key,
+    'Alert type': steps.trigger.value.key,
+    'Frequency': steps.frequency.value.key
+  })
 
   const stepProgress = {
     channel: useBoolean(!isNewAlert),
@@ -154,6 +162,12 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit =
 
       return saveAlert(alertToSave, isNewAlert || isNil(toggleLive))
         .then(genericNotification.success(notification))
+        .then(res => {
+          if(isNewAlert) {
+            track('Alert saved', getBodyTrack());
+          }
+          return res
+        })
         .catch(genericNotification.error(notification));
     } catch (error) {
       notification.error(error.message)
@@ -217,13 +231,19 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit =
       varienty="second"
       icon={faPlayCircle}
       text="Set Live"
-      onClick={onClickLiveButton}
+      onClick={() => {
+        onClickLiveButton()
+        track('Alert set live', getBodyTrack());
+      }}
     /> : <Button
       key="pause"
       varienty="outline"
       icon={faPauseCircle}
       text="Pause"
-      onClick={onClickLiveButton}
+      onClick={() => {
+        onClickLiveButton()
+        track('Alert paused', getBodyTrack());
+      }}
     />;
 
   const SaveButton = () =>

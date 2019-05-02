@@ -5,6 +5,7 @@ import { alertsPath } from "features/alerts/routes/helpers";
 import useFetch, { method } from "util/hooks/use_fecth";
 import { post, put, destroy } from "util/request_helpers";
 import isEmpty from "lodash/isEmpty";
+import { track } from 'util/track';
 
 const AlertNotFound = () => <div>Alert not found</div>;
 
@@ -14,9 +15,16 @@ export default ({ id, history, location }) => {
     url: alertsPath(id),
     condition: () => id !== "new"
   });
-
   const deleteAlert = async id => {
     await destroy(alertsPath(id));
+    const bodyTrack = {
+      'Alert name': alert.name,
+      'Delivery type': alert.channel,
+      'Alert type': alert.type,
+      'Frequency': alert.frequency,
+    };
+
+    track('Alert deleted', bodyTrack)
     history.push("/alerts");
   };
 

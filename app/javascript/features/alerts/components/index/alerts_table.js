@@ -155,12 +155,12 @@ class AlertsTable extends React.Component {
             {
               key: 'act2',
               label: live ? 'Pause alert' : 'Set alert live',
-              onPress: () => onClickToggleLive(id, !live),
+              onPress: () => onClickToggleLive(_original)(id, !live),
             },
             {
               key: 'act3',
               label: 'Delete',
-              onPress: () => onClickDeleteItem(id),
+              onPress: () => onClickDeleteItem(_original)(id),
             },
           ];
     
