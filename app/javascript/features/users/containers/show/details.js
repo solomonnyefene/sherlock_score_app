@@ -7,6 +7,8 @@ import styles from './details.scss';
 import Card from 'components/card';
 import PageTitle from 'components/page_title';
 import PageHeader from 'components/page_header';
+import Button from 'components/button_with_icon';
+import GlobalSearch from 'features/global_search/containers/index';
 import Graph from './graph';
 import Traits from './traits';
 import ActivityTable from './activity_table';
@@ -49,6 +51,37 @@ export default class UserDetails extends Component {
 
   onLookbackChange = ({ key }) => {
     this.setState({ lookback: key })
+  };
+
+  onEditClick = () => {
+    const {
+      history,
+      scoresStore: {
+        currentScoreId,
+      },
+    } = this.props;
+
+    return history.push(`/scores/${currentScoreId}/edit`);
+  };
+
+  getHeaderActions = () => {
+    const {
+      product,
+    } = this.props;
+
+    return [
+      <GlobalSearch key="users-global-search" product={product} />,
+      (
+        <Button
+          varienty="outline"
+          key="user-edit-score"
+          onClick={this.onEditClick}
+          className={styles.configureProfile}
+        >
+          Configure profile
+        </Button>
+      ),
+    ];
   };
 
   render () {
@@ -94,6 +127,7 @@ export default class UserDetails extends Component {
           box
           showNavigation
           scoreId={scoreId}
+          actions={this.getHeaderActions()}
           title={<PageTitle value={`${scoreName} profile`} />}
         />
         <div className={styles.wrapper}>
