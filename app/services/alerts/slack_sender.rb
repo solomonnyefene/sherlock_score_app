@@ -13,7 +13,7 @@ module Alerts
       }.compact)
 
       unless response.success? && response.body[:ok]
-        raise "failed to send message to Slack: #{response.body.to_json}"
+        raise RuntimeError, "failed to send message to Slack: #{response.body.to_json}"
       end
     end
   end

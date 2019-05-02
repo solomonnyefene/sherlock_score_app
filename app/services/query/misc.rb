@@ -10,11 +10,7 @@ module Query
       event_weights
       profile_users
       segment_current_users
-      segment_previous_users
       segment_current_groups
-      segment_previous_groups
-      user_segment_history
-      group_segment_history
       user_calculations
       user_calculations_over_time
     ].freeze
@@ -84,12 +80,28 @@ module Query
       @connection.query(%[
         SELECT
           #{today} - days_since_epoch AS days_ago,
-          score
-        FROM group_calculations_over_time
-        WHERE profile_id = ?
-          AND group_id = ?
+          users.active_users,
+          groups.score
+        FROM (
+          SELECT
+            days_since_epoch,
+            CAST(SUM(active) AS UNSIGNED) AS active_users
+          FROM user_calculations_over_time
+          INNER JOIN user_groups USING (user_id)
+          WHERE profile_id = ?
+            AND group_id = ?
+            AND user_id NOT IN (#{blacklisted_users})
+          GROUP BY 1
+        ) users LEFT JOIN (
+          SELECT
+            days_since_epoch,
+            score
+          FROM group_calculations_over_time
+          WHERE profile_id = ?
+            AND group_id = ?
+        ) groups USING (days_since_epoch)
         ORDER BY 1
-      ], profile_id, group_id).to_a
+      ], profile_id, group_id, profile_id, group_id).to_a
     end
 
     def score_over_time(profile_id)
@@ -154,6 +166,38 @@ module Query
       ], event_id, profile_id).to_a
     end
 
+    def event_over_time_by_user(_profile_id, event_id, user_id)
+      @connection.query(%[
+        SELECT
+          #{today} - days_since_epoch AS days_ago,
+          CAST(SUM(count) AS UNSIGNED) AS count
+        FROM user_event_counts_by_day
+        WHERE event_id = ?
+          AND user_id = ?
+          AND days_since_epoch <= #{today}
+        GROUP BY 1
+        ORDER BY 1
+      ], event_id, user_id).to_a
+    end
+
+    def event_over_time_by_group(profile_id, event_id, group_id)
+      @connection.query(%[
+        SELECT
+          #{today} - days_since_epoch AS days_ago,
+          CAST(SUM(count) AS UNSIGNED) AS count
+        FROM user_event_counts_by_day
+        INNER JOIN user_groups USING (user_id)
+        INNER JOIN profile_users USING (user_id)
+        WHERE profile_id = ?
+          AND event_id = ?
+          AND group_id = ?
+          AND user_id NOT IN (#{blacklisted_users})
+          AND days_since_epoch <= #{today}
+        GROUP BY 1
+        ORDER BY 1
+      ], profile_id, event_id, group_id).to_a
+    end
+
     def segment_account_info(profile_id)
       # FIXME: omit groups where all of the users are blacklisted?
       @connection.query(%[
@@ -178,41 +222,6 @@ module Query
           AND profile_id = ?
         GROUP BY segment_id
       ], profile_id).to_a.map { |segment| [segment['id'], segment] }.to_h
-    end
-
-    def segment_history(scope:, profile_id:, segment_id:, start_timestamp:, end_timestamp:, coalesce:, leeway: 0)
-      raise ArgumentError, 'scope must be one of :user, :group' unless %i(user group).include?(scope)
-
-      actual_start = start_timestamp - leeway
-      actual_end = end_timestamp + leeway
-
-      results = @connection.query(%[
-        SELECT event, #{scope}_id id
-        FROM #{scope}_segment_history
-        WHERE profile_id = ?
-          AND segment_id = ?
-          AND start_timestamp BETWEEN ? AND ?
-          AND end_timestamp BETWEEN ? AND ?
-        ORDER BY start_timestamp, id
-      ], profile_id, segment_id, actual_start, actual_end, actual_start, actual_end)
-
-      if coalesce
-        last_event_by_id = {}
-        results.each do |row|
-          id = row['id']
-          event = row['event'].to_sym
-
-          if (last_event = last_event_by_id[id]) && last_event != event
-            last_event_by_id.delete(id)
-          else
-            last_event_by_id[id] = event
-          end
-        end
-
-        last_event_by_id.map { |k, v| {event: v, id: k} }.sort_by { |row| row[:id] }
-      else
-        results.map { |row| { event: row['event'].to_sym, id: row['id'] } }
-      end
     end
   end
 end

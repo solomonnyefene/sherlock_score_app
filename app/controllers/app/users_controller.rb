@@ -151,7 +151,8 @@ module App
             avg_score_last_period: true,
             avg_unique_events: true,
             avg_overall_adoption_rate: true,
-            avg_adoption_rate: true
+            avg_adoption_rate: true,
+            avg_activation_rate: true,
           }
         ).first&.symbolize_keys
 
@@ -165,7 +166,8 @@ module App
                                  active_users: true,
                                  avg_score: true,
                                  avg_overall_adoption_rate: true,
-                                 avg_adoption_rate: true
+                                 avg_adoption_rate: true,
+                                 avg_activation_rate: true,
                                }
                              ).first&.symbolize_keys
                            else

@@ -81,11 +81,11 @@ Rails.application.routes.draw do
     resources :scores, only: [:show, :create, :update, :destroy] do
       resources :accounts, only: [:index, :show] do
         resources :users, only: :index
-        resources :events, only: :index
+        resources :events, only: [:index, :show]
       end
 
       resources :users, only: [:index, :show] do
-        resources :events, only: :index
+        resources :events, only: [:index, :show]
 
         member do
           get :insights

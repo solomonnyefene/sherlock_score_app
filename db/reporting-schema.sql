@@ -119,21 +119,7 @@ CREATE TABLE segment_current_users (
   PRIMARY KEY (profile_id, segment_id, user_id)
 ) ENGINE=MyISAM;
 
-CREATE TABLE segment_previous_users (
-  segment_id INT NOT NULL,
-  user_id    INT NOT NULL,
-  profile_id INT NOT NULL,
-  PRIMARY KEY (profile_id, segment_id, user_id)
-) ENGINE=MyISAM;
-
 CREATE TABLE segment_current_groups (
-  segment_id INT NOT NULL,
-  group_id   INT NOT NULL,
-  profile_id INT NOT NULL,
-  PRIMARY KEY (profile_id, segment_id, group_id)
-) ENGINE=MyISAM;
-
-CREATE TABLE segment_previous_groups (
   segment_id INT NOT NULL,
   group_id   INT NOT NULL,
   profile_id INT NOT NULL,
@@ -198,26 +184,6 @@ CREATE TABLE group_calculations_over_time (
   score FLOAT NOT NULL,
   active BOOLEAN DEFAULT FALSE,
   PRIMARY KEY (profile_id, group_id, days_since_epoch)
-) ENGINE=MyISAM;
-
-CREATE TABLE user_segment_history (
-  profile_id INT NOT NULL,
-  segment_id INT NOT NULL,
-  start_timestamp INT NOT NULL,
-  end_timestamp INT NOT NULL,
-  event ENUM("entry", "exit") NOT NULL,
-  user_id INT NOT NULL,
-  PRIMARY KEY (profile_id, segment_id, start_timestamp, event, user_id)
-) ENGINE=MyISAM;
-
-CREATE TABLE group_segment_history (
-  profile_id INT NOT NULL,
-  segment_id INT NOT NULL,
-  start_timestamp INT NOT NULL,
-  end_timestamp INT NOT NULL,
-  event ENUM("entry", "exit") NOT NULL,
-  group_id INT NOT NULL,
-  PRIMARY KEY (profile_id, segment_id, start_timestamp, event, group_id)
 ) ENGINE=MyISAM;
 
 CREATE TABLE alert_current_subjects (

@@ -76,6 +76,9 @@ module InternalSegmentTracker
       conn.basic_auth(API_KEY, '')
       conn.use FaradayMiddleware::Mashify
       conn.use Faraday::Response::ParseJson
+      if ENV.key?('REQUEST_DEBUG')
+        conn.response :logger, ::Logger.new(STDOUT), bodies: true
+      end
       conn.adapter Faraday.default_adapter
     end
   end

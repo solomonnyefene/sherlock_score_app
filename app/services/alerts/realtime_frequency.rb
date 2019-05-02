@@ -30,7 +30,7 @@ module Alerts
 
     def bounding_timestamps
       [
-        @alert.delivered_at || @alert.refreshed_at || @now,
+        @alert.delivered_at || 0,
         @now
       ]
     end

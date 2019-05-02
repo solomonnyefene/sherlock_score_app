@@ -69,6 +69,34 @@ module App
       end
     end
 
+    def show
+      authorize! :read, @score
+
+      @score.product.query do |query|
+        @event = query.events(
+          profile_id: @score.id,
+          event_id: params[:id],
+          user_id: params[:user_id],
+          group_id: params[:account_id],
+          respect_user_blacklist: params[:user_id].nil?,
+          respect_group_blacklist: params[:user_id].nil? && params[:group_id].nil?,
+          include: {
+            id: true,
+            name: true,
+            weight: true,
+            count: true,
+            score: true
+          }
+        ).first&.symbolize_keys || {}
+
+        @over_time = if params[:user_id]
+                       query.misc.event_over_time_by_user(@score.id, params[:id], params[:user_id])
+                     elsif params[:account_id]
+                       query.misc.event_over_time_by_group(@score.id, params[:id], params[:account_id])
+                     end
+      end
+    end
+
     private
 
     def sort_params

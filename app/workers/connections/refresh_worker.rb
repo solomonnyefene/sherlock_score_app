@@ -10,10 +10,7 @@ module Connections
       intercom: IntercomFanoutWorker,
       salesforce: SalesforceFanoutWorker,
       segment: SegmentWorker,
-      slack: SlackDailySummaryWorker,
     }.freeze
-
-    RECEIVE_SLACK_AT = 9 # a.m.
 
     attr_reader :score_id
 
@@ -37,6 +34,8 @@ module Connections
         score.connections.active.connectable.each do |connection|
           integration = connection.integration.to_sym
           worker = WORKER[integration]
+          next unless worker
+
           deliver_at = schedule_delivery_for(integration)
 
           if should_deliver?(integration, deliver_at)
@@ -101,12 +100,7 @@ module Connections
       end
 
       def schedule_delivery_for(integration)
-        case integration
-        when :slack
-          now.change(hour: RECEIVE_SLACK_AT, min: 0)
-        else
-          now
-        end
+        now
       end
 
       def already_scheduled?(integration)
