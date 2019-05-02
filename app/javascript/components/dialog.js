@@ -7,7 +7,10 @@ export default ({ opened, title, message, onConfirm, onCancel = noop, onClose })
       {
         varienty: "primary",
         text: "Confirm",
-        onClick: onConfirm
+        onClick: () => {
+          onClose()
+          onConfirm()
+        }
       },
       {
         varienty: "normal",
