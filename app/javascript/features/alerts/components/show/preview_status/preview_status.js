@@ -33,7 +33,6 @@ export default class PreviewStatus extends React.Component {
   state = {
     slackMessage: {},
     isError: false,
-    isLoading: false,
     nonFirstLoad: undefined
   };
 
@@ -106,7 +105,6 @@ export default class PreviewStatus extends React.Component {
     if (showPreview) {
       this.setState(state => ({
         ...state,
-        isLoading: true,
         isError: false
       }));
       const [slackMessage = {}, err] = await to(this.fetchPreview());
@@ -115,7 +113,6 @@ export default class PreviewStatus extends React.Component {
       if (hasError) {
         this.setState(state => ({
           ...state,
-          isLoading: false,
           isError: true
         }));
         return;
@@ -123,7 +120,6 @@ export default class PreviewStatus extends React.Component {
       this.setState(state => ({
         ...state,
         isError: false,
-        isLoading: false,
         slackMessage
       }));
     }
@@ -151,15 +147,12 @@ export default class PreviewStatus extends React.Component {
 
   render() {
     const { alert, isLive, SaveButton } = this.props;
-    const { slackMessage, isLoading, isError } = this.state;
+    const { slackMessage, isError } = this.state;
     const showPreview = this.hasPreview();
 
     return (
       <StepBox>
         <StepBoxHeader title="Preview & Status" number={4} done={showPreview} />
-        {isLoading ? (
-          "Loading..."
-        ) : (
           <Section>
             {!showPreview || isError ? (
               <SectionTitle>
@@ -193,7 +186,6 @@ export default class PreviewStatus extends React.Component {
               </div>
             )}
           </Section>
-        )}
       </StepBox>
     );
   }
