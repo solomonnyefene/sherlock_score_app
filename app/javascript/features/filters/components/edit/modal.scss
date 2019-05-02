@@ -33,6 +33,12 @@
   .filter {
     grid-column: 2 / 2;
     padding: 20px;
+    display: flex;
+    flex-flow: column nowrap;
+
+    > div:first-child {
+      flex: 1;
+    }
   }
 
   .footer {
