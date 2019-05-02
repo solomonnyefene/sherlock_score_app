@@ -106,7 +106,7 @@ class Index extends React.Component {
                 toggleLive={toggleLive}
                 deleteAlert={deleteAlert}
               />
-            ) : (
+            ) : !loading && (
               <div className={styles.emptyContainer}>
                 <div className={styles.title}>
                   You don't have any alerts yet
