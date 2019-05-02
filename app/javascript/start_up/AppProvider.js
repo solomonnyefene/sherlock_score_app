@@ -51,7 +51,7 @@ class AppProvider extends Component {
 
     const options = {
       timeout: 3000,
-      position: positions.BOTTOM_CENTER
+      position: positions.TOP_RIGHT
     };
 
     return (
