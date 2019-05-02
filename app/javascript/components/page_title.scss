@@ -15,15 +15,13 @@ $inputFontSize: 20;
     font-weight: 800;
     font-weight: bold;
     font-family: Lato, sans-serif;
-    border: none;
-    // padding: 7px 0 7px 7px;
+    border: 1px solid transparent;
     color: $darkTextColor;
     background: transparent;
-    transition: background 300ms ease-in-out;
+    border-radius: 4px;
+    transition: background 300ms ease-in-out, padding 300ms ease-in-out, border 300ms ease-in-out;
+    padding: 8px;
 
-    &:focus {
-      background: $white;
-    }
   }
 
   .title.small {
@@ -35,6 +33,18 @@ $inputFontSize: 20;
   .title.clickable {
     input {
       cursor: pointer;
+    }
+  }
+  .title.editable {
+    input {
+      &:hover {
+        background: $white;
+      }
+
+      &:focus {
+        background: $white;
+        border: 1px solid #ddd;
+      }
     }
   }
 
