@@ -10,6 +10,7 @@ import { put, destroy } from 'util/request_helpers';
 import lookup from 'decorators/simple_lookup';
 import { alertsPath } from 'features/alerts/routes/helpers';
 import { slackChannelsPath } from 'features/alerts/routes/helpers';
+import { track } from 'util/track';
 
 const path = () => {
   return alertsPath();
@@ -39,7 +40,7 @@ class Alerts extends React.Component {
 
   componentDidMount () {
     this.fetchData();
-    analytics.track('Alerts list viewed');
+    track('Alerts list viewed');
   }
 
   fetchData = () => {
@@ -61,14 +62,29 @@ class Alerts extends React.Component {
       .catch();
   };
 
-  toggleLive = (id, live) => {
+  toggleLive = alert => (id, live) => {
     return put(alertsPath(id), { live })
-      .then(() => this.props.reload());
+      .then(() => this.props.reload())
+      .then(() => {
+        const bodyTrack = this.getBodyTrack(alert);
+        track(live ? 'Alert set live' : 'Alert paused', bodyTrack)
+      });
   };
 
-  deleteAlert = id => {
+  getBodyTrack = alert => ({
+    'Alert name': alert.name,
+    'Delivery type': alert.channel.type,
+    'Alert type': alert.trigger.type,
+    'Frequency': alert.frequency.type,
+  })
+
+  deleteAlert = alert => id => {
     return destroy(alertsPath(id))
-      .then(() => this.props.reload());
+      .then(() => this.props.reload())
+      .then(() => {
+        const bodyTrack = this.getBodyTrack(alert);
+        track('Alert deleted', bodyTrack)
+      });
   };
 
   mapAlerts = () => {

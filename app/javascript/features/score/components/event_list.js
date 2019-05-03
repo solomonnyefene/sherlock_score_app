@@ -21,6 +21,7 @@ class EventList extends Component {
 
   state = {
     query: '',
+    displayedEvents: [],
   };
 
   constructor (props) {
@@ -39,13 +40,16 @@ class EventList extends Component {
   _handleSearch (query) {
     this.searchController.setSearch(query);
 
-    this.setState({ query });
+    this.setState({ query, displayedEvents: this.searchController.getArrangedItems() });
+  }
+
+  componentDidMount() {
+    this.setState({displayedEvents: this.searchController.getArrangedItems()})
   }
 
   render () {
-    const { events, onClick, onSearch, atCapacity } = this.props;
-    const { query } = this.state;
-    const displayedEvents = this.searchController.getArrangedItems();
+    const { events, onClick, atCapacity } = this.props;
+    const { query, displayedEvents } = this.state;
 
     if (!events.length) {
       return (

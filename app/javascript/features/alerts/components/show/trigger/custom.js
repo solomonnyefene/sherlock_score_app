@@ -10,7 +10,7 @@ import { DEFAULT_SEGMENT } from "features/segments/constants/defaults";
 import { SCOPES, LIST_TYPES } from "features/filters/constants";
 import styles from "./custom.scss";
 import ConditionActivate from "features/activation/components/index";
-import isValid from 'lib/isValid';
+import isValid from 'lib/is_valid';
 
 export const mapToRequest = (trigger) => {
   const scope = trigger.custom.scope.value;

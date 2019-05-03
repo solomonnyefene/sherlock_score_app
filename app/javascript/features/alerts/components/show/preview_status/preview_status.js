@@ -1,7 +1,8 @@
 import React from "react";
 import size from "lodash/size";
 import every from "lodash/every";
-import * as Triggers from 'features/alerts/components/show/trigger/index';
+import * as Triggers from "features/alerts/components/show/trigger/index";
+import to from "util/to";
 
 import {
   StepBox,
@@ -10,19 +11,18 @@ import {
   SectionTitle,
   SectionContent
 } from "features/alerts/components/show/step";
-import styles from "./preview-status.scss";
+import styles from "./preview_status.scss";
 import { Badge, BADGE_TYPES } from "components/page_title";
-import Button from "components/button_with_icon";
-import SlackMessagePreview from "./slack-preview";
+import SlackMessagePreview from "./slack_preview";
 import { alertsPreviewPath } from "./../../../routes/helpers";
 import { post } from "util/request_helpers";
 import equal from "deep-equal";
 
-const renderBadge = alert => {
+const renderBadge = (alert, isLive) => {
   const type =
-    size(alert) > 0 ? (alert.live ? "active" : "inactive") : "inverted";
+    size(alert) > 0 ? (isLive.value ? "active" : "inactive") : "inverted";
 
-  const text = size(alert) > 0 ? (alert.live ? "Live" : "Paused") : "Draft";
+  const text = size(alert) > 0 ? (isLive.value ? "Live" : "Paused") : "Draft";
 
   return (
     <Badge text={text} type={BADGE_TYPES[type]} style={{ marginLeft: 10 }} />
@@ -33,20 +33,19 @@ export default class PreviewStatus extends React.Component {
   state = {
     slackMessage: {},
     isError: false,
-    isLoading: false,
     nonFirstLoad: undefined
   };
 
   getPayloadTrigger(trigger) {
     const base = {
       score_id: trigger.scoreProfile.value,
-      type: trigger.key,
+      type: trigger.key
     };
 
     return {
       ...base,
-      ...Triggers[trigger.key].mapToRequest(trigger),
-    }
+      ...Triggers[trigger.key].mapToRequest(trigger)
+    };
   }
 
   getPayload() {
@@ -89,8 +88,14 @@ export default class PreviewStatus extends React.Component {
   }
 
   fetchPreview() {
-    const payload = this.getPayload();
-    return post(alertsPreviewPath(), payload);
+    try {
+      const payload = this.getPayload();
+      return post(alertsPreviewPath(), payload);
+    } catch (error) {
+      return new Promise(() => {
+        throw new Error(error.message);
+      });
+    }
   }
 
   async loadPreview() {
@@ -100,14 +105,14 @@ export default class PreviewStatus extends React.Component {
     if (showPreview) {
       this.setState(state => ({
         ...state,
-        isLoading: true,
         isError: false
       }));
-      const slackMessage = await this.fetchPreview();
-      if (slackMessage.status && slackMessage.status === 400) {
+      const [slackMessage = {}, err] = await to(this.fetchPreview());
+      const hasError =
+        !!err || (slackMessage.status && slackMessage.status === 400);
+      if (hasError) {
         this.setState(state => ({
           ...state,
-          isLoading: false,
           isError: true
         }));
         return;
@@ -115,7 +120,6 @@ export default class PreviewStatus extends React.Component {
       this.setState(state => ({
         ...state,
         isError: false,
-        isLoading: false,
         slackMessage
       }));
     }
@@ -142,50 +146,46 @@ export default class PreviewStatus extends React.Component {
   }
 
   render() {
-    const { alert, onSave } = this.props;
-    const { slackMessage } = this.state;
+    const { alert, isLive, SaveButton } = this.props;
+    const { slackMessage, isError } = this.state;
     const showPreview = this.hasPreview();
 
     return (
       <StepBox>
         <StepBoxHeader title="Preview & Status" number={4} done={showPreview} />
-        <Section>
-          {!showPreview ? (
-            <SectionTitle>
-              Almost there! Finish configuring your alert.
-            </SectionTitle>
-          ) : (
-            <div className={styles.sections}>
-              <div>
-                <SectionTitle>Slack Preview</SectionTitle>
-                <SectionContent>
-                  {slackMessage && slackMessage.message && (
-                    <SlackMessagePreview message={slackMessage.message} />
-                  )}
-                </SectionContent>
+          <Section>
+            {!showPreview || isError ? (
+              <SectionTitle>
+                Almost there! Finish configuring your alert.
+              </SectionTitle>
+            ) : (
+              <div className={styles.sections}>
+                <div>
+                  <SectionTitle>Slack Preview</SectionTitle>
+                  <SectionContent>
+                    {slackMessage && slackMessage.message && (
+                      <SlackMessagePreview message={slackMessage.message} />
+                    )}
+                  </SectionContent>
+                </div>
+                <div>
+                  <SectionTitle>Status</SectionTitle>
+                  <SectionContent>
+                    <small>
+                      <strong>This alert is currently</strong>
+                      {renderBadge(alert, isLive)}
+                    </small>
+                    <p className={styles.text}>
+                      When you save it, the alert will be updated to reflect
+                      your changes.
+                    </p>
+
+                    <SaveButton />
+                  </SectionContent>
+                </div>
               </div>
-              <div>
-                <SectionTitle>Status</SectionTitle>
-                <SectionContent>
-                  <small>
-                    <strong>This alert is currently</strong>
-                    {renderBadge(alert)}
-                  </small>
-                  <p className={styles.text}>
-                    When you save it, the alert will be updated to reflect your
-                    changes.
-                  </p>
-                  <Button
-                    key="save"
-                    children={"Save and exit"}
-                    varienty="primary"
-                    onClick={() => onSave()}
-                  />
-                </SectionContent>
-              </div>
-            </div>
-          )}
-        </Section>
+            )}
+          </Section>
       </StepBox>
     );
   }

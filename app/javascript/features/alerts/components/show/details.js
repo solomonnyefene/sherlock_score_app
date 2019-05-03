@@ -1,7 +1,6 @@
-import React, { Fragment, useState } from 'react';
-import { useStateful, useBoolean, useInput } from 'react-hanger';
+import React, { Fragment } from 'react';
+import { useBoolean, useInput } from 'react-hanger';
 import isNil from 'lodash/isNil';
-import keyBy from 'lodash/keyBy';
 import Notification from 'components/notification'
 import { faPlayCircle, faPauseCircle, faChevronDown } from 'start_up/FontAwesome';
 import some from 'lodash/some';
@@ -16,10 +15,11 @@ import Trigger from 'features/alerts/components/show/trigger/trigger.view';
 import * as Triggers from 'features/alerts/components/show/trigger/index';
 import Frequency from 'features/alerts/components/show/frequency';
 import styles from './details.scss';
-import PreviewStatus from './preview-status/preview-status';
-import genericNotification from 'util/genericNotification';
-import isValid from 'lib/isValid';
-import { COMPARE_TO_OPTIONS } from "features/filters/components/edit/trend_editor";
+import PreviewStatus from './preview_status/preview_status';
+import genericNotification from 'util/generic_notification';
+import isValid from 'lib/is_valid';
+import loadSteps from './helpers/load_steps';
+import { track } from 'util/track';
 
 const STEPS = [
   {
@@ -41,166 +41,16 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit =
   const isNewAlert = id === 'new';
   const alertTitle = useInput(alert.name);
 
-  const initialScoreProfile = scoresStore.scores.items.find(
-    ({id}) => id === alert.score_id
-  ) || {};
-
   const isLive = useBoolean(alert.live || isNewAlert);
 
-  const scope = alert.scope || 'user';
-  const filterType = (alert.custom_filter && alert.custom_filter.type) || 'and';
-  const operands = alert.custom_filter && alert.custom_filter.operands;
-  const scoreOperands = (alert.score_filter && operands) || null;
-  const innerScoreType = alert.score_filter && alert.score_filter.type;
-  const optionsByValue = keyBy(COMPARE_TO_OPTIONS, 'value');
+  const steps = loadSteps(alert, scoresStore)
 
-  const defaultScoreType = {
-    value: 'increase',
-    label: 'increases by',  
-  };
-  
-  let scoreType = { ...defaultScoreType };
-  const defaultScoreCompare = optionsByValue[null];
-  let compareOption = { ...defaultScoreCompare };
-  const scoreAmount = alert.score_filter && alert.score_filter.comparison_string;
-  const ActivationAmount = alert.activation_filter && alert.activation_filter.comparison_string;
-
-  const getScore = _scope => ({
-    scope: {
-      value: _scope === "user" ? "user" : "group",
-      label: _scope === "user" ? "user" : "account"
-    }
-  });
-
-  switch (innerScoreType) {
-    case 'score_trend':
-      scoreType = alert.score_filter.negate ? {
-        value: 'decrease',
-        label: 'decreases by',
-      } : {
-        value: 'increase',
-        label: 'increases by',
-      };
-
-      compareOption = optionsByValue[alert.score_filter.compare_to || null];
-      break;
-
-    case 'score':
-      scoreType = alert.score_filter.comparison_mode === 'greater_than' ? {
-        value: 'rise',
-        label: 'rises above',
-      } : {
-        value: 'drop',
-        label: 'drops below',
-      };
-      break;
-
-    default:
-      scoreType = {
-        value: 'increase',
-        label: 'increases by',  
-      };
-  }
-
-  const isCustom = alert.type === 'custom';
-  const isNewUser = alert.type === 'new_user';
-  const isNewAccount = alert.type === 'new_account';
-
-  const steps = {
-    channel: useStateful({
-      key: alert.channel,
-      connectionAuthorizationId: alert.connection_authorization_id,
-      slackChannel: {
-        value: alert.slack_channel_id,
-      },
-    }),
-    trigger: useStateful({
-      key: isNewAccount || isNewUser ? 'new_user' : alert.type,
-      segment: {
-        value: alert.segment_id,
-        scope,
-      },
-      scoreProfile: {
-        value: alert.score_id,
-        label: initialScoreProfile.name,
-      },
-      activation: {
-        ...getScore(scope),
-        user: {
-          amount: (scope === 'user' && ActivationAmount) || 0,
-          operands: (scope === 'user' && scoreOperands) || null,
-          filterType: {
-            value: filterType,
-            label: filterType === 'and' ? 'all' : 'any',
-          },
-        },
-        group: {
-          amount: (scope !== 'user' && ActivationAmount) || 0,
-          operands: (scope !== 'user' && scoreOperands) || null,
-          filterType: {
-            value: filterType,
-            label: filterType === 'and' ? 'all' : 'any',
-          },
-        },
-      },
-      custom: {
-        scope: {
-          value: isCustom && scope !== 'user' ? 'group' : 'user',
-          label: isCustom && scope !== 'user' ? 'account' : 'user',
-        },
-        user: {
-          operands: (scope === 'user' && operands) || [],
-          type: {
-            value: filterType,
-            label: filterType === 'and' ? 'all' : 'any',
-          },
-        },
-        group: {
-          operands: (scope === 'account' && operands) || [],
-          type: {
-            value: filterType,
-            label: filterType === 'and' ? 'all' : 'any',
-          },
-        },
-      },
-      new_user: {
-        scope: 'user',
-        type: alert.new_user_action || 'signed_up',
-        operands: (scope === 'user' && scoreOperands) || null,
-        new_user_action: 'signed_up',
-        filterType: {
-          value: filterType,
-          label: filterType === 'and' ? 'all' : 'any',
-        },
-      },
-      score: {
-        ...getScore(scope),
-        user: {
-          type: (scope === 'user' && scoreType) || defaultScoreType,
-          amount: (scope === 'user' && scoreAmount) || 0,
-          operands: (scope === 'user' && scoreOperands) || null,
-          compare: (scope === 'user' && compareOption) || defaultScoreCompare,
-          filterType: {
-            value: filterType,
-            label: filterType === 'and' ? 'all' : 'any',
-          },
-        },
-        group: {
-          type: (scope !== 'user' && scoreType) || defaultScoreType,
-          amount: (scope !== 'user' && scoreAmount) || 0,
-          operands: (scope !== 'user' && scoreOperands) || null,
-          compare: (scope === 'user' && compareOption) || defaultScoreCompare,
-          filterType: {
-            value: filterType,
-            label: filterType === 'and' ? 'all' : 'any',
-          },
-        },
-      },
-    }),
-    frequency: useStateful({
-      key: alert.frequency,
-    }),
-  };
+  const getBodyTrack = () => ({
+    'Alert name': alertTitle.value,
+    'Delivery type': steps.channel.value.key,
+    'Alert type': steps.trigger.value.key,
+    'Frequency': steps.frequency.value.key
+  })
 
   const stepProgress = {
     channel: useBoolean(!isNewAlert),
@@ -285,7 +135,6 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit =
     const _alert = {
       name: alertTitle.value,
       live: toggleLive ? !isLive.value : isLive.value,
-      //activation_id
     };
 
     if (!isNewAlert) {
@@ -313,6 +162,12 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit =
 
       return saveAlert(alertToSave, isNewAlert || isNil(toggleLive))
         .then(genericNotification.success(notification))
+        .then(res => {
+          if(isNewAlert) {
+            track('Alert saved', getBodyTrack());
+          }
+          return res
+        })
         .catch(genericNotification.error(notification));
     } catch (error) {
       notification.error(error.message)
@@ -376,13 +231,19 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit =
       varienty="second"
       icon={faPlayCircle}
       text="Set Live"
-      onClick={onClickLiveButton}
+      onClick={() => {
+        onClickLiveButton()
+        track('Alert set live', getBodyTrack());
+      }}
     /> : <Button
       key="pause"
       varienty="outline"
       icon={faPauseCircle}
       text="Pause"
-      onClick={onClickLiveButton}
+      onClick={() => {
+        onClickLiveButton()
+        track('Alert paused', getBodyTrack());
+      }}
     />;
 
   const SaveButton = () =>
@@ -452,9 +313,10 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit =
           />
           <PreviewStatus
             alert={alert}
+            isLive={isLive}
             alertTitle={alertTitle}
-            onSave={save}
             stepData={steps}
+            SaveButton={SaveButton}
             stepProgress={stepProgress}
           />
         </div>

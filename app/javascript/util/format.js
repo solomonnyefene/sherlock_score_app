@@ -146,7 +146,7 @@ export const formattedImprovement = function (current, previous, maxDigits = 1) 
     return percentage > 0 ? '+∞%' : '-∞%';
   }
 
-  return `${percentage > 0 ? '+' : ''}${round(percentage, maxDigits)}%`;
+  return `${percentage > 0 ? '+' : ''}${round(percentage, maxDigits)}%`.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 };
 
 export const lastActive = function (value, nilString = '-', ago = true) {

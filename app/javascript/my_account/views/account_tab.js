@@ -4,7 +4,6 @@ import Field from './field';
 import Notice from 'components/core/notice';
 import moment from 'moment';
 import lookup from 'decorators/lookup';
-import BackboneConnections from 'higher_orders/backbone_connections';
 import { numeric, humanize, titleize } from 'util/format';
 import { put } from 'util/request_helpers';
 import styles from './tabs.scss';
@@ -40,11 +39,18 @@ class AccountTab extends Component {
     }).isRequired
   };
 
+  state = {
+    name: '',
+  }
+
   _updateProduct ({ name }) {
     const { product } = this.props;
 
     put(`/products/${product.id}`, { name }, ({ status, messages }) => {
       this._handleSave({ status, messages, name });
+      this.setState({
+        name,
+      })
     });
   }
 
@@ -94,15 +100,23 @@ class AccountTab extends Component {
     return <Field {...props} />;
   }
 
+  componentDidMount() {
+    const { product } = this.props;
+    this.setState({
+      name: product.get('name') || 'N/A',
+    })
+  }
+
   render () {
     const { account: { custom_segments_allowed } } = this.context
     const { product } = this.props;
     const { data: { account, usage } } = this.props.account;
+    const { name } = this.state;
     const companyFields = [
       {
         key: 'team',
         field: 'Team name',
-        value: product.get('name') || 'N/A',
+        value: name,
         isEditable: true,
         onSave: name => this._updateProduct({ name })
       },
@@ -140,6 +154,4 @@ class AccountTab extends Component {
   }
 }
 
-export default BackboneConnections([
-  { propName: 'product', props: ['name'] }
-], AccountTab);
+export default AccountTab;
