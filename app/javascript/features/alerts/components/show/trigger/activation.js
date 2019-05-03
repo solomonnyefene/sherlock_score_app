@@ -23,6 +23,7 @@ import {
 } from "features/alerts/routes/helpers";
 import { get } from "util/request_helpers";
 import to from "util/to";
+import { isNumber } from 'lodash';
 
 export const mapToRequest = trigger => {
   const scope = trigger.activation.scope.value;
