@@ -1,13 +1,14 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import map from 'lodash/map';
 import find from 'lodash/find';
 import remove from 'lodash/remove';
 import filter from 'lodash/filter';
 
-import ComparisonBase from 'components/activity_table/containers/comparison_base';
 import Select from 'components/km_select';
 import Table from 'components/new_table';
-import { NumberCell, RateCompare, ExpandableLink } from 'components/new_table/cells';
+import ComparisonBase from 'components/activity_table/containers/comparison_base';
+import { NumberCell, RateCompare } from 'components/new_table/cells';
 import { round } from 'util/format';
 import { titleize } from 'util/format';
 import styles from './activity_table.scss';
@@ -125,10 +126,12 @@ export default class ActivityTable extends React.Component {
         id: 'name',
         name: 'Event',
         render: ({ row: { id, name, _original } }) => (
-          <ExpandableLink
-            text={name}
-            linkTo={`/scores/${this.props.scoreId}/activity/${id || _original.id}`}
-          />
+          <Link
+            value={name}
+            to={`/scores/${this.props.scoreId}/activity/${id || _original.id}`}
+          >
+            {titleize(name)}
+          </Link>
         ),
         accessor: row => row.name,
       },
