@@ -106,21 +106,15 @@ class Edit extends Component {
       editable,
     } = this.props;
 
-    const defaultTitleComponent =
-      <SegmentTitle
-        title={
-          <EditableText
-            onChange={onChangeName}
-            text={name}
-            disabled={!editable}
-          />
-        }
-        actions={[
-          this._renderCancel(),
-          this._renderSave(),
-        ]}
-      />
-    ;
+    const defaultTitleComponent = <SegmentTitle
+            title={name}
+            isEditable={editable}
+            actions={[
+              this._renderCancel(),
+              this._renderSave(),
+            ]}
+            onChangeName={onChangeName}
+          />;
 
     return titleComponent || defaultTitleComponent;
   }
