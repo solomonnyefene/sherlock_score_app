@@ -7,7 +7,7 @@ import styles from './expandable_link.scss';
 import { titleize } from 'util/format';
 
 class ExpandableLink extends Component {
-  propTypes = {
+  static propTypes = {
     text: PropTypes.string.isRequired,
     linkTo: PropTypes.string.isRequired,
     onExpandClick: PropTypes.func.isRequired,
