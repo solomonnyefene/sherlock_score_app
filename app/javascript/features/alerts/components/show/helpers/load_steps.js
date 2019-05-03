@@ -84,8 +84,22 @@ export default (alert, scoresStore) => {
     trigger: useStateful({
       key: isNewAccount || isNewUser ? "new_user" : alert.type,
       segment: {
+        ...getScore(scope),
         value: alert.segment_id,
-        scope
+        user: {
+          operands: (scope === "user" && operands) || null,
+          filterType: {
+            value: filterType,
+            label: filterType === "and" ? "all" : "any"
+          }
+        },
+        group: {
+          operands: (scope === "user" && operands) || null,
+          filterType: {
+            value: filterType,
+            label: filterType === "and" ? "all" : "any"
+          }
+        }
       },
       scoreProfile: {
         value: alert.score_id,
