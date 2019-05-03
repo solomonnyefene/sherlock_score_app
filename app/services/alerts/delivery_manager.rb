@@ -18,8 +18,19 @@ module Alerts
 
       messages = @formatter.format_messages(subjects)
 
+      retries = 0
       messages.each do |message|
-        @sender.send_message(message)
+        loop do
+          begin
+            @sender.send_message(message)
+            break
+          rescue RuntimeError => err
+            raise if retries >= 10
+            Rails.logger.debug("retrying failed Slack send after error: #{err}")
+            sleep 3
+            retries += 1
+          end
+        end
 
         # TODO: avoid sending more than N messages at a time.. send a sentinel message on the Nth and break?
       end
