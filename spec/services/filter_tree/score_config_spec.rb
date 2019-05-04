@@ -55,7 +55,7 @@ RSpec.describe FilterTree::ScoreConfig do
       let(:query_params) do
         {
           lookback: lookback,
-          eventWeights: Array.new(31) do
+          eventWeights: Array.new(51) do
             {
               weight: 10,
               filter: {
@@ -70,7 +70,7 @@ RSpec.describe FilterTree::ScoreConfig do
       it 'returns a descriptive message' do
         expect(subject.errors.full_messages).to eq(
           [
-            'Too many weighted events (max is 30)',
+            'Too many weighted events (max is 50)',
             'Event weights contain duplicate filters'
           ]
         )
