@@ -12,7 +12,7 @@ const VALID_LOOKBACKS = [
 
 const MIN_WEIGHT = 1;
 const MAX_WEIGHT = 10;
-const MAX_EVENTS = 30;
+const MAX_EVENTS = 50;
 
 class Score extends PersistedModel {
   constructor (collection, props) {
