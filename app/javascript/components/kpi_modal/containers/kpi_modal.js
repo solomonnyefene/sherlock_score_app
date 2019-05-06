@@ -26,6 +26,7 @@ class KpiModalContainer extends React.Component {
   static propTypes = {
     scope: PropTypes.string.isRequired,
     entityId: PropTypes.string.isRequired,
+    closeModal: PropTypes.func.isRequired,
     open: PropTypes.bool,
     lookup: PropTypes.object,
     eventId: PropTypes.number,
@@ -41,6 +42,7 @@ class KpiModalContainer extends React.Component {
       open,
       lookup,
       eventId,
+      closeModal,
     } = this.props;
 
     if (Boolean(!eventId)) {
@@ -51,6 +53,7 @@ class KpiModalContainer extends React.Component {
       <KpiModal
         open={open}
         kpi={{}}
+        closeModal={closeModal}
       />
     );
   }
