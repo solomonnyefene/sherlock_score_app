@@ -20,14 +20,14 @@ class KpiModal extends React.Component {
     open: false,
   };
 
-  componentDidUpdate (prevProps) {
+  componentDidUpdate (prevProps, prevState) {
     const {
       open,
     } = this.props;
 
-    if (prevProps.open !== open) {
+    if (prevProps.open !== open || prevState.open !== open) {
       this.setState({
-        open: open || false,
+        open,
       });
     }
   }
