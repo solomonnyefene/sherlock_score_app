@@ -65,7 +65,7 @@ class KpiModalContainer extends React.Component {
     const previous = Boolean(length) && length > 6 ? graph[length - 6]['Count'] : 0;
 
     return {
-      icon: 'user',
+      icon: 'calendar',
       dataKey: 'Count',
       title: `${titleize(name)} detail`,
       tooltip: `${titleize(name)}`,
