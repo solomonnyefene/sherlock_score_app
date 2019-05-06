@@ -102,6 +102,12 @@ export default class ActivityTableContainer extends React.Component {
     });
   };
 
+  closeExpandModal = () => {
+    this.setState({
+      openExpandModal: false,
+    });
+  };
+
   render () {
     const {
       openExpandModal,
@@ -150,6 +156,7 @@ export default class ActivityTableContainer extends React.Component {
           entityId={id}
           open={openExpandModal}
           eventId={expandModalEvent}
+          closeModal={this.closeExpandModal}
         />
       </React.Fragment>
     );
