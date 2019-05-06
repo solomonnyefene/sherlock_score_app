@@ -1,3 +1,5 @@
+@import '../../../lib/ui_common/z_indices.scss';
+
 .popupWrapper {
   position: fixed;
   top: 0;
@@ -6,6 +8,7 @@
   height: 100vh;
   background: rgba(0, 0, 0, 0.5);
   display: flex !important;
+  z-index: $popupContainer;
 }
 
 .popupContainer {
