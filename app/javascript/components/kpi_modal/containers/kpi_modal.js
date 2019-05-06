@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { Fragment } from 'react';
+import { Link } from 'react-router-dom';
 import PropTypes from 'prop-types';
 import { observer } from 'mobx-react';
 import moment from 'moment';
@@ -7,6 +8,7 @@ import { titleize } from 'util/format';
 import lookup from 'decorators/simple_lookup';
 import KpiModal from 'components/kpi_modal/components/kpi_modal';
 import { eventOvertime } from 'components/kpi_modal/routes/helpers';
+import styles from 'components/kpi_modal/components/kpi_modal.scss';
 
 const path = ({ scope, entityId, eventId }) => {
   return eventOvertime({
@@ -46,9 +48,11 @@ class KpiModalContainer extends React.Component {
     const {
       lookup,
       entityName,
+      currentScore,
     } = this.props;
 
     const {
+      id,
       name,
       over_time,
     } = lookup;
@@ -60,20 +64,28 @@ class KpiModalContainer extends React.Component {
       }))
       : [];
 
-    const length = graph.length;
-    const current = Boolean(length) ? graph[length - 1]['Count'] : 0;
-    const previous = Boolean(length) && length > 6 ? graph[length - 6]['Count'] : 0;
+    const title = (
+      <div>
+        <div className={styles.title}>
+          {titleize(name)}
+          <span className={styles.subtitle}>
+            {`Times done by ${titleize(entityName)}`}
+          </span>
+        </div>
+        <div className={styles.link}>
+          <Link to={`/scores/${currentScore.id}/activity/${id}`}>
+            View event page
+          </Link>
+        </div>
+      </div>
+    );
 
     return {
-      icon: 'calendar',
-      dataKey: 'Count',
-      title: `${titleize(name)} detail`,
-      tooltip: `${titleize(name)}`,
-      metric: current ? `${current}` : '-',
-      description: entityName ? `Times done by ${titleize(entityName)}` : '',
-      current,
-      previous,
+      title,
       graph,
+      dataKey: 'Count',
+      tooltip: `${titleize(name)}`,
+      metric: <Fragment></Fragment>,
     };
   };
 
