@@ -118,6 +118,7 @@ export default class ActivityTableContainer extends React.Component {
       id,
       scope,
       lookup,
+      entityName,
     } = this.props;
 
     const data = lookup
@@ -154,6 +155,7 @@ export default class ActivityTableContainer extends React.Component {
         <KpiModal
           scope={scope}
           entityId={id}
+          entityName={entityName}
           open={openExpandModal}
           eventId={expandModalEvent}
           closeModal={this.closeExpandModal}
