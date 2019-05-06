@@ -3,8 +3,8 @@ import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 
 import styles from './activity_table.scss';
-import KpiModal from 'components/kpi_modal';
 import Table from 'components/new_table';
+import KpiModal from 'components/kpi_modal/containers/kpi_modal';
 import { NumberCell, Percent, ExpandableLink } from 'components/new_table/cells';
 import { numeric, round } from 'util/format';
 import { injectStores } from 'lib/stores';
@@ -38,7 +38,9 @@ export default class ActivityTableContainer extends React.Component {
   };
 
   state = {
-    showUnscored: false
+    showUnscored: false,
+    openExpandModal: false,
+    expandModalEvent: null,
   };
 
   getColumns() {
@@ -53,7 +55,7 @@ export default class ActivityTableContainer extends React.Component {
           <ExpandableLink
             text={name}
             linkTo={`/scores/${scoreId}/activity/${id || _original.id}`}
-            onExpandClick={() => this.expandModal(id || _original.id)}
+            onExpandClick={() => this.openExpandModal(id || _original.id)}
           />
         ),
         accessor: row => row.name,
@@ -93,7 +95,19 @@ export default class ActivityTableContainer extends React.Component {
     this.setState(({ showUnscored }) => ({ showUnscored: !showUnscored }));
   };
 
+  openExpandModal = expandModalEvent => {
+    this.setState({
+      expandModalEvent,
+      openExpandModal: true,
+    });
+  };
+
   render () {
+    const {
+      openExpandModal,
+      expandModalEvent,
+    } = this.state;
+
     const {
       id,
       scope,
@@ -131,6 +145,12 @@ export default class ActivityTableContainer extends React.Component {
             </div>
           )
         }
+        <KpiModal
+          scope={scope}
+          entityId={id}
+          open={openExpandModal}
+          eventId={expandModalEvent}
+        />
       </React.Fragment>
     );
   }
