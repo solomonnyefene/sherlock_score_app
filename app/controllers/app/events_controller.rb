@@ -89,10 +89,29 @@ module App
           }
         ).first&.symbolize_keys || {}
 
-        @over_time = if params[:user_id]
-                       query.misc.event_over_time_by_user(@score.id, params[:id], params[:user_id])
-                     elsif params[:account_id]
-                       query.misc.event_over_time_by_group(@score.id, params[:id], params[:account_id])
+        over_time = if params[:user_id]
+                      query.misc.event_over_time_by_user(@score.id, params[:id], params[:user_id])
+                    elsif params[:account_id]
+                      query.misc.event_over_time_by_group(@score.id, params[:id], params[:account_id])
+                    end
+
+        counts_by_days_ago = {}
+        max_days_ago = nil
+        over_time.each do |row|
+          days_ago = row['days_ago']
+          counts_by_days_ago[days_ago] = row['count']
+          max_days_ago = days_ago # results are sorted by days_ago ASC
+        end
+
+        @over_time = if max_days_ago.nil?
+                       []
+                     else
+                       Array.new(max_days_ago + 1) do |days_ago|
+                         {
+                           days_ago: days_ago,
+                           count: counts_by_days_ago[days_ago] || 0
+                         }
+                       end.sort_by { |row| row[:days_ago] }
                      end
       end
     end
