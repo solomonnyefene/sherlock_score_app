@@ -32,7 +32,7 @@ class KpiModal extends React.Component {
               <Kpi
                 modal
                 kpis={[kpi]}
-                // activeKpi={0}
+                activeKpi={0}
               />
             </OutsideClickHandler>
           </div>
