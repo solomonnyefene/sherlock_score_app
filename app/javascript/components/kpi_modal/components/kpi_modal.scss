@@ -1,3 +1,6 @@
+@import '../../../lib/ui_common/score_theme.scss';
+@import '../../../lib/ui_common/z_indices.scss';
+
 .popupWrapper {
   position: fixed;
   top: 0;
@@ -6,9 +9,27 @@
   height: 100vh;
   background: rgba(0, 0, 0, 0.5);
   display: flex !important;
+  z-index: $popupContainer;
 }
 
 .popupContainer {
   margin: auto;
   width: 80vw;
+}
+
+.title {
+  font-size: 21px;
+}
+
+.subtitle {
+  color: $lightTextColor;
+  font-size: 16px;
+  margin-left: 15px;
+  font-weight: normal;
+}
+
+.link {
+  margin-top: 5px;
+  font-size: 14px;
+  font-weight: normal;
 }
