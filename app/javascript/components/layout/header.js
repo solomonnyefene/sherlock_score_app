@@ -64,7 +64,6 @@ class Header extends Component {
                 <NavLink
                   exact
                   to={to}
-                  className={style.inactive}
                   activeClassName={style.active}
                 >
                   {name}
