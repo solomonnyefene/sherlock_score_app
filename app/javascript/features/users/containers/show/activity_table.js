@@ -40,6 +40,7 @@ export default class ActivityTableContainer extends React.Component {
             id={this.props.id}
             scope={this.props.scope}
             lookback={this.state.lookback}
+            entityName={this.props.entityName}
           />
         </div>
       </div>
