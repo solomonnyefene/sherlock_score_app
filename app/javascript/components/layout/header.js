@@ -61,7 +61,12 @@ class Header extends Component {
                 key={`link-to-${name}`}
                 className={style.link}
               >
-                <NavLink exact to={to} activeClassName={style.active}>
+                <NavLink
+                  exact
+                  to={to}
+                  className={style.inactive}
+                  activeClassName={style.active}
+                >
                   {name}
                 </NavLink>
               </div>

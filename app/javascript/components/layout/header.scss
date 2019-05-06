@@ -38,6 +38,10 @@ $headerHeight: 65px;
     .active {
       color: $white;
     }
+
+    .inactive {
+      color: rgba(255,255,255,.5);
+    }
   }
 
   // empty_header.js
