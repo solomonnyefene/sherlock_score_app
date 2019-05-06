@@ -172,7 +172,11 @@ export default class UserDetails extends Component {
               />
             </Card>
             <Card className={styles.tableCard}>
-              <ActivityTable id={id} scope="users" />
+              <ActivityTable
+                id={id} 
+                scope="users"
+                entityName={nameTrait.value || email || tracking_id}
+              />
             </Card>
           </div>
         </div>
