@@ -28,7 +28,7 @@ class KpiModalContainer extends React.Component {
     entityId: PropTypes.string.isRequired,
     open: PropTypes.bool,
     lookup: PropTypes.object,
-    eventId: PropTypes.string,
+    eventId: PropTypes.number,
   };
 
   static defaultProps = {

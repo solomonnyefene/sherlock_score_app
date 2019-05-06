@@ -2,6 +2,8 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import OutsideClickHandler from 'react-outside-click-handler';
 
+import styles from './kpi_modal.scss';
+import Popup from 'components/popup';
 import Kpi from 'features/dashboard/components/kpi';
 
 class KpiModal extends React.Component {
@@ -18,15 +20,23 @@ class KpiModal extends React.Component {
     open: false,
   };
 
-  componentDidMount () {
+  componentDidUpdate (prevProps) {
     const {
       open,
     } = this.props;
 
-    this.setState({
-      open: open || false,
-    });
+    if (prevProps.open !== open) {
+      this.setState({
+        open: open || false,
+      });
+    }
   }
+
+  closeModal = () => {
+    this.setState({
+      open: false,
+    });
+  };
 
   render () {
     const {
@@ -42,7 +52,7 @@ class KpiModal extends React.Component {
         <div className={styles.popupWrapper}>
           <div className={styles.popupContainer}>
             <OutsideClickHandler
-              onOutsideClick={this.toggleExpandableModal}
+              onOutsideClick={this.closeModal}
             >
               <Kpi
                 modal
