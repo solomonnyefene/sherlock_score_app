@@ -33,7 +33,6 @@ export default class Score extends React.Component {
         graph,
         dataKey: 'Average score',
         description: 'Average engagement score for your active users',
-        range: [0, 100]
       },
     ];
 
