@@ -65,24 +65,26 @@ class KpiModalContainer extends React.Component {
       : [];
 
     const title = (
-      <div>
-        <div className={styles.title}>
-          {titleize(name)}
-          <span className={styles.subtitle}>
-            {`Times done by ${titleize(entityName)}`}
-          </span>
-        </div>
-        <div className={styles.link}>
-          <Link to={`/scores/${currentScore.id}/activity/${id}`}>
-            View event page
-          </Link>
-        </div>
+      <div className={styles.title}>
+        {titleize(name)}
+        <span className={styles.subtitle}>
+          {`Times done by ${titleize(entityName)}`}
+        </span>
+      </div>
+    );
+
+    const description = (
+      <div className={styles.link}>
+        <Link to={`/scores/${currentScore.id}/activity/${id}`}>
+          View event page
+        </Link>
       </div>
     );
 
     return {
       title,
       graph,
+      description,
       dataKey: 'Count',
       tooltip: `${titleize(name)}`,
       metric: <Fragment></Fragment>,
