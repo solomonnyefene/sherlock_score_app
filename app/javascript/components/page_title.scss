@@ -14,14 +14,13 @@ $inputFontSize: 20;
     font-size: $inputFontSize * 1px;
     font-weight: 800;
     font-weight: bold;
-    font-family: Lato, sans-serif;
+    font-family: 'Proxima Nova', Lato, sans-serif;
     border: 1px solid transparent;
     color: $darkTextColor;
     background: transparent;
     border-radius: 4px;
     transition: background 300ms ease-in-out, padding 300ms ease-in-out, border 300ms ease-in-out;
     padding: 8px;
-
   }
 
   .title.small {

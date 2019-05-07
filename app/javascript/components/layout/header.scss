@@ -35,8 +35,12 @@ $headerHeight: 65px;
     text-transform: uppercase;
     margin-right: 30px;
 
-    .active {
-      color: $white;
+    a {
+      color: $inactiveGrey2;
+
+      &.active {
+        color: $white;
+      }
     }
   }
 

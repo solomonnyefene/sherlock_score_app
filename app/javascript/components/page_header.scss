@@ -30,14 +30,15 @@
     margin-right: 30px;
 
     a {
-      color: $newBlue;
+      color: $inactiveGrey1;
       padding-bottom: 10px;
+
+      &.active {
+        color: $newBlue;
+        border-bottom: 4px solid $newBlue;
+      }
     }
   }
-}
-
-.active {
-  border-bottom: 4px solid $newBlue;
 }
 
 .actions {
