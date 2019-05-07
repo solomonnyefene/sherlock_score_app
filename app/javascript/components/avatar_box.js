@@ -61,7 +61,7 @@ class AvatarBox extends Component {
           {menu}
           <Avatar {...this.props} />
           <h1>{title}</h1>
-          <h2>{subtitle}</h2>
+          {subtitle ? <h2>{subtitle}</h2> : null}
         </div>
       </div>
     );
