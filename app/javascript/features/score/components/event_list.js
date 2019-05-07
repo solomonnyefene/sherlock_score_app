@@ -30,21 +30,32 @@ class EventList extends Component {
     this.searchController = new SearchController(props.events);
   }
 
-  componentWillReceiveProps (nextProps) {
-    const { query } = this.state;
-
-    this.searchController.setItems(nextProps.events);
-    this.searchController.setSearch(query);
+  componentDidMount() {
+    this.updateItems();
   }
+
+  componentDidUpdate (prevProps) {
+    const { query } = this.state;
+    const { events } = this.props;
+
+    this.searchController.setItems(events);
+    this.searchController.setSearch(query);
+
+    if (prevProps.events !== events) {
+      this.updateItems();
+    }
+  }
+
+  updateItems = () => {
+    this.setState({
+      displayedEvents: this.searchController.getArrangedItems(),
+    });
+  };
 
   _handleSearch (query) {
     this.searchController.setSearch(query);
 
     this.setState({ query, displayedEvents: this.searchController.getArrangedItems() });
-  }
-
-  componentDidMount() {
-    this.setState({displayedEvents: this.searchController.getArrangedItems()})
   }
 
   render () {
