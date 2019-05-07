@@ -117,6 +117,11 @@ export default class UserDetails extends Component {
     }
 
     const nameTrait = find(traits, { name: 'name' }) || {};
+    const mailLink = (
+      <a href={`mailto:${email}`}>
+        { email }
+      </a>
+    );
 
     const scoreId = this.props.scoresStore.currentScoreId;
     const scoreOverTime = excluded ? [] : score_over_time;
@@ -141,8 +146,8 @@ export default class UserDetails extends Component {
                 email={email}
                 size={75}
                 className={styles.center}
-                title={nameTrait.value || email || tracking_id}
-                subtitle={nameTrait.value ? email : ''}
+                title={nameTrait.value || mailLink || tracking_id}
+                subtitle={nameTrait.value ? mailLink : ''}
               />
               <Activation
                 scope="user"
