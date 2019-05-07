@@ -34,8 +34,8 @@ class AvatarBox extends Component {
 
   render() {
     let { title, subtitle } = this.props;
-    title = unescape(title);
-    subtitle = isString(subtitle) ? <h2>{unescape(subtitle)}</h2> : <h2>{subtitle}</h2>;
+    title = isString(title) ? unescape(title): title;
+    subtitle = isString(subtitle) ? unescape(subtitle) : subtitle;
 
     const { primaryAction, menuActions } = this;
 
@@ -61,7 +61,7 @@ class AvatarBox extends Component {
           {menu}
           <Avatar {...this.props} />
           <h1>{title}</h1>
-          { subtitle }
+          <h2>{subtitle}</h2>
         </div>
       </div>
     );
