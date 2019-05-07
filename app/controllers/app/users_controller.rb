@@ -196,6 +196,12 @@ module App
       end
     end
 
+    def insights
+      authorize! :read, @score
+
+      render json: { insights: '[b]Testing[/b]' }
+    end
+
     private
 
     def map_active_users_segment
