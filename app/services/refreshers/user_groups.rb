@@ -1,4 +1,4 @@
-# The user groups refresher is repsonsible for assigning users to groups
+# The user groups refresher is responsible for assigning users to groups
 # according to the configurable ID trait (product.id_trait).
 #
 # Current mappings are stored in the `user_groups` table.

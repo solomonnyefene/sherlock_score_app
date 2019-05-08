@@ -2,14 +2,14 @@
 # given event counts and weights.
 #
 # The scoring algorithm works by looking at event counts over some lookback period. Counts
-# in the period are multipled by the customer's chosen event weights and summed to get a raw
+# in the period are multiplied by the customer's chosen event weights and summed to get a raw
 # score for each user.
 #
 # The raw score then undergoes:
 # - censoring, to reduce the impact of outliers
 # - normalization, so that scores take on a value between 0 and 1
 #
-# Scores are multipled by 100 before being displayed to the customer. For example, a cached
+# Scores are multiplied by 100 before being displayed to the customer. For example, a cached
 # score of 0.75 is displayed as 75.
 #
 # User scores are cached in `user_calculations` and over time calculations are cached
