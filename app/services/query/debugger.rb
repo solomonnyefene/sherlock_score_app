@@ -2,6 +2,13 @@ require 'anbt-sql-formatter/rule'
 require 'anbt-sql-formatter/formatter'
 require 'colorize'
 
+# A SQL query debugger.
+#
+# The app respects the following environment variables:
+# - DEBUGGER_ENABLED - enable the query debugger (defaults to 1 when RAILS_ENV=development)
+# - DEBUGGER_PRETTY - pretty print SQL queries (not enabled by default)
+# - DEBUGGER_THRESHOLD - only print queries that exceed this duration in seconds
+#
 module Query
   class Debugger
     SLOW_QUERY_THRESHOLD = 0.1

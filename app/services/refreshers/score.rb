@@ -9,6 +9,10 @@
 # Scores are multiplied by 100 before being displayed to the customer. For example, a cached
 # score of 0.75 is displayed as 75.
 #
+# This refresher base, inherited by the UserScore and GroupScore refreshers, also calculates
+# other expensive calculations and caches them in the {user,group}_calculations{,_over_time}
+# tables for use by the query layer.
+#
 module Refreshers
   class Score
     include Query::Snippets

@@ -1,3 +1,5 @@
+# The builder is used by the query classes to generate SQL.
+#
 module Query
   module Builder
     def self.build(select:, distinct:, from:, joins: [], where: [], group: nil, order: [], limit: nil, offset: nil)

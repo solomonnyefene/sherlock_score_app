@@ -1,3 +1,11 @@
+# This module is responsible for creating reporting databases and configuring
+# the pipeline through the `config` table.
+#
+# The reporting schema itself is located in db/reporting-schema.sql. The database
+# and tables are created when a product is created.
+#
+# See github.com/sherlockscore/pipeline for more information.
+#
 module ReportingDatabaseFactory
   def self.create(database)
     ::Query::Connection.open(nil) do |connection|
