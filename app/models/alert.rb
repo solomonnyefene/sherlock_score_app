@@ -8,6 +8,29 @@ class Alert < ApplicationRecord
 
   TYPE_REQUIRES_SCORE = %w[segment custom score activation_rate]
 
+  COMMON_TRAITS = %w[
+    score
+    segments
+    activation_rate
+    adoption_rate_recent
+    adoption_rate_overall
+    first_seen
+    last_seen
+  ].freeze
+
+  USER_TRAITS = %w[
+    group_name
+  ].freeze
+
+  GROUP_TRAITS = %w[
+    total_users
+    active_users
+    active_user_percentage
+  ].freeze
+
+  USER_TRAIT_PATTERN = /^user_trait_\d+$/
+  GROUP_TRAIT_PATTERN = /^group_trait_\d+$/
+
   self.inheritance_column = nil # disable single table inheritance; allow a "type" column
 
   belongs_to :product
@@ -43,6 +66,8 @@ class Alert < ApplicationRecord
 
   validate :valid_slack_authorization, if: :slack_channel?
   validates_presence_of :slack_channel_id, if: :slack_channel?
+
+  validate :valid_display_traits, if: :display_traits
 
   validate :valid_scope
 
@@ -238,6 +263,24 @@ class Alert < ApplicationRecord
         errors.add(:scope, 'must be "user" for the new_user alert type') unless scope == 'user'
       when 'new_account'
         errors.add(:scope, 'must be "account" for the new_account alert type') unless scope == 'account'
+      end
+    end
+
+    def valid_display_traits
+      if !display_traits.is_a?(Array)
+        errors.add(:display_traits, 'must be an array')
+      else
+        display_traits.each do |display_trait|
+          next if COMMON_TRAITS.include?(display_trait)
+
+          if scope == 'account'
+            next if GROUP_TRAITS.include?(display_trait) || display_trait =~ GROUP_TRAIT_PATTERN
+          else
+            next if USER_TRAITS.include?(display_trait) || display_trait =~ USER_TRAIT_PATTERN
+          end
+
+          errors.add(:display_traits, "contain invalid or unsupported trait: #{display_trait}")
+        end
       end
     end
 
