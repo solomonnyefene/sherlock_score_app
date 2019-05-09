@@ -1,3 +1,8 @@
+# The Slack formatter takes an alert instance, and collection of enriched subjects to
+# alert on, and generates a formatted message to send to Slack.
+#
+# Slack uses a markdown-ish format.
+#
 module Alerts
   class SlackFormatter
     def initialize(alert, app_root)

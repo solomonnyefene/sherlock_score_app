@@ -1,3 +1,8 @@
+# The delivery manager is responsible for finding users/groups that
+# have triggered an alert, enriching those users/groups with
+# calculations from the app, formatting the message(s) to send, and then
+# sending them to the configured destination.
+#
 module Alerts
   class DeliveryManager
     def initialize(alert, connection, frequency, formatter, sender)

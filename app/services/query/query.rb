@@ -1,3 +1,6 @@
+# The base class for query classes, which calls the builder to generate SQL
+# and provides reasonable defaults and generic helpers.
+#
 module Query
   class Query
     include Snippets

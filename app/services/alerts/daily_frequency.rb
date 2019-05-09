@@ -1,3 +1,14 @@
+# This class is responsible for finding users/groups to be included in
+# a daily summary alert.
+#
+# Unlike realtime alerts, where we'd want to find users/groups that triggered
+# an alert since the past run, the daily alerts summarize users/groups that
+# triggered the alert *yesterday* (in the customer's timezone). The summary
+# should be delivered around 9am each day.
+#
+# See the alerts refresher for an overview of how the `alerts_history` table
+# is maintained.
+#
 module Alerts
   class DailyFrequency < RealtimeFrequency
     DELIVER_AFTER_HOUR = 9 # am

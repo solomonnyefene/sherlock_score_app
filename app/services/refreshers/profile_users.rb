@@ -1,3 +1,9 @@
+# This refresher is responsible for maintaining scoring profile memberships.
+#
+# Each scoring profile has an optional filter attached to it. The refresher finds users/groups
+# that match the filter and inserts them into the `profile_users` table. If no filter is attached,
+# all users/groups are inserted.
+#
 module Refreshers
   class ProfileUsers
     def initialize(score, connection)

@@ -1,3 +1,5 @@
+# Query snippets used in multiple places.
+#
 module Query
   module Snippets
     def blacklisted_users
