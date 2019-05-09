@@ -10,7 +10,7 @@ The query classes are:
 - `users.rb`: each output row represents one user
 - `user_summary.rb`: each output row represents a summary (collection of aggregates) of one or more users
 - `groups.rb`: each output row represents one group
-- `groups_summary.rb`: each output row represents a summary (collection of aggregates) of one or more groups
+- `group_summary.rb`: each output row represents a summary (collection of aggregates) of one or more groups
 - `events.rb`: each output row represents one event
 - `traits.rb`: each output row represents one trait
 - `misc.rb`: a mixed bag of queries leftover from the legacy query layer

@@ -114,7 +114,7 @@ holds the data they send us. The reporting database schema is currently located 
 
 The pipeline is only responsible for building a subset of the reporting data. Other parts are
 eventually consistent. See
-[app/services/query](https://github.com/sherlockscore/score-app/tree/master/app/services/query)
+[app/services/refreshers](https://github.com/sherlockscore/score-app/tree/master/app/services/refreshers)
 for more information.
 
 #### Code overview
