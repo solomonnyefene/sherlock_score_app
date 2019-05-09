@@ -117,8 +117,6 @@ class Alert < ApplicationRecord
     parse_filter(score_filter)
   end
 
-  private
-
   def segment_alert?
     type == 'segment'
   end
@@ -146,6 +144,8 @@ class Alert < ApplicationRecord
   def slack_channel?
     channel == 'slack'
   end
+
+  private
 
   def parse_filter(filter_definition)
     return if filter_definition.nil?

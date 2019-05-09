@@ -65,11 +65,16 @@ module Alerts
           tracking_id: true,
           name: true,
           email: true,
-          group_name: true,
-          group_id: true,
           score: true,
           score_change: true,
-          activation_rate: true
+          group_name: display_trait_mask.include?(:group_name) || @alert.new_user_alert?,
+          group_id: display_trait_mask.include?(:group_name) || @alert.new_user_alert?, # the include is not a typo; it's so we can build a link
+          segments: display_trait_mask.include?(:segments),
+          first_seen: display_trait_mask.include?(:first_seen),
+          last_seen: display_trait_mask.include?(:last_seen),
+          activation_rate: display_trait_mask.include?(:activation_rate) || @alert.activation_alert?,
+          adoption_rate_recent: display_trait_mask.include?(:adoption_rate_recent),
+          adoption_rate_overall: display_trait_mask.include?(:adoption_rate_overall)
         },
       ).map(&:symbolize_keys)
     end
@@ -84,11 +89,25 @@ module Alerts
           name: true,
           score: true,
           score_change: true,
-          total_users: true,
-          active_users: true,
-          activation_rate: true
+          total_users: display_trait_mask.include?(:total_users),
+          active_users: display_trait_mask.include?(:active_users),
+          active_user_percentage: display_trait_mask.include?(:active_user_percentage),
+          segments: display_trait_mask.include?(:segments),
+          first_seen: display_trait_mask.include?(:first_seen),
+          last_seen: display_trait_mask.include?(:last_seen),
+          activation_rate: display_trait_mask.include?(:activation_rate) || @alert.activation_alert?,
+          adoption_rate_recent: display_trait_mask.include?(:adoption_rate_recent),
+          adoption_rate_overall: display_trait_mask.include?(:adoption_rate_overall)
         },
       ).map(&:symbolize_keys)
+    end
+
+    def display_traits
+      @alert.display_traits || @alert.default_display_traits
+    end
+
+    def display_traits_mask
+      @display_traits_mask ||= display_traits.map { |trait| [trait.to_sym, true] }.to_h
     end
 
     def query
