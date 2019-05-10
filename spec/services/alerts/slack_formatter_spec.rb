@@ -128,14 +128,21 @@ RSpec.describe Alerts::SlackFormatter do
         end
 
         context 'when custom display traits are provided' do
+          let(:segment2) do
+            create(:segment, product: product, score: score, scope: scope, name: 'Good segment')
+          end
+
           before do
             fixtures.user_trait('status', 3)
             fixtures.user_trait('color', 20)
             fixtures.user_trait('other_thing', 111)
           end
 
+          let(:segment1) { create(:segment, product: product) }
+
           let(:display_traits) do
             %w[
+              segments
               first_seen
               last_seen
               adoption_rate_recent
@@ -154,7 +161,8 @@ RSpec.describe Alerts::SlackFormatter do
                 user_trait_3: 'active',
                 user_trait_20: 'red',
                 adoption_rate_overall: 0.5,
-                last_seen: 1
+                last_seen: 1,
+                segments: "#{segment.id},#{segment2.id}"
               }
             ]
           end
@@ -168,6 +176,7 @@ RSpec.describe Alerts::SlackFormatter do
                     fallback: 'Upgrade your Slack client to use messages like these.',
                     color: '#3686E6',
                     text: [
+                      '*Segments:* Best segment, Good segment',
                       '*Tenure:* _unknown_',
                       '*Last active:* 1 day ago',
                       '*Adoption rate (recent):* 0%',
@@ -279,6 +288,7 @@ RSpec.describe Alerts::SlackFormatter do
 
             let(:display_traits) do
               %w[
+                segments
                 first_seen
                 last_seen
                 adoption_rate_recent

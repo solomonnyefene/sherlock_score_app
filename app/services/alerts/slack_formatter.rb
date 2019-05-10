@@ -153,7 +153,10 @@ module Alerts
           when 'adoption_rate_overall'
             "*Adoption rate (overall):* #{percentage(subject[:adoption_rate_overall])}"
           when 'segments'
-            raise NotImplementedError
+            next unless @alert.score
+            segments = @alert.score.segments.where(id: subject[:segments].to_s.split(','))
+            next unless segments.present?
+            "*Segments:* #{segments.map(&:name).join(', ')}"
           when 'first_seen'
             "*Tenure:* #{tenure(subject[:first_seen])}"
           when 'last_seen'
@@ -188,7 +191,10 @@ module Alerts
           when 'active_user_percentage'
             "*Active user percentage:* #{percentage(subject[:active_user_percentage])}"
           when 'segments'
-            raise NotImplementedError
+            next unless @alert.score
+            segments = @alert.score.segments.where(id: subject[:segments].to_s.split(','))
+            next unless segments.present?
+            "*Segments:* #{segments.map(&:name).join(', ')}"
           when 'first_seen'
             "*Tenure:* #{tenure(subject[:first_seen])}"
           when 'last_seen'
@@ -202,7 +208,7 @@ module Alerts
           end
         end
 
-        attachment(lines)
+        attachment(lines.compact)
       end
 
       def subject_list_attachment(subjects)
