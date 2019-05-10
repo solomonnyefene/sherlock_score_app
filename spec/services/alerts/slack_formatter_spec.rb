@@ -136,6 +136,8 @@ RSpec.describe Alerts::SlackFormatter do
 
           let(:display_traits) do
             %w[
+              adoption_rate_recent
+              adoption_rate_overall
               user_trait_3
               user_trait_20
               user_trait_111
@@ -149,6 +151,7 @@ RSpec.describe Alerts::SlackFormatter do
                 name: 'Foo',
                 user_trait_3: 'active',
                 user_trait_20: 'red',
+                adoption_rate_overall: 0.5
               }
             ]
           end
@@ -162,6 +165,8 @@ RSpec.describe Alerts::SlackFormatter do
                     fallback: 'Upgrade your Slack client to use messages like these.',
                     color: '#3686E6',
                     text: [
+                      '*Adoption rate (recent):* 0%',
+                      '*Adoption rate (overall):* 50%',
                       '*Status:* active',
                       '*Color:* red',
                       '*Other_thing:* _none_',
@@ -269,6 +274,8 @@ RSpec.describe Alerts::SlackFormatter do
 
             let(:display_traits) do
               %w[
+                adoption_rate_recent
+                adoption_rate_overall
                 group_trait_3
                 group_trait_20
                 group_trait_111
@@ -282,6 +289,8 @@ RSpec.describe Alerts::SlackFormatter do
                   name: 'Foo',
                   group_trait_3: 'active',
                   group_trait_20: 'red',
+                  adoption_rate_recent: 0.25,
+                  adoption_rate_overall: 0.5
                 }
               ]
             end
@@ -295,6 +304,8 @@ RSpec.describe Alerts::SlackFormatter do
                       fallback: 'Upgrade your Slack client to use messages like these.',
                       color: '#3686E6',
                       text: [
+                        '*Adoption rate (recent):* 25%',
+                        '*Adoption rate (overall):* 50%',
                         '*Status:* active',
                         '*Color:* red',
                         '*Other_thing:* _none_',

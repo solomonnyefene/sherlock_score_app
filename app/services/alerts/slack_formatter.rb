@@ -139,7 +139,7 @@ module Alerts
           when 'score'
             "*User score:* #{score_summary(subject)}"
           when 'activation_rate'
-            "*Activation:* #{activation(subject[:activation_rate])}"
+            "*Activation:* #{percentage(subject[:activation_rate])}"
           when 'email'
             next unless subject[:email]
             "*Email address:* #{subject[:email]}"
@@ -147,9 +147,9 @@ module Alerts
             next unless subject[:group_name] && subject[:group_id]
             "*Account name:* #{subject_group_link(subject)}"
           when 'adoption_rate_recent'
-            raise NotImplementedError
+            "*Adoption rate (recent):* #{percentage(subject[:adoption_rate_recent])}"
           when 'adoption_rate_overall'
-            raise NotImplementedError
+            "*Adoption rate (overall):* #{percentage(subject[:adoption_rate_overall])}"
           when 'segments'
             raise NotImplementedError
           when 'first_seen'
@@ -174,15 +174,15 @@ module Alerts
           when 'score'
             "*Account score:* #{score_summary(subject)}"
           when 'activation_rate'
-            "*Activation:* #{activation(subject[:activation_rate])}"
+            "*Activation:* #{percentage(subject[:activation_rate])}"
           when 'active_users'
             "*Active users:* #{subject[:active_users]}"
           when 'total_users'
             "*Total users:* #{subject[:total_users]}"
           when 'adoption_rate_recent'
-            raise NotImplementedError
+            "*Adoption rate (recent):* #{percentage(subject[:adoption_rate_recent])}"
           when 'adoption_rate_overall'
-            raise NotImplementedError
+            "*Adoption rate (overall):* #{percentage(subject[:adoption_rate_overall])}"
           when 'active_user_percentage'
             raise NotImplementedError
           when 'segments'
@@ -214,7 +214,7 @@ module Alerts
           elsif @alert.type == 'new_account'
             subject_link(subject)
           elsif @alert.type == 'activation_rate'
-            "#{subject_link(subject)}'s activation: #{activation(subject[:activation_rate])}"
+            "#{subject_link(subject)}'s activation: #{percentage(subject[:activation_rate])}"
           else
             "#{subject_link(subject)}'s score: #{score_summary(subject)}"
           end
@@ -235,7 +235,7 @@ module Alerts
         "(#{value.to_f >= 0.0 ? '⬆︎' : '⬇︎'}#{score(value.to_f.abs)} vs #{@alert.score.lookback}d ago)"
       end
 
-      def activation(value)
+      def percentage(value)
         "#{(value.to_f * 100).round}%"
       end
 
