@@ -136,6 +136,8 @@ RSpec.describe Alerts::SlackFormatter do
 
           let(:display_traits) do
             %w[
+              first_seen
+              last_seen
               adoption_rate_recent
               adoption_rate_overall
               user_trait_3
@@ -151,7 +153,8 @@ RSpec.describe Alerts::SlackFormatter do
                 name: 'Foo',
                 user_trait_3: 'active',
                 user_trait_20: 'red',
-                adoption_rate_overall: 0.5
+                adoption_rate_overall: 0.5,
+                last_seen: 1
               }
             ]
           end
@@ -165,6 +168,8 @@ RSpec.describe Alerts::SlackFormatter do
                     fallback: 'Upgrade your Slack client to use messages like these.',
                     color: '#3686E6',
                     text: [
+                      '*Tenure:* _unknown_',
+                      '*Last active:* 1 day ago',
                       '*Adoption rate (recent):* 0%',
                       '*Adoption rate (overall):* 50%',
                       '*Status:* active',
@@ -274,6 +279,8 @@ RSpec.describe Alerts::SlackFormatter do
 
             let(:display_traits) do
               %w[
+                first_seen
+                last_seen
                 adoption_rate_recent
                 adoption_rate_overall
                 active_user_percentage
@@ -292,7 +299,9 @@ RSpec.describe Alerts::SlackFormatter do
                   group_trait_20: 'red',
                   adoption_rate_recent: 0.25,
                   adoption_rate_overall: 0.5,
-                  active_user_percentage: 0.75
+                  active_user_percentage: 0.75,
+                  last_seen: 0,
+                  first_seen: (Time.now - 1.day).to_i * 1000
                 }
               ]
             end
@@ -306,6 +315,8 @@ RSpec.describe Alerts::SlackFormatter do
                       fallback: 'Upgrade your Slack client to use messages like these.',
                       color: '#3686E6',
                       text: [
+                        '*Tenure:* 1 day',
+                        '*Last active:* today',
                         '*Adoption rate (recent):* 25%',
                         '*Adoption rate (overall):* 50%',
                         '*Active user percentage:* 75%',

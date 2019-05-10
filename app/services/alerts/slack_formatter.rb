@@ -5,6 +5,8 @@
 #
 module Alerts
   class SlackFormatter
+    include ActionView::Helpers::DateHelper
+
     def initialize(alert, app_root)
       @alert = alert
       @app_root = app_root
@@ -153,9 +155,9 @@ module Alerts
           when 'segments'
             raise NotImplementedError
           when 'first_seen'
-            raise NotImplementedError
+            "*Tenure:* #{tenure(subject[:first_seen])}"
           when 'last_seen'
-            raise NotImplementedError
+            "*Last active:* #{days_ago(subject[:last_seen])}"
           when /^user_trait_(\d+)$/
             name = user_traits[$1.to_i] || ''
             field = "user_trait_#{$1}".to_sym
@@ -188,9 +190,9 @@ module Alerts
           when 'segments'
             raise NotImplementedError
           when 'first_seen'
-            raise NotImplementedError
+            "*Tenure:* #{tenure(subject[:first_seen])}"
           when 'last_seen'
-            raise NotImplementedError
+            "*Last active:* #{days_ago(subject[:last_seen])}"
           when /^group_trait_(\d+)$/
             name = group_traits[$1.to_i] || ''
             field = "group_trait_#{$1}".to_sym
@@ -221,6 +223,24 @@ module Alerts
         end
 
         attachment(lines)
+      end
+
+      def days_ago(days_ago)
+        if days_ago.nil?
+          '_unknown_'
+        elsif days_ago == 0
+          'today'
+        else
+          "#{distance_of_time_in_words_to_now(days_ago.days.ago)} ago"
+        end
+      end
+
+      def tenure(first_seen)
+        if first_seen.nil?
+          '_unknown_'
+        else
+          distance_of_time_in_words_to_now(Time.at(first_seen / 1000))
+        end
       end
 
       def score_summary(subject)
