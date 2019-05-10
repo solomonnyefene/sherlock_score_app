@@ -1,8 +1,11 @@
-import React, { Component } from "react";
+import React, { useState } from "react";
 import classnames from "classnames";
 import last from "lodash/last";
+
 import styles from "./slack_preview.scss";
 import Logo from "./logo_sherlock.png";
+import Button from 'components/button_with_icon';
+import SlackPreviewText from './slack_preview_text';
 
 // https://api.slack.com/docs/message-formatting
 
@@ -33,6 +36,10 @@ const user = {
 };
 
 export default ({ message, className }) => {
+  const [state, setState] = useState({
+    edit: false,
+  });
+
   const renderAttachmentAuthorIcon = attachment => {
     if (
       !attachment.hasOwnProperty("author_icon") ||
@@ -174,11 +181,9 @@ export default ({ message, className }) => {
               <div className={styles.title}>
                 {renderAttachmentTitle(attachment)}
               </div>
-              <div
-                className={styles.text}
-                dangerouslySetInnerHTML={{
-                  __html: renderMd(attachment.text || "")
-                }}
+              <SlackPreviewText
+                edit={state.edit}
+                text={renderMd(attachment.text || "")}
               />
               {renderFields(attachment)}
               {renderAttachmentImage(attachment)}
@@ -187,6 +192,21 @@ export default ({ message, className }) => {
         </div>
       );
     });
+  };
+
+  const renderEditButton = () => {
+    const {
+      edit,
+    } = state;
+
+    return (
+      <Button
+        varienty={edit ? 'primary' : 'outline'}
+        onClick={() => setState({ edit: !edit })}
+      >
+        {`${edit ? 'Save' : 'Edit'} fields`}
+      </Button>
+    );
   };
 
   return (
@@ -203,6 +223,7 @@ export default ({ message, className }) => {
         <div className={styles.body}>
           <Message text={message.text} />
           {renderAttachments()}
+          {renderEditButton()}
         </div>
       </div>
     </div>
