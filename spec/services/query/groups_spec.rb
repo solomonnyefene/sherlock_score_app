@@ -1065,7 +1065,7 @@ RSpec.describe Query::Groups do
                       {
                         id: 1,
                         name: nil,
-                        event_count: 3,
+                        event_count: 4,
                         score: 0.375,
                         score_yesterday: 0.3125,
                         score_last_period: 0.125,
@@ -1136,7 +1136,7 @@ RSpec.describe Query::Groups do
                         {
                           id: 1,
                           name: nil,
-                          event_count: 3,
+                          event_count: 4,
                           score: 0.375,
                           score_yesterday: 0.3125,
                           score_last_period: 0.125,

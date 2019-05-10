@@ -22,10 +22,6 @@ module FilterTree
         preset.to_s.match(LAST_X_DAYS)[1].to_i
       end
 
-      def include_today?
-        preset.to_s.ends_with?('_including_today')
-      end
-
       def to_sql
         case preset_id
         when 'any_time'
@@ -49,7 +45,7 @@ module FilterTree
 
       def interval
         @interval ||= if last_x_days?
-                        last_n_days(last_x_days_value, timezone, include_today: include_today?)
+                        last_n_days(last_x_days_value, timezone, include_today: true)
                       elsif score_lookback?
                         last_n_days(score.lookback, timezone, include_today: true)
                       else

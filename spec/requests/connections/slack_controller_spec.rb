@@ -555,7 +555,7 @@ RSpec.describe 'POST /webhooks/slack/action' do
                     '',
                     '',
                     '*Top activity* _(last 7 days)_',
-                    ' - visited site: 4 times',
+                    ' - visited site: 5 times',
                     ''
                   ].join("\n"),
                   mrkdwn: true,
@@ -601,7 +601,7 @@ RSpec.describe 'POST /webhooks/slack/action' do
                       '',
                       '',
                       '*Top activity* _(last 7 days)_',
-                      ' - visited site: 4 times',
+                      ' - visited site: 5 times',
                       ''
                     ].join("\n"),
                     mrkdwn: true,
