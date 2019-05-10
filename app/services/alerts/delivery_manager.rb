@@ -60,16 +60,22 @@ module Alerts
       query.users(
         profile_id: @score.id,
         user_id: ids,
+        traits: customer_traits(:user),
         include: {
           id: true,
           tracking_id: true,
           name: true,
           email: true,
-          group_name: true,
-          group_id: true,
           score: true,
           score_change: true,
-          activation_rate: true
+          group_name: display_traits_mask.include?(:group_name) || @alert.new_user_alert?,
+          group_id: display_traits_mask.include?(:group_name) || @alert.new_user_alert?, # the include is not a typo; it's so we can build a link
+          segments: display_traits_mask.include?(:segments),
+          first_seen: display_traits_mask.include?(:first_seen),
+          last_seen: display_traits_mask.include?(:last_seen),
+          activation_rate: display_traits_mask.include?(:activation_rate) || @alert.activation_alert?,
+          adoption_rate_recent: display_traits_mask.include?(:adoption_rate_recent),
+          adoption_rate_overall: display_traits_mask.include?(:adoption_rate_overall)
         },
       ).map(&:symbolize_keys)
     end
@@ -78,17 +84,37 @@ module Alerts
       query.groups(
         profile_id: @score.id,
         group_id: ids,
+        traits: customer_traits(:group),
         include: {
           id: true,
           tracking_id: true,
           name: true,
           score: true,
           score_change: true,
-          total_users: true,
-          active_users: true,
-          activation_rate: true
+          total_users: display_traits_mask.include?(:total_users),
+          active_users: display_traits_mask.include?(:active_users),
+          active_user_percentage: display_traits_mask.include?(:active_user_percentage),
+          segments: display_traits_mask.include?(:segments),
+          first_seen: display_traits_mask.include?(:first_seen),
+          last_seen: display_traits_mask.include?(:last_seen),
+          activation_rate: display_traits_mask.include?(:activation_rate) || @alert.activation_alert?,
+          adoption_rate_recent: display_traits_mask.include?(:adoption_rate_recent),
+          adoption_rate_overall: display_traits_mask.include?(:adoption_rate_overall)
         },
       ).map(&:symbolize_keys)
+    end
+
+    def display_traits
+      @alert.display_traits || @alert.default_display_traits
+    end
+
+    def customer_traits(scope)
+      prefix = "#{scope}_trait_"
+      display_traits.select { |t| t.start_with?(prefix) }.map { |t| t[prefix.length..-1].to_i }.sort
+    end
+
+    def display_traits_mask
+      @display_traits_mask ||= display_traits.map { |trait| [trait.to_sym, true] }.to_h
     end
 
     def query

@@ -49,10 +49,15 @@ RSpec.describe Alert do
           channel: 'slack',
           slack_channel_id: '12345',
           frequency: 'realtime',
-          scope: 'user',
-          custom_filter: custom_filter
+          scope: scope,
+          custom_filter: custom_filter,
+          display_traits: display_traits
         }
       end
+
+      let(:scope) { 'user' }
+
+      let(:display_traits) { nil }
 
       context 'when the filter is valid' do
         let(:params) { valid_params }
@@ -144,6 +149,80 @@ RSpec.describe Alert do
         it 'is invalid' do
           expect(subject).to be_invalid
           expect(subject.errors.full_messages).to include "Score can't be blank"
+        end
+      end
+
+      context 'when setting display traits' do
+        let(:params) { valid_params }
+
+        context 'when passing an empty array' do
+          let(:display_traits) { [] }
+
+          it 'is valid' do
+            expect(subject).to be_valid
+          end
+        end
+
+        context 'when passing something other than an array' do
+          let(:display_traits) { 'foo' }
+
+          it 'is invalid' do
+            expect(subject).to be_invalid
+            expect(subject.errors.full_messages).to include 'Display traits must be an array'
+          end
+        end
+
+        context 'when passing an array with an invalid trait' do
+          let(:display_traits) { %w(score foo) }
+
+          it 'is invalid' do
+            expect(subject).to be_invalid
+            expect(subject.errors.full_messages).to include 'Display traits contain invalid or unsupported trait: foo'
+          end
+        end
+
+        context 'when it is a user scoped alert' do
+          let(:scope) { 'user' }
+
+          context 'when passing valid display traits' do
+            let(:display_traits) { %w(score activation_rate group_name user_trait_3 user_trait_10) }
+
+            it 'is valid' do
+              expect(subject).to be_valid
+            end
+          end
+
+          context 'when passing group-scoped traits' do
+            let(:display_traits) { %w(score activation_rate total_users group_trait_10) }
+
+            it 'is invalid' do
+              expect(subject).to be_invalid
+              expect(subject.errors.full_messages).to include 'Display traits contain invalid or unsupported trait: total_users'
+              expect(subject.errors.full_messages).to include 'Display traits contain invalid or unsupported trait: group_trait_10'
+            end
+          end
+        end
+
+        context 'when it is an account scoped alert' do
+          let(:scope) { 'account' }
+
+          context 'when passing valid display traits' do
+            let(:display_traits) { %w(score activation_rate total_users group_trait_10) }
+
+            it 'is valid' do
+              expect(subject).to be_valid
+            end
+          end
+
+          context 'when passing group-scoped traits' do
+            let(:display_traits) { %w(score activation_rate group_name user_trait_10) }
+
+            it 'is invalid' do
+              expect(subject).to be_invalid
+              expect(subject.errors.full_messages).to include 'Display traits contain invalid or unsupported trait: group_name'
+              expect(subject.errors.full_messages).to include 'Display traits contain invalid or unsupported trait: user_trait_10'
+            end
+          end
         end
       end
     end
