@@ -57,10 +57,10 @@ module Alerts
     end
 
     def enriched_users(ids)
-      # FIXME: handle display_traits matching /user_trait_\d+/
       query.users(
         profile_id: @score.id,
         user_id: ids,
+        traits: customer_traits(:user),
         include: {
           id: true,
           tracking_id: true,
@@ -81,10 +81,10 @@ module Alerts
     end
 
     def enriched_groups(ids)
-      # FIXME: handle display_traits matching /group_trait_\d+/
       query.groups(
         profile_id: @score.id,
         group_id: ids,
+        traits: customer_traits(:group),
         include: {
           id: true,
           tracking_id: true,
@@ -106,6 +106,11 @@ module Alerts
 
     def display_traits
       @alert.display_traits || @alert.default_display_traits
+    end
+
+    def customer_traits(scope)
+      prefix = "#{scope}_trait_"
+      display_traits.select { |t| t.start_with?(prefix) }.map { |t| t[prefix.length..-1].to_i }.sort
     end
 
     def display_traits_mask
