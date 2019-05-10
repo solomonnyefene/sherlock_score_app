@@ -276,6 +276,7 @@ RSpec.describe Alerts::SlackFormatter do
               %w[
                 adoption_rate_recent
                 adoption_rate_overall
+                active_user_percentage
                 group_trait_3
                 group_trait_20
                 group_trait_111
@@ -290,7 +291,8 @@ RSpec.describe Alerts::SlackFormatter do
                   group_trait_3: 'active',
                   group_trait_20: 'red',
                   adoption_rate_recent: 0.25,
-                  adoption_rate_overall: 0.5
+                  adoption_rate_overall: 0.5,
+                  active_user_percentage: 0.75
                 }
               ]
             end
@@ -306,6 +308,7 @@ RSpec.describe Alerts::SlackFormatter do
                       text: [
                         '*Adoption rate (recent):* 25%',
                         '*Adoption rate (overall):* 50%',
+                        '*Active user percentage:* 75%',
                         '*Status:* active',
                         '*Color:* red',
                         '*Other_thing:* _none_',

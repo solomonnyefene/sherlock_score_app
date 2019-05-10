@@ -184,7 +184,7 @@ module Alerts
           when 'adoption_rate_overall'
             "*Adoption rate (overall):* #{percentage(subject[:adoption_rate_overall])}"
           when 'active_user_percentage'
-            raise NotImplementedError
+            "*Active user percentage:* #{percentage(subject[:active_user_percentage])}"
           when 'segments'
             raise NotImplementedError
           when 'first_seen'
