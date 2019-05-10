@@ -145,7 +145,8 @@ module App
         :slack_channel_id,
         :frequency,
         :scope,
-        :new_user_action
+        :new_user_action,
+        :display_traits => []
       )
 
       FILTER_FIELDS.each do |field|
