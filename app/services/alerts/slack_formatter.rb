@@ -129,6 +129,18 @@ module Alerts
           when 'group_name'
             next unless subject[:group_name] && subject[:group_id]
             "*Account name:* #{subject_group_link(subject)}"
+          when 'adoption_rate_recent'
+            raise NotImplementedError
+          when 'adoption_rate_overall'
+            raise NotImplementedError
+          when 'segments'
+            raise NotImplementedError
+          when 'first_seen'
+            raise NotImplementedError
+          when 'last_seen'
+            raise NotImplementedError
+          #when /^user_trait_(\d+)$/
+          #  raise NotImplementedError
           else
             raise NotImplementedError, "can't format trait: #{trait}"
           end
@@ -148,6 +160,20 @@ module Alerts
             "*Active users:* #{subject[:active_users]}"
           when 'total_users'
             "*Total users:* #{subject[:total_users]}"
+          when 'adoption_rate_recent'
+            raise NotImplementedError
+          when 'adoption_rate_overall'
+            raise NotImplementedError
+          when 'active_user_percentage'
+            raise NotImplementedError
+          when 'segments'
+            raise NotImplementedError
+          when 'first_seen'
+            raise NotImplementedError
+          when 'last_seen'
+            raise NotImplementedError
+          #when /^group_trait_(\d+)$/
+          #  raise NotImplementedError
           else
             raise NotImplementedError, "can't format trait: #{trait}"
           end

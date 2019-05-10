@@ -57,6 +57,7 @@ module Alerts
     end
 
     def enriched_users(ids)
+      # FIXME: handle display_traits matching /user_trait_\d+/
       query.users(
         profile_id: @score.id,
         user_id: ids,
@@ -80,6 +81,7 @@ module Alerts
     end
 
     def enriched_groups(ids)
+      # FIXME: handle display_traits matching /group_trait_\d+/
       query.groups(
         profile_id: @score.id,
         group_id: ids,
