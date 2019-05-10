@@ -201,7 +201,8 @@ export default ({ message, className }) => {
 
     return (
       <Button
-        varienty={edit ? 'primary' : 'outline'}
+        className={styles.editButton}
+        varienty={edit ? 'primary' : 'grey'}
         onClick={() => setState({ edit: !edit })}
       >
         {`${edit ? 'Save' : 'Edit'} fields`}
