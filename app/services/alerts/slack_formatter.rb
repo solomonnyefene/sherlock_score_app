@@ -112,42 +112,45 @@ module Alerts
     end
 
     concerning :SlackMessageFormatting do
+      def display_traits
+        @alert.display_traits || @alert.default_display_traits
+      end
+
       def user_attachment(subject)
-        lines = []
-
-        if @alert.type == 'activation_rate'
-          lines << "*Activation:* #{activation(subject[:activation_rate])}"
+        lines = display_traits.map do |trait|
+          case trait
+          when 'score'
+            "*User score:* #{score_summary(subject)}"
+          when 'activation_rate'
+            "*Activation:* #{activation(subject[:activation_rate])}"
+          when 'email'
+            next unless subject[:email]
+            "*Email address:* #{subject[:email]}"
+          when 'group_name'
+            next unless subject[:group_name] && subject[:group_id]
+            "*Account name:* #{subject_group_link(subject)}"
+          else
+            raise NotImplementedError, "can't format trait: #{trait}"
+          end
         end
 
-        lines << "*User score:* #{score_summary(subject)}"
-
-        if subject[:email]
-          lines << "*Email address:* #{subject[:email]}"
-        end
-
-        if subject[:group_name] && subject[:group_id]
-          url = "#{@app_root}/scores/#{@alert.score_id}/accounts/#{subject[:group_id]}"
-          lines << "*Account name:* <#{url}|#{subject[:group_name]}>"
-        end
-
-        attachment(lines)
+        attachment(lines.compact)
       end
 
       def account_attachment(subject)
-        lines = []
-
-        if @alert.type == 'activation_rate'
-          lines << "*Activation:* #{activation(subject[:activation_rate])}"
-        end
-
-        lines << "*Account score:* #{score_summary(subject)}"
-
-        if subject[:active_users]
-          lines << "*Active users:* #{subject[:active_users]}"
-        end
-
-        if subject[:total_users]
-          lines << "*Total users:* #{subject[:total_users]}"
+        lines = display_traits.map do |trait|
+          case trait
+          when 'score'
+            "*Account score:* #{score_summary(subject)}"
+          when 'activation_rate'
+            "*Activation:* #{activation(subject[:activation_rate])}"
+          when 'active_users'
+            "*Active users:* #{subject[:active_users]}"
+          when 'total_users'
+            "*Total users:* #{subject[:total_users]}"
+          else
+            raise NotImplementedError, "can't format trait: #{trait}"
+          end
         end
 
         attachment(lines)

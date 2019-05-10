@@ -145,6 +145,20 @@ class Alert < ApplicationRecord
     channel == 'slack'
   end
 
+  def default_display_traits
+    traits = if scope == 'account'
+               %w(score active_users total_users)
+             else
+               %w(score email group_name)
+             end
+
+    if activation_alert?
+      traits = %w(activation_rate) + traits
+    end
+
+    traits
+  end
+
   private
 
   def parse_filter(filter_definition)
@@ -184,20 +198,6 @@ class Alert < ApplicationRecord
       type: 'signed_up_at',
       date_range: { type: 'preset', preset: period }
     }
-  end
-
-  def default_display_traits
-    traits = if scope == 'account'
-               %w(score active_users total_users)
-             else
-               %w(score email group_name)
-             end
-
-    if activation_alert?
-      traits = %w(activation_rate) + traits
-    end
-
-    traits
   end
 
   concerning :Validation do
