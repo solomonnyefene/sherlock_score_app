@@ -90,7 +90,48 @@ Run unit tests with rspec:
 $ ./bin/rspec
 ```
 
-## Deployment
+### Developers
+
+#### Data overview
+
+We track the following major data entities:
+- **users**: a user performs events and has traits
+- **groups**: a group has zero or more users, and has traits
+- **events**: something a user does at a particular timestamp that's of interest
+- **traits**: an attribute that can change over time
+
+The [pipeline](https://github.com/sherlockscore/pipeline) handles an incoming stream
+of events and traits. We aren't interested in the raw stream at this stage and
+can make do with _aggregates_ of this stream. For example, we only collect event counts
+by day, and only keep track of the last value for each trait (by user or group). This
+aggregate data is put into a _reporting database_ for consumption by the app.
+
+We have a single traditional _app database_ for tables of app users, accounts, subscriptions,
+etc. The app database is managed via Rails migrations and accessed via ActiveRecord. We then
+have one reporting database _per customer_, which is created when the customer signs up and which
+holds the data they send us. The reporting database schema is currently located in
+[db/reporting-schema.sql](https://github.com/sherlockscore/score-app/blob/master/db/reporting-schema.sql).
+
+The pipeline is only responsible for building a subset of the reporting data. Other parts are
+eventually consistent. See
+[app/services/refreshers](https://github.com/sherlockscore/score-app/tree/master/app/services/refreshers)
+for more information.
+
+#### Code overview
+
+It's a typical Rails/React setup. Frontend code lives in `app/javascript` and backend code is split
+throughout `app/{controllers,models,services}`. See `app/services/*/README.md` for more information
+on the major backend components.
+
+There is a great deal of cruft and tech debt, especially in the controller and JavaScript layers,
+from previous MVPs. Refactoring efforts so far have focused on improving test coverage, correctness
+and performance of the query layer, given that data accuracy and user experience are important.
+
+#### Operations
+
+See [the wiki](https://github.com/sherlockscore/score-app/wiki) for information.
+
+#### Deployment
 
 Staging and production checkout the `stage` and `production` tags every 15 minutes, respectively.
 

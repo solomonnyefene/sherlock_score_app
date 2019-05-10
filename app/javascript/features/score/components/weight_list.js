@@ -1,6 +1,7 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
+import classnames from 'classnames';
 
 import EmptyState from 'components/empty_state';
 import Lookback from 'features/score/containers/lookback';
@@ -26,6 +27,8 @@ class WeightList extends Component {
       eventWeights,
     } = this.props;
 
+    const columnContainer = classnames(styles.container, styles.column);
+
     if (!eventWeights.length) {
       return (
         <div className={styles.container}>
@@ -39,7 +42,7 @@ class WeightList extends Component {
     }
 
     return (
-      <div className={styles.container}>
+      <div className={columnContainer}>
         <div className={styles.lookback}>
           <Lookback
             score={score}

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20190410035206) do
+ActiveRecord::Schema.define(version: 20190509220715) do
 
   create_table "accounts", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4" do |t|
     t.integer "km_account_id", null: false
@@ -61,6 +61,7 @@ ActiveRecord::Schema.define(version: 20190410035206) do
     t.json "custom_filter"
     t.string "new_user_action", limit: 14
     t.string "slack_channel_id"
+    t.json "display_traits"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.datetime "refreshed_at"

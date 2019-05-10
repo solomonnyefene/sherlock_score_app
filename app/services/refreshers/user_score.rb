@@ -1,19 +1,28 @@
-# The user score refresher is responsible for calculating and caching user scores
+# The user score refresher is responsible for calculating and caching user scores,
 # given event counts and weights.
 #
 # The scoring algorithm works by looking at event counts over some lookback period. Counts
-# in the period are multipled by the customer's chosen event weights and summed to get a raw
+# in the period are multiplied by the customer's chosen event weights and summed to get a raw
 # score for each user.
 #
 # The raw score then undergoes:
 # - censoring, to reduce the impact of outliers
 # - normalization, so that scores take on a value between 0 and 1
 #
-# Scores are multipled by 100 before being displayed to the customer. For example, a cached
+# Scores are multiplied by 100 before being displayed to the customer. For example, a cached
 # score of 0.75 is displayed as 75.
 #
-# User scores are cached in `user_calculations` and over time calculations are cached
-# in `user_calculations_over_time`.
+# User scores, along with other expensive calculations, are cached in `user_calculations`, and
+# over-time calculations are cached in `user_calculations_over_time`.
+#
+# The refresher is also partially responsible for keeping only a certain amount of history in
+# the reporting tables for performance reasons. The pipeline (github.com/sherlockscore/pipeline)
+# only publishes counts for a certain amount of buckets relative to today (according to a
+# configurable lookback), and this refresher is responsible for rolling off those counts so
+# that we only have ~lookback buckets at any one time. Again this is for performance reasons.
+# The queries (in particular, the over-time queries, which feature read amplification) are
+# affected by the size of the user_event_counts_by_day table, and a lookback is one way of
+# capping its size.
 #
 module Refreshers
   class UserScore < Refreshers::Score
@@ -50,7 +59,7 @@ module Refreshers
     end
 
     def roll_off_historical_counts
-      # FIXME: also roll off counts for user_event_counts_by_{week,month,year}
+      # FIXME: also roll off counts for user_event_counts_by_{week,month,year}?
       @connection.query('DELETE FROM user_event_counts_by_day WHERE days_since_epoch < ?', today - MAX_LOOKBACK)
     end
   end

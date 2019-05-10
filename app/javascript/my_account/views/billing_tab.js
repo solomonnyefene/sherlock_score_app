@@ -1,5 +1,5 @@
 import PropTypes from 'prop-types';
-import React, { Component } from 'react';
+import React, { Component, Fragment } from 'react';
 import moment from 'moment';
 import Table from 'components/table/simple';
 import Field from './field';
@@ -8,6 +8,7 @@ import Notice from 'components/core/notice';
 import { put, destroy } from 'util/request_helpers';
 import { numeric, humanize, titleize } from 'util/format';
 import styles from './tabs.scss';
+import Dialog from 'components/dialog'
 
 const YOU_SURE = 'Are you sure you want to cancel your account?';
 const CANCELLATION_ERROR = 'There was an error cancelling your account.  Please contact us to resolve this issue.';
@@ -31,7 +32,8 @@ const COLUMNS = [
 
 class BillingTab extends Component {
   state = {
-    showModal: false
+    showModal: false,
+    hasConfirmationToRemove: false,
   };
 
   static propTypes = {
@@ -82,8 +84,9 @@ class BillingTab extends Component {
 
   _cancelAccount () {
     const { account } = this.context;
+    const { hasConfirmationToRemove } = this.state;
 
-    if (window.confirm(YOU_SURE)) {
+    if (hasConfirmationToRemove) {
       analytics.track('Cancelled');
 
       destroy(`/accounts/${account.id}/subscription`).catch(() => {
@@ -125,44 +128,49 @@ class BillingTab extends Component {
   }
 
   render () {
-    const { showModal } = this.state;
+    const { showModal, hasConfirmationToRemove } = this.state;
     const { last_four, status } = this.context.subscription;
     const { invoices } = this.props;
-    const data = invoices.map(({ date, amount, status }) => [
+    const data = (invoices.status ? [] : invoices ).map(({ date, amount, status }) => [
       moment(date).format('ll'),
       `$${numeric((amount / 100))}`,
       status
     ]);
 
-    return(
-      <div className={styles.container}>
-        <Notice ref={notice => this._notice = notice} />
-        <div className={styles.category}>
-          <h2 className={styles.header}>Current plan</h2>
-          <p>{this._renderPlanName()}</p>
-          {status === 'active' && (
-            <p>
-              <a href="#" onClick={() => this._cancelAccount()}>
-                Cancel my account
-              </a>
-            </p>
-          )}
-        </div>
-        <div className={styles.category}>
-          <h2 className={styles.header}>Credit card</h2>
-          <p>
-            {last_four || ''}
-            {last_four && (
-              <a className={styles.change} onClick={() => this._showModal()}>
-                change
-              </a>
+    return (
+      <Fragment>
+        <Dialog title="Confirm" message={YOU_SURE} onConfirm={() => this._cancelAccount()} onClose={() => this.setState({
+          hasConfirmationToRemove: false,
+        })} opened={hasConfirmationToRemove} />
+        <div className={styles.container}>
+          <Notice ref={notice => this._notice = notice} />
+          <div className={styles.category}>
+            <h2 className={styles.header}>Current plan</h2>
+            <p>{this._renderPlanName()}</p>
+            {status === 'active' && (
+              <p>
+                <a href="#" onClick={() => this.setState({}) }>
+                  Cancel my account
+                </a>
+              </p>
             )}
-          </p>
+          </div>
+          <div className={styles.category}>
+            <h2 className={styles.header}>Credit card</h2>
+            <p>
+              {last_four || ''}
+              {last_four && (
+                <a className={styles.change} onClick={() => this._showModal()}>
+                  change
+                </a>
+              )}
+            </p>
+          </div>
+          <h2 className={styles.header}>Invoices</h2>
+          <Table columns={COLUMNS} data={data}/>
+          {showModal && this._renderModal()}
         </div>
-        <h2 className={styles.header}>Invoices</h2>
-        <Table columns={COLUMNS} data={data}/>
-        {showModal && this._renderModal()}
-      </div>
+      </Fragment>
     )
   }
 }

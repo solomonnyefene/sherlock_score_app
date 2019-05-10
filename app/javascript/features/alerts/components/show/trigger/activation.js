@@ -13,7 +13,7 @@ import { DEFAULT_SEGMENT } from "features/segments/constants/defaults";
 import { SCOPES, LIST_TYPES } from "features/filters/constants";
 import styles from "./activation.scss";
 import ConditionActivate from "features/activation/components/index";
-import isValid from "lib/isValid";
+import isValid from "lib/is_valid";
 import Input from "components/input";
 import { faTimes } from "start_up/FontAwesome";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -23,6 +23,7 @@ import {
 } from "features/alerts/routes/helpers";
 import { get } from "util/request_helpers";
 import to from "util/to";
+import { isNumber } from 'lodash';
 
 export const mapToRequest = trigger => {
   const scope = trigger.activation.scope.value;
@@ -42,9 +43,24 @@ export const mapToRequest = trigger => {
     },
   };
 
-  // TODO validate
+  const customSchemaValidate = [
+    {
+      key: 'activation_id',
+      message: 'Please create a activation',
+    },
+    {
+      key: 'activation_filter',
+      message: 'Please input amount comparison',
+      validate: (filter = {}) => isNaN(filter.comparison_string) || !isNumber(filter.comparison_string)
+    },
+    {
+      key: 'custom_filter',
+      message: 'Missing conditions for filter alert',
+      validate: (filter = { operands: []}) => filter !== null && !filter.operands.length,
+    },
+  ];
 
-  return triggerObj;
+  return isValid(customSchemaValidate, triggerObj);
 };
 
 export const isDone = trigger => {

@@ -142,13 +142,15 @@ export default class Kpi extends React.Component {
         </Popup>
         <div className={classnames(styles.container, className, hover && styles.containerHover, modal && styles.containerExpanded)}>
           <div className={styles.title}>{kpi.title}</div>
-          <div className={styles.toggle}>
-            <IconToggle
-              icons={kpis}
-              active={activeKpi}
-              onClick={index => this.handleChangeActiveKpi(index)}
-            />
-          </div>
+          {kpis.length > 1 && (
+            <div className={styles.toggle}>
+              <IconToggle
+                icons={kpis}
+                active={activeKpi}
+                onClick={index => this.handleChangeActiveKpi(index)}
+              />
+            </div>
+          )}
           <div className={styles.metric}>
             <Metric {...kpi} deltaLabel={HUMANIZE_DELTA[lookback]} />
           </div>

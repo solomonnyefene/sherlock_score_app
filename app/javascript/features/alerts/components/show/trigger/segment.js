@@ -1,21 +1,32 @@
 import React, { useEffect } from 'react';
 import { useStateful, useArray, usePrevious } from 'react-hanger';
 import CreatableSelect from 'react-select/lib/Creatable';
+import { DEFAULT_SEGMENT } from "features/segments/constants/defaults";
+import Segment from "features/segments/stores/models/segment";
 import { observer } from 'mobx-react';
+import { faTimes } from "start_up/FontAwesome";
+import ConditionActivate from "features/activation/components/index";
 import Select from 'react-select';
 import pick from 'lodash/pick';
 import capitalize from 'lodash/capitalize';
-
+import { SCOPES, LIST_TYPES } from "features/filters/constants";
 import { injectStores } from 'lib/stores';
-import isValid from 'lib/isValid';
+import isValid from 'lib/is_valid';
 import { Section, SectionTitle, SectionContent } from 'features/alerts/components/show/step';
 import styles from './segment.scss';
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 export const mapToRequest = (trigger) => {
-  const segment = {
-    scope: trigger.segment.scope,
+  const scope = trigger.segment.scope.value;
+  const segment = trigger.segment[scope]
+  const triggerObj = {
+    scope,
     score_id: trigger.scoreProfile.value,
     segment_id: trigger.segment.value,
+    custom_filter: (!segment.operands || !segment.operands.length) ? null : {
+      type: segment.filterType.value,
+      operands: segment.operands,
+    },
   };
 
   const schemaValidate = [
@@ -23,37 +34,108 @@ export const mapToRequest = (trigger) => {
       key: "segment_id",
       message: "Please select a segment"
     },
+    {
+      key: 'custom_filter',
+      message: 'Missing conditions for filter alert',
+      validate: (filter = { operands: []}) => filter !== null && !filter.operands.length,
+    },
   ];
 
-  return isValid(schemaValidate, segment);
+  return isValid(schemaValidate, triggerObj);
 };
 
 export const isDone = trigger => trigger.segment.value;
 
-const Segment = ({ stepData, completeStep, segmentsStore, scoresStore }) => {
+const createSegment = (operands, scope, type) => {
+  const segment = {
+    scope,
+    name: "",
+    filter_definition: { type, operands }
+  };
+
+  return new Segment(null, { ...DEFAULT_SEGMENT, ...segment });
+};
+
+const SegmentComponent = ({ stepData, completeStep, segmentsStore, scoresStore }) => {
   const { segment, scoreProfile } = stepData.value;
+  const scope = segment.scope.value
+  const segmentObj = segment[scope];
   const segments = useArray([]);
+
+  let _segment;
+
+  if (segmentObj.operands) {
+    _segment = createSegment(segmentObj.operands, scope, segmentObj.filterType.value);
+  }
+
+  const filterTypeOptions = LIST_TYPES.map(type => ({
+    ...type,
+    value: type.key
+  }));
+
+  const onUpdateFilter = () => {
+    const newOperands = _segment.filter.toObject.operands;
+
+    stepData.setValue({
+      ...stepData.value,
+      key: "segment",
+      segment: {
+        ...stepData.value.segment,
+        [scope]: {
+          ...stepData.value.segment[scope],
+          operands: newOperands
+        }
+      }
+    });
+  };
+
+
+  const toggleFilter = () => {
+    stepData.setValue({
+      ...stepData.value,
+      key: "segment",
+      segment: {
+        ...stepData.value.segment,
+        [scope]: {
+          ...stepData.value.segment[scope],
+          operands: segment.operands ? null : []
+        }
+      }
+    });
+  };
 
   const setSegment = newSegment => {
     const newStepData = {
       ...stepData.value,
       key: 'segment',
-      segment: newSegment,
+      segment: {
+        ...newSegment,
+        ...stepData.value.segment,
+        scope: {
+          value: newSegment.scope === 'account' ? 'group' : newSegment.scope,
+        },
+        name: newSegment.name,
+        label: newSegment.label,
+        value: newSegment.value,
+      },
     };
 
     stepData.setValue(newStepData);
     completeStep();
   };
 
-  const clearSegment = () => {
-    const newStepData = {
+  const setFilterType = newType => {
+    stepData.setValue({
       ...stepData.value,
-      key: 'segment',
-      segment: {},
-    };
-
-    stepData.setValue(newStepData);
-    completeStep(true);
+      key: "segment",
+      segment: {
+        ...stepData.value.segment,
+        [scope]: {
+          ...stepData.value.segment[scope],
+          filterType: newType,
+        }
+      }
+    });
   };
 
   const previousState = usePrevious(stepData.value);
@@ -64,10 +146,6 @@ const Segment = ({ stepData, completeStep, segmentsStore, scoresStore }) => {
 
     if (!newScoreProfileId || newScoreProfileId === oldScoreProfileId) {
       return;
-    }
-
-    if (oldScoreProfileId) {
-      clearSegment();
     }
 
     segments.setValue([]);
@@ -94,7 +172,11 @@ const Segment = ({ stepData, completeStep, segmentsStore, scoresStore }) => {
       )
     );
 
-    if(newSegment) {
+    if (
+      newSegment
+      && newSegment.label !== segment.label
+      && newSegment.name !== segment.name
+    ) {
       setSegment(newSegment);
     }
   }
@@ -124,6 +206,40 @@ const Segment = ({ stepData, completeStep, segmentsStore, scoresStore }) => {
           value={stepData.value.segment}
           onChange={setSegment}
         />
+        {!_segment && (
+          <div>
+            <a className={styles.link} onClick={toggleFilter}>
+              + add filter
+            </a>
+          </div>
+        )}
+        {_segment && (
+          <div className={styles.filterBox}>
+            <div className={styles.close}>
+              <a onClick={toggleFilter}>
+                <FontAwesomeIcon icon={faTimes} />
+              </a>
+            </div>
+            <div className={styles.line}>
+              <span>If the {scope} matches </span>
+              <Select
+                options={filterTypeOptions}
+                value={segmentObj.filterType}
+                onChange={setFilterType}
+                placeholder={null}
+                className={styles.selectScoreCondition}
+              />
+              <span> conditions</span>
+            </div>
+            <ConditionActivate
+              scope={scope}
+              segment={_segment}
+              onUpdate={onUpdateFilter}
+              lite
+              noEvents
+            />
+          </div>
+        )}
       </SectionContent>
     </Section>
   );
@@ -134,4 +250,4 @@ const stores = {
   scoresStore: 'scoresStore',
 };
 
-export default injectStores(stores)(Segment);
+export default injectStores(stores)(SegmentComponent);

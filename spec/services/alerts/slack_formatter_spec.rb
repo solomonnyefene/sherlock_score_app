@@ -36,6 +36,7 @@ RSpec.describe Alerts::SlackFormatter do
       custom_filter: custom_filter,
       activation_filter: activation_filter,
       score_filter: score_filter,
+      display_traits: display_traits
     )
   end
 
@@ -48,6 +49,8 @@ RSpec.describe Alerts::SlackFormatter do
   let(:new_user_action) { nil }
 
   let(:scope) { 'user' }
+
+  let(:display_traits) { nil }
 
   let(:app_root) { 'https://app.sherlockscore.com' }
 
@@ -120,6 +123,73 @@ RSpec.describe Alerts::SlackFormatter do
                   }
                 ]
               },
+            ]
+          end
+        end
+
+        context 'when custom display traits are provided' do
+          let(:segment2) do
+            create(:segment, product: product, score: score, scope: scope, name: 'Good segment')
+          end
+
+          before do
+            fixtures.user_trait('status', 3)
+            fixtures.user_trait('color', 20)
+            fixtures.user_trait('other_thing', 111)
+          end
+
+          let(:segment1) { create(:segment, product: product) }
+
+          let(:display_traits) do
+            %w[
+              segments
+              first_seen
+              last_seen
+              adoption_rate_recent
+              adoption_rate_overall
+              user_trait_3
+              user_trait_20
+              user_trait_111
+            ]
+          end
+
+          let(:messages) do
+            [
+              {
+                id: 23,
+                name: 'Foo',
+                user_trait_3: 'active',
+                user_trait_20: 'red',
+                adoption_rate_overall: 0.5,
+                last_seen: 1,
+                segments: "#{segment.id},#{segment2.id}"
+              }
+            ]
+          end
+
+          it 'formats the messages' do
+            expect(subject).to eq [
+              {
+                text: "<https://app.sherlockscore.com/scores/#{score.id}/users/23|Foo> entered segment *Best segment* (Best score)",
+                attachments: [
+                  {
+                    fallback: 'Upgrade your Slack client to use messages like these.',
+                    color: '#3686E6',
+                    text: [
+                      '*Segments:* Best segment, Good segment',
+                      '*Tenure:* _unknown_',
+                      '*Last active:* 1 day ago',
+                      '*Adoption rate (recent):* 0%',
+                      '*Adoption rate (overall):* 50%',
+                      '*Status:* active',
+                      '*Color:* red',
+                      '*Other_thing:* _none_',
+                    ].join("\n"),
+                    mrkdwn: true,
+                    mrkdwn_in: %w[text],
+                  }
+                ]
+              }
             ]
           end
         end
@@ -207,6 +277,70 @@ RSpec.describe Alerts::SlackFormatter do
                 ]
               },
             ]
+          end
+
+          context 'when custom display traits are provided' do
+            before do
+              fixtures.group_trait('status', 3)
+              fixtures.group_trait('color', 20)
+              fixtures.group_trait('other_thing', 111)
+            end
+
+            let(:display_traits) do
+              %w[
+                segments
+                first_seen
+                last_seen
+                adoption_rate_recent
+                adoption_rate_overall
+                active_user_percentage
+                group_trait_3
+                group_trait_20
+                group_trait_111
+              ]
+            end
+
+            let(:messages) do
+              [
+                {
+                  id: 23,
+                  name: 'Foo',
+                  group_trait_3: 'active',
+                  group_trait_20: 'red',
+                  adoption_rate_recent: 0.25,
+                  adoption_rate_overall: 0.5,
+                  active_user_percentage: 0.75,
+                  last_seen: 0,
+                  first_seen: (Time.now - 1.day).to_i * 1000
+                }
+              ]
+            end
+
+            it 'formats the messages' do
+              expect(subject).to eq [
+                {
+                  text: "<https://app.sherlockscore.com/scores/#{score.id}/accounts/23|Foo> entered segment *Best segment* (Best score)",
+                  attachments: [
+                    {
+                      fallback: 'Upgrade your Slack client to use messages like these.',
+                      color: '#3686E6',
+                      text: [
+                        '*Tenure:* 1 day',
+                        '*Last active:* today',
+                        '*Adoption rate (recent):* 25%',
+                        '*Adoption rate (overall):* 50%',
+                        '*Active user percentage:* 75%',
+                        '*Status:* active',
+                        '*Color:* red',
+                        '*Other_thing:* _none_',
+                      ].join("\n"),
+                      mrkdwn: true,
+                      mrkdwn_in: %w[text],
+                    }
+                  ]
+                }
+              ]
+            end
           end
         end
       end

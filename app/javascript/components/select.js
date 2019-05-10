@@ -2,6 +2,7 @@ import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import { noop } from 'underscore';
 import classNames from 'classnames';
+import { Link } from 'react-router-dom'
 
 import MaterialIcon from 'material-icons-react';
 import styles from './select.scss';
@@ -10,21 +11,27 @@ export default class Select extends Component {
   static propTypes = {
     options: PropTypes.array,
     action: PropTypes.string,
+    actions: PropTypes.array,
     onChange: PropTypes.func,
     onAction: PropTypes.func,
     valueClass: PropTypes.string,
     containerClass: PropTypes.string,
     showDropdownArrow: PropTypes.bool,
+    openLeft: PropTypes.bool,
+    dropdownArrowColor: PropTypes.string,
   };
 
   static defaultProps = {
     value: '',
     options: [],
     action: null,
+    actions: null,
     onChange: noop,
     valueClass: '',
     containerClass: '',
     showDropdownArrow: true,
+    openLeft: false,
+    dropdownArrowColor: '#000'
   };
 
   constructor (props) {
@@ -77,6 +84,7 @@ export default class Select extends Component {
   render() {
     const {
       action,
+      actions,
       options,
       checkable,
       valueClass,
@@ -84,12 +92,16 @@ export default class Select extends Component {
       dropdownLabel,
       dropdownHeader,
       showDropdownArrow,
+      dropdownArrowColor,
+      openLeft,
     } = this.props;
 
     const { currentValue, expanded } = this.state;
 
     const dropdownClasses = classNames(styles.dropdown, {
-      [styles.active]: expanded
+      [styles.active]: expanded,
+      [styles.left]: openLeft,
+      [styles.right]: !openLeft,
     });
 
     const valueClasses = classNames(styles.value, valueClass, {
@@ -105,7 +117,7 @@ export default class Select extends Component {
           onClick={() => this.setState({ expanded: !expanded })}
         >
           <span>{ dropdownLabel || currentValue && currentValue.name }</span>
-          { showDropdownArrow && <MaterialIcon icon="arrow_drop_down" size={22} /> }
+          { showDropdownArrow && <MaterialIcon color={dropdownArrowColor} icon="arrow_drop_down" size={22} /> }
         </div>
         <div className={dropdownClasses}>
         {dropdownHeader && <div className={styles.dropdownHeader}>{dropdownHeader}</div>}
@@ -122,9 +134,17 @@ export default class Select extends Component {
           ))}
           </ul>
           { action &&
-            <div className={ styles.actions }>
+            <div className={ styles.action }>
               <a onClick={this.onAction}>{ action }</a>
             </div> }
+          { actions && actions.map((_action, index) => 
+              <div key={index} className={ styles.actions }>
+              {
+                _action.href ? (<a {..._action} />) : (<Link onClick={_ => this.setState({ expanded: false })} {..._action} />)
+              }
+              </div>
+              )
+          }
         </div>
       </div>
     );

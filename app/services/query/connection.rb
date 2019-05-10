@@ -1,3 +1,8 @@
+# A connection to a MySQL reporting database.
+#
+# The constructor is explicitly made private to make leaks more difficult.
+# Use the .open(database_name, &block) syntax instead.
+#
 module Query
   class Connection
     READ_TIMEOUT = 120

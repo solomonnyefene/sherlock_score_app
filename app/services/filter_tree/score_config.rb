@@ -5,7 +5,7 @@ module FilterTree
 
     attr_reader :timezone, :subject
 
-    MAX_EVENTS = 30
+    MAX_EVENTS = 50
     MIN_WEIGHT = 1
     MAX_WEIGHT = 10
     MINIMUM_LOOKBACK_MS = 1 * 24 * 60 * 60 * 1000

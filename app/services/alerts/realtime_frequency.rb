@@ -1,3 +1,10 @@
+# This class is responsible for finding users/groups that have triggered an
+# alert since the last run, and making them available to a delivery manager
+# for delivery now (~realtime).
+#
+# See the alerts refresher for an overview of how the `alerts_history` table
+# is maintained.
+#
 module Alerts
   class RealtimeFrequency
     def initialize(alert, connection, now)

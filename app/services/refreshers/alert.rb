@@ -1,3 +1,38 @@
+# This refresher is responsible for figuring out which users/groups trigger
+# an alert, and when.
+#
+# There are a variety of triggers available to our customers. Some of these
+# triggers are event-based, e.g. alert when a user does event X. Some, on
+# the other hand, require state with infinite lookback, e.g. alert when
+# a user does event X exactly 5 times ever.
+#
+# We have a realtime pipeline available that could help with some of the
+# triggers, but triggers that require arbitrary state are more difficult
+# to alert on in realtime.
+#
+# We use a really simple strategy here which is to create a filter for
+# each of the alert triggers, and then periodically matching  users/groups
+# using that filter. We store the list of users/groups (the "subjects") on
+# each run, and compare the current list with the previous  list to
+# determine who entered or exited in the time between membership tests.
+# This diff-ing strategy gives good (although approximate) results.
+#
+# The upside is that it's simple to reason about, and easy to add new
+# triggers in future (just build the necessary filter(s)). Alerts are also
+# similar to segments in this implementation; you can think of them as
+# implicit segments (since both alerts and segments are built on top of a
+# filter). The downside is that if a user triggers an alert and then
+# does something to reverse that trigger in the time between diffs, this
+# implementation won't pick them up. Luckily we have an easy trade-off;
+# as long as the filter queries are quick, we can diff more often.
+# Currently we diff every 15 minutes – this appears to give good results
+# without being too resource heavy.
+#
+# The current and previous alert subjects are tracked in `alert_current_subjects`
+# and `alert_previous_subjects`, respectively. The diff-ing routine
+# stores entries and exits in the `alert_history` table, which is then
+# consumed by classes in the alerts service.
+#
 module Refreshers
   class Alert
     MAX_HISTORY = 7.days

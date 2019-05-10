@@ -1,5 +1,12 @@
 require 'csv'
 
+# The factory is the entry point to the query layer and provides
+# access to the various query classes.
+#
+# A factory instance is currently accessible via a helper on the product model:
+#
+#    product.query { |factory| ... }
+#
 module Query
   class Factory
     def initialize(connection, **defaults)

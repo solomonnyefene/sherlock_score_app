@@ -1,3 +1,9 @@
+# Make an announcement to a Slack user.
+#
+# This class is used to broadcast announcement messages to all auth'd Slack users.
+#
+# For an example, see lib/tasks/slack_announcement.rake @ d67765f31acedf8324e67746d8c034fa755c4b99
+#
 class SlackAnnouncementWorker
   include Sidekiq::Worker
 

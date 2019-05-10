@@ -1,5 +1,12 @@
+# The Slack formatter takes an alert instance, and collection of enriched subjects to
+# alert on, and generates a formatted message to send to Slack.
+#
+# Slack uses a markdown-ish format.
+#
 module Alerts
   class SlackFormatter
+    include ActionView::Helpers::DateHelper
+
     def initialize(alert, app_root)
       @alert = alert
       @app_root = app_root
@@ -107,45 +114,101 @@ module Alerts
     end
 
     concerning :SlackMessageFormatting do
+      def display_traits
+        @alert.display_traits || @alert.default_display_traits
+      end
+
+      def user_traits
+        @user_traits ||= traits_by_scope(:user)
+      end
+
+      def group_traits
+        @group_traits ||= traits_by_scope(:group)
+      end
+
+      def traits_by_scope(scope)
+        @alert.product.query do |query|
+          query
+            .traits(scope: scope, include: { id: true, name: true })
+            .map { |row| [row['id'], row['name']] }
+            .to_h
+        end
+      end
+
       def user_attachment(subject)
-        lines = []
-
-        if @alert.type == 'activation_rate'
-          lines << "*Activation:* #{activation(subject[:activation_rate])}"
+        lines = display_traits.map do |trait|
+          case trait
+          when 'score'
+            "*User score:* #{score_summary(subject)}"
+          when 'activation_rate'
+            "*Activation:* #{percentage(subject[:activation_rate])}"
+          when 'email'
+            next unless subject[:email]
+            "*Email address:* #{subject[:email]}"
+          when 'group_name'
+            next unless subject[:group_name] && subject[:group_id]
+            "*Account name:* #{subject_group_link(subject)}"
+          when 'adoption_rate_recent'
+            "*Adoption rate (recent):* #{percentage(subject[:adoption_rate_recent])}"
+          when 'adoption_rate_overall'
+            "*Adoption rate (overall):* #{percentage(subject[:adoption_rate_overall])}"
+          when 'segments'
+            next unless @alert.score
+            segments = @alert.score.segments.where(id: subject[:segments].to_s.split(','))
+            next unless segments.present?
+            "*Segments:* #{segments.map(&:name).join(', ')}"
+          when 'first_seen'
+            "*Tenure:* #{tenure(subject[:first_seen])}"
+          when 'last_seen'
+            "*Last active:* #{days_ago(subject[:last_seen])}"
+          when /^user_trait_(\d+)$/
+            name = user_traits[$1.to_i] || ''
+            field = "user_trait_#{$1}".to_sym
+            "*#{name.capitalize}:* #{subject[field] || '_none_'}"
+          else
+            raise NotImplementedError, "can't format trait: #{trait}"
+          end
         end
 
-        lines << "*User score:* #{score_summary(subject)}"
-
-        if subject[:email]
-          lines << "*Email address:* #{subject[:email]}"
-        end
-
-        if subject[:group_name] && subject[:group_id]
-          url = "#{@app_root}/scores/#{@alert.score_id}/accounts/#{subject[:group_id]}"
-          lines << "*Account name:* <#{url}|#{subject[:group_name]}>"
-        end
-
-        attachment(lines)
+        attachment(lines.compact)
       end
 
       def account_attachment(subject)
-        lines = []
-
-        if @alert.type == 'activation_rate'
-          lines << "*Activation:* #{activation(subject[:activation_rate])}"
+        lines = display_traits.map do |trait|
+          case trait
+          when 'score'
+            "*Account score:* #{score_summary(subject)}"
+          when 'activation_rate'
+            "*Activation:* #{percentage(subject[:activation_rate])}"
+          when 'active_users'
+            "*Active users:* #{subject[:active_users]}"
+          when 'total_users'
+            "*Total users:* #{subject[:total_users]}"
+          when 'adoption_rate_recent'
+            "*Adoption rate (recent):* #{percentage(subject[:adoption_rate_recent])}"
+          when 'adoption_rate_overall'
+            "*Adoption rate (overall):* #{percentage(subject[:adoption_rate_overall])}"
+          when 'active_user_percentage'
+            "*Active user percentage:* #{percentage(subject[:active_user_percentage])}"
+          when 'segments'
+            next unless @alert.score
+            segments = @alert.score.segments.where(id: subject[:segments].to_s.split(','))
+            next unless segments.present?
+            "*Segments:* #{segments.map(&:name).join(', ')}"
+          when 'first_seen'
+            "*Tenure:* #{tenure(subject[:first_seen])}"
+          when 'last_seen'
+            "*Last active:* #{days_ago(subject[:last_seen])}"
+          when /^group_trait_(\d+)$/
+            name = group_traits[$1.to_i] || ''
+            field = "group_trait_#{$1}".to_sym
+            "*#{name.capitalize}:* #{subject[field] || '_none_'}"
+          else
+            raise NotImplementedError, "can't format trait: #{trait}"
+          end
         end
 
-        lines << "*Account score:* #{score_summary(subject)}"
-
-        if subject[:active_users]
-          lines << "*Active users:* #{subject[:active_users]}"
-        end
-
-        if subject[:total_users]
-          lines << "*Total users:* #{subject[:total_users]}"
-        end
-
-        attachment(lines)
+        attachment(lines.compact)
       end
 
       def subject_list_attachment(subjects)
@@ -159,13 +222,31 @@ module Alerts
           elsif @alert.type == 'new_account'
             subject_link(subject)
           elsif @alert.type == 'activation_rate'
-            "#{subject_link(subject)}'s activation: #{activation(subject[:activation_rate])}"
+            "#{subject_link(subject)}'s activation: #{percentage(subject[:activation_rate])}"
           else
             "#{subject_link(subject)}'s score: #{score_summary(subject)}"
           end
         end
 
         attachment(lines)
+      end
+
+      def days_ago(days_ago)
+        if days_ago.nil?
+          '_unknown_'
+        elsif days_ago == 0
+          'today'
+        else
+          "#{distance_of_time_in_words_to_now(days_ago.days.ago)} ago"
+        end
+      end
+
+      def tenure(first_seen)
+        if first_seen.nil?
+          '_unknown_'
+        else
+          distance_of_time_in_words_to_now(Time.at(first_seen / 1000))
+        end
       end
 
       def score_summary(subject)
@@ -180,7 +261,7 @@ module Alerts
         "(#{value.to_f >= 0.0 ? '⬆︎' : '⬇︎'}#{score(value.to_f.abs)} vs #{@alert.score.lookback}d ago)"
       end
 
-      def activation(value)
+      def percentage(value)
         "#{(value.to_f * 100).round}%"
       end
 

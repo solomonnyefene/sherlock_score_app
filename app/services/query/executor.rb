@@ -1,3 +1,5 @@
+# The executor is responsible for executing queries and handling results.
+#
 module Query
   class Executor
     def initialize(connection, query)

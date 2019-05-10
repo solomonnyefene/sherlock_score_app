@@ -11,7 +11,7 @@ import { DEFAULT_SEGMENT } from "features/segments/constants/defaults";
 import { LIST_TYPES } from "features/filters/constants";
 import styles from "./new_user.scss";
 import ConditionActivate from "features/activation/components/index";
-import isValid from 'lib/isValid';
+import isValid from 'lib/is_valid';
 import BigButtonList from "components/big_button_list";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faTimes } from 'start_up/FontAwesome';
@@ -29,7 +29,23 @@ export const mapToRequest = (trigger) => {
     },
   };
 
-  return triggerObj;
+  const customSchemaValidate = [
+    {
+      key: 'scope',
+      message: 'Please select a scope type',
+    },
+    {
+      key: 'new_user_action',
+      message: 'Please select action',
+    },
+    {
+      key: 'custom_filter',
+      message: 'Missing conditions for custom alert',
+      validate: (filter = { operands: []}) => filter !== null && !filter.operands.length,
+    },
+  ];
+
+  return isValid(customSchemaValidate, triggerObj);
 };
 
 export const isDone = () => true;

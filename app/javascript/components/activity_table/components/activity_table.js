@@ -5,9 +5,9 @@ import find from 'lodash/find';
 import remove from 'lodash/remove';
 import filter from 'lodash/filter';
 
-import ComparisonBase from 'components/activity_table/containers/comparison_base';
 import Select from 'components/km_select';
 import Table from 'components/new_table';
+import ComparisonBase from 'components/activity_table/containers/comparison_base';
 import { NumberCell, RateCompare } from 'components/new_table/cells';
 import { round } from 'util/format';
 import { titleize } from 'util/format';

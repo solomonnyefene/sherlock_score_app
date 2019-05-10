@@ -2,6 +2,8 @@ import React from "react";
 import Select from "react-select";
 import isNil from "lodash/isNil";
 import Segment from "features/segments/stores/models/segment";
+import isNumber from 'lodash/isNumber'
+import isEmpty from 'lodash/isEmpty'
 import {
   Section,
   SectionTitle,
@@ -11,7 +13,7 @@ import { DEFAULT_SEGMENT } from "features/segments/constants/defaults";
 import { SCOPES, LIST_TYPES } from "features/filters/constants";
 import styles from "./score.scss";
 import ConditionActivate from "features/activation/components/index";
-import isValid from 'lib/isValid';
+import isValid from 'lib/is_valid';
 import { COMPARE_TO_OPTIONS } from "features/filters/components/edit/trend_editor";
 import Input from 'components/input'
 import { faTimes } from 'start_up/FontAwesome'
@@ -59,9 +61,24 @@ export const mapToRequest = (trigger) => {
     },
   };
 
-  // TODO validate
+  const scoreSchemaValidate = [
+    {
+      key: 'scope',
+      message: 'Please select a scope type',
+    },
+    {
+      key: 'score_filter',
+      message: 'Please input amount comparison',
+      validate: (filter = {}) => isNaN(filter.comparison_string) || !isNumber(filter.comparison_string)
+    },
+    {
+      key: 'custom_filter',
+      message: 'Missing conditions for custom alert',
+      validate: (filter = { operands: []}) => filter !== null && !filter.operands.length,
+    },
+  ];
 
-  return triggerObj;
+  return isValid(scoreSchemaValidate, triggerObj);
 };
 
 export const isDone = trigger => {

@@ -101,6 +101,7 @@ class PageTitle extends Component {
     const inputClasses = classnames(styles.title, {
       [styles.small]: small,
       [styles.clickable]: clickable,
+      [styles.editable]: editable,
     });
 
     return (

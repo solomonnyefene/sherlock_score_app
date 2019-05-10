@@ -12,6 +12,8 @@ import PageHeader from 'components/page_header';
 
 import Graph from './graph';
 import Segments from 'components/segments';
+import Button from 'components/button_with_icon';
+import GlobalSearch from 'features/global_search/containers/index';
 import UsersTable from 'features/users/containers/index/users_table';
 import ActivityTable from 'features/users/containers/show/activity_table';
 import Activation from 'features/activation/containers/details/index';
@@ -46,6 +48,37 @@ export default class AccountDetails extends Component {
     
     analytics.track('Account detail page viewed');
   }
+
+  onEditClick = () => {
+    const {
+      history,
+      scoresStore: {
+        currentScoreId,
+      },
+    } = this.props;
+
+    return history.push(`/scores/${currentScoreId}/edit`);
+  };
+
+  getHeaderActions = () => {
+    const {
+      product,
+    } = this.props;
+
+    return [
+      <GlobalSearch key="account-global-search" product={product} />,
+      (
+        <Button
+          varienty="outline"
+          key="account-edit-score"
+          onClick={this.onEditClick}
+          className={styles.configureProfile}
+        >
+          Configure profile
+        </Button>
+      ),
+    ];
+  };
 
   render () {
     const { id, scoresStore } = this.props;
@@ -89,6 +122,7 @@ export default class AccountDetails extends Component {
           box
           showNavigation
           scoreId={scoreId}
+          actions={this.getHeaderActions()}
           title={<PageTitle value={`${scoreName} profile`} />}
         />
         <div className={styles.wrapper}>
@@ -141,7 +175,11 @@ export default class AccountDetails extends Component {
                   <UsersTable account={id} />
                 </TabbedView.View>
                 <TabbedView.View tab="activity" label="Activity breakdown">
-                  <ActivityTable id={id} scope="accounts" />
+                  <ActivityTable
+                    id={id}
+                    scope="accounts"
+                    entityName={nameLabel}
+                  />
                 </TabbedView.View>
               </TabbedView>
             </Card>

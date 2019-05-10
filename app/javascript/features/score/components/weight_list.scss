@@ -3,7 +3,10 @@
 .container {
   flex: 3;
   display: flex;
-  flex-direction: column;
+
+  &.column {
+    flex-direction: column;
+  }
 }
 
 .list {

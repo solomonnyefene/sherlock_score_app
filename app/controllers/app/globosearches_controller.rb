@@ -10,6 +10,7 @@ module App
       @score.product.query do |query|
         @users = query.users(
           **search_params,
+          respect_blacklist: false,
           include: {
             id: true,
             tracking_id: true,
@@ -22,6 +23,7 @@ module App
 
         @accounts = query.groups(
           **search_params,
+          respect_blacklist: false,
           include: {
             id: true,
             tracking_id: true,
@@ -35,6 +37,7 @@ module App
           **search_params,
           order_by: 'user_count',
           lookback: @score.lookback,
+          respect_blacklist: true,
           include: {
             id: true,
             name: true,
@@ -51,7 +54,6 @@ module App
       {
         profile_only: false,
         profile_id: @score.id,
-        respect_blacklist: false,
         matches: params.require(:id),
         order_by: 'score',
         desc: true,

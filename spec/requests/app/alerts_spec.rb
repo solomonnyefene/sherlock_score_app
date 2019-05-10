@@ -155,13 +155,14 @@ RSpec.describe '/app/products/:product_id/alerts' do
 
     context 'update' do
       it 'renders' do
-        put "#{prefix}/alerts/#{alert.id}", params: { name: 'Cool alert', live: true }
+        put "#{prefix}/alerts/#{alert.id}", params: { name: 'Cool alert', live: true, display_traits: %w[score activation_rate] }
 
         expect(response.status).to eq 200
         expect(alert.reload.name).to eq 'Cool alert'
         expect(alert.reload.live).to be true
         expect(alert.reload.refreshed_at).to be_nil
         expect(alert.reload.delivered_at).to_not be_nil
+        expect(alert.reload.display_traits).to eq %w[score activation_rate]
 
         # not updated:
         expect(alert.reload.custom_filter&.deep_symbolize_keys).to eq(

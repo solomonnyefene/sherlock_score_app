@@ -30,6 +30,7 @@ RSpec.describe Refreshers::Alert do
   let!(:user2) { fixtures.user('456', 2).profiles(score.id) }
   let!(:user3) { fixtures.user('789', 3).profiles(score.id) }
   let!(:user4) { fixtures.user('012', 4).profiles(score.id) }
+  let!(:user5) { fixtures.user('034', 5).profiles(score.id) }
 
   context 'when the alert type = segment' do
     let(:segment) { create(:segment, score: score, product: product, filter_definition: segment_filter, scope: scope) }
@@ -457,12 +458,20 @@ RSpec.describe Refreshers::Alert do
         context 'when matching new users that joined an account' do
           let(:new_user_action) { 'joined_account' }
 
-          before { fixtures.group('xyz').users(user3) }
+          before do
+            user4.traits(created_at: today)
+            user5.traits(created_at: today)
+          end
+
+          before do
+            fixtures.group('xyz').users(user3, user4)
+            fixtures.group('foobar').users(user5) # ignored, since it's the only user in the group
+          end
 
           it 'populates current and previous subjects' do
             subject
 
-            expect(alert_current_subjects).to eq [[alert.id, 3]]
+            expect(alert_current_subjects).to eq [[alert.id, 3], [alert.id, 4]]
             expect(alert_previous_subjects).to eq [[alert.id, 1], [alert.id, 2]]
           end
 
@@ -471,6 +480,7 @@ RSpec.describe Refreshers::Alert do
 
             expect(alert_history).to eq [
               { alert_id: alert.id, subject_id: 3, event: 'entry', start_timestamp: refreshed_at.to_i, end_timestamp: now.to_i },
+              { alert_id: alert.id, subject_id: 4, event: 'entry', start_timestamp: refreshed_at.to_i, end_timestamp: now.to_i },
               { alert_id: alert.id, subject_id: 1, event: 'exit', start_timestamp: refreshed_at.to_i, end_timestamp: now.to_i },
               { alert_id: alert.id, subject_id: 2, event: 'exit', start_timestamp: refreshed_at.to_i, end_timestamp: now.to_i },
             ]

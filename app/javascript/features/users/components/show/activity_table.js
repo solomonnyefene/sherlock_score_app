@@ -1,12 +1,12 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import { Link } from 'react-router-dom';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 
 import styles from './activity_table.scss';
 import Table from 'components/new_table';
-import { NumberCell, Percent } from 'components/new_table/cells';
-import { titleize, numeric, round } from 'util/format';
+import KpiModal from 'components/kpi_modal/containers/kpi_modal';
+import { NumberCell, Percent, ExpandableLink } from 'components/new_table/cells';
+import { numeric, round } from 'util/format';
 import { injectStores } from 'lib/stores';
 import lookup from 'decorators/simple_lookup';
 import isNil from 'lodash/isNil';
@@ -38,7 +38,9 @@ export default class ActivityTableContainer extends React.Component {
   };
 
   state = {
-    showUnscored: false
+    showUnscored: false,
+    openExpandModal: false,
+    expandModalEvent: null,
   };
 
   getColumns() {
@@ -50,9 +52,11 @@ export default class ActivityTableContainer extends React.Component {
         name: 'Event',
         width: 350,
         render: ({ row: { id, name, _original } }) => (
-          <Link value={name} to={`/scores/${scoreId}/activity/${id || _original.id}`}>
-            {titleize(name)}
-          </Link>
+          <ExpandableLink
+            text={name}
+            linkTo={`/scores/${scoreId}/activity/${id || _original.id}`}
+            onExpandClick={() => this.openExpandModal(id || _original.id)}
+          />
         ),
         accessor: row => row.name,
       },
@@ -83,19 +87,45 @@ export default class ActivityTableContainer extends React.Component {
         minWidth: 140,
         render: ({ value }) => <Percent value={ round(value * 100, 1) } />,
         accessor: row => row.percentage_of_total_score,
-      }
+      },
     ];
-  }
+  };
 
   toggleShowUnscored = () => {
-    this.setState({ showUnscored: !this.state.showUnscored });
+    this.setState(({ showUnscored }) => ({ showUnscored: !showUnscored }));
+  };
+
+  openExpandModal = expandModalEvent => {
+    this.setState({
+      expandModalEvent,
+      openExpandModal: true,
+    });
+  };
+
+  closeExpandModal = () => {
+    this.setState({
+      openExpandModal: false,
+    });
   };
 
   render () {
-    const data = this.props.lookup
-      ? this.props.lookup.results.filter(event => event.total_events)
+    const {
+      openExpandModal,
+      expandModalEvent,
+    } = this.state;
+
+    const {
+      id,
+      scope,
+      lookup,
+      entityName,
+    } = this.props;
+
+    const data = lookup
+      ? lookup.results.filter(event => event.total_events)
       : [];
 
+    const loading = Boolean(!lookup);
     const scoredEvent = data.find(event => event.weight);
     const unscoredEvent = data.find(event => !event.weight);
     const showToggle = scoredEvent && unscoredEvent;
@@ -111,7 +141,7 @@ export default class ActivityTableContainer extends React.Component {
           data={filteredData}
           pageSize={filteredData.length}
           showPagination={false}
-          loading={!this.props.lookup}
+          loading={loading}
         />
         {
           showToggle && (
@@ -122,6 +152,14 @@ export default class ActivityTableContainer extends React.Component {
             </div>
           )
         }
+        <KpiModal
+          scope={scope}
+          entityId={id}
+          entityName={entityName}
+          open={openExpandModal}
+          eventId={expandModalEvent}
+          closeModal={this.closeExpandModal}
+        />
       </React.Fragment>
     );
   }

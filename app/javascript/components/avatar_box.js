@@ -3,6 +3,7 @@ import React, { Component } from 'react';
 import classnames from 'classnames';
 import Select from 'components/select';
 import unescape from 'unescape';
+import isString from 'lodash/isString';
 
 import Avatar from 'components/avatar';
 import styles from './avatar_box.scss';
@@ -33,8 +34,8 @@ class AvatarBox extends Component {
 
   render() {
     let { title, subtitle } = this.props;
-    title = unescape(title);
-    subtitle = unescape(subtitle);
+    title = isString(title) ? unescape(title): title;
+    subtitle = isString(subtitle) ? unescape(subtitle) : subtitle;
 
     const { primaryAction, menuActions } = this;
 

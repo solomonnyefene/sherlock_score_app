@@ -1,1 +1,1 @@
-export { default as getIcon } from './getIcon'
+export { default as getIcon } from './get_icon'

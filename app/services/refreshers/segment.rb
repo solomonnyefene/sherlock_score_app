@@ -1,12 +1,12 @@
 # The segment refresher is responsible for calculating which subjects
 # (users/groups) are currently in a segment.
 #
-# The `segment_current_{users,groups}` tables keep track of memberships.
+# Each segment has a an associated filter for matching users/groups. This refresher
+# finds users/groups that match the filter and inserts them into the
+# `segment_current_{users,groups}` tables.
 #
 module Refreshers
   class Segment
-    MAX_HISTORY = 7.days
-
     def initialize(segment, connection)
       @segment = segment
       @connection = connection

@@ -1,3 +1,7 @@
+# Send messages to Slack.
+#
+# Error messages, including rate limit errors, are to be handled elsewhere.
+#
 module Alerts
   class SlackSender
     def initialize(api, channel)

@@ -1,3 +1,15 @@
+# A top level factory used to generate factories for each of the primary
+# entity types in the system (users, groups, traits, events, etc.).
+#
+# An instance of this class is available in the unit tests as `fixtures`.
+#
+# For example, to create a user and set one of their traits, you could call:
+#
+#   fixtures.user('john@example.com', 1).traits(name: 'John')
+#
+# This would create user 1, with tracking ID `john@example.com`, and would
+# set the `name` trait to "John".
+#
 module Fixtures
   class Factory
     attr_reader :connection, :timezone

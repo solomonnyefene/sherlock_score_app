@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import { noop } from 'lodash';
 import NodeTypeSelector from 'features/filters/containers/edit/node_type_selector';
-import ButtonWithIcon from 'components/button_with_icon';
+import Button from 'components/button_with_icon';
 import Overlay from 'components/core/overlay';
 import { SCOPES, DEFAULT_SCOPE } from 'features/filters/constants';
 
@@ -41,14 +41,15 @@ const EditModal = ({ node, onCancel, onSave, isValid, children, options, changeT
             {children}
             <div className={styles.footer}>
               {buttons.map(({ label, handler, style, isDisabled }) => (
-                <ButtonWithIcon
+                <Button
                   key={label}
+                  varienty="second"
                   className={style}
                   onClick={handler}
                   disabled={isDisabled}
                 >
                   {label}
-                </ButtonWithIcon>
+                </Button>
               ))}
             </div>
           </div>

@@ -5,6 +5,7 @@ import Company from './company';
 import Dash from './dash';
 import Donut from './donut';
 import Event from './event';
+import ExpandableLink from './expandable_link';
 import IconText from './icon_text';
 import Identity from './identity';
 import Normal from './normal';
@@ -23,6 +24,7 @@ export {
   Dash,
   Donut,
   Event,
+  ExpandableLink,
   IconText,
   Identity,
   Normal,
