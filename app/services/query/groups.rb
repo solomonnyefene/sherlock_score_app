@@ -423,7 +423,6 @@ module Query
               WHERE profile_id = ?
                 AND event_id = ?
                 AND days_since_epoch >= #{today} - ?
-                #{event_lookback.positive? ? "AND days_since_epoch < #{today}" : ''}
                 #{inline_group_filter}
                 #{inline_user_blacklist_antijoin}
               GROUP BY 1

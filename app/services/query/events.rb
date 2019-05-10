@@ -261,7 +261,7 @@ module Query
         "AND days_since_epoch = #{today}"
       else
         @args << @options[:lookback]
-        "AND days_since_epoch >= #{today} - ? AND days_since_epoch < #{today}"
+        "AND days_since_epoch >= #{today} - ?"
       end
     end
 
