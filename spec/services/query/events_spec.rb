@@ -114,10 +114,10 @@ RSpec.describe Query::Events do
                   expect(subject).to eq(
                     id: 1,
                     name: 'page_view',
-                    user_count: 1,
-                    count: 4,
-                    avg_times_per_user: 4.0,
-                    avg_user_score: 1.0,
+                    user_count: 2,
+                    count: 6,
+                    avg_times_per_user: 3.0,
+                    avg_user_score: 0.75,
                     score: 0.0
                   )
                 end
@@ -129,11 +129,11 @@ RSpec.describe Query::Events do
                     expect(subject).to eq(
                       id: 1,
                       name: 'page_view',
-                      user_count: 1,
-                      count: 4,
-                      avg_times_per_user: 4.0,
-                      avg_user_score: 1.0,
-                      score: 40.0
+                      user_count: 2,
+                      count: 6,
+                      avg_times_per_user: 3.0,
+                      avg_user_score: 0.75,
+                      score: 60.0
                     )
                   end
                 end
@@ -469,37 +469,37 @@ RSpec.describe Query::Events do
                       id: 3,
                       name: 'ran_report',
                       user_count: 3,
-                      count: 6,
-                      avg_times_per_user: 2.0,
+                      count: 7,
+                      avg_times_per_user: round(7.0/3.0),
                       avg_user_score: 0.5,
-                      weight: 20,
-                      score: 120,
+                      weight: 20.0,
+                      score: 140.0,
                       group_count: 2,
-                      percentage_of_total_score: 100.0,
+                      percentage_of_total_score: 87.5,
                     },
                     {
                       id: 1,
                       name: 'page_view',
-                      user_count: 1,
-                      count: 4,
-                      avg_times_per_user: 4.0,
-                      avg_user_score: 1.0,
+                      user_count: 2,
+                      count: 6,
+                      avg_times_per_user: 3.0,
+                      avg_user_score: 0.75,
                       weight: 0.0,
-                      score: 0,
+                      score: 0.0,
                       group_count: 1,
                       percentage_of_total_score: 0.0
                     },
                     {
                       id: 2,
                       name: 'signed_up',
-                      user_count: 0,
-                      count: 0,
-                      avg_times_per_user: 0.0,
+                      user_count: 1,
+                      count: 4,
+                      avg_times_per_user: 4.0,
                       avg_user_score: 0.0,
-                      weight: 5,
-                      score: 0,
-                      group_count: 0,
-                      percentage_of_total_score: 0.0
+                      weight: 5.0,
+                      score: 20.0,
+                      group_count: 1,
+                      percentage_of_total_score: 12.5
                     }
                   ]
                 end
@@ -1252,7 +1252,7 @@ RSpec.describe Query::Events do
               .user('1234')
               .events_by_day(
                 signed_up: [
-                  0, # today is not included
+                  0,
                   -1,
                   -3,
                   -7,
@@ -1287,7 +1287,7 @@ RSpec.describe Query::Events do
                 {
                   id: 2,
                   name: 'signed_up',
-                  count: 5,
+                  count: 6,
                   user_count: 2
                 },
                 {
@@ -1676,7 +1676,7 @@ RSpec.describe Query::Events do
             before do
               user.events_by_day(
                 page_view: [
-                             0, # events from today are not included
+                             0, # included
                              -1, # included
                              -3, # included
                              -7, # included
@@ -1694,7 +1694,7 @@ RSpec.describe Query::Events do
                     id: page_view.id,
                     name: page_view.name,
                     weight: 0.0,
-                    count: 3,
+                    count: 4,
                     score: 0.0,
                     percentage_of_total_score: 0.0
                   },
@@ -1702,7 +1702,7 @@ RSpec.describe Query::Events do
                     id: ran_report.id,
                     name: ran_report.name,
                     weight: 0.0,
-                    count: 2,
+                    count: 3,
                     score: 0.0,
                     percentage_of_total_score: 0.0
                   },
@@ -1710,7 +1710,7 @@ RSpec.describe Query::Events do
                     id: signed_up.id,
                     name: signed_up.name,
                     weight: 0.0,
-                    count: 1,
+                    count: 2,
                     score: 0.0,
                     percentage_of_total_score: 0.0
                   }
@@ -1726,9 +1726,9 @@ RSpec.describe Query::Events do
                   id: ran_report.id,
                   name: ran_report.name,
                   weight: 6.0,
-                  count: 2,
-                  score: 12.0,
-                  percentage_of_total_score: 75.0
+                  count: 3,
+                  score: 18.0,
+                  percentage_of_total_score: 18.0/26.0*100
                 }
               end
 
@@ -1737,9 +1737,9 @@ RSpec.describe Query::Events do
                   id: signed_up.id,
                   name: signed_up.name,
                   weight: 4.0,
-                  count: 1,
-                  score: 4.0,
-                  percentage_of_total_score: 25.0
+                  count: 2,
+                  score: 8.0,
+                  percentage_of_total_score: 8.0/26.0*100
                 }
               end
 
@@ -1748,7 +1748,7 @@ RSpec.describe Query::Events do
                   id: page_view.id,
                   name: page_view.name,
                   weight: 0.0,
-                  count: 3,
+                  count: 4,
                   score: 0.0,
                   percentage_of_total_score: 0.0
                 }
