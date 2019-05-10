@@ -68,14 +68,14 @@ module Alerts
           email: true,
           score: true,
           score_change: true,
-          group_name: display_trait_mask.include?(:group_name) || @alert.new_user_alert?,
-          group_id: display_trait_mask.include?(:group_name) || @alert.new_user_alert?, # the include is not a typo; it's so we can build a link
-          segments: display_trait_mask.include?(:segments),
-          first_seen: display_trait_mask.include?(:first_seen),
-          last_seen: display_trait_mask.include?(:last_seen),
-          activation_rate: display_trait_mask.include?(:activation_rate) || @alert.activation_alert?,
-          adoption_rate_recent: display_trait_mask.include?(:adoption_rate_recent),
-          adoption_rate_overall: display_trait_mask.include?(:adoption_rate_overall)
+          group_name: display_traits_mask.include?(:group_name) || @alert.new_user_alert?,
+          group_id: display_traits_mask.include?(:group_name) || @alert.new_user_alert?, # the include is not a typo; it's so we can build a link
+          segments: display_traits_mask.include?(:segments),
+          first_seen: display_traits_mask.include?(:first_seen),
+          last_seen: display_traits_mask.include?(:last_seen),
+          activation_rate: display_traits_mask.include?(:activation_rate) || @alert.activation_alert?,
+          adoption_rate_recent: display_traits_mask.include?(:adoption_rate_recent),
+          adoption_rate_overall: display_traits_mask.include?(:adoption_rate_overall)
         },
       ).map(&:symbolize_keys)
     end
@@ -91,15 +91,15 @@ module Alerts
           name: true,
           score: true,
           score_change: true,
-          total_users: display_trait_mask.include?(:total_users),
-          active_users: display_trait_mask.include?(:active_users),
-          active_user_percentage: display_trait_mask.include?(:active_user_percentage),
-          segments: display_trait_mask.include?(:segments),
-          first_seen: display_trait_mask.include?(:first_seen),
-          last_seen: display_trait_mask.include?(:last_seen),
-          activation_rate: display_trait_mask.include?(:activation_rate) || @alert.activation_alert?,
-          adoption_rate_recent: display_trait_mask.include?(:adoption_rate_recent),
-          adoption_rate_overall: display_trait_mask.include?(:adoption_rate_overall)
+          total_users: display_traits_mask.include?(:total_users),
+          active_users: display_traits_mask.include?(:active_users),
+          active_user_percentage: display_traits_mask.include?(:active_user_percentage),
+          segments: display_traits_mask.include?(:segments),
+          first_seen: display_traits_mask.include?(:first_seen),
+          last_seen: display_traits_mask.include?(:last_seen),
+          activation_rate: display_traits_mask.include?(:activation_rate) || @alert.activation_alert?,
+          adoption_rate_recent: display_traits_mask.include?(:adoption_rate_recent),
+          adoption_rate_overall: display_traits_mask.include?(:adoption_rate_overall)
         },
       ).map(&:symbolize_keys)
     end
