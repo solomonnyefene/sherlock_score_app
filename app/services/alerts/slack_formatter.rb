@@ -116,6 +116,23 @@ module Alerts
         @alert.display_traits || @alert.default_display_traits
       end
 
+      def user_traits
+        @user_traits ||= traits_by_scope(:user)
+      end
+
+      def group_traits
+        @group_traits ||= traits_by_scope(:group)
+      end
+
+      def traits_by_scope(scope)
+        @alert.product.query do |query|
+          query
+            .traits(scope: scope, include: { id: true, name: true })
+            .map { |row| [row['id'], row['name']] }
+            .to_h
+        end
+      end
+
       def user_attachment(subject)
         lines = display_traits.map do |trait|
           case trait
@@ -139,8 +156,10 @@ module Alerts
             raise NotImplementedError
           when 'last_seen'
             raise NotImplementedError
-          #when /^user_trait_(\d+)$/
-          #  raise NotImplementedError
+          when /^user_trait_(\d+)$/
+            name = user_traits[$1.to_i] || ''
+            field = "user_trait_#{$1}".to_sym
+            "*#{name.capitalize}:* #{subject[field] || '_none_'}"
           else
             raise NotImplementedError, "can't format trait: #{trait}"
           end
@@ -172,8 +191,10 @@ module Alerts
             raise NotImplementedError
           when 'last_seen'
             raise NotImplementedError
-          #when /^group_trait_(\d+)$/
-          #  raise NotImplementedError
+          when /^group_trait_(\d+)$/
+            name = group_traits[$1.to_i] || ''
+            field = "group_trait_#{$1}".to_sym
+            "*#{name.capitalize}:* #{subject[field] || '_none_'}"
           else
             raise NotImplementedError, "can't format trait: #{trait}"
           end

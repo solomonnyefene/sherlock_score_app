@@ -36,6 +36,7 @@ RSpec.describe Alerts::SlackFormatter do
       custom_filter: custom_filter,
       activation_filter: activation_filter,
       score_filter: score_filter,
+      display_traits: display_traits
     )
   end
 
@@ -48,6 +49,8 @@ RSpec.describe Alerts::SlackFormatter do
   let(:new_user_action) { nil }
 
   let(:scope) { 'user' }
+
+  let(:display_traits) { nil }
 
   let(:app_root) { 'https://app.sherlockscore.com' }
 
@@ -120,6 +123,54 @@ RSpec.describe Alerts::SlackFormatter do
                   }
                 ]
               },
+            ]
+          end
+        end
+
+        context 'when custom display traits are provided' do
+          before do
+            fixtures.user_trait('status', 3)
+            fixtures.user_trait('color', 20)
+            fixtures.user_trait('other_thing', 111)
+          end
+
+          let(:display_traits) do
+            %w[
+              user_trait_3
+              user_trait_20
+              user_trait_111
+            ]
+          end
+
+          let(:messages) do
+            [
+              {
+                id: 23,
+                name: 'Foo',
+                user_trait_3: 'active',
+                user_trait_20: 'red',
+              }
+            ]
+          end
+
+          it 'formats the messages' do
+            expect(subject).to eq [
+              {
+                text: "<https://app.sherlockscore.com/scores/#{score.id}/users/23|Foo> entered segment *Best segment* (Best score)",
+                attachments: [
+                  {
+                    fallback: 'Upgrade your Slack client to use messages like these.',
+                    color: '#3686E6',
+                    text: [
+                      '*Status:* active',
+                      '*Color:* red',
+                      '*Other_thing:* _none_',
+                    ].join("\n"),
+                    mrkdwn: true,
+                    mrkdwn_in: %w[text],
+                  }
+                ]
+              }
             ]
           end
         end
@@ -207,6 +258,54 @@ RSpec.describe Alerts::SlackFormatter do
                 ]
               },
             ]
+          end
+
+          context 'when custom display traits are provided' do
+            before do
+              fixtures.group_trait('status', 3)
+              fixtures.group_trait('color', 20)
+              fixtures.group_trait('other_thing', 111)
+            end
+
+            let(:display_traits) do
+              %w[
+                group_trait_3
+                group_trait_20
+                group_trait_111
+              ]
+            end
+
+            let(:messages) do
+              [
+                {
+                  id: 23,
+                  name: 'Foo',
+                  group_trait_3: 'active',
+                  group_trait_20: 'red',
+                }
+              ]
+            end
+
+            it 'formats the messages' do
+              expect(subject).to eq [
+                {
+                  text: "<https://app.sherlockscore.com/scores/#{score.id}/accounts/23|Foo> entered segment *Best segment* (Best score)",
+                  attachments: [
+                    {
+                      fallback: 'Upgrade your Slack client to use messages like these.',
+                      color: '#3686E6',
+                      text: [
+                        '*Status:* active',
+                        '*Color:* red',
+                        '*Other_thing:* _none_',
+                      ].join("\n"),
+                      mrkdwn: true,
+                      mrkdwn_in: %w[text],
+                    }
+                  ]
+                }
+              ]
+            end
           end
         end
       end
