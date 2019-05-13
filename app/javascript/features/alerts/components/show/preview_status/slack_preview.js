@@ -35,7 +35,7 @@ const user = {
   isBot: true
 };
 
-export default ({ message, className }) => {
+export default ({ message, className, traits, displayTraits }) => {
   const [state, setState] = useState({
     edit: false,
   });
@@ -183,6 +183,8 @@ export default ({ message, className }) => {
               </div>
               <SlackPreviewText
                 edit={state.edit}
+                traits={traits}
+                displayTraits={displayTraits}
                 text={renderMd(attachment.text || "")}
               />
               {renderFields(attachment)}
