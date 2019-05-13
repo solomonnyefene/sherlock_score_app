@@ -3,6 +3,12 @@ import { useStateful } from "react-hanger";
 import { COMPARE_TO_OPTIONS } from "features/filters/components/edit/trend_editor";
 import keyBy from "lodash/keyBy";
 
+const DEFAULT_TRAITS = [
+  'score',
+  'email',
+  'group_name',
+];
+
 export default (alert, scoresStore) => {
   const initialScoreProfile =
     scoresStore.scores.items.find(({ id }) => id === alert.score_id) || {};
@@ -182,6 +188,13 @@ export default (alert, scoresStore) => {
     }),
     frequency: useStateful({
       key: alert.frequency
-    })
+    }),
+    traits: useStateful({
+      key: 'display_traits',
+      display: {
+        user: DEFAULT_TRAITS,
+        group: DEFAULT_TRAITS,
+      },
+    }),
   };
 };
