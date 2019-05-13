@@ -1,8 +1,10 @@
 import React from "react";
-import size from "lodash/size";
-import every from "lodash/every";
 import * as Triggers from "features/alerts/components/show/trigger/index";
 import to from "util/to";
+import map from 'lodash/map';
+import size from "lodash/size";
+import every from "lodash/every";
+import filter from 'lodash/filter';
 
 import {
   StepBox,
@@ -14,6 +16,7 @@ import {
 import styles from "./preview_status.scss";
 import { Badge, BADGE_TYPES } from "components/page_title";
 import SlackMessagePreview from "./slack_preview";
+import traitsStore from "../../../../traits/stores/traits";
 import { alertsPreviewPath } from "./../../../routes/helpers";
 import { post } from "util/request_helpers";
 import equal from "deep-equal";
@@ -125,6 +128,59 @@ export default class PreviewStatus extends React.Component {
     }
   }
 
+  fetchTraits() {
+    try {
+      traitsStore.traits.loadTraits();
+    } catch (error) {
+      return new Promise(() => {
+        throw new Error(error.message);
+      });
+    }
+  }
+
+  getTraits() {
+    const {
+      alert: {
+        scope,
+      },
+    } = this.props;
+
+    const {
+      traits: {
+        items = [],
+      },
+    } = traitsStore;
+
+    const scoppedTraits = filter(items, { scope });
+
+    return map(scoppedTraits, trait => ({
+      value: trait.name,
+      label: trait.name,
+    }));
+  }
+
+  getDisplayTraits() {
+    const {
+      stepData,
+      alert: {
+        scope,
+      },
+    } = this.props;
+
+    const {
+      traits: {
+        value: {
+          display,
+        },
+      },
+    } = stepData;
+
+    return map(display[scope], trait => ({
+      value: trait,
+      label: trait,
+    }));
+  }
+
   setNonFirstLoad() {
     setTimeout(() => {
       this.setState(state => ({ ...state, nonFirstLoad: true }));
@@ -133,6 +189,7 @@ export default class PreviewStatus extends React.Component {
 
   componentDidMount() {
     this.loadPreview();
+    this.fetchTraits();
   }
 
   componentDidUpdate(nextProps) {
@@ -149,6 +206,8 @@ export default class PreviewStatus extends React.Component {
     const { alert, isLive, SaveButton } = this.props;
     const { slackMessage, isError } = this.state;
     const showPreview = this.hasPreview();
+    const traits = this.getTraits();
+    const displayTraits = this.getDisplayTraits();
 
     return (
       <StepBox>
@@ -164,7 +223,11 @@ export default class PreviewStatus extends React.Component {
                   <SectionTitle>Slack Preview</SectionTitle>
                   <SectionContent>
                     {slackMessage && slackMessage.message && (
-                      <SlackMessagePreview message={slackMessage.message} />
+                      <SlackMessagePreview
+                        message={slackMessage.message}
+                        traits={traits}
+                        displayTraits={displayTraits}
+                      />
                     )}
                   </SectionContent>
                 </div>
