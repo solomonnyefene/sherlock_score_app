@@ -1,27 +1,112 @@
-import React, { Fragment } from "react";
+import React, { Fragment, useState } from "react";
+import ReactSelect from 'react-select';
+import map from 'lodash/map';
+import pullAt from 'lodash/pullAt';
+
 import styles from "./slack_preview.scss";
 
-export default ({ text, edit }) => {
-  const renderTraits = () => {
-    return null;
+export default ({ text, edit, traits = [], displayTraits }) => {
+  const [state, setState] = useState({
+    selectedTraits: displayTraits || [],
+  });
+
+  const addTrait = () => {
+    const {
+      selectedTraits,
+    } = state;
+
+    setState({
+      selectedTraits: [
+        ...selectedTraits,
+        {
+          label: '',
+          value: '',
+        },
+      ],
+    });
   };
 
-  const renderFields = () => {
-    return edit
-      ? renderTraits()
-      : (
-        <div
-          className={styles.text}
-          dangerouslySetInnerHTML={{
-            __html: text
-          }}
-        />
-      );
+  const deleteTrait = id => {
+    const {
+      selectedTraits,
+    } = state;
+
+    const newTraits = [...selectedTraits];
+    pullAt(newTraits, [id]);
+
+    setState({
+      selectedTraits: newTraits,
+    });
   };
+
+  const updateTrait = (index, value) => {
+    const {
+      selectedTraits,
+    } = state;
+
+    const newTraits = [...selectedTraits];
+    newTraits[index] = {
+      value,
+      label: value,
+    };
+
+    setState({
+      selectedTraits: newTraits,
+    });
+  };
+
+  const renderTraits = () => {
+    const {
+      selectedTraits,
+    } = state;
+
+    if (!traits) {
+      return null;
+    }
+
+    return (
+      <div className={styles.traitsContainer}>
+        {map(selectedTraits, (trait, index) => (
+          <div
+            key={trait.value}
+            className={styles.selectContainer}
+          >
+            <ReactSelect
+              value={trait}
+              options={traits}
+              className={styles.select}
+              onChange={({ value }) => updateTrait(index, value)}
+            />
+            <div
+              onClick={() => deleteTrait(index)}
+              className={styles.deleteTrait}
+            >
+              X
+            </div>
+          </div>
+        ))}
+        <div
+          onClick={addTrait}
+          className={styles.addTrait}
+        >
+          + add field
+        </div>
+      </div>
+    );
+  };
+
+  const renderFields = () => (
+    <div
+      className={styles.text}
+      dangerouslySetInnerHTML={{
+        __html: text
+      }}
+    />
+  );
 
   return (
     <Fragment>
-      {renderFields()}
+      {edit ? renderTraits() : renderFields()}
     </Fragment>
   );
 };
