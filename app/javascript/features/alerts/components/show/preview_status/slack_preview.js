@@ -35,9 +35,10 @@ const user = {
   isBot: true
 };
 
-export default ({ message, className, traits, displayTraits }) => {
+export default ({ message, className, traits, displayTraits, onChangeTraits }) => {
   const [state, setState] = useState({
     edit: false,
+    traits: displayTraits || [],
   });
 
   const renderAttachmentAuthorIcon = attachment => {
@@ -186,6 +187,7 @@ export default ({ message, className, traits, displayTraits }) => {
                 traits={traits}
                 displayTraits={displayTraits}
                 text={renderMd(attachment.text || "")}
+                onChangeTraits={onChangeTraits}
               />
               {renderFields(attachment)}
               {renderAttachmentImage(attachment)}
