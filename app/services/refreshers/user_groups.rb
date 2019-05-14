@@ -10,8 +10,10 @@
 # There may not be an existing group for each value of the ID trait across all users. For
 # example, there  might not be a row in the `groups` table where `tracking_id` equals "ACME".
 # In this case, any missing groups are created implicitly. In order to avoid clashing with
-# the pipeline, implicitly created groups are given a high internal ID (>=100M). Implicit
-# groups are cleared on each run; group IDs should therefore be considered unstable.
+# the pipeline, implicitly created groups are given a high internal ID (>=100M).
+#
+# Implicit groups are retained between runs unless the `full_refresh` flag is true.
+# Group IDs are unstable when using this flag.
 #
 module Refreshers
   class UserGroups
@@ -19,13 +21,14 @@ module Refreshers
 
     INSERT_BATCH_SIZE = 1_000
 
-    def initialize(product, connection)
+    def initialize(product, connection, full_refresh: false)
       @product = product
       @connection = connection
+      @full_refresh = full_refresh
     end
 
     def refresh
-      delete_implicit_groups
+      delete_implicit_groups if @full_refresh
       refresh_implicit_groups
 
       delete_user_groups
@@ -58,12 +61,18 @@ module Refreshers
     end
 
     def implicit_groups_with_ids
-      next_id = MIN_IMPLICIT_GROUP_ID
+      next_id = starting_id
       implicit_groups.map do |row|
         id = next_id
         next_id += 1
         [id, row['value']]
       end
+    end
+
+    def starting_id
+      @connection.query(%[
+        SELECT COALESCE(MAX(id) + 1, ?) start_at FROM groups WHERE id >= ?
+      ], MIN_IMPLICIT_GROUP_ID, MIN_IMPLICIT_GROUP_ID).first['start_at']
     end
 
     def delete_user_groups
