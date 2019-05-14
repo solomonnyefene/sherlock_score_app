@@ -66,14 +66,22 @@ export default class PreviewStatus extends React.Component {
       },
       frequency: {
         value: { key: frequency }
-      }
+      },
+      traits: {
+        value: {
+          display,
+        },
+      },
     } = stepData;
+
+    const display_traits = display[alert.scope] || null;
 
     const prePayload = {
       ...alert,
       name: alertTitle.value || "preview alert",
       channel,
       frequency,
+      display_traits,
       slack_channel_id,
       connection_authorization_id,
       ...this.getPayloadTrigger(stepData.trigger.value)
