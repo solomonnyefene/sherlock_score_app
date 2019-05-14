@@ -5,7 +5,9 @@ RSpec.describe Refreshers::UserGroups do
 
   let(:product) { create(:product, account_id_mapping: id_trait) }
 
-  let(:refresher) { described_class.new(product, connection) }
+  let(:refresher) { described_class.new(product, connection, full_refresh: full_refresh) }
+
+  let(:full_refresh) { true }
 
   let(:groups) { fixtures.select(:groups, :id, :tracking_id) }
   let(:user_groups) { fixtures.select(:user_groups, :user_id, :group_id) }
@@ -43,47 +45,49 @@ RSpec.describe Refreshers::UserGroups do
       end
     end
 
-    context 'when there are users with the trait' do
-      before do
-        user1.traits(group_id: 'abc')
-        user2.traits(group_id: 'abc')
-        user3.traits(group_id: 'xyz')
-        user4.traits(group_id: 'foobar') # group does not exist
-        user5.traits(group_id: 'foobar') # group does not exist
-        user6.traits(group_id: 'barfoo') # group does not exist
+    context 'when doing a full refresh' do
+      context 'when there are users with the trait' do
+        before do
+          user1.traits(group_id: 'abc')
+          user2.traits(group_id: 'abc')
+          user3.traits(group_id: 'xyz')
+          user4.traits(group_id: 'foobar') # group does not exist
+          user5.traits(group_id: 'foobar') # group does not exist
+          user6.traits(group_id: 'barfoo') # group does not exist
 
-        # any implicit groups from a previous run are removed:
-        fixtures.insert(:groups,
-          {id: Refreshers::UserGroups::MIN_IMPLICIT_GROUP_ID, tracking_id: 'foobar'},
-          {id: Refreshers::UserGroups::MIN_IMPLICIT_GROUP_ID + 1, tracking_id: 'lololololololol'},
-        )
+          # any implicit groups from a previous run are removed:
+          fixtures.insert(:groups,
+            {id: Refreshers::UserGroups::MIN_IMPLICIT_GROUP_ID, tracking_id: 'foobar'},
+            {id: Refreshers::UserGroups::MIN_IMPLICIT_GROUP_ID + 1, tracking_id: 'lololololololol'},
+          )
 
-        # any existing associations are removed:
-        group2.users(user1, user2, user3, user4)
-      end
+          # any existing associations are removed:
+          group2.users(user1, user2, user3, user4)
+        end
 
-      it 'creates implicit groups' do
-        subject
+        it 'creates implicit groups' do
+          subject
 
-        expect(groups).to eq [
-          {id: 10, tracking_id: 'abc'},
-          {id: 20, tracking_id: 'xyz'},
-          {id: Refreshers::UserGroups::MIN_IMPLICIT_GROUP_ID, tracking_id: 'foobar'},
-          {id: Refreshers::UserGroups::MIN_IMPLICIT_GROUP_ID + 1, tracking_id: 'barfoo'},
-        ]
-      end
+          expect(groups).to eq [
+            {id: 10, tracking_id: 'abc'},
+            {id: 20, tracking_id: 'xyz'},
+            {id: Refreshers::UserGroups::MIN_IMPLICIT_GROUP_ID, tracking_id: 'foobar'},
+            {id: Refreshers::UserGroups::MIN_IMPLICIT_GROUP_ID + 1, tracking_id: 'barfoo'},
+          ]
+        end
 
-      it 'assigns users to existing groups according to the configured trait' do
-        subject
+        it 'assigns users to existing groups according to the configured trait' do
+          subject
 
-        expect(user_groups).to eq [
-          {user_id: 1, group_id: 10},
-          {user_id: 2, group_id: 10},
-          {user_id: 3, group_id: 20},
-          {user_id: 4, group_id: Refreshers::UserGroups::MIN_IMPLICIT_GROUP_ID},
-          {user_id: 5, group_id: Refreshers::UserGroups::MIN_IMPLICIT_GROUP_ID},
-          {user_id: 6, group_id: Refreshers::UserGroups::MIN_IMPLICIT_GROUP_ID + 1},
-        ]
+          expect(user_groups).to eq [
+            {user_id: 1, group_id: 10},
+            {user_id: 2, group_id: 10},
+            {user_id: 3, group_id: 20},
+            {user_id: 4, group_id: Refreshers::UserGroups::MIN_IMPLICIT_GROUP_ID},
+            {user_id: 5, group_id: Refreshers::UserGroups::MIN_IMPLICIT_GROUP_ID},
+            {user_id: 6, group_id: Refreshers::UserGroups::MIN_IMPLICIT_GROUP_ID + 1},
+          ]
+        end
       end
     end
   end
