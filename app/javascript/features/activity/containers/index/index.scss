@@ -1,7 +1,29 @@
 @import '../../../../lib/ui_common/score_theme.scss';
 
+.selectorValue {
+  font-size: 18px;
+  font-weight: 600;
+}
+
 .container {
   padding: 32px;
+
+  > .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-flow: row nowrap;
+
+    > .left {
+      flex: 0 1 50%;
+    }
+
+    > .right {
+      display: flex;
+      justify-content: flex-end;
+      flex: 0 1 50%;
+    }
+  }
 
   .tableContainer {
     width: 100%;

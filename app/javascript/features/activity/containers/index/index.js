@@ -1,11 +1,13 @@
 import React from 'react';
 import { injectStores } from 'lib/stores';
 import { withRouter } from 'react-router-dom';
+import { noop } from 'lodash';
 
 import GlobalSearch from 'features/global_search/containers/index';
 import PageTitle from 'components/page_title';
 import PageHeader from 'components/page_header';
 import Button from 'components/button_with_icon';
+import Selector from 'components/select';
 import Select from 'components/km_select';
 import Index from 'features/activity/components/index/index';
 import styles from './index.scss';
@@ -86,6 +88,24 @@ export default class ActivityIndexContainer extends React.Component {
       },
     } = this.props;
 
+    const eventsMock = [
+      { name: 'Viewed account tab', key: 0 },
+      { name: 'Viewd user tab', key: 1 },
+    ]
+
+    const nameMock = 'Viewed account tab'
+
+    const TitleSelector = () => eventsMock.length > 1 ? (
+      <Selector
+        valueClass={styles.selectorValue}
+        options={eventsMock}
+        onChange={noop}
+        value={eventsMock[0].key}
+      />
+    ) : (
+      <h4>{nameMock}</h4>
+    )
+
     return (
       <div>
         <PageHeader
@@ -96,6 +116,18 @@ export default class ActivityIndexContainer extends React.Component {
           actions={this.getHeaderActions()}
         />
         <div className={styles.container}>
+          <div className={styles.header}>
+          <div className={styles.left}>
+          <TitleSelector />
+          </div>
+          <div className={styles.right}>
+          asd
+          </div>
+
+          </div>
+
+        </div>
+        {/* <div className={styles.container}>
           <div className={styles.tableContainer}>
             <h1 className={styles.selectContainer}>
               <div className={styles.select}>
@@ -116,7 +148,7 @@ export default class ActivityIndexContainer extends React.Component {
               lookback={this.state.lookback}
             />
           </div>
-        </div>
+        </div> */}
       </div>
     );
   }
