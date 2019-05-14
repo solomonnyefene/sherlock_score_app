@@ -61,12 +61,18 @@ module Refreshers
     end
 
     def implicit_groups_with_ids
-      next_id = MIN_IMPLICIT_GROUP_ID
+      next_id = starting_id
       implicit_groups.map do |row|
         id = next_id
         next_id += 1
         [id, row['value']]
       end
+    end
+
+    def starting_id
+      @connection.query(%[
+        SELECT COALESCE(MAX(id) + 1, ?) start_at FROM groups WHERE id >= ?
+      ], MIN_IMPLICIT_GROUP_ID, MIN_IMPLICIT_GROUP_ID).first['start_at']
     end
 
     def delete_user_groups

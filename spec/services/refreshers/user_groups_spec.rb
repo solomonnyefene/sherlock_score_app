@@ -45,32 +45,34 @@ RSpec.describe Refreshers::UserGroups do
       end
     end
 
-    context 'when doing a full refresh' do
-      context 'when there are users with the trait' do
-        before do
-          user1.traits(group_id: 'abc')
-          user2.traits(group_id: 'abc')
-          user3.traits(group_id: 'xyz')
-          user4.traits(group_id: 'foobar') # group does not exist
-          user5.traits(group_id: 'foobar') # group does not exist
-          user6.traits(group_id: 'barfoo') # group does not exist
+    context 'when there are users with the trait' do
+      before do
+        user1.traits(group_id: 'abc')
+        user2.traits(group_id: 'abc')
+        user3.traits(group_id: 'xyz')
+        user4.traits(group_id: 'foobar') # group does not exist
+        user5.traits(group_id: 'foobar') # group does not exist
+        user6.traits(group_id: 'barfoo') # group does not exist
 
-          # any implicit groups from a previous run are removed:
-          fixtures.insert(:groups,
-            {id: Refreshers::UserGroups::MIN_IMPLICIT_GROUP_ID, tracking_id: 'foobar'},
-            {id: Refreshers::UserGroups::MIN_IMPLICIT_GROUP_ID + 1, tracking_id: 'lololololololol'},
-          )
+        # add implicit groups from a previous run
+        fixtures.insert(:groups,
+          {id: Refreshers::UserGroups::MIN_IMPLICIT_GROUP_ID, tracking_id: 'foobar'},
+          {id: Refreshers::UserGroups::MIN_IMPLICIT_GROUP_ID + 1, tracking_id: 'lololololololol'},
+        )
 
-          # any existing associations are removed:
-          group2.users(user1, user2, user3, user4)
-        end
+        # add group associations from a previous run
+        group2.users(user1, user2, user3, user4)
+      end
 
-        it 'creates implicit groups' do
+      context 'when doing a full refresh' do
+        it 'creates implicit groups, clearing out any existing implicit groups' do
           subject
 
           expect(groups).to eq [
             {id: 10, tracking_id: 'abc'},
             {id: 20, tracking_id: 'xyz'},
+
+            # existing entries are removed, and new implicit groups start from id = MIN_IMPLICIT_GROUP_ID
             {id: Refreshers::UserGroups::MIN_IMPLICIT_GROUP_ID, tracking_id: 'foobar'},
             {id: Refreshers::UserGroups::MIN_IMPLICIT_GROUP_ID + 1, tracking_id: 'barfoo'},
           ]
@@ -86,6 +88,40 @@ RSpec.describe Refreshers::UserGroups do
             {user_id: 4, group_id: Refreshers::UserGroups::MIN_IMPLICIT_GROUP_ID},
             {user_id: 5, group_id: Refreshers::UserGroups::MIN_IMPLICIT_GROUP_ID},
             {user_id: 6, group_id: Refreshers::UserGroups::MIN_IMPLICIT_GROUP_ID + 1},
+          ]
+        end
+      end
+
+      context 'when doing a partial, periodic refresh' do
+        let(:full_refresh) { false }
+
+        it 'creates implicit groups' do
+          subject
+
+          expect(groups).to eq [
+            {id: 10, tracking_id: 'abc'},
+            {id: 20, tracking_id: 'xyz'},
+
+            # existing entries are retained:
+            {id: Refreshers::UserGroups::MIN_IMPLICIT_GROUP_ID, tracking_id: 'foobar'},
+            {id: Refreshers::UserGroups::MIN_IMPLICIT_GROUP_ID + 1, tracking_id: 'lololololololol'},
+
+            # new implicit groups are added, starting at id = MAX(id) + 1:
+            # NB: id = (MIN_IMPLICIT_GROUP_ID + 2) is wasted via an INSERT IGNORE .. 'foobar' which already exists
+            {id: Refreshers::UserGroups::MIN_IMPLICIT_GROUP_ID + 3, tracking_id: 'barfoo'},
+          ]
+        end
+
+        it 'assigns users to existing groups according to the configured trait' do
+          subject
+
+          expect(user_groups).to eq [
+            {user_id: 1, group_id: 10},
+            {user_id: 2, group_id: 10},
+            {user_id: 3, group_id: 20},
+            {user_id: 4, group_id: Refreshers::UserGroups::MIN_IMPLICIT_GROUP_ID},
+            {user_id: 5, group_id: Refreshers::UserGroups::MIN_IMPLICIT_GROUP_ID},
+            {user_id: 6, group_id: Refreshers::UserGroups::MIN_IMPLICIT_GROUP_ID + 3},
           ]
         end
       end
