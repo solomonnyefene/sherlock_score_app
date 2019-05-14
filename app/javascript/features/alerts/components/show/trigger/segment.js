@@ -20,7 +20,7 @@ export const mapToRequest = (trigger) => {
   const scope = trigger.segment.scope.value;
   const segment = trigger.segment[scope]
   const triggerObj = {
-    scope,
+    scope: scope === 'user' ? 'user' : 'account',
     score_id: trigger.scoreProfile.value,
     segment_id: trigger.segment.value,
     custom_filter: (!segment.operands || !segment.operands.length) ? null : {
