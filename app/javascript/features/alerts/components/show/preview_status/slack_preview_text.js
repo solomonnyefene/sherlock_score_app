@@ -5,10 +5,15 @@ import pullAt from 'lodash/pullAt';
 
 import styles from "./slack_preview.scss";
 
-export default ({ text, edit, traits = [], displayTraits }) => {
+export default ({ text, edit, traits = [], displayTraits, onChangeTraits }) => {
   const [state, setState] = useState({
     selectedTraits: displayTraits || [],
   });
+
+  const handleChange = (traits) => {
+    const mappedTraits = map(traits, 'value');
+    onChangeTraits(mappedTraits);
+  };
 
   const addTrait = () => {
     const {
@@ -37,6 +42,8 @@ export default ({ text, edit, traits = [], displayTraits }) => {
     setState({
       selectedTraits: newTraits,
     });
+
+    handleChange(newTraits);
   };
 
   const updateTrait = (index, value) => {
@@ -53,6 +60,8 @@ export default ({ text, edit, traits = [], displayTraits }) => {
     setState({
       selectedTraits: newTraits,
     });
+
+    handleChange(newTraits);
   };
 
   const renderTraits = () => {
