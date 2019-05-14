@@ -5,6 +5,7 @@ import map from 'lodash/map';
 import size from "lodash/size";
 import every from "lodash/every";
 import filter from 'lodash/filter';
+import extend from 'lodash/extend';
 
 import {
   StepBox,
@@ -187,6 +188,28 @@ export default class PreviewStatus extends React.Component {
     }, 400);
   }
 
+  handleTraitsUpdate(traits) {
+    const {
+      alert: {
+        scope,
+      },
+      stepData: {
+        traits: {
+          value,
+          setValue,
+        },
+      },
+    } = this.props;
+
+    const newTraits = extend({}, value.display);
+    newTraits[scope] = traits;
+
+    setValue({
+      ...value,
+      display: newTraits,
+    });
+  }
+
   componentDidMount() {
     this.loadPreview();
     this.fetchTraits();
@@ -227,6 +250,7 @@ export default class PreviewStatus extends React.Component {
                         message={slackMessage.message}
                         traits={traits}
                         displayTraits={displayTraits}
+                        onChangeTraits={traits => this.handleTraitsUpdate(traits)}
                       />
                     )}
                   </SectionContent>
