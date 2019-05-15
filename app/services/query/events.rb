@@ -5,6 +5,7 @@ module Query
       score
       percentage_of_total_score
       avg_user_score
+      avg_group_score
       user_segment
       group_segment
     ].freeze
@@ -12,14 +13,19 @@ module Query
     FIELDS_THAT_NEED_COUNTS = %i[
       count
       user_count
-      avg_times_per_user
       group_count
+      avg_times_per_user
+      avg_times_per_group
       score
       percentage_of_total_score
     ].freeze
 
     FIELDS_THAT_NEED_USERS = %i[
       avg_user_score
+    ].freeze
+
+    FIELDS_THAT_NEED_GROUPS = %i[
+      avg_group_score
     ].freeze
 
     protected
@@ -85,9 +91,11 @@ module Query
           user_count: false,
           group_count: false,
           avg_times_per_user: false,
+          avg_times_per_group: false,
           score: false,
           percentage_of_total_score: false,
-          avg_user_score: false
+          avg_user_score: false,
+          avg_group_score: false
         }
       }
     end
@@ -112,20 +120,23 @@ module Query
       select << 'events.id' if include?(:id)
       select << 'events.name' if include?(:name)
       select << 'IFNULL(event_weights.weight, 0.0) AS weight' if include?(:weight)
-      select << 'CAST(IFNULL(event_metrics.count, 0) AS UNSIGNED) AS count' if include?(:count)
-      select << 'IFNULL(event_metrics.user_count, 0) AS user_count' if include?(:user_count)
-      select << 'IFNULL(event_metrics.group_count, 0) AS group_count' if include?(:group_count)
-      select << 'IFNULL(event_weights.weight * event_metrics.count, 0.0) AS score' if include?(:score)
+      select << 'CAST(IFNULL(user_event_metrics.count, 0) AS UNSIGNED) AS count' if include?(:count)
+      select << 'IFNULL(user_event_metrics.user_count, 0) AS user_count' if include?(:user_count)
+      select << 'IFNULL(user_event_metrics.group_count, 0) AS group_count' if include?(:group_count)
+      select << 'IFNULL(event_weights.weight * user_event_metrics.count, 0.0) AS score' if include?(:score)
 
       if include?(:avg_times_per_user)
-        select << 'IFNULL(event_metrics.count / event_metrics.user_count, 0.0) AS avg_times_per_user'
+        select << 'IFNULL(user_event_metrics.count / user_event_metrics.user_count, 0.0) AS avg_times_per_user'
+      end
+      if include?(:avg_times_per_group)
+        select << 'IFNULL(user_event_metrics.count / user_event_metrics.group_count, 0.0) AS avg_times_per_group'
       end
 
       if include?(:percentage_of_total_score)
         select << %(
           IFNULL(count * weight * 100 / (
             SELECT SUM(count * weight)
-            FROM (#{event_metrics_source}) event_metrics_source
+            FROM (#{user_event_metrics_source}) user_event_metrics_source
             INNER JOIN event_weights USING (event_id)
             WHERE profile_id = ?
           ), 0.0) AS percentage_of_total_score
@@ -133,7 +144,8 @@ module Query
         @args << @options[:profile_id]
       end
 
-      select << 'IFNULL(event_metrics.avg_user_score, 0.0) AS avg_user_score' if include?(:avg_user_score)
+      select << 'IFNULL(user_event_metrics.avg_user_score, 0.0) AS avg_user_score' if include?(:avg_user_score)
+      select << 'IFNULL(group_event_metrics.avg_group_score, 0.0) AS avg_group_score' if include?(:avg_group_score)
 
       select
     end
@@ -157,19 +169,30 @@ module Query
               event_id,
               SUM(count) AS count
               #{include?(:user_count, :avg_times_per_user) ? ', COUNT(*) AS user_count' : ''}
-              #{include?(:group_count) ? ', COUNT(DISTINCT group_id) AS group_count' : ''}
+              #{include?(:group_count, :avg_times_per_group) ? ', COUNT(DISTINCT group_id) AS group_count' : ''}
               #{include?(:avg_user_score) ? ', AVG(score) AS avg_user_score' : ''}
-            FROM (#{event_metrics_source}) event_metrics_source
+            FROM (#{user_event_metrics_source}) user_event_metrics_source
             GROUP BY 1
-          ) event_metrics ON event_metrics.event_id = events.id
+          ) user_event_metrics ON user_event_metrics.event_id = events.id
+        )
+      end
+
+      if include?(*FIELDS_THAT_NEED_GROUPS)
+        joins << %(
+          LEFT JOIN (
+            SELECT
+              event_id
+              #{include?(:avg_group_score) ? ', AVG(score) AS avg_group_score' : ''}
+            FROM (#{group_event_metrics_source}) group_event_metrics_source
+            GROUP BY 1
+          ) group_event_metrics ON group_event_metrics.event_id = events.id
         )
       end
 
       joins
     end
 
-    def event_metrics_source
-      # FIXME: is the user_list subquery pruned by MySQL if not used?
+    def user_event_metrics_source
       user_query = Users.new(
         profile_id: @options[:profile_id],
         timezone: @options[:timezone],
@@ -207,6 +230,41 @@ module Query
       )
     end
 
+    def group_event_metrics_source
+      group_query = Groups.new(
+        profile_id: @options[:profile_id],
+        timezone: @options[:timezone],
+        respect_blacklist: false,
+        implicit_sort: false,
+        include: {
+          id: true,
+          score: include?(:avg_group_score)
+        }
+      )
+
+      %(
+        SELECT *
+        FROM (
+          SELECT event_id, group_id
+          FROM #{counts_table}
+          #{@options[:profile_id] ? 'INNER JOIN profile_users USING (user_id)' : ''}
+          INNER JOIN user_groups USING (user_id)
+          WHERE 1=1
+            #{profile_filter}
+            #{lookback_filter}
+            #{user_filter}
+            #{user_segment_filter}
+            #{group_filter}
+            #{group_segment_filter}
+            #{event_filter}
+          GROUP BY 1, 2
+        ) groups_by_event
+        LEFT JOIN (
+          #{@args.concat(group_query.args); group_query.sql}
+        ) group_calculations ON group_calculations.id = group_id
+      )
+    end
+
     def where
       where = []
 
@@ -215,7 +273,7 @@ module Query
 
       where << "events.id #{is_in(@options[:event_id])}" if @options[:event_id]
 
-      where << 'event_metrics.count > 0' if @options[:nonzero_count_only]
+      where << 'user_event_metrics.count > 0' if @options[:nonzero_count_only]
 
       if @options[:matches]
         @args << @options[:matches]

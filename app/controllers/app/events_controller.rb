@@ -79,7 +79,7 @@ module App
           user_id: params[:user_id],
           group_id: params[:account_id],
           respect_user_blacklist: params[:user_id].nil?,
-          respect_group_blacklist: params[:user_id].nil? && params[:group_id].nil?,
+          respect_group_blacklist: params[:user_id].nil? && params[:account_id].nil?,
           include: {
             id: true,
             name: true,
@@ -89,11 +89,18 @@ module App
           }
         ).first&.symbolize_keys || {}
 
-        over_time = if params[:user_id]
-                      query.misc.event_over_time_by_user(@score.id, params[:id], params[:user_id])
-                    elsif params[:account_id]
-                      query.misc.event_over_time_by_group(@score.id, params[:id], params[:account_id])
-                    end
+        over_time = query.events_over_time(
+          profile_id: @score.id,
+          event_id: params[:id],
+          user_id: params[:user_id],
+          group_id: params[:account_id],
+          respect_user_blacklist: params[:user_id].nil?,
+          respect_group_blacklist: params[:user_id].nil? && params[:account_id].nil?,
+          include: {
+            days_ago: true,
+            count: true
+          }
+        ).all
 
         counts_by_days_ago = {}
         max_days_ago = nil
