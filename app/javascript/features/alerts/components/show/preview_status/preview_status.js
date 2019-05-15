@@ -41,6 +41,23 @@ export default class PreviewStatus extends React.Component {
     nonFirstLoad: undefined
   };
 
+  getScope() {
+    const {
+      alert: {
+        scope,
+      },
+      stepData: {
+        trigger,
+      },
+    } = this.props;
+
+    if (trigger && trigger.value && trigger.value.key) {
+      return trigger.value[trigger.value.key].scope.value;
+    }
+
+    return scope || 'user';
+  }
+
   getPayloadTrigger(trigger) {
     const base = {
       score_id: trigger.scoreProfile.value,
@@ -75,7 +92,8 @@ export default class PreviewStatus extends React.Component {
       },
     } = stepData;
 
-    const display_traits = display[alert.scope] || null;
+    const scope = this.getScope();
+    const display_traits = display[scope] || null;
 
     const prePayload = {
       ...alert,
@@ -150,17 +168,12 @@ export default class PreviewStatus extends React.Component {
 
   getCustomTraits() {
     const {
-      alert: {
-        scope,
-      },
-    } = this.props;
-
-    const {
       traits: {
         items = [],
       },
     } = traitsStore;
 
+    const scope = this.getScope();
     const scoppedTraits = filter(items, { scope });
 
     return map(scoppedTraits, trait => ({
@@ -170,13 +183,8 @@ export default class PreviewStatus extends React.Component {
   }
 
   getDefaultTraits() {
-    const {
-      alert: {
-        scope,
-      },
-    } = this.props;
-
-    const traits = DISPLAY_TRAITS[scope || 'user'];
+    const scope = this.getScope();
+    const traits = DISPLAY_TRAITS[scope];
 
     return map(traits, trait => ({
       value: trait,
@@ -194,9 +202,6 @@ export default class PreviewStatus extends React.Component {
   getDisplayTraits() {
     const {
       stepData,
-      alert: {
-        scope,
-      },
     } = this.props;
 
     const {
@@ -207,7 +212,9 @@ export default class PreviewStatus extends React.Component {
       },
     } = stepData;
 
-    return map(display[scope || 'user'], trait => ({
+    const scope = this.getScope();
+
+    return map(display[scope], trait => ({
       value: trait,
       label: trait,
     }));
@@ -221,9 +228,6 @@ export default class PreviewStatus extends React.Component {
 
   handleTraitsUpdate(traits) {
     const {
-      alert: {
-        scope,
-      },
       stepData: {
         traits: {
           value,
@@ -232,7 +236,9 @@ export default class PreviewStatus extends React.Component {
       },
     } = this.props;
 
+    const scope = this.getScope();
     const newTraits = extend({}, value.display);
+
     newTraits[scope] = traits;
 
     setValue({
