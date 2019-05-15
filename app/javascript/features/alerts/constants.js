@@ -1,37 +1,91 @@
 const BASE_TRAITS = [
-  'score',
-  'activation_rate',
-  'segments',
-  'adoption_rate_recent',
-  'adoption_rate_overall',
-  'first_seen',
-  'last_seen',
+  {
+    value: 'score',
+    label: 'Score'
+  },
+  {
+    value: 'activation_rate',
+    label: 'Activation',
+  },
+  {
+    value: 'segments',
+    label: 'Segments',
+  },
+  {
+    value: 'adoption_rate_recent',
+    label: 'Adoption rate (recent)',
+  },
+  {
+    value: 'adoption_rate_overall',
+    label: 'Adoption rate (overall)'
+  },
+  {
+    value: 'first_seen',
+    label: 'Tenure',
+  },
+  {
+    value: 'last_seen',
+    label: 'Last active',
+  },
 ];
 
 export const DISPLAY_TRAITS = {
   user: [
     ...BASE_TRAITS,
-    'email',
-    'group_name',
+    {
+      value: 'email',
+      label: 'Email',
+    },
+    {
+      value: 'group_name',
+      label: 'Account name',
+    },
   ],
   group: [
     ...BASE_TRAITS,
-    'total_users',
-    'active_users',
-    'active_user_percentage',
+    {
+      value: 'total_users',
+      label: 'Total users',
+    },
+    {
+      value: 'active_users',
+      label: 'Active users',
+    },
+    {
+      value: 'active_user_percentage',
+      label: 'Active users (%)',
+    },
   ],
 };
 
 export const DEFAULT_USER_TRAITS = [
-  'score',
-  'email',
-  'group_name',
+  {
+    value: 'score',
+    label: 'Score'
+  },
+  {
+    value: 'email',
+    label: 'Email',
+  },
+  {
+    value: 'group_name',
+    label: 'Account name',
+  },
 ];
 
 export const DEFAULT_GROUP_TRAITS = [
-  'score',
-  'active_users',
-  'total_users',
+  {
+    value: 'score',
+    label: 'Score'
+  },
+  {
+    value: 'active_users',
+    label: 'Active users',
+  },
+  {
+    value: 'total_users',
+    label: 'Total users',
+  },
 ];
 
 export const LABEL_TRIGGER_TYPES = {
