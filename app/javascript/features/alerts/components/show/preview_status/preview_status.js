@@ -257,7 +257,7 @@ export default class PreviewStatus extends React.Component {
   }
 
   render() {
-    const { alert, isLive, SaveButton } = this.props;
+    const { alert, isLive, isEdit, SaveButton } = this.props;
     const { slackMessage, isError } = this.state;
     const showPreview = this.hasPreview();
     const traits = this.getTraits();
@@ -279,6 +279,7 @@ export default class PreviewStatus extends React.Component {
                     {slackMessage && slackMessage.message && (
                       <SlackMessagePreview
                         message={slackMessage.message}
+                        isEdit={isEdit}
                         traits={traits}
                         displayTraits={displayTraits}
                         onChangeTraits={traits => this.handleTraitsUpdate(traits)}
