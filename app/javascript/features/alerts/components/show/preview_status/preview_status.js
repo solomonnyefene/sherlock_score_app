@@ -17,6 +17,7 @@ import {
 import styles from "./preview_status.scss";
 import { Badge, BADGE_TYPES } from "components/page_title";
 import SlackMessagePreview from "./slack_preview";
+import { DISPLAY_TRAITS } from "../../../constants";
 import traitsStore from "../../../../traits/stores/traits";
 import { alertsPreviewPath } from "./../../../routes/helpers";
 import { post } from "util/request_helpers";
@@ -147,7 +148,7 @@ export default class PreviewStatus extends React.Component {
     }
   }
 
-  getTraits() {
+  getCustomTraits() {
     const {
       alert: {
         scope,
@@ -163,9 +164,31 @@ export default class PreviewStatus extends React.Component {
     const scoppedTraits = filter(items, { scope });
 
     return map(scoppedTraits, trait => ({
-      value: trait.name,
+      value: `${scope}_trait_${trait.name}`,
       label: trait.name,
     }));
+  }
+
+  getDefaultTraits() {
+    const {
+      alert: {
+        scope,
+      },
+    } = this.props;
+
+    const traits = DISPLAY_TRAITS[scope] || [];
+
+    return map(traits, trait => ({
+      value: trait,
+      label: trait,
+    }));
+  }
+
+  getTraits() {
+    return [
+      ...this.getDefaultTraits(),
+      // ...this.getCustomTraits(),
+    ];
   }
 
   getDisplayTraits() {
