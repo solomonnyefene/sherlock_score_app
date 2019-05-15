@@ -1,0 +1,27 @@
+@import '../lib/ui_common/score_theme.scss';
+
+.list {
+    border: 1px solid $darkBlue;
+    border-radius: 4px;
+    display: flex;
+    overflow: hidden;
+    height: 30px;
+
+    > .item {
+        > .button {
+            cursor: pointer;
+            font-size: 14px;
+            padding: 5px;
+            border: 0;
+            background-color: inherit;
+            width: 110px;
+            color: $darkBlue;
+            height: 100%;
+        }
+
+        > .active {
+            background-color: $darkBlue;
+            color: #fff;
+        }
+    }
+}
