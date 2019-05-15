@@ -446,69 +446,6 @@ RSpec.describe Query::Misc do
       end
     end
 
-    describe '#over_time_for_event' do
-      subject { factory.misc.over_time_for_event(event_id: event.id, profile_id: profile.id).map(&:symbolize_keys) }
-
-      context 'when the event does not exist' do
-        let(:event) { double(:event, id: 1) }
-
-        it_behaves_like :no_results
-      end
-
-      context 'when the event exists' do
-        let(:event) { fixtures.event(:page_view) }
-
-        context 'when there are no users' do
-          it_behaves_like :no_results
-        end
-
-        context 'when there are active users' do
-          let!(:user1) do
-            fixtures
-              .user('123')
-              .events_by_day(page_view: [0, -1, -2, -3, -4, -5, -6, -7, -8])
-          end
-
-          let!(:user2) do
-            fixtures
-              .user('456')
-              .events_by_day(page_view: -8)
-          end
-
-          let!(:user3) do
-            fixtures
-              .user('789')
-              .events_by_day(page_view: 0)
-          end
-
-          let!(:user4) do
-            fixtures
-              .user('000')
-              .events_by_day(page_view: [0, -1, -7, -8, -30])
-          end
-
-          context 'when the users are not part of the profile' do
-            it_behaves_like :no_results
-          end
-
-          context 'when some users are part of the profile' do
-            before do
-              user1.profiles(profile)
-              user2.profiles(profile)
-              user3.profiles(profile)
-            end
-
-            it 'is a summary of users and event counts by week' do
-              expect(subject).to eq [
-                {weeks_ago: 1, person_count: 2, event_count: 2},
-                {weeks_ago: 0, person_count: 1, event_count: 7}
-              ]
-            end
-          end
-        end
-      end
-    end
-
     describe '#segment_account_info' do
       subject { factory.misc.segment_account_info(profile.id) }
 

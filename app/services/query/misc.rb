@@ -138,34 +138,6 @@ module Query
       ], profile_id, profile_id).to_a
     end
 
-    def over_time_for_event(event_id:, profile_id:)
-      # FIXME: check for off-by-one error
-      # FIXME: review whether counts for today should be included
-
-      @connection.query(%[
-        SELECT
-          weeks_ago,
-          CAST(COUNT(DISTINCT(user_id)) AS UNSIGNED) AS person_count,
-          CAST(SUM(count) AS UNSIGNED) AS event_count
-        FROM (
-          SELECT
-            user_id,
-            FLOOR((#{today} - days_since_epoch - 1) / 7) AS weeks_ago,
-            SUM(count) AS count
-            FROM user_event_counts_by_day
-            WHERE event_id = ?
-              AND days_since_epoch < #{today}
-            GROUP BY 1, 2
-        ) event_counts
-        INNER JOIN profile_users USING (user_id)
-        WHERE profile_id = ?
-          AND user_id NOT IN (#{blacklisted_users})
-          AND user_id NOT IN (#{blacklisted_group_users})
-        GROUP BY weeks_ago
-        ORDER BY weeks_ago DESC
-      ], event_id, profile_id).to_a
-    end
-
     def segment_account_info(profile_id)
       # FIXME: omit groups where all of the users are blacklisted?
       @connection.query(%[
