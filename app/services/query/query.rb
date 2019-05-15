@@ -58,7 +58,7 @@ module Query
     end
 
     def group
-      @options[:group_by]
+      Array.wrap(@options[:group_by])
     end
 
     def limit
