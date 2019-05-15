@@ -1,5 +1,5 @@
 FactoryBot.define do
   factory :plan do
-    name { "MyString" }
+    name { "Test Plan" }
   end
 end
