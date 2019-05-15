@@ -33,6 +33,15 @@ export default (alert, scoresStore) => {
   const ActivationAmount =
     alert.activation_filter && alert.activation_filter.comparison_string;
 
+  const getDefaultTraits = isActivation => {
+    const activation = isActivation ? [] : [];
+  
+    return [
+      ...activation,
+      ...DEFAULT_TRAITS,
+    ];
+  };
+
   const getScore = _scope => ({
     scope: {
       value: _scope === "user" ? "user" : "group",
@@ -78,6 +87,7 @@ export default (alert, scoresStore) => {
   const isCustom = alert.type === "custom";
   const isNewUser = alert.type === "new_user";
   const isNewAccount = alert.type === "new_account";
+  const defaultTraits = getDefaultTraits(Boolean(alert.activation_id));
 
   return {
     channel: useStateful({
@@ -192,8 +202,8 @@ export default (alert, scoresStore) => {
     traits: useStateful({
       key: 'display_traits',
       display: {
-        user: DEFAULT_TRAITS,
-        group: DEFAULT_TRAITS,
+        user: defaultTraits,
+        group: defaultTraits,
       },
     }),
   };
