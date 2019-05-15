@@ -1,4 +1,4 @@
-import React, { Fragment, useState } from "react";
+import React, { Fragment, useState, useEffect } from "react";
 import ReactSelect from 'react-select';
 import map from 'lodash/map';
 import pullAt from 'lodash/pullAt';
@@ -9,6 +9,12 @@ export default ({ text, edit, traits = [], displayTraits, onChangeTraits }) => {
   const [state, setState] = useState({
     selectedTraits: displayTraits || [],
   });
+
+  useEffect(() => {
+    setState({
+      selectedTraits: displayTraits || [],
+    });
+  }, [displayTraits]);
 
   const handleChange = (traits) => {
     const mappedTraits = map(traits, 'value');
