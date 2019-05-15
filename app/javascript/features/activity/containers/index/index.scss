@@ -1,4 +1,4 @@
-@import '../../../../lib/ui_common/score_theme.scss';
+@import "../../../../lib/ui_common/score_theme.scss";
 
 .selectorValue {
   font-size: 18px;
@@ -22,6 +22,14 @@
       display: flex;
       justify-content: flex-end;
       flex: 0 1 50%;
+
+      > div {
+        margin: 0 10px;
+
+        &:last-child {
+          margin-right: 0;
+        }
+      }
     }
   }
 
