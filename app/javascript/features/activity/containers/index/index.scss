@@ -33,6 +33,12 @@
     }
   }
 
+  > .body {
+    > div {
+      margin-top: 30px;
+    }
+  }
+
   .tableContainer {
     width: 100%;
     background-color: $white;

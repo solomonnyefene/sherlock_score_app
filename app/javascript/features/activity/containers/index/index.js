@@ -1,8 +1,12 @@
-import React from "react";
+import React, { useState } from "react";
 import { injectStores } from "lib/stores";
 import { withRouter } from "react-router-dom";
 import { noop } from "lodash";
-import Dropdown from "components/new_table/cells/actions";
+import Kpi from "features/dashboard/components/kpi";
+import numeral from "numeral";
+import graph from "./graph";
+import GraphBar from "./graph_bar";
+import Stats from '../../components/show/stats';
 
 import GlobalSearch from "features/global_search/containers/index";
 import PageTitle from "components/page_title";
@@ -38,6 +42,7 @@ const stores = {
 export default class ActivityIndexContainer extends React.Component {
   state = {
     scope: "scored",
+    lookbackSelected: LOOKBACK_OPTIONS[0].name,
     lookback: 7
   };
 
@@ -82,6 +87,8 @@ export default class ActivityIndexContainer extends React.Component {
       }
     } = this.props;
 
+    const { lookbackSelected } = this.state;
+
     const eventsMock = [
       { name: "Viewed account tab", key: 0 },
       { name: "Viewd user tab", key: 1 },
@@ -106,6 +113,49 @@ export default class ActivityIndexContainer extends React.Component {
       ) : (
         <h4>{nameMock}</h4>
       );
+
+    const metric = numeral(1636).format("0.0a");
+    const kpi = {
+      title: "Total product score",
+      icon: "equals",
+      metric,
+      current: 1636,
+      previous: 2238,
+      graph,
+      dataKey: "Total score",
+      description: "Total raw engagement score for you active user base",
+      formatter: val => (val < 1000 ? val : numeral(val).format("0.00a"))
+    };
+
+    const graphsTitleMock = [
+      { name: "Viewed account tab", key: 0 },
+      { name: "Viewd user tab", key: 1 }
+    ];
+
+    const GraphBarTitleSelector = () =>
+      graphsTitleMock.length > 1 ? (
+        <Selector
+          valueClass={styles.selectorValue}
+          options={graphsTitleMock}
+          onChange={noop}
+          value={graphsTitleMock[0].key}
+        />
+      ) : (
+        <h4>{nameMock}</h4>
+      );
+
+    const GraphBarTitle = () => (
+      <React.Fragment>
+        <GraphBarTitleSelector />
+        <div
+          style={{
+            fontSize: 14,
+            fontWeight: 400
+          }}
+          children={lookbackSelected}
+        />
+      </React.Fragment>
+    );
 
     return (
       <div>
@@ -137,8 +187,26 @@ export default class ActivityIndexContainer extends React.Component {
                 />
               </div>
               <div>
-                <Select options={LOOKBACK_OPTIONS} onChange={noop} />
+                <Select
+                  options={LOOKBACK_OPTIONS}
+                  onChange={({ name }) =>
+                    this.setState({
+                      lookbackSelected: name
+                    })
+                  }
+                />
               </div>
+            </div>
+          </div>
+          <div className={styles.body}>
+            <div>
+              <Kpi modal kpis={[kpi]} activeKpi={0} />
+            </div>
+            <div>
+              <Stats segment={394} />
+            </div>
+            <div>
+              <GraphBar titleComponent={<GraphBarTitle />} />
             </div>
           </div>
         </div>
