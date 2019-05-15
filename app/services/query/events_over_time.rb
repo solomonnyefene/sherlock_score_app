@@ -16,6 +16,9 @@ module Query
         # Only include the following group(s). The value can be a single group ID or array of group IDs
         group_id: nil,
 
+        # Only include this many days (max) worth of data, or nil to return all available data
+        lookback: nil,
+
         # Whether to omit blacklisted users/groups
         respect_blacklist: true, # takes precedence over the following two flags
         respect_user_blacklist: true,
@@ -75,6 +78,11 @@ module Query
       end
       if @options[:respect_blacklist] && @options[:respect_group_blacklist]
         where << "(group_id IS NULL OR group_id NOT IN (#{blacklisted_groups}))"
+      end
+
+      if @options[:lookback]
+        @args << @options[:lookback]
+        where << "days_since_epoch >= #{today} - ?"
       end
 
       where << "days_since_epoch <= #{today}"

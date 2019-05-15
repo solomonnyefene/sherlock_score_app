@@ -32,6 +32,7 @@ module App
         over_time = query.events_over_time(
           profile_id: @score.id,
           event_id: @id,
+          lookback: lookback,
           include: {
             days_ago: true,
             count: true,

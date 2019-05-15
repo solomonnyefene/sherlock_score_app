@@ -98,6 +98,33 @@ RSpec.describe Query::EventsOverTime do
         ]
       end
 
+      context 'when a lookback is specified' do
+        let(:options) { {lookback: 2} } # up to 2 days ago (including today)
+
+        it 'is a summary of events over time' do
+          expect(subject).to eq [
+            {
+              days_ago: 0,
+              count: 4,
+              user_count: 4,
+              group_count: 2
+            },
+            {
+              days_ago: 1,
+              count: 1,
+              user_count: 1,
+              group_count: 1
+            },
+            {
+              days_ago: 2,
+              count: 2,
+              user_count: 2,
+              group_count: 1
+            }
+          ]
+        end
+      end
+
       context 'when users are blacklisted' do
         before { [user1, user2, user3].each(&:blacklist) }
 
