@@ -22,6 +22,18 @@ export const DISPLAY_TRAITS = {
   ],
 };
 
+export const DEFAULT_USER_TRAITS = [
+  'score',
+  'email',
+  'group_name',
+];
+
+export const DEFAULT_GROUP_TRAITS = [
+  'score',
+  'active_users',
+  'total_users',
+];
+
 export const LABEL_TRIGGER_TYPES = {
   segment: "Entering a segment",
   custom: "Custom alert",

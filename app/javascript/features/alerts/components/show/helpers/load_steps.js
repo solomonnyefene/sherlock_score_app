@@ -1,19 +1,11 @@
 import { useStateful } from "react-hanger";
 
+import {
+  DEFAULT_USER_TRAITS,
+  DEFAULT_GROUP_TRAITS,
+} from '../../../constants';
 import { COMPARE_TO_OPTIONS } from "features/filters/components/edit/trend_editor";
 import keyBy from "lodash/keyBy";
-
-const DEFAULT_USER_TRAITS = [
-  'score',
-  'email',
-  'group_name',
-];
-
-const DEFAULT_GROUP_TRAITS = [
-  'score',
-  'active_users',
-  'total_users',
-];
 
 export default (alert, scoresStore) => {
   const initialScoreProfile =
