@@ -1,0 +1,6 @@
+@plans.map do |plan|
+  {
+    id: plan.id,
+    name: plan.name
+  }
+end

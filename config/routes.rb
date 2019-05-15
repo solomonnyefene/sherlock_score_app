@@ -108,6 +108,8 @@ Rails.application.routes.draw do
       get '/users-segments', to: 'users#segments'
       get '/traits/:trait(/:query)', to: 'traits#search', :constraints => { :query => /[^\/]+/ }
     end
+
+    resources :plans, only: :index
   end
 
   # TODO: Remove or move into app namespace
