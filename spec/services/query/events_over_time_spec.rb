@@ -97,6 +97,107 @@ RSpec.describe Query::EventsOverTime do
           }
         ]
       end
+
+      context 'when users are blacklisted' do
+        before { [user1, user2, user3].each(&:blacklist) }
+
+        it 'omits the users' do
+          expect(subject).to eq [
+            {
+              days_ago: 0,
+              count: 1,
+              user_count: 1,
+              group_count: 0
+            },
+            {
+              days_ago: 6,
+              count: 1,
+              user_count: 1,
+              group_count: 0
+            }
+          ]
+        end
+      end
+
+      context 'when groups are blacklisted' do
+        before { group2.blacklist }
+
+        it 'omits the users' do
+          expect(subject).to eq [
+            {
+              days_ago: 0,
+              count: 2,
+              user_count: 2,
+              group_count: 1
+            },
+            {
+              days_ago: 1,
+              count: 1,
+              user_count: 1,
+              group_count: 1
+            },
+            {
+              days_ago: 3,
+              count: 1,
+              user_count: 1,
+              group_count: 1
+            },
+            {
+              days_ago: 6,
+              count: 1,
+              user_count: 1,
+              group_count: 0
+            }
+          ]
+        end
+      end
+      context 'when users are blacklisted' do
+        let(:options) { {user_id: user4.id} }
+
+        it 'includes data for that user only' do
+          expect(subject).to eq [
+            {
+              days_ago: 0,
+              count: 1,
+              user_count: 1,
+              group_count: 0
+            },
+            {
+              days_ago: 6,
+              count: 1,
+              user_count: 1,
+              group_count: 0
+            }
+          ]
+        end
+      end
+
+      context 'when filtering by group' do
+        let(:options) { {group_id: group1.id} }
+
+        it 'includes data for that group only' do
+          expect(subject).to eq [
+            {
+              days_ago: 0,
+              count: 1,
+              user_count: 1,
+              group_count: 1
+            },
+            {
+              days_ago: 1,
+              count: 1,
+              user_count: 1,
+              group_count: 1
+            },
+            {
+              days_ago: 3,
+              count: 1,
+              user_count: 1,
+              group_count: 1
+            }
+          ]
+        end
+      end
     end
   end
 end
