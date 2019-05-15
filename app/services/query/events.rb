@@ -12,8 +12,9 @@ module Query
     FIELDS_THAT_NEED_COUNTS = %i[
       count
       user_count
-      avg_times_per_user
       group_count
+      avg_times_per_user
+      avg_times_per_group
       score
       percentage_of_total_score
     ].freeze
@@ -85,6 +86,7 @@ module Query
           user_count: false,
           group_count: false,
           avg_times_per_user: false,
+          avg_times_per_group: false,
           score: false,
           percentage_of_total_score: false,
           avg_user_score: false
@@ -119,6 +121,9 @@ module Query
 
       if include?(:avg_times_per_user)
         select << 'IFNULL(event_metrics.count / event_metrics.user_count, 0.0) AS avg_times_per_user'
+      end
+      if include?(:avg_times_per_group)
+        select << 'IFNULL(event_metrics.count / event_metrics.group_count, 0.0) AS avg_times_per_group'
       end
 
       if include?(:percentage_of_total_score)
@@ -157,7 +162,7 @@ module Query
               event_id,
               SUM(count) AS count
               #{include?(:user_count, :avg_times_per_user) ? ', COUNT(*) AS user_count' : ''}
-              #{include?(:group_count) ? ', COUNT(DISTINCT group_id) AS group_count' : ''}
+              #{include?(:group_count, :avg_times_per_group) ? ', COUNT(DISTINCT group_id) AS group_count' : ''}
               #{include?(:avg_user_score) ? ', AVG(score) AS avg_user_score' : ''}
             FROM (#{event_metrics_source}) event_metrics_source
             GROUP BY 1
