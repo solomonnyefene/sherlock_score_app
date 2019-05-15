@@ -3,10 +3,16 @@ import { useStateful } from "react-hanger";
 import { COMPARE_TO_OPTIONS } from "features/filters/components/edit/trend_editor";
 import keyBy from "lodash/keyBy";
 
-const DEFAULT_TRAITS = [
+const DEFAULT_USER_TRAITS = [
   'score',
   'email',
   'group_name',
+];
+
+const DEFAULT_GROUP_TRAITS = [
+  'score',
+  'active_users',
+  'total_users',
 ];
 
 export default (alert, scoresStore) => {
@@ -33,13 +39,14 @@ export default (alert, scoresStore) => {
   const ActivationAmount =
     alert.activation_filter && alert.activation_filter.comparison_string;
 
-  const getTraits = isActivation => {
+  const getTraits = (scope, isActivation) => {
     const { display_traits } = alert;
     const activation = isActivation ? ['activation_rate'] : [];
+    const traits = scope === 'user' ? DEFAULT_USER_TRAITS : DEFAULT_GROUP_TRAITS;
   
     return display_traits || [
       ...activation,
-      ...DEFAULT_TRAITS,
+      ...traits,
     ];
   };
 
@@ -88,7 +95,6 @@ export default (alert, scoresStore) => {
   const isCustom = alert.type === "custom";
   const isNewUser = alert.type === "new_user";
   const isNewAccount = alert.type === "new_account";
-  const defaultTraits = getTraits(Boolean(alert.activation_id));
 
   return {
     channel: useStateful({
@@ -203,8 +209,8 @@ export default (alert, scoresStore) => {
     traits: useStateful({
       key: 'display_traits',
       display: {
-        user: defaultTraits,
-        group: defaultTraits,
+        user: getTraits('user', Boolean(alert.activation_id)),
+        group: getTraits('group', Boolean(alert.activation_id)),
       },
     }),
   };
