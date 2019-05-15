@@ -55,6 +55,8 @@
     text-overflow: ellipsis;
     text-decoration: none;
     overflow: hidden;
+    height: 230px;
+    overflow: auto;
 
     &.active {
       display: block;
