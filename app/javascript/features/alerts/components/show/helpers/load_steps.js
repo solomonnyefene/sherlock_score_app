@@ -34,7 +34,7 @@ export default (alert, scoresStore) => {
     alert.activation_filter && alert.activation_filter.comparison_string;
 
   const getDefaultTraits = isActivation => {
-    const activation = isActivation ? [] : [];
+    const activation = isActivation ? ['activation_rate'] : [];
   
     return [
       ...activation,
