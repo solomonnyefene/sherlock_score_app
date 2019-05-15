@@ -108,15 +108,15 @@ const NewUsers = ({ stepData }) => {
 
   return (
     <Section>
-      <SectionTitle>Get an alert when user.</SectionTitle>
+      <SectionTitle>Get an alert when:</SectionTitle>
       <SectionContent>
         <BigButtonList
           className={styles.secondRow}
           buttons={[{
-            title: 'Creates a new account',
+            title: 'New user is created',
             value: SIGNED_UP,
           }, {
-            title: 'Joins an existing account',
+            title: 'User joins existing account',
             value: JOINED_ACCOUNT
           }]}
           onSelect={setType}
