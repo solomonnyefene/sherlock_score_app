@@ -176,7 +176,7 @@ export default class PreviewStatus extends React.Component {
       },
     } = this.props;
 
-    const traits = DISPLAY_TRAITS[scope] || [];
+    const traits = DISPLAY_TRAITS[scope || 'user'];
 
     return map(traits, trait => ({
       value: trait,
@@ -207,7 +207,7 @@ export default class PreviewStatus extends React.Component {
       },
     } = stepData;
 
-    return map(display[scope], trait => ({
+    return map(display[scope || 'user'], trait => ({
       value: trait,
       label: trait,
     }));
