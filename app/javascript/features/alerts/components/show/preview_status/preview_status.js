@@ -51,11 +51,13 @@ export default class PreviewStatus extends React.Component {
       },
     } = this.props;
 
-    if (trigger && trigger.value && trigger.value.key) {
-      return trigger.value[trigger.value.key].scope.value;
-    }
-
-    return scope || 'user';
+    return (trigger
+      && trigger.value
+      && trigger.value.key
+      && trigger.value[trigger.value.key]
+      && trigger.value[trigger.value.key].scope
+      && trigger.value[trigger.value.key].scope.value)
+      || (scope || 'user');
   }
 
   getPayloadTrigger(trigger) {
