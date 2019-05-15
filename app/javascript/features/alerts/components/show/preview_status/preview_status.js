@@ -93,7 +93,7 @@ export default class PreviewStatus extends React.Component {
     } = stepData;
 
     const scope = this.getScope();
-    const display_traits = display[scope] || null;
+    const display_traits = display[scope] ? map(display[scope], 'value') : null;
 
     const prePayload = {
       ...alert,
@@ -177,25 +177,20 @@ export default class PreviewStatus extends React.Component {
     const scoppedTraits = filter(items, { scope });
 
     return map(scoppedTraits, trait => ({
-      value: `${scope}_trait_${trait.name}`,
+      value: `${scope}_trait_${trait.id}`,
       label: trait.name,
     }));
   }
 
   getDefaultTraits() {
     const scope = this.getScope();
-    const traits = DISPLAY_TRAITS[scope];
-
-    return map(traits, trait => ({
-      value: trait,
-      label: trait,
-    }));
+    return DISPLAY_TRAITS[scope];
   }
 
   getTraits() {
     return [
       ...this.getDefaultTraits(),
-      // ...this.getCustomTraits(),
+      ...this.getCustomTraits(),
     ];
   }
 
@@ -213,11 +208,7 @@ export default class PreviewStatus extends React.Component {
     } = stepData;
 
     const scope = this.getScope();
-
-    return map(display[scope], trait => ({
-      value: trait,
-      label: trait,
-    }));
+    return display[scope];
   }
 
   setNonFirstLoad() {
@@ -238,7 +229,6 @@ export default class PreviewStatus extends React.Component {
 
     const scope = this.getScope();
     const newTraits = extend({}, value.display);
-
     newTraits[scope] = traits;
 
     setValue({
