@@ -1,5 +1,6 @@
 import React, { Fragment } from 'react';
 import { useBoolean, useInput } from 'react-hanger';
+import map from 'lodash/map';
 import isNil from 'lodash/isNil';
 import Notification from 'components/notification'
 import { faPlayCircle, faPauseCircle, faChevronDown } from 'start_up/FontAwesome';
@@ -136,8 +137,12 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit =
       scope,
     } = alert;
 
+    const display_traits = traits.display[scope]
+      ? map(traits.display[scope], 'value')
+      : null;
+
     return {
-      display_traits: traits.display[scope] || null,
+      display_traits,
     };
   }
 
