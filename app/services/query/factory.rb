@@ -38,6 +38,10 @@ module Query
       wrap(Events, options)
     end
 
+    def events_over_time(**options)
+      wrap(EventsOverTime, options)
+    end
+
     def traits(**options)
       wrap(Traits, options)
     end
