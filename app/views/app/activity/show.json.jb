@@ -1,12 +1,18 @@
 {
   id: @id,
-  name: @event['name'],
-  activeUsers: @event['total_users'],
-  avgEventsPerUser: @event['avg_times_per_user'],
-  avgScorePerUser: @event['avg_score'],
-  totalEvents: @event['total_events'],
-  occurrencesOverTime: @occurrences_over_time,
-  peopleOverTime: @people_over_time,
-  topGroups: @top_accounts,
-  topUsers: @top_users
+  name: @event[:name],
+  score: @event[:score],
+  weight: @event[:weight],
+  count: @event[:count],
+  user_count: @event[:user_count],
+  group_count: @event[:group_count],
+  avg_times_per_user: @event[:avg_times_per_user].to_f,
+  avg_times_per_group: @event[:avg_times_per_group].to_f,
+  avg_user_score: @event[:avg_user_score],
+  avg_group_score: @event[:avg_group_score],
+  events_over_time: @events_over_time,
+  users_over_time: @users_over_time,
+  groups_over_time: @groups_over_time,
+  top_groups: @top_groups,
+  top_users: @top_users
 }
