@@ -35,7 +35,7 @@ const user = {
   isBot: true
 };
 
-export default ({ message, className, traits, displayTraits, onChangeTraits }) => {
+export default ({ message, className, traits, isEdit, displayTraits, onChangeTraits }) => {
   const [state, setState] = useState({
     edit: false,
     traits: displayTraits || [],
@@ -203,7 +203,7 @@ export default ({ message, className, traits, displayTraits, onChangeTraits }) =
       edit,
     } = state;
 
-    return (
+    return isEdit ? (
       <Button
         className={styles.editButton}
         varienty={edit ? 'primary' : 'grey'}
@@ -211,7 +211,7 @@ export default ({ message, className, traits, displayTraits, onChangeTraits }) =
       >
         {`${edit ? 'Save' : 'Edit'} fields`}
       </Button>
-    );
+    ) : null;
   };
 
   return (
