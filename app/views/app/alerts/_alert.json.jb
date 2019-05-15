@@ -14,5 +14,6 @@
   scope: alert.scope,
   custom_filter: alert.custom_filter,
   activation_filter: alert.activation_filter,
-  score_filter: alert.score_filter
+  score_filter: alert.score_filter,
+  display_traits: alert.display_traits
 }
