@@ -1,5 +1,5 @@
 {
-  id: @id,
+  id: @id.to_i,
   name: @event[:name],
   score: @event[:score],
   weight: @event[:weight],
