@@ -33,10 +33,11 @@ export default (alert, scoresStore) => {
   const ActivationAmount =
     alert.activation_filter && alert.activation_filter.comparison_string;
 
-  const getDefaultTraits = isActivation => {
+  const getTraits = isActivation => {
+    const { display_traits } = alert;
     const activation = isActivation ? ['activation_rate'] : [];
   
-    return [
+    return display_traits || [
       ...activation,
       ...DEFAULT_TRAITS,
     ];
@@ -87,7 +88,7 @@ export default (alert, scoresStore) => {
   const isCustom = alert.type === "custom";
   const isNewUser = alert.type === "new_user";
   const isNewAccount = alert.type === "new_account";
-  const defaultTraits = getDefaultTraits(Boolean(alert.activation_id));
+  const defaultTraits = getTraits(Boolean(alert.activation_id));
 
   return {
     channel: useStateful({
