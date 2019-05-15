@@ -25,7 +25,9 @@ module Query
         include: {
           event_id: true,
           days_ago: true,
-          count: true
+          count: true,
+          user_count: false,
+          group_count: false
         }
       }
     end
@@ -35,6 +37,8 @@ module Query
       select << 'event_id' if include?(:event_id)
       select << "#{today} - days_since_epoch AS days_ago" if include?(:days_ago)
       select << 'CAST(SUM(count) AS UNSIGNED) AS count' if include?(:count)
+      select << 'COUNT(DISTINCT user_id) AS user_count' if include?(:user_count)
+      select << 'COUNT(DISTINCT group_id) AS group_count' if include?(:group_count)
       select
     end
 
@@ -47,7 +51,7 @@ module Query
 
       joins << 'INNER JOIN profile_users USING (user_id)' if @options[:profile_id]
 
-      if options?(:group_id, :respect_blacklist, :respect_group_blacklist)
+      if options?(:group_id, :respect_blacklist, :respect_group_blacklist) || include?(:group_count)
         joins << 'LEFT JOIN user_groups USING (user_id)'
       end
 

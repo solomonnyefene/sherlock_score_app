@@ -98,7 +98,9 @@ module App
           respect_group_blacklist: params[:user_id].nil? && params[:account_id].nil?,
           include: {
             days_ago: true,
-            count: true
+            count: true,
+            user_count: true,
+            group_count: true
           }
         ).all
 
