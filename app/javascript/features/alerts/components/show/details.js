@@ -131,6 +131,16 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit =
     return isValid(schemaValidate, _frequency);
   }
 
+  const normalizeTraits = (traits) => {
+    const {
+      scope,
+    } = alert;
+
+    return {
+      display_traits: traits.display[scope] || null,
+    };
+  }
+
   const normalizeDefault = (toggleLive) => {
     const _alert = {
       name: alertTitle.value,
@@ -155,6 +165,7 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit =
     try {
       const alertToSave = {
         ...normalizeDefault(toggleLive),
+        ...normalizeTraits(steps.traits.value),
         ...normalizeChannel(steps.channel.value),
         ...normalizeTrigger(steps.trigger.value),
         ...normalizeFrequency(steps.frequency.value),
