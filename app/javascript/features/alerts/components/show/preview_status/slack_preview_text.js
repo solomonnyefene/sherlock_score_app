@@ -1,6 +1,7 @@
 import React, { Fragment, useState, useEffect } from "react";
 import ReactSelect from 'react-select';
 import map from 'lodash/map';
+import find from 'lodash/find';
 import pullAt from 'lodash/pullAt';
 
 import styles from "./slack_preview.scss";
@@ -15,11 +16,6 @@ export default ({ text, edit, traits = [], displayTraits, onChangeTraits }) => {
       selectedTraits: displayTraits || [],
     });
   }, [displayTraits]);
-
-  const handleChange = (traits) => {
-    const mappedTraits = map(traits, 'value');
-    onChangeTraits(mappedTraits);
-  };
 
   const addTrait = () => {
     const {
@@ -49,7 +45,7 @@ export default ({ text, edit, traits = [], displayTraits, onChangeTraits }) => {
       selectedTraits: newTraits,
     });
 
-    handleChange(newTraits);
+    onChangeTraits(newTraits);
   };
 
   const updateTrait = (index, value) => {
@@ -58,16 +54,14 @@ export default ({ text, edit, traits = [], displayTraits, onChangeTraits }) => {
     } = state;
 
     const newTraits = [...selectedTraits];
-    newTraits[index] = {
-      value,
-      label: value,
-    };
+    const selectedTrait = find(traits, { value });
+    newTraits[index] = selectedTrait;
 
     setState({
       selectedTraits: newTraits,
     });
 
-    handleChange(newTraits);
+    onChangeTraits(newTraits);
   };
 
   const renderTraits = () => {
