@@ -12,7 +12,7 @@ import SlackPreviewText from './slack_preview_text';
 const renderMd = text => text
   .replace(/<([^\|]*)\|([^>]*)>/g, (_, href, title) => `<a>${title}</a>`)
   .replace(/\*([^\*]*)\*/g, (_, title) => `<strong>${title}</strong>`)
-  .replace(/\_([^\_]*)\_/g, (_, title) => `<i>${title}</i>`)
+  // .replace(/\_([^\_]*)\_/g, (_, title) => `<i>${title}</i>`)
   .replace(/\n/g, '<br />');
 
 const BotLabel = ({ isBot, className }) =>
