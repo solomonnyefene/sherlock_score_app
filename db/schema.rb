@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2019_05_14_010543) do
+ActiveRecord::Schema.define(version: 2019_05_16_040641) do
 
   create_table "accounts", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4", force: :cascade do |t|
     t.integer "km_account_id", null: false
@@ -99,6 +99,16 @@ ActiveRecord::Schema.define(version: 2019_05_14_010543) do
     t.string "name"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+  end
+
+  create_table "pricing_plans", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4", force: :cascade do |t|
+    t.bigint "plan_id"
+    t.string "amount"
+    t.string "interval"
+    t.string "stripe_plan_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["plan_id"], name: "index_pricing_plans_on_plan_id"
   end
 
   create_table "products", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4", force: :cascade do |t|
@@ -203,4 +213,5 @@ ActiveRecord::Schema.define(version: 2019_05_14_010543) do
     t.index ["unlock_token"], name: "index_users_on_unlock_token", unique: true
   end
 
+  add_foreign_key "pricing_plans", "plans"
 end
