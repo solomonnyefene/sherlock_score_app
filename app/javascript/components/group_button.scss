@@ -2,10 +2,11 @@
 
 .list {
     border: 1px solid $darkBlue;
-    border-radius: 4px;
+    border-radius: 3px;
     display: flex;
     overflow: hidden;
     height: 28px;
+    background-color: #fff;
 
     > .item {
         > .button {
