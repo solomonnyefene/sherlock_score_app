@@ -124,7 +124,6 @@ export default class ActivityIndexContainer extends React.Component {
       previous: 2238,
       graph,
       dataKey: "Total score",
-      description: "Total raw engagement score for you active user base",
       formatter: val => (val < 1000 ? val : numeral(val).format("0.00a"))
     };
 
