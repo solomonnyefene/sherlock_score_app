@@ -146,7 +146,7 @@ const Activation = ({ stepData, completeStep }) => {
     stepData.setValue({
       ...stepData.value,
       key: "activation_rate",
-      activation: {
+      activation_rate: {
         ...stepData.value.activation_rate,
         [scope]: {
           ...stepData.value.activation_rate[scope],
@@ -165,7 +165,7 @@ const Activation = ({ stepData, completeStep }) => {
     stepData.setValue({
       ...stepData.value,
       key: "activation_rate",
-      activation: {
+      activation_rate: {
         ...stepData.value.activation_rate,
         scope: newScope
       }
@@ -183,7 +183,7 @@ const Activation = ({ stepData, completeStep }) => {
     stepData.setValue({
       ...stepData.value,
       key: "activation_rate",
-      activation: {
+      activation_rate: {
         ...stepData.value.activation_rate,
         [scope]: {
           ...stepData.value.activation_rate[scope],
@@ -199,7 +199,7 @@ const Activation = ({ stepData, completeStep }) => {
     stepData.setValue({
       ...stepData.value,
       key: "activation_rate",
-      activation: {
+      activation_rate: {
         ...stepData.value.activation_rate,
         [scope]: {
           ...stepData.value.activation_rate[scope],
@@ -215,7 +215,7 @@ const Activation = ({ stepData, completeStep }) => {
     stepData.setValue({
       ...stepData.value,
       key: "activation_rate",
-      activation: {
+      activation_rate: {
         ...stepData.value.activation_rate,
         [scope]: {
           ...stepData.value.activation_rate[scope],
