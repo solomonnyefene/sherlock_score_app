@@ -36,7 +36,12 @@ export default (alert, scoresStore) => {
 
   const getTraits = (scope, isActivation) => {
     const { display_traits } = alert;
-    const activation = isActivation ? ['activation_rate'] : [];
+    
+    const activation = isActivation
+      ? [{
+          value: 'activation_rate',
+          label: 'Activation',
+      }] : [];
 
     const traits = scope === 'user' ? DEFAULT_USER_TRAITS : DEFAULT_GROUP_TRAITS;
     const allTraits = DISPLAY_TRAITS[scope];
