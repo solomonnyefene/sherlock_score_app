@@ -85,46 +85,38 @@ export default class StatsContainer extends React.Component {
 
     const accountCountMetrics = [
       {
-        name: "Active accounts",
-        key: "activeAccounts",
-        metric: this.toNumeric(active_accounts),
-        current: active_accounts,
-        previous: active_accounts_last_period,
+        name: "Accounts",
+        key: "accounts",
+        metric: 100,
         color: theme.darkTextColor,
       }
     ];
 
     const eventCountMetrics = [
       {
-        name: "Average score",
-        key: "avgScore",
-        metric: this.toRound(avg_score),
-        percentage: avg_score,
-        current: avg_score,
-        previous: avg_score_last_period,
-        color: avg_score ? PercentageColors(avg_score * 100) : last(colors),
+        name: "Events",
+        key: "events",
+        metric: 200,
+        color: theme.darkTextColor,
       }
     ];
 
     const AvgTimesPerAccountMetrics = [
       {
-        name: "Average % of users active",
-        key: "avgUsersActivePercentage",
-        metric: this.toPercentage(avg_active_users_percent),
-        current: avg_active_users_percent,
-        previous: avg_active_users_percent_last_period,
-        color: theme.deepLilac,
+        name: "Avg times account",
+        key: "avgTimesPerAccount",
+        metric: 2.3,
+        color: theme.darkTextColor,
       }
     ];
 
     const AvgScoreMetrics = [
       {
-        name: "Average % of users active",
-        key: "avgUsersActivePercentage",
-        metric: this.toPercentage(avg_active_users_percent),
-        current: avg_active_users_percent,
-        previous: avg_active_users_percent_last_period,
-        color: theme.deepLilac,
+        name: "Avg score",
+        key: "avgScore",
+        metric: 67,
+        percentage: 0.67,
+        color: theme.blueDeFrance,
       }
     ];
 
