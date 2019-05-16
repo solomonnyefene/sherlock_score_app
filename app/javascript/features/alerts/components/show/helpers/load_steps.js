@@ -127,7 +127,7 @@ export default (alert, scoresStore) => {
         value: alert.score_id,
         label: initialScoreProfile.name
       },
-      activation: {
+      activation_rate: {
         ...getScore(scope),
         user: {
           id: alert.activation_id || 0,
