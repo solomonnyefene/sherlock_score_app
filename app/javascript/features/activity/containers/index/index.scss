@@ -5,6 +5,19 @@
   font-weight: 600;
 }
 
+.tables {
+  display: flex;
+  justify-content: space-between;
+
+  > div {
+    flex: 0 1 50%;
+
+    &:first-child {
+      margin-right: 30px;
+    }
+  }
+}
+
 .container {
   padding: 32px;
 

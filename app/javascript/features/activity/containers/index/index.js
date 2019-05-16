@@ -17,6 +17,7 @@ import GroupButton from "components/group_button";
 import Select from "components/core/select";
 import Index from "features/activity/components/index/index";
 import styles from "./index.scss";
+import TableScoped from '../../components/show/table_scoped'
 
 const LOOKBACK_OPTIONS = [
   { name: "Today", key: 0 },
@@ -207,6 +208,14 @@ export default class ActivityIndexContainer extends React.Component {
             </div>
             <div>
               <GraphBar titleComponent={<GraphBarTitle />} />
+            </div>
+            <div className={styles.tables}>
+              <div>
+                <TableScoped />
+              </div>
+              <div>
+                <TableScoped />
+              </div>
             </div>
           </div>
         </div>
