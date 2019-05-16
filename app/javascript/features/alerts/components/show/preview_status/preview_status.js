@@ -266,7 +266,7 @@ export default class PreviewStatus extends React.Component {
   }
 
   render() {
-    const { alert, isLive, isEdit, SaveButton } = this.props;
+    const { alert, isLive, SaveButton } = this.props;
     const { slackMessage, isError } = this.state;
     const showPreview = this.hasPreview();
     const showEditTraits = this.getShowEditTraits();
