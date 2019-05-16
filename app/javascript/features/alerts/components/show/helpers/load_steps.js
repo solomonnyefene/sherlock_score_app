@@ -1,11 +1,14 @@
 import { useStateful } from "react-hanger";
 
 import {
+  DISPLAY_TRAITS,
   DEFAULT_USER_TRAITS,
   DEFAULT_GROUP_TRAITS,
 } from '../../../constants';
 import { COMPARE_TO_OPTIONS } from "features/filters/components/edit/trend_editor";
 import keyBy from "lodash/keyBy";
+import filter from 'lodash/filter';
+import includes from 'lodash/includes';
 
 export default (alert, scoresStore) => {
   const initialScoreProfile =
@@ -34,12 +37,16 @@ export default (alert, scoresStore) => {
   const getTraits = (scope, isActivation) => {
     const { display_traits } = alert;
     const activation = isActivation ? ['activation_rate'] : [];
+
     const traits = scope === 'user' ? DEFAULT_USER_TRAITS : DEFAULT_GROUP_TRAITS;
+    const allTraits = DISPLAY_TRAITS[scope];
   
-    return display_traits || [
-      ...activation,
-      ...traits,
-    ];
+    return display_traits
+      ? filter(allTraits, ({ value }) => includes(display_traits, value))
+      : [
+        ...activation,
+        ...traits,
+      ];
   };
 
   const getScore = _scope => ({
