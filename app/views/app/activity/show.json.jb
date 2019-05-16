@@ -13,6 +13,7 @@
   events_over_time: @events_over_time,
   users_over_time: @users_over_time,
   groups_over_time: @groups_over_time,
+  adoption_rate_over_time: @adoption_rate_over_time,
   top_groups: @top_groups,
   top_users: @top_users
 }

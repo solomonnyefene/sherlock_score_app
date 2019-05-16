@@ -45,6 +45,8 @@ module App
         @users_over_time = fill_over_time_zeroes(over_time, :user_count)
         @groups_over_time = fill_over_time_zeroes(over_time, :group_count)
 
+        @adoption_rate_over_time = query.misc.event_adoption_rate_over_time(@score.id, @id, lookback, @score.lookback)
+
         @top_users = query.users(
           **top_params,
           include: {
