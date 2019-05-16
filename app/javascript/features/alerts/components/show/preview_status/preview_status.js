@@ -213,6 +213,17 @@ export default class PreviewStatus extends React.Component {
     return display[scope];
   }
 
+  getShowEditTraits() {
+    const {
+      isEdit,
+      stepData,
+    } = this.props;
+
+    const isRealTime = stepData.frequency && stepData.frequency.value.key === 'realtime';
+
+    return isEdit && isRealTime;
+  }
+
   setNonFirstLoad() {
     setTimeout(() => {
       this.setState(state => ({ ...state, nonFirstLoad: true }));
@@ -258,6 +269,7 @@ export default class PreviewStatus extends React.Component {
     const { alert, isLive, isEdit, SaveButton } = this.props;
     const { slackMessage, isError } = this.state;
     const showPreview = this.hasPreview();
+    const showEditTraits = this.getShowEditTraits();
     const traits = this.getTraits();
     const displayTraits = this.getDisplayTraits();
 
@@ -277,7 +289,7 @@ export default class PreviewStatus extends React.Component {
                     {slackMessage && slackMessage.message && (
                       <SlackMessagePreview
                         message={slackMessage.message}
-                        isEdit={isEdit}
+                        isEdit={showEditTraits}
                         traits={traits}
                         displayTraits={displayTraits}
                         onChangeTraits={traits => this.handleTraitsUpdate(traits)}
