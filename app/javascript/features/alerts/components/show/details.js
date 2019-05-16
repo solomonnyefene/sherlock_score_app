@@ -134,8 +134,10 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit =
 
   const normalizeTraits = (traits) => {
     const {
-      scope,
+      scope: alertScope,
     } = alert;
+
+    const scope = alertScope === 'account' ? 'group' : alertScope;
 
     const display_traits = traits.display[scope]
       ? map(traits.display[scope], 'value')
