@@ -1,15 +1,17 @@
+# frozen_string_literal: true
+
 source 'https://rubygems.org'
 
-gem 'rails', '~> 5.2'
 gem 'mysql2'
+gem 'rails', '~> 5.2'
 
 gem 'administrate'
 gem 'api-ai-ruby'
 gem 'bootsnap', require: false
 gem 'cancancan'
 gem 'devise'
-gem 'devise-encryptable'
 gem 'devise-argon2'
+gem 'devise-encryptable'
 gem 'devise_invitable'
 gem 'dotenv-rails'
 gem 'faraday'
@@ -22,9 +24,9 @@ gem 'oauth2'
 gem 'oj'
 gem 'omniauth'
 gem 'omniauth-facebook'
-gem 'omniauth-slack'
 gem 'omniauth-intercom'
 gem 'omniauth-salesforce'
+gem 'omniauth-slack'
 gem 'pretender'
 gem 'puma'
 gem 'sass-rails'
@@ -38,6 +40,7 @@ gem 'webpacker-react'
 group :development do
   gem 'letter_opener'
   gem 'listen'
+  gem 'rubocop', require: false
   gem 'spring'
   gem 'spring-watcher-listen'
 end
