@@ -1,3 +1,9 @@
+# frozen_string_literal: true
+
+# Public: A top level record of a plan, with an association to allow for
+#         different pricing structures.
 class Plan < ApplicationRecord
+  has_many :pricing_plans, dependent: :destroy
+
   validates :name, presence: true
 end
