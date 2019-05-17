@@ -217,11 +217,7 @@ module Query
       # The `adoption_lookback` is a sliding window that refers to full previous calendar days, so if one of the
       # buckets represents Monday and the `adoption_lookback` is 3 we would count the number of users and groups
       # that did the event on Friday, Saturday and Sunday. To do this in SQL we cross join to an ephemeral table
-      # (`adoption_days`). The CASE WHEN is there because the final bucket (today) is a special case. With the
-      # scheme above, we would never be including data for today, because today's bucket would only consider
-      # events on previous calendar days. Instead, we have a special case for the final bucket: it considers
-      # data from the previous `adoption_lookback` calendar days AND data from today (this is what the
-      # `in_sliding_window` predicate handles).
+      # (`adoption_days`).
       #
       # FIXME: merge this into app/services/query/events_over_time.rb
       #
@@ -231,13 +227,6 @@ module Query
 
       adoption_days = Array.new(lookback + adoption_lookback + 1) { |i| "SELECT #{i} days_ago" }
 
-      in_sliding_window = %(
-        (
-          (days_ago = 0 AND days_since_epoch = ?) OR
-          (? - days_since_epoch - days_ago BETWEEN 1 AND ?)
-        )
-      )
-
       @connection.query(%[
         SELECT
           calculations_over_time.*,
@@ -246,10 +235,10 @@ module Query
         FROM (
           SELECT
             days_ago,
-            COUNT(DISTINCT CASE WHEN #{in_sliding_window} AND event_id = ? THEN user_id END) user_adoption,
-            COUNT(DISTINCT CASE WHEN #{in_sliding_window} AND event_id = ? THEN group_id END) group_adoption,
-            COUNT(DISTINCT CASE WHEN #{in_sliding_window} THEN user_id END) active_users,
-            COUNT(DISTINCT CASE WHEN #{in_sliding_window} THEN group_id END) active_groups
+            COUNT(DISTINCT CASE WHEN event_id = ? THEN user_id END) user_adoption,
+            COUNT(DISTINCT CASE WHEN event_id = ? THEN group_id END) group_adoption,
+            COUNT(DISTINCT user_id) active_users,
+            COUNT(DISTINCT group_id) active_groups
           FROM (#{adoption_days.join(' UNION ALL ')}) adoption_days
           INNER JOIN (
             SELECT
@@ -264,14 +253,14 @@ module Query
               AND user_id NOT IN (#{blacklisted_users})
               AND (group_id IS NULL OR group_id NOT IN (#{blacklisted_groups}))
               AND days_since_epoch >= ?
-          ) users_and_groups_by_event ON ? - days_since_epoch - days_ago BETWEEN 0 AND ?
+          ) users_and_groups_by_event ON ? - days_since_epoch - days_ago BETWEEN 1 AND ?
+          WHERE days_ago <= ?
           GROUP BY 1
         ) calculations_over_time
         ORDER BY 1
 
-      ], today, today, adoption_lookback, event_id, today, today, adoption_lookback, event_id,
-        today, today, adoption_lookback, today, today, adoption_lookback,
-        profile_id, today - lookback - adoption_lookback, today, adoption_lookback, lookback).map do |row|
+      ], event_id, event_id, profile_id, today - lookback - adoption_lookback,
+          today, adoption_lookback, lookback).map do |row|
 
         # The client returns a BigDecimal which is rendered as a string when serializing to JSON.
         # Just convert to a float here, as we will eventually render a percentage with one or zero
