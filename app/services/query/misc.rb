@@ -263,6 +263,7 @@ module Query
             WHERE profile_id = ?
               AND user_id NOT IN (#{blacklisted_users})
               AND (group_id IS NULL OR group_id NOT IN (#{blacklisted_groups}))
+              AND days_since_epoch >= ?
           ) users_and_groups_by_event ON ? - days_since_epoch - days_ago BETWEEN 0 AND ?
           GROUP BY 1
         ) calculations_over_time
@@ -270,7 +271,7 @@ module Query
 
       ], today, today, adoption_lookback, event_id, today, today, adoption_lookback, event_id,
         today, today, adoption_lookback, today, today, adoption_lookback,
-        profile_id, today, adoption_lookback).map do |row|
+        profile_id, today - lookback - adoption_lookback, today, adoption_lookback, lookback).map do |row|
 
         # The client returns a BigDecimal which is rendered as a string when serializing to JSON.
         # Just convert to a float here, as we will eventually render a percentage with one or zero
