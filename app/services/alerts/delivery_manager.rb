@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # The delivery manager is responsible for finding users/groups that
 # have triggered an alert, enriching those users/groups with
 # calculations from the app, formatting the message(s) to send, and then
@@ -26,15 +28,14 @@ module Alerts
       retries = 0
       messages.each do |message|
         loop do
-          begin
-            @sender.send_message(message)
-            break
-          rescue RuntimeError => err
-            raise if retries >= 10
-            Rails.logger.debug("retrying failed Slack send after error: #{err}")
-            sleep 3
-            retries += 1
-          end
+          @sender.send_message(message)
+          break
+        rescue RuntimeError => e
+          raise if retries >= 10
+
+          Rails.logger.debug("retrying failed Slack send after error: #{e}")
+          sleep 3
+          retries += 1
         end
 
         # TODO: avoid sending more than N messages at a time.. send a sentinel message on the Nth and break?
@@ -76,7 +77,7 @@ module Alerts
           activation_rate: display_traits_mask.include?(:activation_rate) || @alert.activation_alert?,
           adoption_rate_recent: display_traits_mask.include?(:adoption_rate_recent),
           adoption_rate_overall: display_traits_mask.include?(:adoption_rate_overall)
-        },
+        }
       ).map(&:symbolize_keys)
     end
 
@@ -100,7 +101,7 @@ module Alerts
           activation_rate: display_traits_mask.include?(:activation_rate) || @alert.activation_alert?,
           adoption_rate_recent: display_traits_mask.include?(:adoption_rate_recent),
           adoption_rate_overall: display_traits_mask.include?(:adoption_rate_overall)
-        },
+        }
       ).map(&:symbolize_keys)
     end
 
