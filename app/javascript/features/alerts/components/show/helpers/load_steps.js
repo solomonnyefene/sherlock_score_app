@@ -5,6 +5,7 @@ import {
   DEFAULT_USER_TRAITS,
   DEFAULT_GROUP_TRAITS,
 } from '../../../constants';
+import traitsStore from "../../../../traits/stores/traits";
 import { COMPARE_TO_OPTIONS } from "features/filters/components/edit/trend_editor";
 import keyBy from "lodash/keyBy";
 import filter from 'lodash/filter';
@@ -36,6 +37,12 @@ export default (alert, scoresStore) => {
 
   const getTraits = (scope, isActivation) => {
     const { display_traits } = alert;
+
+    const {
+      traits: {
+        items = [],
+      },
+    } = traitsStore;
     
     const activation = isActivation
       ? [{
@@ -45,13 +52,26 @@ export default (alert, scoresStore) => {
 
     const traits = scope === 'user' ? DEFAULT_USER_TRAITS : DEFAULT_GROUP_TRAITS;
     const allTraits = DISPLAY_TRAITS[scope];
-  
-    return display_traits
-      ? filter(allTraits, ({ value }) => includes(display_traits, value))
-      : [
-        ...activation,
-        ...traits,
+
+    if (display_traits) {
+      const defaultTraits = filter(allTraits, ({ value }) => includes(display_traits, value));
+      const customTraits = filter(items, ({ id, scope: itemScope }) => (
+        itemScope === scope && includes(display_traits, `${scope}_trait_${id}`)
+      )).map(({ id, name }) => ({
+        value: `${scope}_trait_${id}`,
+        label: name,
+      }));
+
+      return [
+        ...customTraits,
+        ...defaultTraits,
       ];
+    }
+  
+    return [
+      ...activation,
+      ...traits,
+    ];
   };
 
   const getScore = _scope => ({
