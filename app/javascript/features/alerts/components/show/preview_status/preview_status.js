@@ -248,7 +248,6 @@ export default class PreviewStatus extends React.Component {
     const newTraits = extend({}, value.display);
     newTraits[scope] = traits;
 
-    console.log('handleTraitsUpdate', traits, newTraits);
     setValue({
       ...value,
       display: newTraits,
