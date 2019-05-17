@@ -2,6 +2,7 @@ import React, { Fragment, useState, useEffect } from "react";
 import ReactSelect from 'react-select';
 import map from 'lodash/map';
 import find from 'lodash/find';
+import differenceBy from 'lodash/differenceBy';
 import pullAt from 'lodash/pullAt';
 
 import styles from "./slack_preview.scss";
@@ -73,6 +74,8 @@ export default ({ text, edit, traits = [], displayTraits, onChangeTraits }) => {
       return null;
     }
 
+    const filteredTraits = differenceBy(traits, displayTraits, 'value');
+
     return (
       <div className={styles.traitsContainer}>
         {map(selectedTraits, (trait, index) => (
@@ -82,7 +85,7 @@ export default ({ text, edit, traits = [], displayTraits, onChangeTraits }) => {
           >
             <ReactSelect
               value={trait}
-              options={traits}
+              options={filteredTraits}
               className={styles.select}
               onChange={({ value }) => updateTrait(index, value)}
             />
