@@ -11,7 +11,7 @@ import Alerts from 'features/alerts/containers/index';
 import AlertDetails from 'features/alerts/containers/show/details';
 import Activation from 'features/activation/containers/index';
 import Activity from 'features/activity/containers/index';
-import ActivityDetails from 'features/activity/containers/show/details';
+import ActivityDetails from 'features/activity/containers/show/index';
 import NewScore from 'features/score/containers/new';
 import EditScore from 'features/score/containers/edit';
 import Settings from 'settings';

@@ -1,56 +1,7 @@
-@import "../../../../lib/ui_common/score_theme.scss";
-
-.selectorValue {
-  font-size: 18px;
-  font-weight: 600;
-}
-
-.tables {
-  display: flex;
-  justify-content: space-between;
-
-  > div {
-    flex: 0 1 50%;
-
-    &:first-child {
-      margin-right: 30px;
-    }
-  }
-}
+@import '../../../../lib/ui_common/score_theme.scss';
 
 .container {
   padding: 32px;
-
-  > .header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    flex-flow: row nowrap;
-
-    > .left {
-      flex: 0 1 50%;
-    }
-
-    > .right {
-      display: flex;
-      justify-content: flex-end;
-      flex: 0 1 50%;
-
-      > div {
-        margin: 0 10px;
-
-        &:last-child {
-          margin-right: 0;
-        }
-      }
-    }
-  }
-
-  > .body {
-    > div {
-      margin-top: 30px;
-    }
-  }
 
   .tableContainer {
     width: 100%;
