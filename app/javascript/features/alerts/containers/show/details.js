@@ -62,20 +62,6 @@ export default ({ id, history, location }) => {
     return <AlertNotFound />;
   }
 
-  const isNewAlert = id === "new";
-
-  if (isNewAlert) {
-    return (
-      <Details
-        id={id}
-        saveAlert={saveAlert}
-        deleteAlert={deleteAlert}
-        isEdit={true}
-        history={history}
-      />
-    );
-  }
-
   return (
     !isEmpty(alert) && (
       <Suspense fallback="Loading..">
