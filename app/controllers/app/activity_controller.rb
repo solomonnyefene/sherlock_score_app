@@ -47,39 +47,49 @@ module App
 
         @adoption_rate_over_time = query.misc.event_adoption_rate_over_time(@score.id, @id, lookback, @score.lookback)
 
-        @top_users = query.users(
-          **top_params,
-          include: {
-            id: true,
-            display_name_with_group: true,
-            score: true,
-            score_change: true,
-            event_count: true
-          }
-        ).all
+        @top_users_by_event = top_users('event_count')
+        @top_groups_by_event = top_groups('event_count')
 
-        @top_groups = query.groups(
-          **top_params,
-          include: {
-            id: true,
-            name: true,
-            score: true,
-            score_change: true,
-            event_count: true,
-          }
-        ).all
+        @top_users_by_score = top_users('score')
+        @top_groups_by_score = top_groups('score')
       end
     end
 
     private
 
-    def top_params
+    def top_users(order_by)
+      query.users(
+        **top_params(order_by),
+        include: {
+          id: true,
+          display_name_with_group: true,
+          score: true,
+          score_change: true,
+          event_count: true
+        }
+      ).all
+    end
+
+    def top_groups(order_by)
+      query.groups(
+        **top_params(order_by),
+        include: {
+          id: true,
+          name: true,
+          score: true,
+          score_change: true,
+          event_count: true
+        }
+      ).all
+    end
+
+    def top_params(order_by)
       {
         profile_only: true,
         profile_id: @score.id,
         event_id: @id,
         event_lookback: lookback,
-        order_by: 'event_count',
+        order_by: order_by,
         desc: true,
         limit: DEFAULT_LIMIT
       }
