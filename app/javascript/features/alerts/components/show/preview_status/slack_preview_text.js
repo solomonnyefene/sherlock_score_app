@@ -75,6 +75,7 @@ export default ({ text, edit, traits = [], displayTraits, onChangeTraits }) => {
     }
 
     const filteredTraits = differenceBy(traits, displayTraits, 'value');
+    const allTraitsValid = selectedTraits.every(trait => trait.value);
 
     return (
       <div className={styles.traitsContainer}>
@@ -97,12 +98,14 @@ export default ({ text, edit, traits = [], displayTraits, onChangeTraits }) => {
             </div>
           </div>
         ))}
-        <div
-          onClick={addTrait}
-          className={styles.addTrait}
-        >
-          + add field
-        </div>
+        {allTraitsValid && (
+          <div
+            onClick={addTrait}
+            className={styles.addTrait}
+          >
+            + add field
+          </div>
+        )}
       </div>
     );
   };
