@@ -60,6 +60,11 @@
   border: 1px solid $lightTextColor;
 }
 
+.grey {
+  color: $black;
+  background-color: $black15;
+}
+
 .normal {
   background-color: inherit;
   color: $lightTextColor;

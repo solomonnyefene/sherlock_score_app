@@ -1,5 +1,6 @@
 import React, { Fragment } from 'react';
 import { useBoolean, useInput } from 'react-hanger';
+import map from 'lodash/map';
 import isNil from 'lodash/isNil';
 import Notification from 'components/notification'
 import { faPlayCircle, faPauseCircle, faChevronDown } from 'start_up/FontAwesome';
@@ -36,7 +37,7 @@ const STEPS = [
   },
 ];
 
-const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit = false, history }) => {
+const Details = ({ id, alert = { scope: 'user' }, scoresStore, saveAlert, deleteAlert, isEdit = false, history }) => {
   const notification = Notification.useNotification();
   const isNewAlert = id === 'new';
   const alertTitle = useInput(alert.name);
@@ -64,7 +65,7 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit =
 
   const anyStepIncomplete = some(stepProgress, step => !step.value);
   const saveDisabled = anyStepIncomplete || !alertTitle.value;
-  
+
   let saveError;
   if(anyStepIncomplete) {
     saveError = 'Finish all steps';
@@ -131,6 +132,22 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit =
     return isValid(schemaValidate, _frequency);
   }
 
+  const normalizeTraits = (traits) => {
+    const {
+      scope: alertScope,
+    } = alert;
+
+    const scope = alertScope === 'account' ? 'group' : alertScope;
+
+    const display_traits = traits.display[scope]
+      ? map(traits.display[scope], 'value')
+      : null;
+
+    return {
+      display_traits,
+    };
+  }
+
   const normalizeDefault = (toggleLive) => {
     const _alert = {
       name: alertTitle.value,
@@ -155,6 +172,7 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit =
     try {
       const alertToSave = {
         ...normalizeDefault(toggleLive),
+        ...normalizeTraits(steps.traits.value),
         ...normalizeChannel(steps.channel.value),
         ...normalizeTrigger(steps.trigger.value),
         ...normalizeFrequency(steps.frequency.value),
@@ -272,7 +290,7 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit =
     }
     return isLive.value ? { text: 'Live', type: 'active' } : { text: 'Paused', type: 'inactive' }
   };
-  
+
   return (
     <Fragment>
       <PageHeader
@@ -313,6 +331,7 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit =
           />
           <PreviewStatus
             alert={alert}
+            isEdit={isEdit}
             isLive={isLive}
             alertTitle={alertTitle}
             stepData={steps}

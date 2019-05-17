@@ -1,3 +1,5 @@
+@import '../../../../../lib/ui_common/score_theme.scss';
+
 .slackMessagePreview {
   user-select: none;
   display: flex;
@@ -20,7 +22,7 @@
 
     .header {
       .botName {
-        font-weight: 900;
+        font-weight: 800;
         color: #3d3c40;
         font-size: 15px;
       }
@@ -143,5 +145,42 @@
         }
       }
     }
+  }
+
+  .editButton {
+    font-size: 12px;
+    padding: 5px 10px;
+    min-width: initial;
+    min-height: initial;
+  }
+
+  .traitsContainer {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .selectContainer {
+    display: flex;
+
+    .select {
+      width: 300px;
+      margin-top: 10px;
+    }
+  }
+
+  .addTrait {
+    color: $darkerBlue;
+    font-weight: bold;
+    margin-top: 10px;
+    cursor: pointer;
+  }
+
+  .deleteTrait {
+    display: flex;
+    align-items: center;
+    margin: 10px 0 0 10px;
+    color: $lightTextColor;
+    font-weight: bold;
+    cursor: pointer;
   }
 }

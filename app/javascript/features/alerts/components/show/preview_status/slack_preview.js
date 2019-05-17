@@ -1,14 +1,18 @@
-import React, { Component } from "react";
+import React, { useState } from "react";
 import classnames from "classnames";
 import last from "lodash/last";
+
 import styles from "./slack_preview.scss";
-import Logo from "./logo_sherlock.png";
+import Logo from "../../../../../../assets/images/yellowbug.png";
+import Button from 'components/button_with_icon';
+import SlackPreviewText from './slack_preview_text';
 
 // https://api.slack.com/docs/message-formatting
 
 const renderMd = text => text
   .replace(/<([^\|]*)\|([^>]*)>/g, (_, href, title) => `<a>${title}</a>`)
   .replace(/\*([^\*]*)\*/g, (_, title) => `<strong>${title}</strong>`)
+  // .replace(/\_([^\_]*)\_/g, (_, title) => `<i>${title}</i>`)
   .replace(/\n/g, '<br />');
 
 const BotLabel = ({ isBot, className }) =>
@@ -32,7 +36,12 @@ const user = {
   isBot: true
 };
 
-export default ({ message, className }) => {
+export default ({ message, className, traits, isEdit, displayTraits, onChangeTraits }) => {
+  const [state, setState] = useState({
+    edit: false,
+    traits: displayTraits || [],
+  });
+
   const renderAttachmentAuthorIcon = attachment => {
     if (
       !attachment.hasOwnProperty("author_icon") ||
@@ -174,11 +183,12 @@ export default ({ message, className }) => {
               <div className={styles.title}>
                 {renderAttachmentTitle(attachment)}
               </div>
-              <div
-                className={styles.text}
-                dangerouslySetInnerHTML={{
-                  __html: renderMd(attachment.text || "")
-                }}
+              <SlackPreviewText
+                edit={state.edit}
+                traits={traits}
+                displayTraits={displayTraits}
+                text={renderMd(attachment.text || "")}
+                onChangeTraits={onChangeTraits}
               />
               {renderFields(attachment)}
               {renderAttachmentImage(attachment)}
@@ -187,6 +197,22 @@ export default ({ message, className }) => {
         </div>
       );
     });
+  };
+
+  const renderEditButton = () => {
+    const {
+      edit,
+    } = state;
+
+    return isEdit ? (
+      <Button
+        className={styles.editButton}
+        varienty={edit ? 'primary' : 'grey'}
+        onClick={() => setState({ edit: !edit })}
+      >
+        {`${edit ? 'Save' : 'Edit'} fields`}
+      </Button>
+    ) : null;
   };
 
   return (
@@ -203,6 +229,7 @@ export default ({ message, className }) => {
         <div className={styles.body}>
           <Message text={message.text} />
           {renderAttachments()}
+          {renderEditButton()}
         </div>
       </div>
     </div>

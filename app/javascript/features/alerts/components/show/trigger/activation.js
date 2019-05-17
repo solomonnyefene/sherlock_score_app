@@ -26,8 +26,8 @@ import to from "util/to";
 import { isNumber } from 'lodash';
 
 export const mapToRequest = trigger => {
-  const scope = trigger.activation.scope.value;
-  const activation = trigger.activation[scope];
+  const scope = trigger.activation_rate.scope.value;
+  const activation = trigger.activation_rate[scope];
 
   const triggerObj = {
     scope: scope === "user" ? "user" : "account",
@@ -64,8 +64,8 @@ export const mapToRequest = trigger => {
 };
 
 export const isDone = trigger => {
-  const scope = trigger.activation.scope.value;
-  const activation = trigger.activation[scope];
+  const scope = trigger.activation_rate.scope.value;
+  const activation = trigger.activation_rate[scope];
   return Boolean(activation && activation.type && !isNil(activation.amount));
 };
 
@@ -82,12 +82,12 @@ const createSegment = (operands, scope, type) => {
 const Activation = ({ stepData, completeStep }) => {
   const score_id = stepData.value.scoreProfile.value;
   completeStep();
-  const scopeObj = stepData.value.activation.scope;
+  const scopeObj = stepData.value.activation_rate.scope;
   const scope = scopeObj.value;
-  const activationObj = stepData.value.activation[scope];
+  const activationObj = stepData.value.activation_rate[scope];
   const filterTypeObj = activationObj.filterType;
   const filterType = filterTypeObj.value;
-  const operands = stepData.value.activation[scope].operands;
+  const operands = stepData.value.activation_rate[scope].operands;
 
   let segment;
 
@@ -108,12 +108,12 @@ const Activation = ({ stepData, completeStep }) => {
 
     stepData.setValue({
       ...stepData.value,
-      activation: {
-        ...stepData.value.activation,
+      activation_rate: {
+        ...stepData.value.activation_rate,
         activations,
         score_id,
         [scope]: {
-          ...stepData.value.activation[scope],
+          ...stepData.value.activation_rate[scope],
           id
         }
       }
@@ -122,12 +122,12 @@ const Activation = ({ stepData, completeStep }) => {
 
   const fetchActivations = async () => {
     const sameScoreId = Boolean(
-      score_id === stepData.value.activation.score_id
+      score_id === stepData.value.activation_rate.score_id
     );
 
     if (sameScoreId) {
-      return (stepData.value.activation.activations || []).length
-        ? updateActivations(stepData.value.activation.activations)
+      return (stepData.value.activation_rate.activations || []).length
+        ? updateActivations(stepData.value.activation_rate.activations)
         : false;
     }
 
@@ -146,10 +146,10 @@ const Activation = ({ stepData, completeStep }) => {
     stepData.setValue({
       ...stepData.value,
       key: "activation_rate",
-      activation: {
-        ...stepData.value.activation,
+      activation_rate: {
+        ...stepData.value.activation_rate,
         [scope]: {
-          ...stepData.value.activation[scope],
+          ...stepData.value.activation_rate[scope],
           operands: operands ? null : []
         }
       }
@@ -165,8 +165,8 @@ const Activation = ({ stepData, completeStep }) => {
     stepData.setValue({
       ...stepData.value,
       key: "activation_rate",
-      activation: {
-        ...stepData.value.activation,
+      activation_rate: {
+        ...stepData.value.activation_rate,
         scope: newScope
       }
     });
@@ -183,10 +183,10 @@ const Activation = ({ stepData, completeStep }) => {
     stepData.setValue({
       ...stepData.value,
       key: "activation_rate",
-      activation: {
-        ...stepData.value.activation,
+      activation_rate: {
+        ...stepData.value.activation_rate,
         [scope]: {
-          ...stepData.value.activation[scope],
+          ...stepData.value.activation_rate[scope],
           filterType: newType
         }
       }
@@ -199,10 +199,10 @@ const Activation = ({ stepData, completeStep }) => {
     stepData.setValue({
       ...stepData.value,
       key: "activation_rate",
-      activation: {
-        ...stepData.value.activation,
+      activation_rate: {
+        ...stepData.value.activation_rate,
         [scope]: {
-          ...stepData.value.activation[scope],
+          ...stepData.value.activation_rate[scope],
           operands: newOperands
         }
       }
@@ -215,10 +215,10 @@ const Activation = ({ stepData, completeStep }) => {
     stepData.setValue({
       ...stepData.value,
       key: "activation_rate",
-      activation: {
-        ...stepData.value.activation,
+      activation_rate: {
+        ...stepData.value.activation_rate,
         [scope]: {
-          ...stepData.value.activation[scope],
+          ...stepData.value.activation_rate[scope],
           amount: parseInt(value)
         }
       }

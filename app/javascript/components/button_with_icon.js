@@ -10,6 +10,7 @@ export const VARIENTY_BUTTON = {
   primary: 'primary',
   second: 'second',
   danger: 'danger',
+  grey: 'grey',
 }
 
 const ButtonWithIcon = ({children, className, disabled, tooltip, icon, text, varienty, ...props}) => {
