@@ -193,8 +193,6 @@ module Query
     end
 
     def event_adoption_rate_over_time(profile_id, event_id, lookback, adoption_lookback)
-      # FIXME: merge this into app/services/query/events_over_time.rb
-      #
       # For each day over the previous `lookback` days, we count the number of users and groups that did the event
       # in the `adoption_lookback` days prior to that day. We then divide this by the number of users and groups
       # that did ANY event in the same period to get the adoption rate.
@@ -207,6 +205,12 @@ module Query
       # events on previous calendar days. Instead, we have a special case for the final bucket: it considers
       # data from the previous `adoption_lookback` calendar days AND data from today (this is what the
       # `in_sliding_window` predicate handles).
+      #
+      # FIXME: merge this into app/services/query/events_over_time.rb
+      #
+      # Ideally these calculations would be added to the app/services/query/events_over_time.rb query,
+      # however the days in the output are a superset of the days in the output of the events_over_time query
+      # (as it stands). MySQL doesn't support FULL OUTER JOINs and so it's awkward to incorporate this data.
 
       adoption_days = Array.new(lookback + adoption_lookback + 1) { |i| "SELECT #{i} days_ago" }
 
