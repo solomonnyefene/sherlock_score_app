@@ -72,11 +72,11 @@ export default class PreviewStatus extends React.Component {
     };
   }
 
-  getPayload() {
+  getPayload(newTraits) {
     const { alert = {}, stepData, alertTitle = {} } = this.props;
     const { nonFirstLoad } = this.state;
 
-    const {
+    let {
       channel: {
         value: {
           key: channel,
@@ -93,6 +93,10 @@ export default class PreviewStatus extends React.Component {
         },
       },
     } = stepData;
+
+    if (newTraits) {
+      display = newTraits;
+    }
 
     const scope = this.getScope();
     const display_traits = display[scope] ? map(display[scope], 'value') : null;
@@ -120,9 +124,9 @@ export default class PreviewStatus extends React.Component {
     );
   }
 
-  fetchPreview() {
+  fetchPreview(newTraits) {
     try {
-      const payload = this.getPayload();
+      const payload = this.getPayload(newTraits);
       return post(alertsPreviewPath(), payload);
     } catch (error) {
       return new Promise(() => {
@@ -131,7 +135,7 @@ export default class PreviewStatus extends React.Component {
     }
   }
 
-  async loadPreview() {
+  async loadPreview(newTraits) {
     const showPreview = this.hasPreview();
     this.setNonFirstLoad();
 
@@ -140,7 +144,7 @@ export default class PreviewStatus extends React.Component {
         ...state,
         isError: false
       }));
-      const [slackMessage = {}, err] = await to(this.fetchPreview());
+      const [slackMessage = {}, err] = await to(this.fetchPreview(newTraits));
       const hasError =
         !!err || (slackMessage.status && slackMessage.status === 400);
       if (hasError) {
@@ -244,10 +248,12 @@ export default class PreviewStatus extends React.Component {
     const newTraits = extend({}, value.display);
     newTraits[scope] = traits;
 
+    console.log('handleTraitsUpdate', traits, newTraits);
     setValue({
       ...value,
       display: newTraits,
     });
+    this.loadPreview(newTraits);
   }
 
   componentDidMount() {
