@@ -37,8 +37,7 @@ RSpec.describe '/app/products/:product_id/alerts' do
             event: 'visited site'
           }
         ]
-      }
-    )
+      })
   end
 
   let(:scope) { 'user' }
@@ -76,7 +75,8 @@ RSpec.describe '/app/products/:product_id/alerts' do
             ]
           },
           activation_filter: nil,
-          score_filter: nil
+          score_filter: nil,
+          display_traits: nil
         )
       end
     end
@@ -110,7 +110,8 @@ RSpec.describe '/app/products/:product_id/alerts' do
             ]
           },
           activation_filter: nil,
-          score_filter: nil
+          score_filter: nil,
+          display_traits: nil
         )
       end
     end
