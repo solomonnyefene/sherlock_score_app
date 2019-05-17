@@ -37,7 +37,7 @@ const STEPS = [
   },
 ];
 
-const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit = false, history }) => {
+const Details = ({ id, alert = { scope: 'user' }, scoresStore, saveAlert, deleteAlert, isEdit = false, history }) => {
   const notification = Notification.useNotification();
   const isNewAlert = id === 'new';
   const alertTitle = useInput(alert.name);
@@ -65,7 +65,7 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit =
 
   const anyStepIncomplete = some(stepProgress, step => !step.value);
   const saveDisabled = anyStepIncomplete || !alertTitle.value;
-  
+
   let saveError;
   if(anyStepIncomplete) {
     saveError = 'Finish all steps';
@@ -290,7 +290,7 @@ const Details = ({ id, alert = {}, scoresStore, saveAlert, deleteAlert, isEdit =
     }
     return isLive.value ? { text: 'Live', type: 'active' } : { text: 'Paused', type: 'inactive' }
   };
-  
+
   return (
     <Fragment>
       <PageHeader
