@@ -194,102 +194,70 @@ module Query
 
     def event_adoption_rate_over_time(profile_id, event_id, lookback, adoption_lookback)
       # FIXME: merge this into app/services/query/events_over_time.rb
-      # The reason it's here is because the cache tables do not necessarily have the same
-      # days_since_epoch entries. MySQL doesn't support FULL OUTER JOINs and so we can't
-      # join the tables to each other without additional hacks. Our strategy here
-      # is to materialize a table that has an entry for each of the lookback days, and then
-      # LEFT JOIN the cache tables on to that. This strategy only works for the case where
-      # you're calculating adoption rates over time for a single event. The query class
-      # supports multiple events, and has additional options which are tricky to
-      # incorporate here, hence why this is split out into a separate query.
       #
-      # Zero filling is also awkward when there are multiple join columns in the query,
-      # e.g. see how it's necessary to manually push down the profile_id filter into each
-      # subquery. For now, just build a special case query that selects adoption rate over
-      # time for a single event, and let the controller figure the rest out.
+      # For each day over the previous `lookback` days, we count the number of users and groups that did the event
+      # in the `adoption_lookback` days prior to that day. We then divide this by the number of users and groups
+      # that did ANY event in the same period to get the adoption rate.
       #
-      # For each event bucket, we count the number of users and groups that did the event in the previous
-      # `score.lookback` days. These are full calendar days too, so if it's Monday and the lookback is 3, we
-      # would count the number of users and groups that did the event on Friday, Saturday and Sunday.
-      # The CASE WHEN is there because the final bucket is a special case. With the scheme above, we would
-      # never be including data for today, because today's bucket would only count people on previous
-      # calendar days. Instead, we have a special case for the final bucket: it considers data from the
-      # previous `lookback` calendar days AND data from today. This matches the "active" users/groups
-      # calculation in the parent class.
-
-      start = today - lookback
-      lookback_days = Array.new(lookback + 1) { |i| "SELECT #{start + i} days_since_epoch" }
+      # The `adoption_lookback` is a sliding window that refers to full previous calendar days, so if one of the
+      # buckets represents Monday and the `adoption_lookback` is 3 we would count the number of users and groups
+      # that did the event on Friday, Saturday and Sunday. To do this in SQL we cross join to an ephemeral table
+      # (`adoption_days`). The CASE WHEN is there because the final bucket (today) is a special case. With the
+      # scheme above, we would never be including data for today, because today's bucket would only consider
+      # events on previous calendar days. Instead, we have a special case for the final bucket: it considers
+      # data from the previous `adoption_lookback` calendar days AND data from today (this is what the
+      # `in_sliding_window` predicate handles).
 
       adoption_days = Array.new(lookback + adoption_lookback + 1) { |i| "SELECT #{i} days_ago" }
 
+      in_sliding_window = %(
+        (
+          (days_ago = 0 AND days_since_epoch = ?) OR
+          (? - days_since_epoch - days_ago BETWEEN 1 AND ?)
+        )
+      )
+
       @connection.query(%[
         SELECT
-          #{today} - days_since_epoch days_ago,
-          IFNULL(user_adoption, 0) user_adoption,
-          IFNULL(group_adoption, 0) group_adoption,
-          IFNULL(users.active_count, 0) active_users,
-          IFNULL(groups.active_count, 0) active_groups,
-          IFNULL(user_adoption / users.active_count, 0.0) user_adoption_rate,
-          IFNULL(group_adoption / groups.active_count, 0.0) group_adoption_rate
-        FROM (#{lookback_days.join(' UNION ALL ')}) lookback_days
-        LEFT JOIN (
+          calculations_over_time.*,
+          IFNULL(user_adoption / active_users, 0.0) user_adoption_rate,
+          IFNULL(group_adoption / active_groups, 0.0) group_adoption_rate
+        FROM (
           SELECT
-            ? - days_ago AS days_since_epoch,
-            COUNT(
-              DISTINCT
-              CASE
-                WHEN (days_ago = 0 AND days_since_epoch = ?) OR (? - days_since_epoch - days_ago BETWEEN 1 AND ?)
-                THEN user_id
-              END
-            ) user_adoption,
-            COUNT(
-              DISTINCT
-              CASE
-                WHEN (days_ago = 0 AND days_since_epoch = ?) OR (? - days_since_epoch - days_ago BETWEEN 1 AND ?)
-                THEN group_id
-              END
-            ) group_adoption
+            days_ago,
+            COUNT(DISTINCT CASE WHEN #{in_sliding_window} AND event_id = ? THEN user_id END) user_adoption,
+            COUNT(DISTINCT CASE WHEN #{in_sliding_window} AND event_id = ? THEN group_id END) group_adoption,
+            COUNT(DISTINCT CASE WHEN #{in_sliding_window} THEN user_id END) active_users,
+            COUNT(DISTINCT CASE WHEN #{in_sliding_window} THEN group_id END) active_groups
           FROM (#{adoption_days.join(' UNION ALL ')}) adoption_days
           INNER JOIN (
             SELECT
               days_since_epoch,
+              event_id,
               user_id,
               group_id
             FROM user_event_counts_by_day
             INNER JOIN profile_users USING (user_id)
             LEFT JOIN user_groups USING (user_id)
             WHERE profile_id = ?
-              AND event_id = ?
               AND user_id NOT IN (#{blacklisted_users})
               AND (group_id IS NULL OR group_id NOT IN (#{blacklisted_groups}))
           ) users_and_groups_by_event ON ? - days_since_epoch - days_ago BETWEEN 0 AND ?
           GROUP BY 1
-        ) event_adoption USING (days_since_epoch)
-        LEFT JOIN (
-          SELECT
-            days_since_epoch,
-            COUNT(DISTINCT group_id) active_count
-          FROM group_calculations_over_time
-          WHERE profile_id = ?
-            AND active = 1
-            AND group_id NOT IN (#{blacklisted_groups})
-          GROUP BY 1
-        ) groups USING (days_since_epoch)
-        LEFT JOIN (
-          SELECT
-            days_since_epoch,
-            COUNT(DISTINCT user_id) active_count
-          FROM user_calculations_over_time
-          LEFT JOIN user_groups USING (user_id)
-          WHERE profile_id = ?
-            AND active = 1
-            AND user_id NOT IN (#{blacklisted_users})
-            AND (group_id IS NULL OR group_id NOT IN (#{blacklisted_groups}))
-          GROUP BY 1
-        ) users USING (days_since_epoch)
+        ) calculations_over_time
         ORDER BY 1
-      ], today, today, today, adoption_lookback, today, today, adoption_lookback,
-        profile_id, event_id, today, adoption_lookback, profile_id, profile_id).to_a
+
+      ], today, today, adoption_lookback, event_id, today, today, adoption_lookback, event_id,
+        today, today, adoption_lookback, today, today, adoption_lookback,
+        profile_id, today, adoption_lookback).map do |row|
+
+        # The client returns a BigDecimal which is rendered as a string when serializing to JSON.
+        # Just convert to a float here, as we will eventually render a percentage with one or zero
+        # decimal places; we don't care about precision
+        row['user_adoption_rate'] = row['user_adoption_rate'].to_f
+        row['group_adoption_rate'] = row['group_adoption_rate'].to_f
+        row
+      end
     end
   end
 end
