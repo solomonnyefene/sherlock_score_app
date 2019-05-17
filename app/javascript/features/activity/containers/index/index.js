@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { observer } from 'mobx-react';
 import { injectStores } from "lib/stores";
 import { withRouter } from "react-router-dom";
 import { noop } from "lodash";
@@ -7,6 +8,7 @@ import numeral from "numeral";
 import graph from "./graph";
 import GraphBar from "./graph_bar";
 import Stats from '../../components/show/stats';
+import isNil from 'lodash/isNil';
 
 import GlobalSearch from "features/global_search/containers/index";
 import PageTitle from "components/page_title";
@@ -17,7 +19,9 @@ import GroupButton from "components/group_button";
 import Select from "components/core/select";
 import Index from "features/activity/components/index/index";
 import styles from "./index.scss";
-import TableScoped from '../../components/show/table_scoped'
+import TableScoped from '../../components/show/table_scoped';
+import lookup from 'decorators/simple_lookup';
+import { activityDetailPath } from 'features/activity/routes/helpers';
 
 const LOOKBACK_OPTIONS = [
   { name: "Today", key: 0 },
@@ -38,8 +42,25 @@ const stores = {
   scoresStore: "scoresStore"
 };
 
-@withRouter
+const path = ({ id = 3, lookback, scoresStore }) => {
+  debugger
+  const defaultLookback = scoresStore.currentScore.lookback;
+  const finalLookback = isNil(lookback) ? defaultLookback : lookback;
+
+  return activityDetailPath({
+    id,
+    lookback: finalLookback
+  });
+};
+
+const shouldUpdate = (prevProps, props) => (
+  prevProps.id !== props.id
+  || prevProps.lookback !== props.lookback
+  || prevProps.currentScore.id !== props.currentScore.id
+);
 @injectStores(stores)
+@observer
+@lookup({ path, shouldUpdate })
 export default class ActivityIndexContainer extends React.Component {
   state = {
     scope: "scored",
@@ -166,7 +187,7 @@ export default class ActivityIndexContainer extends React.Component {
           title={<PageTitle value={`${name} profile`} />}
           actions={this.getHeaderActions()}
         />
-        <div className={styles.container}>
+        {/* <div className={styles.container}>
           <div className={styles.header}>
             <div className={styles.left}>
               <TitleSelector />
@@ -217,7 +238,11 @@ export default class ActivityIndexContainer extends React.Component {
               </div>
             </div>
           </div>
-        </div>
+        </div> */}
+
+
+
+
         {/* <div className={styles.container}>
           <div className={styles.tableContainer}>
             <h1 className={styles.selectContainer}>
