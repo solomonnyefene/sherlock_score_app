@@ -132,12 +132,9 @@ const Details = ({ id, alert = { scope: 'user' }, scoresStore, saveAlert, delete
     return isValid(schemaValidate, _frequency);
   }
 
-  const normalizeTraits = (traits) => {
-    const {
-      scope: alertScope,
-    } = alert;
-
-    const scope = alertScope === 'account' ? 'group' : alertScope;
+  const normalizeTraits = (trigger, traits) => {
+    let scope = trigger[trigger.key].scope.value || alert.scope || 'user';
+    scope = scope === 'account' ? 'group' : scope;
 
     const display_traits = traits.display[scope]
       ? map(traits.display[scope], 'value')
@@ -172,10 +169,10 @@ const Details = ({ id, alert = { scope: 'user' }, scoresStore, saveAlert, delete
     try {
       const alertToSave = {
         ...normalizeDefault(toggleLive),
-        ...normalizeTraits(steps.traits.value),
         ...normalizeChannel(steps.channel.value),
         ...normalizeTrigger(steps.trigger.value),
         ...normalizeFrequency(steps.frequency.value),
+        ...normalizeTraits(steps.trigger.value, steps.traits.value),
       };
 
       return saveAlert(alertToSave, isNewAlert || isNil(toggleLive))
