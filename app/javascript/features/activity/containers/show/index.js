@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { observer } from 'mobx-react';
+import { observer } from "mobx-react";
 import { injectStores } from "lib/stores";
 import { withRouter } from "react-router-dom";
 import { noop } from "lodash";
@@ -7,8 +7,8 @@ import Kpi from "features/dashboard/components/kpi";
 import numeral from "numeral";
 import graph from "./graph";
 import GraphBar from "./graph_bar";
-import Stats from '../../components/show/stats';
-import isNil from 'lodash/isNil';
+import Stats from "../../components/show/stats";
+import isNil from "lodash/isNil";
 
 import GlobalSearch from "features/global_search/containers/index";
 import PageTitle from "components/page_title";
@@ -19,9 +19,9 @@ import GroupButton from "components/group_button";
 import Select from "components/core/select";
 import Index from "features/activity/components/index/index";
 import styles from "./index.scss";
-import TableScoped from '../../components/show/table_scoped';
-import lookup from 'decorators/simple_lookup';
-import { activityDetailPath } from 'features/activity/routes/helpers';
+import TableScoped from "../../components/show/table_scoped";
+import lookup from "decorators/simple_lookup";
+import { activityDetailPath } from "features/activity/routes/helpers";
 
 const LOOKBACK_OPTIONS = [
   { name: "Today", key: 0 },
@@ -30,6 +30,20 @@ const LOOKBACK_OPTIONS = [
   { name: "Last 30 days", key: 30 },
   { name: "Last 90 days", key: 90 },
   { name: "Ever", key: -1 }
+];
+
+const GROUP = "group";
+const USERS = "users";
+
+const graphsBarTitle = currentScope => [
+  {
+    name: currentScope === GROUP ? "Accounts over time" : "Users over time",
+    key: "scope"
+  },
+  {
+    name: "Events over time",
+    key: "event"
+  }
 ];
 
 const SCOPE_OPTIONS = [
@@ -52,11 +66,46 @@ const path = ({ id = 3, lookback, scoresStore }) => {
   });
 };
 
-const shouldUpdate = (prevProps, props) => (
-  prevProps.id !== props.id
-  || prevProps.lookback !== props.lookback
-  || prevProps.currentScore.id !== props.currentScore.id
-);
+const shouldUpdate = (prevProps, props) =>
+  prevProps.id !== props.id ||
+  prevProps.lookback !== props.lookback ||
+  prevProps.currentScore.id !== props.currentScore.id;
+
+const markeDetails = (scope, lookup) => {
+  if (lookup) {
+    const isGroup = scope === GROUP;
+    return {
+      [scope]: {
+        count: isGroup ? lookup.group_count : lookup.user_count,
+        avgTimes: isGroup
+          ? lookup.avg_times_per_group
+          : lookup.avg_times_per_user,
+        avgScore: isGroup ? lookup.avg_group_score : lookup.avg_user_score,
+        overTime: isGroup ? lookup.groups_over_time : lookup.users_over_time,
+        eventsOverTime: lookup[`events_over_time`],
+        adoptionRateOverTime: (lookup["adoption_rate_over_time"] || []).map(
+          adoption => ({
+            daysAgo: adoption.days_ago,
+            adoption: isGroup
+              ? adoption.group_adoption
+              : adoption.user_adoption,
+            adoptionRate: isGroup
+              ? adoption.group_adoption_rate
+              : adoption.user_adoption_rate,
+            active: isGroup ? adoption.active_groups : adoption.active_users,
+            top: isGroup ? adoption.top_groups : adoption.top_users
+          })
+        )
+      }
+    };
+  }
+};
+
+const parseToDetails = lookup => ({
+  ...markeDetails(GROUP, lookup),
+  ...markeDetails(USERS, lookup)
+});
+
 @injectStores(stores)
 @observer
 @lookup({ path, shouldUpdate })
@@ -64,7 +113,11 @@ export default class ActivityIndexContainer extends React.Component {
   state = {
     scope: "scored",
     lookbackSelected: LOOKBACK_OPTIONS[0].name,
-    lookback: 7
+    lookback: 7,
+    currentScope: GROUP,
+    dataGraphBar: [],
+    titleGraphBar: graphsBarTitle(GROUP)[0].key,
+    details: undefined
   };
 
   getHeaderActions = () => {
@@ -100,6 +153,23 @@ export default class ActivityIndexContainer extends React.Component {
     this.setState({ scope: key });
   };
 
+  shouldComponentUpdate(nextProps) {
+    return !!nextProps.lookup;
+  }
+
+  componentDidUpdate() {
+    const { lookup } = this.props;
+    const { details, currentScope } = this.state;
+
+    if (!details) {
+      const _details = parseToDetails(lookup);
+      this.setState({
+        details: _details,
+        dataGraphBar: _details[currentScope].overTime
+      });
+    }
+  }
+
   render() {
     const {
       scoresStore: {
@@ -108,7 +178,13 @@ export default class ActivityIndexContainer extends React.Component {
       }
     } = this.props;
 
-    const { lookbackSelected } = this.state;
+    const {
+      lookbackSelected,
+      details = {},
+      currentScope,
+      dataGraphBar,
+      titleGraphBar
+    } = this.state;
 
     const eventsMock = [
       { name: "Viewed account tab", key: 0 },
@@ -121,20 +197,14 @@ export default class ActivityIndexContainer extends React.Component {
       { name: "Viewd user tab", key: 7 }
     ];
 
-    const nameMock = "Viewed account tab";
-
-    const TitleSelector = () =>
-      eventsMock.length > 1 ? (
-        <Selector
-          valueClass={styles.selectorValue}
-          options={eventsMock}
-          onChange={noop}
-          value={eventsMock[0].key}
-        />
-      ) : (
-        <h4>{nameMock}</h4>
-      );
-
+    const TitleSelector = () => (
+      <Selector
+        valueClass={styles.selectorValue}
+        options={eventsMock}
+        onChange={noop}
+        value={eventsMock[0].key}
+      />
+    );
     const metric = numeral(1636).format("0.0a");
     const kpi = {
       title: "Total product score",
@@ -147,22 +217,24 @@ export default class ActivityIndexContainer extends React.Component {
       formatter: val => (val < 1000 ? val : numeral(val).format("0.00a"))
     };
 
-    const graphsTitleMock = [
-      { name: "Viewed account tab", key: 0 },
-      { name: "Viewd user tab", key: 1 }
-    ];
+    const changeDataBar = value => {
+      this.setState({
+        titleGraphBar: value,
+        dataGraphBar:
+          value === "scope"
+            ? details[currentScope].overTime
+            : details[currentScope].eventsOverTime
+      });
+    };
 
-    const GraphBarTitleSelector = () =>
-      graphsTitleMock.length > 1 ? (
-        <Selector
-          valueClass={styles.selectorValue}
-          options={graphsTitleMock}
-          onChange={noop}
-          value={graphsTitleMock[0].key}
-        />
-      ) : (
-        <h4>{nameMock}</h4>
-      );
+    const GraphBarTitleSelector = () => (
+      <Selector
+        valueClass={styles.selectorValue}
+        options={graphsBarTitle(currentScope)}
+        onChange={changeDataBar}
+        value={titleGraphBar}
+      />
+    );
 
     const GraphBarTitle = () => (
       <React.Fragment>
@@ -194,14 +266,19 @@ export default class ActivityIndexContainer extends React.Component {
             <div className={styles.right}>
               <div>
                 <GroupButton
+                  onClick={value =>
+                    this.setState({
+                      currentScope: value
+                    })
+                  }
                   buttons={[
                     {
                       title: "Account",
-                      value: "asdasd"
+                      value: GROUP
                     },
                     {
                       title: "Users",
-                      value: "qweqwe"
+                      value: USERS
                     }
                   ]}
                 />
@@ -223,47 +300,30 @@ export default class ActivityIndexContainer extends React.Component {
               <Kpi modal kpis={[kpi]} activeKpi={0} />
             </div>
             <div>
-              <Stats segment={394} />
+              <Stats segment={394} lookup={details[currentScope]} />
             </div>
             <div>
-              <GraphBar titleComponent={<GraphBarTitle />} />
+              <GraphBar
+                titleComponent={<GraphBarTitle />}
+                data={dataGraphBar}
+              />
             </div>
             <div className={styles.tables}>
               <div>
-                <TableScoped />
+                <TableScoped
+                  title="Top accounts by events"
+                  subtitle="Accounts that did this event the most times"
+                />
               </div>
               <div>
-                <TableScoped />
+                <TableScoped
+                  title="Top accounts by score"
+                  subtitle="Accounts that did this event at least 1 time with the highest score"
+                />
               </div>
             </div>
           </div>
         </div>
-
-
-
-
-        {/* <div className={styles.container}>
-          <div className={styles.tableContainer}>
-            <h1 className={styles.selectContainer}>
-              <div className={styles.select}>
-                <Select
-                  options={LOOKBACK_OPTIONS}
-                  value={this.state.lookback}
-                  onChange={this.onLookbackChange}
-                />
-              </div>
-              <Select
-                options={SCOPE_OPTIONS}
-                value={this.state.scope}
-                onChange={this.onScopeChange}
-              />
-            </h1>
-            <Index
-              scope={this.state.scope}
-              lookback={this.state.lookback}
-            />
-          </div>
-        </div> */}
       </div>
     );
   }

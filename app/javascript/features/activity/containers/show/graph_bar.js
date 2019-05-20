@@ -3,7 +3,6 @@ import classnames from "classnames";
 import {
   BarChart,
   Bar,
-  Legend,
   ResponsiveContainer,
   XAxis,
   YAxis,
@@ -11,6 +10,8 @@ import {
   CartesianGrid
 } from "recharts";
 import styles from "./graph_bar.scss";
+import moment from "moment";
+moment.locale();
 
 export default class Kpi extends React.Component {
   handleChangeActiveKpi(activeKpi) {
@@ -18,126 +19,8 @@ export default class Kpi extends React.Component {
   }
 
   render() {
-    const { className, modal, titleComponent } = this.props;
+    const { className, modal, titleComponent, data } = this.props;
 
-    const data = [
-      {
-        name: "Jan 2",
-        account: 10
-      },
-      {
-        name: "Jan 3",
-        account: 50
-      },
-      {
-        name: "Jan 4",
-        account: 90
-      },
-      {
-        name: "Jan 5",
-        account: 70
-      },
-      {
-        name: "Jan 6",
-        account: 30
-      },
-      {
-        name: "Jan 7",
-        account: 60
-      },
-      {
-        name: "Jan 8",
-        account: 10
-      },
-      {
-        name: "Jan 9",
-        account: 50
-      },
-      {
-        name: "Jan 10",
-        account: 90
-      },
-      {
-        name: "Jan 11",
-        account: 70
-      },
-      {
-        name: "Jan 12",
-        account: 30
-      },
-      {
-        name: "Jan 13",
-        account: 60
-      },
-      {
-        name: "Jan 14",
-        account: 10
-      },
-      {
-        name: "Jan 15",
-        account: 50
-      },
-      {
-        name: "Jan 16",
-        account: 90
-      },
-      {
-        name: "Jan 17",
-        account: 70
-      },
-      {
-        name: "Jan 18",
-        account: 30
-      },
-      {
-        name: "Jan 19",
-        account: 60
-      },
-      {
-        name: "Jan 20",
-        account: 10
-      },
-      {
-        name: "Jan 21",
-        account: 50
-      },
-      {
-        name: "Jan 22",
-        account: 90
-      },
-      {
-        name: "Jan 23",
-        account: 70
-      },
-      {
-        name: "Jan 24",
-        account: 30
-      },
-      {
-        name: "Jan 25",
-        account: 60
-      },
-      {
-        name: "Jan 26",
-        account: 20
-      },
-      {
-        name: "Jan 27",
-        account: 70
-      },
-      {
-        name: "Jan 28",
-        account: 30
-      },
-      {
-        name: "Jan 29",
-        account: 90
-      },
-      {
-        name: "Jan 30",
-        account: 100
-      }
-    ];
     const chartMargins = modal
       ? { top: 5, right: 50, left: 20, bottom: 5 }
       : {};
@@ -148,40 +31,54 @@ export default class Kpi extends React.Component {
       }
       const [
         {
-          payload: { name, account }
+          payload: { days_ago, count }
         }
       ] = props.payload;
 
       return (
         <div className={styles.tootip}>
-          <h6>{name}</h6>
-          <p>{account} accounts</p>
+          <h6>{days_ago}</h6>
+          <p>{count} accounts</p>
         </div>
       );
     };
+    const parseData = _item => {
+      const days_ago = moment(new Date())
+        .subtract(_item.days_ago, "days")
+        .format("MMM DD");
+      return {
+        ..._item,
+        days_ago
+      };
+    };
 
     return (
-      <div
-        className={classnames(
-          styles.container,
-          className
-        )}
-      >
-        <div className={styles.title}>
-            {titleComponent || ''}
-        </div>
+      <div className={classnames(styles.container, className)}>
+        <div className={styles.title}>{titleComponent || ""}</div>
         {data && (
           <div className={styles.graph}>
             <ResponsiveContainer
               width="100%"
               height={parseInt(styles.graphHeight) * (modal ? 2 : 1)}
             >
-              <BarChart height={300} data={data} margin={chartMargins}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="name" />
-                <YAxis />
+              <BarChart
+                height={300}
+                data={data.map(parseData).reverse()}
+                margin={chartMargins}
+              >
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  vertical={false}
+                  axisLine={false}
+                />
+                <XAxis
+                  dataKey="days_ago"
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <YAxis axisLine={false} tickLine={false} />
                 <Tooltip content={CustomTooltip} />
-                <Bar dataKey="account" fill="#053692" />
+                <Bar dataKey="count" fill="#053692" />
               </BarChart>
             </ResponsiveContainer>
           </div>

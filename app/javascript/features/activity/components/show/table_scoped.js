@@ -35,11 +35,11 @@ export default class ScopedList extends React.Component {
   };
 
   render() {
-    const { className } = this.props;
+    const { className, title, subtitle } = this.props;
     const views = [
       {
-        title: "Top accounts by events",
-        subtitle: "Accounts that did this event the most times",
+        title,
+        subtitle,
         columns: [
           {
             id: "company",

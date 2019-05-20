@@ -23,7 +23,6 @@ $graphMargin: 30;
       ($graphHeight + $graphMargin) * 1px
     ) [description] auto [expand] 30px;
 }
-
 .containerExpanded {
   grid-template-rows: [title] 40px [metric] auto [graph] (
       ($graphHeight + $graphMargin) * 2px
@@ -31,10 +30,6 @@ $graphMargin: 30;
 
   .graph {
     margin-top: 20px;
-  }
-
-  & text {
-    fill: $lightTextColor;
   }
 }
 
@@ -63,6 +58,10 @@ $graphMargin: 30;
 
   & svg {
     overflow: visible;
+  }
+
+  & text {
+    fill: $lightTextColor;
   }
 }
 
@@ -119,7 +118,7 @@ $graphMargin: 30;
   }
 
   > p {
-      font-size: 14px;
-      font-weight: 400;
+    font-size: 14px;
+    font-weight: 400;
   }
 }
