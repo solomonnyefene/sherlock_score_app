@@ -100,8 +100,7 @@ module App
       else
         formatter = Alerts::SlackFormatter.new(alert, ENV['APP_ROOT'])
 
-        subjects = alert.scope == 'user' ? EXAMPLE_USERS : EXAMPLE_ACCOUNTS
-
+        subjects = get_subjects(alert)
         messages = formatter.format_messages(subjects)
 
         render json: { message: messages.first }, status: :ok
@@ -146,7 +145,7 @@ module App
         :frequency,
         :scope,
         :new_user_action,
-        :display_traits => []
+        display_traits: []
       )
 
       FILTER_FIELDS.each do |field|
@@ -165,6 +164,36 @@ module App
         # the first (with this particular configuration)
         refreshed_at: nil
       )
+    end
+
+    def get_subjects(alert)
+      subjects = nil
+      alert.id = params[:id]
+      alert.product.query_connection do |connection|
+        klasses = {
+          daily: Alerts::DailyFrequency,
+          realtime: Alerts::RealtimeFrequency
+        }
+
+        begin
+          ids = klasses[alert.frequency.intern].new(alert, connection, 7.days.ago).subjects
+        rescue NoMethodError
+          raise "unsupported frequency: #{alert.frequency.inspect}"
+        end
+
+        return example_subjects(alert.scope) if ids.empty?
+
+        subjects = Alerts::Query.new(
+          alert: alert,
+          connection: connection,
+          ids: ids
+        ).run
+      end
+      subjects
+    end
+
+    def example_subjects(scope)
+      scope == 'user' ? EXAMPLE_USERS : EXAMPLE_ACCOUNTS
     end
   end
 end
