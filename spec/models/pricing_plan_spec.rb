@@ -24,7 +24,7 @@ RSpec.describe PricingPlan, type: :model do
       expect(pricing_plan.errors[:amount_in_cents]).to include('must be an Integer')
     end
 
-    it { should validate_uniqueness_of(:amount).scoped_to(:interval) }
+    it { should validate_uniqueness_of(:amount_in_cents).scoped_to(:interval) }
   end
 
   describe '#interval' do
