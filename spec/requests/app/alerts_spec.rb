@@ -239,7 +239,7 @@ RSpec.describe '/app/products/:product_id/alerts' do
         let(:scope) { 'user' }
 
         it 'renders' do
-          post "#{prefix}/alerts/preview", params: params
+          post "#{prefix}/alerts/preview", params: params.merge(display_traits: %w[score email group_name segments])
 
           expect(response.status).to eq 200
 
@@ -253,7 +253,8 @@ RSpec.describe '/app/products/:product_id/alerts' do
                   text: [
                     '*User score:* 23.5 (⬆︎11.1 vs 7d ago)',
                     '*Email address:* abc@example.com',
-                    "*Account name:* <#{app_root}/scores/#{score.id}/accounts/2|Example account>"
+                    "*Account name:* <#{app_root}/scores/#{score.id}/accounts/2|Example account>",
+                    "*Segments:* My Custom Segment"
                   ].join("\n"),
                   mrkdwn: true,
                   mrkdwn_in: %w[text]

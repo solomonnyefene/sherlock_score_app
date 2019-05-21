@@ -181,7 +181,7 @@ module App
           raise "unsupported frequency: #{alert.frequency.inspect}"
         end
 
-        return example_subjects(alert.scope) if ids.empty?
+        return example_subjects(alert) if ids.empty?
 
         subjects = Alerts::Query.new(
           alert: alert,
@@ -192,8 +192,16 @@ module App
       subjects
     end
 
-    def example_subjects(scope)
-      scope == 'user' ? EXAMPLE_USERS : EXAMPLE_ACCOUNTS
+    def example_subjects(alert)
+      if alert.scope == 'user'
+        segments = alert.score.segments.user.last(2).map(&:id).join(',')
+        EXAMPLE_USERS.map do |user|
+          user[:segments] = segments
+          user
+        end
+      else
+        EXAMPLE_ACCOUNTS
+      end
     end
   end
 end
