@@ -12,7 +12,7 @@ import SlackPreviewText from './slack_preview_text';
 const renderMd = text => text
   .replace(/<([^\|]*)\|([^>]*)>/g, (_, href, title) => `<a>${title}</a>`)
   .replace(/\*([^\*]*)\*/g, (_, title) => `<strong>${title}</strong>`)
-  // .replace(/\_([^\_]*)\_/g, (_, title) => `<i>${title}</i>`)
+  .replace(/\b_([^\_]*)_\b/g, (_, title) => `<i>${title}</i>`)
   .replace(/\n/g, '<br />');
 
 const BotLabel = ({ isBot, className }) =>
@@ -146,7 +146,7 @@ export default ({ message, className, traits, isEdit, displayTraits, onChangeTra
       <img className={styles.attachmentThumb} src={attachment.thumb_url} />
     );
   };
-  
+
   const renderAttachments = () => {
     if (!message.attachments) {
       return;
