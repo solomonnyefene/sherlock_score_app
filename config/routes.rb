@@ -78,6 +78,8 @@ Rails.application.routes.draw do
       end
     end
 
+    resources :plans, only: :index
+
     resources :scores, only: %i[show create update destroy] do
       resources :accounts, only: %i[index show] do
         resources :users, only: :index
@@ -108,8 +110,6 @@ Rails.application.routes.draw do
       get '/users-segments', to: 'users#segments'
       get '/traits/:trait(/:query)', to: 'traits#search', constraints: { query: %r{[^/]+} }
     end
-
-    resources :plans, only: :index
   end
 
   # TODO: Remove or move into app namespace
