@@ -1,15 +1,14 @@
 import React, { useState } from "react";
 import { observer } from "mobx-react";
 import { injectStores } from "lib/stores";
-import { withRouter } from "react-router-dom";
-import { noop } from "lodash";
+import TitleSelector from "./title_selector";
 import Kpi from "features/dashboard/components/kpi";
 import numeral from "numeral";
 import graph from "./graph";
 import GraphBar from "./graph_bar";
 import Stats from "../../components/show/stats";
 import isNil from "lodash/isNil";
-
+import { withRouter } from "react-router-dom";
 import GlobalSearch from "features/global_search/containers/index";
 import PageTitle from "components/page_title";
 import PageHeader from "components/page_header";
@@ -22,14 +21,15 @@ import styles from "./index.scss";
 import TableScoped from "../../components/show/table_scoped";
 import lookup from "decorators/simple_lookup";
 import { activityDetailPath } from "features/activity/routes/helpers";
+import useFetch from "util/hooks/use_fecth";
 
 const LOOKBACK_OPTIONS = [
-  { name: "Today", key: 0 },
-  { name: "Yesterday", key: 1 },
-  { name: "Last 7 days", key: 7 },
-  { name: "Last 30 days", key: 30 },
-  { name: "Last 90 days", key: 90 },
-  { name: "Ever", key: -1 }
+  { name: "Today", short: "today", key: 0 },
+  { name: "Yesterday", short: "yesterday", key: 1 },
+  { name: "Last 7 days", short: "7-days", key: 7 },
+  { name: "Last 30 days", short: "30-days", key: 30 },
+  { name: "Last 90 days", short: "90-days", key: 90 },
+  { name: "Ever", short: "ever", key: -1 }
 ];
 
 const GROUP = "group";
@@ -56,7 +56,7 @@ const stores = {
   scoresStore: "scoresStore"
 };
 
-const path = ({ id = 3, lookback, scoresStore }) => {
+const path = ({ id, lookback, scoresStore }) => {
   const defaultLookback = scoresStore.currentScore.lookback;
   const finalLookback = isNil(lookback) ? defaultLookback : lookback;
 
@@ -108,11 +108,12 @@ const parseToDetails = lookup => ({
 
 @injectStores(stores)
 @observer
+@withRouter
 @lookup({ path, shouldUpdate })
 export default class ActivityIndexContainer extends React.Component {
   state = {
     scope: "scored",
-    lookbackSelected: LOOKBACK_OPTIONS[0].name,
+    lookbackSelected: LOOKBACK_OPTIONS[3],
     lookback: 7,
     currentScope: GROUP,
     dataGraphBar: [],
@@ -175,7 +176,9 @@ export default class ActivityIndexContainer extends React.Component {
       scoresStore: {
         currentScoreId,
         currentScore: { name }
-      }
+      },
+      match,
+      history,
     } = this.props;
 
     const {
@@ -186,28 +189,9 @@ export default class ActivityIndexContainer extends React.Component {
       titleGraphBar
     } = this.state;
 
-    const eventsMock = [
-      { name: "Viewed account tab", key: 0 },
-      { name: "Viewd user tab", key: 1 },
-      { name: "Viewed account tab", key: 2 },
-      { name: "Viewd user tab", key: 3 },
-      { name: "Viewed account tab", key: 4 },
-      { name: "Viewd user tab", key: 5 },
-      { name: "Viewed account tab", key: 6 },
-      { name: "Viewd user tab", key: 7 }
-    ];
-
-    const TitleSelector = () => (
-      <Selector
-        valueClass={styles.selectorValue}
-        options={eventsMock}
-        onChange={noop}
-        value={eventsMock[0].key}
-      />
-    );
     const metric = numeral(1636).format("0.0a");
     const kpi = {
-      title: "Total product score",
+      title: `Adoption rate ${lookbackSelected.short}`,
       icon: "equals",
       metric,
       current: 1636,
@@ -244,7 +228,7 @@ export default class ActivityIndexContainer extends React.Component {
             fontSize: 14,
             fontWeight: 400
           }}
-          children={lookbackSelected}
+          children={lookbackSelected.name}
         />
       </React.Fragment>
     );
@@ -261,7 +245,12 @@ export default class ActivityIndexContainer extends React.Component {
         <div className={styles.container}>
           <div className={styles.header}>
             <div className={styles.left}>
-              <TitleSelector />
+              <TitleSelector
+                onChange={id =>
+                  history.push(`/scores/${currentScoreId}/activity/${id}`)
+                }
+                lookback={match.params.id}
+              />
             </div>
             <div className={styles.right}>
               <div>
@@ -286,9 +275,10 @@ export default class ActivityIndexContainer extends React.Component {
               <div>
                 <Select
                   options={LOOKBACK_OPTIONS}
-                  onChange={({ name }) =>
+                  value={lookbackSelected.key}
+                  onChange={value =>
                     this.setState({
-                      lookbackSelected: name
+                      lookbackSelected: value
                     })
                   }
                 />
@@ -297,7 +287,14 @@ export default class ActivityIndexContainer extends React.Component {
           </div>
           <div className={styles.body}>
             <div>
-              <Kpi modal kpis={[kpi]} activeKpi={0} />
+              <Kpi
+                modal
+                color="#053692"
+                kpis={[kpi]}
+                activeKpi={0}
+                labelCondition="The adoption rate for a given event is calculated based on your score profile time range. Meaning events triggered in 1, 7, 30 or 90 days before a given date will count."
+                condition={() => lookbackSelected.key}
+              />
             </div>
             <div>
               <Stats segment={394} lookup={details[currentScope]} />
