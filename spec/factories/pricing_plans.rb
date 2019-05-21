@@ -5,6 +5,6 @@ FactoryBot.define do
     plan
     stripe_plan_id { 'stripe_plan_id' }
     interval { 'monthly' }
-    amount { 10_000 }
+    amount_in_cents { 10_000 }
   end
 end
