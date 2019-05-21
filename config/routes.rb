@@ -23,28 +23,28 @@ Rails.application.routes.draw do
 
   # TODO: Remove or move into app namespace
   resources :accounts, only: :index, defaults: { format: :json } do
-    resource :customer, only: [:create, :update]
-    resource :subscription, only: [:create, :update, :destroy]
-    resources :accounts_users, only: [:create, :index]
+    resource :customer, only: %i[create update]
+    resource :subscription, only: %i[create update destroy]
+    resources :accounts_users, only: %i[create index]
     put 'accounts_users', to: 'accounts_users#update', member: true
     delete 'accounts_users', to: 'accounts_users#destroy', member: true
     resources :invoices, only: :index
   end
 
   # TODO: Remove or move into app namespace
-  resources :products, only: [:index, :update], defaults: { format: :json } do
+  resources :products, only: %i[index update], defaults: { format: :json } do
     get 'slack_channels', to: 'connection_authorizations#slack_channels', member: true
-    resources :connection_authorizations, only: [:index, :show, :create], defaults: { format: :json }
+    resources :connection_authorizations, only: %i[index show create], defaults: { format: :json }
     resources :traits, only: :index
     resources :events, only: :index
 
-    resources :scores, except: [:new, :edit, :destroy], defaults: { format: :json } do
+    resources :scores, except: %i[new edit destroy], defaults: { format: :json } do
       resources :connection_authorizations, only: :show, defaults: { format: :json } do
         patch 'mapping', to: 'connection_authorizations#update_mapping', member: true
-        resources :connections, only: [:create, :update], defaults: { format: :json }
+        resources :connections, only: %i[create update], defaults: { format: :json }
       end
     end
-    resources :segments, except: [:new, :edit], defaults: { format: :json }
+    resources :segments, except: %i[new edit], defaults: { format: :json }
 
     resource :usage, only: :show, defaults: { format: :json }
   end
@@ -78,14 +78,14 @@ Rails.application.routes.draw do
       end
     end
 
-    resources :scores, only: [:show, :create, :update, :destroy] do
-      resources :accounts, only: [:index, :show] do
+    resources :scores, only: %i[show create update destroy] do
+      resources :accounts, only: %i[index show] do
         resources :users, only: :index
-        resources :events, only: [:index, :show]
+        resources :events, only: %i[index show]
       end
 
-      resources :users, only: [:index, :show] do
-        resources :events, only: [:index, :show]
+      resources :users, only: %i[index show] do
+        resources :events, only: %i[index show]
 
         member do
           get :insights
@@ -96,17 +96,17 @@ Rails.application.routes.draw do
       resources :breakdowns, only: :index
       resources :active_user_breakdowns, only: [:show]
       resources :activity, only: :show
-      resources :globosearches, only: :show, :constraints => { :id => /[^\/]+/ }
+      resources :globosearches, only: :show, constraints: { id: %r{[^/]+} }
       resources :previews, only: :index
-      resources :segments, only: [:index, :create, :update, :destroy]
-      resources :activations, only: [:index, :create, :update, :destroy]
+      resources :segments, only: %i[index create update destroy]
+      resources :activations, only: %i[index create update destroy]
       resources :dashboards, only: :index
 
       get '/accounts-stats', to: 'accounts#stats'
       get '/accounts-segments', to: 'accounts#segments'
       get '/users-stats', to: 'users#stats'
       get '/users-segments', to: 'users#segments'
-      get '/traits/:trait(/:query)', to: 'traits#search', :constraints => { :query => /[^\/]+/ }
+      get '/traits/:trait(/:query)', to: 'traits#search', constraints: { query: %r{[^/]+} }
     end
 
     resources :plans, only: :index
@@ -116,15 +116,15 @@ Rails.application.routes.draw do
   namespace :queries do
     resources :scores, only: [], defaults: { format: :json } do
       namespace :blacklist do
-        resources :users, only: [:create, :destroy]
-        resources :accounts, only: [:create, :destroy], controller: 'groups'
+        resources :users, only: %i[create destroy]
+        resources :accounts, only: %i[create destroy], controller: 'groups'
       end
     end
   end
 
   namespace :connections do
-     post 'webhooks/slack/action', to: 'slack#action'
-     post 'webhooks/slack/load', to: 'slack#load'
+    post 'webhooks/slack/action', to: 'slack#action'
+    post 'webhooks/slack/load', to: 'slack#load'
   end
 
   get '/admin/users/:id/impersonate',
@@ -158,15 +158,17 @@ Rails.application.routes.draw do
     resources :events, only: :create
   end
 
-  Sidekiq::Web.use Rack::Auth::Basic do |username, password|
-    # Protect against timing attacks:
-    # - See https://codahale.com/a-lesson-in-timing-attacks/
-    # - See https://thisdata.com/blog/timing-attacks-against-string-comparison/
-    # - Use & (do not use &&) so that it doesn't short circuit.
-    # - Use digests to stop length information leaking (see also ActiveSupport::SecurityUtils.variable_size_secure_compare)
-    ActiveSupport::SecurityUtils.secure_compare(::Digest::SHA256.hexdigest(username), ::Digest::SHA256.hexdigest(ENV["ADMIN_USER"])) &
-      ActiveSupport::SecurityUtils.secure_compare(::Digest::SHA256.hexdigest(password), ::Digest::SHA256.hexdigest(ENV["ADMIN_PASSWORD"]))
-  end if Rails.env.production?
+  if Rails.env.production?
+    Sidekiq::Web.use Rack::Auth::Basic do |username, password|
+      # Protect against timing attacks:
+      # - See https://codahale.com/a-lesson-in-timing-attacks/
+      # - See https://thisdata.com/blog/timing-attacks-against-string-comparison/
+      # - Use & (do not use &&) so that it doesn't short circuit.
+      # - Use digests to stop length information leaking (see also ActiveSupport::SecurityUtils.variable_size_secure_compare)
+      ActiveSupport::SecurityUtils.secure_compare(::Digest::SHA256.hexdigest(username), ::Digest::SHA256.hexdigest(ENV["ADMIN_USER"])) &
+        ActiveSupport::SecurityUtils.secure_compare(::Digest::SHA256.hexdigest(password), ::Digest::SHA256.hexdigest(ENV["ADMIN_PASSWORD"]))
+    end
+  end
   mount Sidekiq::Web, at: "/sidekiq"
 
   get '*path', to: 'home#index'
