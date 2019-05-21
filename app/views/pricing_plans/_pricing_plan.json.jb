@@ -1,10 +1,13 @@
 plan_limits = pricing.plan.plan_limits.map do |limit|
-  t("plan_limits.#{limit.name}", count: limit.value)
+  t("plan_limits.#{limit.name}", {
+    count: limit.value,
+    delimited_count: number_with_delimiter(limit.value)
+  })
 end
 
 {
   id: pricing.plan.id,
-  cost: pricing.amount,
+  cost: number_to_currency(pricing.amount, precision: 0),
   features: plan_limits,
   name: pricing.plan.name,
   period: pricing.interval,
