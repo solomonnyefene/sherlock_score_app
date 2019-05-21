@@ -9,7 +9,10 @@ export const method = {
   DELETE: "destroy"
 };
 
-export default ({ method, payload = undefined, url, condition = () => true }, initialData = undefined) => {
+export default (
+  { method, payload = undefined, url, condition = () => true, callback = () => {} },
+  initialData = undefined
+) => {
   const [data, setData] = useState(initialData);
   const [isLoading, setIsLoading] = useState(false);
   const [isError, setIsError] = useState(false);
@@ -17,7 +20,7 @@ export default ({ method, payload = undefined, url, condition = () => true }, in
 
   const didUnmount = () => {
     return;
-  }
+  };
 
   const didUpdate = () => {
     const fetchData = async () => {
@@ -31,20 +34,26 @@ export default ({ method, payload = undefined, url, condition = () => true }, in
       }
       setData(data);
       setIsLoading(false);
+      callback(data);
     };
 
     if (condition()) {
       fetchData();
     }
-    return didUnmount
+    return didUnmount;
   };
 
-  const doUpdate = (args) => {
+  const doUpdate = args => {
     setUpdated(!isUpdated);
-    return args
-  }
+    return args;
+  };
 
   useEffect(didUpdate, [isUpdated]);
 
-  return [data, isLoading, isError, doUpdate];
+  return Object.assign([data, isLoading, isError, doUpdate], {
+    data,
+    isLoading,
+    isError,
+    doUpdate
+  });
 };
