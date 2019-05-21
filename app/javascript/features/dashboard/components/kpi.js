@@ -77,6 +77,7 @@ export default class Kpi extends React.Component {
       tooltip: PropTypes.string,
       graph: PropTypes.array,
       description: PropTypes.string,
+      color: PropTypes.string,
       formatter: PropTypes.func,
     }))
   };
@@ -96,7 +97,15 @@ export default class Kpi extends React.Component {
   }
 
   render() {
-    const { className, kpis, scoresStore, modal } = this.props;
+    const {
+      className,
+      kpis,
+      scoresStore,
+      modal,
+      color,
+      condition = () => true,
+      labelCondition
+    } = this.props;
     const { activeKpi, hover, open } = this.state;
     const { lookback } = scoresStore.currentScore;
 
@@ -133,14 +142,21 @@ export default class Kpi extends React.Component {
           <div className={styles.popupWrapper}>
             <div className={styles.popupContainer}>
               <OutsideClickHandler
-                onOutsideClick={() => this.setState({open: false})}
+                onOutsideClick={() => this.setState({ open: false })}
               >
                 <Kpi {...this.props} activeKpi={activeKpi} modal />
               </OutsideClickHandler>
             </div>
           </div>
         </Popup>
-        <div className={classnames(styles.container, className, hover && styles.containerHover, modal && styles.containerExpanded)}>
+        <div
+          className={classnames(
+            styles.container,
+            className,
+            hover && styles.containerHover,
+            modal && styles.containerExpanded
+          )}
+        >
           <div className={styles.title}>{kpi.title}</div>
           {kpis.length > 1 && (
             <div className={styles.toggle}>
@@ -151,67 +167,81 @@ export default class Kpi extends React.Component {
               />
             </div>
           )}
-          <div className={styles.metric}>
-            <Metric {...kpi} deltaLabel={HUMANIZE_DELTA[lookback]} />
-          </div>
-          { kpi.graph && <div className={styles.graph}>
-            <ResponsiveContainer
-              width="100%"
-              height={parseInt(styles.graphHeight) * (modal ? 2 : 1)}
-            >
-              <LineChart data={kpi.graph} margin={chartMargins}>
-                { modal && (
-                  <CartesianGrid
-                    strokeDasharray="3 3"
-                    vertical={false}
-                    axisLine={false}
-                  /> 
-                )}
-                <XAxis
-                  dataKey="Date"
-                  hide={!modal}
-                  tick={<XAxisTick />}
-                  axisLine={false}
-                  tickLine={false}
-                  tickSize={15}
-                />
-                <YAxis
-                  dataKey={kpi.dataKey}
-                  hide={!modal}
-                  domain={kpi.range || RANGE}
-                  tick={<YAxisTick formatter={kpi.formatter} />}
-                  axisLine={false}
-                  tickLine={false}
-                  ticks={ticks}
-                  interval={0}
-                />
-                <Tooltip formatter={kpi.formatter} />
-                <Line
-                  dataKey={kpi.dataKey}
-                  type="monotone"
-                  strokeWidth={3}
-                  stroke={modal ? theme.carribbeanGreen : theme.linkColor}
-                  dot={false}
-                  animationDuration={500}
-                />
-              </LineChart>
-            </ResponsiveContainer>
-          </div> }
-          <div className={styles.description}>
-            {kpi.description}
-          </div>
+          {condition() ? (
+            <React.Fragment>
+              <div className={styles.metric}>
+                <Metric {...kpi} deltaLabel={HUMANIZE_DELTA[lookback]} />
+              </div>
+              {kpi.graph && (
+                <div className={styles.graph}>
+                  <ResponsiveContainer
+                    width="100%"
+                    height={parseInt(styles.graphHeight) * (modal ? 2 : 1)}
+                  >
+                    <LineChart data={kpi.graph} margin={chartMargins}>
+                      {modal && (
+                        <CartesianGrid
+                          strokeDasharray="3 3"
+                          vertical={false}
+                          axisLine={false}
+                        />
+                      )}
+                      <XAxis
+                        dataKey="Date"
+                        hide={!modal}
+                        tick={<XAxisTick />}
+                        axisLine={false}
+                        tickLine={false}
+                        tickSize={15}
+                      />
+                      <YAxis
+                        dataKey={kpi.dataKey}
+                        hide={!modal}
+                        domain={kpi.range || RANGE}
+                        tick={<YAxisTick formatter={kpi.formatter} />}
+                        axisLine={false}
+                        tickLine={false}
+                        ticks={ticks}
+                        interval={0}
+                      />
+                      <Tooltip formatter={kpi.formatter} />
+                      <Line
+                        dataKey={kpi.dataKey}
+                        type="monotone"
+                        strokeWidth={3}
+                        stroke={
+                          color
+                            ? color
+                            : modal
+                            ? theme.carribbeanGreen
+                            : theme.linkColor
+                        }
+                        dot={false}
+                        animationDuration={500}
+                      />
+                    </LineChart>
+                  </ResponsiveContainer>
+                </div>
+              )}
+            </React.Fragment>
+          ) : (
+            <div className={styles.graph}>
+              <p style={{ textAlign: "center", color: '#858585' }}>{labelCondition}</p>
+            </div>
+          )}
+          <div className={styles.description}>{kpi.description}</div>
           {!modal && (
             <div
               className={styles.expand}
-              onMouseEnter={() => this.setState({hover: true})}
-              onMouseLeave={() => this.setState({hover: false})}
-              onClick={() => this.setState({open: true})}
+              onMouseEnter={() => this.setState({ hover: true })}
+              onMouseLeave={() => this.setState({ hover: false })}
+              onClick={() => this.setState({ open: true })}
             >
               <FontAwesomeIcon icon="expand" />
             </div>
           )}
         </div>
       </React.Fragment>
-    )
+    );
   }
 }
