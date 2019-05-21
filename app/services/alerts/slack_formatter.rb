@@ -166,7 +166,7 @@ module Alerts
           when /^user_trait_(\d+)$/
             name = user_traits[Regexp.last_match(1).to_i] || ''
             field = "user_trait_#{Regexp.last_match(1)}".to_sym
-            "*#{name.capitalize}:* #{subject[field] || '_none_'}"
+            "*#{name.capitalize}:* #{subject[field] || NO_VALUE}"
           else
             raise NotImplementedError, "can't format trait: #{trait}"
           end
@@ -204,7 +204,7 @@ module Alerts
           when /^group_trait_(\d+)$/
             name = group_traits[Regexp.last_match(1).to_i] || ''
             field = "group_trait_#{Regexp.last_match(1)}".to_sym
-            "*#{name.capitalize}:* #{subject[field] || '_none_'}"
+            "*#{name.capitalize}:* #{subject[field] || NO_VALUE}"
           else
             raise NotImplementedError, "can't format trait: #{trait}"
           end
