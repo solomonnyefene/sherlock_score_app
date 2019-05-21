@@ -11,17 +11,17 @@ RSpec.describe PricingPlan, type: :model do
     expect(pricing_plan.errors[:plan]).to include('must exist')
   end
 
-  describe '#amount' do
+  describe '#amount_in_cents' do
     it "can't be blank" do
       pricing_plan = PricingPlan.new
       pricing_plan.valid?
-      expect(pricing_plan.errors[:amount]).to include("can't be blank")
+      expect(pricing_plan.errors[:amount_in_cents]).to include("can't be blank")
     end
 
     it 'must be an Integer' do
-      pricing_plan.amount = 'abc'
+      pricing_plan.amount_in_cents = 'abc'
       pricing_plan.valid?
-      expect(pricing_plan.errors[:amount]).to include('must be an Integer')
+      expect(pricing_plan.errors[:amount_in_cents]).to include('must be an Integer')
     end
 
     it { should validate_uniqueness_of(:amount).scoped_to(:interval) }

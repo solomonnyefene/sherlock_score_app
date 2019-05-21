@@ -7,7 +7,7 @@
 class PricingPlan < ApplicationRecord
   belongs_to :plan
 
-  validates :amount,
+  validates :amount_in_cents,
             format: { with: /\d+/, message: 'must be an Integer' },
             presence: true,
             uniqueness: { scope: :interval }
