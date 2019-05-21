@@ -1,0 +1,4 @@
+{
+  id: @id.to_i,
+  adoption_rate_over_time: @adoption_rate_over_time,
+}

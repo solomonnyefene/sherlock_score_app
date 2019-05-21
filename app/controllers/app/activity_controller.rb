@@ -45,13 +45,26 @@ module App
         @users_over_time = fill_over_time_zeroes(over_time, :user_count)
         @groups_over_time = fill_over_time_zeroes(over_time, :group_count)
 
-        @adoption_rate_over_time = query.misc.event_adoption_rate_over_time(@score.id, @id, lookback, @score.lookback)
-
         @top_users_by_event = top_users('event_count')
         @top_groups_by_event = top_groups('event_count')
 
         @top_users_by_score = top_users('score')
         @top_groups_by_score = top_groups('score')
+      end
+    end
+
+    def adoption
+      authorize! :read, @score
+
+      @id = params.require(:id)
+
+      product.query do |query|
+        @adoption_rate_over_time = query.misc.event_adoption_rate_over_time(
+          @score.id,
+          @id,
+          lookback,
+          @score.lookback
+        )
       end
     end
 
