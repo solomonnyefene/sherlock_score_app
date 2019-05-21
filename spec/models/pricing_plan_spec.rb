@@ -18,13 +18,14 @@ RSpec.describe PricingPlan, type: :model do
       expect(pricing_plan.errors[:amount_in_cents]).to include("can't be blank")
     end
 
-    it 'must be an Integer' do
-      pricing_plan.amount_in_cents = 'abc'
-      pricing_plan.valid?
-      expect(pricing_plan.errors[:amount_in_cents]).to include('must be an Integer')
-    end
-
     it { should validate_uniqueness_of(:amount_in_cents).scoped_to(:interval) }
+  end
+
+  describe '#amount' do
+    it 'converts amount_in_cents to dollars' do
+      pricing_plan.amount_in_cents = 100_00
+      expect(pricing_plan.amount).to eq(100)
+    end
   end
 
   describe '#interval' do

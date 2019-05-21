@@ -8,7 +8,6 @@ class PricingPlan < ApplicationRecord
   belongs_to :plan
 
   validates :amount_in_cents,
-            format: { with: /\d+/, message: 'must be an Integer' },
             presence: true,
             uniqueness: { scope: :interval }
 
@@ -20,4 +19,8 @@ class PricingPlan < ApplicationRecord
             presence: true
 
   validates :stripe_plan_id, presence: true, uniqueness: true
+
+  def amount
+    @amount ||= amount_in_cents / 100
+  end
 end

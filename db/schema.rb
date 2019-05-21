@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2019_05_21_034614) do
+ActiveRecord::Schema.define(version: 2019_05_21_200439) do
 
   create_table "accounts", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4", force: :cascade do |t|
     t.integer "km_account_id", null: false
@@ -103,7 +103,7 @@ ActiveRecord::Schema.define(version: 2019_05_21_034614) do
 
   create_table "pricing_plans", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4", force: :cascade do |t|
     t.bigint "plan_id"
-    t.string "amount_in_cents"
+    t.integer "amount_in_cents"
     t.string "interval"
     t.string "stripe_plan_id"
     t.datetime "created_at", null: false
