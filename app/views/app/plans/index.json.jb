@@ -1,6 +1,4 @@
-@plans.map do |plan|
-  {
-    id: plan.id,
-    name: plan.name
-  }
-end
+{
+  annual: render(partial: 'pricing_plans/pricing_plan', collection: @annual_plans, as: :pricing),
+  monthly: render(partial: 'pricing_plans/pricing_plan', collection: @monthly_plans, as: :pricing)
+}

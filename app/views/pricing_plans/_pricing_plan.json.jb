@@ -1,0 +1,8 @@
+{
+  id: pricing.plan.id,
+  cost: pricing.amount,
+  features: [],
+  name: pricing.plan.name,
+  period: pricing.interval,
+  stripe_plan_id: pricing.stripe_plan_id
+}

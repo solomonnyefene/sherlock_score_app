@@ -1,5 +1,6 @@
 class App::PlansController < AuthenticatedController
   def index
-    @plans = Plan.all
+    @monthly_plans = PricingPlan.monthly.all
+    @annual_plans = PricingPlan.annual.all
   end
 end
