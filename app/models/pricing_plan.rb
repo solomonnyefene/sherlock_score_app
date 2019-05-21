@@ -9,12 +9,15 @@ class PricingPlan < ApplicationRecord
 
   validates :amount_in_cents,
             format: { with: /\d+/, message: 'must be an Integer' },
-            presence: true
+            presence: true,
+            uniqueness: { scope: :interval }
 
   validates :interval,
             inclusion: {
-              in: %w[annual monthly overage],
-              message: 'must be one of annual, monthly or overage'
+              in: %w[year month overage],
+              message: 'must be one of year, month or overage'
             },
             presence: true
+
+  validates :stripe_plan_id, presence: true, uniqueness: true
 end

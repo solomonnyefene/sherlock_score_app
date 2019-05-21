@@ -23,6 +23,8 @@ RSpec.describe PricingPlan, type: :model do
       pricing_plan.valid?
       expect(pricing_plan.errors[:amount_in_cents]).to include('must be an Integer')
     end
+
+    it { should validate_uniqueness_of(:amount).scoped_to(:interval) }
   end
 
   describe '#interval' do
@@ -32,16 +34,19 @@ RSpec.describe PricingPlan, type: :model do
       expect(pricing_plan.errors[:interval]).to include("can't be blank")
     end
 
-    it 'must be one of annual, monthly or overage' do
+    it 'must be one of year, month or overage' do
       pricing_plan.interval = 'not_allowed'
       pricing_plan.valid?
       expect(pricing_plan.errors[:interval])
-        .to include('must be one of annual, monthly or overage')
+        .to include('must be one of year, month or overage')
 
-      %w[monthly annual overage].each do |value|
+      %w[month year overage].each do |value|
         pricing_plan.interval = value
         expect(pricing_plan).to be_valid
       end
     end
   end
+
+  it { should validate_presence_of :stripe_plan_id }
+  it { should validate_uniqueness_of :stripe_plan_id }
 end
