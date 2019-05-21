@@ -7,6 +7,8 @@ module Alerts
   class SlackFormatter
     include ActionView::Helpers::DateHelper
 
+    NO_VALUE = '_no value found_'.freeze
+
     def initialize(alert, app_root)
       @alert = alert
       @app_root = app_root
@@ -162,8 +164,8 @@ module Alerts
           when 'last_seen'
             "*Last active:* #{days_ago(subject[:last_seen])}"
           when /^user_trait_(\d+)$/
-            name = user_traits[$1.to_i] || ''
-            field = "user_trait_#{$1}".to_sym
+            name = user_traits[Regexp.last_match(1).to_i] || ''
+            field = "user_trait_#{Regexp.last_match(1)}".to_sym
             "*#{name.capitalize}:* #{subject[field] || '_none_'}"
           else
             raise NotImplementedError, "can't format trait: #{trait}"
@@ -200,8 +202,8 @@ module Alerts
           when 'last_seen'
             "*Last active:* #{days_ago(subject[:last_seen])}"
           when /^group_trait_(\d+)$/
-            name = group_traits[$1.to_i] || ''
-            field = "group_trait_#{$1}".to_sym
+            name = group_traits[Regexp.last_match(1).to_i] || ''
+            field = "group_trait_#{Regexp.last_match(1)}".to_sym
             "*#{name.capitalize}:* #{subject[field] || '_none_'}"
           else
             raise NotImplementedError, "can't format trait: #{trait}"
@@ -233,7 +235,7 @@ module Alerts
 
       def days_ago(days_ago)
         if days_ago.nil?
-          '_unknown_'
+          NO_VALUE
         elsif days_ago == 0
           'today'
         else
@@ -243,7 +245,7 @@ module Alerts
 
       def tenure(first_seen)
         if first_seen.nil?
-          '_unknown_'
+          NO_VALUE
         else
           distance_of_time_in_words_to_now(Time.at(first_seen / 1000))
         end
@@ -282,7 +284,7 @@ module Alerts
       end
 
       def subject_group_link(subject)
-        return '_unknown_' unless subject[:group_id] && subject[:group_name]
+        return NO_VALUE unless subject[:group_id] && subject[:group_name]
 
         url = "#{@app_root}/scores/#{@alert.score_id}/accounts/#{subject[:group_id]}"
 
