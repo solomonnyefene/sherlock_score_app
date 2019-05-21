@@ -5,12 +5,12 @@ if [ $1 ]; then
   environment=$1
 fi
 
-if [[ $environment == 'stage' || $environment == 'production' ]]; then
+if [[ $environment == 'stage' || $environment == 'production' || $environment == 'preview' ]]; then
   git checkout master
   git pull
   echo "Tagging $environment"
   git tag -f $environment
   git push origin $environment -f
 else
-  echo "Environment '$environment' not available. Try one of 'stage' or 'production'."
+  echo "Environment '$environment' not available. Try one of 'stage', 'preview' or 'production'."
 fi
