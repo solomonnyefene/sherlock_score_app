@@ -4,7 +4,7 @@ FactoryBot.define do
   factory :pricing_plan do
     plan
     stripe_plan_id { 'stripe_plan_id' }
-    interval { 'monthly' }
-    amount { 10_000 }
+    interval { 'month' }
+    amount { 100_00 }
   end
 end
