@@ -177,7 +177,7 @@ RSpec.describe Alerts::SlackFormatter do
                     color: '#3686E6',
                     text: [
                       '*Segments:* Best segment, Good segment',
-                      '*Tenure:* _unknown_',
+                      '*Tenure:* _no value found_',
                       '*Last active:* 1 day ago',
                       '*Adoption rate (recent):* 0%',
                       '*Adoption rate (overall):* 50%',
@@ -551,7 +551,7 @@ RSpec.describe Alerts::SlackFormatter do
             end
           end
         end
-        
+
         context 'when the filter is a score_trend filter' do
           let(:filter_type) { 'score_trend' }
 
@@ -996,7 +996,7 @@ RSpec.describe Alerts::SlackFormatter do
                     color: '#3686E6',
                     text: [
                       "<https://app.sherlockscore.com/scores/#{score.id}/users/23|Foo> joined <https://app.sherlockscore.com/scores/#{score.id}/accounts/88|ACME>",
-                      "<https://app.sherlockscore.com/scores/#{score.id}/users/45|2> joined _unknown_"
+                      "<https://app.sherlockscore.com/scores/#{score.id}/users/45|2> joined _no value found_"
                     ].join("\n"),
                     mrkdwn: true,
                     mrkdwn_in: %w[text],
