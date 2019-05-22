@@ -96,6 +96,37 @@ const graphsBarTitle = currentScope => [
   }
 ];
 
+const GraphOverTime = ({ eventsOverTime = [], scopeOverTime = [], scope, lookback = {} }) => {
+  const [overTime, setOverTime] = useState("scope");
+
+  const changeDataBar = value => setOverTime(value);
+
+  const GraphBarTitle = () => (
+    <React.Fragment>
+      <Selector
+        valueClass={styles.selectorValue}
+        options={graphsBarTitle(scope)}
+        onChange={changeDataBar}
+        value={overTime}
+      />
+      <div
+        style={{
+          fontSize: 14,
+          fontWeight: 400
+        }}
+        children={lookback.name}
+      />
+    </React.Fragment>
+  );
+
+  return (
+    <GraphBar
+      titleComponent={<GraphBarTitle />}
+      data={overTime === "scope" ? scopeOverTime : eventsOverTime}
+    />
+  );
+};
+
 export default compose(withRouter)(({ match, product, history }) => {
   const [lookback, setLookback] = useState(LOOKBACK_OPTIONS[3]);
   const [details, setDetails] = useState({});
@@ -103,7 +134,6 @@ export default compose(withRouter)(({ match, product, history }) => {
   const [activityId, setActivityId] = useState();
   const [scope, setScope] = useState(GROUP);
   const [adoptionRateOverTime, setAdoptionRateOverTime] = useState();
-  const [overTime, setOverTime] = useState("scope");
   const { currentScoreId } = scoresStore;
 
   const { doUpdate } = useFetch({
@@ -184,26 +214,6 @@ export default compose(withRouter)(({ match, product, history }) => {
         </div>
       </div>
     </div>
-  );
-
-  const changeDataBar = value => setOverTime(value);
-
-  const GraphBarTitle = () => (
-    <React.Fragment>
-      <Selector
-        valueClass={styles.selectorValue}
-        options={graphsBarTitle(scope)}
-        onChange={changeDataBar}
-        value={overTime}
-      />
-      <div
-        style={{
-          fontSize: 14,
-          fontWeight: 400
-        }}
-        children={lookback.name}
-      />
-    </React.Fragment>
   );
 
   const TopScoped = () => {
@@ -289,16 +299,12 @@ export default compose(withRouter)(({ match, product, history }) => {
         <Stats segment={394} lookup={details[scope]} />
       </div>
       <div>
-        {details[scope] && (
-          <GraphBar
-            titleComponent={<GraphBarTitle />}
-            data={
-              overTime === "scope"
-                ? details[scope].overTime
-                : details[scope].eventsOverTime
-            }
-          />
-        )}
+        {details[scope] && <GraphOverTime
+          eventsOverTime={details[scope].eventsOverTime}
+          lookback={lookback}
+          scopeOverTime={details[scope].overTime}
+          scope={scope}
+        />}
       </div>
       {details[scope] && <TopScoped />}
     </div>
