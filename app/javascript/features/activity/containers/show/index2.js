@@ -4,7 +4,8 @@ import { withRouter } from "react-router-dom";
 import useFetch from "util/hooks/use_fecth";
 import {
   activityDetailPath,
-  eventsDetailPath
+  eventsDetailPath,
+  adoptionPath
 } from "features/activity/routes/helpers";
 import PageHeader from "./page_header";
 import styles from "./index.scss";
@@ -14,6 +15,13 @@ import Select from "components/core/select";
 import TitleSelector from "./title_selector";
 import scoresStore from "features/score/stores/stores";
 import Kpi from "features/dashboard/components/kpi";
+import numeral from "numeral";
+import graph from "./graph";
+import Stats from "../../components/show/stats";
+import GraphBar from "./graph_bar";
+import TableScoped from "../../components/show/table_scoped";
+import { Identity, Donut } from "components/new_table/cells";
+import { round } from "util/format";
 
 const LOOKBACK_OPTIONS = [
   { name: "Today", short: "today", key: 0 },
@@ -27,31 +35,40 @@ const LOOKBACK_OPTIONS = [
 const GROUP = "group";
 const USERS = "users";
 
+const makeAdoptionRateOverTime = (scope, lookup) => {
+  const isGroup = scope === GROUP;
+  return lookup["adoption_rate_over_time"].map(adoption => ({
+    daysAgo: adoption.days_ago,
+    adoption: isGroup ? adoption.group_adoption : adoption.user_adoption,
+    adoptionRate: isGroup
+      ? adoption.group_adoption_rate
+      : adoption.user_adoption_rate,
+    active: isGroup ? adoption.active_groups : adoption.active_users
+  }));
+};
+
 const markeDetails = (scope, lookup) => {
   if (lookup) {
     const isGroup = scope === GROUP;
+
+    const avgTimes = isGroup
+      ? lookup.avg_times_per_group
+      : lookup.avg_times_per_user;
+
+    const count = isGroup ? lookup.group_count : lookup.user_count;
+    const avgScore = isGroup ? lookup.avg_group_score : lookup.avg_user_score;
+    const overTime = isGroup ? lookup.groups_over_time : lookup.users_over_time;
+    const top = isGroup ? lookup.top_groups : lookup.top_users;
+
     return {
       [scope]: {
-        count: isGroup ? lookup.group_count : lookup.user_count,
-        avgTimes: isGroup
-          ? lookup.avg_times_per_group
-          : lookup.avg_times_per_user,
-        avgScore: isGroup ? lookup.avg_group_score : lookup.avg_user_score,
-        overTime: isGroup ? lookup.groups_over_time : lookup.users_over_time,
+        events: lookup.count,
+        count,
+        avgTimes,
+        avgScore,
+        overTime,
         eventsOverTime: lookup[`events_over_time`],
-        adoptionRateOverTime: (lookup["adoption_rate_over_time"] || []).map(
-          adoption => ({
-            daysAgo: adoption.days_ago,
-            adoption: isGroup
-              ? adoption.group_adoption
-              : adoption.user_adoption,
-            adoptionRate: isGroup
-              ? adoption.group_adoption_rate
-              : adoption.user_adoption_rate,
-            active: isGroup ? adoption.active_groups : adoption.active_users,
-            top: isGroup ? adoption.top_groups : adoption.top_users
-          })
-        )
+        topScore,
       }
     };
   }
@@ -75,10 +92,12 @@ const graphsBarTitle = currentScope => [
 
 export default compose(withRouter)(({ match, product, history }) => {
   const [lookback, setLookback] = useState(LOOKBACK_OPTIONS[3]);
-  const [details, setDetails] = useState();
+  const [details, setDetails] = useState({});
   const [options, setOptions] = useState([]);
   const [activityId, setActivityId] = useState();
   const [scope, setScope] = useState(USERS);
+  const [adoptionRateOverTime, setAdoptionRateOverTime] = useState();
+  const [overTime, setOverTime] = useState("scope");
   const { currentScoreId } = scoresStore;
 
   const { doUpdate } = useFetch({
@@ -101,6 +120,13 @@ export default compose(withRouter)(({ match, product, history }) => {
       setOptions(_options);
       setActivityId(Number(match.params.id));
     }
+  });
+
+  useFetch({
+    method: "get",
+    url: adoptionPath({ id: match.params.id }),
+    callback: _data =>
+      setAdoptionRateOverTime(makeAdoptionRateOverTime(scope, _data))
   });
 
   const didUpdate = () => {
@@ -153,18 +179,16 @@ export default compose(withRouter)(({ match, product, history }) => {
     </div>
   );
 
-  const GraphBarTitleSelector = () => (
-    <Selector
-      valueClass={styles.selectorValue}
-      options={graphsBarTitle(currentScope)}
-      onChange={changeDataBar}
-      value={titleGraphBar}
-    />
-  );
+  const changeDataBar = value => setOverTime(value);
 
   const GraphBarTitle = () => (
     <React.Fragment>
-      <GraphBarTitleSelector />
+      <Selector
+        valueClass={styles.selectorValue}
+        options={graphsBarTitle(scope)}
+        onChange={changeDataBar}
+        value={overTime}
+      />
       <div
         style={{
           fontSize: 14,
@@ -175,47 +199,108 @@ export default compose(withRouter)(({ match, product, history }) => {
     </React.Fragment>
   );
 
+  const TopScoped = () => {
+    const columns = [
+      {
+        id: "company",
+        name: "Company",
+        render: ({ row: { _original }, ...props }) => {
+          debugger
+          return <Identity value={_original} />
+        },
+        accessor: row => (row.name || row.display_name_with_group)
+      },
+      {
+        id: "score",
+        name: "Score",
+        width: 125,
+        render: ({ value }) => (
+          <div style={{ margin: "0 auto" }}>
+            <Donut value={round(value)} />
+          </div>
+        ),
+        accessor: row => row.score
+      },
+      {
+        id: "events",
+        name: "Events",
+        width: 125,
+        render: ({ value }) => round(value),
+        accessor: row => row.event_count
+      }
+    ];
+
+    return (
+      <div className={styles.tables}>
+        <div>
+          <TableScoped
+            title="Top accounts by events"
+            subtitle="Accounts that did this event the most times"
+            columns={columns}
+            data={details[scope].topScore}
+          />
+        </div>
+        <div>
+          <TableScoped
+            title="Top accounts by score"
+            subtitle="Accounts that did this event at least 1 time with the highest score"
+            columns={columns}
+            data={details[scope].topScore}
+          />
+        </div>
+      </div>
+    );
+  };
+
+  const Body = () => (
+    <div className={styles.body}>
+      <div>
+        <Kpi
+          modal
+          color="#053692"
+          kpis={[
+            {
+              title: `Adoption rate ${lookback.short}`,
+              icon: "equals",
+              metric: numeral(1636).format("0.0a"),
+              current: 1636,
+              previous: 2238,
+              graph,
+              dataKey: "Total score",
+              formatter: val =>
+                val < 1000 ? val : numeral(val).format("0.00a")
+            }
+          ]}
+          activeKpi={0}
+          labelCondition="The adoption rate for a given event is calculated based on your score profile time range. Meaning events triggered in 1, 7, 30 or 90 days before a given date will count."
+          condition={() => lookback.key}
+        />
+      </div>
+      <div>
+        <Stats segment={394} lookup={details[scope]} />
+      </div>
+      <div>
+        {details[scope] && (
+          <GraphBar
+            titleComponent={<GraphBarTitle />}
+            data={
+              overTime === "scope"
+                ? details[scope].overTime
+                : details[scope].eventsOverTime
+            }
+          />
+        )}
+      </div>
+      {details[scope] && <TopScoped />}
+    </div>
+  );
+
   return (
     <div>
       <PageHeader product={product} />
       <div className={styles.container}>
         <Header />
-
-        <div className={styles.body}>
-            <div>
-              <Kpi
-                modal
-                color="#053692"
-                kpis={[kpi]}
-                activeKpi={0}
-                labelCondition="The adoption rate for a given event is calculated based on your score profile time range. Meaning events triggered in 1, 7, 30 or 90 days before a given date will count."
-                condition={() => lookback.key}
-              />
-            </div>
-            <div>
-              <Stats segment={394} lookup={details[currentScope]} />
-            </div>
-            <div>
-              <GraphBar
-                titleComponent={<GraphBarTitle />}
-                data={dataGraphBar}
-              />
-            </div>
-            <div className={styles.tables}>
-              <div>
-                <TableScoped
-                  title="Top accounts by events"
-                  subtitle="Accounts that did this event the most times"
-                />
-              </div>
-              <div>
-                <TableScoped
-                  title="Top accounts by score"
-                  subtitle="Accounts that did this event at least 1 time with the highest score"
-                />
-              </div>
-            </div>
-          </div>
+        <Body />
       </div>
     </div>
   );
