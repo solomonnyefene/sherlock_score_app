@@ -13,6 +13,7 @@ RSpec.describe 'GET /app/plans' do
 
   context 'when authenticated' do
     let!(:pricing_plan) { create :pricing_plan }
+    let!(:limits) { create :plan_limit, plan: pricing_plan.plan }
     let(:user) { create(:user, :registered) }
 
     before do
@@ -38,6 +39,22 @@ RSpec.describe 'GET /app/plans' do
 
     it 'returns the stripe plan ID for each plan' do
       expect(json[:monthly][0][:stripe_plan_id]).to eq(pricing_plan.stripe_plan_id)
+    end
+
+    it 'returns the limits of the plan' do
+      expect(json[:monthly][0][:features]).to include('1 Active Alert')
+    end
+
+    describe 'with an unlimited limit' do
+      let!(:unlimited) { create :plan_limit, name: :segments, value: 0, plan: pricing_plan.plan }
+
+      before do
+        get "/app/plans"
+      end
+
+      it 'returns the unlimited limit' do
+        expect(json[:monthly][0][:features]).to include('Unlimited Active Segments')
+      end
     end
   end
 end

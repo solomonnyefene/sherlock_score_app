@@ -1,7 +1,11 @@
+plan_limits = pricing.plan.plan_limits.map do |limit|
+  t("plan_limits.#{limit.name}", count: limit.value)
+end
+
 {
   id: pricing.plan.id,
   cost: pricing.amount,
-  features: [],
+  features: plan_limits,
   name: pricing.plan.name,
   period: pricing.interval,
   stripe_plan_id: pricing.stripe_plan_id
