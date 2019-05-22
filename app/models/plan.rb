@@ -4,6 +4,7 @@
 #         different pricing structures.
 class Plan < ApplicationRecord
   has_many :pricing_plans, dependent: :destroy
+  has_many :plan_limits, dependent: :destroy
 
   validates :name, presence: true, uniqueness: true
 end
