@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2019_05_21_200439) do
+ActiveRecord::Schema.define(version: 2019_05_21_235709) do
 
   create_table "accounts", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4", force: :cascade do |t|
     t.integer "km_account_id", null: false
@@ -93,6 +93,15 @@ ActiveRecord::Schema.define(version: 2019_05_21_200439) do
     t.integer "default_segment"
     t.integer "product_id"
     t.string "integration", null: false
+  end
+
+  create_table "plan_limits", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4", force: :cascade do |t|
+    t.integer "name", default: 0, null: false
+    t.integer "value"
+    t.bigint "plan_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["plan_id"], name: "index_plan_limits_on_plan_id"
   end
 
   create_table "plans", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4", force: :cascade do |t|
