@@ -20,7 +20,7 @@ import graph from "./graph";
 import Stats from "../../components/show/stats";
 import GraphBar from "./graph_bar";
 import TableScoped from "../../components/show/table_scoped";
-import { Identity, Donut } from "components/new_table/cells";
+import { Identity, Company, Donut } from "components/new_table/cells";
 import { round } from "util/format";
 
 const LOOKBACK_OPTIONS = [
@@ -58,7 +58,12 @@ const markeDetails = (scope, lookup) => {
     const count = isGroup ? lookup.group_count : lookup.user_count;
     const avgScore = isGroup ? lookup.avg_group_score : lookup.avg_user_score;
     const overTime = isGroup ? lookup.groups_over_time : lookup.users_over_time;
-    const top = isGroup ? lookup.top_groups : lookup.top_users;
+    const topScore = isGroup
+      ? lookup.top_groups_by_score
+      : lookup.top_users_by_score;
+    const topEvent = isGroup
+      ? lookup.top_groups_by_event
+      : lookup.top_users_by_event;
 
     return {
       [scope]: {
@@ -69,6 +74,7 @@ const markeDetails = (scope, lookup) => {
         overTime,
         eventsOverTime: lookup[`events_over_time`],
         topScore,
+        topEvent
       }
     };
   }
@@ -95,7 +101,7 @@ export default compose(withRouter)(({ match, product, history }) => {
   const [details, setDetails] = useState({});
   const [options, setOptions] = useState([]);
   const [activityId, setActivityId] = useState();
-  const [scope, setScope] = useState(USERS);
+  const [scope, setScope] = useState(GROUP);
   const [adoptionRateOverTime, setAdoptionRateOverTime] = useState();
   const [overTime, setOverTime] = useState("scope");
   const { currentScoreId } = scoresStore;
@@ -155,7 +161,8 @@ export default compose(withRouter)(({ match, product, history }) => {
       <div className={styles.right}>
         <div>
           <GroupButton
-            onClick={({ value }) => setScope(value)}
+            onClick={value => setScope(value)}
+            value={scope}
             buttons={[
               {
                 title: "Account",
@@ -204,11 +211,13 @@ export default compose(withRouter)(({ match, product, history }) => {
       {
         id: "company",
         name: "Company",
-        render: ({ row: { _original }, ...props }) => {
-          debugger
-          return <Identity value={_original} />
-        },
-        accessor: row => (row.name || row.display_name_with_group)
+        render: ({ row: { _original } }) =>
+          scope === GROUP ? (
+            <Company value={_original} />
+          ) : (
+            <Identity value={_original} />
+          ),
+        accessor: row => row.name || row.display_name_with_group
       },
       {
         id: "score",
@@ -216,7 +225,7 @@ export default compose(withRouter)(({ match, product, history }) => {
         width: 125,
         render: ({ value }) => (
           <div style={{ margin: "0 auto" }}>
-            <Donut value={round(value)} />
+            <Donut value={round(value * 100, 1)} />
           </div>
         ),
         accessor: row => row.score
@@ -237,7 +246,7 @@ export default compose(withRouter)(({ match, product, history }) => {
             title="Top accounts by events"
             subtitle="Accounts that did this event the most times"
             columns={columns}
-            data={details[scope].topScore}
+            data={details[scope].topEvent}
           />
         </div>
         <div>
