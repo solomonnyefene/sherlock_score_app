@@ -11,3 +11,5 @@ export const activityDetailPath = ({ id, lookback }) => (
 export const eventsDetailPath = ({ lookback, scope }) => (
   `/app/scores/${scoresStore.currentScoreId}/events?lookback=${lookback}&scope=${scope}&by=total_users`
 );
+
+export const adoptionPath = ({id}) => (`/app/scores/${scoresStore.currentScoreId}/activity/${id}/adoption`)
