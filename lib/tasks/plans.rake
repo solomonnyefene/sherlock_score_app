@@ -26,10 +26,10 @@ namespace :plans do
       plan.pricing_plans.create(amount_in_cents: 599_00, interval: 'month', stripe_plan_id: 'sherlock_monthly')
       plan.pricing_plans.create(amount_in_cents: 7188_00, interval: 'year', stripe_plan_id: 'sherlock_annual')
       plan.pricing_plans.create(amount_in_cents: 4_00, interval: 'overage', stripe_plan_id: 'sherlock_overage')
-      plan.plan_limits.create(name: :alerts, value: 10_000)
+      plan.plan_limits.create(name: :alerts, value: 0)
       plan.plan_limits.create(name: :mtu, value: 10_000)
       plan.plan_limits.create(name: :scores, value: 20)
-      plan.plan_limits.create(name: :segments, value: 10_000)
+      plan.plan_limits.create(name: :segments, value: 0)
     end
   end
 end
