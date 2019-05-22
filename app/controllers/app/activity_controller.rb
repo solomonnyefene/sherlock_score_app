@@ -71,29 +71,33 @@ module App
     private
 
     def top_users(order_by)
-      query.users(
-        **top_params(order_by),
-        include: {
-          id: true,
-          display_name_with_group: true,
-          score: true,
-          score_change: true,
-          event_count: true
-        }
-      ).all
+      product.query do |query|
+        query.users(
+          **top_params(order_by),
+          include: {
+            id: true,
+            display_name_with_group: true,
+            score: true,
+            score_change: true,
+            event_count: true
+          }
+        ).all
+      end
     end
 
     def top_groups(order_by)
-      query.groups(
-        **top_params(order_by),
-        include: {
-          id: true,
-          name: true,
-          score: true,
-          score_change: true,
-          event_count: true
-        }
-      ).all
+      product.query do |query|
+        query.groups(
+          **top_params(order_by),
+          include: {
+            id: true,
+            name: true,
+            score: true,
+            score_change: true,
+            event_count: true
+          }
+        ).all
+      end
     end
 
     def top_params(order_by)
