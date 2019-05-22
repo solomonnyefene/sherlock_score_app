@@ -178,7 +178,7 @@ export default class ActivityIndexContainer extends React.Component {
         currentScore: { name }
       },
       match,
-      history,
+      history
     } = this.props;
 
     const {
@@ -211,18 +211,14 @@ export default class ActivityIndexContainer extends React.Component {
       });
     };
 
-    const GraphBarTitleSelector = () => (
-      <Selector
-        valueClass={styles.selectorValue}
-        options={graphsBarTitle(currentScope)}
-        onChange={changeDataBar}
-        value={titleGraphBar}
-      />
-    );
-
     const GraphBarTitle = () => (
       <React.Fragment>
-        <GraphBarTitleSelector />
+        <Selector
+          valueClass={styles.selectorValue}
+          options={graphsBarTitle(currentScope)}
+          onChange={changeDataBar}
+          value={titleGraphBar}
+        />
         <div
           style={{
             fontSize: 14,

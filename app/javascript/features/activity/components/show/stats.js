@@ -14,7 +14,6 @@ import styles from './stats.scss';
 export default class StatsContainer extends React.Component {
   static propTypes = {
     lookup: PropTypes.object,
-    segment: PropTypes.number
   };
 
   toNumeric(value) {
@@ -38,11 +37,8 @@ export default class StatsContainer extends React.Component {
       count,
       avgTimes,
       avgScore,
+      events,
     } = this.props.lookup || {};
-
-    const {
-      segment,
-    } = this.props;
 
     const accountCountMetrics = [
       {
@@ -57,7 +53,7 @@ export default class StatsContainer extends React.Component {
       {
         name: "Events",
         key: "events",
-        metric: 200,
+        metric: events,
         color: theme.darkTextColor,
       }
     ];

@@ -1,12 +1,10 @@
 import React from "react";
 import PropTypes from "prop-types";
 import classnames from "classnames";
-import { round } from 'util/format';
 
 import { injectStores } from "lib/stores";
 import styles from "./table_scoped.scss";
 import TableScopedList from "./table_scoped_list";
-import { Identity, Donut } from 'components/new_table/cells';
 
 const stores = {
   scoresStore: "scoresStore"
@@ -21,6 +19,7 @@ export default class ScopedList extends React.Component {
         title: PropTypes.string,
         tab: PropTypes.string,
         columns: PropTypes.array,
+        data: PropTypes.array,
         seeAll: PropTypes.string
       })
     )
@@ -35,36 +34,13 @@ export default class ScopedList extends React.Component {
   };
 
   render() {
-    const { className, title, subtitle } = this.props;
+    const { className, title, subtitle, columns, data } = this.props;
     const views = [
       {
         title,
         subtitle,
-        columns: [
-          {
-            id: "company",
-            name: "Company",
-            render: ({ row: { _original } }) => <Identity value={_original} />,
-            accessor: row => row.email
-          },
-          {
-            id: "score",
-            name: "Score",
-            width: 125,
-            render: ({ value }) => 
-            <div style={{margin: '0 auto'}}>
-                <Donut value={value} />
-            </div>,
-            accessor: row => row.score
-          },
-          {
-            id: "events",
-            name: "Events",
-            width: 125,
-            render: ({ value }) => round(value),
-            accessor: row => row.events
-          }
-        ],
+        columns,
+        data
       }
     ];
 
