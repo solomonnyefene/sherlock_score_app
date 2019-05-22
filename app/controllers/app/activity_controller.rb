@@ -78,6 +78,7 @@ module App
             id: true,
             display_name_with_group: true,
             score: true,
+            email: true,
             score_change: true,
             event_count: true
           }
@@ -93,6 +94,7 @@ module App
             id: true,
             name: true,
             score: true,
+            email: true,
             score_change: true,
             event_count: true
           }
