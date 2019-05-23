@@ -10,6 +10,7 @@ import theme from "lib/ui_common/score_theme.scss";
 import PercentageColors, { colors } from "util/percentage_colors";
 import isNil from "lodash/isNil";
 import styles from './stats.scss';
+import StatsBar from "components/stats_bar";
 
 export default class StatsContainer extends React.Component {
   static propTypes = {
@@ -40,53 +41,39 @@ export default class StatsContainer extends React.Component {
       events,
     } = this.props.lookup || {};
 
-    const accountCountMetrics = [
-      {
-        name: "Accounts",
-        key: "accounts",
+    const { scope } = this.props;
+
+    const metrics = [
+      [{
+        name: scope === "users" ? "Users" : "Accounts",
+        key: "count",
         metric: count,
         color: theme.darkTextColor,
-      }
-    ];
-
-    const eventCountMetrics = [
-      {
+      }],
+      [{
         name: "Events",
         key: "events",
         metric: events,
         color: theme.darkTextColor,
-      }
-    ];
-
-    const AvgTimesPerAccountMetrics = [
-      {
-        name: "Avg times account",
+      }],
+      [{
+        name: `Avg times per ${scope === "users" ? "user" : "account"}`,
         key: "avgTimesPerAccount",
         metric: this.toRoundNum(avgTimes),
         color: theme.darkTextColor,
-      }
-    ];
-
-    const AvgScoreMetrics = [
-      {
+      }],
+      [{
         name: "Avg score",
         key: "avgScore",
         metric: this.toRound(avgScore),
         percentage: avgScore,
         color: theme.blueDeFrance,
-      }
+      }]
     ];
 
     return (
       <div className={styles.container}>
-        {[
-          accountCountMetrics,
-          eventCountMetrics,
-          AvgTimesPerAccountMetrics,
-          AvgScoreMetrics
-        ].map(metricArray => (
-          <MetricsCard key={metricArray[0].key} metrics={metricArray} />
-        ))}
+        <StatsBar metrics={metrics} />
       </div>
     );
   }

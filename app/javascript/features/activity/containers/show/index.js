@@ -344,7 +344,7 @@ export default compose(withRouter)(({ match, product, history }) => {
         />
       </div>
       <div>
-        <Stats segment={394} lookup={details[scope]} />
+        <Stats scope={scope} lookup={details[scope]} />
       </div>
       <div>
         {details[scope] && (
