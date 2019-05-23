@@ -163,10 +163,10 @@ RSpec.describe Query::Misc do
           before do
             user1.events_by_day(
               pageview: [
-                          0,  # events from today aren't currently counted
-                          -1,
-                          -8, # not counted - outside the lookback
-                        ],
+                0, # events from today aren't currently counted
+                -1,
+                -8, # not counted - outside the lookback
+              ],
               signed_up: [-1, -2]
             )
 
@@ -211,8 +211,7 @@ RSpec.describe Query::Misc do
             user.calculations_over_time(profile,
               {days_ago: 0, raw_score: 1000, score: 0.125 },
               {days_ago: -1, raw_score: 2000, score: 0.25 },
-              {days_ago: -2, raw_score: 0, score: 0 },
-            )
+              {days_ago: -2, raw_score: 0, score: 0 },)
           end
 
           let(:expected_results) do
@@ -281,26 +280,22 @@ RSpec.describe Query::Misc do
               group.calculations_over_time(profile,
                 {days_ago: 0, score: 0.375 },
                 {days_ago: -1, score: 0 },
-                {days_ago: -2, score: 0.125 },
-              )
+                {days_ago: -2, score: 0.125 },)
 
               user1.calculations_over_time(profile,
                 {days_ago: 0, active: true },
                 {days_ago: -1, active: true },
-                {days_ago: -2, active: false },
-              )
+                {days_ago: -2, active: false },)
 
               user2.calculations_over_time(profile,
                 {days_ago: 0, active: true },
                 {days_ago: -1, active: false },
-                {days_ago: -2, active: false },
-              )
+                {days_ago: -2, active: false },)
 
               user3.calculations_over_time(profile,
                 {days_ago: 0, active: true },
                 {days_ago: -1, active: true },
-                {days_ago: -2, active: true },
-              )
+                {days_ago: -2, active: true },)
             end
 
             it 'is the account score over time' do
@@ -370,29 +365,26 @@ RSpec.describe Query::Misc do
           user1.calculations_over_time(profile,
             {days_ago: 0, raw_score: 1000, active: true, score: 0.125 },
             {days_ago: -1, raw_score: 2000, active: true, score: 0.25 },
-            {days_ago: -2, raw_score: 0, active: false, score: 0 },
-          )
+            {days_ago: -2, raw_score: 0, active: false, score: 0 },)
 
           user2.calculations_over_time(profile,
             {days_ago: 0, raw_score: 3000, active: true, score: 0.375 },
             {days_ago: -1, raw_score: 0, active: false, score: 0 },
-            {days_ago: -2, raw_score: 1000, active: true, score: 0.125 },
-          )
+            {days_ago: -2, raw_score: 1000, active: true, score: 0.125 },)
 
           group1.users(user1, user2)
 
           group1.calculations_over_time(profile,
             {days_ago: 0, active: true },
             {days_ago: -1, active: true },
-            {days_ago: -2, active: true },
-          )
+            {days_ago: -2, active: true },)
         end
 
         it 'is the score over time' do
           expect(subject).to eq [
             {
               days_ago: 0,
-              avg_score: 0.25,  # (0.125 + 0.375) / 2 -- user3 is omitted
+              avg_score: 0.25, # (0.125 + 0.375) / 2 -- user3 is omitted
               total_score: 4000,
               active_users: 2,
               active_groups: 1

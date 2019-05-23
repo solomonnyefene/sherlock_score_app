@@ -25,6 +25,23 @@ RSpec.describe 'scores/events' do
         it { should include(:order) }
         it { should include(:results) }
       end
+
+      describe 'the results' do
+        subject { json[:results].first.keys }
+
+        it { should include :adoption_rate_for_lookback }
+      end
+
+      describe 'sorted by total users' do
+        let!(:event) { fixtures.event('visited site', 1) }
+        let(:url) { "#{base_url}?by=total_users" }
+
+        describe 'the results' do
+          subject { json[:results] }
+
+          xit { should include('test') }
+        end
+      end
     end
 
     describe 'when not signed in' do

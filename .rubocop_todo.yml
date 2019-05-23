@@ -85,7 +85,6 @@ Layout/ExtraSpacing:
   Exclude:
     - 'app/services/internal_segment_tracker.rb'
     - 'spec/requests/app/segments_spec.rb'
-    - 'spec/services/query/misc_spec.rb'
 
 # Offense count: 32
 # Cop supports --auto-correct.
@@ -102,7 +101,6 @@ Layout/IndentFirstArrayElement:
     - 'spec/requests/app/segments_spec.rb'
     - 'spec/requests/app/users_spec.rb'
     - 'spec/services/query/events_spec.rb'
-    - 'spec/services/query/misc_spec.rb'
     - 'spec/workers/connections/segment_worker_spec.rb'
     - 'spec/workers/refresh_user_groups_worker_spec.rb'
 
@@ -148,7 +146,6 @@ Layout/MultilineMethodCallBraceLayout:
     - 'spec/services/alerts/daily_frequency_spec.rb'
     - 'spec/services/alerts/realtime_frequency_spec.rb'
     - 'spec/services/filter_tree/score_trend_filter_spec.rb'
-    - 'spec/services/query/misc_spec.rb'
     - 'spec/services/query/users_spec.rb'
     - 'spec/services/refreshers/profile_users_spec.rb'
     - 'spec/services/refreshers/user_groups_spec.rb'
@@ -741,7 +738,6 @@ Style/PercentLiteralDelimiters:
     - 'app/services/filter_tree/period/base.rb'
     - 'app/services/filter_tree/score_config.rb'
     - 'app/services/fixtures/factory.rb'
-    - 'app/services/query/misc.rb'
     - 'app/services/refreshers/alert.rb'
     - 'app/services/refreshers/segment.rb'
     - 'config/spring.rb'
