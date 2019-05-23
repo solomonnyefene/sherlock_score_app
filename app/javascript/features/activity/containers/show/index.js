@@ -36,7 +36,7 @@ const LOOKBACK_OPTIONS = [
   { name: "Last 7 days", ago: "7 days ago", short: "7-days", key: 7 },
   { name: "Last 30 days", ago: "30 days ago", short: "30-days", key: 30 },
   { name: "Last 90 days", ago: "90 days ago", short: "90-days", key: 90 },
-  { name: "Ever", ago: "ever", short: "ever", key: -1 }
+  // { name: "Ever", ago: "ever", short: "ever", key: -1 }
 ];
 
 const GROUP = "group";
@@ -134,7 +134,7 @@ const GraphOverTime = ({
           fontSize: 14,
           fontWeight: 400
         }}
-        children={lookback.name}
+        children={lookback.key === -1 ? "Last 90 days" : lookback.name}
       />
     </React.Fragment>
   );
@@ -182,7 +182,10 @@ export default compose(withRouter)(({ match, product, history }) => {
 
   const doAdoptionUpdate = useFetch({
     method: "get",
-    url: adoptionPath({ id: match.params.id, lookback: lookback.key }),
+    url: adoptionPath({
+      id: match.params.id,
+      lookback: lookback.key === -1 ? 90 : lookback.key,
+    }),
     callback: _data =>
       setAdoptionRateOverTime({
         [USERS]: makeAdoptionRateOverTime(USERS, _data),
@@ -339,7 +342,7 @@ export default compose(withRouter)(({ match, product, history }) => {
               xAxisFormatter: payload => payload.value,
               xAxisDataKey: 'daysAgo',
               tooltip: Tooltip,
-              deltaLabel: lookback.ago,
+              deltaLabel: lookback.key === -1 ? "90 days ago" : lookback.ago,
               description: lookback.key ? ADOPTION_CHART_DESCRIPTION : '',
             }
           ]}

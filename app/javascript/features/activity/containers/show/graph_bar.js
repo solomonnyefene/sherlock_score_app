@@ -13,7 +13,7 @@ import styles from "./graph_bar.scss";
 import moment from "moment";
 moment.locale();
 
-export default class Kpi extends React.Component {
+export default class GraphBar extends React.Component {
   handleChangeActiveKpi(activeKpi) {
     this.setState({ activeKpi });
   }
@@ -25,7 +25,8 @@ export default class Kpi extends React.Component {
       titleComponent,
       data,
       labelCondition,
-      condition = () => true
+      condition = () => true,
+      scope,
     } = this.props;
 
     const chartMargins = modal
@@ -33,9 +34,10 @@ export default class Kpi extends React.Component {
       : {};
 
     const CustomTooltip = props => {
-      if (!props.payload.length) {
+      if (!props.payload || !props.payload.length) {
         return null;
       }
+
       const [
         {
           payload: { days_ago, count }
@@ -45,7 +47,7 @@ export default class Kpi extends React.Component {
       return (
         <div className={styles.tootip}>
           <h6>{days_ago}</h6>
-          <p>{count} accounts</p>
+          <p>{count} {scope === "users" ? scope : "accounts"}</p>
         </div>
       );
     };
