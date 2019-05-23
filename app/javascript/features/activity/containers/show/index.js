@@ -9,6 +9,8 @@ import {
 } from "features/activity/routes/helpers";
 import PageHeader from "./page_header";
 import styles from "./index.scss";
+import first from "lodash/first";
+import last from "lodash/last";
 import Selector from "components/select";
 import GroupButton from "components/group_button";
 import Select from "components/core/select";
@@ -176,7 +178,7 @@ export default compose(withRouter)(({ match, product, history }) => {
 
   useFetch({
     method: "get",
-    url: adoptionPath({ id: match.params.id }),
+    url: adoptionPath({ id: match.params.id, lookback: lookback.key }),
     callback: _data =>
       setAdoptionRateOverTime({
         [USERS]: makeAdoptionRateOverTime(USERS, _data),
@@ -307,6 +309,10 @@ export default compose(withRouter)(({ match, product, history }) => {
     );
   };
 
+  const chartData = adoptionRateOverTime[scope];
+  const current = last(chartData);
+  const previous = first(chartData);
+
   const Body = () => (
     <div className={styles.body}>
       <div>
@@ -315,14 +321,16 @@ export default compose(withRouter)(({ match, product, history }) => {
           color="#053692"
           kpis={[
             {
-              title: `Adoption rate ${lookback.short}`,
+              title: 'Adoption rate',
               icon: "equals",
-              metric: numeral(1636).format("0.0a"),
-              current: 1636,
-              previous: 2238,
+              metric: current ? percentage(current.adoptionRate) : '',
+              current: current && current.adoptionRate,
+              previous: previous && previous.adoptionRate,
               graph: adoptionRateOverTime[scope],
               dataKey: "adoptionRate",
-              formatter: val => percentage(val)
+              range: [0, 1],
+              ticks: [0, 0.25, 0.5, 0.75, 1],
+              formatter: val => percentage(val),
             }
           ]}
           lookback={lookback}
