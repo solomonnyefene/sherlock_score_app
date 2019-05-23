@@ -282,6 +282,7 @@ export default compose(withRouter)(({ match, product, history }) => {
             subtitle="Accounts that did this event the most times"
             columns={columns}
             data={details[scope].topEvent}
+            listSize={10}
           />
         </div>
         <div>
@@ -290,6 +291,7 @@ export default compose(withRouter)(({ match, product, history }) => {
             subtitle="Accounts that did this event at least 1 time with the highest score"
             columns={columns}
             data={details[scope].topScore}
+            listSize={10}
           />
         </div>
       </div>

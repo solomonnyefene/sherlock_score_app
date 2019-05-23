@@ -34,13 +34,14 @@ export default class ScopedList extends React.Component {
   };
 
   render() {
-    const { className, title, subtitle, columns, data } = this.props;
+    const { className, title, subtitle, columns, data, listSize } = this.props;
     const views = [
       {
         title,
         subtitle,
         columns,
-        data
+        data,
+        listSize
       }
     ];
 
