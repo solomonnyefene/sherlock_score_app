@@ -64,6 +64,7 @@ module App
           row['total_score'] = row.delete('score')
           row['avg_score'] = row.delete('avg_user_score')
           row['percentage_of_total_score'] /= 100.0
+          row['adoption_rate_over_time'] = query.misc.event_adoption_rate_for_lookback(@score.id, row['id'], params[:lookback] || @score.lookback.to_i)
           row
         end
       end

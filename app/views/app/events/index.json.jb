@@ -7,6 +7,7 @@
   results: @events.map do |event|
     {
       id: event['id'].to_i,
+      adoption_rate_for_lookback: event['adoption_rate_over_time'],
       name: event['name'],
       total_users: event['total_users'].to_i,
       avg_score: event['avg_score'].to_f,
@@ -15,7 +16,7 @@
       total_score: event['total_score'].to_i,
       weight: event['weight'].to_i,
       total_groups: event['total_groups'].to_i,
-      percentage_of_total_score: event['percentage_of_total_score'].to_f,
+      percentage_of_total_score: event['percentage_of_total_score'].to_f
     }
-  end,
+  end
 }

@@ -65,7 +65,7 @@ module Query
     end
 
     def score_over_time_for_user(profile_id, user_id)
-      @connection.query(%[
+      @connection.query(%(
         SELECT
           #{today} - days_since_epoch AS days_ago,
           score
@@ -73,7 +73,7 @@ module Query
         WHERE profile_id = ?
           AND user_id = ?
         ORDER BY 1
-      ], profile_id, user_id).to_a
+      ), profile_id, user_id).to_a
     end
 
     def score_over_time_for_account(profile_id, group_id)
@@ -190,6 +190,33 @@ module Query
           AND profile_id = ?
         GROUP BY segment_id
       ], profile_id).to_a.map { |segment| [segment['id'], segment] }.to_h
+    end
+
+    # Public: Calculate the adoption rate of an event over the entire
+    #         lookback period.
+    #
+    # Returns Float
+    def event_adoption_rate_for_lookback(profile_id, event_id, lookback)
+      results = @connection.query(%[
+        SELECT
+          IFNULL(user_adoption / active_users, 0.0) adoption_rate
+        FROM (
+          SELECT
+            1,
+            COUNT(DISTINCT CASE WHEN event_id = ? THEN user_id END) user_adoption,
+            COUNT(DISTINCT user_id) active_users
+          FROM (
+            SELECT event_id, user_id
+            FROM user_event_counts_by_day
+            INNER JOIN profile_users USING (user_id)
+            WHERE profile_id = ?
+              AND days_since_epoch BETWEEN (? - ?) AND ?
+              AND user_id NOT IN (#{blacklisted_users})
+          ) users_by_event
+        ) calculations_over_time
+        ORDER BY 1],
+          event_id, profile_id, today, lookback, today).to_a
+      results.first['adoption_rate']
     end
 
     def event_adoption_rate_over_time(profile_id, event_id, lookback, adoption_lookback)
