@@ -28,15 +28,12 @@ import { round, percentage } from "util/format";
 import moment from "moment";
 moment.locale();
 
-const ADOPTION_CHART_DESCRIPTION = "The adoption rate for a given event is calculated based on your score profile time range. Meaning events triggered in 1, 7 or 30 days before a given date will count.";
-
 const LOOKBACK_OPTIONS = [
   { name: "Today", short: "today", key: 0 },
   { name: "Yesterday", ago: "yesterday", short: "yesterday", key: 1 },
   { name: "Last 7 days", ago: "7 days ago", short: "7-days", key: 7 },
   { name: "Last 30 days", ago: "30 days ago", short: "30-days", key: 30 },
   { name: "Last 90 days", ago: "90 days ago", short: "90-days", key: 90 },
-  // { name: "Ever", ago: "ever", short: "ever", key: -1 }
 ];
 
 const GROUP = "group";
@@ -87,7 +84,8 @@ const markeDetails = (scope, lookup) => {
         overTime,
         eventsOverTime: lookup[`events_over_time`],
         topScore,
-        topEvent
+        topEvent,
+        name: lookup.name,
       }
     };
   }
@@ -180,7 +178,7 @@ export default compose(withRouter)(({ match, product, history }) => {
     }
   });
 
-  const doAdoptionUpdate = useFetch({
+  const adoptionFetch = useFetch({
     method: "get",
     url: adoptionPath({
       id: match.params.id,
@@ -191,7 +189,10 @@ export default compose(withRouter)(({ match, product, history }) => {
         [USERS]: makeAdoptionRateOverTime(USERS, _data),
         [GROUP]: makeAdoptionRateOverTime(GROUP, _data)
       })
-  }).doUpdate;
+  });
+
+  const doAdoptionUpdate = adoptionFetch.doUpdate;
+  const isLoading = adoptionFetch.isLoading;
 
   const didUpdate = () => {
     if (details) {
@@ -318,8 +319,12 @@ export default compose(withRouter)(({ match, product, history }) => {
   };
 
   const chartData = adoptionRateOverTime[scope];
+  const scopeLabel = scope === GROUP ? 'accounts' : 'users';
   const current = last(chartData);
   const previous = first(chartData);
+  const metric = current ? percentage(current.adoptionRate) : '';
+  const eventName = details[scope] ? capitalize(details[scope].name) : '';
+  const description = !current ? null : `${metric} of ${scopeLabel} that did at least 1 event during your score profile window also did '${eventName}'.`;
 
   const Body = () => (
     <div className={styles.body}>
@@ -329,44 +334,41 @@ export default compose(withRouter)(({ match, product, history }) => {
           color="#053692"
           kpis={[
             {
-              title: 'Adoption rate',
+              title: "Adoption rate",
               icon: "equals",
-              metric: current ? percentage(current.adoptionRate) : '',
+              metric,
               current: current && current.adoptionRate,
-              previous: previous && previous.adoptionRate,
-              graph: adoptionRateOverTime[scope],
+              previous: isLoading ? null : previous && previous.adoptionRate,
+              graph: lookback.key ? adoptionRateOverTime[scope] : null,
               dataKey: "adoptionRate",
               range: [0, 1],
               ticks: [0, 0.25, 0.5, 0.75, 1],
               formatter: val => percentage(val),
               xAxisFormatter: payload => payload.value,
-              xAxisDataKey: 'daysAgo',
+              xAxisDataKey: "daysAgo",
               tooltip: Tooltip,
               deltaLabel: lookback.key === -1 ? "90 days ago" : lookback.ago,
-              description: lookback.key ? ADOPTION_CHART_DESCRIPTION : '',
+              description,
+              loading: isLoading,
             }
           ]}
           lookback={lookback}
           dataKeyXAxis="daysAgo"
           activeKpi={0}
-          labelCondition={<MessageEmpty />}
-          condition={() => lookback.key}
         />
       </div>
       <div>
         <Stats scope={scope} lookup={details[scope]} />
       </div>
       <div>
-        {details[scope] && (
+        {lookback.key && details[scope] ? (
           <GraphOverTime
             eventsOverTime={details[scope].eventsOverTime}
             lookback={lookback}
             scopeOverTime={details[scope].overTime}
             scope={scope}
-            labelCondition={<MessageEmpty />}
-            condition={() => lookback.key}
           />
-        )}
+        ) : null}
       </div>
       {details[scope] && <TopScoped />}
     </div>

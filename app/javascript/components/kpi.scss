@@ -19,11 +19,11 @@ $graphMargin: 30;
 
   display: grid;
   grid-template-columns: repeat(12, 1fr);
-  grid-template-rows: [title] 40px [metric] auto [graph] (($graphHeight + $graphMargin) * 1px) [description] auto [expand] 30px;
+  grid-template-rows: [title] 40px [metric] 40px [graph] (($graphHeight + $graphMargin) * 1px) [description] 20px [expand] 30px;
 }
 
 .containerExpanded {
-  grid-template-rows: [title] 40px [metric] auto [graph] (($graphHeight + $graphMargin) * 2px) [description] auto [expand] 30px;
+  grid-template-rows: [title] 40px [metric] 40px [graph] (($graphHeight + $graphMargin) * 2px) [description] 20px [expand] 30px;
 
   .graph {
     margin-top: 20px;
@@ -32,6 +32,10 @@ $graphMargin: 30;
   & text {
     fill: $lightTextColor;
   }
+}
+
+.noGraph {
+  grid-template-rows: [title] 40px [metric] 40px [graph] 20px [description] 20px [expand] 30px;
 }
 
 .containerHover {

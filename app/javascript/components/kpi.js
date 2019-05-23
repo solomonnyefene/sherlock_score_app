@@ -23,6 +23,7 @@ import IconToggle from 'components/icon_toggle';
 import Popup from 'components/popup';
 import theme from 'lib/ui_common/score_theme.scss';
 import styles from './kpi.scss';
+import LoadingDots from 'components/loading_dots';
 
 const RANGE_BUFFER = 0.1;
 const RANGE = [
@@ -147,6 +148,31 @@ export default class Kpi extends React.Component {
 
     const chartMargins = modal ? { top: 5, right: 50, left: 20, bottom: 5 } : {};
 
+    if (kpi.loading) {
+      return (
+        <div
+          className={classnames(
+            styles.container,
+            className,
+            hover && styles.containerHover,
+            modal && styles.containerExpanded,
+          )}
+        >
+          <div className={styles.title}>{kpi.title}</div>
+          <div className={styles.metric}>
+            <Metric
+              {...kpi}
+              deltaLabel={kpi.deltaLabel || HUMANIZE_DELTA[lookback]}
+            />
+          </div>
+          <div className={classnames(styles.graph, styles.loading)}>
+            <LoadingDots />
+          </div>
+          <div className={styles.description}>{kpi.description}</div>
+        </div>
+      );
+    }
+
     return (
       <React.Fragment>
         <Popup open={open}>
@@ -165,7 +191,8 @@ export default class Kpi extends React.Component {
             styles.container,
             className,
             hover && styles.containerHover,
-            modal && styles.containerExpanded
+            modal && styles.containerExpanded,
+            !kpi.graph && !kpi.loading && styles.noGraph,
           )}
         >
           <div className={styles.title}>{kpi.title}</div>
