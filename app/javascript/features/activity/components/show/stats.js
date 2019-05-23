@@ -47,13 +47,13 @@ export default class StatsContainer extends React.Component {
       [{
         name: scope === "users" ? "Users" : "Accounts",
         key: "count",
-        metric: count,
+        metric: count || '0',
         color: theme.darkTextColor,
       }],
       [{
         name: "Events",
         key: "events",
-        metric: events,
+        metric: events || '0',
         color: theme.darkTextColor,
       }],
       [{
@@ -65,7 +65,7 @@ export default class StatsContainer extends React.Component {
       [{
         name: "Avg score",
         key: "avgScore",
-        metric: this.toRound(avgScore),
+        metric: this.toRound(avgScore) || '0',
         percentage: avgScore,
         color: theme.blueDeFrance,
       }]
