@@ -30,7 +30,7 @@ RSpec.describe 'GET /app/plans' do
     end
 
     it 'returns the cost for each plan' do
-      expect(json[:monthly][0][:cost]).to eq(pricing_plan.amount)
+      expect(json[:monthly][0][:cost]).to eq("$#{pricing_plan.amount}")
     end
 
     it 'returns the period for each plan' do
@@ -54,6 +54,18 @@ RSpec.describe 'GET /app/plans' do
 
       it 'returns the unlimited limit' do
         expect(json[:monthly][0][:features]).to include('Unlimited Active Segments')
+      end
+    end
+
+    describe 'with a 1000 MTU limit' do
+      let!(:mtus) { create :plan_limit, name: :mtu, value: 1_000, plan: pricing_plan.plan }
+
+      before do
+        get "/app/plans"
+      end
+
+      it 'returns a delimited count' do
+        expect(json[:monthly][0][:features]).to include('1,000 Monthly Tracked Users')
       end
     end
   end

@@ -5,6 +5,7 @@ import ButtonGroup from 'components/core/button_group';
 import StripeModal from 'modals/stripe_modal';
 import Notice from 'components/core/notice';
 import { post, put } from 'util/request_helpers';
+import { fetchPlans } from '../../lib/plans'
 
 /**
  * For new accounts that don't have card information on file, selecting a plan
@@ -21,97 +22,12 @@ import { post, put } from 'util/request_helpers';
  * plan ID (`stripe_plan_id`).
  **/
 
-const DEFAULT_ERROR = 'There was an error processing your payment information.  Please try again or contact customer support.';
+const DEFAULT_ERROR = 'There was an error processing your payment information. Please try again or contact customer support.';
 
 const OPTIONS = [
   { key: 'monthly', name: 'Monthly' },
   { key: 'annual', name: 'Annually' },
 ];
-
-const TILES = {
-  monthly: [
-    {
-      key: 'sherlock',
-      stripe_plan_id: 'sherlock_monthly',
-      name: 'Sherlock',
-      cost: '$599',
-      period: 'month',
-      features: [
-        '10,000 active users',
-        'All available connections',
-        'Account based scoring',
-        <span>&nbsp;</span>
-      ]
-    },
-    {
-      key: 'mycroft',
-      stripe_plan_id: 'mycroft_monthly',
-      name: 'Mycroft',
-      cost: '$199',
-      period: 'month',
-      features: [
-        '2,500 active users',
-        'All available connections',
-        'Account based scoring',
-        <span>&nbsp;</span>
-      ]
-    },
-    {
-      key: 'watson',
-      stripe_plan_id: 'watson_monthly',
-      name: 'Watson',
-      cost: '$129',
-      period: 'month',
-      features: [
-        '1,000 active users',
-        <span>&nbsp;</span>,
-        <span>&nbsp;</span>,
-        <span>&nbsp;</span>
-      ]
-    }
-  ],
-  annual: [
-    {
-      key: 'sherlock',
-      stripe_plan_id: 'sherlock_annual',
-      name: 'Sherlock',
-      cost: '$4,788',
-      period: 'year',
-      features: [
-        '10,000 active users',
-        'All available connections',
-        'Account based scoring',
-        <span>&nbsp;</span>
-      ]
-    },
-    {
-      key: 'mycroft',
-      stripe_plan_id: 'mycroft_annual',
-      name: 'Mycroft',
-      cost: '$1,788',
-      period: 'year',
-      features: [
-        '2,500 active users',
-        'All available connections',
-        'Account based scoring',
-        <span>&nbsp;</span>
-      ]
-    },
-    {
-      key: 'watson',
-      stripe_plan_id: 'watson_annual',
-      name: 'Watson',
-      cost: '$1,188',
-      period: 'year',
-      features: [
-        '1,000 active users',
-        <span>&nbsp;</span>,
-        <span>&nbsp;</span>,
-        <span>&nbsp;</span>
-      ]
-    }
-  ]
-};
 
 const mrr = {
   'watson_monthly': 129,
@@ -126,7 +42,8 @@ class PlansTab extends Component {
   state = {
     selected: OPTIONS[0],
     showModal: false,
-    planId: null
+    planId: null,
+    plans: { annual: [], monthly: [] }
   };
 
   static contextTypes = {
@@ -137,6 +54,15 @@ class PlansTab extends Component {
       status: PropTypes.string.isRequired
     }).isRequired
   };
+
+  componentDidMount () {
+    this._fetchPlans()
+  }
+
+  _fetchPlans = async () => {
+    const plans = await fetchPlans()
+    this.setState({ plans })
+  }
 
   _upgradePlan (planId) {
     const { subscription: { status } } = this.context;
@@ -250,8 +176,8 @@ class PlansTab extends Component {
   }
 
   render () {
-    const { selected, showModal } = this.state;
-    const tiles = TILES[selected.key];
+    const { plans, selected, showModal } = this.state;
+    const tiles = plans[selected.key];
 
     return(
       <div className={styles.container}>
