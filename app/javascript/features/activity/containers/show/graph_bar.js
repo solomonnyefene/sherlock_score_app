@@ -19,7 +19,14 @@ export default class Kpi extends React.Component {
   }
 
   render() {
-    const { className, modal, titleComponent, data } = this.props;
+    const {
+      className,
+      modal,
+      titleComponent,
+      data,
+      labelCondition,
+      condition = () => true
+    } = this.props;
 
     const chartMargins = modal
       ? { top: 5, right: 50, left: 20, bottom: 5 }
@@ -42,6 +49,7 @@ export default class Kpi extends React.Component {
         </div>
       );
     };
+
     const parseData = _item => {
       const days_ago = moment(new Date())
         .subtract(_item.days_ago, "days")
@@ -54,35 +62,39 @@ export default class Kpi extends React.Component {
 
     return (
       <div className={classnames(styles.container, className)}>
-        <div className={styles.title}>{titleComponent || ""}</div>
-        {data && (
-          <div className={styles.graph}>
-            <ResponsiveContainer
-              width="100%"
-              height={parseInt(styles.graphHeight) * (modal ? 2 : 1)}
-            >
-              <BarChart
-                height={300}
-                data={data.map(parseData).reverse()}
-                margin={chartMargins}
-              >
-                <CartesianGrid
-                  strokeDasharray="3 3"
-                  vertical={false}
-                  axisLine={false}
-                />
-                <XAxis
-                  dataKey="days_ago"
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <YAxis axisLine={false} tickLine={false} />
-                <Tooltip content={CustomTooltip} />
-                <Bar dataKey="count" fill="#053692" />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        )}
+        {condition() ? (
+          <React.Fragment>
+            <div className={styles.title}>{titleComponent || ""}</div>
+            {data && (
+              <div className={styles.graph}>
+                <ResponsiveContainer
+                  width="100%"
+                  height={parseInt(styles.graphHeight) * (modal ? 2 : 1)}
+                >
+                  <BarChart
+                    height={300}
+                    data={data.map(parseData).reverse()}
+                    margin={chartMargins}
+                  >
+                    <CartesianGrid
+                      strokeDasharray="3 3"
+                      vertical={false}
+                      axisLine={false}
+                    />
+                    <XAxis
+                      dataKey="days_ago"
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <YAxis axisLine={false} tickLine={false} />
+                    <Tooltip content={CustomTooltip} />
+                    <Bar dataKey="count" fill="#053692" />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            )}
+          </React.Fragment>
+        ) : labelCondition}
         {/* <div className={styles.description}>Description</div> */}
       </div>
     );
