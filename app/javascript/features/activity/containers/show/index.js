@@ -11,6 +11,7 @@ import PageHeader from "./page_header";
 import styles from "./index.scss";
 import first from "lodash/first";
 import last from "lodash/last";
+import capitalize from "lodash/capitalize";
 import Selector from "components/select";
 import GroupButton from "components/group_button";
 import Select from "components/core/select";
@@ -171,7 +172,7 @@ export default compose(withRouter)(({ match, product, history }) => {
     url: eventsDetailPath({ lookback: lookback.key, scope: "all" }),
     callback: ({ results }) => {
       const _options = results.map(_item => ({
-        name: _item.name,
+        name: capitalize(_item.name),
         key: _item.id
       }));
       setOptions(_options);
@@ -193,6 +194,10 @@ export default compose(withRouter)(({ match, product, history }) => {
     if (details) {
       doDetailsUpdate();
       doAdoptionUpdate();
+    }
+
+    if (match.params.id !== activityId) {
+      setActivityId(Number(match.params.id));
     }
   };
 
