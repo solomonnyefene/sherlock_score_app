@@ -20,17 +20,17 @@ import Stats from "../../components/show/stats";
 import GraphBar from "./graph_bar";
 import TableScoped from "../../components/show/table_scoped";
 import { Identity, Company, Donut } from "components/new_table/cells";
-import { round } from "util/format";
+import { round, percentage } from "util/format";
 import moment from "moment";
 moment.locale();
 
 const LOOKBACK_OPTIONS = [
   { name: "Today", short: "today", key: 0 },
-  { name: "Yesterday", short: "yesterday", key: 1 },
-  { name: "Last 7 days", short: "7-days", key: 7 },
-  { name: "Last 30 days", short: "30-days", key: 30 },
-  { name: "Last 90 days", short: "90-days", key: 90 },
-  { name: "Ever", short: "ever", key: -1 }
+  { name: "Yesterday", ago: "yesterday", short: "yesterday", key: 1 },
+  { name: "Last 7 days", ago: "7 days ago", short: "7-days", key: 7 },
+  { name: "Last 30 days", ago: "30 days ago", short: "30-days", key: 30 },
+  { name: "Last 90 days", ago: "90 days ago", short: "90-days", key: 90 },
+  { name: "Ever", ago: "ever", short: "ever", key: -1 }
 ];
 
 const GROUP = "group";
@@ -38,18 +38,20 @@ const USERS = "users";
 
 const makeAdoptionRateOverTime = (scope, lookup) => {
   const isGroup = scope === GROUP;
-  return lookup["adoption_rate_over_time"].map(adoption => {
-    return ({
-      daysAgo: moment(new Date())
-        .subtract(adoption.days_ago, "days")
-        .format("MMM DD"),
-      adoption: isGroup ? adoption.group_adoption : adoption.user_adoption,
-      adoptionRate: isGroup
-        ? adoption.group_adoption_rate
-        : adoption.user_adoption_rate,
-      active: isGroup ? adoption.active_groups : adoption.active_users
+  return lookup["adoption_rate_over_time"]
+    .map(adoption => {
+      return {
+        daysAgo: moment(new Date())
+          .subtract(adoption.days_ago, "days")
+          .format("MMM DD"),
+        adoption: isGroup ? adoption.group_adoption : adoption.user_adoption,
+        adoptionRate: isGroup
+          ? adoption.group_adoption_rate
+          : adoption.user_adoption_rate,
+        active: isGroup ? adoption.active_groups : adoption.active_users
+      };
     })
-  }).reverse();
+    .reverse();
 };
 
 const markeDetails = (scope, lookup) => {
@@ -105,7 +107,9 @@ const GraphOverTime = ({
   eventsOverTime = [],
   scopeOverTime = [],
   scope,
-  lookback = {}
+  lookback = {},
+  labelCondition,
+  condition
 }) => {
   const [overTime, setOverTime] = useState("scope");
 
@@ -133,6 +137,8 @@ const GraphOverTime = ({
     <GraphBar
       titleComponent={<GraphBarTitle />}
       data={overTime === "scope" ? scopeOverTime : eventsOverTime}
+      labelCondition={labelCondition}
+      condition={condition}
     />
   );
 };
@@ -284,6 +290,23 @@ export default compose(withRouter)(({ match, product, history }) => {
     );
   };
 
+  const MessageEmpty = () => {
+    return (
+      <div
+        style={{
+          textAlign: "center",
+          color: "#858585",
+          gridColumnStart: "span 12"
+        }}
+      >
+        <p>Data over time not available for 'Today'</p>
+        <small style={{ fontSize: 10 }}>
+          Select a longer timeframe to see historical data.
+        </small>
+      </div>
+    );
+  };
+
   const Body = () => (
     <div className={styles.body}>
       <div>
@@ -298,15 +321,14 @@ export default compose(withRouter)(({ match, product, history }) => {
               current: 1636,
               previous: 2238,
               graph: adoptionRateOverTime[scope],
-              dataLabel: "Adoption Rate",
               dataKey: "adoptionRate",
-              formatter: val =>
-                val < 1000 ? val : numeral(val).format("0.00a")
+              formatter: val => percentage(val)
             }
           ]}
+          lookback={lookback}
           dataKeyXAxis="daysAgo"
           activeKpi={0}
-          labelCondition="The adoption rate for a given event is calculated based on your score profile time range. Meaning events triggered in 1, 7, 30 or 90 days before a given date will count."
+          labelCondition={<MessageEmpty />}
           condition={() => lookback.key}
         />
       </div>
@@ -320,6 +342,8 @@ export default compose(withRouter)(({ match, product, history }) => {
             lookback={lookback}
             scopeOverTime={details[scope].overTime}
             scope={scope}
+            labelCondition={<MessageEmpty />}
+            condition={() => lookback.key}
           />
         )}
       </div>

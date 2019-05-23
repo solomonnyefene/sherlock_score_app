@@ -6,9 +6,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import OutsideClickHandler from 'react-outside-click-handler';
 import minBy from 'lodash/minBy';
 import maxBy from 'lodash/maxBy';
-import moment from 'moment';
-
-import { round } from 'util/format';
+import { percentage } from 'util/format';
 import { injectStores } from 'lib/stores';
 import Metric from 'components/metric';
 import IconToggle from 'components/icon_toggle';
@@ -40,12 +38,6 @@ const YAxisTick = ({ x, y, stroke, payload, formatter }) => {
 }
 const stores = {
   scoresStore: 'scoresStore',
-};
-
-const HUMANIZE_DELTA = {
-  1: 'yesterday',
-  7: '7 days ago',
-  30: '30 days ago',
 };
 
 @injectStores(stores)
@@ -91,10 +83,10 @@ export default class Kpi extends React.Component {
       color,
       condition = () => true,
       labelCondition,
-      dataKeyXAxis
+      dataKeyXAxis,
+      lookback
     } = this.props;
     const { activeKpi, hover, open } = this.state;
-    const { lookback } = scoresStore.currentScore;
 
     const kpi = kpis[activeKpi];
 
@@ -136,7 +128,7 @@ export default class Kpi extends React.Component {
       return (
         <div className={styles.tootip}>
           <h6>{daysAgo}</h6>
-          <p>Adoption rate {adoptionRate}</p>
+          <p>Adoption rate {percentage(adoptionRate)}</p>
         </div>
       );
     };
@@ -175,7 +167,7 @@ export default class Kpi extends React.Component {
           {condition() ? (
             <React.Fragment>
               <div className={styles.metric}>
-                <Metric {...kpi} deltaLabel={HUMANIZE_DELTA[lookback]} />
+                <Metric {...kpi} deltaLabel={lookback.ago} />
               </div>
               {kpi.graph && (
                 <div className={styles.graph}>
@@ -230,7 +222,7 @@ export default class Kpi extends React.Component {
             </React.Fragment>
           ) : (
             <div className={styles.graph}>
-              <p style={{ textAlign: "center", color: '#858585' }}>{labelCondition}</p>
+              {labelCondition}
             </div>
           )}
           <div className={styles.description}>{kpi.description}</div>
