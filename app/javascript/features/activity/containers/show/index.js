@@ -27,6 +27,8 @@ import { round, percentage } from "util/format";
 import moment from "moment";
 moment.locale();
 
+const ADOPTION_CHART_DESCRIPTION = "The adoption rate for a given event is calculated based on your score profile time range. Meaning events triggered in 1, 7 or 30 days before a given date will count.";
+
 const LOOKBACK_OPTIONS = [
   { name: "Today", short: "today", key: 0 },
   { name: "Yesterday", ago: "yesterday", short: "yesterday", key: 1 },
@@ -155,14 +157,14 @@ export default compose(withRouter)(({ match, product, history }) => {
   const [adoptionRateOverTime, setAdoptionRateOverTime] = useState({});
   const { currentScoreId } = scoresStore;
 
-  const { doUpdate } = useFetch({
+  const doDetailsUpdate = useFetch({
     method: "get",
     url: activityDetailPath({
       id: match.params.id,
       lookback: lookback.key
     }),
     callback: lookup => setDetails(parseToDetails(lookup))
-  });
+  }).doUpdate;
 
   useFetch({
     method: "get",
@@ -177,7 +179,7 @@ export default compose(withRouter)(({ match, product, history }) => {
     }
   });
 
-  useFetch({
+  const doAdoptionUpdate = useFetch({
     method: "get",
     url: adoptionPath({ id: match.params.id, lookback: lookback.key }),
     callback: _data =>
@@ -185,11 +187,12 @@ export default compose(withRouter)(({ match, product, history }) => {
         [USERS]: makeAdoptionRateOverTime(USERS, _data),
         [GROUP]: makeAdoptionRateOverTime(GROUP, _data)
       })
-  });
+  }).doUpdate;
 
   const didUpdate = () => {
     if (details) {
-      doUpdate();
+      doDetailsUpdate();
+      doAdoptionUpdate();
     }
   };
 
@@ -295,15 +298,9 @@ export default compose(withRouter)(({ match, product, history }) => {
 
   const MessageEmpty = () => {
     return (
-      <div
-        style={{
-          textAlign: "center",
-          color: "#858585",
-          gridColumnStart: "span 12"
-        }}
-      >
-        <p>Data over time not available for 'Today'</p>
-        <small style={{ fontSize: 10 }}>
+      <div className={styles.messageEmpty}>
+        <p>Data over time not available for 'Today'.</p>
+        <small>
           Select a longer timeframe to see historical data.
         </small>
       </div>
@@ -332,10 +329,11 @@ export default compose(withRouter)(({ match, product, history }) => {
               range: [0, 1],
               ticks: [0, 0.25, 0.5, 0.75, 1],
               formatter: val => percentage(val),
-              xAxisFormatter: payload => { console.log(payload); return payload.value },
+              xAxisFormatter: payload => payload.value,
               xAxisDataKey: 'daysAgo',
               tooltip: Tooltip,
               deltaLabel: lookback.ago,
+              description: lookback.key ? ADOPTION_CHART_DESCRIPTION : '',
             }
           ]}
           lookback={lookback}

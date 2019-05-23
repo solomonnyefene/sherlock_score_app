@@ -80,3 +80,18 @@
   min-height: initial;
   color: $darkTextColor;
 }
+
+.messageEmpty {
+  text-align: center;
+  color: $inactiveGrey1;
+  grid-column-start: span 12;
+
+  & > p {
+    font-size: 20px;
+    margin-bottom: 10px;
+  }
+
+  & > small {
+    font-size: 14px;
+  }
+}
