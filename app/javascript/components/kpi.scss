@@ -1,4 +1,4 @@
-@import '../../../../lib/ui_common/score_theme.scss';
+@import 'lib/ui_common/score_theme.scss';
 
 $graphHeight: 150;
 $graphMargin: 30;
@@ -101,25 +101,4 @@ $graphMargin: 30;
 .popupContainer {
   margin: auto;
   width: 80vw;
-}
-
-.tootip {
-  border: 1px solid #ddd;
-  border-radius: 2px;
-  background-color: #fff;
-  display: flex;
-  flex-flow: column nowrap;
-  justify-content: center;
-  align-items: flex-start;
-  padding: 18px;
-  min-width: 110px;
-
-  > h6 {
-    margin-bottom: 5px;
-  }
-
-  > p {
-    font-size: 14px;
-    font-weight: 400;
-  }
 }

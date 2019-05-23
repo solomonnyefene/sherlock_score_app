@@ -16,7 +16,8 @@ import GroupButton from "components/group_button";
 import Select from "components/core/select";
 import TitleSelector from "./title_selector";
 import scoresStore from "features/score/stores/stores";
-import GraphAdoptionRate from "../../components/show/adoption_rate";
+import GraphAdoptionRate from "components/kpi";
+import Tooltip from "features/activity/components/show/tooltip";
 import numeral from "numeral";
 import Stats from "../../components/show/stats";
 import GraphBar from "./graph_bar";
@@ -331,6 +332,10 @@ export default compose(withRouter)(({ match, product, history }) => {
               range: [0, 1],
               ticks: [0, 0.25, 0.5, 0.75, 1],
               formatter: val => percentage(val),
+              xAxisFormatter: payload => { console.log(payload); return payload.value },
+              xAxisDataKey: 'daysAgo',
+              tooltip: Tooltip,
+              deltaLabel: lookback.ago,
             }
           ]}
           lookback={lookback}

@@ -1,7 +1,7 @@
 import React from 'react';
 import numeral from 'numeral';
 
-import Kpi from 'features/dashboard/components/kpi';
+import Kpi from 'components/kpi';
 import { scoreStr } from 'util/format';
 
 export default class Score extends React.Component {

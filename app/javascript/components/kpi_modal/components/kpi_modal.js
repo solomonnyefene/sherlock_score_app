@@ -4,7 +4,7 @@ import OutsideClickHandler from 'react-outside-click-handler';
 
 import styles from './kpi_modal.scss';
 import Popup from 'components/popup';
-import Kpi from 'features/dashboard/components/kpi';
+import Kpi from 'components/kpi';
 
 class KpiModal extends React.Component {
   static propTypes = {
