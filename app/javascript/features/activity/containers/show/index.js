@@ -156,6 +156,8 @@ export default compose(withRouter)(({ match, product, history }) => {
   const [adoptionRateOverTime, setAdoptionRateOverTime] = useState({});
   const { currentScoreId } = scoresStore;
 
+  const hideOverTime = lookback.key === 0 || lookback.key === 1;
+
   const doDetailsUpdate = useFetch({
     method: "get",
     url: activityDetailPath({
@@ -339,7 +341,7 @@ export default compose(withRouter)(({ match, product, history }) => {
               metric,
               current: current && current.adoptionRate,
               previous: isLoading ? null : previous && previous.adoptionRate,
-              graph: lookback.key ? adoptionRateOverTime[scope] : null,
+              graph: hideOverTime ? null : adoptionRateOverTime[scope],
               dataKey: "adoptionRate",
               range: [0, 1],
               ticks: [0, 0.25, 0.5, 0.75, 1],
@@ -361,7 +363,7 @@ export default compose(withRouter)(({ match, product, history }) => {
         <Stats scope={scope} lookup={details[scope]} />
       </div>
       <div>
-        {lookback.key && details[scope] ? (
+        {!hideOverTime && details[scope] ? (
           <GraphOverTime
             eventsOverTime={details[scope].eventsOverTime}
             lookback={lookback}
