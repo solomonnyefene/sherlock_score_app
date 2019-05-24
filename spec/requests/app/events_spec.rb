@@ -3,6 +3,9 @@ require 'rails_helper'
 RSpec.describe 'scores/events' do
   let(:json) { Oj.load(response.body, symbol_keys: true) }
   let(:product) { user.products.first }
+  let!(:profile) do
+    fixtures.profile(score.id).weights(visited_site: 1)
+  end
   let!(:score) do
     create(:score, product: product)
   end
@@ -79,6 +82,23 @@ RSpec.describe 'scores/events' do
 
         it 'returns the mean of the adoption rate growth' do
           should eq 0
+        end
+      end
+
+      describe 'results[:average_scores]' do
+        before do
+          fixtures
+            .user('abc')
+            .events_by_day(visited_site: [-1])
+            .calculations(profile, score: 1.0)
+            .profiles(profile)
+          get "/app/scores/#{score.id}/events"
+        end
+
+        subject { json[:average_score] }
+
+        it 'returns the mean of the average score' do
+          should eq 0.5
         end
       end
     end
