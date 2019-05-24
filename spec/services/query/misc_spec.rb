@@ -697,12 +697,12 @@ RSpec.describe Query::Misc do
         end
 
         it 'returns a Float for the adoption_rate' do
-          should match(a_hash_including("adoption_rate" => 0.5))
+          should match(a_hash_including("adoption_rate" => 50))
         end
 
         describe 'and no users did the event in the previous period' do
           it 'returns a growth rate of 100' do
-            should match(a_hash_including("adoption_growth_rate" => 100))
+            should match(a_hash_including("adoption_rate_growth" => 100))
           end
         end
 
@@ -714,7 +714,7 @@ RSpec.describe Query::Misc do
           end
 
           it 'returns a growth rate of -50' do
-            should match(a_hash_including("adoption_growth_rate" => -50))
+            should match(a_hash_including("adoption_rate_growth" => -50))
           end
 
           describe "and another didn't" do
@@ -725,7 +725,7 @@ RSpec.describe Query::Misc do
             end
 
             it 'returns a growth rate of 0' do
-              should match(a_hash_including("adoption_growth_rate" => 0))
+              should match(a_hash_including("adoption_rate_growth" => 0))
             end
           end
         end
@@ -743,7 +743,7 @@ RSpec.describe Query::Misc do
         end
 
         it 'returns a growth rate of 100' do
-          should match(a_hash_including("adoption_growth_rate" => 100))
+          should match(a_hash_including("adoption_rate_growth" => 100))
         end
       end
     end

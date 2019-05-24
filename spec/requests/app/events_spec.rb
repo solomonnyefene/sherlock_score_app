@@ -38,8 +38,20 @@ RSpec.describe 'scores/events' do
       describe 'the results' do
         subject { json[:results].first.keys }
 
-        it { should include :adoption_rate_for_lookback }
+        it { should include :adoption_rate }
         it { should include :adoption_rate_growth }
+      end
+
+      describe 'results[:adoption_rate]' do
+        subject { json[:results].find { |result| result[:name] == 'visited_site' }[:adoption_rate] }
+
+        it { should eq '100%' }
+
+        describe 'with no events in the period' do
+          subject { json[:results].find { |result| result[:name] == 'signed_up' }[:adoption_rate] }
+
+          it { should eq '0%' }
+        end
       end
 
       describe 'results[:adoption_rate_growth]' do
@@ -51,6 +63,22 @@ RSpec.describe 'scores/events' do
           subject { json[:results].find { |result| result[:name] == 'signed_up' }[:adoption_rate_growth] }
 
           it { should eq '-100%' }
+        end
+      end
+
+      describe 'results[:average_adoption_rate]' do
+        subject { json[:average_adoption_rate] }
+
+        it 'returns the mean of all adoption rates' do
+          should eq '50%'
+        end
+      end
+
+      describe 'results[:average_adoption_rate_growth]' do
+        subject { json[:average_adoption_rate_growth] }
+
+        it 'returns the mean of the adoption rate growth' do
+          should eq '0%'
         end
       end
     end

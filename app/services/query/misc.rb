@@ -199,8 +199,8 @@ module Query
     def event_adoption_rate_for_lookback(event_id:, lookback:, score_id:)
       results = @connection.query(%[
         SELECT
-          adoption_rate,
-          IFNULL(((adoption_rate - last_period_rate) / last_period_rate) * 100, 100) adoption_growth_rate
+          IFNULL(adoption_rate, 0) * 100 adoption_rate,
+          IFNULL(((adoption_rate - last_period_rate) / last_period_rate) * 100, 100) adoption_rate_growth
         FROM (
           SELECT
             IFNULL(user_adoption / active_users, 0.0) adoption_rate,
