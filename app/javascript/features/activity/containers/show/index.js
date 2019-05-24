@@ -309,17 +309,6 @@ export default compose(withRouter)(({ match, product, history }) => {
     );
   };
 
-  const MessageEmpty = () => {
-    return (
-      <div className={styles.messageEmpty}>
-        <p>Data over time not available for 'Today'.</p>
-        <small>
-          Select a longer timeframe to see historical data.
-        </small>
-      </div>
-    );
-  };
-
   const chartData = adoptionRateOverTime[scope];
   const scopeLabel = scope === GROUP ? 'accounts' : 'users';
   const current = last(chartData);
