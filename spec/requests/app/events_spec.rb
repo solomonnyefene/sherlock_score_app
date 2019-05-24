@@ -45,24 +45,24 @@ RSpec.describe 'scores/events' do
       describe 'results[:adoption_rate]' do
         subject { json[:results].find { |result| result[:name] == 'visited_site' }[:adoption_rate] }
 
-        it { should eq '100%' }
+        it { should eq 100 }
 
         describe 'with no events in the period' do
           subject { json[:results].find { |result| result[:name] == 'signed_up' }[:adoption_rate] }
 
-          it { should eq '0%' }
+          it { should eq 0 }
         end
       end
 
       describe 'results[:adoption_rate_growth]' do
         subject { json[:results].find { |result| result[:name] == 'visited_site' }[:adoption_rate_growth] }
 
-        it { should eq '+100%' }
+        it { should eq 100 }
 
         describe 'with a negative growth rate' do
           subject { json[:results].find { |result| result[:name] == 'signed_up' }[:adoption_rate_growth] }
 
-          it { should eq '-100%' }
+          it { should eq -100 }
         end
       end
 
@@ -70,7 +70,7 @@ RSpec.describe 'scores/events' do
         subject { json[:average_adoption_rate] }
 
         it 'returns the mean of all adoption rates' do
-          should eq '50%'
+          should eq 50
         end
       end
 
@@ -78,7 +78,7 @@ RSpec.describe 'scores/events' do
         subject { json[:average_adoption_rate_growth] }
 
         it 'returns the mean of the adoption rate growth' do
-          should eq '0%'
+          should eq 0
         end
       end
     end
