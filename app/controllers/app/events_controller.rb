@@ -9,7 +9,6 @@ module App
 
     def index
       authorize! :read, @score
-
       @score.product.query do |query|
         # FIXME: implement pagination
         @total = 0
@@ -70,9 +69,12 @@ module App
             score_id: @score.id
           )
           row['adoption_rate_over_time'] = adoption['adoption_rate']
-          row['adoption_rate_growth'] = adoption['adoption_growth_rate']
+          row['adoption_rate_growth'] = adoption['adoption_rate_growth']
           row
         end
+
+        @average_adoption_rate = @events.map { |event| event['adoption_rate_over_time'] }.inject(&:+).to_f / @events.size
+        @average_adoption_rate_growth = @events.map { |event| event['adoption_rate_growth'] }.inject(&:+).to_f / @events.size
       end
     end
 
