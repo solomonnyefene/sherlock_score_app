@@ -15,7 +15,6 @@ import capitalize from "lodash/capitalize";
 import Selector from "components/select";
 import GroupButton from "components/group_button";
 import Select from "components/core/select";
-import TitleSelector from "./title_selector";
 import scoresStore from "features/score/stores/stores";
 import GraphAdoptionRate from "components/kpi";
 import Tooltip from "features/activity/components/show/tooltip";
@@ -216,6 +215,7 @@ export default compose(withRouter)(({ match, product, history }) => {
       <div className={styles.left}>
         <Selector
           valueClass={styles.selectorValue}
+          searchable={true}
           onChange={id => {
             setActivityId(id);
             history.push(`/scores/${currentScoreId}/activity/${id}`);

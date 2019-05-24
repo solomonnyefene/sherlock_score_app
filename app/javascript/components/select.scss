@@ -55,8 +55,12 @@
     text-overflow: ellipsis;
     text-decoration: none;
     overflow: hidden;
-    max-height: 230px;
-    overflow: auto;
+
+    > ul {
+      max-height: 230px;
+      overflow: auto;
+      margin-right: -20px;
+    }
 
     &.active {
       display: block;
@@ -106,6 +110,11 @@
     }
   }
 
+}
+
+.searchBox {
+  margin-bottom: 10px;
+  width: 185px;
 }
 
 .dropdownHeader {

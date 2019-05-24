@@ -6,6 +6,7 @@ import { Link } from 'react-router-dom'
 
 import MaterialIcon from 'material-icons-react';
 import styles from './select.scss';
+import SearchField from './search-field'
 
 export default class Select extends Component {
   static propTypes = {
@@ -19,6 +20,7 @@ export default class Select extends Component {
     showDropdownArrow: PropTypes.bool,
     openLeft: PropTypes.bool,
     dropdownArrowColor: PropTypes.string,
+    searchable: PropTypes.bool,
   };
 
   static defaultProps = {
@@ -31,7 +33,8 @@ export default class Select extends Component {
     containerClass: '',
     showDropdownArrow: true,
     openLeft: false,
-    dropdownArrowColor: '#000'
+    dropdownArrowColor: '#000',
+    searchable: false,
   };
 
   constructor (props) {
@@ -40,11 +43,19 @@ export default class Select extends Component {
     this.state = {
       currentValue: props.options.find(o => o.key === props.value),
       expanded: false,
+      _options: [],
     };
   }
 
   componentWillMount () {
     document.addEventListener('mousedown', this.handleClick, false);
+  }
+
+  componentDidMount () {
+    const { options } = this.props
+    this.setState({
+      _options: options
+    })
   }
 
   componentWillUnmount () {
@@ -85,7 +96,6 @@ export default class Select extends Component {
     const {
       action,
       actions,
-      options,
       checkable,
       valueClass,
       containerClass,
@@ -94,9 +104,11 @@ export default class Select extends Component {
       showDropdownArrow,
       dropdownArrowColor,
       openLeft,
+      options,
+      searchable,
     } = this.props;
 
-    const { currentValue, expanded } = this.state;
+    const { currentValue, expanded, _options } = this.state;
 
     const dropdownClasses = classNames(styles.dropdown, {
       [styles.active]: expanded,
@@ -120,9 +132,17 @@ export default class Select extends Component {
           { showDropdownArrow && <MaterialIcon color={dropdownArrowColor} icon="arrow_drop_down" size={22} /> }
         </div>
         <div className={dropdownClasses}>
-        {dropdownHeader && <div className={styles.dropdownHeader}>{dropdownHeader}</div>}
+        {(dropdownHeader || searchable) && <div className={styles.dropdownHeader}>{dropdownHeader}</div>}
+          {searchable && <div className={styles.searchBox}>
+            <SearchField placeholder="search events" keys={['name']} list={options} onSearch={newOptions => {
+                this.setState(prev => ({
+                  ...prev,
+                  _options: newOptions,
+                }))
+              }} />
+            </div>}
           <ul>
-          {options.map((option, index) => (
+          {_options.map((option, index) => (
             <li
               className={styles.option}
               key={index}
