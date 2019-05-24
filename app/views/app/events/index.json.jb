@@ -4,13 +4,13 @@
   order: @sort_params[:order],
   limit: @sort_params[:limit].to_i,
   by: @sort_params[:by],
-  average_adoption_rate: number_to_percentage(@average_adoption_rate, precision: 0),
-  average_adoption_rate_growth: (@average_adoption_rate_growth.positive? ? '+' : '') + number_to_percentage(@average_adoption_rate_growth, precision: 0),
+  average_adoption_rate: @average_adoption_rate.to_i,
+  average_adoption_rate_growth: @average_adoption_rate_growth.to_i,
   results: @events.map do |event|
     {
       id: event['id'].to_i,
-      adoption_rate: number_to_percentage(event['adoption_rate_over_time'], precision: 0),
-      adoption_rate_growth: (event['adoption_rate_growth'].positive? ? '+' : '') + number_to_percentage(event['adoption_rate_growth'], precision: 0),
+      adoption_rate: event['adoption_rate_over_time'].to_i,
+      adoption_rate_growth: event['adoption_rate_growth'].to_i,
       name: event['name'],
       total_users: event['total_users'].to_i,
       avg_score: event['avg_score'].to_f,
