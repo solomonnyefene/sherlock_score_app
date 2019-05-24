@@ -13,18 +13,13 @@
       color: $blueMidnight;
       margin: 25px;
       position: relative;
-
-      .select {
-        position: absolute;
-        top: 50%;
-        right: 0;
-        transform: translateY(-50%);
-        color: $darkTextColor;
-        font-size: 16px;
-        font-weight: 400;
-      }
     }
   }
+}
+
+.selectorValue {
+  font-size: 16px;
+  font-weight: 600;
 }
 
 .configureProfile {

@@ -6,18 +6,9 @@ import GlobalSearch from 'features/global_search/containers/index';
 import PageTitle from 'components/page_title';
 import PageHeader from 'components/page_header';
 import Button from 'components/button_with_icon';
-import Select from 'components/km_select';
+import Select from 'components/select';
 import Index from 'features/activity/components/index/index';
 import styles from './index.scss';
-
-const LOOKBACK_OPTIONS = [
-  { name: 'Today', key: 0 },
-  { name: 'Yesterday', key: 1 },
-  { name: 'Last 7 days', key: 7 },
-  { name: 'Last 30 days', key: 30 },
-  { name: 'Last 90 days', key: 90 },
-  { name: 'Ever', key: -1 }
-];
 
 const SCOPE_OPTIONS = [
   { name: 'All events', key: 'all' },
@@ -78,6 +69,11 @@ export default class ActivityIndexContainer extends React.Component {
 
   render() {
     const {
+      scope,
+      lookback,
+    } = this.state;
+
+    const {
       scoresStore: {
         currentScoreId,
         currentScore: {
@@ -98,22 +94,16 @@ export default class ActivityIndexContainer extends React.Component {
         <div className={styles.container}>
           <div className={styles.tableContainer}>
             <h1 className={styles.selectContainer}>
-              <div className={styles.select}>
-                <Select
-                  options={LOOKBACK_OPTIONS}
-                  value={this.state.lookback}
-                  onChange={this.onLookbackChange}
-                />
-              </div>
               <Select
+                value={scope}
                 options={SCOPE_OPTIONS}
-                value={this.state.scope}
-                onChange={this.onScopeChange}
+                valueClass={styles.selectorValue}
+                onChange={scope => this.setState({ scope })}
               />
             </h1>
             <Index
-              scope={this.state.scope}
-              lookback={this.state.lookback}
+              scope={scope}
+              lookback={lookback}
             />
           </div>
         </div>
