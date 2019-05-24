@@ -48,7 +48,9 @@ module App
             group_count: true,
             score: true,
             avg_user_score: true,
+            avg_group_score: true,
             avg_times_per_user: true,
+            avg_times_per_group: true,
             percentage_of_total_score: true
           },
           order_by: by,
@@ -57,11 +59,6 @@ module App
           offset: sort_params[:offset]
         ).map do |row|
           # FIXME
-          row['total_events'] = row.delete('count')
-          row['total_users'] = row.delete('user_count')
-          row['total_groups'] = row.delete('group_count')
-          row['total_score'] = row.delete('score')
-          row['avg_score'] = row.delete('avg_user_score')
           row['percentage_of_total_score'] /= 100.0
           adoption = query.misc.event_adoption_rate_for_lookback(
             event_id: row['id'],
@@ -75,7 +72,8 @@ module App
 
         @average_adoption_rate = @events.map { |event| event['adoption_rate_over_time'] }.inject(&:+).to_f / @events.size
         @average_adoption_rate_growth = @events.map { |event| event['adoption_rate_growth'] }.inject(&:+).to_f / @events.size
-        @average_score = @events.map { |event| event['avg_score'] }.inject(&:+).to_f / @events.size
+        @average_user_score = @events.map { |event| event['avg_user_score'] }.inject(&:+).to_f / @events.size
+        @average_group_score = @events.map { |event| event['avg_group_score'] }.inject(&:+).to_f / @events.size
       end
     end
 

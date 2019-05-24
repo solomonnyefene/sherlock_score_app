@@ -85,7 +85,7 @@ RSpec.describe 'scores/events' do
         end
       end
 
-      describe 'results[:average_scores]' do
+      describe 'results[:average_group_score]' do
         before do
           fixtures
             .user('abc')
@@ -95,7 +95,25 @@ RSpec.describe 'scores/events' do
           get "/app/scores/#{score.id}/events"
         end
 
-        subject { json[:average_score] }
+        subject { json[:average_group_score] }
+
+        it 'returns the mean of the average score' do
+          should eq 0.0
+        end
+      end
+
+      describe 'results[:average_user_score]' do
+        before do
+          fixtures
+            .user('abc')
+            .events_by_day(visited_site: [-1])
+            .calculations(profile, score: 1.0)
+            .profiles(profile)
+          get "/app/scores/#{score.id}/events"
+          puts json
+        end
+
+        subject { json[:average_user_score] }
 
         it 'returns the mean of the average score' do
           should eq 0.5
