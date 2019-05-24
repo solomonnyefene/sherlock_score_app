@@ -6,6 +6,7 @@
   by: @sort_params[:by],
   average_adoption_rate: @average_adoption_rate.to_i,
   average_adoption_rate_growth: @average_adoption_rate_growth.to_i,
+  average_score: @average_score.to_f,
   results: @events.map do |event|
     {
       id: event['id'].to_i,

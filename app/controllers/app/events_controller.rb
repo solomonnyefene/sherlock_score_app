@@ -75,6 +75,7 @@ module App
 
         @average_adoption_rate = @events.map { |event| event['adoption_rate_over_time'] }.inject(&:+).to_f / @events.size
         @average_adoption_rate_growth = @events.map { |event| event['adoption_rate_growth'] }.inject(&:+).to_f / @events.size
+        @average_score = @events.map { |event| event['avg_score'] }.inject(&:+).to_f / @events.size
       end
     end
 
