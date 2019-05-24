@@ -42,6 +42,10 @@ module Query
       wrap(EventsOverTime, options)
     end
 
+    def events_by_group(**options)
+      wrap(EventsByGroup, options)
+    end
+
     def traits(**options)
       wrap(Traits, options)
     end
