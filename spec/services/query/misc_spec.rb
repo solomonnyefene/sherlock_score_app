@@ -618,5 +618,60 @@ RSpec.describe Query::Misc do
         end
       end
     end
+
+    describe '#event_adoption_rate_over_time' do
+      let(:adoption_lookback) { 1 }
+      let(:lookback) { 1 }
+      let(:user) { fixtures.user('1234') }
+      let!(:active_user) do
+        fixtures.insert(:profile_users, {profile_id: profile.id, user_id: user.id})
+        user.events_by_day(page_view: [0, -1, -22])
+      end
+
+      subject do
+        factory.misc.event_adoption_rate_over_time(
+          profile.id,
+          page_view.id,
+          lookback,
+          adoption_lookback
+        )
+      end
+
+      it 'returns an Array of results' do
+        should be_kind_of(Array)
+      end
+
+      it 'returns 2 days of data' do
+        expect(subject.size).to eq 2
+      end
+
+      it 'includes a value for today' do
+        should match(
+          a_hash_including(
+            "active_groups" => 0,
+            "active_users" => 1,
+            "days_ago" => 0,
+            "group_adoption" => 0,
+            "group_adoption_rate" => 0.0,
+            "user_adoption" => 1,
+            "user_adoption_rate" => 1.0
+          )
+        )
+      end
+
+      it 'includes a row representing the adoption lookback' do
+        should match(
+          a_hash_including(
+            "active_groups" => 0,
+            "active_users" => 0,
+            "days_ago" => 1,
+            "group_adoption" => 0,
+            "group_adoption_rate" => 0.0,
+            "user_adoption" => 0,
+            "user_adoption_rate" => 0.0
+          )
+        )
+      end
+    end
   end
 end
