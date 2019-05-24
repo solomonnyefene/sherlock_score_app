@@ -620,12 +620,12 @@ RSpec.describe Query::Misc do
     end
 
     describe '#event_adoption_rate_over_time' do
-      let(:adoption_lookback) { 1 }
+      let(:adoption_lookback) { 2 }
       let(:lookback) { 1 }
       let(:user) { fixtures.user('1234') }
       let!(:active_user) do
         fixtures.insert(:profile_users, {profile_id: profile.id, user_id: user.id})
-        user.events_by_day(page_view: [0, -1, -22])
+        user.events_by_day(page_view: [0, -1, -2])
       end
 
       subject do
@@ -641,8 +641,8 @@ RSpec.describe Query::Misc do
         should be_kind_of(Array)
       end
 
-      it 'returns 2 days of data' do
-        expect(subject.size).to eq 2
+      it 'returns 3 days of data' do
+        expect(subject.size).to eq 3
       end
 
       it 'includes a value for today' do
@@ -664,13 +664,87 @@ RSpec.describe Query::Misc do
           a_hash_including(
             "active_groups" => 0,
             "active_users" => 0,
-            "days_ago" => 1,
+            "days_ago" => 2,
             "group_adoption" => 0,
             "group_adoption_rate" => 0.0,
             "user_adoption" => 0,
             "user_adoption_rate" => 0.0
           )
         )
+      end
+    end
+
+    describe '#event_adoption_rate_for_lookback' do
+      let(:lookback) { 3 }
+
+      subject do
+        factory.misc.event_adoption_rate_for_lookback(
+          event_id: page_view.id,
+          lookback: lookback,
+          score_id: profile.id
+        )
+      end
+
+      describe "with one user who did the event and one who didn't" do
+        before do
+          user = fixtures.user('1234')
+          fixtures.insert(:profile_users, { profile_id: profile.id, user_id: user.id })
+          user.events_by_day(page_view: [0])
+
+          user = fixtures.user('5678')
+          fixtures.insert(:profile_users, { profile_id: profile.id, user_id: user.id })
+          user.events_by_day(sign_up: [-2])
+        end
+
+        it 'returns a Float for the adoption_rate' do
+          should match(a_hash_including("adoption_rate" => 0.5))
+        end
+
+        describe 'and no users did the event in the previous period' do
+          it 'returns a growth rate of 100' do
+            should match(a_hash_including("adoption_growth_rate" => 100))
+          end
+        end
+
+        describe 'and one user did the event in the previous period' do
+          before do
+            user = fixtures.user('1234')
+            fixtures.insert(:profile_users, { profile_id: profile.id, user_id: user.id })
+            user.events_by_day(page_view: [-4])
+          end
+
+          it 'returns a growth rate of -50' do
+            should match(a_hash_including("adoption_growth_rate" => -50))
+          end
+
+          describe "and another didn't" do
+            before do
+              user = fixtures.user('5')
+              fixtures.insert(:profile_users, { profile_id: profile.id, user_id: user.id })
+              user.events_by_day(sign_up: [-4])
+            end
+
+            it 'returns a growth rate of 0' do
+              should match(a_hash_including("adoption_growth_rate" => 0))
+            end
+          end
+        end
+      end
+
+      describe "with one user who did the event in both periods and one who didn't in the last period" do
+        before do
+          user = fixtures.user('1234')
+          fixtures.insert(:profile_users, { profile_id: profile.id, user_id: user.id })
+          user.events_by_day(page_view: [0, -4])
+
+          user = fixtures.user('5678')
+          fixtures.insert(:profile_users, { profile_id: profile.id, user_id: user.id })
+          user.events_by_day(sign_up: [-4])
+        end
+
+        it 'returns a growth rate of 100' do
+          should match(a_hash_including("adoption_growth_rate" => 100))
+        end
       end
     end
   end

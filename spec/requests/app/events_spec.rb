@@ -4,12 +4,21 @@ RSpec.describe 'scores/events' do
   let(:json) { Oj.load(response.body, symbol_keys: true) }
   let(:product) { user.products.first }
   let!(:score) do
-    fixtures.event('visited site')
     create(:score, product: product)
   end
   let(:user) { create(:user, :registered) }
 
   describe '/app/scores/{id}/events' do
+    before do
+      tracked_user = fixtures.user('1')
+      fixtures.insert(:profile_users, { profile_id: score.id, user_id: tracked_user.id })
+      tracked_user.events_by_day(signed_up: [-8])
+
+      tracked_user = fixtures.user('2')
+      fixtures.insert(:profile_users, { profile_id: score.id, user_id: tracked_user.id })
+      tracked_user.events_by_day(visited_site: [0, -4, -8])
+    end
+
     describe 'when signed in' do
       before do
         sign_in(user)
@@ -30,16 +39,18 @@ RSpec.describe 'scores/events' do
         subject { json[:results].first.keys }
 
         it { should include :adoption_rate_for_lookback }
+        it { should include :adoption_rate_growth }
       end
 
-      describe 'sorted by total users' do
-        let!(:event) { fixtures.event('visited site', 1) }
-        let(:url) { "#{base_url}?by=total_users" }
+      describe 'results[:adoption_rate_growth]' do
+        subject { json[:results].find { |result| result[:name] == 'visited_site' }[:adoption_rate_growth] }
 
-        describe 'the results' do
-          subject { json[:results] }
+        it { should eq '+100%' }
 
-          xit { should include('test') }
+        describe 'with a negative growth rate' do
+          subject { json[:results].find { |result| result[:name] == 'signed_up' }[:adoption_rate_growth] }
+
+          it { should eq '-100%' }
         end
       end
     end
