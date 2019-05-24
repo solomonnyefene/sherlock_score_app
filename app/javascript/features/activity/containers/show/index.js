@@ -287,8 +287,8 @@ export default compose(withRouter)(({ match, product, history }) => {
       <div className={styles.tables}>
         <div>
           <TableScoped
-            title="Top accounts by events"
-            subtitle="Accounts that did this event the most times"
+            title={`Top ${scope === GROUP ? "accounts" : "users"} by events`}
+            subtitle={`${scope === GROUP ? "Accounts" : "Users"} that did this event the most times`}
             columns={columns}
             data={details[scope].topEvent}
             listSize={10}
@@ -296,8 +296,8 @@ export default compose(withRouter)(({ match, product, history }) => {
         </div>
         <div>
           <TableScoped
-            title="Top accounts by score"
-            subtitle="Accounts that did this event at least 1 time with the highest score"
+            title={`Top ${scope === GROUP ? "accounts" : "users"} by score`}
+            subtitle={`${scope === GROUP ? "Accounts" : "Users"} that did this event at least 1 time with the highest score`}
             columns={columns}
             data={details[scope].topScore}
             listSize={10}
