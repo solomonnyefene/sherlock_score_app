@@ -6,21 +6,24 @@
   by: @sort_params[:by],
   average_adoption_rate: @average_adoption_rate.to_i,
   average_adoption_rate_growth: @average_adoption_rate_growth.to_i,
-  average_score: @average_score.to_f,
+  average_group_score: @average_group_score.to_f,
+  average_user_score: @average_user_score.to_f,
   results: @events.map do |event|
     {
       id: event['id'].to_i,
       adoption_rate: event['adoption_rate_over_time'].to_i,
       adoption_rate_growth: event['adoption_rate_growth'].to_i,
-      name: event['name'],
-      total_users: event['total_users'].to_i,
-      avg_score: event['avg_score'].to_f,
+      avg_group_score: event['avg_group_score'].to_f,
+      avg_times_per_group: event['avg_times_per_group'].to_f,
       avg_times_per_user: event['avg_times_per_user'].to_f,
-      total_events: event['total_events'].to_i,
-      total_score: event['total_score'].to_i,
-      weight: event['weight'].to_i,
-      total_groups: event['total_groups'].to_i,
-      percentage_of_total_score: event['percentage_of_total_score'].to_f
+      avg_user_score: event['avg_user_score'].to_f,
+      name: event['name'],
+      percentage_of_total_score: event['percentage_of_total_score'].to_f,
+      total_events: event['count'].to_i,
+      total_groups: event['group_count'].to_i,
+      total_score: event['score'].to_i,
+      total_users: event['user_count'].to_i,
+      weight: event['weight'].to_i
     }
   end
 }
