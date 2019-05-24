@@ -8,6 +8,7 @@
     {
       id: event['id'].to_i,
       adoption_rate_for_lookback: event['adoption_rate_over_time'],
+      adoption_rate_growth: (event['adoption_rate_growth'].positive? ? '+' : '') + number_to_percentage(event['adoption_rate_growth'], precision: 0),
       name: event['name'],
       total_users: event['total_users'].to_i,
       avg_score: event['avg_score'].to_f,

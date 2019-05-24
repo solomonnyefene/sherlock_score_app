@@ -192,31 +192,49 @@ module Query
       ], profile_id).to_a.map { |segment| [segment['id'], segment] }.to_h
     end
 
-    # Public: Calculate the adoption rate of an event over the entire
+    # Public: Calculate the adoption rate of an event aggregated over the entire
     #         lookback period.
     #
     # Returns Float
-    def event_adoption_rate_for_lookback(profile_id, event_id, lookback)
+    def event_adoption_rate_for_lookback(event_id:, lookback:, score_id:)
       results = @connection.query(%[
         SELECT
-          IFNULL(user_adoption / active_users, 0.0) adoption_rate
+          adoption_rate,
+          IFNULL(((adoption_rate - last_period_rate) / last_period_rate) * 100, 100) adoption_growth_rate
         FROM (
           SELECT
-            1,
-            COUNT(DISTINCT CASE WHEN event_id = ? THEN user_id END) user_adoption,
-            COUNT(DISTINCT user_id) active_users
+            IFNULL(user_adoption / active_users, 0.0) adoption_rate,
+            IFNULL((
+              SELECT
+                COUNT(DISTINCT CASE WHEN event_id = ? THEN user_id END) / COUNT(DISTINCT user_id) active_users
+              FROM (
+                SELECT event_id, user_id
+                FROM user_event_counts_by_day
+                INNER JOIN profile_users USING (user_id)
+                WHERE profile_id = ?
+                  AND days_since_epoch BETWEEN (? - ? - ?) AND ? - ?
+                  AND user_id NOT IN (#{blacklisted_users})
+              ) users_by_event
+            ), 0.0) last_period_rate
           FROM (
-            SELECT event_id, user_id
-            FROM user_event_counts_by_day
-            INNER JOIN profile_users USING (user_id)
-            WHERE profile_id = ?
-              AND days_since_epoch BETWEEN (? - ?) AND ?
-              AND user_id NOT IN (#{blacklisted_users})
-          ) users_by_event
-        ) calculations_over_time
-        ORDER BY 1],
-          event_id, profile_id, today, lookback, today).to_a
-      results.first['adoption_rate']
+            SELECT
+              COUNT(DISTINCT CASE WHEN event_id = ? THEN user_id END) user_adoption,
+              COUNT(DISTINCT user_id) active_users
+            FROM (
+              SELECT event_id, user_id
+              FROM user_event_counts_by_day
+              INNER JOIN profile_users USING (user_id)
+              WHERE profile_id = ?
+                AND days_since_epoch BETWEEN (? - ?) AND ?
+                AND user_id NOT IN (#{blacklisted_users})
+            ) users_by_event
+          ) calculations_over_time
+          ORDER BY 1
+        ) rate
+      ],
+          event_id, score_id, today, lookback, lookback, today, lookback,
+          event_id, score_id, today, lookback, today).to_a
+      results.first
     end
 
     def event_adoption_rate_over_time(profile_id, event_id, lookback, adoption_lookback)
