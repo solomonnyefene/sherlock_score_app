@@ -36,6 +36,45 @@ export default class ActivityIndexComponent extends React.Component {
     lookback: PropTypes.number,
   };
 
+  state = {
+    average_adoption_rate: 0,
+    average_adoption_rate_growth: 0,
+    average_group_score: 0,
+    average_user_score: 0,
+  };
+
+  componentDidMount() {
+    this.persistAverageData();
+  }
+
+  componentDidUpdate(prevProps) {
+    const {
+      eventsScope,
+    } = this.props;
+
+    if (eventsScope !== prevProps.eventsScope && eventsScope === 'scored') {
+      this.persistAverageData();
+    }
+  }
+
+  persistAverageData() {
+    const {
+      lookup: {
+        average_adoption_rate,
+        average_adoption_rate_growth,
+        average_group_score,
+        average_user_score,
+      } = {},
+    } = this.props;
+
+    this.setState({
+      average_adoption_rate,
+      average_adoption_rate_growth,
+      average_group_score,
+      average_user_score,
+    });
+  };
+
   getColumns() {
     const scoreId = this.props.scoresStore.currentScoreId;
 
