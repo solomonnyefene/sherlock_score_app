@@ -13,17 +13,17 @@ const stores = {
   scoresStore: 'scoresStore'
 };
 
-const path = ({ scoresStore, lookback, scope }) => {
+const path = ({ scoresStore, lookback, eventsScope }) => {
   const scoreId = scoresStore.currentScoreId;
   const url = `/app/scores/${scoreId}/events`;
 
-  return `${url}?lookback=${lookback}&scope=${scope}&by=total_users`;
+  return `${url}?lookback=${lookback}&scope=${eventsScope}&by=total_users`;
 };
 
 const shouldUpdate = (prevProps, props) => (
   (prevProps.currentScore.id !== props.currentScore.id)
+  || (prevProps.eventsScope !== props.eventsScope)
   || (prevProps.lookback !== props.lookback)
-  || (prevProps.scope !== props.scope)
 );
 
 @injectStores(stores)

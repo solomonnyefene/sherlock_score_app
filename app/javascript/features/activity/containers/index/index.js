@@ -10,7 +10,7 @@ import Select from 'components/select';
 import Index from 'features/activity/components/index/index';
 import styles from './index.scss';
 
-const SCOPE_OPTIONS = [
+const EVENTS_SCOPE_OPTIONS = [
   { name: 'All events', key: 'all' },
   { name: 'Scored events', key: 'scored' },
   { name: 'Non-scored events', key: 'nonscored' },
@@ -24,7 +24,7 @@ const stores = {
 @injectStores(stores)
 export default class ActivityIndexContainer extends React.Component {
   state = {
-    scope: 'scored',
+    eventsScope: 'scored',
     lookback: 7
   };
 
@@ -59,17 +59,9 @@ export default class ActivityIndexContainer extends React.Component {
     return history.push(`/scores/${currentScoreId}/edit`);
   };
 
-  onLookbackChange = ({ key }) => {
-    this.setState({ lookback: key })
-  };
-
-  onScopeChange = ({ key }) => {
-    this.setState({ scope: key })
-  };
-
   render() {
     const {
-      scope,
+      eventsScope,
       lookback,
     } = this.state;
 
@@ -95,14 +87,14 @@ export default class ActivityIndexContainer extends React.Component {
           <div className={styles.tableContainer}>
             <h1 className={styles.selectContainer}>
               <Select
-                value={scope}
-                options={SCOPE_OPTIONS}
+                value={eventsScope}
+                options={EVENTS_SCOPE_OPTIONS}
                 valueClass={styles.selectorValue}
-                onChange={scope => this.setState({ scope })}
+                onChange={eventsScope => this.setState({ eventsScope })}
               />
             </h1>
             <Index
-              scope={scope}
+              eventsScope={eventsScope}
               lookback={lookback}
             />
           </div>
