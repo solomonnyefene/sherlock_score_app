@@ -6,6 +6,7 @@ import GlobalSearch from 'features/global_search/containers/index';
 import PageTitle from 'components/page_title';
 import PageHeader from 'components/page_header';
 import Button from 'components/button_with_icon';
+import GroupButton from 'components/group_button';
 import Select from 'components/select';
 import Index from 'features/activity/components/index/index';
 import styles from './index.scss';
@@ -16,6 +17,9 @@ const EVENTS_SCOPE_OPTIONS = [
   { name: 'Non-scored events', key: 'nonscored' },
 ];
 
+const GROUP = "group";
+const USERS = "users";
+
 const stores = {
   scoresStore: 'scoresStore',
 };
@@ -25,6 +29,7 @@ const stores = {
 export default class ActivityIndexContainer extends React.Component {
   state = {
     eventsScope: 'scored',
+    scope: USERS,
     lookback: 7
   };
 
@@ -59,6 +64,38 @@ export default class ActivityIndexContainer extends React.Component {
     return history.push(`/scores/${currentScoreId}/edit`);
   };
 
+  renderHeader = () => {
+    const {
+      scope,
+    } = this.state;
+
+    return (
+      <div className={styles.header}>
+        <div className={styles.left}>
+          Activity
+        </div>
+        <div className={styles.right}>
+          <div>
+            <GroupButton
+              onClick={scope => this.setState({ scope })}
+              value={scope}
+              buttons={[
+                {
+                  title: "Account",
+                  value: GROUP
+                },
+                {
+                  title: "Users",
+                  value: USERS
+                }
+              ]}
+            />
+          </div>
+        </div>
+      </div>
+    );
+  };
+
   render() {
     const {
       eventsScope,
@@ -84,6 +121,7 @@ export default class ActivityIndexContainer extends React.Component {
           actions={this.getHeaderActions()}
         />
         <div className={styles.container}>
+          { this.renderHeader() }
           <div className={styles.tableContainer}>
             <h1 className={styles.selectContainer}>
               <Select
