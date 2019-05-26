@@ -29,7 +29,7 @@ const stores = {
 export default class ActivityIndexContainer extends React.Component {
   state = {
     eventsScope: 'scored',
-    scope: USERS,
+    scope: GROUP,
     lookback: 7
   };
 
@@ -98,6 +98,7 @@ export default class ActivityIndexContainer extends React.Component {
 
   render() {
     const {
+      scope,
       eventsScope,
       lookback,
     } = this.state;
@@ -134,6 +135,7 @@ export default class ActivityIndexContainer extends React.Component {
             <Index
               eventsScope={eventsScope}
               lookback={lookback}
+              scope={scope}
             />
           </div>
         </div>
