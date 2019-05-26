@@ -5,7 +5,7 @@ import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 
 import Table from 'components/new_table';
 import { NumberCell, Donut } from 'components/new_table/cells';
-import { titleize, numeric, round } from 'util/format';
+import { titleize, numeric, round, percentage } from 'util/format';
 import { injectStores } from 'lib/stores';
 import lookup from 'decorators/simple_lookup';
 
@@ -76,7 +76,15 @@ export default class ActivityIndexComponent extends React.Component {
   };
 
   getColumns() {
-    const scoreId = this.props.scoresStore.currentScoreId;
+    const {
+      scope,
+      scoresStore: {
+        currentScore: {
+          id: scoreId,
+          lookback: scoreLookback,
+        },
+      },
+    } = this.props;
 
     return [
       {
@@ -90,28 +98,40 @@ export default class ActivityIndexComponent extends React.Component {
         accessor: row => row.name,
       },
       {
-        id: 'users',
-        name: 'Total users',
+        id: 'adoption_rate',
+        name: `Adoption - ${scoreLookback} days`,
+        render: ({ value }) => <NumberCell value={ value ? percentage(value) : 0 } />,
+        accessor: row => row.adoption_rate,
+      },
+      {
+        id: 'adoption_rate_growth',
+        name: 'Change',
+        render: ({ value }) => <NumberCell value={ value ? percentage(value) : 0 } />,
+        accessor: row => row.adoption_rate_growth,
+      },
+      {
+        id: `total_${scope}`,
+        name: `${scope === 'group' ? 'Accounts' : 'Users'}`,
         render: ({ value }) => <NumberCell value={ numeric(value) } />,
-        accessor: row => row.total_users,
+        accessor: row => row[`total_${scope}`],
       },
       {
         id: 'events',
-        name: 'Total events',
+        name: 'Events',
         render: ({ value }) => <NumberCell value={ value ? numeric(value) : null } />,
         accessor: row => row.total_events,
       },
       {
-        id: 'timesPerUser',
-        name: 'Avg times per user',
+        id: `timesPer${scope}`,
+        name: `Avg times per ${scope === 'group' ? 'account' : 'user'}`,
         render: ({ value }) => <NumberCell value = { value ? numeric(round(value, 1)) : null } />,
-        accessor: row => row.avg_times_per_user,
+        accessor: row => row[`avg_times_per_${scope}`],
       },
       {
         id: 'score',
         name: 'Avg score',
         render: ({ value }) => <Donut value={ round(value * 100, 1) } />,
-        accessor: row => row.avg_user_score,
+        accessor: row => row[`avg_${scope}_score`],
       }
     ];
   }
