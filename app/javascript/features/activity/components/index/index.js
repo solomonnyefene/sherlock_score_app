@@ -130,7 +130,7 @@ export default class ActivityIndexComponent extends React.Component {
       {
         id: 'score',
         name: 'Avg score',
-        render: ({ value }) => <Donut value={ round(value * 100, 1) } />,
+        render: ({ value }) => <Donut value={ value ? round(value * 100, 1) : 0 } />,
         accessor: row => row[`avg_${scope}_score`],
       }
     ];
