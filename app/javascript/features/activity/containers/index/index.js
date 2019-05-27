@@ -112,10 +112,10 @@ export default class ActivityIndexContainer extends React.Component {
 
     const {
       results = [],
-      adoption_rate = 0,
-      adoption_rate_growth = 0,
-      avg_user_score = 0,
-      avg_group_score = 0,
+      average_adoption_rate = 0,
+      average_adoption_rate_growth = 0,
+      average_user_score = 0,
+      average_group_score = 0,
     } = lookup || {};
 
     const condition = () => Boolean(results.length) && Boolean(lookup);
@@ -131,14 +131,14 @@ export default class ActivityIndexContainer extends React.Component {
       {
         key: 'adoption_rate',
         name: `Avg adoption - ${scoreLookback} days`,
-        metric: adoption_rate,
+        metric: average_adoption_rate,
         render: () => (
           <GraphBar
             data={results}
             condition={condition}
             labelCondition={conditionLabel}
             xAxisDataAcessor="id"
-            yAxisDataAcessor="total_score"
+            yAxisDataAcessor="adoption_rate"
             titleComponent={<Title title={`Adoption - ${scoreLookback} days`} />}
           />
         ),
@@ -146,14 +146,14 @@ export default class ActivityIndexContainer extends React.Component {
       {
         key: 'adoption_rate_growth',
         name: `Avg adoption change`,
-        metric: adoption_rate_growth,
+        metric: average_adoption_rate_growth,
         render: () => (
           <GraphBar
             data={results}
             condition={condition}
             labelCondition={conditionLabel}
             xAxisDataAcessor="id"
-            yAxisDataAcessor="total_events"
+            yAxisDataAcessor="adoption_rate_growth"
             titleComponent={<Title title="Adoption change" />}
           />
         ),
@@ -161,14 +161,14 @@ export default class ActivityIndexContainer extends React.Component {
       {
         key: 'avg_score',
         name: `Avg score`,
-        metric: scope === GROUP ? avg_group_score : avg_user_score,
+        metric: scope === GROUP ? average_group_score : average_user_score,
         render: () => (
           <GraphBar
             data={results}
             condition={condition}
             labelCondition={conditionLabel}
             xAxisDataAcessor="id"
-            yAxisDataAcessor="total_groups"
+            yAxisDataAcessor={scope === GROUP ? 'avg_times_per_group' : 'avg_times_per_user'}
             titleComponent={<Title title="Score" />}
           />
         ),
