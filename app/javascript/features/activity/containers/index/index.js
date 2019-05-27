@@ -8,6 +8,7 @@ import PageHeader from 'components/page_header';
 import Button from 'components/button_with_icon';
 import GroupButton from 'components/group_button';
 import Select from 'components/select';
+import TabbedMetric from 'components/tabbed_metric';
 import Index from 'features/activity/components/index/index';
 import styles from './index.scss';
 
@@ -123,6 +124,7 @@ export default class ActivityIndexContainer extends React.Component {
         />
         <div className={styles.container}>
           { this.renderHeader() }
+          <TabbedMetric tabs={[ { key: 1, name: 'teste', render: () => <span>Teste 1</span> }, { key: 2, name: 'teste 2', render: () => <span>Teste 2</span> } ]}/>
           <div className={styles.tableContainer}>
             <h1 className={styles.selectContainer}>
               <Select
