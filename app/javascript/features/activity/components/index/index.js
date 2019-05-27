@@ -32,8 +32,8 @@ const shouldUpdate = (prevProps, props) => (
 export default class ActivityIndexComponent extends React.Component {
   static propTypes = {
     lookup: PropTypes.object,
-    scoresStore: MobxTypes.observableObject.isRequired,
     lookback: PropTypes.number,
+    scoresStore: MobxTypes.observableObject.isRequired,
   };
 
   getColumns() {
