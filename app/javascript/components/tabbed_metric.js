@@ -34,7 +34,6 @@ class Tabs extends Component {
 
   _renderTab ({ key, name, ...tab }) {
     const { activeTab } = this.state;
-    const classname = classNames({ [styles.active]: activeTab === key });
 
     const metrics = [{
       key,
@@ -42,8 +41,17 @@ class Tabs extends Component {
       ...tab,
     }];
 
+    const classname = classNames(styles.metricsContainer, {
+      [styles.active]: activeTab === key,
+    });
+
     return (
-      <MetricsCard metrics={metrics} />
+      <div onClick={() => this._tabTo(key)}>
+        <MetricsCard
+          metrics={metrics}
+          containerClassnames={classname}
+        />
+      </div>
     );
   }
 
@@ -63,7 +71,7 @@ class Tabs extends Component {
       <div className={styles.container}>
         <div className={styles.header}>
           { this.renderTabs(tabs) }
-          <div style={{ flex: 1 }}>Lookback</div>
+          <div>Lookback</div>
         </div>
         <div>
           {activeTab.render()}
