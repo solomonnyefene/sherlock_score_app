@@ -1,4 +1,4 @@
-@import "../../../../lib/ui_common/score_theme.scss";
+@import "lib/ui_common/score_theme.scss";
 
 $graphHeight: 300;
 $graphMargin: 30;
@@ -120,5 +120,11 @@ $graphMargin: 30;
   > p {
     font-size: 14px;
     font-weight: 400;
+  }
+}
+
+:global {
+  .recharts-layer.recharts-bar-rectangle .recharts-rectangle:hover {
+    fill: $ligthBlue;
   }
 }
