@@ -11,7 +11,7 @@ import {
 } from 'recharts';
 
 import styles from './events_graph_bar.scss';
-import { titleize } from 'util/format';
+import { titleize, percentage } from 'util/format';
 
 export default class GraphBar extends React.Component {
   handleChangeActiveKpi(activeKpi) {
@@ -53,6 +53,8 @@ export default class GraphBar extends React.Component {
         }
       ] = props.payload;
 
+      const avgScore = percentage(scope === 'users' ? avg_user_score : avg_group_score);
+
       return (
         <div className={styles.tootip}>
           <h5>{titleize(name)}</h5>
@@ -65,7 +67,7 @@ export default class GraphBar extends React.Component {
             <div className={styles.tooltipData}>
               <div>{adoption_rate}</div>
               <div>{adoption_rate_growth}</div>
-              <div>{scope === 'users' ? avg_user_score : avg_group_score}</div>
+              <div>{avgScore}</div>
             </div>
           </div>
         </div>
