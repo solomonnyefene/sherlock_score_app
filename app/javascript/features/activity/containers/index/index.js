@@ -139,7 +139,7 @@ export default class ActivityIndexContainer extends React.Component {
             labelCondition={conditionLabel}
             xAxisDataAcessor="id"
             yAxisDataAcessor="total_score"
-            titleComponent={<Title title={`Adoption - ${scoreLookback} days`}/>}
+            titleComponent={<Title title={`Adoption - ${scoreLookback} days`} />}
           />
         ),
       },
@@ -154,7 +154,7 @@ export default class ActivityIndexContainer extends React.Component {
             labelCondition={conditionLabel}
             xAxisDataAcessor="id"
             yAxisDataAcessor="total_events"
-            titleComponent={<Title title={`Adoption - ${scoreLookback} days`}/>}
+            titleComponent={<Title title="Adoption change" />}
           />
         ),
       },
@@ -169,7 +169,7 @@ export default class ActivityIndexContainer extends React.Component {
             labelCondition={conditionLabel}
             xAxisDataAcessor="id"
             yAxisDataAcessor="total_groups"
-            titleComponent={<Title title={`Adoption - ${scoreLookback} days`}/>}
+            titleComponent={<Title title="Score" />}
           />
         ),
       },
