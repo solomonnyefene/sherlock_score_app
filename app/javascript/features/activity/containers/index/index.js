@@ -11,6 +11,7 @@ import Select from 'components/select';
 import TabbedMetric from 'components/tabbed_metric';
 import Index from 'features/activity/components/index/index';
 import styles from './index.scss';
+import lookup from 'decorators/simple_lookup';
 
 const EVENTS_SCOPE_OPTIONS = [
   { name: 'All events', key: 'all' },
@@ -20,18 +21,31 @@ const EVENTS_SCOPE_OPTIONS = [
 
 const GROUP = "group";
 const USERS = "users";
+const DEFAULT_LOOKBACK = 7;
 
 const stores = {
   scoresStore: 'scoresStore',
 };
 
+const path = ({ scoresStore, lookback = DEFAULT_LOOKBACK }) => {
+  const scoreId = scoresStore.currentScoreId;
+  const url = `/app/scores/${scoreId}/events`;
+
+  return `${url}?lookback=${lookback}&scope=scored`;
+};
+
+const shouldUpdate = (prevProps, props) => (
+  prevProps.currentScore.id !== props.currentScore.id
+);
+
 @withRouter
 @injectStores(stores)
+@lookup({ path, shouldUpdate })
 export default class ActivityIndexContainer extends React.Component {
   state = {
     eventsScope: 'scored',
     scope: GROUP,
-    lookback: 7
+    lookback: DEFAULT_LOOKBACK,
   };
 
   getHeaderActions = () => {
@@ -63,6 +77,49 @@ export default class ActivityIndexContainer extends React.Component {
     } = this.props;
 
     return history.push(`/scores/${currentScoreId}/edit`);
+  };
+
+  getMetrics = () => {
+    const {
+      scope,
+    } = this.state;
+
+    const {
+      lookup = {},
+      scoresStore: {
+        currentScore: {
+          lookback: scoreLookback,
+        },
+      },
+    } = this.props;
+
+    const {
+      adoption_rate = 0,
+      adoption_rate_growth = 0,
+      avg_user_score = 0,
+      avg_group_score = 0,
+    } = lookup;
+
+    return [
+      {
+        key: 'adoption_rate',
+        name: `Avg adoption - ${scoreLookback} days`,
+        metric: adoption_rate,
+        render: () => <span>Teste Adoption Rate</span>,
+      },
+      {
+        key: 'adoption_rate_growth',
+        name: `Avg adoption change`,
+        metric: adoption_rate_growth,
+        render: () => <span>Teste Adoption Rate Change</span>,
+      },
+      {
+        key: 'avg_score',
+        name: `Avg score`,
+        metric: scope === GROUP ? avg_group_score : avg_user_score,
+        render: () => <span>Teste SCORE</span>,
+      },
+    ];
   };
 
   renderHeader = () => {
@@ -124,7 +181,7 @@ export default class ActivityIndexContainer extends React.Component {
         />
         <div className={styles.container}>
           { this.renderHeader() }
-          <TabbedMetric tabs={[ { key: 1, name: 'teste', render: () => <span>Teste 1</span> }, { key: 2, name: 'teste 2', render: () => <span>Teste 2</span> } ]}/>
+          <TabbedMetric tabs={this.getMetrics()}/>
           <div className={styles.tableContainer}>
             <h1 className={styles.selectContainer}>
               <Select
