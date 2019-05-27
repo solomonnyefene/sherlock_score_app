@@ -10,6 +10,7 @@ import GroupButton from 'components/group_button';
 import Select from 'components/select';
 import TabbedMetric from 'components/tabbed_metric';
 import Index from 'features/activity/components/index/index';
+import GraphBar from 'features/activity/components/index/events_graph_bar';
 import styles from './index.scss';
 import lookup from 'decorators/simple_lookup';
 
@@ -110,18 +111,37 @@ export default class ActivityIndexContainer extends React.Component {
     } = this.props;
 
     const {
+      results = [],
       adoption_rate = 0,
       adoption_rate_growth = 0,
       avg_user_score = 0,
       avg_group_score = 0,
     } = lookup;
 
+    const condition = () => Boolean(results.length);
+    const conditionLabel = 'Data not found for selected period.';
+
+    const Title = ({ title }) => (
+      <span className={styles.graphTitle}>
+        { title }
+      </span>
+    );
+
     return [
       {
         key: 'adoption_rate',
         name: `Avg adoption - ${scoreLookback} days`,
         metric: adoption_rate,
-        render: () => <span>Teste Adoption Rate</span>,
+        render: () => (
+          <GraphBar
+            data={results}
+            condition={condition}
+            labelCondition={conditionLabel}
+            xAxisDataAcessor="id"
+            yAxisDataAcessor="total_score"
+            titleComponent={<Title title={`Adoption - ${scoreLookback} days`}/>}
+          />
+        ),
       },
       {
         key: 'adoption_rate_growth',
