@@ -105,6 +105,7 @@ $cellVerticalPadding: 5px;
 .theadTh, .td {
   &:first-child {
     padding-left: $tableHorizontalPadding;
+    padding-right: 13px;
   }
 }
 
