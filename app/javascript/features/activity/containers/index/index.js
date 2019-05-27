@@ -99,6 +99,7 @@ export default class ActivityIndexContainer extends React.Component {
   getMetrics = () => {
     const {
       scope,
+      lookback,
     } = this.state;
 
     const {
@@ -135,6 +136,7 @@ export default class ActivityIndexContainer extends React.Component {
         render: () => (
           <GraphBar
             data={results}
+            lookback={lookback}
             condition={condition}
             labelCondition={conditionLabel}
             xAxisDataAcessor="id"
@@ -150,6 +152,7 @@ export default class ActivityIndexContainer extends React.Component {
         render: () => (
           <GraphBar
             data={results}
+            lookback={lookback}
             condition={condition}
             labelCondition={conditionLabel}
             xAxisDataAcessor="id"
@@ -165,6 +168,7 @@ export default class ActivityIndexContainer extends React.Component {
         render: () => (
           <GraphBar
             data={results}
+            lookback={lookback}
             condition={condition}
             labelCondition={conditionLabel}
             xAxisDataAcessor="id"
