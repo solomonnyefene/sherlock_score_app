@@ -129,13 +129,16 @@ export default class ActivityIndexContainer extends React.Component {
       </span>
     );
 
+    const adoptionRateMetric = percentage(average_adoption_rate / 100);
+    const adoptionChangeColor = average_adoption_rate_growth < 0 ? '#E6455A' : '#5ec29f';
+    const adoptionChangeMetric = percentage(average_adoption_rate_growth / 100);
     const avgScoreMetric = scope === GROUP ? average_group_score : average_user_score;
 
     return [
       {
         key: 'adoption_rate',
         name: `Avg adoption - ${scoreLookback} days`,
-        metric: percentage(average_adoption_rate / 100),
+        metric: adoptionRateMetric,
         render: () => (
           <GraphBar
             data={results}
@@ -151,7 +154,8 @@ export default class ActivityIndexContainer extends React.Component {
       {
         key: 'adoption_rate_growth',
         name: `Avg adoption change`,
-        metric: average_adoption_rate_growth,
+        metric: adoptionChangeMetric,
+        color: adoptionChangeColor,
         render: () => (
           <GraphBar
             data={results}
