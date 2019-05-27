@@ -102,7 +102,7 @@ export default class ActivityIndexContainer extends React.Component {
     } = this.state;
 
     const {
-      lookup = {},
+      lookup,
       scoresStore: {
         currentScore: {
           lookback: scoreLookback,
@@ -116,9 +116,9 @@ export default class ActivityIndexContainer extends React.Component {
       adoption_rate_growth = 0,
       avg_user_score = 0,
       avg_group_score = 0,
-    } = lookup;
+    } = lookup || {};
 
-    const condition = () => Boolean(results.length);
+    const condition = () => Boolean(results.length) && Boolean(lookup);
     const conditionLabel = 'Data not found for selected period.';
 
     const Title = ({ title }) => (
@@ -147,13 +147,31 @@ export default class ActivityIndexContainer extends React.Component {
         key: 'adoption_rate_growth',
         name: `Avg adoption change`,
         metric: adoption_rate_growth,
-        render: () => <span>Teste Adoption Rate Change</span>,
+        render: () => (
+          <GraphBar
+            data={results}
+            condition={condition}
+            labelCondition={conditionLabel}
+            xAxisDataAcessor="id"
+            yAxisDataAcessor="total_events"
+            titleComponent={<Title title={`Adoption - ${scoreLookback} days`}/>}
+          />
+        ),
       },
       {
         key: 'avg_score',
         name: `Avg score`,
         metric: scope === GROUP ? avg_group_score : avg_user_score,
-        render: () => <span>Teste SCORE</span>,
+        render: () => (
+          <GraphBar
+            data={results}
+            condition={condition}
+            labelCondition={conditionLabel}
+            xAxisDataAcessor="id"
+            yAxisDataAcessor="total_groups"
+            titleComponent={<Title title={`Adoption - ${scoreLookback} days`}/>}
+          />
+        ),
       },
     ];
   };
