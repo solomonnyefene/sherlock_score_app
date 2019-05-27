@@ -65,7 +65,7 @@ export default class GraphBar extends React.Component {
               <div>Avg score</div>
             </div>
             <div className={styles.tooltipData}>
-              <div>{adoption_rate}</div>
+              <div>{percentage(adoption_rate / 100)}</div>
               <div>{adoption_rate_growth}</div>
               <div>{avgScore}</div>
             </div>

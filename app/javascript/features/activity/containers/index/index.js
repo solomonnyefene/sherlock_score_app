@@ -135,7 +135,7 @@ export default class ActivityIndexContainer extends React.Component {
       {
         key: 'adoption_rate',
         name: `Avg adoption - ${scoreLookback} days`,
-        metric: average_adoption_rate,
+        metric: percentage(average_adoption_rate / 100),
         render: () => (
           <GraphBar
             data={results}
