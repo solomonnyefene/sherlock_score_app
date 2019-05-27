@@ -11,6 +11,7 @@ import {
 } from 'recharts';
 
 import styles from './events_graph_bar.scss';
+import { titleize } from 'util/format';
 
 export default class GraphBar extends React.Component {
   handleChangeActiveKpi(activeKpi) {
@@ -22,6 +23,7 @@ export default class GraphBar extends React.Component {
       data,
       scope,
       modal,
+      lookback,
       className,
       titleComponent,
       labelCondition,
@@ -41,14 +43,31 @@ export default class GraphBar extends React.Component {
 
       const [
         {
-          payload: { days_ago, count }
+          payload: {
+            name,
+            adoption_rate,
+            adoption_rate_growth,
+            avg_user_score,
+            avg_group_score,
+          }
         }
       ] = props.payload;
 
       return (
         <div className={styles.tootip}>
-          <h6>{days_ago}</h6>
-          <p>{count} {scope === "users" ? scope : "accounts"}</p>
+          <h5>{titleize(name)}</h5>
+          <div className={styles.tooltipContent}>
+            <div className={styles.tooltipTitle}>
+              <div>{`Adoption - ${lookback} days`}</div>
+              <div>Change</div>
+              <div>Avg score</div>
+            </div>
+            <div className={styles.tooltipData}>
+              <div>{adoption_rate}</div>
+              <div>{adoption_rate_growth}</div>
+              <div>{scope === 'users' ? avg_user_score : avg_group_score}</div>
+            </div>
+          </div>
         </div>
       );
     };

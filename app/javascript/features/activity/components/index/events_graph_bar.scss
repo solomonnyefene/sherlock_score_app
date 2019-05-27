@@ -111,12 +111,23 @@ $graphMargin: 30;
   padding: 18px;
   min-width: 110px;
 
-  > h6 {
-    margin-bottom: 5px;
+  > h5 {
+    font-size: 16px;
+    margin-bottom: 10px;
   }
 
-  > p {
-    font-size: 14px;
-    font-weight: 400;
+  > .tooltipContent {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+
+    > .tooltipTitle {
+      margin-right: 20px;
+      font-weight: normal;
+    }
+
+    > .tooltipData {
+      text-align: right;
+    }
   }
 }
