@@ -13,6 +13,7 @@ import Index from 'features/activity/components/index/index';
 import GraphBar from 'features/activity/components/index/events_graph_bar';
 import styles from './index.scss';
 import lookup from 'decorators/simple_lookup';
+import { percentage } from 'util/format';
 
 const EVENTS_SCOPE_OPTIONS = [
   { name: 'All events', key: 'all' },
@@ -128,6 +129,8 @@ export default class ActivityIndexContainer extends React.Component {
       </span>
     );
 
+    const avgScoreMetric = scope === GROUP ? average_group_score : average_user_score;
+
     return [
       {
         key: 'adoption_rate',
@@ -164,7 +167,8 @@ export default class ActivityIndexContainer extends React.Component {
       {
         key: 'avg_score',
         name: `Avg score`,
-        metric: scope === GROUP ? average_group_score : average_user_score,
+        metric: percentage(avgScoreMetric),
+        percentage: Number(avgScoreMetric),
         render: () => (
           <GraphBar
             data={results}
