@@ -1,12 +1,11 @@
 .container {
   display: flex;
-  justify-content: space-between;
   padding-right: 45px;
 
   .number {
-    grid-column-start: text;
-    text-align: center;
-    align-self: center;
+    width: 35px;
+    margin-left: 5px;
+    text-align: left;
   }
 
   .donut {
