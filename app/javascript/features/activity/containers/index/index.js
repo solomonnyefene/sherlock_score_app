@@ -79,6 +79,22 @@ export default class ActivityIndexContainer extends React.Component {
     return history.push(`/scores/${currentScoreId}/edit`);
   };
 
+  handleChangeLookback = ({ key }) => {
+    const {
+      reload,
+      scoresStore,
+    } = this.props;
+
+    this.setState({
+      lookback: key,
+    });
+
+    reload({
+      scoresStore,
+      lookback: key,
+    });
+  };
+
   getMetrics = () => {
     const {
       scope,
@@ -181,7 +197,10 @@ export default class ActivityIndexContainer extends React.Component {
         />
         <div className={styles.container}>
           { this.renderHeader() }
-          <TabbedMetric tabs={this.getMetrics()}/>
+          <TabbedMetric
+            tabs={this.getMetrics()}
+            onChangeLookback={this.handleChangeLookback}
+          />
           <div className={styles.tableContainer}>
             <h1 className={styles.selectContainer}>
               <Select
