@@ -18,7 +18,13 @@ const LOOKBACK_OPTIONS = [
 
 class Tabs extends Component {
   static propTypes = {
-    tabs: PropTypes.array.isRequired
+    tabs: PropTypes.arrayOf(PropTypes.shape({
+      key: PropTypes.string.isRequired,
+      name: PropTypes.string.isRequired,
+      metric: PropTypes.number,
+      render: PropTypes.func.isRequired,
+    })).isRequired,
+    onChangeLookback: PropTypes.func,
   };
 
   constructor ({ tabs, activeIndex }) {
@@ -77,20 +83,26 @@ class Tabs extends Component {
   };
 
   render () {
-    const { tabs } = this.props;
+    const {
+      tabs,
+      onChangeLookback,
+    } = this.props;
+
     const activeTab = this._getActiveTab();
 
     return (
       <div className={styles.container}>
         <div className={styles.header}>
           { this.renderTabs(tabs) }
-          <div className={styles.lookbackSelector}>
-            <Select	
-              options={LOOKBACK_OPTIONS}	
-              value={this.state.lookback}	
-              onChange={this.onLookbackChange}	
-            />
-          </div>
+          {onChangeLookback && (
+            <div className={styles.lookbackSelector}>
+              <Select	
+                options={LOOKBACK_OPTIONS}	
+                value={this.state.lookback}	
+                onChange={onChangeLookback}	
+              />
+            </div>
+          )}
         </div>
         <div>
           {activeTab.render()}
