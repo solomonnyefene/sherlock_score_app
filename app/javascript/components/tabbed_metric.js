@@ -46,7 +46,10 @@ class Tabs extends Component {
     });
 
     return (
-      <div onClick={() => this._tabTo(key)}>
+      <div
+        key={key}
+        onClick={() => this._tabTo(key)}
+      >
         <MetricsCard
           metrics={metrics}
           containerClassnames={classname}
