@@ -4,7 +4,17 @@ import { findWhere } from 'underscore';
 import classNames from 'classnames';
 
 import styles from './tabbed_metric.scss';
+import Select from 'components/km_select';
 import MetricsCard from 'components/metrics_card';
+
+const LOOKBACK_OPTIONS = [
+  { name: 'Today', key: 0 },	
+  { name: 'Yesterday', key: 1 },	
+  { name: 'Last 7 days', key: 7 },	
+  { name: 'Last 30 days', key: 30 },	
+  { name: 'Last 90 days', key: 90 },	
+  { name: 'Ever', key: -1 }	
+];
 
 class Tabs extends Component {
   static propTypes = {
@@ -74,7 +84,13 @@ class Tabs extends Component {
       <div className={styles.container}>
         <div className={styles.header}>
           { this.renderTabs(tabs) }
-          <div>Lookback</div>
+          <div className={styles.lookbackSelector}>
+            <Select	
+              options={LOOKBACK_OPTIONS}	
+              value={this.state.lookback}	
+              onChange={this.onLookbackChange}	
+            />
+          </div>
         </div>
         <div>
           {activeTab.render()}
