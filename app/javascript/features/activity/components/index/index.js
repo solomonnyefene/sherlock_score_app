@@ -72,7 +72,7 @@ export default class ActivityIndexComponent extends React.Component {
         id: 'score',
         name: 'Avg score',
         render: ({ value }) => <Donut value={ round(value * 100, 1) } />,
-        accessor: row => row.avg_score,
+        accessor: row => row.avg_user_score,
       }
     ];
   }
