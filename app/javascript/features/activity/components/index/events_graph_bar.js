@@ -59,22 +59,62 @@ export default class GraphBar extends React.Component {
         }
       ] = props.payload;
 
-      const avgScore = scope === 'users' ? avg_user_score : avg_group_score;
+      const adoptionRate = percentage(adoption_rate / 100);
+      const adoptionRateGrowth = percentage(adoption_rate_growth / 100);
+      const avgScopeScore = scope === 'users' ? avg_user_score : avg_group_score;
+      const avgScore = round(avgScopeScore * 100, 1);
+      
+      const sections = [
+        {
+          data: adoptionRate,
+          title: `Adoption - ${lookback} days`,
+          subtitle: `
+            This event was done at least 1 time by ${adoptionRate}
+            of active ${scope === 'group' ? 'accounts' : scope}
+            in the last ${lookback} days.
+          `,
+        },
+        {
+          data: adoption_rate_growth > 0 ? `+${adoptionRateGrowth}` : adoptionRateGrowth,
+          title: 'Adoption change',
+          subtitle: `Adoption rate increased by ${adoptionRateGrowth} vs ${lookback} days ago.`,
+          dataClassname: classnames(styles.sectionData, {
+            [styles.dataNegative]: adoption_rate_growth < 0,
+            [styles.dataPositive]: adoption_rate_growth >= 0,
+          }),
+        },
+        {
+          data: avgScore,
+          title: 'Avg score',
+          subtitle: `
+            ${scope === 'groups' ? 'Accounts' : 'Users'} that did this
+            event at least 1 time have an average score of ${avgScore}.
+          `,
+        },
+      ];
 
       return (
         <div className={styles.tootip}>
-          <h5>{titleize(name)}</h5>
+          <div className={styles.tooltipTitle}>
+            <h5>{titleize(name)}</h5>
+          </div>
           <div className={styles.tooltipContent}>
-            <div className={styles.tooltipTitle}>
-              <div>{`Adoption - ${lookback} days`}</div>
-              <div>Change</div>
-              <div>Avg score</div>
-            </div>
-            <div className={styles.tooltipData}>
-              <div>{percentage(adoption_rate / 100)}</div>
-              <div>{percentage(adoption_rate_growth / 100)}</div>
-              <div>{round(avgScore * 100, 1)}</div>
-            </div>
+            {sections.map(section => (
+              <div
+                key={section.title}
+                className={styles.tooltipSection}
+              >
+                <div className={styles.sectionTitle}>
+                  {section.title}
+                </div>
+                <div className={section.dataClassname || styles.sectionData}>
+                  {section.data}
+                </div>
+                <div className={styles.sectionSubtitle}>
+                  {section.subtitle}
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       );

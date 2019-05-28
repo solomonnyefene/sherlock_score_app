@@ -2,6 +2,7 @@
 
 $graphHeight: 300;
 $graphMargin: 30;
+$tooltipPadding: 20px;
 
 :export {
   graphHeight: $graphHeight;
@@ -104,30 +105,56 @@ $graphMargin: 30;
   border: 1px solid #ddd;
   border-radius: 2px;
   background-color: #fff;
+
   display: flex;
   flex-flow: column nowrap;
   justify-content: center;
   align-items: flex-start;
-  padding: 18px;
   min-width: 110px;
 
-  > h5 {
-    font-size: 16px;
-    margin-bottom: 10px;
+  > .tooltipTitle {
+    width: 100%;
+    padding: $tooltipPadding;
+    border-bottom: 1px solid $borderColor;
+    box-sizing: border-box;
+
+    > h5 {
+      font-size: 16px;
+    }
   }
 
   > .tooltipContent {
-    width: 100%;
-    display: flex;
-    justify-content: space-between;
+    padding: $tooltipPadding;
 
-    > .tooltipTitle {
-      margin-right: 20px;
-      font-weight: normal;
+    > .tooltipSection:not(:first-child) {
+      margin-top: $tooltipPadding;
+      padding-top: $tooltipPadding;
+      border-top: 1px solid $borderColor;
     }
 
-    > .tooltipData {
-      text-align: right;
+    .sectionTitle {
+      font-size: 16px;
+      font-weight: normal;
+      margin-bottom: 10px;
+    }
+
+    .sectionData {
+      font-size: 18px;
+      margin-bottom: 10px;
+
+      &.dataPositive {
+        color: $carribbeanGreen;
+      }
+
+      &.dataNegative {
+        color: $mandy;
+      }
+    }
+
+    .sectionSubtitle {
+      font-size: 14px;
+      font-weight: normal;
+      color: $lightTextColor;
     }
   }
 }
