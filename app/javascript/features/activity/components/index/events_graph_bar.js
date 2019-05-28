@@ -114,10 +114,13 @@ export default class GraphBar extends React.Component {
                       y={baseline || null}
                       label={{ position: 'left', value: baseline }}
                     />
-                    <Tooltip content={CustomTooltip} />
+                    <Tooltip
+                      content={CustomTooltip}
+                      cursor={{fill: 'black', fillOpacity: 0}}
+                    />
                     <Bar
-                      dataKey={yAxisDataAcessor}
                       onClick={onClickBar}
+                      dataKey={yAxisDataAcessor}
                     >
                       {data.map(entry => {
                         const item = entry[yAxisDataAcessor];
