@@ -111,6 +111,8 @@ export default class GraphBar extends React.Component {
                       tickLine={false}
                     />
                     <ReferenceLine
+                      isFront
+                      stroke="black"
                       y={baseline || null}
                       label={{ position: 'left', value: baseline }}
                     />
