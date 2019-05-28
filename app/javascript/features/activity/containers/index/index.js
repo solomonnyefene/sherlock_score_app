@@ -2,6 +2,7 @@ import React from 'react';
 import { injectStores } from 'lib/stores';
 import { withRouter } from 'react-router-dom';
 import map from 'lodash/map';
+import orderBy from 'lodash/orderBy';
 
 import GlobalSearch from 'features/global_search/containers/index';
 import PageTitle from 'components/page_title';
@@ -158,7 +159,7 @@ export default class ActivityIndexContainer extends React.Component {
         metric: adoptionRateMetric,
         render: () => (
           <GraphBar
-            data={adoptionRateData}
+            data={orderBy(adoptionRateData, ['adoption_rate'], ['desc'])}
             lookback={lookback}
             condition={condition}
             labelCondition={conditionLabel}
@@ -176,7 +177,7 @@ export default class ActivityIndexContainer extends React.Component {
         color: adoptionChangeColor,
         render: () => (
           <GraphBar
-            data={results}
+            data={orderBy(results, ['adoption_rate_growth'], ['desc'])}
             lookback={lookback}
             condition={condition}
             labelCondition={conditionLabel}
@@ -193,7 +194,7 @@ export default class ActivityIndexContainer extends React.Component {
         percentage: Number(avgScoreMetric),
         render: () => (
           <GraphBar
-            data={avgScoreData}
+            data={orderBy(avgScoreData, [avgScoreAcessor], ['desc'])}
             lookback={lookback}
             condition={condition}
             labelCondition={conditionLabel}
