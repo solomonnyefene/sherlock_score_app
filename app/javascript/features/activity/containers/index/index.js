@@ -1,6 +1,7 @@
 import React from 'react';
 import { injectStores } from 'lib/stores';
 import { withRouter } from 'react-router-dom';
+import map from 'lodash/map';
 
 import GlobalSearch from 'features/global_search/containers/index';
 import PageTitle from 'components/page_title';
@@ -97,6 +98,16 @@ export default class ActivityIndexContainer extends React.Component {
     });
   };
 
+  mapBaseline = (base, acessor, data) => {
+    return map(data, item => {
+      const mapper = item[acessor];
+      return {
+        [`${acessor}_mapped`]: mapper > base ? [base, mapper] : [mapper, base],
+        ...item,
+      };
+    });
+  };
+
   getMetrics = () => {
     const {
       scope,
@@ -134,6 +145,8 @@ export default class ActivityIndexContainer extends React.Component {
     const adoptionChangeMetric = percentage(average_adoption_rate_growth / 100);
     const avgScoreMetric = scope === GROUP ? average_group_score : average_user_score;
 
+    const adoptionRateData = this.mapBaseline(average_adoption_rate, "adoption_rate", results);
+
     return [
       {
         key: 'adoption_rate',
@@ -141,12 +154,13 @@ export default class ActivityIndexContainer extends React.Component {
         metric: adoptionRateMetric,
         render: () => (
           <GraphBar
-            data={results}
+            data={adoptionRateData}
             lookback={lookback}
             condition={condition}
+            baseline={average_adoption_rate}
             labelCondition={conditionLabel}
             xAxisDataAcessor="id"
-            yAxisDataAcessor="adoption_rate"
+            yAxisDataAcessor="adoption_rate_mapped"
             titleComponent={<Title title={`Adoption - ${scoreLookback} days`} />}
           />
         ),
