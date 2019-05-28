@@ -83,6 +83,17 @@ export default class ActivityIndexContainer extends React.Component {
     return history.push(`/scores/${currentScoreId}/edit`);
   };
 
+  handleGraphBarClick = ({ id }) => {
+    const {
+      history,
+      scoresStore: {
+        currentScoreId,
+      },
+    } = this.props;
+
+    return history.push(`/scores/${currentScoreId}/activity/${id}`);
+  };
+
   handleChangeLookback = ({ key }) => {
     const {
       reload,
@@ -167,6 +178,7 @@ export default class ActivityIndexContainer extends React.Component {
             xAxisDataAcessor="id"
             yAxisDataAcessor="adoption_rate_mapped"
             titleComponent={<Title title={`Adoption - ${scoreLookback} days`} />}
+            onClickBar={this.handleGraphBarClick}
           />
         ),
       },
@@ -184,6 +196,7 @@ export default class ActivityIndexContainer extends React.Component {
             xAxisDataAcessor="id"
             yAxisDataAcessor="adoption_rate_growth"
             titleComponent={<Title title="Adoption change" />}
+            onClickBar={this.handleGraphBarClick}
           />
         ),
       },
@@ -202,6 +215,7 @@ export default class ActivityIndexContainer extends React.Component {
             xAxisDataAcessor="id"
             yAxisDataAcessor={`${avgScoreAcessor}_mapped`}
             titleComponent={<Title title="Score" />}
+            onClickBar={this.handleGraphBarClick}
           />
         ),
       },

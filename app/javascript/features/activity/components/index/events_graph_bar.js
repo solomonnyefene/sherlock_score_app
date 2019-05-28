@@ -34,6 +34,7 @@ export default class GraphBar extends React.Component {
       yAxisDataAcessor,
       baseline = null,
       condition = () => true,
+      onClickBar = () => {},
     } = this.props;
 
     const chartMargins = modal
@@ -116,6 +117,7 @@ export default class GraphBar extends React.Component {
                     <Tooltip content={CustomTooltip} />
                     <Bar
                       dataKey={yAxisDataAcessor}
+                      onClick={onClickBar}
                     >
                       {data.map(entry => {
                         const item = entry[yAxisDataAcessor];
