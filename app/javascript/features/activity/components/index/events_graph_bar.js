@@ -1,5 +1,6 @@
 import React from 'react';
 import classnames from 'classnames';
+import isNil from 'lodash/isNil';
 import isArray from 'lodash/isArray';
 import {
   Bar,
@@ -113,7 +114,7 @@ export default class GraphBar extends React.Component {
                     <ReferenceLine
                       isFront
                       stroke="black"
-                      y={baseline || null}
+                      y={!isNil(baseline) && baseline}
                       label={{ position: 'left', value: baseline }}
                     />
                     <Tooltip
