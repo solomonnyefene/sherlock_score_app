@@ -61,20 +61,22 @@ export default class ActivityIndexComponent extends React.Component {
       {
         id: 'adoption_rate',
         name: `Adoption - ${scoreLookback} days`,
-        render: ({ value }) => <NumberCell value={ value ? percentage(value) : 0 } />,
+        render: ({ value }) => (
+          <NumberCell value={ value ? percentage(value / 100) : 0 } />
+        ),
         accessor: row => row.adoption_rate,
       },
       {
         id: 'adoption_rate_growth',
         name: 'Change',
-        render: ({ value }) => <NumberCell value={ value ? percentage(value) : 0 } />,
+        render: ({ value }) => <NumberCell value={ value ? percentage(value / 100) : 0 } />,
         accessor: row => row.adoption_rate_growth,
       },
       {
         id: `total_${scope}`,
         name: `${scope === 'group' ? 'Accounts' : 'Users'}`,
         render: ({ value }) => <NumberCell value={ numeric(value) } />,
-        accessor: row => row[`total_${scope}`],
+        accessor: row => row[`total_${scope}s`],
       },
       {
         id: 'events',
@@ -118,7 +120,7 @@ export default class ActivityIndexComponent extends React.Component {
           loading={!this.props.lookup}
           defaultSorted={[
             {
-              id: 'users',
+              id: 'adoption_rate',
               desc: true,
             },
           ]}
