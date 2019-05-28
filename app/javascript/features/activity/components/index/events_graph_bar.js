@@ -4,6 +4,7 @@ import sortedIndex from 'lodash/sortedIndex';
 import {
   Bar,
   BarChart,
+  Cell,
   XAxis,
   YAxis,
   Tooltip,
@@ -114,9 +115,12 @@ export default class GraphBar extends React.Component {
                     />
                     <Tooltip content={CustomTooltip} />
                     <Bar
-                      fill="#053692"
                       dataKey={yAxisDataAcessor}
-                    />
+                    >
+                      {data.map(entry => (
+                        <Cell fill={entry[yAxisDataAcessor] < baseline ? '#E6455A' : '#053692' }/>
+                      ))}
+                    </Bar>
                   </BarChart>
                 </ResponsiveContainer>
               </div>
