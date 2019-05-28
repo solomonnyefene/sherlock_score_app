@@ -193,6 +193,7 @@ export default class ActivityIndexContainer extends React.Component {
             lookback={lookback}
             condition={condition}
             labelCondition={conditionLabel}
+            baseline={0}
             xAxisDataAcessor="id"
             yAxisDataAcessor="adoption_rate_growth"
             titleComponent={<Title title="Adoption change" />}
