@@ -1,5 +1,6 @@
 import React from 'react';
 import classnames from 'classnames';
+import sortedIndex from 'lodash/sortedIndex';
 import {
   Bar,
   BarChart,
@@ -29,8 +30,16 @@ export default class GraphBar extends React.Component {
       labelCondition,
       xAxisDataAcessor,
       yAxisDataAcessor,
+      baseline = null,
       condition = () => true,
     } = this.props;
+
+    const baseTicks = [0, 25, 50, 75, 100];
+    const ticks = [...baseTicks];
+
+    if (baseline) {
+      ticks.splice(sortedIndex(ticks, baseline), 0, baseline)
+    }
 
     const chartMargins = modal
       ? { top: 5, right: 50, left: 20, bottom: 5 }
@@ -102,8 +111,9 @@ export default class GraphBar extends React.Component {
                       dataKey={xAxisDataAcessor}
                     />
                     <YAxis
-                      axisLine={false}
+                      ticks={ticks}
                       tickLine={false}
+                      axisLine={false}
                     />
                     <Tooltip content={CustomTooltip} />
                     <Bar
