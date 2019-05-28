@@ -101,8 +101,10 @@ export default class ActivityIndexContainer extends React.Component {
   mapBaseline = (base, acessor, data) => {
     return map(data, item => {
       const mapper = item[acessor];
+      const value = mapper === 0 || (mapper > base ? [base, mapper] : [mapper, base]);
+
       return {
-        [`${acessor}_mapped`]: mapper > base ? [base, mapper] : [mapper, base],
+        [`${acessor}_mapped`]: value,
         ...item,
       };
     });
