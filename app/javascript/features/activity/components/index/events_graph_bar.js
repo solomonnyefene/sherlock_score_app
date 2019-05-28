@@ -35,10 +35,9 @@ export default class GraphBar extends React.Component {
     } = this.props;
 
     const baseTicks = [0, 25, 50, 75, 100];
-    const ticks = [...baseTicks];
 
     if (baseline) {
-      ticks.splice(sortedIndex(ticks, baseline), 0, baseline)
+      baseTicks.splice(sortedIndex(baseTicks, baseline), 0, baseline)
     }
 
     const chartMargins = modal
@@ -111,9 +110,9 @@ export default class GraphBar extends React.Component {
                       dataKey={xAxisDataAcessor}
                     />
                     <YAxis
-                      ticks={ticks}
-                      tickLine={false}
                       axisLine={false}
+                      tickLine={false}
+                      ticks={baseline ? baseTicks : null}
                     />
                     <Tooltip content={CustomTooltip} />
                     <Bar
