@@ -1,7 +1,8 @@
 require 'rails_helper'
 
 RSpec.describe Query::EventsByGroup do
-  let!(:profile) { fixtures.profile('1') }
+  let!(:profile) { fixtures.profile('1').weights({ visited_site => 10 }) }
+  let(:visited_site) { fixtures.event('visited_site') }
 
   subject { factory.events_by_group(profile_id: profile.id).all }
 
@@ -54,5 +55,105 @@ RSpec.describe Query::EventsByGroup do
     end
 
     it { should match(a_hash_including("group_name" => 'Test')) }
+  end
+
+  describe 'with events spanning more than 7 days' do
+    let!(:group) { fixtures.group('acme').traits(account_name: 'Acme') }
+    let!(:user) { fixtures.user('1') }
+
+    before do
+      user.group(group)
+      fixtures.insert(:profile_users, { profile_id: profile.id, user_id: user.id })
+      user.events_by_day(visited_site: [0, -4, -8])
+    end
+
+    subject do
+      factory
+        .events_by_group(profile_id: profile.id)
+        .first
+    end
+
+    it 'returns the last 7 days by default' do
+      should match(a_hash_including("count" => 2))
+    end
+
+    describe 'with a lookback of 8 days' do
+      subject do
+        factory
+          .events_by_group(lookback: 8, profile_id: profile.id)
+          .first
+      end
+
+      it 'returns all events since the lookback' do
+        should match(a_hash_including("count" => 3))
+      end
+    end
+
+    describe 'with a lookback of 0 days' do
+      subject do
+        factory
+          .events_by_group(lookback: 0, profile_id: profile.id)
+          .first
+      end
+
+      it 'returns all events for today' do
+        should match(a_hash_including("count" => 1))
+      end
+    end
+  end
+
+  describe 'with events by groups in different segments' do
+    let!(:another_user) { fixtures.user('2') }
+    let!(:group) { fixtures.group('acme').traits(account_name: 'Acme') }
+    let!(:sherlock) { fixtures.group('sherlock').traits(account_name: 'Sherlock') }
+    let!(:user) { fixtures.user('1') }
+
+    before do
+      group.segment(profile, 1)
+      user.group(group)
+      user.events_by_day(visited_site: [-1, -3])
+
+      sherlock.segment(profile, 2)
+      another_user.group(sherlock)
+      fixtures.insert(:profile_users, { profile_id: profile.id, user_id: another_user.id })
+      another_user.events_by_day(visited_site: [0, -3])
+    end
+
+    subject do
+      factory
+        .events_by_group(segment_id: 2, profile_id: profile.id)
+        .all
+    end
+
+    it 'returns all accounts in that segment' do
+      expect(subject.count).to eq 1
+    end
+
+    it 'returns an account in that the segment' do
+      expect(subject.first)
+        .to match(a_hash_including("group_name" => "Sherlock"))
+    end
+
+    describe 'using -1 to represent the active segment' do
+      before do
+        fixtures.insert(:profile_users, { profile_id: profile.id, user_id: user.id })
+        user.events_by_day(visited_site: [-1, -3])
+        group.calculations(profile, { score: 0.3 })
+      end
+
+      subject do
+        factory
+          .events_by_group(segment_id: -1, profile_id: profile.id)
+          .all
+      end
+
+      it 'returns only active accounts' do
+        expect(subject.count).to eq 1
+      end
+
+      it 'returns the active account' do
+        expect(subject.first).to match(a_hash_including("group_name" => "Acme"))
+      end
+    end
   end
 end
