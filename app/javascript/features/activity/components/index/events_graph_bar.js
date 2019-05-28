@@ -8,6 +8,7 @@ import {
   YAxis,
   Tooltip,
   CartesianGrid,
+  ReferenceLine,
   ResponsiveContainer,
 } from 'recharts';
 
@@ -33,12 +34,6 @@ export default class GraphBar extends React.Component {
       baseline = null,
       condition = () => true,
     } = this.props;
-
-    const baseTicks = [0, 25, 50, 75, 100];
-
-    if (baseline) {
-      baseTicks.splice(sortedIndex(baseTicks, baseline), 0, baseline)
-    }
 
     const chartMargins = modal
       ? { top: 5, right: 50, left: 20, bottom: 5 }
@@ -112,7 +107,10 @@ export default class GraphBar extends React.Component {
                     <YAxis
                       axisLine={false}
                       tickLine={false}
-                      ticks={baseline ? baseTicks : null}
+                    />
+                    <ReferenceLine
+                      y={baseline || null}
+                      label={{ position: 'left', value: baseline }}
                     />
                     <Tooltip content={CustomTooltip} />
                     <Bar
