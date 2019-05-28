@@ -84,29 +84,45 @@ export default class ActivityIndexComponent extends React.Component {
         accessor: row => row.adoption_rate_growth,
       },
       {
-        id: `total_${scope}`,
-        name: `${scope === 'group' ? 'Accounts' : 'Users'}`,
+        id: 'total_users',
+        name: 'Users',
+        show: scope === 'users',
         render: ({ value }) => <NumberCell value={ numeric(value) } />,
-        accessor: row => row[`total_${scope}s`],
+        accessor: row => row.total_users,
       },
       {
-        id: 'events',
+        id: `total_groups`,
+        name: 'Accounts',
+        show: scope === 'group',
+        render: ({ value }) => <NumberCell value={ numeric(value) } />,
+        accessor: row => row.total_groups,
+      },
+      {
+        id: 'total_events',
         name: 'Events',
         render: ({ value }) => <NumberCell value={ value ? numeric(value) : null } />,
         accessor: row => row.total_events,
       },
       {
-        id: `timesPer${scope}`,
-        name: `Avg times per ${scope === 'group' ? 'account' : 'user'}`,
+        id: 'avg_times_per_user',
+        name: 'Avg times per user',
+        show: scope === 'users',
         render: ({ value }) => <NumberCell value = { value ? numeric(round(value, 1)) : null } />,
-        accessor: row => row[`avg_times_per_${scope}`],
+        accessor: row => row.avg_times_per_user,
+      },
+      {
+        id: 'avg_times_per_group',
+        name: 'Avg times per account',
+        show: scope === 'group',
+        render: ({ value }) => <NumberCell value = { value ? numeric(round(value, 1)) : null } />,
+        accessor: row => row.avg_times_per_group,
       },
       {
         id: 'score',
         name: 'Avg score',
         render: ({ value }) => <Donut value={ value ? round(value * 100, 1) : 0 } />,
-        accessor: row => row[`avg_${scope}_score`],
-      }
+        accessor: row => row[`avg_${scope === 'users' ? 'user' : scope}_score`],
+      },
     ];
   }
 
@@ -115,7 +131,12 @@ export default class ActivityIndexComponent extends React.Component {
   };
 
   render () {
-    const data = this.props.lookup ? this.props.lookup.results : [];
+    const {
+      lookup,
+    } = this.props;
+
+    const columns = this.getColumns();
+    const data = lookup ? lookup.results : [];
 
     if (!data.length && this.props.lookup) {
       return <h6>No results for the selected period.</h6>;
@@ -125,7 +146,7 @@ export default class ActivityIndexComponent extends React.Component {
       <React.Fragment>
         <Table
           fixedColumn
-          columns={this.getColumns()}
+          columns={columns}
           data={data}
           pageSize={data.length}
           showPagination={false}
