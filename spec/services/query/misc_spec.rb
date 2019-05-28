@@ -578,34 +578,20 @@ RSpec.describe Query::Misc do
         should be_kind_of(Array)
       end
 
-      it 'returns 3 days of data' do
-        expect(subject.size).to eq 3
-      end
-
-      it 'includes a value for today' do
-        should match(
-          a_hash_including(
-            "active_groups" => 0,
-            "active_users" => 1,
-            "days_ago" => 0,
-            "group_adoption" => 0,
-            "group_adoption_rate" => 0.0,
-            "user_adoption" => 1,
-            "user_adoption_rate" => 1.0
-          )
-        )
+      it 'returns 2 days of data' do
+        expect(subject.size).to eq 2
       end
 
       it 'includes a row representing the adoption lookback' do
         should match(
           a_hash_including(
             "active_groups" => 0,
-            "active_users" => 0,
-            "days_ago" => 2,
+            "active_users" => 1,
+            "days_ago" => 1,
             "group_adoption" => 0,
             "group_adoption_rate" => 0.0,
-            "user_adoption" => 0,
-            "user_adoption_rate" => 0.0
+            "user_adoption" => 1,
+            "user_adoption_rate" => 1.0
           )
         )
       end
