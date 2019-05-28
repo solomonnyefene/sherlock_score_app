@@ -225,8 +225,18 @@
   transition: all 0.2s ease;
 }
 
+.select-container {
+  padding-right: 5px;
+  background-color: #fff;
+  border: 1px solid #ddd;
+  padding: 6px;
+  min-width: 120px;
+}
+
 select {
-  font-size: 14px;
+  color: #4d556a;
+  width: 100%;
+  font-size: 13px;
   appearance: none;
   border: none;
   background: transparent;

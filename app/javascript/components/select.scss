@@ -56,6 +56,12 @@
     text-decoration: none;
     overflow: hidden;
 
+    > ul {
+      max-height: 230px;
+      overflow: auto;
+      margin-right: -20px;
+    }
+
     &.active {
       display: block;
       opacity: 1;
@@ -104,6 +110,11 @@
     }
   }
 
+}
+
+.searchBox {
+  margin-bottom: 10px;
+  width: 185px;
 }
 
 .dropdownHeader {

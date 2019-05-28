@@ -1,4 +1,5 @@
 import React from 'react';
+import isNil from 'lodash/isNil';
 
 import theme from 'lib/ui_common/score_theme.scss';
 import Donut from 'components/donut';
@@ -22,14 +23,16 @@ export default ({
         />
       </div>
     ) : null}
-    <div className={styles.deltaContainer}>
-      <Delta
-        current={current}
-        previous={previous}
-        period={deltaLabel}
-        negativeColor={theme.mandy}
-        className={styles.delta}
-      />
-    </div>
+    { !isNil(previous) ? (
+      <div className={styles.deltaContainer}>
+        <Delta
+          current={current}
+          previous={previous}
+          period={deltaLabel}
+          negativeColor={theme.mandy}
+          className={styles.delta}
+        />
+      </div>
+    ): null}
   </div>
 );

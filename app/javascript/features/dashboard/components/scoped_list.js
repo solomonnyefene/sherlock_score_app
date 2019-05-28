@@ -57,6 +57,7 @@ export default class ScopedList extends React.Component {
         <div className={styles.table}>
           { (view.segmentId || view.url) && <ScopedListView view={view} /> }
         </div>
+
         <div className={styles.seeAll}>
           <Link to={{
             pathname: `/scores/${scoreId}/${view.account ? 'accounts' : 'users'}`,

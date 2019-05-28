@@ -10,15 +10,6 @@ module App
       @id = params.require(:id)
 
       product.query do |query|
-        over_time = query.misc.over_time_for_event(event_id: @id, profile_id: @score.id)
-
-        @occurrences_over_time = over_time.map do |row|
-          { weeks_ago: row['weeks_ago'], count: row['event_count'] }
-        end
-        @people_over_time = over_time.map do |row|
-          { weeks_ago: row['weeks_ago'], count: row['person_count'] }
-        end
-
         @event = query.events(
           profile_id: @score.id,
           event_id: @id,
@@ -26,69 +17,98 @@ module App
           include: {
             id: true,
             name: true,
+            score: true,
+            weight: true,
             count: true,
             user_count: true,
+            group_count: true,
             avg_times_per_user: true,
-            score: true,
-            avg_user_score: true
+            avg_times_per_group: true,
+            avg_user_score: true,
+            avg_group_score: true
           }
-        ).map do |row|
-          # FIXME
-          row['total_events'] = row.delete('count')
-          row['total_users'] = row.delete('user_count')
-          row['total_score'] = row.delete('score')
-          row['avg_score'] = row.delete('avg_user_score')
-          row
-        end.first
+        ).first&.symbolize_keys
 
-        @top_users = query.users(
-          **top_params,
+        over_time = query.events_over_time(
+          profile_id: @score.id,
+          event_id: @id,
+          lookback: lookback,
           include: {
-            id: true,
-            tracking_id: true,
-            score: true,
-            score_yesterday: true,
-            score_last_period: true,
-            score_change: true,
-            name: true,
-            email: true,
-            display_name_with_group: true,
-            event_count: true
+            days_ago: true,
+            count: true,
+            user_count: true,
+            group_count: true,
           }
-        ).map do |row|
-          # FIXME
-          row['count'] = row.delete('event_count')
-          row
-        end
+        ).map(&:symbolize_keys)
 
-        @top_accounts = query.groups(
-          **top_params,
-          include: {
-            id: true,
-            name: true,
-            event_count: true,
-            score: true,
-            score_yesterday: true,
-            score_last_period: true,
-            score_change: true
-          }
-        ).map do |row|
-          # FIXME
-          row['count'] = row.delete('event_count')
-          row
-        end
+        @events_over_time = fill_over_time_zeroes(over_time, :count)
+        @users_over_time = fill_over_time_zeroes(over_time, :user_count)
+        @groups_over_time = fill_over_time_zeroes(over_time, :group_count)
+
+        @top_users_by_event = top_users('event_count')
+        @top_groups_by_event = top_groups('event_count')
+
+        @top_users_by_score = top_users('score')
+        @top_groups_by_score = top_groups('score')
+      end
+    end
+
+    def adoption
+      authorize! :read, @score
+
+      @id = params.require(:id)
+
+      product.query do |query|
+        @adoption_rate_over_time = query.misc.event_adoption_rate_over_time(
+          @score.id,
+          @id,
+          lookback,
+          @score.lookback
+        )
       end
     end
 
     private
 
-    def top_params
+    def top_users(order_by)
+      product.query do |query|
+        query.users(
+          **top_params(order_by),
+          include: {
+            id: true,
+            display_name_with_group: true,
+            score: true,
+            email: true,
+            score_change: true,
+            event_count: true
+          }
+        ).all
+      end
+    end
+
+    def top_groups(order_by)
+      product.query do |query|
+        query.groups(
+          **top_params(order_by),
+          include: {
+            id: true,
+            name: true,
+            score: true,
+            email: true,
+            score_change: true,
+            event_count: true
+          }
+        ).all
+      end
+    end
+
+    def top_params(order_by)
       {
         profile_only: true,
         profile_id: @score.id,
         event_id: @id,
         event_lookback: lookback,
-        order_by: 'event_count',
+        order_by: order_by,
         desc: true,
         limit: DEFAULT_LIMIT
       }
@@ -100,6 +120,17 @@ module App
 
     def lookback
       @lookback ||= (params[:lookback] || @score.lookback).to_i
+    end
+
+    def fill_over_time_zeroes(rows, field)
+      counts = rows.map { |row| [row[:days_ago], row[field]] }.to_h
+
+      Array.new(lookback + 1) do |days_ago|
+        {
+          days_ago: days_ago,
+          count: counts[days_ago] || 0
+        }
+      end
     end
   end
 end
