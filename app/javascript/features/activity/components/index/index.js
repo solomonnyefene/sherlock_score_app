@@ -69,7 +69,15 @@ export default class ActivityIndexComponent extends React.Component {
       {
         id: 'adoption_rate_growth',
         name: 'Change',
-        render: ({ value }) => <NumberCell value={ value ? percentage(value / 100) : 0 } />,
+        render: ({ value }) => {
+          const finalValue = value ? percentage(value / 100) : 0;
+
+          return (
+            <div style={{ fontWeight: 'bold', color: value < 0 ? '#E6455A' : '#5ec29f' }}>
+              { value > 0 ? `+${finalValue}` : finalValue }
+            </div>
+          );
+        },
         accessor: row => row.adoption_rate_growth,
       },
       {
