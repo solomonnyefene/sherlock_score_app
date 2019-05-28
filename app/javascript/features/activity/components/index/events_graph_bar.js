@@ -1,6 +1,6 @@
 import React from 'react';
 import classnames from 'classnames';
-import sortedIndex from 'lodash/sortedIndex';
+import isArray from 'lodash/isArray';
 import {
   Bar,
   BarChart,
@@ -117,12 +117,17 @@ export default class GraphBar extends React.Component {
                     <Bar
                       dataKey={yAxisDataAcessor}
                     >
-                      {data.map(entry => (
-                        <Cell
-                          key={entry.id}
-                          fill={entry[yAxisDataAcessor] < baseline ? '#E6455A' : '#053692' }
-                        />
-                      ))}
+                      {data.map(entry => {
+                        const item = entry[yAxisDataAcessor];
+                        const comparer = (isArray(item) && item[0]) || item;
+
+                        return (
+                          <Cell
+                            key={entry.id}
+                            fill={comparer < baseline ? '#E6455A' : '#053692' }
+                          />
+                        );
+                      })}
                     </Bar>
                   </BarChart>
                 </ResponsiveContainer>
