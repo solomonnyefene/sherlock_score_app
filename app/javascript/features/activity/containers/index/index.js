@@ -14,7 +14,7 @@ import Index from 'features/activity/components/index/index';
 import GraphBar from 'features/activity/components/index/events_graph_bar';
 import styles from './index.scss';
 import lookup from 'decorators/simple_lookup';
-import { percentage } from 'util/format';
+import { round, percentage } from 'util/format';
 
 const EVENTS_SCOPE_OPTIONS = [
   { name: 'All events', key: 'all' },
@@ -98,10 +98,10 @@ export default class ActivityIndexContainer extends React.Component {
     });
   };
 
-  mapBaseline = (base, acessor, data) => {
+  mapBaseline = (base, acessor, data, multiplier = 1) => {
     return map(data, item => {
-      const mapper = item[acessor];
-      const value = mapper === 0 || (mapper > base ? [base, mapper] : [mapper, base]);
+      const mapper = round(item[acessor] * multiplier, 0);
+      const value = mapper === 0 ? 0 : (mapper > base ? [base, mapper] : [mapper, base]);
 
       return {
         [`${acessor}_mapped`]: value,
@@ -133,21 +133,23 @@ export default class ActivityIndexContainer extends React.Component {
       average_group_score = 0,
     } = lookup || {};
 
-    const condition = () => Boolean(results.length) && Boolean(lookup);
-    const conditionLabel = 'Data not found for selected period.';
-
     const Title = ({ title }) => (
       <span className={styles.graphTitle}>
         { title }
       </span>
     );
 
+    const condition = () => Boolean(results.length) && Boolean(lookup);
+    const conditionLabel = 'Data not found for selected period.';
+
     const adoptionRateMetric = percentage(average_adoption_rate / 100);
     const adoptionChangeColor = average_adoption_rate_growth < 0 ? '#E6455A' : '#5ec29f';
     const adoptionChangeMetric = percentage(average_adoption_rate_growth / 100);
     const avgScoreMetric = scope === GROUP ? average_group_score : average_user_score;
 
-    const adoptionRateData = this.mapBaseline(average_adoption_rate, "adoption_rate", results);
+    const avgScoreAcessor = scope === GROUP ? 'avg_group_score' : 'avg_user_score';
+    const avgScoreData = this.mapBaseline(round(avgScoreMetric * 100, 0), avgScoreAcessor, results, 100);
+    const adoptionRateData = this.mapBaseline(average_adoption_rate, 'adoption_rate', results);
 
     return [
       {
@@ -159,8 +161,8 @@ export default class ActivityIndexContainer extends React.Component {
             data={adoptionRateData}
             lookback={lookback}
             condition={condition}
-            baseline={average_adoption_rate}
             labelCondition={conditionLabel}
+            baseline={average_adoption_rate}
             xAxisDataAcessor="id"
             yAxisDataAcessor="adoption_rate_mapped"
             titleComponent={<Title title={`Adoption - ${scoreLookback} days`} />}
@@ -191,12 +193,13 @@ export default class ActivityIndexContainer extends React.Component {
         percentage: Number(avgScoreMetric),
         render: () => (
           <GraphBar
-            data={results}
+            data={avgScoreData}
             lookback={lookback}
             condition={condition}
             labelCondition={conditionLabel}
+            baseline={round(avgScoreMetric * 100, 1)}
             xAxisDataAcessor="id"
-            yAxisDataAcessor={scope === GROUP ? 'avg_times_per_group' : 'avg_times_per_user'}
+            yAxisDataAcessor={`${avgScoreAcessor}_mapped`}
             titleComponent={<Title title="Score" />}
           />
         ),
