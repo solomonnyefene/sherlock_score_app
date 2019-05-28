@@ -16,12 +16,11 @@ const LOOKBACK_OPTIONS = [
   { name: 'Ever', key: -1 }	
 ];
 
-class Tabs extends Component {
+class TabbedMetric extends Component {
   static propTypes = {
     tabs: PropTypes.arrayOf(PropTypes.shape({
       key: PropTypes.string.isRequired,
       name: PropTypes.string.isRequired,
-      metric: PropTypes.number,
       render: PropTypes.func.isRequired,
     })).isRequired,
     onChangeLookback: PropTypes.func,
@@ -113,4 +112,4 @@ class Tabs extends Component {
   }
 }
 
-export default Tabs;
+export default TabbedMetric;
