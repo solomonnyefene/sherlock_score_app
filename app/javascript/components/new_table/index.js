@@ -35,12 +35,21 @@ export default class Table extends React.Component {
   }
 
   componentDidMount() {
-    this.setState(
-      {
-        columns: this.mapColumns(this.state.columns)
-      },
-      () => this.setState({ columnsMapped: true })
-    )
+    this.setState({
+      columns: this.mapColumns(this.state.columns),
+    }, () => this.setState({ columnsMapped: true }));
+  }
+
+  componentDidUpdate(prevProps) {
+    const {
+      columns,
+    } = this.props;
+
+    if (prevProps.columns !== columns) {
+      this.setState({
+        columns: this.mapColumns(columns),
+      });
+    }
   }
 
   mapColumns(columns) {
