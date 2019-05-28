@@ -16,6 +16,7 @@ import {
 
 import styles from './events_graph_bar.scss';
 import { round, titleize, percentage } from 'util/format';
+import Donut from 'components/donut';
 
 export default class GraphBar extends React.Component {
   handleChangeActiveKpi(activeKpi) {
@@ -84,7 +85,14 @@ export default class GraphBar extends React.Component {
           }),
         },
         {
-          data: avgScore,
+          data: (
+            <div className={styles.inlineData}>
+              <div className={styles.inlineDataText}>
+                { avgScore }
+              </div>
+              <Donut className={styles.donut} percent={avgScore} radius={12} strokeWidth={6} showNum={false} />
+            </div>
+          ),
           title: 'Avg score',
           subtitle: `
             ${scope === 'groups' ? 'Accounts' : 'Users'} that did this
