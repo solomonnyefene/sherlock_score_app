@@ -51,6 +51,7 @@ export default class ActivityIndexComponent extends React.Component {
       {
         id: 'name',
         name: 'Event name',
+        width: 300,
         render: ({ row: { id, name, _original } }) => (
           <Link value={name} to={`/scores/${scoreId}/activity/${id || _original.id}`}>
             {titleize(name)}
@@ -62,7 +63,9 @@ export default class ActivityIndexComponent extends React.Component {
         id: 'adoption_rate',
         name: `Adoption - ${scoreLookback} days`,
         render: ({ value }) => (
-          <NumberCell value={ value ? percentage(value / 100) : 0 } />
+          <div style={{ marginLeft: '10px' }}>
+            <NumberCell value={ value ? percentage(value / 100) : 0 } />
+          </div>
         ),
         accessor: row => row.adoption_rate,
       },
@@ -121,6 +124,7 @@ export default class ActivityIndexComponent extends React.Component {
     return (
       <React.Fragment>
         <Table
+          fixedColumn
           columns={this.getColumns()}
           data={data}
           pageSize={data.length}
