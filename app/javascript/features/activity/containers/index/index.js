@@ -36,7 +36,7 @@ const LOOKBACK_OPTIONS = [
 
 const GROUP = "group";
 const USERS = "users";
-const DEFAULT_LOOKBACK = 0;
+const DEFAULT_LOOKBACK = 30;
 
 const stores = {
   scoresStore: 'scoresStore',
@@ -306,6 +306,7 @@ export default class ActivityIndexContainer extends React.Component {
         <div className={styles.container}>
           { this.renderHeader() }
           <TabbedMetric
+            lookback={lookback}
             tabs={this.getMetrics()}
             onChangeLookback={this.handleChangeLookback}
           />

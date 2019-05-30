@@ -85,6 +85,7 @@ class TabbedMetric extends Component {
   render () {
     const {
       tabs,
+      lookback,
       onChangeLookback,
     } = this.props;
 
@@ -97,8 +98,8 @@ class TabbedMetric extends Component {
           {onChangeLookback && (
             <div className={styles.lookbackSelector}>
               <Select	
+                value={lookback}
                 options={LOOKBACK_OPTIONS}	
-                value={this.state.lookback}	
                 onChange={onChangeLookback}	
               />
             </div>
