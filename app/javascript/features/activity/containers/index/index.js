@@ -2,6 +2,7 @@ import React from 'react';
 import { injectStores } from 'lib/stores';
 import { withRouter } from 'react-router-dom';
 import map from 'lodash/map';
+import filter from 'lodash/filter';
 import orderBy from 'lodash/orderBy';
 
 import GlobalSearch from 'features/global_search/containers/index';
@@ -122,6 +123,10 @@ export default class ActivityIndexContainer extends React.Component {
     });
   };
 
+  prepareData = (data, accessor) => {
+    return orderBy(filter(data, item => item[accessor] > 0), accessor, 'desc');
+  };
+
   getMetrics = () => {
     const {
       scope,
@@ -170,7 +175,7 @@ export default class ActivityIndexContainer extends React.Component {
         metric: adoptionRateMetric,
         render: () => (
           <GraphBar
-            data={orderBy(adoptionRateData, ['adoption_rate'], ['desc'])}
+            data={this.prepareData(adoptionRateData, 'adoption_rate')}
             lookback={lookback}
             condition={condition}
             labelCondition={conditionLabel}
@@ -189,7 +194,7 @@ export default class ActivityIndexContainer extends React.Component {
         color: adoptionChangeColor,
         render: () => (
           <GraphBar
-            data={orderBy(results, ['adoption_rate_growth'], ['desc'])}
+            data={this.prepareData(results, 'adoption_rate_growth')}
             lookback={lookback}
             condition={condition}
             labelCondition={conditionLabel}
@@ -208,7 +213,7 @@ export default class ActivityIndexContainer extends React.Component {
         percentage: Number(avgScoreMetric),
         render: () => (
           <GraphBar
-            data={orderBy(avgScoreData, [avgScoreAcessor], ['desc'])}
+            data={this.prepareData(avgScoreData, avgScoreAcessor)}
             lookback={lookback}
             condition={condition}
             labelCondition={conditionLabel}
