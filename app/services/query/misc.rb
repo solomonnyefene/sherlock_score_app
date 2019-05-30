@@ -172,40 +172,64 @@ module Query
       results = @connection.query(%[
         SELECT
           IFNULL(adoption_rate, 0) * 100 adoption_rate,
-          IFNULL(((adoption_rate - last_period_rate) / last_period_rate) * 100, 100) adoption_rate_growth
+          IFNULL(((adoption_rate - last_period_rate) / last_period_rate) * 100, 100) adoption_rate_growth,
+          group_adoption_rate * 100 group_adoption_rate,
+          IFNULL(((group_adoption_rate - group_last_period_rate) / group_last_period_rate) * 100, 100) group_adoption_rate_growth
         FROM (
           SELECT
             IFNULL(user_adoption / active_users, 0.0) adoption_rate,
+            IFNULL(group_adoption / active_groups, 0.0) group_adoption_rate,
             IFNULL((
               SELECT
                 COUNT(DISTINCT CASE WHEN event_id = ? THEN user_id END) / COUNT(DISTINCT user_id) active_users
               FROM (
                 SELECT event_id, user_id
                 FROM user_event_counts_by_day
-                INNER JOIN profile_users USING (user_id)
+                  INNER JOIN profile_users USING (user_id)
+                  LEFT JOIN user_groups USING (user_id)
                 WHERE profile_id = ?
                   AND days_since_epoch BETWEEN (? - ? - ?) AND ? - ?
                   AND user_id NOT IN (#{blacklisted_users})
+                  AND (group_id IS NULL OR group_id NOT IN (#{blacklisted_groups}))
               ) users_by_event
-            ), 0.0) last_period_rate
+            ), 0.0) last_period_rate,
+            IFNULL((
+              SELECT
+                COUNT(DISTINCT CASE WHEN event_id = ? THEN group_id END) / COUNT(DISTINCT group_id) active_groups
+              FROM (
+                SELECT event_id, group_id, user_id
+                FROM user_event_counts_by_day
+                  INNER JOIN profile_users USING (user_id)
+                  LEFT JOIN user_groups USING (user_id)
+                WHERE profile_id = ?
+                  AND days_since_epoch BETWEEN (? - ? - ?) AND ? - ?
+                  AND user_id NOT IN (#{blacklisted_users})
+                  AND (group_id IS NULL OR group_id NOT IN (#{blacklisted_groups}))
+              ) users_by_event
+            ), 0.0) group_last_period_rate
           FROM (
             SELECT
               COUNT(DISTINCT CASE WHEN event_id = ? THEN user_id END) user_adoption,
-              COUNT(DISTINCT user_id) active_users
+              COUNT(DISTINCT user_id) active_users,
+              COUNT(DISTINCT CASE WHEN event_id = ? THEN group_id END) group_adoption,
+              COUNT(DISTINCT group_id) active_groups
             FROM (
-              SELECT event_id, user_id
+              SELECT event_id, group_id, user_id
               FROM user_event_counts_by_day
-              INNER JOIN profile_users USING (user_id)
+                INNER JOIN profile_users USING (user_id)
+                LEFT JOIN user_groups USING (user_id)
               WHERE profile_id = ?
                 AND days_since_epoch BETWEEN (? - ?) AND ?
                 AND user_id NOT IN (#{blacklisted_users})
+                AND (group_id IS NULL OR group_id NOT IN (#{blacklisted_groups}))
             ) users_by_event
           ) calculations_over_time
           ORDER BY 1
         ) rate
       ],
           event_id, score_id, today, lookback, lookback, today, lookback,
-          event_id, score_id, today, lookback, today).to_a
+          event_id, score_id, today, lookback, lookback, today, lookback,
+          event_id, event_id, score_id, today, lookback, today).to_a
       results.first
     end
 
