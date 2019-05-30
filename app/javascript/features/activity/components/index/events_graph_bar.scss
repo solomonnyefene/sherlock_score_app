@@ -167,3 +167,9 @@ $tooltipPadding: 20px;
     }
   }
 }
+
+:global {
+  .recharts-layer.recharts-bar-rectangle .recharts-rectangle.negative:hover  {
+    fill: $danger;
+  }
+}
