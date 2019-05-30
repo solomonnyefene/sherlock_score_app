@@ -125,17 +125,12 @@ export default class ActivityIndexContainer extends React.Component {
     });
   };
 
-  mapBaseline = (base, acessor, data, multiplier = 1) => {
-    return map(data, item => {
-      const mapper = round(item[acessor] * multiplier, 0);
-      const value = mapper === 0 ? 0 : (mapper > base ? [base, mapper] : [mapper, base]);
-
-      return {
-        [`${acessor}_mapped`]: value,
-        ...item,
-      };
-    });
-  };
+  mapScore = (data, accessor) => (
+    map(data, item => ({
+      ...item,
+      [`${accessor}_mapped`]: round(item[accessor] * 100, 1),
+    }))
+  );
 
   prepareData = (data, accessor) => {
     return orderBy(filter(data, item => item[accessor] !== 0), accessor, 'desc');
@@ -180,9 +175,9 @@ export default class ActivityIndexContainer extends React.Component {
     const adoptionChangeMetric = percentage(avgAdoptionChange / 100);
 
     const adoptionRateAcessor = scope === GROUP ? 'group_adoption_rate' : 'adoption_rate';
-    const adoptionRateGrowthAccessor = scope === GROUP ? 'group_adoption_rate_growth' : 'adoption_rate_growth';
+    const adoptionRateGrowthAcessor = scope === GROUP ? 'group_adoption_rate_growth' : 'adoption_rate_growth';
     const avgScoreAcessor = scope === GROUP ? 'avg_group_score' : 'avg_user_score';
-    const avgScoreData = this.mapBaseline(round(avgScoreMetric * 100, 0), avgScoreAcessor, results, 100);
+    const avgScoreData = this.mapScore(results, avgScoreAcessor);
 
     return [
       {
@@ -215,13 +210,13 @@ export default class ActivityIndexContainer extends React.Component {
         render: () => (
           <GraphBar
             scope={scope}
-            data={this.prepareData(results, adoptionRateGrowthAccessor)}
+            data={this.prepareData(results, adoptionRateGrowthAcessor)}
             lookback={lookback}
             condition={condition}
             labelCondition={conditionLabel}
             baseline={0}
             xAxisDataAcessor="id"
-            yAxisDataAcessor={adoptionRateGrowthAccessor}
+            yAxisDataAcessor={adoptionRateGrowthAcessor}
             titleComponent={<Title title="Adoption change" />}
             onClickBar={this.handleGraphBarClick}
           />
@@ -241,6 +236,7 @@ export default class ActivityIndexContainer extends React.Component {
             labelCondition={conditionLabel}
             baseline={round(avgScoreMetric * 100, 1)}
             baselineLabel="AVG"
+            showNegativeValues={false}
             referenceLineStrokeWidth={2}
             xAxisDataAcessor="id"
             yAxisDataAcessor={`${avgScoreAcessor}_mapped`}
