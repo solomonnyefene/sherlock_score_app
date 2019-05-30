@@ -315,7 +315,7 @@ export default compose(withRouter)(({ match, product, history }) => {
   const previous = first(chartData);
   const metric = current ? percentage(current.adoptionRate) : '';
   const eventName = details[scope] ? capitalize(details[scope].name) : '';
-  const description = !current ? null : `${metric} of ${scopeLabel} that did at least 1 event during your score profile window also did '${eventName}'.`;
+  const description = !current ? null : `${metric} of ${scopeLabel} that did any event during your score profile window also did '${eventName}'.`;
 
   const Body = () => (
     <div className={styles.body}>
@@ -325,7 +325,7 @@ export default compose(withRouter)(({ match, product, history }) => {
           color="#053692"
           kpis={[
             {
-              title: "Adoption rate",
+              title: `${scope === GROUP ? 'Accounts' : 'Users'} adoption rate`,
               icon: "equals",
               metric,
               current: current && current.adoptionRate,
