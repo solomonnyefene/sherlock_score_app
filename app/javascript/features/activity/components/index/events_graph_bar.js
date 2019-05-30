@@ -176,11 +176,13 @@ export default class GraphBar extends React.Component {
                       {data.map(entry => {
                         const item = entry[yAxisDataAcessor];
                         const comparer = (isArray(item) && item[0]) || item;
+                        const isNegative = comparer < baseline;
 
                         return (
                           <Cell
                             key={entry.id}
-                            fill={comparer < baseline ? '#E6455A' : '#053692' }
+                            className={isNegative ? 'negative' : ''}
+                            fill={isNegative ? '#E6455A' : '#053692' }
                           />
                         );
                       })}
