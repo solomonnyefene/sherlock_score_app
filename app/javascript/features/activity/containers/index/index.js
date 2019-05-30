@@ -175,6 +175,7 @@ export default class ActivityIndexContainer extends React.Component {
         metric: adoptionRateMetric,
         render: () => (
           <GraphBar
+            scope={scope}
             data={this.prepareData(adoptionRateData, 'adoption_rate')}
             lookback={lookback}
             condition={condition}
@@ -194,6 +195,7 @@ export default class ActivityIndexContainer extends React.Component {
         color: adoptionChangeColor,
         render: () => (
           <GraphBar
+            scope={scope}
             data={this.prepareData(results, 'adoption_rate_growth')}
             lookback={lookback}
             condition={condition}
@@ -213,6 +215,7 @@ export default class ActivityIndexContainer extends React.Component {
         percentage: Number(avgScoreMetric),
         render: () => (
           <GraphBar
+            scope={scope}
             data={this.prepareData(avgScoreData, avgScoreAcessor)}
             lookback={lookback}
             condition={condition}
