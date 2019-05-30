@@ -112,7 +112,7 @@ const GraphOverTime = ({
   scope,
   lookback = {},
   labelCondition,
-  condition
+  condition,
 }) => {
   const [overTime, setOverTime] = useState("scope");
 
@@ -142,6 +142,7 @@ const GraphOverTime = ({
       data={overTime === "scope" ? scopeOverTime : eventsOverTime}
       labelCondition={labelCondition}
       condition={condition}
+      scope={overTime === "scope" ? scope : 'events' }
     />
   );
 };

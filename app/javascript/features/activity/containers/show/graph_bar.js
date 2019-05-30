@@ -23,6 +23,11 @@ export default ({
   scope
 }) => {
   const chartMargins = modal ? { top: 5, right: 50, left: 20, bottom: 5 } : {};
+  const scopeLabel = {
+    users: 'users',
+    group: 'accounts',
+    events: 'times'
+  }
 
   const CustomTooltip = props => {
     if (!props.payload || !props.payload.length) {
@@ -39,7 +44,7 @@ export default ({
       <div className={styles.tootip}>
         <h6>{days_ago}</h6>
         <p>
-          {count} {scope === "users" ? scope : "accounts"}
+          {count} {scopeLabel[scope]}
         </p>
       </div>
     );
