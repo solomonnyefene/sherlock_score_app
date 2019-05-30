@@ -35,6 +35,7 @@ export default class GraphBar extends React.Component {
       xAxisDataAcessor,
       yAxisDataAcessor,
       baseline = null,
+      baselineLabel = null,
       showNegativeValues = true,
       condition = () => true,
       onClickBar = () => {},
@@ -166,7 +167,7 @@ export default class GraphBar extends React.Component {
                       stroke="black"
                       strokeWidth={referenceLineStrokeWidth}
                       y={!isNil(baseline) && baseline}
-                      label={{ position: 'left', value: baseline }}
+                      label={{ position: 'left', value: baselineLabel || baseline }}
                     />
                     <Tooltip
                       cursor={false}

@@ -191,6 +191,7 @@ export default class ActivityIndexContainer extends React.Component {
             condition={condition}
             labelCondition={conditionLabel}
             baseline={average_adoption_rate}
+            baselineLabel="AVG"
             referenceLineStrokeWidth={2}
             showNegativeValues={false}
             xAxisDataAcessor="id"
@@ -233,6 +234,7 @@ export default class ActivityIndexContainer extends React.Component {
             condition={condition}
             labelCondition={conditionLabel}
             baseline={round(avgScoreMetric * 100, 1)}
+            baselineLabel="AVG"
             referenceLineStrokeWidth={2}
             xAxisDataAcessor="id"
             yAxisDataAcessor={`${avgScoreAcessor}_mapped`}
