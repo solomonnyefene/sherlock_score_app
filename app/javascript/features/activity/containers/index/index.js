@@ -2,6 +2,7 @@ import React from 'react';
 import { injectStores } from 'lib/stores';
 import { withRouter } from 'react-router-dom';
 import map from 'lodash/map';
+import find from 'lodash/find';
 import filter from 'lodash/filter';
 import orderBy from 'lodash/orderBy';
 
@@ -24,9 +25,18 @@ const EVENTS_SCOPE_OPTIONS = [
   { name: 'Non-scored events', key: 'nonscored' },
 ];
 
+const LOOKBACK_OPTIONS = [
+  { name: "Today", key: 0 },
+  { name: "Yesterday", key: 1 },
+  { name: "Last 7 days", key: 7 },
+  { name: "Last 30 days", key: 30 },
+  { name: "Last 90 days", key: 90 },
+  { name: "Ever", key: -1 },
+];
+
 const GROUP = "group";
 const USERS = "users";
-const DEFAULT_LOOKBACK = 7;
+const DEFAULT_LOOKBACK = 0;
 
 const stores = {
   scoresStore: 'scoresStore',
@@ -71,6 +81,10 @@ export default class ActivityIndexContainer extends React.Component {
         </Button>
       ),
     ];
+  };
+
+  getLookbackText = lookback => {
+    return find(LOOKBACK_OPTIONS, { key: lookback }).name;
   };
 
   handleEditClick = () => {
@@ -153,6 +167,7 @@ export default class ActivityIndexContainer extends React.Component {
 
     const condition = () => Boolean(results.length) && Boolean(lookup);
     const conditionLabel = 'Data not found for selected period.';
+    const lookbackText = this.getLookbackText(lookback);
 
     const adoptionRateMetric = percentage(average_adoption_rate / 100);
     const adoptionChangeColor = average_adoption_rate_growth < 0 ? '#E6455A' : '#5ec29f';
@@ -166,7 +181,7 @@ export default class ActivityIndexContainer extends React.Component {
     return [
       {
         key: 'adoption_rate',
-        name: `Avg adoption - ${lookback} days`,
+        name: `Avg adoption - ${lookbackText}`,
         metric: adoptionRateMetric,
         render: () => (
           <GraphBar
@@ -178,7 +193,7 @@ export default class ActivityIndexContainer extends React.Component {
             baseline={average_adoption_rate}
             xAxisDataAcessor="id"
             yAxisDataAcessor="adoption_rate_mapped"
-            titleComponent={<Title title={`Adoption - ${lookback} days`} />}
+            titleComponent={<Title title={`Adoption - ${lookbackText}`} />}
             onClickBar={this.handleGraphBarClick}
           />
         ),
