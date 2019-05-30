@@ -70,9 +70,9 @@ export default class GraphBar extends React.Component {
           data: adoptionRate,
           title: `Adoption - ${lookback} days`,
           subtitle: `
-            This event was done at least 1 time by ${adoptionRate}
-            of active ${scope === 'group' ? 'accounts' : scope}
-            in the last ${lookback} days.
+            ${adoptionRate} of your active
+            ${scope === 'group' ? 'accounts' : scope}
+            have done this event in ${lookback} days.
           `,
         },
         {
@@ -166,8 +166,8 @@ export default class GraphBar extends React.Component {
                       label={{ position: 'left', value: baseline }}
                     />
                     <Tooltip
+                      cursor={false}
                       content={CustomTooltip}
-                      cursor={{fill: 'black', fillOpacity: 0}}
                     />
                     <Bar
                       onClick={onClickBar}
