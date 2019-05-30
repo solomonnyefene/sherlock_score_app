@@ -5,9 +5,18 @@ if [ $1 ]; then
   environment=$1
 fi
 
-if [[ $environment == 'stage' || $environment == 'production' || $environment == 'preview' ]]; then
-  git checkout master
-  git pull
+if [[
+  $environment == 'stage' ||
+  $environment == 'production' ||
+  $environment == 'preview' ||
+  $environment == 'preview1' ||
+  $environment == 'preview2' ||
+  $environment == 'preview3'
+]]; then
+  if [[ $environment == 'stage' || $environment == 'production' ]]; then
+    git checkout master
+    git pull
+  fi
   echo "Tagging $environment"
   git tag -f $environment
   git push origin $environment -f
