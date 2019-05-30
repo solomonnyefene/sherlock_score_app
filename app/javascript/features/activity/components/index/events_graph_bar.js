@@ -35,6 +35,7 @@ export default class GraphBar extends React.Component {
       xAxisDataAcessor,
       yAxisDataAcessor,
       baseline = null,
+      showNegativeValues = true,
       condition = () => true,
       onClickBar = () => {},
     } = this.props;
@@ -176,7 +177,7 @@ export default class GraphBar extends React.Component {
                       {data.map(entry => {
                         const item = entry[yAxisDataAcessor];
                         const comparer = (isArray(item) && item[0]) || item;
-                        const isNegative = comparer < baseline;
+                        const isNegative = showNegativeValues && comparer < baseline;
 
                         return (
                           <Cell
