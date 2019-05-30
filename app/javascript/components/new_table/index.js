@@ -1,115 +1,107 @@
-import React, { Fragment } from 'react';
-import ReactTable from 'react-table';
-import ReactTooltip from 'react-tooltip';
-import PropTypes from 'prop-types';
-import classNames from 'classnames';
-import noop from 'lodash/noop';
-import filter from 'lodash/filter';
+import React, { Fragment } from 'react'
+import ReactTable from 'react-table'
+import ReactTooltip from 'react-tooltip'
+import PropTypes from 'prop-types'
+import classNames from 'classnames'
+import noop from 'lodash/noop'
+import filter from 'lodash/filter'
 
-import Paginator from 'components/new_table/components/paginator';
-import styles from './index.scss';
-import ColumnSelector from 'components/new_table/components/column_selector';
+import Paginator from 'components/new_table/components/paginator'
+import styles from './index.scss'
+import ColumnSelector from 'components/new_table/components/column_selector'
 
 export default class Table extends React.Component {
   static propTypes = {
     data: PropTypes.array,
-    total : PropTypes.number,
+    total: PropTypes.number,
     columns: PropTypes.array,
     sortable: PropTypes.bool,
     fixedColumn: PropTypes.bool,
     selectColumns: PropTypes.bool,
     onChangeColumnSelection: PropTypes.func,
     columnSelectionHeader: PropTypes.string,
-    exportTable: PropTypes.func,
-  };
+    exportTable: PropTypes.func
+  }
 
   static defaultProps = {
     sortable: true,
-    onChangeColumnSelection: noop,
-  };
+    onChangeColumnSelection: noop
+  }
 
   state = {
     columns: this.props.columns,
     columnsMapped: false,
-    exportMenu: false,
+    exportMenu: false
   }
 
   componentDidMount() {
-    this.setState({
-      columns: this.mapColumns(this.state.columns)
-    }, () => this.setState({columnsMapped: true}));
+    this.setState(
+      {
+        columns: this.mapColumns(this.state.columns)
+      },
+      () => this.setState({ columnsMapped: true })
+    )
   }
 
   mapColumns(columns) {
-    this.setState({columnsMapped: false});
+    this.setState({ columnsMapped: false })
     return columns.map(column => ({
       ...column,
       Cell: column.render,
       accessor: column.accessor,
       Header: this.renderHeader(column)
-    }));
+    }))
   }
 
-  toggleColumns = (selectedCol) => {
-    const { columns } = this.state;
+  toggleColumns = selectedCol => {
+    const { columns } = this.state
 
     const cols = columns.map((col, index) => {
-      return columns.indexOf(selectedCol) === index 
+      return columns.indexOf(selectedCol) === index
         ? { ...col, show: !col.show }
-        : col;
-    });
+        : col
+    })
 
-    this.setState({ columns: cols });
-    this.props.onChangeColumnSelection(cols, selectedCol);
+    this.setState({ columns: cols })
+    this.props.onChangeColumnSelection(cols, selectedCol)
   }
 
   renderHeader(column) {
-    const { id, header, tooltip } = column;
-    const defaultHeader = <span className={styles.th}>{column.name}</span>;
-    const component = header || defaultHeader;
+    const { id, header, tooltip } = column
+    const defaultHeader = <span className={styles.th}>{column.name}</span>
+    const component = header || defaultHeader
 
     return (
       <Fragment>
-        { component }
-        {
-          tooltip && (
-            <Fragment>
-              <ReactTooltip
-                id={`tooltip-${id}`}
-                effect="solid"
-              >
-                <div className={styles.tooltipContainer}>
-                  { tooltip }
-                </div>
-              </ReactTooltip>
-              <div
-                data-tip
-                data-for={`tooltip-${id}`}
-                className={styles.tooltipIcon}
-              >
-                <i className="fa fa-info-circle" />
-              </div>
-            </Fragment>
-          )
-        }
+        {component}
+        {tooltip && (
+          <Fragment>
+            <ReactTooltip id={`tooltip-${id}`} effect="solid">
+              <div className={styles.tooltipContainer}>{tooltip}</div>
+            </ReactTooltip>
+            <div
+              data-tip
+              data-for={`tooltip-${id}`}
+              className={styles.tooltipIcon}
+            >
+              <i className="fa fa-info-circle" />
+            </div>
+          </Fragment>
+        )}
       </Fragment>
-    );
+    )
   }
 
   renderColumnSelector = () => {
-    const {
-      columns,
-    } = this.state;
+    const { columns } = this.state
 
-    const {
-      selectColumns,
-    } = this.props;
+    const { selectColumns } = this.props
 
     if (!selectColumns) {
-      return null;
+      return null
     }
 
-    const isGroup = Boolean(columns[0].group);
+    const isGroup = Boolean(columns[0].group)
 
     if (!isGroup) {
       return (
@@ -117,79 +109,79 @@ export default class Table extends React.Component {
           options={columns}
           onChange={option => this.toggleColumns(option)}
         />
-      );
+      )
     }
 
     const lists = [
       {
         header: 'Sherlock Traits',
         options: filter(columns, column => {
-          return column.group === 'sherlock'
-            && column.id !== 'name'
-            && column.id !== 'score'
-            && column.id !== 'score_change'
-            && column.id !== 'display_name';
-        }),
+          return (
+            column.group === 'sherlock' &&
+            column.id !== 'name' &&
+            column.id !== 'score' &&
+            column.id !== 'score_change' &&
+            column.id !== 'display_name'
+          )
+        })
       },
       {
         header: 'Custom Traits',
-        options: filter(columns, { group: 'custom' }),
-      },
-    ];
+        options: filter(columns, { group: 'custom' })
+      }
+    ]
 
     return (
       <ColumnSelector
         lists={lists}
         onChange={option => this.toggleColumns(option)}
       />
-    );
-  };
+    )
+  }
 
   exportTable = currentOnly => {
-    this.setState({exportMenu: false});
+    this.setState({ exportMenu: false })
 
-    const { columns } = this.state;
-    const filteredTable = currentOnly ? columns.filter(col => col.show) : columns;
-    this.props.exportTable(filteredTable, currentOnly);
+    const { columns } = this.state
+    const filteredTable = currentOnly
+      ? columns.filter(col => col.show)
+      : columns
+    this.props.exportTable(filteredTable, currentOnly)
   }
-  
-  render() {
-    const {
-      data,
-      total,
-      loading,
-      noDataText,
-      exportTable,
-      title,
-    } = this.props;
 
-    const empty = !loading && !data.length;
-    const hideNoData = noDataText === null;
+  render() {
+    const { data, total, loading, noDataText, exportTable, title } = this.props
+
+    const empty = !loading && !data.length
+    const hideNoData = noDataText === null
 
     return (
       <Fragment>
         <div className={styles.tableHeader}>
-          { title && (
+          {title && (
             <div className={styles.tableTitle}>
               <h5>{title}</h5>
-              { exportTable && (
+              {exportTable && (
                 <button
                   className={styles.exportBtn}
-                  onClick={() => this.setState({exportMenu: !this.state.exportMenu})}
+                  onClick={() =>
+                    this.setState({ exportMenu: !this.state.exportMenu })
+                  }
                 >
                   Export
                 </button>
               )}
-              { exportTable && this.state.exportMenu && (
-                <div className={styles.exportMenu}>
-                  <div onClick={() => this.exportTable(true)}>
-                    Export currently displayed custom traits
+              {exportTable &&
+                this.state.exportMenu && (
+                  <div className={styles.exportMenu}>
+                    <div onClick={() => this.exportTable(true)}>
+                      Export currently displayed custom traits
+                    </div>
+                    <div onClick={() => this.exportTable(false)}>
+                      Export all custom traits
+                    </div>
                   </div>
-                  <div onClick={() => this.exportTable(false)}>
-                    Export all custom traits
-                  </div>
-                </div>
-              )}
+                )}
             </div>
           )}
           {this.renderColumnSelector()}
@@ -198,16 +190,15 @@ export default class Table extends React.Component {
           defaultSortDesc
           resizable={false}
           multiSort={false}
-          loadingText={<span className="fa fa-circle-notch fa-spin"/>}
+          loadingText={<span className="fa fa-circle-notch fa-spin" />}
           noDataText="No results found."
-
           getProps={() => ({ className: styles.wrapper })}
           getTableProps={() => ({ className: styles.table })}
           getTheadProps={() => ({ className: styles.thead })}
           getTheadTrProps={() => ({ className: styles.theadTr })}
           getTheadThProps={(state, rowInfo, column) => {
-            const { sorted } = state;
-            const sort = sorted && sorted.find(col => col.id === column.id);
+            const { sorted } = state
+            const sort = sorted && sorted.find(col => col.id === column.id)
 
             return {
               className: classNames({
@@ -216,15 +207,17 @@ export default class Table extends React.Component {
                 [styles.centeredTh]: column.centered,
                 [styles.pointer]: state.sortable && column.sortable !== false,
                 [styles.desc]: sort && sort.desc,
-                [styles.asc]: sort && !sort.desc,
+                [styles.asc]: sort && !sort.desc
               })
-            };
+            }
           }}
           getTbodyProps={() => ({ className: styles.tbody })}
           getTrGroupProps={() => ({ className: styles.trGroup })}
           getTrProps={() => ({ className: styles.tr })}
           getThProps={() => ({ className: styles.th })}
-          getTdProps={() => ({ className: this.props.fixedColumn ? styles.fixedTd : styles.td })}
+          getTdProps={() => ({
+            className: this.props.fixedColumn ? styles.fixedTd : styles.td
+          })}
           getLoadingProps={() => ({
             className: loading ? styles.loadingActive : styles.loading
           })}
@@ -235,9 +228,7 @@ export default class Table extends React.Component {
               [styles.hideNoData]: hideNoData
             })
           })}
-
           {...this.props}
-
           data={data}
           total={total}
           columns={this.state.columns}
@@ -245,6 +236,6 @@ export default class Table extends React.Component {
           PaginationComponent={Paginator}
         />
       </Fragment>
-    );
+    )
   }
 }
