@@ -135,11 +135,6 @@ export default class ActivityIndexContainer extends React.Component {
 
     const {
       lookup,
-      scoresStore: {
-        currentScore: {
-          lookback: scoreLookback,
-        },
-      },
     } = this.props;
 
     const {
@@ -171,7 +166,7 @@ export default class ActivityIndexContainer extends React.Component {
     return [
       {
         key: 'adoption_rate',
-        name: `Avg adoption - ${scoreLookback} days`,
+        name: `Avg adoption - ${lookback} days`,
         metric: adoptionRateMetric,
         render: () => (
           <GraphBar
@@ -183,7 +178,7 @@ export default class ActivityIndexContainer extends React.Component {
             baseline={average_adoption_rate}
             xAxisDataAcessor="id"
             yAxisDataAcessor="adoption_rate_mapped"
-            titleComponent={<Title title={`Adoption - ${scoreLookback} days`} />}
+            titleComponent={<Title title={`Adoption - ${lookback} days`} />}
             onClickBar={this.handleGraphBarClick}
           />
         ),
