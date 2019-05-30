@@ -186,13 +186,14 @@ export default class ActivityIndexContainer extends React.Component {
         render: () => (
           <GraphBar
             scope={scope}
-            data={this.prepareData(adoptionRateData, 'adoption_rate')}
+            data={this.prepareData(results, 'adoption_rate')}
             lookback={lookback}
             condition={condition}
             labelCondition={conditionLabel}
             baseline={average_adoption_rate}
+            showNegativeValues={false}
             xAxisDataAcessor="id"
-            yAxisDataAcessor="adoption_rate_mapped"
+            yAxisDataAcessor="adoption_rate"
             titleComponent={<Title title={`Adoption - ${lookbackText}`} />}
             onClickBar={this.handleGraphBarClick}
           />
