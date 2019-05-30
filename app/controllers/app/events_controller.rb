@@ -67,11 +67,15 @@ module App
           )
           row['adoption_rate_over_time'] = adoption['adoption_rate']
           row['adoption_rate_growth'] = adoption['adoption_rate_growth']
+          row['group_adoption_rate'] = adoption['group_adoption_rate']
+          row['group_adoption_rate_growth'] = adoption['group_adoption_rate_growth']
           row
         end
 
         @average_adoption_rate = @events.map { |event| event['adoption_rate_over_time'] }.inject(&:+).to_f / @events.size
         @average_adoption_rate_growth = @events.map { |event| event['adoption_rate_growth'] }.inject(&:+).to_f / @events.size
+        @average_group_adoption_rate = @events.map { |event| event['group_adoption_rate'] }.inject(&:+).to_f / @events.size
+        @average_group_adoption_rate_growth = @events.map { |event| event['group_adoption_rate_growth'] }.inject(&:+).to_f / @events.size
         @average_user_score = @events.map { |event| event['avg_user_score'] }.inject(&:+).to_f / @events.size
         @average_group_score = @events.map { |event| event['avg_group_score'] }.inject(&:+).to_f / @events.size
       end

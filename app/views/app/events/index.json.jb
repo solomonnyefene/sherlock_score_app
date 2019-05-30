@@ -6,6 +6,8 @@
   by: @sort_params[:by],
   average_adoption_rate: @average_adoption_rate.to_i,
   average_adoption_rate_growth: @average_adoption_rate_growth.to_i,
+  average_group_adoption_rate: @average_group_adoption_rate.to_i,
+  average_group_adoption_rate_growth: @average_group_adoption_rate_growth.to_i,
   average_group_score: @average_group_score.to_f,
   average_user_score: @average_user_score.to_f,
   results: @events.map do |event|
@@ -17,6 +19,8 @@
       avg_times_per_group: event['avg_times_per_group'].to_f,
       avg_times_per_user: event['avg_times_per_user'].to_f,
       avg_user_score: event['avg_user_score'].to_f,
+      group_adoption_rate: event['group_adoption_rate'].to_i,
+      group_adoption_rate_growth: event['group_adoption_rate_growth'].to_i,
       name: event['name'],
       percentage_of_total_score: event['percentage_of_total_score'].to_f,
       total_events: event['count'].to_i,
