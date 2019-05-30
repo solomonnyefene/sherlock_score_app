@@ -138,7 +138,7 @@ export default class ActivityIndexContainer extends React.Component {
   };
 
   prepareData = (data, accessor) => {
-    return orderBy(filter(data, item => item[accessor] > 0), accessor, 'desc');
+    return orderBy(filter(data, item => item[accessor] !== 0), accessor, 'desc');
   };
 
   getMetrics = () => {
