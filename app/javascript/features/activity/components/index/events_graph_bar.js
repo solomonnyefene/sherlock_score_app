@@ -38,6 +38,7 @@ export default class GraphBar extends React.Component {
       showNegativeValues = true,
       condition = () => true,
       onClickBar = () => {},
+      referenceLineStrokeWidth = 1,
     } = this.props;
 
     const chartMargins = modal
@@ -163,6 +164,7 @@ export default class GraphBar extends React.Component {
                     <ReferenceLine
                       isFront
                       stroke="black"
+                      strokeWidth={referenceLineStrokeWidth}
                       y={!isNil(baseline) && baseline}
                       label={{ position: 'left', value: baseline }}
                     />
