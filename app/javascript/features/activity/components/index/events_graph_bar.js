@@ -1,5 +1,6 @@
 import React from 'react';
 import classnames from 'classnames';
+import find from 'lodash/find';
 import isNil from 'lodash/isNil';
 import isArray from 'lodash/isArray';
 import {
@@ -18,10 +19,23 @@ import styles from './events_graph_bar.scss';
 import { round, titleize, percentage } from 'util/format';
 import Donut from 'components/donut';
 
+const LOOKBACK_OPTIONS = [
+  { name: 'Today', comparer: 'today', ago: 'today', key: 0 },
+  { name: 'Yesterday', comparer: 'yesterday', ago: 'yesterday', key: 1 },
+  { name: 'Last 7 days', comparer: 'in the last 7 days', ago: '7 days ago', key: 7 },
+  { name: 'Last 30 days', comparer: 'in the last 30 days', ago: '30 days ago', key: 30 },
+  { name: 'Last 90 days', comparer: 'in the last 90 days', ago: '90 days ago', key: 90 },
+  { name: 'Ever', comparer: 'ever', ago: 'ever', key: -1 },
+];
+
 export default class GraphBar extends React.Component {
   handleChangeActiveKpi(activeKpi) {
     this.setState({ activeKpi });
-  }
+  };
+
+  getLookbackText = lookback => {
+    return find(LOOKBACK_OPTIONS, { key: lookback });
+  };
 
   render() {
     const {
@@ -63,6 +77,8 @@ export default class GraphBar extends React.Component {
         }
       ] = props.payload;
 
+      const lookbackText = this.getLookbackText(lookback);
+
       const adoptionRate = percentage(adoption_rate / 100);
       const adoptionRateGrowth = percentage(adoption_rate_growth / 100);
       const avgScopeScore = scope === 'users' ? avg_user_score : avg_group_score;
@@ -71,17 +87,16 @@ export default class GraphBar extends React.Component {
       const sections = [
         {
           data: adoptionRate,
-          title: `Adoption - ${lookback} days`,
+          title: `Adoption - ${lookbackText.name}`,
           subtitle: `
-            ${adoptionRate} of your active
-            ${scope === 'group' ? 'accounts' : scope}
-            have done this event in ${lookback} days.
+            of your active ${scope === 'group' ? 'accounts' : scope}
+            have done this event ${lookbackText.comparer}.
           `,
         },
         {
           data: adoption_rate_growth > 0 ? `+${adoptionRateGrowth}` : adoptionRateGrowth,
           title: 'Adoption change',
-          subtitle: `Adoption rate increased by ${adoptionRateGrowth} vs ${lookback} days ago.`,
+          subtitle: `Adoption rate increased by ${adoptionRateGrowth} vs ${lookbackText.ago}.`,
           dataClassname: classnames(styles.sectionData, {
             [styles.dataNegative]: adoption_rate_growth < 0,
             [styles.dataPositive]: adoption_rate_growth >= 0,
