@@ -18,12 +18,11 @@ import Select from "components/core/select";
 import scoresStore from "features/score/stores/stores";
 import GraphAdoptionRate from "components/kpi";
 import Tooltip from "features/activity/components/show/tooltip";
-import numeral from "numeral";
 import Stats from "../../components/show/stats";
 import GraphBar from "./graph_bar";
 import TableScoped from "../../components/show/table_scoped";
 import { Identity, Company, Donut } from "components/new_table/cells";
-import { round, percentage } from "util/format";
+import { round, percentage, numeric } from "util/format";
 import moment from "moment";
 moment.locale();
 
@@ -64,7 +63,7 @@ const markeDetails = (scope, lookup) => {
       ? lookup.avg_times_per_group
       : lookup.avg_times_per_user;
 
-    const count = isGroup ? lookup.group_count : lookup.user_count;
+    const count = numeric(isGroup ? lookup.group_count : lookup.user_count);
     const avgScore = isGroup ? lookup.avg_group_score : lookup.avg_user_score;
     const overTime = isGroup ? lookup.groups_over_time : lookup.users_over_time;
     const topScore = isGroup
@@ -76,7 +75,7 @@ const markeDetails = (scope, lookup) => {
 
     return {
       [scope]: {
-        events: lookup.count,
+        events: numeric(lookup.count),
         count,
         avgTimes,
         avgScore,
@@ -281,7 +280,7 @@ export default compose(withRouter)(({ match, product, history }) => {
         id: "events",
         name: "Events",
         width: 125,
-        render: ({ value }) => round(value),
+        render: ({ value }) => numeric(value),
         accessor: row => row.event_count
       }
     ];

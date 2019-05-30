@@ -11,6 +11,7 @@ import {
 } from "recharts";
 import styles from "./graph_bar.scss";
 import moment from "moment";
+import { numeric } from "util/format";
 moment.locale();
 
 export default ({
@@ -24,10 +25,10 @@ export default ({
 }) => {
   const chartMargins = modal ? { top: 5, right: 50, left: 20, bottom: 5 } : {};
   const scopeLabel = {
-    users: 'users',
-    group: 'accounts',
-    events: 'times'
-  }
+    users: "users",
+    group: "accounts",
+    events: "times"
+  };
 
   const CustomTooltip = props => {
     if (!props.payload || !props.payload.length) {
@@ -44,7 +45,7 @@ export default ({
       <div className={styles.tootip}>
         <h6>{days_ago}</h6>
         <p>
-          {count} {scopeLabel[scope]}
+          {numeric(count)} {scopeLabel[scope]}
         </p>
       </div>
     );
@@ -54,12 +55,29 @@ export default ({
     const days_ago = moment(new Date())
       .subtract(_item.days_ago, "days")
       .format("MMM DD");
+
     return {
       ..._item,
       days_ago
     };
   };
 
+  const YAxisTick = ({ x, y, payload }) => {
+    return (
+      <g transform={`translate(${x},${y})`}>
+        <text
+          className={styles.label}
+          x={0}
+          y={0}
+          dy={4}
+          dx={-20}
+          textAnchor="middle"
+        >
+          {numeric(payload.value)}
+        </text>
+      </g>
+    );
+  };
   return (
     <div className={classnames(styles.container, className)}>
       {condition() ? (
@@ -82,7 +100,12 @@ export default ({
                     axisLine={false}
                   />
                   <XAxis dataKey="days_ago" axisLine={false} tickLine={false} />
-                  <YAxis axisLine={false} tickLine={false} />
+                  <YAxis
+                    dataKey="count"
+                    axisLine={false}
+                    tickLine={false}
+                    tick={<YAxisTick />}
+                  />
                   <Tooltip cursor={false} content={CustomTooltip} />
                   <Bar dataKey="count" fill="#053692" />
                 </BarChart>
