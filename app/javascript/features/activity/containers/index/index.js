@@ -154,7 +154,9 @@ export default class ActivityIndexContainer extends React.Component {
     const {
       results = [],
       average_adoption_rate = 0,
+      average_group_adoption_rate = 0,
       average_adoption_rate_growth = 0,
+      average_group_adoption_rate_growth = 0,
       average_user_score = 0,
       average_group_score = 0,
     } = lookup || {};
@@ -169,14 +171,18 @@ export default class ActivityIndexContainer extends React.Component {
     const conditionLabel = 'Data not found for selected period.';
     const lookbackText = this.getLookbackText(lookback);
 
-    const adoptionRateMetric = percentage(average_adoption_rate / 100);
-    const adoptionChangeColor = average_adoption_rate_growth < 0 ? '#E6455A' : '#5ec29f';
-    const adoptionChangeMetric = percentage(average_adoption_rate_growth / 100);
     const avgScoreMetric = scope === GROUP ? average_group_score : average_user_score;
+    const avgAdoptionRate = scope === GROUP ? average_group_adoption_rate : average_adoption_rate;
+    const avgAdoptionChange = scope === GROUP ? average_group_adoption_rate_growth : average_adoption_rate_growth;
 
+    const adoptionRateMetric = percentage(avgAdoptionRate / 100);
+    const adoptionChangeColor = avgAdoptionChange < 0 ? '#E6455A' : '#5ec29f';
+    const adoptionChangeMetric = percentage(avgAdoptionChange / 100);
+
+    const adoptionRateAcessor = scope === GROUP ? 'group_adoption_rate' : 'adoption_rate';
+    const adoptionRateGrowthAccessor = scope === GROUP ? 'group_adoption_rate_growth' : 'adoption_rate_growth';
     const avgScoreAcessor = scope === GROUP ? 'avg_group_score' : 'avg_user_score';
     const avgScoreData = this.mapBaseline(round(avgScoreMetric * 100, 0), avgScoreAcessor, results, 100);
-    const adoptionRateData = this.mapBaseline(average_adoption_rate, 'adoption_rate', results);
 
     return [
       {
@@ -186,7 +192,7 @@ export default class ActivityIndexContainer extends React.Component {
         render: () => (
           <GraphBar
             scope={scope}
-            data={this.prepareData(results, 'adoption_rate')}
+            data={this.prepareData(results, adoptionRateAcessor)}
             lookback={lookback}
             condition={condition}
             labelCondition={conditionLabel}
@@ -195,7 +201,7 @@ export default class ActivityIndexContainer extends React.Component {
             referenceLineStrokeWidth={2}
             showNegativeValues={false}
             xAxisDataAcessor="id"
-            yAxisDataAcessor="adoption_rate"
+            yAxisDataAcessor={adoptionRateAcessor}
             titleComponent={<Title title={`Adoption - ${lookbackText}`} />}
             onClickBar={this.handleGraphBarClick}
           />
@@ -209,13 +215,13 @@ export default class ActivityIndexContainer extends React.Component {
         render: () => (
           <GraphBar
             scope={scope}
-            data={this.prepareData(results, 'adoption_rate_growth')}
+            data={this.prepareData(results, adoptionRateGrowthAccessor)}
             lookback={lookback}
             condition={condition}
             labelCondition={conditionLabel}
             baseline={0}
             xAxisDataAcessor="id"
-            yAxisDataAcessor="adoption_rate_growth"
+            yAxisDataAcessor={adoptionRateGrowthAccessor}
             titleComponent={<Title title="Adoption change" />}
             onClickBar={this.handleGraphBarClick}
           />
