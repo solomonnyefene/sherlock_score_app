@@ -134,6 +134,25 @@ RSpec.describe Query::EventsByGroup do
         .to match(a_hash_including("group_name" => "Sherlock"))
     end
 
+    describe 'with scored accounts' do
+      before do
+        fixtures.insert(:profile_users, { profile_id: profile.id, user_id: user.id })
+        group.calculations(profile, { score: 0.6 })
+        sherlock.calculations(profile, { score: 0.5 })
+      end
+
+      subject do
+        factory
+          .events_by_group(profile_id: profile.id)
+          .all
+      end
+
+      it 'returns the accounts ordered by score' do
+        expect(subject.first['group_name']).to eq 'Acme'
+        expect(subject.last['group_name']).to eq 'Sherlock'
+      end
+    end
+
     describe 'using -1 to represent the active segment' do
       before do
         fixtures.insert(:profile_users, { profile_id: profile.id, user_id: user.id })
