@@ -628,8 +628,8 @@ RSpec.describe Query::Misc do
         end
 
         describe 'and no users did the event in the previous period' do
-          it 'returns a growth rate of 100' do
-            should match(a_hash_including("adoption_rate_growth" => 100))
+          it 'returns a growth rate of 0' do
+            should match(a_hash_including("adoption_rate_growth" => 0))
           end
         end
 
