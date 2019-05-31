@@ -50,7 +50,7 @@ Make sure the password meets the app requirements (for example, a minimum of 8 c
 To import a production reporting database:
 
 ```console
-$ ./database/import-reporting-database.sh <DATABASE_NAME>
+$ ./db/import-reporting-database.sh <DATABASE_NAME>
 ```
 
 Enter the password when prompted.
@@ -58,5 +58,5 @@ Enter the password when prompted.
 For example, to import `sherlock_data_67bb42ddb8fcbbeb403db4a2f0fd1cb2d3e7e637` ([product #19](https://app.sherlockscore.com/admin/products/19)):
 
 ```console
-$ ./database/import-reporting-database.sh sherlock_data_67bb42ddb8fcbbeb403db4a2f0fd1cb2d3e7e637
+$ ./db/import-reporting-database.sh sherlock_data_67bb42ddb8fcbbeb403db4a2f0fd1cb2d3e7e637
 ```
