@@ -172,9 +172,9 @@ module Query
       results = @connection.query(%[
         SELECT
           IFNULL(adoption_rate, 0) * 100 adoption_rate,
-          IFNULL(((adoption_rate - last_period_rate) / last_period_rate) * 100, 100) adoption_rate_growth,
+          IFNULL(((adoption_rate - last_period_rate) / last_period_rate) * 100, 0) adoption_rate_growth,
           group_adoption_rate * 100 group_adoption_rate,
-          IFNULL(((group_adoption_rate - group_last_period_rate) / group_last_period_rate) * 100, 100) group_adoption_rate_growth
+          IFNULL(((group_adoption_rate - group_last_period_rate) / group_last_period_rate) * 100, 0) group_adoption_rate_growth
         FROM (
           SELECT
             IFNULL(user_adoption / active_users, 0.0) adoption_rate,
