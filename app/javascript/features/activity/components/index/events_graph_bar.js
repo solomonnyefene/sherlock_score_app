@@ -39,6 +39,18 @@ export default class GraphBar extends React.Component {
     return find(LOOKBACK_OPTIONS, { key: lookback });
   };
 
+  getTooltipOffset = length => {
+    if (length <= 7) {
+      return 90;
+    } else if (length <= 8) {
+      return 80;
+    }else if (length <= 10) {
+      return 60;
+    }
+
+    return 10;
+  };
+
   render() {
     const {
       data,
@@ -58,6 +70,8 @@ export default class GraphBar extends React.Component {
       referenceLineStrokeWidth = 1,
       tickFormatter = value => value,
     } = this.props;
+
+    const tooltipOffset = this.getTooltipOffset(data.length);
 
     const chartMargins = modal
       ? { top: 5, right: 50, left: 20, bottom: 5 }
@@ -195,6 +209,7 @@ export default class GraphBar extends React.Component {
                     />
                     <Tooltip
                       cursor={false}
+                      offset={tooltipOffset}
                       content={CustomTooltip}
                     />
                     <Bar
