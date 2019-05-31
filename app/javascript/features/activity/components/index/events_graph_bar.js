@@ -56,6 +56,7 @@ export default class GraphBar extends React.Component {
       condition = () => true,
       onClickBar = () => {},
       referenceLineStrokeWidth = 1,
+      tickFormatter = value => value,
     } = this.props;
 
     const chartMargins = modal
@@ -183,6 +184,7 @@ export default class GraphBar extends React.Component {
                     <YAxis
                       axisLine={false}
                       tickLine={false}
+                      tickFormatter={tickFormatter}
                     />
                     <ReferenceLine
                       isFront
