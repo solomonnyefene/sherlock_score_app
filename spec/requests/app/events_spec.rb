@@ -110,7 +110,6 @@ RSpec.describe 'scores/events' do
             .calculations(profile, score: 1.0)
             .profiles(profile)
           get "/app/scores/#{score.id}/events"
-          puts json
         end
 
         subject { json[:average_user_score] }

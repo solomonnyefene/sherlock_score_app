@@ -101,10 +101,9 @@ module Query
     end
 
     def trait_join(scope, trait_name, as:)
-      @args << trait_name
       %(
         LEFT JOIN #{scope}_trait_values #{as}_values
-          ON #{as}_values.trait_id = (SELECT id FROM #{scope}_traits WHERE name = ?)
+          ON #{as}_values.trait_id = (SELECT id FROM #{scope}_traits WHERE name = '#{trait_name}')
           AND #{as}_values.#{scope}_id = #{scope}s.id
         LEFT JOIN trait_values #{as} ON #{as}.id = #{as}_values.last_value_id
       )

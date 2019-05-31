@@ -9,8 +9,8 @@ module Query
 
     def select
       [
-        'group_name',
-        'group_id',
+        "#{scope}_name",
+        "#{scope}_id",
         'events.name',
         'IFNULL(user_event_metrics.count, 0) count',
         'score'
@@ -26,20 +26,22 @@ module Query
       joins << %(
         LEFT JOIN (
           SELECT
-            group_id,
-            group_name,
+            #{scope}_id,
+            #{scope}_name,
             event_id,
             SUM(count) AS count,
-            score,
             last_seen,
+            score,
             weight
           FROM (
-            SELECT *
+            SELECT
+              event_weights.*,
+              event_counts.*,
+              group_calculations.*,
+              user_groups.group_id,
+              #{scope}_name.value AS #{scope}_name
             FROM (
-              SELECT
-                event_id,
-                user_id,
-                SUM(count) AS count
+              SELECT event_id, user_id, SUM(count) AS count
               FROM user_event_counts_by_day INNER JOIN profile_users USING (user_id)
               WHERE profile_users.profile_id = #{profile_id} AND user_id NOT IN (SELECT user_id FROM user_blacklist)
                 #{"AND days_since_epoch BETWEEN #{lookback_days_ago} AND #{today}" unless lookback.negative?}
@@ -47,9 +49,8 @@ module Query
             ) event_counts
               LEFT JOIN (SELECT users.id FROM users) user_list ON user_list.id = user_id
               LEFT JOIN user_groups USING (user_id)
-              LEFT JOIN group_trait_values USING (group_id)
-              LEFT JOIN (SELECT id as traits_id, value group_name FROM trait_values) traits
-                ON traits_id = group_trait_values.last_value_id
+              LEFT JOIN groups ON groups.id = user_groups.group_id
+              #{trait_join(scope, trait_name, as: "#{scope}_name")}
               LEFT JOIN (
                 SELECT
                   weight,
@@ -64,9 +65,7 @@ module Query
               ) group_calculations
                 ON calculations_group_id = user_groups.group_id
                AND calculations_profile_id = #{profile_id}
-
-            WHERE (group_id IS NULL OR group_id NOT IN (SELECT group_id FROM group_blacklist))
-              AND trait_id = (select id from group_traits WHERE name = '#{trait_name}')
+            WHERE (user_groups.group_id IS NULL OR user_groups.group_id NOT IN (SELECT group_id FROM group_blacklist))
           ) user_event_metrics_source
           GROUP BY 1, 2, 3
         ) user_event_metrics ON user_event_metrics.event_id = events.id
@@ -92,6 +91,10 @@ module Query
 
     def segment_id
       @options[:segment_id]&.to_i
+    end
+
+    def scope
+      @options[:scope] || :group
     end
 
     def trait_name
