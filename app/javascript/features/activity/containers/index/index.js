@@ -36,7 +36,7 @@ const LOOKBACK_OPTIONS = [
 
 const GROUP = "group";
 const USERS = "users";
-const DEFAULT_LOOKBACK = 30;
+const DEFAULT_LOOKBACK = 7;
 
 const stores = {
   scoresStore: 'scoresStore',
