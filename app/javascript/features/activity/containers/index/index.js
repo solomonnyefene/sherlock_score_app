@@ -296,6 +296,8 @@ export default class ActivityIndexContainer extends React.Component {
       },
     } = this.props;
 
+    const lookbackText = this.getLookbackText(lookback);
+
     return (
       <div>
         <PageHeader
@@ -323,6 +325,7 @@ export default class ActivityIndexContainer extends React.Component {
             </h1>
             <Index
               eventsScope={eventsScope}
+              lookbackText={lookbackText}
               lookback={lookback}
               scope={scope}
             />

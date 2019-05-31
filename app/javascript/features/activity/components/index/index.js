@@ -39,10 +39,10 @@ export default class ActivityIndexComponent extends React.Component {
   getColumns() {
     const {
       scope,
+      lookbackText,
       scoresStore: {
         currentScore: {
           id: scoreId,
-          lookback: scoreLookback,
         },
       },
     } = this.props;
@@ -61,7 +61,7 @@ export default class ActivityIndexComponent extends React.Component {
       },
       {
         id: 'adoption_rate',
-        name: `Adoption - ${scoreLookback} days`,
+        name: `Adoption - ${lookbackText}`,
         render: ({ value }) => (
           <div style={{ marginLeft: '10px' }}>
             <NumberCell value={ value ? percentage(value / 100) : 0 } />
