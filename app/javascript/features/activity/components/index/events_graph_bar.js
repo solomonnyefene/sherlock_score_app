@@ -19,6 +19,8 @@ import styles from './events_graph_bar.scss';
 import { round, titleize, percentage } from 'util/format';
 import Donut from 'components/donut';
 
+const GROUP = "group";
+
 const LOOKBACK_OPTIONS = [
   { name: 'Today', comparer: 'today', ago: 'today', key: 0 },
   { name: 'Yesterday', comparer: 'yesterday', ago: 'yesterday', key: 1 },
@@ -70,7 +72,9 @@ export default class GraphBar extends React.Component {
           payload: {
             name,
             adoption_rate,
+            group_adoption_rate,
             adoption_rate_growth,
+            group_adoption_rate_growth,
             avg_user_score,
             avg_group_score,
           }
@@ -79,10 +83,13 @@ export default class GraphBar extends React.Component {
 
       const lookbackText = this.getLookbackText(lookback);
 
-      const adoptionRate = percentage(adoption_rate / 100);
-      const adoptionRateGrowth = percentage(adoption_rate_growth / 100);
-      const avgScopeScore = scope === 'users' ? avg_user_score : avg_group_score;
-      const avgScore = round(avgScopeScore * 100, 1);
+      const adoptionRateAcessor = scope === GROUP ? group_adoption_rate : adoption_rate;
+      const adoptionRateGrowthAcessor = scope === GROUP ? group_adoption_rate_growth : adoption_rate_growth;
+      const avgScoreAcessor = scope === GROUP ? avg_group_score : avg_user_score;
+
+      const adoptionRate = percentage(adoptionRateAcessor / 100);
+      const adoptionRateGrowth = percentage(adoptionRateGrowthAcessor / 100);
+      const avgScore = round(avgScoreAcessor * 100, 1);
       
       const sections = [
         {
@@ -94,12 +101,12 @@ export default class GraphBar extends React.Component {
           `,
         },
         {
-          data: adoption_rate_growth > 0 ? `+${adoptionRateGrowth}` : adoptionRateGrowth,
+          data: adoptionRateGrowthAcessor > 0 ? `+${adoptionRateGrowth}` : adoptionRateGrowth,
           title: 'Adoption change',
           subtitle: `Adoption rate increased by ${adoptionRateGrowth} vs ${lookbackText.ago}.`,
           dataClassname: classnames(styles.sectionData, {
-            [styles.dataNegative]: adoption_rate_growth < 0,
-            [styles.dataPositive]: adoption_rate_growth >= 0,
+            [styles.dataNegative]: adoptionRateGrowthAcessor < 0,
+            [styles.dataPositive]: adoptionRateGrowthAcessor >= 0,
           }),
         },
         {
