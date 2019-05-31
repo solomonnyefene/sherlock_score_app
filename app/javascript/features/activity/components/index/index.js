@@ -9,6 +9,8 @@ import { titleize, numeric, round, percentage } from 'util/format';
 import { injectStores } from 'lib/stores';
 import lookup from 'decorators/simple_lookup';
 
+const GROUP = "group";
+
 const stores = {
   scoresStore: 'scoresStore'
 };
@@ -47,6 +49,9 @@ export default class ActivityIndexComponent extends React.Component {
       },
     } = this.props;
 
+    const adoptionRateAcessor = scope === GROUP ? 'group_adoption_rate' : 'adoption_rate';
+    const adoptionRateGrowthAcessor = scope === GROUP ? 'group_adoption_rate_growth' : 'adoption_rate_growth';
+
     return [
       {
         id: 'name',
@@ -68,7 +73,7 @@ export default class ActivityIndexComponent extends React.Component {
             <NumberCell value={ value ? percentage(value / 100) : 0 } />
           </div>
         ),
-        accessor: row => row.adoption_rate,
+        accessor: row => row[adoptionRateAcessor],
       },
       {
         id: 'adoption_rate_growth',
@@ -82,7 +87,7 @@ export default class ActivityIndexComponent extends React.Component {
             </div>
           );
         },
-        accessor: row => row.adoption_rate_growth,
+        accessor: row => row[adoptionRateGrowthAcessor],
       },
       {
         id: 'total_users',
