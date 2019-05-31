@@ -62,6 +62,7 @@ export default class ActivityIndexComponent extends React.Component {
       {
         id: 'adoption_rate',
         name: `Adoption - ${lookbackText}`,
+        width: 210,
         render: ({ value }) => (
           <div style={{ marginLeft: '10px' }}>
             <NumberCell value={ value ? percentage(value / 100) : 0 } />
@@ -106,6 +107,7 @@ export default class ActivityIndexComponent extends React.Component {
       {
         id: 'avg_times_per_user',
         name: 'Avg times per user',
+        width: 200,
         show: scope === 'users',
         render: ({ value }) => <NumberCell value = { value ? numeric(round(value, 1)) : null } />,
         accessor: row => row.avg_times_per_user,
@@ -113,6 +115,7 @@ export default class ActivityIndexComponent extends React.Component {
       {
         id: 'avg_times_per_group',
         name: 'Avg times per account',
+        width: 200,
         show: scope === 'group',
         render: ({ value }) => <NumberCell value = { value ? numeric(round(value, 1)) : null } />,
         accessor: row => row.avg_times_per_group,
