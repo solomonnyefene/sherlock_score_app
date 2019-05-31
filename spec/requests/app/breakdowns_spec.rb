@@ -7,11 +7,19 @@ RSpec.describe 'Breakdowns' do
   let(:user) { create(:user, :registered) }
 
   describe '/app/scores/{id}/breakdowns' do
-    let!(:group) { fixtures.group('acme').traits(account_name: 'Acme') }
+    let!(:group) do
+      fixtures
+        .group('acme')
+        .traits(account_name: 'Acme')
+        .calculations(score.id, { score: 0.5 })
+    end
 
     before do
       tracked_user = fixtures.user('1').group(group).profiles(score.id)
-      fixtures.insert(:profile_users, { profile_id: score.id, user_id: tracked_user.id })
+      fixtures
+        .insert(:profile_users, {
+          profile_id: score.id, user_id: tracked_user.id
+        })
       fixtures.profile(score.id).weights({ 'visited site': 1 })
       tracked_user.events_by_day('visited site': [-1])
     end
@@ -37,9 +45,13 @@ RSpec.describe 'Breakdowns' do
 
         it 'returns an array of events for each group name' do
           expect(subject[:Acme])
-            .to eq [
-              { count: 1, group_id: group.id, group_name: 'Acme', name: 'visited site' }
-            ]
+            .to eq [{
+              count: 1,
+              group_id: group.id,
+              group_name: 'Acme',
+              name: 'visited site',
+              score: 0.5
+            }]
         end
       end
 

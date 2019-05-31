@@ -12,7 +12,8 @@ module Query
         'group_name',
         'group_id',
         'events.name',
-        'IFNULL(user_event_metrics.count, 0) count'
+        'IFNULL(user_event_metrics.count, 0) count',
+        'score'
       ]
     end
 
@@ -79,6 +80,10 @@ module Query
 
     def lookback_days_ago
       today - lookback
+    end
+
+    def order
+      ['score DESC']
     end
 
     def profile_id
