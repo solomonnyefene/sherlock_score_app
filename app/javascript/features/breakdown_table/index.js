@@ -34,6 +34,7 @@ const mapResults = results => {
     columns: results.columns,
     rows: Object.entries(results.events_by_group).map(([name, result]) => ({
       name,
+      id: result[0].group_id,
       result
     }))
   }
@@ -85,7 +86,7 @@ const getColumns = (data = []) => {
       fixed: true,
       group: 'sherlock',
       name: 'Account',
-      render: ({ row: { name } }) => <Company value={name} />,
+      render: ({ row }) => <Company value={row._original} />,
       show: true,
       type: 'company',
       width: 280
