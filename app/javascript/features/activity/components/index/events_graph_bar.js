@@ -130,7 +130,7 @@ export default class GraphBar extends React.Component {
       return (
         <div className={styles.tootip}>
           <div className={styles.tooltipTitle}>
-            <h5>{titleize(name)}</h5>
+            <h5>{`EVENT: ${titleize(name)}`}</h5>
           </div>
           <div className={styles.tooltipContent}>
             {sections.map(section => (
