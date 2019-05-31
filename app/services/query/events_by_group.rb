@@ -28,7 +28,10 @@ module Query
             group_id,
             group_name,
             event_id,
-            SUM(count) AS count
+            SUM(count) AS count,
+            score,
+            last_seen,
+            weight
           FROM (
             SELECT *
             FROM (
@@ -37,13 +40,30 @@ module Query
                 user_id,
                 SUM(count) AS count
               FROM user_event_counts_by_day INNER JOIN profile_users USING (user_id)
-              WHERE profile_id = #{profile_id} AND user_id NOT IN (SELECT user_id FROM user_blacklist)
-              GROUP BY 1, 2
+              WHERE profile_users.profile_id = #{profile_id} AND user_id NOT IN (SELECT user_id FROM user_blacklist)
+                #{"AND days_since_epoch BETWEEN #{lookback_days_ago} AND #{today}" unless lookback.negative?}
+              GROUP BY event_id, user_id
             ) event_counts
-              LEFT JOIN ( SELECT users.id FROM users ) user_list ON user_list.id = user_id
+              LEFT JOIN (SELECT users.id FROM users) user_list ON user_list.id = user_id
               LEFT JOIN user_groups USING (user_id)
               LEFT JOIN group_trait_values USING (group_id)
-              LEFT JOIN (SELECT id as traits_id, value group_name FROM trait_values) traits ON traits_id = group_trait_values.last_value_id
+              LEFT JOIN (SELECT id as traits_id, value group_name FROM trait_values) traits
+                ON traits_id = group_trait_values.last_value_id
+              LEFT JOIN (
+                SELECT
+                  weight,
+                  event_id AS weight_event_id,
+                  profile_id AS weight_profile_id
+                FROM event_weights
+              ) event_weights
+                ON weight_event_id = event_counts.event_id
+                AND weight_profile_id = #{profile_id}
+              LEFT JOIN (
+                SELECT score, last_seen, group_id AS calculations_group_id, profile_id AS calculations_profile_id FROM group_calculations
+              ) group_calculations
+                ON calculations_group_id = user_groups.group_id
+               AND calculations_profile_id = #{profile_id}
+
             WHERE (group_id IS NULL OR group_id NOT IN (SELECT group_id FROM group_blacklist))
               AND trait_id = (select id from group_traits WHERE name = '#{trait_name}')
           ) user_event_metrics_source
@@ -53,12 +73,31 @@ module Query
       joins
     end
 
+    def lookback
+      @options[:lookback]&.to_i || 7
+    end
+
+    def lookback_days_ago
+      today - lookback
+    end
+
     def profile_id
       @options[:profile_id]
     end
 
+    def segment_id
+      @options[:segment_id]&.to_i
+    end
+
     def trait_name
       @options[:trait_name] || 'account_name'
+    end
+
+    def where
+      clauses = ['weight IS NOT NULL']
+      clauses << "group_id IN (SELECT group_id FROM segment_current_groups WHERE segment_id = #{segment_id} AND profile_id = #{profile_id})" if segment_id&.positive?
+      clauses << "(IFNULL(score > 0, FALSE) || last_seen = #{today})" if segment_id&.negative?
+      clauses
     end
   end
 end

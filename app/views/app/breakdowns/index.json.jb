@@ -1,3 +1,4 @@
 {
+  columns: @columns,
   events_by_group: @events
 }

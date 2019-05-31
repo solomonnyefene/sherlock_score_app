@@ -27,6 +27,7 @@ import ShowFiltersButton from 'components/show_filters_button'
 import NewContainer from 'features/segments/containers/new/new'
 import Edit from 'features/segments/containers/edit/edit'
 import ToggleMenu from 'components/toggle_menu'
+import { BreakdownTable } from 'features/breakdown_table'
 import { track } from 'util/track'
 
 const path = ({ scoresStore }) => {
@@ -368,6 +369,12 @@ class Accounts extends React.Component {
                 segmentId={this.selectedSegmentId}
                 totalCount={total_groups}
                 totalActiveCount={total_active_groups}
+              />
+            </TabbedView.View>
+            <TabbedView.View tab="breakdown" label="Event Breakdown">
+              <BreakdownTable
+                scoreId={this.props.scoresStore.currentScoreId}
+                segmentId={this.selectedSegmentId}
               />
             </TabbedView.View>
           </TabbedView>

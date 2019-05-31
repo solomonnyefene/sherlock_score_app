@@ -10,9 +10,10 @@ RSpec.describe 'Breakdowns' do
     let!(:group) { fixtures.group('acme').traits(account_name: 'Acme') }
 
     before do
-      tracked_user = fixtures.user('1').group(group)
+      tracked_user = fixtures.user('1').group(group).profiles(score.id)
       fixtures.insert(:profile_users, { profile_id: score.id, user_id: tracked_user.id })
-      tracked_user.events_by_day(visited_site: [-1])
+      fixtures.profile(score.id).weights({ 'visited site': 1 })
+      tracked_user.events_by_day('visited site': [-1])
     end
 
     describe 'when signed in' do
@@ -37,8 +38,16 @@ RSpec.describe 'Breakdowns' do
         it 'returns an array of events for each group name' do
           expect(subject[:Acme])
             .to eq [
-              { count: 1, group_id: group.id, group_name: 'Acme', name: 'visited_site' }
+              { count: 1, group_id: group.id, group_name: 'Acme', name: 'visited site' }
             ]
+        end
+      end
+
+      describe 'the columns key' do
+        subject { json[:columns] }
+
+        it 'returns an Array of all the event names' do
+          should eq(['visited site'])
         end
       end
     end
