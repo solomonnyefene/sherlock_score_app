@@ -146,7 +146,9 @@ const GraphOverTime = ({
   );
 };
 
-export default compose(withRouter)(({ match, product, history }) => {
+export default compose(withRouter)(props => {
+  const { match, product, history } = props;
+  const scoreLookback = props.lookback;
   const [lookback, setLookback] = useState(LOOKBACK_OPTIONS[3]);
   const [details, setDetails] = useState({});
   const [options, setOptions] = useState([]);
@@ -315,7 +317,10 @@ export default compose(withRouter)(({ match, product, history }) => {
   const previous = first(chartData);
   const metric = current ? percentage(current.adoptionRate) : '';
   const eventName = details[scope] ? capitalize(details[scope].name) : '';
-  const description = !current ? null : `${metric} of ${scopeLabel} that did any event during your score profile window also did '${eventName}'.`;
+  const lookbackStr = scoreLookback === 1 ? 'yesterday' : `in the last ${scoreLookback} days`;
+  const description = !current ?
+    null :
+    `${metric} of users that did any event ${lookbackStr} also did '${eventName}'.`;
 
   const Body = () => (
     <div className={styles.body}>
@@ -325,7 +330,7 @@ export default compose(withRouter)(({ match, product, history }) => {
           color="#053692"
           kpis={[
             {
-              title: `${scope === GROUP ? 'Accounts' : 'Users'} adoption rate`,
+              title: `${scope === GROUP ? 'Account' : 'User'} adoption rate`,
               icon: "equals",
               metric,
               current: current && current.adoptionRate,

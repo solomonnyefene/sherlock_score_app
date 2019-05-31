@@ -130,6 +130,7 @@ class Router extends Component {
             <ActivityDetails
               id={props.match.params.id}
               product={product}
+              lookback={scoresStore.currentScore.lookback}
             />
           )}
         />
