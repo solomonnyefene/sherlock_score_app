@@ -197,6 +197,7 @@ export default class ActivityIndexContainer extends React.Component {
             showNegativeValues={false}
             xAxisDataAcessor="id"
             yAxisDataAcessor={adoptionRateAcessor}
+            tickFormatter={value => `${value}%`}
             titleComponent={<Title title={`Adoption - ${lookbackText}`} />}
             onClickBar={this.handleGraphBarClick}
           />
@@ -215,8 +216,10 @@ export default class ActivityIndexContainer extends React.Component {
             condition={condition}
             labelCondition={conditionLabel}
             baseline={0}
+            baselineLabel="0%"
             xAxisDataAcessor="id"
             yAxisDataAcessor={adoptionRateGrowthAcessor}
+            tickFormatter={value => `${value}%`}
             titleComponent={<Title title="Adoption change" />}
             onClickBar={this.handleGraphBarClick}
           />
