@@ -5,7 +5,7 @@ import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 
 import Table from 'components/new_table';
 import { NumberCell, Donut } from 'components/new_table/cells';
-import { titleize, numeric, round } from 'util/format';
+import { titleize, numeric, round, percentage } from 'util/format';
 import { injectStores } from 'lib/stores';
 import lookup from 'decorators/simple_lookup';
 
@@ -13,17 +13,17 @@ const stores = {
   scoresStore: 'scoresStore'
 };
 
-const path = ({ scoresStore, lookback, scope }) => {
+const path = ({ scoresStore, lookback, eventsScope }) => {
   const scoreId = scoresStore.currentScoreId;
   const url = `/app/scores/${scoreId}/events`;
 
-  return `${url}?lookback=${lookback}&scope=${scope}&by=total_users`;
+  return `${url}?lookback=${lookback}&scope=${eventsScope}&by=total_users`;
 };
 
 const shouldUpdate = (prevProps, props) => (
   (prevProps.currentScore.id !== props.currentScore.id)
+  || (prevProps.eventsScope !== props.eventsScope)
   || (prevProps.lookback !== props.lookback)
-  || (prevProps.scope !== props.scope)
 );
 
 @injectStores(stores)
@@ -32,17 +32,26 @@ const shouldUpdate = (prevProps, props) => (
 export default class ActivityIndexComponent extends React.Component {
   static propTypes = {
     lookup: PropTypes.object,
-    scoresStore: MobxTypes.observableObject.isRequired,
     lookback: PropTypes.number,
+    scoresStore: MobxTypes.observableObject.isRequired,
   };
 
   getColumns() {
-    const scoreId = this.props.scoresStore.currentScoreId;
+    const {
+      scope,
+      lookbackText,
+      scoresStore: {
+        currentScore: {
+          id: scoreId,
+        },
+      },
+    } = this.props;
 
     return [
       {
         id: 'name',
         name: 'Event name',
+        width: 300,
         render: ({ row: { id, name, _original } }) => (
           <Link value={name} to={`/scores/${scoreId}/activity/${id || _original.id}`}>
             {titleize(name)}
@@ -51,29 +60,72 @@ export default class ActivityIndexComponent extends React.Component {
         accessor: row => row.name,
       },
       {
-        id: 'users',
-        name: 'Total users',
+        id: 'adoption_rate',
+        name: `Adoption - ${lookbackText}`,
+        width: 210,
+        render: ({ value }) => (
+          <div style={{ marginLeft: '10px' }}>
+            <NumberCell value={ value ? percentage(value / 100) : 0 } />
+          </div>
+        ),
+        accessor: row => row.adoption_rate,
+      },
+      {
+        id: 'adoption_rate_growth',
+        name: 'Change',
+        render: ({ value }) => {
+          const finalValue = value ? percentage(value / 100) : 0;
+
+          return (
+            <div style={{ fontWeight: 'bold', color: value < 0 ? '#E6455A' : '#5ec29f' }}>
+              { value > 0 ? `+${finalValue}` : finalValue }
+            </div>
+          );
+        },
+        accessor: row => row.adoption_rate_growth,
+      },
+      {
+        id: 'total_users',
+        name: 'Users',
+        show: scope === 'users',
         render: ({ value }) => <NumberCell value={ numeric(value) } />,
         accessor: row => row.total_users,
       },
       {
-        id: 'events',
-        name: 'Total events',
+        id: `total_groups`,
+        name: 'Accounts',
+        show: scope === 'group',
+        render: ({ value }) => <NumberCell value={ numeric(value) } />,
+        accessor: row => row.total_groups,
+      },
+      {
+        id: 'total_events',
+        name: 'Events',
         render: ({ value }) => <NumberCell value={ value ? numeric(value) : null } />,
         accessor: row => row.total_events,
       },
       {
-        id: 'timesPerUser',
+        id: 'avg_times_per_user',
         name: 'Avg times per user',
+        width: 200,
+        show: scope === 'users',
         render: ({ value }) => <NumberCell value = { value ? numeric(round(value, 1)) : null } />,
         accessor: row => row.avg_times_per_user,
       },
       {
+        id: 'avg_times_per_group',
+        name: 'Avg times per account',
+        width: 200,
+        show: scope === 'group',
+        render: ({ value }) => <NumberCell value = { value ? numeric(round(value, 1)) : null } />,
+        accessor: row => row.avg_times_per_group,
+      },
+      {
         id: 'score',
         name: 'Avg score',
-        render: ({ value }) => <Donut value={ round(value * 100, 1) } />,
-        accessor: row => row.avg_user_score,
-      }
+        render: ({ value }) => <Donut value={ value ? round(value * 100, 1) : 0 } />,
+        accessor: row => row[`avg_${scope === 'users' ? 'user' : scope}_score`],
+      },
     ];
   }
 
@@ -82,7 +134,12 @@ export default class ActivityIndexComponent extends React.Component {
   };
 
   render () {
-    const data = this.props.lookup ? this.props.lookup.results : [];
+    const {
+      lookup,
+    } = this.props;
+
+    const columns = this.getColumns();
+    const data = lookup ? lookup.results : [];
 
     if (!data.length && this.props.lookup) {
       return <h6>No results for the selected period.</h6>;
@@ -91,14 +148,15 @@ export default class ActivityIndexComponent extends React.Component {
     return (
       <React.Fragment>
         <Table
-          columns={this.getColumns()}
+          fixedColumn
+          columns={columns}
           data={data}
           pageSize={data.length}
           showPagination={false}
           loading={!this.props.lookup}
           defaultSorted={[
             {
-              id: 'users',
+              id: 'adoption_rate',
               desc: true,
             },
           ]}

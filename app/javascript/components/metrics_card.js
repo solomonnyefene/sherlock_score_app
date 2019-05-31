@@ -16,6 +16,7 @@ export default class MetricsCard extends React.Component {
       deltaLabel: PropTypes.string,
       color: PropTypes.string,
     })).isRequired,
+    containerClassnames: PropTypes.string,
   };
 
   state = {
@@ -28,7 +29,7 @@ export default class MetricsCard extends React.Component {
 
   render() {
     const { selectedMetric } = this.state;
-    const { metrics } = this.props;
+    const { metrics, containerClassnames } = this.props;
     const metricObj = metrics.find(metric => metric.key === selectedMetric);
     const {
       name,
@@ -37,8 +38,10 @@ export default class MetricsCard extends React.Component {
       subtitle
     } = metricObj;
 
+    const containerClasses = containerClassnames || styles.cardContainer;
+
     return (
-      <div className={styles.cardContainer}>
+      <div className={containerClasses}>
         { metrics.length > 1 ? (
           <MetricSelector
             key={metric}

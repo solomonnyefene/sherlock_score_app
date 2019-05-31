@@ -1,0 +1,45 @@
+@import '../lib/ui_common/score_theme.scss';
+
+.container {
+  background-color: $white;
+  border: 1px solid $borderColor;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+}
+
+.lookbackSelector {
+  margin: 20px 20px 0 0;
+}
+
+.tabs {
+  display: flex;
+}
+
+.tabContainer {
+  cursor: pointer;
+}
+
+.metricsContainer {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+
+  width: 200px;
+  height: 80px;
+  margin-bottom: 0;
+  padding: 25px;
+  font-size: 16px;
+  font-weight: bold;
+  background-color: $black05;
+  border-color: $borderColor;
+  border-width: 0 1px 1px 0;
+  border-style: solid;
+
+  &.active {
+    background-color: $white;
+    border-bottom: none;
+  }
+}
