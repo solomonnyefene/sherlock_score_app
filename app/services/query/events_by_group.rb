@@ -8,13 +8,15 @@ module Query
     end
 
     def select
-      [
+      fields = [
         "#{scope}_name",
         "#{scope}_id",
         'events.name',
         'IFNULL(user_event_metrics.count, 0) count',
         'score'
       ]
+      fields << 'email' if user?
+      fields
     end
 
     def from
@@ -33,44 +35,85 @@ module Query
             last_seen,
             score,
             weight
+            #{', email' if user?}
           FROM (
             SELECT
               event_weights.*,
               event_counts.*,
-              group_calculations.*,
-              user_groups.group_id,
-              #{scope}_name.value AS #{scope}_name
+              #{scope}_calculations.*
+              #{', user_groups.group_id' if group?}
+              #{', email.value AS email' if user?}
+              , #{scope}_name.value AS #{scope}_name
             FROM (
               SELECT event_id, user_id, SUM(count) AS count
               FROM user_event_counts_by_day INNER JOIN profile_users USING (user_id)
-              WHERE profile_users.profile_id = #{profile_id} AND user_id NOT IN (SELECT user_id FROM user_blacklist)
-                #{"AND days_since_epoch BETWEEN #{lookback_days_ago} AND #{today}" unless lookback.negative?}
+              WHERE
+                profile_users.profile_id = #{profile_id}
+                AND user_id NOT IN (SELECT user_id FROM user_blacklist)
+                #{unless lookback.negative?
+                    "AND days_since_epoch BETWEEN #{lookback_days_ago}
+                    AND #{today}"
+                  end}
               GROUP BY event_id, user_id
             ) event_counts
               LEFT JOIN (SELECT users.id FROM users) user_list ON user_list.id = user_id
               LEFT JOIN user_groups USING (user_id)
-              LEFT JOIN groups ON groups.id = user_groups.group_id
-              #{trait_join(scope, trait_name, as: "#{scope}_name")}
-              LEFT JOIN (
-                SELECT
-                  weight,
-                  event_id AS weight_event_id,
-                  profile_id AS weight_profile_id
-                FROM event_weights
-              ) event_weights
-                ON weight_event_id = event_counts.event_id
-                AND weight_profile_id = #{profile_id}
-              LEFT JOIN (
-                SELECT score, last_seen, group_id AS calculations_group_id, profile_id AS calculations_profile_id FROM group_calculations
-              ) group_calculations
-                ON calculations_group_id = user_groups.group_id
-               AND calculations_profile_id = #{profile_id}
-            WHERE (user_groups.group_id IS NULL OR user_groups.group_id NOT IN (SELECT group_id FROM group_blacklist))
+              #{join_trait_name}
+              #{join_weights}
+              #{join_calculations}
+            WHERE (
+              user_groups.group_id IS NULL
+              OR user_groups.group_id NOT IN (SELECT group_id FROM group_blacklist)
+            )
           ) user_event_metrics_source
-          GROUP BY 1, 2, 3
+          GROUP BY
+            #{scope}_id,
+            #{scope}_name,
+            event_id,
+            count,
+            last_seen,
+            score,
+            weight
+            #{', email' if user?}
         ) user_event_metrics ON user_event_metrics.event_id = events.id
       )
       joins
+    end
+
+    def join_calculations
+      scope_id = user? ? "user_groups.user_id" : "user_groups.#{scope}_id"
+      "LEFT JOIN (
+        SELECT
+          score,
+          last_seen,
+          #{scope}_id AS calculations_#{scope}_id,
+          profile_id AS calculations_profile_id
+        FROM #{scope}_calculations
+      ) #{scope}_calculations
+        ON calculations_#{scope}_id = #{scope_id}
+      AND calculations_profile_id = #{profile_id}"
+    end
+
+    def join_trait_name
+      joins = []
+      scope_id = user? ? "user_id" : "user_groups.#{scope}_id"
+      joins << "LEFT JOIN #{scope}s ON #{scope}s.id = #{scope_id}"
+      joins << trait_join(scope, trait_name, as: "#{scope}_name")
+      joins << trait_join(scope, :email, as: :email) if user?
+      joins.join
+    end
+
+    def join_weights
+      "LEFT JOIN (
+        SELECT
+          weight,
+          event_id AS weight_event_id,
+          profile_id AS weight_profile_id
+        FROM event_weights
+      ) event_weights
+        ON weight_event_id = event_counts.event_id
+        AND weight_profile_id = #{profile_id}
+      "
     end
 
     def lookback
@@ -106,6 +149,14 @@ module Query
       clauses << "group_id IN (SELECT group_id FROM segment_current_groups WHERE segment_id = #{segment_id} AND profile_id = #{profile_id})" if segment_id&.positive?
       clauses << "(IFNULL(score > 0, FALSE) || last_seen = #{today})" if segment_id&.negative?
       clauses
+    end
+
+    def group?
+      scope.to_sym == :group
+    end
+
+    def user?
+      scope.to_sym == :user
     end
   end
 end

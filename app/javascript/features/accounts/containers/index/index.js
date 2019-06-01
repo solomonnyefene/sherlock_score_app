@@ -373,6 +373,7 @@ class Accounts extends React.Component {
             </TabbedView.View>
             <TabbedView.View tab="breakdown" label="Event Breakdown">
               <BreakdownTable
+                scope="group"
                 scoreId={this.props.scoresStore.currentScoreId}
                 segmentId={this.selectedSegmentId}
               />

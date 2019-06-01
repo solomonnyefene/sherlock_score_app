@@ -21,6 +21,7 @@ import Button from "components/button_with_icon";
 import PageTitle from "components/page_title";
 import PageHeader from "components/page_header";
 import ToggleMenu from "components/toggle_menu";
+import { BreakdownTable } from "features/breakdown_table";
 import { track } from "util/track";
 
 import styles from "./index.scss";
@@ -231,12 +232,13 @@ class Index extends React.Component {
     const { showFilters, showCreateSegment } = this.state;
 
     const {
+      by,
       loading,
+      scoreId,
       segments,
-      totalCount,
-      totalActiveCount,
       selectedSegmentId,
-      by
+      totalActiveCount,
+      totalCount
     } = this.props;
 
     if (loading) {
@@ -247,13 +249,9 @@ class Index extends React.Component {
       );
     }
 
-    if (showFilters) {
-      return this.renderEdit();
-    }
+    if (showFilters) return this.renderEdit();
 
-    if (showCreateSegment) {
-      return this.renderCreateSegment();
-    }
+    if (showCreateSegment) return this.renderCreateSegment();
 
     return (
       <React.Fragment>
@@ -274,10 +272,17 @@ class Index extends React.Component {
             <TabbedView.View tab="activity" label="Segment Adoption">
               <ActivityTable
                 scope="user"
-                segments={segments}
                 segmentId={selectedSegmentId}
-                totalCount={totalCount}
+                segments={segments}
                 totalActiveCount={totalActiveCount}
+                totalCount={totalCount}
+              />
+            </TabbedView.View>
+            <TabbedView.View tab="breakdown" label="Event Breakdown">
+              <BreakdownTable
+                scope="user"
+                scoreId={scoreId}
+                segmentId={selectedSegmentId}
               />
             </TabbedView.View>
           </TabbedView>
@@ -288,37 +293,37 @@ class Index extends React.Component {
 
   render() {
     const {
-      totalCount,
-      totalActiveCount,
-      segments,
-      selectedSegmentId,
       hasActivation,
       scoreId,
-      scoreName
+      scoreName,
+      segments,
+      selectedSegmentId,
+      totalActiveCount,
+      totalCount
     } = this.props;
 
     return (
       <Fragment>
         <PageHeader
-          box
-          showNavigation
-          scoreId={scoreId}
-          title={<PageTitle value={`${scoreName} profile`} />}
           actions={this.getHeaderActions()}
+          box
+          scoreId={scoreId}
+          showNavigation
+          title={<PageTitle value={`${scoreName} profile`} />}
         />
         <div className={styles.container}>
           <div
             className={this.state.menuOpen ? styles.left : styles.closedLeft}
           >
             <SegmentsMenu
+              hasActivation={hasActivation}
+              onAdd={this.onAddSegment}
+              onSelectSegment={this.onSelectSegment}
               scope="users"
-              totalCount={totalCount}
-              totalActiveCount={totalActiveCount}
               segments={segments}
               selectedSegmentId={selectedSegmentId}
-              onSelectSegment={this.onSelectSegment}
-              onAdd={this.onAddSegment}
-              hasActivation={hasActivation}
+              totalActiveCount={totalActiveCount}
+              totalCount={totalCount}
             />
           </div>
           <div
