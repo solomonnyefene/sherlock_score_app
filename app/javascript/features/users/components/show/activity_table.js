@@ -1,18 +1,22 @@
-import React from 'react';
-import PropTypes from 'prop-types';
-import { observer, PropTypes as MobxTypes, } from 'mobx-react';
+import React from "react";
+import PropTypes from "prop-types";
+import { observer, PropTypes as MobxTypes } from "mobx-react";
 
-import styles from './activity_table.scss';
-import Table from 'components/new_table';
-import KpiModal from 'components/kpi_modal/containers/kpi_modal';
-import { NumberCell, Percent, ExpandableLink } from 'components/new_table/cells';
-import { numeric, round } from 'util/format';
-import { injectStores } from 'lib/stores';
-import lookup from 'decorators/simple_lookup';
-import isNil from 'lodash/isNil';
+import styles from "./activity_table.scss";
+import Table from "components/new_table";
+import KpiModal from "components/kpi_modal/containers/kpi_modal";
+import {
+  NumberCell,
+  Percent,
+  ExpandableLink
+} from "components/new_table/cells";
+import { numeric, round } from "util/format";
+import { injectStores } from "lib/stores";
+import lookup from "decorators/simple_lookup";
+import isNil from "lodash/isNil";
 
 const stores = {
-  scoresStore: 'scoresStore'
+  scoresStore: "scoresStore"
 };
 
 const path = ({ id, scoresStore, lookback, scope }) => {
@@ -22,10 +26,9 @@ const path = ({ id, scoresStore, lookback, scope }) => {
   return isNil(lookback) ? url : `${url}?lookback=${lookback}`;
 };
 
-const shouldUpdate = (prevProps, props) => (
-  (prevProps.currentScore.id !== props.currentScore.id)
-  || (prevProps.lookback !== props.lookback)
-);
+const shouldUpdate = (prevProps, props) =>
+  prevProps.currentScore.id !== props.currentScore.id ||
+  prevProps.lookback !== props.lookback;
 
 @injectStores(stores)
 @lookup({ path, shouldUpdate })
@@ -34,13 +37,13 @@ export default class ActivityTableContainer extends React.Component {
   static propTypes = {
     lookup: PropTypes.object,
     scoresStore: MobxTypes.observableObject.isRequired,
-    lookback: PropTypes.number,
+    lookback: PropTypes.number
   };
 
   state = {
     showUnscored: false,
     openExpandModal: false,
-    expandModalEvent: null,
+    expandModalEvent: null
   };
 
   getColumns() {
@@ -48,8 +51,8 @@ export default class ActivityTableContainer extends React.Component {
 
     return [
       {
-        id: 'name',
-        name: 'Event',
+        id: "name",
+        name: "Event",
         width: 350,
         render: ({ row: { id, name, _original } }) => (
           <ExpandableLink
@@ -58,38 +61,42 @@ export default class ActivityTableContainer extends React.Component {
             onExpandClick={() => this.openExpandModal(id || _original.id)}
           />
         ),
-        accessor: row => row.name,
+        accessor: row => row.name
       },
       {
-        id: 'counts',
-        name: 'Times',
+        id: "counts",
+        name: "Times",
         width: 120,
-        render: ({ value }) => <NumberCell value={ numeric(round(value, 1)) } />,
-        accessor: row => row.total_events,
+        render: ({ value }) => <NumberCell value={numeric(round(value, 1))} />,
+        accessor: row => row.total_events
       },
       {
-        id: 'weight',
-        name: 'Weight',
+        id: "weight",
+        name: "Weight",
         width: 120,
-        render: ({ value }) => <NumberCell value={ value ? numeric(value) : null } />,
-        accessor: row => row.weight,
+        render: ({ value }) => (
+          <NumberCell value={value ? numeric(value) : null} />
+        ),
+        accessor: row => row.weight
       },
       {
-        id: 'totalWeight',
-        name: 'Total Weight',
+        id: "totalWeight",
+        name: "Total Weight",
         width: 160,
-        render: ({ value }) => <NumberCell value = { value ? numeric(round(value, 1)) : null } />,
-        accessor: row => row.total_score,
+        render: ({ value }) => (
+          <NumberCell value={value ? numeric(round(value, 1)) : null} />
+        ),
+        accessor: row => row.total_score
       },
       {
-        id: 'percent',
-        name: '% of Score',
+        id: "percent",
+        name: "% of Score",
         minWidth: 140,
-        render: ({ value }) => <Percent value={ round(value * 100, 1) } />,
-        accessor: row => row.percentage_of_total_score,
-      },
+        render: ({ value }) => <Percent value={round(value * 100, 1)} />,
+        accessor: row => row.percentage_of_total_score
+      }
     ];
-  };
+  }
 
   toggleShowUnscored = () => {
     this.setState(({ showUnscored }) => ({ showUnscored: !showUnscored }));
@@ -98,28 +105,20 @@ export default class ActivityTableContainer extends React.Component {
   openExpandModal = expandModalEvent => {
     this.setState({
       expandModalEvent,
-      openExpandModal: true,
+      openExpandModal: true
     });
   };
 
   closeExpandModal = () => {
     this.setState({
-      openExpandModal: false,
+      openExpandModal: false
     });
   };
 
-  render () {
-    const {
-      openExpandModal,
-      expandModalEvent,
-    } = this.state;
+  render() {
+    const { openExpandModal, expandModalEvent } = this.state;
 
-    const {
-      id,
-      scope,
-      lookup,
-      entityName,
-    } = this.props;
+    const { id, scope, lookup, entityName } = this.props;
 
     const data = lookup
       ? lookup.results.filter(event => event.total_events)
@@ -130,9 +129,9 @@ export default class ActivityTableContainer extends React.Component {
     const unscoredEvent = data.find(event => !event.weight);
     const showToggle = scoredEvent && unscoredEvent;
 
-    const filteredData = showToggle ? data.filter(
-      event => this.state.showUnscored || event.weight
-    ) : data;
+    const filteredData = showToggle
+      ? data.filter(event => this.state.showUnscored || event.weight)
+      : data;
 
     return (
       <React.Fragment>
@@ -143,15 +142,13 @@ export default class ActivityTableContainer extends React.Component {
           showPagination={false}
           loading={loading}
         />
-        {
-          showToggle && (
-            <div className={styles.unscoredToggle}>
-              <a onClick={this.toggleShowUnscored}>
-                {`${this.state.showUnscored ? 'Hide' : 'Show'} unscored events`}
-              </a>
-            </div>
-          )
-        }
+        {showToggle && (
+          <div className={styles.unscoredToggle}>
+            <a onClick={this.toggleShowUnscored}>
+              {`${this.state.showUnscored ? "Hide" : "Show"} unscored events`}
+            </a>
+          </div>
+        )}
         <KpiModal
           scope={scope}
           entityId={id}
