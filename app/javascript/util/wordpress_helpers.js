@@ -9,7 +9,7 @@ const BASE_CONFIG = {
 };
 
 const externalResourcePath = ({ postId }) => (
-  `https://www.sherlockscore.com/blog/wp-json/wp/v2/posts/${postId}`
+  `https://www.sherlockscore.com/wp-json/wp/v2/posts/${postId}`
 );
 
 const request = (url, config = BASE_CONFIG) => {
@@ -34,7 +34,8 @@ export const getPost = postId => {
       postData.link = get(post, 'link');
       postData.title = get(post, 'title.rendered');
 
-      const imageUrl = get(post, '_links[wp:featuredmedia][0].href');
+      // @TODO fix image fetch
+      const imageUrl = get(post, '_links[wp:attachment][0].href');
 
       return getPostImage(imageUrl);
     })
