@@ -235,6 +235,7 @@ const SegmentComponent = ({ stepData, completeStep, segmentsStore, scoresStore }
               scope={scope}
               segment={_segment}
               onUpdate={onUpdateFilter}
+              filtersToAdd={['activation_rate']}
               lite
               noEvents
             />

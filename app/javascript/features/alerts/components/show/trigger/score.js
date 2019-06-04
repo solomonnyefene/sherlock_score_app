@@ -310,6 +310,7 @@ const Score = ({ stepData }) => {
               scope={scope}
               segment={segment}
               onUpdate={onUpdateFilter}
+              filtersToAdd={['activation_rate']}
               lite
               noEvents
             />
