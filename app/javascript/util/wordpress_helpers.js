@@ -34,13 +34,12 @@ export const getPost = postId => {
       postData.link = get(post, 'link');
       postData.title = get(post, 'title.rendered');
 
-      // @TODO fix image fetch
-      const imageUrl = get(post, '_links[wp:attachment][0].href');
+      const imageUrl = get(post, '_links[wp:featuredmedia][0].href', null);
 
-      return getPostImage(imageUrl);
+      return imageUrl ? getPostImage(imageUrl) : null;
     })
     .then(image => {
-      postData.image = image.source_url;
+      postData.image = image ? image.source_url : null;
       return postData;
     });
 };
