@@ -9,7 +9,7 @@ const BASE_CONFIG = {
 };
 
 const externalResourcePath = ({ postId }) => (
-  `https://www.sherlockscore.com/blog/wp-json/wp/v2/posts/${postId}`
+  `https://www.sherlockscore.com/wp-json/wp/v2/posts/${postId}`
 );
 
 const request = (url, config = BASE_CONFIG) => {
@@ -34,12 +34,12 @@ export const getPost = postId => {
       postData.link = get(post, 'link');
       postData.title = get(post, 'title.rendered');
 
-      const imageUrl = get(post, '_links[wp:featuredmedia][0].href');
+      const imageUrl = get(post, '_links[wp:featuredmedia][0].href', null);
 
-      return getPostImage(imageUrl);
+      return imageUrl ? getPostImage(imageUrl) : null;
     })
     .then(image => {
-      postData.image = image.source_url;
+      postData.image = image ? image.source_url : null;
       return postData;
     });
 };

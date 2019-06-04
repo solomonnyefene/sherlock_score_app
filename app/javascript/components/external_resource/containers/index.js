@@ -8,12 +8,12 @@ import { getPost } from 'util/wordpress_helpers';
 import ExternalResourceList from 'components/external_resource/components/external_resource_list';
 
 const BASE_POSTS = [
-  41,
   43,
+  1225,
 ];
 
 const CS_POSTS = [
-  33,
+  1222,
 ];
 
 const SALES_POSTS= [
@@ -21,7 +21,7 @@ const SALES_POSTS= [
 ];
 
 const OTHER_POSTS = [
-  39,
+  1224,
 ];
 
 const EMPTY_POST = {
