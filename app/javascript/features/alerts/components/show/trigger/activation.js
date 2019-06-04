@@ -301,7 +301,6 @@ const Activation = ({ stepData, completeStep }) => {
               scope={scope}
               segment={segment}
               onUpdate={onUpdateFilter}
-              filtersToAdd={['activation_rate']}
               lite
               noEvents
             />
