@@ -117,11 +117,13 @@ export default class Activation extends React.Component {
     const {
       scope,
       segment,
+      filtersToAdd = [],
       disableFilterTypes,
     } = this.props;
 
     const filterTypes = [
       ...FILTER_TYPES,
+      ...filtersToAdd,
     ];
 
     if (scope === 'group') {
