@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 
-import { Company } from "components/new_table/cells";
+import { Company, Identity } from "components/new_table/cells";
 import { numeric } from "util/format";
 import API from "../../api";
 import LoadingTable from "components/loading/table";
@@ -35,20 +35,21 @@ const mapResults = results => {
     rows: Object.entries(results.events_by_group).map(([name, result]) => ({
       name,
       id: result[0].group_id,
+      email: result[0].email,
       result
     }))
   };
 };
 
-export const BreakdownTable = ({ scoreId, segmentId }) => {
+export const BreakdownTable = ({ scope = "user", scoreId, segmentId }) => {
   const [lookback, setLookback] = useState(7);
-  let url = `/app/scores/${scoreId}/breakdowns?lookback=${lookback}`;
+  let url = `/app/scores/${scoreId}/breakdowns?lookback=${lookback}&scope=${scope}`;
   if (segmentId) url += `&segment_id=${segmentId}`;
   const { data, loading } = useFetch(url);
 
   if (loading) return <LoadingTable columns={10} rows={5} styles={styles} />;
 
-  const columns = getColumns(data.columns);
+  const columns = getColumns({ data: data.columns, scope });
   return (
     <div>
       <div className={styles.selectContainer}>
@@ -78,19 +79,31 @@ const LOOKBACK_OPTIONS = [
   { name: "Ever", key: -1 }
 ];
 
-const getColumns = (data = []) => {
+const identityColumn = {
+  group: {
+    name: "Account",
+    render: ({ row }) => <Company value={row._original} />,
+    type: "company"
+  },
+  user: {
+    name: "User",
+    render: ({ row }) => <Identity value={row._original} />,
+    type: "identity"
+  }
+};
+
+const getColumns = ({ data = [], scope }) => {
   return [
     {
       id: "name",
       accessor: "name",
       fixed: true,
       group: "sherlock",
-      name: "Account",
-      render: ({ row }) => <Company value={row._original} />,
       show: true,
-      type: "company",
-      width: 280
+      width: 280,
+      ...identityColumn[scope]
     },
+
     ...data.map(event => ({
       id: event,
       accessor: row => {
