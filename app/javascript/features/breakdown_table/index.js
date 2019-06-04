@@ -1,33 +1,33 @@
-'use strict'
+"use strict";
 
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState } from "react";
 
-import { Company } from 'components/new_table/cells'
-import { numeric } from 'util/format'
-import API from '../../api'
-import LoadingTable from 'components/loading/table'
-import Select from 'components/km_select'
-import Table from 'components/new_table'
-import styles from './styles.scss'
+import { Company } from "components/new_table/cells";
+import { numeric } from "util/format";
+import API from "../../api";
+import LoadingTable from "components/loading/table";
+import Select from "components/km_select";
+import Table from "components/new_table";
+import styles from "./styles.scss";
 
 const useFetch = url => {
-  const [data, setData] = useState({ rows: [] })
-  const [loading, setLoading] = useState(true)
+  const [data, setData] = useState({ rows: [] });
+  const [loading, setLoading] = useState(true);
 
   useEffect(
     () => {
       const get = async () => {
-        const results = await API.get(url)
-        setData(mapResults(results))
-        setLoading(false)
-      }
-      setLoading(true)
-      get()
+        const results = await API.get(url);
+        setData(mapResults(results));
+        setLoading(false);
+      };
+      setLoading(true);
+      get();
     },
     [url]
-  )
-  return { data, loading }
-}
+  );
+  return { data, loading };
+};
 
 const mapResults = results => {
   return {
@@ -37,18 +37,18 @@ const mapResults = results => {
       id: result[0].group_id,
       result
     }))
-  }
-}
+  };
+};
 
 export const BreakdownTable = ({ scoreId, segmentId }) => {
-  const [lookback, setLookback] = useState(7)
-  let url = `/app/scores/${scoreId}/breakdowns?lookback=${lookback}`
-  if (segmentId) url += `&segment_id=${segmentId}`
-  const { data, loading } = useFetch(url)
+  const [lookback, setLookback] = useState(7);
+  let url = `/app/scores/${scoreId}/breakdowns?lookback=${lookback}`;
+  if (segmentId) url += `&segment_id=${segmentId}`;
+  const { data, loading } = useFetch(url);
 
-  if (loading) return <LoadingTable columns={10} rows={5} styles={styles} />
+  if (loading) return <LoadingTable columns={10} rows={5} styles={styles} />;
 
-  const columns = getColumns(data.columns)
+  const columns = getColumns(data.columns);
   return (
     <div>
       <div className={styles.selectContainer}>
@@ -64,31 +64,31 @@ export const BreakdownTable = ({ scoreId, segmentId }) => {
         fixedColumn
         minRows={1}
         showPagination={false}
-        title='Event Breakdown'
+        title="Event Breakdown"
       />
     </div>
-  )
-}
+  );
+};
 
 const LOOKBACK_OPTIONS = [
-  { name: 'Today', key: 0 },
-  { name: 'Yesterday', key: 1 },
-  { name: 'Last 7 days', key: 7 },
-  { name: 'Last 30 days', key: 30 },
-  { name: 'Ever', key: -1 }
-]
+  { name: "Today", key: 0 },
+  { name: "Yesterday", key: 1 },
+  { name: "Last 7 days", key: 7 },
+  { name: "Last 30 days", key: 30 },
+  { name: "Ever", key: -1 }
+];
 
 const getColumns = (data = []) => {
   return [
     {
-      id: 'name',
-      accessor: 'name',
+      id: "name",
+      accessor: "name",
       fixed: true,
-      group: 'sherlock',
-      name: 'Account',
+      group: "sherlock",
+      name: "Account",
       render: ({ row }) => <Company value={row._original} />,
       show: true,
-      type: 'company',
+      type: "company",
       width: 280
     },
     ...data.map(event => ({
@@ -96,15 +96,15 @@ const getColumns = (data = []) => {
       accessor: row => {
         const matchingEvent = row.result.find(
           groupEvent => groupEvent.name === event
-        )
-        return matchingEvent ? matchingEvent.count : 0
+        );
+        return matchingEvent ? matchingEvent.count : 0;
       },
-      group: 'sherlock',
+      group: "sherlock",
       name: event,
       render: ({ row }) => numeric(row[event]),
       show: true,
-      type: 'number',
+      type: "number",
       width: event.length * 10
     }))
-  ]
-}
+  ];
+};
