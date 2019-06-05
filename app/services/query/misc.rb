@@ -169,6 +169,9 @@ module Query
     #
     # Returns Float
     def event_adoption_rate_for_lookback(event_id:, lookback:, score_id:)
+      ever = lookback.to_i == -1
+      previous_lookback_start = today - lookback.to_i - lookback.to_i
+      lookback_start = today - lookback.to_i
       results = @connection.query(%[
         SELECT
           IFNULL(adoption_rate, 0) * 100 adoption_rate,
@@ -181,56 +184,52 @@ module Query
             IFNULL(group_adoption / active_groups, 0.0) group_adoption_rate,
             IFNULL((
               SELECT
-                COUNT(DISTINCT CASE WHEN event_id = ? THEN user_id END) / COUNT(DISTINCT user_id) active_users
+                COUNT(DISTINCT CASE WHEN event_id = #{event_id} THEN user_id END) / COUNT(DISTINCT user_id) active_users
               FROM (
                 SELECT event_id, user_id
                 FROM user_event_counts_by_day
                   INNER JOIN profile_users USING (user_id)
                   LEFT JOIN user_groups USING (user_id)
-                WHERE profile_id = ?
-                  AND days_since_epoch BETWEEN (? - ? - ?) AND ? - ?
+                WHERE profile_id = #{score_id}
+                  #{"AND days_since_epoch BETWEEN #{previous_lookback_start} AND #{lookback_start}" unless ever}
                   AND user_id NOT IN (#{blacklisted_users})
                   AND (group_id IS NULL OR group_id NOT IN (#{blacklisted_groups}))
               ) users_by_event
             ), 0.0) last_period_rate,
             IFNULL((
               SELECT
-                COUNT(DISTINCT CASE WHEN event_id = ? THEN group_id END) / COUNT(DISTINCT group_id) active_groups
+                COUNT(DISTINCT CASE WHEN event_id = #{event_id} THEN group_id END) / COUNT(DISTINCT group_id) active_groups
               FROM (
                 SELECT event_id, group_id, user_id
                 FROM user_event_counts_by_day
                   INNER JOIN profile_users USING (user_id)
                   LEFT JOIN user_groups USING (user_id)
-                WHERE profile_id = ?
-                  AND days_since_epoch BETWEEN (? - ? - ?) AND ? - ?
+                WHERE profile_id = #{score_id}
+                  #{"AND days_since_epoch BETWEEN #{previous_lookback_start} AND #{lookback_start}" unless ever}
                   AND user_id NOT IN (#{blacklisted_users})
                   AND (group_id IS NULL OR group_id NOT IN (#{blacklisted_groups}))
               ) users_by_event
             ), 0.0) group_last_period_rate
           FROM (
             SELECT
-              COUNT(DISTINCT CASE WHEN event_id = ? THEN user_id END) user_adoption,
+              COUNT(DISTINCT CASE WHEN event_id = #{event_id} THEN user_id END) user_adoption,
               COUNT(DISTINCT user_id) active_users,
-              COUNT(DISTINCT CASE WHEN event_id = ? THEN group_id END) group_adoption,
+              COUNT(DISTINCT CASE WHEN event_id = #{event_id} THEN group_id END) group_adoption,
               COUNT(DISTINCT group_id) active_groups
             FROM (
               SELECT event_id, group_id, user_id
               FROM user_event_counts_by_day
                 INNER JOIN profile_users USING (user_id)
                 LEFT JOIN user_groups USING (user_id)
-              WHERE profile_id = ?
-                AND days_since_epoch BETWEEN (? - ?) AND ?
+              WHERE profile_id = #{score_id}
+                #{"AND days_since_epoch BETWEEN #{lookback_start} AND #{today}" unless ever}
                 AND user_id NOT IN (#{blacklisted_users})
                 AND (group_id IS NULL OR group_id NOT IN (#{blacklisted_groups}))
             ) users_by_event
           ) calculations_over_time
           ORDER BY 1
         ) rate
-      ],
-          event_id, score_id, today, lookback, lookback, today, lookback,
-          event_id, score_id, today, lookback, lookback, today, lookback,
-          event_id, event_id, score_id, today, lookback, today).to_a
-      results.first
+      ]).to_a.first
     end
 
     def event_adoption_rate_over_time(profile_id, event_id, lookback, adoption_lookback)
