@@ -1,24 +1,24 @@
-import React, { Fragment, Component } from 'react';
-import PropTypes from 'prop-types';
-import { observer, PropTypes as MobxTypes, } from 'mobx-react';
-import isUndefined from 'lodash/isUndefined';
+import React, { Fragment, Component } from "react";
+import PropTypes from "prop-types";
+import { observer, PropTypes as MobxTypes } from "mobx-react";
+import isUndefined from "lodash/isUndefined";
 
-import styles from './details.scss';
-import DetailAvatarBox from 'components/detail_avatar_box';
-import Card from 'components/card';
-import TabbedView from 'components/tabbed_view';
-import PageTitle from 'components/page_title';
-import PageHeader from 'components/page_header';
+import styles from "./details.scss";
+import DetailAvatarBox from "components/detail_avatar_box";
+import Card from "components/card";
+import TabbedView from "components/tabbed_view";
+import PageTitle from "components/page_title";
+import PageHeader from "components/page_header";
 
-import Graph from './graph';
-import Segments from 'components/segments';
-import Button from 'components/button_with_icon';
-import GlobalSearch from 'features/global_search/containers/index';
-import UsersTable from 'features/users/containers/index/users_table';
-import ActivityTable from 'features/users/containers/show/activity_table';
-import Activation from 'features/activation/containers/details/index';
-import Traits from './traits';
-import lookup from 'decorators/simple_lookup';
+import Graph from "./graph";
+import Segments from "components/segments";
+import Button from "components/button_with_icon";
+import GlobalSearch from "features/global_search/containers/index";
+import UsersTable from "features/users/containers/index/users_table";
+import ActivityTable from "features/users/containers/show/activity_table";
+import Activation from "features/activation/containers/details/index";
+import Traits from "./traits";
+import lookup from "decorators/simple_lookup";
 
 const path = ({ id, scoresStore }) => {
   const scoreId = scoresStore.currentScoreId;
@@ -26,10 +26,9 @@ const path = ({ id, scoresStore }) => {
   return `/app/scores/${scoreId}/accounts/${id}`;
 };
 
-const shouldUpdate = (prevProps, props) => (
-  (prevProps.currentScore.id !== props.currentScore.id)
-  || (prevProps.id !== props.id)
-);
+const shouldUpdate = (prevProps, props) =>
+  prevProps.currentScore.id !== props.currentScore.id ||
+  prevProps.id !== props.id;
 
 @lookup({ path, shouldUpdate })
 @observer
@@ -43,50 +42,41 @@ export default class AccountDetails extends Component {
     lookup: {}
   };
 
-  constructor (props) {
+  constructor(props) {
     super(props);
-    
-    analytics.track('Account detail page viewed');
+
+    analytics.track("Account detail page viewed");
   }
 
   onEditClick = () => {
     const {
       history,
-      scoresStore: {
-        currentScoreId,
-      },
+      scoresStore: { currentScoreId }
     } = this.props;
 
     return history.push(`/scores/${currentScoreId}/edit`);
   };
 
   getHeaderActions = () => {
-    const {
-      product,
-    } = this.props;
+    const { product } = this.props;
 
     return [
       <GlobalSearch key="account-global-search" product={product} />,
-      (
-        <Button
-          varienty="outline"
-          key="account-edit-score"
-          onClick={this.onEditClick}
-          className={styles.configureProfile}
-        >
-          Configure profile
-        </Button>
-      ),
+      <Button
+        varienty="outline"
+        key="account-edit-score"
+        onClick={this.onEditClick}
+        className={styles.configureProfile}
+      >
+        Configure profile
+      </Button>
     ];
   };
 
-  render () {
+  render() {
     const { id, scoresStore } = this.props;
     const {
-      currentScore: {
-        lookback,
-        name: scoreName,
-      },
+      currentScore: { lookback, name: scoreName }
     } = scoresStore;
 
     const {
@@ -103,17 +93,17 @@ export default class AccountDetails extends Component {
       overall_scored_events,
       recently_scored_events,
       activation_rate = 0,
-      activation_steps = [],
+      activation_steps = []
     } = this.props.lookup;
 
     const scoreId = this.props.scoresStore.currentScoreId;
     const scoreOverTime = excluded ? [] : score_over_time;
 
     const nameLabel = name || (!isUndefined(name) && id.toString());
-    let email = 'none';
+    let email = "none";
 
     if (name) {
-      email = `@${name.toLowerCase().replace(/ /g,'')}.com`;
+      email = `@${name.toLowerCase().replace(/ /g, "")}.com`;
     }
 
     return (
@@ -155,10 +145,7 @@ export default class AccountDetails extends Component {
                 recentlyScoredEvents={recently_scored_events}
                 lookback={lookback}
               />
-              <Segments
-                id={scoreId}
-                segments={segments}
-              />
+              <Segments id={scoreId} segments={segments} />
             </Card>
           </div>
           <div className={styles.right}>
@@ -186,6 +173,6 @@ export default class AccountDetails extends Component {
           </div>
         </div>
       </Fragment>
-    )
+    );
   }
 }
