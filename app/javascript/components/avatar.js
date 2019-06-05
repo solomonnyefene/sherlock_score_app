@@ -6,7 +6,7 @@ import { noop } from 'lodash';
 
 import styles from './avatar.scss';
 
-const DEFAULT_URL = 'https://cdn.filestackcontent.com/ARVNFDkIFTCy2nOXvYSoLz/output=secure:true/security=policy:eyJleHBpcnkiOiAxNTU2MTM0Njk5LCAiY2FsbCI6IFsicmVhZCIsICJzdGF0IiwgImNvbnZlcnQiLCAicGljayIsICJzdG9yZSJdfQ==,signature:5b99a33657663d472bde48a9f2a94a46065167f25524ce4cfaede59f09830ce4/Nc9hk1COQualtzD0s1bN';
+const DEFAULT_URL = 'https://cdn.sherlockscore.com/images/yello_circle_bug.png';
 
 class Avatar extends Component {
   static propTypes = {
