@@ -673,6 +673,22 @@ RSpec.describe Query::Misc do
           should match(a_hash_including("adoption_rate_growth" => 100))
         end
       end
+
+      describe "with a lookback value of -1 to represent 'ever'" do
+        before do
+          user = fixtures.user('1234')
+          fixtures.insert(:profile_users, { profile_id: profile.id, user_id: user.id })
+          user.events_by_day(page_view: [0])
+
+          user = fixtures.user('5678')
+          fixtures.insert(:profile_users, { profile_id: profile.id, user_id: user.id })
+          user.events_by_day(sign_up: [-31])
+        end
+
+        it 'returns all the events' do
+          should match(a_hash_including("adoption_rate" => 100))
+        end
+      end
     end
   end
 end
