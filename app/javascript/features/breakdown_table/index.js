@@ -34,7 +34,7 @@ const mapResults = results => {
     columns: results.columns,
     rows: Object.entries(results.events_by_group).map(([name, result]) => ({
       name,
-      id: result[0].group_id,
+      id: (result[0].group_id || result[0].user_id),
       email: result[0].email,
       result
     }))
