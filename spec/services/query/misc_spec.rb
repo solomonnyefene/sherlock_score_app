@@ -612,7 +612,7 @@ RSpec.describe Query::Misc do
         before do
           user = fixtures.user('1234')
           fixtures.insert(:profile_users, { profile_id: profile.id, user_id: user.id })
-          user.events_by_day(page_view: [0])
+          user.events_by_day(page_view: [-1])
 
           user = fixtures.user('5678')
           fixtures.insert(:profile_users, { profile_id: profile.id, user_id: user.id })
@@ -662,7 +662,7 @@ RSpec.describe Query::Misc do
         before do
           user = fixtures.user('1234')
           fixtures.insert(:profile_users, { profile_id: profile.id, user_id: user.id })
-          user.events_by_day(page_view: [0, -4])
+          user.events_by_day(page_view: [-1, -4])
 
           user = fixtures.user('5678')
           fixtures.insert(:profile_users, { profile_id: profile.id, user_id: user.id })
@@ -678,7 +678,7 @@ RSpec.describe Query::Misc do
         before do
           user = fixtures.user('1234')
           fixtures.insert(:profile_users, { profile_id: profile.id, user_id: user.id })
-          user.events_by_day(page_view: [0])
+          user.events_by_day(page_view: [-1])
 
           user = fixtures.user('5678')
           fixtures.insert(:profile_users, { profile_id: profile.id, user_id: user.id })

@@ -191,7 +191,7 @@ module Query
                   INNER JOIN profile_users USING (user_id)
                   LEFT JOIN user_groups USING (user_id)
                 WHERE profile_id = #{score_id}
-                  #{"AND days_since_epoch BETWEEN #{previous_lookback_start} AND #{lookback_start}" unless ever}
+                  #{"AND days_since_epoch BETWEEN #{previous_lookback_start} AND #{lookback_start - 1}" unless ever}
                   AND user_id NOT IN (#{blacklisted_users})
                   AND (group_id IS NULL OR group_id NOT IN (#{blacklisted_groups}))
               ) users_by_event
@@ -205,7 +205,7 @@ module Query
                   INNER JOIN profile_users USING (user_id)
                   LEFT JOIN user_groups USING (user_id)
                 WHERE profile_id = #{score_id}
-                  #{"AND days_since_epoch BETWEEN #{previous_lookback_start} AND #{lookback_start}" unless ever}
+                  #{"AND days_since_epoch BETWEEN #{previous_lookback_start} AND #{lookback_start - 1}" unless ever}
                   AND user_id NOT IN (#{blacklisted_users})
                   AND (group_id IS NULL OR group_id NOT IN (#{blacklisted_groups}))
               ) users_by_event
@@ -222,7 +222,7 @@ module Query
                 INNER JOIN profile_users USING (user_id)
                 LEFT JOIN user_groups USING (user_id)
               WHERE profile_id = #{score_id}
-                #{"AND days_since_epoch BETWEEN #{lookback_start} AND #{today}" unless ever}
+                #{"AND days_since_epoch BETWEEN #{lookback_start} AND #{today - 1}" unless ever}
                 AND user_id NOT IN (#{blacklisted_users})
                 AND (group_id IS NULL OR group_id NOT IN (#{blacklisted_groups}))
             ) users_by_event
