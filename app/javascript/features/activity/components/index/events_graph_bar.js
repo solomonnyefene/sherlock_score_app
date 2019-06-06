@@ -190,10 +190,14 @@ export default class GraphBar extends React.Component {
                       axisLine={false}
                     />
                     <XAxis
-                      tick={false}
+                      dx={-15}
+                      dy={35}
+                      angle={-45}
+                      interval={0}
                       axisLine={false}
                       tickLine={false}
                       dataKey={xAxisDataAcessor}
+                      tickFormatter={value => value.length > 15 ? `${value.substring(0, 12)}...` : value}
                     />
                     <YAxis
                       axisLine={false}
@@ -202,7 +206,7 @@ export default class GraphBar extends React.Component {
                     />
                     <ReferenceLine
                       isFront
-                      stroke="black"
+                      stroke="#FFCE00"
                       strokeWidth={referenceLineStrokeWidth}
                       y={!isNil(baseline) && baseline}
                       label={{ position: 'left', value: baselineLabel || baseline }}
