@@ -12,6 +12,7 @@ import PageHeader from 'components/page_header';
 import Button from 'components/button_with_icon';
 import GroupButton from 'components/group_button';
 import Select from 'components/select';
+import TooltipButton from 'components/core/tooltip_button';
 import TabbedMetric from 'components/tabbed_metric';
 import Index from 'features/activity/components/index/index';
 import GraphBar from 'features/activity/components/index/events_graph_bar';
@@ -133,7 +134,7 @@ export default class ActivityIndexContainer extends React.Component {
   );
 
   prepareData = (data, accessor) => {
-    return orderBy(filter(data, item => item[accessor] !== 0), accessor, 'desc');
+    return orderBy(data, accessor, 'desc');
   };
 
   getMetrics = () => {
@@ -179,10 +180,33 @@ export default class ActivityIndexContainer extends React.Component {
     const avgScoreAcessor = scope === GROUP ? 'avg_group_score' : 'avg_user_score';
     const avgScoreData = this.mapScore(results, avgScoreAcessor);
 
+    const tooltipContent = `
+        The average adoption rate of your
+        ${results.length} scored events
+        is ${adoptionRateMetric}.
+    `;
+
+    const adoptionRateName = (
+      <div className={styles.tooltipContainer}>
+        {`Avg adoption - ${lookbackText}`}
+        <TooltipButton
+          size="minimal"
+          theme="black"
+          placement="below"
+          title={tooltipContent}
+          additionalClassNames={styles.tooltipBtn}
+        >
+          <div style={{ textAlign: 'center' }}>
+            ?
+          </div>
+        </TooltipButton>
+      </div>
+    );
+
     return [
       {
         key: 'adoption_rate',
-        name: `Avg adoption - ${lookbackText}`,
+        name: adoptionRateName,
         metric: adoptionRateMetric,
         render: () => (
           <GraphBar
@@ -195,7 +219,7 @@ export default class ActivityIndexContainer extends React.Component {
             baselineLabel="AVG"
             referenceLineStrokeWidth={2}
             showNegativeValues={false}
-            xAxisDataAcessor="id"
+            xAxisDataAcessor="name"
             yAxisDataAcessor={adoptionRateAcessor}
             tickFormatter={value => `${value}%`}
             titleComponent={<Title title={`Adoption - ${lookbackText}`} />}
@@ -217,7 +241,7 @@ export default class ActivityIndexContainer extends React.Component {
             labelCondition={conditionLabel}
             baseline={0}
             baselineLabel="0%"
-            xAxisDataAcessor="id"
+            xAxisDataAcessor="name"
             yAxisDataAcessor={adoptionRateGrowthAcessor}
             tickFormatter={value => `${value}%`}
             titleComponent={<Title title="Adoption change" />}
@@ -241,7 +265,7 @@ export default class ActivityIndexContainer extends React.Component {
             baselineLabel="AVG"
             showNegativeValues={false}
             referenceLineStrokeWidth={2}
-            xAxisDataAcessor="id"
+            xAxisDataAcessor="name"
             yAxisDataAcessor={`${avgScoreAcessor}_mapped`}
             titleComponent={<Title title="Score" />}
             onClickBar={this.handleGraphBarClick}

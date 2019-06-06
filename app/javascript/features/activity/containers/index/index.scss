@@ -59,3 +59,16 @@
   min-height: initial;
   color: $darkTextColor;
 }
+
+.tooltipContainer {
+  display: flex;
+  align-items: center;
+
+  .tooltipBtn {
+    margin-left: 10px;
+
+    &::before {
+      top: 24px;
+    }
+  }
+}
