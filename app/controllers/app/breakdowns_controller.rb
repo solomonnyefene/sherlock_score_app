@@ -13,7 +13,7 @@ module App
                     scope: scope,
                     segment_id: params[:segment_id],
                     trait_name: trait_name,
-                    trait_name_scope: @score.product.display_trait_scope
+                    trait_name_scope: trait_name_scope
                   )
                   .all
                   .group_by { |event| event["#{scope}_name"] }
@@ -27,6 +27,10 @@ module App
 
     private
 
+    def scope
+      params[:scope] || :group
+    end
+
     def trait_name
       if scope == 'user'
         :name
@@ -35,8 +39,8 @@ module App
       end
     end
 
-    def scope
-      params[:scope] || :group
+    def trait_name_scope
+      scope == :group ? @score.product.display_trait_scope : nil
     end
   end
 end
