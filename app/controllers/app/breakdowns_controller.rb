@@ -12,7 +12,8 @@ module App
                     profile_id: @score.id,
                     scope: scope,
                     segment_id: params[:segment_id],
-                    trait_name: trait_name
+                    trait_name: trait_name,
+                    trait_name_scope: @score.product.display_trait_scope
                   )
                   .all
                   .group_by { |event| event["#{scope}_name"] }
