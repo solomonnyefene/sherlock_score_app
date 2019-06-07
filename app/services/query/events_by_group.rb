@@ -126,7 +126,7 @@ module Query
     end
 
     def order
-      ['score DESC']
+      ['score DESC, name ASC']
     end
 
     def profile_id
