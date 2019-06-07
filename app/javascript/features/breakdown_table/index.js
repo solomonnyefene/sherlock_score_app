@@ -64,8 +64,10 @@ export const BreakdownTable = ({ scope = "user", scoreId, segmentId }) => {
         data={data.rows}
         fixedColumn
         minRows={1}
-        showPagination={false}
+        pageSize={50}
+        showPagination
         title="Event Breakdown"
+        total={data.rows.length}
       />
     </div>
   );
