@@ -33,7 +33,7 @@ class Pagination extends Component {
 
     return (
       <li key='prev' className={previousClasses}>
-        <a 
+        <a
           tabIndex='0'
           role='button'
           href='javascript://'
@@ -51,12 +51,13 @@ class Pagination extends Component {
 
   _renderPageNumbers () {
     const {
-      page,
+      page: currentPage,
       pages,
       showPageNumsValue,
       showPageNumsMiddleDiff,
     } = this.props
 
+    const page = currentPage === 0 ? 1 : currentPage;
     let isCurrent
     const pageNumberElements = []
 
@@ -100,9 +101,10 @@ class Pagination extends Component {
   }
 
   _renderNext () {
-    const { page, pages } = this.props
+    const { page: currentPage, pages } = this.props
     const isLast = pages ? (page + 1) === pages : true
 
+    const page = currentPage === 0 ? 1 : currentPage;
     const nextClasses = classNames(
       styles.pageNumber,
       styles.last,
