@@ -40,7 +40,7 @@ module App
     end
 
     def trait_name_scope
-      scope == :group ? @score.product.display_trait_scope : nil
+      scope.to_sym == :group ? @score.product.display_trait_scope : nil
     end
   end
 end
