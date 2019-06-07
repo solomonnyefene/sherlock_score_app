@@ -98,9 +98,10 @@ module Query
       joins = []
       scope_id = user? ? "user_id" : "user_groups.#{scope}_id"
       joins << "LEFT JOIN #{scope}s ON #{scope}s.id = #{scope_id}"
-      joins << trait_join(scope, trait_name, as: "#{scope}_name", trait_scope: trait_name_scope)
+      joins << "LEFT JOIN users ON users.id = user_id" if trait_scope_needs_users?
+      joins << trait_join(trait_name_scope || scope, trait_name, as: "#{scope}_name")
       joins << trait_join(scope, :email, as: :email) if user?
-      joins.join
+      joins.join(' ')
     end
 
     def join_weights
@@ -161,6 +162,10 @@ module Query
 
     def user?
       scope.to_sym == :user
+    end
+
+    def trait_scope_needs_users?
+      scope != trait_name_scope && trait_name_scope.to_sym == :user
     end
   end
 end
