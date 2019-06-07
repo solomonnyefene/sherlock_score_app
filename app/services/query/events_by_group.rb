@@ -98,7 +98,7 @@ module Query
       joins = []
       scope_id = user? ? "user_id" : "user_groups.#{scope}_id"
       joins << "LEFT JOIN #{scope}s ON #{scope}s.id = #{scope_id}"
-      joins << trait_join(scope, trait_name, as: "#{scope}_name")
+      joins << trait_join(scope, trait_name, as: "#{scope}_name", trait_scope: trait_name_scope)
       joins << trait_join(scope, :email, as: :email) if user?
       joins.join
     end
@@ -142,6 +142,10 @@ module Query
 
     def trait_name
       @options[:trait_name] || 'account_name'
+    end
+
+    def trait_name_scope
+      @options[:trait_name_scope] || scope
     end
 
     def where
