@@ -50,10 +50,7 @@ module Query
               WHERE
                 profile_users.profile_id = #{profile_id}
                 AND user_id NOT IN (SELECT user_id FROM user_blacklist)
-                #{unless lookback.negative?
-                    "AND days_since_epoch BETWEEN #{lookback_days_ago}
-                    AND #{today}"
-                  end}
+                #{lookback_filter}
               GROUP BY event_id, user_id
             ) event_counts
               LEFT JOIN (SELECT users.id FROM users) user_list ON user_list.id = user_id
@@ -121,8 +118,18 @@ module Query
       @options[:lookback]&.to_i || 7
     end
 
-    def lookback_days_ago
-      today - lookback
+    def all_time?
+      lookback.negative?
+    end
+
+    def lookback_filter
+      return if all_time?
+
+      if lookback.zero?
+        "AND days_since_epoch = #{today}"
+      else
+        "AND days_since_epoch >= #{today} - #{lookback}"
+      end
     end
 
     def order
