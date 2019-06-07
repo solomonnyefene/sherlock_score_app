@@ -146,7 +146,7 @@ module Query
 
     def where
       clauses = ['weight IS NOT NULL']
-      clauses << "group_id IN (SELECT group_id FROM segment_current_groups WHERE segment_id = #{segment_id} AND profile_id = #{profile_id})" if segment_id&.positive?
+      clauses << "#{scope}_id IN (SELECT #{scope}_id FROM segment_current_#{scope}s WHERE segment_id = #{segment_id} AND profile_id = #{profile_id})" if segment_id&.positive?
       clauses << "(IFNULL(score > 0, FALSE) || last_seen = #{today})" if segment_id&.negative?
       clauses
     end
