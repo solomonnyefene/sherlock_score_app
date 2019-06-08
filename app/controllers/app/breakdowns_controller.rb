@@ -17,10 +17,10 @@ module App
                   )
                   .all
                   .group_by { |event| event["#{scope}_id"] }
+                  .to_a
 
-        @columns = @events.values.each_with_object({}) do |events, hash|
-          events.each { |e| hash[e['name']] = 1 }
-          hash
+        @columns = @events.each_with_object({}) do |events, hash|
+          events.last.each { |e| hash[e['name']] = 1 }
         end.keys
       end
     end

@@ -13,9 +13,9 @@ RSpec.describe 'Breakdowns' do
         .traits(account_name: 'Acme')
         .calculations(score.id, { score: 0.5 })
     end
+    let!(:tracked_user) { fixtures.user('1').group(group).profiles(score.id) }
 
     before do
-      tracked_user = fixtures.user('1').group(group).profiles(score.id)
       fixtures
         .insert(:profile_users, {
           profile_id: score.id, user_id: tracked_user.id
@@ -36,15 +36,15 @@ RSpec.describe 'Breakdowns' do
         it { should have_key :events_by_group }
       end
 
-      describe 'the events_by_group key' do
+      describe 'events_by_group' do
         subject { json[:events_by_group] }
 
         it 'keys by the group name' do
-          expect(subject.keys).to include group.id.to_s.to_sym
+          expect(subject.first).to include group.id
         end
 
         it 'returns an array of events for each group name' do
-          expect(subject[group.id.to_s.to_sym])
+          expect(subject.first.last)
             .to eq [{
               count: 1,
               group_id: group.id,
@@ -60,6 +60,28 @@ RSpec.describe 'Breakdowns' do
 
         it 'returns an Array of all the event names' do
           should eq(['visited site'])
+        end
+      end
+
+      describe 'with scored users' do
+        before do
+          tracked_user.calculations(score.id, { score: 0.6 })
+          another_user = fixtures.user('2').group(group).profiles(score.id)
+          fixtures
+            .insert(:profile_users, {
+              profile_id: score.id, user_id: another_user.id
+            })
+          another_user.calculations(score.id, { score: 0.5 })
+          another_user.events_by_day('visited site': [-1])
+          fixtures.profile(score.id).weights({ login: 1 })
+          another_user.events_by_day('login': [-1])
+          get "/app/scores/#{score.id}/breakdowns?scope=user"
+        end
+
+        subject { json[:events_by_group].first.first }
+
+        it 'keeps the order by score' do
+          should eq tracked_user.id
         end
       end
     end
