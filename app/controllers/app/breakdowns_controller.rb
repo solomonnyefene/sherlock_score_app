@@ -16,7 +16,7 @@ module App
                     trait_name_scope: trait_name_scope
                   )
                   .all
-                  .group_by { |event| event["#{scope}_name"] }
+                  .group_by { |event| event["#{scope}_id"] }
 
         @columns = @events.values.each_with_object({}) do |events, hash|
           events.each { |e| hash[e['name']] = 1 }
