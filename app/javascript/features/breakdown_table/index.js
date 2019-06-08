@@ -32,9 +32,9 @@ const useFetch = url => {
 const mapResults = results => {
   return {
     columns: results.columns,
-    rows: Object.entries(results.events_by_group).map(([name, result]) => ({
-      name,
-      id: (result[0].group_id || result[0].user_id),
+    rows: Object.entries(results.events_by_group).map(([id, result]) => ({
+      id,
+      name: (result[0].group_name || result[0].user_name),
       email: result[0].email,
       result
     }))

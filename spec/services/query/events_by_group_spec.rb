@@ -186,4 +186,28 @@ RSpec.describe Query::EventsByGroup do
       end
     end
   end
+
+  describe 'when the same event is triggered by 2 users in the same group' do
+    let!(:another_user) { fixtures.user('2') }
+    let!(:group) { fixtures.group('acme').traits(account_name: 'Acme') }
+    let!(:user) { fixtures.user('1') }
+
+    before do
+      user.group(group)
+      fixtures.insert(:profile_users, { profile_id: profile.id, user_id: user.id })
+      user.events_by_day(visited_site: [-1, -3, -5])
+
+      another_user.group(group)
+      fixtures.insert(:profile_users, { profile_id: profile.id, user_id: another_user.id })
+      another_user.events_by_day(visited_site: [-1, -3])
+    end
+
+    subject do
+      factory.events_by_group(profile_id: profile.id).first
+    end
+
+    it 'sums the event count' do
+      should match(a_hash_including("count" => 5))
+    end
+  end
 end

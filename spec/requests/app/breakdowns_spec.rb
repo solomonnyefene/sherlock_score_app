@@ -40,11 +40,11 @@ RSpec.describe 'Breakdowns' do
         subject { json[:events_by_group] }
 
         it 'keys by the group name' do
-          expect(subject.keys).to include :Acme
+          expect(subject.keys).to include group.id.to_s.to_sym
         end
 
         it 'returns an array of events for each group name' do
-          expect(subject[:Acme])
+          expect(subject[group.id.to_s.to_sym])
             .to eq [{
               count: 1,
               group_id: group.id,

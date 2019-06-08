@@ -39,7 +39,9 @@ module Query
           FROM (
             SELECT
               event_weights.*,
-              event_counts.*,
+              event_id,
+              count,
+              user_groups.user_id,
               #{scope}_calculations.*
               #{', user_groups.group_id' if group?}
               #{', email.value AS email' if user?}
@@ -67,7 +69,6 @@ module Query
             #{scope}_id,
             #{scope}_name,
             event_id,
-            count,
             last_seen,
             score,
             weight
