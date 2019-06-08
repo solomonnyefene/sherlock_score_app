@@ -164,6 +164,25 @@ RSpec.describe Query::EventsByGroup do
       end
     end
 
+    describe 'with scored users' do
+      before do
+        fixtures.insert(:profile_users, { profile_id: profile.id, user_id: user.id })
+        user.calculations(profile, { score: 0.6 })
+        another_user.calculations(profile, { score: 0.5 })
+      end
+
+      subject do
+        factory
+          .events_by_group(profile_id: profile.id, scope: 'user')
+          .all
+      end
+
+      it 'returns them ordered by score' do
+        expect(subject.first['user_id']).to eq user.id
+        expect(subject.last['user_id']).to eq another_user.id
+      end
+    end
+
     describe 'using -1 to represent the active segment' do
       before do
         fixtures.insert(:profile_users, { profile_id: profile.id, user_id: user.id })
