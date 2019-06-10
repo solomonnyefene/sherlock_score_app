@@ -1,10 +1,9 @@
-import { library } from '@fortawesome/fontawesome-svg-core';
-
-//import { } from '@fortawesome/pro-light-svg-icons';
+import { library } from "@fortawesome/fontawesome-svg-core";
 
 import {
-  faAngleRight as faRegularAngleRight, faPauseCircle
-} from '@fortawesome/pro-regular-svg-icons';
+  faAngleRight as faRegularAngleRight,
+  faPauseCircle
+} from "@fortawesome/pro-regular-svg-icons";
 
 import {
   faBuilding,
@@ -31,10 +30,10 @@ import {
   faChevronDown,
   faTimes,
   faExclamation,
-  faTimesCircle,
-} from '@fortawesome/pro-solid-svg-icons';
+  faTimesCircle
+} from "@fortawesome/pro-solid-svg-icons";
 
-import { faSlack } from '@fortawesome/free-brands-svg-icons';
+import { faSlack } from "@fortawesome/free-brands-svg-icons";
 
 library.add(
   faBuilding,
@@ -60,7 +59,7 @@ library.add(
   faAdjust,
   faCheck,
   faDoorOpen,
-  faChevronDown,
+  faChevronDown
 );
 
 export {
@@ -91,5 +90,5 @@ export {
   faChevronDown,
   faTimes,
   faExclamation,
-  faTimesCircle,
+  faTimesCircle
 };
