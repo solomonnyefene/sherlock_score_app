@@ -23,6 +23,13 @@ module App
           events.last.each { |e| hash[e['name']] = 1 }
         end.keys
       end
+
+      respond_to do |format|
+        format.json
+        format.csv do
+          send_data EventBreakdownReport.to_csv(@events), filename: 'breakdown.csv'
+        end
+      end
     end
 
     private
