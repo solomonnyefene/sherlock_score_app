@@ -1,30 +1,23 @@
-import React from 'react'
-import ReactDOM from 'react-dom'
-import { BrowserRouter } from 'react-router-dom';
-import App from 'start_up/App';
-import AppProvider from 'start_up/AppProvider';
-import ScrollToTop from 'start_up/ScrollToTop';
-import Product from 'models/product'
+import React from "react";
+import ReactDOM from "react-dom";
+import { BrowserRouter } from "react-router-dom";
 
-/*
-persistCache({
-  cache,
-  storage: window.localStorage,
-});
-*/
+import App from "start_up/App";
+import AppProvider from "start_up/AppProvider";
+import ScrollToTop from "start_up/ScrollToTop";
+import Product from "models/product";
 
-document.addEventListener('DOMContentLoaded', () => {
-  const timezonesJSON = window.timezones || [];
-  const productJSON = window.Score.product || {};
-  const userJSON = window.Score.user || {};
+document.addEventListener("DOMContentLoaded", () => {
+  const DSN = `${process.env.SENTRY_FRONTEND_KEY || ""}`;
   const accountJSON = window.Score.account || {};
-  const scoresJSON = window.Score.scores || [];
-  const subscriptionJSON = window.Score.subscription || {};
-  const stripeApiKey = window.Score.stripeApiKey || '';
-  const product = new Product(productJSON);
+  const hasData = window.Score.has_data || false;
   const lastExport = window.Score.lastExport;
-  const has_data = window.Score.has_data || false;
-  const DSN = `${process.env.SENTRY_FRONTEND_KEY || ''}`;
+  const product = new Product(window.Score.product || {});
+  const scoresJSON = window.Score.scores || [];
+  const stripeApiKey = window.Score.stripeApiKey || "";
+  const subscriptionJSON = window.Score.subscription || {};
+  const timezonesJSON = window.timezones || [];
+  const userJSON = window.Score.user || {};
 
   if (window.Raven && DSN) {
     window.Raven.config(DSN).install();
@@ -32,27 +25,27 @@ document.addEventListener('DOMContentLoaded', () => {
 
   ReactDOM.render(
     <AppProvider
-      stripeApiKey={stripeApiKey}
-      product={product}
-      user={userJSON}
       account={accountJSON}
+      product={product}
+      stripeApiKey={stripeApiKey}
       subscription={subscriptionJSON}
+      user={userJSON}
     >
       <BrowserRouter>
         <ScrollToTop>
           <App
-            product={product}
-            user={userJSON}
             account={accountJSON}
-            subscription={subscriptionJSON}
+            has_data={hasData}
             lastExport={lastExport}
-            has_data={has_data}
-            scores={scoresJSON || []}
+            product={product}
+            scores={scoresJSON}
+            subscription={subscriptionJSON}
             timezones={timezonesJSON}
+            user={userJSON}
           />
         </ScrollToTop>
       </BrowserRouter>
     </AppProvider>,
-    document.getElementById('app-root')
+    document.getElementById("app-root")
   );
 });
