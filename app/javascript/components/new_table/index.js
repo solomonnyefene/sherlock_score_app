@@ -1,31 +1,32 @@
+import PropTypes from 'prop-types'
 import React, { Fragment } from 'react'
 import ReactTable from 'react-table'
 import ReactTooltip from 'react-tooltip'
-import PropTypes from 'prop-types'
 import classNames from 'classnames'
-import noop from 'lodash/noop'
 import filter from 'lodash/filter'
+import noop from 'lodash/noop'
 
+import ColumnSelector from 'components/new_table/components/column_selector'
 import Paginator from 'components/new_table/components/paginator'
 import styles from './index.scss'
-import ColumnSelector from 'components/new_table/components/column_selector'
 
 export default class Table extends React.Component {
   static propTypes = {
-    data: PropTypes.array,
-    total: PropTypes.number,
-    columns: PropTypes.array,
-    sortable: PropTypes.bool,
-    fixedColumn: PropTypes.bool,
-    selectColumns: PropTypes.bool,
-    onChangeColumnSelection: PropTypes.func,
     columnSelectionHeader: PropTypes.string,
-    exportTable: PropTypes.func
+    columns: PropTypes.array,
+    data: PropTypes.array,
+    exportTable: PropTypes.func,
+    fixedColumn: PropTypes.bool,
+    header: PropTypes.func,
+    onChangeColumnSelection: PropTypes.func,
+    selectColumns: PropTypes.bool,
+    sortable: PropTypes.bool,
+    total: PropTypes.number
   }
 
   static defaultProps = {
-    sortable: true,
-    onChangeColumnSelection: noop
+    onChangeColumnSelection: noop,
+    sortable: true
   }
 
   state = {
@@ -159,7 +160,7 @@ export default class Table extends React.Component {
   }
 
   render() {
-    const { data, total, loading, noDataText, exportTable, title } = this.props
+    const { data, header, total, loading, noDataText, exportTable, title } = this.props
 
     const empty = !loading && !data.length
     const hideNoData = noDataText === null
@@ -193,6 +194,7 @@ export default class Table extends React.Component {
                 )}
             </div>
           )}
+          {header && header()}
           {this.renderColumnSelector()}
         </div>
         <ReactTable
