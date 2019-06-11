@@ -2,51 +2,70 @@
 
 .container {
   background: $contentBackground;
-  border: 1px solid $borderColor;
   border-radius: 5px;
+  border: 1px solid $borderColor;
   min-height: 300px;
 }
 
-.header {
-  border-bottom: 1px solid $borderColor;
-  padding: 20px 25px;
+.exportButton {
+  background: $white;
+  border-radius: 1px;
+  border: 1px solid $borderColor;
+  color: $grayMidnight;
+  cursor: pointer;
+  display: flex;
+  font-family: 'Proxima Nova', 'Lato', sans-serif;
+  font-size: .7rem;
+  margin-left: 20px;
+  padding: 8px 15px;
+
+  &:hover {
+    background: $black05;
+  }
+}
+
+.headerContainer {
+  display: flex;
+  flex-grow: 3;
+  justify-content: space-between;
 }
 
 .tableTitle {
   display: flex;
   padding: 22px 0 22px 34px;
+
   h5 {
     flex: 1;
 
     i {
-      font-weight: normal;
-      font-style: normal;
       color: $lightTextColor;
       font-size: 14px;
-      vertical-align: inherit;
+      font-style: normal;
+      font-weight: normal;
       margin-left: 10px;
+      vertical-align: inherit;
     }
   }
 }
 
 .tableBody {
   & > table {
-    width: 100%;
     text-align: left;
+    width: 100%;
 
     & > thead {
-      width: 100%;
-      border-top: 1px solid $borderColor;
-      border-bottom: 1px solid $borderColor;
       background: $contrastBackground;
+      border-bottom: 1px solid $borderColor;
+      border-top: 1px solid $borderColor;
+      width: 100%;
 
       & > tr > th {
-        text-transform: uppercase;
+        border-bottom: 0;
         color: $lightTextColor;
         font-size: 12px;
-        border-bottom: 0;
         height: 40px;
         line-height: 40px;
+        text-transform: uppercase;
       }
     }
 
@@ -59,13 +78,7 @@
   }
 }
 
-.selectContainer {
-  position: absolute;
-  right: 50px;
-  margin-top: 18px;
-
-  & select {
-    color: $darkTextColor;
-    font-size: 12px;
-  }
+.selectContainer select {
+  color: $darkTextColor;
+  font-size: 12px;
 }

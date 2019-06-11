@@ -27,7 +27,7 @@ module App
       respond_to do |format|
         format.json
         format.csv do
-          send_data EventBreakdownReport.to_csv(@events), filename: 'breakdown.csv'
+          send_data Report::EventBreakdownReport.to_csv(@events), filename: 'breakdown.csv'
         end
       end
     end

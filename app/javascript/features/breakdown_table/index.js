@@ -34,7 +34,7 @@ const mapResults = results => {
     columns: results.columns,
     rows: results.events_by_group.map(([id, result]) => ({
       id,
-      name: (result[0].group_name || result[0].user_name),
+      name: result[0].group_name || result[0].user_name,
       email: result[0].email,
       result
     }))
@@ -51,27 +51,37 @@ export const BreakdownTable = ({ scope = "user", scoreId, segmentId }) => {
 
   const columns = getColumns({ data: data.columns, scope });
   return (
-    <div>
-      <div className={styles.selectContainer}>
-        <Select
-          options={LOOKBACK_OPTIONS}
-          value={lookback}
-          onChange={value => setLookback(value.key)}
-        />
-      </div>
-      <Table
-        columns={columns}
-        data={data.rows}
-        fixedColumn
-        minRows={1}
-        pageSize={50}
-        showPagination
-        title="Event Breakdown"
-        total={data.rows.length}
-      />
-    </div>
+    <Table
+      columns={columns}
+      data={data.rows}
+      fixedColumn
+      header={header({ lookback, setLookback, url })}
+      minRows={1}
+      pageSize={50}
+      showPagination
+      title="Event Breakdown"
+      total={data.rows.length}
+    />
   );
 };
+
+const header = ({ lookback, setLookback, url }) => () => (
+  <div className={styles.headerContainer}>
+    <a
+      className={styles.exportButton}
+      href={url.replace(/breakdowns/, "breakdowns.csv")}
+    >
+      Export
+    </a>
+    <div className={styles.selectContainer}>
+      <Select
+        options={LOOKBACK_OPTIONS}
+        value={lookback}
+        onChange={value => setLookback(value.key)}
+      />
+    </div>
+  </div>
+);
 
 const LOOKBACK_OPTIONS = [
   { name: "Today", key: 0 },
