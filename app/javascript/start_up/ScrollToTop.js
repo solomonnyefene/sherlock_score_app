@@ -1,9 +1,9 @@
-import React, { Component } from 'react';
-import { withRouter } from 'react-router-dom';
+import React, { Component } from "react";
+import { withRouter } from "react-router-dom";
 
 @withRouter
 class ScrollToTop extends Component {
-  componentDidUpdate (prevProps) {
+  componentDidUpdate(prevProps) {
     const { location } = this.props;
 
     if (location !== prevProps.location) {
@@ -11,7 +11,7 @@ class ScrollToTop extends Component {
     }
   }
 
-  render () {
+  render() {
     const { children } = this.props;
 
     return children;

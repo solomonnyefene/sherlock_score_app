@@ -1,26 +1,31 @@
-import PropTypes from 'prop-types';
-import React, { Component } from 'react';
-import { observer, PropTypes as MobxTypes, } from 'mobx-react';
-import { Route, Switch, Redirect, withRouter } from 'react-router-dom';
-import Dashboard from 'features/dashboard/containers/dashboard';
-import Users from 'features/users/containers/index';
-import UserDetails from 'features/users/containers/show/details';
-import Accounts from 'features/accounts/containers/index';
-import AccountDetails from 'features/accounts/containers/show/details';
-import Alerts from 'features/alerts/containers/index';
-import AlertDetails from 'features/alerts/containers/show/details';
-import Activation from 'features/activation/containers/index';
-import Activity from 'features/activity/containers/index';
-import ActivityDetails from 'features/activity/containers/show/index';
-import NewScore from 'features/score/containers/new';
-import EditScore from 'features/score/containers/edit';
-import Settings from 'settings';
-import MyAccount from 'my_account';
-import { Destinations, ConnectDestination, ConfigureDestination } from 'routes/destinations';
-import { injectStores } from 'lib/stores';
+import PropTypes from "prop-types";
+import React, { Component } from "react";
+import { Route, Switch, Redirect, withRouter } from "react-router-dom";
+import { observer, PropTypes as MobxTypes } from "mobx-react";
+
+import AccountDetails from "features/accounts/containers/show/details";
+import Accounts from "features/accounts/containers/index";
+import Activation from "features/activation/containers/index";
+import Activity from "features/activity/containers/index";
+import ActivityDetails from "features/activity/containers/show/index";
+import AlertDetails from "features/alerts/containers/show/details";
+import Alerts from "features/alerts/containers/index";
+import {
+  ConfigureDestination,
+  ConnectDestination,
+  Destinations
+} from "routes/destinations";
+import Dashboard from "features/dashboard/containers/dashboard";
+import EditScore from "features/score/containers/edit";
+import MyAccount from "my_account";
+import NewScore from "features/score/containers/new";
+import Settings from "settings";
+import UserDetails from "features/users/containers/show/details";
+import Users from "features/users/containers/index";
+import { injectStores } from "lib/stores";
 
 const stores = {
-  scoresStore: 'scoresStore',
+  scoresStore: "scoresStore"
 };
 
 @withRouter
@@ -29,13 +34,18 @@ const stores = {
 class Router extends Component {
   static propTypes = {
     product: PropTypes.object,
-    scoresStore: MobxTypes.observableObject.isRequired,
+    scoresStore: MobxTypes.observableObject.isRequired
   };
 
-  render () {
-    const { product, scoresStore } = this.props; // TODO: pull product from store
+  render() {
+    const {
+      product,
+      scoresStore: {
+        currentScoreId: scoreId,
+        currentScore: { lookback }
+      }
+    } = this.props; // TODO: pull product from store
     const routeProps = { product };
-    const scoreId = scoresStore.currentScoreId;
 
     // TODO: Group routes
     return (
@@ -49,16 +59,10 @@ class Router extends Component {
           exact
           path="/scores/:id/edit"
           render={props => (
-            <EditScore
-              id={props.match.params.id}
-              product={product}
-            />
+            <EditScore id={props.match.params.id} product={product} />
           )}
         />
-        <Redirect
-          from='/dashboard'
-          to={`/scores/${scoresStore.currentScoreId}/dashboard`}
-        />
+        <Redirect from="/dashboard" to={`/scores/${scoreId}/dashboard`} />
         <Route
           exact
           path="/scores/:id/dashboard"
@@ -72,12 +76,7 @@ class Router extends Component {
         <Route
           exact
           path="/scores/:id/users/activation"
-          render={() => (
-            <Activation
-              scope="user"
-              {...routeProps}
-            />
-          )}
+          render={() => <Activation scope="user" {...routeProps} />}
         />
         <Route
           exact
@@ -99,12 +98,7 @@ class Router extends Component {
         <Route
           exact
           path="/scores/:id/accounts/activation"
-          render={() => (
-            <Activation
-              scope="group"
-              {...routeProps}
-            />
-          )}
+          render={() => <Activation scope="group" {...routeProps} />}
         />
         <Route
           exact
@@ -130,7 +124,7 @@ class Router extends Component {
             <ActivityDetails
               id={props.match.params.id}
               product={product}
-              lookback={scoresStore.currentScore.lookback}
+              lookback={lookback}
             />
           )}
         />
@@ -149,11 +143,7 @@ class Router extends Component {
           path="/scores/:id/destinations/:provider/configure"
           render={props => <ConfigureDestination {...props} {...routeProps} />}
         />
-        <Route
-          exact
-          path="/alerts"
-          render={() => <Alerts {...routeProps} />}
-        />
+        <Route exact path="/alerts" render={() => <Alerts {...routeProps} />} />
         <Route
           path="/alerts/:id"
           render={props => (
@@ -185,7 +175,7 @@ class Router extends Component {
           component={() => <MyAccount product={product} />}
         />
         {/* TODO: Make page */}
-        <Route path="*" component={()=> <div>Page not found</div>} />
+        <Route path="*" component={() => <div>Page not found</div>} />
       </Switch>
     );
   }
