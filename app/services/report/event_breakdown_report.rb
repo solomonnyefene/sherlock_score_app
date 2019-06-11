@@ -13,18 +13,19 @@ module Report
     #
     # Examples
     #
-    #   EventBreakdownReport.to_csv(events)
+    #   EventBreakdownReport.to_csv(event: events)
     #   # => "user_id,user_name,sign_up\n1,Jane,1"
     #
     # Returns the same data as a CSV String
     def self.to_csv(events)
-      headers = _event_headers(events)
+      scope = _scope(events&.first&.last&.first)
+      headers = _event_headers(events: events, scope: scope)
       CSV.generate do |csv|
         csv << headers
         events.each do |row|
           event_row = Array.new(headers.length, 0)
-          event_row[0] = row.last[0]['user_id']
-          event_row[1] = row.last[0]['user_name']
+          event_row[0] = row.last[0]["#{scope}_id"]
+          event_row[1] = row.last[0]["#{scope}_name"]
           row.last.each do |event|
             index = headers.find_index(event['name'])
             event_row[index] = event['count']
@@ -34,8 +35,14 @@ module Report
       end
     end
 
-    def self._event_headers(events)
-      default = ['user_id', 'user_name']
+    def self._scope(event)
+      return 'user' unless event
+      event.key?('user_id') ? 'user' : 'group'
+    end
+
+    def self._event_headers(events:, scope: 'user')
+      return [] unless events.any?
+      default = ["#{scope}_id", "#{scope}_name"]
       event_names = events.each_with_object({}) do |group, hash|
         group.last.each { |event| hash[event['name']] = 1 }
       end.keys
