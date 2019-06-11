@@ -13,7 +13,7 @@ module Report
     #
     # Examples
     #
-    #   EventBreakdownReport.to_csv(event: events)
+    #   EventBreakdownReport.to_csv(events)
     #   # => "user_id,user_name,sign_up\n1,Jane,1"
     #
     # Returns the same data as a CSV String
