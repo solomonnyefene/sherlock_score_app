@@ -1,0 +1,21 @@
+.container {
+  position: relative;
+  width: 100%;
+
+  .number {
+    width: 35px;
+    display: inline-block;
+    text-align: right;
+    vertical-align: middle;
+  }
+
+  .donut {
+    display: inline-block;
+    vertical-align: middle;
+    line-height: 1;
+
+    text {
+      display: none;
+    }
+  }
+}
