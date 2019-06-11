@@ -7,7 +7,7 @@ RSpec.describe Report::EventBreakdownReport do
     subject { described_class.to_csv(events) }
 
     it 'returns a CSV formatted String' do
-      is_expected.to eq "user_id,user_name\n"
+      is_expected.to eq "\n"
     end
 
     describe 'with events grouped by user' do
@@ -76,6 +76,21 @@ RSpec.describe Report::EventBreakdownReport do
           user_id,user_name,sign_up,visited_site
           1,Test,3,0
           2,Another,0,4
+        CSV
+      end
+    end
+
+    describe 'with events grouped by group' do
+      let(:events) do
+        [
+          [1, [{ 'group_name' => 'Test', 'group_id' => 1, 'name' => 'sign_up', 'count' => 5 }]]
+        ]
+      end
+
+      it 'returns a correctly CSV formatted String' do
+        is_expected.to eq <<~CSV
+          group_id,group_name,sign_up
+          1,Test,5
         CSV
       end
     end
