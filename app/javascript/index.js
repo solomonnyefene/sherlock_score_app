@@ -35,7 +35,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <ScrollToTop>
           <App
             account={accountJSON}
-            has_data={hasData}
+            hasData={hasData}
             lastExport={lastExport}
             product={product}
             scores={scoresJSON}
