@@ -1,16 +1,16 @@
-import React from 'react'
-import classnames from 'classnames'
-import MaterialIcon from 'material-icons-react'
-import styles from './success.scss'
+import classnames from "classnames";
+import MaterialIcon from "material-icons-react";
+import React from "react";
+
+import styles from "./success.scss";
 
 const Success = ({ message, className }) => (
-  <div className={ classnames(styles.success, className) }>
-    <span className={ styles.icon }>
+  <div className={classnames(styles.success, className)}>
+    <span className={styles.icon}>
       <MaterialIcon icon="check_circle" size={20} />
     </span>
-    <span>{ message }</span>
+    <span>{message}</span>
   </div>
-)
+);
 
-
-export default Success
+export default Success;
