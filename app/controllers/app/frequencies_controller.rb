@@ -8,7 +8,8 @@ module App
         @over_time = query.frequency_over_time(
           group_id: params[:account_id],
           profile_id: @score.id,
-          lookback: lookback
+          lookback: lookback,
+          user_id: params[:user_id]
         ).all
         @change = query.frequency_change(
           group_id: params[:account_id],

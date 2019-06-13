@@ -89,6 +89,7 @@ Rails.application.routes.draw do
 
       resources :users, only: %i[index show] do
         resources :events, only: %i[index show]
+        resource :frequencies, only: :show
 
         member do
           get :insights
