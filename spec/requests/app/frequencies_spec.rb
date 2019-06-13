@@ -82,27 +82,39 @@ RSpec.describe 'scores/frequencies' do
           expect(json[:lookback]).to eq 8
         end
       end
+    end
+  end
 
-      describe 'when passing a group_id as a URI param' do
-        before do
-          another_tracked_user.events_by_day(visited_site: [0, -1])
-          get "#{url}?group_id=#{group.id}"
-        end
+  describe '/app/scores/{id}/users/{user_id}/frequencies' do
+    let(:another_tracked_user) do
+      fixtures.user('2').traits(email: 'user2@example.com').group('another-group')
+    end
+    let(:tracked_user) { fixtures.user('1').traits(email: 'user1@example.com').group(group) }
+    let(:url) { "/app/scores/#{score.id}/users/#{another_tracked_user.id}/frequencies" }
 
-        it 'returns the correct frequency for that group' do
-          expect(json[:frequency]).to eq 1
-        end
+    before do
+      fixtures.insert(:profile_users, { profile_id: score.id, user_id: tracked_user.id })
+      tracked_user.events_by_day(signed_up: [0])
+
+      fixtures.insert(:profile_users, { profile_id: score.id, user_id: another_tracked_user.id })
+      another_tracked_user.events_by_day(visited_site: [0])
+    end
+
+    describe 'when signed in' do
+      before do
+        tracked_user.events_by_day(signed_up: [-1])
+        sign_in(user)
+        get url
       end
 
-      describe 'when passing a user_id as a URI param' do
-        before do
-          tracked_user.events_by_day(signed_up: [-1])
-          get "#{url}?user_id=#{another_tracked_user.id}"
-        end
+      it 'returns the correct frequency for that user' do
+        expect(json[:frequency]).to eq 1
+      end
 
-        it 'returns the correct frequency for that user' do
-          expect(json[:frequency]).to eq 1
-        end
+      it 'returns data for that user' do
+        expect(json[:over_time]).to eq [
+          { days_ago: 0, count: 1, emails: 'user2@example.com' }
+        ]
       end
     end
   end
