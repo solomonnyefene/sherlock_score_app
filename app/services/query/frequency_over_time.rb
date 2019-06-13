@@ -4,6 +4,7 @@ module Query
 
     def defaults
       {
+        group_id: nil,
         lookback: 7,
         profile_id: nil
       }
@@ -31,6 +32,7 @@ module Query
     def events_by_user
       @args << profile_id
       @args << lookback
+      @args << group_id if group_id?
       %[(
         SELECT
           days_since_epoch,
@@ -44,11 +46,20 @@ module Query
           AND user_id NOT IN (#{blacklisted_users})
           AND (group_id IS NULL OR group_id NOT IN (#{blacklisted_groups}))
           AND days_since_epoch >= #{today} - ?
+          #{'AND group_id = ?' if group_id?}
       ) events_by_user]
     end
 
     def group
       ['days_ago']
+    end
+
+    def group_id
+      @options[:group_id]
+    end
+
+    def group_id?
+      group_id.present?
     end
 
     def lookback

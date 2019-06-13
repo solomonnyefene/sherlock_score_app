@@ -1,9 +1,9 @@
 require 'rails_helper'
 
 RSpec.describe Query::FrequencyOverTime do
+  let(:another_user) { fixtures.user(2).traits(email: 'test2@example.com') }
   let(:profile) { fixtures.profile(1) }
   let(:user) { fixtures.user(1).traits(email: 'test1@example.com') }
-  let(:another_user) { fixtures.user(2).traits(email: 'test2@example.com') }
 
   subject do
     factory.frequency_over_time(
@@ -66,6 +66,33 @@ RSpec.describe Query::FrequencyOverTime do
           "count" => 1,
           "emails" => 'test2@example.com'
         }
+      ]
+    end
+  end
+
+  describe 'with two users associated with different groups completing the same event' do
+    let(:group) { fixtures.group('acme') }
+
+    before do
+      user.group(group)
+      another_user.group('another-group')
+      fixtures.insert(:profile_users, { profile_id: profile.id, user_id: user.id })
+      user.events_by_day(visited_site: [-1])
+      fixtures.insert(:profile_users, { profile_id: profile.id, user_id: another_user.id })
+      another_user.events_by_day(visited_site: [-1])
+    end
+
+    subject do
+      factory.frequency_over_time(
+        group_id: group.id,
+        lookback: 7,
+        profile_id: profile.id
+      ).all
+    end
+
+    it 'returns only the matching users' do
+      is_expected.to eq [
+        { "days_ago" => 1, "count" => 1, "emails" => "test1@example.com" }
       ]
     end
   end
