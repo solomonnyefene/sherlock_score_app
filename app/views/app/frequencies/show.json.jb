@@ -1,0 +1,6 @@
+{
+  change: 14,
+  frequency: @frequency,
+  lookback: @score.lookback,
+  over_time: @over_time
+}
