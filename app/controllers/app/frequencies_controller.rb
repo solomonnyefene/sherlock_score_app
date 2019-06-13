@@ -10,7 +10,10 @@ module App
           profile_id: @score.id,
           lookback: lookback
         ).all
-        @frequency = @over_time.size
+        @change = query.frequency_change(
+          profile_id: @score.id,
+          lookback: lookback
+        ).first
       end
     end
 

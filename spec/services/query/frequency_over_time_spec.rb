@@ -19,7 +19,7 @@ RSpec.describe Query::FrequencyOverTime do
   describe 'with a single event in the score lookback period' do
     before do
       fixtures.insert(:profile_users, { profile_id: profile.id, user_id: user.id })
-      user.events_by_day(visited_site: [-1, -7])
+      user.events_by_day(visited_site: [-1])
     end
 
     it 'returns the count per day, along with a list of emails' do
