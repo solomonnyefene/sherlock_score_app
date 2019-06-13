@@ -1,8 +1,9 @@
 require 'rails_helper'
 
 RSpec.describe Query::FrequencyChange do
+  let(:default_params) { { lookback: 7, profile_id: profile.id } }
+  let(:params) { default_params }
   let(:profile) { fixtures.profile(1) }
-  let(:params) { { lookback: 7, profile_id: profile.id } }
 
   subject { factory.frequency_change(params).first }
 
@@ -24,6 +25,26 @@ RSpec.describe Query::FrequencyChange do
 
     it 'returns the change in activity as -50' do
       is_expected.to match(a_hash_including("changed" => -50))
+    end
+  end
+
+  describe 'with two users associated with different groups completing the same event' do
+    let(:another_user) { fixtures.user(2).group('another-group') }
+    let(:group) { fixtures.group('acme') }
+    let(:params) { default_params.merge(group_id: group.id) }
+    let(:user) { fixtures.user(1).group(group) }
+
+    before do
+      fixtures.insert(:profile_users, { profile_id: profile.id, user_id: user.id })
+      user.events_by_day(visited_site: [-1])
+      fixtures.insert(:profile_users, { profile_id: profile.id, user_id: another_user.id })
+      another_user.events_by_day(visited_site: [-1])
+    end
+
+    it 'only counts the matching user' do
+      is_expected.to eq(
+        { "days_active" => 1, "previous_days_active" => 0, "changed" => 0.0 }
+      )
     end
   end
 end

@@ -39,6 +39,7 @@ module Query
       @args << profile_id
       @args << from
       @args << to
+      @args << group_id if group_id?
       %[(
         SELECT
           COUNT(DISTINCT #{today} - days_since_epoch) days_active,
@@ -52,8 +53,17 @@ module Query
             AND group_id IS NULL OR group_id NOT IN (#{blacklisted_groups})
           )
           AND days_since_epoch BETWEEN ? AND ?
+          #{'AND group_id = ?' if group_id?}
         GROUP BY profile_id
       ) #{name}]
+    end
+
+    def group_id?
+      group_id.present?
+    end
+
+    def group_id
+      @options[:group_id]
     end
 
     def lookback
