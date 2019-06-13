@@ -21,7 +21,7 @@ RSpec.describe 'scores/frequencies' do
 
     before do
       fixtures.insert(:profile_users, { profile_id: score.id, user_id: tracked_user.id })
-      tracked_user.events_by_day(signed_up: [0, -7])
+      tracked_user.events_by_day(signed_up: [0, -7, -8])
 
       fixtures.insert(:profile_users, { profile_id: score.id, user_id: another_tracked_user.id })
       another_tracked_user.events_by_day(visited_site: [0])
@@ -65,7 +65,7 @@ RSpec.describe 'scores/frequencies' do
       describe '->changed' do
         subject { json[:changed] }
 
-        it { should eq 0 }
+        it { should eq(-50) }
       end
 
       describe 'when passing a lookback value as a URI param' do
