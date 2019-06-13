@@ -41,10 +41,43 @@ RSpec.describe Query::FrequencyChange do
       another_user.events_by_day(visited_site: [-1])
     end
 
-    it 'only counts the matching user' do
+    it 'only counts the matching group' do
       is_expected.to eq(
         { "days_active" => 1, "previous_days_active" => 0, "changed" => 0.0 }
       )
+    end
+  end
+
+  describe 'with two users associated with the same group completing the same event' do
+    let(:another_user) { fixtures.user(2).group(group) }
+    let(:group) { fixtures.group('acme') }
+    let(:user) { fixtures.user(1).group(group) }
+
+    before do
+      fixtures.insert(:profile_users, { profile_id: profile.id, user_id: user.id })
+      user.events_by_day(visited_site: [-1])
+      fixtures.insert(:profile_users, { profile_id: profile.id, user_id: another_user.id })
+      another_user.events_by_day(visited_site: [-2])
+    end
+
+    describe 'filtering by user_id' do
+      let(:params) { default_params.merge(user_id: user.id) }
+
+      it 'only counts the matching user' do
+        is_expected.to eq(
+          { "days_active" => 1, "previous_days_active" => 0, "changed" => 0.0 }
+        )
+      end
+    end
+
+    describe 'filtering by group and user' do
+      let(:params) { default_params.merge(group_id: 'random', user_id: user.id) }
+
+      it 'ignores the group and only counts the matching user' do
+        is_expected.to eq(
+          { "days_active" => 1, "previous_days_active" => 0, "changed" => 0.0 }
+        )
+      end
     end
   end
 end
