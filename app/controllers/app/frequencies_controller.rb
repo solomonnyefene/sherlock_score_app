@@ -8,10 +8,18 @@ module App
         @over_time = query.frequency_over_time(
           group_id: params[:account_id],
           profile_id: @score.id,
-          lookback: @score.lookback
+          lookback: lookback
         ).all
         @frequency = @over_time.size
       end
+    end
+
+    helper_method :lookback
+
+    private
+
+    def lookback
+      params[:lookback]&.to_i || @score.lookback
     end
   end
 end
