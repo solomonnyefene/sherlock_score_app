@@ -13,20 +13,24 @@ RSpec.describe 'scores/frequencies' do
   let(:user) { create(:user, :registered) }
 
   describe '/app/scores/{id}/accounts/{account_id}/frequencies' do
-    before do
-      tracked_user = fixtures.user('1').traits(email: 'user1@example.com').group(group)
-      fixtures.insert(:profile_users, { profile_id: score.id, user_id: tracked_user.id })
-      tracked_user.events_by_day(signed_up: [0])
+    let(:another_tracked_user) do
+      fixtures.user('2').traits(email: 'user2@example.com').group('another-group')
+    end
+    let(:tracked_user) { fixtures.user('1').traits(email: 'user1@example.com').group(group) }
+    let(:url) { "/app/scores/#{score.id}/accounts/#{group.id}/frequencies" }
 
-      tracked_user = fixtures.user('2').traits(email: 'user2@example.com').group('another-group')
+    before do
       fixtures.insert(:profile_users, { profile_id: score.id, user_id: tracked_user.id })
-      tracked_user.events_by_day(visited_site: [0])
+      tracked_user.events_by_day(signed_up: [0, -7])
+
+      fixtures.insert(:profile_users, { profile_id: score.id, user_id: another_tracked_user.id })
+      another_tracked_user.events_by_day(visited_site: [0])
     end
 
     describe 'when signed in' do
       before do
         sign_in(user)
-        get "/app/scores/#{score.id}/accounts/#{group.id}/frequencies"
+        get url
       end
 
       describe 'the returned JSON' do
@@ -56,6 +60,23 @@ RSpec.describe 'scores/frequencies' do
         subject { json[:lookback] }
 
         it { should eq score.lookback }
+      end
+
+      describe 'when passing a lookback value as a URI param' do
+        before do
+          get "#{url}?lookback=8"
+        end
+
+        it 'returns data within that period' do
+          expect(json[:over_time]).to eq [
+            { days_ago: 0, count: 1, emails: 'user1@example.com' },
+            { days_ago: 7, count: 1, emails: 'user1@example.com' }
+          ]
+        end
+
+        it 'returns the provided lookback value' do
+          expect(json[:lookback]).to eq 8
+        end
       end
     end
   end
