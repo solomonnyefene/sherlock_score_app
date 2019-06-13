@@ -13,7 +13,8 @@ module App
         @change = query.frequency_change(
           group_id: params[:account_id],
           profile_id: @score.id,
-          lookback: lookback
+          lookback: lookback,
+          user_id: params[:user_id]
         ).first
       end
     end

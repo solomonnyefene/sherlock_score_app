@@ -6,7 +6,8 @@ module Query
       {
         group_id: nil,
         lookback: 7,
-        profile_id: nil
+        profile_id: nil,
+        user_id: nil
       }
     end
 
@@ -40,6 +41,7 @@ module Query
       @args << from
       @args << to
       @args << group_id if group_id?
+      @args << user_id if user_id?
       %[(
         SELECT
           COUNT(DISTINCT #{today} - days_since_epoch) days_active,
@@ -54,12 +56,13 @@ module Query
           )
           AND days_since_epoch BETWEEN ? AND ?
           #{'AND group_id = ?' if group_id?}
+          #{'AND user_id = ?' if user_id?}
         GROUP BY profile_id
       ) #{name}]
     end
 
     def group_id?
-      group_id.present?
+      !user_id? && group_id.present?
     end
 
     def group_id
@@ -72,6 +75,14 @@ module Query
 
     def profile_id
       @options[:profile_id]
+    end
+
+    def user_id
+      @options[:user_id]
+    end
+
+    def user_id?
+      user_id.present?
     end
   end
 end

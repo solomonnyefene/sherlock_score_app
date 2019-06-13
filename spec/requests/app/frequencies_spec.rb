@@ -69,9 +69,7 @@ RSpec.describe 'scores/frequencies' do
       end
 
       describe 'when passing a lookback value as a URI param' do
-        before do
-          get "#{url}?lookback=8"
-        end
+        before { get "#{url}?lookback=8" }
 
         it 'returns data within that period' do
           expect(json[:over_time]).to eq [
@@ -82,6 +80,28 @@ RSpec.describe 'scores/frequencies' do
 
         it 'returns the provided lookback value' do
           expect(json[:lookback]).to eq 8
+        end
+      end
+
+      describe 'when passing a group_id as a URI param' do
+        before do
+          another_tracked_user.events_by_day(visited_site: [0, -1])
+          get "#{url}?group_id=#{group.id}"
+        end
+
+        it 'returns the correct frequency for that group' do
+          expect(json[:frequency]).to eq 1
+        end
+      end
+
+      describe 'when passing a user_id as a URI param' do
+        before do
+          tracked_user.events_by_day(signed_up: [-1])
+          get "#{url}?user_id=#{another_tracked_user.id}"
+        end
+
+        it 'returns the correct frequency for that user' do
+          expect(json[:frequency]).to eq 1
         end
       end
     end
