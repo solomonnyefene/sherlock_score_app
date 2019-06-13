@@ -36,7 +36,7 @@ RSpec.describe 'scores/frequencies' do
       describe 'the returned JSON' do
         subject { json.keys }
 
-        it { should include(:change) }
+        it { should include(:changed) }
         it { should include(:frequency) }
         it { should include(:lookback) }
         it { should include(:over_time) }
@@ -60,6 +60,12 @@ RSpec.describe 'scores/frequencies' do
         subject { json[:lookback] }
 
         it { should eq score.lookback }
+      end
+
+      describe '->changed' do
+        subject { json[:changed] }
+
+        it { should eq 0 }
       end
 
       describe 'when passing a lookback value as a URI param' do

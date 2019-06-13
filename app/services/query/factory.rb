@@ -14,6 +14,10 @@ module Query
       @defaults = defaults
     end
 
+    def frequency_change(**options)
+      wrap(FrequencyChange, options)
+    end
+
     def frequency_over_time(**options)
       wrap(FrequencyOverTime, options)
     end
