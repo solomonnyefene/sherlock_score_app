@@ -19,11 +19,12 @@ RSpec.describe Query::AdoptionOverTime do
   end
 
   describe 'when an event has been tracked' do
-    let!(:active_user) do
+    let(:user) { fixtures.user('1234') }
+
+    before do
       fixtures.insert(:profile_users, {profile_id: profile.id, user_id: user.id})
       user.events_by_day(page_view: [0])
     end
-    let(:user) { fixtures.user('1234') }
 
     it 'returns a row for each day in the period' do
       expect(subject.size).to eq(2)
@@ -60,6 +61,27 @@ RSpec.describe Query::AdoptionOverTime do
           { "days_ago" => 1, "adoption_rate" => 0 }
         ]
       end
+    end
+  end
+
+  describe 'when two events by different groups have been tracked' do
+    let(:another_user) { fixtures.user('2').group('another') }
+    let(:group) { fixtures.group('acme') }
+    let(:params) { default_params.merge(group_id: group.id) }
+    let(:user) { fixtures.user('1234').group(group) }
+
+    before do
+      fixtures.insert(:profile_users, {profile_id: profile.id, user_id: user.id})
+      fixtures.insert(:profile_users, {profile_id: profile.id, user_id: another_user.id})
+      user.events_by_day(page_view: [0])
+      another_user.events_by_day(page_view: [-1])
+    end
+
+    it 'only returns results for the matching group' do
+      is_expected.to eq [
+        { "days_ago" => 0, "adoption_rate" => 100 },
+        { "days_ago" => 1, "adoption_rate" => 0 }
+      ]
     end
   end
 end

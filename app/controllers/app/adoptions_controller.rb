@@ -8,6 +8,7 @@ module App
         @adoption = query.adoption_over_time(
           days_ago: days_ago,
           events: @score.events,
+          group_id: params[:account_id],
           lookback: @score.lookback,
           profile_id: @score.id,
         ).all
