@@ -22,7 +22,7 @@ module Query
     def select
       [
         "days_ago",
-        "CAST((COUNT(DISTINCT event_id) / #{scored_events_count}) * 100 AS UNSIGNED) AS adoption_rate"
+        "CAST(IFNULL((COUNT(DISTINCT event_id) / #{scored_events_count}) * 100, 0) AS UNSIGNED) AS adoption_rate"
       ]
     end
 

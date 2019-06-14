@@ -1,0 +1,5 @@
+{
+  changed: @changed,
+  lookback: days_ago,
+  over_time: @adoption
+}
