@@ -14,6 +14,7 @@ module Query
       {
         days_ago: 7,
         events: [],
+        group_id: nil,
         profile_id: nil,
         lookback: 7
       }
@@ -62,6 +63,7 @@ module Query
       @args << from
       @args << to
       @args << event_names
+      @args << group_id if group_id?
       %[(
         SELECT
           event_id,
@@ -77,6 +79,7 @@ module Query
           )
           AND days_since_epoch BETWEEN ? AND ?
           AND events.name IN (?)
+          #{'AND group_id = ?' if group_id?}
       ) #{name}]
     end
 
@@ -86,6 +89,14 @@ module Query
 
     def event_names
       @options[:events].join(', ')
+    end
+
+    def group_id
+      @options[:group_id]
+    end
+
+    def group_id?
+      group_id.present?
     end
 
     def scored_events_count
