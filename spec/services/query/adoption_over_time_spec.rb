@@ -84,4 +84,35 @@ RSpec.describe Query::AdoptionOverTime do
       ]
     end
   end
+
+  describe 'when two events by different users have been tracked' do
+    let(:another_user) { fixtures.user('2') }
+    let(:params) { default_params.merge(user_id: user.id) }
+    let(:user) { fixtures.user('1234') }
+
+    before do
+      fixtures.insert(:profile_users, {profile_id: profile.id, user_id: user.id})
+      fixtures.insert(:profile_users, {profile_id: profile.id, user_id: another_user.id})
+      user.events_by_day(page_view: [0])
+      another_user.events_by_day(page_view: [-1])
+    end
+
+    it 'only returns results for the matching user' do
+      is_expected.to eq [
+        { "days_ago" => 0, "adoption_rate" => 100 },
+        { "days_ago" => 1, "adoption_rate" => 0 }
+      ]
+    end
+
+    describe 'when trying to filter by group at the same time' do
+      let(:params) { default_params.merge(group_id: 'group', user_id: user.id) }
+
+      it 'ignores the group ID and only returns results for the matching user' do
+        is_expected.to eq [
+          { "days_ago" => 0, "adoption_rate" => 100 },
+          { "days_ago" => 1, "adoption_rate" => 0 }
+        ]
+      end
+    end
+  end
 end
