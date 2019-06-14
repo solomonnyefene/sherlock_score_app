@@ -14,32 +14,16 @@ module Query
       @defaults = defaults
     end
 
+    def adoption_over_time(**options)
+      wrap(AdoptionOverTime, options)
+    end
+
     def frequency_change(**options)
       wrap(FrequencyChange, options)
     end
 
     def frequency_over_time(**options)
       wrap(FrequencyOverTime, options)
-    end
-
-    def users(**options)
-      wrap(Users, options)
-    end
-
-    def users_over_time(**options)
-      wrap(UsersOverTime, options)
-    end
-
-    def user_summary(**options)
-      wrap(UserSummary, options)
-    end
-
-    def groups(**options)
-      wrap(Groups, options)
-    end
-
-    def group_summary(**options)
-      wrap(GroupSummary, options)
     end
 
     def events(**options)
@@ -54,12 +38,32 @@ module Query
       wrap(EventsByGroup, options)
     end
 
-    def traits(**options)
-      wrap(Traits, options)
+    def groups(**options)
+      wrap(Groups, options)
+    end
+
+    def group_summary(**options)
+      wrap(GroupSummary, options)
     end
 
     def misc
       Misc.new(@connection, **@defaults)
+    end
+
+    def traits(**options)
+      wrap(Traits, options)
+    end
+
+    def users(**options)
+      wrap(Users, options)
+    end
+
+    def users_over_time(**options)
+      wrap(UsersOverTime, options)
+    end
+
+    def user_summary(**options)
+      wrap(UserSummary, options)
     end
 
     private
