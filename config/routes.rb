@@ -91,6 +91,7 @@ Rails.application.routes.draw do
       resource :adoptions, only: :show
 
       resources :users, only: %i[index show] do
+        resource :adoptions, only: :show
         resources :events, only: %i[index show]
         resource :frequencies, only: :show
 

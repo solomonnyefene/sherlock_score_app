@@ -11,6 +11,7 @@ module App
           group_id: params[:account_id],
           lookback: @score.lookback,
           profile_id: @score.id,
+          user_id: params[:user_id]
         ).all
         first = @adoption.first["adoption_rate"]
         last = @adoption.last["adoption_rate"]
