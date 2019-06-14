@@ -84,8 +84,11 @@ Rails.application.routes.draw do
       resources :accounts, only: %i[index show] do
         resources :users, only: :index
         resources :events, only: %i[index show]
+        resource :adoptions, only: :show
         resource :frequencies, only: :show
       end
+
+      resource :adoptions, only: :show
 
       resources :users, only: %i[index show] do
         resources :events, only: %i[index show]
