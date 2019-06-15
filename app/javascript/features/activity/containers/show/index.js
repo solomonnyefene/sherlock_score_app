@@ -258,7 +258,7 @@ export default compose(withRouter)(props => {
     const columns = [
       {
         id: "company",
-        name: "Company",
+        name: "Account",
         render: ({ row: { _original } }) =>
           scope === GROUP ? (
             <Company value={_original} />

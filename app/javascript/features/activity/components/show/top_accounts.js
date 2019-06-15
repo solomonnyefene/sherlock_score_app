@@ -1,27 +1,28 @@
-import PropTypes from 'prop-types';
-import React, { Component } from 'react';
-import classNames from 'classnames';
-import styles from './top_accounts.scss';
-import Table from 'components/table/simple';
-import { numeric, round } from 'util/format';
+import PropTypes from "prop-types";
+import React, { Component } from "react";
+import classNames from "classnames";
+
+import Table from "components/table/simple";
+import styles from "./top_accounts.scss";
+import { numeric, round } from "util/format";
 
 const COLUMNS = [
   {
-    name: 'Company',
-    type: 'company',
+    name: "Account",
+    type: "company",
     width: 400,
     render: ({ id, name }) => ({ id, name })
   },
   {
-    name: 'Total Events',
-    type: 'number',
+    name: "Total Events",
+    type: "number",
     width: 400,
     render: ({ count }) => numeric(count)
   },
   {
-    id: 'score',
-    name: 'Score',
-    type: 'donut',
+    id: "score",
+    name: "Score",
+    type: "donut",
     width: 100,
     render: ({ score }) => round(score * 100, 1)
   }
@@ -32,13 +33,18 @@ class TopAccounts extends Component {
     topAccounts: PropTypes.array
   };
 
-  render () {
-    const { topAccounts = []} = this.props;
+  render() {
+    const { topAccounts = [] } = this.props;
 
     return (
       <div className={classNames(styles.topUsers, styles.cell)}>
         <h1 className={styles.header}>Top accounts</h1>
-        <Table sortable={false} data={topAccounts} columns={COLUMNS} rows={20} />
+        <Table
+          sortable={false}
+          data={topAccounts}
+          columns={COLUMNS}
+          rows={20}
+        />
       </div>
     );
   }

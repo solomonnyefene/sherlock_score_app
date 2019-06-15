@@ -67,7 +67,7 @@ class AccountsTable extends React.Component {
     return [
       {
         id: "name",
-        name: "Company",
+        name: "Account",
         type: "company",
         width: 280,
         show: true,
