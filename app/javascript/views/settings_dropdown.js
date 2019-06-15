@@ -1,15 +1,15 @@
 import PropTypes from "prop-types";
 import React, { Component } from "react";
+
 import Avatar from "components/avatar";
 import Select from "components/select";
-
 import styles from "./settings_dropdown.scss";
 
 class SettingsDropdown extends Component {
   static contextTypes = {
     user: PropTypes.shape({
-      id: PropTypes.number.isRequired,
       email: PropTypes.string.isRequired,
+      id: PropTypes.number.isRequired,
       name: PropTypes.string.isRequired
     }).isRequired
   };
@@ -47,7 +47,7 @@ class SettingsDropdown extends Component {
       {
         children: "Support Docs",
         target: "_blank",
-        href: 'https://intercom.help/sherlockscore',
+        href: "https://support.sherlockscore.com"
       },
       {
         children: "Settings",
@@ -62,11 +62,11 @@ class SettingsDropdown extends Component {
     return (
       <div className={styles.container}>
         <Select
-          dropdownHeader={<Profile />}
-          key="Score Profiles"
-          dropdownLabel={this._renderTitle()}
-          dropdownArrowColor="#fff"
           actions={actions}
+          dropdownArrowColor="#fff"
+          dropdownHeader={<Profile />}
+          dropdownLabel={this._renderTitle()}
+          key="Score Profiles"
           openLeft={true}
         />
       </div>
