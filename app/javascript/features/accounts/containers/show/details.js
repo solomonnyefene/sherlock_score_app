@@ -10,7 +10,7 @@ import TabbedView from "components/tabbed_view";
 import PageTitle from "components/page_title";
 import PageHeader from "components/page_header";
 
-import Graph from "./graph";
+import Metrics from "./metrics";
 import Segments from "components/segments";
 import Button from "components/button_with_icon";
 import GlobalSearch from "features/global_search/containers/index";
@@ -150,10 +150,9 @@ export default class AccountDetails extends Component {
           </div>
           <div className={styles.right}>
             <Card className={styles.chartCard}>
-              <Graph
+              <Metrics
                 id={id}
                 scoreOverTime={scoreOverTime}
-                lookback={lookback}
               />
             </Card>
             <Card className={styles.tableCard}>
