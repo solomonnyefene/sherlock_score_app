@@ -35,6 +35,7 @@ const Chart = ({
   lineStroke = theme.carribbeanGreen,
   animationDuration = 1500,
   domain = [0, 100],
+  yDataKey = 'score',
   ...props
 }) => (
   <ResponsiveContainer width="100%" height={height}>
@@ -50,7 +51,7 @@ const Chart = ({
         tickSize={15}
       />
       <YAxis
-        dataKey="score"
+        dataKey={yDataKey}
         tick={<YAxisTick />}
         domain={domain}
         axisLine={false}
@@ -60,7 +61,7 @@ const Chart = ({
       <Tooltip />
       <Line
         type="monotone"
-        dataKey="score"
+        dataKey={yDataKey}
         strokeWidth={3}
         stroke={lineStroke}
         dot={false}
