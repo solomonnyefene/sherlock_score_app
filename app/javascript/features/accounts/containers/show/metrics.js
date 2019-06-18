@@ -1,0 +1,146 @@
+import React, { useState } from 'react';
+import find from 'lodash/find';
+
+import styles from './graph.scss';
+import useFetch from 'util/hooks/use_fecth';
+import ScoreGraph from './graph';
+import GenericGraph from 'components/charts/line';
+import Select from 'components/km_select';
+import TabbedMetric from 'components/tabbed_metric';
+import { round } from 'util/format';
+
+const LOOKBACK_OPTIONS = [
+  { name: "Today", ago: "today", short: "today", key: 0 },
+  { name: "Yesterday", ago: "yesterday", short: "yesterday", key: 1 },
+  { name: "Last 7 days", ago: "7 days ago", short: "7-days", key: 7 },
+  { name: "Last 30 days", ago: "30 days ago", short: "30-days", key: 30 },
+  { name: "Last 60 days", ago: "60 days ago", short: "60-days", key: 60 },
+  { name: "Last 90 days", ago: "90 days ago", short: "90-days", key: 90 },
+];
+
+export default ({ id, scoreOverTime = [] }) => {
+  const [lookback, setLookback] = useState(30);
+  const [frequency, setFrequency] = useState([]);
+  const [adoptionRate, setAdoptionRate] = useState([]);
+
+  const buildGraph = ({ title, data, dataKey, domain }) => {
+    return (
+      <div className={styles.chartContainer}>
+        <div className={styles.chartTitle}>
+          <h6>{title}</h6>
+          <div className={styles.selectContainer}>
+            <Select
+              value={lookback}
+              options={LOOKBACK_OPTIONS}
+              onChange={({ key }) => setLookback(key)}
+            />
+          </div>
+        </div>
+        <div className={styles.chart}>
+          {data && (
+            <GenericGraph
+              id={id}
+              data={data}
+              domain={domain}
+              yDataKey={dataKey}
+              lookback={lookback}
+              onChangeLookback={setLookback}
+            />
+          )}
+        </div>
+      </div>
+    );
+  };
+
+  const getMetrics = () => {
+    const lastScore = find(scoreOverTime, { days_ago: 0 });
+    const lookbackScore = find(scoreOverTime, { days_ago: lookback });
+    const lookbackText = find(LOOKBACK_OPTIONS, { key: lookback }).ago;
+
+    const currentScore = lastScore ? lastScore.score : 0;
+    const currentActiveUsers = lastScore ? lastScore.active_users : 0;
+
+    const previousScore = lookbackScore ? lookbackScore.score : 0;
+    const previousActiveUsers = lookbackScore ? lookbackScore.active_users : 0;
+
+    return [
+      {
+        key: 'activeUsers',
+        name: 'Active users',
+        metric: currentActiveUsers,
+        current: currentActiveUsers,
+        previous: previousActiveUsers,
+        deltaLabel: lookbackText,
+        render: () => buildGraph({
+          data: scoreOverTime,
+          dataKey: 'active_users',
+          title: 'Active users',
+          domain: [0, 20],
+        }),
+      },
+      {
+        key: 'score',
+        name: 'Score',
+        percentage: Number(currentScore),
+        metric: round(currentScore * 100, 1),
+        current: round(currentScore * 100, 1),
+        previous: round(previousScore * 100, 1),
+        deltaLabel: lookbackText,
+        render: () => (
+          <ScoreGraph
+            lite
+            id={id}
+            lookback={lookback}
+            scoreOverTime={scoreOverTime}
+            onChangeLookback={setLookback}
+          />
+        ),
+      },
+      {
+        key: 'adoption',
+        name: 'Adoption',
+        metric: currentActiveUsers,
+        // current: round(currentScore * 100, 1),
+        // previous: round(previousScore * 100, 1),
+        // deltaLabel: lookbackText,
+        render: () => buildGraph({
+          data: adoptionRate,
+          dataKey: 'adoptionRate',
+          title: 'Adoption Rate',
+        }),
+      },
+      {
+        key: 'frequency',
+        name: 'Frequency',
+        metric: currentActiveUsers,
+        // current: round(currentScore * 100, 1),
+        // previous: round(previousScore * 100, 1),
+        // deltaLabel: lookbackText,
+        render: () => buildGraph({
+          data: frequency,
+          dataKey: 'count',
+          title: 'Frequency',
+        }),
+      },
+    ];
+  };
+
+  useFetch({
+    method: 'get',
+    url: `/app/scores/11/accounts/${id}/frequencies`,
+    callback: ({ over_time }) => setFrequency(over_time),
+  });
+
+  useFetch({
+    method: 'get',
+    url: `/app/scores/11/accounts/${id}/adoptions`,
+    callback: ({ over_time }) => setAdoptionRate(over_time),
+  });
+
+  return (
+    <TabbedMetric
+      lookback={7}
+      tabs={getMetrics()}
+    />
+  );
+};
