@@ -145,7 +145,7 @@ export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime
         },
         render: () => buildGraph({
           data: adoptionRate,
-          dataKey: 'adoptionRate',
+          dataKey: 'adoption_rate',
           title: 'Adoption Rate',
         }),
       },
