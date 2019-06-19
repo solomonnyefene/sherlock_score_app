@@ -8,6 +8,10 @@ import GenericGraph from 'components/charts/line';
 import Select from 'components/km_select';
 import TabbedMetric from 'components/tabbed_metric';
 import { round } from 'util/format';
+import {
+  accountAdoptionsPath,
+  accountFrequenciesPath,
+} from 'features/accounts/routes/helpers';
 
 const LOOKBACK_OPTIONS = [
   { name: "Today", ago: "today", short: "today", key: 0 },
@@ -131,7 +135,7 @@ export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime
         onClick: () => {
           if (!adoptionRateFetched) {
             setRequest({
-              url: `/app/scores/11/accounts/${id}/adoptions`,
+              url: accountAdoptionsPath(id),
               callback: ({ over_time }) => {
                 setAdoptionRate(over_time);
                 setAdoptionRateFetched(true);
@@ -155,7 +159,7 @@ export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime
         onClick: () => {
           if (!frequencyFetched) {
             setRequest({
-              url: `/app/scores/11/accounts/${id}/frequencies`,
+              url: accountFrequenciesPath(id),
               callback: ({ over_time }) => {
                 setFrequency(over_time);
                 setFrequencyFetched(true);
