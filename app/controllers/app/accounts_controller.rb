@@ -108,11 +108,22 @@ module App
 
           @score_over_time = query.misc.score_over_time_for_account(@score.id, group_id)
 
-          @change = query.frequency_change(
+          @frequency_change = query.frequency_change(
             group_id: group_id,
             profile_id: @score.id,
             lookback: lookback
           ).first
+
+          adoption = query.adoption_over_time(
+            days_ago: lookback,
+            events: @score.events,
+            group_id: group_id,
+            lookback: @score.lookback,
+            profile_id: @score.id
+          ).all
+          @adoption_rate = adoption.first["adoption_rate"]
+          last = adoption.last["adoption_rate"]
+          @adoption_changed = last.zero? ? @adoption_rate : (@adoption_rate - last / last)
         end
       end
 
