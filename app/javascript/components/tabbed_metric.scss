@@ -27,7 +27,7 @@
   flex-direction: column;
   justify-content: space-around;
 
-  width: 220px;
+  min-width: 220px;
   height: 80px;
   margin-bottom: 0;
   padding: 25px;
@@ -42,4 +42,8 @@
     background-color: $white;
     border-bottom: none;
   }
+}
+
+.fullWidth {
+  flex: 1;
 }

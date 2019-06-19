@@ -23,7 +23,12 @@ class TabbedMetric extends Component {
       name: PropTypes.string.isRequired,
       render: PropTypes.func.isRequired,
     })).isRequired,
+    fullWidth: PropTypes.bool,
     onChangeLookback: PropTypes.func,
+  };
+
+  static defaultProps = {
+    fullWidth: false,
   };
 
   constructor ({ tabs, activeIndex }) {
@@ -49,6 +54,7 @@ class TabbedMetric extends Component {
 
   _renderTab ({ key, name, onClick, ...tab }) {
     const { activeTab } = this.state;
+    const { fullWidth } = this.props;
 
     const metrics = [{
       key,
@@ -58,6 +64,10 @@ class TabbedMetric extends Component {
 
     const classname = classNames(styles.metricsContainer, {
       [styles.active]: activeTab === key,
+    });
+
+    const tabContainerClassname = classNames(styles.tabContainer, {
+      [styles.fullWidth]: fullWidth,
     });
 
     const handleClick = () => {
@@ -72,7 +82,7 @@ class TabbedMetric extends Component {
       <div
         key={key}
         onClick={handleClick}
-        className={styles.tabContainer}
+        className={tabContainerClassname}
       >
         <MetricsCard
           metrics={metrics}
@@ -83,8 +93,14 @@ class TabbedMetric extends Component {
   }
 
   renderTabs = tabs => {
+    const { fullWidth } = this.props;
+
+    const classnames = classNames(styles.tabs, {
+      [styles.fullWidth]: fullWidth,
+    });
+
     return Boolean(tabs.length) && (
-      <div className={styles.tabs}>
+      <div className={classnames}>
         { tabs.map(tab => this._renderTab(tab)) }
       </div>
     );
