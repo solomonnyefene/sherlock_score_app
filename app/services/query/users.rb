@@ -1,48 +1,49 @@
 module Query
   class Users < ::Query::Query
     FIELDS_THAT_NEED_PROFILE = %i[
-      score
-      score_yesterday
-      score_last_period
-      score_change
-      score_trend_slope_7d
-      score_trend_slope_30d
-      score_trend_intercept_7d
-      score_trend_intercept_30d
-      score_change_1d
-      score_change_7d
-      score_change_30d
+      activation_rate
+      activation_steps
       active
-      last_seen
-      last_seen_days_ago
-      segments
-      overall_scored_events
-      overall_scored_event_ids
-      recently_scored_events
-      recently_scored_event_ids
-      scoring_profile_events
       adoption_rate_overall
       adoption_rate_recent
+      frequency
+      last_seen
+      last_seen_days_ago
+      overall_scored_event_ids
+      overall_scored_events
+      recently_scored_event_ids
+      recently_scored_events
+      score
+      score_change
+      score_change_1d
+      score_change_30d
+      score_change_7d
+      score_last_period
+      score_trend_intercept_30d
+      score_trend_intercept_7d
+      score_trend_slope_30d
+      score_trend_slope_7d
+      score_yesterday
+      scoring_profile_events
       segment_id
-      activation_steps
-      activation_rate
+      segments
     ].freeze
 
     FIELDS_THAT_NEED_CALCULATIONS = %i[
-      score
-      score_yesterday
-      score_last_period
-      score_change
-      score_trend_slope_7d
-      score_trend_slope_30d
-      score_trend_intercept_7d
-      score_trend_intercept_30d
-      score_change_1d
-      score_change_7d
-      score_change_30d
       active
       last_seen
       last_seen_days_ago
+      score
+      score_change
+      score_change_1d
+      score_change_30d
+      score_change_7d
+      score_last_period
+      score_trend_intercept_30d
+      score_trend_intercept_7d
+      score_trend_slope_30d
+      score_trend_slope_7d
+      score_yesterday
     ].freeze
 
     protected
@@ -90,6 +91,9 @@ module Query
         # Lookback to use when calculating adoption rate
         adoption_lookback: nil,
 
+        # Lookback used to calculate the frequency. Should be the score lookback.
+        lookback: nil,
+
         # Optional field to order by
         order_by: nil,
         desc: true,
@@ -116,53 +120,55 @@ module Query
 
         # Fields to include in the output
         include: {
-          id: true,
-          tracking_id: false,
-          profile_id: false,
-          event_count: false,
-          active: false,
-          score: false,
-          score_yesterday: false,
-          score_last_period: false,
-          score_change: false,
-          score_trend_slope_7d: false,
-          score_trend_slope_30d: false,
-          score_trend_intercept_7d: false,
-          score_trend_intercept_30d: false,
-          first_seen: false,
-          last_seen: false,
-          last_seen_days_ago: false,
-          name: false,
-          email: false,
-          display_name: false,
-          group_id: false,
-          group_name: false,
-          display_name_with_group: false,
-          segments: false,
-          scoring_profile_events: false,
-          overall_scored_events: false,
-          overall_scored_event_ids: false,
-          recently_scored_events: false,
-          recently_scored_event_ids: false,
-          adoption_rate_overall: false,
-          adoption_rate_recent: false,
-          new: false,
-
-          # Score change when compared to the score at certain points in time (1. 7 or 30 days ago)
-          score_change_1d: false,
-          score_change_7d: false,
-          score_change_30d: false,
-
-          # A boolean column for each activation step (e.g. activation_step_0, activation_step_1, ..., activation_step_N)
+          # A boolean column for each activation step
+          # (e.g. activation_step_0, activation_step_1, ..., activation_step_N)
           # indicating whether the user has completed the step
           activation_steps: false,
 
           # A ratio indicating how many activation steps the user has completed [0.0, 1.0]
           activation_rate: false,
 
+          active: false,
+          adoption_rate_overall: false,
+          adoption_rate_recent: false,
+
           # This field indicates whether the user is blacklisted. The user might be part of a blacklisted
           # group, however that isn't checked here
-          blacklisted: false
+          blacklisted: false,
+          display_name: false,
+          display_name_with_group: false,
+          email: false,
+          event_count: false,
+          first_seen: false,
+          group_id: false,
+          group_name: false,
+          id: true,
+          last_seen: false,
+          last_seen_days_ago: false,
+          name: false,
+          new: false,
+          overall_scored_event_ids: false,
+          overall_scored_events: false,
+          profile_id: false,
+          recently_scored_event_ids: false,
+          recently_scored_events: false,
+          score: false,
+          score_change: false,
+
+          # Score change when compared to the score at certain points in time (1. 7 or 30 days ago)
+          score_change_1d: false,
+          score_change_7d: false,
+          score_change_30d: false,
+
+          score_last_period: false,
+          score_trend_intercept_30d: false,
+          score_trend_intercept_7d: false,
+          score_trend_slope_30d: false,
+          score_trend_slope_7d: false,
+          score_yesterday: false,
+          scoring_profile_events: false,
+          segments: false,
+          tracking_id: false
         }
       }
     end
@@ -190,11 +196,19 @@ module Query
       end
 
       if @options[:traits]
-        raise 'invalid trait IDs' unless @options[:traits].all? { |t| t.to_i.positive? rescue false }
+        raise 'invalid trait IDs' unless @options[:traits].all? do |t|
+                                           t.to_i.positive?
+                                         rescue StandardError
+                                           false
+                                         end
       end
 
       order_by = @options[:order_by]
       raise 'invalid order by field' if order_by && order_by.to_s !~ /^[a-z0-9_]+$/
+
+      if include?(:frequency)
+        raise 'a lookback is required' unless @options[:lookback]
+      end
     end
 
     def select
@@ -328,10 +342,12 @@ module Query
                   end
       end
 
-      if @options[:traits]
-        @options[:traits].each do |trait|
-          select << "user_trait_#{trait}.value AS user_trait_#{trait}"
-        end
+      @options[:traits]&.each do |trait|
+        select << "user_trait_#{trait}.value AS user_trait_#{trait}"
+      end
+
+      if include?(:frequency)
+        select << "CONCAT(days_active, '/#{@options[:lookback]}') AS frequency"
       end
 
       select
@@ -514,10 +530,12 @@ module Query
         end
       end
 
-      if @options[:traits]
-        @options[:traits].each do |trait|
-          joins << trait_join_by_id(:user, trait, as: "user_trait_#{trait}")
-        end
+      @options[:traits]&.each do |trait|
+        joins << trait_join_by_id(:user, trait, as: "user_trait_#{trait}")
+      end
+
+      if include?(:frequency)
+        joins << frequency_join
       end
 
       joins
@@ -549,11 +567,11 @@ module Query
         where << 'NOT IFNULL(blacklisted_users.user_id, FALSE)'
 
         if @options[:respect_group_blacklist]
-          if @options[:group_id] || include?(:group_id)
-            where << "(user_groups.group_id IS NULL OR user_groups.group_id NOT IN (#{blacklisted_groups}))"
-          else
-            where << "users.id NOT IN (#{blacklisted_group_users})"
-          end
+          where << if @options[:group_id] || include?(:group_id)
+                     "(user_groups.group_id IS NULL OR user_groups.group_id NOT IN (#{blacklisted_groups}))"
+                   else
+                     "users.id NOT IN (#{blacklisted_group_users})"
+                   end
         end
       end
 
@@ -637,6 +655,36 @@ module Query
       return [] unless activation
 
       Array.new(activation.steps.length) { |i| "activation_step_#{i}.user_id IS NOT NULL" }
+    end
+
+    def frequency_join
+      @args << @options[:profile_id]
+      @args << today - lookback
+      @args << today
+      @args << user_id if user_id?
+      %[LEFT JOIN (
+        SELECT
+          COUNT(DISTINCT #{today} - days_since_epoch) AS days_active,
+          user_id
+        FROM user_event_counts_by_day
+          INNER JOIN profile_users USING (user_id)
+        WHERE profile_id = ?
+          AND days_since_epoch BETWEEN ? AND ?
+          #{'AND user_id = ?' if user_id?}
+        GROUP BY user_id
+      ) user_frequency ON user_frequency.user_id = users.id]
+    end
+
+    def lookback
+      @options[:lookback] - 1
+    end
+
+    def user_id
+      @options[:user_id]
+    end
+
+    def user_id?
+      @options[:user_id].present?
     end
   end
 end
