@@ -207,6 +207,44 @@ RSpec.describe Query::Users do
     end
   end
 
+  describe 'frequency' do
+    describe 'with a single event in the score lookback period and 2 in the previous one' do
+      let(:default_params) do
+        {
+          lookback: score.lookback,
+          profile_id: profile.id,
+          user_id: user.id,
+          include: {
+            frequency: true
+          }
+        }
+      end
+      let(:params) { default_params }
+      let(:profile) { fixtures.profile(score.id) }
+      let(:score) { create :score }
+      let(:user) { fixtures.user(1) }
+
+      before do
+        fixtures.insert(:profile_users, { profile_id: profile.id, user_id: user.id })
+        user.events_by_day(visited_site: [-1, -7, -8, -14])
+      end
+
+      subject { factory.users(params).first }
+
+      it 'returns the active_days for this period' do
+        is_expected.to match(a_hash_including("frequency" => "1/7"))
+      end
+
+      describe 'without a lookback parameter' do
+        let(:params) { default_params.merge(lookback: nil) }
+
+        it 'raises an error' do
+          expect { subject }.to raise_error('a lookback is required')
+        end
+      end
+    end
+  end
+
   # these tests have been ported from the legacy reporting layer
   # they're a bit of a mess, but they provide good coverage
   describe 'legacy accessors' do
@@ -1499,8 +1537,7 @@ RSpec.describe Query::Users do
                   score: 0.125,
                   score_yesterday: 0.25,
                   score_last_period: 0.125,
-                  score_change: -0.125,
-                )
+                  score_change: -0.125,)
 
               user2
                 .traits(email: 'bar@acme.com', name: 'Bar')
@@ -1511,8 +1548,7 @@ RSpec.describe Query::Users do
                   score: 0.5,
                   score_yesterday: 0.375,
                   score_last_period: 0,
-                  score_change: 0.125
-                )
+                  score_change: 0.125)
 
               fixtures.profile(profile).weights(page_view: 10)
             end
