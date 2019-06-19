@@ -107,6 +107,12 @@ module App
           ).all
 
           @score_over_time = query.misc.score_over_time_for_account(@score.id, group_id)
+
+          @change = query.frequency_change(
+            group_id: group_id,
+            profile_id: @score.id,
+            lookback: lookback
+          ).first
         end
       end
 
@@ -179,9 +185,9 @@ module App
         ).first&.symbolize_keys
 
         @segments = @score.segments
-          .account
-          .order(:id)
-          .enrich_with_reporting_db_segments(query.misc.segment_account_info(@score.id))
+                          .account
+                          .order(:id)
+                          .enrich_with_reporting_db_segments(query.misc.segment_account_info(@score.id))
       end
     end
 
@@ -191,5 +197,10 @@ module App
       @segment_id = params[:segment] === '-1' ? nil : params[:segment]
       @active_groups = params[:segment] === '-1'
     end
+
+    def lookback
+      params[:lookback]&.to_i || @score.lookback
+    end
+    helper_method :lookback
   end
 end

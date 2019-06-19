@@ -1,47 +1,86 @@
 require 'rails_helper'
 
-RSpec.describe 'GET /app/scores/:score_id/accounts-stats' do
+RSpec.describe 'app/accounts' do
   let(:json) { Oj.load(response.body, symbol_keys: true) }
-  let(:user) { create(:user, :registered) }
   let(:product) { user.products.first }
-  let(:score) do
-    fixtures.event('visited site')
+  let!(:score) do
     create(:score, product: product)
   end
+  let(:user) { create(:user, :registered) }
 
-  context 'when not authenticated' do
-    it 'returns a 401 Unauthenticated' do
-      get "/app/scores/#{score.id}/accounts-stats"
+  describe 'GET /app/scores/:score_id/accounts-stats' do
+    let(:url) { "/app/scores/#{score.id}/accounts-stats" }
 
-      expect(response.status).to eq(401)
-      expect(json).to eq(error: 'You need to sign in or sign up before continuing.')
-    end
-  end
+    before { fixtures.event('visited site') }
 
-  context 'when authenticated' do
-    before { sign_in(user) }
+    describe 'when not authenticated' do
+      before { get url }
 
-    context 'when unauthorized' do
-      before { user.accounts.first.subscription.update(status: :canceled) }
-
-      it 'returns a 403 Forbidden' do
-        get "/app/scores/#{score.id}/accounts-stats"
-
-        expect(response.status).to eq(403)
-        expect(json).to eq(
-          status: 403,
-          messages: ['You are not authorized to access this page.']
-        )
+      it 'returns a 401 Unauthenticated' do
+        expect(response.status).to eq(401)
+        expect(json).to eq(error: 'You need to sign in or sign up before continuing.')
       end
     end
 
-    context 'when authorized' do
-      it 'returns a 200 OK' do
-        get "/app/scores/#{score.id}/accounts-stats"
+    describe 'when authenticated' do
+      before { sign_in(user) }
 
-        expect(response.status).to eq(200)
+      describe 'when unauthorized' do
+        before do
+          user.accounts.first.subscription.update(status: :canceled)
+          get url
+        end
+
+        it 'returns a 403 Forbidden' do
+          expect(response.status).to eq(403)
+          expect(json).to eq(
+            status: 403,
+            messages: ['You are not authorized to access this page.']
+          )
+        end
+      end
+
+      describe 'when authorized' do
+        before { get url }
+
+        it 'returns a 200 OK' do
+          expect(response.status).to eq(200)
+        end
+      end
+    end
+  end
+
+  describe 'GET /app/scores/:score_id/accounts/:id' do
+    let!(:profile) do
+      fixtures.profile(score.id).weights(visited_site: 1)
+    end
+    let(:group) { fixtures.group('acme') }
+    let(:tracked_user) { fixtures.user('1').traits(email: 'user1@example.com').group(group) }
+    let(:url) { "/app/scores/#{score.id}/accounts/#{group.id}" }
+
+    describe 'when signed in' do
+      before do
+        fixtures.insert(:profile_users, { profile_id: score.id, user_id: tracked_user.id })
+        tracked_user.events_by_day(signed_up: [0, -7])
+        sign_in(user)
+        get url
+      end
+
+      describe '->frequency' do
+        subject { json[:frequency] }
+
+        it 'returns the change percentage' do
+          expect(subject[:changed]).to eq 0
+        end
+
+        it 'returns the correct count' do
+          expect(subject[:count]).to eq 1
+        end
+
+        it 'returns the lookback that was used' do
+          expect(subject[:lookback]).to eq score.lookback
+        end
       end
     end
   end
 end
-
