@@ -61,7 +61,7 @@ RSpec.describe 'app/accounts' do
     describe 'when signed in' do
       before do
         fixtures.insert(:profile_users, { profile_id: score.id, user_id: tracked_user.id })
-        tracked_user.events_by_day(signed_up: [0, -7])
+        tracked_user.events_by_day("visited site" => [0])
         sign_in(user)
         get url
       end
@@ -75,6 +75,22 @@ RSpec.describe 'app/accounts' do
 
         it 'returns the correct count' do
           expect(subject[:count]).to eq 1
+        end
+
+        it 'returns the lookback that was used' do
+          expect(subject[:lookback]).to eq score.lookback
+        end
+      end
+
+      describe '->adoption' do
+        subject { json[:adoption] }
+
+        it 'returns the change percentage' do
+          expect(subject[:changed]).to eq 100
+        end
+
+        it 'returns the adoption rate' do
+          expect(subject[:rate]).to eq 100
         end
 
         it 'returns the lookback that was used' do

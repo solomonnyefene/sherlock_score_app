@@ -1,11 +1,16 @@
 {
   activation_rate: @account[:activation_rate].to_f,
   activation_steps: @activation_steps,
+  adoption: {
+    changed: @adoption_changed,
+    lookback: lookback,
+    rate: @adoption_rate
+  },
   excluded: @account[:blacklisted],
   first_seen: @account[:first_seen],
   frequency: {
-    changed: @change["changed"].round(),
-    count: @change["days_active"],
+    changed: @frequency_change["changed"].round(),
+    count: @frequency_change["days_active"],
     lookback: lookback
   },
   last_seen: @account[:last_seen],
