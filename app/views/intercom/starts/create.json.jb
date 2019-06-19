@@ -47,6 +47,11 @@
               "value": "#{((@user[:adoption_rate_overall] || 0) * 100).to_i}%"
             },
             {
+              "field": "Frequency",
+              "type": "field-value",
+              "value": @user[:frequency]
+            },
+            {
               "field": "Activation",
               "type": "field-value",
               "value": "#{((@user[:activation_rate] || 0) * 100).to_i}%"

@@ -14,11 +14,12 @@ RSpec.describe 'intercom/start' do
   let(:product) { user.products.first }
   let(:request_body) { default_request_body }
   let(:url) { '/intercom/start' }
-  let!(:score) { create(:score, product: product, lookback: 1) }
+  let!(:score) { create(:score, product: product) }
   let!(:tracked_user) { fixtures.user('test@example.com', 1).profiles(score.id) }
   let!(:user) { create :user, :registered }
 
   before do
+    tracked_user.events_by_day("visited site" => [-1, -7])
     post url, params: request_body, as: :json
   end
 
@@ -44,5 +45,11 @@ RSpec.describe 'intercom/start' do
     it 'uses the correct user ID' do
       expect(subject[:action][:url]).to eq "https://app.sherlockscore.com/scores/#{score.id}/users/#{tracked_user.id}"
     end
+  end
+
+  describe 'frequency' do
+    subject { json[:canvas][:content][:components][2][:items][3] }
+
+    it { is_expected.to match(a_hash_including(value: "1/7")) }
   end
 end
