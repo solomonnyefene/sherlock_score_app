@@ -8,15 +8,16 @@ module Intercom
       @score = @product.scores.first
       @product.query do |query|
         @user = query.users(
-          profile_id: @score.id,
+          lookback: @score.lookback,
           matches: params[:customer][:user_id],
+          profile_id: @score.id,
           respect_blacklist: false,
           include: {
             activation_rate: true,
             adoption_rate_overall: true,
             display_name: true,
+            frequency: true,
             id: true,
-            name: true,
             score: true,
             tracking_id: true
           }
