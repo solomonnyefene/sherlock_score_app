@@ -75,7 +75,7 @@ class TabbedMetric extends Component {
         onClick();
       }
 
-      this._tabTo(key)
+      this._tabTo(key);
     };
 
     return (
