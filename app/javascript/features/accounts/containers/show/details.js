@@ -93,7 +93,9 @@ export default class AccountDetails extends Component {
       overall_scored_events,
       recently_scored_events,
       activation_rate = 0,
-      activation_steps = []
+      activation_steps = [],
+      frequency,
+      adoption,
     } = this.props.lookup;
 
     const scoreId = this.props.scoresStore.currentScoreId;
@@ -152,6 +154,8 @@ export default class AccountDetails extends Component {
             <Card className={styles.chartCard}>
               <Metrics
                 id={id}
+                currentAdoption={adoption}
+                currentFrequency={frequency}
                 scoreOverTime={scoreOverTime}
               />
             </Card>
